@@ -72,8 +72,6 @@ daemon reports and send it requests. A relay only forwards encrypted traffic. Mo
   is included in `app/packages/relay`.
 - Amble Cloud (hosted computers) and the services behind accounts, subscriptions, billing and
   hosted voice.
-- The website.
-- Signing keys, store listings and the release pipelines for official builds.
 
 Building from source grants no access to a hosted service and no paid plan. Hosted services have
 their own terms.
@@ -144,7 +142,7 @@ guaranteed response time.
 
 ## Licence
 
-Copyright 2026 The Amble Authors.
+Copyright 2026 Amble Contributors.
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE). Amble is based on
 [Paseo](https://github.com/getpaseo/paseo) (Apache-2.0, Copyright Mohamed Boudra). Its licence is in
