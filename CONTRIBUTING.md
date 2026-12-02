@@ -4,7 +4,8 @@ Bug reports, fixes, tests, documentation and extensions are welcome. For a large
 issue first and describe the problem, so the design can be discussed before you write code.
 
 By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md). Report security
-problems privately, as [SECURITY.md](SECURITY.md) describes.
+problems privately, as [SECURITY.md](SECURITY.md) describes. For questions and ideas, see
+[SUPPORT.md](SUPPORT.md); the [README](README.md) explains what Amble is and where its parts live.
 
 ## Prerequisites
 

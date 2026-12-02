@@ -67,3 +67,6 @@ Out of scope:
 - changing a local limit in your own build;
 - vulnerabilities in third-party agents, services or dependencies that Amble does not introduce.
   Report those to their maintainers, and tell us if Amble needs an update.
+
+For anything that is not a vulnerability, see [SUPPORT.md](SUPPORT.md). To work on Amble, see
+[CONTRIBUTING.md](CONTRIBUTING.md).

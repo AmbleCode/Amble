@@ -4,7 +4,8 @@
 | ------------------------------------------------- | ------------------------------------------------------------------------------ |
 | A reproducible bug                                | [Open a bug report](https://github.com/AmbleCode/Amble/issues/new/choose)      |
 | An idea or a missing capability                   | [Open a feature request](https://github.com/AmbleCode/Amble/issues/new/choose) |
-| A question about using or building Amble          | The [Amble community on Discord](https://discord.gg/2DvqFBDa2V)                |
+| A question or the direction of Amble              | [GitHub Discussions](https://github.com/AmbleCode/Amble/discussions)           |
+| Chat with people using and building Amble         | The [Amble community on Discord](https://discord.gg/2DvqFBDa2V)                |
 | A problem with an account, plan or hosted service | [support@lyrestudio.net](mailto:support@lyrestudio.net)                        |
 | A security problem                                | [SECURITY.md](SECURITY.md). Never a public issue                               |
 | A conduct problem                                 | [Code of Conduct](CODE_OF_CONDUCT.md)                                          |

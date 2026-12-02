@@ -3,9 +3,12 @@ contact_links:
   - name: Report a security vulnerability
     url: https://github.com/AmbleCode/Amble/security/advisories/new
     about: Report privately. Do not open a public issue.
-  - name: Ask a question
+  - name: Ask a question or suggest a direction
+    url: https://github.com/AmbleCode/Amble/discussions
+    about: Ask the community, or tell us where Amble should go.
+  - name: Chat on Discord
     url: https://discord.gg/2DvqFBDa2V
-    about: Get help from the Amble community.
+    about: Talk with people using and building Amble.
   - name: Account, plan or hosted service
     url: https://github.com/AmbleCode/Amble/blob/main/SUPPORT.md
     about: These are handled by email, not in public issues.
