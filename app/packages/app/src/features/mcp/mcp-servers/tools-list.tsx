@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { oauthMenuItems, oauthNote, type McpOauthRowControls } from "./tools-oauth";
 import { useCallback, useMemo, useState } from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";

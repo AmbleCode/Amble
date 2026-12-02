@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execSync } from "node:child_process";
 import { mkdtemp, readFile, writeFile, mkdir, realpath } from "node:fs/promises";
 import { tmpdir } from "node:os";

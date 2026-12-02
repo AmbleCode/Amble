@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { promises as fs } from "node:fs";
 import { randomUUID } from "node:crypto";
@@ -185,7 +185,7 @@ const PersistedWorkspaceRecordSchema = z.object({
     .optional()
     .transform((value) => value ?? null),
   labels: z.array(z.string()).optional(),
-  // Plugin-owned data. Paseo stores it and never reads a key.
+  // Plugin-owned data. Amble stores it and never reads a key.
   metadata: z.record(z.string(), z.custom<JsonValue>()).default({}),
   untrustedSource: UntrustedWorkspaceSourceSchema.optional(),
   // Set when the record was archived as a stale duplicate of another record (see

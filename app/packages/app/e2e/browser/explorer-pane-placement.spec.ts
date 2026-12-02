@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Locks two behaviours that used to break together on web/desktop:
 // 1) with the explorer pane focused, a newly appearing agent must auto-open into the
 //    MAIN pane in the background — the explorer pane is a background surface and must

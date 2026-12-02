@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { tmpdir } from "node:os";

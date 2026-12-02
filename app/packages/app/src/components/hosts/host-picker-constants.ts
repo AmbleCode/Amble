@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { hostDisplayName } from "@/types/host-connection";
 
 export const ADD_HOST_OPTION_ID = "__add_host__";

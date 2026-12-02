@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WelcomeScreen } from "@/components/welcome-screen";
 import { useCallback, useEffect, useState } from "react";
 import { Platform, Text, View } from "react-native";

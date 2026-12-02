@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { PreviewPlanSchema } from "./preview-plan.js";
 import { ownerRouteServerInfoFields } from "./owner-route.js";
 import {
@@ -1504,7 +1504,7 @@ export type { ArtifactsRequestMessage, ArtifactsResponseMessage } from "./artifa
 // unknown avoids zod-aot's recursive z.json() object-codegen regression.
 const JsonWireValueSchema = z.unknown() as z.ZodType<JsonValue>;
 
-/** Plugin-owned data on an agent or workspace. Paseo stores it and never reads a key. */
+/** Plugin-owned data on an agent or workspace. Amble stores it and never reads a key. */
 const EntityMetadataSchema = z.record(z.string(), JsonWireValueSchema);
 
 export const AgentStatusSchema = z.enum(AGENT_LIFECYCLE_STATUSES);
@@ -4222,7 +4222,7 @@ export const PaseoWorktreeArchiveRequestSchema = z.object({
   // Scope of the archive operation. "workspace" archives a single workspace record
   // (today's default UI behavior). "worktree" archives every active workspace whose
   // cwd resolves to the target directory, then removes the directory if it is
-  // Paseo-owned. Omitted/unknown values default to "workspace" for old-client safety.
+  // Amble-owned. Omitted/unknown values default to "workspace" for old-client safety.
   scope: z.enum(["workspace", "worktree"]).optional().default("workspace"),
   // COMPAT(worktreeDiskDeletion): added in v0.1.97, ignored as of v0.1.97
   // (disk removal derived from scope + last-reference + ownership); field
@@ -7115,7 +7115,7 @@ export const WorkspaceDescriptorPayloadSchema = z
     // COMPAT(workspaceSetupObservation): added in v0.12.0, remove optional after 2027-04-19.
     setupStatus: z.enum(["running", "completed", "failed", "blocked"]).nullable().optional(),
     // COMPAT(worktreeSlug): added in v0.2.6, remove optional after 2027-01-31.
-    // Present only for Paseo-owned worktrees; this is the basename of their root directory.
+    // Present only for Amble-owned worktrees; this is the basename of their root directory.
     worktreeSlug: z.string().optional(),
     projectKind: z.enum(["git", "non_git", "directory"]),
     // COMPAT(workspaces): keep legacy directory workspace kind parseable.
@@ -8283,7 +8283,7 @@ export const DaemonGetStatusResponseSchema = z.object({
           }),
         )
         .optional(),
-      // Set when this host's terminals are held by a terminal worker from a newer Paseo, which
+      // Set when this host's terminals are held by a terminal worker from a newer Amble, which
       // this daemon leaves running but cannot drive: why, and what the user can do.
       terminalsUnavailable: z.string().optional(),
     })

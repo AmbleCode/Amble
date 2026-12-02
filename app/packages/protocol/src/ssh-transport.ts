@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { DEFAULT_DAEMON_PORT } from "./daemon-endpoints.js";
 
 export const DEFAULT_SSH_DAEMON_PORT = DEFAULT_DAEMON_PORT;

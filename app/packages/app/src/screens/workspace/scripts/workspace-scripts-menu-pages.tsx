@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, type ReactElement } from "react";
 import { View } from "react-native";
 import { Copy, Eye, Play, RotateCw, Square, SquareTerminal, WandSparkles } from "lucide-react-native";

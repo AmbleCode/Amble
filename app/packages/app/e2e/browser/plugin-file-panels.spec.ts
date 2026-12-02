@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
@@ -91,7 +92,7 @@ async function associateMarkdownWithPlugin(page: Page) {
 async function editMarkdownThroughPlugin(page: Page) {
   await page.getByRole("button", { name: "Edit Markdown through plugin", exact: true }).click();
 }
-/** Opens the tab with Paseo's Markdown panel from "Open with…" and shows its Source view. */
+/** Opens the tab with Amble's Markdown panel from "Open with…" and shows its Source view. */
 async function openBuiltinMarkdownSource(page: Page, name: string) {
   await page.getByTestId(`workspace-tab-file_${name}`).first().click({ button: "right" });
   await page.getByRole("menuitem", { name: "Open with…" }).hover();
@@ -151,7 +152,7 @@ test("directory plugins render PDF bytes and write Markdown through the file han
     await page.screenshot({ path: pdfScreenshot });
     await testInfo.attach("plugin-pdf-web", { path: pdfScreenshot, contentType: "image/png" });
 
-    // A plugin panel claiming a text file competes with Source, so Paseo asks over the plugin.
+    // A plugin panel claiming a text file competes with Source, so Amble asks over the plugin.
     await openWorkspaceFile(page, "bytes.txt");
     await expect(page.getByText("Open .txt files with", { exact: true })).toBeVisible();
     await page.keyboard.press("Escape");

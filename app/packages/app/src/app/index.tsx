@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React from "react";
 import { Redirect, useLocalSearchParams, usePathname } from "expo-router";
 import { StartupSplashScreen } from "@/screens/startup-splash-screen";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export async function openURL(): Promise<void> {}
 export function addEventListener(): { remove(): void } {
   return { remove() {} };

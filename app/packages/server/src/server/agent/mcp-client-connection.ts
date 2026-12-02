@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { SSEClientTransport } from "@modelcontextprotocol/sdk/client/sse.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -22,7 +22,7 @@ const TERMINATE_TIMEOUT_MS = 2_000;
 export type McpClientTool = Pick<Tool, "name" | "description" | "inputSchema">;
 
 /**
- * A live MCP client connection that Paseo hosts on behalf of one agent, for providers whose
+ * A live MCP client connection that Amble hosts on behalf of one agent, for providers whose
  * native MCP support cannot be scoped to a single session.
  */
 export interface McpClientConnection {

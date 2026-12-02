@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { mapCustomMessageToToolCall } from "../custom-message.js";
 import {
@@ -2086,7 +2086,7 @@ export class OmpAgentSession implements AgentSession {
         }
         this.flushActiveAssistantContent(turnId);
         // A state request is processed after OMP's RPC loop becomes promptable,
-        // so do not advertise Paseo idle until it reports that transition.
+        // so do not advertise Amble idle until it reports that transition.
         void this.completeTurnAfterProviderIdle(turnId, terminalMessages);
         return;
       }
@@ -2572,7 +2572,7 @@ export class OmpAgentClient implements AgentClient {
     if (!catalog && !config.mcpServers) {
       return;
     }
-    // Paseo starts stdio MCP servers for OMP, so they run behind the agent's wrap as OMP does.
+    // Amble starts stdio MCP servers for OMP, so they run behind the agent's wrap as OMP does.
     const bridge = await OmpMcpBridge.connect({
       servers: config.mcpServers,
       cwd: config.cwd,

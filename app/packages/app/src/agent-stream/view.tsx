@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ChatFind, ChatFindExpansion } from "@/agent-stream/chat-find";
 import { ConversationMcpToolRow } from "@/features/mcp/conversation-mcp-apps";
 import {

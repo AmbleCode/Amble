@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createServer } from "node:http";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -38,7 +39,7 @@ test("selects the registered service with its credential unless the provider con
       await selectOpenCodeService({ file, explicit: { url: "http://explicit.test" } }),
     ).toEqual({ kind: "explicit", server: { url: "http://explicit.test" } });
     expect(requests).toBe(1);
-    // Provider environment that configures the server process needs a server Paseo starts.
+    // Provider environment that configures the server process needs a server Amble starts.
     expect(
       await selectOpenCodeService({
         file,

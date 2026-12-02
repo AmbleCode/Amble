@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { visibleReasoningItems } from "@/features/conversations/reasoning-visibility";
 import { visibleAccountHandoffMessages } from "@/features/providers/harness-experiments/presentation/index";
 import { isTurnBoundary } from "./turn-membership";

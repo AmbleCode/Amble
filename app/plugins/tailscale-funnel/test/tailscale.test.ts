@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chmod, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -73,7 +74,7 @@ async function createFakeTailscale(initial: {
     "utf8",
   );
   await writeFile(historyFile, "", "utf8");
-  // Ports configured outside Paseo stay in use for the whole test, so they belong to this process.
+  // Ports configured outside Amble stay in use for the whole test, so they belong to this process.
   for (const [port, target] of Object.entries(initial.funnelPorts ?? {})) {
     await writeFile(
       path.join(portsDir, port),

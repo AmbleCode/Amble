@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AsyncStorageCreateAgentPreferenceStorage } from "./storage";
 import {
   DEFAULT_FORM_PREFERENCES,

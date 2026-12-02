@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProjectedTimelineRow } from "./timeline-projection.js";
 import type { AgentMetric, AgentTimelineItem } from "./agent-sdk-types.js";
 

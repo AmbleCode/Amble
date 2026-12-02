@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { PluginNotificationOpenTarget } from "@getpaseo/protocol/messages";
 import { buildHostRootRoute } from "@/utils/host-routes";

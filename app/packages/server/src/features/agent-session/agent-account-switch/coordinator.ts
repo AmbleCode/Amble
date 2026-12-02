@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Moved verbatim from server/agent/agent-manager.ts:
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
 import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { AutomaticKeySelection } from "@getpaseo/protocol/automatic-key-selection";
 import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Shell/console regressions contain Apache-2.0 work by keefeere. Modified by Amble.
 import { describe, it, expect, vi } from "vitest";
 import { setImmediate } from "node:timers/promises";

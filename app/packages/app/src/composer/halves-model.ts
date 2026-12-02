@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerAgent, ComposerInput } from "@/composer/session";
 import type { ComposerModel, ComposerState } from "@/composer/model";
 
@@ -49,7 +50,7 @@ export function composerModelFromHalves(input: {
       assertUnlocked(composerInput.isLocked);
       composerInput.insertText(text);
     },
-    // Only an item inside this composer can hold it, so the user was here when they asked. Paseo
+    // Only an item inside this composer can hold it, so the user was here when they asked. Amble
     // has no way to name a draft from outside it and does not pull the user back to one.
     async focus(options) {
       if (!composerInput.isRevealed()) throw new Error("The composer is not on screen.");

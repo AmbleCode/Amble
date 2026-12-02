@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isRestartRecoveryPending } from "./agent/restart-recovery/recovery.js";
 import { resolveDaemonVersion } from "./daemon-version.js";
 import os from "node:os";

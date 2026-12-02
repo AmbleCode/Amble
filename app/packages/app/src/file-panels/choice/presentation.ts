@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import type { PluginIcon } from "@getpaseo/plugin/client";
 import type { FilePanel } from "../panels";
@@ -23,7 +23,7 @@ export function filePanelTitle(t: TFunction, panel: FilePanel): string {
     : panel.plugin.i18n.resolve(panel.contribution.title, panel.plugin.locale);
 }
 
-/** "Markdown — Paseo", "Rich Markdown — markdown-panel". */
+/** "Markdown — Amble", "Rich Markdown — markdown-panel". */
 export function filePanelOptionLabel(t: TFunction, panel: FilePanel): string {
   return t("panels.file.filePanels.option", {
     title: filePanelTitle(t, panel),

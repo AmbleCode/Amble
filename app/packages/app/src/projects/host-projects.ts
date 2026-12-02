@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useWithoutBotsHome } from "@/features/agent-session/bots/home-project/index";
 import { useWorkspaceStructure } from "@/stores/session-store-hooks";
 import { type HostProjectListItem } from "@/projects/host-project-model";

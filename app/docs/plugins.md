@@ -1,11 +1,11 @@
-<!-- Modified by The Amble Authors. See app/MODIFICATIONS.md. -->
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Plugins
 
 Local plugins contribute daemon RPCs, native app surfaces, workspace panels, Command Center items,
 client slash commands, timeline items, notifications, header buttons, composer pills, app themes, composer attachment sources, and settings screens.
-Paseo executes `index.server.ts` in a subprocess and `index.client.tsx` in every connected app.
+Amble executes `index.server.ts` in a subprocess and `index.client.tsx` in every connected app.
 
-> **Trust every plugin you add.** `paseo plugin add` and `paseo plugin install` mean “I trust this codebase.” Plugins are unsandboxed: server code and preparation commands run with the daemon user's access on the daemon host, and client contributions run inside Paseo. The repository's dependencies and future updates are part of that trust decision. With `--host`, preparation runs on that remote daemon host.
+> **Trust every plugin you add.** `paseo plugin add` and `paseo plugin install` mean “I trust this codebase.” Plugins are unsandboxed: server code and preparation commands run with the daemon user's access on the daemon host, and client contributions run inside Amble. The repository's dependencies and future updates are part of that trust decision. With `--host`, preparation runs on that remote daemon host.
 
 ## Install a directory source
 
@@ -43,7 +43,7 @@ runtime-safe: run `paseo reload` after editing `config.json`. Enabling starts ev
 enabled plugin; disabling tears them all down without restarting the daemon. Plugin source entries
 remain lifecycle-owned and do not reload from manual config edits.
 
-The directory contains a manifest declaring identity and Paseo requirements, one optional entry per runtime, runtime-owned
+The directory contains a manifest declaring identity and Amble requirements, one optional entry per runtime, runtime-owned
 directories, and local typechecking support. At least one entry is required.
 
 ```text
@@ -59,7 +59,7 @@ my-plugin/
 ```
 
 The generated `package.json` installs `@getpaseo/plugin` and the other host modules as development
-dependencies for local typechecking and tests. Paseo compiles TypeScript and TSX and supplies the
+dependencies for local typechecking and tests. Amble compiles TypeScript and TSX and supplies the
 runtime modules, so consumers do not install these packages when adding the plugin.
 
 ```json
@@ -69,7 +69,7 @@ runtime modules, so consumers do not install these packages when adding the plug
 }
 ```
 
-Declare the supported Paseo range and keep it current when adopting newer APIs. See the
+Declare the supported Amble range and keep it current when adopting newer APIs. See the
 [requirements contract](../public-docs/plugins/reference.md#requirements), including legacy
 manifests and prerelease matching.
 
@@ -80,10 +80,10 @@ keys.
 
 Never enable plugins on a user's behalf without explicit permission. Before asking, check the
 target daemon's current `pluginsEnabled` value. State that plugins are trusted, unsandboxed code:
-backend code can access the daemon machine, while client contributions run inside the Paseo app.
+backend code can access the daemon machine, while client contributions run inside the Amble app.
 
 Source changes are explicit. Run `paseo plugin reload <id>` to stop and fully tear down the old
-plugin before compiling and starting from disk. A failed reload stays failed; Paseo does not restore
+plugin before compiling and starting from disk. A failed reload stays failed; Amble does not restore
 the old code. Use `enable`, `disable`, and `remove` to manage one plugin. Removing a directory source
 never deletes it. The global `pluginsEnabled` switch remains available.
 
@@ -148,7 +148,7 @@ the bundled integration; an entry with `extends` shadows it with a custom provid
 ## Install from a registry
 
 `paseo plugin add owner/slug` installs the registry's reviewed artifact by default.
-Browse published plugins at [paseo.sh/plugins](https://paseo.sh/plugins).
+The default registry is run by a third party; browse it at [paseo.sh/plugins](https://paseo.sh/plugins).
 Use `git:owner/repository` or a full Git URL for a Git source. Registry installs
 keep the registry URL and ID, so update checks use its approved pin. Explicit version/ref
 selection is unavailable for registry installs; install an explicit source to select your own.
@@ -216,7 +216,7 @@ session is stored in the daemon. PluginService owns activation/recovery and inde
 ### Declare Git preparation
 
 Most plugins should omit `build`. Use it only when the staged checkout must install a dependency
-that Paseo does not provide, generate source or assets, or perform another required preparation
+that Amble does not provide, generate source or assets, or perform another required preparation
 step:
 
 ```json
@@ -231,16 +231,16 @@ step:
 ```
 
 `build` is an optional list of argv arrays. Each array must contain at least one non-empty string;
-shell command strings are rejected. Paseo starts the executable directly, without a shell, from the
+shell command strings are rejected. Amble starts the executable directly, without a shell, from the
 plugin directory in the staged checkout. It never detects lockfiles or chooses a package manager.
 
-On install and every update, Paseo resolves the exact Git revision and manifest, runs the declared
+On install and every update, Amble resolves the exact Git revision and manifest, runs the declared
 commands, then validates, compiles, and activates the candidate. It logs each argv command and its
-output in the daemon log. If a command fails, the error includes its output, Paseo discards the
+output in the daemon log. If a command fails, the error includes its output, Amble discards the
 candidate, and the existing installed and running version stays untouched. On a remote daemon, all
 of this happens on the remote daemon host.
 
-Server contributions can write to stdout and stderr with normal Node logging. Paseo adds `[paseo]`
+Server contributions can write to stdout and stderr with normal Node logging. Amble adds `[paseo]`
 entries for loading, ready, stopping, and stopped transitions. Compilation and load failures are
 recorded as stderr entries before a subprocess exists. Inspect the recent in-memory
 tail from the host plugin settings or with `paseo plugin logs <id>`. Git preparation commands are
@@ -263,7 +263,7 @@ wiring. Runtime code lives behind directory boundaries:
 Do not put any other code modules in the plugin root.
 
 Shared files import contract helpers and types from `@getpaseo/plugin`. Server handler files import
-`PluginHandlerContext` from `@getpaseo/plugin/server`. Client files import Paseo UI from
+`PluginHandlerContext` from `@getpaseo/plugin/server`. Client files import Amble UI from
 `@getpaseo/plugin/client/ui`. Its `Icon` draws a Lucide name from the client's installed
 icon set, or any `PluginIcon` through its `icon` prop; an unknown name or unsafe SVG renders nothing
 so it cannot break the plugin surface.
@@ -352,11 +352,11 @@ export default function contribute(client: PluginClientContext) {
 ```
 
 The contribution function must return cleanup for resources created by plugin code. Server cleanup
-may be async; Paseo waits for it when stopping the server plugin. Cleanup errors are logged and do
+may be async; Amble waits for it when stopping the server plugin. Cleanup errors are logged and do
 not interrupt host teardown. Client installation retention and disposal follow the public
 [hosts and lifecycle contract](../public-docs/plugins/reference.md#hosts-and-lifecycle).
 
-Paseo owns the route, screen header, icon validation, close action, theme DTO, layout facts,
+Amble owns the route, screen header, icon validation, close action, theme DTO, layout facts,
 and render error boundary. The contributed component owns the complete body below the header.
 The plugin owns the header's text through the screen's `title` (`resolvePluginScreenTitle` in
 `plugins/surface-contribution.ts`). A legacy `addSidebarItem` route (`/sidebar/<id>`) shows the
@@ -373,7 +373,7 @@ params.
 
 RPC and subscription contracts validate inputs, outputs, and events in both the app and plugin
 subprocess. `useRpc` returns a typed async function. Use the host-provided `@tanstack/react-query`
-for request state and caching; Paseo gives each plugin installation its own query client.
+for request state and caching; Amble gives each plugin installation its own query client.
 
 A subscription is a session-owned observation (`plugin-rpc` delivery family): the session that
 subscribed owns its lifetime, so release, disconnect, plugin stop, and reload need no plugin code.
@@ -404,7 +404,7 @@ disposed per mounted surface. See the
 [public example](../public-docs/plugins/reference.md#use-the-paseo-sdk). Switching the screen's host
 changes both `usePaseo()` and `useRpc()` to that host's installation. An offline selected host fails there and never falls through to another
 installation. A server handler owns an IPC-backed daemon session for the life of its subprocess.
-Use plugin RPC for plugin-specific backend behavior that is not a normal Paseo operation.
+Use plugin RPC for plugin-specific backend behavior that is not a normal Amble operation.
 
 Host-targeted clients and discovery are owned by `packages/app/src/plugins/hosts`, with per-installation
 bindings supplied by the bundle loader. Bind the imperative getter to that installation; do not
@@ -426,7 +426,7 @@ Persistence runs after catalog reconstruction without delaying installation. One
 time; while storage is busy, only the newest pending catalog is kept. A failed write leaves the
 in-memory bundles usable, and a later catalog retries persistence.
 
-When the same plugin contribution exists on multiple hosts, Paseo shows it once in the sidebar and
+When the same plugin contribution exists on multiple hosts, Amble shows it once in the sidebar and
 adds a host picker to the screen header. The selected host supplies the bundle, RPC transport, and
 query cache. Explicit SDK targets follow the [host API contract](../public-docs/plugins/reference.md#discover-hosts-and-target-another-host).
 
@@ -444,7 +444,7 @@ workspace only. Location controls hosting, not context. An agent panel target ke
 when moved between hosts. Explorer configuration can create workspace-context panels and remove
 existing agent-context instances, but it cannot create an agent panel without an agent-aware command.
 
-Command Center callbacks use the selected host's existing `PaseoApi` for normal Paseo operations.
+Command Center callbacks use the selected host's existing `PaseoApi` for normal Amble operations.
 They use typed plugin RPC only for plugin-specific backend work. Surface and panel navigation
 belongs to the app; plugins do not receive Expo Router or workspace-layout store access.
 See the public [navigation fields](../public-docs/plugins/reference.md#screens-and-sidebar-items)
@@ -512,13 +512,13 @@ reuses the wrap it opened with.
 Once an open selects a wrap, a supported provider runs that session's harness through it or fails
 before starting the harness. Every provider starts through `spawnProcess({ wrap })`, which owns the
 argv and Windows launcher handling; `applyLaunchWrap` covers the launches that do not go through it
-(pty terminals, MCP stdio transports, worktree commands). The wrap also covers what Paseo starts for
-the session: stdio MCP servers Paseo hosts for the agent (OMP, OpenCode v2), Pi's MCP probe, and ACP
+(pty terminals, MCP stdio transports, worktree commands). The wrap also covers what Amble starts for
+the session: stdio MCP servers Amble hosts for the agent (OMP, OpenCode v2), Pi's MCP probe, and ACP
 client terminals. OpenCode shares one server between sessions, so a wrapped session gets a dedicated
 server instead; an explicitly configured external OpenCode server cannot be wrapped and the open
 fails. The guarantee does not cover:
 
-1. Paseo's host terminal tools (`create_terminal`, `send_terminal_keys`) run outside the wrap.
+1. Amble's host terminal tools (`create_terminal`, `send_terminal_keys`) run outside the wrap.
 2. Work before the open hook runs unwrapped: draft command and control discovery, and the catalog
    lookup during create when no model is set.
 3. Host-side operations run unwrapped: availability and capability probes (the ACP connection's
@@ -535,8 +535,8 @@ path shape: a plugin can place a worktree several directories below the default 
 A plugin can also take over worktree creation, removal, and restoration with
 `server.registerWorktreeManager({ create, remove?, restore? })`. It runs after
 `worktree.create.before` and before `worktree.create.after`, with a 120-second timeout matching Git
-worktree commands. Paseo snapshots existing worktree paths before calling `create` so a manager
-cannot adopt a pre-existing directory as Paseo-owned, verifies Git worktree postconditions, records
+worktree commands. Amble snapshots existing worktree paths before calling `create` so a manager
+cannot adopt a pre-existing directory as Amble-owned, verifies Git worktree postconditions, records
 `worktreeManagerPluginId` in `paseo/worktree.json` and on the workspace record,
 and skips first-agent branch auto-rename. Removal saves `refs/paseo/kept-commits/<sha>` before
 calling the owning plugin's `remove`, and `create`, `remove`, and `restore` carry `untrusted` for fork
@@ -551,7 +551,7 @@ module applies the one-wrap rule to all three wrap hooks. The terminal wrap beco
 `command` and `args` in `withTerminalCreateHook`, so the terminal worker protocol does not change and
 no previous-version adapter is needed. A default-shell terminal resolves the shell there through
 `default-terminal-shell.ts`, which stays apart from `terminal.ts` so the daemon does not load node-pty.
-The wrapped shell starts without Paseo's shell integration, which is why a wrapped script does not
+The wrapped shell starts without Amble's shell integration, which is why a wrapped script does not
 report command completion. A setup or teardown wrap goes in front of the
 `buildStringCommandShellInvocation` argv.
 
@@ -649,7 +649,7 @@ need no change. See [catalogue ownership](providers.md#provider-snapshot-refresh
 Both sides of the provider protocol ignore fields they do not know. A list element of an unknown
 kind, such as a prompt content block, a command kind, or a timeline item, is dropped and the rest of
 the input or event is kept. The daemon drops an event of a kind it does not know and keeps the
-connection open. Paseo supplies the SDK at runtime, so both sides read with the daemon's parser. An
+connection open. Amble supplies the SDK at runtime, so both sides read with the daemon's parser. An
 input the provider must act on still needs a connection capability, as `session.launch_wrap` does.
 
 `send()` resolves after acceptance. Publish operation completion, prompt disposition, turn state,
@@ -703,7 +703,7 @@ owns author workflow, lifecycle, testing, and distribution guidance.
 
 `ProviderRegistration.icon` is a file path relative to the plugin directory, such as `icon.svg`.
 It must resolve inside that directory to a regular file that passes the shared SVG icon rules
-(see [Plugin icons](#plugin-icons)). Paseo reads and validates the file when the plugin starts; the
+(see [Plugin icons](#plugin-icons)). Amble reads and validates the file when the plugin starts; the
 string is never inline SVG or a URL.
 
 ## Usage sources
@@ -776,7 +776,7 @@ panel, and mounts it with a `PluginFile` handle; the panel reads, shows its own 
 and resolves conflicts. The host has no bar and no notion of a panel's views: the Markdown and HTML
 panels own their Preview and Source views, toolbar and editor buffer, and the tab only shows the
 dot a panel sets through `tab.setModified`. Source is the floor for text files no other built-in
-claims, never a candidate beside one. Built-in panels (Markdown, HTML, Image, and Source, Paseo's
+claims, never a candidate beside one. Built-in panels (Markdown, HTML, Image, and Source, Amble's
 editor) take exactly `PluginFilePanelProps`, including params and persisted tab state, so a fix to reading, watching, or writing lands in one place:
 `packages/app/src/file-panels/file/`. Do not add a host-side read or loading gate for one panel;
 make that panel faster instead. Source highlights a large file on native in idle-time slices,
@@ -974,12 +974,12 @@ built-in projection stay unchanged. The app transforms each source item while bu
 model, for both fetched history and live events, before native Markdown splitting and Overview
 tool grouping. Assistant callbacks receive the accumulated source text, never display fragments.
 Live assistant messages use `phase: "streaming"`; committing to history makes them `"complete"`.
-Paseo memoizes by source-item reference and phase and derives replacement IDs from source identity, so
+Amble memoizes by source-item reference and phase and derives replacement IDs from source identity, so
 streaming updates preserve mounted component identity.
 
 `query.itemType` selects one public `AgentTimelineItem.type`. The callback owns any detailed
 recognition and returns plain plugin item objects. `undefined` keeps the source item, `items`
-replaces it, and an empty array removes it. Output `data` must be JSON-compatible. Paseo adds the
+replaces it, and an empty array removes it. Output `data` must be JSON-compatible. Amble adds the
 runtime plugin ID, preserves the source timeline cursor and identity, validates renderer data with
 its Zod schema, and mounts the component inside the normal plugin runtime and error boundary. An
 optional output `id` distinguishes several stable replacements from the same source item; its output
@@ -1040,14 +1040,14 @@ client.addSlashCommand({
 });
 ```
 
-Paseo owns the autocomplete row, input clearing, and error toast. It never sends the command text to
+Amble owns the autocomplete row, input clearing, and error toast. It never sends the command text to
 the agent. Built-in client commands win name and alias collisions, plugin commands win
 provider-command collisions, and the first plugin in stable catalog order wins collisions between
 plugins. Plugin slash commands do not run when the composer has attachments.
 
 ## Contribute composer attachments
 
-Register a declarative attachment source backed by a plugin RPC. Paseo owns the attachment menu,
+Register a declarative attachment source backed by a plugin RPC. Amble owns the attachment menu,
 search picker, drafts, selected pill, and submission. The plugin returns complete text snapshots;
 credentials and vendor API calls stay in the daemon handler.
 
@@ -1097,7 +1097,7 @@ subscription cleanup belongs in the plugin's contribution cleanup when it outliv
 
 ## Contribute a theme
 
-`addTheme` takes a small light or dark palette and a display name. Paseo expands it through the
+`addTheme` takes a small light or dark palette and a display name. Amble expands it through the
 same semantic builders as the built-in themes, so plugins do not depend on the complete app token
 contract. Unistyles needs every theme name at `StyleSheet.configure` time, so
 `packages/app/src/styles/theme.ts` reserves one light and one dark plugin slot. The appearance

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { INTERNAL_ACTOR } from "../../features/agent-session/agent-mode-guard/index.js";
 import type {
   AgentSnapshotPayload,

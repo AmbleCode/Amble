@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { fork, type ChildProcess } from "node:child_process";
 import path from "node:path";
 import { stopOwnedChild, stopOwnedListeningProcess } from "./spawn-node";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { OpenCodeV2Session } from "./session.js";
 import { V2_CAPABILITIES } from "./capabilities.js";
 import {
@@ -461,7 +461,7 @@ export class OpenCodeV2AgentClient implements AgentClient {
   }
   /**
    * Resolves what the session receives from its launch. OpenCode's own MCP servers are shared by
-   * a location, so Paseo hosts each session's servers itself, before OpenCode sees the session.
+   * a location, so Amble hosts each session's servers itself, before OpenCode sees the session.
    */
   private async prepareLaunch(
     config: AgentSessionConfig,

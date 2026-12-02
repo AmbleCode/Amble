@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { SettingsRow } from "@/components/settings";
@@ -5,7 +6,7 @@ import { Switch } from "@/components/ui/switch";
 import { useDaemonConfig } from "@/hooks/use-daemon-config";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
 
-/** The host's "give agents Paseo tools" row, bound to the host's config, for composing inside a SettingsCard. */
+/** The host's "give agents Amble tools" row, bound to the host's config, for composing inside a SettingsCard. */
 export function HostPaseoToolsRow({ serverId }: { serverId: string }) {
   const isConnected = useHostRuntimeIsConnected(serverId);
   const { config, patchConfig } = useDaemonConfig(serverId);
@@ -27,7 +28,7 @@ export function HostPaseoToolsRow({ serverId }: { serverId: string }) {
   );
 }
 
-/** The Paseo tools row on its own, for a caller that decides what the switch is bound to. */
+/** The Amble tools row on its own, for a caller that decides what the switch is bound to. */
 export function PaseoToolsRow({
   value,
   onValueChange,

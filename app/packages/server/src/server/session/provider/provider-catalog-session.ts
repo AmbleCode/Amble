@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ProviderSetup } from "../../../features/providers/provider-setup/index.js";
 import type { ProviderSetupState } from "@getpaseo/protocol/provider-setup";
 import type pino from "pino";

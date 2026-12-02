@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
 export type SubscriptionSnapshot<T> = T & { subscriptionId: string };

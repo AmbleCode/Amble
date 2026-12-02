@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "../../app/e2e/support/fixtures";
 import {
   startIsolatedHostDaemon,

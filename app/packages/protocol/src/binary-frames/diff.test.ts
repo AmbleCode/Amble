@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { decodeDiffFrame, encodeDiffFrame } from "./diff.js";
 import { decodeBinaryFrame } from "./demux.js";

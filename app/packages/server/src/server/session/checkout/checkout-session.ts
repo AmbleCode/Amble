@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import { subscribeCheckoutFileStatus } from "../../../features/workspaces/file-git-status/index.js";
 import type { SessionDelivery } from "../owned-subscriptions/index.js";

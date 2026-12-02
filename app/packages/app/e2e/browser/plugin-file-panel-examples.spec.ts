@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -234,7 +235,7 @@ test("directory examples mount the PDF frame and write Markdown through the file
     await rememberMarkdownViewAcrossReload(page, "Preview");
     await rememberMarkdownViewAcrossReload(page, "Source");
 
-    // "Open with…" switches to Paseo's Markdown panel; its Source view is the editor, with the
+    // "Open with…" switches to Amble's Markdown panel; its Source view is the editor, with the
     // cursor and vim mode in the panel's toolbar.
     await openWithFromTabMenu(page, "notes.md", "Markdown — Paseo");
     await expect(page.getByRole("heading", { name: "Edited by Rich Markdown" })).toBeVisible();

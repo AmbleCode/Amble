@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import os from "node:os";
 import path from "node:path";
 import { execSync } from "node:child_process";

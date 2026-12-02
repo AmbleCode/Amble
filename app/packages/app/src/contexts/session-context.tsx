@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { observeCommittedVoiceCaptions } from "@/voice/committed-captions";
 import { PendingInputDraftLifetime } from "@/features/navigation/pending-input";
 import { useRef, ReactNode, useCallback, useEffect } from "react";

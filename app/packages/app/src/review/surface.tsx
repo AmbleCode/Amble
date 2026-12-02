@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble, 2026-10-16: compose Apache-2.0 Paseito review suggestions.
 import React, {
   useCallback,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import path from "node:path";
 import {
@@ -294,7 +295,7 @@ test("received messages show their sender and open that agent", async ({ page })
   }
 });
 
-/** Calls a Paseo MCP tool as `callerAgentId`, the way that agent's provider would. */
+/** Calls an Amble MCP tool as `callerAgentId`, the way that agent's provider would. */
 async function callPaseoToolAs(
   callerAgentId: string,
   name: string,

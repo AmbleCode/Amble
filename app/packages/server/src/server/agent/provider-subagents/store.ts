@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentProvider, AgentTimelineItem } from "../agent-sdk-types.js";
 import type { ProviderSubagentReportedModelPayload } from "@getpaseo/protocol/messages";
 import { limitAgentTimelineItemContent } from "../agent-timeline-content.js";

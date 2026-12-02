@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
 import React, { act, createRef } from "react";
 import { createRoot, type Root } from "react-dom/client";

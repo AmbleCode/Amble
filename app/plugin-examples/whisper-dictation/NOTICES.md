@@ -1,7 +1,7 @@
 # Optional external runtime and model provenance
 
 The plugin implementation is Amble code, licensed under the Apache License 2.0
-(see [LICENSE](LICENSE)), Copyright 2026 The Amble Authors.
+(see [LICENSE](LICENSE)), Copyright 2026 Amble Contributors.
 
 The unchanged foundation Apache-2.0 notice is retained in
 [licenses/Paseo-APACHE-2.0.txt](licenses/Paseo-APACHE-2.0.txt), including its

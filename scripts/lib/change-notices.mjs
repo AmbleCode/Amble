@@ -2,7 +2,7 @@
 // records the repository keeps (app/MODIFICATIONS.md and app/UNMODIFIED-FILES.sha256).
 import { createHash } from "node:crypto";
 
-export const NOTICE_TEXT = "Modified by The Amble Authors. See app/MODIFICATIONS.md.";
+export const NOTICE_TEXT = "Modified by Amble Contributors. See app/MODIFICATIONS.md.";
 export const MODIFICATIONS = "app/MODIFICATIONS.md";
 export const UNMODIFIED = "app/UNMODIFIED-FILES.sha256";
 
@@ -60,7 +60,7 @@ export function contentHash(buf) {
 const HEADER = `# Modified files
 
 Parts of \`app/\` come from software licensed under the Apache License 2.0 (see \`app/LICENSE\`).
-The files below were changed by The Amble Authors. Files that can carry a comment also say so at
+The files below were changed by Amble Contributors. Files that can carry a comment also say so at
 the top. Some files of the original software are not included here.
 
 Paths are relative to \`app/\`. Keep this list current with

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeEach, afterEach, describe, expect, test } from "vitest";
 import { mkdtempSync, writeFileSync, rmSync, existsSync, realpathSync } from "fs";
 import { tmpdir } from "os";

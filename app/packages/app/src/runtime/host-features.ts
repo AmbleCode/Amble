@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { useShallow } from "zustand/shallow";
 import type { DaemonServerInfo } from "@/stores/session-store";

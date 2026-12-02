@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import type { AttachmentMetadata, ComposerAttachment } from "@/attachments/types";
 

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: distinguish runtime compatibility from the product version.
 import type { PluginRequirements } from "./messages.js";
 import parse from "semver/functions/parse.js";

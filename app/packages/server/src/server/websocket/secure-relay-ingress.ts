@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /// <reference lib="dom" />
 /**
  * Endpoint security boundary for relay-carried daemon sessions.

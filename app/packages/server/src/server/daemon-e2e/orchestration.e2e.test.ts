@@ -1,8 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, test, expect } from "vitest";
 
 describe("daemon E2E", () => {
   describe("multi-agent orchestration", () => {
-    // TODO: Re-implement orchestration tests with new Paseo MCP
+    // TODO: Re-implement orchestration tests with new Amble MCP
     // The old agent-control MCP has been removed
     test("placeholder for future orchestration tests", async () => {
       expect(true).toBe(true);

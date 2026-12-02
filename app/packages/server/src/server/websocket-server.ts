@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createCrossHostToolAccess } from "../features/cross-host/cross-host-tools/index.js";
 import {
   freezeGitToolsQualification,

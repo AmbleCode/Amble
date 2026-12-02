@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { i18n } from "@/i18n/i18next";
 import { fr } from "@/features/navigation/i18n-overlay/locales/fr";
 import { describe, expect, it } from "vitest";

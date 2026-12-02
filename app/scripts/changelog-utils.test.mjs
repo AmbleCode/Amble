@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";

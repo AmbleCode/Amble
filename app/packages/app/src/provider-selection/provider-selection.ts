@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
 import type {

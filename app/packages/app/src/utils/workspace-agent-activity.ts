@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Agent, WorkspaceDescriptor } from "@/stores/session-store";
 import { isTopLevelActivityAgent, topLevelAgentActivityBucket } from "./top-level-agent-activity";
 import type { StreamItem } from "@/types/stream";

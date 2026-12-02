@@ -1,7 +1,7 @@
 # Source and license scope
 
 The Amble code in this package is licensed under the Apache License 2.0 (see `LICENSE`),
-Copyright 2026 The Amble Authors.
+Copyright 2026 Amble Contributors.
 
 LICENSE-PASEO.txt carries the full Apache-2.0 licence of the software the host is derived
 from, with its copyright line, Copyright (c) 2025-present Mohamed Boudra, and its

@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useMemo } from "react";
 import { StyleSheet } from "react-native-unistyles";
 import { WebView } from "react-native-webview";
 import { withPreviewCsp } from "./html-preview-csp";
 import { useHtmlPreviewNavigationGuard } from "./html-preview-navigation";
 
-// A preview is a viewer, not a browser. Only the document Paseo hands the WebView
+// A preview is a viewer, not a browser. Only the document Amble hands the WebView
 // loads; navigations the page attempts afterwards are refused, so a link, a
 // `location.href` assignment, or a meta refresh cannot pull a remote page into the
 // pane or leak the file through a URL. Storage and cache stay off so a page leaves

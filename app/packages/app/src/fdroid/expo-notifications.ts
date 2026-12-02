@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const DENIED_NOTIFICATION_PERMISSION = {
   canAskAgain: false,
   expires: "never",

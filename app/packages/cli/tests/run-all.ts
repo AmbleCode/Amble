@@ -1,7 +1,8 @@
 #!/usr/bin/env npx zx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
- * Test runner for Paseo CLI E2E tests
+ * Test runner for Amble CLI E2E tests
  *
  * Runs all test phases as separate subprocesses with a bounded worker pool
  * so independent tests run concurrently. Each test file already isolates

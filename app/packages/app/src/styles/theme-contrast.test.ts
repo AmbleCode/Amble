@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { PluginThemeContribution } from "@getpaseo/plugin";
 import { buildPluginTheme } from "@/plugins/themes";
@@ -80,7 +81,7 @@ const themes: Array<{ name: string; theme: Theme }> = [
   })),
 ];
 
-// Contrast floors. A state is a fixed step from the surface it sits on; the built-in Paseo dark
+// Contrast floors. A state is a fixed step from the surface it sits on; the built-in Amble dark
 // and Light themes sit at about 1.11/1.25 and 1.15/1.35.
 const HOVER_STEP = 1.08;
 const SELECTED_STEP = 1.2;

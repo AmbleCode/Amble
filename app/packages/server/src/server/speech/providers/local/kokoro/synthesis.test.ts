@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Sherpa TTS lifecycle tests now exercise Kokoro.
 import { describe, expect, it } from "vitest";
 import { KokoroTTS, type KokoroConfig } from "./adapter.js";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import http, { createServer as createHTTPServer } from "node:http";
 import net from "node:net";
 import { connectToLocalService, requestLocalService } from "./local-service-connection.js";
@@ -387,7 +387,7 @@ function buildForwardedHeaders({
   //
   // LIMITATION: none of this is authenticated, and the port in Host is not an
   // observation of the connection — it is whatever the client wrote, since
-  // route lookup normalizes the port away before matching. Paseo also does not
+  // route lookup normalizes the port away before matching. Amble also does not
   // check whether an inbound x-forwarded-port arrived from a configured trusted
   // proxy. Services must treat the forwarded authority as client-influenced
   // input, not as a trusted origin. This predates the header handling here:

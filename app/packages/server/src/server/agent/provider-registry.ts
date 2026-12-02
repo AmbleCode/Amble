@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "node:path";
 import { prepareAgyInstructions } from "../../features/providers/provider-instruction-delivery/index.js";
 import { DerivedAgentClient } from "./providers/derived-plugin-agent.js";

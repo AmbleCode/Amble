@@ -253,7 +253,7 @@ contains no third-party icon, font or image.
 ## Terms
 
 The original code in this package is licensed under the Apache License 2.0; see
-`LICENSE` (Copyright 2026 The Amble Authors). The MIT notice for adapted
+`LICENSE` (Copyright 2026 Amble Contributors). The MIT notice for adapted
 Open CoDesign material is in `LICENSE-open-codesign`; it applies to those
 adapted portions and to the bundled scaffolds. The MIT notices for material that
 OpenDesign bundles from other projects are in `LICENSE-open-design-sources`.

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { renderErrorAsync, toCommandError, defaultOutputOptions } from "./output/render-async.js";
 import { createCliForArgv, KNOWN_CLI_COMMANDS } from "./cli.js";
 import { CLI_NAME } from "./product.js";

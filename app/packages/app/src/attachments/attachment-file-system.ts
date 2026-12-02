@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Directory, File } from "expo-file-system";
 import * as FileSystem from "expo-file-system/legacy";
 

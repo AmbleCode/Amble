@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export { DEFAULT_SCHEDULE_GUARD_CONFIG, MINUTE_MS, ScheduleGuardError } from "./contracts.js";
 export type { ScheduleGuardConfig, ScheduleGuardErrorCode } from "./contracts.js";
 export { resolveScheduleGuardConfig } from "./config.js";

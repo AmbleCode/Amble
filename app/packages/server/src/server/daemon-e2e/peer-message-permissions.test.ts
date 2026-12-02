@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import path from "node:path";
 import type { FormInfo } from "@opencode/client";
@@ -39,7 +40,7 @@ async function createQuestionHarness() {
     runtime.prompts.push(input.text);
     if (runtime.prompts.length === 1) runtime.startExecution();
   };
-  // The daemon always runs the bridge, which gives OpenCode agents their Paseo tools.
+  // The daemon always runs the bridge, which gives OpenCode agents their Amble tools.
   const bridge = new OpenCodeBridge({
     paseoHome: path.join(root, "bridge"),
     logger: createTestLogger(),

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export interface NotificationTap {
   id: string;
   data: Record<string, unknown> | undefined;

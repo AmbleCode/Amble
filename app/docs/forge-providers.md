@@ -1,6 +1,7 @@
-# Adding a Git Forge to Paseo
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+# Adding a Git Forge to Amble
 
-Paseo's forge layer is a registry/manifest system. A forge is a runtime concern:
+Amble's forge layer is a registry/manifest system. A forge is a runtime concern:
 shared protocol messages carry neutral/open facts, the server adapter owns
 behavior, and the app owns bundled presentation/runtime interpretation.
 
@@ -110,7 +111,7 @@ Keep checkout HEAD in adapter cache and poll identities so checkout changes
 refresh the facts used by archive eligibility.
 
 Cloud hosts in the manifest are a bounded public-host list, not a self-host
-allowlist. Self-hosted detection is a trust gate: Paseo only talks to a forge
+allowlist. Self-hosted detection is a trust gate: Amble only talks to a forge
 host that is either a known cloud host or one the CLI is already authenticated
 to. Adapter probes must not make anonymous HTTP requests to remote-derived
 hosts, and adapters must not route credentials to an unauthenticated host.

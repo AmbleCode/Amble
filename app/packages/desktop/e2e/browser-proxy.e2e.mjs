@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import { spawn } from "node:child_process";
 import fs from "node:fs";
@@ -451,7 +452,7 @@ async function bridgeLegacyDaemonConnection({
 
 /**
  * Connects to the local relay as `serverId` using Noise NK E2EE, forwarding to a
- * real local Paseo daemon while stripping `features.networkTunnel` from `server_info`
+ * real local Amble daemon while stripping `features.networkTunnel` from `server_info`
  * to simulate an older daemon that lacks network tunnel support.
  */
 async function startLegacyDaemonRelayAdapter({ relayPort, serverId, upstreamDaemonPort }) {

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
 export const OmpThinkingLevelSchema = z.enum([
@@ -88,7 +88,7 @@ const OmpBashExecutionMessageSchema = z
     timestamp: z.number(),
   })
   .passthrough();
-// Roles Paseo does not render. They are listed so that a frame carrying one, such as
+// Roles Amble does not render. They are listed so that a frame carrying one, such as
 // agent_end, still parses; every role in OMP's RPC AgentMessage must appear in the union.
 const OmpPythonExecutionMessageSchema = z
   .object({ role: z.literal("pythonExecution") })

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { shouldOpenWorkspaceFileInIde, useVscodiumIdeInstalled } from "@/features/plugin-inventory/extensions";

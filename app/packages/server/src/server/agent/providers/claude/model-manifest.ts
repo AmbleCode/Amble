@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentModelDefinition, AgentSelectOption } from "../../agent-sdk-types.js";
 
 type ClaudeEffortLevel = "low" | "medium" | "high" | "xhigh" | "max";

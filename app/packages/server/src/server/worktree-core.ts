@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   PluginWorktreeCreateInput,
   PluginWorktreeCreateRequest,
@@ -271,7 +272,7 @@ function creationIntentFromRequest(
   original: WorktreeCreationIntent,
 ): WorktreeCreationIntent {
   if (request.kind === "branch-off") {
-    // Plugins see the base; where a branch off a fork's change request starts stays Paseo's.
+    // Plugins see the base; where a branch off a fork's change request starts stays Amble's.
     const startPoint = original.kind === "branch-off" ? original.startPoint : undefined;
     return {
       kind: request.kind,

@@ -11,7 +11,7 @@ const SKIP_DIRS = new Set(["node_modules", "dist", ".artifacts", "fixtures"]);
 // text shown to people, not a network default.
 const ATTRIBUTION_ONLY = new Set(["legal-text.generated.ts"]);
 const FORBIDDEN = /\b(?:app|plugins|hub|relay|api)\.paseo\.sh\b/u;
-// Owner decision 2026-11-30: Amble keeps Paseo's plugin registry as the default until it has its
+// Owner decision 2026-11-30: Amble keeps the third-party plugin registry as the default until it has its
 // own plugin suite. Exactly this one declaration is allowed; any other mention still fails.
 const ALLOWED_LINES = new Map([
   [

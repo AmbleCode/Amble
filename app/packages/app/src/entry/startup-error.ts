@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Keep the on-device diagnostic useful without displaying paths, URLs or long tokens.
 export function formatStartupError(error: unknown): string {
   let name = "Error";

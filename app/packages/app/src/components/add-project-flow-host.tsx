@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { AddProjectFlow } from "@/add-project-flow";
 import { useImportSession } from "@/hooks/use-import-session";
 import { useAddProjectFlowStore } from "@/stores/add-project-flow-store";

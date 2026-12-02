@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted from messages.ts for shared canonical immutable Git diffs, 2026-10-08.
 import { z } from "zod";
 

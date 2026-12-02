@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import Ajv from "ajv";
 
 export const STRUCTURED_OUTPUT_TOOL = "amble_structured_output";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ComposerOptionControls } from "@/agent-controls/option-controls";
 import { openDraftChatHistory } from "@/features/conversations/chat-history-source";
 import { chatOwnOrder } from "@/features/connections/direct-provider-connections/computer-order/index";

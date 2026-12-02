@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: load generated SDK outputs natively in Playwright.
 import { defineConfig, devices } from "@playwright/test";
 import { resolve } from "node:path";

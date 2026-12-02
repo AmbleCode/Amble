@@ -1,6 +1,7 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Modal UI example
 
-Install on a Paseo host with npm source installation support and npm available:
+Install on an Amble host with npm source installation support and npm available:
 
 ```sh
 paseo plugin install npm:@getpaseo/plugin-example-modal-ui@0.1.1
@@ -14,7 +15,7 @@ installed version. With reviewed-update support, run `paseo plugin update modal-
 to check for a newer version, then `paseo plugin update modal-ui-example` to review and approve it.
 An explicit install version selects the initial content; later updates still check the latest release.
 
-The package ships the existing TypeScript entry and client sources. Paseo compiles them through
+The package ships the existing TypeScript entry and client sources. Amble compiles them through
 its directory plugin loader; no package build or preparation command is required. React,
 React Native, and `@getpaseo/plugin` are peer contracts supplied by the host. npm is needed for
 installation, not loading or reloading. You can also install this directory while developing.

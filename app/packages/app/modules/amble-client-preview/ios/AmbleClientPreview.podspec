@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary        = 'Lyre client preview and local host discovery'
   s.description    = 'Provides the existing Lyre client preview bridge and bounded DNS-SD discovery.'
   s.license        = 'Apache-2.0'
-  s.author         = 'The Amble Authors'
+  s.author         = 'Amble Contributors'
   s.homepage       = 'https://www.amblecode.com'
   # Match the Expo application's minimum so autolinking retains host discovery.
   s.platforms      = { :ios => '15.1', :tvos => '16.4' }

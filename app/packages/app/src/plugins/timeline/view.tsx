@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PluginTimelineItemProps } from "@lyre/plugin/client";
 import type { PluginTheme } from "@lyre/plugin";
 import React, { type ComponentType, useMemo } from "react";

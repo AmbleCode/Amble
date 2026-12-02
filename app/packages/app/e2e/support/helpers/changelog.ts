@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, type Locator, type Page } from "@playwright/test";
 
 const CHANGELOG_SOURCE_URL =

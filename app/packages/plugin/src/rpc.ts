@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: optional native agent discovery metadata; preserve private RPC defaults.
 import type { ZodType, input as ZodInput, output as ZodOutput } from "zod";
 

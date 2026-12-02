@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chatDrainBudgetMs } from "../features/conversations/chat-drain/index.js";
 import { appendFileSync, mkdirSync } from "node:fs";
 import path from "node:path";

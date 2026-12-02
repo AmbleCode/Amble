@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Service } from "@opencode/client/service";
 import { homedir, networkInterfaces } from "node:os";
 import path from "node:path";
@@ -17,7 +18,7 @@ const CONNECTION_ENV = new Set([
 // A discovered service is found through these, and its configuration directory is checked.
 const DISCOVERY_ENV = new Set(["XDG_CONFIG_HOME", "XDG_STATE_HOME", "OPENCODE_CONFIG_DIR"]);
 
-/** Provider env keys that only apply to an OpenCode process Paseo starts itself. */
+/** Provider env keys that only apply to an OpenCode process Amble starts itself. */
 export function processEnvironmentOverrides(
   env: Record<string, string | undefined> | undefined,
   kind: "explicit" | "discovered" = "explicit",

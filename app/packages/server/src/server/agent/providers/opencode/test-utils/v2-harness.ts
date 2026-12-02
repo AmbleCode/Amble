@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   OpenCodeEvent,
   SessionInfo,
@@ -172,7 +172,7 @@ export class V2Harness {
     provider: { list: unexpected },
     command: { list: unexpected },
     skill: { list: unexpected },
-    // Paseo hosts session MCP servers itself; OpenCode's location-wide MCP is never used.
+    // Amble hosts session MCP servers itself; OpenCode's location-wide MCP is never used.
     mcp: { add: unexpected, list: unexpected },
     message: {
       list: async (input) => {

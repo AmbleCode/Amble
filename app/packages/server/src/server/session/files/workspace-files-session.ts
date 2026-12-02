@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type pino from "pino";
 import { basename, join, relative, resolve, sep } from "node:path";
 import type { FileCheckpointRequest } from "@getpaseo/protocol/file-checkpoints";

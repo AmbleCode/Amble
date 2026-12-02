@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: fit the existing logo's painted bounds to the shared icon slot.
 import Svg, { Path } from "react-native-svg";
 

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // The package ships untranspiled Flow, which the unit project cannot parse. The sheet is a native
 // presentation; tests that reach a menu do so through the popover, so rendering nothing is enough
 // to keep the module graph importable.

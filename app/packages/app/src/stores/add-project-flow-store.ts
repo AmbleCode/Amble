@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { create } from "zustand";
 import type { AddProjectIntent } from "@/features/navigation/add-project-entries/intent/index";
 

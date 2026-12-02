@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { PluginTranslationRuntime } from "@getpaseo/plugin/client/host";
 import { i18n } from "@/i18n/i18next";
 import type { AudioEngine } from "@/audio";
@@ -33,7 +33,7 @@ export class PluginRegistry {
   private readonly disposed = new WeakSet<InstalledPlugin>();
   private readonly evaluationErrors = new Map<string, string>();
   private readonly catalogStatuses = new Map<string, PluginCatalogStatus>();
-  /** The client each host's installations were bound to; their Paseo API and RPCs call it. */
+  /** The client each host's installations were bound to; their Amble API and RPCs call it. */
   private readonly clientByHost = new Map<string, DaemonClient>();
 
   private readonly evaluationFailures: PluginEvaluationFailures;

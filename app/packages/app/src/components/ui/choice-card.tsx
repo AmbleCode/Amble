@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted from the Orchestrate mode picker.
 import { useMemo, type ComponentType, type KeyboardEvent } from "react";
 import { Pressable, Text, View } from "react-native";

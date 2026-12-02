@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Parser } from "htmlparser2";
 import { escapeMarkdownImageAlt } from "./image-alt";
 

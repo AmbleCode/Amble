@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Forge-neutral presentation layer for the git-hosting UI, derived from the
  * shared forge manifest.
@@ -77,7 +78,7 @@ export interface ForgePresentation {
   numberPrefix: string;
   /** Prefix the forge puts before an issue number ("#" on every forge so far). */
   issueNumberPrefix: string;
-  /** Auth CLI binary for the install hint, or null for a forge with no Paseo-driven sign-in. */
+  /** Auth CLI binary for the install hint, or null for a forge with no Amble-driven sign-in. */
   signInCli: string | null;
   /**
    * i18next context selecting the change-request vocabulary family for any key

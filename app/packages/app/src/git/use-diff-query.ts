@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { shareCheckoutDiff } from "./diff-sharing";
 import { useSessionStore } from "@/stores/session-store";
 import { useMemo } from "react";

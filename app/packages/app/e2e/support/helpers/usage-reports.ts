@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: the fixture also scripts provider summaries, provider snapshots, usage resets and agent-scoped reports.
 import type { UsageResetAvailability, UsageResetOutcome } from "@getpaseo/protocol/usage-resets";
 import type { Page } from "@playwright/test";

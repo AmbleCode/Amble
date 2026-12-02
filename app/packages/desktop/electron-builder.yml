@@ -1,4 +1,4 @@
-# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 npmRebuild: false
 # Amble identity. appId and the per-platform executableName are the install identity; productName
 # is display only (installer title, shortcuts, Add/Remove Programs, macOS bundle and helper names,
@@ -273,7 +273,7 @@ linux:
   category: Development
   icon: assets
   artifactName: "Amble-${version}-${arch}.${ext}"
-  maintainer: "The Amble Authors <support@lyrestudio.net>"
+  maintainer: "Amble Contributors <support@lyrestudio.net>"
   vendor: "Amble"
   extraResources:
     - from: toolchain/native-portal/runtime

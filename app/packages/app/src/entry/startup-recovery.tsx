@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { useEffect } from "react";
 import { Text, View } from "react-native";
 import { registerRootComponent } from "expo";

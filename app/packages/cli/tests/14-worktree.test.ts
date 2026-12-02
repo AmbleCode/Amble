@@ -1,9 +1,10 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Phase 14: Worktree Command Tests
  *
- * Tests the worktree commands for managing Paseo-managed git worktrees.
+ * Tests the worktree commands for managing Amble-managed git worktrees.
  * Since daemon may not be running, we test both:
  * - Help and argument parsing
  * - Graceful error handling when daemon not running

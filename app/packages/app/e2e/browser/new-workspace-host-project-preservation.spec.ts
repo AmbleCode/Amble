@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test as base } from "../support/fixtures";
 import { openProjectDirectoryWithHosts } from "../support/helpers/project-grouping";
 import { projectEquivalenceViewKey } from "../support/helpers/project-view-key";

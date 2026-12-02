@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentPermissionAction } from "./agent-types.js";
 const NOTIFICATION_PREVIEW_LIMIT = 220;
 

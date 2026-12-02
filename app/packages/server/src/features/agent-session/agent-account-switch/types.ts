@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { LimitInfo, SwitchMode } from "../../routing/amble-routing/index.js";
 import { AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 import type {

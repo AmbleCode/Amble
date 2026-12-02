@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useLayoutEffect, useRef } from "react";
 import { overlays, type OverlayEntry, type KeyboardInputEvent } from "./overlays";
 import type { OverlayRegistration } from "./overlay-contract";

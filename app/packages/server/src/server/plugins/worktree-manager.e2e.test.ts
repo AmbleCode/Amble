@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { chmod, mkdir, mkdtemp, readFile, realpath, rm, stat, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -222,7 +223,7 @@ export default function contribute(server) {
     ).toBeUndefined();
 
     // Checking out a branch already checked out in the main repo causes wt to return
-    // action="existing", so the example declines and Paseo falls back to Git.
+    // action="existing", so the example declines and Amble falls back to Git.
     const checkedOutMain = await client.createWorkspace({
       source: { kind: "worktree", cwd: repository, action: "checkout", refName: "main" },
     });
@@ -267,7 +268,7 @@ export default function contribute(server) {
     expect(git(retriedAfterPath, ["branch", "--show-current"])).toBe("team/fail-after");
     expect(await readFile(path.join(retriedAfterPath, ".wt-hook-ran"), "utf8")).toBe("pre-start");
 
-    // Archive delegates removal to `wt remove` (run from repoRoot) AFTER Paseo writes refs/paseo/kept-commits/*.
+    // Archive delegates removal to `wt remove` (run from repoRoot) AFTER Amble writes refs/paseo/kept-commits/*.
     const archived = await client.archiveWorkspace(workspaceId);
     expect(archived.error).toBeNull();
     await expect(stat(worktreePath)).rejects.toMatchObject({ code: "ENOENT" });
@@ -435,7 +436,7 @@ export default function contribute(server) {
     await client.patchDaemonConfig({ pluginsEnabled: true });
     expect((await client.installDirectoryPlugin(pluginDir)).status).toBe("running");
 
-    // 1. Declining falls back cleanly to Paseo's built-in git worktree creation.
+    // 1. Declining falls back cleanly to Amble's built-in git worktree creation.
     const declined = await client.createWorkspace({
       source: { kind: "worktree", cwd: repository, branchName: "decline-me" },
     });
@@ -503,7 +504,7 @@ test("worktree manager rejects pre-existing worktrees, detached HEAD, wrong repo
   const repository = await createRepo(path.join(root, "repo"));
   const otherRepo = await createRepo(path.join(root, "other-repo"));
 
-  // Pre-existing manual worktree the user created outside Paseo.
+  // Pre-existing manual worktree the user created outside Amble.
   const existingManual = path.join(root, "manual-existing");
   git(repository, ["worktree", "add", "-b", "manual-branch", existingManual, "main"]);
 
@@ -597,7 +598,7 @@ export default function contribute(server) {
       expect(created.error).toContain(expectedError);
     }
 
-    // The pre-existing manual worktree must stay untouched and un-owned by Paseo.
+    // The pre-existing manual worktree must stay untouched and un-owned by Amble.
     expect(await readPaseoWorktreeMetadata(existingManual)).toBeNull();
     expect((await stat(existingManual)).isDirectory()).toBe(true);
     // The newly created detached worktree failed adoption and must be rolled back cleanly.
@@ -1513,7 +1514,7 @@ export default function contribute(server) {
     await client.patchDaemonConfig({ pluginsEnabled: true });
     expect((await client.installDirectoryPlugin(pluginDir)).status).toBe("running");
 
-    // 1. Archive of outer worktree must preserve a live nested Git worktree that Paseo does not track.
+    // 1. Archive of outer worktree must preserve a live nested Git worktree that Amble does not track.
     const created = await client.createWorkspace({
       source: { kind: "worktree", cwd: repository, branchName: "outer-archive" },
     });

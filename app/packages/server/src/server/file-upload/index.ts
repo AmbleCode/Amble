@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { appendFile, mkdir, open, realpath, rm, writeFile } from "node:fs/promises";

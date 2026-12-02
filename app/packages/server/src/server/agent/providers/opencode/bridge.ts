@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: use Amble in product-facing text; retain compatibility identifiers; bound bridge diagnostics.
 import { createHash, randomBytes } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -69,7 +69,7 @@ export interface OpenCodeBridgeMcpTool {
   inputSchema: McpClientTool["inputSchema"];
 }
 
-/** MCP servers Paseo hosts for one session; the v2 plugin exposes them to that session only. */
+/** MCP servers Amble hosts for one session; the v2 plugin exposes them to that session only. */
 export interface OpenCodeBridgeMcp {
   readonly tools: readonly OpenCodeBridgeMcpTool[];
   /** Server instructions for the model, which the plugin adds to each request of the session. */

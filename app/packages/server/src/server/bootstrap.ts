@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";

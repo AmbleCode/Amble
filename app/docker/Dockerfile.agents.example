@@ -1,11 +1,13 @@
-# Example child image that adds agent CLIs to the official Paseo image.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
+# Example child image that adds agent CLIs to the Amble daemon image you built
+# (docker build -f docker/base/Dockerfile -t amble-daemon:local . from app/).
 #
 # Build:
 #   docker build -f docker/Dockerfile.agents.example -t paseo-with-agents .
 #
 # Then set `image: paseo-with-agents` in docker/docker-compose.example.yml.
 
-FROM ghcr.io/getpaseo/paseo:latest
+FROM amble-daemon:local
 
 USER root
 RUN npm install -g \

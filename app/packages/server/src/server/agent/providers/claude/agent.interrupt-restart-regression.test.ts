@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, expect, test, vi } from "vitest";
 
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
@@ -305,7 +305,7 @@ async function waitFor(
 }
 
 /**
- * Paseo interrupts Claude only while a main-session turn is in flight, which it learns from the
+ * Amble interrupts Claude only while a main-session turn is in flight, which it learns from the
  * init. The pump asks for its next frame only after routing the last one, so a second next() call
  * proves the init was read.
  */

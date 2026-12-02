@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { closeSync, fstatSync, openSync, readFileSync, readSync } from "node:fs";
 
 const TAIL_CHUNK_BYTES = 64 * 1024;

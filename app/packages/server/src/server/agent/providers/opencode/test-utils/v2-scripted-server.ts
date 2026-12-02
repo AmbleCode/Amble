@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawn, type ChildProcess } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { createServer, type IncomingMessage, type Server } from "node:http";
@@ -33,7 +34,7 @@ export function scriptedCall(tool: string, input: Record<string, unknown> = {}):
 }
 
 interface StartOptions {
-  /** Installs Paseo's plugin before the service starts, as a user does for an explicit server. */
+  /** Installs Amble's plugin before the service starts, as a user does for an explicit server. */
   beforeStart?: (paths: { configDirectory: string }) => Promise<void>;
   /** The user's own OpenCode MCP servers, in OpenCode's `mcp.servers` configuration shape. */
   mcpServers?: Record<string, unknown>;
@@ -135,7 +136,7 @@ export class ScriptedOpenCodeService {
     }
   }
 
-  /** Provider environment that lets Paseo discover this service, as with the user's own. */
+  /** Provider environment that lets Amble discover this service, as with the user's own. */
   get discoveryEnvironment(): Record<string, string> {
     return {
       XDG_STATE_HOME: path.join(this.root, "state"),
@@ -145,7 +146,7 @@ export class ScriptedOpenCodeService {
   }
 
   /**
-   * Provider environment for a server Paseo starts itself with this service's model. It keeps the
+   * Provider environment for a server Amble starts itself with this service's model. It keeps the
    * service's state directory, so the service's registration is present but must not be used.
    */
   get ownedEnvironment(): Record<string, string> {

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // A small, syntax-rich TypeScript change rendered side-by-side in the appearance
 // preview. BEFORE and AFTER are aligned 1:1; only the indices in
 // CHANGED_LINE_INDICES differ, so the diff tints land on matching rows.

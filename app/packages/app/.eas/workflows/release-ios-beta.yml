@@ -1,4 +1,4 @@
-# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 name: Release iOS Beta
 
 # Disarmed by Amble: tag pushes must never trigger TestFlight distribution.

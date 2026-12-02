@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactElement } from "react";
 
 /** A `provider`/`model` pair, the shape the host's `get_orchestration` returns. */

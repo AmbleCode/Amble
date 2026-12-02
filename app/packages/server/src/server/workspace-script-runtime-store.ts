@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WorkspaceScriptExecutionHistory } from "../features/diagnostics/workspace-script-diagnostics/index.js";
 import type { TerminalSession } from "../terminal/terminal.js";
 import type { WorkspaceServiceHintStore } from "./workspace-service-hints.js";

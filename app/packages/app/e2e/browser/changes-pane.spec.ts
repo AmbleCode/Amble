@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { mkdir, readFile, unlink, writeFile } from "node:fs/promises";
@@ -2290,7 +2291,7 @@ function commitSubjects(repoPath: string, revision: string): string[] {
   return log.trim().split("\n");
 }
 
-// Paseo fetches only origin in the background, so the checkout learns about another remote's
+// Amble fetches only origin in the background, so the checkout learns about another remote's
 // commits when the user fetches it.
 function fetchRemote(workspace: RemoteWorkspace, remoteName: string): void {
   execFileSync("git", ["fetch", "--quiet", remoteName], { cwd: workspace.repoPath });

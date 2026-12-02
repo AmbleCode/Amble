@@ -8,7 +8,7 @@ Copyright (c) 2025-present Mohamed Boudra.
 
 The MLflow adapter, workspace connection service and research workflow were
 written for Amble and are licensed under the Apache License 2.0 (see `LICENSE`),
-Copyright 2026 The Amble Authors.
+Copyright 2026 Amble Contributors.
 
 MLflow remains an independently managed service. This directory includes no
 MLflow source code, Python distribution, frontend bundle, fonts, images, datasets

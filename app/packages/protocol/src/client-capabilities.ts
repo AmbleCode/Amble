@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export const CLIENT_CAPS = {
   // Source-rule policy is optional and projected away until a peer opts in.
   songSourceRules: "song_source_rules_v1",
@@ -34,7 +34,7 @@ export const CLIENT_CAPS = {
   helloRejection: "hello_rejection",
   // COMPAT(ownedSubscriptions): added in v0.8.0, remove legacy ownership after 2027-03-09.
   ownedSubscriptions: "owned_subscriptions",
-  // Clients outside the Paseo app version series can explicitly accept provider IDs.
+  // Clients outside the Amble app version series can explicitly accept provider IDs.
   // COMPAT(explicitEventSubscriptions): added in v0.8.0, remove legacy broadcasts after 2027-03-08.
   explicitEventSubscriptions: "explicit_event_subscriptions",
   allProviders: "all_providers",

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { WorkspaceTabTarget } from "@/workspace-tabs/model";
 import { workspaceFileResourceKey } from "@/workspace/file-open";
 import { chatHistorySnapshotIdentity } from "@/workspace-tabs/chat-history-identity";

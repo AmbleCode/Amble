@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { lstatSync } from "node:fs";
 import { readFile, writeFile } from "node:fs/promises";
 import { delimiter, join } from "node:path";
@@ -205,7 +206,7 @@ export async function createWithWorktrunk(
 ): Promise<{ type: "created"; path: string } | undefined> {
   const args = buildCreateArgs(request);
   if (!args) return undefined;
-  // With a local branch collision, decline so Paseo's Git checkout allocates a unique branch
+  // With a local branch collision, decline so Amble's Git checkout allocates a unique branch
   // name without disturbing the existing local branch.
   const createsLocalBranch =
     request.kind === "branch-off" ||
@@ -225,7 +226,7 @@ export async function createWithWorktrunk(
   }
   const output = parseSwitchOutput(stdout);
   // If Worktrunk switched to an already-existing checkout instead of creating one,
-  // decline so Paseo falls back to Git (which creates a unique branch).
+  // decline so Amble falls back to Git (which creates a unique branch).
   if (output.action !== undefined && output.action !== "created") {
     return undefined;
   }
@@ -269,7 +270,7 @@ export async function restoreWithWorktrunk(
   signal: AbortSignal,
 ): Promise<{ type: "restored"; path: string } | undefined> {
   if (request.target.type === "commit") {
-    // Detached-commit restores fall back to Paseo's built-in Git restore.
+    // Detached-commit restores fall back to Amble's built-in Git restore.
     return undefined;
   }
   const common = [

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useStore } from "zustand";
 import { providerSnapshotIcons, type ProviderIconMetadata } from "@/data/provider-icons";
 import { Bot } from "lucide-react-native";

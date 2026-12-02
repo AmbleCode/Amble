@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
 import {

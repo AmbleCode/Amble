@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name           = 'PaseoScroll'
   s.version        = '0.1.0'
-  s.summary        = 'Scroll view corrections for Paseo'
-  s.description    = 'Scroll view corrections for Paseo'
+  s.summary        = 'Scroll view corrections for Amble'
+  s.description    = 'Scroll view corrections for Amble'
   s.license        = 'Apache-2.0'
   s.author         = 'Paseo'
   s.homepage       = 'https://paseo.sh'

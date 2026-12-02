@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { registerFileDownloadIpc } from "./features/file-previews/file-downloads/index.js";
 import { startDirectoryDiagnostics } from "./features/directory-diagnostics.js";
 import { registerFileMediaIpc } from "./features/file-previews/file-media/index.js";

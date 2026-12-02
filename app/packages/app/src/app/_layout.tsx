@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useHardwareKeyboardPresent } from "@/keyboard";
 import { isHostLinkCancelled } from "@/runtime/host-confirmation";
 import { startConnectionRecovery } from "@/features/host-presence/connection-recovery";

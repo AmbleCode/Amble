@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import type { Logger } from "pino";
 import type { Query, SDKMessage } from "@anthropic-ai/claude-agent-sdk";
@@ -1571,7 +1571,7 @@ function createInterruptibleQueryMock(): InterruptibleQueryMock {
   });
 }
 
-/** The uuid Paseo stamped on the first message it pushed into the SDK input. */
+/** The uuid Amble stamped on the first message it pushed into the SDK input. */
 async function readFirstPromptUuid(): Promise<string | null> {
   const input = sdkQueryFactory.mock.calls[0]?.[0] as { prompt: AsyncIterable<unknown> };
   return await createPromptUuidReader(input.prompt)();
@@ -1618,7 +1618,7 @@ test("an interrupt after Claude took the message but before it started stops it"
   const internal: InterruptInternals = asInternals(session);
 
   await session.startTurn("hello");
-  // No command_lifecycle "started" or init has reached Paseo yet.
+  // No command_lifecycle "started" or init has reached Amble yet.
   await session.interrupt();
 
   await vi.waitFor(() => expect(queryMock.interrupt).toHaveBeenCalledTimes(1));

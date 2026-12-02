@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PromptTaskMode } from "@getpaseo/protocol/messages";
 import { createHostMetadataWriteGuard } from "../file-explorer/host-metadata-policy.js";
 import { providerRunOptions } from "../../features/agent-session/agent-run-options/index.js";
@@ -875,7 +875,7 @@ interface ManagedAgentBase {
    * User-defined labels for categorizing agents (e.g., { surface: "workspace" }).
    */
   labels: Record<string, string>;
-  /** Plugin-owned data. Paseo persists and forwards it and never reads a key. */
+  /** Plugin-owned data. Amble persists and forwards it and never reads a key. */
   metadata: AgentMetadata;
 }
 
@@ -2039,7 +2039,7 @@ export class AgentManager {
   }
 
   /**
-   * Paseo's own tool names for the agent, including the ones its provider disables. The catalog also lists the
+   * Amble's own tool names for the agent, including the ones its provider disables. The catalog also lists the
    * agent's plugin tools; the plugin session owner settles those names between plugins itself.
    */
   private async reservedAgentToolNames(agentId: string): Promise<ReadonlySet<string>> {
@@ -3502,7 +3502,7 @@ export class AgentManager {
   // config swaps). When `rehydrateFromDisk` is set, the timeline is wiped so a
   // new epoch is minted and provider history is re-streamed — this is what the
   // user-facing "Reload agent" action wants when the on-disk session was
-  // mutated outside Paseo.
+  // mutated outside Amble.
   reloadAgentSession(
     agentId: string,
     overrides?: Partial<AgentSessionConfig>,
@@ -10901,7 +10901,7 @@ export class AgentManager {
       this.paseoToolCatalogFactory &&
       (useNativeTools || this.getPluginTools(agentId).length > 0)
     ) {
-      // Building the catalog checks the plugin tools against Paseo's own names.
+      // Building the catalog checks the plugin tools against Amble's own names.
       const catalog = await this.paseoToolCatalogFactory({
         callerAgentId: agentId,
         paseoToolPolicy,

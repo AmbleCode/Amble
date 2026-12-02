@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtemp, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -10,7 +11,7 @@ import { ompReplyStep, ompSessionMetrics } from "./metrics.js";
 import type { OmpAgentMessage } from "./rpc-types.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 
-// The fields OMP records on an assistant message, which Paseo's message schema leaves untyped.
+// The fields OMP records on an assistant message, which Amble's message schema leaves untyped.
 function reply(fields: Record<string, unknown> = {}): OmpAgentMessage {
   return {
     role: "assistant",

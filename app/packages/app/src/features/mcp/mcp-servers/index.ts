@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export { McpToolsSection, nextFreeName } from "./section";
 export { McpToolsList, type McpToolsListProps, type McpToolsListState } from "./tools-list";
 export { McpServerSheet, type McpSheetTarget, type McpSaveResult } from "./server-sheet";

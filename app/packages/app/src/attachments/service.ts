@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { sanitizeImageForSend } from "./image-sanitizer";
 import { isWeb } from "@/constants/platform";
 import {

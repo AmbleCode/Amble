@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttentionReason } from "@getpaseo/protocol/agent-attention-notification";
 
 export const PRESENCE_THRESHOLD_MS = 180_000;

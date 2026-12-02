@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
 import { providerAccountSharingPolicy } from "../../features/models/model-lending/index.js";
 import { geminiCliIdentity, isGeminiCommand } from "./providers/gemini/index.js";

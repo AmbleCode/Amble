@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Speech settings travel in their own additive RPCs
 // (docs/adr/0098-speech-settings.md) so existing daemon-config payloads stay unchanged.
 import { z } from "zod";

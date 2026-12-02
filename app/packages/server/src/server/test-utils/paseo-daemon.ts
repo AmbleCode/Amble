@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { BuiltinPluginLoader } from "../plugins/builtin/index.js";
 import os from "node:os";
 import { randomUUID } from "node:crypto";

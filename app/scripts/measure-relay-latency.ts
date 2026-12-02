@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** Auxiliary paired-relay RTT probe. The installed phone owns the five-stage budget. */
 import { pathToFileURL } from "node:url";
 import { randomUUID } from "node:crypto";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
 import { createInterface } from "node:readline/promises";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";

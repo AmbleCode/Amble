@@ -3,7 +3,7 @@ name: amble-committee
 description: Form a committee of two high-reasoning agents to step back, do root cause analysis, and produce a plan. Use when stuck, looping, tunnel-visioning, or facing a hard planning problem.
 user-invocable: true
 ---
-<!-- Modified by The Amble Authors. See app/MODIFICATIONS.md. -->
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.
 > Modified by Amble on 2026-09-30: skill names and references use Amble; runtime API identifiers remain compatible.

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { RequestTimings } from "../../request-timings/index.js";
 import { isReply } from "./replies.js";
 import { AsyncLocalStorage } from "node:async_hooks";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
@@ -35,7 +35,7 @@ export interface AssistantFileLinkActions {
   open(source: AssistantFileLinkSource, disposition: OpenFileDisposition): void;
   canOpen(source: AssistantFileLinkSource): boolean;
   canResolveFile(source: AssistantFileLinkSource): boolean;
-  /** What a link names, for offering actions on it. Null when Paseo does nothing with it. */
+  /** What a link names, for offering actions on it. Null when Amble does nothing with it. */
   inspect(source: AssistantFileLinkSource): AssistantFileLinkInspection | null;
 }
 

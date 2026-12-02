@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { McpServerConfig } from "../../../agent-sdk-types.js";
 import { connectMcpServer, type McpClientConnection } from "../../../mcp-client-connection.js";
 import type { LaunchWrap } from "../../../../../utils/launch-wrap.js";
@@ -28,9 +29,9 @@ interface ConnectSessionMcpInput {
 }
 
 /**
- * The MCP servers of one OpenCode session, hosted by Paseo. OpenCode's own MCP configuration is
- * shared by every session in a location, so Paseo connects these servers itself and exposes their
- * tools to this session only, through the Paseo bridge.
+ * The MCP servers of one OpenCode session, hosted by Amble. OpenCode's own MCP configuration is
+ * shared by every session in a location, so Amble connects these servers itself and exposes their
+ * tools to this session only, through the Amble bridge.
  */
 export class SessionMcp {
   private closed: Promise<void> | undefined;

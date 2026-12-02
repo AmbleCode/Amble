@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * A terminal worker survives an upgrade of the installation that started it. Two disposable
@@ -425,7 +426,7 @@ try {
   assert.equal(await echoVariable(b, t2.id, "INSTALL2", "PASEO_TEST_INSTALL"), "B");
   assert.equal(await echoVariable(b, t2.id, "CLI2", "PASEO_CLI"), b.shim, "T2 has B's CLI");
   if (zsh) {
-    // Creating a zsh terminal reads Paseo's integration from the worker's copy (A's is gone);
+    // Creating a zsh terminal reads Amble's integration from the worker's copy (A's is gone);
     // a missing file would have failed the create.
     const zshVersion = await echoVariable(b, t2.id, "ZSH", "ZSH_VERSION");
     assert(zshVersion.length > 0, "T2 runs zsh with Paseo's shell integration");

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ReactNode } from "react";
 import { StyleSheet } from "react-native-unistyles";
 import { ScreenHeader } from "./screen-header";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, it, expect, beforeEach, afterEach, afterAll } from "vitest";
 import { execFileSync, execSync, spawnSync } from "child_process";
 import {
@@ -1379,7 +1380,7 @@ const x = 1;
       });
     });
 
-    // Git's default refuses this push. In a checkout that has origin Paseo has always made it,
+    // Git's default refuses this push. In a checkout that has origin Amble has always made it,
     // which is how a PR checkout reaches the contributor's branch. It is not extended to
     // checkouts without origin, where the upstream is often a shared base branch.
     it("does not push a branch to a differently named upstream branch", async () => {
@@ -1460,7 +1461,7 @@ const x = 1;
       expect(branchesOf(forkDir)).toBe("");
     });
 
-    // Paseo writes this configuration for a PR checkout, so that its push reaches the
+    // Amble writes this configuration for a PR checkout, so that its push reaches the
     // contributor's branch.
     it("pushes a Paseo worktree to the push refspec Paseo configured for it", async () => {
       setupRemoteTrackingMain(repoDir, tempDir, "upstream");
@@ -4545,7 +4546,7 @@ const x = 1;
     });
     execFileSync("git", ["checkout", "main"], { cwd: repoDir });
 
-    // Create a Paseo worktree configured to use develop as base.
+    // Create an Amble worktree configured to use develop as base.
     const worktree = await createLegacyWorktreeForTest({
       branchName: "feature",
       cwd: repoDir,

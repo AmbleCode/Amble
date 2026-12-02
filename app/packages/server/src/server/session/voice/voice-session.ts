@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ManagedVoiceRuntime } from "../../../features/voice/managed-voice/index.js";
 import { v4 as uuidv4 } from "uuid";
 import { z } from "zod";

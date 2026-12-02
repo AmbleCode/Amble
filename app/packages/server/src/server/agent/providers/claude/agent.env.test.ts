@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { once } from "node:events";
 import type { Query } from "@anthropic-ai/claude-agent-sdk";
 import { describe, expect, test, vi } from "vitest";
@@ -144,7 +144,7 @@ describe("Claude SDK env", () => {
       expect(capturedEnv?.MCP_TIMEOUT).toBe("claude-startup-timeout");
       expect(capturedEnv?.MCP_TOOL_TIMEOUT).toBe("claude-tool-timeout");
       expect(session.usageSession?.()?.env).toBe(capturedEnv);
-      // Paseo reads session_state_changed to know when an autonomous turn is over.
+      // Amble reads session_state_changed to know when an autonomous turn is over.
       expect(capturedEnv?.CLAUDE_CODE_EMIT_SESSION_STATE_EVENTS).toBe("1");
       expect(capturedEnv?.CLAUDE_CODE_REPORT_FINDINGS).toBe("1");
       // Without it, Stop and replace kill every background subagent along with the turn.

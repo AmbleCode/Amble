@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { buildAgentMessageDisplay as legacyAgentMessageDisplay } from "../agent-message-display.js";
 import { describe, expect, it } from "vitest";
 

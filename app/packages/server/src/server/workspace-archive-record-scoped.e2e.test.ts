@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFile, execFileSync } from "node:child_process";
 import {
   chmodSync,
@@ -28,7 +28,7 @@ import {
 // to a directory on disk. A directory can back multiple workspaces, so archiving
 // one must never tear down a sibling's agents/terminals, and must never delete a
 // directory another workspace still references. On-disk worktree removal is
-// derived from scope + last-reference + Paseo ownership; there is no caller-
+// derived from scope + last-reference + Amble ownership; there is no caller-
 // supplied disk flag.
 
 let ctx: DaemonTestContext;

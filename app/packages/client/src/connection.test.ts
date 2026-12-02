@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, expect, test, vi } from "vitest";
 import { exportPublicKey, generateKeyPair } from "@getpaseo/relay/e2ee";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";

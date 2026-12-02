@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mapCustomMessageToToolCall } from "../custom-message.js";
 import {
   MessageContentStream,
@@ -310,7 +310,7 @@ interface PiMcpServerConfig {
   headers?: Record<string, string>;
 }
 
-// Pi's built-in MCP extension takes servers from Paseo's extension; pi-mcp-adapter replaces it
+// Pi's built-in MCP extension takes servers from Amble's extension; pi-mcp-adapter replaces it
 // and takes them from a --mcp-config file.
 type PiMcpInjection =
   | { kind: "builtin"; servers: Record<string, PiMcpServerConfig> }
@@ -1212,7 +1212,7 @@ export class PiRpcAgentSession implements AgentSession {
   private activeTurnStarted = false;
   private activeTurnStartedEmitted = false;
   // A run Pi starts by itself (extension message, process exit notice, answered ask) has no
-  // Paseo turn. This id names it, so the manager can steer it like a Paseo turn.
+  // Amble turn. This id names it, so the manager can steer it like an Amble turn.
   private autonomousTurnId: string | null = null;
   private pendingSettledMessages: PiAgentMessage[] | null = null;
   private activeNoTurnPromptText: string | null = null;

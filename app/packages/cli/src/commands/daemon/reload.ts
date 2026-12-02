@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { addJsonAndDaemonHostOptions } from "../../utils/command-options.js";
 import { withOutput } from "../../output/index.js";
 import { Command } from "commander";

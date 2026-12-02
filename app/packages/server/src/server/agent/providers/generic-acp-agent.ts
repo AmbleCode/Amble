@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 import type { PrepareProviderInstructions } from "../../../features/providers/provider-instruction-delivery/index.js";
 

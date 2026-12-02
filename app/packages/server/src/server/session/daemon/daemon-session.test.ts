@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { parseConnectionOfferFromUrl } from "@getpaseo/protocol/connection-offer";
 import { tmpdir } from "node:os";

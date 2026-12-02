@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setTimeout, clearTimeout } from "node:timers";
 import { connect as connectSocket } from "node:net";
 import { validatePort, validateSshHost } from "@getpaseo/protocol/ssh-transport";

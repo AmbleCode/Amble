@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { EventEmitter } from "node:events";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import os from "node:os";
@@ -155,7 +156,7 @@ describe("Claude spawn override", () => {
       throw new Error("Claude query options were not captured");
     }
 
-    // Feed Paseo's options to the real SDK and record the argv it would launch with.
+    // Feed Amble's options to the real SDK and record the argv it would launch with.
     let launchArgs: string[] | undefined;
     let stdinText = "";
     const stdin = new PassThrough();

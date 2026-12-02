@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import net, { type AddressInfo, type Server, type Socket } from "node:net";
 import { getHostBrowserProxyPartition, isHostBrowserProxyPartition } from "./partition.js";
 import { createOsSocketOwnerVerifier, type SocketOwnerVerifier } from "./socket-owner.js";

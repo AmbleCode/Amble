@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: isolate the staged application's identity and cloud ownership.
 const { applyAmbleIdentity, isValidAmblePlayVersionCode } = require("./amble-product.cjs");
 const fs = require("node:fs");

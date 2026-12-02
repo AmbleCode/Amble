@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { UserComposerAttachment } from "@/attachments/types";
 
 /** Live text is read by editing consumers; containers subscribe only to what they display. */

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawnSync } from "node:child_process";
 import {
   chmodSync,
@@ -147,8 +147,8 @@ describe("desktop packaging", () => {
       author: { name: string; email: string };
     };
 
-    expect(config).toContain('maintainer: "The Amble Authors <support@lyrestudio.net>"');
-    expect(pkg.author).toEqual({ name: "The Amble Authors", email: "support@lyrestudio.net" });
+    expect(config).toContain('maintainer: "Amble Contributors <support@lyrestudio.net>"');
+    expect(pkg.author).toEqual({ name: "Amble Contributors", email: "support@lyrestudio.net" });
   });
 
   it("registers Amble agent links without claiming the inherited scheme", () => {

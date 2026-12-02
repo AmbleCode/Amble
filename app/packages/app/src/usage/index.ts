@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Keeps the composer usage entry and meter exports.
 export { AgentUsage } from "./agent-usage";
 export { HostUsageSection } from "./host-usage-section";

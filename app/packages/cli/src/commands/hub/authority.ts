@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readAmbleEnv } from "@getpaseo/server/daemon-control";
 import type { HubCredentialStore } from "./credentials.js";
 import { HubCommandError } from "./error.js";

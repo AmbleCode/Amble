@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { OWNER_V1_KINDS } from "./lyre-wire-names.js";
 import { z } from "zod";
 import { decodeOfferFragmentPayload } from "./connection-offer-wire.js";

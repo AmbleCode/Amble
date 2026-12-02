@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { registerStructuredOutput } from "./structured-output-plugin.mjs";
 import { registerSharedBridge } from "./shared-bridge-plugin.mjs";
 

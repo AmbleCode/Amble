@@ -1,7 +1,7 @@
 Pod::Spec.new do |s|
   s.name           = 'PaseoTerminal'
   s.version        = '0.1.0'
-  s.summary        = 'Native terminal renderer for Paseo'
+  s.summary        = 'Native terminal renderer for Amble'
   s.description    = 'Shapes and paints terminal frames on the terminal cell grid'
   s.license        = 'Apache-2.0'
   s.author         = 'Paseo'

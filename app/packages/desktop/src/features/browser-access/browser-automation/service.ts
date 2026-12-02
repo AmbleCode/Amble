@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { isAbsolute, relative, resolve as resolvePath } from "node:path";
 import { Script } from "node:vm";
 

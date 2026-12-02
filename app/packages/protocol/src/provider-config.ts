@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { RemoteModelRefSchema } from "./remote-models.js";
 import { z } from "zod";
 import type { AgentProvider } from "./agent-types.js";

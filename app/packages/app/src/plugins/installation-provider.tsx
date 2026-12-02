@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getPluginClientApi } from "./client-state/api";
 import { QueryClientProvider } from "@tanstack/react-query";
 import {
@@ -34,7 +35,7 @@ export function usePluginInstallationServerIdBridge() {
 }
 
 /**
- * Every plugin surface renders under its installation: one query cache, one Paseo client, RPCs,
+ * Every plugin surface renders under its installation: one query cache, one Amble client, RPCs,
  * and the state the plugin state hooks read. That state is scoped to the installation's host
  * unless the surface passes its own, as a sidebar view does to span every connected host.
  */

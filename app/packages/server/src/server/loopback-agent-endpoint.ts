@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import express from "express";
 import { createServer as createHTTPServer, type Server as HttpServer } from "node:http";
 import { formatHostForHttpUrl, type ListenTarget } from "./listeners.js";

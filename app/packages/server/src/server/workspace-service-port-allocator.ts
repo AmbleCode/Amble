@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { ambleEnvPair } from "../utils/amble-env.js";
 import net from "node:net";
 import { execCommand } from "../utils/spawn.js";

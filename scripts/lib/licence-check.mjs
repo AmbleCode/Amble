@@ -13,7 +13,7 @@ const REQUIRED_FILES = [
 ];
 
 const NOTICE_LINES = [
-  "Copyright 2026 The Amble Authors",
+  "Copyright 2026 Amble Contributors",
   "see app/LICENSE",
   "app/MODIFICATIONS.md",
   "This product includes software developed for the Sim project.",
@@ -178,7 +178,7 @@ export function checkLicences({ paths, read }) {
     !(
       /Apache License\s+Version 2\.0, January 2004/.test(rootLicense) &&
       rootLicense.includes("END OF TERMS AND CONDITIONS") &&
-      rootLicense.includes("Copyright 2026 The Amble Authors")
+      rootLicense.includes("Copyright 2026 Amble Contributors")
     )
   )
     problems.push("LICENSE: not the Apache-2.0 text with the project copyright line");

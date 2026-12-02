@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { addLocalDaemonOptions } from "../../utils/command-options.js";
 import { Command } from "commander";
 import { readDaemonInstance } from "@getpaseo/server/daemon-control";

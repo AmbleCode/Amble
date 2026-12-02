@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test, vi } from "vitest";
 import { getAgentStreamEventTurnId } from "../agent-sdk-types.js";
 import { isAgentMcpRequestAuthorized } from "../../auth.js";
@@ -988,7 +988,7 @@ function createReopenableCodexAgent(threads: Record<string, unknown[]>, registry
         .requests()
         .map((request) => request.method)
         .filter((method) => typeof method === "string" && method.startsWith("thread/")),
-    // Cold-loads the agent, closes its runtime, and reopens it while Paseo keeps its timeline.
+    // Cold-loads the agent, closes its runtime, and reopens it while Amble keeps its timeline.
     async loadCloseAndReopen(): Promise<AgentTimelineItem[]> {
       await open();
       const projected = manager.getTimeline(agentId);

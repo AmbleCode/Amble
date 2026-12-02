@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useRef } from "react";
 import * as DocumentPicker from "expo-document-picker";
 import { getDesktopHost, isElectronRuntime } from "@/desktop/host";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { FormInfo, FormValue } from "@opencode/client";
 import type { V2Api } from "./api.js";
 
@@ -12,7 +12,7 @@ import { splitMultiSelectAnswer } from "../../question-card-answer.js";
 import { isOpenCodeNotFound } from "../http-error.js";
 
 // OpenCode drops a pending request without a reply event when the tool call that asked is
-// interrupted. Paseo resolves its copy the same way OpenCode resolved the original: unanswered.
+// interrupted. Amble resolves its copy the same way OpenCode resolved the original: unanswered.
 const DROPPED: AgentPermissionResponse = {
   behavior: "deny",
   message: "OpenCode no longer has this request.",

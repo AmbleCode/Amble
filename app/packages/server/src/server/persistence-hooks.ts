@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentManager } from "./agent/agent-manager.js";
 import { stripInternalPaseoMcpServer } from "./agent/runtime-mcp-config.js";
 import { declareExternalMcpServers } from "../features/mcp/mcp-servers/index.js";

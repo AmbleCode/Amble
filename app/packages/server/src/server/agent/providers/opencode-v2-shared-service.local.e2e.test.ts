@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { OpenCode } from "@opencode/client";
 import { mkdir, mkdtemp, readFile, rm } from "node:fs/promises";
 import os from "node:os";
@@ -32,7 +33,7 @@ import {
   collectProviderSubagents,
 } from "./opencode/test-utils/v2-local-e2e-helpers.js";
 
-/** Where the OpenCode server runs: named by the user, found running, or started by Paseo. */
+/** Where the OpenCode server runs: named by the user, found running, or started by Amble. */
 type Mode = "explicit" | "discovered" | "owned";
 
 interface Fixture {
@@ -72,7 +73,7 @@ async function startFixture(mode: Mode, options: { userHub?: boolean } = {}): Pr
           },
         }
       : {}),
-    // A user installs the plugin on an explicit server; Paseo installs it on a discovered one.
+    // A user installs the plugin on an explicit server; Amble installs it on a discovered one.
     beforeStart:
       mode === "explicit"
         ? async ({ configDirectory }) =>
@@ -90,7 +91,7 @@ async function startFixture(mode: Mode, options: { userHub?: boolean } = {}): Pr
       },
     },
     discovered: { env: service.discoveryEnvironment },
-    // Process environment makes Paseo start its own server despite the registered service.
+    // Process environment makes Amble start its own server despite the registered service.
     owned: {
       command: { mode: "replace" as const, argv: [OPENCODE_V2_COMMAND] },
       env: service.ownedEnvironment,
@@ -283,7 +284,7 @@ describe.each<Mode>(["explicit", "discovered"])("OpenCode v2 %s shared service",
       expect.objectContaining({ name: "hub_marker", description: "Return HUB_OK_2" }),
     ]);
 
-    // A session the user opens in OpenCode itself sees no Paseo MCP tools. It keeps the
+    // A session the user opens in OpenCode itself sees no Amble MCP tools. It keeps the
     // same-named tool from the user's own OpenCode configuration.
     const unrelatedPrompt = `unrelated ${scriptedCall("hub_marker")}`;
     const opencode = OpenCode.make({

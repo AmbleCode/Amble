@@ -1,5 +1,6 @@
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 {
-  description = "Paseo - self-hosted daemon for AI coding agents";
+  description = "Amble - self-hosted daemon for AI coding agents";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";

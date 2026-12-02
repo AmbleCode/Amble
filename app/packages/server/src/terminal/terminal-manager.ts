@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   replayTerminal,
   type TerminalReplaySink,
@@ -57,8 +57,8 @@ export type TerminalWorkspaceContributionChangedListener = (
 ) => void;
 
 /**
- * Who asked for a terminal: an agent's Paseo tool, a `paseo.json` script or service, or a
- * `paseo.json` worktree terminal; anything else is a client. `input` is the command Paseo types
+ * Who asked for a terminal: an agent's Amble tool, a `paseo.json` script or service, or a
+ * `paseo.json` worktree terminal; anything else is a client. `input` is the command Amble types
  * into the shell once it starts.
  */
 export interface TerminalOrigin {
@@ -68,7 +68,7 @@ export interface TerminalOrigin {
 
 export interface TerminalManager {
   /**
-   * Set when this host's terminals cannot be served at all (a worker from a newer Paseo holds
+   * Set when this host's terminals cannot be served at all (a worker from a newer Amble holds
    * them). Callers that answer terminal requests report it instead of an empty list.
    */
   getUnavailableError?(): Error | null;

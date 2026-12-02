@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
 import { useAgentPreviewDesktopTargets } from "@/features/remote-desktop/agent-preview-desktop";
 import { useWorkspaceContextTools } from "@/features/knowledge-and-memory/project-context";

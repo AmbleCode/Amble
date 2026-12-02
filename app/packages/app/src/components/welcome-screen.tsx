@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_WEBSITE_URL } from "@/features/navigation/branding";
 import { useAddHost } from "@/hosts/add-host";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image } from "expo-image";
 import { View, type StyleProp, type ViewStyle } from "react-native";

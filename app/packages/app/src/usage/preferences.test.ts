@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: cover sidebar reset display compatibility and saved choices.
 import { describe, expect, it } from "vitest";
 import {

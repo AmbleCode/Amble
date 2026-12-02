@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { once } from "node:events";
 import { createServer } from "node:http";
 import path from "node:path";
@@ -1516,7 +1516,7 @@ describe("OpenCode v2 session lifecycle", () => {
   test("settles missed completions on OpenCode 2.0.10-2.2.1 without time.busy", async () => {
     const harness = new V2Harness();
     harness.autoComplete = false;
-    // Simulate an out-of-band turn completed while Paseo was idle (no time.busy on 2.0.10-2.2.1).
+    // Simulate an out-of-band turn completed while Amble was idle (no time.busy on 2.0.10-2.2.1).
     harness.info.time.idle = 50;
     delete harness.info.time.busy;
     harness.info.outcome = "succeeded";
@@ -1534,7 +1534,7 @@ describe("OpenCode v2 session lifecycle", () => {
     const events: AgentStreamEvent[] = [];
     session.subscribe((event) => events.push(event));
     try {
-      // Simulate another client finishing a turn while Paseo is idle.
+      // Simulate another client finishing a turn while Amble is idle.
       harness.info.time.idle = 100;
       await session.startTurn("legacy server work");
       await expect.poll(() => harness.prompts).toEqual(["legacy server work"]);

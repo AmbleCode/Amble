@@ -1,3 +1,4 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Direct provider example
 
 This plugin implements `ProviderRegistration` directly. It demonstrates connection negotiation,
@@ -9,5 +10,5 @@ The provider emits versioned `provider-result` timeline items for its root and c
 `index.client.tsx` registers the Zod schema and React Native renderer for those items. The server
 and client share only the item kind and schema under `shared/`.
 
-The provider receives Paseo host tools through `config.mcpServers`; it does not receive a second
+The provider receives Amble host tools through `config.mcpServers`; it does not receive a second
 callback tool API.

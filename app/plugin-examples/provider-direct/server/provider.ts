@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   negotiateProviderCapabilities,
   requireProviderCapabilities,
@@ -33,7 +34,7 @@ const VOICES = [
   { value: "direct", label: "Direct" },
 ];
 
-// Which option keys get a composer control. The control holds no value: Paseo reads it from
+// Which option keys get a composer control. The control holds no value: Amble reads it from
 // `providerOptions`, in a draft as well as on a running session.
 const CONTROLS: ProviderOptionControl[] = [
   { type: "toggle", key: "concise", label: "Concise responses", icon: "Zap" },
@@ -60,7 +61,7 @@ export function createDirectExampleProvider(): ProviderRegistration {
   return {
     id: "direct-example",
     label: "Direct provider example",
-    description: "A complete provider implemented directly against Paseo's provider boundary",
+    description: "A complete provider implemented directly against Amble's provider boundary",
     icon: "icon.svg",
     async connect(request) {
       if (!request.versions.includes(1)) throw new Error("Provider protocol version 1 is required");
@@ -338,7 +339,7 @@ function promptSession(
     sessionId: input.sessionId,
     persistence: session.persistence,
   });
-  // Values are formatted here: Paseo shows each one as given.
+  // Values are formatted here: Amble shows each one as given.
   state.emit({
     type: "session.turn",
     sessionId: input.sessionId,
@@ -349,7 +350,7 @@ function promptSession(
       { label: "Reply", value: `${reply.length} characters` },
     ],
   });
-  // An older Paseo does not offer session metrics and rejects the event.
+  // An older Amble does not offer session metrics and rejects the event.
   if (state.capabilities.includes("session.metrics")) {
     state.emit({
       type: "session.metrics",
@@ -447,7 +448,7 @@ function configState(session: ExampleSession): ProviderConfigState {
     modes: [{ id: "build", label: "Build" }],
     thinkingOptions: [],
     controls: CONTROLS,
-    // What the session ended up with, so Paseo stores what runs.
+    // What the session ended up with, so Amble stores what runs.
     providerOptions: { ...session.options },
   };
 }

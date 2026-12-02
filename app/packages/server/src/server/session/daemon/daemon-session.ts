@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ClientPreviewDiagnosticRecord } from "../../../features/mobile-viewer/client-preview/index.js";
 import type { ConnectionOffer } from "@getpaseo/protocol/connection-offer";
 import type { createDaemonListeners } from "../../listeners.js";
@@ -70,7 +70,7 @@ export interface DaemonSessionOptions {
   listProjects: () => Promise<PersistedProjectRecord[]>;
   listWorkspaces: () => Promise<PersistedWorkspaceRecord[]>;
   listProviderAvailability: () => Promise<ProviderAvailability[]>;
-  /** Why this host's terminals cannot be served (held by a newer Paseo's worker), if so. */
+  /** Why this host's terminals cannot be served (held by a newer Amble's worker), if so. */
   getTerminalsUnavailable?: () => string | null;
   getWebSocketRuntimeMetrics?: () => DaemonWebSocketRuntimeDiagnosticSnapshot | null;
   getClientPreviewDiagnostics?: () => ClientPreviewDiagnosticRecord[];

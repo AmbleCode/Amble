@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
- * Output abstraction layer for the Paseo CLI.
+ * Output abstraction layer for the Amble CLI.
  *
  * This module provides structured output rendering with support for multiple formats:
  * - table: Human-readable aligned tables (default)

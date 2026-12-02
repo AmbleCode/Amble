@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { View } from "react-native";
 import { PairDeviceAccessSection } from "@/features/pairing/pair-device";
 

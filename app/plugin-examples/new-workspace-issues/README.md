@@ -1,3 +1,4 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # New workspace issues
 
 Install this directory as a plugin and open New workspace. An **Issue** field appears beside the
@@ -9,7 +10,7 @@ Choosing an issue:
 - Calls `newWorkspace.setMetadata({ "new-workspace-issues.issue": issue.id })`, so the created
   workspace carries the issue id.
 
-`Combobox` runs `search` when the list opens and again as the user types. Paseo shows the loading
+`Combobox` runs `search` when the list opens and again as the user types. Amble shows the loading
 and error states and drops results that a newer search replaced. The server handler in
 [server/issues.ts](server/issues.ts) filters a fixed list; a real plugin would call its tracker.
 

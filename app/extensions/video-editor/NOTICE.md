@@ -138,7 +138,7 @@ review.
 ## Terms
 
 The original code in this package is licensed under the Apache License 2.0; see `LICENSE`
-(Copyright 2026 The Amble Authors). The MIT licenses of OpenReel and the other
+(Copyright 2026 Amble Contributors). The MIT licenses of OpenReel and the other
 candidates named above apply only to those projects; nothing from them is included
 here. The OpenReel UI port above is the exception: its MIT licence and copyright notice are
 kept in `LICENSE-openreel` and travel with the package. Beyond that, this package carries no

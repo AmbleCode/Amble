@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TerminalReplaySink, TerminalReplayMetadata } from "./terminal-replay.js";
 import { randomBytes, randomUUID } from "node:crypto";
 import { access } from "node:fs/promises";
@@ -1033,7 +1034,7 @@ interface LiveWorkerRecord {
 /**
  * Connects the daemon to its terminal workers. A worker of this daemon's protocol is adopted
  * (restart, crash, `stop --keep-terminals`); one a protocol older is adopted to drain; anything
- * older is shut down, its terminals closed; one from a newer Paseo is left running and the
+ * older is shut down, its terminals closed; one from a newer Amble is left running and the
  * terminal service reports it as incompatible. A worker is launched only when none is current,
  * none is incompatible and fewer than two run; when two run, the first terminal created after one
  * of them exits launches it. Records that cannot be adopted (a cleanup that

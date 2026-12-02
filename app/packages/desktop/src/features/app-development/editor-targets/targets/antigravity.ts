@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { EditorTarget, EditorTargetLaunchInput, EditorTargetRuntime } from "../target.js";
 
 // On macOS the IDE ships `antigravity-ide`. `agy` is the standalone Antigravity CLI agent and

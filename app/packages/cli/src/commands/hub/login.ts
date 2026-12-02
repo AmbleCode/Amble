@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { CommandOptions } from "../../output/index.js";
 import type { DaemonTarget } from "../../utils/daemon-target.js";
 import type { Command } from "commander";

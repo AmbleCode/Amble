@@ -1,4 +1,4 @@
-﻿// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+﻿// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { seedSessionHosts } from "@/test/seed-session";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DesktopUpdateMode } from "../settings/desktop-settings.js";
 import type { AppUpdatePacing } from "./app-update-pacing.js";
 import {

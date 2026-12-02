@@ -1,4 +1,4 @@
-# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 {
   lib,
   stdenv,
@@ -245,7 +245,7 @@ buildNpmPackage {
     # Hidden alias entry. Which of the two names Electron ends up publishing as
     # the Wayland app_id depends on the Electron version: 41 uses the app-root
     # package.json `name` ("paseo-desktop"), 38 uses the runtime app name that
-    # main.ts sets ("Paseo"). Ship a NoDisplay entry for the second spelling so
+    # main.ts sets ("Amble"). Ship a NoDisplay entry for the second spelling so
     # the icon resolves either way without a duplicate launcher item.
     (makeDesktopItem {
       name = "Paseo";
@@ -261,7 +261,7 @@ buildNpmPackage {
   ];
 
   meta = {
-    description = "Paseo desktop app (Electron wrapper)";
+    description = "Amble desktop app (Electron wrapper)";
     homepage = "https://github.com/getpaseo/paseo";
     license = lib.licenses.asl20;
     mainProgram = "paseo-desktop";

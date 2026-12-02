@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test as base } from "../support/fixtures";
 import { platform } from "node:os";
 import { gotoAppShell } from "../support/helpers/app";

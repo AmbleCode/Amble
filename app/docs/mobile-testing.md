@@ -1,3 +1,4 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Mobile Testing
 
 ## Agent Device
@@ -19,7 +20,7 @@ agent-device close --session terminal-author
 
 `close` writes the script. Keep selectors based on stable app IDs. Keep assertions as `wait`, `get`, `is`, or `find` commands; screenshots are evidence, not assertions.
 
-Run the Paseo mobile suite:
+Run the Amble mobile suite:
 
 ```bash
 npm run test:e2e:mobile
@@ -53,7 +54,7 @@ To check the first Android composer tap after pinch-to-zoom, install the rebuilt
 APK and connect it to a chat whose latest assistant message contains a visible
 Markdown image. For example, put `picture.png` in the agent workspace and have
 the assistant reply with `![Test image](picture.png)`. Set `CHAT_URL` to the
-chat's Paseo deep link and run from the repository root:
+chat's Amble deep link and run from the repository root:
 
 ```bash
 agent-device test packages/app/e2e/mobile/composer-keyboard/lightbox-pinch.android.ad \
@@ -260,7 +261,7 @@ For async elements, use `extendedWaitUntil`:
 
 Two reusable flows handle Expo dev client screens after launch:
 
-- `flows/launch.yaml` — handles dev launcher, dismisses dev menu, asserts "Welcome to Paseo"
+- `flows/launch.yaml` — handles dev launcher, dismisses dev menu, asserts "Welcome to Amble"
 - `flows/dev-client.yaml` — same but without asserting a particular app route
 
 ### Reach the composer
@@ -398,7 +399,7 @@ This fix requires a rebuilt native app. An OTA update on an older binary retains
 
 ### Releasing the audio session when idle
 
-Paseo must not hold the OS audio session once it is neither capturing nor playing, or the user's
+Amble must not hold the OS audio session once it is neither capturing nor playing, or the user's
 background music stays paused. On iOS this is not just a "while recording" problem: the
 `.playAndRecord`/`.voiceChat` category is non-mixing and survives backgrounding, and iOS re-asserts
 it every time the app returns to the foreground — so one dictation turn kills music for the life of
@@ -414,7 +415,7 @@ also releases on `OnAppEntersBackground`. The native side re-guards on `isRecord
 wrappers (voice provider + dictation) and only it knows the true state.
 
 This cannot be validated by a JS test — verify on a device: play music through Bluetooth earbuds,
-open Paseo, use dictation once, stop, and confirm the music resumes at full quality; then
+open Amble, use dictation once, stop, and confirm the music resumes at full quality; then
 background/foreground the app and confirm it keeps playing at full quality.
 
 ## Unistyles + Reanimated

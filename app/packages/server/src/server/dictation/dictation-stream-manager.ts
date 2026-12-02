@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readAmbleEnv } from "../../utils/amble-env.js";
 import type pino from "pino";
 import { v4 as uuidv4 } from "uuid";

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync } from "node:fs";
 import { basename, dirname, join, resolve as resolvePath } from "node:path";
@@ -335,7 +336,7 @@ function simulatorSlug() {
 
 function requiredEnv(name) {
   const value = process.env[name];
-  if (!value) throw new Error(`${name} is required; run this as a Paseo service.`);
+  if (!value) throw new Error(`${name} is required; run this as an Amble service.`);
   return value;
 }
 

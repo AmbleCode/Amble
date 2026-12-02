@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { toDiagnosticErrorMessage } from "../diagnostic-utils.js";
 
 export interface OpenCodeRewindClient {
@@ -17,7 +18,7 @@ export async function revertOpenCodeConversationAndFiles(input: {
   messageId: string;
 }): Promise<void> {
   // OpenCode keeps unrevert available only until a later prompt triggers its cleanup,
-  // which permanently drops reverted messages. Paseo v1 only exposes revert.
+  // which permanently drops reverted messages. Amble v1 only exposes revert.
   const response = await input.client.session.revert({
     sessionID: input.sessionId,
     directory: input.cwd,

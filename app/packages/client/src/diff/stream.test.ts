@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test } from "vitest";
 import { DiffStream } from "./stream.js";
 import { DiffOpcode, type DiffBegin } from "@getpaseo/protocol/binary-frames/index";

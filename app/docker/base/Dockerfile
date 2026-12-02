@@ -1,4 +1,4 @@
-# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # syntax=docker/dockerfile:1
 
 ARG NODE_IMAGE=node:22-bookworm-slim

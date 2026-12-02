@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import Constants from "expo-constants";
 
 /** F-Droid build without proprietary camera or notification dependencies. */

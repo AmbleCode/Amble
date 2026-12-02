@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { RefObject } from "react";
 import type { KeyboardInputEvent } from "./overlays";
 export interface OverlayRegistration {

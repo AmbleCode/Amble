@@ -2,7 +2,7 @@
 name: amble-plugin
 description: Build and manage trusted Amble plugins. Use when the user asks to create, edit, install, reload, enable, disable, remove, publish, or troubleshoot an Amble plugin, or to add a plugin contribution such as a screen, sidebar item, sidebar view, workspace row badge, workspace, agent, or file panel, Command Center item, slash command, header button, composer pill, composer control, attachment source, New workspace field, settings screen, theme, timeline item, lifecycle hook, system prompt instructions, agent tools, MCP servers, agent provider, usage source, worktree manager, plugin RPC or subscription, or Amble SDK calls from plugin code.
 ---
-<!-- Modified by The Amble Authors. See app/MODIFICATIONS.md. -->
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.
 > Modified by Amble on 2026-09-30: skill names and references use Amble; runtime API identifiers remain compatible.

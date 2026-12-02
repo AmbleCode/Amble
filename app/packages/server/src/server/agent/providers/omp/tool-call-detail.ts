@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { z } from "zod";
 
 import type { ToolCallDetail, ToolCallTimelineItem } from "../../agent-sdk-types.js";
@@ -161,7 +162,7 @@ const OmpToolResultContentSchema = z.union([
   OmpToolResultUnknownContentSchema,
 ]);
 
-// OMP's own tools report a string error; Paseo host tools (browser_*) report
+// OMP's own tools report a string error; Amble host tools (browser_*) report
 // a structured `{ code, message, retryable }` error.
 const OmpToolResultErrorSchema = z.union([
   z.string(),

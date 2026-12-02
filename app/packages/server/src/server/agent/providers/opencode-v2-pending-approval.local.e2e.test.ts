@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
@@ -42,7 +43,7 @@ afterEach(async () => {
   fixture = undefined;
 }, 60_000);
 
-/** Starts a shell call that OpenCode holds for approval, and waits until Paseo lists it. */
+/** Starts a shell call that OpenCode holds for approval, and waits until Amble lists it. */
 async function startApprovalTurn(): Promise<{
   session: AgentSession;
   turnId: string;

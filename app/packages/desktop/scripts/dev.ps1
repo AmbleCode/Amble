@@ -1,4 +1,4 @@
-# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 # Windows dev launcher: mirrors scripts/dev.sh's essentials (EXPO dev URL + build:main + runner).
 $ErrorActionPreference = "Stop"
 $desktopDir = Split-Path -Parent $PSScriptRoot

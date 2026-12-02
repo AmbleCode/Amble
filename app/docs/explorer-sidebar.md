@@ -1,4 +1,4 @@
-<!-- Modified by The Amble Authors. See app/MODIFICATIONS.md. -->
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Explorer sidebar and side pane
 
 The Explorer sidebar and the side pane share panel implementations, but they have different shell

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AttachedAgentTool, PluginSessionsRuntime } from "../plugins/agent-tools.js";
 import { createIdleRuntimeCleanup } from "./idle-runtime-cleanup/index.js";
 import {
@@ -1934,7 +1934,7 @@ test("steers a run Pi started by itself instead of aborting it", async () => {
     });
     agentId = agent.id;
     const fakeSession = runtime.latestSession();
-    // An extension message or a process exit notice starts a run without a Paseo prompt.
+    // An extension message or a process exit notice starts a run without an Amble prompt.
     fakeSession.emit({ type: "agent_start" });
     fakeSession.emit({ type: "turn_start" });
     await vi.waitFor(() =>

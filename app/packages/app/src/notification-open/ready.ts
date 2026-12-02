@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Hold a notification tap until startup navigation settles.
 
 /** Routes that redirect during startup. Their final leaf must commit before a tap dispatches. */

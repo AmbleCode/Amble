@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import { findStrictObjectPaths } from "@getpaseo/protocol/validation/wire-schema-audit";
 import {
@@ -113,7 +114,7 @@ describe("Provider metrics", () => {
     expect(
       negotiateProviderCapabilities(["prompt.message", "session.metrics"], supported),
     ).toContain("session.metrics");
-    // A Paseo from before session metrics never offers them.
+    // An Amble from before session metrics never offers them.
     expect(negotiateProviderCapabilities(["prompt.message"], supported)).toEqual([
       "prompt.message",
     ]);

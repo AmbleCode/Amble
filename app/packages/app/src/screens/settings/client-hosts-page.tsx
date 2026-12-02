@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: host rows and the host page pass the computer's system to resolveHostIcon.
 import { Plus, Server, Trash2 } from "lucide-react-native";
 import type { TFunction } from "i18next";

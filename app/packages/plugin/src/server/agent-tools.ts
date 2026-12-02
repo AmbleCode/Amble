@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoApi } from "@getpaseo/client";
 import type { z } from "zod";
 import type { PluginHookAgent } from "./lifecycle.js";

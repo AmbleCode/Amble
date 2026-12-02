@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ToolCallTimelineItem } from "./agent-types.js";
 import { buildPaseoToolDisplay } from "./paseo-tool-presentation/index.js";
 import { stripCwdPrefix } from "./path-utils.js";
@@ -8,7 +8,7 @@ export type ToolCallDisplayInput = Pick<
   "name" | "status" | "error" | "metadata" | "detail"
 > & {
   cwd?: string;
-  /** Title of the agent a Paseo call targets, when the caller knows it. */
+  /** Title of the agent an Amble call targets, when the caller knows it. */
   targetAgentTitle?: string;
 };
 

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const fs = require("node:fs");
 const fsp = require("node:fs/promises");
 const http = require("node:http");

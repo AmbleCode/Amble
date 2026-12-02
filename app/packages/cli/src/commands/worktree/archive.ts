@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import path from "path";
 import { createInterface } from "node:readline/promises";
 import type { Command } from "commander";

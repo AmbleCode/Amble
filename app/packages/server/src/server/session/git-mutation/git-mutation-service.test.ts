@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -228,8 +229,8 @@ describe("createBranchFromBase", () => {
   });
 
   // https://github.com/getpaseo/paseo/issues/5213 — a branch that tracks origin/main sends the
-  // next push to main: `git push` under push.default=tracking and Paseo's own push both read
-  // branch.<name>.merge. A branch Paseo creates must carry no upstream, exactly as the worktree
+  // next push to main: `git push` under push.default=tracking and Amble's own push both read
+  // branch.<name>.merge. A branch Amble creates must carry no upstream, exactly as the worktree
   // path already guarantees with `git worktree add -b <branch> --no-track <base>`.
   test("leaves no upstream when the base is a remote-tracking ref (real repo)", async () => {
     const dir = initClonedRepo();

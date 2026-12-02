@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Extracted from agent-stream/view; existing provider actions and plan/tool presentation retained.
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import { View, Text, Pressable, type PressableStateCallbackType } from "react-native";

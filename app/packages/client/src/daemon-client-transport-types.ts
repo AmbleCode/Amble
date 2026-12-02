@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export interface DaemonTransport {
   getConnectionRoute?: () => import("./owner-routing/index.js").OwnerTransportRoute | undefined;
   /** False when the underlying socket cannot report write drain. */

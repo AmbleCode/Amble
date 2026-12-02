@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createContext, useContext, useRef, type RefObject, useCallback, useMemo } from "react";
 import { Gesture, PointerType, type GestureType } from "react-native-gesture-handler";
 import { measure, useDerivedValue, useSharedValue } from "react-native-reanimated";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { setTimeout as delay } from "node:timers/promises";
 import { raceProviderRefreshAbort } from "../../../provider-refresh-deadline.js";
 import type { V2Api } from "./api.js";

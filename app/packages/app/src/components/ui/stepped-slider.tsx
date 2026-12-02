@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useRef, useState } from "react";
 import { Pressable, Text, View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
@@ -38,7 +39,7 @@ function triggerSelectionHaptic() {
 }
 
 /**
- * A thick capsule slider with discrete stop dots, matching Paseo's Switch proportions. Tapping any
+ * A thick capsule slider with discrete stop dots, matching Amble's Switch proportions. Tapping any
  * stop picks it immediately; dragging horizontally scrubs across stops without blocking vertical
  * sheet scrolling.
  */

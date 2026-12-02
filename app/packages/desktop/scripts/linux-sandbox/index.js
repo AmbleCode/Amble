@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const fs = require("node:fs");
 const path = require("node:path");
 // linux.executableName in electron-builder.yml (ADR-0092); the package id stays lyre-foundation.

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import type { FileEditorDraft } from "@/file-pane/editor/model";
 import { usePaneContext } from "@/panels/pane-context";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WSOutboundMessageSchema as SourceWSOutboundMessageSchema } from "../messages.js";
 import { LocalPublishResponseSchema } from "../local-publish.js";
 import { ViewerAppResponseSchema } from "../viewer-app.js";

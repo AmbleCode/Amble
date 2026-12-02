@@ -1,3 +1,4 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Ad-hoc daemon testing
 
 Spin up an isolated in-process daemon test harness without touching the main daemon on port 6767.
@@ -34,8 +35,8 @@ const daemon = await createPaseoDaemon(
     agentClients: {},
     agentStoragePath: path.join(paseoHome, "agents"),
     relayEnabled: false,
-    relayEndpoint: "relay.paseo.sh:443",
-    appBaseUrl: "https://app.paseo.sh",
+    relayEndpoint: "relay.amblecode.com:443",
+    appBaseUrl: "https://app.amblecode.com",
     // Add custom config here, e.g.:
     // providerOverrides: { ... },
   },

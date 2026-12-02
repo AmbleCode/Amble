@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Platform, type ViewStyle } from "react-native";
 import { isWeb } from "@/constants/platform";
 import { darkHighlightColors, lightHighlightColors } from "@getpaseo/highlight";
@@ -861,7 +861,7 @@ export const darkAmberTheme = buildDarkTheme(
 );
 
 // Pure black — zero-luminance background with high-contrast surfaces. A control over the
-// workspace surface (`surface2` on `surface1`) steps by a contrast ratio of 1.12, the step Paseo
+// workspace surface (`surface2` on `surface1`) steps by a contrast ratio of 1.12, the step Amble
 // dark has there; the old `#111111` gave half of it.
 const pureBlackDarkColors = buildDarkSemanticColors({
   surface0: "#000000",

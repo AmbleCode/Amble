@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary = 'Regional Apple age assurance and significant-update consent for Lyre'
   s.description = s.summary
   s.license = 'Apache-2.0'
-  s.author = 'The Amble Authors'
+  s.author = 'Amble Contributors'
   s.homepage = 'https://www.amblecode.com'
   s.platforms = { :ios => '15.1' }
   s.swift_version = '5.9'

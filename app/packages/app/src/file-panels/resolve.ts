@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export type FilePanelFileKind = "text" | "image" | "binary";
 
 /** What resolution knows about a file: its path and the kind its stat reports, never contents. */
@@ -16,7 +17,7 @@ export type FilePanelFiles = FilePanelSelector | "all";
 
 export interface FilePanelCandidate {
   id: string;
-  /** Paseo's own panel. Paseo asks which panel opens a file only when a plugin panel claims it. */
+  /** Amble's own panel. Amble asks which panel opens a file only when a plugin panel claims it. */
   builtin: boolean;
   files: FilePanelFiles;
   /** The only kind of file a built-in panel reads. Plugin panels are offered for any kind. */
@@ -107,7 +108,7 @@ function isBuiltinFloor(candidate: FilePanelCandidate): boolean {
   return candidate.builtin && candidate.files === "all";
 }
 
-/** Paseo asks which panel opens a file only when a plugin panel is one of several candidates. */
+/** Amble asks which panel opens a file only when a plugin panel is one of several candidates. */
 export function asksForFilePanel(candidates: readonly FilePanelCandidate[]): boolean {
   return candidates.length > 1 && candidates.some((candidate) => !candidate.builtin);
 }

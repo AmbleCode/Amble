@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createElement, type ReactNode, useCallback, useMemo, useRef } from "react";
 import type { RenderBrowserAppControls } from "./app-controls";
 export type { BrowserAppNavigation, RenderBrowserAppControls } from "./app-controls";

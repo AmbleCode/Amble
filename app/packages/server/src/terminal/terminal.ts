@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import * as pty from "node-pty";
 import type { Terminal as TerminalType } from "@xterm/headless";
 import { randomUUID } from "crypto";
@@ -168,7 +169,7 @@ export interface CreateTerminalOptions {
   args?: string[];
   // Environment the terminal starts from instead of this process's own. A detached terminal
   // worker outlives the daemon that launched it, so each create carries the controlling
-  // daemon's environment and its resolved Paseo CLI path.
+  // daemon's environment and its resolved Amble CLI path.
   baseEnv?: Record<string, string>;
   paseoCliPath?: string | null;
 }

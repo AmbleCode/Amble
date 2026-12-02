@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble, 2026-10-16: Apache-2.0 Paseito 7ae97fcc/018d9cde
 // review artifacts; retain ordinary comment persistence and attachment transport.
 import { useMemo } from "react";

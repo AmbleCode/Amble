@@ -1,10 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Terminal as ReplaySource } from "@xterm/xterm";
 import { SerializeAddon } from "@xterm/addon-serialize";
 import { page } from "@vitest/browser/context";
 import { afterEach, describe, expect, it } from "vitest";
 import { encodeTerminalOutput, TerminalEmulatorRuntime } from "./terminal-emulator-runtime";
 
-// Regression: "streaming pino log, resized the Paseo terminal, old logs stayed
+// Regression: "streaming pino log, resized the Amble terminal, old logs stayed
 // narrow and new logs drew on top of the old ones."
 //
 // Backpressure triggers an ANSI replay serialized directly from xterm. Replayed

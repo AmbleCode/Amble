@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 
 import { createForgeService } from "./forge-registry.js";
@@ -252,7 +253,7 @@ describe("createForgeResolver", () => {
 
     await expect(resolver.resolve("/repo")).resolves.toMatchObject({ forge: "github" });
 
-    // A remote changed outside Paseo (`git remote set-url` from a terminal)
+    // A remote changed outside Amble (`git remote set-url` from a terminal)
     // does not go through invalidate(), so the cache must still serve the
     // stale value until its TTL expires.
     remoteUrl = "git@gitlab.com:owner/repo.git";

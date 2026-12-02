@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { decorateOpenCodeV2Env, materializeOpenCodeV2Plugin } from "../bridge.js";
 import { resolvePaseoHome } from "../../../../paseo-home.js";
 import { OpenCode } from "@opencode/client";
@@ -222,7 +222,7 @@ export class V2Runtime {
       throw new Error(
         "OpenCode is configured to use an existing server, so Amble cannot start it behind a launch wrap",
       );
-    // A discovered server is only a preference; a wrapped caller gets a server Paseo starts.
+    // A discovered server is only a preference; a wrapped caller gets a server Amble starts.
     if (selection.kind !== "owned" && !dedicated) {
       const generation: Generation = {
         ...(await connectSharedService(selection, this.options)),

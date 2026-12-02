@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { PaseoApi } from "@getpaseo/client";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import { z } from "zod";
@@ -1781,7 +1781,7 @@ export const ProviderEventSchema: z.ZodType<ProviderEvent> = z.discriminatedUnio
 // ignore keys they do not know and skip list elements of a kind they do not know. New behavior a
 // reader must not ignore is negotiated through provider capabilities.
 
-/** Reads input from Paseo. Throws when it is not valid input this plugin understands. */
+/** Reads input from Amble. Throws when it is not valid input this plugin understands. */
 export function parseProviderInput(input: unknown): ProviderInput {
   const result = safeParseSkippingUnknownVariants(ProviderInputSchema, input);
   if (!result.success) throw result.error;
@@ -1789,7 +1789,7 @@ export function parseProviderInput(input: unknown): ProviderInput {
 }
 
 /**
- * Reads an event from a provider. Returns `null` for an event of a kind this Paseo does not know,
+ * Reads an event from a provider. Returns `null` for an event of a kind this Amble does not know,
  * which the caller drops; throws when the event is malformed.
  */
 export function parseProviderEvent(event: unknown): ProviderEvent | null {

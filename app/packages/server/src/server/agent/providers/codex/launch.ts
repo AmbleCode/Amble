@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Shared by agent sessions and host-owned account operations.
 import type { Dirent } from "node:fs";
 import fs from "node:fs/promises";

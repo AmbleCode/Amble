@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /** @param {number} port */
 export async function warmMetro(port) {
   // Modified by Amble: allow bounded cold-start warmup on slower Windows development hosts.

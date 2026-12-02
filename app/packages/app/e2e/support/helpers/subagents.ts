@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { connectDaemonClient } from "./daemon-client-loader";
 import { startIsolatedHostDaemon } from "./isolated-host-daemon";
 import { seedWorkspace } from "./seed-client";
@@ -65,7 +66,7 @@ export async function seedParentWithSubagent(
   };
 }
 
-/** Seeds an idle Paseo subagent of an existing agent in the same workspace. */
+/** Seeds an idle Amble subagent of an existing agent in the same workspace. */
 export async function seedSubagent(
   workspace: Pick<SeededWorkspace, "client" | "repoPath" | "workspaceId">,
   input: { parentId: string; title: string },

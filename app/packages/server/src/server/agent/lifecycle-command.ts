@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Logger } from "pino";
 import type { ModeChangeActor } from "../../features/agent-session/agent-mode-guard/index.js";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";

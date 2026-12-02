@@ -1,4 +1,4 @@
-<!-- Modified by The Amble Authors. See app/MODIFICATIONS.md. -->
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Amble product
 
 > Modified by Amble on 2026-09-19: describe this fork's product and scope.

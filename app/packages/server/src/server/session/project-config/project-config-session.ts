@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: planning runs only after the existing known-project read boundary.
 import { inspectPreviewLaunch } from "../../../features/app-development/app-preview/inspect.js";
 import { resolve } from "path";

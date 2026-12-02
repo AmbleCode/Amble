@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { stripAppImageRuntimeEnv } from "./paseo-env.js";
 
 // Daemon configuration inputs. General provider credentials and executable/runtime

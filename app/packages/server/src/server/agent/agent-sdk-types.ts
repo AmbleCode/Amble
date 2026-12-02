@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   AgentMetric,
   AgentOptionControl,
@@ -864,7 +864,7 @@ export interface AgentLaunchContext {
   /** Spawn the harness as `[...wrap, command, ...args]`. Selected by a plugin hook; never persisted. */
   wrap?: readonly [string, ...string[]];
   /**
-   * Runtime-only internal Paseo tools. This must never be persisted into
+   * Runtime-only internal Amble tools. This must never be persisted into
    * AgentSessionConfig; providers may adapt it to their native tool surface.
    */
   paseoTools?: PaseoToolCatalog;
@@ -1092,7 +1092,7 @@ export interface AgentDraftControls {
 }
 
 export interface AgentClientInstallationContext {
-  /** Aborted when Paseo stops waiting for the result. */
+  /** Aborted when Amble stops waiting for the result. */
   signal: AbortSignal;
 }
 
@@ -1244,12 +1244,12 @@ export interface AgentClient {
   readonly installation?: AgentClientInstallation;
   /**
    * Archive a durable native session (best-effort). Runtime release belongs to AgentSession.close().
-   * Called when Paseo archives an agent so the provider's own UI reflects the same state.
+   * Called when Amble archives an agent so the provider's own UI reflects the same state.
    */
   archiveNativeSession?(handle: AgentPersistenceHandle): Promise<void>;
   /**
    * Unarchive a durable native session in the provider.
-   * Called before Paseo clears its archived flag so provider resume can succeed.
+   * Called before Amble clears its archived flag so provider resume can succeed.
    */
   unarchiveNativeSession?(handle: AgentPersistenceHandle): Promise<void>;
   /**

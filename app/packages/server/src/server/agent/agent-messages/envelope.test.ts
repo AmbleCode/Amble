@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash } from "node:crypto";
 import { AgentTimelineItemPayloadSchema } from "@getpaseo/protocol/messages";
 import { isTimelineTurnTrigger } from "@getpaseo/protocol/timeline-turn";
@@ -83,7 +84,7 @@ describe("trailing marker", () => {
     const source = { kind: "agent-message" as const, agentId: "lead", title: "Lead" };
     for (const text of ["\n  indented code", "  - list"]) {
       const prompt = formatAgentMessage({ id: "peer", source, text });
-      // Claude history replay trims each user prompt before Paseo projects it.
+      // Claude history replay trims each user prompt before Amble projects it.
       expect(project(prompt.trim())).toEqual(project(prompt));
       expect(project(prompt.trim())).toMatchObject([
         { name: "agent_message", agentMessage: { text: text.trimStart() } },

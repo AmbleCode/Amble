@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 export { OrchestrateSheet, type OrchestrateSheetProps } from "./orchestrate-sheet";
 export { OrchestrateModePicker, type OrchestrateModeOption } from "./mode-picker";
 export { OrchestrateLocalPanel, type OrchestrateLocalPanelProps } from "./local-panel";

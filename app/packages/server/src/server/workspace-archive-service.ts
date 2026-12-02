@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { commandRunHook } from "./command-run-hook.js";
 import type { PluginLifecycle } from "./plugins/lifecycle/index.js";
 import { resolve } from "node:path";
@@ -148,7 +148,7 @@ interface BackingDirectory {
   path: string;
   isPaseoOwnedWorktree: boolean;
   // True when the directory backs a worktree workspace (or a worktree-scope
-  // archive), so a failed ownership proof means a Paseo worktree directory
+  // archive), so a failed ownership proof means an Amble worktree directory
   // is being left behind rather than a user's local checkout being ignored.
   expectsPaseoOwnership: boolean;
   // True only when this backing came from a workspace registry record
@@ -197,7 +197,7 @@ export async function resolveWorkspaceBackingPath(
 
 // Resolves the in-scope record set, tears each down
 // (agents + terminals + record), then removes the backing directory iff it is
-// Paseo-owned AND no active workspace still references it.
+// Amble-owned AND no active workspace still references it.
 export async function archiveByScope(
   dependencies: ArchiveDependencies,
   request: ArchiveByScopeRequest,

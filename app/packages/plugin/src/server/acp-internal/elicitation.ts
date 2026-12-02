@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   CreateElicitationRequest,
   CreateElicitationResponse,
@@ -613,7 +614,7 @@ function resolveFormTitle(
 
 /**
  * Translates an ACP 1.x form elicitation request (`elicitation/create`, mode `"form"`)
- * into a Paseo `kind: "question"` permission request and maps the user's answer back to
+ * into an Amble `kind: "question"` permission request and maps the user's answer back to
  * an ACP `CreateElicitationResponse` without throwing.
  */
 export class AcpFormElicitation {

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ParsedDiffFile } from "../messages.js";
 
 // Opcodes 0x40–0x4f are reserved for diff revisions. Plugins own 0x20–0x2f.

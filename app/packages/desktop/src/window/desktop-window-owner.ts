@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { PendingOpenProjectStore } from "../pending-open-project-store.js";
 
 export interface OwnedDesktopWindow<TAgentTarget> {

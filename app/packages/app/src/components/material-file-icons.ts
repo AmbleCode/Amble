@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Vendor icon table, transcribed from material-icon-theme. The SVGs are copied verbatim,
 // including their colours — see file-icon-svg.ts for the module that tones them down for our
 // surfaces. Keeping this file a faithful copy is what makes re-copying an icon a mechanical edit.

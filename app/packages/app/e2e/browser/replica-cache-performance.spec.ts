@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: recalibrate the persisted-write budgets to the observed
 // replica-cache behaviour (row puts, not persist rounds) so the budget is a real
 // gate instead of a permanently-red one. See MAX_STREAM_WRITES below.

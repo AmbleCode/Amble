@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { readdir, readFile, rm } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import path from "node:path";
@@ -35,7 +36,7 @@ const TerminalWorkerRecordSchema = z.object({
   bootId: z.string().nullable(),
   createdAt: z.string().min(1),
   identity: LegacyTerminalWorkerIdentitySchema.optional(),
-  // Read loosely: a version this daemon cannot interpret marks a worker from a newer Paseo
+  // Read loosely: a version this daemon cannot interpret marks a worker from a newer Amble
   // (classifyTerminalWorkerProtocol), not an unreadable record.
   protocolVersion: z.union([z.number(), z.string()]),
   paseoVersion: z.string(),

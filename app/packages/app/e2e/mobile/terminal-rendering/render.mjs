@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -13,7 +14,7 @@ import {
 } from "./check.mjs";
 import { fixtureOutput } from "./fixture.mjs";
 
-// Renders the fixture in a real Paseo terminal and checks the screenshot with `check.mjs`, then
+// Renders the fixture in a real Amble terminal and checks the screenshot with `check.mjs`, then
 // selects one cell of a conjunct and checks a second screenshot.
 //
 // Preconditions: the app runs the build being verified against a daemon on the same host as

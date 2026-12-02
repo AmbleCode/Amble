@@ -1,3 +1,4 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Lifecycle actions
 
 Small callbacks using the existing SDK:
@@ -17,7 +18,7 @@ paseo plugin install /absolute/path/to/plugin-examples/lifecycle-logger
 paseo plugin logs lifecycle-logger
 ```
 
-Outside the Paseo repository, `server/inspect.ts` needs `@getpaseo/protocol` installed for its
+Outside the Amble repository, `server/inspect.ts` needs `@getpaseo/protocol` installed for its
 type imports. Add it to your plugin development dependencies at the same version as
 `@getpaseo/plugin` before installing this example.
 

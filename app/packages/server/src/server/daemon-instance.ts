@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { chatDrainBudgetMs } from "../features/conversations/chat-drain/index.js";
 import { spawn } from "node:child_process";
 import { readFile } from "node:fs/promises";

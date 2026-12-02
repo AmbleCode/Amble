@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Retains the published compatibility import.
 // The base replaced this display with plain tool calls (legacyAgentNotificationToolCall). Amble keeps
 // the published `@getpaseo/protocol/agent-message-display` entry working for clients one release

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_COMMUNITY_URL, LYRE_ISSUES_URL } from "@/features/navigation/branding";
 import { useCallback, useState } from "react";
 import { View } from "react-native";

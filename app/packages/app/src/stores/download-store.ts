@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { getElectronHost } from "@/desktop/electron/host";
 import { shareNativeFile } from "@/features/file-previews/device-file-save";
 import {

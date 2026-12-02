@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   classifyTerminalWorkerProtocol,
@@ -19,7 +20,7 @@ describe("classifyTerminalWorkerProtocol", () => {
     [4, "obsolete"],
     [-1, "obsolete"],
     [8, "newer"],
-    // A version this daemon cannot read comes from a Paseo it does not know.
+    // A version this daemon cannot read comes from an Amble it does not know.
     ["7", "newer"],
     [4.5, "newer"],
     [Number.NaN, "newer"],

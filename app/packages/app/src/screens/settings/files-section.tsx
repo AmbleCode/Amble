@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -106,7 +106,7 @@ function FilePanelSettingsRowView({
   );
 }
 
-/** What the dropdown shows: the remembered panel, or that Paseo asks on every open. */
+/** What the dropdown shows: the remembered panel, or that Amble asks on every open. */
 function associatedValueLabel(t: TFunction, row: FilePanelSettingsRow<FilePanel>): string {
   if (row.associatedPanelId === null) return t("settings.files.askEveryTime");
   const panel = row.candidates.find((candidate) => candidate.id === row.associatedPanelId);

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -28,7 +29,7 @@ const dependencySections = [
 ];
 
 // Packages with independent semver lifecycles stay on their own version until
-// folded into the main Paseo release train.
+// folded into the main Amble release train.
 const INDEPENDENT_VERSION_WORKSPACES = new Set(["@getpaseo/workflows"]);
 
 const touched = [];

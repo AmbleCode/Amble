@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 const PASEO_NODE_ENV = "PASEO_NODE_ENV";
 const LYRE_NODE_ENV = "LYRE_NODE_ENV";
 

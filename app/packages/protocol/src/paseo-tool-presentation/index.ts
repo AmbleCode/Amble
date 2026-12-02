@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ToolCallDetail } from "../agent-types.js";
 import { getPaseoToolLeafName, isPaseoToolName } from "../tool-name-normalization.js";
 import { getPaseoToolEntry, PASEO_TOOL_CATALOG, type PaseoToolName } from "./catalog.js";
@@ -27,7 +27,7 @@ export interface PaseoToolDisplay {
 
 export const PASEO_TOOL_NAMES = Object.keys(PASEO_TOOL_CATALOG) as readonly PaseoToolName[];
 
-/** Returns null for tools outside the Paseo namespace. */
+/** Returns null for tools outside the Amble namespace. */
 export function buildPaseoToolDisplay(input: PaseoToolDisplayInput): PaseoToolDisplay | null {
   // Canonical details own internal lifecycle rows such as worktree setup.
   if (input.detail.type !== "unknown") return null;
@@ -49,7 +49,7 @@ export function getPaseoToolActionLabel(toolName: string): string | null {
   return getPaseoToolEntry(leafName)?.completedLabel ?? humanizeLeafName(leafName);
 }
 
-/** The agent a Paseo call acts on, so callers can resolve its title. */
+/** The agent an Amble call acts on, so callers can resolve its title. */
 export function getPaseoToolTargetAgentId(
   toolName: string,
   detail: ToolCallDetail | undefined,

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { observeRequestPhase, type RequestPhase } from "../../request-timings/index.js";
 import type { ListUsageReportsOptions } from "../../plugins/usage-sources/index.js";
 import type { AgentSession, UsageReference } from "../../agent/agent-sdk-types.js";

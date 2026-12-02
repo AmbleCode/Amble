@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { writeFile } from "node:fs/promises";
@@ -89,7 +90,7 @@ async function answerArchiveWarning(
   return await warning;
 }
 
-// A clean Paseo worktree's primary git action in the workspace header is Archive.
+// A clean Amble worktree's primary git action in the workspace header is Archive.
 function gitActionsArchiveButton(page: Page) {
   return page.getByTestId("changes-primary-cta").and(page.getByLabel("Archive workspace"));
 }

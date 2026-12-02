@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: observe bounded setup quiescence before replica performance measurement.
 import { expect, type Page } from "@playwright/test";
 

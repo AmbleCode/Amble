@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { tmpdir } from "node:os";
 import pino from "pino";
 import { afterEach, describe, expect, onTestFinished, test, vi } from "vitest";
@@ -8,7 +9,7 @@ import { PiFirstTokenTimer, piReplyStep, piSessionMetrics } from "./metrics.js";
 import type { PiAgentMessage } from "./rpc-types.js";
 import { FakePi } from "./test-utils/fake-pi.js";
 
-// The fields Pi records on an assistant message, which Paseo's message type leaves out.
+// The fields Pi records on an assistant message, which Amble's message type leaves out.
 function reply(fields: Record<string, unknown> = {}): PiAgentMessage {
   return {
     role: "assistant",

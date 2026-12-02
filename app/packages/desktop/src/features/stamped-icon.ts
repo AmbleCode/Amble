@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Modified by Amble: Regenerate cached development stamps with rounded launcher artwork.
 import { execFile } from "node:child_process";
 import { existsSync, promises as fs } from "node:fs";

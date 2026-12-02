@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { mkdir, rm } from "node:fs/promises";
 import path from "node:path";
@@ -472,7 +472,7 @@ test("in the compact layout, Finish on Orchestration applies its switches", asyn
     await step("Add your projects");
     await primary("Continue").click();
 
-    // The setup host starts with Paseo tools off; the switch starts on.
+    // The setup host starts with Amble tools off; the switch starts on.
     expect(await hostGivesAgentsPaseoTools(host)).toBe(false);
     await step("Let agents use Amble");
     await expect(paseoToolsSwitch(page)).toBeChecked();

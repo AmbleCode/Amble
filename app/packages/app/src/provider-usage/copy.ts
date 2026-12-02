@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // User-facing copy for the provider-usage surfaces, centralized so localization
 // is a single-file change. INTEGRATION: move these into the i18n resources
 // (a `providerUsage` namespace across all locales) and swap to `t(...)` at the

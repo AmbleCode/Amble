@@ -1,6 +1,7 @@
-# Paseo Hub relationship
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+# Amble Hub relationship
 
-Paseo Hub is an explicit opt-in connection from one Paseo daemon to one Hub. Running a daemon does
+Amble Hub is an explicit opt-in connection from one Amble daemon to one Hub. Running a daemon does
 not register it with a Hub. The relationship begins only when a user runs
 `paseo hub connect [url]` from the daemon machine with an explicit API key or matching stored CLI login.
 
@@ -9,8 +10,8 @@ The human CLI login and daemon relationship are separate identities. `paseo hub 
 ## Connection and authority
 
 The daemon enrolls over HTTP(S), then opens and maintains a direct outbound WebSocket to the Hub.
-The Hub never discovers or acquires the daemon through Paseo's relay. The relay remains an optional
-encrypted path for normal Paseo clients and has no role in Hub enrollment, authentication, dispatch,
+The Hub never discovers or acquires the daemon through Amble's relay. The relay remains an optional
+encrypted path for normal Amble clients and has no role in Hub enrollment, authentication, dispatch,
 or reconnects.
 
 The daemon persists a relationship ID and private connection credential before enrollment. The
@@ -98,9 +99,7 @@ the daemon does not retry revocation in the background.
 
 ## Cross-repository compatibility
 
-The consumer implementation lives in Paseo Cloud. Cloud owns its copy of the Hub wire schemas and
-has no Paseo runtime or build dependency. Cross-repository end-to-end verification separately builds
-a Paseo source checkout and exercises the real daemon, CLI, direct WebSocket, Cloud service, and
-Postgres. That compatibility fixture is not a package dependency or fallback implementation.
+The consumer is a hosted service that is not part of this repository. It keeps its own copy of the
+Hub wire schemas and has no runtime or build dependency on this repository.
 Its `hub-e2e` ACP provider accepts only exact tool names on the injected `hub` MCP server. Other
 custom ACP providers remain unsupported for unattended preapproval.

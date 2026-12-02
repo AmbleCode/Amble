@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Server as HttpServer } from "node:http";
 import { createServer, isIPv4, type Socket } from "node:net";
 import { networkInterfaces } from "node:os";

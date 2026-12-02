@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { lookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";

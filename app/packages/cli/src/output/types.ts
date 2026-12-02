@@ -1,5 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
- * Output format types for the Paseo CLI.
+ * Output format types for the Amble CLI.
  *
  * This module defines the structured data types used by the output abstraction layer.
  * Commands return CommandResult<T> which contains both data and rendering metadata.

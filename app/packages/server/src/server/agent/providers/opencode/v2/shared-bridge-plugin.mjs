@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { STRUCTURED_OUTPUT_TOOL } from "./structured-output-plugin.mjs";
 
 // OpenAI-compatible providers cap the tools array (OpenCode Zen rejects more
@@ -11,14 +11,14 @@ export function isRefused(error) {
   return code === "ECONNREFUSED" || code === "ConnectionRefused";
 }
 
-// OpenCode owns this plugin for the lifetime of a location. Paseo supplies only
+// OpenCode owns this plugin for the lifetime of a location. Amble supplies only
 // live, per-session bindings over the authenticated OpenCode RPC channel.
 export async function registerSharedBridge(context) {
   const state = await import(new URL("./state.mjs", import.meta.url).href);
   const { bindings, definitions } = state.stateFor(context.location);
   const registrations = new Map();
   const adopted = new Set();
-  // Same-named tools that OpenCode registered before Paseo's MCP tools, by tool name.
+  // Same-named tools that OpenCode registered before Amble's MCP tools, by tool name.
   const natives = new Map();
   // MCP tools run only after OpenCode's own permission check, which older servers lack.
   const runsMcpTools = typeof context.permission?.assert === "function";
@@ -114,7 +114,7 @@ export async function registerSharedBridge(context) {
     if (registrations.has(key)) return;
     const registration = await context.tool.transform((editor) => {
       // The user's own OpenCode configuration can register a tool with the same name. Sessions
-      // that do not have a Paseo MCP tool of that name keep that tool. OpenCode validates input
+      // that do not have an Amble MCP tool of that name keep that tool. OpenCode validates input
       // against the registered schema, so it stays permissive for both tools.
       const native = editor.get?.(name);
       if (native) natives.set(name, native);
@@ -174,7 +174,7 @@ export async function registerSharedBridge(context) {
     );
     return (own.mcpTools ?? []).some((tool) => tool.name === name);
   }
-  // A child session starts its first request right away, so Paseo prepares it, including its
+  // A child session starts its first request right away, so Amble prepares it, including its
   // environment, before the request is built.
   async function adopt(scope, sessionID) {
     if (scope.sessionID === sessionID || adopted.has(sessionID)) return;
@@ -429,7 +429,7 @@ export async function registerSharedBridge(context) {
       )
         delete input.tools[name];
     }
-    // The instructions of Paseo-hosted MCP servers go with every request of the session and its
+    // The instructions of Amble-hosted MCP servers go with every request of the session and its
     // descendants. OpenCode loads instruction entries before this hook runs, so an entry written
     // when a child is adopted would miss the child's first request.
     if (scope?.mcpInstructions) input.system.push({ type: "text", text: scope.mcpInstructions });
@@ -442,7 +442,7 @@ export async function registerSharedBridge(context) {
   };
 }
 
-// Paseo's MCP tool declares no output schema, so a same-named tool's output becomes content.
+// Amble's MCP tool declares no output schema, so a same-named tool's output becomes content.
 function withoutOutput({ output, ...result }) {
   if (result.content !== undefined || output === undefined) return result;
   return {

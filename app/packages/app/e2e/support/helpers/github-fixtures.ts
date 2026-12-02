@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync, execSync } from "node:child_process";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -166,7 +167,7 @@ function seedIssue(args: { spec: IssueSpec; basePath: string }): GhIssueFixture 
   return { number: issueNumber, title: spec.title, url: issueUrl };
 }
 
-// Single namespace for temporary GitHub repos created by Paseo tests.
+// Single namespace for temporary GitHub repos created by Amble tests.
 // Bulk cleanup relies on this prefix being unmistakable — never reuse `paseo-`
 // (collides with real repos like `paseo`, `paseo-website`).
 const TEMP_GITHUB_REPO_PREFIX = "paseotmp-";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { replaceEqualDeep } from "@tanstack/react-query";
 import type { CheckoutDiffSnapshot } from "./diff-snapshot";
 import type { ParsedDiffFile } from "@getpaseo/protocol/messages";

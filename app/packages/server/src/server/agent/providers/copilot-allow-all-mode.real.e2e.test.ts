@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { beforeAll, describe, expect, test } from "vitest";
 import { spawn } from "node:child_process";
 import { mkdtemp, rm } from "node:fs/promises";
@@ -53,7 +54,7 @@ describe("Copilot ACP provider (real) Allow All mode", () => {
       );
 
       // This is the same provider writer called by ACPAgentSession. Assert its
-      // untransformed ACP response, since Paseo's displayed mode hides this bug.
+      // untransformed ACP response, since Amble's displayed mode hides this bug.
       const result = await writeCopilotProviderMode({
         connection,
         sessionId: session.sessionId,

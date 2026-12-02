@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { verifyPreviewService } from "../../../features/app-development/app-preview/index.js";
 import type { AppIdleRegistry } from "../../../features/preview-lifecycle/app-idle/index.js";
 import { randomUUID } from "node:crypto";

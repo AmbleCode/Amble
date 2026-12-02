@@ -1,4 +1,4 @@
-<!-- Modified by The Amble Authors. See app/MODIFICATIONS.md. -->
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Generated protocol validators
 
 `ws-outbound.aot.ts` is the sole generated runtime TypeScript source. The generator inlines the required schema-descriptor bindings using the existing envelope schema and session-option objects; no generated metadata sibling is required. Discovery uses a unique owned scratch directory under the protocol package's `node_modules`.

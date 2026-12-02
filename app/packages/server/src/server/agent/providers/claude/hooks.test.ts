@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it, vi } from "vitest";
 
 import { mergeClaudeHooks } from "./hooks.js";
@@ -15,7 +16,7 @@ describe("mergeClaudeHooks", () => {
     const merged = mergeClaudeHooks(own, { PreToolUse: [{ hooks: [userHook] }] }) as {
       PreToolUse: unknown[];
     };
-    // Both must survive: dropping Paseo's would silently stop effort being observed, and
+    // Both must survive: dropping Amble's would silently stop effort being observed, and
     // dropping the user's would break their configuration.
     expect(merged.PreToolUse).toHaveLength(2);
   });

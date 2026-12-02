@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHmac } from "node:crypto";
 import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";

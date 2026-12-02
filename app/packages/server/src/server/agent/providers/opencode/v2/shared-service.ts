@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { OpenCode } from "@opencode/client";
 import { mkdir } from "node:fs/promises";
 import path from "node:path";
@@ -59,7 +59,7 @@ export async function connectSharedService(
       try {
         response = await fetch(request, { ...init, signal });
       } catch (error) {
-        // Paseo does not own this process, so a refused connection is its only exit signal.
+        // Amble does not own this process, so a refused connection is its only exit signal.
         if (isConnectionRefused(error)) markExited(error);
         throw error;
       }
@@ -194,7 +194,7 @@ export function bridgeBindings(
       }
       const output = result.output as BindOutput | undefined;
       if (output?.error !== undefined) throw new Error(String(output.error));
-      // An OpenCode older than 2.0.29, or a plugin from an older Paseo, ignores MCP tools.
+      // An OpenCode older than 2.0.29, or a plugin from an older Amble, ignores MCP tools.
       if (bridge.hasMcpTools(sessionId) && output?.features?.mcpTools !== true)
         throw new Error(
           `This OpenCode server cannot run the agent's MCP servers. Update OpenCode to 2.0.29 or newer${pluginDirectory ? `, install the Amble plugin from ${pluginDirectory}, and restart the server` : ""}.`,

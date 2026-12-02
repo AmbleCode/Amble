@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createReadStream } from "node:fs";
 import { appendFile, readFile } from "node:fs/promises";
 import path from "node:path";
@@ -74,7 +75,7 @@ function isSessionStoreEntry(value: unknown): value is SessionStoreEntry {
 
 /**
  * The entry a message steered into a running turn follows. Claude Code gives such a message no
- * entry of its own: it records a queued_command attachment, under the uuid Paseo minted for the
+ * entry of its own: it records a queued_command attachment, under the uuid Amble minted for the
  * message, hung off the entry it was read after. Forking at that entry drops the message and
  * everything after it. Null when the transcript holds no such attachment.
  */

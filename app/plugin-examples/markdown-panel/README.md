@@ -1,6 +1,7 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 # Markdown file panel example
 
-Requires Paseo 0.13.0 or later. Install the editor dependencies, then install this directory:
+Requires daemon package (`@getpaseo/server`) 0.13.0 or later. Install the editor dependencies, then install this directory:
 
 ```sh
 cd plugin-examples/markdown-panel
@@ -16,10 +17,10 @@ wrapping. It reads the file once with `readText`, saves 500 ms after the last ed
 `writeText`, and reports unsaved edits with `tab.setModified`. When the file changes on disk with
 nothing unsaved, it reads again; with unsaved edits, or when a write rejects with
 `PluginFileConflictError`, it offers **Reload** and **Overwrite**. **Open with…** in the tab menu
-switches the tab back to Paseo's Markdown panel. Native shows selectable, read-only text through
+switches the tab back to Amble's Markdown panel. Native shows selectable, read-only text through
 `useFileText`.
 
-Paseo bundles the editor dependencies into this plugin. They are loaded only on web; the native
+Amble bundles the editor dependencies into this plugin. They are loaded only on web; the native
 path uses React Native primitives. DOM integration lives in `client/web.ts`.
 
 See the [file panel reference](https://paseo.sh/docs/plugins/reference#file-panels).

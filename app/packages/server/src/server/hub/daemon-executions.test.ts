@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import type { SessionOutboundMessage } from "../messages.js";
@@ -437,7 +437,7 @@ test("Hub-dispatched root executions and MCP-spawned subagents auto-deny unexpec
         }),
       );
 
-      // 2. Delegated subagent spawned by the Hub-dispatched root via Paseo MCP -> also auto-denied immediately.
+      // 2. Delegated subagent spawned by the Hub-dispatched root via Amble MCP -> also auto-denied immediately.
       const { agentId: childAgentId } = await hub.spawnSubagentViaLatestMcp({
         provider: "codex/gpt-5.4",
         title: "Hub reviewer subagent",

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useState } from "react";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { usePanelVisible } from "@/components/settings/panel-visibility";

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Platform } from "react-native";
 import { FONT_SIZE, type Theme } from "./theme";
 import { isWeb } from "@/constants/platform";

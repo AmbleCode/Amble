@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useMemo, useRef, type ReactElement, type ReactNode } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -312,7 +313,7 @@ function AgentProfileAdvancedFields({
 /**
  * Shared profile form body used by both the desktop inspector drawer and the modal sheet.
  *
- * Layout order keeps inputs above async provider options: Model first (using Paseo's
+ * Layout order keeps inputs above async provider options: Model first (using Amble's
  * shared CombinedModelSelector), Name + icon second, Mode & Thinking, "When to use",
  * and provider options last so loading options never shift controls above them.
  */

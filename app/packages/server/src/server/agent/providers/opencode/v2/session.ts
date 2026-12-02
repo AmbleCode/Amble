@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../../../option-controls.js";
 import { assertChangesAreLive, validateProviderOptions } from "../../../provider-options.js";
@@ -68,7 +68,7 @@ export interface OpenCodeV2SessionOptions {
   environment?: Record<string, string>;
   /** Effective provider environment for usage discovery. */
   harnessEnvironment?: Record<string, string>;
-  /** MCP servers Paseo hosts for this session; the session closes them. */
+  /** MCP servers Amble hosts for this session; the session closes them. */
   mcp?: SessionMcp;
   unbind?: () => void;
   bindChild?: (id: string) => void;

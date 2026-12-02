@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   CodexThreadForkParams,
   CodexThreadForkResponse,
@@ -81,7 +81,7 @@ export async function revertCodexConversation(input: {
     ...(input.modelProvider ? { modelProvider: input.modelProvider } : {}),
     ...(input.config ? { config: input.config } : {}),
     ...(input.developerInstructions ? { developerInstructions: input.developerInstructions } : {}),
-    // Paseo re-reads the rewound thread through paged history, not the fork reply.
+    // Amble re-reads the rewound thread through paged history, not the fork reply.
     excludeTurns: true,
     persistExtendedHistory: true,
   };

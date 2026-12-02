@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   AgentPermissionRequest,
   AgentPermissionResponse,
@@ -175,7 +176,7 @@ function readAnswers(response: AgentPermissionResponse): Record<string, unknown>
     : {};
 }
 
-/** An OMP `form` request shown as one Paseo question per named form control. */
+/** An OMP `form` request shown as one Amble question per named form control. */
 export class OmpFormQuestion {
   private constructor(
     readonly request: AgentPermissionRequest,

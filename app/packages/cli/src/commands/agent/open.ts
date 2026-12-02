@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { Command } from "commander";
 import { connectToDaemon } from "../../utils/client.js";
 import type { AgentDeepLinkTarget } from "@getpaseo/protocol/agent-deep-link";

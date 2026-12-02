@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { app, Menu, BrowserWindow, ipcMain } from "electron";
 import { DESKTOP_DISPLAY_NAME } from "../product-identity.js";
 import { getActivePaseoBrowserWebContentsForHostWindow } from "./browser-access/browser-webviews/index.js";

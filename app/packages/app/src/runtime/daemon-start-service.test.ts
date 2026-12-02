@@ -1,4 +1,4 @@
-﻿// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+﻿// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DaemonStartService, upsertDesktopDaemonConnection } from "./daemon-start-service";
 import { HostRuntimeStore } from "./host-runtime";

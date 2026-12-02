@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { structuredOutput } from "./structured-output.js";
 import type { OpenCodeEvent, SessionInfo, SessionMessageInfo } from "@opencode/client";
 import type { Logger } from "pino";
@@ -257,7 +257,7 @@ export class SessionTurns {
     prompt?: AgentPromptInput,
   ) {
     try {
-      // Refresh baselineIdleTime before dispatch so an out-of-band turn completed while Paseo
+      // Refresh baselineIdleTime before dispatch so an out-of-band turn completed while Amble
       // was idle cannot falsely satisfy `time.idle > baselineIdleTime` on OpenCode < 2.2.2.
       try {
         const info = await this.options

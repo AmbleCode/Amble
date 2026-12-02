@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { McpServer } from "@modelcontextprotocol/server";
 import type {
   CallToolResult,
@@ -46,7 +46,7 @@ export async function createAgentMcpServer(options: AgentMcpServerOptions): Prom
       {
         title: tool.title,
         description: tool.description,
-        // Paseo declares tool schemas through the `zod` root entry; the SDK types
+        // Amble declares tool schemas through the `zod` root entry; the SDK types
         // its input schema through the `zod/v4` core entry. Both are the same zod
         // runtime, but the two entry points carry distinct type identities, so a
         // single narrowing cast is required at this boundary.

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import TurndownService from "turndown";
 import { gfm } from "turndown-plugin-gfm";
 import {
@@ -86,7 +86,7 @@ function createTurndown(flavor: "markdown" | "plain"): TurndownService {
       return `${prefix}${content.replace(/\|/g, "\\|")} |`;
     },
   });
-  // A link Paseo recognized pastes as the text the reply showed. Rich paste keeps it as a
+  // A link Amble recognized pastes as the text the reply showed. Rich paste keeps it as a
   // link when it points to a web page, such as a forge reference.
   turndown.addRule("recognizedLink", {
     filter: (node) =>

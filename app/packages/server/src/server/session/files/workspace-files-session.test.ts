@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SessionDelivery } from "../owned-subscriptions/index.js";
 import {
   existsSync,

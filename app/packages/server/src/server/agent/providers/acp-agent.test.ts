@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { type ChildProcess, type ChildProcessWithoutNullStreams } from "node:child_process";
 import { EventEmitter, once } from "node:events";
 import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
@@ -774,7 +774,7 @@ describe("ACPAgentSession terminal tools", () => {
     }
 
     test("gives the terminal the agent's identity", async () => {
-      // The daemon itself does not run inside a Paseo agent.
+      // The daemon itself does not run inside an Amble agent.
       vi.stubEnv("PASEO_AGENT_ID", undefined);
       vi.stubEnv("PASEO_AGENT_CWD", undefined);
       const session = createSession({
@@ -791,7 +791,7 @@ describe("ACPAgentSession terminal tools", () => {
     });
 
     test("prefers the agent's identity over the daemon's own environment", async () => {
-      // A daemon started from inside another Paseo agent carries that agent's id.
+      // A daemon started from inside another Amble agent carries that agent's id.
       vi.stubEnv("PASEO_AGENT_ID", "daemon-host-agent");
       vi.stubEnv("PASEO_AGENT_CWD", "/elsewhere");
       const session = createSession({

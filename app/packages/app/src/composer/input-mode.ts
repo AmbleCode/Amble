@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * What a composer is being used for. `Composer` and `MessageInput` are one
  * component with two jobs, not two components: a terminal prompt still wants

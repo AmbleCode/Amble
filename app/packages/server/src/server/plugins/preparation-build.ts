@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { spawnProcess } from "../../utils/spawn.js";
 import { isWindowsCommandScript } from "../../utils/windows-command.js";
 import { resolveWindowsExecutable, resolveWindowsRuntimeShim } from "../../utils/windows-launch.js";

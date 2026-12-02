@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type {
   ProviderEvent,
   ProviderInstallation,
@@ -507,7 +508,7 @@ describe("ProviderInstallations", () => {
     const check = () => installations.checkForUpdates("codex");
     await expect(check()).resolves.toEqual({ status: "available", versions: ["2.0.0"] });
 
-    // The CLI updated itself outside Paseo; the cached inspection still reports 1.0.0.
+    // The CLI updated itself outside Amble; the cached inspection still reports 1.0.0.
     installed = "2.0.0";
     time = 29_000;
     await expect(check()).resolves.toEqual({ status: "available", versions: ["2.0.0"] });

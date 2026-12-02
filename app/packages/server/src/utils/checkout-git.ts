@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { MAX_RELAY_WEBSOCKET_MESSAGE_BYTES } from "@getpaseo/protocol/websocket-message-limit";
 import { resolve, dirname, basename } from "path";
 import {
@@ -1230,7 +1230,7 @@ export interface GitWorktreeEntry {
   isBare?: boolean;
 }
 
-/** Check whether a path is under Paseo's worktree root. */
+/** Check whether a path is under Amble's worktree root. */
 export function isPaseoWorktreePath(
   p: string,
   options?: { paseoHome?: string; worktreesRoot?: string },
@@ -2457,7 +2457,7 @@ async function collectCheckoutSnapshotFacts(
 export const PER_FILE_DIFF_MAX_BYTES = 1024 * 1024; // 1MB
 export const TOTAL_DIFF_MAX_BYTES = 2 * 1024 * 1024; // 2MB
 const CHECKOUT_DIFF_FRAME_HEADROOM_BYTES = 1024 * 1024;
-// Temporary until diffs load lazily per file. The Paseo relay's 32 MiB frame limit is
+// Temporary until diffs load lazily per file. The Amble relay's 32 MiB frame limit is
 // binding: string frames are encrypted and base64-encoded. Reserve 1 MiB plaintext for
 // the surrounding WebSocket JSON envelope after inverting that exact wire expansion.
 export const CHECKOUT_DIFF_MAX_STRUCTURED_BYTES =
@@ -2626,7 +2626,7 @@ export async function getCheckoutIdentity(
     inspected.gitCommonDir,
     context,
   ).catch(() => null);
-  // `getCheckoutStatus` reports a worktree as Paseo-owned only when it also resolves a base.
+  // `getCheckoutStatus` reports a worktree as Amble-owned only when it also resolves a base.
   const isPaseoOwnedWorktree =
     paseoWorktree.isPaseoOwnedWorktree &&
     Boolean(
@@ -4565,7 +4565,7 @@ async function resolvePushWithoutOrigin(
   const { cwd, storedBranchName, context } = input;
   const paseoWorktree = input.paseoWorktree ?? (await getPaseoWorktreeForCwd(cwd, { context }));
   if (paseoWorktree.isPaseoOwnedWorktree) {
-    // Paseo writes this configuration for a PR checkout, so its push reaches the PR's branch.
+    // Amble writes this configuration for a PR checkout, so its push reaches the PR's branch.
     const configured = await getCurrentBranchConfiguredPushTarget(cwd, storedBranchName, context);
     if (configured) {
       return { kind: "configured", ...configured };
@@ -4630,7 +4630,7 @@ async function doesGitPushUpdateUpstream(input: {
 }
 
 // Publishing sends the branch to origin. A regular checkout needs git to push the branch there
-// too, so that a fork setup is not published to origin. Paseo worktrees always publish to origin.
+// too, so that a fork setup is not published to origin. Amble worktrees always publish to origin.
 async function resolvePublish(input: ResolvePushTargetInput): Promise<PushTarget | PushRefusal> {
   const { cwd, storedBranchName, context } = input;
   const publish: PushTarget = { kind: "publish", remoteName: PUBLISH_REMOTE };

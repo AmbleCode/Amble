@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { checkProviderInstallation } from "../../features/providers/provider-setup/index.js";
 import { openWithToolDiscovery } from "../../features/agent-tools/agent-mcp-auth/index.js";
 import { randomUUID } from "node:crypto";

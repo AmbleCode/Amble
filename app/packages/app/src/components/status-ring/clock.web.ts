@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useLayoutEffect, useRef, type RefCallback } from "react";
 import type { View as NativeView } from "react-native";
 import { STATUS_RING_PERIOD_MS } from "@/components/status-ring/geometry";

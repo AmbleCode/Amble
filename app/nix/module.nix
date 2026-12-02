@@ -1,4 +1,4 @@
-# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Modified by Amble Contributors. See app/MODIFICATIONS.md.
 {
   config,
   lib,
@@ -15,20 +15,20 @@ in
   ];
 
   options.services.paseo = {
-    enable = lib.mkEnableOption "Paseo, a self-hosted daemon for AI coding agents";
+    enable = lib.mkEnableOption "Amble, a self-hosted daemon for AI coding agents";
 
     package = lib.mkPackageOption pkgs "paseo" { };
 
     user = lib.mkOption {
       type = lib.types.str;
       default = "paseo";
-      description = "User account under which Paseo runs.";
+      description = "User account under which Amble runs.";
     };
 
     group = lib.mkOption {
       type = lib.types.str;
       default = "paseo";
-      description = "Group under which Paseo runs.";
+      description = "Group under which Amble runs.";
     };
 
     dataDir = lib.mkOption {
@@ -42,25 +42,25 @@ in
         then "/var/lib/paseo"
         else "/home/''${cfg.user}/.paseo"
       '';
-      description = "Directory for Paseo state (PASEO_HOME). Stores agent data, config, and logs.";
+      description = "Directory for Amble state (PASEO_HOME). Stores agent data, config, and logs.";
     };
 
     port = lib.mkOption {
       type = lib.types.port;
       default = 6767;
-      description = "Port for the Paseo daemon to listen on.";
+      description = "Port for the Amble daemon to listen on.";
     };
 
     listenAddress = lib.mkOption {
       type = lib.types.str;
       default = "127.0.0.1";
-      description = "Address for the Paseo daemon to bind to.";
+      description = "Address for the Amble daemon to bind to.";
     };
 
     openFirewall = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Whether to open the firewall for the Paseo daemon port.";
+      description = "Whether to open the firewall for the Amble daemon port.";
     };
 
     hostnames = lib.mkOption {
@@ -68,7 +68,7 @@ in
       default = [ ];
       example = [ ".example.com" "myhost.local" ];
       description = ''
-        Hostnames the Paseo daemon accepts in the Host header (DNS rebinding protection).
+        Hostnames the Amble daemon accepts in the Host header (DNS rebinding protection).
         Localhost and IP addresses are always allowed by default.
 
         Use a leading dot to match a domain and all its subdomains
@@ -145,7 +145,7 @@ in
       description = ''
         Whether to include the user's profile PATH in the service environment.
 
-        When Paseo runs as a real user (not the default system user), AI agents
+        When Amble runs as a real user (not the default system user), AI agents
         need access to the user's tools (git, ssh, etc.). This adds the user's
         NixOS profile, home-manager profile (`~/.nix-profile/bin` and
         `~/.local/state/nix/profile/bin`), and system paths so agents can use
@@ -163,7 +163,7 @@ in
           PASEO_RELAY_ENDPOINT = "relay.amblecode.com:443";
         }
       '';
-      description = "Extra environment variables for the Paseo daemon.";
+      description = "Extra environment variables for the Amble daemon.";
     };
 
     settings = lib.mkOption {
@@ -222,7 +222,7 @@ in
     ];
 
     systemd.services.paseo = {
-      description = "Paseo - self-hosted daemon for AI coding agents";
+      description = "Amble - self-hosted daemon for AI coding agents";
       after = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
 

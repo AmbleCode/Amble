@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { promisify } from "util";
 import { constants as fsConstants, type Dirent, existsSync, realpath } from "fs";
 import { copyFile, mkdir, readdir, rm, stat } from "fs/promises";
@@ -173,7 +173,7 @@ export function isServiceScript(config: ScriptConfig): config is ServiceScriptCo
   return "type" in config && config.type === "service";
 }
 
-/** A lifecycle command, and the environment Paseo adds to the daemon's for it. */
+/** A lifecycle command, and the environment Amble adds to the daemon's for it. */
 export interface WorktreeLifecycleCommand {
   command: string;
   env: Record<string, string>;
@@ -1220,7 +1220,7 @@ export async function isPaseoOwnedWorktreeCwd(
   const relativePath = await getOwnershipRelativePath(worktreesBaseRoot, resolvedCwd);
 
   // Ownership is defined by the path living under <worktrees-root>/<hash>/<slug>[/...].
-  // The <hash>/<slug> prefix is Paseo-private — nothing else writes there — so the
+  // The <hash>/<slug> prefix is Amble-private — nothing else writes there — so the
   // path shape alone is sufficient proof of ownership, even when git has already
   // forgotten about the worktree.
   if (relativePath !== null) {
@@ -1255,9 +1255,9 @@ async function resolveMetadataOwnedWorktree(
     const candidate = await normalizePathForOwnership(root);
     if (repoRoot !== undefined && (await areEquivalentOwnershipPaths(candidate, repoRoot)))
       return null;
-    // The marker search walks up from a deleted worktree to any Paseo worktree
+    // The marker search walks up from a deleted worktree to any Amble worktree
     // above it. For a path under the worktrees root, one that holds the root,
-    // such as a daemon home kept inside another Paseo worktree, owns none of
+    // such as a daemon home kept inside another Amble worktree, owns none of
     // the worktrees beneath it. The path shape below decides those.
     if (
       (await getOwnershipRelativePath(worktreesBaseRoot, cwd)) !== null &&
@@ -2346,7 +2346,7 @@ async function assertNonOverlappingWorktreePath(input: {
 
 /**
  * Verify and adopt a worktree created or restored by a worktree manager plugin.
- * Paseo validates Git worktree postconditions and writes `paseo/worktree.json`
+ * Amble validates Git worktree postconditions and writes `paseo/worktree.json`
  * so diffs, PR/MR lookup hints, listing, ownership, and removal continue to work.
  */
 async function adoptPluginWorktree(

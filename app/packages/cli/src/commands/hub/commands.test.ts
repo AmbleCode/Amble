@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { strict as assert } from "node:assert";
 import { describe, it } from "vitest";
 import { render } from "../../output/render.js";

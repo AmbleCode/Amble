@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DesktopSettingsStore } from "../settings/desktop-settings.js";
 import type { ManagerBackgroundDisposition } from "../features/manager-suite/manager-background-lifecycle/index.js";
 

@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SETTINGS_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 
 export function describeSandbox(input: { disabled: boolean; launcherReason?: string }): {

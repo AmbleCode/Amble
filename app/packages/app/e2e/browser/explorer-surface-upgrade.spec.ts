@@ -1,4 +1,4 @@
-// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // Reported on 0.5.0-beta.1 desktop: after upgrading, the old docked explorer
 // sidebar and the new explorer pane were both visible, and on Windows the
 // sidebar had no close button because the window controls own that corner.

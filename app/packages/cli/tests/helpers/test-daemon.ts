@@ -1,7 +1,8 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 /**
  * Test Daemon Helper
  *
- * Provides utilities for launching real Paseo daemons in E2E tests.
+ * Provides utilities for launching real Amble daemons in E2E tests.
  * Each test gets an isolated daemon on an available local port with its own PASEO_HOME.
  *
  * CRITICAL RULES (from design doc):
