@@ -1,0 +1,21 @@
+{
+  "name": "@amble/context",
+  "version": "0.1.0-preview.3",
+  "private": true,
+  "description": "Review, save and cite information from Amble's connected apps.",
+  "license": "Apache-2.0",
+  "files": [
+    "paseo-plugin.json",
+    "index.client.tsx",
+    "index.server.ts",
+    "client",
+    "server",
+    "shared",
+    "README.md",
+    "LICENSE",
+    "LICENSE-APACHE-2.0",
+    "THIRD_PARTY_NOTICES.md",
+    "assets"
+  ],
+  "type": "module"
+}

@@ -1,0 +1,207 @@
+{
+  "schemaVersion": 1,
+  "sherpaVersion": "2.0.3",
+  "sherpaOnnxRuntimeVersion": "1.28.2",
+  "onnxNodeVersion": "1.31.1",
+  "onnxNodeArchiveUrl": "https://registry.npmjs.org/onnxruntime-node/-/onnxruntime-node-1.31.1.tgz",
+  "onnxNodeArchiveSha512": "8a39d28216c31d559a4369c33e655c70f9421c8f241f5331d5a2786bfab344fd7a6c1715b3813712a6502990a48569dba8dd6db905b16a08a616d0e96cf61843",
+  "targets": {
+    "win32-x64": {
+      "qualification": "qualified",
+      "runtimeAcceptance": "PENDING: new payload model, Electron, installed-device and worker-order requalification. Exact downloaded inventory admitted by owner trust decision 2026-11-04.",
+      "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-win-x64-shared-MT-Release-no-tts.tar.bz2",
+      "archiveSha256": "e1536db1fcd1dde829f3cf26dfdbf60909aee6984983f6cd16b03b1352ac43fc",
+      "addonArchiveUrl": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.3.tgz",
+      "addonArchiveSha512": "5033d408d9ae856582d2834ca611e381d444d0cf1b55b5055e4f40cb2254b8eb6e6e6c614012f3dac776bfa4562005d20e1ffb1b03db2262ea016239d484d335",
+      "files": [
+        {
+          "name": "onnxruntime.dll",
+          "bytes": 17799168,
+          "sha256": "7f66f939a881baf4f46a2216496798edf4a1429878b646d12674aa62f27d8a25"
+        },
+        {
+          "name": "onnxruntime_providers_shared.dll",
+          "bytes": 104960,
+          "sha256": "551d0e1fe4c227d8542314ba718d52f4379e0c7bfe729a37c59833a884e27b4d"
+        },
+        {
+          "name": "sherpa-onnx-c-api.dll",
+          "bytes": 4888064,
+          "sha256": "8c1dcee0f9a43defa55c3f7792f664d2766259da097ca47783c161825b5f6b04"
+        },
+        {
+          "name": "sherpa-onnx.node",
+          "bytes": 748544,
+          "sha256": "fb0d3870dc04279403c7f65de52f8ff678f78e234d82c2fa16a6ca433ee4867c"
+        }
+      ],
+      "onnxFiles": [
+        {
+          "name": "bin/napi-v6/win32/x64/DirectML.dll",
+          "bytes": 18527544,
+          "sha256": "d16be72fa002dd610cca93e376f0ef44865dfce43de4b7bf9738af22534f7a9d"
+        },
+        {
+          "name": "bin/napi-v6/win32/x64/dxcompiler.dll",
+          "bytes": 17986400,
+          "sha256": "430eed027979399769a325b60319aca4e4afa4daebe475d3c763dcf2a0190a72"
+        },
+        {
+          "name": "bin/napi-v6/win32/x64/onnxruntime.dll",
+          "bytes": 31736672,
+          "sha256": "beb6e1edba0e74c132453fe4df113da2ea2b99ef8ea7dfc25696a872efd11c45"
+        },
+        {
+          "name": "bin/napi-v6/win32/x64/onnxruntime_binding.node",
+          "bytes": 358200,
+          "sha256": "8d9f996ff7dcc60c4899aa87aa7abe07d806f9c314882f44a001d0fd8a23d16f"
+        }
+      ],
+      "archiveMembers": {
+        "onnxruntime.dll": "sherpa-onnx-v2.0.3-win-x64-shared-MT-Release-no-tts/lib/onnxruntime.dll",
+        "onnxruntime_providers_shared.dll": "sherpa-onnx-v2.0.3-win-x64-shared-MT-Release-no-tts/lib/onnxruntime_providers_shared.dll",
+        "sherpa-onnx-c-api.dll": "sherpa-onnx-v2.0.3-win-x64-shared-MT-Release-no-tts/lib/sherpa-onnx-c-api.dll",
+        "sherpa-onnx.node": "package/sherpa-onnx.node"
+      }
+    },
+    "darwin-arm64": {
+      "qualification": "pending",
+      "runtimeAcceptance": "PENDING: macOS 13-compatible addon/build, signed derivative and native requalification. The 2.0.3 sherpa addons declare macOS 11.0 (arm64) and 10.14 (x86_64) minimums, but the official ONNX Node 1.31.1 archive has no Intel binding and no Mac payload has been signed or run.",
+      "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts.tar.bz2",
+      "archiveSha256": "9fa9f41b28b961a32ff538ae640dd54f7e92c3c2942d1a41728f36153e747ce5",
+      "addonArchiveUrl": "https://registry.npmjs.org/sherpa-onnx-darwin-arm64/-/sherpa-onnx-darwin-arm64-2.0.3.tgz",
+      "addonArchiveSha512": "3ee3ec4a032fcca618046fbf0b01196dbb65e249b3b6b6af96937c2a6b10cb68d6189dd68c42753643f350d8046ebabff6ce719f2776d051655895ce21c007a0",
+      "files": [
+        {
+          "name": "libsherpa-onnx-c-api.dylib",
+          "bytes": 8936720,
+          "sha256": "e7c765f82b8e1b6704f61692e937a8a8fb4eacd8b438febe808f94aba3c9c9ae"
+        },
+        {
+          "name": "libsherpa-onnx-cxx-api.dylib",
+          "bytes": 363984,
+          "sha256": "c646897d9adcb75c25c79190a1f1808edfddf7307fc3819c1f0a669947c2fdec"
+        },
+        {
+          "name": "libonnxruntime.dylib",
+          "bytes": 61117136,
+          "sha256": "0181c2458590a90540a64ec218a78c9a4879f55747349253e54fa97d0d8de7eb"
+        },
+        {
+          "name": "sherpa-onnx.node",
+          "bytes": 928352,
+          "sha256": "dbddddaf9dcdb7a36fb076a722eb68ff1fba8117fbfdef6b59467b998fbf4619"
+        }
+      ],
+      "onnxFiles": [
+        {
+          "name": "bin/napi-v6/darwin/arm64/libonnxruntime.1.31.1.dylib",
+          "bytes": 45331560,
+          "sha256": "9a362365243b56da98a2ad65128a32d6f8066d1f39ce697e0fce997adf0586dc"
+        },
+        {
+          "name": "bin/napi-v6/darwin/arm64/libonnxruntime.1.dylib",
+          "bytes": 45331560,
+          "sha256": "9a362365243b56da98a2ad65128a32d6f8066d1f39ce697e0fce997adf0586dc"
+        },
+        {
+          "name": "bin/napi-v6/darwin/arm64/onnxruntime_binding.node",
+          "bytes": 323512,
+          "sha256": "95ab5698fbcb34d035ea98266156ad5a06b76d0ee739ea42d660df6901df390a"
+        }
+      ],
+      "archiveMembers": {
+        "libsherpa-onnx-c-api.dylib": "sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts/lib/libsherpa-onnx-c-api.dylib",
+        "libsherpa-onnx-cxx-api.dylib": "sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts/lib/libsherpa-onnx-cxx-api.dylib",
+        "libonnxruntime.dylib": "sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts/lib/libonnxruntime.dylib",
+        "sherpa-onnx.node": "package/sherpa-onnx.node"
+      }
+    },
+    "darwin-x64": {
+      "qualification": "pending",
+      "runtimeAcceptance": "PENDING: macOS 13-compatible addon/build, signed derivative and native requalification. The 2.0.3 sherpa addons declare macOS 11.0 (arm64) and 10.14 (x86_64) minimums, but the official ONNX Node 1.31.1 archive has no Intel binding and no Mac payload has been signed or run.",
+      "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts.tar.bz2",
+      "archiveSha256": "9fa9f41b28b961a32ff538ae640dd54f7e92c3c2942d1a41728f36153e747ce5",
+      "addonArchiveUrl": "https://registry.npmjs.org/sherpa-onnx-darwin-x64/-/sherpa-onnx-darwin-x64-2.0.3.tgz",
+      "addonArchiveSha512": "6454ac8a439fd31ae7bc497c5e3e59f08a46d21a961850f2dc7c0b15a8305756a97ed56087f4955dbc10fa921fd3115106b02bf92691ddab2fa0211ce83c4e4a",
+      "files": [
+        {
+          "name": "libsherpa-onnx-c-api.dylib",
+          "bytes": 8936720,
+          "sha256": "e7c765f82b8e1b6704f61692e937a8a8fb4eacd8b438febe808f94aba3c9c9ae"
+        },
+        {
+          "name": "libsherpa-onnx-cxx-api.dylib",
+          "bytes": 363984,
+          "sha256": "c646897d9adcb75c25c79190a1f1808edfddf7307fc3819c1f0a669947c2fdec"
+        },
+        {
+          "name": "libonnxruntime.dylib",
+          "bytes": 61117136,
+          "sha256": "0181c2458590a90540a64ec218a78c9a4879f55747349253e54fa97d0d8de7eb"
+        },
+        {
+          "name": "sherpa-onnx.node",
+          "bytes": 682016,
+          "sha256": "920d7040a722f913863498e8901d6cc21dae1cd96b2cfd16280e07afe78dd066"
+        }
+      ],
+      "onnxFiles": [],
+      "archiveMembers": {
+        "libsherpa-onnx-c-api.dylib": "sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts/lib/libsherpa-onnx-c-api.dylib",
+        "libsherpa-onnx-cxx-api.dylib": "sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts/lib/libsherpa-onnx-cxx-api.dylib",
+        "libonnxruntime.dylib": "sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts/lib/libonnxruntime.dylib",
+        "sherpa-onnx.node": "package/sherpa-onnx.node"
+      }
+    },
+    "linux-x64": {
+      "qualification": "qualified",
+      "runtimeAcceptance": "PENDING: new payload model, Electron, installed-device and worker-order requalification. Exact downloaded inventory admitted by owner trust decision 2026-11-04.",
+      "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-linux-x64-shared-no-tts.tar.bz2",
+      "archiveSha256": "c16987540bc90cd10bab271023b2dcfb0864892b5af74cb1c9a9c7f1c4efe3af",
+      "addonArchiveUrl": "https://registry.npmjs.org/sherpa-onnx-linux-x64/-/sherpa-onnx-linux-x64-2.0.3.tgz",
+      "addonArchiveSha512": "70e46b7e585f82efef0f6d9401f5380efc028ca0ba71299518cda8d9f5e733a3bd99e37c329bb97a7a9bfda7c88be370c1ea3d792e9899a41cbe64fe2fa89ad8",
+      "files": [
+        {
+          "name": "libsherpa-onnx-c-api.so",
+          "bytes": 5016320,
+          "sha256": "2f0be25cd1e4e6659a0204342f305d7ad7cf8c336ccedb4bec7a343a88c2f91c"
+        },
+        {
+          "name": "libsherpa-onnx-cxx-api.so",
+          "bytes": 276712,
+          "sha256": "7a10a7fb107a09f5dab7e2e40001cf1bcf42128ef82c993209824b86bb5b09eb"
+        },
+        {
+          "name": "libonnxruntime.so",
+          "bytes": 27026609,
+          "sha256": "4b3607aebd1784b26b6f9b20e4bd974c7ab8287043e4d095cb7d2cb40b5e566e"
+        },
+        {
+          "name": "sherpa-onnx.node",
+          "bytes": 1015768,
+          "sha256": "d3fe813a27624721e5f448b8d3b00b687ff339e16b0a7bde026ee21edb4a1c64"
+        }
+      ],
+      "onnxFiles": [
+        {
+          "name": "bin/napi-v6/linux/x64/libonnxruntime.so.1",
+          "bytes": 47552704,
+          "sha256": "f19a4da48c4c65e0cdccff82354482f657fa91a3455b66174195b94ca55b0e6f"
+        },
+        {
+          "name": "bin/napi-v6/linux/x64/onnxruntime_binding.node",
+          "bytes": 519712,
+          "sha256": "e3a108803b8bd33c8e9691b52921c37bede7a6886251aa41219f053d268ee231"
+        }
+      ],
+      "archiveMembers": {
+        "libsherpa-onnx-c-api.so": "sherpa-onnx-v2.0.3-linux-x64-shared-no-tts/lib/libsherpa-onnx-c-api.so",
+        "libsherpa-onnx-cxx-api.so": "sherpa-onnx-v2.0.3-linux-x64-shared-no-tts/lib/libsherpa-onnx-cxx-api.so",
+        "libonnxruntime.so": "sherpa-onnx-v2.0.3-linux-x64-shared-no-tts/lib/libonnxruntime.so",
+        "sherpa-onnx.node": "package/sherpa-onnx.node"
+      }
+    }
+  },
+  "limitation": "Owner decision 2026-11-04 trusts upstream validation for the dependency update. Windows and Linux inventories are admitted from locally downloaded, digest-verified no-TTS archives and raw addons; qualification here does not transfer earlier hardware/model results to these bytes. macOS targets remain pending and denied. Native speech requalification, both worker orders, Electron, packaged/installed acceptance, compatibility, signing and release gates remain PENDING unless separately recorded. See docs/implementation/speech-upstream-update-20261019.md."
+}

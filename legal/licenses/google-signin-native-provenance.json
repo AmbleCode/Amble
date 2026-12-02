@@ -1,0 +1,133 @@
+{
+  "schemaVersion": 1,
+  "scope": "New native dependencies resolved for existing Google sign-in; full installed upstream license bytes, not a whole-artifact SBOM",
+  "podLockSha256": "f5737a9cb50e5b18cbfd80ed4efb96b3e3439795ba740122427b8fd7fdd7bdaf",
+  "components": [
+    {
+      "pod": "AppAuth",
+      "version": "2.1.0",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/AppAuth-2.1.0-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/openid/AppAuth-iOS.git",
+        "tag": "2.1.0"
+      },
+      "podspecSha256": "011f41b89dbe0f9fd7479a0d401c3500b5749fdf11d2abc67b4749971f90aac6",
+      "noticeFiles": []
+    },
+    {
+      "pod": "AppCheckCore",
+      "version": "11.3.2",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/AppCheckCore-11.3.2-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/app-check.git",
+        "tag": "CocoaPods-11.3.2"
+      },
+      "podspecSha256": "d8dd5914188ff511369274585e98d861483319eb7ce887c909461fffa7b12940",
+      "noticeFiles": []
+    },
+    {
+      "pod": "GoogleSignIn",
+      "version": "9.2.0",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/GoogleSignIn-9.2.0-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/GoogleSignIn-iOS.git",
+        "tag": "9.2.0"
+      },
+      "podspecSha256": "abb19e1c60acecaf74e2b3494834b1e5c3acec6dc1e771d8deb091bfac624faa",
+      "noticeFiles": []
+    },
+    {
+      "pod": "GoogleUtilities",
+      "version": "8.1.5",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/GoogleUtilities-8.1.5-LICENSE.txt",
+      "licenseSha256": "ad6d036b9a78f0e1700d68039c06058033fea063172ce2dc68e382a24b4d1928",
+      "licenseBytes": 12543,
+      "podspecSource": {
+        "git": "https://github.com/google/GoogleUtilities.git",
+        "tag": "CocoaPods-8.1.5"
+      },
+      "podspecSha256": "d6eb83b4abd8229b809a298b0d7d033f31be308e6cce2ca3d022ee8466b1a471",
+      "noticeFiles": []
+    },
+    {
+      "pod": "GTMAppAuth",
+      "version": "5.0.0",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/GTMAppAuth-5.0.0-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/GTMAppAuth.git",
+        "tag": "5.0.0"
+      },
+      "podspecSha256": "2f6e6e2049b64effa3d939f76ca9d9f94090ec8cb237af2780691bdebab130a2",
+      "noticeFiles": []
+    },
+    {
+      "pod": "GTMSessionFetcher",
+      "version": "3.5.0",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/GTMSessionFetcher-3.5.0-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/gtm-session-fetcher.git",
+        "tag": "v3.5.0"
+      },
+      "podspecSha256": "b31045e7ac33570d99b3cf01a8a27926726201070b6c19909f9a9bdb6de89db5",
+      "noticeFiles": []
+    },
+    {
+      "pod": "PromisesObjC",
+      "version": "2.4.1",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/PromisesObjC-2.4.1-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/promises.git",
+        "tag": "2.4.1"
+      },
+      "podspecSha256": "4dea22040db52e0b720b16795ac72dbea72bdaa31828f00bf9960cb1d0c9978d",
+      "noticeFiles": []
+    },
+    {
+      "pod": "PromisesSwift",
+      "version": "2.4.1",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/PromisesSwift-2.4.1-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/promises.git",
+        "tag": "2.4.1"
+      },
+      "podspecSha256": "3713c3c00a6ac9a1bc7b6db5ea80d8052218bb48cc3de4e9c4a668713bcfcc3d",
+      "noticeFiles": []
+    },
+    {
+      "pod": "RecaptchaInterop",
+      "version": "101.0.0",
+      "license": "Apache-2.0",
+      "licenseFile": "legal/licenses/RecaptchaInterop-101.0.0-LICENSE.txt",
+      "licenseSha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "licenseBytes": 11358,
+      "podspecSource": {
+        "git": "https://github.com/google/interop-ios-for-google-sdks.git",
+        "tag": "CocoaPods-101.0.0"
+      },
+      "podspecSha256": "85a30bf8eea0b8ebcf70558cc470b0bef50f891f8f4113acc55d224f079c1797",
+      "noticeFiles": []
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+* text=auto eol=lf
+*.png binary
+*.mp4 binary
+
+# Checksum-bound upstream licence texts and documents stay byte for byte.
+app/packages/desktop/scripts/fastlane-policies/ruby-3.3.12-fastlane-2.242.0/ruby-notices/texts/*.txt -text whitespace=-blank-at-eol,-blank-at-eof
+legal/licenses/community-plugin-catalog-NOTICES.txt -text
+
+# Documents committed with Windows line endings; keep their bytes.
+app/docs/architecture.md -text
+app/packages/app/src/features/knowledge-and-memory/project-context/README.md -text
+app/packages/app/src/features/review/review-packet/README.md -text
+app/packages/app/src/features/verification/verification-runs/README.md -text
+app/packages/server/src/features/app-development/native-app-preview/README.md -text
+app/packages/app/src/features/events-and-schedules/automation-recipes/README.md -text
+app/packages/app/src/features/review/review-presets/README.md -text
+app/packages/app/src/features/verification/verification-checklist/README.md -text
+app/packages/server/src/features/native-builds/connected-build/README.md -text
+app/packages/server/src/features/native-builds/native-artifact-export/README.md -text
+app/packages/server/src/features/native-builds/native-build-readiness/README.md -text
+app/packages/server/src/features/native-builds/native-development-workflows/README.md -text
+app/packages/server/src/features/review/project-review/README.md -text

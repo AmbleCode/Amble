@@ -1,0 +1,80 @@
+import { execFileSync } from "node:child_process";
+import { writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { expect, test } from "vitest";
+
+interface MemorySample {
+  heapUsed: number;
+  heapTotal: number;
+  rss: number;
+  liveAgents: number;
+  subscriptions: number;
+  reachableSessions: number;
+  reachableHistorySamples: number;
+  reportedTimelineItems: number;
+  rows: number;
+  textBytes: number;
+}
+interface Probe {
+  mode: string;
+  payloadBytesPerCycle: number;
+  rowsPerAgent: number;
+  agentsPerCycle: number;
+  before: MemorySample;
+  rounds: MemorySample[];
+  afterArchive: MemorySample;
+}
+
+function probe(mode: string) {
+  const fixture = fileURLToPath(new URL("./test-utils/host-memory-retention.ts", import.meta.url));
+  const output = execFileSync(
+    process.execPath,
+    ["--expose-gc", "--max-old-space-size=512", "--import", "tsx", fixture, mode],
+    { encoding: "utf8", timeout: 120_000, maxBuffer: 1024 * 1024 },
+  );
+  const result = JSON.parse(output);
+  const evidenceDirectory = process.env.LYRE_HOST_MEMORY_EVIDENCE_DIR;
+  if (evidenceDirectory)
+    writeFileSync(join(evidenceDirectory, `${mode}.json`), JSON.stringify(result, null, 2));
+  console.info(`HOST_MEMORY_PROBE ${JSON.stringify(result)}`);
+  return result;
+}
+
+test("memory measurement detects retained payload and its release after collection", () => {
+  const result = probe("calibration");
+  expect(result.loaded.heapUsed - result.before.heapUsed).toBeGreaterThan(28 * 1024 * 1024);
+  expect(result.released.heapUsed - result.before.heapUsed).toBeLessThan(4 * 1024 * 1024);
+});
+
+test.each(["close", "archive", "resume", "idle-durable", "close-durable"])(
+  "%s cycles release native session objects and measure retained host history",
+  (mode) => {
+    const result = probe(mode) as Probe;
+    for (const [index, round] of result.rounds.entries()) {
+      expect(round.liveAgents).toBe(0);
+      expect(round.subscriptions).toBe(0);
+      expect(round.reachableSessions).toBe(0);
+      expect(round.reportedTimelineItems).toBe(round.rows);
+      if (mode === "close" || mode === "resume") {
+        const histories = mode === "resume" ? 1 : index + 1;
+        expect(round.rows).toBe(histories * result.agentsPerCycle * result.rowsPerAgent);
+        expect(round.textBytes).toBe(histories * result.payloadBytesPerCycle);
+      }
+    }
+    if (mode === "archive" || mode.endsWith("-durable")) {
+      expect(result.rounds.at(-1)!.heapUsed - result.before.heapUsed).toBeLessThan(8 * 1024 * 1024);
+      expect(result.rounds.at(-1)!.rows).toBe(0);
+      expect(result.rounds.at(-1)!.reachableHistorySamples).toBe(0);
+    }
+    if (mode === "resume") {
+      const stable = result.rounds.slice(2).map((round) => round.heapUsed);
+      expect(Math.max(...stable) - Math.min(...stable)).toBeLessThan(8 * 1024 * 1024);
+    }
+    expect(result.afterArchive.rows).toBe(0);
+    expect(result.afterArchive.reachableHistorySamples).toBe(0);
+    expect(result.afterArchive.reachableSessions).toBe(0);
+    expect(result.afterArchive.heapUsed - result.before.heapUsed).toBeLessThan(8 * 1024 * 1024);
+  },
+  150_000,
+);

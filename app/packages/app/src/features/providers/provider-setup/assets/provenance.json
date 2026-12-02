@@ -1,0 +1,87 @@
+{
+  "recorded": "2026-09-20",
+  "ambleRevision": "a30e75c227ea2001dcb6d853580c4a994efcb8e5",
+  "screenshots": [
+    {
+      "file": "ollama-install.png",
+      "source": "raw/27-ollama-install-live.mp4",
+      "seconds": 8,
+      "crop": [140, 0, 1550, 872],
+      "width": 1600,
+      "height": 900,
+      "sha256": "146d30f2062d286565986532322c692cc05cc335d8cd5e500171df6ccf4843ec"
+    },
+    {
+      "file": "ollama-reply.png",
+      "source": "production/edit/motion/08-instruct-install.mp4",
+      "seconds": 94,
+      "crop": null,
+      "width": 1600,
+      "height": 900,
+      "sha256": "8919a89f548a13896b0856c45f4bd3086fd2f72d9e4770d884ec931ffbb3e335"
+    },
+    {
+      "file": "llama-release.png",
+      "source": "raw/16-llama-download.mp4",
+      "seconds": 5,
+      "crop": [70, 490, 2440, 1372],
+      "width": 1600,
+      "height": 900,
+      "sha256": "32a6717c8e75f7b35db7cd47a3816eee31e258d2fd529e44f1223d920cce5480"
+    },
+    {
+      "file": "llama-chat.png",
+      "source": "raw/14-llama-chat.mp4",
+      "seconds": 24,
+      "crop": [490, 200, 1930, 1086],
+      "width": 1600,
+      "height": 900,
+      "sha256": "5d57ed7b7e104479f81642ecaf776579205abdfc55fe8796ffbb6a581f357923"
+    },
+    {
+      "file": "amble-settings.png",
+      "source": "raw/17-amble-current-guide.mp4",
+      "seconds": 9,
+      "crop": null,
+      "width": 1600,
+      "height": 1066,
+      "sha256": "ea4d78e3d8a9e4f6d358560d05a475c9d2658dba45f256327bdc34bddccef9aa"
+    },
+    {
+      "file": "amble-discover.png",
+      "source": "raw/18-amble-current-add.mp4",
+      "seconds": 12,
+      "crop": null,
+      "width": 1600,
+      "height": 1066,
+      "sha256": "1d94a1ec0352806fca4283d090e240c75ca9243008c2213ed29f3e24d18fcec5"
+    },
+    {
+      "file": "amble-use.png",
+      "source": "raw/18-amble-current-add.mp4",
+      "seconds": 32,
+      "crop": null,
+      "width": 1600,
+      "height": 1066,
+      "sha256": "f5a1bf59e260bb18ab75634540ea4fcd89074d2942726ccfbb94a08f8dc17d04"
+    },
+    {
+      "file": "amble-manual.png",
+      "source": "raw/23-amble-current-manual.mp4",
+      "seconds": 40,
+      "crop": null,
+      "width": 1600,
+      "height": 1066,
+      "sha256": "11576673e6c1af1aa37c0b12979c1feb216399fc11f432649b6ac39aa12d954b"
+    },
+    {
+      "file": "amble-result.png",
+      "source": "raw/22-amble-current-success.mp4",
+      "seconds": 53,
+      "crop": null,
+      "width": 1600,
+      "height": 1066,
+      "sha256": "1a36602779ad1e591a95462d302169a48beed61814b2b4b8b0af0f3e9fbebfd1"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "id": "whisper-dictation",
+  "name": "Whisper dictation",
+  "description": "Optional multilingual offline dictation using a compatible local CPU Whisper CLI.",
+  "requirements": {
+    "amble": ">=0.11.2 <0.12.0",
+    "amble": ">=0.1.7 <0.3.0 || 0.1.8-test || 0.2.0-test",
+    "capabilities": ["plugin-dictation-audio-v1"]
+  },
+  "icon": "assets/icon.png"
+}

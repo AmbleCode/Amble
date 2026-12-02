@@ -1,0 +1,1878 @@
+{
+  "checkedAt": "2026-11-18",
+  "source": "https://petdex.dev (commercial=1: CC0, CC BY or CC BY-SA, declared by the creator)",
+  "pets": [
+    {
+      "slug": "4090",
+      "displayName": "4090",
+      "creator": "easyeeee",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/4090-d3435dd14f8e/sprite.webp"
+    },
+    {
+      "slug": "aculex",
+      "displayName": "Aculex",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/aculex-0d4281aedd47/sprite.png"
+    },
+    {
+      "slug": "adventure-chopper",
+      "displayName": "乔巴Chopper",
+      "creator": "wd d.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/adventure-chopper-4e51c9bf0e11/sprite.webp"
+    },
+    {
+      "slug": "akagi-ikumi-justice",
+      "displayName": "正义使者赤城郁实",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/akagi-ikumi-justice-c010154217c2/sprite.png"
+    },
+    {
+      "slug": "aker",
+      "displayName": "Aker",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/aker-ca8b1843866c/sprite.webp"
+    },
+    {
+      "slug": "alfred",
+      "displayName": "Alfred",
+      "creator": "aquaaubree",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/alfred-0d4ac4c88441/sprite.webp"
+    },
+    {
+      "slug": "amere",
+      "displayName": "Amere",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/amere-677e5c08e9c5/sprite.png"
+    },
+    {
+      "slug": "anubis-2",
+      "displayName": "Pal-Anubis",
+      "creator": "John M.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/anubis-f17cbf58f6ac/sprite.webp"
+    },
+    {
+      "slug": "apelles",
+      "displayName": "Apelles",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/apelles-e26741c14712/sprite.webp"
+    },
+    {
+      "slug": "asuka-red-plugsuit",
+      "displayName": "Asuka · Red Plugsuit",
+      "creator": "2568xt",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/asuka-red-plugsuit-fe92822203c7/sprite.webp"
+    },
+    {
+      "slug": "auricoil",
+      "displayName": "Auricoil",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/auricoil-9da5a2a9b4fe/sprite.png"
+    },
+    {
+      "slug": "autowiz",
+      "displayName": "AutoWiz",
+      "creator": "wichellee",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/autowiz-ba97c91f218f/sprite.webp"
+    },
+    {
+      "slug": "axin",
+      "displayName": "axin",
+      "creator": "ash z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/axin-b503f7ec8de2/sprite.webp"
+    },
+    {
+      "slug": "axin-2",
+      "displayName": "AXin",
+      "creator": "ash z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/axin-1d3fbba814b1/sprite.webp"
+    },
+    {
+      "slug": "baku-madarame-pixel",
+      "displayName": "Baku Madarame",
+      "creator": "bakumadarame",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/baku-madarame-pixel-9a0eaf786415/sprite.webp"
+    },
+    {
+      "slug": "baoaomiao",
+      "displayName": "豹嗷喵Caleb",
+      "creator": "Xiya W.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/baoaomiao-cb7cc920b78d/sprite.png"
+    },
+    {
+      "slug": "baobao-happy-petdex",
+      "displayName": "Powder Happy",
+      "creator": "folklore66",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/baobao-happy-petdex-6bb60d5d6646/sprite.png"
+    },
+    {
+      "slug": "beach-girl-v2",
+      "displayName": "Beach Girl V2",
+      "creator": "Pinkgin J.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/beach-girl-v2-1a755bde4de8/sprite.webp"
+    },
+    {
+      "slug": "billy-the-puppet",
+      "displayName": "Billy the Puppet",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/billy-the-puppet-1b302edb38c1/sprite.webp"
+    },
+    {
+      "slug": "biscuit-2",
+      "displayName": "Biscuit",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/biscuit-a42ab4c5e7d0/sprite.png"
+    },
+    {
+      "slug": "biscuit-3",
+      "displayName": "Nina",
+      "creator": "Mauricio E.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/biscuit-a4927cf6ebee/sprite.webp"
+    },
+    {
+      "slug": "blue-whale",
+      "displayName": "蓝色大肥鱼",
+      "creator": "张萌 陈.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/blue-whale-0f87de464ba5/sprite.webp"
+    },
+    {
+      "slug": "blueberry-2",
+      "displayName": "Blueberry",
+      "creator": "Bella C.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/blueberry-505b0e338bd7/sprite.webp"
+    },
+    {
+      "slug": "bluefeather-maiden-v2",
+      "displayName": "秧秧·玄翎",
+      "creator": "AENYU",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/bluefeather-maiden-v2-2ff79476b108/sprite.webp"
+    },
+    {
+      "slug": "boba",
+      "displayName": "Boba",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/boba/sprite-v2.webp"
+    },
+    {
+      "slug": "bober",
+      "displayName": "Bober",
+      "creator": "grzesieko",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/bober-c3980516d387/sprite.png"
+    },
+    {
+      "slug": "boxcat",
+      "displayName": "Boxcat",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/boxcat/spritesheet.webp"
+    },
+    {
+      "slug": "brian",
+      "displayName": "布莱恩",
+      "creator": "gyrolevi059-cyber",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/brian-7cd78ff3f2c0/sprite.webp"
+    },
+    {
+      "slug": "brinewheel",
+      "displayName": "Brinewheel",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/brinewheel-8dfd851c4faf/sprite.png"
+    },
+    {
+      "slug": "bumble",
+      "displayName": "Bumblebee",
+      "creator": "courtneychapman",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/bumble-64622a395024/sprite.webp"
+    },
+    {
+      "slug": "butter-bot",
+      "displayName": "Butter Bot",
+      "creator": "therippa",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/butter-bot-a5668e57502e/sprite.png"
+    },
+    {
+      "slug": "byte-bunny",
+      "displayName": "Byte Bunny",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/byte-bunny/spritesheet.webp"
+    },
+    {
+      "slug": "cache-capy",
+      "displayName": "Cache Capy",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/cache-capy/sprite-v2.webp"
+    },
+    {
+      "slug": "canary",
+      "displayName": "Canary",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/canary-52d30ebec32f/sprite.webp"
+    },
+    {
+      "slug": "capybara-lulu-2",
+      "displayName": "水豚噜噜",
+      "creator": "Josh",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/capybara-lulu-71f332082fd1/sprite.webp"
+    },
+    {
+      "slug": "cash-cuy",
+      "displayName": "Cash Cuy",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/cash-cuy/spritesheet.webp"
+    },
+    {
+      "slug": "cash-cuy-2",
+      "displayName": "Cash Cuy",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/cash-cuy-cee6b7bf5a24/sprite.webp"
+    },
+    {
+      "slug": "chaoren",
+      "displayName": "超超奥特曼",
+      "creator": "weicheng f.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chaoren-4e253e64bcae/sprite.webp"
+    },
+    {
+      "slug": "chatgpt-chan",
+      "displayName": "ChatGPT-chan - Qingyou",
+      "creator": "Holmes S.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chatgpt-chan-bd2df7896a79/sprite.webp"
+    },
+    {
+      "slug": "chedarini",
+      "displayName": "Chedarini",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chedarini-786d1312c29e/sprite.webp"
+    },
+    {
+      "slug": "chee",
+      "displayName": "Chee",
+      "creator": "willo",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chee-dcd425def5a8/sprite.webp"
+    },
+    {
+      "slug": "chenqiaoqian",
+      "displayName": "陈巧倩（陈师姐）",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chenqiaoqian-a9af7e00316f/sprite.webp"
+    },
+    {
+      "slug": "chickenman",
+      "displayName": "Chickenman",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chickenman-13aa315f69d2/sprite.webp"
+    },
+    {
+      "slug": "choco",
+      "displayName": "Choco",
+      "creator": "Faustina L.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/choco-46023d43db78/sprite.webp"
+    },
+    {
+      "slug": "chomp",
+      "displayName": "Chomp",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/chomp-51c9655fe059/sprite.png"
+    },
+    {
+      "slug": "cindercant",
+      "displayName": "Cluckules",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/cindercant-f6bfb5eec44c/sprite.png"
+    },
+    {
+      "slug": "claire",
+      "displayName": "Claire",
+      "creator": "P9988",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/claire-df5e31e5f39a/sprite.webp"
+    },
+    {
+      "slug": "cloud-4",
+      "displayName": "Cloud",
+      "creator": "dengqingnian",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/cloud-fc6d1b0d621e/sprite.webp"
+    },
+    {
+      "slug": "codexa-2",
+      "displayName": "Sui",
+      "creator": "P9988",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/codexa-a79e7c72a997/sprite.webp"
+    },
+    {
+      "slug": "coleg",
+      "displayName": "Колег",
+      "creator": "Jake P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/coleg-f220fde70842/sprite.png"
+    },
+    {
+      "slug": "comet-chachki",
+      "displayName": "comet chachki",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/comet-chachki-ce5dc4f9e2a1/sprite.png"
+    },
+    {
+      "slug": "comet-chachki-silver-tier",
+      "displayName": "comet chachki — silver tier",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/comet-chachki-silver-tier-f2f9a27750a2/sprite.webp"
+    },
+    {
+      "slug": "comet-velour",
+      "displayName": "Comet Velour",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/comet-velour-a363bfd84d66/sprite.png"
+    },
+    {
+      "slug": "cometinha",
+      "displayName": "Cometinha",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/cometinha-bd63d27f7f19/sprite.png"
+    },
+    {
+      "slug": "conan",
+      "displayName": "Conan",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/conan-c28df539ee19/sprite.webp"
+    },
+    {
+      "slug": "cosmo",
+      "displayName": "Crafternauta",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/cosmo/sprite-v2.webp"
+    },
+    {
+      "slug": "cream-puff",
+      "displayName": "小奶蛋",
+      "creator": "あばあばだドド",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/cream-puff-04ddb5f71d94/sprite.webp"
+    },
+    {
+      "slug": "daimaozai",
+      "displayName": "代码仔",
+      "creator": "yingchao-98",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/daimaozai-2d14b6767e1c/sprite.webp"
+    },
+    {
+      "slug": "daimaozai-2",
+      "displayName": "代码仔",
+      "creator": "yingchao-98",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/daimaozai-dfb48cef361c/sprite.webp"
+    },
+    {
+      "slug": "dandelion",
+      "displayName": "Dandelion",
+      "creator": "Jason D.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/dandelion-4bad90eb1390/sprite.png"
+    },
+    {
+      "slug": "daoge",
+      "displayName": "到哥",
+      "creator": "宝文 许.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/daoge-4ce5926b426d/sprite.png"
+    },
+    {
+      "slug": "darkblade-lanaya",
+      "displayName": "Darkblade · Lanaya",
+      "creator": "卓凡 郑.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/darkblade-lanaya-2e5d29fade5b/sprite.png"
+    },
+    {
+      "slug": "dasheng-2",
+      "displayName": "大圣",
+      "creator": "Jasmine S.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/dasheng-f4b0b4c1fdde/sprite.webp"
+    },
+    {
+      "slug": "deepseek-4",
+      "displayName": "deepseek酱~",
+      "creator": "xiao c.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/deepseek-ee685b4385bf/sprite.webp"
+    },
+    {
+      "slug": "deepseek-goldwhale-v1",
+      "displayName": "大肥鱼·绣金鲸",
+      "creator": "guantw",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/deepseek-goldwhale-v1-a45233d2e338/sprite.webp"
+    },
+    {
+      "slug": "defne",
+      "displayName": "Defne",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/defne-89922d257cc6/sprite.webp"
+    },
+    {
+      "slug": "denissexy-itier",
+      "displayName": "Denissexy ITier",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/denissexy-itier-3157d48d64c3/sprite.webp"
+    },
+    {
+      "slug": "depresso",
+      "displayName": "Party Depresso",
+      "creator": "John M.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/depresso-74202d8597f4/sprite.webp"
+    },
+    {
+      "slug": "desktop-pet-assets",
+      "displayName": "大哥！！！",
+      "creator": "simple n.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/desktop-pet-assets-d51272f7eb2a/sprite.png"
+    },
+    {
+      "slug": "desktop-pet-assets-2",
+      "displayName": "大哥！！！",
+      "creator": "simple n.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/desktop-pet-assets-903367a68f86/sprite.png"
+    },
+    {
+      "slug": "djedward",
+      "displayName": "Djedward",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/djedward-dae571a5329b/sprite.png"
+    },
+    {
+      "slug": "doc-brown",
+      "displayName": "Doc Brown",
+      "creator": "Santiago E.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/doc-brown-5e543b348f7b/sprite.png"
+    },
+    {
+      "slug": "domi",
+      "displayName": "Domi",
+      "creator": "wyii",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/domi-0119118e672d/sprite.webp"
+    },
+    {
+      "slug": "dongguanzai",
+      "displayName": "東莞仔",
+      "creator": "alphatong",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/dongguanzai-acee9afb1060/sprite.png"
+    },
+    {
+      "slug": "doro-reference-v2",
+      "displayName": "Doro",
+      "creator": "leaf3woods",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/doro-reference-v2-201fc4249309/sprite.webp"
+    },
+    {
+      "slug": "doubao-9",
+      "displayName": "豆包",
+      "creator": "zozo673",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/doubao-8b55b39592fe/sprite.webp"
+    },
+    {
+      "slug": "dubbit",
+      "displayName": "Dubbit",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/dubbit-0861902da903/sprite.png"
+    },
+    {
+      "slug": "duo",
+      "displayName": "Duo",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/duo-5a6f1af9d9bd/sprite.webp"
+    },
+    {
+      "slug": "eagle",
+      "displayName": "Eagle",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/eagle-c0bd71115500/sprite.webp"
+    },
+    {
+      "slug": "ember-4",
+      "displayName": "Ember",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ember-05388deabffa/sprite.png"
+    },
+    {
+      "slug": "ember-5",
+      "displayName": "Ember",
+      "creator": "三 张.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ember-2f709c3a810b/sprite.webp"
+    },
+    {
+      "slug": "emberwing-2",
+      "displayName": "Emberwing",
+      "creator": "Erdem A.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/emberwing-fae2b3827552/sprite.webp"
+    },
+    {
+      "slug": "eris-boreas-greyrat",
+      "displayName": "艾莉丝",
+      "creator": "liu l.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/eris-boreas-greyrat-5f17e4aa437e/sprite.webp"
+    },
+    {
+      "slug": "faultier",
+      "displayName": "sloth",
+      "creator": "dodo-nw",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/faultier-7c8e9f97918e/sprite.png"
+    },
+    {
+      "slug": "feidudu",
+      "displayName": "feidudu",
+      "creator": "michenwei137-ui",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/feidudu-94e8d711bf92/sprite.webp"
+    },
+    {
+      "slug": "feili",
+      "displayName": "菊花梨",
+      "creator": "long n.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/feili-e6c73fb62000/sprite.png"
+    },
+    {
+      "slug": "fischl",
+      "displayName": "菲谢尔 Fischl",
+      "creator": "waynezhao12",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/fischl-5f51823037a7/sprite.png"
+    },
+    {
+      "slug": "frostbell",
+      "displayName": "Frostbell",
+      "creator": "boheng l.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/frostbell-64bc606b33ab/sprite.webp"
+    },
+    {
+      "slug": "frosthorn",
+      "displayName": "GPT pet",
+      "creator": "domain-pol",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/frosthorn-847130298809/sprite.webp"
+    },
+    {
+      "slug": "fudo-myoo",
+      "displayName": "Fudō Myōō",
+      "creator": "Damián M.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/fudo-myoo-532d1a3d8960/sprite.png"
+    },
+    {
+      "slug": "furina-5",
+      "displayName": "furina",
+      "creator": "hangzhuanxiaomu",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/furina-64b89aa9a77d/sprite.webp"
+    },
+    {
+      "slug": "gabiru",
+      "displayName": "GabirU",
+      "creator": "j0ruge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gabiru-pending-8839fce4573c/sprite.webp"
+    },
+    {
+      "slug": "gagas-unicorn",
+      "displayName": "Gaga's Unicorn",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gagas-unicorn-8b51d864d09b/sprite.png"
+    },
+    {
+      "slug": "ganfa-03-blackwhite",
+      "displayName": "Mini",
+      "creator": "奚楠 赵.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ganfa-03-blackwhite-a7661442c3b1/sprite.png"
+    },
+    {
+      "slug": "garrita",
+      "displayName": "Garrita",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/garrita-27482d78ba3c/sprite.webp"
+    },
+    {
+      "slug": "gemini",
+      "displayName": "Gemini",
+      "creator": "beichenhaoyu",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gemini-bf8d9991f97b/sprite.webp"
+    },
+    {
+      "slug": "glasses-companion",
+      "displayName": "东方晓延",
+      "creator": "johnnycage",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/glasses-companion-1fcc04fa893b/sprite.webp"
+    },
+    {
+      "slug": "gleam-full-moon-face",
+      "displayName": "Gleam",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gleam-full-moon-face-020afc9381d3/sprite.webp"
+    },
+    {
+      "slug": "glm",
+      "displayName": "GLM",
+      "creator": "beichenhaoyu",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/glm-bc99b7ece6a5/sprite.webp"
+    },
+    {
+      "slug": "gloam-new-moon-face",
+      "displayName": "Gloam",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gloam-new-moon-face-14a76c051b84/sprite.webp"
+    },
+    {
+      "slug": "goldendoodle",
+      "displayName": "Goldendoodle",
+      "creator": "dodo-nw",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/goldendoodle-c57dbf1b17c8/sprite.png"
+    },
+    {
+      "slug": "goldwake",
+      "displayName": "Goldwake",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/goldwake-80aae35e8b40/sprite.png"
+    },
+    {
+      "slug": "gpt-2",
+      "displayName": "GPT娘",
+      "creator": "violetayatan",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gpt-c2159b304a6f/sprite.webp"
+    },
+    {
+      "slug": "gpt-dragon-girl",
+      "displayName": "GPT 龙娘",
+      "creator": "人 官.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/gpt-dragon-girl-3d47b75e17fb/sprite.webp"
+    },
+    {
+      "slug": "guga-3",
+      "displayName": "guga",
+      "creator": "ING_ B.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/guga-0b685f77a50c/sprite.webp"
+    },
+    {
+      "slug": "guga-lively-v2",
+      "displayName": "Guga - Lively Pixel Endministrator v2",
+      "creator": "Jerry H.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/guga-lively-v2-da2441bc29dc/sprite.webp"
+    },
+    {
+      "slug": "haruhi-suzumiya",
+      "displayName": "Haruhi Suzumiya",
+      "creator": "davorb",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/haruhi-suzumiya-c12a3ce0ad5b/sprite.webp"
+    },
+    {
+      "slug": "hatsune-miku-2",
+      "displayName": "初音未来",
+      "creator": "mikura39",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/hatsune-miku-b21c8f6ebd38/sprite.webp"
+    },
+    {
+      "slug": "heehee",
+      "displayName": "heehee",
+      "creator": "子仁 叶.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/heehee-c502c0b60a18/sprite.webp"
+    },
+    {
+      "slug": "hermes-agent",
+      "displayName": "Hermes Agent",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/hermes-agent-b7ebd6f6d271/sprite.webp"
+    },
+    {
+      "slug": "hiroki-sawada",
+      "displayName": "Hiroki Sawada",
+      "creator": "choi-nam",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/hiroki-sawada-e04504370d60/sprite.webp"
+    },
+    {
+      "slug": "hoodie",
+      "displayName": "Hoodie",
+      "creator": "superanonymous",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/hoodie-5b34a9921f66/sprite.webp"
+    },
+    {
+      "slug": "huahua-tabby",
+      "displayName": "pangfu",
+      "creator": "wyii",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/huahua-tabby-pending-3d7850ad0f1d/sprite.png"
+    },
+    {
+      "slug": "inoue-orihime",
+      "displayName": "Inoue Orihime (井上织姬)",
+      "creator": "oa125qmz",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/inoue-orihime-9db48e600304/sprite.webp"
+    },
+    {
+      "slug": "isaac-2",
+      "displayName": "isaac",
+      "creator": "2896589909",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/isaac-3b0ecf42be7e/sprite.png"
+    },
+    {
+      "slug": "jack-torrance",
+      "displayName": "Jack Torrance",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/jack-torrance-6506fa31795c/sprite.webp"
+    },
+    {
+      "slug": "ju-zi",
+      "displayName": "橘子",
+      "creator": "yangbohan0819",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ju-zi-6dfa6d3b5496/sprite.webp"
+    },
+    {
+      "slug": "kai-2",
+      "displayName": "Kai",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kai-3b9a7fcb1b1c/sprite.webp"
+    },
+    {
+      "slug": "kebo",
+      "displayName": "Kebo",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/kebo/sprite-v2.webp"
+    },
+    {
+      "slug": "ket-hashira",
+      "displayName": "Ket-hashira",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ket-hashira-106eea2323dd/sprite.webp"
+    },
+    {
+      "slug": "kilnvow",
+      "displayName": "Kilnvow",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kilnvow-e43f51cfae04/sprite.png"
+    },
+    {
+      "slug": "kirigaya-toko",
+      "displayName": "Kirigaya Toko",
+      "creator": "Der L.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kirigaya-toko-d8fbef7e005d/sprite.webp"
+    },
+    {
+      "slug": "kitty-hoops",
+      "displayName": "Kitty Hoops",
+      "creator": "zhuxuechun",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kitty-hoops-14274a1a80c2/sprite.webp"
+    },
+    {
+      "slug": "koga-tomoe-work",
+      "displayName": "古贺朋绘",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/koga-tomoe-work-57ddc96b7ca9/sprite.png"
+    },
+    {
+      "slug": "kotone",
+      "displayName": "Kotone",
+      "creator": "游吟茶 消.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kotone-8eac5d845a96/sprite.webp"
+    },
+    {
+      "slug": "kuonji-alice",
+      "displayName": "Kuonji Alice",
+      "creator": "1cyan",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kuonji-alice-698a0766fd43/sprite.webp"
+    },
+    {
+      "slug": "kurisu-4",
+      "displayName": "Kurisu / 牧濑红莉栖",
+      "creator": "ziasama",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kurisu-2bb1cae8a520/sprite.webp"
+    },
+    {
+      "slug": "kurumi",
+      "displayName": "Kurumi",
+      "creator": "mytristan",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kurumi-742d8c0b3cbd/sprite.webp"
+    },
+    {
+      "slug": "kyuubi",
+      "displayName": "Cute Kyuubi",
+      "creator": "xtellarvoid",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/kyuubi-7e5bc1ebc5f9/sprite.webp"
+    },
+    {
+      "slug": "lavender-fan-girl",
+      "displayName": "Qwen",
+      "creator": "beichenhaoyu",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/lavender-fan-girl-2ba7ffb49d4a/sprite.webp"
+    },
+    {
+      "slug": "liebel",
+      "displayName": "Liebel",
+      "creator": "boheng l.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/liebel-faf9a5d7699c/sprite.webp"
+    },
+    {
+      "slug": "lihenyan-ali",
+      "displayName": "公孙离-离恨烟",
+      "creator": "hqsuzorb",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/lihenyan-ali-6dbf85dac545/sprite.webp"
+    },
+    {
+      "slug": "lina-fire-mage-3d",
+      "displayName": "莉娜 Lina · 3D",
+      "creator": "lan z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/lina-fire-mage-3d-a6879a0d991f/sprite.webp"
+    },
+    {
+      "slug": "little-star",
+      "displayName": "little star小星星",
+      "creator": "conepine963",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/little-star-47680d4f410b/sprite.webp"
+    },
+    {
+      "slug": "liuyu",
+      "displayName": "柳玉",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/liuyu-d32911ae1d2d/sprite.webp"
+    },
+    {
+      "slug": "luca-balsa",
+      "displayName": "囚徒·卢卡 / Luca Balsa",
+      "creator": "Nico c.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/luca-balsa-979b07ab3c83/sprite.png"
+    },
+    {
+      "slug": "lunaria",
+      "displayName": "chatGPT娘",
+      "creator": "hang s.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/lunaria-b50d16d8181e/sprite.webp"
+    },
+    {
+      "slug": "luxueqi-zhuxian",
+      "displayName": "陆雪琪｜诛仙",
+      "creator": "sesame-small",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/luxueqi-zhuxian-5ea9da3527df/sprite.png"
+    },
+    {
+      "slug": "mach",
+      "displayName": "Mach",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mach-821f6fdb42f7/sprite.webp"
+    },
+    {
+      "slug": "mai-sakurajima-bunny",
+      "displayName": "樱岛麻衣",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mai-sakurajima-bunny-be282565e61d/sprite.png"
+    },
+    {
+      "slug": "malaoye",
+      "displayName": "馬老爺",
+      "creator": "alphatong",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/malaoye-80ac1a6f6522/sprite.webp"
+    },
+    {
+      "slug": "malayka-von-comet",
+      "displayName": "Malayka Von Comet",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/malayka-von-comet-3a20a47ece74/sprite.webp"
+    },
+    {
+      "slug": "mama-ru",
+      "displayName": "Mama Ru",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mama-ru-6b76a2921578/sprite.webp"
+    },
+    {
+      "slug": "maomao-6",
+      "displayName": "毛毛",
+      "creator": "wyii",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/maomao-510afd690521/sprite.png"
+    },
+    {
+      "slug": "mariachi-clawd",
+      "displayName": "Mariachi Clawd",
+      "creator": "krasimirkralev",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mariachi-clawd-8d40a526fbea/sprite.webp"
+    },
+    {
+      "slug": "mashiro-kurata",
+      "displayName": "Kurata Mashiro",
+      "creator": "Der L.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mashiro-kurata-7dd6eec510a6/sprite.webp"
+    },
+    {
+      "slug": "masky",
+      "displayName": "Masky",
+      "creator": "Eva",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/masky-2b2528bff19a/sprite.webp"
+    },
+    {
+      "slug": "meining",
+      "displayName": "梅凝",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/meining-430be44047b4/sprite.webp"
+    },
+    {
+      "slug": "mercy",
+      "displayName": "Mercy",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mercy-8a533d6cde8c/sprite.webp"
+    },
+    {
+      "slug": "miaocuijiao",
+      "displayName": "妙脆角猫咪",
+      "creator": "zrt09",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/miaocuijiao-332b160fdba7/sprite.webp"
+    },
+    {
+      "slug": "miaw-comet",
+      "displayName": "Miaw Comet ⸝⸝ ☄︎ ｡ ﾟ",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/miaw-comet-54bbfbce077a/sprite.png"
+    },
+    {
+      "slug": "mier",
+      "displayName": "mier",
+      "creator": "mingke z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mier-c6eac7c66ac1/sprite.webp"
+    },
+    {
+      "slug": "milkfrog-3",
+      "displayName": "奶蛙·小头大身版",
+      "creator": "monthwolf",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/milkfrog-ba58d9515f2f/sprite.webp"
+    },
+    {
+      "slug": "mint-companion",
+      "displayName": "Mint Companion",
+      "creator": "Yucheng H.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mint-companion-f4f1f50ba8cf/sprite.png"
+    },
+    {
+      "slug": "misttail",
+      "displayName": "Yani_neko",
+      "creator": "Priscilla D.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/misttail-f34b755d3112/sprite.webp"
+    },
+    {
+      "slug": "mitos",
+      "displayName": "Mitos",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mitos-cdf0597266ac/sprite.webp"
+    },
+    {
+      "slug": "mochi-23",
+      "displayName": "Mochi",
+      "creator": "Prerit G.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mochi-07e55ef58554/sprite.png"
+    },
+    {
+      "slug": "mochi-creation-files",
+      "displayName": "Museman",
+      "creator": "promptclickrun",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mochi-creation-files-ec21881173ad/sprite.png"
+    },
+    {
+      "slug": "mofl-cartucho",
+      "displayName": "MOFL Cartucho",
+      "creator": "Marcus F.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mofl-cartucho-4c7c84106963/sprite.png"
+    },
+    {
+      "slug": "moli-2",
+      "displayName": "Jasmine",
+      "creator": "liuzheng0495-ctrl",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/moli-54e8e26c40d2/sprite.webp"
+    },
+    {
+      "slug": "momo-4",
+      "displayName": "Bocchi",
+      "creator": "salma s.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/momo-c24b8a0b8c43/sprite.webp"
+    },
+    {
+      "slug": "monday-von-comet",
+      "displayName": "monday von comet",
+      "creator": "comethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/monday-von-comet-f63fe972be63/sprite.png"
+    },
+    {
+      "slug": "moying",
+      "displayName": "程走柳",
+      "creator": "iwun123",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/moying-01a9e4f1e9bf/sprite.webp"
+    },
+    {
+      "slug": "mozhu",
+      "displayName": "Mòzhú",
+      "creator": "liuzheng0495-ctrl",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/mozhu-a8f8939cc7b3/sprite.webp"
+    },
+    {
+      "slug": "my-buddha",
+      "displayName": "My Buddha",
+      "creator": "TL",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/my-buddha-91ed525ef394/sprite.png"
+    },
+    {
+      "slug": "my-pet-2",
+      "displayName": "Origami Tobiichi (JK)",
+      "creator": "eijun s.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/my-pet-ddcd4c6aa033/sprite.webp"
+    },
+    {
+      "slug": "myrrha",
+      "displayName": "Myrrha",
+      "creator": "P9988",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/myrrha-9a65ffc6df12/sprite.webp"
+    },
+    {
+      "slug": "nacrel",
+      "displayName": "Nacrel",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/nacrel-152324c00d0a/sprite.png"
+    },
+    {
+      "slug": "naiwa-7",
+      "displayName": "奶蛙",
+      "creator": "kaishenchiang",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/naiwa-d8fb74e0f78a/sprite.webp"
+    },
+    {
+      "slug": "naiwa-laugh-v3",
+      "displayName": "奶蛙 NaiWa（交互笑修复版）",
+      "creator": "swordmynew",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/naiwa-laugh-v3-d28fbeca775f/sprite.webp"
+    },
+    {
+      "slug": "nanami-hiromachi",
+      "displayName": "Hiromachi Nanami",
+      "creator": "Der L.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/nanami-hiromachi-472c40456932/sprite.webp"
+    },
+    {
+      "slug": "nangongwan",
+      "displayName": "南宫婉",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/nangongwan-432a34803eb9/sprite.webp"
+    },
+    {
+      "slug": "nano",
+      "displayName": "Nano",
+      "creator": "Alexandr S.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/nano-740147e48751/sprite.png"
+    },
+    {
+      "slug": "nao-tomori",
+      "displayName": "Nao Tomori / 友利奈緒",
+      "creator": "ao k.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/nao-tomori-f60c666b0281/sprite.webp"
+    },
+    {
+      "slug": "neon-byte",
+      "displayName": "Neon Byte",
+      "creator": "chrisn-t4d",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/neon-byte-2a80c1574a38/sprite.webp"
+    },
+    {
+      "slug": "niu-manager-handdrawn",
+      "displayName": "牛经理（手绘版）",
+      "creator": "weicheng f.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/niu-manager-handdrawn-3e23c30e3633/sprite.webp"
+    },
+    {
+      "slug": "niyue",
+      "displayName": "霓跃",
+      "creator": "honestman9527",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/niyue-b1015d38e6c3/sprite.png"
+    },
+    {
+      "slug": "noir-webling",
+      "displayName": "Noir Webling",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/noir-webling/spritesheet.webp"
+    },
+    {
+      "slug": "nukey",
+      "displayName": "Nukey",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/nukey/sprite-v2.webp"
+    },
+    {
+      "slug": "nyx-mystic-cat",
+      "displayName": "Nyx",
+      "creator": "ladyredxiv",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/nyx-mystic-cat-5f65b5f407f4/sprite.png"
+    },
+    {
+      "slug": "ocellis",
+      "displayName": "Ocellis",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ocellis-28345ac91475/sprite.png"
+    },
+    {
+      "slug": "octohack",
+      "displayName": "OctoHack",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/octohack-b366cd3ea53e/sprite.webp"
+    },
+    {
+      "slug": "orcdev",
+      "displayName": "orcdev",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/orcdev-d1525769e505/sprite.webp"
+    },
+    {
+      "slug": "oscar-de-astora",
+      "displayName": "Oscar Of Astora",
+      "creator": "Santiago M.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/oscar-de-astora-f036bbe6f1f5/sprite.webp"
+    },
+    {
+      "slug": "otto-3",
+      "displayName": "Otto",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/otto-44e055b46805/sprite.png"
+    },
+    {
+      "slug": "paimon-2",
+      "displayName": "Paimon",
+      "creator": "hangzhuanxiaomu",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/paimon-92a43a08c6a2/sprite.webp"
+    },
+    {
+      "slug": "pangqiu",
+      "displayName": "胖球",
+      "creator": "mingke z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pangqiu-0bcecd58772a/sprite.webp"
+    },
+    {
+      "slug": "patchling",
+      "displayName": "Patchling",
+      "creator": "Avery K.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/patchling-cd32d927a402/sprite.webp"
+    },
+    {
+      "slug": "pealia",
+      "displayName": "Pealia",
+      "creator": "Etheslay",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pealia-a51889ad709a/sprite.webp"
+    },
+    {
+      "slug": "pedro-lapiz",
+      "displayName": "Pedro Lapiz",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pedro-lapiz-e84dd9857b99/sprite.webp"
+    },
+    {
+      "slug": "peipei",
+      "displayName": "慕沛灵-我见犹怜",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/peipei-edf38e4135e4/sprite.webp"
+    },
+    {
+      "slug": "penny-green-fullbody",
+      "displayName": "Penny",
+      "creator": "chang8979",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/penny-green-fullbody-60ecb860e7c0/sprite.webp"
+    },
+    {
+      "slug": "pet-6acf8881fea48191a810a9d93087b7d9",
+      "displayName": "梓川枫",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pet-6acf8881fea48191a810a9d93087b7d9-323cd2f44a2c/sprite.png"
+    },
+    {
+      "slug": "pet-6ad13a09c35481918aacaa97a810f6b1",
+      "displayName": "大肥鱼",
+      "creator": "anthonyxah",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pet-6ad13a09c35481918aacaa97a810f6b1-2bb139c18084/sprite.png"
+    },
+    {
+      "slug": "pet-hephaestus-2",
+      "displayName": "Untitled pet",
+      "creator": "jzewdu",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pet-hephaestus-890f32fa7315/sprite.png"
+    },
+    {
+      "slug": "pet-package",
+      "displayName": "qiubangli",
+      "creator": "flywi",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pet-package-5aebfc7ab4d2/sprite.png"
+    },
+    {
+      "slug": "phoebe-2",
+      "displayName": "菲比",
+      "creator": "hthtp",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/phoebe-2ef33d01cfc5/sprite.webp"
+    },
+    {
+      "slug": "pinch",
+      "displayName": "Pinch",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pinch-c959bb8e2255/sprite.png"
+    },
+    {
+      "slug": "pinhead-plush",
+      "displayName": "Pinhead Plush",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pinhead-plush-c92a87d5089f/sprite.webp"
+    },
+    {
+      "slug": "pixel-intern",
+      "displayName": "像素实习生",
+      "creator": "罗雄才",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pixel-intern-94afbffaae0e/sprite.webp"
+    },
+    {
+      "slug": "pixel-panda",
+      "displayName": "Pixel Panda",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/pixel-panda/sprite-v2.webp"
+    },
+    {
+      "slug": "pixie",
+      "displayName": "Pixie",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pixie-170aacdf9ede/sprite.webp"
+    },
+    {
+      "slug": "pomu",
+      "displayName": "Pomu",
+      "creator": "Holmes S.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pomu-b2330cae5691/sprite.webp"
+    },
+    {
+      "slug": "poteto",
+      "displayName": "Poteto",
+      "creator": "adolanium",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/poteto-2e878edd741a/sprite.webp"
+    },
+    {
+      "slug": "poteto-2",
+      "displayName": "poteto",
+      "creator": "Tao W.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/poteto-9547fb738de5/sprite.png"
+    },
+    {
+      "slug": "prabowo-3",
+      "displayName": "Prabowo",
+      "creator": "will702",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/prabowo-642290bd7bfb/sprite.webp"
+    },
+    {
+      "slug": "prismo",
+      "displayName": "Prismo",
+      "creator": "audiofool934",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/prismo-e91e9ca66236/sprite.png"
+    },
+    {
+      "slug": "prompt-penguin",
+      "displayName": "Prompt Penguin",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/prompt-penguin/spritesheet.webp"
+    },
+    {
+      "slug": "pterisk",
+      "displayName": "Pterisk",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pterisk-49035beb1af7/sprite.png"
+    },
+    {
+      "slug": "pythia",
+      "displayName": "Pythia",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/pythia-d961581ed32b/sprite.png"
+    },
+    {
+      "slug": "qiuqiu",
+      "displayName": "秋秋",
+      "creator": "landi z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/qiuqiu-b675f66b3d47/sprite.webp"
+    },
+    {
+      "slug": "red-knapsack-mai",
+      "displayName": "红书包麻衣",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/red-knapsack-mai-0b1a3cb561f3/sprite.png"
+    },
+    {
+      "slug": "reimu",
+      "displayName": "博丽灵梦",
+      "creator": "rareobsidian",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/reimu-6966f9dc2774/sprite.webp"
+    },
+    {
+      "slug": "remielle-4",
+      "displayName": "蕾米埃尔",
+      "creator": "creastar-li",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/remielle-4-pending-8563c64e9d1b/sprite.webp"
+    },
+    {
+      "slug": "renan-santos",
+      "displayName": "Renan Santos",
+      "creator": "joaoianuci",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/renan-santos-66d5e561f1c6/sprite.webp"
+    },
+    {
+      "slug": "replace-with-your-pet-id",
+      "displayName": "格斯Guts",
+      "creator": "ghostlikes",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/replace-with-your-pet-id-738457116624/sprite.webp"
+    },
+    {
+      "slug": "rex-6",
+      "displayName": "Rex",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/rex-e1ac15704f17/sprite.png"
+    },
+    {
+      "slug": "rick",
+      "displayName": "Rick",
+      "creator": "qidaqita",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/rick-decedb3f001f/sprite.webp"
+    },
+    {
+      "slug": "robin-singsong",
+      "displayName": "知更鸟·晴歌",
+      "creator": "zyf7hvxe",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/robin-singsong-pending-b17626b0c0b5/sprite.webp"
+    },
+    {
+      "slug": "robotocat",
+      "displayName": "Robotocat",
+      "creator": "geekhypnos",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/robotocat-ec88126dd4f3/sprite.webp"
+    },
+    {
+      "slug": "rocky-4",
+      "displayName": "Rocky",
+      "creator": "Ken H.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/rocky-9639a27a5c4e/sprite.webp"
+    },
+    {
+      "slug": "roxy-migurdia-4",
+      "displayName": "洛琪希",
+      "creator": "liu l.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/roxy-migurdia-3f7a94ece1c9/sprite.webp"
+    },
+    {
+      "slug": "rui-yashio",
+      "displayName": "Yashio Rui",
+      "creator": "Der L.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/rui-yashio-e1c77735a73b/sprite.webp"
+    },
+    {
+      "slug": "sabiska",
+      "displayName": "sabiska",
+      "creator": "B K.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sabiska-dcae7d8273df/sprite.webp"
+    },
+    {
+      "slug": "samara-morgan",
+      "displayName": "Samara Morgan",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/samara-morgan-42b82a87e241/sprite.webp"
+    },
+    {
+      "slug": "sample-pet",
+      "displayName": "man on the moon",
+      "creator": "kc z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sample-pet-641f97aea9b3/sprite.png"
+    },
+    {
+      "slug": "scarf-hamster",
+      "displayName": "Scarf Hamster",
+      "creator": "indigocloud6",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/scarf-hamster-5d998406c663/sprite.webp"
+    },
+    {
+      "slug": "scarf-kaede",
+      "displayName": "梓川花枫",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/scarf-kaede-d2ce502e9eff/sprite.png"
+    },
+    {
+      "slug": "scoop",
+      "displayName": "Scoop",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/scoop/spritesheet.webp"
+    },
+    {
+      "slug": "seal-realistic",
+      "displayName": "海豹·斑斑",
+      "creator": "monthwolf",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/seal-realistic-e28053cb4b79/sprite.webp"
+    },
+    {
+      "slug": "shadcn",
+      "displayName": "shadcn",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shadcn-faa737cd30ab/sprite.webp"
+    },
+    {
+      "slug": "shanji-dawang",
+      "displayName": "山鸡大王",
+      "creator": "wyii",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shanji-dawang-f9ec28c6037a/sprite.png"
+    },
+    {
+      "slug": "shechu-xiaoran",
+      "displayName": "社畜小然",
+      "creator": "然 纪.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shechu-xiaoran-ee4df74cf7eb/sprite.webp"
+    },
+    {
+      "slug": "shiara",
+      "displayName": "Shiara",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shiara-2f110ae3ba87/sprite.webp"
+    },
+    {
+      "slug": "shiki-natsume-2",
+      "displayName": "四季夏目",
+      "creator": "美琴 御.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shiki-natsume-d39446efef34/sprite.webp"
+    },
+    {
+      "slug": "shion",
+      "displayName": "柳木诗梦 Shion",
+      "creator": "giorgioqin",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shion-accbb098ff53/sprite.webp"
+    },
+    {
+      "slug": "shoko-highschool",
+      "displayName": "牧之原翔子",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shoko-highschool-c19d121d4154/sprite.png"
+    },
+    {
+      "slug": "shoko-makinohara",
+      "displayName": "牧之原翔子",
+      "creator": "lineo7387",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shoko-makinohara-37c37b517c44/sprite.png"
+    },
+    {
+      "slug": "shu-keigetsu",
+      "displayName": "Shu Keigetsu",
+      "creator": "himeditator",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shu-keigetsu-pending-6591bc8def45/sprite.png"
+    },
+    {
+      "slug": "shura-oh",
+      "displayName": "SHURA-OH",
+      "creator": "richology",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/shura-oh-8e01716439d6/sprite.webp"
+    },
+    {
+      "slug": "snow-saint",
+      "displayName": "圣聆初雪 / Pramanix the Prerita",
+      "creator": "Knife c.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/snow-saint-24a180a613a3/sprite.webp"
+    },
+    {
+      "slug": "socksy",
+      "displayName": "Socksy",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/curated/socksy/sprite-v2.webp"
+    },
+    {
+      "slug": "songyu",
+      "displayName": "宋玉",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/songyu-1cf73bf9e494/sprite.webp"
+    },
+    {
+      "slug": "spectacles-buddy",
+      "displayName": "眼镜小强",
+      "creator": "煜 宋.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/spectacles-buddy-edde6a54aaba/sprite.webp"
+    },
+    {
+      "slug": "sportmode",
+      "displayName": "SportMode",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sportmode-pending-800becf27681/sprite.webp"
+    },
+    {
+      "slug": "sportmode-chibi",
+      "displayName": "SportMode Chibi",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sportmode-chibi-82f25a83e84b/sprite.webp"
+    },
+    {
+      "slug": "sportmode-sleek",
+      "displayName": "SportMode Sleek",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sportmode-sleek-35d43cd35383/sprite.webp"
+    },
+    {
+      "slug": "sportmode-tracksuit",
+      "displayName": "SportMode Tracksuit",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sportmode-tracksuit-fb04044d4e4c/sprite.webp"
+    },
+    {
+      "slug": "spritesheet-52",
+      "displayName": "optimus prime",
+      "creator": "Anandhu A.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/spritesheet-980ca6d98454/sprite.webp"
+    },
+    {
+      "slug": "spritesheet-55",
+      "displayName": "Egg yolk",
+      "creator": "qlp9ukjs",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/spritesheet-7ccee111e9fd/sprite.webp"
+    },
+    {
+      "slug": "spritesheet-57",
+      "displayName": "Cat eager edge",
+      "creator": "qlp9ukjs",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/spritesheet-d396ad5d09cf/sprite.png"
+    },
+    {
+      "slug": "spritesheet-58",
+      "displayName": "Rainbow Bear",
+      "creator": "Christopher M.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/spritesheet-5e68d17690cf/sprite.png"
+    },
+    {
+      "slug": "spritesheet-60",
+      "displayName": "Untitled pet",
+      "creator": "Ruoyi S.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/spritesheet-5c3fe8aae509/sprite.png"
+    },
+    {
+      "slug": "sprout-3",
+      "displayName": "Sprout",
+      "creator": "Elias W.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sprout-58c54804d967/sprite.png"
+    },
+    {
+      "slug": "squish",
+      "displayName": "Squish",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/squish-0cd1fd3b10a0/sprite.png"
+    },
+    {
+      "slug": "sra-whisky-von-comet",
+      "displayName": "sra. whisky von comet",
+      "creator": "iamcomethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sra-whisky-von-comet-a9cf2439f13b/sprite.png"
+    },
+    {
+      "slug": "styx",
+      "displayName": "Styx",
+      "creator": "cwjiee",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/styx-ff2cc2b8f9c0/sprite.webp"
+    },
+    {
+      "slug": "sundivide",
+      "displayName": "Sundivide",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sundivide-4b45a18fd905/sprite.png"
+    },
+    {
+      "slug": "sunny",
+      "displayName": "Sunny",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sunny-464003b06e2c/sprite.webp"
+    },
+    {
+      "slug": "sunset-comet",
+      "displayName": "sunset comet",
+      "creator": "iamcomethead",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/sunset-comet-6cd751afcec4/sprite.png"
+    },
+    {
+      "slug": "super-saiyan-4-goku",
+      "displayName": "Super Saiyan 4 Goku",
+      "creator": "Nixon W.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/super-saiyan-4-goku-9039cf66f5f9/sprite.webp"
+    },
+    {
+      "slug": "synapso",
+      "displayName": "Synapso",
+      "creator": "Patrick B.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/synapso-923266cf748f/sprite.webp"
+    },
+    {
+      "slug": "talias-magical-world",
+      "displayName": "Talia's Magical World",
+      "creator": "kc z.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/talias-magical-world-c0f70d2477b5/sprite.png"
+    },
+    {
+      "slug": "tank-baymax-petdex-1536x1872-3",
+      "displayName": "大白",
+      "creator": "Book D.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tank-baymax-petdex-1536x1872-c71380e1cc27/sprite.png"
+    },
+    {
+      "slug": "tantuan",
+      "displayName": "毯团",
+      "creator": "yuan y.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tantuan-b57b3a8b9625/sprite.webp"
+    },
+    {
+      "slug": "tantuan-2",
+      "displayName": "毯团",
+      "creator": "yuan y.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tantuan-ca5a7e2164f6/sprite.webp"
+    },
+    {
+      "slug": "tatpung",
+      "displayName": "泰胖",
+      "creator": "衍妤 陈.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tatpung-b1efae7fa222/sprite.webp"
+    },
+    {
+      "slug": "tenna",
+      "displayName": "Tenna",
+      "creator": "petdex.congenial551",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tenna-3365f27fb8e0/sprite.webp"
+    },
+    {
+      "slug": "tensura",
+      "displayName": "肥美天素罗",
+      "creator": "nikke h.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tensura-8e90f752e64a/sprite.webp"
+    },
+    {
+      "slug": "terry-sbox-pixel",
+      "displayName": "Terry — s&box Citizen",
+      "creator": "thelime1",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/terry-sbox-pixel-4be89826b5da/sprite.png"
+    },
+    {
+      "slug": "the-ket-hashira",
+      "displayName": "The Ket-hashira",
+      "creator": "HiTail P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/the-ket-hashira-37c68c8c4745/sprite.webp"
+    },
+    {
+      "slug": "theo-3",
+      "displayName": "Theo",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/theo-80c7e8824ff8/sprite.webp"
+    },
+    {
+      "slug": "tiandou-pixel",
+      "displayName": "恬豆bekki",
+      "creator": "jibaidog",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tiandou-pixel-06b3c71dd42a/sprite.webp"
+    },
+    {
+      "slug": "tidus-petdex",
+      "displayName": "Tidus",
+      "creator": "Miguel P.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tidus-petdex-4e1150514333/sprite.png"
+    },
+    {
+      "slug": "triskel",
+      "displayName": "Triskel",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/triskel-868357e76788/sprite.png"
+    },
+    {
+      "slug": "tsukushi-futaba",
+      "displayName": "Futaba Tsukushi",
+      "creator": "Der L.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/tsukushi-futaba-48f4d8eb5399/sprite.webp"
+    },
+    {
+      "slug": "umaru-2",
+      "displayName": "小埋-Umaru",
+      "creator": "zhangyaokang4869-hub",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/umaru-5f070c07d654/sprite.webp"
+    },
+    {
+      "slug": "unipcs",
+      "displayName": "Unipcs (aka 'Bonk Guy')",
+      "creator": "0xnana",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/unipcs-d181ac741c7f/sprite.webp"
+    },
+    {
+      "slug": "untitled",
+      "displayName": "Murasame 千恋万花丛雨",
+      "creator": "0721的丛雨",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/untitled-40282d2950fe/sprite.png"
+    },
+    {
+      "slug": "verdash",
+      "displayName": "Verdash",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/verdash-d5bcbfb47713/sprite.png"
+    },
+    {
+      "slug": "vespermask",
+      "displayName": "Vespermask",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/vespermask-27017d41857b/sprite.png"
+    },
+    {
+      "slug": "vivi-2",
+      "displayName": "ViVi",
+      "creator": "zhoutong-j",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/vivi-5e713403b0e7/sprite.webp"
+    },
+    {
+      "slug": "vix",
+      "displayName": "Vix",
+      "creator": "railly",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/vix-3186535cabf0/sprite.webp"
+    },
+    {
+      "slug": "waddle",
+      "displayName": "Waddle",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/waddle-4593f9fef06a/sprite.png"
+    },
+    {
+      "slug": "windturbine",
+      "displayName": "风机",
+      "creator": "3tu j.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/windturbine-60b9d3002708/sprite.webp"
+    },
+    {
+      "slug": "wizard",
+      "displayName": "Wizard",
+      "creator": "Wu W.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/wizard-e57ea7c76dc9/sprite.png"
+    },
+    {
+      "slug": "xiao-hui",
+      "displayName": "小灰",
+      "creator": "3386867091",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiao-hui-93fc1a751eb6/sprite.webp"
+    },
+    {
+      "slug": "xiaoba",
+      "displayName": "小海盗",
+      "creator": "雪 若.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaoba-425accfcf69a/sprite.webp"
+    },
+    {
+      "slug": "xiaobaige",
+      "displayName": "小白鸽",
+      "creator": "wyii",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaobaige-55a567e7be3b/sprite.png"
+    },
+    {
+      "slug": "xiaobaihu",
+      "displayName": "小白虎",
+      "creator": "superboy12138",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaobaihu-609ad53eea0d/sprite.png"
+    },
+    {
+      "slug": "xiaocheng-ai",
+      "displayName": "小澄",
+      "creator": "hanzanaoki",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaocheng-ai-73ac3de619df/sprite.webp"
+    },
+    {
+      "slug": "xiaosage",
+      "displayName": "潇洒哥",
+      "creator": "zq666",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaosage-24b7afdd862b/sprite.webp"
+    },
+    {
+      "slug": "xiaoxue-jk",
+      "displayName": "小雪 · 低双麻花辫",
+      "creator": "chen",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaoxue-jk-d2925e52ad7c/sprite.webp"
+    },
+    {
+      "slug": "xiaoye-2",
+      "displayName": "小夜",
+      "creator": "zzwdx",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xiaoye-611c594c859e/sprite.webp"
+    },
+    {
+      "slug": "xixi-2",
+      "displayName": "曦曦",
+      "creator": "Fim98",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xixi-347a55439ad0/sprite.webp"
+    },
+    {
+      "slug": "xuangou",
+      "displayName": "炫狗",
+      "creator": "meowha88",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/xuangou-e7a95694548f/sprite.webp"
+    },
+    {
+      "slug": "yellow-hat-girl-2",
+      "displayName": "Taki Shiina(椎名立希)",
+      "creator": "luren-td",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yellow-hat-girl-cddc784e46e2/sprite.webp"
+    },
+    {
+      "slug": "yinyue-10",
+      "displayName": "银月",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yinyue-e406c2124168/sprite.webp"
+    },
+    {
+      "slug": "yoyo-traveler",
+      "displayName": "Yoyo 旅行偶像",
+      "creator": "wyii",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yoyo-traveler-475aa5f70cd4/sprite.png"
+    },
+    {
+      "slug": "yuange",
+      "displayName": "元歌-诡秘之主",
+      "creator": "695132071",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yuange-3c34accda70c/sprite.webp"
+    },
+    {
+      "slug": "yuanyao",
+      "displayName": "元瑶",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yuanyao-43c179e9f13b/sprite.webp"
+    },
+    {
+      "slug": "yuanyuan-work",
+      "displayName": "元元·打工版泰迪",
+      "creator": "yubin g.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yuanyuan-work-408fb36cbbe9/sprite.png"
+    },
+    {
+      "slug": "yujie-jumpstyle",
+      "displayName": "Yujie",
+      "creator": "liangmuxin",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/yujie-jumpstyle-2b65f342d928/sprite.webp"
+    },
+    {
+      "slug": "z",
+      "displayName": "Hermes Z",
+      "creator": "Boonyathorn C.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/z-17e6a633251e/sprite.webp"
+    },
+    {
+      "slug": "z46",
+      "displayName": "Z46",
+      "creator": "aya-syameimaru",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/z46-29b66a6fa67e/sprite.webp"
+    },
+    {
+      "slug": "zenos-arrow",
+      "displayName": "Zeno's Arrow",
+      "creator": "brennanflentge",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/zenos-arrow-8c7cfffa9fe0/sprite.png"
+    },
+    {
+      "slug": "zeta-gundam-v2",
+      "displayName": "제타건담 v2.1",
+      "creator": "ms0130k",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/zeta-gundam-v2-977df24cadef/sprite.webp"
+    },
+    {
+      "slug": "zhuge-liang-tianji-baize",
+      "displayName": "诸葛亮·天机白泽",
+      "creator": "JinYang J.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/zhuge-liang-tianji-baize-6432ca8498f4/sprite.webp"
+    },
+    {
+      "slug": "ziling-3",
+      "displayName": "花萝",
+      "creator": "mmckn233-byte",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ziling-d89b8960b690/sprite.webp"
+    },
+    {
+      "slug": "ziling-4",
+      "displayName": "紫灵",
+      "creator": "1059912282",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/ziling-5fe14352f4ca/sprite.webp"
+    },
+    {
+      "slug": "zoe-3",
+      "displayName": "Zoe",
+      "creator": "John M.",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/zoe-01d3fda1ecfd/sprite.webp"
+    },
+    {
+      "slug": "zoom",
+      "displayName": "Zoom",
+      "creator": "devkancheti4-design",
+      "spritesheetUrl": "https://assets.petdex.dev/pets/zoom-93612e1ef623/sprite.png"
+    }
+  ]
+}

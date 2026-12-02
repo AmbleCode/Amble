@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Amble phone layout fixture</title>
+    <script>
+      const mode = new URLSearchParams(location.search).get("mode") || "aware";
+      if (mode !== "auto")
+        document.querySelector('meta[name="viewport"]').content += ", viewport-fit=cover";
+      document.documentElement.dataset.mode = mode;
+    </script>
+    <style>
+      :root {
+        --safe-top: env(safe-area-inset-top, 0px);
+        --safe-right: env(safe-area-inset-right, 0px);
+        --safe-bottom: env(safe-area-inset-bottom, 0px);
+        --safe-left: env(safe-area-inset-left, 0px);
+        --top: 0px;
+        --right: 0px;
+        --bottom: 0px;
+        --left: 0px;
+        font:
+          16px system-ui,
+          sans-serif;
+        color-scheme: light dark;
+      }
+      :root[data-mode="aware"] {
+        --top: var(--safe-top);
+        --right: var(--safe-right);
+        --bottom: var(--safe-bottom);
+        --left: var(--safe-left);
+      }
+      html,
+      body {
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        background: #3ac8b8;
+        color: #071c2b;
+      }
+      header,
+      footer {
+        position: fixed;
+        left: 0;
+        right: 0;
+        z-index: 2;
+        padding-left: max(12px, var(--left));
+        padding-right: max(12px, var(--right));
+      }
+      header {
+        top: 0;
+        padding-top: var(--top);
+        background: #83c9ff;
+      }
+      footer {
+        bottom: 0;
+        padding-bottom: var(--bottom);
+        background: #ffb591;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 56px;
+      }
+      button,
+      input {
+        box-sizing: border-box;
+        min-height: 44px;
+        font: inherit;
+        padding: 8px;
+        color: #071c2b;
+        background: #fff;
+        border: 1px solid #071c2b;
+        border-radius: 4px;
+      }
+      input {
+        width: 100%;
+      }
+      main {
+        position: fixed;
+        inset: 0;
+        overflow: auto;
+        padding: calc(68px + var(--top)) max(12px, var(--right)) calc(132px + var(--bottom))
+          max(12px, var(--left));
+      }
+      article {
+        max-width: 620px;
+        margin: auto;
+      }
+      .content {
+        height: 1100px;
+        background: repeating-linear-gradient(
+          135deg,
+          #3ac8b8,
+          #3ac8b8 40px,
+          #7bdcc9 40px,
+          #7bdcc9 80px
+        );
+      }
+      pre {
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        font-size: 13px;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <button id="top-action">Top action</button><strong>Phone layout fixture</strong>
+      </div>
+    </header>
+    <main>
+      <article>
+        <h1>Screen edges and safe controls</h1>
+        <p id="mode"></p>
+        <p>
+          Change Amble's layout controls, browser navigation and orientation. This draft and the
+          action count should survive.
+        </p>
+        <p id="count">Actions: 0</p>
+        <pre id="metrics"></pre>
+        <div class="content"></div>
+        <p id="last-item">Last scrolling item is reachable.</p>
+      </article>
+    </main>
+    <footer>
+      <div class="row"><input id="draft" aria-label="Retained draft" value="draft intact" /></div>
+      <div class="row">
+        <button id="bottom-action">Bottom action</button><span>Home-indicator edge</span>
+      </div>
+    </footer>
+    <script>
+      const documentId = `${Date.now()}-${Math.random()}`;
+      let actions = 0;
+      document.querySelector("#mode").textContent =
+        `Layout: ${mode}. auto uses the browser default; aware uses CSS insets; unaware intentionally omits content padding.`;
+      for (const button of document.querySelectorAll("button"))
+        button.onclick = () => {
+          actions++;
+          document.querySelector("#count").textContent = `Actions: ${actions}`;
+        };
+      window.layoutProbeResult = () => {
+        const styles = getComputedStyle(document.documentElement);
+        const number = (name) => parseFloat(styles.getPropertyValue(name)) || 0;
+        const top = document.querySelector("#top-action").getBoundingClientRect();
+        const bottom = document.querySelector("#bottom-action").getBoundingClientRect();
+        return {
+          mode,
+          documentId,
+          actions,
+          draft: document.querySelector("#draft").value,
+          innerWidth,
+          innerHeight,
+          visualHeight: visualViewport?.height || innerHeight,
+          safeTop: number("--safe-top"),
+          safeRight: number("--safe-right"),
+          safeBottom: number("--safe-bottom"),
+          safeLeft: number("--safe-left"),
+          topAction: { left: top.left, top: top.top, right: top.right, bottom: top.bottom },
+          bottomAction: {
+            left: bottom.left,
+            top: bottom.top,
+            right: bottom.right,
+            bottom: bottom.bottom,
+          },
+        };
+      };
+      const update = () => {
+        document.querySelector("#metrics").textContent = JSON.stringify(
+          window.layoutProbeResult(),
+          null,
+          2,
+        );
+      };
+      addEventListener("resize", update);
+      visualViewport?.addEventListener("resize", update);
+      update();
+    </script>
+  </body>
+</html>

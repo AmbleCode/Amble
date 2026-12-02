@@ -1,0 +1,726 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useSessionStore } from "@/stores/session-store";
+import { managedVoiceUsage, managedVoiceAllowed } from "@/features/voice/managed-voice";
+import {
+  THIRD_PARTY_AI_DISABLED_MESSAGE,
+  isThirdPartyAiAllowed,
+  useThirdPartyAiConsent,
+} from "@/features/safety/third-party-ai-consent";
+
+import { AudioCaptureStartError, type AudioCaptureStartFailure } from "@/audio";
+import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
+import { useDictationAudioSource } from "@/hooks/use-dictation-audio-source";
+import { generateMessageId } from "@/types/stream";
+import { AttemptGuard } from "@/utils/attempt-guard";
+import {
+  DURATION_TICK_MS,
+  PCM_DICTATION_FORMAT,
+  toError,
+  type DictationStatus,
+  type UseDictationOptions,
+  type UseDictationResult,
+} from "./use-dictation.shared";
+
+export function useDictation(options: UseDictationOptions): UseDictationResult {
+  const { t } = useTranslation();
+  const {
+    client,
+    serverId,
+    onTranscript,
+    onPartialTranscript,
+    onError,
+    onPermanentFailure,
+    enableDuration = false,
+  } = options;
+  const optionsRef = useRef(options);
+  const disposedRef = useRef(false);
+  const pendingAudioStopsRef = useRef(0);
+  const reconnectPendingRef = useRef(false);
+  const connectionRevisionRef = useRef(0);
+  const deliveryListenersRef = useRef(new Set<() => void>());
+  const audioOwnerRef = useRef<Pick<UseDictationOptions, "client" | "serverId"> | null>(null);
+  optionsRef.current = options;
+  const captureAllowed = useCallback(() => {
+    const current = optionsRef.current;
+    return (
+      !disposedRef.current &&
+      pendingAudioStopsRef.current === 0 &&
+      !!current.serverId &&
+      current.client?.isConnected === true &&
+      !reconnectPendingRef.current &&
+      // Re-read per segment so withdrawing the opt-in stops audio egress at once.
+      isThirdPartyAiAllowed("managed-voice") &&
+      managedVoiceAllowed(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
+      (current.canStart?.() ?? true)
+    );
+  }, []);
+  const completionAllowed = useCallback(() => {
+    const current = optionsRef.current;
+    return (
+      !disposedRef.current &&
+      !!current.serverId &&
+      current.client?.isConnected === true &&
+      !reconnectPendingRef.current &&
+      isThirdPartyAiAllowed("managed-voice") &&
+      !!managedVoiceUsage(useSessionStore.getState().sessions[current.serverId]?.serverInfo) &&
+      (current.canConfirm?.() ?? true)
+    );
+  }, []);
+  const wakeDelivery = useCallback(() => {
+    for (const listener of deliveryListenersRef.current) listener();
+  }, []);
+
+  // An already authorized microphone may keep buffering locally during an outage.
+  // Fresh host access is still required before any of that audio leaves the device.
+  const bufferingAllowed = useCallback(() => {
+    const current = optionsRef.current;
+    const owner = audioOwnerRef.current;
+    return (
+      !disposedRef.current &&
+      pendingAudioStopsRef.current === 0 &&
+      !!owner &&
+      owner.client === current.client &&
+      owner.serverId === current.serverId &&
+      isThirdPartyAiAllowed("managed-voice") &&
+      (!current.client?.isConnected || reconnectPendingRef.current || captureAllowed())
+    );
+  }, [captureAllowed]);
+
+  const [isRecording, setIsRecording] = useState(false);
+  const [isProcessing, setIsProcessing] = useState(false);
+  const [partialTranscript, setPartialTranscript] = useState("");
+  const [duration, setDuration] = useState(0);
+  const [error, setError] = useState<string | null>(null);
+  const [startError, setStartError] = useState<AudioCaptureStartFailure | null>(null);
+  const clearStartError = useCallback(() => setStartError(null), []);
+  const [status, setStatus] = useState<DictationStatus>("idle");
+  const latestPartialTranscriptRef = useRef("");
+
+  const onTranscriptRef = useRef(onTranscript);
+  useEffect(() => {
+    onTranscriptRef.current = onTranscript;
+  }, [onTranscript]);
+
+  const onPartialTranscriptRef = useRef(onPartialTranscript);
+  useEffect(() => {
+    onPartialTranscriptRef.current = onPartialTranscript;
+  }, [onPartialTranscript]);
+
+  const onErrorRef = useRef(onError);
+  useEffect(() => {
+    onErrorRef.current = onError;
+  }, [onError]);
+
+  const onPermanentFailureRef = useRef(onPermanentFailure);
+  useEffect(() => {
+    onPermanentFailureRef.current = onPermanentFailure;
+  }, [onPermanentFailure]);
+
+  const isRecordingRef = useRef(isRecording);
+  useEffect(() => {
+    isRecordingRef.current = isRecording;
+  }, [isRecording]);
+  const isRecordingActive = useCallback(() => isRecordingRef.current, []);
+
+  const isProcessingRef = useRef(isProcessing);
+  useEffect(() => {
+    isProcessingRef.current = isProcessing;
+  }, [isProcessing]);
+
+  // duration is used for UI only; no need to mirror into a ref.
+
+  const durationIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const attemptGuardRef = useRef(new AttemptGuard());
+  const actionGateRef = useRef<{ starting: boolean; confirming: boolean; cancelling: boolean }>({
+    starting: false,
+    confirming: false,
+    cancelling: false,
+  });
+
+  const senderRef = useRef<DictationStreamSender | null>(null);
+  if (!senderRef.current) {
+    senderRef.current = new DictationStreamSender({
+      client,
+      format: PCM_DICTATION_FORMAT,
+      createDictationId: generateMessageId,
+    });
+  }
+  useEffect(() => {
+    senderRef.current?.setClient(client);
+  }, [client]);
+
+  const stopDurationTracking = useCallback(() => {
+    if (durationIntervalRef.current) {
+      clearInterval(durationIntervalRef.current);
+      durationIntervalRef.current = null;
+    }
+  }, []);
+
+  const startDurationTracking = useCallback(() => {
+    if (!enableDuration) {
+      return;
+    }
+    if (durationIntervalRef.current) {
+      return;
+    }
+    durationIntervalRef.current = setInterval(() => {
+      setDuration((prev) => prev + 1);
+    }, DURATION_TICK_MS);
+  }, [enableDuration]);
+
+  useEffect(() => {
+    if (!enableDuration) {
+      stopDurationTracking();
+      setDuration(0);
+    }
+  }, [enableDuration, stopDurationTracking]);
+
+  const reportError = useCallback(
+    (err: unknown, context?: string) => {
+      const normalized = toError(err);
+      if (normalized.name === "AttemptCancelledError") {
+        return;
+      }
+      if (context) {
+        console.error(`[useDictation] ${context}`, normalized);
+      } else {
+        console.error("[useDictation]", normalized);
+      }
+      setError(normalized.message);
+      onErrorRef.current?.(normalized);
+    },
+    [setError],
+  );
+
+  const clearStreamingState = useCallback(() => {
+    senderRef.current?.clearAll();
+    latestPartialTranscriptRef.current = "";
+    setPartialTranscript("");
+  }, []);
+
+  const startNewStream = useCallback(
+    async (reason: string) => {
+      if (!captureAllowed()) throw new Error("VOICE_AUTH_REQUIRED");
+      await senderRef.current?.restartStream(reason);
+    },
+    [captureAllowed],
+  );
+
+  const ensureFinalTranscript = useCallback(
+    async (finalSeq: number, attemptId: number): Promise<string> => {
+      while (true) {
+        attemptGuardRef.current.assertCurrent(attemptId);
+        let wake!: () => void;
+        const changed = new Promise<{ kind: "changed" }>((resolve) => {
+          wake = () => resolve({ kind: "changed" });
+          deliveryListenersRef.current.add(wake);
+        });
+        try {
+          if (!completionAllowed()) {
+            setStatus("waiting");
+            await changed;
+            continue;
+          }
+          setStatus("uploading");
+          const revision = connectionRevisionRef.current;
+          const finished = senderRef.current!.finish(finalSeq).then(
+            (result) => ({ kind: "finished" as const, text: result.text }),
+            (failure: unknown) => ({ kind: "failed" as const, failure }),
+          );
+          const result = await Promise.race([finished, changed]);
+          attemptGuardRef.current.assertCurrent(attemptId);
+          // A disconnected stream belongs to the old session. Replay all retained
+          // segments on the new session, even if its late completion arrives first.
+          if (result.kind === "changed" || revision !== connectionRevisionRef.current) continue;
+          if (!completionAllowed()) continue;
+          if (result.kind === "failed") throw result.failure;
+          return result.text;
+        } finally {
+          deliveryListenersRef.current.delete(wake);
+        }
+      }
+    },
+    [completionAllowed],
+  );
+
+  useEffect(() => {
+    if (!client) {
+      return;
+    }
+    return client.on("dictation_stream_partial", (message) => {
+      if (!completionAllowed()) return;
+      if (message.type !== "dictation_stream_partial") {
+        return;
+      }
+      const activeDictationId = senderRef.current?.getDictationId();
+      if (!activeDictationId) {
+        return;
+      }
+      if (message.payload.dictationId !== activeDictationId) {
+        return;
+      }
+      const next = message.payload.text ?? "";
+      latestPartialTranscriptRef.current = next;
+      setPartialTranscript(next);
+      onPartialTranscriptRef.current?.(next, { requestId: generateMessageId() });
+    });
+  }, [client, completionAllowed]);
+
+  const handleStreamingTranscriptionSuccess = useCallback(
+    (text: string, requestId: string) => {
+      setIsProcessing(false);
+      isProcessingRef.current = false;
+      setDuration(0);
+      setStatus("idle");
+
+      const transcriptText =
+        text.trim().length > 0 ? text.trim() : latestPartialTranscriptRef.current.trim();
+      clearStreamingState();
+
+      if (!transcriptText) {
+        return;
+      }
+      onTranscriptRef.current?.(transcriptText, { requestId });
+    },
+    [clearStreamingState],
+  );
+
+  const handleDictationFailure = useCallback(
+    (failure: unknown) => {
+      const normalized = toError(failure);
+      const failureId = generateMessageId();
+      stopDurationTracking();
+      setIsProcessing(false);
+      isProcessingRef.current = false;
+      isRecordingRef.current = false;
+      setIsRecording(false);
+
+      if (senderRef.current?.hasSegments()) {
+        setStatus("failed");
+        onPermanentFailureRef.current?.(normalized, { requestId: failureId });
+      } else {
+        setStatus("idle");
+      }
+
+      reportError(normalized, "Failed to complete dictation");
+    },
+    [reportError, stopDurationTracking],
+  );
+
+  const audio = useDictationAudioSource({
+    onPcmSegment: (audioData) => {
+      const owner = audioOwnerRef.current;
+      const current = optionsRef.current;
+      if (
+        owner?.client === current.client &&
+        owner?.serverId === current.serverId &&
+        bufferingAllowed() &&
+        !actionGateRef.current.cancelling &&
+        (isRecordingRef.current || actionGateRef.current.starting)
+      )
+        senderRef.current?.enqueueSegment(audioData);
+    },
+    onError: (err) => {
+      onErrorRef.current?.(err);
+    },
+    onInterruption: () => {
+      try {
+        senderRef.current?.cancel();
+      } catch {
+        // no-op
+      }
+      handleDictationFailure(new Error("Dictation was interrupted by another audio source."));
+    },
+  });
+  const audioStopRef = useRef(audio.stop);
+  useEffect(() => {
+    audioStopRef.current = audio.stop;
+  }, [audio.stop]);
+
+  const startDictation = useCallback(async () => {
+    if (
+      actionGateRef.current.starting ||
+      actionGateRef.current.confirming ||
+      actionGateRef.current.cancelling
+    ) {
+      return;
+    }
+    if (isRecordingRef.current || isProcessingRef.current) {
+      return;
+    }
+    const startAllowed = captureAllowed();
+    if (!startAllowed) {
+      return;
+    }
+    // Guideline 5.1.2(i): explicit permission before audio reaches Groq. Report it
+    // so a start that bypassed the composer UI still explains itself instead of
+    // failing as a silent no-op.
+    if (!isThirdPartyAiAllowed("managed-voice")) {
+      reportError(
+        new Error(THIRD_PARTY_AI_DISABLED_MESSAGE),
+        "Dictation blocked by third-party AI consent",
+      );
+      return;
+    }
+
+    actionGateRef.current.starting = true;
+    setError(null);
+    setStartError(null);
+    setPartialTranscript("");
+    setDuration(0);
+    setIsProcessing(false);
+    setStatus("recording");
+    clearStreamingState();
+    const attempt = attemptGuardRef.current.next();
+    audioOwnerRef.current = { client, serverId: optionsRef.current.serverId };
+
+    let captureStarted = false;
+    try {
+      await audio.start();
+      captureStarted = true;
+      attemptGuardRef.current.assertCurrent(attempt);
+      if (!bufferingAllowed()) throw new Error("VOICE_AUTH_REQUIRED");
+      isRecordingRef.current = true;
+      setIsRecording(true);
+      if (enableDuration) {
+        startDurationTracking();
+      }
+      if (captureAllowed()) {
+        await startNewStream("start");
+      }
+    } catch (err) {
+      if (
+        isRecordingRef.current &&
+        attemptGuardRef.current.isCurrent(attempt) &&
+        bufferingAllowed() &&
+        !captureAllowed()
+      ) {
+        return;
+      }
+      await audio.stop().catch(() => undefined);
+      stopDurationTracking();
+      isRecordingRef.current = false;
+      setIsRecording(false);
+      setStatus("idle");
+      if (captureStarted) {
+        reportError(err, "Failed to start dictation stream");
+      } else {
+        console.error("[useDictation] Failed to start dictation capture", err);
+        setStartError(err instanceof AudioCaptureStartError ? err.reason : "startFailed");
+      }
+    } finally {
+      actionGateRef.current.starting = false;
+    }
+  }, [
+    audio,
+    bufferingAllowed,
+    captureAllowed,
+    clearStreamingState,
+    client,
+    enableDuration,
+    reportError,
+    startDurationTracking,
+    startNewStream,
+    stopDurationTracking,
+  ]);
+
+  const cancelDictation = useCallback(async () => {
+    attemptGuardRef.current.cancel();
+    wakeDelivery();
+    if (actionGateRef.current.cancelling) {
+      return;
+    }
+    actionGateRef.current.cancelling = true;
+    isRecordingRef.current = false;
+    isProcessingRef.current = false;
+    stopDurationTracking();
+    setDuration(0);
+    setError(null);
+
+    try {
+      try {
+        senderRef.current?.cancel();
+      } catch {
+        // no-op
+      }
+      await audio.stop();
+    } catch (err) {
+      reportError(err, "Failed to cancel dictation");
+    } finally {
+      isRecordingRef.current = false;
+      setIsRecording(false);
+      setIsProcessing(false);
+      isProcessingRef.current = false;
+      setStatus("idle");
+      clearStreamingState();
+      actionGateRef.current.cancelling = false;
+    }
+  }, [audio, clearStreamingState, reportError, stopDurationTracking, wakeDelivery]);
+
+  const confirmDictation = useCallback(async () => {
+    if (actionGateRef.current.confirming) {
+      return;
+    }
+    if (!isRecordingRef.current || isProcessingRef.current) {
+      return;
+    }
+    const confirmAllowed = completionAllowed();
+    if (!confirmAllowed && client?.isConnected && !reconnectPendingRef.current) {
+      return;
+    }
+
+    actionGateRef.current.confirming = true;
+    setError(null);
+    stopDurationTracking();
+    setIsProcessing(true);
+    isProcessingRef.current = true;
+
+    const attemptId = attemptGuardRef.current.next();
+
+    try {
+      await audio.stop();
+      attemptGuardRef.current.assertCurrent(attemptId);
+
+      setStatus("uploading");
+      isRecordingRef.current = false;
+      setIsRecording(false);
+
+      const finalSeq = senderRef.current?.getFinalSeq() ?? -1;
+      if (finalSeq < 0) {
+        handleStreamingTranscriptionSuccess("", generateMessageId());
+        return;
+      }
+
+      const transcriptText = await ensureFinalTranscript(finalSeq, attemptId);
+      attemptGuardRef.current.assertCurrent(attemptId);
+      if (!completionAllowed()) throw new Error("VOICE_AUTH_REQUIRED");
+      handleStreamingTranscriptionSuccess(transcriptText, generateMessageId());
+    } catch (err) {
+      if (err instanceof Error && err.name === "AttemptCancelledError") {
+        return;
+      }
+      handleDictationFailure(err);
+    } finally {
+      actionGateRef.current.confirming = false;
+    }
+  }, [
+    audio,
+    client,
+    completionAllowed,
+    handleDictationFailure,
+    handleStreamingTranscriptionSuccess,
+    stopDurationTracking,
+    ensureFinalTranscript,
+  ]);
+
+  const retryFailedDictation = useCallback(async () => {
+    if (!captureAllowed() || actionGateRef.current.confirming || isProcessingRef.current) return;
+    if (!senderRef.current?.hasSegments()) {
+      return;
+    }
+    setError(null);
+    setStatus("uploading");
+    setIsProcessing(true);
+    isProcessingRef.current = true;
+    const attemptId = attemptGuardRef.current.next();
+
+    try {
+      if (!client?.isConnected) {
+        throw new Error(t("common.errors.daemonClientDisconnected"));
+      }
+      senderRef.current.resetStreamForReplay();
+      const finalSeq = senderRef.current.getFinalSeq();
+      const text = await ensureFinalTranscript(finalSeq, attemptId);
+      attemptGuardRef.current.assertCurrent(attemptId);
+      if (!completionAllowed()) throw new Error("VOICE_AUTH_REQUIRED");
+      handleStreamingTranscriptionSuccess(text, generateMessageId());
+    } catch (err) {
+      if (err instanceof Error && err.name === "AttemptCancelledError") {
+        return;
+      }
+      handleDictationFailure(err);
+    }
+  }, [
+    client,
+    captureAllowed,
+    completionAllowed,
+    ensureFinalTranscript,
+    handleDictationFailure,
+    handleStreamingTranscriptionSuccess,
+    t,
+  ]);
+
+  const discardFailedDictation = useCallback(() => {
+    attemptGuardRef.current.cancel();
+    wakeDelivery();
+    setIsProcessing(false);
+    isProcessingRef.current = false;
+    setDuration(0);
+    setStatus("idle");
+    setError(null);
+    clearStreamingState();
+  }, [clearStreamingState, wakeDelivery]);
+
+  const reset = useCallback(() => {
+    attemptGuardRef.current.cancel();
+    wakeDelivery();
+    setIsRecording(false);
+    isRecordingRef.current = false;
+    setIsProcessing(false);
+    isProcessingRef.current = false;
+    stopDurationTracking();
+    setDuration(0);
+    setError(null);
+    setStartError(null);
+    setStatus("idle");
+    clearStreamingState();
+  }, [clearStreamingState, stopDurationTracking, wakeDelivery]);
+
+  const accessActionsRef = useRef({ cancel: cancelDictation, confirm: confirmDictation });
+  accessActionsRef.current = { cancel: cancelDictation, confirm: confirmDictation };
+  useEffect(() => {
+    const attemptGuard = attemptGuardRef.current;
+    const sender = senderRef.current;
+    const audioStop = audioStopRef;
+    const pendingAudioStops = pendingAudioStopsRef;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let disconnectedInfo: unknown;
+    reconnectPendingRef.current = false;
+    const cancelIfActive = () => {
+      if (
+        isRecordingRef.current ||
+        isProcessingRef.current ||
+        actionGateRef.current.starting ||
+        sender?.hasSegments()
+      )
+        void accessActionsRef.current.cancel();
+    };
+    const restartIfRecording = () => {
+      if (isRecordingRef.current && captureAllowed() && !sender?.getDictationId()) {
+        void startNewStream("reconnect").catch((err) => {
+          if (client?.isConnected && !reconnectPendingRef.current)
+            reportError(err, "Failed to restart dictation stream after reconnect");
+        });
+      }
+    };
+    const reconcile = () => {
+      if (timer) clearTimeout(timer);
+      if (!isThirdPartyAiAllowed("managed-voice")) {
+        cancelIfActive();
+        return;
+      }
+      const info = serverId ? useSessionStore.getState().sessions[serverId]?.serverInfo : null;
+      // Cached or expired status during an outage is not a revocation. Wait for
+      // this host's new status before replaying, including after a long outage.
+      if (!client?.isConnected) return;
+      if (reconnectPendingRef.current) {
+        if (info === disconnectedInfo) return;
+        reconnectPendingRef.current = false;
+        wakeDelivery();
+      }
+      const usage = serverId ? managedVoiceUsage(info) : null;
+      if (!usage) {
+        cancelIfActive();
+      } else if (!managedVoiceAllowed(info) && isRecordingRef.current) {
+        // Stop capture, but let the last authorized segment finish and preserve its text.
+        void accessActionsRef.current.confirm();
+      } else {
+        restartIfRecording();
+      }
+      if (usage)
+        timer = setTimeout(reconcile, Math.max(1, Date.parse(usage.expiresAt) - Date.now()));
+    };
+    const unsubscribe = useSessionStore.subscribe(reconcile);
+    const unsubscribeConsent = useThirdPartyAiConsent.subscribe(reconcile);
+    const disconnect = client?.subscribeConnectionStatus((next) => {
+      if (next.status !== "connected") {
+        if (!reconnectPendingRef.current)
+          disconnectedInfo = serverId
+            ? useSessionStore.getState().sessions[serverId]?.serverInfo
+            : null;
+        reconnectPendingRef.current = true;
+        connectionRevisionRef.current++;
+        wakeDelivery();
+      } else if (reconnectPendingRef.current) {
+        disconnectedInfo = serverId
+          ? useSessionStore.getState().sessions[serverId]?.serverInfo
+          : null;
+      }
+      reconcile();
+    });
+    reconcile();
+    return () => {
+      unsubscribe();
+      unsubscribeConsent();
+      disconnect?.();
+      if (timer) clearTimeout(timer);
+      attemptGuard.cancel();
+      wakeDelivery();
+      audioOwnerRef.current = null;
+      isRecordingRef.current = false;
+      isProcessingRef.current = false;
+      setIsRecording(false);
+      setIsProcessing(false);
+      setStatus("idle");
+      stopDurationTracking();
+      sender?.clearAll();
+      // A stopping capture can emit its final PCM after an await. Keep new starts
+      // blocked until it has fully drained, even when the replacement host is allowed.
+      pendingAudioStops.current++;
+      void audioStop
+        .current()
+        .catch(() => {})
+        .finally(() => {
+          pendingAudioStops.current--;
+        });
+    };
+  }, [
+    client,
+    serverId,
+    stopDurationTracking,
+    captureAllowed,
+    reportError,
+    startNewStream,
+    wakeDelivery,
+  ]);
+
+  useEffect(() => {
+    const attemptGuard = attemptGuardRef.current;
+    const audioStop = audioStopRef;
+    disposedRef.current = false;
+    return () => {
+      disposedRef.current = true;
+      attemptGuard.cancel();
+      stopDurationTracking();
+      void audioStop.current().catch(() => undefined);
+      senderRef.current?.dispose();
+    };
+  }, [stopDurationTracking]);
+
+  return {
+    isRecording,
+    isRecordingActive,
+    isProcessing,
+    partialTranscript,
+    volume: audio.volume,
+    duration,
+    error,
+    startError,
+    clearStartError,
+    status: status === "recording" && audio.isPaused ? "paused" : status,
+    startDictation,
+    cancelDictation,
+    confirmDictation,
+    retryFailedDictation,
+    discardFailedDictation,
+    reset,
+  };
+}
+
+export type {
+  DictationStatus,
+  UseDictationOptions,
+  UseDictationResult,
+} from "./use-dictation.shared";

@@ -1,0 +1,295 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+// Modified by Amble: isolate the staged application's identity and cloud ownership.
+const { applyAmbleIdentity, isValidAmblePlayVersionCode } = require("./amble-product.cjs");
+const fs = require("node:fs");
+const path = require("node:path");
+const pkg = require("./package.json");
+const withAndroidAsyncStorageSize = require("./plugins/with-android-async-storage-size");
+const withAndroidIgnoreBoldText = require("./plugins/with-android-ignore-bold-text");
+const withAndroidOptionalCamera = require("./plugins/with-android-optional-camera");
+const withAndroidProfileable = require("./plugins/with-android-profileable");
+const withFdroidAutolinking = require("./plugins/with-fdroid-autolinking");
+const withPasteInput = require("./plugins/with-paste-input");
+const withClientPreview = require("./plugins/with-client-preview");
+const withLegalAssets = require("./plugins/with-legal-assets");
+const withIosPodDeploymentTarget = require("./plugins/with-ios-pod-deployment-target");
+const withWatchCompanion = require("./plugins/with-watch-companion");
+const withAndroidReleaseCompatibility = require("./plugins/with-android-release-compatibility");
+const withAndroidScroll = require("./modules/paseo-scroll/app.plugin");
+const withGoogleSignIn = require("./plugins/with-google-sign-in");
+const { googleSignInConfiguration } = require("./google-sign-in-config.cjs");
+const withAndroidDisplayMetrics = require("./modules/paseo-display-metrics/app.plugin");
+const { getNativeReleaseVersion } = require("./native-release-version");
+const { ageAssuranceConfig } = require("./age-assurance-config.cjs");
+const {
+  androidVersionCode: playVersionCode,
+  version: ambleAppVersion,
+} = require("./amble-version.json");
+const appVariant = process.env.APP_VARIANT ?? "production";
+const isFdroidBuild = process.env.PASEO_FDROID_BUILD === "1";
+const isWatchdogBuild = process.env.PASEO_WATCHDOG_BUILD === "1";
+const isProfileBuild = process.env.PASEO_PROFILE_BUILD === "1";
+const googleSignIn = isFdroidBuild ? null : googleSignInConfiguration(process.env);
+const cameraPurpose =
+  "Allow $(PRODUCT_NAME) to use your camera for pairing QR codes and app previews you explicitly approve.";
+const microphonePurpose =
+  "Allow $(PRODUCT_NAME) to use your microphone for voice input and app previews you explicitly approve.";
+// iOS 27 lets Amble answer WebKit's per-preview location request. iOS 18.4 through 26 has no
+// public hook; WebKit shows its own per-site prompt there, which Amble cannot replace.
+const locationPurpose =
+  "Allow $(PRODUCT_NAME) to use your location for app previews you explicitly approve.";
+
+// Expo module functions with Record-typed arguments (for example expo-file-system
+// makeDirectoryAsync/getInfoAsync) are decoded with Kotlin reflection and annotations. Keep
+// them intact in every R8 mode (docs/implementation/android-r8-expo-records-20261026.md).
+const expoRecordKeepRules = [
+  "-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod,RuntimeVisibleAnnotations,AnnotationDefault",
+  "-keep class kotlin.Metadata { *; }",
+  "-keep class expo.modules.kotlin.** { *; }",
+  "-keepclassmembers class * implements expo.modules.kotlin.records.Record { *; }",
+  "-keepclassmembers class * implements expo.modules.kotlin.types.Enumerable { *; }",
+].join("\n");
+
+const buildProfile = isFdroidBuild
+  ? {
+      androidPermissions: [
+        "RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+      ],
+      cameraPlugins: [],
+      fdroidPlugins: [withFdroidAutolinking],
+      notificationPlugins: [],
+      purchasePlugins: [],
+    }
+  : {
+      androidPermissions: [
+        "RECORD_AUDIO",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "CAMERA",
+        "android.permission.CAMERA",
+      ],
+      cameraPlugins: [["expo-camera", { cameraPermission: cameraPurpose }]],
+      fdroidPlugins: [],
+      purchasePlugins: [["expo-iap", { android: { store: "play" } }]],
+      notificationPlugins: [
+        ["expo-notifications", { icon: "./assets/images/notification-icon.png", color: "#20744A" }],
+      ],
+    };
+
+function resolveSecretFile(params) {
+  const fromEnv = process.env[params.envKey];
+  if (typeof fromEnv === "string" && fromEnv.trim().length > 0) {
+    return fromEnv.trim();
+  }
+
+  const fallbackAbsolutePath = path.resolve(__dirname, params.fallbackRelativePath);
+  if (fs.existsSync(fallbackAbsolutePath)) {
+    return params.fallbackRelativePath;
+  }
+
+  return undefined;
+}
+
+const variants = {
+  production: {
+    name: "Amble",
+    iosBundleIdentifier: "net.lyrestudio.lyre",
+    androidPackageId: "net.lyrestudio.lyre",
+    googleServicesFile: resolveSecretFile({
+      envKey: "GOOGLE_SERVICES_FILE_PROD",
+      fallbackRelativePath: "./.secrets/google-services.prod.json",
+    }),
+    googleServiceInfoPlist: resolveSecretFile({
+      envKey: "GOOGLE_SERVICE_INFO_PLIST_PROD",
+      fallbackRelativePath: "./.secrets/GoogleService-Info.prod.plist",
+    }),
+  },
+  development: {
+    name: "Amble Debug",
+    iosBundleIdentifier: "net.lyrestudio.lyre.debug",
+    androidPackageId: "net.lyrestudio.lyre.debug",
+    googleServicesFile: resolveSecretFile({
+      envKey: "GOOGLE_SERVICES_FILE_DEBUG",
+      fallbackRelativePath: "./.secrets/google-services.debug.json",
+    }),
+    googleServiceInfoPlist: resolveSecretFile({
+      envKey: "GOOGLE_SERVICE_INFO_PLIST_DEBUG",
+      fallbackRelativePath: "./.secrets/GoogleService-Info.debug.plist",
+    }),
+  },
+};
+
+const variant = variants[appVariant] ?? variants.production;
+const nativeReleaseVersion = getNativeReleaseVersion(pkg.version);
+const appleAgeAssurance = ageAssuranceConfig(ambleAppVersion);
+// Play uploads need their own increasing counter without changing upstream or iOS versions.
+if (!isValidAmblePlayVersionCode(playVersionCode)) {
+  throw new Error("Invalid Amble Play version code.");
+}
+
+export default applyAmbleIdentity({
+  expo: {
+    name: variant.name,
+    slug: "lyre-foundation",
+    version: ambleAppVersion,
+    orientation: "default",
+    icon: "./assets/images/icon.png",
+    scheme: ["amble", "amble-foundation", "lyre", "lyre-foundation"],
+    userInterfaceStyle: "automatic",
+    newArchEnabled: true,
+    ios: {
+      usesAppleSignIn: true,
+      supportsTablet: true,
+      // Required for the client Wake-on-LAN broadcast; declaring it does not obtain
+      // Apple's approval. See docs/agents/wake-on-lan.md.
+      entitlements: {
+        ...appleAgeAssurance.entitlement,
+        ...(process.env.EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE === "1"
+          ? {}
+          : { "com.apple.developer.networking.multicast": true }),
+      },
+      infoPlist: {
+        ...appleAgeAssurance.infoPlist,
+        NSMicrophoneUsageDescription: microphonePurpose,
+        NSLocationWhenInUseUsageDescription: locationPurpose,
+        NSBonjourServices: ["_originai._tcp"],
+        NSLocalNetworkUsageDescription:
+          process.env.EXPO_PUBLIC_LYRE_DISABLE_REMOTE_WAKE === "1"
+            ? "Amble uses your local network to connect to your computer."
+            : "Amble uses your local network to connect to your computer and, when you allow it, to wake that computer.",
+        NSAppTransportSecurity: { NSAllowsLocalNetworking: true },
+        // Leave the optional export-compliance declaration absent so App Store
+        // Connect asks its encryption questions for each uploaded build. Amble
+        // includes NaCl and SRP; this is not a claim that encryption is absent.
+        // See docs/releases/export-review-handoff-2026-10-01.md.
+      },
+      bundleIdentifier: variant.iosBundleIdentifier,
+      ...(variant.googleServiceInfoPlist
+        ? { googleServicesFile: variant.googleServiceInfoPlist }
+        : {}),
+      buildNumber: nativeReleaseVersion.iosBuildNumber,
+    },
+    android: {
+      adaptiveIcon: {
+        backgroundColor: "#000000",
+        foregroundImage: "./assets/images/android-icon-foreground.png",
+        backgroundImage: "./assets/images/android-icon-background.png",
+        // Android 13+ themed icons use this flat alpha mask.
+        monochromeImage: "./assets/images/android-icon-monochrome.png",
+      },
+      edgeToEdgeEnabled: true,
+      predictiveBackGestureEnabled: false,
+      softwareKeyboardLayoutMode: "resize",
+      // Allow HTTP connections for local network hosts (required for release builds)
+      usesCleartextTraffic: true,
+      permissions: buildProfile.androidPermissions,
+      // Expo may auto-apply the installed camera plugin before F-Droid autolinking excludes it.
+      blockedPermissions: isFdroidBuild ? ["android.permission.CAMERA"] : [],
+      package: variant.androidPackageId,
+      versionCode:
+        appVariant === "production" && !isFdroidBuild
+          ? playVersionCode
+          : nativeReleaseVersion.androidVersionCode,
+      ...(variant.googleServicesFile ? { googleServicesFile: variant.googleServicesFile } : {}),
+    },
+    web: { output: "single", favicon: "./assets/images/favicon.png" },
+    autolinking: { searchPaths: ["../../node_modules", "./node_modules"] },
+    plugins: [
+      "./modules/paseo-hardware-keyboard/app.plugin",
+      "expo-apple-authentication",
+      [withGoogleSignIn, googleSignIn ?? {}],
+      ["expo-image-picker", { photosPermission: false }],
+      withAndroidReleaseCompatibility,
+      ["expo-secure-store", { configureAndroidBackup: true }],
+      ["expo-router", { asyncRoutes: { web: "production" } }],
+      withPasteInput,
+      withIosPodDeploymentTarget,
+      ...(process.env.LYRE_WATCH_COMPANION === "1" ? [withWatchCompanion] : []),
+      // Incoming screenshots from the system share sheet. Off by default: the iOS extension
+      // needs its own App ID and App Group in the Apple account
+      // (app/packages/app/src/features/mobile-viewer/share-in/README.md).
+      ...(process.env.LYRE_SHARE_IN === "1"
+        ? [
+            [
+              "expo-share-intent",
+              {
+                androidIntentFilters: ["image/*"],
+                iosActivationRules: { NSExtensionActivationSupportsImageWithMaxCount: 10 },
+              },
+            ],
+          ]
+        : []),
+      withClientPreview,
+      withLegalAssets,
+      withAndroidScroll,
+      withAndroidDisplayMetrics,
+      withAndroidIgnoreBoldText,
+      [withAndroidAsyncStorageSize, 64],
+      ...buildProfile.cameraPlugins,
+      withAndroidOptionalCamera,
+      [
+        "expo-splash-screen",
+        {
+          image: "./assets/images/splash-icon.png",
+          imageWidth: 200,
+          resizeMode: "contain",
+          backgroundColor: "#000000",
+          dark: { backgroundColor: "#000000" },
+        },
+      ],
+      ...buildProfile.notificationPlugins,
+      ...buildProfile.purchasePlugins,
+      ["expo-audio", { microphonePermission: microphonePurpose }],
+      ["expo-gradle-jvmargs", { xmx: "4096m", maxMetaspace: "1024m" }],
+      [
+        "expo-build-properties",
+        {
+          ios: {
+            // Expo SDK 57 owns the scene lifecycle (Amble's plugins/with-ios-scene-lifecycle.js
+            // targeted the SDK 54 template); paste input attaches to Expo's scene delegate.
+            enableSceneSupport: true,
+            // Required by GoogleSignIn's Swift pods with Expo's static linkage.
+            extraPods: [
+              { name: "AppCheckCore", modular_headers: true },
+              { name: "GoogleUtilities", modular_headers: true },
+              { name: "RecaptchaInterop", modular_headers: true },
+            ],
+          },
+          android: {
+            minSdkVersion: 29,
+            enableMinifyInReleaseBuilds: appVariant === "production",
+            enableShrinkResourcesInReleaseBuilds: appVariant === "production",
+            // Compile the reviewed Android compatibility fixes in React Native;
+            // its prebuilt AAR does not consume patched Java/Kotlin source.
+            buildReactNativeFromSource: appVariant === "production",
+            ...(appVariant === "production" ? { extraProguardRules: expoRecordKeepRules } : {}),
+            kotlinVersion: "2.1.20",
+            // Allow HTTP connections for local network hosts in release builds
+            usesCleartextTraffic: true,
+          },
+        },
+      ],
+      ...buildProfile.fdroidPlugins,
+      ...(isProfileBuild || isWatchdogBuild ? [withAndroidProfileable] : []),
+    ],
+    experiments: { typedRoutes: true, reactCompiler: true, autolinkingModuleResolution: true },
+    extra: {
+      ambleWatchCompanionEnabled: process.env.LYRE_WATCH_COMPANION === "1",
+      // Live calls are off by default. No background mode, VoIP push or CallKit is enabled.
+      ambleWatchLiveCallsEnabled: process.env.LYRE_WATCH_LIVE_CALLS === "1",
+      // One operator flag; absent or malformed values keep reporting dormant on every client.
+      // Public builds always expose safety reporting. Receiver/session checks
+      // independently authorize delivery; development can exercise the off path.
+      ambleSafetyReportsEnabled:
+        appVariant === "production" || process.env.LYRE_SAFETY_REPORTS_ENABLED === "true",
+      fdroidBuild: isFdroidBuild,
+      profileBuild: isProfileBuild,
+      watchdogBuild: isWatchdogBuild,
+      developmentBuild: appVariant === "development",
+      googleSignIn,
+      router: {},
+    },
+  },
+});

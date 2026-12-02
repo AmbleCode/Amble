@@ -1,0 +1,215 @@
+import { runInNewContext } from "node:vm";
+import { tmpdir } from "node:os";
+import { BrowserWindow, ipcMain } from "electron";
+import type { StreamInputEvent } from "@getpaseo/protocol/remote-desktop";
+import { describe, expect, test, vi } from "vitest";
+
+vi.mock("electron", () => ({
+  app: { getAppPath: () => "/test-app", getPath: () => tmpdir() },
+  BrowserWindow: vi.fn(),
+  desktopCapturer: { getSources: vi.fn() },
+  ipcMain: { on: vi.fn(), removeListener: vi.fn(), handle: vi.fn(), removeHandler: vi.fn() },
+  screen: { getAllDisplays: vi.fn(), getCursorScreenPoint: vi.fn() },
+}));
+vi.mock("electron-log/main", () => ({ default: { info: vi.fn() } }));
+
+import { WindowCapturePipeline, type CaptureWindowHandle } from "./capture-window.js";
+import {
+  capturePageHtml,
+  createElectronCaptureWindowFactory,
+  directInputEvent,
+} from "./electron-capture-window.js";
+
+const key = { kind: "key", key: "a", down: true };
+
+interface Channel {
+  onmessage?: (event: { data: unknown }) => void;
+  onopen?: () => void;
+}
+
+async function runPage(directInput: boolean) {
+  const sent: Array<[string, unknown]> = [];
+  const channel: Channel = {};
+  const createDataChannel = vi.fn(() => channel);
+  const peer = {
+    addTrack: vi.fn(),
+    createDataChannel,
+    createOffer: vi.fn(async () => ({ type: "offer", sdp: "offer" })),
+    setLocalDescription: vi.fn(async () => {}),
+    getSenders: () => [],
+    getTransceivers: () => [],
+    localDescription: { sdp: "offer" },
+    close: vi.fn(),
+  };
+  const html = capturePageHtml({}, [], false, false, false, false, false, null, false, directInput);
+  runInNewContext(html.match(/<script>([\s\S]*?)<\/script>/)![1]!, {
+    require: () => ({
+      ipcRenderer: {
+        on: () => {},
+        send: (name: string, payload: unknown) => void sent.push([name, payload]),
+      },
+    }),
+    navigator: {
+      mediaDevices: {
+        getDisplayMedia: async () => ({ getVideoTracks: () => [{ addEventListener: vi.fn() }] }),
+      },
+    },
+    RTCPeerConnection: function () {
+      return peer;
+    },
+    window: { addEventListener: vi.fn() },
+    setTimeout: () => 1,
+    clearTimeout: () => {},
+  });
+  await vi.waitFor(() => expect(sent.map(([name]) => name)).toContain("lyre:capture.ready"));
+  return { sent, channel, createDataChannel };
+}
+
+describe("capture page direct input channel", () => {
+  test("opens one ordered channel before the offer and forwards bounded text messages", async () => {
+    const page = await runPage(true);
+    expect(page.createDataChannel).toHaveBeenCalledExactlyOnceWith("amble-input-v1", {
+      ordered: true,
+    });
+    page.channel.onmessage?.({ data: JSON.stringify(key) });
+    page.channel.onmessage?.({ data: "x".repeat(8_193) });
+    page.channel.onmessage?.({ data: new ArrayBuffer(4) });
+    expect(page.sent.filter(([name]) => name === "lyre:capture.input")).toEqual([
+      ["lyre:capture.input", JSON.stringify(key)],
+    ]);
+  });
+
+  test("opens no channel for a session without direct input", async () => {
+    const page = await runPage(false);
+    expect(page.createDataChannel).not.toHaveBeenCalled();
+  });
+});
+
+describe("capture window direct input admission", () => {
+  test("parses only bounded wire events", () => {
+    expect(directInputEvent(JSON.stringify(key))).toEqual(key);
+    for (const bad of [
+      "not json",
+      JSON.stringify({ kind: "shell", command: "x" }),
+      JSON.stringify({ kind: "text", text: "x".repeat(9_000) }),
+      5,
+      null,
+    ])
+      expect(directInputEvent(bad)).toBeNull();
+  });
+
+  test("accepts events only from its own page, when enabled, at a bounded rate", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(5_000);
+    const webContents = {
+      id: 950,
+      session: { setDisplayMediaRequestHandler: vi.fn() },
+      send: vi.fn(),
+    };
+    vi.mocked(BrowserWindow).mockImplementation(function () {
+      return {
+        webContents,
+        once: vi.fn(),
+        isDestroyed: () => false,
+        destroy: vi.fn(),
+      } as unknown as BrowserWindow;
+    });
+    const handle = await createElectronCaptureWindowFactory({ platform: "win32" }).create();
+    try {
+      const received: StreamInputEvent[] = [];
+      handle.onInput!((event) => received.push(event));
+      const deliver = vi
+        .mocked(ipcMain.on)
+        .mock.calls.findLast(([channel]) => channel === "lyre:capture.input")![1];
+      const own = { sender: webContents } as unknown as Electron.IpcMainEvent;
+      deliver(own, JSON.stringify(key));
+      expect(received).toEqual([]);
+      handle.setDirectInput!(true);
+      deliver({ sender: {} } as Electron.IpcMainEvent, JSON.stringify(key));
+      expect(received).toEqual([]);
+      for (let index = 0; index < 1_200; index += 1) deliver(own, JSON.stringify(key));
+      expect(received).toHaveLength(1_000);
+      vi.setSystemTime(6_000);
+      deliver(own, JSON.stringify(key));
+      expect(received).toHaveLength(1_001);
+    } finally {
+      handle.close();
+      vi.useRealTimers();
+    }
+    expect(ipcMain.removeListener).toHaveBeenCalledWith("lyre:capture.input", expect.any(Function));
+  });
+});
+
+describe("capture pipeline direct input", () => {
+  async function start(grant: "view" | "control", directInput: boolean) {
+    const listeners = new Set<(event: StreamInputEvent) => void>();
+    const setDirectInput = vi.fn();
+    const applied: StreamInputEvent[] = [];
+    const window: CaptureWindowHandle = {
+      load: async () => {},
+      selectSource: () => {},
+      setLimits: () => {},
+      setIceServers: () => {},
+      setDirectInput,
+      onInput: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      on: (channel, listener) => {
+        if (channel === "capture.ready") queueMicrotask(listener);
+        return () => {};
+      },
+      onSignal: () => () => {},
+      sendSignal: () => {},
+      close: () => {},
+    };
+    const pipeline = new WindowCapturePipeline({
+      windows: { create: async () => window },
+      input: {
+        applyInput: (_session, event) => {
+          applied.push(event);
+          return { status: "accepted" };
+        },
+        startSession: () => true,
+      },
+      resolveSource: () => ({
+        rawSourceId: "screen:0:0",
+        displayId: "1",
+        screenBounds: { x: 0, y: 0, width: 100, height: 100 },
+      }),
+    });
+    const onInput = vi.fn();
+    const handle = await pipeline.start({
+      sessionId: "s",
+      sourceId: "display",
+      encoder: "software",
+      grant,
+      ...(directInput ? { directInput, onInput } : {}),
+      onEnded: () => {},
+      onSignal: () => {},
+    });
+    return { handle, listeners, setDirectInput, applied, onInput };
+  }
+
+  test("subscribes for a control session, releases on demand and unsubscribes on stop", async () => {
+    const f = await start("control", true);
+    expect(f.setDirectInput).toHaveBeenCalledWith(true);
+    for (const listener of f.listeners) listener({ kind: "key", key: "a", down: true });
+    expect(f.onInput).toHaveBeenCalledOnce();
+    f.handle.applyInput({ kind: "key", key: "Shift", down: true });
+    f.handle.releaseInput!();
+    expect(f.applied.at(-1)).toEqual({ kind: "key", key: "Shift", down: false });
+    await f.handle.stop();
+    expect(f.listeners.size).toBe(0);
+  });
+
+  test.each([
+    ["view" as const, true],
+    ["control" as const, false],
+  ])("never opens it for %s with direct input %s", async (grant, directInput) => {
+    const f = await start(grant, directInput);
+    expect(f.setDirectInput).toHaveBeenCalledWith(false);
+    expect(f.listeners.size).toBe(0);
+    await f.handle.stop();
+  });
+});

@@ -1,0 +1,7 @@
+# Preserved upstream mini_magick README sample-output attribution
+
+These are example output/metadata credits, not an assertion that ImageMagick is bundled.
+
+Copyright: (C) 1999 ImageMagick Studio LLC
+License: https://imagemagick.org/script/license.php
+#     "icc:copyright": "Copyright (c) 1998 Hewlett-Packard Company",

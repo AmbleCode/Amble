@@ -1,0 +1,176 @@
+{
+  "archiveSha256": "02852d43c542b16efa0bd096d7df2c96900a1b1c86d087c8b73de9b9c4fac888",
+  "rows": [
+    {
+      "name": "node_modules/@anthropic-ai/sdk/src/tsconfig.json",
+      "bytes": 348,
+      "sha256": "43e7c91eb81f6cb6a4d72a14dd33e263ed077e2a17185473a5eedcc17d430fec",
+      "comments": 3,
+      "trailingCommas": 0,
+      "classification": "ORDINARY_JSONC",
+      "file": "43e7c91eb81f6cb6a4d72a14dd33e263ed077e2a17185473a5eedcc17d430fec.json.fixture"
+    },
+    {
+      "name": "node_modules/call-bind-apply-helpers/tsconfig.json",
+      "bytes": 115,
+      "sha256": "e85504b06a62ff3963fd69c1d30589c0808e5ce70c244e74efcaed46a8ea77c9",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "e85504b06a62ff3963fd69c1d30589c0808e5ce70c244e74efcaed46a8ea77c9.json.fixture"
+    },
+    {
+      "name": "node_modules/call-bound/tsconfig.json",
+      "bytes": 137,
+      "sha256": "97ce3d982a834f79a60b6c4b8dccc0e961711f2e74fac4c8c2e1b877f9bc8bb4",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "97ce3d982a834f79a60b6c4b8dccc0e961711f2e74fac4c8c2e1b877f9bc8bb4.json.fixture"
+    },
+    {
+      "name": "node_modules/define-data-property/tsconfig.json",
+      "bytes": 4883,
+      "sha256": "df4b3b4bcc4f4a716f64eaa22530ad895e244489474d1583e866f5fd26efe462",
+      "comments": 44,
+      "trailingCommas": 1,
+      "classification": "ORDINARY_JSONC",
+      "file": "df4b3b4bcc4f4a716f64eaa22530ad895e244489474d1583e866f5fd26efe462.json.fixture"
+    },
+    {
+      "name": "node_modules/dunder-proto/tsconfig.json",
+      "bytes": 116,
+      "sha256": "5c01887c6c8539144c0fc5fae6f5115073b6e26ecbeae8434a0329f46f9169c6",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "5c01887c6c8539144c0fc5fae6f5115073b6e26ecbeae8434a0329f46f9169c6.json.fixture"
+    },
+    {
+      "name": "node_modules/es-define-property/tsconfig.json",
+      "bytes": 138,
+      "sha256": "2ff433185c049374ca38887ac82b549215cd40f0090d4c350f8ee6c549fb076d",
+      "comments": 0,
+      "trailingCommas": 2,
+      "classification": "ORDINARY_JSONC",
+      "file": "2ff433185c049374ca38887ac82b549215cd40f0090d4c350f8ee6c549fb076d.json.fixture"
+    },
+    {
+      "name": "node_modules/es-errors/tsconfig.json",
+      "bytes": 3170,
+      "sha256": "539cacffe5895fcf9a9eb59e3a6a9fadbb41ba3e05339d97e3b55da34d2c85a4",
+      "comments": 34,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "539cacffe5895fcf9a9eb59e3a6a9fadbb41ba3e05339d97e3b55da34d2c85a4.json.fixture"
+    },
+    {
+      "name": "node_modules/es-object-atoms/tsconfig.json",
+      "bytes": 81,
+      "sha256": "3e1bd147dd14fe6bccd80797375f88d961ee0cd52871f879e90e01d1e647027d",
+      "comments": 0,
+      "trailingCommas": 2,
+      "classification": "ORDINARY_JSONC",
+      "file": "3e1bd147dd14fe6bccd80797375f88d961ee0cd52871f879e90e01d1e647027d.json.fixture"
+    },
+    {
+      "name": "node_modules/get-proto/tsconfig.json",
+      "bytes": 118,
+      "sha256": "2f3c811aa59dd8b9d58e160110c7ad919cab9827c1fa89f580e328da3c573db4",
+      "comments": 1,
+      "trailingCommas": 2,
+      "classification": "ORDINARY_JSONC",
+      "file": "2f3c811aa59dd8b9d58e160110c7ad919cab9827c1fa89f580e328da3c573db4.json.fixture"
+    },
+    {
+      "name": "node_modules/gopd/tsconfig.json",
+      "bytes": 116,
+      "sha256": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795.json.fixture"
+    },
+    {
+      "name": "node_modules/has-symbols/tsconfig.json",
+      "bytes": 143,
+      "sha256": "b9b19c254344aae6fec9086e109040f9a13369c0d061c9a018e9b26dfe94a1c8",
+      "comments": 0,
+      "trailingCommas": 1,
+      "classification": "ORDINARY_JSONC",
+      "file": "b9b19c254344aae6fec9086e109040f9a13369c0d061c9a018e9b26dfe94a1c8.json.fixture"
+    },
+    {
+      "name": "node_modules/hasown/tsconfig.json",
+      "bytes": 73,
+      "sha256": "29ef530207266f2859676c048073e7f746db37a0a20e2a75bc2ef2b3893fbf40",
+      "comments": 0,
+      "trailingCommas": 2,
+      "classification": "ORDINARY_JSONC",
+      "file": "29ef530207266f2859676c048073e7f746db37a0a20e2a75bc2ef2b3893fbf40.json.fixture"
+    },
+    {
+      "name": "node_modules/math-intrinsics/tsconfig.json",
+      "bytes": 36,
+      "sha256": "0e570d88a16e1e96c7b5ff8f4b44e50a6e7f49e5fc5e1affab9a3a8946964f80",
+      "comments": 0,
+      "trailingCommas": 1,
+      "classification": "ORDINARY_JSONC",
+      "file": "0e570d88a16e1e96c7b5ff8f4b44e50a6e7f49e5fc5e1affab9a3a8946964f80.json.fixture"
+    },
+    {
+      "name": "node_modules/openai/src/tsconfig.json",
+      "bytes": 348,
+      "sha256": "43e7c91eb81f6cb6a4d72a14dd33e263ed077e2a17185473a5eedcc17d430fec",
+      "comments": 3,
+      "trailingCommas": 0,
+      "classification": "ORDINARY_JSONC",
+      "file": "43e7c91eb81f6cb6a4d72a14dd33e263ed077e2a17185473a5eedcc17d430fec.json.fixture"
+    },
+    {
+      "name": "node_modules/side-channel/tsconfig.json",
+      "bytes": 116,
+      "sha256": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795.json.fixture"
+    },
+    {
+      "name": "node_modules/side-channel-list/tsconfig.json",
+      "bytes": 116,
+      "sha256": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795.json.fixture"
+    },
+    {
+      "name": "node_modules/side-channel-map/tsconfig.json",
+      "bytes": 116,
+      "sha256": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795.json.fixture"
+    },
+    {
+      "name": "node_modules/side-channel-weakmap/tsconfig.json",
+      "bytes": 116,
+      "sha256": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795",
+      "comments": 0,
+      "trailingCommas": 3,
+      "classification": "ORDINARY_JSONC",
+      "file": "6346ee4c020f341387588479dd83740a65ab902a462b8c6b3b8bf51f032c6795.json.fixture"
+    },
+    {
+      "name": "node_modules/thread-stream/tsconfig.json",
+      "bytes": 110,
+      "sha256": "5ed12bfed24106dfba488fe25ac0c31f21aab02036cf007424a4280d69b296f4",
+      "comments": 0,
+      "trailingCommas": 1,
+      "classification": "ORDINARY_JSONC",
+      "file": "5ed12bfed24106dfba488fe25ac0c31f21aab02036cf007424a4280d69b296f4.json.fixture"
+    }
+  ]
+}

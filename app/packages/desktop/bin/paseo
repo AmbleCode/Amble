@@ -1,0 +1,64 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_PATH=$0
+case "$SCRIPT_PATH" in
+  /*) ;;
+  *) SCRIPT_PATH="$(pwd)/$SCRIPT_PATH" ;;
+esac
+
+# Follow symlinks so `/usr/local/bin/paseo` resolves back into the app bundle.
+while [ -L "$SCRIPT_PATH" ]; do
+  SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd)
+  LINK_TARGET=$(readlink "$SCRIPT_PATH")
+  case "$LINK_TARGET" in
+    /*) SCRIPT_PATH="$LINK_TARGET" ;;
+    *) SCRIPT_PATH="${SCRIPT_DIR}/${LINK_TARGET}" ;;
+  esac
+done
+
+SCRIPT_DIR=$(CDPATH= cd -- "$(dirname -- "$SCRIPT_PATH")" && pwd)
+RESOURCES_DIR=$(CDPATH= cd -- "${SCRIPT_DIR}/.." && pwd)
+
+MACOS_DIR="${RESOURCES_DIR}/../MacOS"
+# electron-builder names helpers from productName (Amble), while executableName keeps the
+# independent "Lyre Foundation" main executable and bundle filename. Builds before the rename
+# named them "Lyre Helper" and "Lyre Studio Helper"; accept all three, newest first.
+MACOS_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Amble Helper.app/Contents/MacOS/Amble Helper"
+MACOS_LEGACY_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Helper.app/Contents/MacOS/Lyre Helper"
+MACOS_OLDEST_HELPER_EXECUTABLE="${RESOURCES_DIR}/../Frameworks/Lyre Studio Helper.app/Contents/MacOS/Lyre Studio Helper"
+if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ] && [ -x "${MACOS_LEGACY_HELPER_EXECUTABLE}" ]; then
+  MACOS_HELPER_EXECUTABLE="${MACOS_LEGACY_HELPER_EXECUTABLE}"
+fi
+if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ] && [ -x "${MACOS_OLDEST_HELPER_EXECUTABLE}" ]; then
+  MACOS_HELPER_EXECUTABLE="${MACOS_OLDEST_HELPER_EXECUTABLE}"
+fi
+
+# macOS CLI invocations must enter Electron through the agent Helper. Launching
+# the main APPL executable here makes later daemon supervision inherit app UI
+# lifecycle behavior.
+if [ -d "${MACOS_DIR}" ]; then
+  if [ ! -x "${MACOS_HELPER_EXECUTABLE}" ]; then
+    echo "Bundled Amble Helper executable not found at ${MACOS_HELPER_EXECUTABLE}" >&2
+    exit 1
+  fi
+  APP_EXECUTABLE="${MACOS_HELPER_EXECUTABLE}"
+elif [ -x "${RESOURCES_DIR}/../lyre.bin" ]; then
+  # Linux: the Electron binary behind the lyre launcher.
+  APP_EXECUTABLE="${RESOURCES_DIR}/../lyre.bin"
+elif [ -x "${RESOURCES_DIR}/../lyre" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../lyre"
+# Accepted until at least 2027-10-27 for packages built before the Linux executable became lyre.
+elif [ -x "${RESOURCES_DIR}/../Lyre Foundation.bin" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../Lyre Foundation.bin"
+elif [ -x "${RESOURCES_DIR}/../Lyre Foundation" ]; then
+  APP_EXECUTABLE="${RESOURCES_DIR}/../Lyre Foundation"
+else
+  echo "Bundled Amble executable not found relative to ${RESOURCES_DIR}" >&2
+  exit 1
+fi
+
+RUNNER_PATH="${RESOURCES_DIR}/app.asar.unpacked/dist/daemon/node-entrypoint-runner.js"
+CLI_ENTRYPOINT="${RESOURCES_DIR}/app.asar/node_modules/@getpaseo/cli/dist/index.js"
+
+exec env ELECTRON_RUN_AS_NODE=1 PASEO_NODE_ENV=production PASEO_CLI="${SCRIPT_PATH}" "${APP_EXECUTABLE}" --disable-warning=DEP0040 "${RUNNER_PATH}" node-script "${CLI_ENTRYPOINT}" "$@"

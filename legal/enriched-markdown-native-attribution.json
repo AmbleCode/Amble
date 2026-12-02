@@ -1,0 +1,231 @@
+{
+  "schemaVersion": 1,
+  "scope": "react-native-enriched-markdown 1.2.0-nightly-20261014 native code-highlighting runtime and19grammars; license acquisition only, no native acceptance",
+  "retrievedBy": "build owner; no redownload",
+  "components": [
+    {
+      "name": "tree-sitter runtime",
+      "version": "v0.26.3",
+      "source": "https://github.com/tree-sitter/tree-sitter/archive/refs/tags/v0.26.3.tar.gz",
+      "archiveSha256": "7f4a7cf0a2cd217444063fe2a4d800bc9d21ed609badc2ac20c0841d67166550",
+      "member": "tree-sitter-0.26.3/LICENSE",
+      "bytes": 1080,
+      "sha256": "c5cfb43042b6b72045f4ba997834d0a7786d2793d91680868b5815b39f14fc78",
+      "licenseFile": "legal/licenses/enriched-markdown/tree-sitter-runtime-0.26.3-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "json grammar (tree-sitter-json)",
+      "version": "0.24.8",
+      "source": "https://registry.npmjs.org/tree-sitter-json/-/tree-sitter-json-0.24.8.tgz",
+      "archiveSha256": "39e96d1e4231d200562ebd69105151cd43f58dda4b18a0e9a62fe2991da35b9c",
+      "bytes": 1080,
+      "sha256": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "licenseFile": "legal/licenses/enriched-markdown/json-0.24.8-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "html grammar (tree-sitter-html)",
+      "version": "0.23.2",
+      "source": "https://registry.npmjs.org/tree-sitter-html/-/tree-sitter-html-0.23.2.tgz",
+      "archiveSha256": "6b024fc38fce2b4807d0ac35023487da682a15cd986ba2ee9d6c25feff9392ed",
+      "bytes": 1080,
+      "sha256": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "licenseFile": "legal/licenses/enriched-markdown/html-0.23.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "css grammar (tree-sitter-css)",
+      "version": "0.23.2",
+      "source": "https://registry.npmjs.org/tree-sitter-css/-/tree-sitter-css-0.23.2.tgz",
+      "archiveSha256": "7dd088805e0f206d6b15d13ce717f9be89b9ff023efcc7970ca5a9064aa45aba",
+      "bytes": 1080,
+      "sha256": "c5cfb43042b6b72045f4ba997834d0a7786d2793d91680868b5815b39f14fc78",
+      "licenseFile": "legal/licenses/enriched-markdown/css-0.23.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "markdown grammar (@tree-sitter-grammars/tree-sitter-markdown)",
+      "version": "0.3.2",
+      "source": "https://registry.npmjs.org/@tree-sitter-grammars/tree-sitter-markdown/-/tree-sitter-markdown-0.3.2.tgz",
+      "archiveSha256": "f582346e65479e1d6d025e9b785421f623eb549390c550899005fd6f7f37d739",
+      "bytes": 1071,
+      "sha256": "52ec8a1bf8256511e2a92613e0bb41ffefba3897f16fa958d7bb28c466dd4804",
+      "licenseFile": "legal/licenses/enriched-markdown/markdown-0.3.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1071
+    },
+    {
+      "name": "yaml grammar (@tree-sitter-grammars/tree-sitter-yaml)",
+      "version": "0.7.1",
+      "source": "https://registry.npmjs.org/@tree-sitter-grammars/tree-sitter-yaml/-/tree-sitter-yaml-0.7.1.tgz",
+      "archiveSha256": "30dbdc539dcfa905252a0d1772270d457d58ceddfa3d6a4fac564f02837241ba",
+      "bytes": 1105,
+      "sha256": "2d181298822a124f6d106118dcc69c8d4d26ac668559be29682c452e712b0947",
+      "licenseFile": "legal/licenses/enriched-markdown/yaml-0.7.1-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1105
+    },
+    {
+      "name": "go grammar (tree-sitter-go)",
+      "version": "0.23.4",
+      "source": "https://registry.npmjs.org/tree-sitter-go/-/tree-sitter-go-0.23.4.tgz",
+      "archiveSha256": "8779d20d322b4319ad8c833ea72ecb6d109cf1fec8979bdcdb5315a2e511dd2c",
+      "bytes": 1080,
+      "sha256": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "licenseFile": "legal/licenses/enriched-markdown/go-0.23.4-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "java grammar (tree-sitter-java)",
+      "version": "0.23.5",
+      "source": "https://registry.npmjs.org/tree-sitter-java/-/tree-sitter-java-0.23.5.tgz",
+      "archiveSha256": "6b6c1b62605f9d8bb80efd2ebe5951a87b182faafa3eeb67c460a667818551b6",
+      "bytes": 1069,
+      "sha256": "52ed137b039cd9c46409bc22e89938af911c95b157feae2d040b51e6084369a7",
+      "licenseFile": "legal/licenses/enriched-markdown/java-0.23.5-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1069
+    },
+    {
+      "name": "javascript grammar (tree-sitter-javascript)",
+      "version": "0.23.1",
+      "source": "https://registry.npmjs.org/tree-sitter-javascript/-/tree-sitter-javascript-0.23.1.tgz",
+      "archiveSha256": "90e80b25a67517a4daf6ad751557bee21efbda7b7a5a554897933245d1734398",
+      "bytes": 1080,
+      "sha256": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "licenseFile": "legal/licenses/enriched-markdown/javascript-0.23.1-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "python grammar (tree-sitter-python)",
+      "version": "0.23.6",
+      "source": "https://registry.npmjs.org/tree-sitter-python/-/tree-sitter-python-0.23.6.tgz",
+      "archiveSha256": "aab5b860d93dbf84b37fed532f7dacc0468ede5387d0c74911d68f964287662a",
+      "bytes": 1080,
+      "sha256": "d724405ce238a22c0d35769c5a36b386ad5958192efe8bbb304fb2896254575f",
+      "licenseFile": "legal/licenses/enriched-markdown/python-0.23.6-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "c grammar (tree-sitter-c)",
+      "version": "0.23.5",
+      "source": "https://registry.npmjs.org/tree-sitter-c/-/tree-sitter-c-0.23.5.tgz",
+      "archiveSha256": "20edb0872863769947f5c10839ca5420909a991bc79eb55666b74f0c11305c89",
+      "bytes": 1080,
+      "sha256": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "licenseFile": "legal/licenses/enriched-markdown/c-0.23.5-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "rust grammar (tree-sitter-rust)",
+      "version": "0.23.2",
+      "source": "https://registry.npmjs.org/tree-sitter-rust/-/tree-sitter-rust-0.23.2.tgz",
+      "archiveSha256": "085f2e9cedb916c466b53180d6e4287148e309593e61ea92e2c4b01904d193bb",
+      "bytes": 1080,
+      "sha256": "31d5b6f4243d5c7c6e1c4ebbbb9f6407bd1457a08bcc4f706521710341acba36",
+      "licenseFile": "legal/licenses/enriched-markdown/rust-0.23.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "bash grammar (tree-sitter-bash)",
+      "version": "0.23.3",
+      "source": "https://registry.npmjs.org/tree-sitter-bash/-/tree-sitter-bash-0.23.3.tgz",
+      "archiveSha256": "10f4d67f56e07bc6cc34c49afb34e232269c1e0a19933880dfdb5dd738a8fc7d",
+      "bytes": 1080,
+      "sha256": "49bf33cf78ef5897e4e161ce1517df7de1ae5042a65b6bcfd44401e0fc606559",
+      "licenseFile": "legal/licenses/enriched-markdown/bash-0.23.3-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "typescript grammar (tree-sitter-typescript)",
+      "version": "0.23.2",
+      "source": "https://registry.npmjs.org/tree-sitter-typescript/-/tree-sitter-typescript-0.23.2.tgz",
+      "archiveSha256": "0fdf63c35930a75885145d75ee63cb879da2d49db9bfe454bd8e60b08ba778a1",
+      "bytes": 1080,
+      "sha256": "49bf33cf78ef5897e4e161ce1517df7de1ae5042a65b6bcfd44401e0fc606559",
+      "licenseFile": "legal/licenses/enriched-markdown/typescript-0.23.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "tsx grammar (tree-sitter-typescript)",
+      "version": "0.23.2",
+      "source": "https://registry.npmjs.org/tree-sitter-typescript/-/tree-sitter-typescript-0.23.2.tgz",
+      "archiveSha256": "0fdf63c35930a75885145d75ee63cb879da2d49db9bfe454bd8e60b08ba778a1",
+      "bytes": 1080,
+      "sha256": "49bf33cf78ef5897e4e161ce1517df7de1ae5042a65b6bcfd44401e0fc606559",
+      "licenseFile": "legal/licenses/enriched-markdown/tsx-0.23.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "cpp grammar (tree-sitter-cpp)",
+      "version": "0.23.4",
+      "source": "https://registry.npmjs.org/tree-sitter-cpp/-/tree-sitter-cpp-0.23.4.tgz",
+      "archiveSha256": "615d152f70e7a6bed8f15a93c3c0c264c40dc71c1b6a1445646fff9439e776bc",
+      "bytes": 1080,
+      "sha256": "2e0110e07abef7c2548b26ec9d6969775617ca539a0dc8dbeeb14d6452c711d1",
+      "licenseFile": "legal/licenses/enriched-markdown/cpp-0.23.4-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1080
+    },
+    {
+      "name": "swift grammar (tree-sitter-swift)",
+      "version": "0.7.0",
+      "source": "https://registry.npmjs.org/tree-sitter-swift/-/tree-sitter-swift-0.7.0.tgz",
+      "archiveSha256": "e0a20f341d10c0a8338c151b72abead83400945c36386def0785c6c189116e39",
+      "bytes": 1068,
+      "sha256": "3533cec129bb4bba015c0d61d86dd7c3b7e82110e4d2ff7837a01eff5bad5ccc",
+      "licenseFile": "legal/licenses/enriched-markdown/swift-0.7.0-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1068
+    },
+    {
+      "name": "php grammar (tree-sitter-php)",
+      "version": "0.24.2",
+      "source": "https://registry.npmjs.org/tree-sitter-php/-/tree-sitter-php-0.24.2.tgz",
+      "archiveSha256": "fdd22530d3845540ba74a1199d3f67204a608c99994bb423645d3f0cfdaead94",
+      "bytes": 1166,
+      "sha256": "664764fabf40c0b318e06324a5a12379092a2df25b8cbf2415f71bc0bb352346",
+      "licenseFile": "legal/licenses/enriched-markdown/php-0.24.2-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1166
+    },
+    {
+      "name": "ruby grammar (tree-sitter-ruby)",
+      "version": "0.23.1",
+      "source": "https://registry.npmjs.org/tree-sitter-ruby/-/tree-sitter-ruby-0.23.1.tgz",
+      "archiveSha256": "1f0f0c100e31ddf650962ebb1f1fb8420bdbabccd49582f6e731ea7478db639d",
+      "bytes": 1075,
+      "sha256": "ee006f02a3d856df282e409be2a86e24a65bb573a98b9c28343771141351bb6b",
+      "licenseFile": "legal/licenses/enriched-markdown/ruby-0.23.1-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1075
+    },
+    {
+      "name": "c-sharp grammar (tree-sitter-c-sharp)",
+      "version": "0.23.1",
+      "source": "https://registry.npmjs.org/tree-sitter-c-sharp/-/tree-sitter-c-sharp-0.23.1.tgz",
+      "archiveSha256": "19c59068a19ff74b688c0985a19382503fc16b27f2b44b392aed908106700805",
+      "bytes": 1133,
+      "sha256": "778fb7d63b8c1844da315648c02f325c4713a6f4a5d19644fd413421422776d3",
+      "licenseFile": "legal/licenses/enriched-markdown/c-sharp-0.23.1-LICENSE.txt",
+      "license": "MIT",
+      "byteLength": 1133
+    }
+  ],
+  "supplementSha256": "2cb691cfe26a89d8d67a7170211ad869e1f02eaa749af01dc4ac79a02a7d8980",
+  "supplementBytes": 24699,
+  "generatorStatus": "INPUTS_PREPARED_ONLY; normal generator wiring remains held while channel legal owner edits its scripts"
+}

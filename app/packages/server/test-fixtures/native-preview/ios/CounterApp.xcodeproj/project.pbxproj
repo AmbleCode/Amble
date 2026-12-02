@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+    archiveVersion = 1;
+    classes = {};
+    objects = {
+        111111111111111111111111 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterApp.swift; sourceTree = "<group>";};
+        222222222222222222222222 = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CounterApp.app; sourceTree = BUILT_PRODUCTS_DIR;};
+        333333333333333333333333 = {isa = PBXGroup; children = (111111111111111111111111,); path = Sources; sourceTree = SOURCE_ROOT;};
+        444444444444444444444444 = {isa = PBXGroup; children = (222222222222222222222222,); name = Products; sourceTree = "<group>";};
+        555555555555555555555555 = {isa = PBXGroup; children = (333333333333333333333333, 444444444444444444444444,); sourceTree = "<group>";};
+        666666666666666666666666 = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (777777777777777777777777,); runOnlyForDeploymentPostprocessing = 0;};
+        777777777777777777777777 = {isa = PBXBuildFile; fileRef = 111111111111111111111111;};
+        888888888888888888888888 = {isa = PBXNativeTarget; buildConfigurationList = 999999999999999999999999; buildPhases = (666666666666666666666666,); buildRules = (); dependencies = (); name = CounterApp; productName = CounterApp; productReference = 222222222222222222222222; productType = "com.apple.product-type.application";};
+        AAAAAAAAAAAAAAAAAAAAAAAA = {isa = PBXProject; buildConfigurationList = DDDDDDDDDDDDDDDDDDDDDDDD; compatibilityVersion = "Xcode 16.0"; developmentRegion = en; mainGroup = 555555555555555555555555; productRefGroup = 444444444444444444444444; projectDirPath = ""; projectRoot = ""; targets = (888888888888888888888888,);};
+        BBBBBBBBBBBBBBBBBBBBBBBB = {isa = XCBuildConfiguration; buildSettings = {}; name = Debug;};
+        CCCCCCCCCCCCCCCCCCCCCCCC = {isa = XCBuildConfiguration; buildSettings = {PRODUCT_NAME = CounterApp; PRODUCT_BUNDLE_IDENTIFIER = com.lyre.fixture.counter; SWIFT_VERSION = 5.0; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; SDKROOT = iphoneos; INFOPLIST_KEY_CFBundleDisplayName = "Amble Fixture"; GENERATE_INFOPLIST_FILE = YES;}; name = Debug;};
+        DDDDDDDDDDDDDDDDDDDDDDDD = {isa = XCConfigurationList; buildConfigurations = (BBBBBBBBBBBBBBBBBBBBBBBB,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
+        999999999999999999999999 = {isa = XCConfigurationList; buildConfigurations = (CCCCCCCCCCCCCCCCCCCCCCCC,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
+    };
+    objectVersion = 77;
+    rootObject = AAAAAAAAAAAAAAAAAAAAAAAA;
+}

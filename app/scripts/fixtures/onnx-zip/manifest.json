@@ -1,0 +1,29 @@
+{
+  "entries": [
+    {
+      "path": "runtimes/win-x64/native/onnxruntime.dll",
+      "basename": "onnxruntime.dll",
+      "bytes": 31,
+      "sha256": "b82eda1f76f8b924a6f17872244415a7d7927970727c7d8a28c21585f456f6a0"
+    },
+    {
+      "path": "runtimes/win-x64/native/onnxruntime_providers_shared.dll",
+      "basename": "onnxruntime_providers_shared.dll",
+      "bytes": 35,
+      "sha256": "c1bfafbddafd14f108f894a9a222bc6ce49de1b6418d7ed233c8e3da434f6cff"
+    }
+  ],
+  "fixtureFiles": [
+    {
+      "path": "app/scripts/fixtures/onnx-zip/duplicate-name.zip",
+      "sha256": "db4df2a1c49bcf408f845dc2dca08e070b36226d11ee6797db53c2cefe2e4aea",
+      "bytes": 221
+    },
+    {
+      "path": "app/scripts/fixtures/onnx-zip/nuget-layout.zip",
+      "sha256": "bcb51ecba97a9c2f41cab6527e08707e4c33c498b614f985968a088bf56a5c43",
+      "bytes": 580
+    }
+  ],
+  "syntheticPayloadsNotNativeBinaries": true
+}

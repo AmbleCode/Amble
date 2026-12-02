@@ -1,0 +1,99 @@
+import { expect, test, vi } from "vitest";
+import { composeNativePreviewDrivers } from "./system-driver.js";
+import type { NativeWorkspaceDriver } from "./workspace-host.js";
+
+test("keeps readiness platform-scoped and dispatches only opaque native target IDs", async () => {
+  const android = {
+    inspect: vi.fn(async () => ({
+      targets: [],
+      requirements: [{ id: "java", label: "Java", status: "ready" as const, detail: "Ready" }],
+      setupRequired: false,
+    })),
+    launch: vi.fn(),
+  };
+  const ios = {
+    inspect: vi.fn(async () => ({
+      targets: [],
+      requirements: [
+        { id: "host", label: "Mac", status: "unsupported" as const, detail: "Requires Mac" },
+      ],
+      setupRequired: true,
+    })),
+    launch: vi.fn(),
+  };
+  const driver = composeNativePreviewDrivers(
+    android as NativeWorkspaceDriver,
+    ios as NativeWorkspaceDriver,
+  );
+  const input = { root: "/project", signal: new AbortController().signal, authorize: () => true };
+  expect((await driver.inspect(input)).requirements).toMatchObject([
+    { platform: "android" },
+    { platform: "ios" },
+  ]);
+  const launch = {
+    ...input,
+    workspaceId: "workspace",
+    targetId: `android_${"a".repeat(24)}`,
+    phase: vi.fn(),
+  };
+  await driver.launch(launch);
+  expect(android.launch).toHaveBeenCalledWith(launch);
+  expect(ios.launch).not.toHaveBeenCalled();
+  await expect(driver.launch({ ...launch, targetId: "android_../../ios" })).rejects.toThrow(
+    "NATIVE_TARGET_DENIED",
+  );
+  await expect(driver.launch({ ...launch, authorize: () => false })).rejects.toThrow(
+    "NATIVE_TARGET_DENIED",
+  );
+  expect(android.launch).toHaveBeenCalledTimes(1);
+});
+
+test("Wear routes to Android and retains its own readiness without requiring a Mac", async () => {
+  const android = {
+    supportsWearos: true,
+    inspect: vi.fn(async () => ({
+      targets: [],
+      requirements: [
+        {
+          id: "wear-system-image",
+          platform: "wearos" as const,
+          label: "Wear image",
+          status: "ready" as const,
+          detail: "Installed",
+        },
+      ],
+      setupRequired: false,
+    })),
+    launch: vi.fn(),
+  };
+  const ios = {
+    supportsWatchos: false,
+    inspect: vi.fn(async () => ({ targets: [], requirements: [], setupRequired: false })),
+    launch: vi.fn(),
+  };
+  const driver = composeNativePreviewDrivers(
+    android as NativeWorkspaceDriver,
+    ios as NativeWorkspaceDriver,
+  );
+  expect(driver.supportsWearos).toBe(true);
+  expect(driver.supportsWatchos).toBe(false);
+  const input = {
+    root: "/project",
+    signal: new AbortController().signal,
+    authorize: () => true,
+    includeWearos: true,
+  };
+  expect((await driver.inspect(input)).requirements[0]?.platform).toBe("wearos");
+  const launch = {
+    ...input,
+    workspaceId: "workspace",
+    targetId: `wearos_${"a".repeat(24)}`,
+    phase: vi.fn(),
+  };
+  await driver.launch(launch);
+  expect(android.launch).toHaveBeenCalledWith(launch);
+  expect(ios.launch).not.toHaveBeenCalled();
+  await expect(driver.launch({ ...launch, targetId: "wearos_../../phone" })).rejects.toThrow(
+    "NATIVE_TARGET_DENIED",
+  );
+});

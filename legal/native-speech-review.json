@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "scope": "native-sherpa-espeak",
+  "reviewedFiles": [
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "5c541029b2921956d092bed618c3e2d51a4614ca37dd9999c448e44f494a5fcd",
+      "source": "https://raw.githubusercontent.com/csukuangfj/sherpa-onnx/86d3d00e28c22c102fb7d01c7b62fdc4e7a69f1b/scripts/node-addon-api/CMakeLists.txt",
+      "evidence": "docs/architecture/windows-native-speech-license-closure-2026-10-03.md"
+    },
+    {
+      "file": "sherpa-onnx-c-api.dll",
+      "sha256": "c1c17d7ca53e1113377a2a9094b9cfa6e4ea3b83c3e4141e4f38e44a2e73ae9b",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.28/sherpa-onnx-v1.12.28-win-x64-shared-MT-Release-no-tts.tar.bz2",
+      "evidence": "docs/architecture/windows-native-speech-license-closure-2026-10-03.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.so",
+      "sha256": "b72381b66a9a9cabf0835cbabd3b2c2941344d0b2c8d9ba1abd6c79df0a17494",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.28/sherpa-onnx-v1.12.28-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/linux-native-speech-license-closure-2026-10-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-cxx-api.so",
+      "sha256": "752af4ba32a0dcb51d98606f77b23f4694298bfa3fcbc43f274655c951e06322",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v1.12.28/sherpa-onnx-v1.12.28-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/linux-native-speech-license-closure-2026-10-04.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "c139574c7a2323710bdd647c5ee27c200669fa4f65f205d8b04eda12a63fece2",
+      "source": "https://registry.npmjs.org/sherpa-onnx-linux-x64/-/sherpa-onnx-linux-x64-1.12.28.tgz",
+      "evidence": "docs/architecture/linux-native-speech-license-closure-2026-10-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.dylib",
+      "sha256": "667cb4d48c2b564bd350fbd70fa4f9ae3be139f0217a6fea469454202d47e3f2",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/archive/86d3d00e28c22c102fb7d01c7b62fdc4e7a69f1b.tar.gz",
+      "evidence": "docs/architecture/mac-arm-signed-native-proof-2026-10-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-cxx-api.dylib",
+      "sha256": "3d24d4e558029d872ef9bfd0707441c9768d3b5e3268441f9303e57d9c4a3c64",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/archive/86d3d00e28c22c102fb7d01c7b62fdc4e7a69f1b.tar.gz",
+      "evidence": "docs/architecture/mac-arm-signed-native-proof-2026-10-04.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "55b1340738d6d8834bf800813bb7d152c34e0d42d3dcb073953af1c6daaa39e2",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/archive/86d3d00e28c22c102fb7d01c7b62fdc4e7a69f1b.tar.gz",
+      "evidence": "docs/architecture/mac-arm-signed-native-proof-2026-10-04.md"
+    },
+    {
+      "file": "sherpa-onnx-c-api.dll",
+      "sha256": "ee2af9f49b8fc5dae135ad20c0b955cbab90d17b79cc1ad0db91e03b24962f68",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-v2.0.1-win-x64-shared-MT-Release-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "62fdf07d99ecb56054d868a7cf21f994c1cc729814dcdefcaf32eab34f8cb1f7",
+      "source": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.1.tgz",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.dylib",
+      "sha256": "c260f78e7ae485738bc4fe826a92a02f711c72534b2147a6fc62b814d7cee5ce",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-v2.0.1-osx-universal2-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-cxx-api.dylib",
+      "sha256": "57bbfdebb02af5611932058c71d7accc1396c7368956649dad85727d3f2dd71d",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-v2.0.1-osx-universal2-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "790d0e0e0654485c06ffb6ff812af880dd4d6d35425d5da90b7932969a47619b",
+      "source": "https://registry.npmjs.org/sherpa-onnx-darwin-arm64/-/sherpa-onnx-darwin-arm64-2.0.1.tgz",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "495af58d7ffa009fca7fcd863cb96e0f1ba4dbffe8daf49c2799f7967b084d5c",
+      "source": "https://registry.npmjs.org/sherpa-onnx-darwin-x64/-/sherpa-onnx-darwin-x64-2.0.1.tgz",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.so",
+      "sha256": "e8ea0e45a1677c489d22eecb3a9420dbd7cee1b00e611ef623d0a558abb29226",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-v2.0.1-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "libsherpa-onnx-cxx-api.so",
+      "sha256": "dce94b34e612f512d0335ad98bbe16335d9eec85a5345eb1a1273328d8a00ec7",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.1/sherpa-onnx-v2.0.1-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "20dd5ef7b416606080d7b76c61ae2016d54b22b2dbea3b5a815581d2a9fa7f6f",
+      "source": "https://registry.npmjs.org/sherpa-onnx-linux-x64/-/sherpa-onnx-linux-x64-2.0.1.tgz",
+      "evidence": "docs/architecture/sherpa-201-native-speech-license-review-2026-11-04.md"
+    },
+    {
+      "file": "sherpa-onnx-c-api.dll",
+      "sha256": "2a46f7d0b46ff858a1121402c4dbaed21c20b5510993f8670657c710eb2eb8bc",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.2/sherpa-onnx-v2.0.2-win-x64-shared-MT-Release-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "863e730ddf19107ec588f742cc5d5af7f24ee5515b9d4f734e77e669bfc20dae",
+      "source": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.2.tgz",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.dylib",
+      "sha256": "71792df69435808d71bf6a459c4bb0b75132932fa21f9fda2f4efdf033856581",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.2/sherpa-onnx-v2.0.2-osx-universal2-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "libsherpa-onnx-cxx-api.dylib",
+      "sha256": "c646897d9adcb75c25c79190a1f1808edfddf7307fc3819c1f0a669947c2fdec",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.2/sherpa-onnx-v2.0.2-osx-universal2-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "dbddddaf9dcdb7a36fb076a722eb68ff1fba8117fbfdef6b59467b998fbf4619",
+      "source": "https://registry.npmjs.org/sherpa-onnx-darwin-arm64/-/sherpa-onnx-darwin-arm64-2.0.2.tgz",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "920d7040a722f913863498e8901d6cc21dae1cd96b2cfd16280e07afe78dd066",
+      "source": "https://registry.npmjs.org/sherpa-onnx-darwin-x64/-/sherpa-onnx-darwin-x64-2.0.2.tgz",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.so",
+      "sha256": "5422d22586945a31e4c503cde5ddfec63e82568b50f20ad213be3c4568bbe7e1",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.2/sherpa-onnx-v2.0.2-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "libsherpa-onnx-cxx-api.so",
+      "sha256": "7a10a7fb107a09f5dab7e2e40001cf1bcf42128ef82c993209824b86bb5b09eb",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.2/sherpa-onnx-v2.0.2-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "3913710f27617c1bf8ae17920336f5d50eb7352ea005afc7c07b5579683a7a6c",
+      "source": "https://registry.npmjs.org/sherpa-onnx-linux-x64/-/sherpa-onnx-linux-x64-2.0.2.tgz",
+      "evidence": "docs/architecture/sherpa-202-native-speech-license-review-2026-11-20.md"
+    },
+    {
+      "file": "sherpa-onnx-c-api.dll",
+      "sha256": "8c1dcee0f9a43defa55c3f7792f664d2766259da097ca47783c161825b5f6b04",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-win-x64-shared-MT-Release-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-203-native-speech-license-review-2026-11-23.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "fb0d3870dc04279403c7f65de52f8ff678f78e234d82c2fa16a6ca433ee4867c",
+      "source": "https://registry.npmjs.org/sherpa-onnx-win-x64/-/sherpa-onnx-win-x64-2.0.3.tgz",
+      "evidence": "docs/architecture/sherpa-203-native-speech-license-review-2026-11-23.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.dylib",
+      "sha256": "e7c765f82b8e1b6704f61692e937a8a8fb4eacd8b438febe808f94aba3c9c9ae",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-osx-universal2-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-203-native-speech-license-review-2026-11-23.md"
+    },
+    {
+      "file": "libsherpa-onnx-c-api.so",
+      "sha256": "2f0be25cd1e4e6659a0204342f305d7ad7cf8c336ccedb4bec7a343a88c2f91c",
+      "source": "https://github.com/k2-fsa/sherpa-onnx/releases/download/v2.0.3/sherpa-onnx-v2.0.3-linux-x64-shared-no-tts.tar.bz2",
+      "evidence": "docs/architecture/sherpa-203-native-speech-license-review-2026-11-23.md"
+    },
+    {
+      "file": "sherpa-onnx.node",
+      "sha256": "d3fe813a27624721e5f448b8d3b00b687ff339e16b0a7bde026ee21edb4a1c64",
+      "source": "https://registry.npmjs.org/sherpa-onnx-linux-x64/-/sherpa-onnx-linux-x64-2.0.3.tgz",
+      "evidence": "docs/architecture/sherpa-203-native-speech-license-review-2026-11-23.md"
+    }
+  ]
+}

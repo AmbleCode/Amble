@@ -1,0 +1,238 @@
+import { expect, test, vi } from "vitest";
+import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "./index.js";
+import { BotsPagesService } from "../pages/index.js";
+import { BotsKnowledgeService } from "../knowledge/index.js";
+import type { SongSkillDeliverySnapshot } from "@getpaseo/protocol/song-learning";
+
+const deferred = () => {
+  let finish!: () => void;
+  const promise = new Promise<void>((resolve) => {
+    finish = resolve;
+  });
+  return { promise, finish };
+};
+const access = {
+  ownerId: "owner",
+  actor: "agent" as const,
+  agentId: "agent",
+  authorize: async () => true,
+};
+const skillSnapshot = (id: string): SongSkillDeliverySnapshot => ({
+  id,
+  agentId: "agent",
+  dotId: "dot",
+  bindingRevision: 1,
+  pageBindingRevision: 1,
+  skills: [
+    {
+      id: "skill",
+      dotId: "dot",
+      proposalId: "proposal",
+      proposalDigest: "b".repeat(64),
+      name: "Reviewed skill",
+      content: "Private skill bytes",
+      digest: "c".repeat(64),
+      publishedAt: 1,
+      withdrawn: false,
+    },
+  ],
+  digest: "a".repeat(64),
+  createdAt: 1,
+});
+function fixture() {
+  const abort = new AbortController();
+  const assertCurrent = vi.fn(async () => {
+    if (abort.signal.aborted) throw new Error("SONG_RUNTIME_CANCELLED");
+  });
+  const release = vi.fn();
+  const execute = vi.fn();
+  const resolveAccess = vi.fn(async () => access);
+  const prepareTurn = vi.fn(async () => skillSnapshot("snapshot-one"));
+  const deliveryEnabled = vi.fn(async () => false);
+  const stopIfCurrent = vi.fn(async () => undefined);
+  const ports = {
+    runtime: {
+      isSongAgent: vi.fn(async () => true),
+      assertAgentAllowed: vi.fn(async () => undefined),
+      beginAgentOperation: vi.fn(async () => ({
+        signal: abort.signal,
+        revision: 0,
+        assertCurrent,
+        release,
+      })),
+    },
+    knowledge: { service: { execute } as unknown as BotsKnowledgeService, resolveAccess },
+    learning: { prepareTurn },
+    deliveryEnabled,
+    appendContext: (prompt: string, context: string) => `${prompt}\n${context}`,
+    stopIfCurrent,
+    diagnostic: vi.fn(),
+  };
+  return {
+    ...createBotsTurnAdmission(ports),
+    ports,
+    abort,
+    assertCurrent,
+    release,
+    execute,
+    resolveAccess,
+    prepareTurn,
+    deliveryEnabled,
+    stopIfCurrent,
+  };
+}
+test("ordinary Music identity with zero Spaces starts without expanding denied knowledge tools", async () => {
+  let pageState: unknown = null;
+  let knowledgeState: unknown = null;
+  const pages = new BotsPagesService({
+    persistence: {
+      load: async () => pageState,
+      save: async (_owner, state) => {
+        pageState = structuredClone(state);
+      },
+    },
+  });
+  const owner = { ...access, actor: "owner" as const, authorizeAgent: async () => true };
+  await pages.execute(owner, {
+    action: "bind_agent",
+    agentId: "agent",
+    dotId: "dot",
+    spaceIds: [],
+    defaultSpaceId: null,
+    mode: "read",
+    expectedRevision: 0,
+  });
+  const knowledge = new BotsKnowledgeService({
+    persistence: {
+      load: async () => knowledgeState,
+      save: async (_owner, state) => {
+        knowledgeState = structuredClone(state);
+      },
+    },
+    resolveBinding: async () => ({ agentId: "agent", dotId: "dot", revision: 1, spaceIds: [] }),
+  });
+  await knowledge.execute(owner, {
+    action: "bind_policy",
+    agentId: "agent",
+    expectedRevision: 0,
+    policy: { research: false, memory: false, learning: false, skillDelivery: false },
+  });
+  await expect(knowledge.execute(access, { action: "snapshot", agentId: "agent" })).rejects.toThrow(
+    "SONG_KNOWLEDGE_DENIED",
+  );
+  const f = fixture();
+  f.ports.deliveryEnabled = createBotsDeliveryPolicy({
+    pages,
+    knowledge,
+    authorizeAgent: async () => true,
+  }) as typeof f.ports.deliveryEnabled;
+  const turn = createBotsTurnAdmission(f.ports);
+  const settled = deferred();
+  expect(
+    await turn.admission.prepare("agent", "run", "original prompt", settled.promise, () => true),
+  ).toBe("original prompt");
+  expect(f.resolveAccess).not.toHaveBeenCalled();
+  expect(f.prepareTurn).not.toHaveBeenCalled();
+  settled.finish();
+  turn.dispose();
+});
+test("legacy enrolled chats without a page binding skip optional delivery", async () => {
+  const execute = vi.fn();
+  const pages = new BotsPagesService({
+    persistence: { load: async () => null, save: async () => undefined },
+  });
+  expect(
+    await createBotsDeliveryPolicy({
+      pages,
+      knowledge: { execute } as unknown as BotsKnowledgeService,
+      authorizeAgent: async () => true,
+    })("agent"),
+  ).toBe(false);
+  expect(execute).not.toHaveBeenCalled();
+});
+test("non-Music turns retain their original prompt and lifecycle", async () => {
+  const f = fixture();
+  f.ports.runtime.isSongAgent.mockResolvedValue(false);
+  expect(
+    await f.admission.prepare("agent", "run", "original", deferred().promise, () => true),
+  ).toBe("original");
+  expect(f.ports.runtime.beginAgentOperation).not.toHaveBeenCalled();
+});
+
+test("canonical admission passes its exact run token to the existing immutable snapshot owner", async () => {
+  const f = fixture();
+  f.deliveryEnabled.mockResolvedValue(true);
+  const settled = deferred();
+  await f.admission.prepare("agent", "canonical-run", "prompt", settled.promise, () => true);
+  expect(f.prepareTurn).toHaveBeenCalledWith(
+    access,
+    "agent",
+    expect.any(AbortSignal),
+    "canonical-run",
+  );
+  settled.finish();
+  f.dispose();
+});
+test("pause rejects before learned content or provider preparation", async () => {
+  const f = fixture();
+  f.ports.runtime.beginAgentOperation.mockRejectedValue(new Error("SONG_RUNTIME_PAUSED"));
+  await expect(
+    f.admission.prepare("agent", "run", "prompt", deferred().promise, () => true),
+  ).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  expect(f.deliveryEnabled).not.toHaveBeenCalled();
+  expect(f.prepareTurn).not.toHaveBeenCalled();
+});
+test("opted-in delivery is tied to the admitted run and retired on settle", async () => {
+  const f = fixture();
+  f.deliveryEnabled.mockResolvedValue(true);
+  const settled = deferred();
+  expect(
+    await f.admission.prepare("agent", "run", "prompt", settled.promise, () => true),
+  ).toContain("snapshot-one");
+  await f.assertSnapshotCurrent("agent", "snapshot-one");
+  await expect(f.assertSnapshotCurrent("agent", "other")).rejects.toThrow(
+    "SONG_LEARNING_STALE_SNAPSHOT",
+  );
+  settled.finish();
+  await Promise.resolve();
+  await expect(f.assertSnapshotCurrent("agent", "snapshot-one")).rejects.toThrow(
+    "SONG_LEARNING_STALE_SNAPSHOT",
+  );
+  expect(f.release).toHaveBeenCalled();
+});
+test("a replacement run cannot load the prior snapshot or be retired by its settlement", async () => {
+  const f = fixture();
+  f.deliveryEnabled.mockResolvedValue(true);
+  const prior = deferred();
+  await f.admission.prepare("agent", "one", "prompt", prior.promise, () => true);
+  f.prepareTurn.mockResolvedValue(skillSnapshot("snapshot-two"));
+  await f.admission.prepare("agent", "two", "prompt", deferred().promise, () => true);
+  prior.finish();
+  await Promise.resolve();
+  await expect(f.assertSnapshotCurrent("agent", "snapshot-one")).rejects.toThrow(
+    "SONG_LEARNING_STALE_SNAPSHOT",
+  );
+  await f.assertSnapshotCurrent("agent", "snapshot-two");
+  f.dispose();
+});
+test("pause during optional lookup fences the final prompt and stops only its exact current run", async () => {
+  const f = fixture();
+  const wait = deferred();
+  f.deliveryEnabled.mockImplementation(async () => {
+    await wait.promise;
+    return false;
+  });
+  const pending = f.admission.prepare(
+    "agent",
+    "exact-run",
+    "prompt",
+    deferred().promise,
+    () => true,
+  );
+  await vi.waitFor(() => expect(f.deliveryEnabled).toHaveBeenCalled());
+  f.abort.abort();
+  wait.finish();
+  await expect(pending).rejects.toThrow("SONG_RUNTIME_CANCELLED");
+  expect(f.stopIfCurrent).toHaveBeenCalledWith("agent", "exact-run");
+  expect(f.release).toHaveBeenCalled();
+});

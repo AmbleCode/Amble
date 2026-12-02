@@ -1,0 +1,152 @@
+import { useCallback, useEffect } from "react";
+import { Pressable, Text, View } from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import type { Theme } from "@/styles/theme";
+import { RetainedPanel } from "@/components/retained-panel";
+import {
+  useHasHydratedWorkspaces,
+  useWorkspace,
+  useWorkspaceExists,
+} from "@/stores/session-store-hooks";
+import type { ActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
+import { shouldKeepWorkspaceDeckEntryMounted } from "./workspace-deck-retention";
+import { WorkspaceScreen } from "./workspace-screen";
+import type { WorkspacePairSide } from "./workspace-pair-store";
+import { WindowChromeRegion, WindowChromeSafeArea } from "@/utils/desktop-window";
+import { getIsElectronRuntime } from "@/constants/layout";
+import {
+  TitlebarDragRegion,
+  titlebarDragSurfaceStyle,
+} from "@/components/desktop/titlebar-drag-region";
+import {
+  toolbarLabelTriggerStyle,
+  type ToolbarLabelTriggerState,
+} from "@/components/ui/toolbar-label-trigger";
+
+const ThemedWindowChromeSafeArea = withUnistyles(WindowChromeSafeArea);
+const headingPadding = (theme: Theme) => ({ horizontalPadding: theme.spacing[3] });
+const paneSelectorStyle = (state: ToolbarLabelTriggerState) => [
+  toolbarLabelTriggerStyle(state),
+  styles.paneSelector,
+];
+
+export function WorkspacePairDeckEntry({
+  selection,
+  visible,
+  focused,
+  side,
+  paired,
+  fraction = 0.5,
+  position = "left",
+  onFocus,
+  onCloseBeside,
+  recoveryRequested,
+  onUnmountInactive,
+}: {
+  selection: ActiveWorkspaceSelection;
+  visible: boolean;
+  focused: boolean;
+  side: WorkspacePairSide;
+  paired: boolean;
+  fraction?: number;
+  position?: "left" | "right";
+  onFocus(side: WorkspacePairSide): void;
+  onCloseBeside(): void;
+  recoveryRequested: boolean;
+  onUnmountInactive(selection: ActiveWorkspaceSelection): void;
+}) {
+  const hasHydratedWorkspaces = useHasHydratedWorkspaces(selection.serverId);
+  const workspaceExists = useWorkspaceExists(selection.serverId, selection.workspaceId);
+  const workspace = useWorkspace(selection.serverId, selection.workspaceId);
+  const handleFocus = useCallback(() => onFocus(side), [onFocus, side]);
+  const shouldKeepMounted = shouldKeepWorkspaceDeckEntryMounted({
+    isActive: visible,
+    hasHydratedWorkspaces,
+    workspaceExists,
+  });
+
+  useEffect(() => {
+    if (!shouldKeepMounted) onUnmountInactive(selection);
+  }, [onUnmountInactive, selection, shouldKeepMounted]);
+
+  if (!shouldKeepMounted) return null;
+  const pairedCorners = position === "left" ? "top-left" : "top-right";
+  const workspaceName = workspace?.name ?? "Workspace";
+
+  return (
+    <WindowChromeRegion corners={paired ? pairedCorners : "both"}>
+      <View
+        style={visible ? [styles.deckPane, paired && { flexGrow: fraction }] : styles.hiddenPane}
+        onPointerDown={visible ? handleFocus : undefined}
+      >
+        {visible && paired ? (
+          <ThemedWindowChromeSafeArea
+            uniProps={headingPadding}
+            placement="inline"
+            testID={`workspace-pair-heading-${selection.serverId}:${selection.workspaceId}`}
+            style={[
+              styles.paneHeading,
+              focused && styles.paneHeadingFocused,
+              getIsElectronRuntime() && (titlebarDragSurfaceStyle as never),
+            ]}
+          >
+            <TitlebarDragRegion />
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={workspaceName}
+              aria-pressed={focused}
+              onPress={handleFocus}
+              style={paneSelectorStyle}
+            >
+              <Text style={styles.paneTitle} numberOfLines={1}>
+                {workspaceName}
+              </Text>
+            </Pressable>
+            {/* Keep a drag target even when a long title fills a minimum-width pane. */}
+            <View style={styles.paneDragSpace} testID="workspace-pair-drag-space" />
+          </ThemedWindowChromeSafeArea>
+        ) : null}
+        <WindowChromeRegion corners={paired ? "none" : "both"}>
+          <RetainedPanel
+            active={visible}
+            testID={`workspace-deck-entry-${selection.serverId}:${selection.workspaceId}`}
+          >
+            <WorkspaceScreen
+              serverId={selection.serverId}
+              workspaceId={selection.workspaceId}
+              isRouteVisible={visible}
+              isRouteFocused={focused}
+              recoveryRequested={focused && recoveryRequested}
+              onCloseBeside={visible && paired && side === "secondary" ? onCloseBeside : undefined}
+            />
+          </RetainedPanel>
+        </WindowChromeRegion>
+      </View>
+    </WindowChromeRegion>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  deckPane: { flex: 1, minWidth: 0 },
+  hiddenPane: { display: "none" },
+  paneHeading: {
+    position: "relative",
+    minHeight: 36,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+    backgroundColor: theme.colors.surface1,
+    borderBottomWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  paneHeadingFocused: { borderBottomWidth: 2, borderColor: theme.colors.foreground },
+  paneSelector: { minHeight: theme.spacing[8] },
+  paneDragSpace: { flex: 1, minWidth: theme.spacing[12], alignSelf: "stretch" },
+  paneTitle: {
+    flexShrink: 1,
+    minWidth: 0,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+  },
+}));

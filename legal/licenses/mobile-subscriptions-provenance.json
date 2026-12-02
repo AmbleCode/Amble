@@ -1,0 +1,51 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-11-20",
+  "coverage": "identified-mobile-subscription-source-dependencies-only",
+  "components": [
+    {
+      "name": "expo-iap",
+      "version": "6.5.1",
+      "license": "MIT",
+      "source": "https://registry.npmjs.org/expo-iap/-/expo-iap-6.5.1.tgz",
+      "integrity": "sha512-o+fHnmNELNmtSqL/t7wEJ8RsTjIJlB9FArHa2LW7SpZK6IfMmLVbVQK4FVnwuO1jBthqqdMFJPvhufP/Z84VeA==",
+      "file": "legal/licenses/expo-iap-6.5.1-LICENSE.txt",
+      "gitCommit": "90f9d5704023b45e8b2a1fe2bc2e0fd22968310f"
+    },
+    {
+      "name": "openiap-google",
+      "version": "4.2.1",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/hyodotdev/openiap/fd569c7042ddc9ef2e92335d8632ef6f310a7b1a/LICENSE",
+      "gitCommit": "fd569c7042ddc9ef2e92335d8632ef6f310a7b1a",
+      "file": "legal/licenses/openiap-native-LICENSE.txt"
+    },
+    {
+      "name": "openiap-apple",
+      "version": "4.2.1",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/hyodotdev/openiap/7029622e7a0ec785c68e616baf89cf0e2c13520e/LICENSE",
+      "gitCommit": "7029622e7a0ec785c68e616baf89cf0e2c13520e",
+      "file": "legal/licenses/openiap-native-LICENSE.txt"
+    }
+  ],
+  "inputs": [
+    {
+      "file": "legal/licenses/expo-iap-6.5.1-LICENSE.txt",
+      "sha256": "6ff81b4cee76ea35288f60d938f2f9c0e37f7b5e61512a1d2c1f37647d2b61b3",
+      "bytes": 1064
+    },
+    {
+      "file": "legal/licenses/openiap-native-LICENSE.txt",
+      "sha256": "243adbe048bbec60be2faf9ae1e62c5221327d20ffbc13b1c80e82fa98127af1",
+      "bytes": 1066
+    }
+  ],
+  "limitations": [
+    "Package tarball integrity and its openiap-versions.json verified before isolated package preparation; Client Protocol 1.5.0, Apple 4.2.1 and Google 4.2.1 are selected. No native build or store purchase performed.",
+    "Google 4.2.1 source selects Play Billing 9.1.0 (unchanged from 4.0.10); Maven POM and openiap-core 4.2.1 and Kotlin stdlib 2.2.0; final resolved Gradle dependencies, notices and Expo 57 compatibility remain to be verified. The reviewed Google source revision does not attest compiled Maven artifact identity.",
+    "ExpoIap uses an exact Apple 4.2.1 Swift package dependency (tag 4.2.1 at 7029622e7a0ec785c68e616baf89cf0e2c13520e) and requires React Native 0.75+ SPM support; the package minimum is iOS 15.0. No CocoaPods/SPM resolution or iOS binary acceptance performed; the existing iOS subscription suspension remains required.",
+    "These source notices do not cover every native transitive dependency or establish privacy/legal approval. Generated legal outputs must be refreshed by the receiving owner before distribution."
+  ],
+  "reviewedUpstreamCommit": "fd569c7042ddc9ef2e92335d8632ef6f310a7b1a"
+}

@@ -1,0 +1,145 @@
+// Amble's additions to and overrides of the base ru catalog. This overlay is deep-merged on
+// top, and Amble wins on conflicts.
+import { terminalAppearanceResources } from "@/i18n/resources/terminal-appearance";
+import { ruPorted } from "@/i18n/resources/amble-ported";
+import { ruNavPorted } from "@/i18n/resources/amble-nav-ported";
+import { ruWiringPorted } from "@/i18n/resources/amble-wiring-ported";
+import { ruRestored } from "@/i18n/resources/amble-restored-ported";
+import { ruOrchestrationPorted } from "@/i18n/resources/amble-orchestration-ported";
+import { ruRepositoryPorted } from "@/i18n/resources/amble-repository-ported";
+import { ruLocalePorted } from "@/i18n/resources/amble-locale-ru";
+import { ru as paseoRu } from "@/i18n/resources/ru";
+import { shareInResources } from "@/i18n/resources/share-in";
+import { sharedChatResources } from "@/i18n/resources/shared-chat";
+import { dangerousCommandsResources } from "@/i18n/resources/dangerous-commands";
+import { credentialPoolResources } from "@/i18n/resources/credential-pool";
+import { heartbeatTimingResources } from "@/i18n/resources/heartbeat-timing";
+import { projectRemovalSchedulesResources } from "@/i18n/resources/project-removal-schedules";
+import { watchCompanionResources } from "@/i18n/resources/watch-companion";
+import { voicePreviewResources } from "@/i18n/resources/voice-preview";
+import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
+import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { messageReactionsResources } from "@/i18n/resources/message-reactions";
+import { computerControlResources } from "@/i18n/resources/computer-control";
+import { appBadgeResources } from "@/i18n/resources/app-badge";
+import { mergeResources } from "../merge";
+import { brandResources } from "@/features/navigation/product-name";
+import { localizeResources } from "../localize";
+import type { AmbleOverride, AmbleResources } from "./en";
+
+export const ruDelta = {
+  watchCompanion: watchCompanionResources["ru"],
+  voicePreview: voicePreviewResources.ru,
+  botsHeadings: botsHeadingsResources.ru,
+  replySpeed: replySpeedResources.ru,
+  reactions: messageReactionsResources.ru,
+  computerControl: computerControlResources.ru,
+  appBadge: appBadgeResources.ru,
+  shareIn: shareInResources["ru"],
+  sharedChat: sharedChatResources["ru"],
+  dangerousCommands: dangerousCommandsResources["ru"],
+  credentialPool: credentialPoolResources["ru"],
+  heartbeatTiming: heartbeatTimingResources.ru,
+  projectRemovalSchedules: projectRemovalSchedulesResources["ru"],
+  devices: {
+    relayPaidHint:
+      "Premium и выше. Бесплатный план подключается через локальную сеть или Tailscale.",
+  },
+  composer: {
+    clientCommands: {
+      togglePet: "Показать или скрыть плавающего питомца",
+      hatchPet: "Вывести нового питомца по описанию",
+    },
+  },
+  desktop: {
+    integrations: {
+      cli: {
+        keptForeign:
+          "Команда, установленная не Amble, оставлена. Чтобы удалить её, сделайте это вручную.",
+      },
+    },
+  },
+  onboarding: {
+    setup: {
+      steps: {
+        providers: {
+          title: "Ваши агенты",
+        },
+      },
+    },
+  },
+  settings: {
+    sections: {
+      watch: "Apple Watch",
+    },
+    voice: {
+      speed: "Скорость",
+      localVoice: {
+        option: "{{name}} · {{language}}, {{gender}}",
+        languages: {
+          american: "Американский английский",
+          british: "Британский английский",
+          spanish: "Испанский",
+          french: "Французский",
+          hindi: "Хинди",
+          italian: "Итальянский",
+          japanese: "Японский",
+          portuguese: "Португальский",
+          chinese: "Китайский",
+        },
+        addonHint:
+          "Звучит естественно с дополнением для произношения. Без него Amble читает текст латиницей с английским произношением и не может читать письмо хинди.",
+        unsupportedHint:
+          "Японский и китайский пока не поддерживаются. Amble читает текст латиницей с английским произношением и не может читать это письмо.",
+        genders: {
+          female: "женский",
+          male: "мужской",
+        },
+      },
+    },
+    host: {
+      skills: {
+        uninstallMessage:
+          "Удаляет все навыки оркестрации Amble из ~/.agents, ~/.claude и ~/.codex на этом хосте.",
+      },
+    },
+    providers: {
+      models: {
+        hide: "Скрыть",
+        show: "Показать",
+        hideAccessibility: "Скрыть {{name}} из списка моделей",
+        showAccessibility: "Показать {{name}} в списке моделей",
+      },
+    },
+    project: {
+      scripts: {
+        serviceHint: "Amble управляет процессом и назначает доступный порт.",
+      },
+    },
+  },
+} satisfies AmbleOverride;
+
+const ruBase = mergeResources(paseoRu, ruDelta);
+
+export const ru: AmbleResources = brandResources(
+  mergeResources(
+    mergeResources(
+      mergeResources(mergeResources(ruBase, ruLocalePorted), ruPorted),
+      terminalAppearanceResources,
+    ),
+    mergeResources(
+      ruNavPorted,
+      mergeResources(
+        ruWiringPorted,
+        mergeResources(
+          mergeResources(ruRestored, {
+            settings: { host: { orchestration: ruOrchestrationPorted } },
+          }),
+          ruRepositoryPorted,
+        ),
+      ),
+    ),
+  ),
+);
+
+export const ruLocalized = localizeResources(ru, "ru");

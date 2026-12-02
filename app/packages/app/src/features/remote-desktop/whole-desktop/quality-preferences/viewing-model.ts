@@ -1,0 +1,37 @@
+import { z } from "zod";
+import { MIN_DESKTOP_ZOOM, MAX_DESKTOP_ZOOM } from "../zoom";
+import { TrackpadSensitivitySchema } from "../trackpad-sensitivity/model";
+
+export const DesktopViewingPreferenceSchema = z.strictObject({
+  fit: z.enum(["cover", "contain"]),
+  zoom: z.number().min(MIN_DESKTOP_ZOOM).max(MAX_DESKTOP_ZOOM),
+  pointerMode: z.enum(["direct", "trackpad"]),
+  trackpadSensitivity: TrackpadSensitivitySchema.catch("normal").default("normal"),
+  captureSystemShortcuts: z.boolean().default(false),
+  swapMouseButtons: z.boolean().default(false),
+  reverseScrolling: z.boolean().default(false),
+  showStats: z.boolean(),
+  showCompactStats: z.boolean().default(false),
+  showKeyboardTools: z.boolean().default(false),
+  showWarnings: z.boolean(),
+  showLocalCursor: z.boolean(),
+  muteWhenInactive: z.boolean(),
+  audioMuted: z.boolean(),
+});
+export type DesktopViewingPreference = z.infer<typeof DesktopViewingPreferenceSchema>;
+export const DEFAULT_DESKTOP_VIEWING: DesktopViewingPreference = {
+  fit: "contain",
+  zoom: 1,
+  pointerMode: "direct",
+  trackpadSensitivity: "normal",
+  captureSystemShortcuts: false,
+  swapMouseButtons: false,
+  reverseScrolling: false,
+  showStats: false,
+  showCompactStats: false,
+  showKeyboardTools: false,
+  showWarnings: true,
+  showLocalCursor: false,
+  muteWhenInactive: true,
+  audioMuted: false,
+};

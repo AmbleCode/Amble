@@ -1,0 +1,1558 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import {
+  pickMcpConfigPatch,
+  resolveMcpConfigPatch,
+  type McpConfigPatch,
+} from "../features/mcp/mcp-servers/index.js";
+import type { createDaemonListeners } from "./listeners.js";
+// The host-record getters below are synchronous and run per preview connection. One stat replaces
+// the read plus zod parse they did on every call; keeping the stat synchronous preserves "fresh on
+// the next call" for revocations without widening every caller to async.
+// oxlint-disable-next-line paseo/no-sync-io
+import { statSync } from "node:fs";
+import {
+  getConfigPath,
+  loadPersistedConfig,
+  savePersistedConfig,
+  type PersistedConfig,
+} from "./persisted-config.js";
+import { ProviderOverrideSchema } from "./agent/provider-launch-config.js";
+import {
+  convertLegacyClaudeUltracode,
+  convertLegacyOptions,
+  foldProfileFeatureValues,
+  resolveAdapter,
+  withLegacyProfileFeatureValues,
+} from "./agent/option-controls.js";
+import type { AgentProfile } from "@getpaseo/protocol/agent-profile";
+import {
+  MutableDaemonConfigSchema,
+  MutableDaemonConfigPatchSchema,
+} from "@getpaseo/protocol/messages";
+import type { AgentSkillSelection } from "@getpaseo/protocol/messages";
+import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
+import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
+import type { SpeechSettingsPatch } from "@getpaseo/protocol/speech/rpc-schemas";
+import { mergeSpeechSettingsPatch, type SpeechSettingsOwner } from "./speech/speech-settings.js";
+import {
+  normalizeComputerUseSettings,
+  type ComputerUseSettings,
+} from "../features/safety/computer-use/index.js";
+
+export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
+
+type ChordsRunReflectionRecord = NonNullable<
+  NonNullable<PersistedConfig["daemon"]>["chordsRunReflection"]
+>;
+type BotCheckpointRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["botCheckpoints"]>;
+type BotCuratorRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["botCurator"]>;
+
+type MutableDaemonConfig = import("@getpaseo/protocol/messages").MutableDaemonConfig;
+type MutableDaemonConfigPatch = import("@getpaseo/protocol/messages").MutableDaemonConfigPatch;
+type ProviderOverride = import("./agent/provider-launch-config.js").ProviderOverride;
+
+/**
+ * Host chat-performance preferences. Presence in the config advertises support to the
+ * Performance settings page, so every field except chordsBotsOnOwnComputer (absent means on,
+ * and only an explicit choice is stored) is reported with its default until it is changed.
+ */
+const HOST_PREFERENCE_DEFAULTS = {
+  // Owner decision: provider CLIs update automatically (checked every 5 hours) unless turned off.
+  autoUpdateProviderClis: true,
+  autoArchiveFinishedSubagents: false,
+  loadOnlyVisibleChats: false,
+  autoUnloadHiddenChats: true,
+  hiddenChatUnloadGraceMinutes: 10,
+  unloadChatsUnderMemoryPressure: false,
+  idleChatUnloadAfterMinutes: 2,
+  autoRestart: false,
+} as const;
+const HOST_PREFERENCE_KEYS = [
+  ...(Object.keys(HOST_PREFERENCE_DEFAULTS) as (keyof typeof HOST_PREFERENCE_DEFAULTS)[]),
+  "chordsBotsOnOwnComputer",
+] as const;
+type HostPreferenceKey = (typeof HOST_PREFERENCE_KEYS)[number];
+type HostPreferences = Partial<Pick<MutableDaemonConfig, HostPreferenceKey>>;
+
+function readHostPreferences(persisted: PersistedConfig): HostPreferences {
+  const daemon = (persisted.daemon ?? {}) as Record<string, unknown>;
+  const result: Record<string, unknown> = { ...HOST_PREFERENCE_DEFAULTS };
+  for (const key of HOST_PREFERENCE_KEYS) {
+    if (daemon[key] !== undefined) result[key] = daemon[key];
+  }
+  return result as HostPreferences;
+}
+
+function pickHostPreferencePatch(patch: MutableDaemonConfigPatch): HostPreferences {
+  const picked: Record<string, unknown> = {};
+  for (const key of HOST_PREFERENCE_KEYS) {
+    if (patch[key] !== undefined) picked[key] = patch[key];
+  }
+  return picked as HostPreferences;
+}
+
+interface SupportedMutableConfigPatch extends HostPreferences {
+  displayName?: string;
+  relay?: { enabled?: boolean; requireProtectedSecurity?: boolean };
+  mcp?: McpConfigPatch;
+  usage?: { enabled: boolean };
+  browserTools?: { enabled?: boolean };
+  providers?: MutableDaemonConfig["providers"];
+  removeProviders?: string[];
+  metadataGeneration?: Partial<MutableDaemonConfig["metadataGeneration"]>;
+  autoArchiveAfterMerge?: boolean;
+  enableTerminalAgentHooks?: boolean;
+  idleRuntimeCleanup?: boolean;
+  resumeOnStartup?: boolean;
+  resumePrompt?: string;
+  appendSystemPrompt?: string;
+  terminalProfiles?: MutableDaemonConfig["terminalProfiles"];
+  agentProfiles?: MutableDaemonConfig["agentProfiles"];
+  remoteDesktop?: Partial<NonNullable<MutableDaemonConfig["remoteDesktop"]>>;
+  previewIdle?: Partial<NonNullable<MutableDaemonConfig["previewIdle"]>>;
+  skills?: MutableDaemonConfig["skills"];
+  pluginsEnabled?: boolean;
+  plugins?: MutableDaemonConfig["plugins"];
+  features?: SpeechSettingsPatch;
+  /** Host remote-access policy (`features.remoteAccess`); persisted beside, not inside, the speech owner. */
+  remoteAccess?: NonNullable<MutableDaemonConfig["features"]>["remoteAccess"];
+  /**
+   * COMPAT(peerCoordinationConfig): previous-release hosts persist and report `features.peerCoordination`
+   * through this config API; the speech owner does not know the key, so it is routed beside it.
+   * Remove after 2027-03-18 with the peerCoordination gate.
+   */
+  peerCoordination?: boolean;
+}
+
+const SPEECH_PERSISTED_PATHS = ["features.dictation", "features.voiceMode"];
+
+interface LoggerLike {
+  child(bindings: Record<string, unknown>): LoggerLike;
+  info(...args: unknown[]): void;
+}
+
+export interface DaemonConfigChangeDetails {
+  removedProviders: readonly string[];
+}
+
+export interface DaemonConfigReloadResult {
+  appliedPaths: string[];
+  restartRequiredPaths: string[];
+  overrideControlledPaths: string[];
+}
+
+export interface DaemonConfigReloadSource {
+  resolve(persisted: PersistedConfig): {
+    mutable: MutableDaemonConfig;
+    listen?: string;
+    overrideControlledPaths: readonly string[];
+  };
+}
+
+type ConfigListener = (config: MutableDaemonConfig, details: DaemonConfigChangeDetails) => void;
+type ConfigApplyRollback = () => void;
+type ConfigApplyListener = (
+  config: MutableDaemonConfig,
+  previous: MutableDaemonConfig,
+  details: DaemonConfigChangeDetails,
+) => ConfigApplyRollback;
+type FieldChangeHandler = (value: unknown) => void;
+
+interface AppliedFieldChange {
+  handler: FieldChangeHandler;
+  previousValue: unknown;
+}
+
+function getLogger(logger: LoggerLike | undefined): LoggerLike | undefined {
+  return logger?.child({ module: "daemon-config-store" });
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function deepMerge<T extends Record<string, unknown>>(
+  current: T,
+  patch: Record<string, unknown>,
+): T {
+  const next: Record<string, unknown> = { ...current };
+
+  for (const [key, patchValue] of Object.entries(patch)) {
+    if (patchValue === undefined) {
+      continue;
+    }
+    const currentValue = next[key];
+    if (isRecord(currentValue) && isRecord(patchValue)) {
+      next[key] = deepMerge(currentValue, patchValue);
+      continue;
+    }
+    next[key] = patchValue;
+  }
+
+  return next as T;
+}
+
+function omitProvidersFromConfig<T extends { providers?: Record<string, unknown> }>(
+  config: T,
+  providers: readonly string[],
+): T {
+  if (providers.length === 0 || !config.providers) {
+    return config;
+  }
+
+  let changed = false;
+  const nextProviders = { ...config.providers };
+  for (const provider of providers) {
+    if (provider in nextProviders) {
+      delete nextProviders[provider];
+      changed = true;
+    }
+  }
+
+  return changed ? ({ ...config, providers: nextProviders } as T) : config;
+}
+
+function omitMetadataGenerationProvidersFromConfig<
+  T extends { metadataGeneration?: { providers?: Array<{ provider?: unknown }> } },
+>(config: T, providers: readonly string[]): T {
+  if (providers.length === 0 || !config.metadataGeneration?.providers) {
+    return config;
+  }
+
+  const removedProviderIds = new Set(providers);
+  const nextProviders = config.metadataGeneration.providers.filter((entry) => {
+    return typeof entry.provider !== "string" || !removedProviderIds.has(entry.provider);
+  });
+  if (nextProviders.length === config.metadataGeneration.providers.length) {
+    return config;
+  }
+
+  return {
+    ...config,
+    metadataGeneration: {
+      ...config.metadataGeneration,
+      providers: nextProviders,
+    },
+  } as T;
+}
+
+function normalizeMetadataGeneration<
+  T extends { metadataGeneration?: { providers?: unknown[]; instructions?: string } },
+>(config: T): T {
+  const metadataGeneration = config.metadataGeneration;
+  if (!metadataGeneration || metadataGeneration.instructions === undefined) {
+    return config;
+  }
+
+  const trimmed = metadataGeneration.instructions.trim();
+  const { instructions: _ignored, ...rest } = metadataGeneration;
+  return {
+    ...config,
+    metadataGeneration: trimmed.length > 0 ? { ...rest, instructions: trimmed } : rest,
+  };
+}
+
+function omitProvidersFromOverrides(
+  overrides: Record<string, ProviderOverride> | undefined,
+  providers: readonly string[],
+): Record<string, ProviderOverride> | undefined {
+  if (!overrides) {
+    return undefined;
+  }
+
+  const nextOverrides = { ...overrides };
+  for (const provider of providers) {
+    delete nextOverrides[provider];
+  }
+
+  return Object.keys(nextOverrides).length > 0 ? nextOverrides : undefined;
+}
+
+// COMPAT(agentProfileSystemPrompt): added in v0.17.6, remove after 2027-06-01.
+// Apps predating `systemPrompt` omit the key when saving an edited profile; preserve
+// the stored prompt unless the write explicitly sends `systemPrompt` (empty clears it).
+function foldProfileSystemPrompt(
+  profile: AgentProfile,
+  stored: AgentProfile | undefined,
+  source: "stored" | "client write",
+): AgentProfile {
+  if (profile.systemPrompt === undefined) {
+    if (source === "client write" && stored?.systemPrompt) {
+      return { ...profile, systemPrompt: stored.systemPrompt };
+    }
+    return profile;
+  }
+  const trimmed = profile.systemPrompt.trim();
+  const { systemPrompt: _ignored, ...rest } = profile;
+  return trimmed.length > 0 ? { ...rest, systemPrompt: trimmed } : rest;
+}
+
+/**
+ * Profiles are held and persisted with `options` only, in the current keys: a profile is old
+ * data entering, so it is converted for the adapter its provider runs on, which `config.json`'s
+ * `providers` section names through `extends`.
+ */
+function foldConfigProfiles<T extends { agentProfiles?: AgentProfile[] }>(input: {
+  config: T;
+  providers: Record<string, ProviderOverride> | undefined;
+  source: "stored" | "client write";
+  held?: AgentProfile[];
+}): T {
+  const { config, providers, source, held = [] } = input;
+  if (!config.agentProfiles) return config;
+  const convert = (provider: string, options: Record<string, unknown> | undefined) =>
+    convertLegacyOptions({
+      provider: resolveAdapter({ provider, extendsOf: (id) => providers?.[id]?.extends }),
+      options,
+    });
+  const identity = (_provider: string, options: Record<string, unknown> | undefined) => options;
+  const foldWith = (profile: AgentProfile, convertWith: typeof convert) => {
+    const stored = held.find((candidate) => candidate.id === profile.id);
+    const folded = foldProfileFeatureValues<
+      Pick<AgentProfile, "provider" | "options" | "featureValues">
+    >({
+      profile,
+      stored,
+      source,
+      convert: convertWith,
+    });
+    const { providerOptions, ...converted } = convertLegacyClaudeUltracode(
+      { ...folded, thinkingOptionId: profile.thinkingOptionId, providerOptions: folded.options },
+      resolveAdapter({ provider: profile.provider, extendsOf: (id) => providers?.[id]?.extends }),
+    );
+    return foldProfileSystemPrompt(
+      { ...(converted as AgentProfile), options: providerOptions },
+      stored,
+      source,
+    );
+  };
+  return {
+    ...config,
+    agentProfiles: config.agentProfiles.map((profile) => {
+      // A malformed value rejects a client write before anything is committed.
+      if (source === "client write") return foldWith(profile, convert);
+      try {
+        return foldWith(profile, convert);
+      } catch {
+        // A hand-edited `config.json` value that cannot convert must not stop the daemon from
+        // starting; it keeps its keys and is rejected when an agent is created from it.
+        return foldWith(profile, identity);
+      }
+    }),
+  };
+}
+
+/** The config API boundary: the unchanged app reads profile options from `featureValues`. */
+export function toWireDaemonConfig(config: MutableDaemonConfig): MutableDaemonConfig {
+  // COMPAT(addOnsAlwaysOn): added in v0.1.10, remove after 2027-02-01. Add-ons are always on, so
+  // the saved `pluginsEnabled` is retained but never reported as off; older clients keep
+  // working and current Settings > Plugins hides its retired global switch.
+  const reported = { ...config, pluginsEnabled: true };
+  if (!reported.agentProfiles) return reported;
+  return {
+    ...reported,
+    agentProfiles: reported.agentProfiles.map(withLegacyProfileFeatureValues),
+  };
+}
+
+function getValueAtPath(config: MutableDaemonConfig, path: string): unknown {
+  return path
+    .split(".")
+    .reduce<unknown>((value, segment) => (isRecord(value) ? value[segment] : undefined), config);
+}
+
+function isEqualValue(a: unknown, b: unknown): boolean {
+  return JSON.stringify(a) === JSON.stringify(b);
+}
+
+const RELOADABLE_PATHS = [
+  "daemon.displayName",
+  "daemon.relay.enabled",
+  "daemon.relay.requireProtectedSecurity",
+  "daemon.mcp.enabled",
+  "daemon.mcp.injectIntoAgents",
+  "daemon.usage.enabled",
+  "daemon.browserTools.enabled",
+  "daemon.hostnames",
+  "daemon.cors.allowedOrigins",
+  "daemon.trustedProxies",
+  "daemon.git.maxProcessesPerSecond",
+  "daemon.git.maxProcessConcurrency",
+  "daemon.autoArchiveAfterMerge",
+  "daemon.enableTerminalAgentHooks",
+  "daemon.autoUpdateProviderClis",
+  "daemon.autoArchiveFinishedSubagents",
+  "daemon.loadOnlyVisibleChats",
+  "daemon.autoUnloadHiddenChats",
+  "daemon.hiddenChatUnloadGraceMinutes",
+  "daemon.unloadChatsUnderMemoryPressure",
+  "daemon.idleChatUnloadAfterMinutes",
+  "daemon.autoRestart",
+  "daemon.chordsBotsOnOwnComputer",
+  "daemon.appendSystemPrompt",
+  "daemon.terminalProfiles",
+  "daemon.agentProfiles",
+  "daemon.remoteDesktop",
+  "daemon.previewIdle",
+  "app.baseUrl",
+  "agents.idleRuntimeCleanup",
+  "agents.resumeOnStartup",
+  "agents.resumePrompt",
+  "agents.providers",
+  "agents.catalogRefreshTimeoutMs",
+  "agents.metadataGeneration",
+  "agents.skills.selection",
+  "pluginsEnabled",
+] as const;
+
+const PERSISTED_TO_MUTABLE_PATH = new Map<string, string>([
+  ["daemon.displayName", "displayName"],
+  ["daemon.relay.enabled", "relay.enabled"],
+  ["daemon.relay.requireProtectedSecurity", "relay.requireProtectedSecurity"],
+  ["daemon.mcp.enabled", "mcp.enabled"],
+  ["daemon.mcp.injectIntoAgents", "mcp.injectIntoAgents"],
+  ["daemon.usage.enabled", "usage.enabled"],
+  ["daemon.browserTools.enabled", "browserTools.enabled"],
+  ["daemon.hostnames", "hostnames"],
+  ["daemon.cors.allowedOrigins", "cors.allowedOrigins"],
+  ["daemon.trustedProxies", "trustedProxies"],
+  ["daemon.git.maxProcessesPerSecond", "git.maxProcessesPerSecond"],
+  ["daemon.git.maxProcessConcurrency", "git.maxProcessConcurrency"],
+  ["daemon.autoArchiveAfterMerge", "autoArchiveAfterMerge"],
+  ["daemon.enableTerminalAgentHooks", "enableTerminalAgentHooks"],
+  ["daemon.autoUpdateProviderClis", "autoUpdateProviderClis"],
+  ["daemon.autoArchiveFinishedSubagents", "autoArchiveFinishedSubagents"],
+  ["daemon.loadOnlyVisibleChats", "loadOnlyVisibleChats"],
+  ["daemon.autoUnloadHiddenChats", "autoUnloadHiddenChats"],
+  ["daemon.hiddenChatUnloadGraceMinutes", "hiddenChatUnloadGraceMinutes"],
+  ["daemon.unloadChatsUnderMemoryPressure", "unloadChatsUnderMemoryPressure"],
+  ["daemon.idleChatUnloadAfterMinutes", "idleChatUnloadAfterMinutes"],
+  ["daemon.autoRestart", "autoRestart"],
+  ["daemon.chordsBotsOnOwnComputer", "chordsBotsOnOwnComputer"],
+  ["daemon.appendSystemPrompt", "appendSystemPrompt"],
+  ["daemon.terminalProfiles", "terminalProfiles"],
+  ["daemon.agentProfiles", "agentProfiles"],
+  ["daemon.remoteDesktop", "remoteDesktop"],
+  ["daemon.previewIdle", "previewIdle"],
+  ["app.baseUrl", "app.baseUrl"],
+  ["agents.idleRuntimeCleanup", "idleRuntimeCleanup"],
+  ["agents.resumeOnStartup", "resumeOnStartup"],
+  ["agents.resumePrompt", "resumePrompt"],
+  ["agents.providers", "providers"],
+  ["agents.catalogRefreshTimeoutMs", "catalogRefreshTimeoutMs"],
+  ["agents.metadataGeneration", "metadataGeneration"],
+  ["agents.skills.selection", "skills.selection"],
+  ["pluginsEnabled", "pluginsEnabled"],
+]);
+
+function pathBelongsTo(path: string, owner: string): boolean {
+  return path === owner || path.startsWith(`${owner}.`);
+}
+
+function diffPaths(previous: unknown, next: unknown, prefix = ""): string[] {
+  if (isEqualValue(previous, next)) return [];
+  if (!isRecord(previous) || !isRecord(next)) {
+    if (isRecord(previous)) return leafPaths(previous, prefix);
+    if (isRecord(next)) return leafPaths(next, prefix);
+    return prefix ? [prefix] : [];
+  }
+
+  const keys = new Set([...Object.keys(previous), ...Object.keys(next)]);
+  return Array.from(keys).flatMap((key) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return diffPaths(previous[key], next[key], path);
+  });
+}
+
+function leafPaths(record: Record<string, unknown>, prefix: string): string[] {
+  return Object.entries(record).flatMap(([key, value]) => {
+    const path = prefix ? `${prefix}.${key}` : key;
+    return isRecord(value) ? leafPaths(value, path) : [path];
+  });
+}
+
+function compactOwnedPaths(paths: readonly string[], owners: readonly string[]): string[] {
+  const compacted = new Set<string>();
+  for (const path of paths) {
+    const owner = owners.find((candidate) => pathBelongsTo(path, candidate));
+    compacted.add(owner ?? path);
+  }
+  return Array.from(compacted).sort();
+}
+
+function pickRelayPatch(
+  relay: MutableDaemonConfigPatch["relay"],
+): Pick<SupportedMutableConfigPatch, "relay"> {
+  const picked: NonNullable<SupportedMutableConfigPatch["relay"]> = {
+    ...(relay?.enabled !== undefined ? { enabled: relay.enabled } : {}),
+    ...(relay?.requireProtectedSecurity !== undefined
+      ? { requireProtectedSecurity: relay.requireProtectedSecurity }
+      : {}),
+  };
+  return Object.keys(picked).length > 0 ? { relay: picked } : {};
+}
+
+function pickMetadataGenerationPatch(
+  metadataGeneration: MutableDaemonConfigPatch["metadataGeneration"],
+): Pick<SupportedMutableConfigPatch, "metadataGeneration"> {
+  const picked: NonNullable<SupportedMutableConfigPatch["metadataGeneration"]> = {
+    ...(metadataGeneration?.providers !== undefined
+      ? { providers: metadataGeneration.providers }
+      : {}),
+    ...(metadataGeneration?.instructions !== undefined
+      ? { instructions: metadataGeneration.instructions }
+      : {}),
+  };
+  return Object.keys(picked).length > 0 ? { metadataGeneration: picked } : {};
+}
+
+function pickSupportedPatchFields(patch: MutableDaemonConfigPatch): SupportedMutableConfigPatch {
+  return {
+    ...(patch.displayName !== undefined ? { displayName: patch.displayName } : {}),
+    ...pickRelayPatch(patch.relay),
+    usage: patch.usage,
+    ...(pickMcpConfigPatch(patch.mcp) ? { mcp: pickMcpConfigPatch(patch.mcp) } : {}),
+    ...(patch.browserTools?.enabled !== undefined
+      ? { browserTools: { enabled: patch.browserTools.enabled } }
+      : {}),
+    ...(patch.providers !== undefined ? { providers: patch.providers } : {}),
+    ...(patch.removeProviders !== undefined ? { removeProviders: patch.removeProviders } : {}),
+    ...pickMetadataGenerationPatch(patch.metadataGeneration),
+    ...(patch.autoArchiveAfterMerge !== undefined
+      ? { autoArchiveAfterMerge: patch.autoArchiveAfterMerge }
+      : {}),
+    ...(patch.enableTerminalAgentHooks !== undefined
+      ? { enableTerminalAgentHooks: patch.enableTerminalAgentHooks }
+      : {}),
+    ...pickHostPreferencePatch(patch),
+    ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
+    ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
+    ...(patch.idleRuntimeCleanup !== undefined
+      ? { idleRuntimeCleanup: patch.idleRuntimeCleanup }
+      : {}),
+    ...(patch.appendSystemPrompt !== undefined
+      ? { appendSystemPrompt: patch.appendSystemPrompt }
+      : {}),
+    ...(patch.terminalProfiles !== undefined ? { terminalProfiles: patch.terminalProfiles } : {}),
+    ...(patch.agentProfiles !== undefined ? { agentProfiles: patch.agentProfiles } : {}),
+    ...(patch.remoteDesktop !== undefined ? { remoteDesktop: patch.remoteDesktop } : {}),
+    ...(patch.previewIdle !== undefined ? { previewIdle: patch.previewIdle } : {}),
+    ...(patch.pluginsEnabled !== undefined ? { pluginsEnabled: patch.pluginsEnabled } : {}),
+    ...(patch.plugins !== undefined ? { plugins: patch.plugins } : {}),
+    ...pickFeaturesPatch(patch),
+  };
+}
+
+function pickFeaturesPatch(
+  patch: MutableDaemonConfigPatch,
+): Pick<SupportedMutableConfigPatch, "features" | "remoteAccess" | "peerCoordination"> {
+  if (patch.features === undefined) return {};
+  const { remoteAccess, peerCoordination, ...speech } = patch.features;
+  return {
+    ...(Object.keys(speech).length > 0 ? { features: speech as SpeechSettingsPatch } : {}),
+    ...(remoteAccess !== undefined ? { remoteAccess } : {}),
+    ...(peerCoordination !== undefined ? { peerCoordination } : {}),
+  };
+}
+
+export function applyMutableProviderConfigToOverrides(
+  baseOverrides: Record<string, ProviderOverride> | undefined,
+  mutableProviders: MutableDaemonConfig["providers"] | undefined,
+): Record<string, ProviderOverride> | undefined {
+  if (!baseOverrides && (!mutableProviders || Object.keys(mutableProviders).length === 0)) {
+    return undefined;
+  }
+
+  const nextOverrides: Record<string, ProviderOverride> = { ...baseOverrides };
+  for (const [providerId, providerConfig] of Object.entries(mutableProviders ?? {})) {
+    const previousOverride = nextOverrides[providerId];
+    const parsedOverride = ProviderOverrideSchema.strip().parse(providerConfig);
+    nextOverrides[providerId] = withNormalizedShownModels({
+      ...previousOverride,
+      ...parsedOverride,
+      ...(parsedOverride.paseoTools
+        ? {
+            paseoTools: {
+              ...previousOverride?.paseoTools,
+              ...parsedOverride.paseoTools,
+            },
+          }
+        : {}),
+    });
+  }
+
+  return nextOverrides;
+}
+
+/** Shown models keep their first-picked order; an empty list means show every model. */
+function withNormalizedShownModels<T extends { shownModels?: string[] }>(provider: T): T {
+  if (provider.shownModels === undefined) return provider;
+  const { shownModels, ...rest } = provider;
+  const unique = [...new Set(shownModels)];
+  return (unique.length > 0 ? { ...rest, shownModels: unique } : rest) as T;
+}
+
+function withNormalizedProvidersShownModels(
+  providers: MutableDaemonConfig["providers"],
+): MutableDaemonConfig["providers"] {
+  return Object.fromEntries(
+    Object.entries(providers).map(([providerId, provider]) => [
+      providerId,
+      withNormalizedShownModels(provider),
+    ]),
+  );
+}
+
+export class DaemonConfigStore {
+  private mutations: Promise<unknown> = Promise.resolve();
+  private current: MutableDaemonConfig;
+  private readonly paseoHome: string;
+  private readonly logger: LoggerLike | undefined;
+  private readonly changeListeners = new Set<ConfigListener>();
+  private readonly applyListeners = new Set<ConfigApplyListener>();
+  private readonly fieldChangeHandlers = new Map<string, Set<FieldChangeHandler>>();
+  private readonly relayEnabledMutable: boolean;
+  private readonly reloadSource: DaemonConfigReloadSource | undefined;
+  private readonly startupPersisted: PersistedConfig;
+  private readonly speechOwner: SpeechSettingsOwner | undefined;
+  private listeners?: ReturnType<typeof createDaemonListeners>;
+  private lastKnownPersisted: PersistedConfig;
+  private persistedRead: { signature: string; config: PersistedConfig } | undefined;
+
+  constructor(
+    paseoHome: string,
+    initial: MutableDaemonConfig,
+    logger?: LoggerLike,
+    options: {
+      relayEnabledMutable?: boolean;
+      reloadSource?: DaemonConfigReloadSource;
+      startupPersisted?: PersistedConfig;
+      speech?: SpeechSettingsOwner;
+    } = {},
+  ) {
+    this.paseoHome = paseoHome;
+    this.logger = getLogger(logger);
+    this.relayEnabledMutable = options.relayEnabledMutable ?? true;
+    this.reloadSource = options.reloadSource;
+    this.speechOwner = options.speech;
+    this.startupPersisted = options.startupPersisted ?? loadPersistedConfig(paseoHome, this.logger);
+    this.lastKnownPersisted = this.startupPersisted;
+    this.current = MutableDaemonConfigSchema.parse({
+      ...foldConfigProfiles({ config: initial, providers: initial.providers, source: "stored" }),
+      relay: initial.relay ?? { enabled: true },
+      ...readHostPreferences(this.startupPersisted),
+      previewIdle: initial.previewIdle ??
+        this.startupPersisted.daemon?.previewIdle ?? { ...DEFAULT_PREVIEW_IDLE_SETTINGS },
+      ...this.readSpeech(this.startupPersisted),
+    });
+  }
+
+  public get(): MutableDaemonConfig {
+    return this.current;
+  }
+
+  /**
+   * Records the last automatic provider CLI check for Settings. This is host-reported status,
+   * not a setting: it stays out of persisted config and the client patch schema, and the change
+   * is broadcast so an open Settings screen updates without polling.
+   */
+  public reportAutomaticProviderUpdateStatus(
+    status: NonNullable<MutableDaemonConfig["autoUpdateProviderClisStatus"]>,
+  ): void {
+    const next = MutableDaemonConfigSchema.parse({
+      ...this.current,
+      autoUpdateProviderClisStatus: status,
+    });
+    this.applyReplacement(next, { removedProviders: [] });
+  }
+
+  /**
+   * Current persisted config for the host-owned records below. Read fresh on every call so an
+   * external edit (including a revocation) is visible on the next call; there is no TTL.
+   * The file is re-parsed only when its stat signature changes. These getters run per preview
+   * connection and per owner-LAN selection, so an unconditional read plus zod parse was a
+   * main-thread hot spot (docs/implementation/daemon-event-loop-stalls-20261125.md).
+   * Treat the returned object as read-only: repeated calls return the same instance.
+   */
+  private readPersisted(): PersistedConfig {
+    const signature = persistedFileSignature(this.paseoHome);
+    if (signature !== null && this.persistedRead?.signature === signature) {
+      return this.persistedRead.config;
+    }
+    const config = loadPersistedConfig(this.paseoHome, this.logger);
+    this.persistedRead = signature === null ? undefined : { signature, config };
+    return config;
+  }
+
+  private saveHostRecord(next: PersistedConfig): void {
+    savePersistedConfig(this.paseoHome, next, this.logger);
+  }
+
+  /**
+   * Raw persisted owner-LAN value. `undefined` means the owner never chose; it is
+   * not the same as `{ enabled: false }`. `OwnerLanSettings` turns absence into
+   * the enabled-by-default behavior and never writes a value on its own.
+   */
+  /** Host-scoped deployment targets (address only; the credential lives in an owner-only file). */
+  public getDeploymentTargets(): NonNullable<PersistedConfig["deploymentTargets"]> {
+    return [...(this.readPersisted().deploymentTargets ?? [])];
+  }
+
+  public saveDeploymentTargets(
+    targets: Readonly<NonNullable<PersistedConfig["deploymentTargets"]>>,
+  ): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({ ...current, deploymentTargets: [...targets] });
+  }
+
+  public getOwnerLan() {
+    return this.readPersisted().daemon?.ownerLan;
+  }
+
+  /** Absence adopts the owner-LAN connection in PreviewLanSettings; an explicit disable stays. */
+  public getPreviewLan() {
+    return this.readPersisted().daemon?.previewLan;
+  }
+
+  public savePreviewLan(
+    selection: NonNullable<NonNullable<PersistedConfig["daemon"]>["previewLan"]>,
+  ): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({ ...current, daemon: { ...current.daemon, previewLan: selection } });
+  }
+
+  public saveOwnerLan(
+    selection: NonNullable<NonNullable<PersistedConfig["daemon"]>["ownerLan"]>,
+  ): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({ ...current, daemon: { ...current.daemon, ownerLan: selection } });
+  }
+
+  /**
+   * Host-owned locked-host remote-session opt-in. Default OFF: absence, a missing
+   * block, or a non-true value all read as disabled. Only written through the
+   * host-local owner route; deliberately not part of the client-mutable patch surface.
+   */
+  public getLockedHost(): boolean {
+    return this.readPersisted().features?.lockedHost?.enabled === true;
+  }
+
+  public saveLockedHost(enabled: boolean): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      features: { ...current.features, lockedHost: { ...current.features?.lockedHost, enabled } },
+    });
+  }
+
+  public getLockedDesktop(): boolean {
+    return this.readPersisted().features?.lockedHost?.desktopEnabled === true;
+  }
+
+  public saveLockedDesktop(desktopEnabled: boolean): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      features: {
+        ...current.features,
+        lockedHost: { ...current.features?.lockedHost, desktopEnabled },
+      },
+    });
+  }
+
+  /** Host-owned overlay reconnect consent. Default OFF; applied on the next host start. */
+  public getOwnerOverlay(): boolean {
+    return this.readPersisted().features?.ownerOverlay?.enabled === true;
+  }
+
+  public saveOwnerOverlay(enabled: boolean): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      features: { ...current.features, ownerOverlay: { enabled } },
+    });
+  }
+
+  /**
+   * Host-owned "disconnect from the web" gate for the relay. Default ON: absence
+   * or a non-false value keeps the relay available. Written only through the
+   * host-local owner route, so a paired client cannot re-enable web access.
+   */
+  public getWebAccess(): boolean {
+    return this.readPersisted().daemon?.webAccess?.enabled !== false;
+  }
+
+  public saveWebAccess(enabled: boolean): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({ ...current, daemon: { ...current.daemon, webAccess: { enabled } } });
+  }
+
+  /**
+   * COMPAT(songRunReflection): host-owned Chords end-of-run reflection setting. Default OFF;
+   * absence reads as off. Written only through the owner-only `song.run-reflection` RPC and not
+   * part of the client-mutable patch surface.
+   */
+  public getChordsRunReflection(): ChordsRunReflectionRecord | undefined {
+    return this.readPersisted().daemon?.chordsRunReflection;
+  }
+
+  public saveChordsRunReflection(next: ChordsRunReflectionRecord): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      daemon: { ...current.daemon, chordsRunReflection: next },
+    });
+  }
+
+  /**
+   * ADR-0319: host-owned Bot checkpoint setting. Default OFF; written only by the owner-only
+   * `song.bot-checkpoints` RPC, never by the paired-client config patch.
+   */
+  public getBotCheckpoints(): BotCheckpointRecord | undefined {
+    return this.readPersisted().daemon?.botCheckpoints;
+  }
+
+  public saveBotCheckpoints(next: BotCheckpointRecord): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({ ...current, daemon: { ...current.daemon, botCheckpoints: next } });
+  }
+
+  /** ADR-0319: host-owned curator setting and pins. Default OFF. */
+  public getBotCurator(): BotCuratorRecord | undefined {
+    return this.readPersisted().daemon?.botCurator;
+  }
+
+  public saveBotCurator(next: BotCuratorRecord): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({ ...current, daemon: { ...current.daemon, botCurator: next } });
+  }
+
+  /**
+   * Host-owned desktop-control permission for agents. Default OFF: absence or
+   * anything other than an explicit `true` denies.
+   */
+  public getComputerUse(): ComputerUseSettings {
+    return normalizeComputerUseSettings(this.readPersisted().daemon?.computerUse);
+  }
+
+  public saveComputerUse(settings: ComputerUseSettings): void {
+    const current = this.readPersisted();
+    this.saveHostRecord({
+      ...current,
+      daemon: {
+        ...current.daemon,
+        computerUse: { enabled: settings.enabled, appAllowlist: settings.appAllowlist },
+      },
+    });
+  }
+
+  public patch(
+    partial:
+      | MutableDaemonConfigPatch
+      | ((current: MutableDaemonConfig) => MutableDaemonConfigPatch),
+  ): Promise<MutableDaemonConfig> {
+    return this.enqueue(() =>
+      this.applySupportedPatch(
+        pickSupportedPatchFields(
+          MutableDaemonConfigPatchSchema.parse(
+            typeof partial === "function" ? partial(this.current) : partial,
+          ),
+        ),
+      ),
+    );
+  }
+
+  public setAgentSkillSelection(selection: AgentSkillSelection): Promise<MutableDaemonConfig> {
+    return this.enqueue(() => this.applySupportedPatch({ skills: { selection } }));
+  }
+
+  /**
+   * Synchronous patch for callers that must read the result in the same tick (provider account
+   * bookkeeping). It persists with the sync writer and bypasses the async mutation queue, so it
+   * must not be used for patches that can race a queued async patch of the same keys.
+   */
+  public patchSync(partial: MutableDaemonConfigPatch): MutableDaemonConfig {
+    const prepared = this.preparePatch(
+      pickSupportedPatchFields(MutableDaemonConfigPatchSchema.parse(partial)),
+    );
+    if (!prepared) return this.current;
+    const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+    const knownNext = this.mergePersisted(prepared, this.lastKnownPersisted);
+    savePersistedConfig(this.paseoHome, this.mergePersisted(prepared, persisted), this.logger);
+    try {
+      this.commitPatch(prepared, knownNext);
+    } catch (error) {
+      savePersistedConfig(this.paseoHome, persisted, this.logger);
+      throw error;
+    }
+    return this.current;
+  }
+
+  /** Atomically restore one provider override after a failed managed CLI activation. */
+  public restoreProviderIf(provider: string, activated: string, previous: string): boolean {
+    if (JSON.stringify(this.current.providers?.[provider] ?? null) !== activated) return false;
+    const prior = previous === "null" ? null : ProviderOverrideSchema.parse(JSON.parse(previous));
+    const withProvider = (providers: Record<string, ProviderOverride> | undefined) => {
+      const next = { ...providers };
+      if (prior === null) delete next[provider];
+      else next[provider] = prior;
+      return next;
+    };
+    const next = MutableDaemonConfigSchema.parse({
+      ...this.current,
+      providers: withProvider(this.current.providers),
+    });
+    const withPersistedProvider = (config: PersistedConfig): PersistedConfig => ({
+      ...config,
+      agents: {
+        ...config.agents,
+        providers: withProvider(
+          config.agents?.providers as Record<string, ProviderOverride> | undefined,
+        ),
+      } as PersistedConfig["agents"],
+    });
+    const persistedBefore = loadPersistedConfig(this.paseoHome, this.logger);
+    if (JSON.stringify(persistedBefore.agents?.providers?.[provider] ?? null) !== activated)
+      return false;
+    const persistedNext = withPersistedProvider(persistedBefore);
+    const knownNext = withPersistedProvider(this.lastKnownPersisted);
+    savePersistedConfig(this.paseoHome, persistedNext, this.logger);
+    try {
+      this.applyReplacement(next, { removedProviders: prior === null ? [provider] : [] });
+      this.lastKnownPersisted = knownNext;
+    } catch (error) {
+      savePersistedConfig(this.paseoHome, persistedBefore, this.logger);
+      throw error;
+    }
+    return true;
+  }
+
+  private mergePersisted(prepared: PreparedPatch, source: PersistedConfig): PersistedConfig {
+    return mergeMutablePatchIntoPersistedConfig({
+      persisted: source,
+      patch: prepared.patch,
+      removeProviders: prepared.removedProviders,
+      persistRelayEnabled: this.relayEnabledMutable,
+    });
+  }
+
+  private commitPatch(prepared: PreparedPatch, knownNext: PersistedConfig): void {
+    const speechChanged = this.speechPersistedChanged(this.lastKnownPersisted, knownNext);
+    if (prepared.configChanged) {
+      this.applyReplacement(prepared.next, { removedProviders: prepared.removedProviders });
+    }
+    this.lastKnownPersisted = knownNext;
+    if (speechChanged) this.speechOwner?.apply(knownNext);
+  }
+
+  private foldPatchProfiles<
+    T extends { agentProfiles?: AgentProfile[]; providers?: Record<string, ProviderOverride> },
+  >(submittedPatch: T): T {
+    return foldConfigProfiles({
+      config: submittedPatch,
+      // The provider graph this request will commit, so `extends` survives a partial edit.
+      providers: deepMerge(this.current.providers ?? {}, submittedPatch.providers ?? {}),
+      source: "client write",
+      held: this.current.agentProfiles,
+    });
+  }
+
+  /** Validates a supported patch and computes the next config; null when nothing would change. */
+  private preparePatch(parsedPatch: SupportedMutableConfigPatch): PreparedPatch | null {
+    if (parsedPatch.relay?.enabled !== undefined && !this.relayEnabledMutable) {
+      throw new Error(
+        "Relay is controlled by a daemon launch override. Remove PASEO_RELAY_ENABLED or the relay CLI flag before changing it here.",
+      );
+    }
+    const { removeProviders = [], ...submittedPatch } = parsedPatch;
+    const patch = resolveMcpConfigPatch(this.current.mcp, this.foldPatchProfiles(submittedPatch));
+    const {
+      features: speechPatch,
+      remoteAccess: remoteAccessPatch,
+      peerCoordination: peerCoordinationPatch,
+      ...configPatch
+    } = patch;
+    const removedProviders = Array.from(new Set(removeProviders));
+    const merged = deepMerge(this.current, configPatch);
+    if (configPatch.mcp?.servers !== undefined) {
+      // Replace wholesale so a removed server does not survive the deep merge.
+      const { servers: _previous, ...mcpRest } = merged.mcp ?? {};
+      merged.mcp =
+        Object.keys(configPatch.mcp.servers).length > 0
+          ? { ...mcpRest, servers: configPatch.mcp.servers }
+          : mcpRest;
+    }
+    merged.providers = withNormalizedProvidersShownModels(merged.providers);
+    if (speechPatch !== undefined) Object.assign(merged, this.readPatchedSpeech(speechPatch));
+    if (remoteAccessPatch !== undefined && merged.features !== undefined) {
+      merged.features = {
+        ...merged.features,
+        remoteAccess: { ...this.current.features?.remoteAccess, ...remoteAccessPatch },
+      };
+    }
+    if (peerCoordinationPatch !== undefined) {
+      // COMPAT(peerCoordinationConfig): see SupportedMutableConfigPatch.peerCoordination.
+      merged.features = { ...merged.features, peerCoordination: peerCoordinationPatch };
+    }
+    if (parsedPatch.skills?.selection !== undefined) {
+      merged.skills = { selection: parsedPatch.skills.selection };
+    }
+    if (parsedPatch.plugins !== undefined) merged.plugins = parsedPatch.plugins;
+    const next = MutableDaemonConfigSchema.parse(
+      normalizeMetadataGeneration(
+        omitMetadataGenerationProvidersFromConfig(
+          omitProvidersFromConfig(merged, removedProviders),
+          removedProviders,
+        ),
+      ),
+    );
+
+    const configChanged = !isEqualValue(this.current, next);
+
+    // A replaced API key leaves the speech view unchanged, so a speech patch always persists.
+    // Profiles held folded in memory may still be on disk with `featureValues`; saving them writes `options`.
+    const profilesStaleOnDisk =
+      patch.agentProfiles !== undefined &&
+      !isEqualValue(patch.agentProfiles, this.lastKnownPersisted.daemon?.agentProfiles);
+    if (
+      !configChanged &&
+      removedProviders.length === 0 &&
+      speechPatch === undefined &&
+      remoteAccessPatch === undefined &&
+      !profilesStaleOnDisk
+    ) {
+      return null;
+    }
+    return { patch, removedProviders, next, configChanged };
+  }
+
+  private async applySupportedPatch(
+    parsedPatch: SupportedMutableConfigPatch,
+  ): Promise<MutableDaemonConfig> {
+    const prepared = this.preparePatch(parsedPatch);
+    if (!prepared) return this.current;
+
+    const { previous: persistedBeforePatch, knownNext } = this.persistConfig(
+      prepared.patch,
+      prepared.removedProviders,
+    );
+    try {
+      this.commitPatch(prepared, knownNext);
+    } catch (error) {
+      savePersistedConfig(this.paseoHome, persistedBeforePatch, this.logger);
+      throw error;
+    }
+    return this.current;
+  }
+
+  private readSpeech(
+    persisted: PersistedConfig,
+  ): Pick<MutableDaemonConfig, "features" | "envOverrides"> {
+    if (!this.speechOwner) return {};
+    return this.withHostFeatures(this.speechOwner.read(persisted), persisted);
+  }
+
+  /** Carries the host-owned `features` keys the speech owner does not know into the speech view. */
+  private withHostFeatures(
+    speech: Pick<MutableDaemonConfig, "features" | "envOverrides">,
+    persisted: PersistedConfig,
+  ): Pick<MutableDaemonConfig, "features" | "envOverrides"> {
+    const remoteAccess = persisted.features?.remoteAccess;
+    const peerCoordination = persisted.features?.peerCoordination;
+    const withRemoteAccess =
+      remoteAccess && speech.features
+        ? { ...speech, features: { ...speech.features, remoteAccess } }
+        : speech;
+    // COMPAT(peerCoordinationConfig): report the persisted switch so clients and old hosts agree.
+    return peerCoordination === undefined
+      ? withRemoteAccess
+      : {
+          ...withRemoteAccess,
+          features: { ...withRemoteAccess.features, peerCoordination },
+        };
+  }
+
+  private readPatchedSpeech(
+    speechPatch: SpeechSettingsPatch,
+  ): Pick<MutableDaemonConfig, "features" | "envOverrides"> {
+    if (!this.speechOwner) {
+      throw new Error("Speech settings are unavailable for this daemon instance");
+    }
+    const patched = mergeSpeechSettingsPatch(this.lastKnownPersisted, speechPatch);
+    return this.withHostFeatures(this.speechOwner.read(patched), patched);
+  }
+
+  private speechPersistedChanged(previous: PersistedConfig, next: PersistedConfig): boolean {
+    return diffPaths(previous, next).some((path) =>
+      SPEECH_PERSISTED_PATHS.some((owner) => pathBelongsTo(path, owner)),
+    );
+  }
+
+  public attachListeners(listeners: ReturnType<typeof createDaemonListeners>) {
+    this.listeners = listeners;
+  }
+
+  public setTailscaleEnabled(
+    enabled: boolean,
+    localEndpoint: string | undefined,
+    confirmed: boolean,
+  ) {
+    return this.enqueue(async () => {
+      const listeners = this.listeners;
+      if (!listeners) throw new Error("Tailscale is unavailable");
+      const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+      const change = listeners.prepareTailscaleChange(
+        persisted.daemon?.listen,
+        enabled,
+        localEndpoint,
+        confirmed,
+      );
+      if (change.confirmationRequired) {
+        return { confirmationRequired: true, ...listeners.status(localEndpoint) };
+      }
+      savePersistedConfig(
+        this.paseoHome,
+        {
+          ...persisted,
+          daemon: { ...persisted.daemon, listen: change.listen },
+        },
+        this.logger,
+      );
+      await change.apply();
+      return { confirmationRequired: false, ...listeners.status(localEndpoint) };
+    });
+  }
+
+  public reload(): Promise<DaemonConfigReloadResult> {
+    return this.enqueue(() => this.reloadPersisted());
+  }
+
+  private async reloadPersisted(): Promise<DaemonConfigReloadResult> {
+    if (!this.reloadSource) {
+      throw new Error("Daemon config reload is unavailable for this daemon instance");
+    }
+
+    // Read and validate before moving any listener.
+    const incoming = this.readReloadTarget(this.reloadSource);
+    const listenChange = await this.listeners?.apply(
+      incoming.resolved.listen ?? incoming.persisted.daemon?.listen,
+    );
+    // Nothing below waits, so a save made while the listeners moved is read here and kept.
+    const { persisted, resolved, desired } = this.readReloadTarget(this.reloadSource);
+    const changedSinceLastApply = diffPaths(this.lastKnownPersisted, persisted);
+    const overrideControlledPaths = compactOwnedPaths(
+      changedSinceLastApply.filter((path) =>
+        resolved.overrideControlledPaths.some((owner) => pathBelongsTo(path, owner)),
+      ),
+      resolved.overrideControlledPaths,
+    );
+    const appliedPaths: string[] = RELOADABLE_PATHS.filter((persistedPath) => {
+      if (resolved.overrideControlledPaths.some((owner) => pathBelongsTo(persistedPath, owner))) {
+        return false;
+      }
+      const mutablePath = PERSISTED_TO_MUTABLE_PATH.get(persistedPath);
+      return (
+        mutablePath !== undefined &&
+        !isEqualValue(
+          getValueAtPath(this.current, mutablePath),
+          getValueAtPath(desired, mutablePath),
+        )
+      );
+    });
+    if (listenChange?.applied) appliedPaths.push("daemon.listen");
+    const restartRequiredPaths = compactOwnedPaths(
+      diffPaths(this.startupPersisted, persisted).filter((path) => {
+        if (path === "daemon.listen" && listenChange) return false;
+        if (path === "$schema" || path === "version") return false;
+        if (RELOADABLE_PATHS.some((owner) => pathBelongsTo(path, owner))) return false;
+        if (this.speechOwner && SPEECH_PERSISTED_PATHS.some((owner) => pathBelongsTo(path, owner)))
+          return false;
+        if (pathBelongsTo(path, "features.remoteAccess")) return false;
+        // COMPAT(peerCoordinationConfig): the gate is read live from the store by Session and server_info.
+        if (pathBelongsTo(path, "features.peerCoordination")) return false;
+        return !resolved.overrideControlledPaths.some((owner) => pathBelongsTo(path, owner));
+      }),
+      [],
+    );
+
+    if (listenChange?.restartRequired) {
+      restartRequiredPaths.push("daemon.listen");
+      restartRequiredPaths.sort();
+    }
+
+    const removedProviders = Object.keys(this.current.providers).filter(
+      (provider) => !(provider in desired.providers),
+    );
+    const speechChanged = this.speechPersistedChanged(this.lastKnownPersisted, persisted);
+    this.applyReplacement(desired, { removedProviders });
+    this.lastKnownPersisted = persisted;
+    if (speechChanged && this.speechOwner) {
+      this.speechOwner.apply(persisted);
+      appliedPaths.push(
+        ...SPEECH_PERSISTED_PATHS.filter((owner) =>
+          changedSinceLastApply.some((path) => pathBelongsTo(path, owner)),
+        ),
+      );
+    }
+
+    return {
+      appliedPaths: [...appliedPaths].sort(),
+      restartRequiredPaths,
+      overrideControlledPaths,
+    };
+  }
+
+  private readReloadTarget(source: DaemonConfigReloadSource) {
+    const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+    const resolved = source.resolve(persisted);
+    // Plugin source changes require the plugin lifecycle operation or a daemon
+    // restart. The global switch is independently reloadable.
+    const desired = MutableDaemonConfigSchema.parse({
+      ...foldConfigProfiles({
+        config: resolved.mutable,
+        providers: resolved.mutable.providers,
+        source: "stored",
+      }),
+      plugins: this.current.plugins,
+      ...readHostPreferences(persisted),
+      // Resolve it the way the constructor does; leaving it out made every reload report the
+      // default as a change and drop the live value.
+      previewIdle: persisted.daemon?.previewIdle ?? { ...DEFAULT_PREVIEW_IDLE_SETTINGS },
+      ...this.readSpeech(persisted),
+    });
+    return { persisted, resolved, desired };
+  }
+
+  private applyReplacement(
+    next: MutableDaemonConfig,
+    changeDetails: DaemonConfigChangeDetails,
+  ): void {
+    const changedFieldPaths = Array.from(this.fieldChangeHandlers.keys()).filter((path) => {
+      return !isEqualValue(getValueAtPath(this.current, path), getValueAtPath(next, path));
+    });
+    if (isEqualValue(this.current, next) && changeDetails.removedProviders.length === 0) return;
+
+    const previous = this.current;
+    const appliedFieldChanges: AppliedFieldChange[] = [];
+    const applyRollbacks: ConfigApplyRollback[] = [];
+    this.current = next;
+    try {
+      for (const path of changedFieldPaths) {
+        const handlers = this.fieldChangeHandlers.get(path);
+        if (!handlers) {
+          continue;
+        }
+        const value = getValueAtPath(next, path);
+        const previousValue = getValueAtPath(previous, path);
+        for (const handler of handlers) {
+          appliedFieldChanges.push({ handler, previousValue });
+          handler(value);
+        }
+      }
+      for (const listener of this.applyListeners) {
+        applyRollbacks.push(listener(next, previous, changeDetails));
+      }
+    } catch (error) {
+      this.current = previous;
+      const rollbackErrors: unknown[] = [];
+      for (const rollback of applyRollbacks.toReversed()) {
+        try {
+          rollback();
+        } catch (rollbackError) {
+          rollbackErrors.push(rollbackError);
+        }
+      }
+      for (const change of appliedFieldChanges.toReversed()) {
+        try {
+          change.handler(change.previousValue);
+        } catch (rollbackError) {
+          rollbackErrors.push(rollbackError);
+        }
+      }
+      if (rollbackErrors.length > 0) {
+        const rollbackFailure = new Error(
+          "Daemon config apply failed and one or more live owners could not roll back",
+          { cause: error },
+        );
+        Object.assign(rollbackFailure, { rollbackErrors });
+        throw rollbackFailure;
+      }
+      throw error;
+    }
+
+    for (const listener of this.changeListeners) {
+      try {
+        listener(next, changeDetails);
+      } catch (error) {
+        this.logger?.info({ error }, "Daemon config change notification failed");
+      }
+    }
+  }
+
+  public onFieldChange(path: string, handler: FieldChangeHandler): () => void {
+    const handlers = this.fieldChangeHandlers.get(path) ?? new Set<FieldChangeHandler>();
+    handlers.add(handler);
+    this.fieldChangeHandlers.set(path, handlers);
+
+    return () => {
+      const currentHandlers = this.fieldChangeHandlers.get(path);
+      if (!currentHandlers) {
+        return;
+      }
+      currentHandlers.delete(handler);
+      if (currentHandlers.size === 0) {
+        this.fieldChangeHandlers.delete(path);
+      }
+    };
+  }
+
+  public onChange(listener: ConfigListener): () => void {
+    this.changeListeners.add(listener);
+    return () => {
+      this.changeListeners.delete(listener);
+    };
+  }
+
+  public onApply(listener: ConfigApplyListener): () => void {
+    // A live owner must either throw before changing its state or return a
+    // rollback that restores the previous config. Notifications belong in
+    // onChange so they run only after every live owner commits.
+    this.applyListeners.add(listener);
+    return () => {
+      this.applyListeners.delete(listener);
+    };
+  }
+
+  private enqueue<T>(operation: () => Promise<T>): Promise<T> {
+    const result = this.mutations.then(operation);
+    this.mutations = result.catch(() => {});
+    return result;
+  }
+
+  public readServicePorts(): Promise<NonNullable<PersistedConfig["worktrees"]>["servicePorts"]> {
+    return this.enqueue(
+      async () => loadPersistedConfig(this.paseoHome, this.logger).worktrees?.servicePorts,
+    );
+  }
+
+  /**
+   * Reads, merges and writes the config file in one turn. A write that paused between them
+   * could be overtaken by `patchSync` and replace it, or on Windows make its rename fail.
+   */
+  private persistConfig(
+    patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
+    removeProviders: readonly string[],
+  ): { previous: PersistedConfig; knownNext: PersistedConfig } {
+    const persisted = loadPersistedConfig(this.paseoHome, this.logger);
+    const merge = (source: PersistedConfig) =>
+      mergeMutablePatchIntoPersistedConfig({
+        persisted: source,
+        patch,
+        removeProviders,
+        persistRelayEnabled: this.relayEnabledMutable,
+      });
+    const nextPersisted = merge(persisted);
+    const knownNext = merge(this.lastKnownPersisted);
+    savePersistedConfig(this.paseoHome, nextPersisted, this.logger);
+    return { previous: persisted, knownNext };
+  }
+}
+
+interface PreparedPatch {
+  patch: Omit<SupportedMutableConfigPatch, "removeProviders">;
+  removedProviders: string[];
+  next: MutableDaemonConfig;
+  configChanged: boolean;
+}
+
+function mergeMutablePatchIntoPersistedConfig(params: {
+  persisted: PersistedConfig;
+  patch: Omit<SupportedMutableConfigPatch, "removeProviders">;
+  removeProviders: readonly string[];
+  persistRelayEnabled: boolean;
+}): PersistedConfig {
+  const { persisted, patch, removeProviders, persistRelayEnabled } = params;
+  const daemon = mergeMutableDaemonPatch(persisted.daemon, patch, persistRelayEnabled);
+  const agents = mergeMutableAgentPatch(persisted.agents, patch, removeProviders);
+  const speechMerged = patch.features
+    ? mergeSpeechSettingsPatch(persisted, patch.features)
+    : persisted;
+  const withSpeech = patch.remoteAccess
+    ? {
+        ...speechMerged,
+        features: {
+          ...speechMerged.features,
+          remoteAccess: { ...persisted.features?.remoteAccess, ...patch.remoteAccess },
+        },
+      }
+    : speechMerged;
+  const withPeer =
+    patch.peerCoordination !== undefined
+      ? {
+          ...withSpeech,
+          features: { ...withSpeech.features, peerCoordination: patch.peerCoordination },
+        }
+      : withSpeech;
+  return {
+    ...withPeer,
+    ...(patch.pluginsEnabled !== undefined ? { pluginsEnabled: patch.pluginsEnabled } : {}),
+    ...(patch.plugins !== undefined ? { plugins: patch.plugins } : {}),
+    ...(daemon ? { daemon } : { daemon: undefined }),
+    ...(agents ? { agents } : { agents: undefined }),
+  } as PersistedConfig;
+}
+
+function mergeMutableAgentPatch(
+  persistedAgents: PersistedConfig["agents"],
+  patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
+  removeProviders: readonly string[],
+): PersistedConfig["agents"] {
+  if (
+    patch.providers === undefined &&
+    patch.metadataGeneration === undefined &&
+    patch.skills === undefined &&
+    !hasRestartRecoveryPatch(patch) &&
+    patch.idleRuntimeCleanup === undefined &&
+    removeProviders.length === 0
+  ) {
+    return persistedAgents;
+  }
+
+  const next = { ...persistedAgents } as Record<string, unknown>;
+  const persistedProviderOverrides = omitProvidersFromOverrides(
+    persistedAgents?.providers as Record<string, ProviderOverride> | undefined,
+    removeProviders,
+  );
+  const providerOverrides = applyMutableProviderConfigToOverrides(
+    persistedProviderOverrides,
+    patch.providers,
+  );
+  if (providerOverrides) next["providers"] = providerOverrides;
+  else delete next["providers"];
+
+  const nextMetadataGeneration = mergeMetadataGenerationPatch(
+    persistedAgents?.metadataGeneration,
+    patch.metadataGeneration,
+    removeProviders,
+  );
+  if (nextMetadataGeneration) next["metadataGeneration"] = nextMetadataGeneration;
+  else delete next["metadataGeneration"];
+
+  if (patch.skills?.selection !== undefined) {
+    next["skills"] = { selection: patch.skills.selection };
+  }
+
+  Object.assign(next, restartRecoveryPatch(patch));
+  if (patch.idleRuntimeCleanup !== undefined) {
+    next["idleRuntimeCleanup"] = patch.idleRuntimeCleanup;
+  }
+
+  return Object.keys(next).length > 0 ? (next as PersistedConfig["agents"]) : undefined;
+}
+
+function mergeMutableDaemonPatch(
+  persistedDaemon: PersistedConfig["daemon"],
+  patch: Omit<SupportedMutableConfigPatch, "removeProviders">,
+  persistRelayEnabled: boolean,
+): PersistedConfig["daemon"] {
+  const next = { ...persistedDaemon } as NonNullable<PersistedConfig["daemon"]>;
+  if (patch.displayName !== undefined) {
+    next.displayName = patch.displayName;
+  }
+  if (persistRelayEnabled && patch.relay?.enabled !== undefined) {
+    next.relay = { ...next.relay, enabled: patch.relay.enabled };
+  }
+  if (patch.relay?.requireProtectedSecurity !== undefined) {
+    next.relay = { ...next.relay, requireProtectedSecurity: patch.relay.requireProtectedSecurity };
+  }
+  if (patch.mcp?.injectIntoAgents !== undefined) {
+    next.mcp = { ...next.mcp, injectIntoAgents: patch.mcp.injectIntoAgents };
+  }
+  if (patch.mcp?.servers !== undefined) {
+    // The patch carries the complete registry, so persist it as is and drop an empty one.
+    next.mcp = { ...next.mcp };
+    if (Object.keys(patch.mcp.servers).length > 0) next.mcp.servers = patch.mcp.servers;
+    else delete next.mcp.servers;
+  }
+  if (patch.usage) next.usage = patch.usage;
+  if (patch.browserTools?.enabled !== undefined) {
+    next.browserTools = { ...next.browserTools, enabled: patch.browserTools.enabled };
+  }
+  if (patch.autoArchiveAfterMerge !== undefined) {
+    next.autoArchiveAfterMerge = patch.autoArchiveAfterMerge;
+  }
+  if (patch.enableTerminalAgentHooks !== undefined) {
+    next.enableTerminalAgentHooks = patch.enableTerminalAgentHooks;
+  }
+  Object.assign(next, pickHostPreferencePatch(patch));
+  if (patch.appendSystemPrompt !== undefined) next.appendSystemPrompt = patch.appendSystemPrompt;
+  if (patch.terminalProfiles !== undefined) next.terminalProfiles = patch.terminalProfiles;
+  if (patch.agentProfiles !== undefined) next.agentProfiles = patch.agentProfiles;
+  if (patch.previewIdle !== undefined) {
+    next.previewIdle = {
+      ...DEFAULT_PREVIEW_IDLE_SETTINGS,
+      ...next.previewIdle,
+      ...patch.previewIdle,
+    };
+  }
+  if (patch.remoteDesktop !== undefined) {
+    // Partial patches merge onto persisted state; parsing restores defaults
+    // so the persisted section always stays a complete RemoteDesktopConfig.
+    next.remoteDesktop = RemoteDesktopConfigSchema.parse({
+      ...next.remoteDesktop,
+      ...patch.remoteDesktop,
+    });
+  }
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+function mergeMetadataGenerationPatch(
+  persisted: NonNullable<PersistedConfig["agents"]>["metadataGeneration"],
+  patch: SupportedMutableConfigPatch["metadataGeneration"],
+  removeProviders: readonly string[],
+): NonNullable<PersistedConfig["agents"]>["metadataGeneration"] {
+  if (patch === undefined && removeProviders.length === 0) {
+    return persisted;
+  }
+
+  const next: NonNullable<NonNullable<PersistedConfig["agents"]>["metadataGeneration"]> = {
+    ...persisted,
+  };
+  if (patch?.providers !== undefined) {
+    next.providers = patch.providers;
+  } else if (removeProviders.length > 0 && persisted?.providers) {
+    const removed = new Set(removeProviders);
+    next.providers = persisted.providers.filter((entry) => !removed.has(entry.provider));
+  }
+
+  if (patch?.instructions !== undefined) {
+    const trimmed = patch.instructions.trim();
+    if (trimmed.length > 0) {
+      next.instructions = trimmed;
+    } else {
+      delete next.instructions;
+    }
+  }
+
+  return Object.keys(next).length > 0 ? next : undefined;
+}
+
+function hasRestartRecoveryPatch(patch: SupportedMutableConfigPatch) {
+  return patch.resumeOnStartup !== undefined || patch.resumePrompt !== undefined;
+}
+
+/** Cheap identity for the config file; `null` disables caching so a failed stat stays fresh. */
+function persistedFileSignature(paseoHome: string): string | null {
+  try {
+    const stat = statSync(getConfigPath(paseoHome));
+    return `${stat.mtimeMs}:${stat.ctimeMs}:${stat.size}`;
+  } catch {
+    return null;
+  }
+}
+function restartRecoveryPatch(patch: SupportedMutableConfigPatch) {
+  return {
+    ...(patch.resumeOnStartup !== undefined ? { resumeOnStartup: patch.resumeOnStartup } : {}),
+    ...(patch.resumePrompt !== undefined ? { resumePrompt: patch.resumePrompt } : {}),
+  };
+}

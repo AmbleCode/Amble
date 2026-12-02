@@ -1,0 +1,224 @@
+[
+  {
+    "file": "2f85a5d56d1c5596930768d28bd0db445abff3c75325a1bad291f4dec60aa3df.js.fixture",
+    "sha256": "2f85a5d56d1c5596930768d28bd0db445abff3c75325a1bad291f4dec60aa3df",
+    "display": "node_modules/@react-native/babel-plugin-codegen/index.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "6dc1f8a5ae494c7d8cb8ae7afac14ef8fac96cf502be9d9ffd547801529df5f7.js.fixture",
+    "sha256": "6dc1f8a5ae494c7d8cb8ae7afac14ef8fac96cf502be9d9ffd547801529df5f7",
+    "display": "node_modules/@react-native/babel-preset/src/index.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "8a2da29df219e96b3861b555304427d2f3184fc3bb7333fe2d3bda9e7e8f2b4a.js.fixture",
+    "sha256": "8a2da29df219e96b3861b555304427d2f3184fc3bb7333fe2d3bda9e7e8f2b4a",
+    "display": "node_modules/@react-native/babel-preset/src/passthrough-syntax-plugins.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "29c907a07101e412c647a0a0ff98f74710cec1dd6e3d9f4abf46c13155182c50.js.fixture",
+    "sha256": "29c907a07101e412c647a0a0ff98f74710cec1dd6e3d9f4abf46c13155182c50",
+    "display": "node_modules/@react-native/babel-preset/src/plugin-warn-on-deep-imports.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "c2ac66b401a48467ecace6c124d6c470346e54548480063528db1fb27036fe26.js.fixture",
+    "sha256": "c2ac66b401a48467ecace6c124d6c470346e54548480063528db1fb27036fe26",
+    "display": "node_modules/@react-native/babel-preset/src/configs/hmr.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "6877ce360c70dfaa600d0ac09c1d5e638f86e6688e6bac7d093cf4c054cae877.js.fixture",
+    "sha256": "6877ce360c70dfaa600d0ac09c1d5e638f86e6688e6bac7d093cf4c054cae877",
+    "display": "node_modules/@react-native/babel-preset/src/configs/lazy-imports.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "345a9a7726249bc71e1454f25230a5155762fcb33ffacb585377f4620b6d7aa8.js.fixture",
+    "sha256": "345a9a7726249bc71e1454f25230a5155762fcb33ffacb585377f4620b6d7aa8",
+    "display": "node_modules/@react-native/babel-preset/src/configs/main.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "ba6c7864126078d2b080b70e9504af97ffa2b66e502b63c93de45ba618ef3324.js.fixture",
+    "sha256": "ba6c7864126078d2b080b70e9504af97ffa2b66e502b63c93de45ba618ef3324",
+    "display": "node_modules/@react-native/js-polyfills/console.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "2eef8bd869a6c11f2945ed9398aaeaaba6c9373b15e80a05ea43301a47d3847a.js.fixture",
+    "sha256": "2eef8bd869a6c11f2945ed9398aaeaaba6c9373b15e80a05ea43301a47d3847a",
+    "display": "node_modules/@react-native/normalize-colors/index.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "931b6accea2836f6406e3dccabc9f920737f0c5efc4a8043165dd5b82262eee4.js.fixture",
+    "sha256": "931b6accea2836f6406e3dccabc9f920737f0c5efc4a8043165dd5b82262eee4",
+    "display": "node_modules/global-agent/src/Logger.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "980006965abf67b8b663db2b46124ea016321c782ee12dcedc3914f9502125fc.js.fixture",
+    "sha256": "980006965abf67b8b663db2b46124ea016321c782ee12dcedc3914f9502125fc",
+    "display": "node_modules/global-agent/src/errors.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "f2a3b62d673a0134f7837bab40c713930839c8ef2529ca733d8a8702f9759e63.js.fixture",
+    "sha256": "f2a3b62d673a0134f7837bab40c713930839c8ef2529ca733d8a8702f9759e63",
+    "display": "node_modules/global-agent/src/index.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "0bdaaf99bfb4aba718c3d52ea2ecce4adcfc3b4579ed05db99c23a565fad9b25.js.fixture",
+    "sha256": "0bdaaf99bfb4aba718c3d52ea2ecce4adcfc3b4579ed05db99c23a565fad9b25",
+    "display": "node_modules/global-agent/src/types.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "462867e00c9789e6baaf14444bebf892630687598f4bf1df871300eafca3006d.js.fixture",
+    "sha256": "462867e00c9789e6baaf14444bebf892630687598f4bf1df871300eafca3006d",
+    "display": "node_modules/global-agent/src/utilities/bindHttpMethod.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "61dd35a33f2a78b44180fa3b85e6fe101a22d7ed39795e602b7ece12592d72fd.js.fixture",
+    "sha256": "61dd35a33f2a78b44180fa3b85e6fe101a22d7ed39795e602b7ece12592d72fd",
+    "display": "node_modules/global-agent/src/utilities/index.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "3c9af9d81a3c55938d2c190cc369a2b9b4b8ed96f7a0fe399885b9f9ba327945.js.fixture",
+    "sha256": "3c9af9d81a3c55938d2c190cc369a2b9b4b8ed96f7a0fe399885b9f9ba327945",
+    "display": "node_modules/global-agent/src/utilities/isUrlMatchingNoProxy.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "56435cb79665bb8d64f4690e26577cbeb0db584cde367fad6832d42c1ccf1ce0.js.fixture",
+    "sha256": "56435cb79665bb8d64f4690e26577cbeb0db584cde367fad6832d42c1ccf1ce0",
+    "display": "node_modules/global-agent/src/utilities/parseProxyUrl.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "6fa070c7c3b3a8940d2aeeccde4e9fdedff2ae934ef7c0b359b083464694ba2b.js.fixture",
+    "sha256": "6fa070c7c3b3a8940d2aeeccde4e9fdedff2ae934ef7c0b359b083464694ba2b",
+    "display": "node_modules/global-agent/src/routines/bootstrap.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "1220a0cc9abf3d4e83f129afd1357c428c4fa2b8d9f3214567b8a0a841e27dc1.js.fixture",
+    "sha256": "1220a0cc9abf3d4e83f129afd1357c428c4fa2b8d9f3214567b8a0a841e27dc1",
+    "display": "node_modules/global-agent/src/routines/index.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "d073ba8dd579b8f5949088c1001f95bc07288064ce16db05defc9aa9efab878a.js.fixture",
+    "sha256": "d073ba8dd579b8f5949088c1001f95bc07288064ce16db05defc9aa9efab878a",
+    "display": "node_modules/global-agent/src/factories/createGlobalProxyAgent.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "c79d2b4c0e1bacc080535a0a100b2ec8a9d35c69c7e32576b40b97822348fff8.js.fixture",
+    "sha256": "c79d2b4c0e1bacc080535a0a100b2ec8a9d35c69c7e32576b40b97822348fff8",
+    "display": "node_modules/global-agent/src/factories/createProxyController.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "ce2c3c8ee8757d6798a951199b15fbc6647245aa429435028330433c0bc1a846.js.fixture",
+    "sha256": "ce2c3c8ee8757d6798a951199b15fbc6647245aa429435028330433c0bc1a846",
+    "display": "node_modules/global-agent/src/factories/index.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "c6db64594b3382f6a0cc556a1272f74414aa84b5bb3001fa023e8240dd6f0c43.js.fixture",
+    "sha256": "c6db64594b3382f6a0cc556a1272f74414aa84b5bb3001fa023e8240dd6f0c43",
+    "display": "node_modules/global-agent/src/classes/Agent.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "41018d51d59cb7e03ec743408bbba45b5b380d4ad1cb3c18039549fdd3fb58ff.js.fixture",
+    "sha256": "41018d51d59cb7e03ec743408bbba45b5b380d4ad1cb3c18039549fdd3fb58ff",
+    "display": "node_modules/global-agent/src/classes/HttpProxyAgent.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "e0c7f0890f74745018dac1094f59e54beb1cd129ddf9acbebf54a2f848d37a52.js.fixture",
+    "sha256": "e0c7f0890f74745018dac1094f59e54beb1cd129ddf9acbebf54a2f848d37a52",
+    "display": "node_modules/global-agent/src/classes/HttpsProxyAgent.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "59e25c33a11d69fc71bade9e8c1f460e639d225298c5fe5c32e827cdf8809bb2.js.fixture",
+    "sha256": "59e25c33a11d69fc71bade9e8c1f460e639d225298c5fe5c32e827cdf8809bb2",
+    "display": "node_modules/global-agent/src/classes/index.js",
+    "expectedLanguage": "flow"
+  },
+  {
+    "file": "8067b8482562dfe4b86e3ed4b78fb2d605cee3eba2a5f5bd4537a55fc6a532d0.js.fixture",
+    "sha256": "8067b8482562dfe4b86e3ed4b78fb2d605cee3eba2a5f5bd4537a55fc6a532d0",
+    "display": "node_modules/react-native/jest-preset.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "c5bf8368396e7ff9c06efb7d4b2ccd5cb9bacf3b38dcb05dae8f784d11197692.js.fixture",
+    "sha256": "c5bf8368396e7ff9c06efb7d4b2ccd5cb9bacf3b38dcb05dae8f784d11197692",
+    "display": "node_modules/react-native/jest/assetFileTransformer.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "899e03db3fd8af3df894f0ff0b412adf5df90fa14228ccbae5dcb0c7ccf4998a.js.fixture",
+    "sha256": "899e03db3fd8af3df894f0ff0b412adf5df90fa14228ccbae5dcb0c7ccf4998a",
+    "display": "node_modules/react-native/jest/react-native-env.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "eb0cf980d4f6f84511843a3bde4e72c8d950a6d7b62aef24377d09faa762d32f.js.fixture",
+    "sha256": "eb0cf980d4f6f84511843a3bde4e72c8d950a6d7b62aef24377d09faa762d32f",
+    "display": "node_modules/react-native/jest/resolver.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "c809eaf5583b1bf13f864181added35687de420cee54997d4cfdea3cf6544af2.js.fixture",
+    "sha256": "c809eaf5583b1bf13f864181added35687de420cee54997d4cfdea3cf6544af2",
+    "display": "node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-dev.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "f57a88480a6ad3198944c426201837378c45b0fc58c045ffc302409cea2f9f44.js.fixture",
+    "sha256": "f57a88480a6ad3198944c426201837378c45b0fc58c045ffc302409cea2f9f44",
+    "display": "node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-prod.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "f9a55f9ea855435bdf006af7e24261401cdffc03d6cdf92398d9b4b044491958.js.fixture",
+    "sha256": "f9a55f9ea855435bdf006af7e24261401cdffc03d6cdf92398d9b4b044491958",
+    "display": "node_modules/react-native/Libraries/Renderer/implementations/ReactFabric-profiling.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "60e725c6c2299ed3efcf3c75790d028dc0dcc339ee77061d339804de41f9aae7.js.fixture",
+    "sha256": "60e725c6c2299ed3efcf3c75790d028dc0dcc339ee77061d339804de41f9aae7",
+    "display": "node_modules/react-native/Libraries/Renderer/implementations/ReactNativeRenderer-dev.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "f9041ef6e93dd91c76595bfa058788767f93d60cf32247b4f8602e03f8a91939.js.fixture",
+    "sha256": "f9041ef6e93dd91c76595bfa058788767f93d60cf32247b4f8602e03f8a91939",
+    "display": "node_modules/react-native/Libraries/Renderer/implementations/ReactNativeRenderer-prod.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "ecae34b1dd1b4854b7eea29b777babec647c91c1bc36aa8483de6035d17c8429.js.fixture",
+    "sha256": "ecae34b1dd1b4854b7eea29b777babec647c91c1bc36aa8483de6035d17c8429",
+    "display": "node_modules/react-native/Libraries/Renderer/implementations/ReactNativeRenderer-profiling.js",
+    "expectedLanguage": "standard"
+  },
+  {
+    "file": "66c4aa9577f1ee83edc02a39ceff1176f72a54a2ae07600fed4c0479190c5ede.js.fixture",
+    "sha256": "66c4aa9577f1ee83edc02a39ceff1176f72a54a2ae07600fed4c0479190c5ede",
+    "display": "node_modules/@react-native/js-polyfills/console.js",
+    "expectedLanguage": "standard"
+  }
+]

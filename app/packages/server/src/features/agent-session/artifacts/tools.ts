@@ -1,0 +1,139 @@
+import { randomUUID } from "node:crypto";
+import { open, realpath } from "node:fs/promises";
+import { isAbsolute, relative, resolve, sep } from "node:path";
+import { z } from "zod";
+import { ARTIFACT_MAX_CONTENT_BYTES } from "@getpaseo/protocol/artifacts";
+import { ensureValidJson } from "../../../server/json-utils.js";
+import type {
+  PaseoToolConfig,
+  PaseoToolExecutionContext,
+  PaseoToolResult,
+} from "../../../server/agent/tools/types.js";
+import { PaseoToolInputError } from "../../../server/agent/tools/types.js";
+import type { AgentWorkflowAccess } from "../agent-workflow-discovery/index.js";
+import type { ArtifactsAuthority, ArtifactsService } from "./service.js";
+
+export const PUBLISH_ARTIFACT_TOOL = "publish_artifact";
+
+/** Host-supplied port. Absent on older hosts, in which case the tool is not offered. */
+export interface ArtifactsToolPort {
+  service: ArtifactsService;
+  /** The calling agent's original-actor binding, or null when it no longer holds one. */
+  resolveAccess(callerAgentId: string): Promise<AgentWorkflowAccess | null>;
+}
+
+export interface RegisterArtifactsToolsOptions {
+  registerTool: (
+    name: string,
+    config: PaseoToolConfig,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool inputs are validated by the catalog before execution.
+    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+  ) => void;
+  port: ArtifactsToolPort | undefined;
+  callerAgentId: string | undefined;
+}
+
+const INPUT = {
+  path: z.string().trim().min(1).describe("Path of the document you wrote, inside your workspace."),
+  title: z.string().trim().min(1).max(200).describe("Title shown in the artifacts gallery."),
+  kind: z.enum(["markdown", "html", "diagram"]).describe("How the document is rendered."),
+};
+
+function fail(message: string): never {
+  throw new PaseoToolInputError(`ARTIFACTS_INVALID: ${message}`);
+}
+
+function isInside(root: string, target: string): boolean {
+  const rel = relative(root, target);
+  return rel === "" || (!rel.startsWith("..") && !isAbsolute(rel) && !rel.startsWith(`..${sep}`));
+}
+
+/** Resolves symlinks on both sides, then re-checks containment, so a link cannot escape cwd. */
+async function readContained(cwd: string, requested: string): Promise<string> {
+  let root: string;
+  let real: string;
+  try {
+    root = await realpath(cwd);
+    real = await realpath(resolve(cwd, requested));
+  } catch {
+    return fail("The file could not be found inside your workspace.");
+  }
+  if (!isInside(root, real)) return fail("The file must be inside your workspace.");
+  const handle = await open(real, "r").catch(() => fail("The file could not be read."));
+  try {
+    const stat = await handle.stat();
+    if (!stat.isFile()) return fail("The path is not a file.");
+    if (stat.size > ARTIFACT_MAX_CONTENT_BYTES) return fail("The file is larger than 2 MiB.");
+    const buffer = Buffer.alloc(Math.min(stat.size, ARTIFACT_MAX_CONTENT_BYTES) + 1);
+    const { bytesRead } = await handle.read(buffer, 0, buffer.length, 0);
+    if (bytesRead > ARTIFACT_MAX_CONTENT_BYTES) return fail("The file is larger than 2 MiB.");
+    try {
+      return new TextDecoder("utf-8", { fatal: true }).decode(buffer.subarray(0, bytesRead));
+    } catch {
+      return fail("The file is not valid UTF-8 text.");
+    }
+  } finally {
+    await handle.close();
+  }
+}
+
+export function registerArtifactsTools(options: RegisterArtifactsToolsOptions): void {
+  const { port, callerAgentId } = options;
+  if (!port || !callerAgentId) return;
+  options.registerTool(
+    PUBLISH_ARTIFACT_TOOL,
+    {
+      title: "Publish artifact",
+      description:
+        "Publish a document you wrote (markdown, html or diagram) so it opens in the artifacts gallery. The file must be inside your workspace and at most 2 MiB.",
+      inputSchema: INPUT,
+    },
+    async (
+      input: { path: string; title: string; kind: "markdown" | "html" | "diagram" },
+      context: PaseoToolExecutionContext,
+    ) => {
+      const access = await port.resolveAccess(callerAgentId);
+      if (!access) fail("This session cannot publish artifacts.");
+      const assertCurrent = async () => {
+        if (!(await access.authorize("discover"))) throw new Error("ARTIFACTS_DENIED");
+      };
+      const authority: ArtifactsAuthority = {
+        assertDeveloper: assertCurrent,
+        assertCurrent,
+        ...(context.signal ? { signal: context.signal } : {}),
+      };
+      const content = await readContained(access.cwd, input.path);
+      const result = await port.service.handle(
+        {
+          requestId: randomUUID(),
+          action: { op: "publish", kind: input.kind, title: input.title, content },
+        },
+        authority,
+      );
+      if (result.kind !== "published") {
+        return {
+          content: [
+            {
+              type: "text",
+              text: result.kind === "error" ? result.message : "Publishing failed.",
+            },
+          ],
+          structuredContent: ensureValidJson({
+            code: result.kind === "error" ? result.code : "ARTIFACTS_UNAVAILABLE",
+          }),
+          isError: true,
+        };
+      }
+      const summary = {
+        id: result.artifact.id,
+        title: result.artifact.title,
+        kind: result.artifact.kind,
+        version: result.version.version,
+      };
+      return {
+        content: [{ type: "text", text: JSON.stringify(summary) }],
+        structuredContent: ensureValidJson(summary),
+      };
+    },
+  );
+}

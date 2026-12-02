@@ -1,0 +1,24 @@
+diff --git a/node_modules/query-string/index.js b/node_modules/query-string/index.js
+--- a/node_modules/query-string/index.js
++++ b/node_modules/query-string/index.js
+@@ -1,6 +1,9 @@
+ 'use strict';
+ const strictUriEncode = require('strict-uri-encode');
+-const decodeComponent = require('decode-uri-component');
++// Lyre compatibility patch; upstream query-string is MIT, copyright Sindre Sorhus.
++const decodeComponentModule = require('decode-uri-component');
++const decodeComponent = typeof decodeComponentModule === 'function' ?
++	decodeComponentModule : decodeComponentModule.default;
+ const splitOnFirst = require('split-on-first');
+ const filterObject = require('filter-obj');
+ 
+@@ -231,7 +234,8 @@
+ function decode(value, options) {
+ 	if (options.decode) {
+-		return decodeComponent(value);
++		// Preserve 0.2.x plus normalization, including parseUrl fragments, with 0.5.x.
++		return decodeComponent(value.replace(/\+/g, ' '));
+ 	}
+ 
+ 	return value;
+ }

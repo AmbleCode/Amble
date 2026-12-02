@@ -1,0 +1,98 @@
+/** @vitest-environment jsdom */
+import React from "react";
+import { act, render, cleanup } from "@testing-library/react";
+import { afterEach, expect, test, vi } from "vitest";
+import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { useRewindAgentMutation } from "./use-rewind-agent-mutation";
+
+afterEach(cleanup);
+const fixture = vi.hoisted(() => ({ complete: vi.fn(), fetch: vi.fn(), error: vi.fn() }));
+vi.mock("@/contexts/toast-context", () => ({ useToast: () => ({ error: fixture.error }) }));
+vi.mock("./composer-restore", () => ({
+  useRewindComposerRestore: () => ({ completeRewind: fixture.complete }),
+}));
+vi.mock("@/stores/session-store", () => ({
+  useSessionStore: { getState: () => ({ sessions: {} }) },
+}));
+vi.mock("@/runtime/host-runtime", () => ({
+  getHostRuntimeStore: () => ({ fetchAgentTimeline: fixture.fetch }),
+}));
+vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("@tanstack/react-query", async () => {
+  const hooks = await import("react");
+  return {
+    useQueryClient: () => ({ isMutating: () => 0 }),
+    useIsMutating: () => 0,
+    useMutation: (options: {
+      mutationFn: (input: unknown) => Promise<void>;
+      onSuccess: (data: unknown, input: unknown) => void;
+      onError: (error: unknown) => void;
+    }) => {
+      const latest = hooks.useRef(options);
+      latest.current = options;
+      return {
+        isPending: false,
+        mutateAsync: async (input: unknown) => {
+          try {
+            const result = await options.mutationFn(input);
+            latest.current.onSuccess(result, input);
+          } catch (error) {
+            latest.current.onError(error);
+            throw error;
+          }
+        },
+      };
+    },
+  };
+});
+
+test("late restore cannot replace a newly selected conversation's draft", async () => {
+  fixture.complete.mockClear();
+  fixture.fetch.mockClear();
+  let finish!: () => void;
+  const client = {
+    rewindAgent: vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          finish = resolve;
+        }),
+    ),
+  } as unknown as DaemonClient;
+  let mutation!: ReturnType<typeof useRewindAgentMutation>;
+  function Probe({ agentId }: { agentId: string }) {
+    mutation = useRewindAgentMutation({ serverId: "host", agentId, messageId: "message", client });
+    return null;
+  }
+  const screen = render(<Probe agentId="first" />);
+  let operation!: Promise<void>;
+  act(() => {
+    operation = mutation.rewindAgent({ mode: "conversation", rewoundText: "OLD MESSAGE" });
+  });
+  screen.rerender(<Probe agentId="second" />);
+  await act(async () => {
+    finish();
+    await operation;
+  });
+  expect(fixture.complete).not.toHaveBeenCalled();
+  expect(fixture.fetch).toHaveBeenCalledWith("host", "first", expect.anything());
+});
+test("same-target restore retains existing composer owner and forwards reviewed file token", async () => {
+  fixture.complete.mockClear();
+  const client = { rewindAgent: vi.fn(async () => undefined) } as unknown as DaemonClient;
+  let mutation!: ReturnType<typeof useRewindAgentMutation>;
+  function Probe() {
+    mutation = useRewindAgentMutation({
+      serverId: "host",
+      agentId: "agent",
+      messageId: "message",
+      client,
+    });
+    return null;
+  }
+  render(<Probe />);
+  await act(async () =>
+    mutation.rewindAgent({ mode: "both", rewoundText: "MESSAGE", reviewToken: "token" }),
+  );
+  expect(client.rewindAgent).toHaveBeenCalledWith("agent", "message", "both", "token");
+  expect(fixture.complete).toHaveBeenCalledExactlyOnceWith("MESSAGE");
+});

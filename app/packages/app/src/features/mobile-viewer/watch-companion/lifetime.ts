@@ -1,0 +1,124 @@
+import type { WatchBridge } from "./bridge";
+import type { WatchSnapshot } from "./contract";
+import { createWatchController, type WatchPorts } from "./controller";
+
+export function mountWatchCompanion(
+  bridge: WatchBridge,
+  ports: WatchPorts & {
+    /** `immediate` skips the throttle: the app may be about to lose its time to run. */
+    subscribe(listener: (authorityChanged?: boolean, immediate?: boolean) => void): () => void;
+    /** Runs before each snapshot build, so the phone's ring control sees current targets. */
+    onPublish?: () => void;
+    /** Access was refused: remove what the watch already holds. */
+    blocked?(): boolean;
+    /** Whether a background read has a current agent list to replace the watch's with. */
+    publishable?(): boolean;
+  },
+) {
+  const controller = createWatchController({
+    ...ports,
+    queueChanged: (pending) => {
+      void bridge.holdForPending?.(pending).catch(() => {});
+    },
+  });
+  let active = true;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let lastData = "";
+  let lastRoster = "";
+  let wiped = false;
+  let inFront = true;
+  const inBackground = () => ports.phoneActive?.() === false;
+  const transfer = (snapshot: WatchSnapshot) => {
+    void bridge.publish(snapshot).catch(() => {
+      lastData = "";
+      wiped = false;
+    });
+  };
+  const wipe = () => {
+    if (wiped) return;
+    wiped = true;
+    lastData = "";
+    lastRoster = "";
+    transfer(controller.wipe());
+  };
+  const send = () => {
+    ports.onPublish?.();
+    controller.flush();
+    const snapshot = controller.snapshot();
+    const data = JSON.stringify([
+      snapshot.accent,
+      snapshot.capabilities,
+      snapshot.phoneActive,
+      snapshot.agents,
+    ]);
+    // Source updates can arrive for every token. Do not transfer every token to a watch.
+    if (data === lastData) return;
+    wiped = false;
+    lastData = data;
+    lastRoster = JSON.stringify(snapshot.agents.map((agent) => agent.id));
+    transfer(snapshot);
+  };
+  const publish = () => {
+    if (!active) return;
+    if (ports.blocked?.()) {
+      wipe();
+      return;
+    }
+    if (!ports.admit || !inBackground()) {
+      send();
+      return;
+    }
+    void ports
+      .admit()
+      .then((allowed) => {
+        if (!active) return undefined;
+        if (ports.blocked?.()) wipe();
+        else if (allowed && (!inBackground() || ports.publishable?.() !== false)) send();
+        return undefined;
+      })
+      .catch(() => {});
+  };
+  const later = () => {
+    if (!timer)
+      timer = setTimeout(() => {
+        timer = undefined;
+        publish();
+      }, 1500);
+  };
+  const changed = (authorityChanged = true, immediate = false) => {
+    if (!active) return;
+    const front = !inBackground();
+    if (inFront && !front) controller.retire();
+    inFront = front;
+    if (immediate) {
+      if (timer) clearTimeout(timer);
+      timer = undefined;
+      publish();
+      return;
+    }
+    if (!authorityChanged || !front) {
+      later();
+      return;
+    }
+    // Refresh bindings synchronously: revoked/removed targets cannot survive the throttle.
+    const snapshot = controller.snapshot();
+    if (JSON.stringify(snapshot.agents.map((agent) => agent.id)) !== lastRoster) {
+      lastData = "";
+      publish();
+      return;
+    }
+    later();
+  };
+  const unsubscribe = ports.subscribe(changed);
+  void bridge
+    .start(controller.handle)
+    .then(publish)
+    .catch(() => {});
+  return () => {
+    active = false;
+    unsubscribe();
+    if (timer) clearTimeout(timer);
+    controller.dispose();
+    bridge.stop();
+  };
+}

@@ -1,0 +1,6 @@
+<!-- Modified by Amble. Converted from the component GreptileIcon in apps/sim/components/icons.tsx of Sim (Apache-2.0, Copyright 2026 Sim Studio) at e6ad87b39a: attribute names rewritten, generated ids fixed, root width and height removed. -->
+<svg viewBox="0 0 367 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M240.27 49.82L166.8 115.96L115.97 159.44L181.34 220.59L249.78 162.05L196.78 112.47L253.07 61.79L362.61 164.25L178.74 321.49L3.15 157.24L187.01 0L240.27 49.82Z" fill="#5DE195"/>
+<rect width="236.453" height="83.4566" transform="matrix(0.75 -0.66 0 1 188.02 336.54)" fill="#5DE195"/>
+<rect width="236.453" height="83.4566" transform="matrix(0.73 0.68 0 1 0 174.96)" fill="#5DE195"/>
+</svg>

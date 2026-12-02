@@ -1,0 +1,148 @@
+import { createExpoPreviewDriver } from "./expo-driver.js";
+import path from "node:path";
+import { createSystemAndroidPreviewDriver } from "./android-driver.js";
+import { createSystemIosPreviewDriver } from "./ios-driver.js";
+import { createXCTestBuildFactory } from "./xctest-build.js";
+import { createXCTestInputBridgeFactory } from "./xctest-helper.js";
+import type { NativeWorkspaceDriver } from "./workspace-host.js";
+import { createFlutterPreviewDriver } from "./flutter-driver.js";
+import type { FlutterPreviewDriverOptions } from "./flutter-driver.js";
+import type { FlutterBuildStorage } from "./flutter-device.js";
+import { runNativeCommand } from "./command.js";
+import { spawnOwnedPipedProcess } from "../../../utils/project-process.js";
+import { createExpoProjectPreparation, inspectExpoProject } from "./expo-project.js";
+import { watchPreviewEnabled, wearPreviewEnabled } from "./experimental-flags.js";
+
+/** Platform adapters share the existing workspace resource owner and paired transport. */
+export function createSystemNativePreviewDriver(options: {
+  managedRoot: string;
+  environment: NodeJS.ProcessEnv;
+  commandLineToolsRoot?: () => Promise<string | undefined>;
+  managedAndroidSdkRoot?: () => Promise<string | undefined>;
+  managedJavaHome?: () => Promise<string | undefined>;
+  flutterSdkRoot?: FlutterPreviewDriverOptions["flutterSdkRoot"];
+  assertFlutterBuildStorage?: FlutterPreviewDriverOptions["assertFlutterBuildStorage"];
+  prepareFlutterBuildStorage?: FlutterPreviewDriverOptions["prepareFlutterBuildStorage"];
+  inspectFlutterBuildStorage?: FlutterPreviewDriverOptions["inspectFlutterBuildStorage"];
+}): NativeWorkspaceDriver {
+  const build = createXCTestBuildFactory({
+    ...options,
+    managedRoot: path.join(options.managedRoot, "xctest-builds-v1"),
+  });
+  const android = createSystemAndroidPreviewDriver({
+    ...options,
+    wearEnabled: wearPreviewEnabled(options.environment),
+    managedRoot: path.join(options.managedRoot, "android-v1"),
+  });
+  const inputBridge = createXCTestInputBridgeFactory({
+    environment: options.environment,
+    ipcRoot: path.join(options.managedRoot, "xctest-sessions-v1"),
+    prepare: build.prepare,
+  });
+  const ios = createSystemIosPreviewDriver({
+    ...options,
+    watchEnabled: watchPreviewEnabled(options.environment),
+    managedRoot: path.join(options.managedRoot, "ios-v1"),
+    inputBridge,
+  });
+  const driver = createExpoPreviewDriver({
+    native: composeNativePreviewDrivers(android, ios),
+    environment: options.environment,
+  });
+  const preparation = createExpoProjectPreparation(options);
+  const composed: NativeWorkspaceDriver = {
+    ...driver,
+    prepareProject: preparation.prepare,
+    async inspect(input) {
+      const result = await driver.inspect(input);
+      const projectSetup = await inspectExpoProject(input);
+      return { ...result, ...(projectSetup ? { projectSetup } : {}) };
+    },
+  };
+  return createFlutterPreviewDriver({
+    ...options,
+    managedRoot: path.join(options.managedRoot, "flutter-v1"),
+    native: composed,
+    inputBridge,
+    createFlutterInputBridge: (storage) => createStoredFlutterInputBridge(storage),
+  });
+}
+
+function createStoredFlutterInputBridge(storage: FlutterBuildStorage) {
+  const spawn: typeof spawnOwnedPipedProcess = (command, args, options) => {
+    const environment = { ...options.env, ...storage.environment };
+    if (!storage.launcher)
+      return spawnOwnedPipedProcess(command, args, { ...options, env: environment });
+    return spawnOwnedPipedProcess(
+      storage.launcher.executable,
+      [...storage.launcher.args, command, ...args],
+      { ...options, env: environment },
+    );
+  };
+  const run: typeof runNativeCommand = (command, args, options) => {
+    const environment = { ...options.env, ...storage.environment };
+    if (!storage.launcher) return runNativeCommand(command, args, { ...options, env: environment });
+    return runNativeCommand(
+      storage.launcher.executable,
+      [...storage.launcher.args, command, ...args],
+      { ...options, env: environment },
+    );
+  };
+  const build = createXCTestBuildFactory({
+    managedRoot: path.join(storage.managedRoot, "xctest-builds-v1"),
+    environment: storage.environment,
+    run,
+  });
+  return createXCTestInputBridgeFactory({
+    environment: storage.environment,
+    ipcRoot: path.join(storage.managedRoot, "xctest-sessions-v1"),
+    prepare: build.prepare,
+    run,
+    spawn,
+  });
+}
+
+export function composeNativePreviewDrivers(
+  android: NativeWorkspaceDriver,
+  ios: NativeWorkspaceDriver,
+): NativeWorkspaceDriver {
+  return {
+    supportsWatchos: ios.supportsWatchos === true,
+    supportsWearos: android.supportsWearos === true,
+    supportsRuntimeConsole:
+      android.supportsRuntimeConsole === true || ios.supportsRuntimeConsole === true,
+    supportsBuildTimeline:
+      android.supportsBuildTimeline === true || ios.supportsBuildTimeline === true,
+    inspectBuildTarget(input) {
+      if (input.targetId.startsWith("android_") || input.targetId.startsWith("wearos_"))
+        return android.inspectBuildTarget?.(input) ?? Promise.resolve(null);
+      return ios.inspectBuildTarget?.(input) ?? Promise.resolve(null);
+    },
+    async inspect(input) {
+      const results = await Promise.all([android.inspect(input), ios.inspect(input)]);
+      if (input.signal.aborted || !input.authorize()) throw new Error("NATIVE_TARGET_DENIED");
+      const targets = results.flatMap((result) => result.targets);
+      const requirements = results.flatMap((result, index) =>
+        result.requirements.map((item) => ({
+          ...item,
+          platform: item.platform ?? (index === 0 ? ("android" as const) : ("ios" as const)),
+        })),
+      );
+      if (targets.length > 32 || requirements.length > 32)
+        throw new Error("NATIVE_PREVIEW_UNAVAILABLE");
+      return {
+        targets,
+        requirements,
+        setupRequired: results.some((result) => result.setupRequired),
+      };
+    },
+    launch(input) {
+      if (input.signal.aborted || !input.authorize())
+        return Promise.reject(new Error("NATIVE_TARGET_DENIED"));
+      if (input.expo?.androidApp || /^(?:android|wearos)_[a-f0-9]{24}$/u.test(input.targetId))
+        return android.launch(input);
+      if (/^(?:ios|watchos)_[a-f0-9]{24}$/u.test(input.targetId)) return ios.launch(input);
+      return Promise.reject(new Error("NATIVE_TARGET_DENIED"));
+    },
+  };
+}

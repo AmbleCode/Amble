@@ -1,0 +1,38 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import path from "node:path";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  resolve: {
+    alias: [
+      { find: "@server", replacement: path.resolve(__dirname, "./src") },
+      // COMPAT(amblePluginSdkName): first-party add-on sources still import the previous SDK names.
+      { find: /^@(?:lyre|amble)\/plugin(?=\/|$)/, replacement: "@getpaseo/plugin" },
+    ],
+  },
+  test: {
+    // Fake-timer suites freeze p-throttle's clock, so a real per-second cap deadlocks them.
+    env: {
+      PASEO_GIT_MAX_PROCESSES_PER_SECOND: "10000",
+    },
+    testTimeout: 30000,
+    hookTimeout: 60000,
+    globals: true,
+    environment: "node",
+    setupFiles: [path.resolve(__dirname, "./src/test-utils/vitest-setup.ts")],
+    pool: "forks",
+    fileParallelism: false,
+    // On 4-CPU CI runners, Vitest's default (availableParallelism - 1 = 3) leaves
+    // 25% of the runner idle during parallel unit suites. CLI --maxWorkers still overrides this.
+    maxWorkers: process.env.CI ? "100%" : undefined,
+    exclude: [
+      "**/node_modules/**",
+      "**/dist/**",
+      "**/.claude/**",
+      "**/.dev/**",
+      "scripts/builtin-plugin-dependencies.test.mjs",
+      "scripts/copy-native-assets.test.mjs",
+      "src/utils/project-process.native.test.mts",
+    ],
+  },
+});

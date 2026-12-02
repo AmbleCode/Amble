@@ -1,0 +1,343 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { PressHighlight as Pressable } from "@/components/ui/press-highlight";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+  type ComponentType,
+  type ReactNode,
+  type Ref,
+} from "react";
+import { Platform, Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { HEADER_INNER_HEIGHT, HEADER_INNER_HEIGHT_MOBILE } from "@/constants/layout";
+import { DensityIcon } from "@/components/ui/density-icon";
+import { Shortcut } from "@/components/ui/shortcut";
+import { density, densityIconBox } from "@/styles/density";
+import type { ShortcutKey } from "@/utils/format-shortcut";
+
+/**
+ * True where the sidebar is drawn as an icon-only rail: compact rows then show only their glyph
+ * and the label, count and shortcut move into the tooltip.
+ */
+export const SidebarRailContext = createContext(false);
+
+type SidebarHeaderRowVariant = "header" | "compact" | "inline";
+
+export type SidebarRowIcon = ComponentType<{ size: number; color: string; strokeWidth?: number }>;
+
+interface SidebarHeaderRowProps {
+  icon: SidebarRowIcon | null;
+  label: string;
+  onPress: () => void;
+  isActive?: boolean;
+  testID?: string;
+  nativeID?: string;
+  accessibilityLabel?: string;
+  /** Explains the action on hover and focus; the accessible name stays the short label. */
+  tooltip?: string;
+  /**
+   * "header" (default): a sidebar-height row with its own bottom separator —
+   * the lone header at the top of a sidebar (settings "Back to workspace").
+   * "compact": a row with no separator, for entries that
+   * sit in a header group whose wrapper owns the single divider.
+   * "inline": a full-width row with no inset, for a row inside a padded container such as the
+   * sidebar footer.
+   */
+  variant?: SidebarHeaderRowVariant;
+  /** Shown in the right slot while the row is hovered, when `trailing` is not set. */
+  shortcutKeys?: ShortcutKey[][] | null;
+  /** Count at the trailing edge, in an accent pill, and in the accessible name. 0 hides it. */
+  badge?: number;
+  /**
+   * A quiet trailing count in the badge's slot but without its fill: "how much is here" (saved
+   * apps), never "needs you now". A row sets one of `badge` and `trailingCount`.
+   */
+  trailingCount?: number;
+  /**
+   * The right slot. A sibling of the row's button, never inside it (web cannot nest buttons). A
+   * press on the slot presses the row; a button inside it presses on its own.
+   */
+  trailing?: ReactNode;
+  rowRef?: Ref<View>;
+}
+
+export function SidebarHeaderRow({
+  icon,
+  label,
+  onPress,
+  isActive = false,
+  testID,
+  nativeID,
+  accessibilityLabel,
+  tooltip,
+  variant = "header",
+  shortcutKeys = null,
+  badge = 0,
+  trailingCount = 0,
+  trailing,
+  rowRef,
+}: SidebarHeaderRowProps) {
+  const rail = useContext(SidebarRailContext) && variant === "compact";
+  const [isHovered, setIsHovered] = useState(false);
+  const handlePointerEnter = useCallback(() => setIsHovered(true), []);
+  const handlePointerLeave = useCallback(() => setIsHovered(false), []);
+  // The button and its trailing slot are siblings, so the row owns the pressed fill for both.
+  const [isPressed, setIsPressed] = useState(false);
+  const handlePressIn = useCallback(() => setIsPressed(true), []);
+  const handlePressOut = useCallback(() => setIsPressed(false), []);
+  const [focused, setFocused] = useState(false);
+  const handleFocus = useCallback(() => {
+    setFocused(Platform.OS !== "web" || Boolean(document.activeElement?.matches(":focus-visible")));
+  }, []);
+  const handleBlur = useCallback(() => setFocused(false), []);
+  const isHighlighted = isHovered || isActive;
+  const iconSize = variant === "header" ? "md" : "sm";
+  const count = badge > 0 ? badge : trailingCount;
+  const nameWithCount = count > 0 ? `${label}. ${count}` : label;
+
+  let right = trailing ?? null;
+  if (right === null && shortcutKeys && isHovered && !rail) {
+    right = <Shortcut chord={shortcutKeys} />;
+  }
+
+  const rowStyle = useMemo(
+    () => [
+      styles.row,
+      variant === "compact" && styles.rowCompact,
+      isHovered && styles.rowHovered,
+      isActive && styles.rowActive,
+      isPressed && styles.rowPressed,
+      rail && styles.rowRail,
+      focused && styles.rowFocused,
+    ],
+    [variant, isHovered, isActive, isPressed, rail, focused],
+  );
+
+  const button = (
+    <Pressable
+      onPress={onPress}
+      onPressIn={handlePressIn}
+      onPressOut={handlePressOut}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      testID={testID}
+      nativeID={nativeID}
+      accessible
+      accessibilityRole="button"
+      accessibilityLabel={accessibilityLabel ?? nameWithCount}
+      accessibilityHint={tooltip}
+      accessibilityState={isActive ? SELECTED_STATE : undefined}
+      aria-selected={isActive}
+      aria-current={isActive ? "page" : undefined}
+      style={rail ? styles.buttonRail : styles.button}
+    >
+      {icon ? (
+        <DensityIcon
+          icon={icon}
+          size={iconSize}
+          strokeWidth={1.75}
+          color={isHighlighted ? "foreground" : "foregroundMuted"}
+        />
+      ) : (
+        <View style={variant === "header" ? styles.iconSpacer : styles.iconSpacerCompact} />
+      )}
+      {rail ? null : (
+        <Text numberOfLines={1} style={[styles.label, isHighlighted && styles.labelHighlighted]}>
+          {label}
+        </Text>
+      )}
+      {badge > 0 ? (
+        <View
+          style={[styles.badge, rail && styles.badgeRail]}
+          testID={testID ? `${testID}-badge` : undefined}
+        >
+          {rail ? null : <Text style={styles.badgeText}>{badge}</Text>}
+        </View>
+      ) : null}
+      {badge === 0 && trailingCount > 0 && !rail ? (
+        <Text style={styles.trailingCount} testID={testID ? `${testID}-count` : undefined}>
+          {trailingCount}
+        </Text>
+      ) : null}
+    </Pressable>
+  );
+
+  const describedButton =
+    rail || tooltip ? (
+      <Tooltip delayDuration={300}>
+        <TooltipTrigger asChild>{button}</TooltipTrigger>
+        <TooltipContent side="right" offset={8} testID={testID ? `${testID}-tooltip` : undefined}>
+          <View>
+            {rail ? <Text style={styles.tooltipText}>{nameWithCount}</Text> : null}
+            {tooltip ? <Text style={styles.tooltipText}>{tooltip}</Text> : null}
+          </View>
+        </TooltipContent>
+      </Tooltip>
+    ) : (
+      button
+    );
+
+  return (
+    <View
+      ref={rowRef}
+      collapsable={false}
+      style={[getContainerStyle(variant), rail && styles.containerRail]}
+    >
+      <View
+        style={rowStyle}
+        onPointerEnter={handlePointerEnter}
+        onPointerLeave={handlePointerLeave}
+      >
+        {describedButton}
+        {right === null || rail ? null : (
+          <Pressable
+            onPress={onPress}
+            onPressIn={handlePressIn}
+            onPressOut={handlePressOut}
+            accessible={false}
+            focusable={false}
+            style={styles.trailing}
+          >
+            {right}
+          </Pressable>
+        )}
+      </View>
+    </View>
+  );
+}
+
+const SELECTED_STATE = { selected: true } as const;
+
+const styles = StyleSheet.create((theme) => ({
+  container: {
+    height: {
+      xs: HEADER_INNER_HEIGHT_MOBILE,
+      md: HEADER_INNER_HEIGHT,
+    },
+    paddingHorizontal: theme.spacing[2],
+    justifyContent: "center",
+    borderBottomWidth: 1,
+    borderBottomColor: theme.colors.border,
+    userSelect: "none",
+  },
+  containerCompact: {
+    paddingHorizontal: theme.spacing[2],
+    justifyContent: "center",
+    userSelect: "none",
+  },
+  containerInline: {
+    width: "100%",
+    justifyContent: "center",
+    userSelect: "none",
+  },
+  containerRail: { alignItems: "center" },
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    // Same row geometry as the settings sidebar items. Shorter than the header
+    // strip so the hover highlight clears the strip's bottom separator.
+    minHeight: density.tightRowHeight,
+    borderRadius: theme.borderRadius.lg,
+  },
+  rowCompact: { borderRadius: theme.borderRadius.lg },
+  // Hover is the quiet sidebar fill; the current destination takes the stronger highlight.
+  rowHovered: {
+    backgroundColor: theme.colors.surfaceSidebarHover,
+  },
+  rowActive: {
+    backgroundColor: theme.colors.interactionHighlight,
+  },
+  // The workspace rows' pressed fill.
+  rowPressed: {
+    backgroundColor: theme.colors.surface2,
+  },
+  rowRail: { width: 40, minHeight: 40, justifyContent: "center" },
+  rowFocused: {
+    outlineColor: theme.colors.accentBright,
+    outlineWidth: 2,
+    outlineStyle: "solid",
+    outlineOffset: -2,
+  },
+  button: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    minHeight: density.tightRowHeight,
+    paddingVertical: theme.spacing[1],
+    // Match the project rows' inner padding so the icons align on one vertical
+    // edge with the list below.
+    paddingHorizontal: theme.spacing[2],
+  },
+  buttonRail: {
+    width: 40,
+    minHeight: 40,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  iconSpacer: { width: densityIconBox("md"), height: densityIconBox("md") },
+  iconSpacerCompact: { width: densityIconBox("sm"), height: densityIconBox("sm") },
+  label: {
+    flexShrink: 1,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.normal,
+    color: theme.colors.foregroundMuted,
+  },
+  labelHighlighted: {
+    color: theme.colors.foreground,
+  },
+  trailing: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[1],
+    paddingRight: theme.spacing[2],
+  },
+  tooltipText: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.base },
+  // Attention: the accent fill says "this needs you".
+  badge: {
+    marginLeft: "auto",
+    minWidth: 20,
+    height: 20,
+    paddingHorizontal: theme.spacing[1],
+    borderRadius: theme.borderRadius.full,
+    backgroundColor: theme.colors.accent,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeRail: {
+    position: "absolute",
+    top: 2,
+    right: 2,
+    minWidth: 10,
+    height: 10,
+    paddingHorizontal: 0,
+  },
+  badgeText: {
+    color: theme.colors.accentForeground,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  // A saved count is a fact about the destination, not an alert: no fill, no accent.
+  trailingCount: {
+    marginLeft: "auto",
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.normal,
+  },
+}));
+
+function getContainerStyle(variant: SidebarHeaderRowVariant) {
+  switch (variant) {
+    case "header":
+      return styles.container;
+    case "compact":
+      return styles.containerCompact;
+    case "inline":
+      return styles.containerInline;
+  }
+}

@@ -1,0 +1,1465 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { Play, RefreshCw } from "lucide-react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/select-field";
+import { NativeSetupGuidance } from "./native-setup";
+import { createStartAction, nativeInspectionAction, nativeTargetGrant } from "./native-target";
+import { NativeProjectSetupPanel } from "./native-project-setup";
+import { useHostFeature } from "@/runtime/host-features";
+import { useHostRuntimeClient } from "@/runtime/host-runtime";
+import {
+  connectSimulatorBridge,
+  getNativeSimulatorBridge,
+  SimulatorView,
+  type SimulatorViewControls,
+} from "@/features/mobile-viewer/client-preview";
+import { NativePreviewToolbar } from "./native-preview-toolbar";
+import { NativeBuildDiagnosticsView } from "./native-build-diagnostics";
+import { NativeRuntimeConsoleView } from "./native-runtime-console";
+import { NativeBuildTimelineView } from "./native-build-timeline";
+import { readNativeBuildState } from "./native-build-diagnostics-model";
+import type { WorkspaceFileLocation } from "@/workspace/file-open";
+import { PreviewActionHint } from "./toolbar-layout";
+import {
+  NativeLaunchHeader,
+  NativeLaunchProgress,
+  NativePreviewFailure,
+  NativeEmptyState,
+  NativeReadinessList,
+  NativeStatusIcon,
+} from "./native-status";
+import {
+  appendObservedPhase,
+  isNativeBusyPhase,
+  nativeDiagnosticRemediation,
+  nativeLaunchHeadline,
+  type NativePreviewPhase,
+  type ObservedPhase,
+} from "./native-status-model";
+import {
+  NativePreviewDiagnosticCodeSchema,
+  type NativePreviewDiagnosticCode,
+  type NativePreviewControlResponse,
+  type NativePreviewState,
+  type NativePreviewTarget,
+  type NativePreviewRequirement,
+  type NativePreviewControlRequest,
+  type NativeProjectSetup,
+  type NativePreviewUpdateMode,
+} from "@getpaseo/protocol/native-preview-control";
+
+type ControlResult = NativePreviewControlResponse["payload"]["result"];
+type Control = (input: {
+  workspaceId: string;
+  previewId?: string;
+  includeBuildDiagnostics?: boolean;
+  includeRuntimeConsole?: boolean;
+  includeBuildTimeline?: boolean;
+  action: NativePreviewControlRequest["action"];
+}) => Promise<NativePreviewControlResponse["payload"]>;
+
+const EMPTY_RUN = { startedAt: null, observed: [] } as const;
+const MAX_POLLS = 900;
+const POLL_DELAY_MS = 1000;
+const BUSY_PHASES = new Set<NativePreviewState["phase"]>([
+  "preparing",
+  "downloading",
+  "building",
+  "booting",
+  "installing",
+  "launching",
+  "reconnecting",
+]);
+const SAFE_ERROR = "NATIVE_PREVIEW_FAILED · The native preview could not be prepared.";
+
+function diagnosticCode(value: unknown): NativePreviewDiagnosticCode | undefined {
+  const result = NativePreviewDiagnosticCodeSchema.safeParse(value);
+  return result.success ? result.data : undefined;
+}
+
+function diagnosticText(code: unknown): string | undefined {
+  const safe = diagnosticCode(code);
+  return safe ? `${safe} · ${nativeDiagnosticRemediation(safe)}` : undefined;
+}
+
+function isViewerPhase(phase: NativePreviewState["phase"] | undefined): boolean {
+  return phase === "launched" || phase === "connected";
+}
+
+function isTerminalPhase(phase: NativePreviewState["phase"] | undefined): boolean {
+  return phase === "failed" || phase === "stopped";
+}
+
+function isPreviewActive(starting: boolean, monitoring: boolean, hasViewer: boolean): boolean {
+  return starting || monitoring || hasViewer;
+}
+
+function startBlocked(
+  control: Control | undefined,
+  selected: string,
+  available: boolean,
+  running: AbortController | null,
+): boolean {
+  return !control || !selected || !available || running?.signal.aborted === false;
+}
+
+function resultOf(value: unknown): ControlResult | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const candidate = value as { result?: unknown; payload?: { result?: unknown } };
+  const result = candidate.payload?.result ?? candidate.result ?? value;
+  if (!result || typeof result !== "object") return undefined;
+  return result as ControlResult;
+}
+
+function errorText(value: unknown): string {
+  const result = resultOf(value);
+  if (result?.ok === false) {
+    if (result.code === "NATIVE_TARGET_DENIED")
+      return "NATIVE_TARGET_DENIED · This native preview is not available for this project.";
+    if (result.code === "NATIVE_PREVIEW_BUSY")
+      return `NATIVE_PREVIEW_BUSY · ${nativeDiagnosticRemediation(result.code)}`;
+    if (result.code === "NATIVE_PREVIEW_UNAVAILABLE")
+      return "NATIVE_PREVIEW_UNAVAILABLE · Native preview is unavailable on this host.";
+  }
+  return diagnosticText(result?.ok === false ? result.code : undefined) ?? SAFE_ERROR;
+}
+
+function delay(ms: number, signal: AbortSignal): Promise<void> {
+  return new Promise((resolve) => {
+    let settled = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = () => {
+      if (settled) return;
+      settled = true;
+      signal.removeEventListener("abort", onAbort);
+      resolve();
+    };
+    const onAbort = () => {
+      if (timer) clearTimeout(timer);
+      finish();
+    };
+    timer = setTimeout(finish, ms);
+    signal.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+async function pollNativePreview(
+  control: Control,
+  workspaceId: string,
+  initial: NativePreviewState | null,
+  signal: AbortSignal,
+  current: () => boolean,
+  onState: (state: NativePreviewState | null) => void,
+  readState: (value: unknown) => NativePreviewState | null,
+  waitVisible: (signal: AbortSignal) => Promise<void>,
+): Promise<NativePreviewState | null> {
+  let state = initial;
+  for (let poll = 0; poll < MAX_POLLS; poll++) {
+    if (!current()) return null;
+    if (state && !BUSY_PHASES.has(state.phase)) return state;
+    await waitVisible(signal);
+    if (!current()) return null;
+    await delay(POLL_DELAY_MS, signal);
+    await waitVisible(signal);
+    if (!current()) return null;
+    const status = resultOf(await control({ workspaceId, action: { kind: "status" } }));
+    if (!current()) return null;
+    if (!status?.ok) throw new Error(errorText(status));
+    state = readState(status.state);
+    onState(state);
+    if (!state || !BUSY_PHASES.has(state.phase)) return state;
+  }
+  throw new Error(SAFE_ERROR);
+}
+
+function isCurrentPhase(state: NativePreviewState | null): boolean {
+  return isViewerPhase(state?.phase);
+}
+
+function displayStartFailure(cause: unknown): string {
+  const code = cause instanceof Error ? cause.message.split(" · ")[0] : undefined;
+  return errorText({ ok: false, code });
+}
+
+function launchFailure(state: NativePreviewState | null): string {
+  return diagnosticText(state?.code) ?? SAFE_ERROR;
+}
+
+function hasPreviewContent(
+  inspecting: boolean,
+  targetCount: number,
+  requirementCount: number,
+  error: string,
+  projectSetup?: NativeProjectSetup,
+): boolean {
+  return (
+    inspecting || targetCount > 0 || requirementCount > 0 || Boolean(error) || Boolean(projectSetup)
+  );
+}
+
+function panelFailure(error: string, state: NativePreviewState | null): string | undefined {
+  return error || (state?.phase === "failed" && state.code ? launchFailure(state) : undefined);
+}
+
+function passiveInspectionOnly(
+  targetCount: number,
+  requirements: NativePreviewRequirement[],
+  failure: string | undefined,
+  projectSetup: NativeProjectSetup | undefined,
+): boolean {
+  return (
+    targetCount === 0 &&
+    !requirements.some((item) => item.status !== "ready") &&
+    !failure &&
+    !projectSetup
+  );
+}
+
+function panelStyles(fillAvailableSpace: boolean, hasViewer: boolean) {
+  return [styles.panel, !fillAvailableSpace && !hasViewer && styles.companionPanel];
+}
+
+function nativePreviewControl(client: unknown): Control | undefined {
+  return (client as { nativePreview?: { control?: Control } } | null)?.nativePreview?.control;
+}
+
+export interface NativePreviewStartPanelProps {
+  serverId: string;
+  workspaceId: string;
+  projectId: string;
+  /** The adaptive sheet already owns the content gutter. */
+  contentInset?: boolean;
+  /** Companion controls share the pane with the stopped web app. */
+  fillAvailableSpace?: boolean;
+  previewId?: string;
+  onTargetChange?(target: NativePreviewTarget | undefined): void;
+  onDetected?(detected: boolean): void;
+  autoStart?: boolean;
+  onAutoStartConsumed?(): void;
+  onOpenSource?(location: WorkspaceFileLocation): void;
+  renderBuildActions?(input: {
+    target: NativePreviewTarget;
+    updateMode?: NativePreviewUpdateMode;
+    active: boolean;
+  }): React.ReactNode;
+}
+
+function setupPlatformFor(
+  target: NativePreviewTarget | undefined,
+  requirements: NativePreviewRequirement[],
+) {
+  return target?.platform ?? requirements.find((item) => item.platform)?.platform;
+}
+
+export function NativePreviewStartPanel({
+  serverId,
+  workspaceId,
+  projectId,
+  contentInset,
+  fillAvailableSpace = true,
+  previewId,
+  onTargetChange,
+  onDetected,
+  autoStart = false,
+  onAutoStartConsumed,
+  onOpenSource,
+  renderBuildActions,
+}: NativePreviewStartPanelProps) {
+  const compact = useIsCompactFormFactor();
+  const client = useHostRuntimeClient(serverId);
+  const projectSetupSupported = useHostFeature(serverId, "nativeProjectSetup");
+  const diagnosticsSupported = useHostFeature(serverId, "nativeBuildDiagnostics");
+  const liveUpdatesSupported = useHostFeature(serverId, "nativePreviewLiveUpdates");
+  const runtimeSupported = useHostFeature(serverId, "nativeRuntimeConsole");
+  const timelineSupported = useHostFeature(serverId, "nativeBuildTimeline");
+  const flutterSupported = useHostFeature(serverId, "nativeFlutter");
+  const observationCapabilities = useRef({ runtimeSupported, timelineSupported });
+  observationCapabilities.current = { runtimeSupported, timelineSupported };
+  const flutterCapability = useRef(flutterSupported);
+  flutterCapability.current = flutterSupported;
+  const flutterInspected = useRef(false);
+  const diagnosticsCapability = useRef(diagnosticsSupported);
+  diagnosticsCapability.current = diagnosticsSupported;
+  const [updateMode, setUpdateMode] = useState<NativePreviewUpdateMode>("live");
+  const watchSupported = useHostFeature(serverId, "nativeWatchPreview");
+  const wearSupported = useHostFeature(serverId, "nativeWearPreview");
+  const wearCapability = useRef(wearSupported);
+  wearCapability.current = wearSupported;
+  const wearInspected = useRef(false);
+  const watchCapability = useRef(watchSupported);
+  watchCapability.current = watchSupported;
+  const watchInspected = useRef(false);
+  const setupSupported = useRef(projectSetupSupported);
+  setupSupported.current = projectSetupSupported;
+  const setupInspected = useRef(false);
+  const rawControl = nativePreviewControl(client);
+  const control = useMemo<Control | undefined>(
+    () =>
+      rawControl
+        ? async (input) => {
+            const response = await rawControl({
+              ...input,
+              ...(previewId ? { previewId } : {}),
+              ...(diagnosticsCapability.current ? { includeBuildDiagnostics: true } : {}),
+              ...(observationCapabilities.current.runtimeSupported
+                ? { includeRuntimeConsole: true }
+                : {}),
+              ...(observationCapabilities.current.timelineSupported
+                ? { includeBuildTimeline: true }
+                : {}),
+            });
+            if (
+              "result" in response &&
+              (response.workspaceId !== input.workspaceId || response.previewId !== previewId)
+            )
+              throw new Error("NATIVE_TARGET_DENIED");
+            return response;
+          }
+        : undefined,
+    [rawControl, previewId],
+  );
+  const autoConsumed = useRef(false);
+  const consumeAutoStart = useCallback(() => {
+    if (autoConsumed.current) return;
+    autoConsumed.current = true;
+    onAutoStartConsumed?.();
+  }, [onAutoStartConsumed]);
+  const visible = useRetainedPanelActive();
+  const visibility = useRef({ active: visible, wake: new Set<() => void>() });
+  visibility.current.active = visible;
+  useEffect(() => {
+    if (visible) for (const wake of visibility.current.wake) wake();
+  }, [visible]);
+  const waitVisible = useCallback((signal: AbortSignal): Promise<void> => {
+    if (visibility.current.active || signal.aborted) return Promise.resolve();
+    return new Promise((resolve) => {
+      const wake = () => {
+        visibility.current.wake.delete(wake);
+        signal.removeEventListener("abort", wake);
+        resolve();
+      };
+      visibility.current.wake.add(wake);
+      signal.addEventListener("abort", wake, { once: true });
+    });
+  }, []);
+  const generation = useRef(0);
+  const mountedControl = useRef<{ workspaceId: string; previewId?: string } | null>(null);
+  const running = useRef<AbortController | null>(null);
+  const [targets, setTargets] = useState<NativePreviewTarget[]>([]);
+  const [requirements, setRequirements] = useState<NativePreviewRequirement[]>([]);
+  const [projectSetup, setProjectSetup] = useState<NativeProjectSetup>();
+  const [selected, setSelected] = useState("");
+  const selectedRef = useRef(selected);
+  selectedRef.current = selected;
+  const [state, setState] = useState<NativePreviewState | null>(null);
+  const stateRef = useRef<NativePreviewState | null>(null);
+  stateRef.current = state;
+  const readState = useCallback(
+    (value: unknown) =>
+      readNativeBuildState(
+        value,
+        { projectId, workspaceId, targetId: selectedRef.current },
+        stateRef.current,
+      ),
+    [projectId, workspaceId],
+  );
+  const [error, setError] = useState("");
+  // Starts true so the first render never claims "nothing found" before inspection runs.
+  const [inspecting, setInspecting] = useState(true);
+  const [starting, setStarting] = useState(false);
+  const [reloading, setReloading] = useState(false);
+  const [viewer, setViewer] = useState<{ targetId: string } | null>(null);
+  const [monitoring, setMonitoring] = useState(false);
+  const [run, setRun] = useState<{
+    startedAt: number | null;
+    observed: readonly ObservedPhase[];
+  }>(EMPTY_RUN);
+  const phase = state?.phase;
+  useEffect(() => {
+    setRun((current) => {
+      const observed = appendObservedPhase(current.observed, phase);
+      return observed === current.observed ? current : { ...current, observed };
+    });
+  }, [phase]);
+  const selectedTarget = targets.find((target) => target.id === selected);
+  const canSelectUpdateMode = supportsUpdateMode(
+    liveUpdatesSupported,
+    projectSetup,
+    selectedTarget,
+  );
+  useEffect(() => onTargetChange?.(selectedTarget), [selectedTarget, onTargetChange]);
+  const targetOptions = useMemo(
+    () => targets.map((target) => ({ id: target.id, value: target.id, label: target.label })),
+    [targets],
+  );
+  const selectedDisplay = useMemo(
+    () => (selectedTarget ? { label: selectedTarget.label } : null),
+    [selectedTarget],
+  );
+  useEffect(
+    () => onDetected?.(targets.length > 0 || Boolean(projectSetup)),
+    [onDetected, targets.length, projectSetup],
+  );
+  const setupPlatform = setupPlatformFor(selectedTarget, requirements);
+  const relevantRequirements = useMemo(
+    () =>
+      requirements.filter(
+        (item) => !item.platform || !selectedTarget || item.platform === selectedTarget.platform,
+      ),
+    [requirements, selectedTarget],
+  );
+  const available = useMemo(
+    () =>
+      relevantRequirements.every(
+        (item) =>
+          item.status === "ready" || (item.status === "missing" && item.id === "android-target"),
+      ),
+    [relevantRequirements],
+  );
+
+  useEffect(() => {
+    if (!control || !monitoring || !visible) return;
+    const abort = new AbortController();
+    const generationAtStart = generation.current;
+    const monitor = async () => {
+      while (!abort.signal.aborted && generation.current === generationAtStart) {
+        await delay(POLL_DELAY_MS, abort.signal);
+        if (abort.signal.aborted || generation.current !== generationAtStart) return;
+        try {
+          const result = resultOf(await control({ workspaceId, action: { kind: "status" } }));
+          if (abort.signal.aborted || generation.current !== generationAtStart) return;
+          if (!result?.ok) throw new Error(errorText(result));
+          const next = readState(result.state);
+          setState((current) =>
+            current &&
+            next &&
+            current.revision === next.revision &&
+            (current.idleDeadlineAt ?? 0) > (next.idleDeadlineAt ?? 0)
+              ? current
+              : next,
+          );
+          if (isTerminalPhase(next?.phase)) {
+            setViewer(null);
+            setMonitoring(false);
+            return;
+          }
+          if (next && BUSY_PHASES.has(next.phase)) setViewer(null);
+          else if (isViewerPhase(next?.phase))
+            setViewer((current) => current ?? { targetId: selected });
+        } catch {
+          if (!abort.signal.aborted && generation.current === generationAtStart)
+            setError(SAFE_ERROR);
+          return;
+        }
+      }
+    };
+    void monitor();
+    return () => abort.abort();
+  }, [control, monitoring, selected, workspaceId, visible, readState]);
+
+  const stop = useCallback(
+    async (signal?: AbortSignal) => {
+      const current = control;
+      if (!current) return;
+      const attempt = generation.current;
+      try {
+        const result = await current({ workspaceId, action: { kind: "stop" } });
+        if (signal?.aborted || generation.current !== attempt) return;
+        const stopResult = resultOf(result);
+        if (stopResult?.ok === false) setError(errorText(result));
+        else if (stopResult?.ok === true && stopResult.state) {
+          const stopped = readState(stopResult.state);
+          if (!(stateRef.current?.phase === "failed" && stopped?.phase === "stopped"))
+            setState(stopped);
+        }
+      } catch {
+        if (!signal?.aborted && generation.current === attempt) setError(SAFE_ERROR);
+      }
+    },
+    [control, workspaceId, readState],
+  );
+
+  useEffect(() => {
+    const owner = { workspaceId, previewId };
+    mountedControl.current = owner;
+    const attempt = ++generation.current;
+    const abort = new AbortController();
+    running.current = abort;
+    setTargets([]);
+    setRequirements([]);
+    setProjectSetup(undefined);
+    setSelected("");
+    setState(null);
+    setViewer(null);
+    setReloading(false);
+    setError("");
+    if (!control) return () => abort.abort();
+    const includeProjectSetup = setupSupported.current;
+    const includeWatchos = watchCapability.current;
+    const includeWearos = wearCapability.current;
+    setupInspected.current = includeProjectSetup;
+    watchInspected.current = includeWatchos;
+    wearInspected.current = includeWearos;
+    flutterInspected.current = flutterCapability.current;
+    setInspecting(true);
+    void (async () => {
+      try {
+        const response = await control({
+          workspaceId,
+          action: {
+            ...nativeInspectionAction(includeProjectSetup, includeWatchos, includeWearos),
+            ...(flutterCapability.current ? { includeFlutter: true } : {}),
+          },
+        });
+        if (abort.signal.aborted || generation.current !== attempt) return;
+        const result = resultOf(response);
+        if (!result?.ok) {
+          setError(errorText(response));
+          return;
+        }
+        setTargets(result.inventory?.targets ?? []);
+        setRequirements(result.inventory?.requirements ?? []);
+        setProjectSetup(result.inventory?.projectSetup);
+        setSelected(result.inventory?.targets[0]?.id ?? "");
+      } catch {
+        if (!abort.signal.aborted && generation.current === attempt) setError(SAFE_ERROR);
+      } finally {
+        if (!abort.signal.aborted && generation.current === attempt) setInspecting(false);
+        if (running.current === abort) running.current = null;
+      }
+    })();
+    return () => {
+      abort.abort();
+      setMonitoring(false);
+      running.current?.abort();
+      running.current = null;
+      // Closing a tab releases its reservation; stopping the app keeps the tab reusable.
+      if (previewId) {
+        mountedControl.current = null;
+        queueMicrotask(() => {
+          // React may replay setup immediately; that screen still owns this reservation.
+          const next = mountedControl.current;
+          if (next?.workspaceId === workspaceId && next.previewId === previewId) return;
+          void control({ workspaceId, action: { kind: "close" } }).catch(() => {});
+        });
+      } else void stop(abort.signal);
+    };
+  }, [control, stop, workspaceId, previewId]);
+
+  const refreshReadiness = useCallback(async () => {
+    if (!control || inspecting || isPreviewActive(starting, monitoring, Boolean(viewer))) return;
+    const attempt = ++generation.current;
+    const abort = new AbortController();
+    running.current = abort;
+    setInspecting(true);
+    setError("");
+    try {
+      const result = resultOf(
+        await control({
+          workspaceId,
+          action: {
+            ...nativeInspectionAction(projectSetupSupported, watchSupported, wearSupported),
+            ...(flutterCapability.current ? { includeFlutter: true } : {}),
+          },
+        }),
+      );
+      if (abort.signal.aborted || generation.current !== attempt) return;
+      if (!result?.ok) {
+        setError(errorText(result));
+        return;
+      }
+      const next = result.inventory?.targets ?? [];
+      setTargets(next);
+      setRequirements(result.inventory?.requirements ?? []);
+      setProjectSetup(result.inventory?.projectSetup);
+      setSelected((current) =>
+        next.some((target) => target.id === current) ? current : (next[0]?.id ?? ""),
+      );
+    } catch {
+      if (!abort.signal.aborted && generation.current === attempt) setError(SAFE_ERROR);
+    } finally {
+      if (!abort.signal.aborted && generation.current === attempt) setInspecting(false);
+      if (running.current === abort) running.current = null;
+    }
+  }, [
+    control,
+    inspecting,
+    monitoring,
+    starting,
+    viewer,
+    workspaceId,
+    projectSetupSupported,
+    watchSupported,
+    wearSupported,
+  ]);
+
+  // A capability snapshot updates setup availability, not the app's lifecycle.
+  // If the flag arrives after connection, refresh metadata only once while idle.
+  useEffect(() => {
+    if (
+      (!(projectSetupSupported && !setupInspected.current) &&
+        !(watchSupported && !watchInspected.current) &&
+        !(wearSupported && !wearInspected.current) &&
+        !(flutterSupported && !flutterInspected.current)) ||
+      !control ||
+      starting ||
+      inspecting ||
+      monitoring ||
+      viewer
+    )
+      return;
+    setupInspected.current = projectSetupSupported;
+    watchInspected.current = watchSupported;
+    wearInspected.current = wearSupported;
+    flutterInspected.current = flutterSupported;
+    void refreshReadiness();
+  }, [
+    projectSetupSupported,
+    watchSupported,
+    wearSupported,
+    flutterSupported,
+    control,
+    starting,
+    inspecting,
+    monitoring,
+    viewer,
+    refreshReadiness,
+  ]);
+
+  const start = useCallback(async () => {
+    if (startBlocked(control, selected, available, running.current)) return;
+    if (!control) return;
+    const target = targets.find((item) => item.id === selected);
+    if (!target) return;
+    consumeAutoStart();
+    const abort = new AbortController();
+    running.current = abort;
+    const attempt = ++generation.current;
+    setError("");
+    setMonitoring(false);
+    setViewer(null);
+    setStarting(true);
+    setRun({ startedAt: Date.now(), observed: [] });
+    setState({
+      projectId,
+      workspaceId,
+      targetId: selected,
+      revision: 0,
+      phase: "preparing",
+    });
+    try {
+      const response = await control({
+        workspaceId,
+        action: {
+          ...createStartAction(target, selected),
+          ...(target.framework === "flutter" && flutterCapability.current
+            ? { includeFlutter: true }
+            : {}),
+          ...(canSelectUpdateMode ? { updateMode } : {}),
+        },
+      });
+      if (abort.signal.aborted || generation.current !== attempt) return;
+      const result = resultOf(response);
+      if (!result?.ok) throw new Error(errorText(response));
+      const lastState = await pollNativePreview(
+        control,
+        workspaceId,
+        readState(result.state),
+        abort.signal,
+        () => !abort.signal.aborted && generation.current === attempt,
+        setState,
+        readState,
+        waitVisible,
+      );
+      if (abort.signal.aborted || generation.current !== attempt) return;
+      stateRef.current = lastState;
+      setState(lastState);
+      if (!isCurrentPhase(lastState)) throw new Error(launchFailure(lastState));
+      setViewer({ targetId: selected });
+      setMonitoring(true);
+    } catch (cause) {
+      if (!abort.signal.aborted && generation.current === attempt) {
+        setError(displayStartFailure(cause));
+        await stop(abort.signal);
+      }
+    } finally {
+      if (running.current === abort) running.current = null;
+      if (generation.current === attempt) setStarting(false);
+    }
+  }, [
+    available,
+    consumeAutoStart,
+    control,
+    projectId,
+    selected,
+    stop,
+    targets,
+    workspaceId,
+    waitVisible,
+    canSelectUpdateMode,
+    updateMode,
+    readState,
+  ]);
+
+  useEffect(() => {
+    const setupBlocked =
+      projectSetup &&
+      (!projectSetup.cliReady ||
+        projectSetup.platforms.some(
+          (item) => item.platform === selectedTarget?.platform && item.status !== "present",
+        ));
+    if (
+      !autoStart ||
+      autoConsumed.current ||
+      !visible ||
+      inspecting ||
+      !control ||
+      !selectedTarget ||
+      !available ||
+      setupBlocked ||
+      error ||
+      state ||
+      starting ||
+      monitoring ||
+      viewer ||
+      running.current
+    )
+      return;
+    consumeAutoStart();
+    void start();
+  }, [
+    autoStart,
+    available,
+    consumeAutoStart,
+    control,
+    error,
+    inspecting,
+    monitoring,
+    projectSetup,
+    selectedTarget,
+    start,
+    starting,
+    state,
+    viewer,
+    visible,
+  ]);
+
+  const selectTarget = useCallback(
+    (targetId: string) => {
+      if (targetId === selected) return;
+      generation.current += 1;
+      running.current?.abort();
+      running.current = null;
+      setStarting(false);
+      setMonitoring(false);
+      setReloading(false);
+      setSelected(targetId);
+      setState(null);
+      setViewer(null);
+      void stop();
+    },
+    [selected, stop],
+  );
+  const cancel = useCallback(() => {
+    consumeAutoStart();
+    generation.current += 1;
+    running.current?.abort();
+    running.current = null;
+    setStarting(false);
+    setMonitoring(false);
+    setReloading(false);
+    setViewer(null);
+    void stop();
+  }, [consumeAutoStart, stop]);
+  const startPreview = useCallback(() => void start(), [start]);
+  const restart = useCallback(async () => {
+    if (!control || running.current || starting) return;
+    const abort = new AbortController();
+    const attempt = ++generation.current;
+    running.current = abort;
+    setStarting(true);
+    setMonitoring(false);
+    setError("");
+    try {
+      const response = await control({ workspaceId, action: { kind: "stop" } });
+      if (abort.signal.aborted || generation.current !== attempt) return;
+      if (!resultOf(response)?.ok) {
+        setError(errorText(response));
+        setMonitoring(isViewerPhase(stateRef.current?.phase));
+        return;
+      }
+      running.current = null;
+      setViewer(null);
+      await start();
+    } catch (cause) {
+      if (!abort.signal.aborted && generation.current === attempt) {
+        setError(displayStartFailure(cause));
+        setMonitoring(isViewerPhase(stateRef.current?.phase));
+      }
+    } finally {
+      if (running.current === abort) running.current = null;
+      if (generation.current === attempt) setStarting(false);
+    }
+  }, [control, start, starting, workspaceId]);
+  const restartPreview = useCallback(() => void restart(), [restart]);
+  const reload = useCallback(
+    async (mode: "hot-reload" | "hot-restart") => {
+      if (
+        !control ||
+        reloading ||
+        !visible ||
+        selectedTarget?.framework !== "flutter" ||
+        !flutterCapability.current
+      )
+        return;
+      const attempt = generation.current;
+      setReloading(true);
+      try {
+        const result = resultOf(await control({ workspaceId, action: { kind: "reload", mode } }));
+        if (attempt !== generation.current || !visibility.current.active) return;
+        if (!result?.ok) {
+          setError(errorText(result));
+          return;
+        }
+        const next = readState(result.state);
+        if (next) setState(next);
+      } catch {
+        if (attempt === generation.current && visibility.current.active) setError(SAFE_ERROR);
+      } finally {
+        if (attempt === generation.current) setReloading(false);
+      }
+    },
+    [control, reloading, visible, selectedTarget, workspaceId, readState],
+  );
+  const bridge = getNativeSimulatorBridge();
+  const nativeTarget = useMemo(
+    () =>
+      viewer
+        ? {
+            serverId,
+            target: {
+              target: {
+                workspaceId,
+                scriptName: `native-${viewer.targetId}${previewId ? `-${previewId}` : ""}`,
+              },
+              scope: {
+                projectId,
+                targetId: viewer.targetId,
+                grant: nativeTargetGrant(targets.find((item) => item.id === viewer.targetId)),
+              },
+            },
+          }
+        : null,
+    [projectId, serverId, viewer, workspaceId, previewId, targets],
+  );
+  const connect = useMemo(
+    () =>
+      nativeTarget && bridge
+        ? (signal: AbortSignal) => connectSimulatorBridge(bridge, nativeTarget, signal)
+        : undefined,
+    [bridge, nativeTarget],
+  );
+  const setupRequest = useCallback(
+    async (action: NativePreviewControlRequest["action"]) =>
+      control ? resultOf(await control({ workspaceId, action })) : undefined,
+    [control, workspaceId],
+  );
+  const recheck = useCallback(() => void refreshReadiness(), [refreshReadiness]);
+  const keepRunning = useCallback(async () => {
+    if (!control || !isViewerPhase(state?.phase)) return;
+    const attempt = generation.current;
+    try {
+      const result = resultOf(await control({ workspaceId, action: { kind: "keep-running" } }));
+      if (attempt !== generation.current) return;
+      if (!result?.ok) throw new Error(errorText(result));
+      const next = readState(result.state);
+      if (next) setState(next);
+    } catch {
+      if (attempt === generation.current) setError(SAFE_ERROR);
+    }
+  }, [control, state?.phase, workspaceId, readState]);
+  const targetPicker = useMemo(
+    () => (
+      <SelectField
+        label="Native preview target"
+        field={false}
+        size={compact ? "md" : "sm"}
+        value={selected || null}
+        selectedDisplay={selectedDisplay}
+        options={targetOptions}
+        onChange={selectTarget}
+        placeholder="Choose a simulator"
+        emptyText="No native targets available"
+        disabled={starting}
+      />
+    ),
+    [compact, selected, selectedDisplay, targetOptions, selectTarget, starting],
+  );
+  const activeTargetId = viewer ? viewer.targetId : selected;
+  const renderNativeToolbar = useCallback(
+    (controls: SimulatorViewControls) => (
+      <NativePreviewToolbar
+        serverId={serverId}
+        workspaceId={workspaceId}
+        projectId={projectId}
+        targetId={activeTargetId}
+        controls={controls}
+        onStop={cancel}
+        onRestart={restartPreview}
+        busy={starting}
+        picker={targetPicker}
+      />
+    ),
+    [
+      serverId,
+      workspaceId,
+      projectId,
+      activeTargetId,
+      cancel,
+      restartPreview,
+      starting,
+      targetPicker,
+    ],
+  );
+  const failure = panelFailure(error, state);
+  const passive = passiveView({
+    hasControl: Boolean(control),
+    full: fillAvailableSpace,
+    inspecting,
+    visible:
+      Boolean(control) &&
+      hasPreviewContent(inspecting, targets.length, requirements.length, error, projectSetup) &&
+      !passiveInspectionOnly(targets.length, requirements, failure, projectSetup),
+    onRefresh: recheck,
+  });
+  if (passive !== undefined) return passive;
+  const view = launchView({
+    viewing: Boolean(connect),
+    starting,
+    phase,
+    failure,
+    run,
+    headline: {
+      inspecting,
+      targetCount: targets.length,
+      available,
+      projectSetup: Boolean(projectSetup && projectSetupSupported),
+      failed: Boolean(failure),
+    },
+  });
+  return (
+    <View
+      style={panelStyles(fillAvailableSpace, Boolean(connect))}
+      testID="native-preview-start-panel"
+    >
+      <ScrollView
+        style={connect ? styles.hidden : styles.setup}
+        contentContainerStyle={styles.panelContent(contentInset)}
+      >
+        <View style={styles.column}>
+          <NativeLaunchHeader headline={view.headline} phase={view.headerPhase} />
+          <NativeLaunchProgress
+            visible={view.launching}
+            phase={view.progressPhase}
+            observed={run.observed}
+            startedAt={view.startedAt}
+          />
+          <NativePreviewFailure diagnostic={view.pageFailure} />
+          <NativePanelBuildDiagnostics
+            workspaceId={workspaceId}
+            state={state}
+            enabled={diagnosticsSupported}
+            visible={!connect}
+            onOpenSource={onOpenSource}
+          />
+          <NativeTargetField
+            options={targetOptions}
+            value={selected}
+            selectedDisplay={selectedDisplay}
+            onChange={selectTarget}
+            disabled={inspecting}
+          />
+          <NativeUpdateModeField
+            visible={canSelectUpdateMode}
+            value={updateMode}
+            onChange={setUpdateMode}
+            disabled={updateModeLocked(inspecting, starting, monitoring, viewer)}
+          />
+          <NativeViewOnlyNote target={selectedTarget} />
+          <NativePanelActions
+            externalActionsProvided={Boolean(renderBuildActions)}
+            available={available && Boolean(selected)}
+            inspecting={inspecting}
+            starting={starting}
+            active={monitoring || Boolean(viewer)}
+            start={startPreview}
+            stop={cancel}
+            refresh={recheck}
+          />
+          <NativeReadinessList requirements={relevantRequirements} />
+          {projectSetup && projectSetupSupported ? (
+            <NativeProjectSetupPanel
+              key={`${serverId}:${workspaceId}`}
+              project={projectSetup}
+              request={setupRequest}
+              recheck={recheck}
+              disabled={isPreviewActive(starting, monitoring, Boolean(viewer))}
+            />
+          ) : null}
+          <NativeSetupGuidance
+            key={workspaceId}
+            platform={setupPlatform}
+            requirements={relevantRequirements}
+            request={setupRequest}
+          />
+        </View>
+      </ScrollView>
+      <NativeBuildActionsSlot
+        target={selectedTarget}
+        render={renderBuildActions}
+        updateMode={canSelectUpdateMode ? updateMode : undefined}
+        active={visible && !inspecting}
+      />
+      <NativePanelActions
+        externalActionsProvided={Boolean(renderBuildActions)}
+        externalSlot
+        connected={Boolean(connect)}
+        available={available && Boolean(selected)}
+        inspecting={inspecting}
+        starting={starting}
+        active={monitoring || Boolean(viewer)}
+        start={startPreview}
+        stop={cancel}
+        refresh={recheck}
+      />
+      {targets.length ? (
+        <NativeRunStatus
+          state={state}
+          connect={connect}
+          onKeepRunning={keepRunning}
+          renderToolbar={renderNativeToolbar}
+        />
+      ) : null}
+      <NativePreviewFailure diagnostic={view.viewerFailure} />
+      <NativePanelBuildDiagnostics
+        workspaceId={workspaceId}
+        state={state}
+        enabled={diagnosticsSupported}
+        visible={Boolean(connect)}
+        onOpenSource={onOpenSource}
+      />
+      <NativeFlutterReloadActions
+        target={selectedTarget}
+        phase={phase}
+        enabled={flutterSupported}
+        busy={reloading}
+        onReload={reload}
+      />
+      <NativeRunObservations
+        state={state}
+        runtimeEnabled={runtimeSupported}
+        timelineEnabled={timelineSupported}
+        onOpenSource={onOpenSource}
+      />
+    </View>
+  );
+}
+
+const NATIVE_UPDATE_OPTIONS = [
+  { id: "live", value: "live" as const, label: "Live updates" },
+  { id: "bundled", value: "bundled" as const, label: "Bundled build" },
+];
+
+function NativePanelActions({
+  externalActionsProvided,
+  externalSlot = false,
+  connected = false,
+  ...props
+}: Parameters<typeof NativePreviewActions>[0] & {
+  externalActionsProvided: boolean;
+  externalSlot?: boolean;
+  connected?: boolean;
+}) {
+  if (externalActionsProvided !== externalSlot || (externalSlot && connected)) return null;
+  return <NativePreviewActions {...props} />;
+}
+
+function NativeBuildActionsSlot({
+  target,
+  render,
+  updateMode,
+  active,
+}: {
+  target?: NativePreviewTarget;
+  render?: NativePreviewStartPanelProps["renderBuildActions"];
+  updateMode?: NativePreviewUpdateMode;
+  active: boolean;
+}) {
+  if (!target || !render) return null;
+  return <View>{render({ target, updateMode, active })}</View>;
+}
+function NativeRunObservations({
+  state,
+  runtimeEnabled,
+  timelineEnabled,
+  onOpenSource,
+}: {
+  state: NativePreviewState | null;
+  runtimeEnabled: boolean;
+  timelineEnabled: boolean;
+  onOpenSource?: NativePreviewStartPanelProps["onOpenSource"];
+}) {
+  return (
+    <View>
+      {timelineEnabled ? <NativeBuildTimelineView snapshot={state?.buildTimeline} /> : null}
+      {runtimeEnabled ? (
+        <NativeRuntimeConsoleView snapshot={state?.runtimeConsole} onOpenSource={onOpenSource} />
+      ) : null}
+    </View>
+  );
+}
+function NativeFlutterReloadActions({
+  target,
+  phase,
+  enabled,
+  busy,
+  onReload,
+}: {
+  target?: NativePreviewTarget;
+  phase: NativePreviewPhase | undefined;
+  enabled: boolean;
+  busy: boolean;
+  onReload(mode: "hot-reload" | "hot-restart"): Promise<void>;
+}) {
+  const compact = useIsCompactFormFactor();
+  const hotReload = useCallback(() => void onReload("hot-reload"), [onReload]);
+  const hotRestart = useCallback(() => void onReload("hot-restart"), [onReload]);
+  if (!enabled || target?.framework !== "flutter" || !isViewerPhase(phase)) return null;
+  return (
+    <View style={styles.actions}>
+      <Button variant="outline" size={compact ? "md" : "sm"} disabled={busy} onPress={hotReload}>
+        Hot reload
+      </Button>
+      <Button variant="outline" size={compact ? "md" : "sm"} disabled={busy} onPress={hotRestart}>
+        Hot restart
+      </Button>
+    </View>
+  );
+}
+
+function supportsUpdateMode(
+  supported: boolean,
+  setup: NativeProjectSetup | undefined,
+  target: NativePreviewTarget | undefined,
+): boolean {
+  return (
+    supported &&
+    setup?.kind === "expo" &&
+    target?.framework !== "flutter" &&
+    (target?.platform === "ios" || target?.platform === "android")
+  );
+}
+
+function updateModeLocked(
+  inspecting: boolean,
+  starting: boolean,
+  monitoring: boolean,
+  viewer: unknown,
+): boolean {
+  return inspecting || starting || monitoring || Boolean(viewer);
+}
+
+function NativeUpdateModeField({
+  visible,
+  value,
+  onChange,
+  disabled,
+}: {
+  visible: boolean;
+  value: NativePreviewUpdateMode;
+  onChange(value: NativePreviewUpdateMode): void;
+  disabled: boolean;
+}) {
+  const compact = useIsCompactFormFactor();
+  const selectedDisplay = useMemo(
+    () => ({ label: value === "live" ? "Live updates" : "Bundled build" }),
+    [value],
+  );
+  if (!visible) return null;
+  return (
+    <SelectField<NativePreviewUpdateMode>
+      label="Native preview updates"
+      field={false}
+      size={compact ? "md" : "sm"}
+      value={value}
+      selectedDisplay={selectedDisplay}
+      options={NATIVE_UPDATE_OPTIONS}
+      onChange={onChange}
+      placeholder="Choose update mode"
+      emptyText="No update modes available"
+      disabled={disabled}
+    />
+  );
+}
+
+function NativePanelBuildDiagnostics({
+  workspaceId,
+  state,
+  enabled,
+  visible,
+  onOpenSource,
+}: {
+  workspaceId: string;
+  state: NativePreviewState | null;
+  enabled: boolean;
+  visible: boolean;
+  onOpenSource?: NativePreviewStartPanelProps["onOpenSource"];
+}) {
+  if (!enabled || !visible) return null;
+  return (
+    <NativeBuildDiagnosticsView
+      key={`${workspaceId}:${state?.revision ?? 0}`}
+      snapshot={state?.buildDiagnostics}
+      onOpenSource={onOpenSource}
+    />
+  );
+}
+
+function NativeViewOnlyNote({ target }: { target: NativePreviewTarget | undefined }) {
+  if (target?.platform === "watchos")
+    return (
+      <Text style={styles.note}>
+        Watch preview is view-only. Touch and Digital Crown controls are not available yet.
+      </Text>
+    );
+  if (target?.platform === "wearos")
+    return (
+      <Text style={styles.note}>
+        Wear OS preview is view-only. Touch and rotary controls are not available yet.
+      </Text>
+    );
+  return null;
+}
+
+/**
+ * Launch page presentation. While the viewer is open the setup page is hidden, so a
+ * failure is shown below the viewer instead; elapsed time belongs to a user-started launch.
+ */
+function launchView(input: {
+  viewing: boolean;
+  starting: boolean;
+  phase: NativePreviewPhase | undefined;
+  failure: string | undefined;
+  run: { startedAt: number | null };
+  headline: Parameters<typeof nativeLaunchHeadline>[0];
+}) {
+  const launching = !input.viewing && (input.starting || isNativeBusyPhase(input.phase));
+  return {
+    launching,
+    headline: nativeLaunchHeadline({ ...input.headline, launching }),
+    headerPhase: launching ? undefined : input.phase,
+    progressPhase: input.phase ?? ("preparing" as const),
+    startedAt: input.starting ? input.run.startedAt : null,
+    pageFailure: input.viewing ? undefined : input.failure,
+    viewerFailure: input.viewing ? input.failure : undefined,
+  };
+}
+
+/**
+ * Non-launch states. `undefined` means the launch page should render. Companion panels
+ * stay silent so the Script start state keeps the pane; the full Native view explains why
+ * there is nothing to launch.
+ */
+function passiveView(input: {
+  hasControl: boolean;
+  full: boolean;
+  inspecting: boolean;
+  visible: boolean;
+  onRefresh(): void;
+}): React.ReactElement | null | undefined {
+  if (!input.hasControl) return input.full ? <NativeEmptyState kind="unavailable" /> : null;
+  if (input.visible) return undefined;
+  if (input.inspecting)
+    return (
+      <View style={styles.inspection}>
+        <NativeStatusIcon tone="busy" />
+        <Text style={styles.note} accessibilityLiveRegion="polite">
+          Checking native preview...
+        </Text>
+      </View>
+    );
+  return input.full ? <NativeEmptyState kind="empty" onRefresh={input.onRefresh} /> : null;
+}
+
+function NativeTargetField({
+  options,
+  value,
+  selectedDisplay,
+  onChange,
+  disabled,
+}: {
+  options: { id: string; value: string; label: string }[];
+  value: string;
+  selectedDisplay: { label: string } | null;
+  onChange(value: string): void;
+  disabled: boolean;
+}) {
+  if (!options.length) return null;
+  return (
+    <SelectField
+      label="Native preview target"
+      field={false}
+      value={value || null}
+      selectedDisplay={selectedDisplay}
+      options={options}
+      onChange={onChange}
+      placeholder="Choose a simulator"
+      emptyText="No native targets available"
+      disabled={disabled}
+    />
+  );
+}
+
+function NativePreviewActions({
+  available,
+  inspecting,
+  starting,
+  active,
+  start,
+  stop,
+  refresh,
+}: {
+  available: boolean;
+  inspecting: boolean;
+  starting: boolean;
+  active: boolean;
+  start(): void;
+  stop(): void;
+  refresh(): void;
+}) {
+  return (
+    <View style={styles.actions}>
+      <PreviewActionHint label="Build and open the selected native app">
+        <Button
+          accessibilityLabel="Start native preview"
+          disabled={!available || inspecting || starting}
+          onPress={start}
+          leftIcon={Play}
+          style={styles.action}
+        >
+          Start
+        </Button>
+      </PreviewActionHint>
+      <PreviewActionHint label={starting ? "Cancel native preview" : "Stop native app"}>
+        <Button
+          accessibilityLabel={starting ? "Cancel native preview" : "Stop native app"}
+          disabled={!starting && !active}
+          onPress={stop}
+          variant="outline"
+          style={styles.action}
+        >
+          {starting ? "Cancel" : "Stop"}
+        </Button>
+      </PreviewActionHint>
+      <PreviewActionHint label="Check targets and setup again">
+        <Button
+          accessibilityLabel="Refresh"
+          disabled={inspecting || starting || active}
+          onPress={refresh}
+          variant="ghost"
+          leftIcon={RefreshCw}
+          loading={inspecting}
+          style={styles.action}
+        />
+      </PreviewActionHint>
+    </View>
+  );
+}
+
+function NativeRunStatus({
+  state,
+  connect,
+  onKeepRunning,
+  renderToolbar,
+}: {
+  state: NativePreviewState | null;
+  connect?: React.ComponentProps<typeof SimulatorView>["connect"];
+  onKeepRunning(): void;
+  renderToolbar: React.ComponentProps<typeof SimulatorView>["renderToolbar"];
+}) {
+  const visible = useRetainedPanelActive();
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => {
+    if (!visible || !state?.idleDeadlineAt || !isViewerPhase(state.phase)) return;
+    setNow(Date.now());
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [state?.idleDeadlineAt, state?.phase, visible]);
+  const secondsLeft = state?.idleDeadlineAt
+    ? Math.max(0, Math.ceil((state.idleDeadlineAt - now) / 1000))
+    : null;
+  return (
+    <>
+      {secondsLeft !== null && secondsLeft <= 30 && isViewerPhase(state?.phase) ? (
+        <View style={styles.actions}>
+          <Text accessibilityLiveRegion="polite" style={styles.note}>
+            {secondsLeft > 0
+              ? `App stops in ${secondsLeft} seconds without interaction.`
+              : "Stopping idle app..."}
+          </Text>
+          {secondsLeft > 0 ? (
+            <PreviewActionHint label="Extend the app's idle deadline">
+              <Button accessibilityLabel="Keep native app running" onPress={onKeepRunning}>
+                Keep running
+              </Button>
+            </PreviewActionHint>
+          ) : null}
+        </View>
+      ) : null}
+      {state?.idleStopped ? (
+        <Alert
+          variant="info"
+          description="App stopped after inactivity. Start it again when ready."
+        />
+      ) : null}
+      {connect ? (
+        <SimulatorView
+          connect={connect}
+          title="Native app preview"
+          showStopControl={false}
+          showTitle={false}
+          renderToolbar={renderToolbar}
+        />
+      ) : null}
+    </>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  panel: { flex: 1, minHeight: 0, width: "100%" },
+  companionPanel: { flexGrow: 0, flexBasis: "auto", maxHeight: "50%" },
+  inspection: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    padding: theme.spacing[4],
+  },
+  setup: { flex: 1 },
+  hidden: { display: "none" },
+  panelContent: (contentInset?: boolean) => ({
+    flexGrow: 1,
+    padding: contentInset === false ? 0 : theme.spacing[4],
+  }),
+  // A readable launch column on wide panes; full width in narrow panes and sheets.
+  column: { width: "100%", maxWidth: 560, alignSelf: "center", gap: theme.spacing[4] },
+  actions: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
+  // Retain the field-height touch target while fitting the three short actions
+  // inside the narrow sheet's content rail. Enlarged text can still wrap.
+  action: { maxWidth: "100%", paddingHorizontal: theme.spacing[2] },
+  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+}));

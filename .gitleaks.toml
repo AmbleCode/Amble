@@ -1,0 +1,140 @@
+# Secret scanner settings. Every entry names one rule and the exact files where its hits were
+# reviewed. Add an entry only after reading the hit; never widen one to a directory.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Reviewed: storage key names, content digests and a public OAuth client identifier"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^app/packages/app/src/features/agent-session/bots/host-sync/ownership-storage\.ts$''',
+  '''^app/packages/app/src/features/agent-session/bots/repository\.ts$''',
+  '''^app/packages/app/src/features/file-previews/file-readers/formats/index\.ts$''',
+  '''^app/packages/app/src/features/verification/verification-runs/persistence\.ts$''',
+  '''^app/packages/desktop/scripts/fastlane-policies/ruby-3\.3\.12-fastlane-2\.242\.0/ruby-notices/policy\.json$''',
+  '''^app/packages/server/src/features/providers/credential-pool/oauth\.ts$''',
+  '''^legal/licenses/desktop-native-provenance\.json$''',
+  '''^scripts/lib/source-map-policy/babel-runtime-pins\.json$''',
+  '''^scripts/lib/source-map-policy/hermes-runtime-pins\.json$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["aws-access-token"]
+paths = [
+  '''^app/packages/server/src/features/plugin-inventory/plugin-api-additions/redact-text\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["curl-auth-header"]
+paths = [
+  '''^app/packages/app/src/features/cross-host/cross-host-orchestration/agent-pending-requests\.test\.ts$''',
+  '''^app/packages/app/src/features/mobile-viewer/watch-companion/command\.test\.ts$''',
+  '''^app/packages/server/src/features/conversations/workspace-share/collab/guest-projection\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["gcp-api-key"]
+paths = [
+  '''^app/packages/server/src/features/store-publishing/store-submission/fastlane-actions\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["generic-api-key"]
+paths = [
+  '''^app/extensions/video-editor/vendor/transformers-lyre\.js$''',
+  '''^app/packages/server/src/server/plugins/usage-sources\.e2e\.test\.ts$''',
+  '''^app/packages/app/e2e/browser/verification-run-history\.spec\.ts$''',
+  '''^app/packages/app/src/features/agent-session/bots/check-ins/model\.test\.ts$''',
+  '''^app/packages/app/src/features/agent-session/bots/check-ins/offer-model\.test\.ts$''',
+  '''^app/packages/app/src/features/agent-session/bots/check-ins/offer\.browser\.test\.tsx$''',
+  '''^app/packages/app/src/features/agent-session/bots/teach-recorder/controls\.browser\.test\.tsx$''',
+  '''^app/packages/app/src/features/chat-agents/channel-agent/setup-model-bot\.test\.ts$''',
+  '''^app/packages/app/src/features/conversations/session-bundles/format\.test\.ts$''',
+  '''^app/packages/app/src/features/diagnostics/pr-repair/model\.test\.ts$''',
+  '''^app/packages/app/src/features/events-and-schedules/event-triggers/editor\.browser\.test\.tsx$''',
+  '''^app/packages/app/src/features/navigation/detached-window-tabs/terminals\.test\.tsx$''',
+  '''^app/packages/app/src/features/providers/ag-ui-settings/model\.test\.ts$''',
+  '''^app/packages/app/src/features/providers/ag-ui-settings/panel\.browser\.test\.tsx$''',
+  '''^app/packages/app/src/workspace-tabs/detach\.test\.ts$''',
+  '''^app/packages/app/src/workspace-tabs/detached-recovery\.test\.ts$''',
+  '''^app/packages/app/src/workspace-tabs/window-drag\.test\.ts$''',
+  '''^app/packages/desktop/e2e/workspace-titlebar-drag\.spec\.ts$''',
+  '''^app/packages/desktop/src/features/browser-access/browser-profiles/guest-switch\.test\.ts$''',
+  '''^app/packages/desktop/src/features/navigation/detached-panels/index\.test\.ts$''',
+  '''^app/packages/desktop/src/window/detached-tab-request\.test\.ts$''',
+  '''^app/packages/protocol/src/messages\.providers-snapshot\.test\.ts$''',
+  '''^app/packages/relay/src/crypto\.test\.ts$''',
+  '''^app/packages/server/src/features/account-billing/entitlements/cloud-entitlement\.test\.ts$''',
+  '''^app/packages/server/src/features/account-billing/entitlements/paid-matrix\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-learning/git-history-skills/service\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-learning/skill-authoring/skill-authoring\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/agent-tools/check-in-offer\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/agent-tools/setup\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/autoreview-shadow/service\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/coordinator/tracker\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/knowledge/learning-guards\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/knowledge/teach-guards\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/run-audit/service\.test\.ts$''',
+  '''^app/packages/server/src/features/agent-session/bots/session/index\.test\.ts$''',
+  '''^app/packages/server/src/features/cloud/cloud-workspace-checkpoints/context-carry\.test\.ts$''',
+  '''^app/packages/server/src/features/connections/integration-context/connections\.test\.ts$''',
+  '''^app/packages/server/src/features/connections/integration-context/service\.test\.ts$''',
+  '''^app/packages/server/src/features/conversations/context-handoff/contracts\.test\.ts$''',
+  '''^app/packages/server/src/features/events-and-schedules/event-triggers/service\.test\.ts$''',
+  '''^app/packages/server/src/features/mobile-viewer/client-preview/direct-transport\.test\.ts$''',
+  '''^app/packages/server/src/integrations/ag-ui/connection\.test\.ts$''',
+  '''^app/packages/server/src/integrations/ag-ui/host\.test\.ts$''',
+  '''^app/packages/server/src/integrations/chat-platforms/nextcloud-talk\.test\.ts$''',
+  '''^app/packages/server/src/integrations/chat-platforms/synology-chat\.test\.ts$''',
+  '''^app/packages/server/src/integrations/supabase/account-access\.test\.ts$''',
+  '''^app/packages/server/src/integrations/trello/context\.test\.ts$''',
+  '''^app/packages/server/src/server/orchestration-skills/setup-import\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["gitlab-pat"]
+paths = [
+  '''^app/packages/server/src/features/plugin-inventory/plugin-api-additions/redact-text\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["jwt"]
+paths = [
+  '''^app/packages/server/src/features/agent-session/bots/teach-recorder/teach-recorder\.test\.ts$''',
+  '''^app/packages/server/src/features/plugin-inventory/plugin-api-additions/redact-text\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["private-key"]
+paths = [
+  '''^app/packages/app/src/features/chat-agents/channel-agent/setup-model\.test\.ts$''',
+  '''^app/packages/app/src/features/conversations/session-bundles/format\.test\.ts$''',
+  '''^app/packages/app/src/features/conversations/session-bundles/read\.test\.ts$''',
+  '''^app/packages/app/src/features/mobile-viewer/watch-companion/command\.test\.ts$''',
+  '''^app/packages/server/src/features/plugin-inventory/plugin-api-additions/redact-text\.test\.ts$''',
+  '''^app/packages/server/src/features/store-publishing/store-submission/credentials\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["slack-app-token"]
+paths = [
+  '''^app/packages/app/src/features/chat-agents/slack-agent/prompt-app-model\.test\.ts$''',
+  '''^app/packages/app/src/features/chat-agents/slack-agent/settings\.browser\.test\.tsx$''',
+  '''^app/packages/protocol/src/messages\.slack-prompt-app\.test\.ts$''',
+  '''^app/packages/server/src/features/chat-agents/slack-agent/prompt-apps\.test\.ts$''',
+]
+
+[[allowlists]]
+description = "Reviewed test fixtures: sample identifiers and deliberately fake keys"
+targetRules = ["stripe-access-token"]
+paths = [
+  '''^app/packages/app/src/features/app-development/app-preview/launch-error\.test\.ts$''',
+]

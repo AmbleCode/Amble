@@ -1,0 +1,40 @@
+GIGAAM V3 (Sber / ai-sage) - MIT LICENSE
+
+Creator: Sber (ai-sage). Model: ai-sage/GigaAM-v3.
+Primary model card: https://huggingface.co/ai-sage/GigaAM-v3
+License: MIT.
+
+The upstream k2-fsa Sherpa ONNX project supplies the ONNX transducer export used
+as sherpa-onnx-nemo-transducer-punct-giga-am-v3-russian-2025-12-16:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+The conversion is an upstream modification; Lyre does not claim to have
+converted the model. The MIT license remains applicable to the converted
+weights. This attribution grants no trademark rights and implies no endorsement
+by Sber, ai-sage or Sherpa ONNX.
+
+This notice applies to GigaAM v3. Other models retain their own notices and
+terms.
+
+MIT LICENSE - EXACT TEXT
+
+MIT License
+
+Copyright (c) Sber AI (ai-sage)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

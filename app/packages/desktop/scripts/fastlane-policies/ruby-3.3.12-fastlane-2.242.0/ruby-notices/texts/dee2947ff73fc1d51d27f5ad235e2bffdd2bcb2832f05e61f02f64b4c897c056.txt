@@ -1,0 +1,7 @@
+Upstream gem attribution for io-wait-0.3.1
+Authors: Nobu Nakada, Charles Oliver Nutter
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/io-wait-0.3.1.gem
+Archive SHA256: 0905806b1c5ce97aedee2c69e805625f97cfd89ee93f4e59e674483cf7750155
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

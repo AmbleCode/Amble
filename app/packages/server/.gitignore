@@ -1,0 +1,15 @@
+# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+node_modules
+dist
+.env
+.DS_Store
+*.log
+.debug.conversations
+conversations
+.cache
+.debug/
+.env.test
+
+# The "conversations" rule above is runtime data; this feature folder is source.
+!src/features/conversations/
+!src/features/conversations/**

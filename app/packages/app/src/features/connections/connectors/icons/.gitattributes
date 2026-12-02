@@ -1,0 +1,2 @@
+# Upstream logo files stay byte-identical to the digests in manifest.json.
+art/** -text

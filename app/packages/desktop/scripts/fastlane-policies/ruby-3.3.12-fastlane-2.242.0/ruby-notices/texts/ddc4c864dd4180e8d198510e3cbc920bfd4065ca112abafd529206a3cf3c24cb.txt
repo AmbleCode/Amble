@@ -1,0 +1,7 @@
+Upstream gem attribution for optparse-0.4.0
+Authors: Nobu Nakada
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/optparse-0.4.0.gem
+Archive SHA256: f584afc034f610ea7b28a9b1a68b0917d34e0da73c40c2b29cd7151c5eb0bade
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

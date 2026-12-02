@@ -1,0 +1,22 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {};
+	objectVersion = 56;
+	objects = {
+		000000000000000000000001 = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AmblePreviewTests.swift; sourceTree = "<group>";};
+		000000000000000000000002 = {isa = PBXGroup; children = (000000000000000000000001); sourceTree = "<group>";};
+		000000000000000000000003 = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = AmblePreviewTests.xctest; sourceTree = BUILT_PRODUCTS_DIR;};
+		000000000000000000000004 = {isa = PBXGroup; children = (000000000000000000000002, 000000000000000000000005); sourceTree = "<group>";};
+		000000000000000000000005 = {isa = PBXGroup; name = Products; children = (000000000000000000000003); sourceTree = "<group>";};
+		000000000000000000000006 = {isa = PBXBuildFile; fileRef = 000000000000000000000001;};
+		000000000000000000000007 = {isa = PBXSourcesBuildPhase; files = (000000000000000000000006);};
+		000000000000000000000008 = {isa = PBXNativeTarget; buildConfigurationList = 000000000000000000000010; buildPhases = (000000000000000000000007); name = AmblePreviewTests; productName = AmblePreviewTests; productReference = 000000000000000000000003; productType = "com.apple.product-type.bundle.ui-testing";};
+		000000000000000000000009 = {isa = PBXProject; buildConfigurationList = 000000000000000000000011; compatibilityVersion = "Xcode 14.0"; mainGroup = 000000000000000000000004; targets = (000000000000000000000008);};
+		000000000000000000000010 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000012); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
+		000000000000000000000011 = {isa = XCConfigurationList; buildConfigurations = (000000000000000000000013); defaultConfigurationIsVisible = 0; defaultConfigurationName = Debug;};
+		000000000000000000000012 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SWIFT_VERSION = 5.0; PRODUCT_NAME = "$(TARGET_NAME)"; SWIFT_MODULE_NAME = AmblePreviewTests; PRODUCT_BUNDLE_IDENTIFIER = com.lyre.preview.tests; GENERATE_INFOPLIST_FILE = YES; SDKROOT = iphonesimulator; IPHONEOS_DEPLOYMENT_TARGET = 17.0; TARGETED_DEVICE_FAMILY = "1,2"; CODE_SIGNING_ALLOWED = NO;};};
+		000000000000000000000013 = {isa = XCBuildConfiguration; name = Debug; buildSettings = {SWIFT_VERSION = 5.0;};};
+	};
+	rootObject = 000000000000000000000009;
+}

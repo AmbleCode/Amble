@@ -1,0 +1,211 @@
+diff --git a/node_modules/braces/lib/compile.js b/node_modules/braces/lib/compile.js
+--- a/node_modules/braces/lib/compile.js
++++ b/node_modules/braces/lib/compile.js
+@@ -1,10 +1,16 @@
+ 'use strict';
++
++// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
+ 
+ const fill = require('fill-range');
+ const utils = require('./utils');
++const nesting = require('./depth');
+ 
+ const compile = (ast, options = {}) => {
+-  const walk = (node, parent = {}) => {
++  const maxDepth = nesting.limit(options);
++  const walk = (node, parent = {}, depth = 0) => {
++    if (node.nodes) nesting.check(depth, maxDepth);
+     const invalidBlock = utils.isInvalidBrace(parent);
+     const invalidNode = node.invalid === true && options.escapeInvalid === true;
+     const invalid = invalidBlock === true || invalidNode === true;
+@@ -47,14 +53,14 @@
+ 
+     if (node.nodes) {
+       for (const child of node.nodes) {
+-        output += walk(child, node);
++        output += walk(child, node, child.nodes ? depth + 1 : depth);
+       }
+     }
+ 
+     return output;
+   };
+ 
+-  return walk(ast);
++  return walk(ast, {}, ast.type === 'root' ? 0 : 1);
+ };
+ 
+ module.exports = compile;
+diff --git a/node_modules/braces/lib/constants.js b/node_modules/braces/lib/constants.js
+--- a/node_modules/braces/lib/constants.js
++++ b/node_modules/braces/lib/constants.js
+@@ -1,6 +1,10 @@
+ 'use strict';
+ 
++// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
++
+ module.exports = {
++  MAX_DEPTH: 100,
+   MAX_LENGTH: 10000,
+ 
+   // Digits
+diff --git a/node_modules/braces/lib/depth.js b/node_modules/braces/lib/depth.js
+new file mode 100644
+--- /dev/null
++++ b/node_modules/braces/lib/depth.js
+@@ -0,0 +1,19 @@
++'use strict';
++
++// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Reviewed PR72 d0d575e; narrower parser-stack/walker bounds preserve 3.0.3 semantics.
++// MIT; upstream authors and permission notice retained in LICENSE.
++const { MAX_DEPTH } = require('./constants');
++
++exports.limit = options => {
++  const value = options && options.maxDepth;
++  return Number.isInteger(value) && value >= 0 ? Math.min(MAX_DEPTH, value) : MAX_DEPTH;
++};
++
++exports.check = (depth, maximum, ErrorType = RangeError) => {
++  if (depth > maximum) {
++    const error = new ErrorType(`braces: nesting depth exceeds maximum (${maximum})`);
++    error.code = 'BRACES_MAX_DEPTH';
++    throw error;
++  }
++};
+diff --git a/node_modules/braces/lib/expand.js b/node_modules/braces/lib/expand.js
+--- a/node_modules/braces/lib/expand.js
++++ b/node_modules/braces/lib/expand.js
+@@ -1,8 +1,12 @@
+ 'use strict';
++
++// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
+ 
+ const fill = require('fill-range');
+ const stringify = require('./stringify');
+ const utils = require('./utils');
++const nesting = require('./depth');
+ 
+ const append = (queue = '', stash = '', enclose = false) => {
+   const result = [];
+@@ -33,13 +37,17 @@
+ const expand = (ast, options = {}) => {
+   const rangeLimit = options.rangeLimit === undefined ? 1000 : options.rangeLimit;
+ 
+-  const walk = (node, parent = {}) => {
++  const maxDepth = nesting.limit(options);
++  const walk = (node, parent = {}, depth = 0) => {
++    if (node.nodes) nesting.check(depth, maxDepth);
+     node.queue = [];
+ 
+     let p = parent;
+     let q = parent.queue;
+ 
++    let parentDepth = 0;
+     while (p.type !== 'brace' && p.type !== 'root' && p.parent) {
++      nesting.check(++parentDepth, maxDepth);
+       p = p.parent;
+       q = p.queue;
+     }
+@@ -75,7 +83,9 @@
+     let queue = node.queue;
+     let block = node;
+ 
++    parentDepth = 0;
+     while (block.type !== 'brace' && block.type !== 'root' && block.parent) {
++      nesting.check(++parentDepth, maxDepth);
+       block = block.parent;
+       queue = block.queue;
+     }
+@@ -100,14 +110,14 @@
+       }
+ 
+       if (child.nodes) {
+-        walk(child, node);
++        walk(child, node, child.nodes ? depth + 1 : depth);
+       }
+     }
+ 
+     return queue;
+   };
+ 
+-  return utils.flatten(walk(ast));
++  return utils.flatten(walk(ast, {}, ast.type === 'root' ? 0 : 1));
+ };
+ 
+ module.exports = expand;
+diff --git a/node_modules/braces/lib/parse.js b/node_modules/braces/lib/parse.js
+--- a/node_modules/braces/lib/parse.js
++++ b/node_modules/braces/lib/parse.js
+@@ -1,6 +1,10 @@
+ 'use strict';
+ 
++// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
++
+ const stringify = require('./stringify');
++const nesting = require('./depth');
+ 
+ /**
+  * Constants
+@@ -39,6 +43,7 @@
+     throw new SyntaxError(`Input length (${input.length}), exceeds max characters (${max})`);
+   }
+ 
++  const maxDepth = nesting.limit(opts);
+   const ast = { type: 'root', input, nodes: [] };
+   const stack = [ast];
+   let block = ast;
+@@ -143,6 +148,7 @@
+      */
+ 
+     if (value === CHAR_LEFT_PARENTHESES) {
++      nesting.check(stack.length, maxDepth, SyntaxError);
+       block = push({ type: 'paren', nodes: [] });
+       stack.push(block);
+       push({ type: 'text', value });
+@@ -195,6 +201,7 @@
+      */
+ 
+     if (value === CHAR_LEFT_CURLY_BRACE) {
++      nesting.check(stack.length, maxDepth, SyntaxError);
+       depth++;
+ 
+       const dollar = prev.value && prev.value.slice(-1) === '$' || block.dollar === true;
+diff --git a/node_modules/braces/lib/stringify.js b/node_modules/braces/lib/stringify.js
+--- a/node_modules/braces/lib/stringify.js
++++ b/node_modules/braces/lib/stringify.js
+@@ -1,9 +1,15 @@
+ 'use strict';
+ 
++// Modified by Lyre: bounded nesting for GHSA-vfj7-8cjw-p6xm.
++// Adapted after review of Braces PR72 d0d575e; MIT notices retained in LICENSE.
++
+ const utils = require('./utils');
++const nesting = require('./depth');
+ 
+ module.exports = (ast, options = {}) => {
+-  const stringify = (node, parent = {}) => {
++  const maxDepth = nesting.limit(options);
++  const stringify = (node, parent = {}, depth = 0) => {
++    if (node.nodes) nesting.check(depth, maxDepth);
+     const invalidBlock = options.escapeInvalid && utils.isInvalidBrace(parent);
+     const invalidNode = node.invalid === true && options.escapeInvalid === true;
+     let output = '';
+@@ -21,12 +27,12 @@
+ 
+     if (node.nodes) {
+       for (const child of node.nodes) {
+-        output += stringify(child);
++        output += stringify(child, {}, child.nodes ? depth + 1 : depth);
+       }
+     }
+     return output;
+   };
+ 
+-  return stringify(ast);
++  return stringify(ast, {}, ast.type === 'root' ? 0 : 1);
+ };
+ 

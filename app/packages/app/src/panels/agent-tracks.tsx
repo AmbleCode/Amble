@@ -1,0 +1,209 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import type { AgentAddress } from "@getpaseo/protocol/addresses";
+import { memo, useCallback, useMemo, type ReactElement } from "react";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { BackgroundWorkTrack, createHostBackgroundWorkModel } from "@/background-work";
+import { WorkspaceDiffStatPill } from "@/composer/diff-stat-pill";
+import { AgentTaskList } from "@/composer/task-list";
+import { ComposerQueuePill } from "@/composer/queue-pill";
+import {
+  AgentArtifactsPill,
+  useAgentArtifactsAvailable,
+} from "@/features/agent-session/agent-artifacts";
+import { AutoRestartNotice } from "@/features/routing/auto-restart";
+import {
+  queueDisclosureScope,
+  useHostQueueToggle,
+  useQueueDisclosure,
+} from "@/features/queueing/shared-queue";
+import { ComposerTrackBar } from "@/composer/tracks";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { usePaneContext } from "@/panels/pane-context";
+import { useSettings } from "@/hooks/use-settings";
+import { PluginComposerPills } from "@/plugins";
+import { useSessionStore } from "@/stores/session-store";
+import {
+  useArchiveFinishedSubagents,
+  useArchiveSubagent,
+  useDetachSubagent,
+  useCloseSubagent,
+  useSubagentRowsWithCrossHost,
+  useSubagentSheetTab,
+  useSubagentsForParent,
+} from "@/subagents";
+import { ParentAgentPill } from "@/subagents/parent";
+import type { SubagentRow } from "@/subagents";
+import { SubagentsTrack } from "@/subagents/track";
+import type { TodoEntry } from "@/types/stream";
+import { navigateToAgent } from "@/utils/navigate-to-agent";
+import { buildWorkspaceTabPersistenceKey, type WorkspaceTabTarget } from "@/workspace-tabs/model";
+import { openPreferredWorkspaceTarget } from "@/workspace-tabs/open-beside";
+import { openComposerChanges } from "@/workspace-tabs/open-supporting-view";
+
+/**
+ * The pane's ambient context — workspace changes, subagents, and tasks — as a row of pills above
+ * the composer.
+ *
+ * The row shares the composer's keyboard transform and owns the space between itself and the
+ * transcript. Each pill owns its action while tab placement stays behind the workspace boundary.
+ */
+export const AgentTracks = memo(function AgentTracks({
+  serverId,
+  workspaceId,
+  agentId,
+  parentAgentId,
+}: {
+  serverId: string;
+  workspaceId: string;
+  agentId: string;
+  parentAgentId: string | null;
+}): ReactElement {
+  const localSubagentRows = useSubagentsForParent({ serverId, parentAgentId: agentId });
+  // Children this chat started on connected computers join the list; offline computers are hidden.
+  const subagentRows = useSubagentRowsWithCrossHost(serverId, agentId, localSubagentRows);
+  const tasks = useSessionStore((state): TodoEntry[] | undefined =>
+    state.sessions[serverId]?.agentTasks.get(agentId),
+  );
+  const archiveFinishedSubagents = useArchiveFinishedSubagents({
+    serverId,
+    parentAgentId: agentId,
+    rows: subagentRows,
+  });
+  const { tabId, openFileInWorkspace } = usePaneContext();
+  const queueScope = queueDisclosureScope(serverId, agentId);
+  useHostQueueToggle(queueScope);
+  const queue = useQueueDisclosure(queueScope);
+  const hasAgentArtifacts = useAgentArtifactsAvailable(serverId, agentId);
+  const queuePill = useMemo(
+    () => (queue.count > 0 ? <ComposerQueuePill scope={queueScope} /> : null),
+    [queue.count, queueScope],
+  );
+  const backgroundWorkCount = useSessionStore((state) => {
+    const session = state.sessions[serverId];
+    const agent = session?.agents.get(agentId) ?? session?.agentDetails.get(agentId);
+    return agent?.backgroundWork?.count ?? 0;
+  });
+  const backgroundModel = useMemo(
+    () => createHostBackgroundWorkModel(serverId, agentId),
+    [serverId, agentId],
+  );
+  // Background tasks and the queue sit at the row's right edge, outside the scrolling rail.
+  const pinnedPills = useMemo(
+    () =>
+      queuePill || backgroundWorkCount > 0 ? (
+        <View style={styles.pinned}>
+          <BackgroundWorkTrack model={backgroundModel} count={backgroundWorkCount} />
+          {queuePill}
+        </View>
+      ) : null,
+    [backgroundModel, backgroundWorkCount, queuePill],
+  );
+  const isCompact = useIsCompactFormFactor();
+  const openInSidePane = useSettings((settings) => settings.openInSidePane);
+  const workspaceKey = buildWorkspaceTabPersistenceKey({ serverId, workspaceId });
+  const canDetachSubagents = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.agentDetach === true,
+  );
+  const archiveSubagent = useArchiveSubagent();
+  const closeSubagent = useCloseSubagent({ serverId, workspaceId });
+  const detachSubagent = useDetachSubagent();
+  const openSubagentTarget = useCallback(
+    (target: WorkspaceTabTarget) => {
+      openPreferredWorkspaceTarget({
+        workspaceKey,
+        target,
+        source: "subagents",
+        preferences: openInSidePane,
+        parentTabId: tabId,
+      });
+    },
+    [openInSidePane, tabId, workspaceKey],
+  );
+  const handleOpenSubagent = useCallback(
+    ({ serverId: targetServerId, agentId: subagentId }: AgentAddress) => {
+      const session = useSessionStore.getState().sessions[targetServerId];
+      const agent = session?.agents.get(subagentId) ?? session?.agentDetails.get(subagentId);
+      // A subagent in another workspace lives in that workspace's tabs.
+      if (
+        targetServerId !== serverId ||
+        (agent?.workspaceId && agent.workspaceId !== workspaceId)
+      ) {
+        navigateToAgent({ serverId: targetServerId, agentId: subagentId });
+        return;
+      }
+      openSubagentTarget({ kind: "agent", agentId: subagentId });
+    },
+    [openSubagentTarget, serverId, workspaceId],
+  );
+  const handleOpenProviderSubagent = useCallback(
+    (ownerAgentId: string, subagentId: string) => {
+      openSubagentTarget({
+        kind: "provider_subagent",
+        parentAgentId: ownerAgentId,
+        subagentId,
+      });
+    },
+    [openSubagentTarget],
+  );
+  const localSheetTabFor = useSubagentSheetTab(workspaceKey, tabId);
+  // A child on another computer opens in that computer's workspace, never as a sheet here.
+  const sheetTabFor = useCallback(
+    (row: SubagentRow) =>
+      row.kind === "paseo" && row.address.serverId !== serverId ? null : localSheetTabFor(row),
+    [localSheetTabFor, serverId],
+  );
+  const handleOpenChanges = useCallback(() => {
+    if (!workspaceKey) {
+      return;
+    }
+    openComposerChanges({
+      isCompact,
+      workspaceKey,
+      preferences: openInSidePane,
+    });
+  }, [isCompact, openInSidePane, workspaceKey]);
+
+  return (
+    <ComposerTrackBar queue={pinnedPills}>
+      {backgroundWorkCount > 0 ? <AutoRestartNotice model={backgroundModel} /> : null}
+      {parentAgentId ? <ParentAgentPill serverId={serverId} parentAgentId={parentAgentId} /> : null}
+      <AgentTaskList tasks={tasks} />
+      <SubagentsTrack
+        serverId={serverId}
+        rows={subagentRows}
+        onOpenSubagent={handleOpenSubagent}
+        onOpenProviderSubagent={handleOpenProviderSubagent}
+        sheetTabFor={sheetTabFor}
+        onArchiveSubagent={archiveSubagent}
+        onCloseSubagent={closeSubagent.close}
+        isSubagentOpen={closeSubagent.isOpen}
+        onArchiveFinished={archiveFinishedSubagents.archiveFinished}
+        archiveFinishedStatus={archiveFinishedSubagents.status}
+        onDetachSubagent={canDetachSubagents ? detachSubagent : undefined}
+      />
+      <PluginComposerPills
+        serverId={serverId}
+        workspaceId={workspaceId}
+        agentId={agentId}
+        compact={isCompact}
+      />
+      <WorkspaceDiffStatPill
+        serverId={serverId}
+        workspaceId={workspaceId}
+        onPress={handleOpenChanges}
+      />
+      {hasAgentArtifacts ? (
+        <AgentArtifactsPill
+          serverId={serverId}
+          agentId={agentId}
+          onOpenWorkspaceFile={openFileInWorkspace}
+        />
+      ) : null}
+    </ComposerTrackBar>
+  );
+});
+
+const styles = StyleSheet.create((theme) => ({
+  pinned: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+}));

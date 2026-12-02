@@ -1,0 +1,465 @@
+import { runNativeCommand, type NativeCommandOptions } from "./command.js";
+import { NativePreviewViewportSchema } from "@getpaseo/protocol/native-preview";
+import type { NativeInteractionSession } from "./interaction.js";
+import { createSystemIosCaptureOperations } from "./ios-capture-system.js";
+import { createIosCaptureAdapter } from "./ios-capture.js";
+import { preferHelperFrames, type XCTestFrameSource } from "./xctest-capture.js";
+import {
+  createIosPreviewAdapter,
+  type IosPreviewPathGateway,
+  type IosPreviewProcessOwner,
+  type IosSimulatorLease,
+  type IosSimulatorOwner,
+} from "./ios-adapter.js";
+import { createSystemIosPreviewProcessOwner } from "./ios-process.js";
+import { createSystemIosSimulatorTarget } from "./ios-target.js";
+import { resolveNativeArtifactLocation } from "./artifact-path.js";
+import type { NativePreviewResolvedTarget } from "./channel.js";
+import type { NativeProjectTarget } from "./types.js";
+import { createSystemWatchSimulatorTarget } from "./watch-target.js";
+import type { NativeLaunchObservations } from "./workspace-host.js";
+import { launchIosAppConsole } from "./runtime-console-ios.js";
+
+export interface IosTargetInputBridge {
+  sendInput(envelope: unknown): Promise<void>;
+  stop(): Promise<void>;
+}
+
+export interface PreparedIosInput {
+  stop(): Promise<void>;
+  signal?: AbortSignal;
+  /** The running helper's own view of this simulator's screen, when it offers one. */
+  frames?: XCTestFrameSource;
+}
+
+/** Implementations must be target-scoped; this feature does not provide a generic iOS input path. */
+export interface IosInputTarget {
+  simulatorId: string;
+  projectRoot: string;
+  bundleId: string;
+  viewport: { width: number; height: number };
+  verifyTarget(signal: AbortSignal): Promise<boolean>;
+  signal: AbortSignal;
+  authorize(): boolean;
+}
+export interface IosTargetInputBridgeFactory {
+  prepare?(input: IosInputTarget): Promise<PreparedIosInput>;
+  dispose?(target: Pick<IosInputTarget, "simulatorId" | "projectRoot" | "bundleId">): Promise<void>;
+  start(
+    input: IosInputTarget & { session: NativeInteractionSession },
+  ): Promise<IosTargetInputBridge>;
+}
+
+export interface SystemIosPreviewSelection {
+  onBuildOutput?: NativeCommandOptions["onOutput"];
+  observations?: NativeLaunchObservations;
+  developmentServerUrl?: string;
+  projectRoot: string;
+  target: NativeProjectTarget;
+  scheme: string;
+  runtime: string;
+  deviceType: string;
+  simulatorPlatform?: "ios" | "watchos";
+  companion?: { runtime: string; deviceType: string };
+  artifactRoot: string;
+  bundleJavaScript?: boolean;
+  scratchRoot: string;
+  env: NodeJS.ProcessEnv;
+  signal: AbortSignal;
+  authorize(): boolean;
+  processOwner?: IosPreviewProcessOwner;
+  pathGateway: IosPreviewPathGateway;
+  inputBridge: IosTargetInputBridgeFactory;
+  targetFactory?: typeof createSystemIosSimulatorTarget;
+  watchTargetFactory?: typeof createSystemWatchSimulatorTarget;
+  captureOperationsFactory?: typeof createSystemIosCaptureOperations;
+  timeoutMs?: number;
+  platform?: NodeJS.Platform;
+  phase?(value: "building" | "booting" | "installing" | "launching"): void;
+}
+
+function assertAllowed(input: SystemIosPreviewSelection, signal: AbortSignal): void {
+  if (signal.aborted || !input.authorize()) throw new Error("NATIVE_TARGET_DENIED");
+}
+
+function pngViewport(bytes: Uint8Array) {
+  if (
+    bytes.byteLength < 33 ||
+    ![137, 80, 78, 71, 13, 10, 26, 10].every((value, index) => bytes[index] === value)
+  )
+    throw new Error("NATIVE_FRAME_INVALID");
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint32(8) !== 13 || String.fromCharCode(...bytes.subarray(12, 16)) !== "IHDR")
+    throw new Error("NATIVE_FRAME_INVALID");
+  return Object.freeze(
+    NativePreviewViewportSchema.parse({ width: view.getUint32(16), height: view.getUint32(20) }),
+  );
+}
+
+async function createSelectedAppleTarget(
+  options: SystemIosPreviewSelection,
+  platform: NodeJS.Platform,
+  timeoutMs: number,
+) {
+  const targetOptions = {
+    runtime: options.runtime,
+    deviceType: options.deviceType,
+    cwd: options.projectRoot,
+    env: options.env,
+    platform,
+    signal: options.signal,
+    timeoutMs,
+  };
+  let target;
+  if (options.simulatorPlatform === "watchos") {
+    if (!options.companion) throw new Error("NATIVE_PREVIEW_UNAVAILABLE");
+    target = await (options.watchTargetFactory ?? createSystemWatchSimulatorTarget)({
+      ...targetOptions,
+      companion: options.companion,
+    });
+  } else target = await (options.targetFactory ?? createSystemIosSimulatorTarget)(targetOptions);
+  if (options.signal.aborted || !options.authorize()) {
+    await target.dispose();
+    throw new Error("NATIVE_TARGET_DENIED");
+  }
+  return target;
+}
+
+async function prepareSelectedInput(options: SystemIosPreviewSelection, target: IosInputTarget) {
+  if (options.simulatorPlatform === "watchos") return undefined;
+  return options.inputBridge.prepare?.(target);
+}
+
+/** Composes the host-owned iOS build, simulator, capture and target-scoped input seams. */
+export async function launchSystemIosPreview(input: SystemIosPreviewSelection) {
+  const platform = input.platform ?? process.platform;
+  if (platform !== "darwin") throw new Error("NATIVE_IOS_UNSUPPORTED_HOST");
+  const options = { ...input, env: Object.freeze({ ...input.env }) };
+  assertAllowed(options, options.signal);
+
+  const controller = new AbortController();
+  const buildController = new AbortController();
+  // After startup, cleanup is ordered explicitly: input helper before simulator/app.
+  let buildPending = true;
+  const cancelBuild = () => {
+    if (buildPending) buildController.abort();
+  };
+  controller.signal.addEventListener("abort", cancelBuild);
+  let stop!: () => Promise<void>;
+  const abort = () => {
+    controller.abort();
+    void stop?.().catch(() => {});
+  };
+  const signal = controller.signal;
+  const timeoutMs = options.timeoutMs ?? 120_000;
+  const processOwner =
+    options.processOwner ??
+    createSystemIosPreviewProcessOwner({
+      cwd: options.projectRoot,
+      env: options.env,
+      platform,
+      onBuildOutput: options.onBuildOutput,
+      observations: options.observations,
+    });
+  const viewOnly = options.simulatorPlatform === "watchos";
+  const reportStep = (event: Parameters<NativeLaunchObservations["step"]>[0]) =>
+    options.observations?.step(event);
+  const reportConsoleAvailability = () => {
+    if (viewOnly)
+      options.observations?.runtimeState({
+        state: "unavailable",
+        code: "NATIVE_CONSOLE_UNAVAILABLE",
+      });
+  };
+  const target = await createSelectedAppleTarget(options, platform, timeoutMs);
+  let heldLease: IosSimulatorLease | undefined;
+  let consoleSource: Awaited<ReturnType<typeof launchIosAppConsole>>["source"];
+  let releasedLease = false;
+  let adapterSession:
+    | Awaited<ReturnType<ReturnType<typeof createIosPreviewAdapter>["start"]>>
+    | undefined;
+  const operations = new Set<Promise<unknown>>();
+  interface BridgeOwner {
+    pending: Promise<IosTargetInputBridge>;
+    dispose(): Promise<void>;
+    unlisten(): void;
+  }
+  const bridges = new Map<NativeInteractionSession, BridgeOwner>();
+  let stopping: Promise<void> | undefined;
+  let preparedInput: PreparedIosInput | undefined;
+  const releaseLease = async () => {
+    if (releasedLease || !heldLease) return;
+    await heldLease.release();
+    releasedLease = true;
+  };
+  stop = async (): Promise<void> => {
+    if (stopping) return stopping;
+    controller.abort();
+    options.signal.removeEventListener("abort", abort);
+    preparedInput?.signal?.removeEventListener("abort", abort);
+    stopping = (async () => {
+      await Promise.allSettled(operations);
+      const results = await Promise.allSettled(
+        [...bridges.values()].map((bridge) => bridge.dispose()),
+      );
+      results.push(
+        ...(await Promise.allSettled([
+          Promise.resolve().then(() => preparedInput?.stop()),
+          Promise.resolve().then(() =>
+            adapterSession && !viewOnly
+              ? options.inputBridge.dispose?.({
+                  simulatorId: target.simulatorId,
+                  projectRoot: options.projectRoot,
+                  bundleId: adapterSession.bundleId,
+                })
+              : undefined,
+          ),
+        ])),
+      );
+      results.push(
+        ...(await Promise.allSettled([Promise.resolve().then(() => consoleSource?.stop())])),
+      );
+      results.push(
+        ...(await Promise.allSettled([adapterSession ? adapterSession.stop() : releaseLease()])),
+      );
+      controller.signal.removeEventListener("abort", cancelBuild);
+      results.push(...(await Promise.allSettled([target.dispose()])));
+      const failed = results.find(
+        (result): result is PromiseRejectedResult => result.status === "rejected",
+      );
+      if (failed) throw failed.reason;
+    })().finally(() => {
+      stopping = undefined;
+    });
+    return stopping;
+  };
+  const tracked = async <T>(operation: () => Promise<T>): Promise<T> => {
+    assertAllowed(options, signal);
+    if (operations.size >= 4) throw new Error("NATIVE_PREVIEW_BUSY");
+    const pending = operation();
+    operations.add(pending);
+    try {
+      const result = await pending;
+      assertAllowed(options, signal);
+      return result;
+    } finally {
+      operations.delete(pending);
+    }
+  };
+  try {
+    options.signal.addEventListener("abort", abort, { once: true });
+    if (options.signal.aborted) abort();
+    assertAllowed(options, signal);
+    const simulatorId = target.simulatorId;
+    options.phase?.("booting");
+    reportStep({ step: "boot", phase: "started" });
+    heldLease = await target.owner.acquire(simulatorId, { signal, timeoutMs });
+    reportStep({ step: "boot", phase: "succeeded" });
+    assertAllowed(options, signal);
+    let consumed = false;
+    const simulatorOwner: IosSimulatorOwner = {
+      acquire: async (targetSimulatorId, acquireOptions) => {
+        if (
+          consumed ||
+          targetSimulatorId !== target.simulatorId ||
+          !heldLease ||
+          acquireOptions.signal.aborted
+        )
+          throw new Error("NATIVE_TARGET_DENIED");
+        consumed = true;
+        const lease = heldLease;
+        return {
+          ...lease,
+          install: async (appPath, operation) => {
+            options.observations?.step({ step: "install", phase: "started" });
+            const result = await lease.install(appPath, operation);
+            options.observations?.step({
+              step: "install",
+              phase: result.exitCode ? "failed" : "succeeded",
+            });
+            return result;
+          },
+          launch: async (bundleId, operation) => {
+            options.observations?.step({ step: "launch", phase: "started" });
+            const captured =
+              options.observations && !viewOnly
+                ? await launchIosAppConsole({
+                    simulatorId,
+                    bundleId,
+                    cwd: options.projectRoot,
+                    env: options.env,
+                    signal: AbortSignal.any([signal, operation.signal]),
+                    authorize: options.authorize,
+                    verifyTarget: target.verifyOwnedTarget.bind(target),
+                    observations: options.observations,
+                    fallback: () => lease.launch(bundleId, operation),
+                  })
+                : undefined;
+            if (captured) consoleSource = captured.source;
+            const result = captured?.result ?? (await lease.launch(bundleId, operation));
+            options.observations?.step({
+              step: "launch",
+              phase: result.exitCode ? "failed" : "succeeded",
+            });
+            return result;
+          },
+        };
+      },
+    };
+    const pathGateway: IosPreviewPathGateway = {
+      ...options.pathGateway,
+      resolveArtifactLocation: async (root, appPath) => {
+        const resolved = await resolveNativeArtifactLocation(root, appPath);
+        return options.pathGateway.resolveArtifactLocation(root, resolved);
+      },
+    };
+    const adapter = createIosPreviewAdapter(processOwner, simulatorOwner, pathGateway, {
+      platform,
+    });
+    adapterSession = await adapter.start({
+      projectRoot: options.projectRoot,
+      target: options.target,
+      scheme: options.scheme,
+      simulatorId,
+      artifactRoot: options.artifactRoot,
+      bundleJavaScript: options.bundleJavaScript,
+      simulatorPlatform: options.simulatorPlatform,
+      signal: buildController.signal,
+      timeoutMs,
+      phase: options.phase,
+    });
+    reportConsoleAvailability();
+    if (options.developmentServerUrl) {
+      assertAllowed(options, signal);
+      if (!(await target.verifyOwnedTarget(signal))) throw new Error("NATIVE_TARGET_DENIED");
+      const result = await runNativeCommand(
+        "xcrun",
+        ["simctl", "openurl", simulatorId, options.developmentServerUrl],
+        {
+          cwd: options.projectRoot,
+          env: options.env,
+          signal,
+          timeoutMs: 15000,
+        },
+      );
+      if (result.exitCode !== 0) throw new Error("NATIVE_PREVIEW_FAILED");
+    }
+    buildPending = false;
+    assertAllowed(options, signal);
+    const captureOperations = await (
+      options.captureOperationsFactory ?? createSystemIosCaptureOperations
+    )({
+      scratchRoot: options.scratchRoot,
+      env: options.env,
+      platform,
+    });
+    reportStep({ step: "first-frame", phase: "started" });
+    const initial = await captureOperations.screenshot(simulatorId, {
+      signal,
+      timeoutMs: Math.min(timeoutMs, 120_000),
+    });
+    assertAllowed(options, signal);
+    if (initial.exitCode !== 0) throw new Error("NATIVE_FRAME_INVALID");
+    const viewport = pngViewport(initial.bytes);
+    reportStep({ step: "first-frame", phase: "succeeded" });
+    const inputTarget: IosInputTarget = {
+      simulatorId,
+      projectRoot: options.projectRoot,
+      bundleId: adapterSession.bundleId,
+      viewport,
+      verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
+      signal,
+      authorize: () => options.authorize() && !signal.aborted,
+    };
+    preparedInput = await prepareSelectedInput(options, inputTarget);
+    preparedInput?.signal?.addEventListener("abort", abort, { once: true });
+    if (preparedInput?.signal?.aborted) abort();
+    assertAllowed(options, signal);
+    const getBridge = async (session: NativeInteractionSession) => {
+      if (viewOnly) throw new Error("NATIVE_TARGET_DENIED");
+      const existing = bridges.get(session);
+      if (existing) return existing.pending;
+      session.assertAuthorized("input");
+      if (bridges.size >= 8) throw new Error("NATIVE_PREVIEW_BUSY");
+      const bridgeSignal = AbortSignal.any([signal, session.signal]);
+      const pending = options.inputBridge.start({
+        simulatorId,
+        projectRoot: options.projectRoot,
+        bundleId: adapterSession!.bundleId,
+        viewport,
+        verifyTarget: (verificationSignal) => target.verifyOwnedTarget(verificationSignal),
+        session,
+        signal: bridgeSignal,
+        authorize: () => options.authorize() && !bridgeSignal.aborted,
+      });
+      let disposal: Promise<void> | undefined;
+      const owner: BridgeOwner = {
+        pending,
+        unlisten: () => session.signal.removeEventListener("abort", revoked),
+        dispose: () =>
+          (disposal ??= (async () => {
+            // Factory rejection means it owns its failed startup cleanup.
+            const bridge = await pending.catch(() => undefined);
+            await bridge?.stop();
+            owner.unlisten();
+            if (bridges.get(session) === owner) bridges.delete(session);
+          })().finally(() => {
+            disposal = undefined;
+          })),
+      };
+      const revoked = () => {
+        void owner.dispose().catch(() => {});
+      };
+      bridges.set(session, owner);
+      session.signal.addEventListener("abort", revoked, { once: true });
+      try {
+        const created = await pending;
+        if (bridgeSignal.aborted) {
+          await owner.dispose();
+          throw new Error("NATIVE_SESSION_STALE");
+        }
+        return created;
+      } catch (error) {
+        await owner.dispose();
+        throw error;
+      }
+    };
+    return {
+      ...(viewOnly ? { viewOnly: true } : {}),
+      viewport,
+      leaseSignal: signal,
+      capture: ({ session, request }: Parameters<NativePreviewResolvedTarget["capture"]>[0]) =>
+        tracked(async () => {
+          const capture = createIosCaptureAdapter({
+            target: {
+              simulatorId,
+              verifyOwnedTarget: async (captureSignal) =>
+                !signal.aborted &&
+                options.authorize() &&
+                (await target.verifyOwnedTarget(captureSignal)),
+            },
+            operations: preferHelperFrames(captureOperations, simulatorId, preparedInput?.frames),
+            session,
+            // A project's build deadline must not become a per-frame deadline.
+            timeoutMs: Math.min(timeoutMs, 10_000),
+            platform,
+          });
+          return capture.captureFrame(request);
+        }),
+      input: ({
+        session,
+        envelope,
+      }: Parameters<NonNullable<NativePreviewResolvedTarget["input"]>>[0]) =>
+        tracked(async () => {
+          const bridge = await getBridge(session);
+          session.assertAuthorized("input");
+          await bridge.sendInput(envelope);
+          session.assertAuthorized("input");
+        }),
+      stop,
+    };
+  } catch (error) {
+    await stop();
+    throw error;
+  }
+}

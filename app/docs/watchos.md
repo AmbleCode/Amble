@@ -1,0 +1,69 @@
+# watchOS companion
+
+The optional watch app is a source target inside the phone application. It is not built unless
+`LYRE_WATCH_COMPANION=1` is set. The phone keeps the host connection and every provider key;
+the watch receives a bounded snapshot and sends reviewed actions through the phone.
+
+## Where it lives
+
+- Phone feature: `packages/app/src/features/mobile-viewer/watch-companion/`
+  (`controller.ts`, `phone-source.ts`, `host.tsx`, `capabilities.ts`, `log.ts`).
+- SwiftUI app: `packages/app/watchos/` (models, client, recorder, speaker, audio observer,
+  problem log, intents).
+- Native WatchConnectivity module: `packages/app/modules/amble-watch-companion/`.
+- Target generation: `packages/app/plugins/with-watch-companion.js`.
+
+## What it does
+
+- Agent status, recent reply, and attention-first ordering. The watch keeps the last status
+  read-only, with its age, for up to a day.
+- Status refreshes while Amble is in the background on the iPhone. Actions need it in front. See
+  [background updates](../../docs/implementation/watch-parity-v023.md#how-background-updates-work).
+- With **Run in background** on: watch refreshes that watchOS schedules, and counts on the watch
+  face in builds signed with the watch App Group
+  ([what to register](../../docs/implementation/watch-parity-v023.md#watch-face-counts-what-to-register-for-023)).
+- Haptics, AirPods for recording and replies, an always-on display treatment and a problem log
+  screen.
+- Phone-relayed voice notes: record on the watch, transcribe on the computer's speech provider,
+  review the text, then Send.
+- Allow once / Deny for one plain tool request selected by the cross-host validator. The full
+  command is sent after secret redaction; **Allow** is disabled when it had to be cut.
+- One queued send when a chat is busy, with Cancel and a 10-minute expiry.
+- Talk mode: spoken replies with the system voice, foreground only.
+- Metadata-only problem log (events, codes, sizes, durations; no notes, titles, paths or audio),
+  shared to the phone with Share and Clear.
+- Live calls when the build enables them; foreground only by default. No provider key reaches the
+  watch, and the optional host voice runtime installs only after an Owner opt-in from a pinned
+  SHA-256.
+
+## Limits
+
+- The watch never holds host credentials, provider keys or pairing secrets.
+- No lasting allow. Authority and consent are rechecked when the action happens.
+- Unknown delivery is never auto-resent; a failed recording is discarded.
+- Recording and speech are foreground-only. **Run in background** is off by default, says what it
+  allows, and stops background work at once.
+- Ending a call never sends a note the person had not sent. One already waiting for a busy chat
+  is still sent.
+- The phone and watch add no background modes. No VoIP push or CallKit is enabled.
+- A closed watch app cannot sound or vibrate for a call.
+- `Int` is 32 bits on arm64_32 watches. Keep millisecond times in `Int64` or `Double`, and convert
+  durations with `watchMilliseconds` or `watchDurationText`; the plugin test scans for this.
+- Watch App Intent strings must not name Apple or a device (iPhone, iPad, Mac) (ITMS-90626); the
+  plugin test enforces it.
+
+## Build and test
+
+```bash
+# Generated iOS project (needs a Mac and Xcode)
+LYRE_WATCH_COMPANION=1 npx expo prebuild --platform ios
+# Plugin tests, including the name and 32-bit scans
+node --test packages/app/plugins/with-watch-companion.test.cjs
+# Swift unit tests
+cd packages/app/watchos && swift test
+```
+
+The TypeScript controller, presence, background refresh, capabilities, queue and log logic are
+covered by vitest in the phone feature. Swift is not compiled on Windows; the Mac commands and
+App Store screenshot steps are in the
+[0.2.3 record](../../docs/implementation/watch-parity-v023.md#mac-steps-studio-mac).

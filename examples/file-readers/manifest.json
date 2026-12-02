@@ -1,0 +1,291 @@
+{
+  "schemaVersion": 1,
+  "title": "Everyday file reader examples",
+  "generatedFor": "2026-10-08",
+  "generator": "node examples/file-readers/generate.mjs",
+  "sourceHashes": {
+    "generate.mjs": "5607af4a0ba7888a53b9b425a5ca3520abf908ba5f74cbe5d2baf666d82b43b4",
+    "assets.mjs": "879f89979fe68b7157aafc414fa7050f76c5f84eeec400a66523751d334cface",
+    "legacy.mjs": "84ee8080394c376b9b742da043c64b563370336d7bc1dd740456f397ee8c7ee5",
+    "modern-office.mjs": "22acb72802ab746999b8e479f96ede7338368d637d0b8c44122422dce174ee11"
+  },
+  "dependencies": {
+    "xlsx": "0.20.3",
+    "fflate": "0.8.3",
+    "tar": "bsdtar 3.8.8 - libarchive 3.8.8 zlib/1.2.13.1-motley liblzma/5.8.3 bz2lib/1.0.8 libzstd/1.5.7 cng/2.0 libb2/bundled",
+    "zahlSha256": "939b4f5edf30cad904e3f1fcb04d3f8ec78e427a5ed2a8a9aa2661c676553eee"
+  },
+  "samples": [
+    {
+      "fileName": "budget.numbers",
+      "path": "examples/file-readers/budget.numbers",
+      "bytes": 59915,
+      "sha256": "ea4623f04f9902c16bf0351bd05a995ff5b705b6c9288bc633aacfc7f0c82f2b",
+      "reader": "spreadsheet",
+      "format": "NUMBERS",
+      "purpose": "Two-sheet budget with saved numeric values",
+      "expectedText": ["Work item", "Prototype", "Design", "Milestones"],
+      "expectedCells": {
+        "A2": "Prototype",
+        "C2": 1200,
+        "C5": 1800
+      },
+      "fidelity": "Saved values; Amble does not calculate formulas. Writer may omit formula tokens.",
+      "provenance": "Written by installed Apache-2.0 SheetJS CE 0.20.3; Numbers template from xlsx.zahl.js, retained license in NOTICES."
+    },
+    {
+      "fileName": "budget.xlsb",
+      "path": "examples/file-readers/budget.xlsb",
+      "bytes": 5457,
+      "sha256": "116ecf8b0c6140013d82081a7fde029f64a6ac60071ad5f810d2802eadd9fcec",
+      "reader": "spreadsheet",
+      "format": "XLSB",
+      "purpose": "Two-sheet budget with saved numeric values",
+      "expectedText": ["Work item", "Prototype", "Design", "Milestones"],
+      "expectedCells": {
+        "A2": "Prototype",
+        "C2": 1200,
+        "C5": 1800
+      },
+      "fidelity": "Saved values; Amble does not calculate formulas. Writer may omit formula tokens.",
+      "provenance": "Written by installed Apache-2.0 SheetJS CE 0.20.3; Numbers template from xlsx.zahl.js, retained license in NOTICES."
+    },
+    {
+      "fileName": "deliverables.7z",
+      "path": "examples/file-readers/deliverables.7z",
+      "bytes": 516,
+      "sha256": "3e8d7b9baa61ad27213a606c1ecc67ea07f8a97dc62420f87628ba09cfb87e77",
+      "reader": "archive",
+      "purpose": "Browse guide.txt, budget.csv and a 64 × 48 static PNG without extracting to disk",
+      "expectedText": ["Deliverables guide", "Prototype,Design,1200"],
+      "expectedMembers": ["guide.txt", "budget.csv", "swatch.png"],
+      "provenance": "Created by Windows built-in bsdtar/libarchive --format 7zip from the authored deterministic USTAR; no disk extraction.",
+      "format": "7Z"
+    },
+    {
+      "fileName": "deliverables.rar",
+      "path": "examples/file-readers/deliverables.rar",
+      "bytes": 490,
+      "sha256": "1044c8e04830932fec5db790557a63c69c82307f26f1889533ec8c0509aff902",
+      "reader": "archive",
+      "purpose": "Browse guide.txt, budget.csv and a 64 × 48 static PNG without extracting to disk",
+      "expectedText": ["Deliverables guide", "Prototype,Design,1200"],
+      "expectedMembers": ["guide.txt", "budget.csv", "swatch.png"],
+      "provenance": "Independently authored RAR5 store-only headers/data/CRCs from official rarlab.com/technote.htm; no UnRAR source or commercial tool used.",
+      "format": "RAR5"
+    },
+    {
+      "fileName": "deliverables.tar",
+      "path": "examples/file-readers/deliverables.tar",
+      "bytes": 4096,
+      "sha256": "daba85ca6a7fa691c10399721e4413a695961759de7e7c0ba4cb8a40ee104731",
+      "reader": "archive",
+      "purpose": "Browse guide.txt, budget.csv and a 64 × 48 static PNG without extracting to disk",
+      "expectedText": ["Deliverables guide", "Prototype,Design,1200"],
+      "expectedMembers": ["guide.txt", "budget.csv", "swatch.png"],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance.",
+      "format": "TAR"
+    },
+    {
+      "fileName": "deliverables.tar.gz",
+      "path": "examples/file-readers/deliverables.tar.gz",
+      "bytes": 457,
+      "sha256": "2e05cd14ac341e05b2bed7d2719bbedd55850b67e02699def9edfa686c588f1f",
+      "reader": "archive",
+      "purpose": "Browse guide.txt, budget.csv and a 64 × 48 static PNG without extracting to disk",
+      "expectedText": ["Deliverables guide", "Prototype,Design,1200"],
+      "expectedMembers": ["guide.txt", "budget.csv", "swatch.png"],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance.",
+      "format": "TAR.GZ"
+    },
+    {
+      "fileName": "deliverables.tgz",
+      "path": "examples/file-readers/deliverables.tgz",
+      "bytes": 457,
+      "sha256": "2e05cd14ac341e05b2bed7d2719bbedd55850b67e02699def9edfa686c588f1f",
+      "reader": "archive",
+      "purpose": "Browse guide.txt, budget.csv and a 64 × 48 static PNG without extracting to disk",
+      "expectedText": ["Deliverables guide", "Prototype,Design,1200"],
+      "expectedMembers": ["guide.txt", "budget.csv", "swatch.png"],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance.",
+      "format": "TAR.GZ"
+    },
+    {
+      "fileName": "deliverables.zip",
+      "path": "examples/file-readers/deliverables.zip",
+      "bytes": 613,
+      "sha256": "34195fc7fb62accd96f4304f3ed966de44f3e44f8a3d435b88d6142436a06f49",
+      "reader": "archive",
+      "purpose": "Browse guide.txt, budget.csv and a 64 × 48 static PNG without extracting to disk",
+      "expectedText": ["Deliverables guide", "Prototype,Design,1200"],
+      "expectedMembers": ["guide.txt", "budget.csv", "swatch.png"],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance.",
+      "format": "ZIP"
+    },
+    {
+      "fileName": "field-guide.epub",
+      "path": "examples/file-readers/field-guide.epub",
+      "bytes": 2091,
+      "sha256": "9bae5030e0eaa81a7c611227ea25df6e683786c13d7c93359a4b9c0e30ea3fb0",
+      "reader": "ebook",
+      "format": "EPUB",
+      "purpose": "Two-chapter field guide with headings and lists",
+      "expectedText": ["A field guide to useful handoffs", "Start small", "Review together"],
+      "pages": 2,
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance."
+    },
+    {
+      "fileName": "legacy-slides.ppt",
+      "path": "examples/file-readers/legacy-slides.ppt",
+      "bytes": 2560,
+      "sha256": "39b36b62946d382aeef1a4e0ef710a12e6ab8c1841877c068875c4ca93e8bd4c",
+      "reader": "office",
+      "format": "PPT",
+      "purpose": "Typed legacy slide-text records with saved-section navigation",
+      "expectedText": ["Legacy slide demo", "Next steps Ω"],
+      "pages": 2,
+      "provenance": "Independently generated SlideListWithText OLE demo. Saved record order only; not PowerPoint-authored or current-persist-graph acceptance."
+    },
+    {
+      "fileName": "legacy-unicode.doc",
+      "path": "examples/file-readers/legacy-unicode.doc",
+      "bytes": 6656,
+      "sha256": "ea059a68a2595306aec0cb71bf009779b46b7efb7fbcebf2ce349e5b0c022d11",
+      "reader": "office",
+      "format": "DOC",
+      "purpose": "Typed legacy piece-table demo with mixed ASCII and UTF-16",
+      "expectedText": ["Legacy Unicode memo", "Unicode: α Ω — 日本語"],
+      "provenance": "Independently generated minimal FIB/piece-table OLE demo. Not Word-authored or an external Word compatibility claim."
+    },
+    {
+      "fileName": "memo.rtf",
+      "path": "examples/file-readers/memo.rtf",
+      "bytes": 217,
+      "sha256": "4e891ccb886e74cf51fce6d4d592dde0323ebbfa29f729a851a281698600edfd",
+      "reader": "office",
+      "format": "RTF",
+      "purpose": "A readable team memo with bullets and Unicode controls",
+      "expectedText": ["Team memo", "Bring one useful change", "Unicode example: α and Ω."],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance."
+    },
+    {
+      "fileName": "notes-saved-preview.pages",
+      "path": "examples/file-readers/notes-saved-preview.pages",
+      "bytes": 51563,
+      "sha256": "4822d2fd386f3d112ce7b92ee41caa3e10479e480771d0beb4d4ed733b1c3742",
+      "reader": "apple",
+      "format": "Pages",
+      "purpose": "Real Pages package plus a generated saved PDF preview",
+      "expectedText": ["Hello Pages", "second paragraph with some words"],
+      "fidelity": "Saved PDF preview added by generator; not an Apple-authored current-layout claim",
+      "provenance": "MIT alfredchiesa/nim-iwork fixture; unmodified bytes, renamed. See NOTICES/nim-iwork-LICENSE.txt. Modified: ZIP repackaged and generated QuickLook/Preview.pdf added."
+    },
+    {
+      "fileName": "notes.pages",
+      "path": "examples/file-readers/notes.pages",
+      "bytes": 93420,
+      "sha256": "5aee6d03277d2db2104f593e64afe081dec539f0117b97124b6f99158124c93e",
+      "reader": "apple",
+      "format": "Pages",
+      "purpose": "Real Pages IWA fixture with two text paragraphs",
+      "expectedText": ["hello pages", "second paragraph with some words"],
+      "fidelity": "Recognized IWA text; layout and extraction order may differ",
+      "provenance": "MIT alfredchiesa/nim-iwork fixture; unmodified bytes, renamed. See NOTICES/nim-iwork-LICENSE.txt."
+    },
+    {
+      "fileName": "presentation.key",
+      "path": "examples/file-readers/presentation.key",
+      "bytes": 453637,
+      "sha256": "ba95755df82ceb0ca834e1e03e2777c34fad906320d8336b4f3fefc6b48607eb",
+      "reader": "apple",
+      "format": "Keynote",
+      "purpose": "Real Keynote fixture with slides, bullets and presenter notes",
+      "expectedText": ["hello keynote", "first bullet", "second slide"],
+      "fidelity": "Text extraction includes notes/template text; search for expected text",
+      "provenance": "MIT alfredchiesa/nim-iwork fixture; unmodified bytes, renamed. See NOTICES/nim-iwork-LICENSE.txt."
+    },
+    {
+      "fileName": "proposal.docx",
+      "path": "examples/file-readers/proposal.docx",
+      "bytes": 3792,
+      "sha256": "2716559da056958b6e56ef1b3c632652a29cf1fb904c3bc557abc577a2fc75e4",
+      "reader": "office",
+      "format": "DOCX",
+      "purpose": "Proposal with headings, numbered items, Unicode and a delivery table",
+      "expectedText": ["A calmer project handoff", "Working prototype", "日本語"],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance."
+    },
+    {
+      "fileName": "report.odt",
+      "path": "examples/file-readers/report.odt",
+      "bytes": 2267,
+      "sha256": "a1a57fcf7ee30eab90df38ae1aff7648424f0ad86d4f5b2d6449a8cacaba6716",
+      "reader": "office",
+      "format": "ODT",
+      "purpose": "Quarterly report with headings, bullets and results table",
+      "expectedText": ["Quarterly delivery report", "Milestones reviewed", "3 of 3"],
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance."
+    },
+    {
+      "fileName": "roadmap.odp",
+      "path": "examples/file-readers/roadmap.odp",
+      "bytes": 2386,
+      "sha256": "c82c40a37bfd964a60d5c0f316972a77e2232fbabdf2d9afc66079df981ef0c4",
+      "reader": "office",
+      "format": "ODP",
+      "purpose": "The same three-slide roadmap in OpenDocument",
+      "expectedText": ["A useful first delivery", "Review and improve", "Share the result"],
+      "pages": 3,
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance."
+    },
+    {
+      "fileName": "roadmap.pptx",
+      "path": "examples/file-readers/roadmap.pptx",
+      "bytes": 7690,
+      "sha256": "f85833da781329bf5a89ea5f8bb79665e037f30ec9f96dcee11fa55899581826",
+      "reader": "office",
+      "format": "PPTX",
+      "purpose": "Three slides: prototype, review, share",
+      "expectedText": ["A useful first delivery", "Review and improve", "Share the result"],
+      "pages": 3,
+      "provenance": "Authored by the repository sample generator; content/layout demo, not external application acceptance."
+    }
+  ],
+  "supportFiles": [
+    {
+      "fileName": "saved-QuickLook-Preview.pdf",
+      "bytes": 707,
+      "sha256": "1bdfea8ab932509399ad81db913aa7215daa63535dd80654b2b027038fd5b94d"
+    },
+    {
+      "fileName": "archive-members/guide.txt",
+      "bytes": 147,
+      "sha256": "b7185c5b41a8ec4a5e4cfa1f344ea1218e078799c2cd3fac0be779628474ba4e"
+    },
+    {
+      "fileName": "archive-members/budget.csv",
+      "bytes": 83,
+      "sha256": "aae8535097cbe7854c82381454073d213d2b95bc3861a0fa0b97ff8a852a84df"
+    },
+    {
+      "fileName": "archive-members/swatch.png",
+      "bytes": 143,
+      "sha256": "8903165d8e44538e2132b5f8cb389ca723cdfc30a213c793da3d43f1b87c1d31"
+    },
+    {
+      "fileName": "NOTICES/nim-iwork-LICENSE.txt",
+      "bytes": 1063,
+      "sha256": "910b6bf8800a9ce6a845a334b6fe0204f262cfeffaac59b8f81d46e2fca997fe"
+    },
+    {
+      "fileName": "NOTICES/SheetJS-APACHE-2.0.txt",
+      "bytes": 11355,
+      "sha256": "4d2a38ac35cda06a555c84074a819d413339cd3691b822cae50f8f322fe01f64"
+    },
+    {
+      "fileName": "NOTICES/README.md",
+      "bytes": 486,
+      "sha256": "545e7a199a384ec31c97703699c34469bbb01648e1eeb90c5164bd67958320da"
+    }
+  ]
+}

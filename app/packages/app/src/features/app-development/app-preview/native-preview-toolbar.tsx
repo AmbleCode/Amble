@@ -1,0 +1,300 @@
+import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { Text, View } from "react-native";
+import {
+  Camera,
+  Keyboard,
+  Maximize,
+  Minimize,
+  RotateCwSquare,
+  RefreshCw,
+  Square,
+  SlidersHorizontal,
+  WandSparkles,
+  MoreHorizontal,
+  FlaskConical,
+} from "lucide-react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { Button } from "@/components/ui/button";
+import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { openProjectSettings } from "@/navigation/settings-navigation";
+import type { SimulatorViewControls } from "@/features/mobile-viewer/client-preview";
+import { PreviewToolbarRow, PreviewActionHint } from "./toolbar-layout";
+import { ProjectTestsControl, useProjectTestsAction } from "./tests-button";
+import { useAppDiagnosis } from "./diagnosis";
+import { useScreenshotAction } from "./use-screenshot-action";
+import { useStudioExpansion } from "./presentation";
+import { ExpandedPreviewControls } from "./expanded-controls";
+import { useHostRuntimeClient } from "@/runtime/host-runtime";
+
+/** Same preview rail, with only operations the native app actually supports. */
+export function NativePreviewToolbar({
+  serverId,
+  workspaceId,
+  projectId,
+  targetId,
+  controls,
+  picker,
+  onStop,
+  onRestart,
+  busy,
+}: {
+  serverId: string;
+  workspaceId: string;
+  projectId: string;
+  targetId: string;
+  controls: SimulatorViewControls;
+  picker: ReactNode;
+  onStop(): void;
+  onRestart(): void;
+  busy: boolean;
+}) {
+  const compact = useIsCompactFormFactor();
+  const panelActive = useRetainedPanelActive();
+  const help = "Ask agent to fix app";
+  const {
+    expanded,
+    toggle,
+    available,
+    controlsOpen,
+    closeControls,
+    registerToolbarControls,
+    showAgent,
+  } = useStudioExpansion();
+  useEffect(
+    () => (available ? registerToolbarControls() : undefined),
+    [available, registerToolbarControls],
+  );
+  const [toolsOpen, setToolsOpen] = useState(false);
+  const openTools = useCallback(() => setToolsOpen(true), []);
+  const closeTools = useCallback(() => {
+    setToolsOpen(false);
+    closeControls();
+  }, [closeControls]);
+  const client = useHostRuntimeClient(serverId);
+  const {
+    run: runProjectTests,
+    busy: testsBusy,
+    ready: testsReady,
+  } = useProjectTestsAction({ serverId, workspaceId });
+  const { askAgent, pending } = useAppDiagnosis({ serverId, workspaceId });
+  const snapshot = useCallback(() => controls.snapshot(), [controls]);
+  const {
+    busy: capturing,
+    capture,
+    selectArea,
+    cropSheet,
+  } = useScreenshotAction({
+    serverId,
+    workspaceId,
+    sourceId: JSON.stringify([projectId, targetId]),
+    enabled: controls.connected,
+    snapshot,
+    failureMessage:
+      "PREVIEW_SCREENSHOT_FAILED · Unable to attach the native app screenshot. Try again.",
+  });
+  const settings = useCallback(() => {
+    closeTools();
+    openProjectSettings(serverId, projectId);
+  }, [closeTools, serverId, projectId]);
+  const runTests = useCallback(() => {
+    closeTools();
+    void runProjectTests();
+  }, [closeTools, runProjectTests]);
+  const askFromTools = useCallback(() => {
+    closeTools();
+    askAgent();
+  }, [closeTools, askAgent]);
+  const returnToAgent = useCallback(() => {
+    closeTools();
+    showAgent();
+  }, [closeTools, showAgent]);
+  const size = compact ? ("md" as const) : ("sm" as const);
+  return (
+    <>
+      <PreviewToolbarRow style={styles.row} testID="native-preview-toolbar">
+        <View style={styles.picker}>
+          <PreviewActionHint label="Choose native preview target">
+            <View>{picker}</View>
+          </PreviewActionHint>
+        </View>
+        <Text style={styles.status} accessibilityLiveRegion="polite" testID="simulator-status">
+          {controls.status}
+        </Text>
+        <PreviewActionHint label={controls.keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={Keyboard}
+            accessibilityLabel={controls.keyboardOpen ? "Hide keyboard" : "Show keyboard"}
+            onPress={controls.toggleKeyboard}
+            disabled={!controls.canControl}
+          />
+        </PreviewActionHint>
+        <PreviewActionHint label="Rotate device between portrait and landscape">
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={RotateCwSquare}
+            accessibilityLabel="Change orientation"
+            onPress={controls.rotate}
+            disabled={!controls.canControl}
+          />
+        </PreviewActionHint>
+        <PreviewActionHint label="Rebuild and restart app">
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={RefreshCw}
+            accessibilityLabel="Restart native app"
+            onPress={onRestart}
+            disabled={busy}
+          />
+        </PreviewActionHint>
+        <PreviewActionHint label="Attach app screenshot">
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={Camera}
+            accessibilityLabel="Attach app screenshot"
+            onPress={capture}
+            onLongPress={selectArea}
+            delayLongPress={500}
+            loading={capturing}
+            disabled={capturing || !controls.connected}
+          />
+        </PreviewActionHint>
+        <PreviewActionHint label="Stop native app">
+          <Button
+            variant="ghost"
+            size={size}
+            leftIcon={Square}
+            accessibilityLabel="Stop native app"
+            onPress={onStop}
+          >
+            {compact ? null : "Stop app"}
+          </Button>
+        </PreviewActionHint>
+        {!compact ? (
+          <>
+            <>
+              <ProjectTestsControl
+                compact
+                busy={testsBusy}
+                ready={testsReady}
+                run={runProjectTests}
+              />
+            </>
+            <>
+              <PreviewActionHint label="Project settings">
+                <Button
+                  variant="ghost"
+                  size={size}
+                  leftIcon={SlidersHorizontal}
+                  accessibilityLabel="Project settings"
+                  onPress={settings}
+                />
+              </PreviewActionHint>
+            </>
+            <PreviewActionHint label={help}>
+              <Button
+                variant="ghost"
+                size={size}
+                leftIcon={WandSparkles}
+                accessibilityLabel={help}
+                onPress={askAgent}
+                disabled={pending || !client}
+              />
+            </PreviewActionHint>
+          </>
+        ) : null}
+        {compact || expanded ? (
+          <PreviewActionHint label="Native preview options">
+            <Button
+              variant="ghost"
+              size={size}
+              leftIcon={MoreHorizontal}
+              accessibilityLabel="Native preview options"
+              onPress={openTools}
+            />
+          </PreviewActionHint>
+        ) : null}
+        {available ? (
+          <PreviewActionHint label={expanded ? "Restore preview" : "Expand preview"}>
+            <Button
+              variant="ghost"
+              size={size}
+              leftIcon={expanded ? Minimize : Maximize}
+              accessibilityLabel={expanded ? "Restore preview" : "Expand preview"}
+              onPress={toggle}
+            />
+          </PreviewActionHint>
+        ) : null}
+        {!controls.connected ? (
+          <PreviewActionHint label="Reconnect to the running app">
+            <Button
+              variant="ghost"
+              size={size}
+              accessibilityLabel="Retry simulator preview"
+              onPress={controls.retry}
+            >
+              Retry
+            </Button>
+          </PreviewActionHint>
+        ) : null}
+      </PreviewToolbarRow>
+      {cropSheet}
+      <ExpandedPreviewControls
+        visible={panelActive && (toolsOpen || (expanded && controlsOpen))}
+        onClose={closeTools}
+      >
+        <View style={styles.tools}>
+          {expanded ? (
+            <PreviewActionHint label="Return to agent without stopping the app">
+              <Button variant="ghost" onPress={returnToAgent}>
+                Return to agent
+              </Button>
+            </PreviewActionHint>
+          ) : null}
+          <>
+            <PreviewActionHint label="Run the project's declared test script">
+              <Button
+                variant="ghost"
+                leftIcon={FlaskConical}
+                loading={testsBusy}
+                disabled={!testsReady || testsBusy}
+                onPress={runTests}
+              >
+                Run project tests
+              </Button>
+            </PreviewActionHint>
+          </>
+          <>
+            <PreviewActionHint label="Project settings">
+              <Button variant="ghost" leftIcon={SlidersHorizontal} onPress={settings}>
+                Project settings
+              </Button>
+            </PreviewActionHint>
+          </>
+          <PreviewActionHint label={help}>
+            <Button
+              variant="ghost"
+              leftIcon={WandSparkles}
+              onPress={askFromTools}
+              disabled={pending || !client}
+            >
+              {help}
+            </Button>
+          </PreviewActionHint>
+        </View>
+      </ExpandedPreviewControls>
+    </>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  row: { flexWrap: "wrap", borderBottomWidth: 1, borderBottomColor: theme.colors.border },
+  picker: { flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0, maxWidth: "100%" },
+  status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  tools: { gap: theme.spacing[2] },
+}));

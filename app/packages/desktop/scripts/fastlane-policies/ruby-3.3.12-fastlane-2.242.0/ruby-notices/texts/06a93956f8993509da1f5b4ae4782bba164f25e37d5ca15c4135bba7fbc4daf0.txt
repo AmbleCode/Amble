@@ -1,0 +1,7 @@
+Upstream gem attribution for fileutils-1.7.2
+Authors: Minero Aoki
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/fileutils-1.7.2.gem
+Archive SHA256: 36a0fb324218263e52b486ad7408e9a295378fe8edc9fd343709e523c0980631
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

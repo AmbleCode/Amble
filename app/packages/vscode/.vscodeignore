@@ -1,0 +1,12 @@
+**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE.txt
+!THIRD-PARTY-NOTICES.txt
+!dist/extension.cjs
+!dist/studio/
+!dist/studio-inventory.json
+!dist/studio/**
+!media/**
+!assets/icon.png

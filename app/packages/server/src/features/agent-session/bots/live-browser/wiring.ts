@@ -1,0 +1,190 @@
+import path from "node:path";
+import { promises as fs } from "node:fs";
+import type { BrowserToolsBroker } from "../../../../server/browser-tools/broker.js";
+import type { BotsRunInitiator } from "../run-audit/index.js";
+import {
+  LiveBrowserError,
+  type LiveBrowserAuditPort,
+  type LiveBrowserHoldStore,
+} from "./contracts.js";
+import { LiveBrowserControl } from "./control.js";
+import { FileLiveFrameStore, createLiveFrameRecorder } from "./frames.js";
+import { createLiveBrowserControlGate } from "./gate.js";
+import { createBotsTerminalInputGate } from "./terminal-gate.js";
+import { LiveBrowserHelp } from "./help.js";
+import { BotsLiveBrowserHost } from "./host.js";
+import { LiveBrowserSessionService } from "./session.js";
+import { createElectronTabChannel } from "./electron-channel.js";
+import { TeachRecorder } from "../teach-recorder/recorder.js";
+import { FileTeachDraftStore } from "../teach-recorder/drafts.js";
+import { AgentBrowserActivity } from "../../agent-browser-preview/index.js";
+
+export interface BotsLiveBrowserWiringDeps {
+  paseoHome: string;
+  /** The raw broker. The gate wraps it for bot actions; passive screenshots use it directly. */
+  broker: Pick<BrowserToolsBroker, "execute" | "getRegisteredClientCount" | "supportsCommand">;
+  audit: LiveBrowserAuditPort;
+  /** The agent's current turn, or null when idle. Enables the browser preview (ADR-0362). */
+  turnId?(agentId: string): string | null;
+  /** Host-determined: is this agent an enrolled Chords bot? */
+  isBotAgent(agentId: string): Promise<boolean>;
+  /** The bot's explicit computer grant, or null. Revocation and pause make this null/disabled. */
+  grant(botId: string): Promise<{ browserId: string; workspaceId: string; active: boolean } | null>;
+  /** Initiator of the bot's current run, from host state only. */
+  initiator(botId: string): BotsRunInitiator;
+  announce(botId: string, text: string): Promise<void>;
+  /** Existing Activity "Needs your input" and push path for a Bot waiting in its browser. */
+  raiseAttention?(botId: string): Promise<void>;
+  clearAttention?(botId: string): Promise<void>;
+  /** False when the holder is no longer an Owner (role downgrade). Absent = unchecked. */
+  principalIsOwner?(principalId: string): boolean;
+  sweepIntervalMs?: number;
+  log?(entry: Record<string, unknown>, message: string): void;
+}
+
+class FileHoldStore implements LiveBrowserHoldStore {
+  constructor(private readonly file: string) {}
+  async load(): Promise<string[]> {
+    try {
+      const parsed: unknown = JSON.parse(await fs.readFile(this.file, "utf8"));
+      return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+    } catch {
+      return [];
+    }
+  }
+  async save(heldBotIds: string[]): Promise<void> {
+    await fs.mkdir(path.dirname(this.file), { recursive: true, mode: 0o700 });
+    const temp = `${this.file}.tmp`;
+    await fs.writeFile(temp, JSON.stringify(heldBotIds), { mode: 0o600 });
+    await fs.rename(temp, this.file);
+  }
+}
+
+/** Composes control, gate, session, help, frame store and the RPC host from host-owned ports. */
+export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
+  const grantActive = async (botId: string) => (await deps.grant(botId))?.active === true;
+  const control = new LiveBrowserControl({
+    audit: deps.audit,
+    store: new FileHoldStore(path.join(deps.paseoHome, "song", "live-browser", "holds.json")),
+    grantActive: (botId) => grantActive(botId).catch(() => false),
+  });
+  const channel = createElectronTabChannel({ broker: deps.broker, grant: deps.grant });
+  const frames = new FileLiveFrameStore(
+    path.join(deps.paseoHome, "song", "live-browser", "frames"),
+  );
+  const recordFrame = createLiveFrameRecorder({
+    store: frames,
+    capture: (botId) => channel.screenshot(botId),
+    captureBlocked: (botId) => {
+      const state = control.get(botId);
+      // Without a host that withholds pixels while a secret field is focused, nothing is stored.
+      return state.holder === "human" || state.recoveryRequired || !channel.secretSafe;
+    },
+    log: (entry) => deps.log?.(entry, "Live browser frame not stored"),
+  });
+  const session = new LiveBrowserSessionService({ control, channel, grantActive });
+  const drafts = new FileTeachDraftStore(deps.paseoHome);
+  // ADR-0182 and ADR-0162: Owner-held recording through the existing broker `evaluate` command, with
+  // Owner-only drafts on this computer. No agent tool reaches either.
+  const recorder = new TeachRecorder({
+    control,
+    grantActive,
+    drafts,
+    supported: () => channel.secretSafe && deps.broker.supportsCommand("evaluate"),
+    async evaluate(botId, functionSource) {
+      const grant = await deps.grant(botId);
+      if (!grant?.active) throw new LiveBrowserError("SONG_LIVE_REVOKED");
+      const result = await deps.broker.execute({
+        agentId: botId,
+        workspaceId: grant.workspaceId,
+        command: {
+          command: "evaluate",
+          args: { browserId: grant.browserId, function: functionSource },
+        },
+      });
+      if (!result.ok || result.result.command !== "evaluate")
+        throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
+      return result.result.resultJson;
+    },
+  });
+  const activity = deps.turnId
+    ? new AgentBrowserActivity({ broker: deps.broker, turnId: deps.turnId })
+    : undefined;
+  const host = new BotsLiveBrowserHost({
+    session,
+    control,
+    frames,
+    grantActive,
+    recorder,
+    activity,
+  });
+  const help = new LiveBrowserHelp({
+    control,
+    announce: deps.announce,
+    attention: deps.raiseAttention,
+    clearAttention: deps.clearAttention,
+  });
+  const api = {
+    control,
+    session,
+    host,
+    /** Wrap the broker given to the Song computer service so human control refuses bot actions. */
+    gate: (broker: Pick<BrowserToolsBroker, "execute">) =>
+      createLiveBrowserControlGate(
+        broker,
+        control,
+        async (agentId) => ((await deps.isBotAgent(agentId)) ? agentId : null),
+        recordFrame,
+      ),
+    /** Refuses a Bot's terminal input tools while a person holds the computer (same hold as the browser). */
+    assertTerminalInput: createBotsTerminalInputGate(control, (agentId) =>
+      deps.isBotAgent(agentId),
+    ),
+    channel,
+    frames,
+    recorder,
+    /** The Electron tab channel is available only while a desktop browser host is connected. */
+    channelAvailable: () => deps.broker.getRegisteredClientCount() > 0,
+    /** Ends holds whose grant or Owner role is gone; removes frames of removed bots. */
+    sweep: async () => {
+      for (const botId of control.heldBotIds()) {
+        const principal = control.heldPrincipal(botId);
+        const ownerGone = principal !== null && deps.principalIsOwner?.(principal) === false;
+        if (ownerGone || !(await grantActive(botId).catch(() => false)))
+          await Promise.all([recorder.end(botId), session.revoke(botId)]);
+      }
+    },
+    sweepFrames: async () => {
+      for (const botId of await frames.botIds())
+        if (!(await deps.isBotAgent(botId).catch(() => true))) await frames.deleteBot(botId);
+    },
+    /** A removed Bot's recorded lessons go with it (ADR-0162 decision 15). */
+    sweepDrafts: async () => {
+      for (const botId of new Set(await drafts.allBotIds()))
+        if (!(await deps.isBotAgent(botId).catch(() => true))) await drafts.deleteBot(botId);
+      await drafts.sweep();
+    },
+    /** Starts the revocation sweep (5 s), the removed-bot sweeps (1 h) and draft retention. */
+    start(): () => void {
+      const timers = [
+        setInterval(() => void api.sweep().catch(() => undefined), deps.sweepIntervalMs ?? 5000),
+        setInterval(() => void api.sweepFrames().catch(() => undefined), 60 * 60 * 1000),
+        setInterval(() => void api.sweepDrafts().catch(() => undefined), 60 * 60 * 1000),
+      ];
+      for (const timer of timers) (timer as unknown as { unref?: () => void }).unref?.();
+      return () => {
+        timers.forEach((timer) => clearInterval(timer));
+        void recorder.dispose();
+      };
+    },
+    init: () => control.init(),
+    requestHelp: (botId: string, reason: string, signal?: AbortSignal) =>
+      help.request(botId, deps.initiator(botId), reason, signal),
+    /** Grant revoked or bot paused. */
+    revoke: async (botId: string) => {
+      await recorder.end(botId);
+      await session.revoke(botId);
+    },
+  };
+  return api;
+}

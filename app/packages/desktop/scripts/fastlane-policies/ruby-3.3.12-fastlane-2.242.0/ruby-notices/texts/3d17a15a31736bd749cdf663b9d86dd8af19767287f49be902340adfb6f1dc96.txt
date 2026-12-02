@@ -1,0 +1,7 @@
+Upstream gem attribution for etc-1.4.3
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/etc-1.4.3.gem
+Archive SHA256: 34e22413b15d6d688c41e96f0189fcb8730000a1d4634f4228668f90b752492c
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

@@ -1,0 +1,7 @@
+Upstream gem attribution for open-uri-0.4.1
+Authors: Tanaka Akira
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/open-uri-0.4.1.gem
+Archive SHA256: c48e81c7425344523d4ad1abfbcd142b933ee7020e8788c97631142bda2a9528
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

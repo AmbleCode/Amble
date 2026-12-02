@@ -1,0 +1,44 @@
+#!/bin/sh
+# Applies the bot's egress policy, then starts the display, window manager and desktop agent
+# as the unprivileged `bot` user. LYRE_BOT_EGRESS is the host-issued JSON policy.
+set -eu
+
+: "${LYRE_DESKTOP_TOKEN:?missing}"
+: "${LYRE_DESKTOP_BOT_ID:?missing}"
+POLICY="${LYRE_BOT_EGRESS:-}"
+
+# Default deny: only loopback and replies on connections the Fly proxy opened may leave.
+iptables -P OUTPUT DROP
+iptables -A OUTPUT -o lo -j ACCEPT
+iptables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+if command -v ip6tables >/dev/null 2>&1; then
+  ip6tables -P OUTPUT DROP
+  ip6tables -A OUTPUT -o lo -j ACCEPT
+  ip6tables -A OUTPUT -m state --state ESTABLISHED,RELATED -j ACCEPT
+fi
+
+case "$POLICY" in
+  *'"allow-list"'*)
+    # Allow-listed hosts: resolve once at start, HTTPS only, plus DNS to the VM resolver.
+    HOSTS=$(printf '%s' "$POLICY" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const p=JSON.parse(s);for(const h of p.hosts||[])if(/^[a-z0-9.-]{1,253}$/i.test(h))console.log(h)}catch{}})')
+    for ns in $(awk '/^nameserver/ {print $2}' /etc/resolv.conf); do
+      iptables -A OUTPUT -p udp -d "$ns" --dport 53 -j ACCEPT 2>/dev/null || true
+    done
+    for host in $HOSTS; do
+      for ip in $(getent ahostsv4 "$host" | awk '{print $1}' | sort -u); do
+        iptables -A OUTPUT -p tcp -d "$ip" --dport 443 -j ACCEPT
+      done
+    done
+    ;;
+esac
+
+exec su bot -s /bin/sh -c '
+  Xvfb "$DISPLAY" -screen 0 1280x800x24 -nolisten tcp &
+  # Wait for the display before anything uses it.
+  i=0; until xdotool getdisplaygeometry >/dev/null 2>&1; do i=$((i+1)); [ "$i" -gt 50 ] && exit 1; sleep 0.2; done
+  # fluxbox runs fbsetbg for its default wallpaper, which needs a working `display` and otherwise
+  # pops an error dialog over the desktop (seen on live Fly). A plain root is enough here.
+  mkdir -p "$HOME/.fluxbox" && printf "background: none\n" > "$HOME/.fluxbox/overlay"
+  fluxbox >/dev/null 2>&1 &
+  exec node /opt/amble/agent.mjs
+'

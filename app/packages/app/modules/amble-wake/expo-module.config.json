@@ -1,0 +1,5 @@
+{
+  "platforms": ["apple", "android"],
+  "apple": { "modules": ["AmbleWakeModule"] },
+  "android": { "modules": ["org.amble.wake.AmbleWakeModule"] }
+}

@@ -1,0 +1,67 @@
+import { createHash } from "node:crypto";
+import {
+  listIosSharedSchemes,
+  type IosSelectionFileGateway,
+  type IosSchemeSelection,
+} from "./ios-selection.js";
+import { inspectXcodeSchemePlatform } from "./xcode-project-metadata.js";
+import type { IosDestination } from "./ios-destinations.js";
+import type { NativeProjectTarget } from "./types.js";
+
+export interface ApplePreviewSelection {
+  id: string;
+  target: NativeProjectTarget;
+  scheme: IosSchemeSelection;
+  destination: IosDestination | null;
+  simulatorPlatform: "ios" | "watchos";
+  companion?: IosDestination;
+}
+
+function selection(
+  target: NativeProjectTarget,
+  scheme: IosSchemeSelection,
+  destination: IosDestination | null,
+  simulatorPlatform: "ios" | "watchos",
+  companion?: IosDestination,
+): ApplePreviewSelection {
+  const binding = `${target.projectPath}\0${scheme.scheme}\0${destination?.id ?? "unavailable"}`;
+  const id = `${simulatorPlatform}_${createHash("sha256")
+    .update(
+      binding + (simulatorPlatform === "watchos" ? `\0${companion?.id ?? "unavailable"}` : ""),
+    )
+    .digest("hex")
+    .slice(0, 24)}`;
+  return { id, target, scheme, destination, simulatorPlatform, companion };
+}
+
+export async function listApplePreviewSelections(input: {
+  projectRoot: string;
+  targets: NativeProjectTarget[];
+  gateway: IosSelectionFileGateway;
+  includeWatchos: boolean;
+  destinations: IosDestination[];
+  watchDestinations: IosDestination[];
+}): Promise<ApplePreviewSelection[]> {
+  const selections: ApplePreviewSelection[] = [];
+  for (const target of input.targets) {
+    const schemes = await listIosSharedSchemes(input.gateway, {
+      projectRoot: input.projectRoot,
+      projectPath: target.projectPath,
+      configuration: "Debug",
+    });
+    for (const scheme of schemes) {
+      const family = input.includeWatchos
+        ? await inspectXcodeSchemePlatform(input.gateway, input.projectRoot, scheme)
+        : undefined;
+      const simulatorPlatform = family === "watchos" ? "watchos" : "ios";
+      const choices =
+        simulatorPlatform === "watchos" ? input.watchDestinations : input.destinations;
+      const companion = simulatorPlatform === "watchos" ? input.destinations[0] : undefined;
+      for (const destination of choices.length ? choices : [null]) {
+        if (selections.length >= 32) throw new Error("NATIVE_IOS_SELECTION_AMBIGUOUS");
+        selections.push(selection(target, scheme, destination, simulatorPlatform, companion));
+      }
+    }
+  }
+  return selections;
+}

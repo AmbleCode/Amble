@@ -1,0 +1,13 @@
+Pinned source: met4citizen/HeadTTS commit c08f4ca8b3253b3e908e501486a1e068e606be5c.
+The three original modules and en-us dictionary retain their exact upstream bytes.
+HeadTTS copyright and complete MIT grant are reproduced in LICENSE.
+The complete retained CMU dictionary copyright, conditions and disclaimer are
+reproduced in CMU-NOTICE.txt and in the dictionary's original header.
+Re-verified 2026-11-23 against HeadTTS 5ae6d5eb93b812859a09079944a66c6a2177b311: the
+three modules, the en-us dictionary and LICENSE are byte-identical to upstream. The
+upstream modules/build-en-us.mjs dictionary generator is not vendored; it is not
+used at runtime.
+Lyre uses only this English frontend and dictionary. It does not include the
+HeadTTS application, network server, browser worker or Transformers.js runtime.
+These notices do not qualify Kokoro weights, inference bindings or native speech
+libraries; their source and distribution closure remain separately required.

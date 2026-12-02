@@ -1,0 +1,7 @@
+Upstream gem attribution for uri-0.13.3
+Authors: Akira Yamada
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/uri-0.13.3.gem
+Archive SHA256: ed4565c15b73602437a45d6dccb326fefcad0cc8c83794473af0b0439b2e1ea7
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

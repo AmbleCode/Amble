@@ -1,0 +1,7 @@
+Upstream gem attribution for pathname-0.3.0
+Authors: Tanaka Akira
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/pathname-0.3.0.gem
+Archive SHA256: 105866842009a238c403e8eb5caf7873a8cc674a8362d48a03ca8534f9b34691
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

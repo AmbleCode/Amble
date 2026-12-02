@@ -1,0 +1,14 @@
+# npm: security updates only, no routine version bumps. This needs Dependabot alerts and security
+# updates enabled in the repository settings. GitHub Actions: weekly updates of the pinned commits.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 0
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5

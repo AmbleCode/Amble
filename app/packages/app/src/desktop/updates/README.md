@@ -1,0 +1,24 @@
+# Desktop update presentation
+
+The updater and its popup are shared: one instance in
+`use-desktop-app-updater.ts`, download progress pushed from the desktop process, and the
+`automatic`, `notify` and `off` update modes. `update-callout-source.tsx` feeds the same
+shared sidebar callout (`SidebarCallout`), including its gift icon, changelog and install
+actions, live progress bar, error retry, dismissal keys and placement above the sidebar footer.
+Pacing and rollout live in the desktop package.
+
+Amble keeps these differences: a legacy saved `automaticDownload` value adopts the new default
+once; only the stable channel is requested; a build without its own release feed does not
+check; and installs are silent. These are in
+`packages/desktop/src/features/amble-update-policy.ts` and its call sites. The default is
+`automatic`: a found update downloads in the background and the callout reports
+progress and then "ready to install". Installation still waits for the person to choose
+**Install & restart**. Notify and Off remain available in Settings > About, and an explicit
+saved mode is never overwritten.
+
+The older `SidebarUpdateButton` files are not mounted by the sidebar; the callout is the visible
+update control. They are retained rather than removed in this change.
+
+Tests live alongside these files, including `update-callout.browser.test.tsx` for the callout
+states. `packages/desktop/e2e/updates.spec.ts` checks the real app root and sidebar through the
+desktop bridge fixture.

@@ -1,0 +1,11 @@
+{
+  "extends": "../../../../../tsconfig.json",
+  "compilerOptions": { "noEmit": true, "incremental": false },
+  "include": [
+    "*.ts",
+    "*.tsx",
+    "../../../../styles/unistyles.ts",
+    "../../../../types/**/*.d.ts",
+    "../../../../../react-native-web.d.ts"
+  ]
+}

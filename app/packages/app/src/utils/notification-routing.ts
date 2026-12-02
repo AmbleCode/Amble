@@ -1,0 +1,53 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import type { Href } from "expo-router";
+import { isPreviewNotificationData } from "@getpaseo/protocol/preview-notification";
+import { buildHostRootRoute, buildHostWorkspaceOpenRoute } from "@/utils/host-routes";
+
+type NotificationData = Record<string, unknown> | null | undefined;
+type NotificationRoute = Extract<Href, string>;
+
+function readNonEmptyString(data: NotificationData, key: string): string | null {
+  const value = data?.[key];
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+export function resolveNotificationTarget(data: NotificationData): {
+  serverId: string | null;
+  agentId: string | null;
+  workspaceId: string | null;
+  terminalId: string | null;
+  scriptName: string | null;
+} {
+  return {
+    serverId: readNonEmptyString(data, "serverId"),
+    agentId: readNonEmptyString(data, "agentId"),
+    workspaceId: readNonEmptyString(data, "workspaceId"),
+    terminalId: readNonEmptyString(data, "terminalId"),
+    scriptName: readNonEmptyString(data, "scriptName"),
+  };
+}
+
+export function buildNotificationRoute(data: NotificationData): NotificationRoute {
+  const { serverId, agentId, workspaceId, terminalId } = resolveNotificationTarget(data);
+  if (serverId && workspaceId && agentId) {
+    return buildHostWorkspaceOpenRoute(serverId, workspaceId, `agent:${agentId}`);
+  }
+  if (isPreviewNotificationData(data)) {
+    return buildHostWorkspaceOpenRoute(
+      data.serverId,
+      data.workspaceId,
+      `preview:${data.scriptName}`,
+    );
+  }
+  if (serverId && workspaceId && terminalId) {
+    return buildHostWorkspaceOpenRoute(serverId, workspaceId, `terminal:${terminalId}`);
+  }
+  if (serverId) {
+    return buildHostRootRoute(serverId);
+  }
+  return "/" as const;
+}

@@ -1,0 +1,1087 @@
+import { Buffer as importedBuffer } from "buffer";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import {
+  Image as ReactNativeImage,
+  Pressable,
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type GestureResponderEvent,
+} from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { SimulatorVideo } from "./simulator-video";
+import { EditingTextInput, type EditingTextInputHandle } from "@/components/ui/text-input";
+import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useAppVisible } from "@/hooks/use-app-visible";
+import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Keyboard, RotateCwSquare } from "lucide-react-native";
+import { isWeb } from "@/constants/platform";
+import { attachNativeInputTarget, type NativeInputRefusal } from "./native-input-target";
+import {
+  delayBeforeNextCapture,
+  INTERACTION_ACTIVE_WINDOW_MS,
+  nextUnchangedStreak,
+} from "./frame-cadence";
+import type { NativeSimulatorChannel } from "./simulator-channel";
+import { usePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
+import { useStableEvent } from "@/hooks/use-stable-event";
+import { simulatorRatingOutcome } from "./viewer-rating-outcome";
+import { usePreviewRating } from "@/features/navigation/product-help/rating-prompt/use-preview-rating";
+
+const MAX_INPUT_QUEUE = 8;
+const HIDDEN_FRAME_POLL_MS = 250;
+const MAX_AUTO_RETRIES = 3;
+const RETRY_DELAYS_MS = [500, 1000, 2000] as const;
+const SAFE_DIAGNOSTICS = new Set([
+  "PREVIEW_ACCESS_DENIED",
+  "PREVIEW_CONNECTION_TIMEOUT",
+  "PREVIEW_DISCONNECTED",
+  "PREVIEW_CLIENT_FAILED",
+  "NATIVE_CHANNEL_BUSY",
+  "NATIVE_INPUT_DENIED",
+  "NATIVE_INPUT_INVALID",
+  "NATIVE_FRAME_INVALID",
+  "NATIVE_RESPONSE_INVALID",
+  "NATIVE_SESSION_STALE",
+]);
+
+/**
+ * `relayed` marks a session delivered through the hosted relay (paid remote
+ * access). Direct and LAN sessions omit it and keep the active rate on changed
+ * content, because they never spend the relay's request budget.
+ */
+export type SimulatorViewChannel = NativeSimulatorChannel & {
+  relayed?: boolean;
+  /** Already admitted to this exact native binding; its channel owns disposal. */
+  videoStream?: MediaStream | null;
+};
+
+export interface SimulatorViewProps {
+  connect(signal: AbortSignal): Promise<SimulatorViewChannel>;
+  title?: string;
+  showStopControl?: boolean;
+  showTitle?: boolean;
+  /** Full-screen viewers fit the frame below their navigation and controls. */
+  presentation?: "panel" | "fullscreen";
+  renderToolbar?(controls: SimulatorViewControls): ReactNode;
+  onIdleSettingsChange?(
+    settings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings,
+  ): void;
+}
+
+/** Presentation actions never select a host, grant or another viewer. */
+export interface SimulatorViewControls {
+  status: string;
+  canControl: boolean;
+  connected: boolean;
+  keyboardOpen: boolean;
+  toggleKeyboard(): void;
+  rotate(): void;
+  retry(): void;
+  snapshot(): string | null;
+}
+
+type ViewStatus =
+  | "connecting"
+  | "connected"
+  | "reconnecting"
+  | "disconnected"
+  | "failed"
+  | "stopped";
+interface Point {
+  x: number;
+  y: number;
+}
+function orientedViewport(
+  viewport: { width: number; height: number } | null,
+  orientation: "portrait" | "landscape",
+): { width: number; height: number } {
+  if (!viewport) return { width: 1, height: 1 };
+  if (orientation === "portrait") return viewport;
+  return { width: viewport.height, height: viewport.width };
+}
+function portraitViewport(viewport: { width: number; height: number }) {
+  return viewport.width >= viewport.height
+    ? { width: viewport.height, height: viewport.width }
+    : { ...viewport };
+}
+
+function imageUri(bytes: Uint8Array): string {
+  return `data:image/png;base64,${importedBuffer.from(bytes).toString("base64")}`;
+}
+
+function errorCode(error: unknown): string {
+  return codeOf(error);
+}
+function codeOf(error: unknown): string {
+  const code = error instanceof Error ? error.message : "";
+  return SAFE_DIAGNOSTICS.has(code) ? code : "PREVIEW_CLIENT_FAILED";
+}
+function isTransient(error: unknown): boolean {
+  const code = error instanceof Error ? error.message : "";
+  return code === "PREVIEW_DISCONNECTED" || code === "PREVIEW_CONNECTION_TIMEOUT";
+}
+
+/**
+ * The host refused the input itself rather than losing the stream. Say what
+ * happened and keep the last frame: a refused character is not a broken
+ * preview, and blanking the app would hide the only useful context left.
+ */
+function inputRefusalMessage(error: unknown): string | null {
+  const code = error instanceof Error ? error.message : "";
+  if (code === "NATIVE_INPUT_INVALID")
+    return "That input was not accepted. The preview stopped; reconnect to keep interacting.";
+  if (code === "NATIVE_CHANNEL_BUSY") return "The preview was busy with another input. Try again.";
+  return null;
+}
+
+/** Echo a key name only when it is an ordinary name, never raw event content. */
+function safeKeyName(key: string): string {
+  return /^[A-Za-z0-9 ]{1,24}$/u.test(key) ? key : "";
+}
+
+function inputRefusalNotice(refusal: NativeInputRefusal): string {
+  if (refusal.reason === "text")
+    return refusal.detail === "too-long"
+      ? "That text is longer than the preview can send to the app."
+      : "There was no text to send to the app.";
+  const name = safeKeyName(refusal.key);
+  return name
+    ? `Amble cannot send the ${name} key to a native app. Use the app's own on-screen keyboard.`
+    : "Amble cannot send that key to a native app. Use the app's own on-screen keyboard.";
+}
+
+function useSimulatorView({
+  connect,
+  title = "Simulator preview",
+  showStopControl = true,
+  showTitle = true,
+  presentation = "panel",
+  renderToolbar,
+  onIdleSettingsChange,
+}: SimulatorViewProps) {
+  const panelActive = useRetainedPanelActive();
+  const previewActivity = useStableEvent(usePreviewActivity());
+  const publishIdleSettings = useStableEvent(
+    (settings: import("@getpaseo/protocol/preview-idle").PreviewIdleSettings) =>
+      onIdleSettingsChange?.(settings),
+  );
+  const manuallyStopped = useRef(false);
+  const [status, setStatus] = useState<ViewStatus>("connecting");
+  const [diagnostic, setDiagnostic] = useState<string | null>(null);
+  const [image, setImage] = useState<string | null>(null);
+  const [video, setVideo] = useState<{ stream: MediaStream; generation: number } | null>(null);
+  const videoReadyRef = useRef(false);
+  const [text, setText] = useState("");
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
+  const [orientation, setOrientation] = useState<"portrait" | "landscape">("portrait");
+  const [canControl, setCanControl] = useState(false);
+  const [viewport, setViewport] = useState<{ width: number; height: number } | null>(null);
+  const [retryKey, setRetryKey] = useState(0);
+  const [idleNow, setIdleNow] = useState(Date.now());
+  const [keepError, setKeepError] = useState(false);
+  const autoRetryRef = useRef(0);
+  usePreviewRating(simulatorRatingOutcome(status, Boolean(image || video)));
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [layout, setLayout] = useState({ width: 1, height: 1 });
+  const [inputNotice, setInputNotice] = useState<string | null>(null);
+  const channelRef = useRef<NativeSimulatorChannel | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const stoppedRef = useRef(false);
+  const generationRef = useRef(0);
+  const queueRef = useRef<(() => Promise<void>)[]>([]);
+  const wakeInputRef = useRef<(() => void) | null>(null);
+  const activeRef = useRef(false);
+  const touchStartRef = useRef<Point | null>(null);
+  const textInputRef = useRef<EditingTextInputHandle | null>(null);
+  const textDraftRef = useRef(text);
+  textDraftRef.current = text;
+  const lastInteractionAtRef = useRef(Date.now());
+  const appVisible = useAppVisible();
+  const appVisibleRef = useRef(appVisible);
+  appVisibleRef.current = appVisible;
+  useLayoutEffect(() => {
+    if (keyboardOpen && canControl && panelActive && appVisible) textInputRef.current?.focus();
+    else textInputRef.current?.blur();
+  }, [keyboardOpen, canControl, panelActive, appVisible]);
+  const toggleKeyboard = useCallback(() => setKeyboardOpen((open) => !open), []);
+
+  const frameDimensions = orientedViewport(viewport, orientation);
+  const frameDimensionsRef = useRef(frameDimensions);
+  frameDimensionsRef.current = frameDimensions;
+  const imageSource = useMemo(() => (image ? { uri: image } : undefined), [image]);
+
+  // The running target's own pixel grid, which is what a point maps onto. It is
+  // not the displayed size, and it only exists once the channel reported one.
+  const targetSizeRef = useRef<{ width: number; height: number } | null>(null);
+  targetSizeRef.current = viewport ? frameDimensions : null;
+  const viewportRef = useRef<View | null>(null);
+  const detachInputRef = useRef<(() => void) | null>(null);
+
+  const reportRefusal = useCallback((refusal: NativeInputRefusal) => {
+    setInputNotice(inputRefusalNotice(refusal));
+  }, []);
+
+  /**
+   * One live truth for every dispatch and refusal: a control grant, the panel
+   * actually being shown, and a window the person can see. Input a hidden or
+   * retained panel never receives is input nobody asked for.
+   */
+  const canInteract = useCallback(
+    () => canControl && panelActive && appVisible,
+    [appVisible, canControl, panelActive],
+  );
+  const canInteractRef = useRef(canInteract);
+  canInteractRef.current = canInteract;
+
+  const mapPoint = useCallback(
+    (point: Point): Point | null => {
+      const scale = Math.min(
+        layout.width / frameDimensions.width,
+        layout.height / frameDimensions.height,
+      );
+      const displayWidth = frameDimensions.width * scale;
+      const displayHeight = frameDimensions.height * scale;
+      const offsetX = (layout.width - displayWidth) / 2;
+      const offsetY = (layout.height - displayHeight) / 2;
+      if (
+        point.x < offsetX ||
+        point.y < offsetY ||
+        point.x >= offsetX + displayWidth ||
+        point.y >= offsetY + displayHeight
+      )
+        return null;
+      return {
+        x: Math.max(
+          0,
+          Math.min(frameDimensions.width - 1, Math.floor((point.x - offsetX) / scale)),
+        ),
+        y: Math.max(
+          0,
+          Math.min(frameDimensions.height - 1, Math.floor((point.y - offsetY) / scale)),
+        ),
+      };
+    },
+    [frameDimensions.height, frameDimensions.width, layout.height, layout.width],
+  );
+
+  const enqueue = useCallback(
+    (operation: () => Promise<void>) => {
+      if (stoppedRef.current || queueRef.current.length >= MAX_INPUT_QUEUE) return;
+      previewActivity();
+      lastInteractionAtRef.current = Date.now();
+      queueRef.current.push(operation);
+      wakeInputRef.current?.();
+    },
+    [previewActivity],
+  );
+
+  /**
+   * Desktop mouse and keyboard input arrive as DOM events on the frame, which
+   * a React Native responder cannot express: a drag, a wheel notch, a hardware
+   * key. Phone input keeps the existing responder path unchanged.
+   */
+  const attachViewport = useCallback(
+    (node: View | null) => {
+      detachInputRef.current?.();
+      detachInputRef.current = null;
+      viewportRef.current = node;
+      if (!isWeb || !node) return;
+      const element = node as unknown as HTMLElement;
+      if (typeof element.addEventListener !== "function") return;
+      detachInputRef.current = attachNativeInputTarget({
+        element,
+        canInteract: () => canInteractRef.current(),
+        frameSize: () => targetSizeRef.current,
+        dispatch: (inputs) => {
+          const generation = generationRef.current;
+          setInputNotice(null);
+          enqueue(async () => {
+            for (const input of inputs) {
+              const channel = channelRef.current;
+              // A revoked grant or a replaced connection ends the sequence; the
+              // remaining inputs must not land on a different session.
+              if (!channel || generation !== generationRef.current) return;
+              await channel.input(input);
+            }
+          });
+        },
+        refuse: reportRefusal,
+      });
+    },
+    [enqueue, reportRefusal],
+  );
+
+  // The DOM listeners belong to the module that registered them.
+  useEffect(() => () => detachInputRef.current?.(), []);
+
+  useEffect(() => {
+    if (!panelActive || manuallyStopped.current) return;
+    const generation = ++generationRef.current;
+    const abort = new AbortController();
+    abortRef.current = abort;
+    stoppedRef.current = false;
+    setStatus("connecting");
+    setDiagnostic(null);
+    setKeepError(false);
+    setInputNotice(null);
+    setImage(null);
+    setVideo(null);
+    videoReadyRef.current = false;
+    setOrientation("portrait");
+    setViewport(null);
+    frameDimensionsRef.current = { width: 1, height: 1 };
+    touchStartRef.current = null;
+    setCanControl(false);
+    queueRef.current = [];
+    let alive = true;
+    let offVideo = () => {};
+
+    const run = async () => {
+      try {
+        const channel = await connect(abort.signal);
+        if (!alive || abort.signal.aborted || generation !== generationRef.current) {
+          channel.close();
+          return;
+        }
+        channelRef.current = channel;
+        if (channel.videoStream) setVideo({ stream: channel.videoStream, generation });
+        offVideo =
+          channel.onVideoStream?.((stream) => {
+            if (!alive || abort.signal.aborted || generation !== generationRef.current) return;
+            videoReadyRef.current = false;
+            setVideo(stream ? { stream, generation } : null);
+          }) ?? (() => {});
+        const relayed = channel.relayed === true;
+        const initialOrientation =
+          channel.viewport.width >= channel.viewport.height ? "landscape" : "portrait";
+        const baseViewport = portraitViewport(channel.viewport);
+        setViewport(baseViewport);
+        setOrientation(initialOrientation);
+        frameDimensionsRef.current = { ...channel.viewport };
+        setCanControl(channel.binding.grant === "control");
+        autoRetryRef.current = 0;
+        lastInteractionAtRef.current = Date.now();
+        setStatus("connected");
+        const isCurrent = () =>
+          alive && generation === generationRef.current && !abort.signal.aborted;
+        const fail = (error: unknown, nextStatus: ViewStatus = "disconnected") => {
+          if (!isCurrent()) return;
+          setDiagnostic(errorCode(error));
+          setImage(null);
+          setVideo(null);
+          videoReadyRef.current = false;
+          queueRef.current = [];
+          stoppedRef.current = true;
+          touchStartRef.current = null;
+          setCanControl(false);
+          channelRef.current = null;
+          channel.close();
+          abort.abort();
+          setStatus(nextStatus);
+        };
+        const runQueuedOperation = async (operation: () => Promise<void>) => {
+          if (!isCurrent() || !canInteractRef.current()) return;
+          activeRef.current = true;
+          try {
+            await operation();
+            if (!isCurrent()) return;
+          } catch (error) {
+            const refusal = inputRefusalMessage(error);
+            if (refusal === null) {
+              fail(error);
+              return;
+            }
+            if (codeOf(error) === "NATIVE_CHANNEL_BUSY") {
+              // A busy channel is transient: keep the stream and the frame.
+              setInputNotice(refusal);
+              return;
+            }
+            // A refused input ends the channel, but the last frame and the
+            // retry that recovers it are still the useful context.
+            setInputNotice(refusal);
+            setDiagnostic(errorCode(error));
+            queueRef.current = [];
+            stoppedRef.current = true;
+            touchStartRef.current = null;
+            setCanControl(false);
+            channelRef.current = null;
+            channel.close();
+            abort.abort();
+            setStatus("disconnected");
+          } finally {
+            activeRef.current = false;
+          }
+        };
+        const waitForDelay = async (delayMs: number): Promise<void> => {
+          // New input must not wait for the idle frame backoff. Keep it on the
+          // same serialized channel loop, waking only the delay between frames.
+          if (queueRef.current.length > 0) return;
+          let timer: ReturnType<typeof setTimeout> | undefined;
+          let onAbort: (() => void) | undefined;
+          let onInput: (() => void) | undefined;
+          try {
+            await Promise.race([
+              new Promise<void>((resolve) => {
+                timer = setTimeout(resolve, delayMs);
+              }),
+              new Promise<void>((resolve) => {
+                onAbort = () => resolve();
+                abort.signal.addEventListener("abort", onAbort, { once: true });
+              }),
+              new Promise<void>((resolve) => {
+                onInput = () => resolve();
+                wakeInputRef.current = onInput;
+              }),
+            ]);
+          } finally {
+            if (timer !== undefined) clearTimeout(timer);
+            if (onAbort) abort.signal.removeEventListener("abort", onAbort);
+            if (wakeInputRef.current === onInput) wakeInputRef.current = null;
+          }
+        };
+        let previousFrame: Uint8Array | null = null;
+        let unchangedStreak = 0;
+        const captureFrame = async (): Promise<boolean> => {
+          activeRef.current = true;
+          try {
+            const bytes = await channel.capture({ ...frameDimensionsRef.current });
+            if (!isCurrent()) return false;
+            setImage(imageUri(bytes));
+            unchangedStreak = nextUnchangedStreak({
+              previousFrame,
+              nextFrame: bytes,
+              unchangedStreak,
+              interacting: Date.now() - lastInteractionAtRef.current < INTERACTION_ACTIVE_WINDOW_MS,
+            });
+            previousFrame = bytes;
+            return true;
+          } catch (error) {
+            fail(error);
+            return false;
+          } finally {
+            activeRef.current = false;
+          }
+        };
+        const pollFrames = async () => {
+          while (!abort.signal.aborted && !stoppedRef.current) {
+            if (queueRef.current.length > 0) {
+              const operation = queueRef.current.shift();
+              if (operation) await runQueuedOperation(operation);
+              continue;
+            }
+            // A hidden viewer captures nothing: the frame would spend relay
+            // messages the user cannot see.
+            if (!appVisibleRef.current) {
+              await waitForDelay(HIDDEN_FRAME_POLL_MS);
+              continue;
+            }
+            if (videoReadyRef.current) {
+              // Input retains its existing ordered owner even while media arrives
+              // independently. PNG capture resumes if this media track is lost.
+              await waitForDelay(16);
+              continue;
+            }
+            const captureStartedAt = Date.now();
+            if (!(await captureFrame())) break;
+            await waitForDelay(
+              delayBeforeNextCapture({
+                interacting:
+                  Date.now() - lastInteractionAtRef.current < INTERACTION_ACTIVE_WINDOW_MS,
+                unchangedStreak,
+                relayed,
+                captureMs: Date.now() - captureStartedAt,
+              }),
+            );
+          }
+        };
+        await pollFrames();
+      } catch (error) {
+        if (alive && generation === generationRef.current && !abort.signal.aborted) {
+          queueRef.current = [];
+          setImage(null);
+          if (isTransient(error) && autoRetryRef.current < MAX_AUTO_RETRIES) {
+            const retry = autoRetryRef.current++;
+            setStatus("reconnecting");
+            retryTimerRef.current = setTimeout(() => {
+              retryTimerRef.current = null;
+              if (alive && !abort.signal.aborted) setRetryKey((value) => value + 1);
+            }, RETRY_DELAYS_MS[retry] ?? 2000);
+            return;
+          }
+          setDiagnostic(errorCode(error));
+          setStatus("failed");
+        }
+      }
+    };
+    void run();
+
+    return () => {
+      alive = false;
+      offVideo();
+      abort.abort();
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+      channelRef.current?.close();
+      channelRef.current = null;
+      queueRef.current = [];
+      touchStartRef.current = null;
+      setImage(null);
+      setVideo(null);
+      videoReadyRef.current = false;
+      setViewport(null);
+      setCanControl(false);
+    };
+  }, [connect, retryKey, panelActive]);
+
+  const stop = useCallback(() => {
+    manuallyStopped.current = true;
+    stoppedRef.current = true;
+    abortRef.current?.abort();
+    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = null;
+    channelRef.current?.close();
+    channelRef.current = null;
+    queueRef.current = [];
+    touchStartRef.current = null;
+    setImage(null);
+    setVideo(null);
+    videoReadyRef.current = false;
+    setViewport(null);
+    setCanControl(false);
+    setInputNotice(null);
+    setStatus("stopped");
+  }, []);
+
+  const retry = useCallback(() => {
+    manuallyStopped.current = false;
+    stoppedRef.current = false;
+    setStatus("connecting");
+    abortRef.current?.abort();
+    if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+    retryTimerRef.current = null;
+    setImage(null);
+    // Changing the generation is enough to make the next explicit retry safe; the
+    // effect is intentionally keyed to the caller's connection and dimensions.
+    setDiagnostic(null);
+    setInputNotice(null);
+    setRetryKey((value) => value + 1);
+  }, []);
+
+  const submitText = useCallback(() => {
+    const value = text;
+    if (!value || !channelRef.current || !canControl) return;
+    const generation = generationRef.current;
+    enqueue(async () => {
+      const channel = channelRef.current;
+      if (!channel) return;
+      await channel.input({ kind: "text", text: value });
+      if (generation === generationRef.current && textDraftRef.current === value) {
+        setText("");
+        textInputRef.current?.reset();
+      }
+    });
+  }, [canControl, enqueue, text]);
+
+  const rememberTouchStart = useCallback((event: GestureResponderEvent) => {
+    touchStartRef.current = {
+      x: event.nativeEvent.locationX,
+      y: event.nativeEvent.locationY,
+    };
+  }, []);
+  const wantsResponder = useCallback(() => canControl, [canControl]);
+  const clearTouch = useCallback(() => {
+    touchStartRef.current = null;
+  }, []);
+
+  const sendTouch = useCallback(
+    (event: GestureResponderEvent) => {
+      const start = touchStartRef.current;
+      touchStartRef.current = null;
+      if (!start || !channelRef.current || !canControl) return;
+      const end = mapPoint({ x: event.nativeEvent.locationX, y: event.nativeEvent.locationY });
+      const down = mapPoint(start);
+      if (!end || !down) return;
+      if (Math.abs(end.x - down.x) + Math.abs(end.y - down.y) < 6) {
+        enqueue(async () => {
+          const channel = channelRef.current;
+          if (channel)
+            await channel.input({ kind: "touch", action: "down", pointerId: 0, ...down });
+          if (channel) await channel.input({ kind: "touch", action: "up", pointerId: 0, ...down });
+        });
+      } else {
+        enqueue(async () => {
+          const channel = channelRef.current;
+          if (channel)
+            await channel.input({
+              kind: "swipe",
+              x1: down.x,
+              y1: down.y,
+              x2: end.x,
+              y2: end.y,
+              durationMs: 200,
+            });
+        });
+      }
+    },
+    [canControl, enqueue, mapPoint],
+  );
+
+  const changeOrientation = useCallback(() => {
+    if (!channelRef.current || !canControl) return;
+    const next = orientation === "portrait" ? "landscape" : "portrait";
+    const generation = generationRef.current;
+    enqueue(async () => {
+      const channel = channelRef.current;
+      if (!channel) return;
+      await channel.input({ kind: "orientation", value: next });
+      if (abortRef.current?.signal.aborted || generation !== generationRef.current) return;
+      frameDimensionsRef.current = orientedViewport(viewport, next);
+      setOrientation(next);
+    });
+  }, [canControl, enqueue, orientation, viewport]);
+
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    setLayout({
+      width: Math.max(1, event.nativeEvent.layout.width),
+      height: Math.max(1, event.nativeEvent.layout.height),
+    });
+  }, []);
+
+  useEffect(() => {
+    if (!panelActive || !appVisible || status !== "connected") return;
+    let active = true;
+    let busy = false;
+    const timer = setInterval(() => {
+      if (!active || (typeof document !== "undefined" && document.visibilityState === "hidden"))
+        return;
+      setIdleNow(Date.now());
+      const channel = channelRef.current;
+      if (busy || !channel?.idleStatus) return;
+      busy = true;
+      void channel
+        .idleStatus()
+        .then((policy) => {
+          if (
+            active &&
+            channelRef.current === channel &&
+            (typeof document === "undefined" || document.visibilityState !== "hidden")
+          )
+            publishIdleSettings(policy.idleSettings);
+        })
+        .catch((error: unknown) => {
+          if (
+            !active ||
+            channelRef.current !== channel ||
+            (error instanceof Error && error.message === "NATIVE_CHANNEL_BUSY")
+          )
+            return;
+          channel.close();
+          setDiagnostic(errorCode(error));
+          setStatus("disconnected");
+        })
+        .finally(() => {
+          busy = false;
+        });
+    }, 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [status, panelActive, appVisible, publishIdleSettings]);
+  const idleDeadlineAt = channelRef.current?.idleDeadlineAt;
+  const idleSeconds = idleDeadlineAt
+    ? Math.max(0, Math.ceil((idleDeadlineAt - idleNow) / 1000))
+    : null;
+  const keepRunning = useCallback(async () => {
+    const channel = channelRef.current;
+    if (!channel?.keepRunning) return;
+    try {
+      await channel.keepRunning();
+      if (channelRef.current === channel) {
+        setKeepError(false);
+        setIdleNow(Date.now());
+      }
+    } catch {
+      if (channelRef.current === channel) setKeepError(true);
+    }
+  }, []);
+
+  return {
+    title,
+    presentation,
+    renderToolbar,
+    diagnostic,
+    status,
+    canControl,
+    keyboardOpen,
+    toggleKeyboard,
+    changeOrientation,
+    retry,
+    abortRef,
+    image,
+    showTitle,
+    idleSeconds,
+    channelRef,
+    keepRunning,
+    keepError,
+    textInputRef,
+    text,
+    setText,
+    submitText,
+    showStopControl,
+    stop,
+    inputNotice,
+    attachViewport,
+    onLayout,
+    wantsResponder,
+    rememberTouchStart,
+    sendTouch,
+    clearTouch,
+    video,
+    generationRef,
+    stoppedRef,
+    videoReadyRef,
+    setVideo,
+    imageSource,
+  };
+}
+
+type SimulatorViewModel = ReturnType<typeof useSimulatorView>;
+
+export function SimulatorView(props: SimulatorViewProps) {
+  const model = useSimulatorView(props);
+  return <SimulatorViewSurface model={model} />;
+}
+
+function SimulatorViewSurface({ model }: { model: SimulatorViewModel }) {
+  const {
+    title,
+    presentation,
+    renderToolbar,
+    status,
+    canControl,
+    keyboardOpen,
+    toggleKeyboard,
+    changeOrientation,
+    retry,
+    textInputRef,
+    text,
+    setText,
+    submitText,
+    showStopControl,
+    stop,
+    inputNotice,
+    attachViewport,
+    onLayout,
+    wantsResponder,
+    rememberTouchStart,
+    sendTouch,
+    clearTouch,
+  } = model;
+  return (
+    <View
+      style={[styles.root, presentation === "fullscreen" && styles.fillViewport]}
+      accessibilityLabel={title}
+      testID="simulator-view"
+    >
+      <SimulatorHeader model={model} />
+      <SimulatorIdleWarning model={model} />
+      <View style={[styles.controls, !keyboardOpen && styles.hidden]}>
+        <EditingTextInput
+          ref={textInputRef}
+          accessibilityLabel="Simulator text input"
+          placeholder="Tap a field in the app, then type here"
+          initialValue={text}
+          editable={canControl}
+          onChangeText={setText}
+          onSubmitEditing={submitText}
+          returnKeyType="send"
+          maxLength={4096}
+          blurOnSubmit={false}
+          style={styles.input}
+        />
+        <SimulatorActionHint label="Send text to the app's focused field">
+          <Button
+            accessibilityLabel="Send text"
+            onPress={submitText}
+            disabled={!canControl || !text}
+            size="sm"
+            variant="ghost"
+          >
+            Send
+          </Button>
+        </SimulatorActionHint>
+      </View>
+      {!renderToolbar ? (
+        <View style={styles.controls}>
+          <SimulatorActionHint label={keyboardOpen ? "Hide keyboard" : "Show keyboard"}>
+            <Button
+              accessibilityLabel={keyboardOpen ? "Hide keyboard" : "Show keyboard"}
+              onPress={toggleKeyboard}
+              disabled={!canControl}
+              leftIcon={Keyboard}
+              size="sm"
+              variant="ghost"
+            >
+              Keyboard
+            </Button>
+          </SimulatorActionHint>
+          <SimulatorActionHint label="Rotate device between portrait and landscape">
+            <Button
+              accessibilityLabel="Change orientation"
+              onPress={changeOrientation}
+              disabled={!canControl}
+              size="sm"
+              variant="ghost"
+              leftIcon={RotateCwSquare}
+            >
+              Rotate
+            </Button>
+          </SimulatorActionHint>
+          {status === "failed" || status === "disconnected" ? (
+            <SimulatorActionHint label="Reconnect to the running app">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Retry simulator preview"
+                onPress={retry}
+                style={styles.button}
+              >
+                <Text style={styles.buttonText}>Retry</Text>
+              </Pressable>
+            </SimulatorActionHint>
+          ) : null}
+          {showStopControl ? (
+            <SimulatorActionHint label="Disconnect this viewer">
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel="Stop simulator preview"
+                onPress={stop}
+                style={styles.button}
+              >
+                <Text style={styles.buttonText}>Stop</Text>
+              </Pressable>
+            </SimulatorActionHint>
+          ) : null}
+        </View>
+      ) : null}
+      {inputNotice ? (
+        <View style={styles.controls}>
+          <Text accessibilityRole="alert" testID="simulator-input-notice" style={styles.notice}>
+            {inputNotice}
+          </Text>
+        </View>
+      ) : null}
+      <View
+        ref={attachViewport}
+        style={[
+          styles.viewport,
+          (renderToolbar || presentation === "fullscreen") && styles.fillViewport,
+        ]}
+        onLayout={onLayout}
+        onStartShouldSetResponder={isWeb ? undefined : wantsResponder}
+        onResponderGrant={isWeb ? undefined : rememberTouchStart}
+        onResponderRelease={isWeb ? undefined : sendTouch}
+        onResponderTerminate={isWeb ? undefined : clearTouch}
+        accessible
+        accessibilityLabel={`${title} interactive viewport`}
+        accessibilityHint={
+          isWeb && canControl
+            ? "Click, drag or scroll to interact. Type to enter text in the focused field."
+            : undefined
+        }
+        tabIndex={viewportTabIndex(canControl)}
+        testID="simulator-viewport"
+      >
+        <SimulatorFrameMedia model={model} />
+      </View>
+    </View>
+  );
+}
+
+function SimulatorHeader({ model }: { model: SimulatorViewModel }) {
+  const {
+    title,
+    presentation,
+    renderToolbar,
+    diagnostic,
+    status,
+    canControl,
+    keyboardOpen,
+    toggleKeyboard,
+    changeOrientation,
+    retry,
+    abortRef,
+    image,
+    showTitle,
+  } = model;
+  const snapshot = useCallback(
+    () => (status === "connected" && !abortRef.current?.signal.aborted ? image : null),
+    [status, abortRef, image],
+  );
+  return renderToolbar ? (
+    renderToolbar({
+      status: diagnostic ?? status,
+      canControl,
+      connected: status === "connected",
+      keyboardOpen,
+      toggleKeyboard,
+      rotate: changeOrientation,
+      retry,
+      snapshot,
+    })
+  ) : (
+    <View style={styles.header}>
+      {showTitle ? (
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, presentation === "fullscreen" && styles.fullscreenTitle]}
+        >
+          {title}
+        </Text>
+      ) : null}
+      <Text accessibilityLiveRegion="polite" testID="simulator-status" style={styles.status}>
+        {diagnostic ?? status}
+      </Text>
+    </View>
+  );
+}
+
+function SimulatorIdleWarning({ model }: { model: SimulatorViewModel }) {
+  const { status, idleSeconds, channelRef, keepRunning, keepError } = model;
+  if (status !== "connected" || idleSeconds === null || idleSeconds > 30) return null;
+  return (
+    <View style={styles.controls}>
+      <Text accessibilityLiveRegion="polite" style={styles.status}>
+        {idleSeconds > 0
+          ? `App stops in ${idleSeconds}s without interaction.`
+          : "Idle deadline reached. Keep running if the app is still open."}
+      </Text>
+      {channelRef.current?.keepRunning ? (
+        <SimulatorActionHint label="Extend the app's idle deadline">
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Keep native app running"
+            onPress={keepRunning}
+            style={styles.button}
+          >
+            <Text style={styles.buttonText}>Keep running</Text>
+          </Pressable>
+        </SimulatorActionHint>
+      ) : null}
+      {keepError ? (
+        <Text accessibilityRole="alert" style={styles.status}>
+          Could not keep the app running.
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+function viewportTabIndex(canControl: boolean) {
+  if (!isWeb) return undefined;
+  return canControl ? 0 : -1;
+}
+
+function SimulatorFrameMedia({ model }: { model: SimulatorViewModel }) {
+  const { video, generationRef, stoppedRef, videoReadyRef, setVideo, image, imageSource, status } =
+    model;
+  const onReady = useCallback(() => {
+    if (video?.generation === generationRef.current && !stoppedRef.current)
+      videoReadyRef.current = true;
+  }, [video, generationRef, stoppedRef, videoReadyRef]);
+  const onUnavailable = useCallback(() => {
+    if (video?.generation !== generationRef.current || stoppedRef.current) return;
+    videoReadyRef.current = false;
+    setVideo(null);
+  }, [video, generationRef, stoppedRef, videoReadyRef, setVideo]);
+  if (video)
+    return (
+      <SimulatorVideo
+        stream={video.stream}
+        poster={image ?? undefined}
+        onReady={onReady}
+        onUnavailable={onUnavailable}
+      />
+    );
+  if (image)
+    return (
+      <ReactNativeImage
+        source={imageSource}
+        style={styles.image}
+        resizeMode="contain"
+        testID="simulator-frame"
+      />
+    );
+  return (
+    <Text style={styles.placeholder}>{status === "connecting" ? "Connecting…" : "No frame"}</Text>
+  );
+}
+
+function SimulatorActionHint({ label, children }: { label: string; children: ReactElement }) {
+  return (
+    <Tooltip delayDuration={0} enabledOnDesktop enabledOnMobile={false}>
+      <TooltipTrigger asChild>{children}</TooltipTrigger>
+      <TooltipContent side="bottom">
+        <Text style={styles.hint}>{label}</Text>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  root: { flex: 1, gap: theme.spacing[2], backgroundColor: theme.colors.surface1 },
+  header: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+    alignItems: "center",
+  },
+  title: { color: theme.colors.foreground, fontSize: theme.fontSize.base, fontWeight: "600" },
+  status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  notice: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, flex: 1 },
+  hint: { color: theme.colors.popoverForeground, fontSize: theme.fontSize.sm },
+  viewport: {
+    flex: 1,
+    minHeight: 360,
+    // Fill the panel's remaining height without shrinking the device to a tiny
+    // thumbnail. Compact panels scroll; larger panels can grow with the window.
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#000",
+    overflow: "hidden",
+  },
+  image: { width: "100%", height: "100%" },
+  fillViewport: { minHeight: 0 },
+  fullscreenTitle: { flexShrink: 1 },
+  placeholder: { color: "#fff" },
+  controls: { flexDirection: "row", gap: theme.spacing[2], alignItems: "center", flexWrap: "wrap" },
+  hidden: { display: "none" },
+  input: {
+    flex: 1,
+    minWidth: 140,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.md,
+    color: theme.colors.foreground,
+    padding: theme.spacing[2],
+  },
+  button: {
+    minHeight: 40,
+    paddingHorizontal: theme.spacing[3],
+    justifyContent: "center",
+    borderRadius: theme.borderRadius.md,
+    backgroundColor: theme.colors.surface3,
+  },
+  buttonText: { color: theme.colors.foreground },
+}));

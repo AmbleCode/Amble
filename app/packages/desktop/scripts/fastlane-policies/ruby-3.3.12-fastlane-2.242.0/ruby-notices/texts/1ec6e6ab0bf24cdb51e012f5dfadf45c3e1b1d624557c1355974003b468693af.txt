@@ -1,0 +1,7 @@
+Upstream gem attribution for openssl-3.2.4
+Authors: Martin Bosslet, SHIBATA Hiroshi, Zachary Scott, Kazuki Yamaguchi
+Declared licenses: ["Ruby"]
+Source: https://rubygems.org/downloads/openssl-3.2.4.gem
+Archive SHA256: 0696b94d6d514af36833f428aacc8ea5b43ffb278e6ec62ac4b3698f22a50158
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

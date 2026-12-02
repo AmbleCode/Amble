@@ -1,0 +1,220 @@
+import { expect, test } from "vitest";
+import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "../agent-tools/tools.js";
+import { GENERATIVE_RESULT_INVALID, showGenerativeResult } from "./tools.js";
+
+const descriptor = {
+  version: 1,
+  dotId: "dot-a",
+  name: "A",
+  instructions: "You are A",
+  createdAt: 1,
+};
+const port = {
+  authorize: async () => true,
+  candidates: async () => ({
+    agents: [
+      { agentId: "owner", labels: {}, status: "idle", provider: "claude" },
+      {
+        agentId: "bot-a",
+        labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) },
+        status: "idle",
+        provider: "codex",
+      },
+    ],
+  }),
+} as unknown as BotsAgentToolsPort;
+
+function tools(callerAgentId: string) {
+  const map = new Map<string, PaseoToolDefinition>();
+  registerBotsAgentToolsInScope({ callerAgentId, agentSchemas: true }, port, (name, config, h) => {
+    map.set(name, { name, ...config, handler: h });
+  });
+  return map;
+}
+
+const bar = {
+  title: "Revenue by team",
+  basis: "given",
+  points: [
+    { label: "Sales", value: 120 },
+    { label: "Support", value: 45 },
+  ],
+};
+
+test("a Bot's chart comes back checked, and nothing else is returned or written", async () => {
+  const result = await tools("bot-a").get("show_bar_chart")!.handler(bar, {});
+  expect(result).toEqual({
+    content: [],
+    structuredContent: {
+      type: "shown",
+      component: "show_bar_chart",
+      value: bar,
+      note: "The bar chart is now on screen for the person.",
+    },
+  });
+});
+
+test("only a Bot may draw: an ordinary agent is refused before its arguments are read", async () => {
+  await expect(tools("owner").get("show_table")!.handler({}, {})).rejects.toThrow(
+    "SONG_AGENT_SETUP_DENIED",
+  );
+});
+
+test("no drawing tools without the Bots tool scope or in a voice-only session", () => {
+  const none = new Map<string, unknown>();
+  registerBotsAgentToolsInScope({ callerAgentId: "bot-a", agentSchemas: false }, port, (name) =>
+    none.set(name, true),
+  );
+  registerBotsAgentToolsInScope(
+    { callerAgentId: "bot-a", agentSchemas: true, voiceOnly: true },
+    port,
+    (name) => none.set(name, true),
+  );
+  expect([...none.keys()]).toEqual([]);
+});
+
+test.each([
+  ["unknown field", { ...bar, html: "<b>x</b>" }],
+  [
+    "too many bars",
+    { ...bar, points: Array.from({ length: 25 }, (_, i) => ({ label: `${i}`, value: i })) },
+  ],
+  ["blank title", { ...bar, title: "   " }],
+  ["direction override", { ...bar, title: "evil‮txt" }],
+  ["not a number", { ...bar, points: [{ label: "A", value: "12" }] }],
+  ["infinity", { ...bar, points: [{ label: "A", value: Number.POSITIVE_INFINITY }] }],
+  ["read without sources", { ...bar, basis: "read" }],
+  ["a javascript address", { ...bar, sources: [{ title: "x", url: "javascript:alert(1)" }] }],
+  [
+    "an address with sign-in parts",
+    { ...bar, sources: [{ title: "x", url: "https://u:p@a.example/" }] },
+  ],
+])("a bar chart with %s is refused with the code and the first problem", (_, args) => {
+  expect(() => showGenerativeResult("show_bar_chart", args)).toThrow(GENERATIVE_RESULT_INVALID);
+});
+
+test("the refusal names the field so the Bot can correct it", () => {
+  expect(() =>
+    showGenerativeResult("show_line_chart", {
+      title: "Signups",
+      basis: "given",
+      labels: ["W1", "W2", "W3"],
+      series: [{ name: "Signups", values: [1, 2] }],
+    }),
+  ).toThrow(`${GENERATIVE_RESULT_INVALID}: series: Every series needs exactly one value per label`);
+});
+
+test("pie, progress and table bounds", () => {
+  expect(() =>
+    showGenerativeResult("show_pie_chart", {
+      title: "Split",
+      basis: "given",
+      points: [{ label: "A", value: 0 }],
+    }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+  expect(() =>
+    showGenerativeResult("show_progress", {
+      title: "Budget",
+      basis: "given",
+      points: [{ label: "Spent", value: 5, target: 0 }],
+    }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+  const table = {
+    title: "Teams",
+    columns: ["Team", "Hours"],
+    rows: [{ cells: ["Product", 24] }],
+  };
+  expect(showGenerativeResult("show_table", table).value).toEqual(table);
+  expect(() => showGenerativeResult("show_table", { ...table, columns: ["A", "A"] })).toThrow(
+    GENERATIVE_RESULT_INVALID,
+  );
+  expect(() =>
+    showGenerativeResult("show_table", { ...table, rows: [{ cells: ["Product"] }] }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+  const wide = "x".repeat(300);
+  expect(() =>
+    showGenerativeResult("show_table", {
+      ...table,
+      rows: Array.from({ length: 100 }, () => ({ cells: [wide, 1] })),
+    }),
+  ).toThrow(`${GENERATIVE_RESULT_INVALID}: rows: Keep the table under 20000 characters`);
+});
+
+test("questions say the answer comes later, and never claim an approval", () => {
+  const choices = {
+    title: "Which environment should this go to?",
+    options: [{ label: "Staging" }, { label: "Production", description: "Live customers" }],
+  };
+  expect(showGenerativeResult("show_choices", choices).note).toContain("next message");
+  expect(() =>
+    showGenerativeResult("show_choices", {
+      ...choices,
+      options: [{ label: "Same" }, { label: "Same" }],
+    }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+  expect(() =>
+    showGenerativeResult("show_choices", { ...choices, options: [{ label: "Only one" }] }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+});
+
+const form = {
+  title: "Book the room",
+  fields: [
+    { id: "day", label: "Which day", type: "text", required: true },
+    { id: "size", label: "Room size", type: "select", options: ["Small", "Large"] },
+  ],
+};
+
+test("a form comes back checked", () => {
+  expect(showGenerativeResult("show_form", form).value).toEqual(form);
+});
+
+test.each([
+  ["a password label", { id: "value", label: "Your password", type: "text" }],
+  ["a secret id", { id: "api_key", label: "Value", type: "text" }],
+  ["a one-time code", { id: "value", label: "One-time code", type: "number" }],
+  ["a PIN in the help", { id: "value", label: "Value", help: "Your PIN", type: "text" }],
+  ["a card number", { id: "value", label: "Card number", type: "text" }],
+])("a form asking for %s is refused", (_, field) => {
+  expect(() => showGenerativeResult("show_form", { title: "Sign in", fields: [field] })).toThrow(
+    "request_login",
+  );
+});
+
+test.each([
+  ["a select without options", { id: "a", label: "A", type: "select" }],
+  ["a password type", { id: "a", label: "A", type: "password" }],
+  ["a minimum above its maximum", { id: "a", label: "A", type: "number", min: 2, max: 1 }],
+])("a form with %s is refused", (_, field) => {
+  expect(() => showGenerativeResult("show_form", { title: "T", fields: [field] })).toThrow(
+    GENERATIVE_RESULT_INVALID,
+  );
+});
+
+test("ordinary words that contain a short secret word are allowed", () => {
+  const fields = [{ id: "topping", label: "Shipping option", type: "text" }];
+  expect(() => showGenerativeResult("show_form", { title: "Hotpot", fields })).not.toThrow();
+});
+
+test("cards and the report are bounded", () => {
+  expect(() =>
+    showGenerativeResult("show_metrics", {
+      title: "This month",
+      basis: "read",
+      metrics: [{ label: "Sales", value: "120" }],
+    }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+  expect(() => showGenerativeResult("show_activity_report", { days: 91 })).toThrow(
+    GENERATIVE_RESULT_INVALID,
+  );
+  expect(showGenerativeResult("show_activity_report", {}).note).toContain("not given the figures");
+  expect(() =>
+    showGenerativeResult("show_record", {
+      title: "Order",
+      fields: [{ label: "Id", value: "1" }],
+      link: "https://example.com",
+    }),
+  ).toThrow(GENERATIVE_RESULT_INVALID);
+});

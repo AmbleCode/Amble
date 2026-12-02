@@ -1,0 +1,7 @@
+Upstream gem attribution for ipaddr-1.2.6
+Authors: Akinori MUSHA, Hajimu UMEMOTO
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/ipaddr-1.2.6.gem
+Archive SHA256: 026ac2d9557866dd3ed4326970eae5b642f0b205fa6f8e0950b5d86c56da285d
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

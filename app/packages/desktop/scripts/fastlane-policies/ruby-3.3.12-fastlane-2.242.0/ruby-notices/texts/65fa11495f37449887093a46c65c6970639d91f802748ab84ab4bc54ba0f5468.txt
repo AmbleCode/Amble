@@ -1,0 +1,7 @@
+Upstream gem attribution for base64-0.2.0
+Authors: Yusuke Endoh
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/base64-0.2.0.gem
+Archive SHA256: 0f25e9b21a02a0cc0cea8ef92b2041035d39350946e8789c562b2d1a3da01507
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

@@ -1,0 +1,5 @@
+{
+  "id": "claude-code-mods",
+  "description": "Reuse Claude Code plugins and mods in Amble's Claude sessions.",
+  "requirements": { "paseo": ">=0.10.0" }
+}

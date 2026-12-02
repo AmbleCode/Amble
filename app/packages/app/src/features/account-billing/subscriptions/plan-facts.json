@@ -1,0 +1,84 @@
+{
+  "_comment": "Single data location for plan numbers shown in the app. The server table (tier-limits.ts) and the website (pricing-facts.ts) must match; a launch-to-growth allowance change (Premium 100 GB / 20 GB TURN / 30 min voice) is an edit to the Premium limits below.",
+  "prices": {
+    "premium": {
+      "monthlyCents": 1500,
+      "annualCents": 16500,
+      "startsAt": false
+    },
+    "ai": {
+      "monthlyCents": 5000,
+      "annualCents": 50000,
+      "startsAt": true
+    }
+  },
+  "cloud": {
+    "includedHours": 100,
+    "includedGib": 10,
+    "windowDays": 31
+  },
+  "team": {
+    "business": {
+      "seatMonthlyCents": 3500,
+      "minSeats": 3,
+      "desktopPurchaseOnly": true,
+      "relayMonthlyBytesPerSeat": 100000000000,
+      "estimatedTurnMonthlyBytes": 20000000000,
+      "voiceDailySeconds": 1800,
+      "cloud": false
+    },
+    "enterprise": {
+      "contactSalesOnly": true
+    }
+  },
+  "plans": [
+    {
+      "tier": "premium",
+      "name": "Amble Premium",
+      "headline": "Expanded access",
+      "description": "More capacity for everyday work across your computers and devices.",
+      "estimatedTurnMonthlyBytes": 10000000000,
+      "limits": {
+        "activeClients": 25,
+        "localClients": null,
+        "previewClients": 25,
+        "pairedDevices": 30,
+        "ambleAi": false,
+        "virtualDisplays": true,
+        "relayMessaging": true,
+        "relayLivePreview": true,
+        "relayMonthlyBytes": 50000000000,
+        "relayMonthlyRequests": 1000000,
+        "remoteMonthlySeconds": 72000,
+        "voiceDailySeconds": 900,
+        "voiceMaxAudioSeconds": 120,
+        "teamFeatures": true,
+        "connections": true
+      }
+    },
+    {
+      "tier": "ai",
+      "name": "Amble Pro",
+      "headline": "Amble Cloud included",
+      "description": "Hosted Amble Cloud computers and higher limits for demanding work.",
+      "estimatedTurnMonthlyBytes": 20000000000,
+      "limits": {
+        "activeClients": 40,
+        "localClients": null,
+        "previewClients": 40,
+        "pairedDevices": 100,
+        "ambleAi": false,
+        "virtualDisplays": true,
+        "relayMessaging": true,
+        "relayLivePreview": true,
+        "relayMonthlyBytes": 100000000000,
+        "relayMonthlyRequests": 1000000,
+        "remoteMonthlySeconds": 162000,
+        "voiceDailySeconds": 900,
+        "voiceMaxAudioSeconds": 120,
+        "teamFeatures": true,
+        "connections": true
+      }
+    }
+  ]
+}

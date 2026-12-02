@@ -1,0 +1,7 @@
+Upstream gem attribution for un-0.3.0
+Authors: WATANABE Hirofumi
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/un-0.3.0.gem
+Archive SHA256: 2556c487f865e3a7232cdd6f39465753b8da191496d588fb038cdad34d4ca238
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

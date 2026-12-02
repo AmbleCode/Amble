@@ -1,0 +1,7 @@
+Upstream gem attribution for tempfile-0.2.1
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/tempfile-0.2.1.gem
+Archive SHA256: 4253aac2a616855d5f816ecb483f610602fa7476b1f60e9ee7e201b51fc82899
+Notice mapping: exact-version-declared-Ruby-BSD-with-complete-core-terms
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

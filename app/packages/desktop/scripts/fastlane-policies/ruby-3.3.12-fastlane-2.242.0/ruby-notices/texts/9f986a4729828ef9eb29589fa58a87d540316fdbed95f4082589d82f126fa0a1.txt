@@ -1,0 +1,7 @@
+Upstream gem attribution for fcntl-1.1.0
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/fcntl-1.1.0.gem
+Archive SHA256: 9dc6953565096a1e6146cb4f924185a1eb73ff2ad3fabd08f231a2f9f262e92e
+Notice mapping: exact-version-declared-Ruby-BSD-with-complete-core-terms
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

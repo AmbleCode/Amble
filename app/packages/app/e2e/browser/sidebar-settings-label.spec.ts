@@ -1,0 +1,31 @@
+import { expect, test } from "../support/fixtures";
+import { gotoAppShell } from "../support/helpers/app";
+
+test("keeps Settings labeled while the footer has room during sidebar resizing", async ({
+  page,
+}, testInfo) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await gotoAppShell(page);
+  const handle = page.getByTestId("left-sidebar-resize-handle");
+  const settings = page.getByTestId("sidebar-settings").filter({ visible: true });
+  await expect(handle).toBeVisible();
+  const resizeTo = async (width: number) => {
+    const box = await handle.boundingBox();
+    if (!box) throw new Error("Missing sidebar resize handle");
+    await page.mouse.move(box.x + box.width / 2, box.y + 180);
+    await page.mouse.down();
+    await page.mouse.move(width, box.y + 180, { steps: 12 });
+    await page.mouse.up();
+    await page.mouse.move(900, 100);
+  };
+  await resizeTo(248);
+  await expect(settings.getByText("Settings", { exact: true })).toBeVisible();
+  for (const id of ["sidebar-usage-icon", "sidebar-help"]) {
+    await expect(page.getByTestId(id).filter({ visible: true })).toBeInViewport();
+  }
+  await page.screenshot({ path: testInfo.outputPath("settings-label-narrow.png") });
+  await resizeTo(340);
+  await expect(settings.getByText("Settings", { exact: true })).toBeVisible();
+  await settings.click();
+  await expect(page).toHaveURL(/\/settings/);
+});

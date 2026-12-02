@@ -1,0 +1,7 @@
+Upstream gem attribution for psych-5.1.2
+Authors: Aaron Patterson, SHIBATA Hiroshi, Charles Oliver Nutter
+Declared licenses: ["MIT"]
+Source: https://rubygems.org/downloads/psych-5.1.2.gem
+Archive SHA256: 337322f58fc2bf24827d2b9bd5ab595f6a72971867d151bb39980060ea40a368
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

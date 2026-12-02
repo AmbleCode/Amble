@@ -1,0 +1,193 @@
+import { randomUUID } from "node:crypto";
+import { mkdir, rm } from "node:fs/promises";
+import path from "node:path";
+import type { PluginListItem } from "@getpaseo/protocol/messages";
+import {
+  downloadVerifiedToFile,
+  extractVerifiedArchive,
+  ToolRuntimeError,
+} from "../../agent-tools/tool-runtime/index.js";
+
+const RELEASE_BASE = "https://github.com/AmbleCode/amble-releases/releases/download/";
+const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
+const PLUGIN_ID = /^[a-z0-9][a-z0-9-]{0,63}$/u;
+const VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,40})?$/u;
+const SHA256 = /^[a-f0-9]{64}$/u;
+const MAX_ARCHIVE_BYTES = 50 * 1024 * 1024;
+const MAX_CHECKSUM_BYTES = 256 * 1024;
+const MAX_ENTRIES = 4_000;
+const MAX_EXPANDED_BYTES = 200 * 1024 * 1024;
+
+export interface AddonDownloadRequest {
+  id: string;
+  version: string;
+  url: string;
+  checksumsUrl: string;
+  sha256: string;
+}
+
+/** The part of the plugin service this feature needs. Installing a directory also enables it. */
+export interface AddonPluginPort {
+  inspectDirectory(directory: string): Promise<{ id: string }>;
+  installDirectory(input: { path: string }): Promise<PluginListItem>;
+}
+
+export interface InstallAddonInput {
+  request: AddonDownloadRequest;
+  plugins: AddonPluginPort;
+  /** The host's private home; add-ons are extracted under `<home>/addons`. */
+  home: string;
+  signal?: AbortSignal;
+  fetcher?: typeof fetch;
+}
+
+export type AddonDownloadFailure =
+  | "ADDON_DOWNLOAD_REQUEST"
+  | "ADDON_DOWNLOAD_UNAVAILABLE"
+  | "ADDON_DOWNLOAD_CHECKSUM"
+  | "ADDON_DOWNLOAD_PACKAGE";
+
+const MESSAGES: Record<AddonDownloadFailure, string> = {
+  ADDON_DOWNLOAD_REQUEST: "That add-on download is not an official Amble release.",
+  ADDON_DOWNLOAD_UNAVAILABLE:
+    "Amble could not download the add-on. Check this computer's internet connection and try again.",
+  ADDON_DOWNLOAD_CHECKSUM:
+    "The downloaded add-on did not match its published checksum, so nothing was installed.",
+  ADDON_DOWNLOAD_PACKAGE: "The downloaded add-on is not a valid Amble add-on package.",
+};
+
+export class AddonDownloadError extends Error {
+  constructor(readonly code: AddonDownloadFailure) {
+    super(MESSAGES[code]);
+    this.name = "AddonDownloadError";
+  }
+}
+
+/** Accept only the exact official asset names for this add-on; the host does not trust the client. */
+export function validateAddonRequest(request: AddonDownloadRequest): void {
+  const archive = `${request.id}-${request.version}.zip`;
+  if (
+    !PLUGIN_ID.test(request.id) ||
+    !VERSION.test(request.version) ||
+    !SHA256.test(request.sha256) ||
+    !request.url.startsWith(RELEASE_BASE) ||
+    !request.url.endsWith(`/${archive}`)
+  )
+    throw new AddonDownloadError("ADDON_DOWNLOAD_REQUEST");
+  const tag = request.url.slice(RELEASE_BASE.length, -(archive.length + 1));
+  const official = [`SHA256SUMS-extensions.txt`, `SHA256SUMS-${request.id}.txt`].map(
+    (name) => `${RELEASE_BASE}${tag}/${name}`,
+  );
+  if (!RELEASE_TAG.test(tag) || !official.includes(request.checksumsUrl))
+    throw new AddonDownloadError("ADDON_DOWNLOAD_REQUEST");
+}
+
+/** The published SHA-256 for exactly one archive name, or undefined if absent or ambiguous. */
+export function publishedChecksum(text: string, archive: string): string | undefined {
+  const matches = text
+    .split(/\r?\n/u)
+    .map((line) => /^([a-fA-F0-9]{64}) [ *](.+?)\s*$/u.exec(line))
+    .filter((match): match is RegExpExecArray => match !== null && match[2] === archive);
+  return matches.length === 1 ? matches[0][1].toLowerCase() : undefined;
+}
+
+async function readChecksums(url: string, signal: AbortSignal, fetcher: typeof fetch) {
+  try {
+    const response = await fetcher(url, {
+      signal: AbortSignal.any([signal, AbortSignal.timeout(30_000)]),
+      redirect: "follow",
+      credentials: "omit",
+      headers: { "Accept-Encoding": "identity" },
+    });
+    const declared = Number(response.headers.get("content-length") ?? 0);
+    if (!response.ok || !response.url.startsWith("https://") || declared > MAX_CHECKSUM_BYTES) {
+      await response.body?.cancel();
+      throw new AddonDownloadError("ADDON_DOWNLOAD_UNAVAILABLE");
+    }
+    const text = await response.text();
+    if (text.length > MAX_CHECKSUM_BYTES)
+      throw new AddonDownloadError("ADDON_DOWNLOAD_UNAVAILABLE");
+    return text;
+  } catch (error) {
+    if (error instanceof AddonDownloadError) throw error;
+    throw new AddonDownloadError("ADDON_DOWNLOAD_UNAVAILABLE");
+  }
+}
+
+// A double click or a second client must not extract and install the same add-on twice.
+const inFlight = new Map<string, Promise<PluginListItem>>();
+
+/**
+ * Download one official add-on ZIP, verify it against the release's checksum file, extract it into
+ * permanent storage, then install and enable it through the ordinary directory install. Nothing is
+ * installed unless every check passes; an extracted folder is removed when installation fails.
+ */
+export function installAddonDownload(input: InstallAddonInput): Promise<PluginListItem> {
+  validateAddonRequest(input.request);
+  const running = inFlight.get(input.request.id);
+  if (running) return running;
+  const started = runInstall(input).finally(() => inFlight.delete(input.request.id));
+  inFlight.set(input.request.id, started);
+  return started;
+}
+
+async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
+  const { request, plugins } = input;
+  const signal = input.signal ?? new AbortController().signal;
+  const archive = `${request.id}-${request.version}.zip`;
+  const checksums = await readChecksums(request.checksumsUrl, signal, input.fetcher ?? fetch);
+  if (publishedChecksum(checksums, archive) !== request.sha256)
+    throw new AddonDownloadError("ADDON_DOWNLOAD_CHECKSUM");
+
+  const suffix = randomUUID().slice(0, 8);
+  const root = path.join(input.home, "addons");
+  const archivePath = path.join(
+    root,
+    ".downloads",
+    `${request.id}-${request.version}-${suffix}.zip`,
+  );
+  const directory = path.join(root, `${request.id}-${request.version}-${suffix}`);
+  let extracted = false;
+  try {
+    await downloadVerifiedToFile({
+      url: request.url,
+      sha256: request.sha256,
+      destination: archivePath,
+      maxBytes: MAX_ARCHIVE_BYTES,
+      signal,
+      fetcher: input.fetcher,
+    });
+    await mkdir(root, { recursive: true, mode: 0o700 });
+    await extractVerifiedArchive({
+      archivePath,
+      destination: directory,
+      format: "zip",
+      // Each package is zipped under one `<id>/` folder.
+      stripComponents: 1,
+      maxEntries: MAX_ENTRIES,
+      maxExpandedBytes: MAX_EXPANDED_BYTES,
+      signal,
+    });
+    extracted = true;
+    const manifest = await plugins.inspectDirectory(directory).catch(() => {
+      throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+    });
+    if (manifest.id !== request.id) throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+    return await plugins.installDirectory({ path: directory });
+  } catch (error) {
+    if (extracted) await rm(directory, { recursive: true, force: true }).catch(() => undefined);
+    throw translate(error);
+  } finally {
+    await rm(archivePath, { force: true }).catch(() => undefined);
+  }
+}
+
+function translate(error: unknown): unknown {
+  if (!(error instanceof ToolRuntimeError)) return error;
+  if (error.code === "TOOL_RUNTIME_INTEGRITY")
+    return new AddonDownloadError("ADDON_DOWNLOAD_CHECKSUM");
+  if (error.code === "TOOL_RUNTIME_ARCHIVE")
+    return new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+  if (error.code === "TOOL_RUNTIME_CANCELLED") return error;
+  return new AddonDownloadError("ADDON_DOWNLOAD_UNAVAILABLE");
+}

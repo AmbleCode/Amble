@@ -1,0 +1,363 @@
+diff --git a/node_modules/app-builder-lib/out/node-module-collector/hoist.js b/node_modules/app-builder-lib/out/node-module-collector/hoist.js
+--- a/node_modules/app-builder-lib/out/node-module-collector/hoist.js
++++ b/node_modules/app-builder-lib/out/node-module-collector/hoist.js
+@@ -383,7 +383,9 @@ const getNodeHoistInfo = (rootNode, rootNodePathLocators, nodePath, node, usedDe
+     if (isHoistable) {
+         isHoistable = !rootNode.peerNames.has(node.name);
+         if (outputReason && !isHoistable) {
+-            reason = `- cannot shadow peer: ${prettyPrintLocator(rootNode.originalDependencies.get(node.name).locator)} at ${reasonRoot}`;
++            const originalPeer = rootNode.originalDependencies.get(node.name);
++            const peerDescription = originalPeer ? prettyPrintLocator(originalPeer.locator) : `${node.name} (absent)`;
++            reason = `- cannot shadow peer: ${peerDescription} at ${reasonRoot}`;
+         }
+     }
+     if (isHoistable) {
+diff --git a/node_modules/app-builder-lib/out/node-module-collector/nodeModulesCollector.js b/node_modules/app-builder-lib/out/node-module-collector/nodeModulesCollector.js
+--- a/node_modules/app-builder-lib/out/node-module-collector/nodeModulesCollector.js
++++ b/node_modules/app-builder-lib/out/node-module-collector/nodeModulesCollector.js
+@@ -51,7 +51,17 @@ class NodeModulesCollector {
+         await this.collectAllDependencies(tree, packageName);
+         const realTree = this.getTreeFromWorkspaces(tree, packageName);
+         await this.extractProductionDependencyGraph(realTree, packageName);
+-        const hoisterResult = (0, hoist_1.hoist)(this.transformToHoisterTree(this.productionGraph, packageName), {
++        const absentOptionalPeerNames = new Set();
++        const hoisterTree = this.transformToHoisterTree(this.productionGraph, packageName, new Map(), absentOptionalPeerNames);
++        const rootDependencyNames = new Set(Array.from(hoisterTree.dependencies, node => node.name));
++        // Reserve root visibility for genuinely absent optional peers. They are
++        // not inherited positive peer promises and must not borrow a sibling.
++        // Never hide a real root dependency; conflicting layouts still fail the
++        // unchanged final source-identity guard.
++        for (const name of absentOptionalPeerNames) {
++            if (!rootDependencyNames.has(name)) hoisterTree.peerNames.add(name);
++        }
++        const hoisterResult = (0, hoist_1.hoist)(hoisterTree, {
+             check: builder_util_1.log.isDebugEnabled,
+         });
+         await this._getNodeModules(hoisterResult.dependencies, this.nodeModules);
+@@ -160,7 +170,11 @@ class NodeModulesCollector {
+     // We use the key (alias name) instead of value.name for npm aliased packages
+     // e.g., { "foo": { name: "@scope/bar", ... } } should be stored as "foo@version"
+     normalizePackageVersion(key, pkg) {
+-        return { id: `${key}@${pkg.version}`, pkgOverride: { ...pkg, name: key } };
++        // Hoister references are opaque. Preserve canonical physical source identity.
++        const reference = this.sourceQualified
++            ? `${pkg.version}::lyre-source::${encodeURIComponent(path.resolve(pkg.path))}`
++            : pkg.version;
++        return { id: `${key}@${reference}`, pkgOverride: { ...pkg, name: key } };
+     }
+     /**
+      * Determines if a given dependency is a production dependency of a package.
+@@ -207,7 +221,10 @@ class NodeModulesCollector {
+         if (at <= 0) {
+             return { name: identifier, version: "unknown" };
+         }
+-        return { name: identifier.slice(0, at), version: identifier.slice(at + 1) };
++        const reference = identifier.slice(at + 1);
++        const sourceIndex = this.sourceQualified ? reference.indexOf("::lyre-source::") : -1;
++        const version = sourceIndex < 0 ? reference : reference.slice(0, sourceIndex);
++        return { name: identifier.slice(0, at), version, reference };
+     }
+     /**
+      * Retrieves the dependency tree and handles workspace package self-references.
+@@ -230,21 +247,31 @@ class NodeModulesCollector {
+         }
+         return tree;
+     }
+-    transformToHoisterTree(obj, key, nodes = new Map()) {
++    transformToHoisterTree(obj, key, nodes = new Map(), absentOptionalPeerNames = new Set()) {
+         let node = nodes.get(key);
+-        const { name, version } = this.parseNameVersion(key);
++        const { name, version, reference = version } = this.parseNameVersion(key);
+         if (!node) {
++            const metadata = this.allDependencies.get(key);
++            const ownedNames = new Set(((obj[key] || {}).dependencies || []).map(dep => this.parseNameVersion(dep).name));
++            const unboundPeers = this.sourceQualified
++                ? Object.keys(metadata?.peerDependencies || {}).filter(peer => !ownedNames.has(peer))
++                : [];
++            for (const peer of unboundPeers) {
++                if (metadata?.peerDependenciesMeta?.[peer]?.optional === true) absentOptionalPeerNames.add(peer);
++            }
+             node = {
+                 name,
+                 identName: name,
+-                reference: version,
++                reference,
+                 dependencies: new Set(),
+-                peerNames: new Set(),
++                // Present peers are owned edges. Only required unbound peers
++                // are positive inherited promises; optional absence is reserved.
++                peerNames: new Set(unboundPeers.filter(peer => metadata?.peerDependenciesMeta?.[peer]?.optional !== true)),
+             };
+             nodes.set(key, node);
+             const deps = (obj[key] || {}).dependencies || [];
+             for (const dep of deps) {
+-                const child = this.transformToHoisterTree(obj, dep, nodes);
++                const child = this.transformToHoisterTree(obj, dep, nodes, absentOptionalPeerNames);
+                 // a package that declares itself as a dependency (e.g. libsql) must not produce a self-edge
+                 if (child !== node) {
+                     node.dependencies.add(child);
+@@ -280,7 +307,7 @@ class NodeModulesCollector {
+             }
+             const node = {
+                 name: d.name,
+-                version: reference,
++                version: this.sourceQualified ? this.allDependencies.get(key).version : reference,
+                 dir: await this.cache.realPath[p],
+             };
+             result.push(node);
+diff --git a/node_modules/app-builder-lib/out/node-module-collector/traversalNodeModulesCollector.js b/node_modules/app-builder-lib/out/node-module-collector/traversalNodeModulesCollector.js
+--- a/node_modules/app-builder-lib/out/node-module-collector/traversalNodeModulesCollector.js
++++ b/node_modules/app-builder-lib/out/node-module-collector/traversalNodeModulesCollector.js
+@@ -3,6 +3,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
+ exports.TraversalNodeModulesCollector = void 0;
+ const builder_util_1 = require("builder-util");
+ const path = require("path");
++const fs_extra_1 = require("fs-extra");
+ const moduleManager_1 = require("./moduleManager");
+ const nodeModulesCollector_1 = require("./nodeModulesCollector");
+ const packageManager_js_1 = require("./packageManager.js");
+@@ -10,6 +11,7 @@ const packageManager_js_1 = require("./packageManager.js");
+ class TraversalNodeModulesCollector extends nodeModulesCollector_1.NodeModulesCollector {
+     constructor() {
+         super(...arguments);
++        this.sourceQualified = true;
+         this.installOptions = {
+             manager: packageManager_js_1.PM.TRAVERSAL,
+             lockfile: "none",
+@@ -52,7 +54,7 @@ class TraversalNodeModulesCollector extends nodeModulesCollector_1.NodeModulesCo
+     async buildNodeModulesTreeManually(baseDir, aliasName) {
+         // Track visited packages by their resolved path to prevent infinite loops
+         const visited = new Set();
+-        const resolvedBaseDir = await this.cache.realPath[baseDir];
++        const resolvedBaseDir = await (0, fs_extra_1.realpath)(baseDir);
+         /**
+          * Recursively builds dependency tree starting from a package directory.
+          * @param packageDir - The directory of the package to process
+@@ -66,7 +68,7 @@ class TraversalNodeModulesCollector extends nodeModulesCollector_1.NodeModulesCo
+                 throw new Error(`package.json not found at ${pkgPath}`);
+             }
+             const pkg = (await this.cache.json[pkgPath]);
+-            const resolvedPackageDir = await this.cache.realPath[packageDir];
++            const resolvedPackageDir = await (0, fs_extra_1.realpath)(packageDir);
+             // Use the alias name if provided, otherwise fall back to the package.json name
+             // This ensures npm aliased packages are copied to the correct location
+             const moduleName = aliasName !== null && aliasName !== void 0 ? aliasName : pkg.name;
+@@ -77,18 +79,26 @@ class TraversalNodeModulesCollector extends nodeModulesCollector_1.NodeModulesCo
+                     name: moduleName,
+                     version: pkg.version,
+                     path: resolvedPackageDir,
++                    peerDependencies: pkg.peerDependencies,
++                    peerDependenciesMeta: pkg.peerDependenciesMeta,
+                 };
+             }
+             visited.add(resolvedPackageDir);
+             const buildPackage = async (dependencies, nullHandler) => {
+                 const builtPackages = {};
+                 for (const [depName, depVersion] of Object.entries(dependencies || {})) {
+-                    const pkg = await this.locatePackageWithVersion({ name: depName, version: depVersion, path: resolvedPackageDir });
++                    // Preserve the first installed source Node reaches, including an
++                    // intentional package-manager version override. A farther matching
++                    // ancestor or a downward-only sibling is not that source.
++                    const pkg = await this.cache.locatePackageVersion({ parentDir: resolvedPackageDir, pkgName: depName, requiredRange: undefined, skipDownwardSearch: true });
+                     const logFields = { parent: moduleName, dependency: depName, version: depVersion };
+                     if (pkg == null) {
+                         nullHandler(depName, depVersion);
+                         continue;
+                     }
++                    if (!this.cache.semverSatisfies(pkg.packageJson.version, depVersion)) {
++                        this.cache.logSummary[moduleManager_1.LogMessageByKey.PKG_VERSION_OVERRIDDEN].push(`${depName}@${pkg.packageJson.version} (declared ${depVersion})`);
++                    }
+                     // Skip if this dependency resolves to the base directory or any parent we're already processing
+                     if (pkg.packageDir === resolvedPackageDir || pkg.packageDir === resolvedBaseDir) {
+                         this.cache.logSummary[moduleManager_1.LogMessageByKey.PKG_SELF_REF].push(`${depName}@${depVersion}`);
+@@ -107,12 +117,36 @@ class TraversalNodeModulesCollector extends nodeModulesCollector_1.NodeModulesCo
+                 builder_util_1.log.debug({ parent: moduleName, dependency: depName }, "optional dependency not installed, skipping");
+                 this.cache.logSummary[moduleManager_1.LogMessageByKey.PKG_OPTIONAL_NOT_INSTALLED].push(`${depName}@${version}`);
+             });
++            // Required peers are part of the production closure even when no ordinary
++            // dependency also reaches them. Present optional peers are owned edges too;
++            // only a genuinely absent optional peer may be omitted.
++            const requiredPeers = Object.fromEntries(Object.entries(pkg.peerDependencies || {}).filter(([name]) => {
++                return pkg.peerDependenciesMeta?.[name]?.optional !== true &&
++                    !Object.prototype.hasOwnProperty.call(pkg.dependencies || {}, name) &&
++                    !Object.prototype.hasOwnProperty.call(pkg.optionalDependencies || {}, name);
++            }));
++            const peerDeps = await buildPackage(requiredPeers, (depName, version) => {
++                throw new Error(`Production peer dependency ${depName}@${version} not found for package ${moduleName}`);
++            });
++            const optionalPeers = Object.fromEntries(Object.entries(pkg.peerDependencies || {}).filter(([name]) => {
++                return pkg.peerDependenciesMeta?.[name]?.optional === true &&
++                    !Object.prototype.hasOwnProperty.call(pkg.dependencies || {}, name) &&
++                    !Object.prototype.hasOwnProperty.call(pkg.optionalDependencies || {}, name);
++            }));
++            const optionalPeerDeps = await buildPackage(optionalPeers, (depName, version) => {
++                builder_util_1.log.debug({ parent: moduleName, dependency: depName }, "optional peer not installed, skipping");
++                this.cache.logSummary[moduleManager_1.LogMessageByKey.PKG_OPTIONAL_NOT_INSTALLED].push(`${depName}@${version}`);
++            });
++            const requiredDeps = { ...prodDeps, ...peerDeps };
++            const installedOptionalDeps = { ...optionalDeps, ...optionalPeerDeps };
+             return {
+                 name: moduleName,
+                 version: pkg.version,
+                 path: resolvedPackageDir,
+-                dependencies: Object.keys(prodDeps).length > 0 ? prodDeps : undefined,
+-                optionalDependencies: Object.keys(optionalDeps).length > 0 ? optionalDeps : undefined,
++                    peerDependencies: pkg.peerDependencies,
++                    peerDependenciesMeta: pkg.peerDependenciesMeta,
++                dependencies: Object.keys(requiredDeps).length > 0 ? requiredDeps : undefined,
++                optionalDependencies: Object.keys(installedOptionalDeps).length > 0 ? installedOptionalDeps : undefined,
+             };
+         };
+         return buildFromPackage(baseDir, aliasName);
+diff --git a/node_modules/app-builder-lib/out/util/appFileCopier.js b/node_modules/app-builder-lib/out/util/appFileCopier.js
+--- a/node_modules/app-builder-lib/out/util/appFileCopier.js
++++ b/node_modules/app-builder-lib/out/util/appFileCopier.js
+@@ -174,6 +174,89 @@ async function computeNodeModuleFileSets(platformPackager, mainMatcher) {
+     }
+     return result;
+ }
++// Validate actual required metadata and final Node resolution before selecting files.
++async function productionTreeIssue(collector, result, appDir, packageName) {
++    try {
++        const rootPackage = await (0, fs_extra_1.readJson)(path.join(appDir, "package.json"));
++        if (rootPackage.name !== packageName || !collector.productionGraph[packageName]) return "missing application production graph";
++        const placed = new Map([["", { name: packageName, pkg: rootPackage, dir: appDir }]]);
++        const add = async (node, destination) => {
++            if (typeof node.name !== "string" || !/^(?:@[^/@\\]+\/[^/@\\]+|[^/@\\]+)$/.test(node.name) || node.name.split("/").some(part => part === "." || part === "..") || typeof node.dir !== "string" || !path.isAbsolute(node.dir) || placed.has(destination)) throw new Error("invalid or duplicate production placement");
++            const pkg = await (0, fs_extra_1.readJson)(path.join(node.dir, "package.json"));
++            if (!node.version || pkg.version !== node.version) throw new Error("missing production path or version");
++            placed.set(destination, { name: node.name, pkg, dir: node.dir });
++            for (const child of node.dependencies || []) await add(child, path.posix.join(destination, "node_modules", child.name));
++        };
++        for (const node of result.nodeModules) await add(node, path.posix.join("node_modules", node.name));
++        const selfReference = (current, name) => current.pkg.name === name && current.pkg.exports !== undefined && current.pkg.exports !== null;
++        const resolve = (from, name) => {
++            const issuer = placed.get(from);
++            if (selfReference(issuer, name)) return issuer;
++            for (;;) {
++                const found = placed.get(path.posix.join(from, "node_modules", name));
++                if (found) return found;
++                if (!from) return null;
++                const parent = path.posix.dirname(from);
++                from = parent === "." ? "" : parent;
++            }
++        };
++        // Metadata only: use Node's issuer search paths, not traversal's downward search.
++        const sourceResolution = async (current, name) => {
++            if (selfReference(current, name)) return current;
++            const paths = require("node:module").createRequire(path.join(current.dir, "package.json")).resolve.paths(name + "/") || [];
++            for (const base of paths) {
++                const dir = path.join(base, name);
++                // Only a verified missing package directory permits another candidate.
++                // A present dangling/inaccessible/malformed package is an unknown source.
++                try { await (0, fs_extra_1.lstat)(dir); }
++                catch (error) { if (error.code === "ENOENT") continue; throw error; }
++                return { dir, pkg: await (0, fs_extra_1.readJson)(path.join(dir, "package.json")) };
++            }
++            return null;
++        };
++        const sameSource = async (a, b) => a && b && a.pkg.version === b.pkg.version && path.relative(await (0, fs_extra_1.realpath)(a.dir), await (0, fs_extra_1.realpath)(b.dir)) === "";
++        for (const [destination, current] of placed) {
++            const id = destination
++                ? (collector.sourceQualified
++                    ? collector.normalizePackageVersion(current.name, { ...current.pkg, path: current.dir }).id
++                    : `${current.name}@${current.pkg.version}`)
++                : packageName;
++            const graph = collector.productionGraph[id];
++            if (!graph || !Array.isArray(graph.dependencies)) return "missing selected production graph";
++            const edges = new Map();
++            for (const childId of graph.dependencies) {
++                const child = collector.parseNameVersion(childId);
++                if (edges.has(child.name)) return "ambiguous production dependency graph";
++                edges.set(child.name, { id: childId, version: child.version });
++            }
++            const optional = current.pkg.optionalDependencies || {};
++            const names = new Set([...Object.keys(current.pkg.dependencies || {}), ...Object.keys(optional), ...edges.keys()]);
++            for (const name of names) {
++                const found = resolve(destination, name);
++                if (Object.prototype.hasOwnProperty.call(optional, name) && !found) { await sourceResolution(current, name); continue; }
++                const edge = edges.get(name);
++                // Traversal omits a self/base cycle. Permit it only when Node self resolution
++                // and both actual source identities prove the reference survives packaging.
++                if (!edge && found === current && selfReference(current, name) && await sameSource(await sourceResolution(current, name), found)) continue;
++                const record = edge && collector.allDependencies.get(edge.id);
++                if (!edge || !record || typeof record.path !== "string" || !path.isAbsolute(record.path) || !record.version || record.version !== edge.version) return "unresolved required production graph or duplicate";
++                if (!found || found.pkg.version !== edge.version) return "invalid required production placement";
++                if (path.relative(await (0, fs_extra_1.realpath)(record.path), await (0, fs_extra_1.realpath)(found.dir)) !== "") return "required production path does not match selected package";
++                if (!await sameSource(await sourceResolution(current, name), found)) return "production dependency source identity does not match selected placement";
++            }
++            // Required peers cannot disappear merely because neither collector graphed them.
++            for (const name of Object.keys(current.pkg.peerDependencies || {})) {
++                const found = resolve(destination, name);
++                const peerOptional = current.pkg.peerDependenciesMeta?.[name]?.optional === true;
++                if (!found && peerOptional) { await sourceResolution(current, name); continue; }
++                if (!found) return "missing required production peer placement";
++                if (!await sameSource(await sourceResolution(current, name), found)) return "production peer source identity does not match selected placement";
++            }
++        }
++        return null;
++    }
++    catch (error) { return `unreadable production metadata: ${error.message}`; }
++}
+ // `workspace:`/`file:`/`link:`/`portal:` dependencies are symlinked into place rather than
+ // installed as standalone, hoistable packages, so they may legitimately be absent from a
+ // collected tree and cannot be used to validate it.
+@@ -217,7 +300,7 @@ function collectionMatchesAppDependencies(nodeModules, dependencies) {
+  */
+ async function resolveFirstMatchingCollection(options) {
+     var _a;
+-    const { pmApproaches, searchDirectories, dependencies, run } = options;
++    const { pmApproaches, searchDirectories, dependencies, run, validate } = options;
+     let fallback;
+     let firstError;
+     for (const pm of pmApproaches) {
+@@ -232,6 +315,15 @@ async function resolveFirstMatchingCollection(options) {
+                 firstError !== null && firstError !== void 0 ? firstError : (firstError = error instanceof Error ? error : new Error(String(error)));
+                 continue;
+             }
++            // Outside the try above: an incomplete traversal must fail the build, not be skipped.
++            const issue = validate ? await validate(deps) : null;
++            if (issue !== null) {
++                builder_util_1.log.warn({ pm, searchDir: dir, reason: issue }, "incomplete production dependency collection");
++                if (pm === node_module_collector_1.PM.TRAVERSAL) {
++                    throw new Error(`Incomplete production dependency collection: ${issue}`);
++                }
++                break;
++            }
+             if (deps.nodeModules.length === 0) {
+                 builder_util_1.log.info({ pm, searchDir: dir }, "no node modules found in collection, trying next search directory");
+                 continue;
+@@ -308,13 +400,20 @@ async function collectNodeModulesWithLogging(platformPackager) {
+     const { tempDirManager, appDir, projectDir } = packager;
+     const searchDirectories = Array.from(new Set([appDir, projectDir, await packager.getWorkspaceRoot()])).filter((it) => (0, builder_util_1.isEmptyOrSpaces)(it) === false);
+     const pmApproaches = [await packager.getPackageManager(), node_module_collector_1.PM.TRAVERSAL];
++    const collectors = new WeakMap();
+     // Validate against the as-declared (pre-extraMetadata) production dependencies so a configured
+     // `extraMetadata.dependencies` entry that isn't installed cannot reject a correct collection.
+     const deps = await resolveFirstMatchingCollection({
+         pmApproaches,
+         searchDirectories,
+         dependencies: packager.originalMetadata.dependencies,
+-        run: (pm, dir) => (0, node_module_collector_1.getCollectorByPackageManager)(pm, dir, tempDirManager).getNodeModules({ packageName: packager.nodePackageName }),
++        run: async (pm, dir) => {
++            const collector = (0, node_module_collector_1.getCollectorByPackageManager)(pm, dir, tempDirManager);
++            const result = await collector.getNodeModules({ packageName: packager.nodePackageName });
++            collectors.set(result, collector);
++            return result;
++        },
++        validate: result => productionTreeIssue(collectors.get(result), result, appDir, packager.nodePackageName),
+     });
+     if (!((_a = deps === null || deps === void 0 ? void 0 : deps.nodeModules) === null || _a === void 0 ? void 0 : _a.length)) {
+         builder_util_1.log.warn({ searchDirectories: searchDirectories.map(it => builder_util_1.log.filePath(it)) }, "no node modules returned while searching directories");
+diff --git a/node_modules/app-builder-lib/templates/nsis/uninstaller.nsh b/node_modules/app-builder-lib/templates/nsis/uninstaller.nsh
+--- a/node_modules/app-builder-lib/templates/nsis/uninstaller.nsh
++++ b/node_modules/app-builder-lib/templates/nsis/uninstaller.nsh
+@@ -70,7 +70,7 @@ Function un.atomicRMDir
+       Rename "$INSTDIR$R0\$R2" "$PLUGINSDIR\old-install$R0\$R2"
+ 
+       # Ignore errors when renaming ourselves.
+-      StrCmp "$R0\$R2" "${UNINSTALL_FILENAME}" 0 +2
++      StrCmp "$R0\$R2" "\${UNINSTALL_FILENAME}" 0 +2
+       ClearErrors
+ 
+       IfErrors 0 +3

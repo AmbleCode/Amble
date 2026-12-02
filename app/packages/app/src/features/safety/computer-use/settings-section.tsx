@@ -1,0 +1,282 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Text, View } from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { EditingTextInput } from "@/components/ui/text-input";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import { settingsStyles } from "@/styles/settings";
+import { getElectronHost } from "@/desktop/electron/host";
+import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
+import { useSessionStore } from "@/stores/session-store";
+import { confirmDialog } from "@/utils/confirm-dialog";
+import type { EditingTextInputHandle } from "@/components/ui/text-input/types";
+import { parseAllowlist, toggleAllowlistApp } from "./allowlist";
+import { ComputerUseAppPicker } from "./app-picker";
+import { OwnerComputerUseBots } from "./bot-list";
+
+export interface ComputerUseState {
+  enabled: boolean;
+  appAllowlist: string[];
+  helperInstalled: boolean;
+  supported: boolean;
+  minimumMacosVersion?: string;
+}
+
+type OwnerRequest = (input?: {
+  enabled: boolean;
+  appAllowlist?: string[];
+}) => Promise<ComputerUseState>;
+
+const AllowlistInput = withUnistyles(EditingTextInput, (theme) => ({
+  placeholderTextColor: theme.colors.foregroundMuted,
+}));
+
+/**
+ * The local owner reads and writes the host-owned computer-use switch over local
+ * IPC. A paired client only sees the read-only `server_info.features` projection,
+ * so no remote device can grant itself desktop control.
+ */
+export function ComputerUseSettingsSection({ serverId }: { serverId: string }) {
+  const isLocal = useIsLocalDaemon(serverId);
+  const advertised = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.features?.computerUse ?? null,
+  );
+  if (!isLocal) return advertised ? <ReadOnly enabled={advertised.enabled} /> : null;
+  const owner = getElectronHost()?.remoteOwner;
+  const request = owner?.computerUse;
+  return request ? (
+    <LocalSettings key={serverId} request={request} loadInstalledApps={owner?.computerUseApps} />
+  ) : null;
+}
+
+function LocalSettings({
+  request,
+  loadInstalledApps,
+}: {
+  request: OwnerRequest;
+  /** Absent on a desktop build older than the browse picker; typing names still works. */
+  loadInstalledApps?: () => Promise<{ apps: string[] }>;
+}) {
+  const { t } = useTranslation();
+  const placeholderKey = allowlistPlaceholderKey(getElectronHost()?.platform);
+  const [state, setState] = useState<ComputerUseState | null>(null);
+  const [draft, setDraft] = useState("");
+  const [browsing, setBrowsing] = useState(false);
+  const inputRef = useRef<EditingTextInputHandle>(null);
+  const [pending, setPending] = useState(true);
+  const [failed, setFailed] = useState(false);
+  const generation = useRef(0);
+  const inFlight = useRef(true);
+
+  const apply = useCallback(
+    async (input?: { enabled: boolean; appAllowlist?: string[] }) => {
+      const current = ++generation.current;
+      inFlight.current = true;
+      setPending(true);
+      setFailed(false);
+      try {
+        const next = await request(input);
+        if (generation.current !== current) return;
+        setState(next);
+        if (input === undefined) setDraft(next.appAllowlist.join("\n"));
+      } catch {
+        if (generation.current === current) setFailed(true);
+      } finally {
+        if (generation.current === current) {
+          inFlight.current = false;
+          setPending(false);
+        }
+      }
+    },
+    [request],
+  );
+
+  useEffect(() => {
+    void apply();
+    return () => {
+      generation.current += 1;
+    };
+  }, [apply]);
+
+  const toggle = useCallback(
+    (enabled: boolean) => {
+      if (!state || inFlight.current) return;
+      if (!enabled) {
+        void apply({ enabled: false, appAllowlist: state.appAllowlist });
+        return;
+      }
+      void confirmDialog({
+        title: t("settings.ambleTools.computerUse.confirmTitle"),
+        message: t("settings.ambleTools.computerUse.confirmMessage"),
+        confirmLabel: t("settings.ambleTools.computerUse.confirmAction"),
+        cancelLabel: t("common.actions.cancel"),
+        destructive: true,
+      }).then((confirmed) => {
+        if (confirmed && !inFlight.current) {
+          void apply({ enabled: true, appAllowlist: state.appAllowlist });
+        }
+        return undefined;
+      });
+    },
+    [apply, state, t],
+  );
+
+  const saveAllowlist = useCallback(() => {
+    if (!state || inFlight.current) return;
+    void apply({ enabled: state.enabled, appAllowlist: parseAllowlist(draft) });
+  }, [apply, draft, state]);
+
+  const toggleApp = useCallback(
+    (app: string) => {
+      const next = toggleAllowlistApp(draft, app);
+      setDraft(next);
+      inputRef.current?.replaceText(next);
+    },
+    [draft],
+  );
+  const openBrowse = useCallback(() => setBrowsing(true), []);
+  const closeBrowse = useCallback(() => setBrowsing(false), []);
+
+  const unsupported = state !== null && !state.supported;
+  const status = unsupported
+    ? t("settings.ambleTools.computerUse.unsupportedOs", {
+        version: state.minimumMacosVersion ?? "14.0",
+      })
+    : statusLabel(state, t);
+
+  return (
+    <View style={settingsStyles.card} testID="computer-use-settings">
+      <View style={settingsStyles.row}>
+        <View style={settingsStyles.rowContent}>
+          <Text style={settingsStyles.rowTitle}>{t("settings.ambleTools.computerUse.label")}</Text>
+          <Text style={settingsStyles.rowHint}>{t("settings.ambleTools.computerUse.hint")}</Text>
+          <Text
+            style={failed ? settingsStyles.rowError : settingsStyles.rowHint}
+            accessibilityRole={failed ? "alert" : "text"}
+            testID="computer-use-status"
+          >
+            {failed ? t("settings.ambleTools.computerUse.failed") : status}
+          </Text>
+        </View>
+        <Switch
+          value={state?.enabled === true && !unsupported}
+          onValueChange={toggle}
+          disabled={pending || state === null || unsupported}
+          accessibilityLabel={t("settings.ambleTools.computerUse.label")}
+          testID="computer-use-toggle"
+        />
+      </View>
+
+      {state && state.supported && !state.helperInstalled ? (
+        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+          <Text style={settingsStyles.rowHint}>
+            {t("settings.ambleTools.computerUse.helperMissing")}
+          </Text>
+        </View>
+      ) : null}
+
+      {state && !unsupported ? (
+        <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
+          <View style={settingsStyles.rowContent}>
+            <Text style={settingsStyles.rowTitle}>
+              {t("settings.ambleTools.computerUse.allowlistLabel")}
+            </Text>
+            <Text style={settingsStyles.rowHint}>
+              {t("settings.ambleTools.computerUse.allowlistHint")}
+            </Text>
+            <AllowlistInput
+              ref={inputRef}
+              initialValue={draft}
+              onChangeText={setDraft}
+              multiline
+              editable={!pending}
+              placeholder={t(placeholderKey)}
+              accessibilityLabel={t("settings.ambleTools.computerUse.allowlistLabel")}
+              testID="computer-use-allowlist"
+              style={settingsStyles.allowlistInput}
+            />
+          </View>
+          <View style={styles.actions}>
+            {loadInstalledApps ? (
+              <Button
+                variant="outline"
+                size="sm"
+                onPress={openBrowse}
+                disabled={pending}
+                accessibilityLabel={t("settings.ambleTools.computerUse.browse")}
+                testID="computer-use-browse-apps"
+              >
+                {t("settings.ambleTools.computerUse.browse")}
+              </Button>
+            ) : null}
+            <Button
+              variant="outline"
+              size="sm"
+              onPress={saveAllowlist}
+              disabled={pending}
+              accessibilityLabel={t("settings.ambleTools.computerUse.saveAllowlist")}
+              testID="computer-use-save-allowlist"
+            >
+              {t("settings.ambleTools.computerUse.saveAllowlist")}
+            </Button>
+          </View>
+        </View>
+      ) : null}
+      <OwnerComputerUseBots state={state} request={request} />
+      {loadInstalledApps ? (
+        <ComputerUseAppPicker
+          visible={browsing}
+          onClose={closeBrowse}
+          draft={draft}
+          onToggle={toggleApp}
+          loadInstalledApps={loadInstalledApps}
+        />
+      ) : null}
+    </View>
+  );
+}
+
+function ReadOnly({ enabled }: { enabled: boolean }) {
+  const { t } = useTranslation();
+  return (
+    <View style={settingsStyles.card} testID="computer-use-settings">
+      <View style={settingsStyles.row} testID="computer-use-read-only">
+        <View style={settingsStyles.rowContent}>
+          <Text style={settingsStyles.rowTitle}>{t("settings.ambleTools.computerUse.label")}</Text>
+          <Text style={settingsStyles.rowHint}>
+            {t(
+              enabled
+                ? "settings.ambleTools.computerUse.readOnlyOn"
+                : "settings.ambleTools.computerUse.readOnlyOff",
+            )}
+          </Text>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  actions: { gap: theme.spacing[2] },
+}));
+
+function statusLabel(state: ComputerUseState | null, t: (key: string) => string): string {
+  if (!state) return t("settings.ambleTools.computerUse.loading");
+  return t(
+    state.enabled ? "settings.ambleTools.computerUse.on" : "settings.ambleTools.computerUse.off",
+  );
+}
+
+function allowlistPlaceholderKey(platform?: string): string {
+  switch (platform?.toLowerCase()) {
+    case "win32":
+    case "windows":
+      return "settings.ambleTools.computerUse.allowlistPlaceholderWindows";
+    case "darwin":
+    case "macos":
+      return "settings.ambleTools.computerUse.allowlistPlaceholder";
+    default:
+      return "settings.ambleTools.computerUse.allowlistPlaceholderOther";
+  }
+}

@@ -1,0 +1,1 @@
+export { BotsSettingsPage } from "./page";

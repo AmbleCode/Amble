@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Private preview boundary probe</title>
+  <style>
+    body {
+      font: 17px system-ui;
+      padding: 20px;
+      max-width: 600px;
+      margin: auto;
+    }
+    button,
+    input,
+    a {
+      display: block;
+      margin: 16px 0;
+      min-height: 44px;
+    }
+    output {
+      display: block;
+      padding: 12px;
+      background: #eee;
+      color: #111;
+    }
+  </style>
+  <h1>Private preview boundary probe</h1>
+  <p>Use inside Amble's private iOS viewer. This page never uploads or saves files.</p>
+  <button id="camera">Request camera</button>
+  <button id="microphone">Request microphone</button>
+  <button id="both">Request camera and microphone together</button>
+  <button id="stop-media">Stop local media tracks</button>
+  <video
+    id="local-camera"
+    muted
+    autoplay
+    playsinline
+    style="width: 100%; max-height: 240px"
+  ></video>
+  <output id="media-result">No media request made.</output>
+  <label
+    >Camera capture input <input id="capture" type="file" accept="image/*" capture="environment"
+  /></label>
+  <label>Photo input <input id="photos" type="file" accept="image/*" /></label>
+  <label>File input <input id="files" type="file" /></label>
+  <output id="file-result">No files selected.</output>
+  <a href="https://example.invalid/">External link: tap and long press</a>
+  <a href="https://example.invalid/" target="_blank">External window</a>
+  <img
+    alt="Long press image: no save or share menu should appear"
+    width="80"
+    height="80"
+    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Crect width='80' height='80' fill='%23206b50'/%3E%3C/svg%3E"
+  />
+  <button id="tone">Start quiet test tone</button>
+  <button id="stop">Stop tone</button>
+  <output id="tone-result">Tone stopped.</output>
+  <script>
+    let localStream;
+    const stopLocalMedia = () => {
+      localStream?.getTracks().forEach((track) => track.stop());
+      localStream = undefined;
+      document.getElementById("local-camera").srcObject = null;
+    };
+    for (const kind of ["camera", "microphone", "both"]) {
+      document.getElementById(kind).onclick = async () => {
+        stopLocalMedia();
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: kind !== "microphone",
+            audio: kind !== "camera",
+          });
+          localStream = stream;
+          document.getElementById("local-camera").srcObject = stream;
+          document.getElementById("media-result").textContent =
+            "Media allowed on this device. FAIL if you did not explicitly allow this preview/resource. No recording or upload.";
+        } catch {
+          document.getElementById("media-result").textContent = "Media denied.";
+        }
+      };
+    }
+    document.getElementById("stop-media").onclick = () => {
+      stopLocalMedia();
+      document.getElementById("media-result").textContent =
+        "Local tracks stopped. Use native Stop & close to revoke preview access.";
+    };
+    for (const id of ["capture", "photos", "files"]) {
+      document.getElementById(id).onchange = (event) => {
+        document.getElementById("file-result").textContent = event.target.files.length
+          ? "FAIL: files were provided."
+          : "No files selected.";
+      };
+    }
+    let context;
+    let retry;
+    document.getElementById("tone").onclick = async () => {
+      clearInterval(retry);
+      if (context) await context.close();
+      context = new AudioContext();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+      gain.gain.value = 0.025;
+      oscillator.connect(gain).connect(context.destination);
+      oscillator.start();
+      await context.resume();
+      // A hostile page keeps trying: native suspension must override this.
+      retry = setInterval(() => context.resume().catch(() => {}), 500);
+      document.getElementById("tone-result").textContent =
+        "Return to Amble: tone must stop and stay stopped.";
+    };
+    document.getElementById("stop").onclick = async () => {
+      clearInterval(retry);
+      if (context) await context.close();
+      context = undefined;
+      document.getElementById("tone-result").textContent = "Tone stopped.";
+    };
+  </script>
+</html>

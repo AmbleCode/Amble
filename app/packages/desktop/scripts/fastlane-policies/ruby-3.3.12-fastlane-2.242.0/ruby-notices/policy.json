@@ -1,0 +1,2345 @@
+{
+  "schemaVersion": 1,
+  "rubyVersion": "3.3.12",
+  "rubySource": {
+    "url": "https://cache.ruby-lang.org/pub/ruby/3.3/ruby-3.3.12.tar.gz",
+    "sha256": "b06d63beae271933033e27f0a389bc582a009e7845357d44365c39de525a051b"
+  },
+  "core": [
+    {
+      "name": "COPYING",
+      "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+      "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+      "bytes": 2427
+    },
+    {
+      "name": "COPYING.ja",
+      "file": "texts/2d11cd1cda7050384568fa08b1d4b1bc0be81e229204e62198bde61490030222.txt",
+      "sha256": "2d11cd1cda7050384568fa08b1d4b1bc0be81e229204e62198bde61490030222",
+      "bytes": 2558
+    },
+    {
+      "name": "BSDL",
+      "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+      "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+      "bytes": 1291
+    },
+    {
+      "name": "LEGAL",
+      "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+      "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+      "bytes": 43693
+    }
+  ],
+  "gems": [
+    {
+      "key": "abbrev-0.1.2",
+      "name": "abbrev",
+      "version": "0.1.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/abbrev/versions/0.1.2.json?platform=ruby",
+      "metadataSha256": "011a4f53e2bb3b5e0f788f690992db0d52dfcadf24df60f4c0686f9d435016e7",
+      "archiveUrl": "https://rubygems.org/downloads/abbrev-0.1.2.gem",
+      "archiveSha256": "ad1b4eaaaed4cb722d5684d63949e4bde1d34f2a95e20db93aecfe7cbac74242",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/2f4dfbaa765eae6732123218e98f733ee3084c0f97bfaf00ee05ffb6682cc87c.txt",
+          "sha256": "2f4dfbaa765eae6732123218e98f733ee3084c0f97bfaf00ee05ffb6682cc87c",
+          "bytes": 404
+        }
+      ]
+    },
+    {
+      "key": "base64-0.2.0",
+      "name": "base64",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/base64/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "a384e5d25aef10a7ae3d83ce5f9f0a26c6c629b64edf1543069b7c7dac3a23cf",
+      "archiveUrl": "https://rubygems.org/downloads/base64-0.2.0.gem",
+      "archiveSha256": "0f25e9b21a02a0cc0cea8ef92b2041035d39350946e8789c562b2d1a3da01507",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/65fa11495f37449887093a46c65c6970639d91f802748ab84ab4bc54ba0f5468.txt",
+          "sha256": "65fa11495f37449887093a46c65c6970639d91f802748ab84ab4bc54ba0f5468",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "key": "benchmark-0.3.0",
+      "name": "benchmark",
+      "version": "0.3.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/benchmark/versions/0.3.0.json?platform=ruby",
+      "metadataSha256": "34d3268cc7c575555218072676c60e288634b921b55164832ff998c68bb88701",
+      "archiveUrl": "https://rubygems.org/downloads/benchmark-0.3.0.gem",
+      "archiveSha256": "4ca7995224b9982efccee9b44a4464a73201c5779d78cb5a4d99ec2f39acf071",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/a4eec88354c043fe9321846fe64b9b083e4fe0f9e2200f02cffe8b7a5a759c13.txt",
+          "sha256": "a4eec88354c043fe9321846fe64b9b083e4fe0f9e2200f02cffe8b7a5a759c13",
+          "bytes": 415
+        }
+      ]
+    },
+    {
+      "key": "bigdecimal-3.1.5",
+      "name": "bigdecimal",
+      "version": "3.1.5",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/bigdecimal/versions/3.1.5.json?platform=ruby",
+      "metadataSha256": "80fd4bcb56ac9dde270996a27bf0b651cbd893236bd3c30177c4f9b18d1d4373",
+      "archiveUrl": "https://rubygems.org/downloads/bigdecimal-3.1.5.gem",
+      "archiveSha256": "534faee5ae3b4a0a6369fe56cd944e907bf862a9209544a9e55f550592c22fac",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/8a6168424699d07cd4e3a5dc00a6d592238dad49022528c9dc29ade54852e289.txt",
+          "sha256": "8a6168424699d07cd4e3a5dc00a6d592238dad49022528c9dc29ade54852e289",
+          "bytes": 475
+        }
+      ]
+    },
+    {
+      "key": "bundler-2.5.22",
+      "name": "bundler",
+      "version": "2.5.22",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/bundler/versions/2.5.22.json?platform=ruby",
+      "metadataSha256": "e299564c4b847d6756a6d63b325e977d400163770d7a86b9b2ffaafe5716a355",
+      "archiveUrl": "https://rubygems.org/downloads/bundler-2.5.22.gem",
+      "archiveSha256": "763f30d598ee58742eea29285875435ea722218d4df149de35bce37c02ce968e",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.md",
+          "file": "texts/674519b7bc2d5bffef3b53f52ca2c4234777169a65b33f140111f98c748f822c.txt",
+          "sha256": "674519b7bc2d5bffef3b53f52ca2c4234777169a65b33f140111f98c748f822c",
+          "bytes": 1126
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/templates/newgem/LICENSE.txt.tt",
+          "file": "texts/b587390e87dc1a8a3ee5bba7c5841b9b2c0c51521ba09ccd862863d45fdd3a1d.txt",
+          "sha256": "b587390e87dc1a8a3ee5bba7c5841b9b2c0c51521ba09ccd862863d45fdd3a1d",
+          "bytes": 1105
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/connection_pool/LICENSE",
+          "file": "texts/e5243681533fbca296f58b9d62748639b50a6f4892e7a303b9342126033829a4.txt",
+          "sha256": "e5243681533fbca296f58b9d62748639b50a6f4892e7a303b9342126033829a4",
+          "bytes": 1055
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/fileutils/LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/pub_grub/LICENSE.txt",
+          "file": "texts/d887cc77fd9d931c0d484eebc162d918421f03fa8870973c2d964cc42fa2be0a.txt",
+          "sha256": "d887cc77fd9d931c0d484eebc162d918421f03fa8870973c2d964cc42fa2be0a",
+          "bytes": 1080
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/securerandom/LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/thor/LICENSE.md",
+          "file": "texts/4df3e92a124b84d6767b1a0f1302600ea41d7616cda0b0fc40c1eefe4c9e414b.txt",
+          "sha256": "4df3e92a124b84d6767b1a0f1302600ea41d7616cda0b0fc40c1eefe4c9e414b",
+          "bytes": 1075
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/tsort/LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "license",
+          "originMember": "lib/bundler/vendor/uri/LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/1ac3068286b8dfa7af321b9645dd73a07d4f416d2383c999343ae2ea1ce57414.txt",
+          "sha256": "1ac3068286b8dfa7af321b9645dd73a07d4f416d2383c999343ae2ea1ce57414",
+          "bytes": 602
+        }
+      ]
+    },
+    {
+      "key": "cgi-0.4.2",
+      "name": "cgi",
+      "version": "0.4.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/cgi/versions/0.4.2.json?platform=ruby",
+      "metadataSha256": "fb2805471786924d17ca31ce4ef665e7a575dac68cd2486340abeb6649cc5eb2",
+      "archiveUrl": "https://rubygems.org/downloads/cgi-0.4.2.gem",
+      "archiveSha256": "a3cb190d46a820ca01a3e28bd5b64e67003ff99d7884b70512448566f35347e6",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/0763911c150f094aaabf1a54c77cfbe55de2d2a146bc738b7491fe0e6229a8f4.txt",
+          "sha256": "0763911c150f094aaabf1a54c77cfbe55de2d2a146bc738b7491fe0e6229a8f4",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "key": "csv-3.2.8",
+      "name": "csv",
+      "version": "3.2.8",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/csv/versions/3.2.8.json?platform=ruby",
+      "metadataSha256": "6b5d495b43eaae2689307794e6ae88ab3d3db334e91aa40bafbaec2a09f430ed",
+      "archiveUrl": "https://rubygems.org/downloads/csv-3.2.8.gem",
+      "archiveSha256": "2f5e11e8897040b97baf2abfe8fa265b314efeb8a9b7f756db9ebcf79e7db9fe",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/c5c4bd3e35643f7dd61d7e0532430ac854621fb1ed6e487118884b2158685398.txt",
+          "sha256": "c5c4bd3e35643f7dd61d7e0532430ac854621fb1ed6e487118884b2158685398",
+          "bytes": 1906
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/01551882884d2bca0e77c061641ac5dd073d1e2c53dea85a7b096d0ed5fdb685.txt",
+          "sha256": "01551882884d2bca0e77c061641ac5dd073d1e2c53dea85a7b096d0ed5fdb685",
+          "bytes": 419
+        }
+      ]
+    },
+    {
+      "key": "date-3.3.4",
+      "name": "date",
+      "version": "3.3.4",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/date/versions/3.3.4.json?platform=ruby",
+      "metadataSha256": "94f4f36d2c5393edba090abdae56e31a7f5e5cc7a119b988b27e17e4d52e2eea",
+      "archiveUrl": "https://rubygems.org/downloads/date-3.3.4.gem",
+      "archiveSha256": "971f2cb66b945bcbea4ddd9c7908c9400b31a71bc316833cb42fa584b59d3291",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/a35a8df82fa4d67f51c86c47898fafa6907a2bdbbbf4549224931494e2a956b8.txt",
+          "sha256": "a35a8df82fa4d67f51c86c47898fafa6907a2bdbbbf4549224931494e2a956b8",
+          "bytes": 434
+        }
+      ]
+    },
+    {
+      "key": "delegate-0.3.1",
+      "name": "delegate",
+      "version": "0.3.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/delegate/versions/0.3.1.json?platform=ruby",
+      "metadataSha256": "69a656f9a487af9b638bba416437f2e33a5a10651d0fe2f5f23d0017ba9c2987",
+      "archiveUrl": "https://rubygems.org/downloads/delegate-0.3.1.gem",
+      "archiveSha256": "af261574e3129e3b9d96e32b36b4860426ee461e10b519f5eedc521c85857348",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/bb73c9e7453853f14e34cb06650d1894622da15189f2a00a6d4631b3d5b8a034.txt",
+          "sha256": "bb73c9e7453853f14e34cb06650d1894622da15189f2a00a6d4631b3d5b8a034",
+          "bytes": 413
+        }
+      ]
+    },
+    {
+      "key": "did_you_mean-1.6.3",
+      "name": "did_you_mean",
+      "version": "1.6.3",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/did_you_mean/versions/1.6.3.json?platform=ruby",
+      "metadataSha256": "65c5a416acafd809fbfbf243c0b9676419f1cfbbf72bdd8f400daaf5a18be4ad",
+      "archiveUrl": "https://rubygems.org/downloads/did_you_mean-1.6.3.gem",
+      "archiveSha256": "5da73e61c98d828b738f9c5e4bb7c2d8e54ac365b2d2a681dc3accc6df38777f",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/7fe3d283937be24e1518c94867e36dc223d1e0a99412cc6b33e411b0a3baf3ad.txt",
+          "sha256": "7fe3d283937be24e1518c94867e36dc223d1e0a99412cc6b33e411b0a3baf3ad",
+          "bytes": 1076
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/95a10ac2f248f7c1facec3a62b4ba407faf891a98e1b7e6b45d66a43d8f2ad38.txt",
+          "sha256": "95a10ac2f248f7c1facec3a62b4ba407faf891a98e1b7e6b45d66a43d8f2ad38",
+          "bytes": 401
+        }
+      ]
+    },
+    {
+      "key": "digest-3.1.1",
+      "name": "digest",
+      "version": "3.1.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/digest/versions/3.1.1.json?platform=ruby",
+      "metadataSha256": "266e508c3983cc1fe0751de5f7ba07488737aec9aa7c371671d9944ddf83a0c2",
+      "archiveUrl": "https://rubygems.org/downloads/digest-3.1.1.gem",
+      "archiveSha256": "81a6fd1da320e03d60f730df90b0b002eaf4b29c023aede3b87120dce7ba1307",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/1ca783d961f019c00d41cf41776bdf113a6442a86e86c43c0acdd1423c3e67eb.txt",
+          "sha256": "1ca783d961f019c00d41cf41776bdf113a6442a86e86c43c0acdd1423c3e67eb",
+          "bytes": 404
+        }
+      ]
+    },
+    {
+      "key": "drb-2.2.0",
+      "name": "drb",
+      "version": "2.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/drb/versions/2.2.0.json?platform=ruby",
+      "metadataSha256": "cd535d5c22f3673a6c9ab415b8dad5bd7b1fe0e5a2676672c405c4375435ab9d",
+      "archiveUrl": "https://rubygems.org/downloads/drb-2.2.0.gem",
+      "archiveSha256": "e9e4af1cded3306cfe37e064a0086e302d5f40df9cb4d161d059a6bb3a75d40f",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/3c602e2355b0633919666a5b58aeaee7ff580718292a364774d7ef353376f678.txt",
+          "sha256": "3c602e2355b0633919666a5b58aeaee7ff580718292a364774d7ef353376f678",
+          "bytes": 399
+        }
+      ]
+    },
+    {
+      "key": "english-0.8.0",
+      "name": "english",
+      "version": "0.8.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/english/versions/0.8.0.json?platform=ruby",
+      "metadataSha256": "7a871bb4f9393b8a801cf441643f25e9443b4c164d63eb16b7e8a2552587b98c",
+      "archiveUrl": "https://rubygems.org/downloads/english-0.8.0.gem",
+      "archiveSha256": "84999dacb12dd621190432bc146e9f5b9d616fa4b5b7137b7badca3a1752533c",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/7c651ac5adc11d9823c136b9702130c5846ecdcba10cc50dc908fa04a820373c.txt",
+          "sha256": "7c651ac5adc11d9823c136b9702130c5846ecdcba10cc50dc908fa04a820373c",
+          "bytes": 411
+        }
+      ]
+    },
+    {
+      "key": "erb-4.0.3.1",
+      "name": "erb",
+      "version": "4.0.3.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/erb/versions/4.0.3.1.json?platform=ruby",
+      "metadataSha256": "c432ecbc4bdebaa7de60ba38a8927a18a4df148c166b7bfd748ac500d0fce03e",
+      "archiveUrl": "https://rubygems.org/downloads/erb-4.0.3.1.gem",
+      "archiveSha256": "bcaaef8cbaa9c46674487c95636050820262ba61293cf33f10242a90dc80654f",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/fc5305acce767225c03f5ec8e67eb2c19b8b870c7a9c930aefcd47be317e0edf.txt",
+          "sha256": "fc5305acce767225c03f5ec8e67eb2c19b8b870c7a9c930aefcd47be317e0edf",
+          "bytes": 420
+        }
+      ]
+    },
+    {
+      "key": "error_highlight-0.6.0",
+      "name": "error_highlight",
+      "version": "0.6.0",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/error_highlight/versions/0.6.0.json?platform=ruby",
+      "metadataSha256": "4eec59582a9df4fec5baf714410c51b2f44d5a33895af7acfa3533686a4d3678",
+      "archiveUrl": "https://rubygems.org/downloads/error_highlight-0.6.0.gem",
+      "archiveSha256": "458d7388cc237759e100977530997a71248108475f7600af752e8767de9c72b3",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/41c3c20efc5588818a628bfcf68437492668a89d3b78feb2ba5b87122016f8f9.txt",
+          "sha256": "41c3c20efc5588818a628bfcf68437492668a89d3b78feb2ba5b87122016f8f9",
+          "bytes": 1079
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/3b7dbbf602a7f6e65b6d93d043368bf2afe0e65806ade2fe07fde92cd5148cac.txt",
+          "sha256": "3b7dbbf602a7f6e65b6d93d043368bf2afe0e65806ade2fe07fde92cd5148cac",
+          "bytes": 405
+        }
+      ]
+    },
+    {
+      "key": "etc-1.4.3",
+      "name": "etc",
+      "version": "1.4.3",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/etc/versions/1.4.3.json?platform=ruby",
+      "metadataSha256": "0b88379744d629656fd9386338c004bb3c37570e50f0c018a87d1492b065b974",
+      "archiveUrl": "https://rubygems.org/downloads/etc-1.4.3.gem",
+      "archiveSha256": "34e22413b15d6d688c41e96f0189fcb8730000a1d4634f4228668f90b752492c",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/3d17a15a31736bd749cdf663b9d86dd8af19767287f49be902340adfb6f1dc96.txt",
+          "sha256": "3d17a15a31736bd749cdf663b9d86dd8af19767287f49be902340adfb6f1dc96",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "key": "fcntl-1.1.0",
+      "name": "fcntl",
+      "version": "1.1.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/fcntl/versions/1.1.0.json?platform=ruby",
+      "metadataSha256": "65eab293b2711e574e030c8b10be69dd724fc8ac4eec1a7659d03309eb79082a",
+      "archiveUrl": "https://rubygems.org/downloads/fcntl-1.1.0.gem",
+      "archiveSha256": "9dc6953565096a1e6146cb4f924185a1eb73ff2ad3fabd08f231a2f9f262e92e",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/9f986a4729828ef9eb29589fa58a87d540316fdbed95f4082589d82f126fa0a1.txt",
+          "sha256": "9f986a4729828ef9eb29589fa58a87d540316fdbed95f4082589d82f126fa0a1",
+          "bytes": 438
+        }
+      ]
+    },
+    {
+      "key": "fiddle-1.1.2",
+      "name": "fiddle",
+      "version": "1.1.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/fiddle/versions/1.1.2.json?platform=ruby",
+      "metadataSha256": "8a9a0a67e0dab3d677e9737b3d350be807111ea08eacd8987067baae0ea54905",
+      "archiveUrl": "https://rubygems.org/downloads/fiddle-1.1.2.gem",
+      "archiveSha256": "59bd18c38e65cdc36863ab68e3ffd78658b8f025d1d080b218de94370420a074",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c4e8954f9683e4052daedd25402f5234617a69112094e5a20676cefe78ee6f32.txt",
+          "sha256": "c4e8954f9683e4052daedd25402f5234617a69112094e5a20676cefe78ee6f32",
+          "bytes": 423
+        }
+      ]
+    },
+    {
+      "key": "fileutils-1.7.2",
+      "name": "fileutils",
+      "version": "1.7.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/fileutils/versions/1.7.2.json?platform=ruby",
+      "metadataSha256": "e2c6cfc42bfebe27f75b6073f5b8fbebc77043a85b091e0ba6fcadd5cec34368",
+      "archiveUrl": "https://rubygems.org/downloads/fileutils-1.7.2.gem",
+      "archiveSha256": "36a0fb324218263e52b486ad7408e9a295378fe8edc9fd343709e523c0980631",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/06a93956f8993509da1f5b4ae4782bba164f25e37d5ca15c4135bba7fbc4daf0.txt",
+          "sha256": "06a93956f8993509da1f5b4ae4782bba164f25e37d5ca15c4135bba7fbc4daf0",
+          "bytes": 408
+        }
+      ]
+    },
+    {
+      "key": "find-0.2.0",
+      "name": "find",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/find/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "1e913eb5d652cbda5c1444b0c918d9bab24e7a1d757fa1285f1fc2c50419a8fe",
+      "archiveUrl": "https://rubygems.org/downloads/find-0.2.0.gem",
+      "archiveSha256": "9aabac9dbbea3fdd23781f79a2fd626166e57dab349aaec449400811b40c371b",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/98cf1458289edebb0b91eccbe662c308de9e19f9642053d0b671343f6b8043ec.txt",
+          "sha256": "98cf1458289edebb0b91eccbe662c308de9e19f9642053d0b671343f6b8043ec",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "key": "forwardable-1.3.3",
+      "name": "forwardable",
+      "version": "1.3.3",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/forwardable/versions/1.3.3.json?platform=ruby",
+      "metadataSha256": "ee4128a1a8c36f8874355f7cac3944de7efa5a703a7be3ba93c52ca51f7046a7",
+      "archiveUrl": "https://rubygems.org/downloads/forwardable-1.3.3.gem",
+      "archiveSha256": "f17df4bd6afa6f46a003217023fe5716ef88ce261f5c4cf0edbdeed6470cafac",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/506ae0bd68c7d30062abec1ba355fce4aad8eabd98836a25aa9e4a0f46d3b68c.txt",
+          "sha256": "506ae0bd68c7d30062abec1ba355fce4aad8eabd98836a25aa9e4a0f46d3b68c",
+          "bytes": 447
+        }
+      ]
+    },
+    {
+      "key": "getoptlong-0.2.1",
+      "name": "getoptlong",
+      "version": "0.2.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/getoptlong/versions/0.2.1.json?platform=ruby",
+      "metadataSha256": "3cf9fd6e63d91f569d275aee626c15c841b966de1b21eab1590db73c2689d73b",
+      "archiveUrl": "https://rubygems.org/downloads/getoptlong-0.2.1.gem",
+      "archiveSha256": "fd23f07397b994bf9310d4531cfdb4332629a9b8e8c9c457c32b7edf5bf21ba5",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/904bfd4252fe609f14e218a5993b33d10c07a210d0a8f2e453ad6b4d39b99062.txt",
+          "sha256": "904bfd4252fe609f14e218a5993b33d10c07a210d0a8f2e453ad6b4d39b99062",
+          "bytes": 417
+        }
+      ]
+    },
+    {
+      "key": "io-console-0.7.1",
+      "name": "io-console",
+      "version": "0.7.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/io-console/versions/0.7.1.json?platform=ruby",
+      "metadataSha256": "f2d6de98f61da4f0afd089df5f714aa3f4284b9848fbf5ef8012cfd1a619bcfd",
+      "archiveUrl": "https://rubygems.org/downloads/io-console-0.7.1.gem",
+      "archiveSha256": "a5ffa9fa6be28c4cc7337f7924d2e094ac6c34776f480e3b418a427f155bbcba",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/93c444b392ac2938ce03f10771a9bbb53448266885234fef52ccbb23a91de085.txt",
+          "sha256": "93c444b392ac2938ce03f10771a9bbb53448266885234fef52ccbb23a91de085",
+          "bytes": 410
+        }
+      ]
+    },
+    {
+      "key": "io-nonblock-0.3.0",
+      "name": "io-nonblock",
+      "version": "0.3.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/io-nonblock/versions/0.3.0.json?platform=ruby",
+      "metadataSha256": "7172913d33d854024431359065760142a4438c696d34d091a075c98cfec0fcfb",
+      "archiveUrl": "https://rubygems.org/downloads/io-nonblock-0.3.0.gem",
+      "archiveSha256": "f2fe0d0d215c63e40e9d5c9a92d851a5607d3cc690c424b4b860087d3fe0542a",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/2abfb64ec17fdd3d5f5df8f1b254fd8a4dcec0ecb4638673bd3006b67f6fe2be.txt",
+          "sha256": "2abfb64ec17fdd3d5f5df8f1b254fd8a4dcec0ecb4638673bd3006b67f6fe2be",
+          "bytes": 412
+        }
+      ]
+    },
+    {
+      "key": "io-wait-0.3.1",
+      "name": "io-wait",
+      "version": "0.3.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/io-wait/versions/0.3.1.json?platform=ruby",
+      "metadataSha256": "8a0bd32bd9bf174170365b22f909f56d3537c1ff17e6db3268f8ae63b5334e6d",
+      "archiveUrl": "https://rubygems.org/downloads/io-wait-0.3.1.gem",
+      "archiveSha256": "0905806b1c5ce97aedee2c69e805625f97cfd89ee93f4e59e674483cf7750155",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/dee2947ff73fc1d51d27f5ad235e2bffdd2bcb2832f05e61f02f64b4c897c056.txt",
+          "sha256": "dee2947ff73fc1d51d27f5ad235e2bffdd2bcb2832f05e61f02f64b4c897c056",
+          "bytes": 427
+        }
+      ]
+    },
+    {
+      "key": "ipaddr-1.2.6",
+      "name": "ipaddr",
+      "version": "1.2.6",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/ipaddr/versions/1.2.6.json?platform=ruby",
+      "metadataSha256": "29ad6ad8bdbc7bf3b3c3ec4f57b0c014e56fc4a20a4b9ce26c0b5393f0aa052f",
+      "archiveUrl": "https://rubygems.org/downloads/ipaddr-1.2.6.gem",
+      "archiveSha256": "026ac2d9557866dd3ed4326970eae5b642f0b205fa6f8e0950b5d86c56da285d",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/03e6a35f6e07f0ff94886686e6e7522e13e02efdee2b62cbbec01654870f6384.txt",
+          "sha256": "03e6a35f6e07f0ff94886686e6e7522e13e02efdee2b62cbbec01654870f6384",
+          "bytes": 1327
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/a7999ce0052655dde34daa0da08e5697fa015e33f1ff73a26b02b131d0a09418.txt",
+          "sha256": "a7999ce0052655dde34daa0da08e5697fa015e33f1ff73a26b02b131d0a09418",
+          "bytes": 420
+        }
+      ]
+    },
+    {
+      "key": "irb-1.13.1",
+      "name": "irb",
+      "version": "1.13.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/irb/versions/1.13.1.json?platform=ruby",
+      "metadataSha256": "2a88ce94e6afbe27168680117e10b277482affed8b1a8c4543444a54e330dd78",
+      "archiveUrl": "https://rubygems.org/downloads/irb-1.13.1.gem",
+      "archiveSha256": "aa552f30b33f15615cff4ca8d04bace0bdd442777efb5187d9a621707889f292",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c101a42b5325b0a90d8d57f9437e7933140a7aeb40e4b9d9f33b2e8840c46994.txt",
+          "sha256": "c101a42b5325b0a90d8d57f9437e7933140a7aeb40e4b9d9f33b2e8840c46994",
+          "bytes": 411
+        }
+      ]
+    },
+    {
+      "key": "json-2.7.2",
+      "name": "json",
+      "version": "2.7.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/json/versions/2.7.2.json?platform=ruby",
+      "metadataSha256": "549b5487c0c9509ef22d56841f2825f2dc140a77369bf42270538acd79cf835f",
+      "archiveUrl": "https://rubygems.org/downloads/json-2.7.2.gem",
+      "archiveSha256": "1898b5cbc81cd36c0fd4d0b7ad2682c39fb07c5ff682fc6265f678f550d4982c",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE",
+          "file": "texts/f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864.txt",
+          "sha256": "f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864",
+          "bytes": 2502
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/abde202e6e650c61382a867c8732e2d5b5df6be23e90af53a6d078096108af12.txt",
+          "sha256": "abde202e6e650c61382a867c8732e2d5b5df6be23e90af53a6d078096108af12",
+          "bytes": 385
+        }
+      ]
+    },
+    {
+      "key": "logger-1.6.0",
+      "name": "logger",
+      "version": "1.6.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/logger/versions/1.6.0.json?platform=ruby",
+      "metadataSha256": "f9d9202f630731c46856741451f44ba4d455c82b083d3ea1ff646a7a88b2c981",
+      "archiveUrl": "https://rubygems.org/downloads/logger-1.6.0.gem",
+      "archiveSha256": "0ab7c120262dd8de2a18cb8d377f1f318cbe98535160a508af9e7710ff43ef3e",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/48399c0ea97a7bdd51a5579787e1e497fc7c9aa70a8c135c0c4a06a0a16ef1d9.txt",
+          "sha256": "48399c0ea97a7bdd51a5579787e1e497fc7c9aa70a8c135c0c4a06a0a16ef1d9",
+          "bytes": 451
+        }
+      ]
+    },
+    {
+      "key": "minitest-5.20.0",
+      "name": "minitest",
+      "version": "5.20.0",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/minitest/versions/5.20.0.json?platform=ruby",
+      "metadataSha256": "14f217b9d163f6d392592e15e2b01f908ebeaa37519dbcad302e3d5bced9a8f8",
+      "archiveUrl": "https://rubygems.org/downloads/minitest-5.20.0.gem",
+      "archiveSha256": "a3faf26a757ced073aaae0bd10481340f53e221a4f50d8a6033591555374752e",
+      "mapping": "exact-gem-readme-license-section",
+      "selection": {
+        "member": "README.rdoc",
+        "wholeSha256": "7f50f866395cf2194d5262d73124907420c4451beb89844f393be3a7be13690d",
+        "startByte": 30368,
+        "endByte": 31461
+      },
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "README.rdoc license section",
+          "file": "texts/26e07fd7fde54984930854bd57d1b3af715eb75c36e3bf756fca7b0e19e514ec.txt",
+          "sha256": "26e07fd7fde54984930854bd57d1b3af715eb75c36e3bf756fca7b0e19e514ec",
+          "bytes": 1093
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/821c6f78ef0c032db36317934102522f317ec85aa5c2108e714d24f77ba5831f.txt",
+          "sha256": "821c6f78ef0c032db36317934102522f317ec85aa5c2108e714d24f77ba5831f",
+          "bytes": 398
+        }
+      ]
+    },
+    {
+      "key": "mutex_m-0.2.0",
+      "name": "mutex_m",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/mutex_m/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "11668cdce5b41b23d7711bbb8f9151491ec77012a685d0192f360fefdc43f6c6",
+      "archiveUrl": "https://rubygems.org/downloads/mutex_m-0.2.0.gem",
+      "archiveSha256": "b6ef0c6c842ede846f2ec0ade9e266b1a9dac0bc151682b04835e8ebd54840d5",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/02320a45ccfa75a056a1e2e12ae59e4493ba11bf6d07f44b50a76550c8b787b0.txt",
+          "sha256": "02320a45ccfa75a056a1e2e12ae59e4493ba11bf6d07f44b50a76550c8b787b0",
+          "bytes": 408
+        }
+      ]
+    },
+    {
+      "key": "net-http-0.4.1",
+      "name": "net-http",
+      "version": "0.4.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/net-http/versions/0.4.1.json?platform=ruby",
+      "metadataSha256": "fc074129c21363da2b5ece4e55b9ca78f2b317a7e7d2c7163f84e9e0522ce1cc",
+      "archiveUrl": "https://rubygems.org/downloads/net-http-0.4.1.gem",
+      "archiveSha256": "a96efc5ea18bcb9715e24dda4159d10f67ff0345c8a980d04630028055b2c282",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/e95ebeb490d78c930e9a29bb6d7a83ac1a9565ff871e374b698baa09ce5d9ec2.txt",
+          "sha256": "e95ebeb490d78c930e9a29bb6d7a83ac1a9565ff871e374b698baa09ce5d9ec2",
+          "bytes": 406
+        }
+      ]
+    },
+    {
+      "key": "net-protocol-0.2.2",
+      "name": "net-protocol",
+      "version": "0.2.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/net-protocol/versions/0.2.2.json?platform=ruby",
+      "metadataSha256": "77db1a5b0c7f36629f607573319ad4817b769be1187262c7fe078c0573cc994f",
+      "archiveUrl": "https://rubygems.org/downloads/net-protocol-0.2.2.gem",
+      "archiveSha256": "aa73e0cba6a125369de9837b8d8ef82a61849360eba0521900e2c3713aa162a8",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/a50f8c2a867f0d751bb9456e7df7e00f0208c0bcf087b6bfc34a4f75aafbd305.txt",
+          "sha256": "a50f8c2a867f0d751bb9456e7df7e00f0208c0bcf087b6bfc34a4f75aafbd305",
+          "bytes": 421
+        }
+      ]
+    },
+    {
+      "key": "nkf-0.1.3",
+      "name": "nkf",
+      "version": "0.1.3",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/nkf/versions/0.1.3.json?platform=ruby",
+      "metadataSha256": "a0c738647926b6eb3dcd97137f8b3513c280307ff5869536caf6f3e15b5ff238",
+      "archiveUrl": "https://rubygems.org/downloads/nkf-0.1.3.gem",
+      "archiveSha256": "a3c6cd766eb0ffcbe0fce2f8ef2846c56468da3083be846e8683a7480ad4bb2c",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/901ce68747ab544771fc8a0dfffc5f89d0cf8cf2e7550b969960c8ee29eede5c.txt",
+          "sha256": "901ce68747ab544771fc8a0dfffc5f89d0cf8cf2e7550b969960c8ee29eede5c",
+          "bytes": 395
+        }
+      ]
+    },
+    {
+      "key": "observer-0.1.2",
+      "name": "observer",
+      "version": "0.1.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/observer/versions/0.1.2.json?platform=ruby",
+      "metadataSha256": "f78332347a6f443980273ab229e283711cc76c06601e6724ef03320afe3b4421",
+      "archiveUrl": "https://rubygems.org/downloads/observer-0.1.2.gem",
+      "archiveSha256": "d8a3107131ba661138d748e7be3dbafc0d82e732fffba9fccb3d7829880950ac",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/21a3942025a9bdd154ad8af7ebd67a72b5aa9ebae289f523b7dd2ff187ca3259.txt",
+          "sha256": "21a3942025a9bdd154ad8af7ebd67a72b5aa9ebae289f523b7dd2ff187ca3259",
+          "bytes": 413
+        }
+      ]
+    },
+    {
+      "key": "open-uri-0.4.1",
+      "name": "open-uri",
+      "version": "0.4.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/open-uri/versions/0.4.1.json?platform=ruby",
+      "metadataSha256": "cd82d2f1047eb48f373af38bbc5e47f4bca0573a7bbee3d1e991f9bd04b6539f",
+      "archiveUrl": "https://rubygems.org/downloads/open-uri-0.4.1.gem",
+      "archiveSha256": "c48e81c7425344523d4ad1abfbcd142b933ee7020e8788c97631142bda2a9528",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/00ed1e6be165f2675b550ac7f497c821f3b3521aad132dc24f51fd6b9f01e19b.txt",
+          "sha256": "00ed1e6be165f2675b550ac7f497c821f3b3521aad132dc24f51fd6b9f01e19b",
+          "bytes": 407
+        }
+      ]
+    },
+    {
+      "key": "open3-0.2.1",
+      "name": "open3",
+      "version": "0.2.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/open3/versions/0.2.1.json?platform=ruby",
+      "metadataSha256": "6d0cf99380f971c32c7bbd8809e1fdf460a3daec082e40e54d05157b005da6d6",
+      "archiveUrl": "https://rubygems.org/downloads/open3-0.2.1.gem",
+      "archiveSha256": "8e2d7d2113526351201438c1aa35c8139f0141c9e8913baa007c898973bf3952",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/4b9236ad4af62a13a862e65cc809eeb3137dc5a51c5f6853d5874a97f936a036.txt",
+          "sha256": "4b9236ad4af62a13a862e65cc809eeb3137dc5a51c5f6853d5874a97f936a036",
+          "bytes": 407
+        }
+      ]
+    },
+    {
+      "key": "openssl-3.2.4",
+      "name": "openssl",
+      "version": "3.2.4",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/openssl/versions/3.2.4.json?platform=ruby",
+      "metadataSha256": "1d6e99c6b95c68a167bc6c5e851c556080e79a4e53f4fdf98dd7de19d036c10f",
+      "archiveUrl": "https://rubygems.org/downloads/openssl-3.2.4.gem",
+      "archiveSha256": "0696b94d6d514af36833f428aacc8ea5b43ffb278e6ec62ac4b3698f22a50158",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "BSDL",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864.txt",
+          "sha256": "f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864",
+          "bytes": 2502
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/1ec6e6ab0bf24cdb51e012f5dfadf45c3e1b1d624557c1355974003b468693af.txt",
+          "sha256": "1ec6e6ab0bf24cdb51e012f5dfadf45c3e1b1d624557c1355974003b468693af",
+          "bytes": 442
+        }
+      ]
+    },
+    {
+      "key": "optparse-0.4.0",
+      "name": "optparse",
+      "version": "0.4.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/optparse/versions/0.4.0.json?platform=ruby",
+      "metadataSha256": "edb00fcb3406fda5b110f4a68f4d0347758fc4ae4844b67bb481975f9e13e267",
+      "archiveUrl": "https://rubygems.org/downloads/optparse-0.4.0.gem",
+      "archiveSha256": "f584afc034f610ea7b28a9b1a68b0917d34e0da73c40c2b29cd7151c5eb0bade",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/ddc4c864dd4180e8d198510e3cbc920bfd4065ca112abafd529206a3cf3c24cb.txt",
+          "sha256": "ddc4c864dd4180e8d198510e3cbc920bfd4065ca112abafd529206a3cf3c24cb",
+          "bytes": 406
+        }
+      ]
+    },
+    {
+      "key": "ostruct-0.6.0",
+      "name": "ostruct",
+      "version": "0.6.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/ostruct/versions/0.6.0.json?platform=ruby",
+      "metadataSha256": "2ab3f7fe5142d56f2c3e2460e41665a08d97997289f37ef019ef41cf24775b80",
+      "archiveUrl": "https://rubygems.org/downloads/ostruct-0.6.0.gem",
+      "archiveSha256": "3b1736c99f4d985de36bde1155be5e22aaf6e564b30ff9bd481e2ef7c2d9ba85",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/85a8c5dcfe0881e8f842e63f3a6bd36bcb1549aa432d3fb45d1c3a45e885757e.txt",
+          "sha256": "85a8c5dcfe0881e8f842e63f3a6bd36bcb1549aa432d3fb45d1c3a45e885757e",
+          "bytes": 413
+        }
+      ]
+    },
+    {
+      "key": "pathname-0.3.0",
+      "name": "pathname",
+      "version": "0.3.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/pathname/versions/0.3.0.json?platform=ruby",
+      "metadataSha256": "29289f88ea2c0623a0b4a91a55bbe4b179dcba9177f1eb68e9d63ba26bb77264",
+      "archiveUrl": "https://rubygems.org/downloads/pathname-0.3.0.gem",
+      "archiveSha256": "105866842009a238c403e8eb5caf7873a8cc674a8362d48a03ca8534f9b34691",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c499a56616a7f415aeda01affe686dc4b2db192ae7aec0f43b84bb571c6f19ab.txt",
+          "sha256": "c499a56616a7f415aeda01affe686dc4b2db192ae7aec0f43b84bb571c6f19ab",
+          "bytes": 407
+        }
+      ]
+    },
+    {
+      "key": "pp-0.5.0",
+      "name": "pp",
+      "version": "0.5.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/pp/versions/0.5.0.json?platform=ruby",
+      "metadataSha256": "4680550e961201a8ff246641d0113aef92071e0888c7c60c444cacc1f39f1828",
+      "archiveUrl": "https://rubygems.org/downloads/pp-0.5.0.gem",
+      "archiveSha256": "f8f40bc2ba9e1ab351b9458151da3a89f46034f7f599a8e0a06abb9b9f4411dd",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/779df2c160223309588eb99485bcc304441aaa502da5f2afcb16e9452cc12dd7.txt",
+          "sha256": "779df2c160223309588eb99485bcc304441aaa502da5f2afcb16e9452cc12dd7",
+          "bytes": 395
+        }
+      ]
+    },
+    {
+      "key": "prettyprint-0.2.0",
+      "name": "prettyprint",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/prettyprint/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "296fa35b0949fe678632063a42312f509f258f388f880291b004d68c5b90456e",
+      "archiveUrl": "https://rubygems.org/downloads/prettyprint-0.2.0.gem",
+      "archiveSha256": "2bc9e15581a94742064a3cc8b0fb9d45aae3d03a1baa6ef80922627a0766f193",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c7ba34021e7f3aad19ae316c505a9d32b208cc6495c2888394d0d4db58e86752.txt",
+          "sha256": "c7ba34021e7f3aad19ae316c505a9d32b208cc6495c2888394d0d4db58e86752",
+          "bytes": 413
+        }
+      ]
+    },
+    {
+      "key": "prism-0.19.0",
+      "name": "prism",
+      "version": "0.19.0",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/prism/versions/0.19.0.json?platform=ruby",
+      "metadataSha256": "e5cd96440ebccd87d6c9abe1152c1ed60728383d090632611655c818b59be7ff",
+      "archiveUrl": "https://rubygems.org/downloads/prism-0.19.0.gem",
+      "archiveSha256": "47f17ea8c0b35d051de183608f9bb7e29fa0ced37f3fcc5550542896734c3b62",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.md",
+          "file": "texts/b471020939ffa8ec28125e4e31c29ef56dee40aa5403640f8311374cc5b413fc.txt",
+          "sha256": "b471020939ffa8ec28125e4e31c29ef56dee40aa5403640f8311374cc5b413fc",
+          "bytes": 1061
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/465c3ec3f4d562e729af85a80edf04eab5ccf3bf127dbf0c4184e6d5cf26e38c.txt",
+          "sha256": "465c3ec3f4d562e729af85a80edf04eab5ccf3bf127dbf0c4184e6d5cf26e38c",
+          "bytes": 382
+        }
+      ]
+    },
+    {
+      "key": "pstore-0.2.1",
+      "name": "pstore",
+      "version": "0.2.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/pstore/versions/0.2.1.json?platform=ruby",
+      "metadataSha256": "d9c84b5b10f06ab6ec73fd3117cb75fb1e5d85c65b25703a9b56334b78fead82",
+      "archiveUrl": "https://rubygems.org/downloads/pstore-0.2.1.gem",
+      "archiveSha256": "03904d0f2c66579e96d1e6704cdabc0c88df7ea8ed8782d9f3569f6f6c702c1a",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/5180b016267195719fe16a3a5544826c9209b55239b3910779c390f842c63afe.txt",
+          "sha256": "5180b016267195719fe16a3a5544826c9209b55239b3910779c390f842c63afe",
+          "bytes": 409
+        }
+      ]
+    },
+    {
+      "key": "psych-5.1.2",
+      "name": "psych",
+      "version": "5.1.2",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/psych/versions/5.1.2.json?platform=ruby",
+      "metadataSha256": "03250441d3fa246c8776eb59ada0a85899261029b9e4e8c09288b7c3efd872d1",
+      "archiveUrl": "https://rubygems.org/downloads/psych-5.1.2.gem",
+      "archiveSha256": "337322f58fc2bf24827d2b9bd5ab595f6a72971867d151bb39980060ea40a368",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE",
+          "file": "texts/8027993cc422e64ff22c88592a9bdb9808041220bdd45dc71bc18e6fe3a24a13.txt",
+          "sha256": "8027993cc422e64ff22c88592a9bdb9808041220bdd45dc71bc18e6fe3a24a13",
+          "bytes": 1080
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/053180566862e126b90a1dd9783f48abaf16a5b9c7f50f327d88ba2041f7cc5a.txt",
+          "sha256": "053180566862e126b90a1dd9783f48abaf16a5b9c7f50f327d88ba2041f7cc5a",
+          "bytes": 428
+        }
+      ]
+    },
+    {
+      "key": "rdoc-6.6.3.1",
+      "name": "rdoc",
+      "version": "6.6.3.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/rdoc/versions/6.6.3.1.json?platform=ruby",
+      "metadataSha256": "03f20418f0cb70245d5a2f40bf1a5a4ce421028e6b25091c9a533f763ccb554f",
+      "archiveUrl": "https://rubygems.org/downloads/rdoc-6.6.3.1.gem",
+      "archiveSha256": "39f7b749229ab5ad9d21c81586151c1dd7a549fa8be4070ee09b524f9c656345",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LEGAL.rdoc",
+          "file": "texts/91f1ed3f7431cbf24ea491f6ffbd83ad3f7c629da9f02b705bce553b9ff7dae5.txt",
+          "sha256": "91f1ed3f7431cbf24ea491f6ffbd83ad3f7c629da9f02b705bce553b9ff7dae5",
+          "bytes": 1861
+        },
+        {
+          "kind": "license",
+          "originMember": "LICENSE.rdoc",
+          "file": "texts/6ed592dde9ed5aeb1ab3e887dbd6fa3e1d39ae8a9813d7fcae507df204eb3c68.txt",
+          "sha256": "6ed592dde9ed5aeb1ab3e887dbd6fa3e1d39ae8a9813d7fcae507df204eb3c68",
+          "bytes": 2388
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/fe92d87e654cedc189408708ca77bd1ee9dd09c0c6f66f4e3277b9bac534fb7b.txt",
+          "sha256": "fe92d87e654cedc189408708ca77bd1ee9dd09c0c6f66f4e3277b9bac534fb7b",
+          "bytes": 479
+        }
+      ]
+    },
+    {
+      "key": "readline-0.0.4",
+      "name": "readline",
+      "version": "0.0.4",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/readline/versions/0.0.4.json?platform=ruby",
+      "metadataSha256": "37e2b048d252669940f0a16e31f9a2aa5e77b49d91fdc5d19c7315a07cf10b9d",
+      "archiveUrl": "https://rubygems.org/downloads/readline-0.0.4.gem",
+      "archiveSha256": "6138eef17be2b98298b672c3ea63bf9cb5158d401324f26e1e84f235879c1d6a",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "BSDL",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864.txt",
+          "sha256": "f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864",
+          "bytes": 2502
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/d02e86648eade18695690695f7a41243db347b29e51788ed9ab27300117d984a.txt",
+          "sha256": "d02e86648eade18695690695f7a41243db347b29e51788ed9ab27300117d984a",
+          "bytes": 387
+        }
+      ]
+    },
+    {
+      "key": "reline-0.5.10",
+      "name": "reline",
+      "version": "0.5.10",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/reline/versions/0.5.10.json?platform=ruby",
+      "metadataSha256": "fba0bbb9a616695eb50cf8e460f32e5c32fa9486cde871021e4b7ac61dc59059",
+      "archiveUrl": "https://rubygems.org/downloads/reline-0.5.10.gem",
+      "archiveSha256": "1660c969a792ebd034e6ceee8ca628f3b6698dcdb34f7a282a5edda37b958166",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "BSDL",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864.txt",
+          "sha256": "f5eb1b2956d5f7a67b2e5722a3749bc2fe86f9c580f2e3f5a08519cf073b5864",
+          "bytes": 2502
+        },
+        {
+          "kind": "license",
+          "originMember": "license_of_rb-readline",
+          "file": "texts/e7409d801d92423a61603e8a36fc8c6b05105f22d0a38e39f02572ac279191e7.txt",
+          "sha256": "e7409d801d92423a61603e8a36fc8c6b05105f22d0a38e39f02572ac279191e7",
+          "bytes": 1488
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/dff856321a4740edf29309f8b28ba197076476b3f115a98b2528ecf17756414a.txt",
+          "sha256": "dff856321a4740edf29309f8b28ba197076476b3f115a98b2528ecf17756414a",
+          "bytes": 385
+        }
+      ]
+    },
+    {
+      "key": "resolv-0.3.1",
+      "name": "resolv",
+      "version": "0.3.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/resolv/versions/0.3.1.json?platform=ruby",
+      "metadataSha256": "f744df0ea0c71e144b43ff182d9bab77698da80489b9a269ccdcf6054db49d46",
+      "archiveUrl": "https://rubygems.org/downloads/resolv-0.3.1.gem",
+      "archiveSha256": "4f3925765fd142f9861e3525f901882b40dea0f9a3e5bf47f4f9e1000259570c",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/b8756f799f2903d018d46306e40ab20b891cc5728206703d7c694b8fdf807cc5.txt",
+          "sha256": "b8756f799f2903d018d46306e40ab20b891cc5728206703d7c694b8fdf807cc5",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "key": "resolv-replace-0.1.1",
+      "name": "resolv-replace",
+      "version": "0.1.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/resolv-replace/versions/0.1.1.json?platform=ruby",
+      "metadataSha256": "84da210477408a9d32c7cc8e26f54531d295f6627677f3e8c449ff4a1ef6864e",
+      "archiveUrl": "https://rubygems.org/downloads/resolv-replace-0.1.1.gem",
+      "archiveSha256": "473519b05a0189452034f950f0e0af7fa745b2657ab3db85402953ac6beb688f",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/e6bd13ed55a556b28f63204da58f3da45e00a2ae896468a9a491ebdae49c0298.txt",
+          "sha256": "e6bd13ed55a556b28f63204da58f3da45e00a2ae896468a9a491ebdae49c0298",
+          "bytes": 419
+        }
+      ]
+    },
+    {
+      "key": "rinda-0.2.0",
+      "name": "rinda",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/rinda/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "3eacffc212284545ae5b97d5e595aeb20d74a8e3d22deca79f6cd9d85bb8322c",
+      "archiveUrl": "https://rubygems.org/downloads/rinda-0.2.0.gem",
+      "archiveSha256": "bb4566af73c9b78e80bc41202140860e33150ee2a0eacdf6dfe583e1aa0b03fa",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/47a44f82d3d8803ed8b4d893d8539cd4b9cc02aa48e284242f84af9d60b81729.txt",
+          "sha256": "47a44f82d3d8803ed8b4d893d8539cd4b9cc02aa48e284242f84af9d60b81729",
+          "bytes": 403
+        }
+      ]
+    },
+    {
+      "key": "ruby2_keywords-0.0.5",
+      "name": "ruby2_keywords",
+      "version": "0.0.5",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/ruby2_keywords/versions/0.0.5.json?platform=ruby",
+      "metadataSha256": "a763b72f131692b7935b0f9b1ec2fdf6919ba2e0500853b76b8fdb9a442b3c41",
+      "archiveUrl": "https://rubygems.org/downloads/ruby2_keywords-0.0.5.gem",
+      "archiveSha256": "ffd13740c573b7301cf7a2e61fc857b2a8e3d3aff32545d6f8300d8bae10e3ef",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE",
+          "file": "texts/6a695525127d6c421ada2f0ccce7820bdc9615b6c934ce426bfaa857a275167b.txt",
+          "sha256": "6a695525127d6c421ada2f0ccce7820bdc9615b6c934ce426bfaa857a275167b",
+          "bytes": 1297
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/fb85d419ece05cbe4cc5683edc0fd43815f15da52cd9166a3c42fcf5491df447.txt",
+          "sha256": "fb85d419ece05cbe4cc5683edc0fd43815f15da52cd9166a3c42fcf5491df447",
+          "bytes": 423
+        }
+      ]
+    },
+    {
+      "key": "securerandom-0.3.1",
+      "name": "securerandom",
+      "version": "0.3.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/securerandom/versions/0.3.1.json?platform=ruby",
+      "metadataSha256": "6be4a2e0c615c356148ce8a0fedd3eaee16d480aa9584c35ed3bf2791fdb2a3d",
+      "archiveUrl": "https://rubygems.org/downloads/securerandom-0.3.1.gem",
+      "archiveSha256": "98f0450c0ea46d2f9a4b6db4f391dbd83dc08049592eada155739f40e0341bde",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/03c1a38b5d793bac3254daa7800f486404f1ad086d3dcca1be4531771e4d7adb.txt",
+          "sha256": "03c1a38b5d793bac3254daa7800f486404f1ad086d3dcca1be4531771e4d7adb",
+          "bytes": 415
+        }
+      ]
+    },
+    {
+      "key": "set-1.1.0",
+      "name": "set",
+      "version": "1.1.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/set/versions/1.1.0.json?platform=ruby",
+      "metadataSha256": "92dd68c299ed9f9d36f6f29d3ee9e409ed2fe99555e634ee4665c5e7ccb395c5",
+      "archiveUrl": "https://rubygems.org/downloads/set-1.1.0.gem",
+      "archiveSha256": "57233af23b1259a1bb3ce5baeef67ad0a8ad73cc1cc557e64049f0808eea7597",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/318d4ac0bfa640081873f4658c96b03005b0d7d717320e5887e4c93e6e2739dc.txt",
+          "sha256": "318d4ac0bfa640081873f4658c96b03005b0d7d717320e5887e4c93e6e2739dc",
+          "bytes": 1286
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/8dffd9c8893d407f692683008fad672d7448a2acd7a74f9dc5bd142e8d2f2460.txt",
+          "sha256": "8dffd9c8893d407f692683008fad672d7448a2acd7a74f9dc5bd142e8d2f2460",
+          "bytes": 398
+        }
+      ]
+    },
+    {
+      "key": "shellwords-0.2.0",
+      "name": "shellwords",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/shellwords/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "fd60a7e0632db749f5f7daf87160930d7b65c10ea197c2bc3ec6af8e79785b04",
+      "archiveUrl": "https://rubygems.org/downloads/shellwords-0.2.0.gem",
+      "archiveSha256": "ac2bd0153a0a771424e3ed930766a8a2defd606200ecf46f224e53967f0469d0",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/d1d4b2b2bcd33240b641c334628f78289f0d1c84c72754841566f7d082e99899.txt",
+          "sha256": "d1d4b2b2bcd33240b641c334628f78289f0d1c84c72754841566f7d082e99899",
+          "bytes": 412
+        }
+      ]
+    },
+    {
+      "key": "singleton-0.2.0",
+      "name": "singleton",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/singleton/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "da5df93876abb36d6fd0e549489446ebbd0f589fca94b12e0ea7271d2377f07d",
+      "archiveUrl": "https://rubygems.org/downloads/singleton-0.2.0.gem",
+      "archiveSha256": "a6cb7304421684d80093859aed38b26035f6e54a38c3e4fe6456cfb56b240563",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/1939af712f653be5aeee8b5f3fd03bbf97ab0167c7564caf882a8973f50efc33.txt",
+          "sha256": "1939af712f653be5aeee8b5f3fd03bbf97ab0167c7564caf882a8973f50efc33",
+          "bytes": 415
+        }
+      ]
+    },
+    {
+      "key": "stringio-3.1.1",
+      "name": "stringio",
+      "version": "3.1.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/stringio/versions/3.1.1.json?platform=ruby",
+      "metadataSha256": "97ef576c87a464d77de05f1a90e08077322e2340fd18d45c1c4bd29b68aeb3b4",
+      "archiveUrl": "https://rubygems.org/downloads/stringio-3.1.1.gem",
+      "archiveSha256": "53456e14175c594e0e8eb2206a1be33f3974d4fe21c131e628908b05c8c2ae1e",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/a0eaf7dc708dc98181cbe6c487ec7d93a277b7bd01f3f65c1edb177f27f69ef5.txt",
+          "sha256": "a0eaf7dc708dc98181cbe6c487ec7d93a277b7bd01f3f65c1edb177f27f69ef5",
+          "bytes": 429
+        }
+      ]
+    },
+    {
+      "key": "strscan-3.0.9",
+      "name": "strscan",
+      "version": "3.0.9",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/strscan/versions/3.0.9.json?platform=ruby",
+      "metadataSha256": "701e107906b0927cb3ad0a9a786a6d2920e226fe29e7e33c22a57ef304cebc3d",
+      "archiveUrl": "https://rubygems.org/downloads/strscan-3.0.9.gem",
+      "archiveSha256": "6cb0e8421385c3661fcd10c02a3828e9bceba5422c60af2b82a2e6e977ff4bc7",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/fd52b1728578632c0bb2cb94515e22c238f4500405405d2c68154e124ecfb04e.txt",
+          "sha256": "fd52b1728578632c0bb2cb94515e22c238f4500405405d2c68154e124ecfb04e",
+          "bytes": 2419
+        },
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/bb789221b7e83b79568bbc23d15eb0e829867e5e1c622862e6e39a9c865a744a.txt",
+          "sha256": "bb789221b7e83b79568bbc23d15eb0e829867e5e1c622862e6e39a9c865a744a",
+          "bytes": 1284
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/a53aa44fceab0287d0b0eca6a42d3113146ccd7a354a3eae809b63cc1bb984f7.txt",
+          "sha256": "a53aa44fceab0287d0b0eca6a42d3113146ccd7a354a3eae809b63cc1bb984f7",
+          "bytes": 441
+        }
+      ]
+    },
+    {
+      "key": "syntax_suggest-2.0.3",
+      "name": "syntax_suggest",
+      "version": "2.0.3",
+      "platform": "ruby",
+      "declaredLicenses": ["MIT"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/syntax_suggest/versions/2.0.3.json?platform=ruby",
+      "metadataSha256": "1a850f2b3c1803fdf0e8f063800979e2b18a3e9eded6f10f87364974843d3db0",
+      "archiveUrl": "https://rubygems.org/downloads/syntax_suggest-2.0.3.gem",
+      "archiveSha256": "37de319d635e7b1ca3c0540b684620c517f18ab8edfbb55ff37ff5c5111c6804",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/884a63c49510fc2f440e6fbbcbd42662f1c77ffccd25eb291f7f3d4fa0e07a17.txt",
+          "sha256": "884a63c49510fc2f440e6fbbcbd42662f1c77ffccd25eb291f7f3d4fa0e07a17",
+          "bytes": 1075
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c3bdc384c435315fdbb0ae789fc8d68150d3715978eac1538152804995da2985.txt",
+          "sha256": "c3bdc384c435315fdbb0ae789fc8d68150d3715978eac1538152804995da2985",
+          "bytes": 399
+        }
+      ]
+    },
+    {
+      "key": "syslog-0.1.2",
+      "name": "syslog",
+      "version": "0.1.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/syslog/versions/0.1.2.json?platform=ruby",
+      "metadataSha256": "76de2ab2c7d306320c15a57a0390216adf2ac4ca676644895104cf600abb58b1",
+      "archiveUrl": "https://rubygems.org/downloads/syslog-0.1.2.gem",
+      "archiveSha256": "599ba10f64d9dc868abc5e4d4ad6a356f0651214df4b05f561815d69b37cb88b",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/ebbdf8f476b3456746486155b27d8387952307e42a8a27b1059a0940e58f7a9a.txt",
+          "sha256": "ebbdf8f476b3456746486155b27d8387952307e42a8a27b1059a0940e58f7a9a",
+          "bytes": 404
+        }
+      ]
+    },
+    {
+      "key": "tempfile-0.2.1",
+      "name": "tempfile",
+      "version": "0.2.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/tempfile/versions/0.2.1.json?platform=ruby",
+      "metadataSha256": "53acec44e41c4f624b9ea49821f687361ac7f89ca48f79301db303b76d111f0a",
+      "archiveUrl": "https://rubygems.org/downloads/tempfile-0.2.1.gem",
+      "archiveSha256": "4253aac2a616855d5f816ecb483f610602fa7476b1f60e9ee7e201b51fc82899",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/f072de166d32c898c2a35a7515a5ab9597001bf2597a9b086094b9f5d2b9b42c.txt",
+          "sha256": "f072de166d32c898c2a35a7515a5ab9597001bf2597a9b086094b9f5d2b9b42c",
+          "bytes": 444
+        }
+      ]
+    },
+    {
+      "key": "time-0.3.0",
+      "name": "time",
+      "version": "0.3.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/time/versions/0.3.0.json?platform=ruby",
+      "metadataSha256": "d75351f20d4ea335b0ff0cad70eb1e8ac747b244f54895e01c1f74fb4c417fca",
+      "archiveUrl": "https://rubygems.org/downloads/time-0.3.0.gem",
+      "archiveSha256": "662be3af862b913dab519f4679c1a239fb27d5839ce2b8d5774c760f53d82530",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/5c8794cbf8a1082e613082bf1e0a5ffae4b2969c1f09aa6b67bbba988719ff25.txt",
+          "sha256": "5c8794cbf8a1082e613082bf1e0a5ffae4b2969c1f09aa6b67bbba988719ff25",
+          "bytes": 399
+        }
+      ]
+    },
+    {
+      "key": "timeout-0.4.1",
+      "name": "timeout",
+      "version": "0.4.1",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/timeout/versions/0.4.1.json?platform=ruby",
+      "metadataSha256": "061156c9dc9457260d02b271695b0aae24381aadbf7b538b7644fc537e8d6ae5",
+      "archiveUrl": "https://rubygems.org/downloads/timeout-0.4.1.gem",
+      "archiveSha256": "6f1f4edd4bca28cffa59501733a94215407c6960bd2107331f0280d4abdebb9a",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/7781ed357262099b50d3ffae3f9211bdcc5b68f4761374d4477b461a4c3443bb.txt",
+          "sha256": "7781ed357262099b50d3ffae3f9211bdcc5b68f4761374d4477b461a4c3443bb",
+          "bytes": 411
+        }
+      ]
+    },
+    {
+      "key": "tmpdir-0.2.0",
+      "name": "tmpdir",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/tmpdir/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "264b9e86814d8ee3024699bae3ed8ec828293c78529f70b16ba9dff16ffce87c",
+      "archiveUrl": "https://rubygems.org/downloads/tmpdir-0.2.0.gem",
+      "archiveSha256": "2939dfc9c90b53676cd94951417eca16ddb84461ab752e443902e47db7c7de85",
+      "mapping": "exact-version-declared-Ruby-BSD-with-complete-core-terms",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/COPYING",
+          "name": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/BSDL",
+          "name": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "Ruby3.3.12/LEGAL",
+          "name": "LEGAL",
+          "file": "texts/e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1.txt",
+          "sha256": "e849b28d324423e636a3e6bc5d583cdaf4bd046c2b20872c53886b612d01a4a1",
+          "bytes": 43693
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c411f7b2aa810be66374c687ca098e8205fd7b095860926178c0748625fb20d4.txt",
+          "sha256": "c411f7b2aa810be66374c687ca098e8205fd7b095860926178c0748625fb20d4",
+          "bytes": 440
+        }
+      ]
+    },
+    {
+      "key": "tsort-0.2.0",
+      "name": "tsort",
+      "version": "0.2.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/tsort/versions/0.2.0.json?platform=ruby",
+      "metadataSha256": "8722e86a08a7dc152a19b615c6e84e67400b4a8cf26b9334f50d77be73876cb9",
+      "archiveUrl": "https://rubygems.org/downloads/tsort-0.2.0.gem",
+      "archiveSha256": "9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/c97421aa249b4606e4fb13e9efbdee168a2a5a502738e59fd53a92a105aa76d4.txt",
+          "sha256": "c97421aa249b4606e4fb13e9efbdee168a2a5a502738e59fd53a92a105aa76d4",
+          "bytes": 401
+        }
+      ]
+    },
+    {
+      "key": "un-0.3.0",
+      "name": "un",
+      "version": "0.3.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/un/versions/0.3.0.json?platform=ruby",
+      "metadataSha256": "427e92a1f1fb96ff37fee0dba850bfc77abae4d9877219327bd9a4c15eed0383",
+      "archiveUrl": "https://rubygems.org/downloads/un-0.3.0.gem",
+      "archiveSha256": "2556c487f865e3a7232cdd6f39465753b8da191496d588fb038cdad34d4ca238",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/af26c781c26797227fc3d3f7b56c7d14c23749c43e855e330c2d6fad8b7f10a7.txt",
+          "sha256": "af26c781c26797227fc3d3f7b56c7d14c23749c43e855e330c2d6fad8b7f10a7",
+          "bytes": 400
+        }
+      ]
+    },
+    {
+      "key": "uri-0.13.3",
+      "name": "uri",
+      "version": "0.13.3",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/uri/versions/0.13.3.json?platform=ruby",
+      "metadataSha256": "dfd81f3647b7e13ff1dc202e9d8e4ccdc08d9cf4c8423ec705abe9ba9c92c7ab",
+      "archiveUrl": "https://rubygems.org/downloads/uri-0.13.3.gem",
+      "archiveSha256": "ed4565c15b73602437a45d6dccb326fefcad0cc8c83794473af0b0439b2e1ea7",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/7a61ccfcd703b2365ff063df5fafcc214ae48f8fde18ddc390349c6a61c3f06b.txt",
+          "sha256": "7a61ccfcd703b2365ff063df5fafcc214ae48f8fde18ddc390349c6a61c3f06b",
+          "bytes": 399
+        }
+      ]
+    },
+    {
+      "key": "weakref-0.1.3",
+      "name": "weakref",
+      "version": "0.1.3",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/weakref/versions/0.1.3.json?platform=ruby",
+      "metadataSha256": "d7f76de587fb196cb18cb403e5cc3ecd1d4a5e9e14fb7898398e4ce7514bb495",
+      "archiveUrl": "https://rubygems.org/downloads/weakref-0.1.3.gem",
+      "archiveSha256": "44386777b12229530499cdda9282de63b92a74204d735b4400f1cdde8599a039",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/102a8104b0eadc562312e2fe454f1c494a01f22fa1b0bb9830ed4b89177b6864.txt",
+          "sha256": "102a8104b0eadc562312e2fe454f1c494a01f22fa1b0bb9830ed4b89177b6864",
+          "bytes": 411
+        }
+      ]
+    },
+    {
+      "key": "yaml-0.3.0",
+      "name": "yaml",
+      "version": "0.3.0",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/yaml/versions/0.3.0.json?platform=ruby",
+      "metadataSha256": "0571bc5e46e6f47cb5ad40360ec4e9222f983dde6d17d795c5bc7f0d84d0af38",
+      "archiveUrl": "https://rubygems.org/downloads/yaml-0.3.0.gem",
+      "archiveSha256": "00572f3bccbd439a93ed4ffd5045f1588726e7daa59d93a08c3156bc609e41c4",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "LICENSE.txt",
+          "file": "texts/a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4.txt",
+          "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+          "bytes": 1282
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/0696049f3c5d9a62e5a1ee0d5eb946f6b431ff7df4a4840d9ffefb6736f55e66.txt",
+          "sha256": "0696049f3c5d9a62e5a1ee0d5eb946f6b431ff7df4a4840d9ffefb6736f55e66",
+          "bytes": 419
+        }
+      ]
+    },
+    {
+      "key": "zlib-3.1.2",
+      "name": "zlib",
+      "version": "3.1.2",
+      "platform": "ruby",
+      "declaredLicenses": ["Ruby", "BSD-2-Clause"],
+      "metadataUrl": "https://rubygems.org/api/v2/rubygems/zlib/versions/3.1.2.json?platform=ruby",
+      "metadataSha256": "ae6d711c5a8ba1ba0280b673b649606ded0b03f4231cfe41be0b201a10e8f512",
+      "archiveUrl": "https://rubygems.org/downloads/zlib-3.1.2.gem",
+      "archiveSha256": "5b1f39b0c848fb3a59c491fda5d9cf5f0c3c18bb963f13126552846cb27453aa",
+      "mapping": "exact-gem-archive-members",
+      "selection": null,
+      "texts": [
+        {
+          "kind": "license",
+          "originMember": "BSDL",
+          "file": "texts/36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0.txt",
+          "sha256": "36a9a6e7347214bbba599a412617204e65bff065dcbe5c46f5cb454c80de9eb0",
+          "bytes": 1291
+        },
+        {
+          "kind": "license",
+          "originMember": "COPYING",
+          "file": "texts/967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb.txt",
+          "sha256": "967586d538a28955ec2541910cf63c5ac345fcdea94bfb1f1705a1f6eb36bcbb",
+          "bytes": 2427
+        },
+        {
+          "kind": "notice",
+          "originMember": "exact public registry attribution",
+          "file": "texts/7115dae2b2fe3de7f47328148b706f51cbb090a2fbc85635461f81d8f11f55f6.txt",
+          "sha256": "7115dae2b2fe3de7f47328148b706f51cbb090a2fbc85635461f81d8f11f55f6",
+          "bytes": 421
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "name": "amble-client-preview",
+  "version": "0.1.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "scripts": {
+    "test:ios": "node --test tests/presentation-source.test.mjs tests/floating-controls-source.test.mjs tests/media-fallback-source.test.mjs && node tests/run-presentation.mjs --ios && node tests/run-workspace-controls.mjs && node tests/run-media.mjs && node tests/run-ios.mjs",
+    "test:media-fallback": "node --test tests/media-fallback-source.test.mjs",
+    "test:floating-controls": "node --test tests/floating-controls-source.test.mjs && node tests/run-floating-controls.mjs",
+    "test:presentation": "node tests/run-presentation.mjs",
+    "test:insets": "node tests/run-insets.mjs",
+    "test:navigation": "node tests/run-navigation.mjs",
+    "test:page-navigation": "node tests/run-page-navigation.mjs",
+    "test:media": "node tests/run-media.mjs",
+    "test:tls": "node tests/run-tls.mjs",
+    "test:workspace-controls": "node tests/run-workspace-controls.mjs"
+  }
+}

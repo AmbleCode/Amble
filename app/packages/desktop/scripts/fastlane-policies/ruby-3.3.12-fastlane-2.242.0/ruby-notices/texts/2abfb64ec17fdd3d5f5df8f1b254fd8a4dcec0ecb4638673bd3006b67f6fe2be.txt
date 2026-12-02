@@ -1,0 +1,7 @@
+Upstream gem attribution for io-nonblock-0.3.0
+Authors: Nobu Nakada
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/io-nonblock-0.3.0.gem
+Archive SHA256: f2fe0d0d215c63e40e9d5c9a92d851a5607d3cc690c424b4b860087d3fe0542a
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

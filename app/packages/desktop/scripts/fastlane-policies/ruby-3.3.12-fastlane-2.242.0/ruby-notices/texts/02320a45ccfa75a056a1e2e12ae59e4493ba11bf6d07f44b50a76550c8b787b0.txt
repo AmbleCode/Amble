@@ -1,0 +1,7 @@
+Upstream gem attribution for mutex_m-0.2.0
+Authors: Keiju ISHITSUKA
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/mutex_m-0.2.0.gem
+Archive SHA256: b6ef0c6c842ede846f2ec0ade9e266b1a9dac0bc151682b04835e8ebd54840d5
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

@@ -1,0 +1,5093 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
+import {
+  registerSkillAuthoringToolsInScope,
+  type SkillAuthoringToolPort,
+} from "../../../features/agent-learning/skill-authoring/index.js";
+import { assertAgentArchiveTarget } from "./archive-target.js";
+import { resolvePaseoNodeEnv } from "../../paseo-env.js";
+import {
+  createComputerUseToolBindings,
+  type ComputerUseService,
+} from "../../../features/safety/computer-use/index.js";
+import {
+  createMessageReactionToolBinding,
+  type MessageReactionsService,
+} from "../../../features/agent-session/message-reactions/index.js";
+import { createAgentRemoteDesktopToolBindings } from "../../../features/remote-desktop/agent-remote-desktop/index.js";
+import {
+  registerIntegrationContextTools,
+  type IntegrationContextService,
+} from "../../../features/connections/integration-context/index.js";
+import {
+  assertPaseoToolOutputCurrent,
+  retainPaseoToolOutputGuard,
+} from "./paseo-tool-serialization.js";
+import {
+  registerServiceConnectionToolsInScope,
+  type ServiceConnectionToolPort,
+} from "../../../features/connections/service-connections/index.js";
+import { prepareAssistRpc } from "../../../features/queueing/side-questions/index.js";
+import { withLegacyBotToolNames } from "./legacy-bot-tool-names.js";
+import {
+  createManagerToolCatalog,
+  ManagerError,
+  type ManagerToolPorts,
+} from "../../../features/manager-suite/manager/index.js";
+import {
+  registerAddPetToolInScope,
+  type BotsPetsService,
+} from "../../../features/agent-session/bots/pet-library/index.js";
+import {
+  describeSetupFailure,
+  registerBotsAgentToolsInScope,
+  botsAssistantSystemPrompt,
+  type BotsAgentSetupService,
+  type BotsAgentToolsPort,
+  type BotAssignmentStore,
+} from "../../../features/agent-session/bots/agent-tools/index.js";
+import {
+  createTabUrlReader,
+  registerSiteLoginTool,
+  type SiteLogins,
+} from "../../../features/browser-access/site-logins/index.js";
+import {
+  registerArtifactsTools,
+  type ArtifactsToolPort,
+} from "../../../features/agent-session/artifacts/index.js";
+import { registerAgentAccountSwitchTools } from "../../../features/agent-session/agent-account-switch/index.js";
+import { registerAgentWorkflowDiscoveryTools } from "../../../features/agent-session/agent-workflow-discovery/index.js";
+import {
+  registerAgentExtensionToolsInScope,
+  type AgentExtensionToolPort,
+} from "../../../features/agent-tools/agent-extension-tools/index.js";
+import {
+  registerAgentPublishToolsInScope,
+  type AgentPublishToolPort,
+} from "../../../features/store-publishing/agent-publish/index.js";
+import {
+  registerNativeBuildStatusTool,
+  type NativeBuildStatusToolPort,
+} from "../../../features/native-builds/native-build-tools/index.js";
+import {
+  registerAgentEngineeringToolsInScope,
+  type AgentEngineeringToolService,
+} from "../../../features/agent-learning/agent-engineering-tools/index.js";
+import {
+  registerUnloadAgentTool,
+  type UnloadAgentToolPort,
+} from "../../../features/conversations/chat-unloading/index.js";
+import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import {
+  assertIndividualCreationAllowed,
+  MULTITASK_MODEL_SELECTION_GUIDANCE,
+  ModelChoiceSchema,
+  type ModelChoice,
+  claimMultitaskBatch,
+  deriveModelSelectionHints,
+  modelSelectionEnabled,
+  launchMultitaskTeam,
+  multitaskWorkerRecorder,
+  multitaskRequestId,
+  teamAssignmentDigest,
+  type TeamLaunchJournal,
+  TeamWorkerStartError,
+  registerTaskQueueTools,
+  queueInitialAssignments,
+  type TaskQueueService,
+} from "../multitask-team/index.js";
+import {
+  configuredWorkerLimit,
+  reserveDispatch,
+  selectDispatchModel,
+} from "../multitask-dispatch/index.js";
+import { resolveOrchestrationSelection } from "../../orchestration-config.js";
+import {
+  PeerClaimConflictSchema,
+  PeerClaimSchema,
+  PeerRepoKeySchema,
+} from "@getpaseo/protocol/peer-coordination";
+import { acquireClaim, listClaims, releaseClaim, renewClaim } from "../../peer/claims-handshake.js";
+import { listAudit } from "../../peer/consent-handshake.js";
+import type { PeerRuntime } from "../../peer/runtime.js";
+import { isPeerCoordinationEnabled } from "../../peer/feature-gate.js";
+import {
+  actorForToolCaller,
+  assertActorMayChangeMode,
+  assertActorMayCreateWith,
+  ceilingForNewSchedule,
+} from "../../../features/agent-session/agent-mode-guard/index.js";
+import type { ChangeRequestWatches } from "../change-request-watches/index.js";
+import { changeRequestStatusSchema } from "../../../services/change-request-source.js";
+import { registerPluginTools } from "./plugin-tools.js";
+import type { FinishSubscriptions, FinishRegistration } from "../finish-subscriptions/index.js";
+import type { AgentMessageDelivery } from "../agent-messages/index.js";
+import {
+  createHostResolver,
+  HostOperationRejectedError,
+  type HostOperation,
+  type HostOperations,
+  type ToolHosts,
+} from "../host-operations/index.js";
+import { AgentDirectory } from "../directory.js";
+import { stat } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { registerCrossHostAgentToolsInScope } from "../../../features/cross-host/cross-host-tools/index.js";
+import type { CrossHostAgentBridge } from "../../../features/cross-host/cross-host-agent-bridge/index.js";
+import { z } from "zod";
+import { assertBotsManagedToolDispatch } from "../../../features/agent-session/bots/native-mcp/index.js";
+import {
+  registerBotsResponsibilityToolsInScope,
+  type BotsResponsibilityToolPort,
+} from "../../../features/agent-session/bots/responsibilities/index.js";
+import {
+  registerBotsLearningToolsInScope,
+  type BotsLearningToolPort,
+} from "../../../features/agent-session/bots/learning/index.js";
+import {
+  registerBotsComputerToolsInScope,
+  type BotsComputerToolPort,
+} from "../../../features/agent-session/bots/computer-actions/index.js";
+import type { BotsRuntimeService } from "../../../features/agent-session/bots/runtime/index.js";
+import {
+  registerBotsKnowledgeToolsInScope,
+  type BotsKnowledgeToolPort,
+} from "../../../features/agent-session/bots/knowledge/index.js";
+import {
+  registerBotsResearchToolsInScope,
+  type BotsResearchToolPort,
+} from "../../../features/agent-session/bots/research/index.js";
+import {
+  registerBotsConnectionToolsInScope,
+  type BotsConnectionToolPort,
+} from "../../../features/agent-session/bots/connections/index.js";
+import {
+  registerBotsPageToolsInScope,
+  type BotsPageToolPort,
+} from "../../../features/agent-session/bots/pages/index.js";
+import type { JsonValue } from "@getpaseo/protocol/agent-types";
+import { ensureValidJson } from "../../json-utils.js";
+import { applyRecordPatch } from "../../record-patch.js";
+import type { Logger } from "pino";
+
+import type {
+  AgentMode,
+  AgentProvider,
+  AgentSessionConfig,
+  ProviderSnapshotEntry,
+} from "../agent-sdk-types.js";
+import type { AgentManager, ManagedAgent } from "../agent-manager.js";
+import {
+  ActiveTurnBehaviorSchema,
+  AgentActiveTurnBehaviorSchema,
+  AgentProfileSchema,
+  OrchestrationModelRefSchema,
+} from "@getpaseo/protocol/messages";
+import type { DaemonConfigStore } from "../../daemon-config-store.js";
+import { featuresFromControls } from "@getpaseo/protocol/option-controls";
+import {
+  AgentFeatureSchema,
+  AgentPermissionRequestPayloadSchema,
+  AgentListItemPayloadSchema,
+  AgentPermissionResponseSchema,
+  AgentSnapshotPayloadSchema,
+  WorkspaceScriptPayloadSchema,
+} from "../../messages.js";
+import {
+  buildStoredAgentPayload,
+  selectAgentListItems,
+  toAgentPayload,
+} from "../agent-projections.js";
+import { summarizeAgentActivity } from "../activity-curator.js";
+import type { AgentStorage, StoredAgentRecord } from "../agent-storage.js";
+import { AgentNotFoundError, ensureAgentLoaded } from "../agent-loading.js";
+import { isStoredAgentProviderAvailable } from "../../persistence-hooks.js";
+import {
+  archiveByScope,
+  killTerminalsForWorkspace,
+  requireActiveWorkspaceForArchive,
+  type ArchiveDependencies,
+} from "../../workspace-archive-service.js";
+import { createAgentCommand, type CreateAgentFromMcpInput } from "../create-agent/create.js";
+import { stageQueuedAgentCommand } from "../create-agent/queued.js";
+import { inheritWorkspaceBackground } from "../create-agent/intent.js";
+import type { VoiceCallerContext, VoiceSpeakHandler } from "../../voice-types.js";
+import type { FirstAgentContext } from "../../messages.js";
+import { everyMsToFiveFieldCron } from "@getpaseo/protocol/schedule/cadence";
+import { expandUserPath, isSameOrDescendantPath, resolvePathFromBase } from "../../path-utils.js";
+import type { TerminalManager } from "../../../terminal/terminal-manager.js";
+import { encodeTerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
+import { TerminalInputModeTracker } from "@getpaseo/protocol/terminal-input-mode";
+import type { CreatePaseoWorktreeWorkflowFn } from "../../worktree-session.js";
+import { computeNextRunAt, validateScheduleCadence } from "../../schedule/cron.js";
+import {
+  ScheduleNotFoundError,
+  ScheduleStateConflictError,
+  type ScheduleService,
+} from "../../schedule/service.js";
+import {
+  ScheduleRunSchema,
+  ScheduleSummarySchema,
+  StoredScheduleSchema,
+  type ScheduleCadence,
+  type UpdateScheduleInput,
+} from "@getpaseo/protocol/schedule/types";
+import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
+import {
+  AgentModelSchema,
+  AgentProviderEnum,
+  AgentStatusEnum,
+  ProviderModeSchema,
+  ProviderSummarySchema,
+  parseDurationString,
+  resolveRequiredProviderModel,
+  sanitizePermissionRequest,
+  serializeSnapshotWithMetadata,
+  toScheduleSummary,
+} from "../mcp-shared.js";
+import {
+  type PromptDispatchDisposition,
+  sendPromptToAgent,
+  waitForAgentRunStartWithTimeout,
+} from "../agent-prompt.js";
+import { respondToAgentPermission } from "../permission-response.js";
+import {
+  archiveAgentCommand,
+  cancelAgentRunCommand,
+  closeAgentCommand,
+  setAgentModeCommand,
+  updateAgentCommand,
+} from "../lifecycle-command.js";
+import type { ForgeService } from "../../../services/forge-service.js";
+import type { WorkspaceGitService } from "../../workspace-git-service.js";
+import type {
+  PersistedWorkspaceRecord,
+  ProjectRegistry,
+  WorkspaceRegistry,
+} from "../../workspace-registry.js";
+import { resolveWorktreeSourceCwd } from "../../workspace-source.js";
+import type { WorkspaceScriptsService } from "../../session/workspace-scripts/workspace-scripts-service.js";
+import {
+  type ArchiveCommandDependencies,
+  type CreatePaseoWorktreeCommandInput,
+  createPaseoWorktreeCommand,
+} from "../../worktree/commands.js";
+import { registerBrowserTools } from "../../browser-tools/tools.js";
+import { registerAppBuildToolsInScope } from "../../../features/app-development/app-build/index.js";
+import {
+  registerCodeIntelligenceToolsInScope,
+  type CodeIntelligenceService,
+  type CodeIntelligenceAccess,
+} from "../../../features/agent-tools/code-intelligence/index.js";
+import {
+  registerSemanticSearchToolsInScope,
+  type SemanticSearchToolPort,
+} from "../../../features/retrieval/semantic-search/index.js";
+import {
+  registerChatShareToolsInScope,
+  type ChatShareService,
+} from "../../../features/conversations/chat-share/index.js";
+import type { BrowserToolsBroker } from "../../browser-tools/broker.js";
+import {
+  PaseoToolInputError,
+  type PaseoToolCatalog,
+  type PaseoToolConfig,
+  type PaseoToolDefinition,
+  type PaseoToolExecutionContext,
+  type PaseoToolResult,
+} from "./types.js";
+import type { ProviderPaseoToolsPolicy } from "@getpaseo/protocol/provider-config";
+import { isPaseoToolEnabled } from "../paseo-tool-policy.js";
+
+export interface PaseoToolHostDependencies {
+  /**
+   * What a duplicate built-in tool name does. "throw" fails the catalog build (tests, development);
+   * "log" logs once per name and keeps the first registration. Default: "throw" only when
+   * LYRE_NODE_ENV/PASEO_NODE_ENV/NODE_ENV is explicitly "test" or "development", otherwise "log".
+   */
+  duplicateRegistration?: "throw" | "log";
+  /** Host-owned desktop control. Tools are registered only when the switch is on and supported. */
+  computerUse?: ComputerUseService;
+  /** ADR-0361: lets an agent react to the person's latest message in its own conversation. */
+  messageReactions?: MessageReactionsService;
+  /** ADR-0158 view tools: present only when the host built the agent viewing service. */
+  agentRemoteDesktop?: Pick<
+    Parameters<typeof createAgentRemoteDesktopToolBindings>[0],
+    "service" | "resolveCaller"
+  >;
+  songAgentSetups?: {
+    service: BotsAgentSetupService;
+    /** Bot setup authority; the schedule tools use it to manage a Bot agent's own schedule. */
+    authorize(callerAgentId: string, targetAgentId?: string): Promise<boolean>;
+    /** Owner runtime state, checked before any setup claim, workspace or agent exists. */
+    assertRuntimeReady(): Promise<void>;
+    enroll(
+      callerAgentId: string,
+      target: { agentId: string; workspaceId: string },
+      dotId: string,
+    ): Promise<void>;
+    /** Hidden per-bot background workspace; the bot never inherits a user project. */
+    provisionWorkspace?(dotId: string, title: string): Promise<{ workspaceId: string }>;
+    /**
+     * Reviewed Memory for the bot's workspace as bounded reference text, or "". Read once
+     * before the conversation exists; a failure or Memory Off yields "".
+     */
+    memorySnapshot?(workspaceId: string, authorize: () => Promise<boolean>): Promise<string>;
+    /** Host-owned Chords project and Space assignments for existing bots. */
+    assignments?: BotAssignmentStore;
+    /** Real removal only: delete the removed Bot's schedules before dropping its row. */
+    removeBotSchedules?: BotsAgentToolsPort["removeBotSchedules"];
+    spaceCreators?: BotsAgentToolsPort["spaceCreators"];
+    syncPages?: BotsAgentToolsPort["syncPages"];
+    /** Owner's library of imported Bot pet sprite sheets; `add_pet` writes to it. */
+    pets?: BotsPetsService;
+    /** Chords bot safe exit and handoff; registered with the bot tools so exclusions apply. */
+    /** Project Coordinators: Bot-caller identity, the roster tool and the schedule scope. */
+    coordinator?: BotsAgentToolsPort["coordinator"];
+    escalation?: BotsAgentToolsPort["escalation"];
+    callRequest?: BotsAgentToolsPort["callRequest"];
+    handoff?: BotsAgentToolsPort["handoff"];
+    liveBrowser?: BotsAgentToolsPort["liveBrowser"];
+    recall?: BotsAgentToolsPort["recall"];
+    /** ADR-0349: the Bot's one read-only app source, read by `read_app_memory`. */
+    memorySource?: BotsAgentToolsPort["memorySource"];
+    /** ADR-0108 owner-agent Chords control; widening changes wait for an owner decision. */
+    control?: BotsAgentToolsPort["control"];
+    /** COMPAT(songChordsMemory): Chords bot Memory tools; absent when the mount is off. */
+    memory?: BotsAgentToolsPort["memory"];
+  };
+  chatUnloading?: UnloadAgentToolPort;
+  /** Set only by the authenticated top-level MCP request composition, never a native manifest. */
+  unloadOwnerEndpoint?: boolean;
+  manager?: ManagerToolPorts;
+  agentEngineering?: AgentEngineeringToolService;
+  multitaskTaskQueue?: TaskQueueService;
+  /** Private sign-in prompt for browser tasks; needs the same browser tools. */
+  siteLogins?: Pick<SiteLogins, "request" | "requestCode"> | null;
+  agentPublish?: AgentPublishToolPort;
+  /** Proposal-only skill tools (ADR-0198); the owner reviews every proposal. */
+  skillAuthoring?: SkillAuthoringToolPort;
+  nativeBuildStatus?: NativeBuildStatusToolPort;
+  agentExtensions?: AgentExtensionToolPort;
+  /**
+   * The `amble-routing` entry the snapshot appends; it is not registered with the manager. It
+   * follows the websocket rule: null for a caller owned by an app-only principal.
+   */
+  ambleRoutingProvider?: (callerAgentId?: string) => ProviderSnapshotEntry | null;
+  /** Daemon-scoped peer coordination runtime; absent for read-only or early catalogs. */
+  getPeerRuntime?: () => PeerRuntime | undefined;
+  /** Describes the agent-scoped catalog (native manifests) without binding a caller. */
+  schemaScope?: "agent";
+  connectedCliAgents?: Pick<
+    import("../../../features/providers/connected-cli-agents/index.js").ConnectedCliAgentService,
+    "list"
+  >;
+  crossHostAgentBridge?: Pick<CrossHostAgentBridge, "requestAgent">;
+  codeIntelligence?: {
+    service: CodeIntelligenceService;
+    resolveAccess(callerAgentId: string | undefined): Promise<CodeIntelligenceAccess | null>;
+  };
+  semanticSearch?: SemanticSearchToolPort;
+  chatShare?: ChatShareService;
+  songPages?: BotsPageToolPort;
+  songKnowledge?: BotsKnowledgeToolPort;
+  songResearch?: BotsResearchToolPort;
+  songConnections?: BotsConnectionToolPort;
+  songResponsibilities?: BotsResponsibilityToolPort;
+  assertSongResponsibilityToolDispatch?(
+    agentId: string,
+    name: string,
+    input: unknown,
+  ): Promise<void>;
+  songLearning?: BotsLearningToolPort;
+  songComputer?: BotsComputerToolPort;
+  songRuntime?: Pick<BotsRuntimeService, "assertAgentAllowed" | "beginAgentOperation">;
+  /** Private channel profile fence, independent of native model permission decisions. */
+  assertSongSlackToolDispatch?: (agentId: string, name: string, input: unknown) => Promise<void>;
+  agentMessages?: () => AgentMessageDelivery;
+  changeRequestWatches?: ChangeRequestWatches;
+  finishSubscriptions?: () => FinishSubscriptions;
+  serverId?: string;
+  hosts?: () => ToolHosts;
+  agentManager: AgentManager;
+  agentStorage: AgentStorage;
+  terminalManager?: TerminalManager | null;
+  getDaemonTcpPort?: () => number | null;
+  scheduleService?: ScheduleService | null;
+  providerSnapshotManager: ProviderSnapshotManager;
+  daemonConfigStore?: Pick<DaemonConfigStore, "get">;
+  github?: ForgeService;
+  workspaceGitService?: Pick<
+    WorkspaceGitService,
+    "getSnapshot" | "listWorktrees" | "resolveRepoRoot" | "invalidateWorktrees"
+  >;
+  findWorkspaceIdForCwd?: ArchiveDependencies["findWorkspaceIdForCwd"];
+  worktreeManagers?: ArchiveDependencies["worktreeManagers"];
+  workspaceArchiveOperations?: ArchiveDependencies["workspaceArchiveOperations"];
+  assertWorkspaceAutomationAllowed?: ArchiveDependencies["assertWorkspaceAutomationAllowed"];
+  isCheckoutUntrusted?: ArchiveDependencies["isCheckoutUntrusted"];
+  listActiveWorkspaces?: ArchiveDependencies["listActiveWorkspaces"];
+  archiveWorkspaceRecord?: ArchiveDependencies["archiveWorkspaceRecord"];
+  emitWorkspaceUpdatesForWorkspaceIds?: ArchiveDependencies["emitWorkspaceUpdatesForWorkspaceIds"];
+  workspaceRegistry?: Pick<WorkspaceRegistry, "get" | "listActive" | "upsert" | "update">;
+  projectRegistry?: Pick<ProjectRegistry, "get" | "list">;
+  createDirectoryWorkspace?: (
+    cwd: string,
+    title?: string | null,
+    projectId?: string,
+    context?: {
+      background?: boolean;
+      callerWorkspaceId?: string;
+      metadata?: Record<string, JsonValue>;
+    },
+  ) => Promise<PersistedWorkspaceRecord>;
+  workspaceScripts?: Pick<WorkspaceScriptsService, "list" | "launch" | "stop">;
+  markWorkspaceArchiving?: ArchiveDependencies["markWorkspaceArchiving"];
+  clearWorkspaceArchiving?: ArchiveDependencies["clearWorkspaceArchiving"];
+  lifecycle?: ArchiveDependencies["lifecycle"];
+  createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
+  // Mints a fresh directory workspace for a cwd and returns its id.
+  ensureWorkspaceForCreate?: (
+    cwd: string,
+    firstAgentContext?: FirstAgentContext,
+    context?: { background?: boolean; callerWorkspaceId?: string },
+  ) => Promise<string>;
+  browserToolsEnabled?: boolean;
+  browserToolsBroker?: BrowserToolsBroker | null;
+  paseoToolPolicy?: ProviderPaseoToolsPolicy;
+  paseoHome?: string;
+  worktreesRoot?: string;
+  /**
+   * ID of the agent that is using this tool catalog.
+   * Used for cwd/mode inheritance when agents spawn child agents.
+   */
+  callerAgentId?: string;
+  /**
+   * Optional resolver for session-bound speak handlers.
+   * Used by hidden voice agents to narrate through daemon-managed TTS.
+   */
+  resolveSpeakHandler?: (callerAgentId: string) => VoiceSpeakHandler | null;
+  resolveCallerContext?: (callerAgentId: string) => VoiceCallerContext | null;
+  enableVoiceTools?: boolean;
+  voiceOnly?: boolean;
+  /** Reads shared Slack, Teams and tracker links when the host has credentials. */
+  integrationContext?: IntegrationContextService | null;
+  serviceConnections?: ServiceConnectionToolPort;
+  /** Optional host artifacts service; without it `publish_artifact` is not offered. */
+  artifacts?: ArtifactsToolPort;
+  logger: Logger;
+}
+
+interface ProviderSummary {
+  id: AgentProvider;
+  label: string;
+  description: string;
+  enabled: boolean;
+  modes: AgentMode[];
+  status: string;
+  error?: string;
+}
+
+const WorkspaceAutomationSummarySchema = z.object({
+  parentWorkspaceId: z.string().optional(),
+  workspaceId: z.string(),
+  projectId: z.string(),
+  cwd: z.string(),
+  isolation: z.enum(["local", "worktree"]),
+  kind: z.enum(["directory", "local_checkout", "worktree"]),
+  title: z.string().nullable(),
+  background: z.boolean().optional(),
+  metadata: z.record(z.string(), z.unknown()),
+});
+
+function toWorkspaceAutomationSummary(workspace: PersistedWorkspaceRecord) {
+  return {
+    workspaceId: workspace.workspaceId,
+    projectId: workspace.projectId,
+    cwd: workspace.cwd,
+    isolation: workspace.kind === "worktree" ? ("worktree" as const) : ("local" as const),
+    kind: workspace.kind,
+    title: workspace.title,
+    background: workspace.background,
+    parentWorkspaceId: workspace.parentWorkspaceId,
+    metadata: workspace.metadata ?? {},
+  };
+}
+
+function validateWorkspaceMetadataPatch(
+  metadata: Record<string, unknown>,
+): Record<string, JsonValue> {
+  try {
+    const serialized = JSON.stringify(metadata, (_key, value) => {
+      if (typeof value === "number" && !Number.isFinite(value)) {
+        throw new PaseoToolInputError("Invalid metadata value: numbers must be finite");
+      }
+      if (
+        value === undefined ||
+        typeof value === "function" ||
+        typeof value === "symbol" ||
+        typeof value === "bigint"
+      ) {
+        throw new PaseoToolInputError("Invalid metadata value: values must be JSON-serializable");
+      }
+      return value;
+    });
+    return JSON.parse(serialized) as Record<string, JsonValue>;
+  } catch (error) {
+    if (error instanceof PaseoToolInputError) throw error;
+    throw new PaseoToolInputError(
+      `Invalid metadata value: ${error instanceof Error ? error.message : String(error)}`,
+    );
+  }
+}
+
+type WorkspaceWorktreeMode = "branch-off" | "checkout-branch" | "checkout-pr";
+
+interface WorkspaceWorktreeOptions {
+  mode?: WorkspaceWorktreeMode;
+  worktreeSlug?: string;
+  branchName?: string;
+  baseBranch?: string;
+  branch?: string;
+  prNumber?: number;
+  forge?: string;
+}
+
+type WorkspaceWorktreeTarget = Pick<
+  CreatePaseoWorktreeCommandInput,
+  "action" | "branchName" | "refName" | "checkoutSource"
+>;
+
+function assertOptionsAbsent(
+  options: Array<[name: string, value: unknown]>,
+  message: string,
+): void {
+  if (options.some(([, value]) => value !== undefined)) {
+    throw new PaseoToolInputError(message);
+  }
+}
+
+async function isExistingDirectory(path: string): Promise<boolean> {
+  try {
+    return (await stat(path)).isDirectory();
+  } catch (error) {
+    if (isMissingPathError(error)) return false;
+    throw error;
+  }
+}
+
+function isMissingPathError(error: unknown): boolean {
+  if (typeof error !== "object" || error === null || !("code" in error)) return false;
+  return error.code === "ENOENT" || error.code === "ENOTDIR";
+}
+
+function resolveWorkspaceWorktreeTarget(input: WorkspaceWorktreeOptions): WorkspaceWorktreeTarget {
+  switch (input.mode ?? "branch-off") {
+    case "branch-off":
+      assertOptionsAbsent(
+        [
+          ["branch", input.branch],
+          ["prNumber", input.prNumber],
+          ["forge", input.forge],
+        ],
+        "branch, prNumber, and forge require a checkout mode",
+      );
+      return {
+        action: "branch-off",
+        ...(input.branchName ? { branchName: input.branchName } : {}),
+        ...(input.baseBranch ? { refName: input.baseBranch } : {}),
+      };
+    case "checkout-branch":
+      if (!input.branch) {
+        throw new PaseoToolInputError("branch is required for checkout-branch mode");
+      }
+      assertOptionsAbsent(
+        [
+          ["branchName", input.branchName],
+          ["baseBranch", input.baseBranch],
+          ["prNumber", input.prNumber],
+          ["forge", input.forge],
+        ],
+        "branchName, baseBranch, prNumber, and forge are not valid for checkout-branch mode",
+      );
+      return { action: "checkout", refName: input.branch };
+    case "checkout-pr":
+      if (input.prNumber === undefined) {
+        throw new PaseoToolInputError("prNumber is required for checkout-pr mode");
+      }
+      assertOptionsAbsent(
+        [
+          ["branchName", input.branchName],
+          ["baseBranch", input.baseBranch],
+          ["branch", input.branch],
+        ],
+        "branchName, baseBranch, and branch are not valid for checkout-pr mode",
+      );
+      return {
+        action: "checkout",
+        checkoutSource: {
+          kind: "change_request",
+          ...(input.forge ? { forge: input.forge } : {}),
+          number: input.prNumber,
+        },
+      };
+  }
+}
+
+function toProviderSummary(entry: {
+  provider: AgentProvider;
+  label?: string;
+  description?: string;
+  enabled: boolean;
+  modes?: AgentMode[];
+  status: string;
+  error?: string;
+}): ProviderSummary {
+  return {
+    id: entry.provider,
+    label: entry.label ?? entry.provider,
+    description: entry.description ?? "",
+    enabled: entry.enabled,
+    modes: entry.modes ?? [],
+    status: entry.status === "ready" ? "available" : entry.status,
+    ...(entry.error ? { error: entry.error } : {}),
+  };
+}
+
+function resolveScheduleProviderAndModel(params: {
+  provider?: string;
+  defaultProvider: AgentProvider;
+}): { provider: AgentProvider; model?: string } {
+  const providerInput = params.provider?.trim() || params.defaultProvider;
+  const slashIndex = providerInput.indexOf("/");
+  if (slashIndex === -1) {
+    return { provider: providerInput };
+  }
+
+  const provider = providerInput.slice(0, slashIndex).trim();
+  const model = providerInput.slice(slashIndex + 1).trim();
+  if (!provider || !model) {
+    throw new PaseoToolInputError("provider must be <provider> or <provider>/<model>");
+  }
+
+  return {
+    provider: provider,
+    model,
+  };
+}
+
+function resolveScheduleUpdateProviderAndModel(params: {
+  provider?: string;
+  model?: string | null;
+}): { provider?: string; model?: string | null } {
+  const providerInput = params.provider?.trim();
+  const modelInput = typeof params.model === "string" ? params.model.trim() : params.model;
+
+  if (params.model !== undefined && modelInput === "") {
+    throw new PaseoToolInputError("model cannot be empty");
+  }
+
+  if (!providerInput) {
+    return params.model !== undefined ? { model: modelInput } : {};
+  }
+
+  const slashIndex = providerInput.indexOf("/");
+  if (slashIndex === -1) {
+    return {
+      provider: providerInput,
+      ...(params.model !== undefined ? { model: modelInput } : {}),
+    };
+  }
+
+  const provider = providerInput.slice(0, slashIndex).trim();
+  const modelFromProvider = providerInput.slice(slashIndex + 1).trim();
+  if (!provider || !modelFromProvider) {
+    throw new PaseoToolInputError("provider must be <provider> or <provider>/<model>");
+  }
+  if (params.model === null) {
+    throw new PaseoToolInputError("provider specifies a model but model is null");
+  }
+  if (typeof modelInput === "string" && modelInput !== modelFromProvider) {
+    throw new PaseoToolInputError("Conflicting model values provided");
+  }
+
+  return {
+    provider,
+    model: modelInput ?? modelFromProvider,
+  };
+}
+
+interface ScheduleUpdateToolInput {
+  id: string;
+  every?: string;
+  cron?: string;
+  timezone?: string;
+  name?: string | null;
+  prompt?: string;
+  maxRuns?: number | null;
+  provider?: string;
+  model?: string | null;
+  mode?: string | null;
+  cwd?: string;
+  archiveOnFinish?: boolean;
+  expiresIn?: string;
+  clearExpires?: boolean;
+}
+
+function normalizeScheduleCadenceArg(value: string | undefined): string | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  if (!trimmed) {
+    return undefined;
+  }
+
+  return trimmed;
+}
+
+function normalizeScheduleTimeZoneArg(value: string | undefined): string | undefined {
+  return normalizeScheduleCadenceArg(value);
+}
+
+function addScheduleCadenceIssue(
+  input: { cron?: string; timezone?: string },
+  context: z.RefinementCtx,
+): void {
+  const expression = input.cron?.trim();
+  if (!expression) {
+    return;
+  }
+  const cadence: ScheduleCadence = {
+    type: "cron",
+    expression,
+    ...(input.timezone !== undefined ? { timezone: input.timezone.trim() } : {}),
+  };
+  try {
+    validateScheduleCadence(cadence);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    context.addIssue({
+      code: "custom",
+      path: [message.startsWith("Invalid cron time zone:") ? "timezone" : "cron"],
+      message,
+    });
+    return;
+  }
+  try {
+    computeNextRunAt(cadence, new Date());
+  } catch (error) {
+    context.addIssue({
+      code: "custom",
+      path: ["cron"],
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+function parseToolArguments<T>(schema: z.ZodType<T>, input: unknown): T {
+  const result = schema.safeParse(input);
+  if (!result.success) {
+    throw new PaseoToolInputError(result.error.message, result.error.issues);
+  }
+  return result.data;
+}
+
+function addScheduleDurationIssue(value: string, context: z.RefinementCtx): void {
+  try {
+    parseDurationString(value);
+  } catch (error) {
+    context.addIssue({
+      code: "custom",
+      message: error instanceof Error ? error.message : String(error),
+    });
+  }
+}
+
+const scheduleDurationInputSchema = z.string().superRefine(addScheduleDurationIssue);
+
+function resolveScheduleUpdateCadence(input: ScheduleUpdateToolInput): ScheduleCadence | undefined {
+  const every = normalizeScheduleCadenceArg(input.every);
+  const cron = normalizeScheduleCadenceArg(input.cron);
+  const timeZone = normalizeScheduleTimeZoneArg(input.timezone);
+
+  if (every !== undefined && cron !== undefined) {
+    throw new PaseoToolInputError("Specify at most one of every or cron");
+  }
+  if (timeZone !== undefined && cron === undefined) {
+    throw new PaseoToolInputError("timezone can only be used with cron");
+  }
+  if (every !== undefined) {
+    // COMPAT(scheduleEveryInput): accept the old hidden field and canonicalize it before write.
+    // Added in v0.2.0; remove after 2027-01-17.
+    const everyMs = parseDurationString(parseToolArguments(scheduleDurationInputSchema, every));
+    const expression = everyMsToFiveFieldCron(everyMs);
+    if (expression) {
+      return { type: "cron", expression };
+    }
+    throw new PaseoToolInputError(`${every} cannot be represented faithfully by five-field cron`);
+  }
+  if (cron !== undefined) {
+    return {
+      type: "cron",
+      expression: cron,
+      ...(timeZone !== undefined ? { timezone: timeZone } : {}),
+    };
+  }
+  return undefined;
+}
+
+function resolveScheduleUpdateExpiresAt(input: ScheduleUpdateToolInput): string | null | undefined {
+  if (input.expiresIn !== undefined && input.clearExpires) {
+    throw new PaseoToolInputError("Specify at most one of expiresIn or clearExpires");
+  }
+  if (input.expiresIn !== undefined) {
+    return new Date(Date.now() + parseDurationString(input.expiresIn)).toISOString();
+  }
+  if (input.clearExpires) {
+    return null;
+  }
+  return undefined;
+}
+
+function buildScheduleUpdateInput(input: ScheduleUpdateToolInput): UpdateScheduleInput {
+  const cadence = resolveScheduleUpdateCadence(input);
+  const expiresAt = resolveScheduleUpdateExpiresAt(input);
+  const providerModelPatch = resolveScheduleUpdateProviderAndModel({
+    provider: input.provider,
+    model: input.model,
+  });
+  const newAgentConfig = {
+    ...(providerModelPatch.provider !== undefined ? { provider: providerModelPatch.provider } : {}),
+    ...(providerModelPatch.model !== undefined ? { model: providerModelPatch.model } : {}),
+    ...(input.mode !== undefined ? { modeId: input.mode } : {}),
+    ...(input.cwd !== undefined ? { cwd: input.cwd } : {}),
+    ...(input.archiveOnFinish !== undefined ? { archiveOnFinish: input.archiveOnFinish } : {}),
+  };
+
+  return {
+    id: input.id,
+    ...(input.name !== undefined ? { name: input.name } : {}),
+    ...(input.prompt !== undefined ? { prompt: input.prompt } : {}),
+    ...(cadence !== undefined ? { cadence } : {}),
+    ...(input.maxRuns !== undefined ? { maxRuns: input.maxRuns } : {}),
+    ...(expiresAt !== undefined ? { expiresAt } : {}),
+    ...(Object.keys(newAgentConfig).length > 0 ? { newAgentConfig } : {}),
+  };
+}
+
+function resolveChildAgentCwd(params: {
+  parentCwd: string;
+  requestedCwd?: string;
+  lockedCwd?: string;
+  allowCustomCwd: boolean;
+}): string {
+  const lockedCwd = params.lockedCwd?.trim();
+  if (lockedCwd) {
+    return expandUserPath(lockedCwd);
+  }
+
+  const requestedCwd = params.requestedCwd?.trim();
+  if (!requestedCwd || !params.allowCustomCwd) {
+    return params.parentCwd;
+  }
+
+  return resolvePathFromBase(params.parentCwd, requestedCwd);
+}
+
+const TerminalSummarySchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  cwd: z.string(),
+});
+
+interface TerminalKeyTokenInput {
+  key: string;
+  literal: boolean;
+  preamble: string;
+}
+
+function resolveTerminalKeyToken({ key, literal, preamble }: TerminalKeyTokenInput): string {
+  if (literal) {
+    return key;
+  }
+
+  const match = /^((?:[CMS]-)*)(.+)$/.exec(key);
+  if (!match) {
+    return key;
+  }
+  const [, modifiers, token] = match;
+  const aliases: Record<string, string> = {
+    Up: "ArrowUp",
+    Down: "ArrowDown",
+    Left: "ArrowLeft",
+    Right: "ArrowRight",
+    BSpace: "Backspace",
+    Space: " ",
+  };
+  const inputMode = new TerminalInputModeTracker();
+  inputMode.feed(preamble);
+  const encodedKey = Object.hasOwn(aliases, token) ? aliases[token] : token;
+  return (
+    encodeTerminalKeyInput(
+      {
+        key: encodedKey,
+        ctrl: modifiers.includes("C-"),
+        alt: modifiers.includes("M-"),
+        shift: modifiers.includes("S-"),
+      },
+      { inputMode: inputMode.getState() },
+    ) || key
+  );
+}
+
+export function shouldThrowOnDuplicateRegistration(env: NodeJS.ProcessEnv): boolean {
+  const mode = resolvePaseoNodeEnv(env) ?? env.NODE_ENV;
+  return mode === "test" || mode === "development";
+}
+
+/** COMPAT(botToolNames): former Song/Chords tool names still resolve; see legacy-bot-tool-names.ts. */
+export function createPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
+  return withLegacyBotToolNames(createCurrentPaseoToolCatalog(options));
+}
+
+function createCurrentPaseoToolCatalog(options: PaseoToolHostDependencies): PaseoToolCatalog {
+  if (options.callerAgentId && options.agentManager.isManagerCoordinator?.(options.callerAgentId))
+    return createManagerToolCatalog(options.manager, options.callerAgentId);
+  const catalog = createToolCatalog(
+    options,
+    options.callerAgentId || options.schemaScope === "agent" ? "agent" : "top-level",
+  );
+  // Process-wide native manifests describe both roles. Execution still resolves
+  // the current session's restricted catalog; these unbound handlers grant nothing.
+  if (options.schemaScope === "agent" && !options.callerAgentId) {
+    const manager = createManagerToolCatalog(undefined, undefined);
+    const tools = new Map([...catalog.tools, ...manager.tools]);
+    return {
+      tools,
+      getTool: (name) => tools.get(name),
+      executeTool: (name, input, context) =>
+        manager.getTool(name)
+          ? manager.executeTool(name, input, context)
+          : catalog.executeTool(name, input, context),
+    };
+  }
+  return catalog;
+}
+
+export function createPaseoAgentToolManifest(
+  options: PaseoToolHostDependencies,
+): Pick<PaseoToolCatalog, "tools"> {
+  // Plugins register before a caller exists, but every execution uses an agent-bound catalog.
+  return { tools: createPaseoToolCatalog({ ...options, schemaScope: "agent" }).tools };
+}
+
+function createToolCatalog(
+  options: PaseoToolHostDependencies,
+  scope: "agent" | "top-level",
+): PaseoToolCatalog {
+  const {
+    agentManager,
+    agentStorage,
+    terminalManager,
+    workspaceScripts,
+    scheduleService,
+    providerSnapshotManager,
+    daemonConfigStore,
+    callerAgentId,
+    resolveSpeakHandler,
+    resolveCallerContext,
+    logger,
+  } = options;
+  const childLogger = logger.child({ module: "agent", component: "paseo-tool-catalog" });
+  const callerContext = callerAgentId ? (resolveCallerContext?.(callerAgentId) ?? null) : null;
+  // An agent caller is held to its own permission tier; top-level callers act as the owner.
+  const modeActor = actorForToolCaller(callerAgentId);
+
+  const parseToolInput = async (tool: PaseoToolDefinition, input: unknown): Promise<unknown> => {
+    const inputSchema = tool.inputSchema;
+    if (!inputSchema) {
+      return input;
+    }
+    const schema =
+      typeof inputSchema === "object" &&
+      inputSchema !== null &&
+      typeof (inputSchema as { safeParseAsync?: unknown }).safeParseAsync === "function"
+        ? (inputSchema as z.ZodType)
+        : z.object(inputSchema as z.ZodRawShape).passthrough();
+    const result = await schema.safeParseAsync(input);
+    if (!result.success) {
+      throw new PaseoToolInputError(result.error.message, result.error.issues);
+    }
+    return result.data;
+  };
+
+  function agentMessages(): AgentMessageDelivery {
+    if (!options.agentMessages) throw new Error("Agent message delivery is not configured");
+    return options.agentMessages();
+  }
+  function finishSubscriptions(): FinishSubscriptions {
+    if (!options.finishSubscriptions) throw new Error("Finish subscriptions are not configured");
+    return options.finishSubscriptions();
+  }
+  async function prepareRemoteNotification(
+    name: string,
+    destination: string | undefined,
+    input: Record<string, unknown>,
+  ): Promise<FinishRegistration | undefined> {
+    if (
+      name !== "send_agent_prompt" ||
+      destination === options.serverId ||
+      !callerAgentId ||
+      input.notifyOnFinish === false
+    )
+      return undefined;
+    return finishSubscriptions().register(
+      { childAgentId: input.agentId as string, callerAgentId, serverId: destination },
+      true,
+    );
+  }
+  async function registerRemoteCreation(
+    name: string,
+    destination: string | undefined,
+    input: Record<string, unknown>,
+    response: PaseoToolResult,
+  ): Promise<void> {
+    if (
+      name !== "create_agent" ||
+      destination === options.serverId ||
+      !callerAgentId ||
+      input.notifyOnFinish === false ||
+      response.isError
+    )
+      return;
+    const childAgentId = (response.structuredContent as { agentId: string }).agentId;
+    await finishSubscriptions().register({
+      childAgentId,
+      callerAgentId,
+      serverId: destination,
+      requireParentOwnership: true,
+    });
+  }
+  const localHostOperations = new Map<string, HostOperation>();
+  const tools = new Map<string, PaseoToolDefinition>();
+  const builtinNames = new Set<string>();
+  const loggedDuplicates = new Set<string>();
+  const throwOnDuplicate =
+    options.duplicateRegistration !== undefined
+      ? options.duplicateRegistration === "throw"
+      : shouldThrowOnDuplicateRegistration(process.env);
+  const assertResponsibilityDispatch = async (name: string, input: unknown) => {
+    if (callerAgentId)
+      await options.assertSongResponsibilityToolDispatch?.(callerAgentId, name, input);
+  };
+  const hostTools = new Map([
+    ["create_agent", "createAgent"],
+    ["create_workspace", "createWorkspace"],
+    ["list_workspaces", "listWorkspaces"],
+    ["update_workspace", "updateWorkspace"],
+    ["send_agent_prompt", "sendPrompt"],
+    ["get_agent_status", "getStatus"],
+    ["get_agent_activity", "getActivity"],
+    ["list_agents", "listAgents"],
+  ] as const satisfies ReadonlyArray<readonly [string, keyof HostOperations]>);
+  const hostResolver = createHostResolver({
+    serverId: options.serverId ?? "self",
+    callerAgentId,
+    caller: () => resolveCallerAgent(),
+    lockedCwd: callerContext?.lockedCwd,
+    hosts: () => {
+      if (!options.hosts) throw new Error("Connected hosts are not configured");
+      return options.hosts();
+    },
+    local: {
+      createAgent: (args, context) => localHostOperations.get("create_agent")!(args, context),
+      createWorkspace: (args, context) =>
+        localHostOperations.get("create_workspace")!(args, context),
+      listWorkspaces: (args, context) => localHostOperations.get("list_workspaces")!(args, context),
+      updateWorkspace: (args, context) =>
+        localHostOperations.get("update_workspace")!(args, context),
+      sendPrompt: (args, context) => localHostOperations.get("send_agent_prompt")!(args, context),
+      getStatus: (args, context) => localHostOperations.get("get_agent_status")!(args, context),
+      getActivity: (args, context) => localHostOperations.get("get_agent_activity")!(args, context),
+      listAgents: (args, context) => localHostOperations.get("list_agents")!(args, context),
+    },
+  });
+  const registerTool = (
+    name: string,
+    config: PaseoToolConfig,
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Tool handlers are schema-validated at registration boundaries.
+    handler: (input: any, context: PaseoToolExecutionContext) => Promise<PaseoToolResult>,
+  ) => {
+    // Check attempts before provider filtering; a disabled tool must not mask a namespace collision.
+    if (builtinNames.has(name)) {
+      const code = "PASEO_TOOL_DUPLICATE_REGISTRATION";
+      const message = `${code}: ${name}`;
+      if (throwOnDuplicate) throw new Error(message);
+      // The first registration stays; one bad name must not take down the whole catalog.
+      if (!loggedDuplicates.has(name)) {
+        loggedDuplicates.add(name);
+        childLogger.error({ code, name }, message);
+      }
+      return;
+    }
+    builtinNames.add(name);
+    if (!isPaseoToolEnabled(options.paseoToolPolicy, name)) {
+      return;
+    }
+    const operation = hostTools.get(name as Parameters<typeof hostTools.get>[0]);
+    if (operation) {
+      localHostOperations.set(name, handler);
+      const original = config.inputSchema;
+      const selector = {
+        serverId: z
+          .string()
+          .min(1)
+          .optional()
+          .describe("Destination server ID from list_hosts; omit for this host."),
+      };
+      config = {
+        ...config,
+        inputSchema:
+          original instanceof z.ZodObject
+            ? original.extend(selector)
+            : { ...(original as z.ZodRawShape), ...selector },
+      };
+      handler = async ({ serverId, ...input }, context) => {
+        const destination = serverId ?? options.serverId;
+        const remoteNotification = await prepareRemoteNotification(name, destination, input);
+        try {
+          const response = await hostResolver.use(serverId, (host) =>
+            host[operation](input, context),
+          );
+          if (response.isError) await remoteNotification?.reject();
+          else remoteNotification?.accept();
+          await registerRemoteCreation(name, destination, input, response);
+          return {
+            ...response,
+            structuredContent: {
+              ...(response.structuredContent as object),
+              ...(destination ? { serverId: destination } : {}),
+            },
+          };
+        } catch (error) {
+          // A lost response does not establish whether the remote daemon admitted the prompt.
+          // Reconcile the child rather than silently dropping notification intent.
+          if (error instanceof PaseoToolInputError || error instanceof HostOperationRejectedError)
+            await remoteNotification?.reject();
+          else remoteNotification?.accept();
+          if (!options.serverId) throw error;
+          const failure = {
+            serverId: destination,
+            error: error instanceof Error ? error.message : String(error),
+            ...(error instanceof Error && "code" in error ? { code: error.code } : {}),
+            ...(error instanceof Error && "outcome" in error ? { outcome: error.outcome } : {}),
+          };
+          return {
+            isError: true,
+            content: [{ type: "text", text: JSON.stringify(failure) }],
+            structuredContent: failure,
+          };
+        }
+      };
+    }
+    tools.set(name, {
+      name,
+      title: config.title,
+      description: config.description ?? name,
+      inputSchema: config.inputSchema,
+      outputSchema: config.outputSchema,
+      handler: (async (input, context) => {
+        const lease = callerAgentId
+          ? await options.songRuntime?.beginAgentOperation(callerAgentId, "tool", context.signal)
+          : undefined;
+        try {
+          await assertResponsibilityDispatch(name, input);
+          if (callerAgentId)
+            await options.assertSongSlackToolDispatch?.(callerAgentId, name, input);
+          await assertBotsManagedToolDispatch(
+            name,
+            input,
+            callerAgentId,
+            options.songConnections
+              ? (id) => options.songConnections!.service.isManaged("owner", id)
+              : undefined,
+          );
+          if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
+            throw new ManagerError("MANAGER_ACCESS_DENIED");
+          await lease?.assertCurrent();
+          await assertResponsibilityDispatch(name, input);
+          if (callerAgentId)
+            await options.assertSongSlackToolDispatch?.(callerAgentId, name, input);
+          const result = await handler(input, {
+            ...context,
+            signal: lease?.signal ?? context.signal,
+            retainOutputGuard: retainPaseoToolOutputGuard,
+          });
+          await lease?.assertCurrent();
+          if (callerAgentId)
+            await options.assertSongSlackToolDispatch?.(callerAgentId, name, input);
+          assertPaseoToolOutputCurrent(result);
+          return result;
+        } finally {
+          lease?.release();
+        }
+      }) as PaseoToolDefinition["handler"],
+    });
+  };
+  const toCatalog = (): PaseoToolCatalog => ({
+    tools,
+    getTool(name: string): PaseoToolDefinition | undefined {
+      return tools.get(name);
+    },
+    async executeTool(
+      name: string,
+      input: unknown,
+      context: PaseoToolExecutionContext = {},
+    ): Promise<PaseoToolResult> {
+      if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
+        throw new ManagerError("MANAGER_ACCESS_DENIED");
+      if (callerAgentId) await options.songRuntime?.assertAgentAllowed(callerAgentId);
+      const tool = tools.get(name);
+      if (!tool) {
+        throw new PaseoToolInputError(`Amble tool not found: ${name}`);
+      }
+      const result = await tool.handler(await parseToolInput(tool, input), context);
+      assertPaseoToolOutputCurrent(result);
+      return result;
+    },
+  });
+
+  const buildCronScheduleCadence = (input: {
+    cron: string | undefined;
+    timezone?: string;
+  }): ScheduleCadence => {
+    const expression = input.cron?.trim() ?? "";
+    if (!expression) {
+      throw new PaseoToolInputError("cron is required");
+    }
+    const timezone = normalizeScheduleTimeZoneArg(input.timezone);
+    return {
+      type: "cron",
+      expression,
+      ...(timezone !== undefined ? { timezone } : {}),
+    };
+  };
+
+  const buildScheduleExpiry = (expiresIn: string | undefined): string | undefined => {
+    return expiresIn === undefined
+      ? undefined
+      : new Date(Date.now() + parseDurationString(expiresIn)).toISOString();
+  };
+
+  const resolveCallerAgent = () => {
+    if (!callerAgentId) {
+      return null;
+    }
+    const parentAgent = agentManager.getAgent(callerAgentId);
+    if (!parentAgent) {
+      throw new PaseoToolInputError(`Parent agent ${callerAgentId} not found`);
+    }
+    return parentAgent;
+  };
+
+  const workspaceBackgroundIntent = (background: boolean | undefined) => {
+    const caller = resolveCallerAgent();
+    return {
+      background: inheritWorkspaceBackground(background, caller),
+      callerWorkspaceId: caller?.workspaceId,
+    };
+  };
+
+  const resolveCreateAgentConfig = (
+    selectedProvider: string,
+    rawSystemPrompt?: string,
+  ): Partial<AgentSessionConfig> | undefined => {
+    const inheritedConfig = resolveInheritedProviderConfig(selectedProvider);
+    const systemPrompt = rawSystemPrompt?.trim();
+    if (!inheritedConfig && !systemPrompt) {
+      return undefined;
+    }
+    return {
+      ...inheritedConfig,
+      ...(systemPrompt ? { systemPrompt } : {}),
+    };
+  };
+
+  const resolveInheritedProviderConfig = (
+    selectedProvider: string,
+  ): Pick<AgentSessionConfig, "providerOptions"> | undefined => {
+    const callerAgent = resolveCallerAgent();
+    if (callerAgent?.provider !== selectedProvider || !callerAgent.config?.providerOptions) {
+      return undefined;
+    }
+    return { providerOptions: callerAgent.config.providerOptions };
+  };
+
+  const resolveScopedCwd = (requestedCwd?: string, opts?: { required?: boolean }): string => {
+    const callerAgent = resolveCallerAgent();
+    if (callerAgent) {
+      return resolveChildAgentCwd({
+        parentCwd: callerAgent.cwd,
+        requestedCwd,
+        lockedCwd: callerContext?.lockedCwd,
+        allowCustomCwd: callerContext?.allowCustomCwd ?? true,
+      });
+    }
+
+    const trimmedCwd = requestedCwd?.trim();
+    if (!trimmedCwd) {
+      if (opts?.required) {
+        throw new PaseoToolInputError("cwd is required");
+      }
+      throw new PaseoToolInputError("cwd is required outside an agent-scoped session");
+    }
+
+    return expandUserPath(trimmedCwd);
+  };
+
+  async function resolveTerminalWorkspaceId(resolvedCwd: string): Promise<string> {
+    // An agent-spawned terminal belongs to the caller agent's workspace. Only if
+    // the caller has no workspace do we mint one for the cwd.
+    const callerAgent = callerAgentId ? agentManager.getAgent(callerAgentId) : null;
+    if (callerAgent?.workspaceId) {
+      return callerAgent.workspaceId;
+    }
+
+    if (!options.ensureWorkspaceForCreate) {
+      if (callerAgentId) {
+        throw new Error(
+          `Caller agent ${callerAgentId} has no workspace and workspace minting is not configured`,
+        );
+      }
+      throw new PaseoToolInputError("workspaceId is required outside an agent-scoped session");
+    }
+
+    return options.ensureWorkspaceForCreate(resolvedCwd);
+  }
+
+  function resolveWorkspaceIdForRename(requestedWorkspaceId?: string): string {
+    const explicitWorkspaceId = requestedWorkspaceId?.trim();
+    if (explicitWorkspaceId) {
+      return explicitWorkspaceId;
+    }
+
+    if (callerAgentId) {
+      const callerAgent = resolveCallerAgent();
+      if (!callerAgent?.workspaceId) {
+        throw new PaseoToolInputError(`Caller agent ${callerAgentId} has no current workspace`);
+      }
+      return callerAgent.workspaceId;
+    }
+    throw new PaseoToolInputError("workspaceId is required outside an agent-scoped session");
+  }
+
+  const buildCallerAgentScheduleConfigExtras = (
+    callerAgent: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+    resolvedProvider: string,
+  ): Record<string, unknown> => {
+    return {
+      ...(callerAgent.config.thinkingOptionId
+        ? { thinkingOptionId: callerAgent.config.thinkingOptionId }
+        : {}),
+      ...(callerAgent.provider === resolvedProvider && callerAgent.config.providerOptions
+        ? { providerOptions: callerAgent.config.providerOptions }
+        : {}),
+      ...(callerAgent.config.systemPrompt ? { systemPrompt: callerAgent.config.systemPrompt } : {}),
+      ...(callerAgent.config.mcpServers ? { mcpServers: callerAgent.config.mcpServers } : {}),
+    };
+  };
+
+  const buildCallerAgentScheduleConfig = (
+    callerAgent: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+    params?: { provider?: string; cwd?: string },
+  ) => {
+    const hasProviderOverride = params?.provider !== undefined;
+    const resolvedProviderModel = hasProviderOverride
+      ? resolveScheduleProviderAndModel({
+          provider: params?.provider,
+          defaultProvider: callerAgent.provider,
+        })
+      : null;
+    const resolvedProvider = resolvedProviderModel?.provider ?? callerAgent.provider;
+    let resolvedModel: string | undefined;
+    if (resolvedProviderModel?.model) {
+      resolvedModel = resolvedProviderModel.model;
+    } else if (!hasProviderOverride && callerAgent.config.model) {
+      resolvedModel = callerAgent.config.model;
+    }
+    return {
+      provider: resolvedProvider,
+      cwd: params?.cwd?.trim() ? expandUserPath(params.cwd) : callerAgent.cwd,
+      ...(callerAgent.currentModeId && callerAgent.provider === resolvedProvider
+        ? {
+            modeId: callerAgent.currentModeId,
+          }
+        : {}),
+      ...(resolvedModel ? { model: resolvedModel } : {}),
+      ...buildCallerAgentScheduleConfigExtras(callerAgent, resolvedProvider),
+    };
+  };
+
+  const resolveNewAgentScheduleTarget = (params?: {
+    provider?: string;
+    cwd?: string;
+    isolation?: "local" | "worktree";
+    archiveOnFinish?: boolean;
+  }) => {
+    const archiveOnFinish =
+      params?.archiveOnFinish === undefined ? {} : { archiveOnFinish: params.archiveOnFinish };
+    const callerAgent = resolveCallerAgent();
+    if (callerAgent) {
+      return {
+        type: "new-agent" as const,
+        config: {
+          ...buildCallerAgentScheduleConfig(callerAgent, params),
+          ...(params?.isolation ? { isolation: params.isolation } : {}),
+          ...archiveOnFinish,
+        },
+      };
+    }
+
+    if (!params?.provider?.trim()) {
+      throw new PaseoToolInputError("provider is required when target is new-agent");
+    }
+
+    const resolvedProviderModel = resolveScheduleProviderAndModel({
+      provider: params?.provider,
+      defaultProvider: params.provider,
+    });
+    return {
+      type: "new-agent" as const,
+      config: {
+        provider: resolvedProviderModel.provider,
+        cwd: params?.cwd?.trim() ? expandUserPath(params.cwd) : process.cwd(),
+        ...(resolvedProviderModel.model ? { model: resolvedProviderModel.model } : {}),
+        ...(params?.isolation ? { isolation: params.isolation } : {}),
+        ...archiveOnFinish,
+      },
+    };
+  };
+
+  async function requireScheduleTarget(id: string, type: "agent" | "new-agent") {
+    if (!scheduleService) {
+      throw new Error("Schedule service is not configured");
+    }
+    let schedule: Awaited<ReturnType<ScheduleService["inspect"]>>;
+    try {
+      schedule = await scheduleService.inspect(id);
+    } catch (error) {
+      if (error instanceof ScheduleNotFoundError) {
+        throw new PaseoToolInputError(error.message);
+      }
+      throw error;
+    }
+    if (schedule.target.type !== type) {
+      throw new PaseoToolInputError(
+        type === "agent" ? `Heartbeat not found: ${id}` : `Schedule not found: ${id}`,
+      );
+    }
+    return schedule;
+  }
+
+  /**
+   * COMPAT(song-agent-schedule-tooling): create_bot stores its same-agent schedule as an
+   * agent-target (heartbeat-shaped) record. The generic schedule tools historically saw only
+   * new-agent targets, so those schedules were unmanageable. Accept them here only for a Bot
+   * agent the caller is fully authorized for; every other agent-target heartbeat stays hidden.
+   */
+  async function isManageableBotsAgentSchedule(
+    schedule: Awaited<ReturnType<ScheduleService["inspect"]>>,
+  ): Promise<boolean> {
+    if (schedule.target.type !== "agent") return false;
+    const port = options.songAgentSetups;
+    if (!callerAgentId || !port) return false;
+    // Responsibility wakes keep their dedicated control owner; never expose them here.
+    if (schedule.id.startsWith("song-responsibility-")) return false;
+    const targetAgentId = schedule.target.agentId;
+    const target = agentManager.getAgent(targetAgentId) ?? (await agentStorage.get(targetAgentId));
+    if (!readSongAgentDescriptor(target?.labels)) return false;
+    // A project Coordinator manages only its own project's bots.
+    const coordinatorScope = await port.coordinator?.scope(callerAgentId);
+    if (coordinatorScope && !coordinatorScope.has(targetAgentId)) return false;
+    // Bots are not scoped to a workspace: list_bots returns every Bot the caller may access, and
+    // each Bot runs in its own hidden Bots workspace, so a caller's workspace can never match.
+    // The label is discovery metadata; the full-owner authorize() below is the grant, and it is
+    // the same gate that already allows update_agent and send_agent_prompt on that Bot.
+    return port.authorize(callerAgentId, targetAgentId);
+  }
+
+  /** A project Coordinator never manages standalone schedules; its reach is its own bots. */
+  async function isCoordinatorCaller(): Promise<boolean> {
+    const port = options.songAgentSetups;
+    return Boolean(
+      callerAgentId && port?.coordinator && (await port.coordinator.scope(callerAgentId)),
+    );
+  }
+
+  /** A project Coordinator reads only its own project's bots; an outside agent looks absent. */
+  async function coordinatorMayRead(agentId: string): Promise<boolean> {
+    const coordinator = options.songAgentSetups?.coordinator;
+    return !callerAgentId || !coordinator || coordinator.mayRead(callerAgentId, agentId);
+  }
+
+  async function requireManagedSchedule(id: string) {
+    if (!scheduleService) {
+      throw new Error("Schedule service is not configured");
+    }
+    let schedule: Awaited<ReturnType<ScheduleService["inspect"]>>;
+    try {
+      schedule = await scheduleService.inspect(id);
+    } catch (error) {
+      if (error instanceof ScheduleNotFoundError) {
+        throw new PaseoToolInputError(error.message);
+      }
+      throw error;
+    }
+    if (
+      (schedule.target.type === "new-agent" && !(await isCoordinatorCaller())) ||
+      (await isManageableBotsAgentSchedule(schedule))
+    ) {
+      return schedule;
+    }
+    throw new PaseoToolInputError(`Schedule not found: ${id}`);
+  }
+
+  async function runScheduleAction<T>(action: () => Promise<T>): Promise<T> {
+    try {
+      return await action();
+    } catch (error) {
+      if (error instanceof ScheduleStateConflictError) {
+        throw new PaseoToolInputError(error.message);
+      }
+      throw error;
+    }
+  }
+
+  async function requireCallerHeartbeat(id: string) {
+    if (!callerAgentId) {
+      throw new PaseoToolInputError("Heartbeat operations require an agent-scoped session");
+    }
+    const schedule = await requireScheduleTarget(id, "agent");
+    if (schedule.target.type !== "agent" || schedule.target.agentId !== callerAgentId) {
+      throw new PaseoToolInputError(`Heartbeat ${id} does not belong to caller ${callerAgentId}`);
+    }
+    return schedule;
+  }
+  const ProviderModelInputSchema = AgentProviderEnum.trim()
+    .refine((value) => value.includes("/"), {
+      message: "provider must be provider/model, for example codex/gpt-5.4",
+    })
+    .refine(
+      (value) => {
+        if (!value.includes("/")) {
+          return true;
+        }
+        try {
+          resolveRequiredProviderModel(value);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { message: "provider must be provider/model, for example codex/gpt-5.4" },
+    );
+  const ProviderOrProviderModelInputSchema = AgentProviderEnum.trim()
+    .min(1, "provider is required")
+    .refine(
+      (value) => {
+        if (!value.includes("/")) {
+          return true;
+        }
+        try {
+          resolveRequiredProviderModel(value);
+          return true;
+        } catch {
+          return false;
+        }
+      },
+      { message: "provider must be provider or provider/model, for example codex/gpt-5.4" },
+    );
+  const CreateAgentSettingsInputSchema = z
+    .object({
+      modeId: z.string().optional().describe("Session mode to configure before the first run."),
+      thinkingOptionId: z.string().optional().describe("Thinking option ID."),
+      features: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe("Provider-specific feature values, for example { fast_mode: true } for Codex."),
+      systemPrompt: z
+        .string()
+        .optional()
+        .describe("Optional system prompt applied to the new agent."),
+    })
+    .strict();
+  const UpdateAgentSettingsInputSchema = z
+    .object({
+      modeId: z.string().optional().describe("Session mode ID."),
+      model: z.string().nullable().optional().describe("Model ID. Pass null to clear."),
+      thinkingOptionId: z
+        .string()
+        .nullable()
+        .optional()
+        .describe("Thinking option ID. Pass null to clear."),
+      features: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe("Provider-specific feature values, for example { fast_mode: true } for Codex."),
+    })
+    .strict();
+  const InspectProviderSettingsInputSchema = z
+    .object({
+      modeId: z.string().optional().describe("Draft session mode ID."),
+      model: z.string().optional().describe("Draft model ID."),
+      thinkingOptionId: z.string().optional().describe("Draft thinking option ID."),
+      features: z
+        .record(z.string(), z.unknown())
+        .optional()
+        .describe("Draft provider feature values."),
+    })
+    .strict();
+  const AgentRelationshipInputSchema = z.discriminatedUnion("kind", [
+    z
+      .object({ kind: z.literal("subagent") })
+      .strict()
+      .describe("Create a child agent under this agent's subagent track."),
+    z
+      .object({ kind: z.literal("detached") })
+      .strict()
+      .describe("Create a root agent that does not appear in this agent's subagent track."),
+  ]);
+  const AgentWorkspaceInputSchema = z.discriminatedUnion("kind", [
+    z
+      .object({
+        kind: z.literal("current"),
+        cwd: z.string().optional().describe("Optional runtime cwd. Defaults to the caller's cwd."),
+      })
+      .strict()
+      .describe("Use the caller's current workspace."),
+    z
+      .object({
+        kind: z.literal("existing"),
+        workspaceId: z.string().min(1).describe("Existing workspace id to attach the agent to."),
+        cwd: z
+          .string()
+          .optional()
+          .describe("Optional runtime cwd. Defaults to the existing workspace cwd."),
+      })
+      .strict()
+      .describe("Attach the agent to an existing workspace."),
+    z
+      .object({
+        kind: z.literal("create"),
+        source: z.discriminatedUnion("kind", [
+          z
+            .object({
+              kind: z.literal("directory"),
+              path: z
+                .string()
+                .optional()
+                .describe("Optional directory path. Defaults to the caller's cwd."),
+            })
+            .strict(),
+        ]),
+      })
+      .strict()
+      .describe("Create a new workspace for the agent."),
+  ]);
+  const commonCreateAgentFields = {
+    title: z
+      .string()
+      .trim()
+      .min(1, "Title is required")
+      .max(60, "Title must be 60 characters or fewer")
+      .describe("Short descriptive title (<= 60 chars) summarizing the agent's focus."),
+    provider: ProviderModelInputSchema.describe(
+      "Required provider/model pair, for example codex/gpt-5.4.",
+    ),
+    labels: z.record(z.string(), z.string()).optional().describe("Labels to set on the agent"),
+    automaticSwitching: z
+      .boolean()
+      .optional()
+      .describe(
+        "Start the agent with Automatic switching on: when its key or account hits a limit it continues on another saved key or account for the same model service. Not available together with provider amble-routing, which replaces it.",
+      ),
+    settings: CreateAgentSettingsInputSchema.optional().describe(
+      "Initial runtime settings for the new agent.",
+    ),
+    initialPrompt: z
+      .string()
+      .trim()
+      .min(1, "initialPrompt is required")
+      .describe("Required first task to run immediately after creation."),
+    background: z
+      .boolean()
+      .optional()
+      .describe(
+        "Hide the agent from the UI. Inherits your visibility when omitted. Omit unless the user asks for a specific value.",
+      ),
+  };
+  const legacyCreateAgentPlacementFields = {
+    relationship: AgentRelationshipInputSchema.describe(
+      "Whether the created agent is a subagent under you or a detached root agent.",
+    ),
+    workspace: AgentWorkspaceInputSchema.describe(
+      "Workspace ownership/location for the created agent.",
+    ),
+  };
+  const canonicalCreateAgentFields = {
+    ...commonCreateAgentFields,
+    workspaceId: z
+      .string()
+      .min(1)
+      .optional()
+      .describe(
+        "Existing workspace id. Agent-scoped calls default to the caller workspace; top-level calls create a new local workspace when omitted.",
+      ),
+  };
+  const agentToAgentInputSchema = {
+    ...canonicalCreateAgentFields,
+    notifyOnFinish: z
+      .boolean()
+      .optional()
+      .default(true)
+      .describe(
+        "Get notified when the created agent finishes, errors, or needs permission. Set false for explicit reporting or no completion callback.",
+      ),
+  };
+  const canonicalTopLevelInputSchema = {
+    ...canonicalCreateAgentFields,
+    notifyOnFinish: z
+      .boolean()
+      .optional()
+      .default(false)
+      .describe(
+        "Agent-scoped only: get notified when the created agent finishes, errors, or needs permission.",
+      ),
+  };
+  const legacyAgentToAgentInputSchema = {
+    ...commonCreateAgentFields,
+    ...legacyCreateAgentPlacementFields,
+    notifyOnFinish: agentToAgentInputSchema.notifyOnFinish,
+  };
+  const legacyTopLevelCreateAgentInputSchema = {
+    ...commonCreateAgentFields,
+    relationship: legacyCreateAgentPlacementFields.relationship.optional(),
+    workspace: legacyCreateAgentPlacementFields.workspace.optional(),
+    notifyOnFinish: canonicalTopLevelInputSchema.notifyOnFinish,
+    cwd: z
+      .string()
+      .optional()
+      .describe("Legacy top-level working directory. Prefer workspace.source.path."),
+    mode: z.string().optional().describe("Legacy session mode ID. Prefer settings.modeId."),
+    thinking: z
+      .string()
+      .optional()
+      .describe("Legacy thinking option ID. Prefer settings.thinkingOptionId."),
+    features: z
+      .record(z.string(), z.unknown())
+      .optional()
+      .describe("Legacy feature values. Prefer settings.features."),
+  };
+  const createAgentInputSchema = z
+    .object(scope === "agent" ? agentToAgentInputSchema : canonicalTopLevelInputSchema)
+    .passthrough();
+  const agentToAgentCreateAgentArgsSchema = z.object(agentToAgentInputSchema).strict();
+  const legacyAgentToAgentCreateAgentArgsSchema = z.object(legacyAgentToAgentInputSchema).strict();
+  const canonicalTopLevelCreateAgentArgsSchema = z.object(canonicalTopLevelInputSchema).strict();
+  const legacyTopLevelCreateAgentArgsSchema = z
+    .object(legacyTopLevelCreateAgentInputSchema)
+    .strict();
+  const commonSendAgentPromptInputSchema = {
+    agentId: z.string(),
+    prompt: z.string(),
+    sessionMode: z.string().optional().describe("Optional mode to set before running the prompt."),
+  };
+  const agentToAgentSendAgentPromptInputSchema = {
+    ...commonSendAgentPromptInputSchema,
+    activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional().describe(
+      'Leave this out unless the message cannot wait. Default "queue": the message waits until the agent\'s running turn ends. "steer": the message joins the running turn; a provider that cannot steer interrupts the turn instead. "interrupt": the running turn stops and a new turn starts with the message. A steer or interrupt carries the messages you queued before it, in order.',
+    ),
+    notifyOnFinish: z
+      .boolean()
+      .optional()
+      .default(true)
+      .describe(
+        "Get notified when the prompted agent finishes, errors, or needs permission. Set false for explicit reporting or no completion callback.",
+      ),
+  };
+  const topLevelSendAgentPromptInputSchema = {
+    ...commonSendAgentPromptInputSchema,
+    activeTurnBehavior: ActiveTurnBehaviorSchema.optional().describe(
+      'Default "interrupt": the running turn stops and a new turn starts with the prompt. "steer": the prompt joins the running turn; a provider that cannot steer interrupts the turn instead.',
+    ),
+    notifyOnFinish: z
+      .boolean()
+      .optional()
+      .default(false)
+      .describe(
+        "Agent-scoped only: get notified when the prompted agent finishes, errors, or needs permission.",
+      ),
+  };
+  const sendAgentPromptInputSchema =
+    scope === "agent" ? agentToAgentSendAgentPromptInputSchema : topLevelSendAgentPromptInputSchema;
+  const inspectProviderInputSchema = {
+    provider: ProviderOrProviderModelInputSchema.describe(
+      "Provider ID, optionally with a model ID (for example codex or codex/gpt-5.4).",
+    ),
+    cwd: z
+      .string()
+      .optional()
+      .describe("Working directory used to resolve provider feature availability."),
+    settings: InspectProviderSettingsInputSchema.optional().describe(
+      "Draft provider settings used to compute available features.",
+    ),
+  };
+  type AgentToAgentCreateAgentArgs = z.infer<typeof agentToAgentCreateAgentArgsSchema>;
+  type LegacyAgentToAgentCreateAgentArgs = z.infer<typeof legacyAgentToAgentCreateAgentArgsSchema>;
+  type TopLevelCreateAgentArgs = z.infer<typeof canonicalTopLevelCreateAgentArgsSchema>;
+  type LegacyTopLevelCreateAgentArgs = z.infer<typeof legacyTopLevelCreateAgentArgsSchema>;
+
+  if (options.voiceOnly || options.enableVoiceTools || callerContext?.enableVoiceTools) {
+    registerTool(
+      "speak",
+      {
+        title: "Speak",
+        description:
+          "Speak text to the user via daemon-managed voice output. Blocks until playback completes.",
+        inputSchema: {
+          text: z
+            .string()
+            .trim()
+            .min(1, "text is required")
+            .max(4000, "text must be 4000 characters or fewer"),
+        },
+        outputSchema: {
+          ok: z.boolean(),
+        },
+      },
+      async (args, context) => {
+        if (!callerAgentId) {
+          throw new PaseoToolInputError("speak is only available to agent-scoped tool sessions");
+        }
+        const handler = resolveSpeakHandler?.(callerAgentId) ?? null;
+        if (!handler) {
+          throw new PaseoToolInputError(
+            `No speak handler registered for your session '${callerAgentId}'`,
+          );
+        }
+        await handler({
+          text: args.text,
+          callerAgentId,
+          signal: context?.signal,
+        });
+        return {
+          content: [],
+          structuredContent: ensureValidJson({ ok: true }),
+        };
+      },
+    );
+  }
+
+  if (options.voiceOnly) {
+    return toCatalog();
+  }
+
+  registerAgentWorkflowDiscoveryTools({
+    registerTool,
+    broker: options.browserToolsEnabled ? (options.browserToolsBroker ?? undefined) : undefined,
+    callerAgentId,
+    resolveCallerAgent,
+    getSessionToolNames: () => [...tools.keys()],
+  });
+  registerAgentPublishToolsInScope(
+    {
+      callerAgentId,
+      agentSchemas: Boolean(callerAgentId) || scope === "agent",
+      voiceOnly: options.voiceOnly,
+    },
+    options.agentPublish,
+    registerTool,
+  );
+  registerSkillAuthoringToolsInScope(
+    {
+      callerAgentId,
+      agentSchemas: Boolean(callerAgentId) || scope === "agent",
+      voiceOnly: options.voiceOnly,
+    },
+    options.skillAuthoring,
+    registerTool,
+  );
+  if (options.browserToolsEnabled && options.browserToolsBroker) {
+    registerBrowserTools({
+      registerTool,
+      broker: options.browserToolsBroker,
+      callerAgentId,
+      resolveCallerAgent,
+    });
+    if (options.siteLogins) {
+      registerSiteLoginTool({
+        registerTool,
+        service: options.siteLogins,
+        resolveCallerAgent,
+        readTabUrl: createTabUrlReader(options.browserToolsBroker),
+      });
+    }
+  }
+
+  registerTool(
+    "list_hosts",
+    {
+      title: "List hosts",
+      description:
+        "Discover this host and registered destination hosts for fleet tools. Computers paired only in the Amble app are not listed; use cross_host_agent discover for those.",
+      inputSchema: {},
+    },
+    async () => ({
+      content: [],
+      structuredContent: ensureValidJson(await hostResolver.directory()),
+    }),
+  );
+
+  // The Manager coordinator never gets connector tools; its own catalog is separate.
+  const managerCoordinator = Boolean(
+    callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId),
+  );
+  if (options.integrationContext && !options.voiceOnly && !managerCoordinator) {
+    registerIntegrationContextTools({ registerTool, service: options.integrationContext });
+  }
+  if (!options.voiceOnly && !managerCoordinator)
+    registerArtifactsTools({ registerTool, port: options.artifacts, callerAgentId });
+  registerServiceConnectionToolsInScope(
+    {
+      callerAgentId,
+      agentSchemas: scope === "agent",
+      voiceOnly: options.voiceOnly || managerCoordinator,
+    },
+    options.serviceConnections,
+    registerTool,
+  );
+
+  registerTool(
+    "create_workspace",
+    {
+      title: "Create workspace",
+      description:
+        "Create a workspace using an existing local checkout or a new Amble-managed worktree.",
+      inputSchema: {
+        isolation: z.enum(["local", "worktree"]),
+        path: z
+          .string()
+          .optional()
+          .describe(
+            "Local directory or source checkout. Defaults to your current workspace. Local isolation adopts an existing directory and never creates one.",
+          ),
+        projectId: z.string().optional().describe("Existing project id to own the workspace."),
+        title: z.string().trim().min(1).optional(),
+        background: z
+          .boolean()
+          .optional()
+          .describe(
+            "Hide the workspace from the UI. Inherits your visibility when omitted. Omit unless the user asks for a specific value.",
+          ),
+        mode: z
+          .enum(["branch-off", "checkout-branch", "checkout-pr"])
+          .optional()
+          .describe("Worktree creation mode. Defaults to branch-off."),
+        worktreeSlug: z.string().trim().min(1).optional(),
+        branchName: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe("New branch name for branch-off mode."),
+        baseBranch: z.string().trim().min(1).optional().describe("Base ref for branch-off mode."),
+        branch: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe("Existing branch for checkout-branch mode."),
+        prNumber: z
+          .number()
+          .int()
+          .positive()
+          .optional()
+          .describe("Pull request or change request number for checkout-pr mode."),
+        forge: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe("Forge for checkout-pr mode. Defaults to the source checkout."),
+        metadata: z
+          .record(z.string(), z.unknown())
+          .optional()
+          .describe(
+            "Optional structured metadata to attach to the workspace (top-level JSON keys; null values are omitted). Common keys include issues (array of issue URLs or refs) and body/summary/notes; any JSON-serializable custom keys are allowed.",
+          ),
+      },
+      outputSchema: WorkspaceAutomationSummarySchema.shape,
+    },
+    async ({
+      isolation,
+      path,
+      projectId,
+      title,
+      background,
+      mode,
+      worktreeSlug,
+      branchName,
+      baseBranch,
+      branch,
+      prNumber,
+      forge,
+      metadata,
+    }) => {
+      const initialMetadata =
+        metadata !== undefined
+          ? applyRecordPatch<JsonValue>({}, validateWorkspaceMetadataPatch(metadata))
+          : undefined;
+      let workspace: PersistedWorkspaceRecord;
+      if (isolation === "local") {
+        const cwd = resolveScopedCwd(path, { required: true });
+        if (!(await isExistingDirectory(cwd))) {
+          throw new PaseoToolInputError(`Directory not found: ${cwd}`);
+        }
+        assertOptionsAbsent(
+          [
+            ["mode", mode],
+            ["worktreeSlug", worktreeSlug],
+            ["branchName", branchName],
+            ["baseBranch", baseBranch],
+            ["branch", branch],
+            ["prNumber", prNumber],
+            ["forge", forge],
+          ],
+          "Worktree options require isolation worktree",
+        );
+        if (!options.createDirectoryWorkspace) {
+          throw new Error("Workspace provisioning is not configured");
+        }
+        workspace = await options.createDirectoryWorkspace(cwd, title, projectId, {
+          ...workspaceBackgroundIntent(background),
+          ...(initialMetadata !== undefined ? { metadata: initialMetadata } : {}),
+        });
+      } else {
+        let cwd =
+          path !== undefined || !projectId ? resolveScopedCwd(path, { required: true }) : null;
+        if (!cwd) {
+          if (!options.projectRegistry) {
+            throw new Error("Project registry is not configured");
+          }
+          cwd = await resolveWorktreeSourceCwd({ projectId }, options.projectRegistry);
+        }
+        const worktreeTarget = resolveWorkspaceWorktreeTarget({
+          mode,
+          worktreeSlug,
+          branchName,
+          baseBranch,
+          branch,
+          prNumber,
+          forge,
+        });
+        const result = await createPaseoWorktreeCommand(
+          {
+            paseoHome: options.paseoHome,
+            worktreesRoot: options.worktreesRoot,
+            createPaseoWorktreeWorkflow: options.createPaseoWorktree,
+          },
+          {
+            cwd,
+            ...(projectId ? { projectId } : {}),
+            ...(worktreeSlug ? { worktreeSlug } : {}),
+            ...worktreeTarget,
+            ...(title ? { title } : {}),
+            ...(initialMetadata !== undefined ? { metadata: initialMetadata } : {}),
+            ...workspaceBackgroundIntent(background),
+          },
+        );
+        if (!result.ok) {
+          throw result.cause;
+        }
+        workspace = result.createdWorktree.workspace;
+      }
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson(toWorkspaceAutomationSummary(workspace)),
+      };
+    },
+  );
+
+  registerTool(
+    "list_workspaces",
+    {
+      title: "List workspaces",
+      description: "List active workspaces.",
+      inputSchema: { includeBackground: z.boolean().optional().default(false) },
+      outputSchema: { workspaces: z.array(WorkspaceAutomationSummarySchema) },
+    },
+    async ({ includeBackground = false }) => {
+      if (!options.workspaceRegistry) {
+        throw new Error("Workspace registry is not configured");
+      }
+      const workspaces = (await options.workspaceRegistry.listActive())
+        .filter(
+          (workspace) => !workspace.archivedAt && (includeBackground || !workspace.background),
+        )
+        .map(toWorkspaceAutomationSummary);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ workspaces }),
+      };
+    },
+  );
+
+  registerTool(
+    "archive_workspace",
+    {
+      title: "Archive workspace",
+      description: "Archive a workspace and everything it owns.",
+      inputSchema: { workspaceId: z.string().min(1) },
+      outputSchema: {
+        workspaceId: z.string(),
+        archivedAgentIds: z.array(z.string()),
+        removedDirectory: z.boolean(),
+      },
+    },
+    async ({ workspaceId }) => {
+      if (!options.listActiveWorkspaces) {
+        throw new Error("Active workspace lister is required to archive workspaces");
+      }
+      const workspace = await requireActiveWorkspaceForArchive(
+        { listActiveWorkspaces: options.listActiveWorkspaces },
+        workspaceId,
+      );
+      const result = await archiveByScope(
+        archiveWorktreeDependencies(options, {
+          agentManager,
+          agentStorage,
+          terminalManager: terminalManager ?? null,
+          logger: childLogger,
+        }),
+        {
+          requestId: "mcp:archive_workspace",
+          scope: { kind: "workspace", workspaceId: workspace.workspaceId },
+        },
+      );
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          workspaceId,
+          archivedAgentIds: result.archivedAgentIds,
+          removedDirectory: result.removedDirectory,
+        }),
+      };
+    },
+  );
+
+  function prepareCreateAgentDispatch(
+    resolvedArgs: ResolvedCreateAgentToolArgs,
+    deferInitialPrompt = false,
+  ) {
+    const { parsedArgs } = resolvedArgs;
+    const parent = callerAgentId ? resolveCallerAgent() : null;
+    const providerModel = parent
+      ? selectDispatchModel(
+          parsedArgs.provider,
+          resolveOrchestrationSelection(daemonConfigStore?.get()).subAgents,
+          agentManager.listAgents(),
+          agentManager,
+          parent,
+        )
+      : (parsedArgs.provider ?? "");
+    const selectedProvider = resolveRequiredProviderModel(providerModel).provider;
+    const releaseDispatch =
+      parent && !deferInitialPrompt
+        ? reserveDispatch({
+            owner: agentManager,
+            parent,
+            workers: agentManager.listAgents(),
+            labels: parsedArgs.labels ?? {},
+            cwd: resolvedArgs.cwd ?? parent.cwd,
+            workspaceId: resolvedArgs.workspaceId,
+            maxWorkers: configuredWorkerLimit(daemonConfigStore?.get().orchestration),
+            providerModel,
+          })
+        : () => {};
+    return { providerModel, selectedProvider, releaseDispatch };
+  }
+
+  registerTool(
+    "create_agent",
+    {
+      title: "Create agent",
+      description:
+        "Create an agent. Agent-scoped creation defaults to your workspace and creates your subagent asynchronously; omit background. Top-level creation without workspaceId creates a new local workspace and requires explicit provider/model (for example codex/gpt-5.4) and an initial prompt. For a different provider, set settings.modeId from inspect_provider; omission is accepted for targets with no modes and for unattended execution supported by the target. Agent-scoped provider-only calls select that provider's least busy saved helper; omitted provider selects among enabled saved helpers. With no enabled helpers, omitted or same-provider requests inherit your current provider/model. An unknown current model fails rather than guessing. There is no default worker cap. An explicitly saved orchestration.maxConcurrentWorkers (or legacy maxWorkers) bounds active children; parent label lyre.dispatch.max-workers may lower that cap. Honor the user's requested worker count; do not substitute a smaller count. labels[lyre.dispatch.ownership] is a JSON array of {kind: file|worktree|process|port, value: string} checked for active dispatch conflicts. Claims are scheduling metadata, not filesystem permissions. Amble Routing: set provider to amble-routing (optionally amble-routing/<mode>) to start the agent on the saved Amble Routing list, which switches connections when one is limited. Automatic switching: set automaticSwitching true to start on a key or account that fails over to another saved one for the same model service; the two cannot be combined. Do not guess; call list_providers and list_models first if uncertain.",
+      inputSchema: createAgentInputSchema,
+      outputSchema: {
+        agentId: z.string(),
+        type: AgentProviderEnum,
+        status: AgentStatusEnum,
+        cwd: z.string(),
+        workspaceId: z.string().optional(),
+        currentModeId: z.string().nullable(),
+        availableModes: z.array(ProviderModeSchema),
+        guidance: z.string().optional(),
+      },
+    },
+    async (args: unknown) => {
+      if (callerAgentId) assertIndividualCreationAllowed(agentManager, callerAgentId);
+      return executeCreateAgent(await resolveCreateAgentToolArgs(args));
+    },
+  );
+
+  function createCommandInput(
+    resolvedArgs: ResolvedCreateAgentToolArgs,
+    input: Pick<
+      CreateAgentFromMcpInput,
+      | "provider"
+      | "config"
+      | "notifyOnFinish"
+      | "onCreated"
+      | "assertCanRun"
+      | "assertAdmissionCurrent"
+    >,
+  ): CreateAgentFromMcpInput {
+    const { parsedArgs } = resolvedArgs;
+    if (
+      parsedArgs.automaticSwitching === true &&
+      /^amble-routing(\/|$)/.test(input.provider.trim())
+    )
+      throw new PaseoToolInputError(
+        "automaticSwitching cannot be combined with provider amble-routing: a chat uses Amble Routing or Automatic switching, never both.",
+      );
+    return {
+      kind: "mcp",
+      ...input,
+      title: parsedArgs.title,
+      initialPrompt: parsedArgs.initialPrompt,
+      cwd: resolvedArgs.cwd,
+      workspaceId: resolvedArgs.workspaceId,
+      thinking: parsedArgs.settings?.thinkingOptionId,
+      providerOptions: parsedArgs.settings?.features,
+      labels: {
+        ...parsedArgs.labels,
+        ...(parsedArgs.automaticSwitching === true ? { "lyre.keys.autoFailover": "true" } : {}),
+        ...(callerAgentId && !resolvedArgs.detached && options.serverId
+          ? { "paseo.parent-server-id": options.serverId }
+          : {}),
+      },
+      mode: parsedArgs.settings?.modeId,
+      background: parsedArgs.background,
+      detached: resolvedArgs.detached,
+      callerAgentId,
+      modeActor,
+      callerContext,
+    };
+  }
+
+  async function executeCreateAgent(
+    resolvedArgs: ResolvedCreateAgentToolArgs,
+    preparedDispatch?: ReturnType<typeof prepareCreateAgentDispatch>,
+    onCreated?: CreateAgentFromMcpInput["onCreated"],
+    assertCanRun?: () => void,
+    deferInitialPrompt = false,
+    songInstructions?: string,
+    assertAdmissionCurrent?: CreateAgentFromMcpInput["assertAdmissionCurrent"],
+  ) {
+    const { parsedArgs } = resolvedArgs;
+    let notifyOnFinish: boolean;
+    if (resolvedArgs.kind === "agent-scoped") {
+      notifyOnFinish = parsedArgs.notifyOnFinish;
+    } else {
+      notifyOnFinish = resolvedArgs.parsedArgs.notifyOnFinish ?? false;
+    }
+    const { providerModel, selectedProvider, releaseDispatch } =
+      preparedDispatch ?? prepareCreateAgentDispatch(resolvedArgs);
+    try {
+      const createConfig = resolveCreateAgentConfig(
+        selectedProvider,
+        parsedArgs.settings?.systemPrompt,
+      );
+      const commandInput = createCommandInput(resolvedArgs, {
+        assertCanRun,
+        ...(assertAdmissionCurrent ? { assertAdmissionCurrent } : {}),
+        provider: providerModel,
+        config: songInstructions
+          ? { ...createConfig, systemPrompt: botsAssistantSystemPrompt(songInstructions) }
+          : createConfig,
+        notifyOnFinish,
+        onCreated,
+      });
+      const commandDependencies = {
+        agentManager,
+        agentStorage,
+        finishSubscriptions: options.finishSubscriptions?.(),
+        logger: childLogger,
+        providerSnapshotManager,
+        paseoHome: options.paseoHome,
+        worktreesRoot: options.worktreesRoot,
+        terminalManager,
+        createPaseoWorktree: options.createPaseoWorktree,
+        ...(options.ensureWorkspaceForCreate
+          ? { ensureWorkspaceForCreate: options.ensureWorkspaceForCreate }
+          : {}),
+      };
+      if (deferInitialPrompt) {
+        const record = await stageQueuedAgentCommand(commandDependencies, { ...commandInput });
+        return {
+          content: [],
+          structuredContent: ensureValidJson({
+            agentId: record.id,
+            workspaceId: record.workspaceId,
+            queued: true,
+          }),
+        };
+      }
+      const { snapshot, initialPromptStarted } = await createAgentCommand(commandDependencies, {
+        ...commandInput,
+        promptFailure: "throw",
+      });
+
+      // Return immediately for async creation.
+      const currentSnapshot = agentManager.getAgent(snapshot.id) ?? snapshot;
+      const guidance =
+        callerAgentId && notifyOnFinish && initialPromptStarted
+          ? "You will get notified when the created agent finishes, errors, or needs permission. Do not poll for status; continue with other work until the notification arrives."
+          : "Creation acknowledged. Observe completion using get_agent_status/get_agent_activity or SDK/RPC subscriptions and wait APIs.";
+      const response = {
+        content: [],
+        structuredContent: ensureValidJson({
+          agentId: currentSnapshot.id,
+          type: snapshot.provider,
+          status: currentSnapshot.lifecycle,
+          cwd: currentSnapshot.cwd,
+          ...(currentSnapshot.workspaceId ? { workspaceId: currentSnapshot.workspaceId } : {}),
+          currentModeId: currentSnapshot.currentModeId,
+          availableModes: currentSnapshot.availableModes,
+          ...(guidance ? { guidance } : {}),
+        }),
+      };
+      return response;
+    } finally {
+      releaseDispatch();
+    }
+  }
+
+  /**
+   * A setup that failed before any agent existed must not leave its hidden workspace in the
+   * workspace list. A workspace that holds any agent (even archived) is never touched.
+   */
+  async function archiveUnusedBotWorkspace(workspaceId: string): Promise<void> {
+    try {
+      if (!options.archiveWorkspaceRecord) return;
+      const agents = await agentStorage.listAll();
+      if (agents.some((agent) => agent.workspaceId === workspaceId)) return;
+      await options.archiveWorkspaceRecord(workspaceId, new Date().toISOString());
+      await options.emitWorkspaceUpdatesForWorkspaceIds?.([workspaceId]);
+    } catch (error) {
+      childLogger.warn({ workspaceId, err: error }, "Could not archive unused Bots workspace");
+    }
+  }
+
+  registerAddPetToolInScope(
+    { callerAgentId, scope },
+    options.songAgentSetups?.pets
+      ? {
+          pets: options.songAgentSetups.pets,
+          authorize: (agentId) => options.songAgentSetups!.authorize(agentId),
+          resolveCaller: resolveCallerAgent,
+        }
+      : undefined,
+    registerTool,
+  );
+
+  registerBotsAgentTools();
+  function registerBotsAgentTools() {
+    const port = options.songAgentSetups;
+    registerBotsAgentToolsInScope(
+      {
+        callerAgentId,
+        agentSchemas: Boolean(callerAgentId) || scope === "agent",
+        voiceOnly: options.voiceOnly,
+      },
+      port
+        ? {
+            ...port,
+            launch: async (input, descriptor, onCreated, signal) => {
+              let provisionedWorkspaceId: string | undefined;
+              let agentCreated = false;
+              try {
+                if (!callerAgentId) throw new Error("SONG_AGENT_SETUP_DENIED");
+                assertIndividualCreationAllowed(agentManager, callerAgentId);
+                // Provider selection is the most common launch failure; check it before a
+                // hidden workspace exists so a bad provider cannot leave an orphan.
+                const parent = resolveCallerAgent();
+                if (parent) {
+                  selectDispatchModel(
+                    input.provider,
+                    resolveOrchestrationSelection(daemonConfigStore?.get()).subAgents,
+                    agentManager.listAgents(),
+                    agentManager,
+                    parent,
+                  );
+                }
+                const backgroundWorkspace = await port.provisionWorkspace?.(
+                  descriptor.dotId,
+                  input.title,
+                );
+                provisionedWorkspaceId = backgroundWorkspace?.workspaceId;
+                const memoryText = backgroundWorkspace
+                  ? await port
+                      .memorySnapshot?.(backgroundWorkspace.workspaceId, () =>
+                        port.authorize(callerAgentId),
+                      )
+                      .catch(() => "")
+                  : "";
+                const resolved = await resolveCreateAgentToolArgs({
+                  title: input.title,
+                  initialPrompt: input.initialPrompt,
+                  ...(input.provider ? { provider: input.provider } : {}),
+                  ...(backgroundWorkspace ? { workspaceId: backgroundWorkspace.workspaceId } : {}),
+                  notifyOnFinish: input.notifyOnFinish,
+                  settings: input.settings,
+                  labels: input.labels,
+                });
+                await executeCreateAgent(
+                  resolved,
+                  undefined,
+                  async ({ agentId }) => {
+                    agentCreated = true;
+                    const agent = agentManager.getAgent(agentId);
+                    if (!agent?.workspaceId) throw new Error("SONG_AGENT_SETUP_UNAVAILABLE");
+                    await onCreated({ agentId, workspaceId: agent.workspaceId });
+                  },
+                  () => {
+                    if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+                  },
+                  false,
+                  memoryText
+                    ? `${descriptor.instructions}\n\n${memoryText}`
+                    : descriptor.instructions,
+                  async () => {
+                    if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+                    if (!(await port.authorize(callerAgentId)))
+                      throw new Error("SONG_AGENT_SETUP_DENIED");
+                    if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+                  },
+                );
+              } catch (error) {
+                // The setup service reports only SONG_AGENT_SETUP_INCOMPLETE; keep the cause.
+                childLogger.warn(
+                  { dotId: descriptor.dotId, failure: describeSetupFailure(error) },
+                  "Bots agent setup launch failed",
+                );
+                if (!agentCreated && provisionedWorkspaceId) {
+                  await archiveUnusedBotWorkspace(provisionedWorkspaceId);
+                }
+                throw error;
+              }
+            },
+            publish: (agentId, descriptor) =>
+              agentManager.updateAgentMetadata(agentId, {
+                labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) },
+              }),
+            ...(scheduleService
+              ? {
+                  schedule: async (agentId, input, name) => {
+                    const schedule = await scheduleService.createOrReplace({
+                      name,
+                      prompt: input.prompt,
+                      cadence: {
+                        type: "cron",
+                        expression: input.cron,
+                        ...(input.timezone ? { timezone: input.timezone } : {}),
+                      },
+                      target: { type: "agent", agentId },
+                      runOnCreate: false,
+                      ...(input.maxRuns ? { maxRuns: input.maxRuns } : {}),
+                      ...(input.expiresAt ? { expiresAt: input.expiresAt } : {}),
+                    });
+                    return schedule.id;
+                  },
+                }
+              : {}),
+            candidates: async () => ({
+              workspaceId: resolveCallerAgent()?.workspaceId,
+              agents: (await agentStorage.listAll()).map((agent) => {
+                const live = agentManager.getAgent(agent.id);
+                return {
+                  agentId: agent.id,
+                  workspaceId: agent.workspaceId,
+                  labels: agent.labels,
+                  archived: !!agent.archivedAt,
+                  title: live?.config.title ?? agent.title,
+                  status: live?.lifecycle ?? agent.lastStatus,
+                  provider: agent.provider,
+                  model: live?.config.model ?? agent.config?.model,
+                };
+              }),
+            }),
+          }
+        : undefined,
+      registerTool,
+    );
+  }
+
+  registerParallelCreationTool();
+  registerDurableTaskQueueTools();
+  function registerDurableTaskQueueTools() {
+    if (
+      (Boolean(callerAgentId) || scope === "agent") &&
+      options.multitaskTaskQueue &&
+      tools.has("create_agent") &&
+      isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt")
+    ) {
+      registerTaskQueueTools({
+        service: options.multitaskTaskQueue,
+        register: registerTool,
+        caller: (context) => {
+          const parent = resolveCallerAgent();
+          if (!parent)
+            throw new Error(
+              "AGENT_MULTITASK_DISPATCH_INVALID: An agent-scoped session is required.",
+            );
+          return { parentId: parent.id, assertActive: captureTeamAccess(parent, context) };
+        },
+      });
+    }
+  }
+
+  function captureTeamAccess(
+    parent: NonNullable<ReturnType<typeof resolveCallerAgent>>,
+    context: PaseoToolExecutionContext,
+  ): () => void {
+    const turnId = parent.activeForegroundTurnId;
+    const session = parent.session;
+    const assertActive = () => {
+      context.signal?.throwIfAborted();
+      const current = agentManager.getAgent(parent.id);
+      if (
+        !current ||
+        current.lifecycle === "closed" ||
+        current.session !== session ||
+        current.activeForegroundTurnId !== turnId
+      )
+        throw new Error(
+          "AGENT_MULTITASK_DISPATCH_INVALID: The coordinator request is no longer active.",
+        );
+    };
+    assertActive();
+    return assertActive;
+  }
+
+  function registerParallelCreationTool() {
+    if (!(Boolean(callerAgentId) || scope === "agent") || !tools.has("create_agent")) return;
+    registerTool(
+      "create_agents",
+      {
+        title: "Launch parallel agents",
+        description:
+          "Admit the COMPLETE Multitask team in one call. Always attempt to split Multitask work into useful assignments and create subagents, including on later requests. Use the exact user-requested count; otherwise start with at least 2 subagents. Reuse existing assignment owners for follow-ups. Task size or sequential work alone does not justify skipping delegation. Report actual permission or capacity blockers and worker counts. Default concurrency is unlimited and sessions start together. An explicitly configured limit admits every saved worker ID and queues initial execution; queued and queueRequestId distinguish this from started work. Provider initialization and prompts both respect that limit. Select saved helper models with get_orchestration first; with no enabled helpers, omit worker provider to inherit your current provider/model. Use distinct file ownership or registered isolated workspaceIds. Keep completion notifications enabled. Replays return the existing team/queue and never create replacements. If queueing is unavailable or denied, admission reports the configured limit.",
+        inputSchema: {
+          requestId: z
+            .string()
+            .trim()
+            .min(1)
+            .max(128)
+            .optional()
+            .describe(
+              "Stable ID for this assignment batch. Reuse it after a disconnect/restart to inspect its existing result without duplicate creation. Use a new ID for new work.",
+            ),
+          requestedCount: z.number().int().min(1).max(Number.MAX_SAFE_INTEGER),
+          workers: z
+            .array(
+              agentToAgentCreateAgentArgsSchema.extend({
+                modelChoice: ModelChoiceSchema.optional(),
+              }),
+            )
+            .min(1),
+        },
+      },
+      async (
+        {
+          requestedCount,
+          workers: workerInputs,
+          requestId,
+        }: {
+          requestedCount: number;
+          workers: Array<AgentToAgentCreateAgentArgs & { modelChoice?: ModelChoice }>;
+          requestId?: string;
+        },
+        context,
+      ) => {
+        // Off by default: a supplied choice is ignored, so saved records and digests are unchanged.
+        const modelChoices = workerInputs.map((worker) =>
+          modelSelectionEnabled(daemonConfigStore?.get().orchestration)
+            ? worker.modelChoice
+            : undefined,
+        );
+        const workers: AgentToAgentCreateAgentArgs[] = workerInputs.map(
+          ({ modelChoice: _modelChoice, ...worker }) => worker,
+        );
+        const parent = resolveCallerAgent();
+        if (!parent)
+          throw new Error(
+            "AGENT_MULTITASK_DISPATCH_INVALID: create_agents requires an agent-scoped session.",
+          );
+        const parentId = parent.id;
+        const assertActive = captureTeamAccess(parent, context);
+        const prepared = new Map<
+          AgentToAgentCreateAgentArgs,
+          {
+            args: ResolvedCreateAgentToolArgs;
+            dispatch: ReturnType<typeof prepareCreateAgentDispatch>;
+          }
+        >();
+        const recordWorker = multitaskWorkerRecorder(agentManager, parent.id);
+        const durableRequestId =
+          requestId ?? multitaskRequestId(agentManager, parent.id) ?? randomUUID();
+        const digest = teamAssignmentDigest({
+          requestedCount,
+          workers,
+          ...(modelChoices.some(Boolean) ? { modelChoices } : {}),
+        });
+        const releaseFailedClaim = claimMultitaskBatch(
+          agentManager,
+          parent.id,
+          durableRequestId,
+          digest,
+        );
+        const result = await agentStorage.multitaskAssignments
+          .run({
+            parentId: parent.id,
+            requestId: durableRequestId,
+            digest,
+            initialDispatch:
+              options.multitaskTaskQueue &&
+              isPaseoToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") &&
+              isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt") &&
+              (configuredWorkerLimit(daemonConfigStore?.get().orchestration) !== null ||
+                parent.labels["lyre.dispatch.max-workers"] !== undefined)
+                ? "queued"
+                : "immediate",
+            assignments: workers.map((worker, index) => ({
+              title: worker.title,
+              objective: worker.initialPrompt,
+              provider: worker.provider ?? parent.provider,
+              workspaceId: worker.workspaceId ?? parent.workspaceId,
+              ...(modelChoices[index] ? { modelChoice: modelChoices[index] } : {}),
+            })),
+            launch: (journal) => launchTeam(journal),
+          })
+          .catch((error) => {
+            releaseFailedClaim();
+            throw error;
+          });
+        assertActive();
+        if (result.replayed && result.success)
+          for (const worker of result.workers) if (worker.agentId) recordWorker(worker.agentId);
+        return {
+          content: [],
+          structuredContent: ensureValidJson(result),
+          isError: !result.success,
+        };
+
+        function launchTeam(journal: TeamLaunchJournal) {
+          const deferInitialPrompt = journal.initialDispatch === "queued";
+          if (
+            deferInitialPrompt &&
+            (!options.multitaskTaskQueue ||
+              !isPaseoToolEnabled(options.paseoToolPolicy, "queue_agent_tasks") ||
+              !isPaseoToolEnabled(options.paseoToolPolicy, "send_agent_prompt"))
+          )
+            throw new Error(
+              "AGENT_MULTITASK_DISPATCH_INVALID: Initial assignment queueing is unavailable under current tool policy.",
+            );
+          return launchMultitaskTeam({
+            owner: agentManager,
+            parentId,
+            requested: requestedCount,
+            workers,
+            admitted: () =>
+              journal.admitted(
+                workers.map((worker) => prepared.get(worker)!.dispatch.providerModel),
+              ),
+            assertActive,
+            ...(deferInitialPrompt
+              ? {
+                  queueCreated: (created: Array<{ index: number; agentId: string }>) =>
+                    queueInitialAssignments({
+                      service: options.multitaskTaskQueue,
+                      parentId,
+                      teamId: journal.teamId,
+                      workers: created,
+                      assignments: workers,
+                      assertActive,
+                    }),
+                }
+              : {}),
+            prepare: async (worker) => {
+              const args = await resolveCreateAgentToolArgs(worker);
+              const dispatch = prepareCreateAgentDispatch(args, deferInitialPrompt);
+              prepared.set(worker, { args, dispatch });
+              return dispatch.releaseDispatch;
+            },
+            start: async (worker, index, assertCreationActive) => {
+              const entry = prepared.get(worker)!;
+              entry.args.parsedArgs.labels = {
+                ...entry.args.parsedArgs.labels,
+                "lyre.multitask-team-id": journal.teamId,
+                "lyre.multitask-assignment-index": String(index),
+              };
+              let createdAgentId: string | undefined;
+              try {
+                const response = await executeCreateAgent(
+                  entry.args,
+                  entry.dispatch,
+                  async ({ agentId }) => {
+                    createdAgentId = agentId;
+                    await journal.created(index, agentId);
+                    assertCreationActive();
+                  },
+                  assertCreationActive,
+                  deferInitialPrompt,
+                );
+                const data = response.structuredContent as { agentId: string };
+                return data.agentId;
+              } catch {
+                throw new TeamWorkerStartError(createdAgentId);
+              }
+            },
+          });
+        }
+      },
+    );
+    registerTool(
+      "get_multitask_teams",
+      {
+        title: "Inspect saved teams",
+        description:
+          "Inspect your durable team assignments and associated worker conversations after a disconnect, failed launch or restart. This never replays initial prompts or creates replacement workers. Use send_agent_prompt to continue an existing worker after reviewing its history.",
+        inputSchema: { requestId: z.string().optional() },
+      },
+      async ({ requestId }: { requestId?: string }, context) => {
+        const parent = resolveCallerAgent();
+        if (!parent)
+          throw new Error("AGENT_MULTITASK_DISPATCH_INVALID: An agent-scoped session is required.");
+        const assertActive = captureTeamAccess(parent, context);
+        const saved = requestId
+          ? [await agentStorage.multitaskAssignments.get(parent.id, requestId)].filter(
+              (record) => record !== null,
+            )
+          : await agentStorage.multitaskAssignments.list(parent.id);
+        assertActive();
+        const children = (await agentStorage.listAll()).filter(
+          (agent) => agent.labels["paseo.parent-agent-id"] === parent.id,
+        );
+        assertActive();
+        const teams = saved.map((record) =>
+          Object.assign(record, {
+            associatedAgents: children
+              .filter((agent) => agent.labels["lyre.multitask-team-id"] === record.teamId)
+              .map((agent) => ({
+                agentId: agent.id,
+                assignmentIndex: agent.labels["lyre.multitask-assignment-index"],
+                status: agentManager.getAgent(agent.id)?.lifecycle ?? agent.lastStatus,
+              })),
+          }),
+        );
+        return { content: [], structuredContent: ensureValidJson({ teams }) };
+      },
+    );
+  }
+
+  type ResolvedCreateAgentToolArgs =
+    | {
+        kind: "agent-scoped";
+        parsedArgs: AgentToAgentCreateAgentArgs | LegacyAgentToAgentCreateAgentArgs;
+        detached: boolean;
+        cwd: string | undefined;
+        workspaceId: string | undefined;
+      }
+    | {
+        kind: "top-level";
+        parsedArgs: TopLevelCreateAgentArgs | LegacyTopLevelCreateAgentArgs;
+        detached: boolean;
+        cwd: string | undefined;
+        workspaceId: string | undefined;
+      };
+
+  async function resolveCreateAgentToolArgs(args: unknown): Promise<ResolvedCreateAgentToolArgs> {
+    const placement = args as {
+      worktreeName?: unknown;
+      branchName?: unknown;
+      baseBranch?: unknown;
+      refName?: unknown;
+      githubPrNumber?: unknown;
+      workspace?: { source?: { kind?: unknown } };
+    };
+    if (
+      placement &&
+      (placement.workspace?.source?.kind === "worktree" ||
+        [
+          placement.worktreeName,
+          placement.branchName,
+          placement.baseBranch,
+          placement.refName,
+          placement.githubPrNumber,
+        ].some((value) => value !== undefined))
+    ) {
+      throw new PaseoToolInputError(
+        "Agent worktree placement was removed. Use create_workspace first, then create_agent with workspaceId.",
+      );
+    }
+    if (callerAgentId) {
+      if (hasLegacyCreateAgentPlacement(args)) {
+        // COMPAT(nestedCreateAgentPlacement): accept the old relationship/workspace shape without
+        // advertising it to models. Added in v0.2.0; remove after 2027-01-17.
+        const parsed = parseToolArguments(legacyAgentToAgentCreateAgentArgsSchema, args);
+        const { cwd, workspaceId } = await resolveCreateAgentWorkspace(parsed.workspace, {
+          prompt: parsed.initialPrompt,
+        });
+        return {
+          kind: "agent-scoped",
+          parsedArgs: parsed,
+          detached: parsed.relationship.kind === "detached",
+          cwd,
+          workspaceId,
+        };
+      }
+      const parsed = parseToolArguments(agentToAgentCreateAgentArgsSchema, args);
+      const { cwd, workspaceId } = await resolveCanonicalCreateAgentWorkspace(parsed.workspaceId, {
+        prompt: parsed.initialPrompt,
+      });
+      return {
+        kind: "agent-scoped",
+        parsedArgs: parsed,
+        detached: false,
+        cwd,
+        workspaceId,
+      };
+    }
+    if (hasLegacyCreateAgentPlacement(args)) {
+      // COMPAT(nestedCreateAgentPlacement): see the agent-scoped branch above.
+      const parsedArgs = normalizeTopLevelCreateAgentArgs(
+        parseToolArguments(legacyTopLevelCreateAgentArgsSchema, args),
+      );
+      if (parsedArgs.relationship?.kind === "subagent") {
+        throw new PaseoToolInputError(
+          "relationship subagent requires an agent-scoped tool session",
+        );
+      }
+      if (!parsedArgs.workspace) {
+        throw new PaseoToolInputError("Legacy create_agent placement could not be resolved");
+      }
+      const { cwd, workspaceId } = await resolveCreateAgentWorkspace(parsedArgs.workspace, {
+        prompt: parsedArgs.initialPrompt,
+      });
+      return {
+        kind: "top-level",
+        parsedArgs,
+        detached: true,
+        cwd,
+        workspaceId,
+      };
+    }
+    const parsedArgs = parseToolArguments(canonicalTopLevelCreateAgentArgsSchema, args);
+    const { cwd, workspaceId } = await resolveCanonicalCreateAgentWorkspace(
+      parsedArgs.workspaceId,
+      { prompt: parsedArgs.initialPrompt },
+    );
+    return {
+      kind: "top-level",
+      parsedArgs,
+      detached: false,
+      cwd,
+      workspaceId,
+    };
+  }
+
+  function hasLegacyCreateAgentPlacement(args: unknown): boolean {
+    if (!args || typeof args !== "object") {
+      return false;
+    }
+    const input = args as Record<string, unknown>;
+    return [
+      "relationship",
+      "workspace",
+      "cwd",
+      "worktreeName",
+      "branchName",
+      "baseBranch",
+      "refName",
+      "githubPrNumber",
+    ].some((key) => input[key] !== undefined);
+  }
+
+  async function resolveCanonicalCreateAgentWorkspace(
+    workspaceId?: string,
+    firstAgentContext?: FirstAgentContext,
+  ): Promise<{
+    cwd: string | undefined;
+    workspaceId: string;
+  }> {
+    if (workspaceId) {
+      const resolved = await resolveCreateAgentWorkspace(
+        { kind: "existing", workspaceId },
+        undefined,
+      );
+      return { cwd: resolved.cwd, workspaceId };
+    }
+    if (!callerAgentId) {
+      if (!options.ensureWorkspaceForCreate) {
+        throw new Error("Workspace creation is not configured");
+      }
+      const cwd = process.cwd();
+      return {
+        cwd,
+        workspaceId: await options.ensureWorkspaceForCreate(
+          cwd,
+          firstAgentContext,
+          workspaceBackgroundIntent(undefined),
+        ),
+      };
+    }
+    const caller = resolveCallerAgent();
+    if (!caller?.workspaceId) {
+      throw new PaseoToolInputError(`Caller agent ${callerAgentId} has no current workspace`);
+    }
+    return { cwd: undefined, workspaceId: caller.workspaceId };
+  }
+
+  function normalizeTopLevelCreateAgentArgs(
+    args: LegacyTopLevelCreateAgentArgs,
+  ): LegacyTopLevelCreateAgentArgs {
+    const { cwd, mode, thinking, features, ...canonicalCandidate } = args;
+    const settings = {
+      ...canonicalCandidate.settings,
+      ...(mode ? { modeId: mode } : {}),
+      ...(thinking ? { thinkingOptionId: thinking } : {}),
+      ...(features ? { features } : {}),
+    };
+
+    if (canonicalCandidate.relationship && canonicalCandidate.workspace) {
+      return parseToolArguments(legacyTopLevelCreateAgentArgsSchema, {
+        ...canonicalCandidate,
+        ...(Object.keys(settings).length > 0 ? { settings } : {}),
+      });
+    }
+
+    if (canonicalCandidate.relationship || canonicalCandidate.workspace) {
+      throw new PaseoToolInputError("relationship and workspace must be provided together");
+    }
+
+    if (!cwd?.trim()) {
+      throw new PaseoToolInputError("cwd is required for legacy top-level create_agent calls");
+    }
+
+    const workspace = {
+      kind: "create" as const,
+      source: { kind: "directory" as const, path: cwd },
+    };
+
+    return parseToolArguments(legacyTopLevelCreateAgentArgsSchema, {
+      ...canonicalCandidate,
+      relationship: { kind: "detached" },
+      workspace,
+      ...(Object.keys(settings).length > 0 ? { settings } : {}),
+    });
+  }
+
+  async function resolveCreateAgentWorkspace(
+    workspace:
+      | LegacyAgentToAgentCreateAgentArgs["workspace"]
+      | NonNullable<LegacyTopLevelCreateAgentArgs["workspace"]>,
+    firstAgentContext: FirstAgentContext | undefined,
+  ): Promise<{
+    cwd: string | undefined;
+    workspaceId: string | undefined;
+  }> {
+    if (workspace.kind === "current") {
+      if (!callerAgentId) {
+        throw new PaseoToolInputError("workspace current requires an agent-scoped tool session");
+      }
+      const callerAgent = resolveCallerAgent();
+      if (!callerAgent?.workspaceId) {
+        throw new PaseoToolInputError(`Caller agent ${callerAgentId} has no current workspace`);
+      }
+      return {
+        cwd: workspace.cwd,
+        workspaceId: callerAgent.workspaceId,
+      };
+    }
+
+    if (workspace.kind === "existing") {
+      if (!options.listActiveWorkspaces) {
+        throw new Error("Workspace lookup is not configured");
+      }
+      const existingWorkspace = (await options.listActiveWorkspaces()).find(
+        (candidate) => candidate.workspaceId === workspace.workspaceId,
+      );
+      if (!existingWorkspace) {
+        throw new PaseoToolInputError(`Workspace ${workspace.workspaceId} not found`);
+      }
+      const cwd = workspace.cwd
+        ? resolveScopedCwd(workspace.cwd, { required: true })
+        : existingWorkspace.cwd;
+      const lockedCwd = callerContext?.lockedCwd?.trim();
+      if (lockedCwd && !isSameOrDescendantPath(expandUserPath(lockedCwd), cwd)) {
+        throw new PaseoToolInputError(
+          `Workspace ${workspace.workspaceId} is outside the allowed cwd`,
+        );
+      }
+      return {
+        cwd,
+        workspaceId: workspace.workspaceId,
+      };
+    }
+
+    if (workspace.source.kind === "directory") {
+      const cwd = resolveScopedCwd(workspace.source.path, { required: true });
+      if (!options.ensureWorkspaceForCreate) {
+        throw new Error("Workspace creation is not configured");
+      }
+      return {
+        cwd,
+        workspaceId: await options.ensureWorkspaceForCreate(
+          cwd,
+          firstAgentContext,
+          workspaceBackgroundIntent(undefined),
+        ),
+      };
+    }
+
+    throw new PaseoToolInputError(
+      "Use create_workspace first, then create_agent with workspaceId.",
+    );
+  }
+
+  const PROMPTED_AGENT_NOTIFICATION_GUIDANCE =
+    "You will get notified when the prompted agent finishes, errors, or needs permission. Do not poll for status; continue with other work until the notification arrives.";
+
+  registerTool(
+    "send_agent_prompt",
+    {
+      title: "Send agent prompt",
+      description:
+        scope === "agent"
+          ? "Send a message to another agent. The response returns at once. Its guidance says whether the message waits for the running turn to end, joins it, or interrupts it, and how to deliver a waiting message now. Leave activeTurnBehavior out unless the message cannot wait. The recipient reads your messages in the order you sent them. A steer the recipient has not read is lost if its turn stops or is interrupted, along with the messages it carried. Completion reports include the target’s last response by default. Amble supplies caller identity."
+          : "Send a prompt to an agent. A running turn is interrupted unless activeTurnBehavior is steer.",
+      inputSchema: sendAgentPromptInputSchema,
+      outputSchema: {
+        success: z.boolean(),
+        disposition: z.enum(["turn_started", "out_of_band", "steered"]).optional(),
+        answer: z.string().optional(),
+        deliveryStatus: z.literal("queued").optional(),
+        messageId: z.string().optional(),
+        activeTurnBehavior: AgentActiveTurnBehaviorSchema.optional(),
+        status: AgentStatusEnum,
+        guidance: z.string().optional(),
+      },
+    },
+    async (
+      {
+        agentId,
+        prompt,
+        sessionMode,
+        notifyOnFinish = Boolean(callerAgentId),
+        activeTurnBehavior: requestedBehavior,
+      },
+      context,
+    ) => {
+      if (callerAgentId && !agentManager.getAgent(agentId) && !(await agentStorage.get(agentId))) {
+        throw new PaseoToolInputError(`Agent ${agentId} not found`);
+      }
+      // A mode change riding on a prompt is a permission change like any other.
+      if (sessionMode) assertActorMayChangeMode(modeActor, agentManager, agentId, sessionMode);
+      // `/btw` and `/busy` answer in this response and never create a turn.
+      const assist = await prepareAssistRpc({
+        params: {
+          agentMessages: agentMessages(),
+          agentManager,
+          agentStorage,
+          agentId,
+          prompt,
+          signal: context?.signal,
+          logger: childLogger,
+        },
+        callerAgentId,
+        activeTurnBehavior: requestedBehavior,
+        send: sendPromptToAgent,
+        retain: (result, assertCurrent) => context?.retainOutputGuard?.(result, assertCurrent),
+      });
+      if (assist.response) return assist.response;
+      // An agent sender that names no behavior queues; a person's prompt interrupts by default.
+      const activeTurnBehavior = assist.activeTurnBehavior ?? requestedBehavior;
+      const notifying = Boolean(callerAgentId && notifyOnFinish);
+      const notification =
+        notifying && callerAgentId
+          ? await (() => {
+              if (!options.finishSubscriptions)
+                throw new Error("Finish subscriptions are not configured");
+              return options
+                .finishSubscriptions()
+                .register({ childAgentId: agentId, callerAgentId }, true);
+            })()
+          : undefined;
+      function confirmDispatch(_disposition: PromptDispatchDisposition): void {
+        notification?.accept();
+      }
+      function rejectNotification(): void {
+        void notification
+          ?.reject()
+          .catch((error) =>
+            childLogger.error(
+              { err: error, agentId },
+              "Failed to remove rejected finish subscription",
+            ),
+          );
+      }
+
+      if (callerAgentId) {
+        const receipt = (() => {
+          try {
+            return agentMessages().enqueue({
+              recipientId: agentId,
+              prompt,
+              source: {
+                kind: "agent-message",
+                agentId: callerAgentId,
+                title: resolveCallerAgent()?.config.title ?? undefined,
+              },
+              sessionMode,
+              modeActor,
+              activeTurnBehavior,
+              onDispatch: confirmDispatch,
+            });
+          } catch (error) {
+            rejectNotification();
+            throw error;
+          }
+        })();
+        void receipt.dispatched.catch(() => {
+          rejectNotification();
+        });
+        reportFailedAgentMessage({
+          dispatched: receipt.dispatched,
+          messages: agentMessages,
+          senderId: callerAgentId,
+          recipientId: agentId,
+          recipientTitle: agentManager.getAgent(agentId)?.config.title ?? undefined,
+          messageId: receipt.messageId,
+          logger: childLogger,
+        });
+        return {
+          content: [],
+          structuredContent: {
+            success: true,
+            deliveryStatus: receipt.status,
+            messageId: receipt.messageId,
+            activeTurnBehavior: receipt.activeTurnBehavior,
+            status: agentManager.getAgent(agentId)?.lifecycle ?? "idle",
+            guidance: notifying
+              ? `${receipt.guidance} ${PROMPTED_AGENT_NOTIFICATION_GUIDANCE}`
+              : receipt.guidance,
+          },
+        };
+      }
+
+      const dispatch = await sendPromptToAgent({
+        agentMessages: agentMessages(),
+        agentManager,
+        agentStorage,
+        agentId,
+        prompt,
+        source: callerAgentId ? { kind: "agent-message", agentId: callerAgentId } : undefined,
+        sessionMode,
+        modeActor,
+        activeTurnBehavior,
+        onDispatch: confirmDispatch,
+        logger: childLogger,
+      }).catch((error) => {
+        rejectNotification();
+        if (error instanceof AgentNotFoundError) {
+          throw new PaseoToolInputError(error.message);
+        }
+        throw error;
+      });
+
+      // Return once the provider has accepted the turn, so the status reports it running.
+      const { disposition } = dispatch;
+      if (dispatch.disposition === "turn_started") {
+        await waitForAgentRunStartWithTimeout(
+          agentManager,
+          agentId,
+          dispatch.started ?? Promise.resolve(),
+        ).catch((error) => {
+          rejectNotification();
+          throw error;
+        });
+      }
+      const currentSnapshot = agentManager.getAgent(agentId);
+
+      const responseData = {
+        success: true,
+        disposition,
+        status: currentSnapshot?.lifecycle ?? "idle",
+        guidance: notifying
+          ? PROMPTED_AGENT_NOTIFICATION_GUIDANCE
+          : "Dispatch acknowledged. Observe completion using get_agent_status/get_agent_activity or SDK/RPC subscriptions and wait APIs.",
+      };
+      const validJson = ensureValidJson(responseData);
+
+      const response = {
+        content: [],
+        structuredContent: validJson,
+      };
+      return response;
+    },
+  );
+
+  // Match the WebSocket snapshot: idle agents can still own background work.
+  async function projectLiveAgent(agent: ManagedAgent) {
+    const snapshot = await serializeSnapshotWithMetadata(agentStorage, agent, childLogger);
+    const backgroundWork = agentManager.getAgentBackgroundWorkSummary(agent.id);
+    return backgroundWork ? { ...snapshot, backgroundWork } : snapshot;
+  }
+
+  function projectStoredAgent(record: StoredAgentRecord) {
+    return buildStoredAgentPayload(
+      record,
+      new Set(providerSnapshotManager.listRegisteredProviderIds()),
+      (provider, own) => agentManager.effectiveOptionsFor(provider, own),
+      agentManager.getAgentBackgroundWorkSummary(record.id),
+    );
+  }
+
+  registerTool(
+    "get_agent_status",
+    {
+      title: "Get agent status",
+      description:
+        "Return the latest snapshot for an agent, including lifecycle state, capabilities, and pending permissions.",
+      inputSchema: {
+        agentId: z.string(),
+      },
+      outputSchema: {
+        status: AgentStatusEnum,
+        snapshot: AgentSnapshotPayloadSchema,
+      },
+    },
+    async ({ agentId }) => {
+      if (!(await coordinatorMayRead(agentId)))
+        throw new PaseoToolInputError(`Agent ${agentId} not found`);
+      const snapshot = agentManager.getAgent(agentId);
+      if (snapshot) {
+        const structuredSnapshot = await projectLiveAgent(snapshot);
+        return {
+          content: [],
+          structuredContent: ensureValidJson({
+            status: snapshot.lifecycle,
+            snapshot: structuredSnapshot,
+          }),
+        };
+      }
+
+      const record = await agentStorage.get(agentId);
+      if (!record || record.internal) {
+        throw new PaseoToolInputError(`Agent ${agentId} not found`);
+      }
+
+      const structuredSnapshot = projectStoredAgent(record);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          status: structuredSnapshot.status,
+          snapshot: structuredSnapshot,
+        }),
+      };
+    },
+  );
+
+  registerCrossHostAgentToolsInScope(
+    { callerAgentId, scope },
+    options.crossHostAgentBridge
+      ? {
+          bridge: options.crossHostAgentBridge,
+          ...(options.connectedCliAgents ? { connectedCliAgents: options.connectedCliAgents } : {}),
+          resolveCaller: resolveCallerAgent,
+          assertMayCreate: ({ provider, modeId }) =>
+            assertActorMayCreateWith({ actor: modeActor, lookup: agentManager, provider, modeId }),
+        }
+      : undefined,
+    registerTool,
+  );
+
+  registerTool(
+    "list_agents",
+    {
+      title: "List agents",
+      description: "List recent agents as compact metadata.",
+      inputSchema: {
+        includeBackground: z.boolean().optional().default(false),
+        includeArchived: z.boolean().optional().default(false),
+        cwd: z.string().optional(),
+        sinceHours: z
+          .number()
+          .int()
+          .positive()
+          .max(24 * 30)
+          .optional()
+          .default(48),
+        statuses: z.array(AgentStatusEnum).optional(),
+        limit: z.number().int().positive().max(200).optional().default(50),
+      },
+      outputSchema: {
+        agents: z.array(AgentListItemPayloadSchema),
+      },
+    },
+    async ({
+      includeBackground = false,
+      includeArchived = false,
+      cwd,
+      sinceHours = 48,
+      statuses,
+      limit = 50,
+    }) => {
+      const callerCwd = callerAgentId ? resolveCallerAgent()?.cwd : undefined;
+      const requestedCwd = cwd?.trim() ? expandUserPath(cwd) : callerCwd;
+      if (!options.workspaceRegistry) throw new Error("Workspace registry is not configured");
+      const directory = new AgentDirectory({
+        manager: agentManager,
+        storage: agentStorage,
+        workspaces: options.workspaceRegistry,
+        projectLive: projectLiveAgent,
+        projectStored: projectStoredAgent,
+        isProviderVisible: () => true,
+        isStoredProviderAvailable: (record) =>
+          isStoredAgentProviderAvailable(
+            record,
+            new Set(providerSnapshotManager.listRegisteredProviderIds()),
+          ),
+      });
+      const agents = selectAgentListItems(
+        await directory.list({ includeBackground, includeArchived }),
+        { cwd: requestedCwd, statuses, sinceHours, limit },
+      );
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ agents }),
+      };
+    },
+  );
+
+  registerTool(
+    "cancel_agent",
+    {
+      title: "Cancel agent run",
+      description: "Abort the agent's current run but keep the agent alive for future tasks.",
+      inputSchema: {
+        agentId: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ agentId }) => {
+      const { cancelled } = await cancelAgentRunCommand(
+        { agentManager, logger: childLogger },
+        agentId,
+      );
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: cancelled }),
+      };
+    },
+  );
+
+  registerTool(
+    "archive_agent",
+    {
+      title: "Archive agent",
+      description:
+        "Archive an agent (soft-delete). The agent is interrupted if running and removed from the active list. Subagents cannot archive a parent or ancestor; use your own agent ID to archive yourself.",
+      inputSchema: {
+        agentId: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ agentId }) => {
+      await assertAgentArchiveTarget(callerAgentId, agentId, {
+        getLiveAgent: (id) => agentManager.getAgent(id),
+        getStoredAgent: (id) => agentStorage.get(id),
+      });
+      await archiveAgentCommand(
+        {
+          agentManager,
+          agentStorage,
+          logger: childLogger,
+        },
+        agentId,
+      );
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerUnloadAgentTool({
+    registerTool,
+    port: options.chatUnloading,
+    callerId: callerAgentId,
+    ownerEndpoint: options.unloadOwnerEndpoint,
+    schemaOnly: scope === "agent" && !callerAgentId,
+  });
+
+  registerTool(
+    "kill_agent",
+    {
+      title: "Kill agent",
+      description: "Terminate an agent session permanently.",
+      inputSchema: {
+        agentId: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ agentId }) => {
+      await closeAgentCommand({ agentManager }, agentId);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "update_agent",
+    {
+      title: "Update agent",
+      description:
+        "Update an agent name, labels, and/or runtime settings. settings.model changes the model on the agent's current provider only. To move an agent (or yourself) to a different connected key, account or provider, use switch_agent_account; it carries the chat over by the same-chat account Fork, and list_agent_switch_targets shows which targets are eligible.",
+      inputSchema: {
+        agentId: z.string(),
+        name: z.string().optional(),
+        labels: z.record(z.string(), z.string()).optional().describe("Labels to set on the agent"),
+        settings: UpdateAgentSettingsInputSchema.optional().describe(
+          "Runtime settings to apply to the agent.",
+        ),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ agentId, name, labels, settings }) => {
+      if (settings?.modeId !== undefined) {
+        await agentManager.setAgentMode(agentId, settings.modeId, modeActor);
+      }
+      if (settings?.model !== undefined) {
+        await agentManager.setAgentModel(agentId, settings.model);
+      }
+      if (settings?.thinkingOptionId !== undefined) {
+        await agentManager.setAgentThinkingOption(agentId, settings.thinkingOptionId);
+      }
+      if (settings?.features) {
+        await agentManager.setAgentOptions(agentId, settings.features, modeActor);
+      }
+
+      await updateAgentCommand({ agentManager }, { agentId, name, labels });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerAgentAccountSwitchTools({
+    registerTool,
+    manager: agentManager,
+    callerAgentId,
+    logger: childLogger,
+    ensureLoaded: (id) =>
+      ensureAgentLoaded(id, { agentManager, agentStorage, logger: childLogger }),
+    listProviders: async () =>
+      (await providerSnapshotManager.listProviders({ wait: true })).map((entry) => {
+        const summary = toProviderSummary(entry);
+        return {
+          provider: summary.id,
+          label: summary.label,
+          description: summary.description,
+          enabled: summary.enabled,
+          status: summary.status,
+        };
+      }),
+  });
+
+  registerTool(
+    "rename_workspace",
+    {
+      title: "Rename workspace",
+      description:
+        "Rename a workspace by setting its user-visible title. Omit workspaceId to rename your current workspace.",
+      inputSchema: {
+        workspaceId: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe("Workspace id to rename. Omit to rename your current workspace."),
+        title: z
+          .string()
+          .trim()
+          .min(1, "title is required")
+          .describe("New user-visible workspace title."),
+      },
+      outputSchema: {
+        success: z.boolean(),
+        workspaceId: z.string(),
+        title: z.string(),
+      },
+    },
+    async ({ workspaceId: requestedWorkspaceId, title }) => {
+      if (!options.workspaceRegistry) {
+        throw new Error("Workspace registry is required to rename workspaces");
+      }
+      if (!options.emitWorkspaceUpdatesForWorkspaceIds) {
+        throw new Error("Workspace update emitter is required to rename workspaces");
+      }
+
+      const workspaceId = resolveWorkspaceIdForRename(requestedWorkspaceId);
+      const existing = await options.workspaceRegistry.get(workspaceId);
+      if (!existing) {
+        throw new PaseoToolInputError(`Workspace ${workspaceId} not found`);
+      }
+      if (existing.archivedAt) {
+        throw new PaseoToolInputError(`Workspace ${workspaceId} is archived`);
+      }
+
+      await options.workspaceRegistry.upsert({
+        ...existing,
+        title,
+        updatedAt: new Date().toISOString(),
+      });
+      await options.emitWorkspaceUpdatesForWorkspaceIds([workspaceId]);
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          success: true,
+          workspaceId,
+          title,
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "update_workspace",
+    {
+      title: "Update workspace",
+      description:
+        "Update a workspace's title and/or structured metadata. Omit workspaceId to update your current workspace. Metadata is a top-level patch where keys replace their values and null removes a key. Common keys include issues (array of issue URLs or refs) and body/summary/notes; any JSON-serializable custom keys are allowed.",
+      inputSchema: {
+        workspaceId: z
+          .string()
+          .trim()
+          .min(1)
+          .optional()
+          .describe("Workspace id to update. Omit to update your current workspace."),
+        title: z
+          .string()
+          .trim()
+          .min(1, "title cannot be empty")
+          .nullable()
+          .optional()
+          .describe(
+            "New user-visible workspace title. Pass null to clear and revert to the derived name.",
+          ),
+        metadata: z
+          .record(z.string(), z.unknown())
+          .optional()
+          .describe(
+            "Structured metadata patch (top-level keys replace; null removes a key). Common keys include issues (array of issue URLs or refs) and body/summary/notes; any JSON-serializable custom keys are allowed.",
+          ),
+      },
+      outputSchema: WorkspaceAutomationSummarySchema.shape,
+    },
+    async ({ workspaceId: requestedWorkspaceId, title, metadata }) => {
+      if (title === undefined && metadata === undefined) {
+        throw new PaseoToolInputError("Specify at least one field to update: title or metadata");
+      }
+      if (!options.workspaceRegistry) {
+        throw new Error("Workspace registry is required to update workspaces");
+      }
+      if (!options.emitWorkspaceUpdatesForWorkspaceIds) {
+        throw new Error("Workspace update emitter is required to update workspaces");
+      }
+
+      const validatedPatch =
+        metadata !== undefined ? validateWorkspaceMetadataPatch(metadata) : undefined;
+      const workspaceId = resolveWorkspaceIdForRename(requestedWorkspaceId);
+      const updated = await options.workspaceRegistry.update(workspaceId, (existing) => {
+        if (existing.archivedAt) {
+          throw new PaseoToolInputError(`Workspace ${workspaceId} is archived`);
+        }
+        return {
+          ...existing,
+          ...(title !== undefined ? { title } : {}),
+          ...(validatedPatch !== undefined
+            ? { metadata: applyRecordPatch<JsonValue>(existing.metadata, validatedPatch) }
+            : {}),
+          updatedAt: new Date().toISOString(),
+        };
+      });
+      if (!updated) {
+        throw new PaseoToolInputError(`Workspace ${workspaceId} not found`);
+      }
+      await options.emitWorkspaceUpdatesForWorkspaceIds([workspaceId]);
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson(toWorkspaceAutomationSummary(updated)),
+      };
+    },
+  );
+
+  registerTool(
+    "list_workspace_scripts",
+    {
+      title: "List workspace scripts",
+      description:
+        "List configured workspace scripts and their lifecycle, service port, proxy URL, health, and terminal ID.",
+      inputSchema: {
+        workspaceId: z.string().describe("Workspace ID whose configured scripts to list."),
+      },
+      outputSchema: {
+        scripts: z.array(WorkspaceScriptPayloadSchema),
+      },
+    },
+    async ({ workspaceId }) => {
+      if (!workspaceScripts) {
+        throw new Error("Workspace script management is not configured");
+      }
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ scripts: await workspaceScripts.list(workspaceId) }),
+      };
+    },
+  );
+
+  registerTool(
+    "start_workspace_script",
+    {
+      title: "Start workspace script",
+      description:
+        "Start one configured workspace script through Amble's managed workspace-script launcher.",
+      inputSchema: {
+        workspaceId: z.string().describe("Workspace ID containing the configured script."),
+        scriptName: z.string().min(1).describe("Configured paseo.json script name to start."),
+      },
+      outputSchema: {
+        script: WorkspaceScriptPayloadSchema,
+      },
+    },
+    async ({ workspaceId, scriptName }) => {
+      if (!workspaceScripts) {
+        throw new Error("Workspace script management is not configured");
+      }
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          script: await workspaceScripts.launch({ workspaceId, scriptName }),
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "stop_workspace_script",
+    {
+      title: "Stop workspace script",
+      description: "Stop a running workspace script through its supervised terminal lifecycle.",
+      inputSchema: {
+        workspaceId: z.string().describe("Workspace ID containing the running script."),
+        scriptName: z.string().min(1).describe("Configured paseo.json script name to stop."),
+      },
+      outputSchema: {
+        script: WorkspaceScriptPayloadSchema,
+      },
+    },
+    async ({ workspaceId, scriptName }) => {
+      if (!workspaceScripts) {
+        throw new Error("Workspace script management is not configured");
+      }
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          script: await workspaceScripts.stop({ workspaceId, scriptName }),
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "list_terminals",
+    {
+      title: "List terminals",
+      description: "List terminals for a working directory or across all working directories.",
+      inputSchema: {
+        cwd: z
+          .string()
+          .optional()
+          .describe("Optional working directory. Defaults to your current working directory."),
+        all: z.boolean().optional().describe("List terminals across all working directories."),
+      },
+      outputSchema: {
+        terminals: z.array(TerminalSummarySchema),
+      },
+    },
+    async ({ cwd, all }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+
+      const terminals = all
+        ? (
+            await Promise.all(
+              terminalManager.listDirectories().map(async (directory) =>
+                (await terminalManager.getTerminals(directory)).map((terminal) => ({
+                  id: terminal.id,
+                  name: terminal.name,
+                  cwd: terminal.cwd,
+                })),
+              ),
+            )
+          ).flat()
+        : (await terminalManager.getTerminals(resolveScopedCwd(cwd, { required: true }))).map(
+            (terminal) => ({
+              id: terminal.id,
+              name: terminal.name,
+              cwd: terminal.cwd,
+            }),
+          );
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ terminals }),
+      };
+    },
+  );
+
+  registerTool(
+    "create_terminal",
+    {
+      title: "Create terminal",
+      description: "Create a terminal session for a working directory.",
+      inputSchema: {
+        cwd: z
+          .string()
+          .optional()
+          .describe("Optional working directory. Defaults to your current working directory."),
+        name: z.string().optional().describe("Optional terminal name."),
+      },
+      outputSchema: TerminalSummarySchema.shape,
+    },
+    async ({ cwd, name }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+
+      const resolvedCwd = resolveScopedCwd(cwd, { required: true });
+      const workspaceId = await resolveTerminalWorkspaceId(resolvedCwd);
+
+      const terminal = await terminalManager.createTerminal({
+        origin: { source: "agent" },
+        cwd: resolvedCwd,
+        workspaceId,
+        ...(name?.trim() ? { name: name.trim() } : {}),
+      });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          id: terminal.id,
+          name: terminal.name,
+          cwd: terminal.cwd,
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "kill_terminal",
+    {
+      title: "Kill terminal",
+      description: "Kill an existing terminal session.",
+      inputSchema: {
+        terminalId: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ terminalId }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+
+      const terminal = terminalManager.getTerminal(terminalId);
+      if (!terminal) {
+        throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
+      }
+
+      terminal.kill();
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "capture_terminal",
+    {
+      title: "Capture terminal",
+      description: "Capture plain-text terminal output lines from a terminal session.",
+      inputSchema: {
+        terminalId: z.string(),
+        start: z.number().optional(),
+        end: z.number().optional(),
+        scrollback: z.boolean().optional(),
+        stripAnsi: z.boolean().optional().default(true),
+      },
+      outputSchema: {
+        terminalId: z.string(),
+        lines: z.array(z.string()),
+        totalLines: z.number().int().nonnegative(),
+      },
+    },
+    async ({ terminalId, start, end, scrollback, stripAnsi = true }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+
+      if (!terminalManager.getTerminal(terminalId)) {
+        throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
+      }
+
+      const capture = await terminalManager.captureTerminal(terminalId, {
+        start: scrollback ? 0 : start,
+        end,
+        stripAnsi,
+      });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          terminalId,
+          lines: capture.lines,
+          totalLines: capture.totalLines,
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "send_terminal_keys",
+    {
+      title: "Send terminal keys",
+      description:
+        "Send text or a key token: Enter, Tab, Escape, Space, BSpace, Up, Down, Left, Right, Home, End, Insert, Delete, PageUp, PageDown, or F1-F12. Combine C- (Ctrl), M- (Alt), and S- (Shift) prefixes, e.g. C-r, S-Tab, or C-M-Left. Set literal=true to send the text unchanged.",
+      inputSchema: {
+        terminalId: z.string(),
+        keys: z.string(),
+        literal: z.boolean().optional(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ terminalId, keys, literal = false }) => {
+      if (!terminalManager) {
+        throw new Error("Terminal manager is not configured");
+      }
+
+      const terminal = terminalManager.getTerminal(terminalId);
+      if (!terminal) {
+        throw new PaseoToolInputError(`Terminal ${terminalId} not found`);
+      }
+
+      terminal.send({
+        type: "input",
+        data: resolveTerminalKeyToken({
+          key: keys,
+          literal,
+          preamble: terminal.getReplayPreamble(),
+        }),
+      });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "create_schedule",
+    {
+      title: "Create schedule",
+      description: "Create a recurring schedule that starts a new agent on a cron cadence.",
+      inputSchema: z
+        .object({
+          prompt: z.string().trim().min(1, "prompt is required"),
+          cron: z.string().trim().min(1, "cron is required"),
+          timezone: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .describe("IANA time zone for the cron cadence. For example: America/New_York."),
+          name: z.string().optional(),
+          provider: (scope === "agent" ? AgentProviderEnum.optional() : AgentProviderEnum).describe(
+            "Provider, or provider/model (for example: codex or codex/gpt-5.4). Defaults to the caller's provider in an agent-scoped session.",
+          ),
+          cwd: z.string().optional(),
+          isolation: z.enum(["local", "worktree"]).optional(),
+          archiveOnFinish: z
+            .boolean()
+            .optional()
+            .describe(
+              "Archive each run's workspace and agent when the run ends. Defaults to true; pass false to keep them active.",
+            ),
+          maxRuns: z.number().int().positive().optional(),
+          expiresIn: scheduleDurationInputSchema.optional(),
+        })
+        .superRefine(addScheduleCadenceIssue),
+      outputSchema: ScheduleSummarySchema.shape,
+    },
+    async ({
+      prompt,
+      cron,
+      timezone,
+      name,
+      provider,
+      cwd,
+      isolation,
+      archiveOnFinish,
+      maxRuns,
+      expiresIn,
+    }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      const expiresAt = buildScheduleExpiry(expiresIn);
+      const baseTarget = resolveNewAgentScheduleTarget({
+        provider,
+        cwd,
+        isolation,
+        archiveOnFinish,
+      });
+      // Runs of an agent-created schedule never exceed the creating agent's tier.
+      const modeCeiling = ceilingForNewSchedule(modeActor, agentManager);
+      const target =
+        modeCeiling !== undefined
+          ? { ...baseTarget, config: { ...baseTarget.config, modeCeiling } }
+          : baseTarget;
+      const schedule = await scheduleService.createOrReplace({
+        prompt: prompt.trim(),
+        cadence: buildCronScheduleCadence({
+          cron,
+          ...(timezone !== undefined ? { timezone } : {}),
+        }),
+        target,
+        ...(name?.trim() ? { name: name.trim() } : {}),
+        ...(maxRuns === undefined ? {} : { maxRuns }),
+        ...(expiresAt === undefined ? {} : { expiresAt }),
+      });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson(toScheduleSummary(schedule)),
+      };
+    },
+  );
+
+  if (options.changeRequestWatches) {
+    const watches = options.changeRequestWatches;
+    const inputSchema = {
+      url: z
+        .string()
+        .trim()
+        .min(1)
+        .describe("URL of a pull request or merge request on a supported forge."),
+    };
+    registerTool(
+      "subscribe_change_request",
+      {
+        title: "Watch change request",
+        description:
+          "Watch a pull request or merge request for check failures, passing checks, new comments, reviews, approvals, and closure. Returns the current state and sends future updates after your current turn.",
+        inputSchema,
+        outputSchema: {
+          url: z.string(),
+          ...changeRequestStatusSchema.shape,
+          subscribed: z.boolean(),
+          stale: z
+            .boolean()
+            .describe("The last stored status is shown because a fresh read is pending or failed."),
+        },
+      },
+      async ({ url }) => {
+        if (!callerAgentId) {
+          throw new PaseoToolInputError(
+            "subscribe_change_request requires an agent-scoped session",
+          );
+        }
+        resolveCallerAgent();
+        return {
+          content: [],
+          structuredContent: ensureValidJson(await watches.subscribe(callerAgentId, url)),
+        };
+      },
+    );
+    registerTool(
+      "unsubscribe_change_request",
+      {
+        title: "Stop watching change request",
+        description: "Stop your watch and discard its unsent updates.",
+        inputSchema,
+        outputSchema: { url: z.string(), removed: z.boolean() },
+      },
+      async ({ url }) => {
+        if (!callerAgentId) {
+          throw new PaseoToolInputError(
+            "unsubscribe_change_request requires an agent-scoped session",
+          );
+        }
+        resolveCallerAgent();
+        return {
+          content: [],
+          structuredContent: ensureValidJson(await watches.unsubscribe(callerAgentId, url)),
+        };
+      },
+    );
+  }
+
+  registerTool(
+    "create_heartbeat",
+    {
+      title: "Create heartbeat",
+      description: "Create a recurring heartbeat that sends you a prompt on a cron cadence.",
+      inputSchema: z
+        .object({
+          prompt: z.string().trim().min(1, "prompt is required"),
+          cron: z.string().trim().min(1, "cron is required"),
+          timezone: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .describe("IANA time zone for the cron cadence. For example: America/New_York."),
+          name: z.string().optional(),
+          maxRuns: z.number().int().positive().optional(),
+          expiresIn: scheduleDurationInputSchema.optional(),
+        })
+        .superRefine(addScheduleCadenceIssue),
+      outputSchema: ScheduleSummarySchema.shape,
+    },
+    async ({ prompt, cron, timezone, name, maxRuns, expiresIn }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+      if (!callerAgentId) {
+        throw new PaseoToolInputError("create_heartbeat requires an agent-scoped session");
+      }
+      resolveCallerAgent();
+
+      const expiresAt = buildScheduleExpiry(expiresIn);
+      const schedule = await scheduleService.createOrReplace({
+        prompt: prompt.trim(),
+        cadence: buildCronScheduleCadence({
+          cron,
+          ...(timezone !== undefined ? { timezone } : {}),
+        }),
+        target: { type: "agent", agentId: callerAgentId },
+        ...(name?.trim() ? { name: name.trim() } : {}),
+        ...(maxRuns === undefined ? {} : { maxRuns }),
+        ...(expiresAt === undefined ? {} : { expiresAt }),
+      });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson(toScheduleSummary(schedule)),
+      };
+    },
+  );
+
+  registerTool(
+    "delete_heartbeat",
+    {
+      title: "Delete heartbeat",
+      description: "Delete one of your heartbeats.",
+      inputSchema: { id: z.string().min(1) },
+      outputSchema: { success: z.boolean() },
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+      await requireCallerHeartbeat(id);
+      await scheduleService.delete(id);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "list_schedules",
+    {
+      title: "List schedules",
+      description: "List all schedules managed by the daemon.",
+      inputSchema: {},
+      outputSchema: {
+        schedules: z.array(ScheduleSummarySchema),
+      },
+    },
+    async () => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      const coordinatorCaller = await isCoordinatorCaller();
+      const schedules = [];
+      for (const schedule of await scheduleService.list()) {
+        if (
+          (schedule.target.type === "new-agent" && !coordinatorCaller) ||
+          (await isManageableBotsAgentSchedule(schedule))
+        ) {
+          schedules.push(toScheduleSummary(schedule));
+        }
+      }
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ schedules }),
+      };
+    },
+  );
+
+  registerTool(
+    "inspect_schedule",
+    {
+      title: "Inspect schedule",
+      description: "Inspect a schedule and its run history.",
+      inputSchema: {
+        id: z.string(),
+      },
+      outputSchema: StoredScheduleSchema.shape,
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      const schedule = await requireManagedSchedule(id);
+      return {
+        content: [],
+        structuredContent: ensureValidJson(schedule),
+      };
+    },
+  );
+
+  registerTool(
+    "pause_schedule",
+    {
+      title: "Pause schedule",
+      description: "Pause an active schedule.",
+      inputSchema: {
+        id: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      await requireManagedSchedule(id);
+      await runScheduleAction(() => scheduleService.pause(id));
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "resume_schedule",
+    {
+      title: "Resume schedule",
+      description: "Resume a paused schedule.",
+      inputSchema: {
+        id: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      await requireManagedSchedule(id);
+      await runScheduleAction(() => scheduleService.resume(id));
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "delete_schedule",
+    {
+      title: "Delete schedule",
+      description: "Delete a schedule permanently.",
+      inputSchema: {
+        id: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      await requireManagedSchedule(id);
+      await scheduleService.delete(id);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  registerTool(
+    "update_schedule",
+    {
+      title: "Update schedule",
+      description:
+        "Update an existing schedule. Only provided fields are changed; omitted fields remain unchanged.",
+      inputSchema: z
+        .object({
+          id: z.string(),
+          cron: z.string().optional().describe("New cron expression."),
+          timezone: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .describe(
+              "IANA time zone for cron cadence; requires cron. For example: America/New_York.",
+            ),
+          name: z.string().nullable().optional().describe("New name (null to clear)."),
+          prompt: z.string().trim().min(1).optional().describe("New prompt text."),
+          maxRuns: z
+            .number()
+            .int()
+            .positive()
+            .nullable()
+            .optional()
+            .describe("New max runs limit (null to clear)."),
+          provider: z
+            .string()
+            .trim()
+            .min(1)
+            .optional()
+            .describe("New provider for new-agent target."),
+          model: z
+            .string()
+            .trim()
+            .min(1)
+            .nullable()
+            .optional()
+            .describe("New model for new-agent target (null to clear)."),
+          mode: z
+            .string()
+            .trim()
+            .min(1)
+            .nullable()
+            .optional()
+            .describe("New mode for new-agent target (null to clear)."),
+          cwd: z.string().trim().min(1).optional().describe("New cwd for new-agent target."),
+          archiveOnFinish: z
+            .boolean()
+            .optional()
+            .describe("Archive the workspace and agent of later runs when each run ends."),
+          expiresIn: scheduleDurationInputSchema
+            .optional()
+            .describe("New relative expiry duration (for example: 1h, 2d)."),
+          clearExpires: z.boolean().optional().describe("Clear any schedule expiry."),
+        })
+        .passthrough()
+        .superRefine(addScheduleCadenceIssue),
+      outputSchema: StoredScheduleSchema.shape,
+    },
+    async (input) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      const existing = await requireManagedSchedule(input.id);
+      const updateInput = buildScheduleUpdateInput(input);
+      if (existing.target.type !== "new-agent" && updateInput.newAgentConfig) {
+        throw new PaseoToolInputError(
+          "provider, model, mode and cwd are not valid for a Bot schedule; use update_agent for the agent.",
+        );
+      }
+      const schedule = await scheduleService.update(updateInput);
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson(schedule),
+      };
+    },
+  );
+
+  registerTool(
+    "schedule_logs",
+    {
+      title: "Schedule logs",
+      description: "Get the run history (logs) for a schedule.",
+      inputSchema: {
+        id: z.string(),
+      },
+      outputSchema: {
+        runs: z.array(ScheduleRunSchema),
+      },
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+
+      await requireManagedSchedule(id);
+      const runs = await scheduleService.logs(id);
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ runs }),
+      };
+    },
+  );
+
+  registerTool(
+    "run_schedule_once",
+    {
+      title: "Run schedule once",
+      description: "Run a schedule immediately without changing its cron cadence.",
+      inputSchema: { id: z.string().min(1) },
+      outputSchema: StoredScheduleSchema.shape,
+    },
+    async ({ id }) => {
+      if (!scheduleService) {
+        throw new Error("Schedule service is not configured");
+      }
+      await requireManagedSchedule(id);
+      const schedule = await runScheduleAction(() => scheduleService.runOnce(id));
+      return {
+        content: [],
+        structuredContent: ensureValidJson(schedule),
+      };
+    },
+  );
+
+  registerTool(
+    "list_providers",
+    {
+      title: "List providers",
+      description:
+        "List configured agent providers (saved keys, native accounts and model services), availability, and their modes. Each provider id is also a valid switch_agent_account target; list_agent_switch_targets shows which are eligible for a given agent.",
+      inputSchema: {},
+      outputSchema: {
+        providers: z.array(ProviderSummarySchema),
+      },
+    },
+    async () => {
+      const providers = (await providerSnapshotManager.listProviders({ wait: true })).map(
+        toProviderSummary,
+      );
+      const routed = options.ambleRoutingProvider?.(callerAgentId);
+      if (routed && !providers.some((provider) => provider.id === routed.provider))
+        providers.push(toProviderSummary(routed));
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ providers }),
+      };
+    },
+  );
+
+  registerTool(
+    "list_models",
+    {
+      title: "List models",
+      description:
+        "List models for an agent provider. A model id here can be passed to update_agent settings.model on that provider, or to switch_agent_account together with that provider to move an agent to it.",
+      inputSchema: {
+        provider: AgentProviderEnum,
+      },
+      outputSchema: {
+        provider: z.string(),
+        models: z.array(AgentModelSchema),
+      },
+    },
+    async ({ provider }) => {
+      const routed = options.ambleRoutingProvider?.(callerAgentId);
+      const models =
+        routed && routed.provider === provider
+          ? (routed.models ?? [])
+          : await providerSnapshotManager.listModels({
+              provider,
+              wait: true,
+            });
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          provider,
+          models: modelSelectionEnabled(daemonConfigStore?.get().orchestration)
+            ? deriveModelSelectionHints(models)
+            : models,
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "list_profiles",
+    {
+      title: "List agent profiles",
+      description:
+        "List agent profiles: named provider/model/mode bundles a human configured for specific " +
+        "kinds of work. Read each profile's `notes` to pick the one that fits the task you're " +
+        "delegating, then copy its `provider`, `model`, `modeId`, `thinkingOptionId`, " +
+        "`systemPrompt` (as `settings.systemPrompt`), and `options` (as `settings.features`) " +
+        "into create_agent (there is no `profile` parameter). " +
+        "Returns an empty list if none are configured.",
+      inputSchema: {},
+      outputSchema: {
+        profiles: z.array(AgentProfileSchema),
+      },
+    },
+    async () => {
+      const profiles = daemonConfigStore?.get().agentProfiles ?? [];
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ profiles }),
+      };
+    },
+  );
+
+  registerTool(
+    "get_orchestration",
+    {
+      title: "Get model orchestration",
+      description:
+        "Get the human-configured multi-model orchestration: which model orchestrates and " +
+        "which models act as sub-agents. Copy a selected entry's `createAgentProvider` exactly " +
+        "into create_agent's `provider` argument. It preserves the full model ID, including slashes " +
+        "(there are no separate `model` or `orchestrator` parameters). These preferences " +
+        "apply to agents on this host and do not switch the current agent's model. Returns " +
+        "an empty selection when orchestration is disabled or not configured. With no enabled helper models, " +
+        "agent-scoped create_agent/create_agents can omit provider to inherit the caller's actual current provider/model; " +
+        "the host refuses inheritance if the current model is unknown. " +
+        "maxConcurrentWorkers is the effective limit: null means unlimited and overrides legacy maxWorkers.",
+      inputSchema: {},
+      outputSchema: {
+        enabled: z.boolean(),
+        maxWorkers: z.number().int().min(1).max(10).optional(),
+        maxConcurrentWorkers: z.number().int().min(1).nullable(),
+        orchestrator: OrchestrationModelRefSchema.extend({
+          createAgentProvider: z.string(),
+        }).nullable(),
+        subAgents: z.array(OrchestrationModelRefSchema.extend({ createAgentProvider: z.string() })),
+        modelSelection: z.object({ guidance: z.string() }).optional(),
+      },
+    },
+    async () => {
+      const config = daemonConfigStore?.get();
+      const selection = resolveOrchestrationSelection(config);
+      const maxWorkers = config?.orchestration?.maxWorkers as number | undefined;
+      const withCreateAgentProvider = (ref: z.infer<typeof OrchestrationModelRefSchema>) => ({
+        ...ref,
+        createAgentProvider: `${ref.provider}/${ref.model}`,
+      });
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          ...selection,
+          ...(maxWorkers !== undefined ? { maxWorkers } : {}),
+          maxConcurrentWorkers: configuredWorkerLimit(config?.orchestration),
+          ...(modelSelectionEnabled(config?.orchestration)
+            ? { modelSelection: { guidance: MULTITASK_MODEL_SELECTION_GUIDANCE } }
+            : {}),
+          orchestrator: selection.orchestrator
+            ? withCreateAgentProvider(selection.orchestrator)
+            : null,
+          subAgents: selection.subAgents.map(withCreateAgentProvider),
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "inspect_provider",
+    {
+      title: "Inspect provider",
+      description:
+        "Inspect compact provider capabilities for orchestration, including modes and draft feature settings. Use list_models for the full model list.",
+      inputSchema: inspectProviderInputSchema,
+      outputSchema: {
+        provider: AgentProviderEnum,
+        label: z.string().nullable().optional(),
+        description: z.string().nullable().optional(),
+        enabled: z.boolean(),
+        status: z.string(),
+        modes: z.array(ProviderModeSchema).nullish(),
+        selectedModel: z.string().nullable(),
+        features: z.array(AgentFeatureSchema),
+      },
+    },
+    async ({ provider, cwd, settings }) => {
+      const resolvedProviderModel = resolveScheduleProviderAndModel({
+        provider,
+        defaultProvider: provider,
+      });
+      const providerId = resolvedProviderModel.provider;
+      const resolvedCwd = resolveScopedCwd(cwd, { required: true });
+      const entry = await providerSnapshotManager.getProvider({
+        cwd: resolvedCwd,
+        provider: providerId,
+        wait: true,
+      });
+      const summary = toProviderSummary(entry);
+      if (!entry.enabled) {
+        throw new PaseoToolInputError(`Provider '${providerId}' is disabled`);
+      }
+      if (entry.status !== "ready") {
+        throw new PaseoToolInputError(entry.error ?? `Provider '${providerId}' is unavailable`);
+      }
+      const selectedModel = settings?.model ?? resolvedProviderModel.model;
+      const { controls, options: effectiveOptions } = await agentManager.listDraftControls({
+        provider: providerId,
+        cwd: resolvedCwd,
+        ...(settings?.modeId ? { modeId: settings.modeId } : {}),
+        ...(selectedModel ? { model: selectedModel } : {}),
+        ...(settings?.thinkingOptionId ? { thinkingOptionId: settings.thinkingOptionId } : {}),
+        ...(settings?.features ? { providerOptions: settings.features } : {}),
+      });
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          provider: providerId,
+          label: summary.label,
+          description: summary.description,
+          enabled: summary.enabled,
+          status: summary.status,
+          modes: summary.modes,
+          selectedModel: selectedModel ?? null,
+          features: featuresFromControls({ controls, options: effectiveOptions }),
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "get_agent_activity",
+    {
+      title: "Get agent activity",
+      description: "Return recent agent timeline entries as a curated summary.",
+      inputSchema: {
+        agentId: z.string(),
+        limit: z
+          .number()
+          .optional()
+          .describe("Optional limit for number of activities to include (most recent first)."),
+      },
+      outputSchema: {
+        agentId: z.string(),
+        updateCount: z.number(),
+        currentModeId: z.string().nullable(),
+        content: z.string(),
+      },
+    },
+    async ({ agentId, limit }) => {
+      if (!(await coordinatorMayRead(agentId))) throw new AgentNotFoundError(agentId);
+      await ensureAgentLoaded(agentId, {
+        agentManager,
+        agentStorage,
+        logger: childLogger,
+      });
+      const timeline = agentManager.getTimeline(agentId);
+      const snapshot = agentManager.getAgent(agentId);
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({
+          agentId,
+          ...summarizeAgentActivity(timeline, limit),
+          currentModeId: snapshot?.currentModeId ?? null,
+        }),
+      };
+    },
+  );
+
+  registerTool(
+    "set_agent_mode",
+    {
+      title: "Set agent session mode",
+      description:
+        "Switch the agent's session mode (plan, bypassPermissions, read-only, auto, etc.).",
+      inputSchema: {
+        agentId: z.string(),
+        modeId: z.string(),
+      },
+      outputSchema: {
+        success: z.boolean(),
+        newMode: z.string(),
+      },
+    },
+    async ({ agentId, modeId }) => {
+      // Checked here as well as in AgentManager.setAgentMode so a refusal never loads the target.
+      assertActorMayChangeMode(modeActor, agentManager, agentId, modeId);
+      const result = await setAgentModeCommand(
+        { agentManager },
+        { agentId, modeId, actor: modeActor },
+      );
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true, newMode: result.modeId }),
+      };
+    },
+  );
+
+  registerTool(
+    "list_pending_permissions",
+    {
+      title: "List pending permissions",
+      description:
+        "Return all pending permission requests across all agents with the normalized payloads.",
+      inputSchema: {},
+      outputSchema: {
+        permissions: z.array(
+          z.object({
+            agentId: z.string(),
+            status: AgentStatusEnum,
+            request: AgentPermissionRequestPayloadSchema,
+          }),
+        ),
+      },
+    },
+    async () => {
+      const permissions = agentManager.listAgents().flatMap((agent) => {
+        const payload = toAgentPayload(agent);
+        return payload.pendingPermissions.map((request) => ({
+          agentId: agent.id,
+          status: payload.status,
+          request: sanitizePermissionRequest(request),
+        }));
+      });
+
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ permissions }),
+      };
+    },
+  );
+
+  registerTool(
+    "respond_to_permission",
+    {
+      title: "Respond to permission",
+      description:
+        "Approve or deny a pending permission request with an AgentManager-compatible response payload.",
+      inputSchema: {
+        agentId: z.string(),
+        requestId: z.string(),
+        response: AgentPermissionResponseSchema,
+      },
+      outputSchema: {
+        success: z.boolean(),
+      },
+    },
+    async ({ agentId, requestId, response }) => {
+      await respondToAgentPermission({
+        agentManager,
+        agentId,
+        requestId,
+        response,
+        logger: childLogger,
+      });
+      return {
+        content: [],
+        structuredContent: ensureValidJson({ success: true }),
+      };
+    },
+  );
+
+  const botsAgentSchemas = Boolean(callerAgentId) || scope === "agent";
+  registerAppBuildToolsInScope(
+    { agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    {
+      registerTool,
+      resolveCaller: resolveCallerAgent,
+      updateLabels: (agentId, update) => agentManager.updateLabels(agentId, update),
+    },
+  );
+  registerNativeBuildStatusTool(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.nativeBuildStatus,
+    registerTool,
+  );
+  registerAgentExtensionToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.agentExtensions,
+    registerTool,
+  );
+  registerCodeIntelligenceToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.codeIntelligence,
+    registerTool,
+  );
+  registerSemanticSearchToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.semanticSearch,
+    registerTool,
+  );
+  registerAgentEngineeringToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.agentEngineering,
+    registerTool,
+  );
+  registerChatShareToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.chatShare,
+    registerTool,
+  );
+  registerBotsPageToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songPages,
+    registerTool,
+  );
+  registerBotsKnowledgeToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songKnowledge,
+    registerTool,
+  );
+  registerBotsResearchToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songResearch,
+    registerTool,
+  );
+  registerBotsConnectionToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songConnections,
+    registerTool,
+  );
+  registerBotsResponsibilityToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songResponsibilities,
+    registerTool,
+  );
+  registerBotsLearningToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songLearning,
+    registerTool,
+  );
+  registerBotsComputerToolsInScope(
+    { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
+    options.songComputer,
+    registerTool,
+  );
+
+  // Peer coordination tools (plan Â§1.5). Request-only: they mutate the local
+  // PeerRuntime and never relay to another host (no cross-host transport exists
+  // yet). Default OFF and connection-gated; the write-path block lives in the
+  // session agent-creation path, not here.
+  const resolvePeerRuntime = (): PeerRuntime => {
+    const runtime = options.getPeerRuntime?.();
+    if (
+      !isPeerCoordinationEnabled({
+        configEnabled: daemonConfigStore?.get().features?.peerCoordination === true,
+      })
+    ) {
+      runtime?.audit.record({
+        event: "denied",
+        peerServerId: "unknown",
+        reason: "feature-disabled",
+      });
+      throw new Error("Peer coordination denied: feature-disabled");
+    }
+    if (!runtime) {
+      throw new Error("Peer coordination runtime is unavailable on this host");
+    }
+    return runtime;
+  };
+
+  registerTool(
+    "peer_audit_list",
+    {
+      title: "List peer audit events",
+      description:
+        "Read the local append-only peer audit trail, optionally filtered by peer and capped. " +
+        "Includes denials; there is no silent path.",
+      inputSchema: {
+        peerServerId: z.string().optional(),
+        limit: z.number().int().positive().optional(),
+      },
+      outputSchema: {
+        events: z.array(
+          z.object({
+            ts: z.number(),
+            event: z.string(),
+            peerServerId: z.string(),
+            repoKey: PeerRepoKeySchema.optional(),
+            reason: z.string().optional(),
+          }),
+        ),
+      },
+    },
+    async ({ peerServerId, limit }) => {
+      const events = listAudit(resolvePeerRuntime(), {
+        ...(peerServerId ? { peerServerId } : {}),
+        ...(limit !== undefined ? { limit } : {}),
+      });
+      return { content: [], structuredContent: ensureValidJson({ events }) };
+    },
+  );
+
+  registerTool(
+    "peer_claim_acquire",
+    {
+      title: "Acquire a peer coordination claim",
+      description:
+        "Lease advisory repo/branch path prefixes for a peer that holds a connected " +
+        "`coordinate.claim` record. Returns the stored claim, the conflicting live claim, or a " +
+        "denial. Claims block new agents on the same worktree/branch.",
+      inputSchema: {
+        peerServerId: z.string(),
+        repoKey: PeerRepoKeySchema,
+        branch: z.string(),
+        paths: z.array(z.string()).max(20),
+        ttlMs: z.number(),
+      },
+      outputSchema: {
+        status: z.string(),
+        claim: PeerClaimSchema.optional(),
+        conflict: PeerClaimConflictSchema.optional(),
+        reason: z.string().optional(),
+      },
+    },
+    async ({ peerServerId, repoKey, branch, paths, ttlMs }) => {
+      const result = acquireClaim(resolvePeerRuntime(), {
+        peerServerId,
+        repoKey,
+        branch,
+        paths,
+        ttlMs,
+      });
+      if (result.status === "denied") {
+        throw new Error(`Peer claim denied: ${result.reason}`);
+      }
+      return { content: [], structuredContent: ensureValidJson(result) };
+    },
+  );
+
+  registerTool(
+    "peer_claim_renew",
+    {
+      title: "Renew a peer coordination claim",
+      description:
+        "Extend a live claim's lease. Returns null when the claim is gone or its peer's " +
+        "connection was removed. Stale claims never block.",
+      inputSchema: { claimId: z.string(), ttlMs: z.number() },
+      outputSchema: { claim: PeerClaimSchema.nullable() },
+    },
+    async ({ claimId, ttlMs }) => {
+      const claim = renewClaim(resolvePeerRuntime(), { claimId, ttlMs });
+      return { content: [], structuredContent: ensureValidJson({ claim }) };
+    },
+  );
+
+  registerTool(
+    "peer_claim_release",
+    {
+      title: "Release a peer coordination claim",
+      description: "Release a claim explicitly. Releasing is always safe and needs no consent.",
+      inputSchema: { claimId: z.string() },
+      outputSchema: { released: z.boolean() },
+    },
+    async ({ claimId }) => {
+      const released = releaseClaim(resolvePeerRuntime(), { claimId });
+      return { content: [], structuredContent: ensureValidJson({ released }) };
+    },
+  );
+
+  registerTool(
+    "peer_claim_list",
+    {
+      title: "List peer coordination claims",
+      description:
+        "List live claims from the local table, optionally filtered to one peer. A peer filter " +
+        "requires that peer's connected `coordinate.claim` record.",
+      inputSchema: { peerServerId: z.string().optional() },
+      outputSchema: { claims: z.array(PeerClaimSchema) },
+    },
+    async ({ peerServerId }) => {
+      const claims = listClaims(resolvePeerRuntime(), peerServerId ? { peerServerId } : {});
+      return { content: [], structuredContent: ensureValidJson({ claims }) };
+    },
+  );
+
+  if (
+    options.computerUse &&
+    options.computerUse.state().enabled &&
+    options.computerUse.status().supported
+  ) {
+    for (const binding of createComputerUseToolBindings({
+      service: options.computerUse,
+      callerAgentId,
+    })) {
+      registerTool(binding.name, binding.config, binding.handler);
+    }
+  }
+
+  if (options.messageReactions && callerAgentId) {
+    const binding = createMessageReactionToolBinding({
+      service: options.messageReactions,
+      callerAgentId,
+    });
+    registerTool(binding.name, binding.config, binding.handler);
+  }
+
+  if (options.agentRemoteDesktop) {
+    const hosts = options.hosts;
+    for (const binding of createAgentRemoteDesktopToolBindings({
+      ...options.agentRemoteDesktop,
+      callerAgentId,
+      ...(hosts && options.serverId
+        ? {
+            peers: {
+              ownServerId: options.serverId,
+              use: (serverId, action, signal) => hosts().use(serverId, action, signal),
+            },
+          }
+        : {}),
+    })) {
+      registerTool(binding.name, binding.config, binding.handler);
+    }
+  }
+
+  registerPluginTools({
+    agentManager,
+    callerAgentId,
+    scope,
+    tools,
+    builtinNames,
+    policy: options.paseoToolPolicy,
+    logger: childLogger,
+  });
+  return toCatalog();
+}
+
+interface ArchiveWorktreeCommandContext {
+  agentManager: AgentManager;
+  agentStorage: AgentStorage;
+  terminalManager: TerminalManager | null;
+  logger: Logger;
+}
+
+function archiveWorktreeDependencies(
+  options: PaseoToolHostDependencies,
+  context: ArchiveWorktreeCommandContext,
+): ArchiveCommandDependencies {
+  if (!options.github) {
+    throw new Error("GitHub service is required to archive worktrees");
+  }
+  if (!options.workspaceGitService) {
+    throw new Error("WorkspaceGitService is required to archive worktrees");
+  }
+  if (!options.archiveWorkspaceRecord) {
+    throw new Error("Workspace registry archiver is required to archive worktrees");
+  }
+  if (!options.findWorkspaceIdForCwd) {
+    throw new Error("Workspace resolver is required to archive worktrees");
+  }
+  if (!options.listActiveWorkspaces) {
+    throw new Error("Active workspace lister is required to archive worktrees");
+  }
+  if (!options.emitWorkspaceUpdatesForWorkspaceIds) {
+    throw new Error("Workspace update emitter is required to archive worktrees");
+  }
+  if (!options.markWorkspaceArchiving) {
+    throw new Error("Workspace archiving marker is required to archive worktrees");
+  }
+  if (!options.clearWorkspaceArchiving) {
+    throw new Error("Workspace archiving clearer is required to archive worktrees");
+  }
+  if (!options.assertWorkspaceAutomationAllowed) {
+    throw new Error("Workspace automation gate is required to archive worktrees");
+  }
+  if (!options.isCheckoutUntrusted) {
+    throw new Error("Checkout trust lookup is required to archive worktrees");
+  }
+  return {
+    lifecycle: options.lifecycle ?? null,
+    paseoHome: options.paseoHome,
+    paseoWorktreesBaseRoot: options.worktreesRoot,
+    worktreeManagers: options.worktreeManagers,
+    workspaceArchiveOperations: options.workspaceArchiveOperations,
+    assertWorkspaceAutomationAllowed: options.assertWorkspaceAutomationAllowed,
+    isCheckoutUntrusted: options.isCheckoutUntrusted,
+    github: options.github,
+    workspaceGitService: options.workspaceGitService,
+    agentManager: context.agentManager,
+    agentStorage: context.agentStorage,
+    findWorkspaceIdForCwd: options.findWorkspaceIdForCwd,
+    ...(options.workspaceRegistry
+      ? { getWorkspace: (workspaceId: string) => options.workspaceRegistry!.get(workspaceId) }
+      : {}),
+    listActiveWorkspaces: options.listActiveWorkspaces,
+    archiveWorkspaceRecord: options.archiveWorkspaceRecord,
+    emitWorkspaceUpdatesForWorkspaceIds: options.emitWorkspaceUpdatesForWorkspaceIds,
+    markWorkspaceArchiving: options.markWorkspaceArchiving,
+    clearWorkspaceArchiving: options.clearWorkspaceArchiving,
+    killTerminalsForWorkspace: (workspaceId: string) =>
+      killTerminalsForWorkspace(
+        {
+          terminalManager: context.terminalManager,
+          sessionLogger: context.logger,
+        },
+        workspaceId,
+      ),
+    sessionLogger: context.logger,
+  };
+}

@@ -1,0 +1,305 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { describe, expect, test } from "vitest";
+import type { ProjectDescriptor, WorkspaceDescriptor } from "@/stores/session-store";
+import { buildWorkspaceStructureProjects, createProjectViewKey } from "./workspace-structure";
+
+function project(input: {
+  id: string;
+  key: string | null;
+  root: string;
+  name?: string;
+}): ProjectDescriptor {
+  return {
+    projectId: input.id,
+    projectKey: input.key,
+    projectDisplayName: input.name ?? "acme/app",
+    projectCustomName: null,
+    projectRootPath: input.root,
+    projectKind: "git",
+  };
+}
+
+function workspace(id: string, projectId: string, root: string): WorkspaceDescriptor {
+  return {
+    createdAt: null,
+    lastUserMessageAt: null,
+    id,
+    projectId,
+    projectDisplayName: "acme/app",
+    projectCustomName: null,
+    projectRootPath: root,
+    workspaceDirectory: root,
+    projectKind: "git",
+    workspaceKind: "local_checkout",
+    name: "main",
+    status: "done",
+    statusEnteredAt: null,
+    archivingAt: null,
+    diffStat: null,
+    scripts: [],
+  };
+}
+
+describe("buildWorkspaceStructureProjects", () => {
+  test("attaches workspaces when the store hands over one-shot Map iterators", () => {
+    // The session store passes `map.values()`, which can be read once. Reading workspaces twice
+    // (grouping, then attaching) used to leave every project without its workspaces.
+    const key = "remote:github.com/acme/app";
+    const projects = new Map([
+      ["prj_main", project({ id: "prj_main", key, root: "/repo/app" })],
+      ["prj_tree", project({ id: "prj_tree", key, root: "/repo/app-wt" })],
+    ]);
+    const workspaces = new Map([
+      ["ws-main", workspace("ws-main", "prj_main", "/repo/app")],
+      [
+        "ws-tree",
+        { ...workspace("ws-tree", "prj_tree", "/repo/app-wt"), workspaceKind: "worktree" as const },
+      ],
+    ]);
+
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        { serverId: "host-a", projects: projects.values(), workspaces: workspaces.values() },
+      ],
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.workspaceKeys.toSorted()).toEqual(["host-a:ws-main", "host-a:ws-tree"]);
+  });
+
+  test("groups the same project key across hosts and keeps host-local ids", () => {
+    const key = "remote:github.com/acme/app";
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        {
+          serverId: "host-a",
+          projects: [project({ id: "prj_a", key, root: "/a/app" })],
+          workspaces: [workspace("ws-a", "prj_a", "/a/app")],
+        },
+        {
+          serverId: "host-b",
+          projects: [project({ id: "prj_b", key, root: "/b/app" })],
+          workspaces: [workspace("ws-b", "prj_b", "/b/app")],
+        },
+      ],
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({
+      viewKey: key,
+      projectKey: key,
+      hosts: [
+        { serverId: "host-a", projectId: "prj_a" },
+        { serverId: "host-b", projectId: "prj_b" },
+      ],
+      workspaceKeys: ["host-a:ws-a", "host-b:ws-b"],
+    });
+  });
+
+  test("groups every project that shares a key on one host and keeps all their workspaces", () => {
+    const key = "remote:github.com/acme/app";
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        {
+          serverId: "host-a",
+          projects: [
+            project({ id: "prj_one", key, root: "/repos/one" }),
+            project({ id: "prj_two", key, root: "/repos/two" }),
+          ],
+          workspaces: [
+            workspace("ws-one", "prj_one", "/repos/one"),
+            workspace("ws-two", "prj_two", "/repos/two"),
+          ],
+        },
+      ],
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]).toMatchObject({ viewKey: key, projectKey: key });
+    expect(result[0]?.hosts).toHaveLength(1);
+    expect([...(result[0]?.workspaceKeys ?? [])].sort()).toEqual([
+      "host-a:ws-one",
+      "host-a:ws-two",
+    ]);
+  });
+
+  test("lists a repository's worktrees under the repository, with the main checkout as the placement", () => {
+    const key = "remote:github.com/example-org/example-project";
+    const named = (id: string, name: string, root: string) => project({ id, key, root, name });
+    const worktree = (id: string, projectId: string, root: string): WorkspaceDescriptor => ({
+      ...workspace(id, projectId, root),
+      workspaceKind: "worktree",
+    });
+    const projects = [
+      named(
+        "prj_wt_a",
+        "amble-integration-final-20261115",
+        "/lyre/amble-integration-final-20261115",
+      ),
+      named("prj_main", "LyreStudio", "/home/dev/GitHub/LyreStudio"),
+      named("prj_wt_b", "amble-on-paseo-20261108", "/lyre/amble-on-paseo-20261108"),
+    ];
+    const workspaces = [
+      worktree("ws-a", "prj_wt_a", "/lyre/amble-integration-final-20261115"),
+      worktree("ws-b", "prj_wt_b", "/lyre/amble-on-paseo-20261108"),
+    ];
+    const build = (list: ProjectDescriptor[]) =>
+      buildWorkspaceStructureProjects({
+        sessions: [{ serverId: "host-a", projects: list, workspaces }],
+      });
+
+    const forward = build(projects);
+    const reversed = build(projects.toReversed());
+
+    for (const result of [forward, reversed]) {
+      expect(result).toHaveLength(1);
+      expect(result[0]).toMatchObject({
+        viewKey: key,
+        projectName: "LyreStudio",
+        hosts: [{ serverId: "host-a", projectId: "prj_main" }],
+      });
+      expect([...(result[0]?.workspaceKeys ?? [])].sort()).toEqual(["host-a:ws-a", "host-a:ws-b"]);
+    }
+  });
+
+  test("prefers the project that owns a main checkout workspace as the placement", () => {
+    const key = "remote:github.com/acme/app";
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        {
+          serverId: "host-a",
+          projects: [
+            project({ id: "prj_linked", key, root: "/w/a", name: "feature-a" }),
+            project({ id: "prj_home", key, root: "/home/my-app-folder", name: "my-app-folder" }),
+          ],
+          workspaces: [
+            { ...workspace("ws-linked", "prj_linked", "/w/a"), workspaceKind: "worktree" },
+            workspace("ws-home", "prj_home", "/home/my-app-folder"),
+          ],
+        },
+      ],
+    });
+
+    expect(result).toHaveLength(1);
+    expect(result[0]?.hosts[0]?.projectId).toBe("prj_home");
+  });
+
+  test("keeps the earlier per-project view keys so saved order and collapsed state migrate", () => {
+    const key = "remote:github.com/acme/app";
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        {
+          serverId: "host-a",
+          projects: [
+            project({ id: "prj_one", key, root: "/repos/one" }),
+            project({ id: "prj_two", key, root: "/repos/two" }),
+          ],
+          workspaces: [],
+        },
+      ],
+    });
+
+    expect(result).toHaveLength(1);
+    expect([...(result[0]?.previousViewKeys ?? [])].sort()).toEqual(
+      [
+        createProjectViewKey({ kind: "placement", serverId: "host-a", projectId: "prj_one" }),
+        createProjectViewKey({ kind: "placement", serverId: "host-a", projectId: "prj_two" }),
+      ].sort(),
+    );
+  });
+
+  test("keeps projects without persisted keys scoped to their host", () => {
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        {
+          serverId: "host-a",
+          projects: [project({ id: "/workspace/app", key: null, root: "/workspace/app" })],
+          workspaces: [],
+        },
+        {
+          serverId: "host-b",
+          projects: [project({ id: "/workspace/app", key: null, root: "/workspace/app" })],
+          workspaces: [],
+        },
+      ],
+    });
+
+    expect(result).toHaveLength(2);
+    expect(result.map((item) => item.projectKey)).toEqual([null, null]);
+    expect(new Set(result.map((item) => item.viewKey)).size).toBe(2);
+  });
+
+  test("keeps opaque project keys separate from placement view keys", () => {
+    const placementShapedKey = createProjectViewKey({
+      kind: "placement",
+      serverId: "host-a",
+      projectId: "prj_b",
+    });
+    const result = buildWorkspaceStructureProjects({
+      sessions: [
+        {
+          serverId: "host-a",
+          projects: [
+            project({ id: "prj_a", key: placementShapedKey, root: "/repos/a" }),
+            project({ id: "prj_b", key: null, root: "/repos/b" }),
+          ],
+          workspaces: [],
+        },
+      ],
+    });
+
+    expect(result).toHaveLength(2);
+    expect(new Set(result.map((item) => item.viewKey)).size).toBe(2);
+    expect(result.find((item) => item.projectKey === placementShapedKey)?.viewKey).toBe(
+      placementShapedKey,
+    );
+  });
+});
+
+test("sorts by creation or human prompt without changing picker name order", () => {
+  const old = {
+    ...workspace("old", "p", "/p"),
+    name: "A",
+    createdAt: new Date("2026-01-01"),
+    lastUserMessageAt: new Date("2026-03-01"),
+  };
+  const fresh = {
+    ...workspace("fresh", "p", "/p"),
+    name: "B",
+    createdAt: new Date("2026-02-01"),
+    lastUserMessageAt: null,
+  };
+  const sessions = [
+    {
+      serverId: "host",
+      projects: [project({ id: "p", key: "p", root: "/p" })],
+      workspaces: [old, fresh],
+    },
+  ];
+  expect(
+    buildWorkspaceStructureProjects({ sessions, workspaceSort: "created" })[0].workspaceKeys,
+  ).toEqual(["host:fresh", "host:old"]);
+  expect(
+    buildWorkspaceStructureProjects({ sessions, workspaceSort: "lastPrompt" })[0].workspaceKeys,
+  ).toEqual(["host:old", "host:fresh"]);
+  expect(buildWorkspaceStructureProjects({ sessions })[0].workspaceKeys).toEqual([
+    "host:old",
+    "host:fresh",
+  ]);
+});
+
+test("time ties use workspace identity so renaming cannot move Created rows", () => {
+  const a = { ...workspace("a", "p", "/p"), name: "Z", createdAt: new Date("2026-01-01") };
+  const b = { ...workspace("b", "p", "/p"), name: "A", createdAt: a.createdAt };
+  const sessions = [
+    { serverId: "h", projects: [project({ id: "p", key: "p", root: "/p" })], workspaces: [b, a] },
+  ];
+  expect(
+    buildWorkspaceStructureProjects({ sessions, workspaceSort: "created" })[0].workspaceKeys,
+  ).toEqual(["h:a", "h:b"]);
+  a.name = "A";
+  b.name = "Z";
+  expect(
+    buildWorkspaceStructureProjects({ sessions, workspaceSort: "created" })[0].workspaceKeys,
+  ).toEqual(["h:a", "h:b"]);
+});

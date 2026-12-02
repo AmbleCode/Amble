@@ -1,0 +1,546 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  Text,
+  View,
+  type LayoutChangeEvent,
+  type ScrollView as NativeScrollView,
+} from "react-native";
+import Animated, {
+  Easing,
+  cancelAnimation,
+  interpolate,
+  useAnimatedStyle,
+  useReducedMotion,
+  useSharedValue,
+  withRepeat,
+  withTiming,
+} from "react-native-reanimated";
+import { StyleSheet } from "react-native-unistyles";
+import { Mic, MicOff, Phone, PhoneOff, Volume2, VolumeX } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+import { Button } from "@/components/ui/button";
+import { ScrollView } from "@/components/ui/scroll-view";
+import { useRetainedPanelActive } from "@/components/retained-panel";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { useVoiceOptional, useVoiceTelemetryOptional } from "@/contexts/voice-context";
+import type { Dot } from "./model";
+import {
+  liveCallVoiceFor,
+  liveCallVoiceNotice,
+  type LiveCallVoiceChoice,
+} from "@/features/voice/reply-speech";
+import { botsLiveVoiceResources } from "@/i18n/resources/bots-live-voice";
+import { DotMascot } from "./mascot";
+import { addCallTurn, type CallTurn } from "./call-turns";
+
+type Voice = NonNullable<ReturnType<typeof useVoiceOptional>>;
+type OrbMode = "connecting" | "listening" | "speaking" | "thinking" | "muted" | "ended";
+
+const phaseLabels = {
+  disabled: "Call ended",
+  starting: "Connecting…",
+  listening: "Listening",
+  submitting: "Sending voice",
+  waiting: "Thinking…",
+  playing: "Speaking",
+  stopping: "Ending call…",
+} as const;
+
+function orbModeFor(voice: Voice | null, inCall: boolean): OrbMode {
+  if (!voice || !inCall) return "ended";
+  if (voice.isMuted && voice.phase === "listening") return "muted";
+  switch (voice.phase) {
+    case "starting":
+      return "connecting";
+    case "playing":
+      return "speaking";
+    case "submitting":
+    case "waiting":
+      return "thinking";
+    case "listening":
+      return "listening";
+    default:
+      return "ended";
+  }
+}
+
+/**
+ * The live call with a bot. A calm stage: the bot's avatar in a living halo (it breathes while
+ * listening, ripples while the bot speaks, turns while it thinks), the call's timer, the confirmed
+ * back-and-forth as chat bubbles, and a dock of round controls. It opens beside the conversation on a
+ * wide screen and takes the whole view on a compact one, and lays itself out from the room it has.
+ * It reads the existing voice runtime; it starts no call of its own except "Call again", records only
+ * the confirmed captions the runtime already shows and grants nothing.
+ */
+export function BotsCallPanel({ dot, onClose }: { dot: Dot | null; onClose(): void }) {
+  const { t } = useTranslation();
+  const voice = useVoiceOptional();
+  const compactForm = useIsCompactFormFactor();
+  const [width, setWidth] = useState(0);
+  const inCall = !!voice && voice.phase !== "disabled";
+  const mode = orbModeFor(voice, inCall);
+  const turns = useCallTranscript(voice);
+  const duration = useCallDuration(inCall ? (voice?.callStartedAt ?? null) : null);
+  const name = dot?.name || t("Specialist");
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    setWidth(Math.round(event.nativeEvent.layout.width));
+  }, []);
+  // The orb grows with the room: a narrow desktop pane, a phone and a wide window each get a fit.
+  let orbSize = 112;
+  if (width >= 560) orbSize = 156;
+  else if (width >= 400 || compactForm) orbSize = 132;
+  const status = statusLine(t, voice, inCall);
+  const voiceChoice = useMemo(() => liveCallVoiceFor(dot?.voice), [dot?.voice]);
+  const voiceNote = inCall
+    ? liveCallVoiceNotice(voiceChoice, voice?.botVoiceStatus ?? "none")
+    : null;
+
+  return (
+    <View style={styles.root} testID="song-call-panel" onLayout={onLayout}>
+      <View style={styles.stage}>
+        <CallOrb mode={mode} size={orbSize} dot={dot} />
+        <Text style={styles.name} numberOfLines={1}>
+          {name}
+        </Text>
+        <View style={styles.statusRow}>
+          <View style={[styles.statusDot, statusDotStyle(mode)]} />
+          <Text
+            style={styles.status}
+            accessibilityLiveRegion="polite"
+            testID="song-call-panel-status"
+          >
+            {status}
+          </Text>
+          <Text style={styles.timer} testID="song-call-panel-timer">
+            {duration}
+          </Text>
+        </View>
+      </View>
+      {voiceNote ? (
+        <Text style={styles.voiceNotice} testID="song-call-panel-voice-notice">
+          {t(`botsLiveVoice.${voiceNote}`, { defaultValue: botsLiveVoiceResources.en[voiceNote] })}
+        </Text>
+      ) : null}
+      <CallTranscript turns={turns} name={name} inCall={inCall} />
+      <CallDock
+        voice={voice}
+        voiceChoice={voiceChoice}
+        inCall={inCall}
+        onClose={onClose}
+        compact={width > 0 && width < 380}
+      />
+    </View>
+  );
+}
+
+function statusLine(t: (key: string) => string, voice: Voice | null, inCall: boolean): string {
+  if (!voice || !inCall) return t("Call ended");
+  if (voice.isMuted && voice.phase === "listening") return t("Microphone muted");
+  return t(phaseLabels[voice.phase]);
+}
+
+function statusDotStyle(mode: OrbMode) {
+  if (mode === "ended") return styles.dotIdle;
+  if (mode === "muted") return styles.dotMuted;
+  return styles.dotLive;
+}
+
+/** The confirmed back-and-forth of the current call; a finished call stays readable until the next. */
+function useCallTranscript(voice: Voice | null): CallTurn[] {
+  const [turns, setTurns] = useState<CallTurn[]>([]);
+  const nextId = useRef(0);
+  const callKey = useRef<number | null>(null);
+  const callStartedAt = voice?.callStartedAt ?? null;
+  const userCaption = voice?.userCaption ?? "";
+  const assistantCaption = voice?.assistantCaption ?? "";
+  useEffect(() => {
+    if (callStartedAt === null || callKey.current === callStartedAt) return;
+    callKey.current = callStartedAt;
+    setTurns([]);
+  }, [callStartedAt]);
+  useEffect(() => {
+    if (userCaption) setTurns((current) => addCallTurn(current, "you", userCaption, nextId));
+  }, [userCaption]);
+  useEffect(() => {
+    if (assistantCaption)
+      setTurns((current) => addCallTurn(current, "bot", assistantCaption, nextId));
+  }, [assistantCaption]);
+  return turns;
+}
+
+function useCallDuration(startedAt: number | null): string {
+  const active = useRetainedPanelActive();
+  const [clock, setClock] = useState(Date.now);
+  const lastKnown = useRef("0:00");
+  useEffect(() => {
+    if (!startedAt || !active) return;
+    setClock(Date.now());
+    const timer = setInterval(() => setClock(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [startedAt, active]);
+  if (startedAt) {
+    const elapsed = Math.max(0, Math.floor((clock - startedAt) / 1000));
+    lastKnown.current = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, "0")}`;
+  }
+  // After the call the last time stays up, so the length of the call is not lost.
+  return lastKnown.current;
+}
+
+// ---------------------------------------------------------------------------------------------
+// The orb
+// ---------------------------------------------------------------------------------------------
+
+function CallOrb({ mode, size, dot }: { mode: OrbMode; size: number; dot: Dot | null }) {
+  const reduceMotion = useReducedMotion();
+  const telemetry = useVoiceTelemetryOptional();
+  const breathe = useSharedValue(0);
+  const ripple = useSharedValue(0);
+  const spin = useSharedValue(0);
+  const level = useSharedValue(0);
+
+  useEffect(() => {
+    cancelAnimation(breathe);
+    cancelAnimation(ripple);
+    cancelAnimation(spin);
+    breathe.value = 0;
+    ripple.value = 0;
+    spin.value = 0;
+    if (reduceMotion) return;
+    if (mode === "listening" || mode === "connecting") {
+      breathe.value = withRepeat(
+        withTiming(1, {
+          duration: mode === "connecting" ? 900 : 2400,
+          easing: Easing.inOut(Easing.sin),
+        }),
+        -1,
+        true,
+      );
+    } else if (mode === "speaking") {
+      ripple.value = withRepeat(
+        withTiming(1, { duration: 2200, easing: Easing.out(Easing.quad) }),
+        -1,
+        false,
+      );
+    } else if (mode === "thinking") {
+      spin.value = withRepeat(withTiming(1, { duration: 1300, easing: Easing.linear }), -1, false);
+    }
+  }, [mode, reduceMotion, breathe, ripple, spin]);
+
+  const volume = telemetry?.volume ?? 0;
+  useEffect(() => {
+    const live = mode === "speaking" || mode === "listening";
+    level.value = withTiming(live ? Math.min(1, volume * 1.6) : 0, { duration: 140 });
+  }, [volume, mode, level]);
+
+  const glow = useAnimatedStyle(() => ({
+    opacity: interpolate(breathe.value, [0, 1], [0.16, 0.3]) + level.value * 0.18,
+    transform: [{ scale: interpolate(breathe.value, [0, 1], [1, 1.06]) + level.value * 0.12 }],
+  }));
+  const ringOne = useAnimatedStyle(() => rippleStyle(ripple.value, 0));
+  const ringTwo = useAnimatedStyle(() => rippleStyle(ripple.value, 1 / 3));
+  const ringThree = useAnimatedStyle(() => rippleStyle(ripple.value, 2 / 3));
+  const arc = useAnimatedStyle(() => ({
+    opacity: mode === "thinking" ? 1 : 0,
+    transform: [{ rotate: `${spin.value * 360}deg` }],
+  }));
+
+  const halo = Math.round(size * 1.5);
+  const ring = { width: size, height: size, borderRadius: size };
+  return (
+    <View style={[styles.orbBox, { width: halo, height: halo }]} testID={`song-call-orb-${mode}`}>
+      <Animated.View
+        style={[styles.glow, { width: halo - 8, height: halo - 8, borderRadius: halo }, glow]}
+      />
+      <Animated.View style={[styles.ripple, ring, ringOne]} />
+      <Animated.View style={[styles.ripple, ring, ringTwo]} />
+      <Animated.View style={[styles.ripple, ring, ringThree]} />
+      <Animated.View
+        style={[styles.arc, { width: size + 18, height: size + 18, borderRadius: size }, arc]}
+      />
+      <View style={[styles.avatar, ring, mode === "ended" ? styles.avatarDim : null]}>
+        {dot ? <DotMascot identity={dot.id} size={Math.round(size * 0.78)} /> : null}
+      </View>
+    </View>
+  );
+}
+
+function rippleStyle(progress: number, offset: number) {
+  "worklet";
+  const phase = (progress + offset) % 1;
+  return {
+    opacity: progress === 0 ? 0 : interpolate(phase, [0, 1], [0.38, 0]),
+    transform: [{ scale: interpolate(phase, [0, 1], [1, 1.4]) }],
+  };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Transcript
+// ---------------------------------------------------------------------------------------------
+
+function CallTranscript({
+  turns,
+  name,
+  inCall,
+}: {
+  turns: CallTurn[];
+  name: string;
+  inCall: boolean;
+}) {
+  const { t } = useTranslation();
+  const scroll = useRef<NativeScrollView>(null);
+  const lastText = turns[turns.length - 1]?.text;
+  useEffect(() => {
+    if (turns.length > 0) scroll.current?.scrollToEnd({ animated: true });
+  }, [turns.length, lastText]);
+  let empty = null;
+  if (turns.length === 0) {
+    empty = (
+      <Text style={styles.empty}>
+        {inCall ? t("Say something. I'm listening.") : t("The conversation will appear here.")}
+      </Text>
+    );
+  }
+  return (
+    <View style={styles.transcriptWrap}>
+      <ScrollView
+        ref={scroll}
+        style={styles.transcript}
+        contentContainerStyle={styles.transcriptContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {empty}
+        {turns.map((turn) => (
+          <View
+            key={turn.id}
+            style={[styles.turn, turn.role === "you" ? styles.turnYou : styles.turnBot]}
+            testID={`song-call-turn-${turn.role}`}
+          >
+            <Text style={styles.turnWho}>{turn.role === "you" ? t("You") : name}</Text>
+            <Text selectable style={styles.turnText}>
+              {turn.text}
+            </Text>
+          </View>
+        ))}
+        {turns.length > 0 ? (
+          <Text style={styles.note}>
+            {t(
+              "Captions show confirmed text, not every sound. The full transcript stays in the chat.",
+            )}
+          </Text>
+        ) : null}
+      </ScrollView>
+    </View>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------
+// Dock
+// ---------------------------------------------------------------------------------------------
+
+function CallDock({
+  voice,
+  voiceChoice,
+  inCall,
+  onClose,
+  compact,
+}: {
+  voice: Voice | null;
+  voiceChoice: LiveCallVoiceChoice;
+  inCall: boolean;
+  onClose(): void;
+  compact: boolean;
+}) {
+  const lastTarget = useRef<{ serverId: string; agentId: string } | null>(null);
+  if (voice?.activeServerId && voice.activeAgentId)
+    lastTarget.current = { serverId: voice.activeServerId, agentId: voice.activeAgentId };
+  const again = useCallback(() => {
+    const target = lastTarget.current;
+    if (voice && target)
+      void voice.startVoice(target.serverId, target.agentId, { voice: voiceChoice.voice });
+  }, [voice, voiceChoice]);
+  const endCall = useCallback(() => {
+    void voice?.stopVoice();
+  }, [voice]);
+  if (!inCall || !voice) {
+    return (
+      <View style={styles.dock} testID="song-call-panel-actions">
+        <DockButton
+          label="Call again"
+          icon={Phone}
+          variant="default"
+          wide
+          compact={compact}
+          disabled={!voice || !lastTarget.current}
+          onPress={again}
+        />
+        <DockButton label="Close" variant="ghost" wide compact={compact} onPress={onClose} />
+      </View>
+    );
+  }
+  return (
+    <View style={styles.dock} testID="song-call-panel-actions">
+      <DockButton
+        label={voice.isMuted ? "Unmute" : "Mute"}
+        icon={voice.isMuted ? MicOff : Mic}
+        variant={voice.isMuted ? "destructive" : "secondary"}
+        compact={compact}
+        disabled={voice.isVoiceSwitching}
+        onPress={voice.toggleMute}
+      />
+      <DockButton
+        label="End call"
+        icon={PhoneOff}
+        variant="destructive"
+        wide
+        compact={compact}
+        disabled={voice.phase === "stopping"}
+        onPress={endCall}
+      />
+      <DockButton
+        label={voice.isOutputMuted ? "Sound off" : "Sound"}
+        icon={voice.isOutputMuted ? VolumeX : Volume2}
+        variant={voice.isOutputMuted ? "outline" : "secondary"}
+        compact={compact}
+        disabled={voice.isVoiceSwitching}
+        onPress={voice.toggleOutputMute}
+      />
+    </View>
+  );
+}
+
+function DockButton({
+  label,
+  icon,
+  variant,
+  wide = false,
+  compact,
+  disabled,
+  onPress,
+}: {
+  label: string;
+  icon?: React.ComponentProps<typeof Button>["leftIcon"];
+  variant: "default" | "secondary" | "outline" | "ghost" | "destructive";
+  wide?: boolean;
+  compact: boolean;
+  disabled?: boolean;
+  onPress(): void;
+}) {
+  const { t } = useTranslation();
+  const diameter = compact ? 52 : 60;
+  const shape = useMemo(
+    () =>
+      wide
+        ? { minWidth: diameter * 1.7, height: diameter, borderRadius: diameter }
+        : { width: diameter, height: diameter, borderRadius: diameter },
+    [wide, diameter],
+  );
+  return (
+    <View style={styles.dockItem}>
+      <Button
+        size="md"
+        variant={variant}
+        leftIcon={icon}
+        accessibilityLabel={t(label)}
+        disabled={disabled}
+        onPress={onPress}
+        style={shape}
+      >
+        {wide ? t(label) : undefined}
+      </Button>
+      {wide ? null : <Text style={styles.dockLabel}>{t(label)}</Text>}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  root: { flex: 1, minHeight: 0, minWidth: 0, gap: theme.spacing[3] },
+  stage: { alignItems: "center", gap: theme.spacing[1], paddingTop: theme.spacing[2] },
+  orbBox: { alignItems: "center", justifyContent: "center" },
+  glow: { position: "absolute", backgroundColor: theme.colors.accent, opacity: 0.2 },
+  ripple: {
+    position: "absolute",
+    borderWidth: 2,
+    borderColor: theme.colors.accent,
+  },
+  arc: {
+    position: "absolute",
+    borderWidth: 3,
+    borderColor: "transparent",
+    borderTopColor: theme.colors.accent,
+  },
+  avatar: {
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: theme.colors.surface2,
+    borderWidth: 1,
+    borderColor: theme.colors.borderAccent,
+  },
+  avatarDim: { opacity: 0.55 },
+  name: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.xl,
+    fontWeight: theme.fontWeight.medium,
+    maxWidth: "100%",
+  },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  statusDot: { width: 8, height: 8, borderRadius: 4 },
+  dotLive: { backgroundColor: theme.colors.statusSuccess },
+  dotMuted: { backgroundColor: theme.colors.statusWarning },
+  dotIdle: { backgroundColor: theme.colors.foregroundMuted },
+  status: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  voiceNotice: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    textAlign: "center",
+    paddingHorizontal: theme.spacing[4],
+  },
+  timer: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.sm,
+    fontVariant: ["tabular-nums"],
+  },
+  transcriptWrap: {
+    flex: 1,
+    minHeight: 0,
+    borderRadius: theme.borderRadius.xl,
+    backgroundColor: theme.colors.surface0,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    overflow: "hidden",
+  },
+  transcript: { flex: 1, minHeight: 0 },
+  transcriptContent: {
+    flexGrow: 1,
+    justifyContent: "flex-end",
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+  },
+  empty: { alignSelf: "center", color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  turn: {
+    maxWidth: "88%",
+    borderRadius: theme.borderRadius.xl,
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+    gap: 2,
+  },
+  turnYou: { alignSelf: "flex-end", backgroundColor: theme.colors.surface2 },
+  turnBot: { alignSelf: "flex-start", backgroundColor: theme.colors.surface1 },
+  turnWho: { fontSize: theme.fontSize.sm, color: theme.colors.foregroundMuted },
+  turnText: { fontSize: theme.fontSize.base, color: theme.colors.foreground, lineHeight: 22 },
+  note: {
+    alignSelf: "center",
+    textAlign: "center",
+    fontSize: theme.fontSize.sm,
+    color: theme.colors.foregroundMuted,
+    paddingTop: theme.spacing[2],
+  },
+  dock: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "center",
+    gap: theme.spacing[4],
+    paddingBottom: theme.spacing[3],
+  },
+  dockItem: { alignItems: "center", gap: theme.spacing[1] },
+  dockLabel: { fontSize: theme.fontSize.sm, color: theme.colors.foregroundMuted },
+}));

@@ -1,0 +1,50 @@
+# Agent artifacts
+
+Documents an agent publishes for a conversation: reports, plans, diagrams and
+dashboards that open beside the transcript instead of being re-read from a tool
+result. This feature owns artifact persistence and the artifact actions. It does
+not own sharing links, comments, agent execution or file observation.
+
+## Host model
+
+`createArtifactsService` owns one host-shared service. Artifacts persist to
+`$PASEO_HOME/artifacts/state.json` through the existing private atomic writer.
+An artifact holds its kind, title, timestamps, archive state and an ordered
+version list; version content is stored inline.
+
+The store is bounded by artifact count, versions per artifact, content bytes and
+serialized state size. Exceeding a bound returns `ARTIFACTS_LIMIT`. Corrupt or
+oversized storage fails closed as `ARTIFACTS_UNAVAILABLE` and the file is never
+silently replaced, so a damaged artifact library cannot be mistaken for an empty
+one.
+
+Publishing content identical to the current version does not add a version. It
+returns the current version with `deduped: true` and leaves `updatedAt` alone.
+Publishing older content again does add a version, so an artifact can be
+reverted. The kind is fixed at the first version.
+
+Archived artifacts stay readable and listable with `includeArchived`, but they
+cannot receive new versions until they are restored. Deleting removes the
+artifact and every version.
+
+## Authority
+
+`handle(input, authority)` requires a current session authority. It asserts
+`assertDeveloper` before parsing, and `assertCurrent` as the final fence before
+each write and before any result leaves the host. Mutations are serialized
+through one queue so two sessions cannot interleave versions.
+
+## Entry points
+
+Import `index.ts`. No timers, listeners or processes are started by import.
+
+## Host wiring
+
+The daemon owns one host-shared service in `workspace-management/host.ts`. The
+session routes `artifacts.request` under the `workspace.write` permission and
+emits `artifacts.response`; `features.artifacts` is advertised only to sessions
+that allow workspace management. `publish_artifact` in
+`server/agent/tools/paseo-tools.ts` lets an agent publish a file it wrote.
+
+The app reads artifacts through `DaemonClient.artifacts()` and shows them in the
+Artifacts page's Published source.

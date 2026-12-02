@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import {
+  KOKORO_SPEEDS,
+  defaultSpeakerFor,
+  isEnglishVoice,
+  isSpeakerValidForModel,
+  kokoroVoicesFor,
+  nearestSpeed,
+} from "./kokoro-voices";
+
+describe("kokoro voices", () => {
+  it("lists distinct, in-range speakers for each model", () => {
+    for (const [modelId, count] of [
+      ["kokoro-en-v0_19", 11],
+      ["kokoro-multi-lang-v1_0", 54],
+    ] as const) {
+      const voices = kokoroVoicesFor(modelId);
+      expect(voices.length).toBeGreaterThan(0);
+      expect(new Set(voices.map((voice) => voice.speakerId)).size).toBe(voices.length);
+      for (const voice of voices) expect(voice.speakerId).toBeLessThan(count);
+    }
+  });
+
+  it("offers the default speaker for its model", () => {
+    for (const modelId of ["kokoro-en-v0_19", "kokoro-multi-lang-v1_0"]) {
+      expect(kokoroVoicesFor(modelId).some((v) => v.speakerId === defaultSpeakerFor(modelId))).toBe(
+        true,
+      );
+    }
+    expect(kokoroVoicesFor("kokoro-multi-lang-v1_0")[3]?.name).toBe("Heart");
+  });
+
+  it("checks a speaker against the model's table", () => {
+    expect(isSpeakerValidForModel("kokoro-en-v0_19", 10)).toBe(true);
+    expect(isSpeakerValidForModel("kokoro-en-v0_19", 11)).toBe(false);
+    expect(isSpeakerValidForModel("kokoro-multi-lang-v1_0", 53)).toBe(true);
+    expect(isSpeakerValidForModel("some-future-model", 99)).toBe(true);
+    expect(isSpeakerValidForModel("kokoro-en-v0_19", -1)).toBe(false);
+  });
+
+  it("offers all 54 Kokoro 1.0 voices and flags the non-English ones", () => {
+    const voices = kokoroVoicesFor("kokoro-multi-lang-v1_0");
+    expect(voices.map((voice) => voice.speakerId)).toEqual(Array.from({ length: 54 }, (_, i) => i));
+    expect(voices.filter(isEnglishVoice)).toHaveLength(28);
+    expect(voices[45]).toMatchObject({ name: "Xiaobei", language: "chinese" });
+    expect(voices[28]).toMatchObject({ name: "Dora", language: "spanish" });
+    expect(voices[53]).toMatchObject({ name: "Santa", language: "spanish", gender: "male" });
+  });
+
+  it("snaps a saved speed to an offered one", () => {
+    expect(nearestSpeed(undefined)).toBe(1);
+    expect(nearestSpeed(1.2)).toBe(1.25);
+    expect(KOKORO_SPEEDS).toContain(nearestSpeed(0.1));
+  });
+
+  it("offers nothing for a model it does not know", () => {
+    expect(kokoroVoicesFor("unknown")).toEqual([]);
+  });
+});

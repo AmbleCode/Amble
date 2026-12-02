@@ -1,0 +1,324 @@
+import React, { act } from "react";
+import { cleanup, render, waitFor } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { darkTheme, lightTheme } from "@/styles/theme";
+import type { SettingsView } from "@/navigation/settings-navigation";
+import type { HostProfile } from "@/types/host-connection";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ToastProvider } from "@/contexts/toast-context";
+import { AppearanceProvider } from "@/appearance/provider";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
+import SettingsScreen from "./settings-screen";
+
+/**
+ * Settings navigation order and grouping, with real appearance evidence. Renders the whole
+ * settings screen (rail + detail) with Amble's charcoal/blue theme at desktop and compact
+ * widths, in dark and light, and checks the scope, group and row order the owner asked for.
+ */
+
+const visual = vi.hoisted(() => ({ dark: true, navigations: [] as string[] }));
+/** A module stand-in whose unlisted exports are inert, so the screen's deep imports resolve. */
+const stub = vi.hoisted(
+  () => async (original: () => Promise<unknown>, overrides: Record<string, unknown>) => ({
+    ...((await original()) as Record<string, unknown>),
+    ...overrides,
+  }),
+);
+
+vi.mock("react-native-unistyles", async () => {
+  const { darkTheme: dark, lightTheme: light } = await import("@/styles/theme");
+  const theme = () => (visual.dark ? dark : light);
+  const breakpoint = () => {
+    const width = window.innerWidth;
+    if (width >= 1200) return "xl";
+    if (width >= 992) return "lg";
+    if (width >= 600) return "md";
+    return "xs";
+  };
+  const lazy = (styles: unknown) =>
+    new Proxy(
+      {},
+      {
+        get: (_target, key) => (styles as (theme: unknown) => object)(theme())[key as never],
+        has: (_target, key) => key in (styles as (theme: unknown) => object)(theme()),
+        ownKeys: () => Reflect.ownKeys((styles as (theme: unknown) => object)(theme())),
+        getOwnPropertyDescriptor: (_target, key) => ({
+          ...Object.getOwnPropertyDescriptor((styles as (theme: unknown) => object)(theme()), key),
+          configurable: true,
+        }),
+      },
+    );
+  return {
+    useUnistyles: () => ({
+      theme: theme(),
+      rt: { breakpoint: breakpoint(), insets: { top: 0, bottom: 0, left: 0, right: 0 } },
+    }),
+    UnistylesRuntime: new Proxy(
+      { themeName: "dark", insets: { top: 0, bottom: 0, left: 0, right: 0 } } as Record<
+        string,
+        unknown
+      >,
+      { get: (target, key) => (key in target ? target[key as string] : () => undefined) },
+    ),
+    StyleSheet: {
+      absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+      absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+      hairlineWidth: 1,
+      create: (styles: unknown) => (typeof styles === "function" ? lazy(styles) : styles),
+    },
+    withUnistyles: (
+      Component: React.ElementType,
+      mapping?: (theme: unknown, rt: unknown) => object,
+    ) =>
+      function Themed({
+        uniProps,
+        ...props
+      }: { uniProps?: (theme: unknown, rt: unknown) => object } & Record<string, unknown>) {
+        const rt = { breakpoint: breakpoint() };
+        return React.createElement(Component, {
+          ...props,
+          ...mapping?.(theme(), rt),
+          ...uniProps?.(theme(), rt),
+        });
+      },
+  };
+});
+
+vi.mock("expo-router", () => {
+  const push = (href: string) => visual.navigations.push(`push ${href}`);
+  const replace = (href: string) => visual.navigations.push(`replace ${href}`);
+  const router = { push, replace, back: () => undefined, dismissTo: () => undefined };
+  return {
+    router,
+    useRouter: () => router,
+    usePathname: () => "/settings",
+    useLocalSearchParams: () => ({}),
+    useGlobalSearchParams: () => ({}),
+    useSegments: () => [],
+    Redirect: () => null,
+    Link: ({ children }: { children?: React.ReactNode }) => children ?? null,
+    Stack: Object.assign(() => null, { Screen: () => null }),
+  };
+});
+vi.mock("expo-router/react-navigation", () => ({
+  useFocusEffect: () => undefined,
+  useIsFocused: () => true,
+}));
+
+const HOSTS = vi.hoisted(() => {
+  const now = "2026-11-10T00:00:00.000Z";
+  const host = (serverId: string, label: string) => ({
+    serverId,
+    label,
+    appearance: {},
+    lifecycle: {},
+    connections: [],
+    preferredConnectionId: null,
+    createdAt: now,
+    updatedAt: now,
+  });
+  return [host("studio-pc", "Studio PC"), host("mac-mini", "Mac mini")] as unknown as HostProfile[];
+});
+
+vi.mock("@/hosts/add-host", (importOriginal) =>
+  stub(importOriginal, { useAddHost: () => () => undefined }),
+);
+
+const DEFAULT_WIDTH = 1440;
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+async function renderSettings(view: SettingsView, width: number, dark: boolean) {
+  visual.dark = dark;
+  // The registry loads from device storage at app start; seed it directly for a fixed fixture.
+  (
+    getHostRuntimeStore() as unknown as { setHostsAndSync(hosts: HostProfile[]): void }
+  ).setHostsAndSync(HOSTS);
+  await page.viewport(width, 900);
+  await act(async () => {
+    render(
+      <div style={{ width, height: 900, display: "flex", background: dark ? "#181B1A" : "#fff" }}>
+        <QueryClientProvider client={queryClient}>
+          <ToastProvider>
+            <AppearanceProvider colorScheme={dark ? "dark" : "light"}>
+              <SettingsScreen view={view} />
+            </AppearanceProvider>
+          </ToastProvider>
+        </QueryClientProvider>
+      </div>,
+    );
+  });
+  await waitFor(
+    () => expect(document.querySelector('[data-testid="settings-sidebar"]')).not.toBeNull(),
+    {
+      timeout: 20_000,
+    },
+  );
+}
+
+function labelPosition(labels: string[], label: string): number {
+  return labels.findIndex((entry) => entry.startsWith(label));
+}
+
+function railLabels(): string[] {
+  const rail = document.querySelector('[data-testid="settings-sidebar"]');
+  if (!rail) return [];
+  return Array.from(rail.querySelectorAll<HTMLElement>('[role="button"]'))
+    .map((element) => (element.getAttribute("aria-label") ?? element.textContent ?? "").trim())
+    .filter(Boolean);
+}
+
+beforeEach(() => {
+  visual.navigations.length = 0;
+});
+afterEach(() => cleanup());
+
+describe("settings order and grouping", () => {
+  test("desktop dark: This device, Account, Support with the computer scope collapsed", async () => {
+    await renderSettings({ kind: "section", section: "general" }, DEFAULT_WIDTH, true);
+    const labels = railLabels();
+    const order = [
+      "This device",
+      "General",
+      "Hosts",
+      "Appearance",
+      "Sidebar",
+      "Chat",
+      "Notifications",
+      "Computers",
+      "Account",
+      "Amble Cloud",
+      "About",
+    ];
+    const positions = order.map((label) => labelPosition(labels, label));
+    expect(
+      order.filter((_, index) => positions[index] < 0),
+      JSON.stringify(labels),
+    ).toEqual([]);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    await page.screenshot({ path: ".vitest-screenshots/settings-order-desktop-device-dark.png" });
+  });
+
+  test("desktop dark: computer scope groups the host pages by task", async () => {
+    await renderSettings(
+      { kind: "host", serverId: "studio-pc", section: "ai" },
+      DEFAULT_WIDTH,
+      true,
+    );
+    const labels = railLabels();
+    const order = [
+      "Daemon",
+      "Projects",
+      "Containers",
+      "AI & Agents",
+      "Tools & prompts",
+      "Amble Tools",
+      "Terminals",
+      "Connections",
+      "Plugins",
+    ];
+    const positions = order.map((label) => labelPosition(labels, label));
+    expect(
+      order.filter((_, index) => positions[index] < 0),
+      JSON.stringify(labels),
+    ).toEqual([]);
+    expect([...positions].sort((a, b) => a - b)).toEqual(positions);
+    // Providers and Usage are tabs of AI & agents, not rail rows.
+    expect(labels).not.toContain("Providers");
+    expect(labels).not.toContain("Usage");
+    await page.screenshot({ path: ".vitest-screenshots/settings-order-desktop-computer-dark.png" });
+  });
+
+  test("desktop light", async () => {
+    await renderSettings(
+      { kind: "host", serverId: "studio-pc", section: "ai" },
+      DEFAULT_WIDTH,
+      false,
+    );
+    await page.screenshot({
+      path: ".vitest-screenshots/settings-order-desktop-computer-light.png",
+    });
+  });
+
+  test("desktop light device scope", async () => {
+    await renderSettings({ kind: "section", section: "appearance" }, DEFAULT_WIDTH, false);
+    await page.screenshot({ path: ".vitest-screenshots/settings-order-desktop-device-light.png" });
+  });
+
+  test("compact root lists the same groups in one column", async () => {
+    await renderSettings({ kind: "root" }, 390, true);
+    await page.screenshot({ path: ".vitest-screenshots/settings-order-compact-dark.png" });
+    expect(railLabels()[0]).toBe("This device");
+  });
+
+  test("compact root light", async () => {
+    await renderSettings({ kind: "root" }, 390, false);
+    await page.screenshot({ path: ".vitest-screenshots/settings-order-compact-light.png" });
+  });
+
+  test("search finds a row by its copy and navigates to its destination", async () => {
+    await renderSettings({ kind: "section", section: "general" }, DEFAULT_WIDTH, true);
+    const input = page.getByTestId("settings-search-input");
+    await input.fill("scrollback");
+    await expect.element(page.getByTestId("settings-search-results")).toBeVisible();
+    await page.screenshot({ path: ".vitest-screenshots/settings-order-search-dark.png" });
+    await page.getByTestId("settings-search-result-app-chat").click();
+    expect(visual.navigations).toContain("replace /settings/chat");
+  });
+
+  test("About still names every connected computer and its version state", async () => {
+    await renderSettings({ kind: "section", section: "about" }, DEFAULT_WIDTH, true);
+    await waitFor(() =>
+      expect(page.getByText("Connected hosts", { exact: true }).elements()).toHaveLength(1),
+    );
+    expect(page.getByText("Studio PC", { exact: true }).elements().length).toBeGreaterThan(0);
+    expect(page.getByText("Mac mini", { exact: true }).elements().length).toBeGreaterThan(0);
+  });
+
+  test("Notifications renders one master control and keeps the event switches", async () => {
+    await renderSettings({ kind: "section", section: "notifications" }, DEFAULT_WIDTH, true);
+    expect(document.querySelector('[data-testid="notifications-master-switch"]')).toBeNull();
+    expect(document.querySelector('[data-testid="notifications-master-section"]')).toBeNull();
+    await waitFor(() =>
+      expect(document.querySelector('[data-testid="notification-mode-radio"]')).not.toBeNull(),
+    );
+    expect(
+      document.querySelector('[data-testid="notifications-event-agentFinished-switch"]'),
+    ).not.toBeNull();
+    // The former duplicate System group is gone; the one sound group stays above.
+    expect(document.querySelector('[data-testid="notification-sound"]')).not.toBeNull();
+    await page.screenshot({ path: ".vitest-screenshots/settings-notifications-desktop.png" });
+  });
+
+  test("compact Notifications keeps the same one master control", async () => {
+    await renderSettings({ kind: "section", section: "notifications" }, 390, true);
+    expect(document.querySelector('[data-testid="notifications-master-switch"]')).toBeNull();
+    await waitFor(() =>
+      expect(document.querySelector('[data-testid="notification-mode-radio"]')).not.toBeNull(),
+    );
+    await page.screenshot({ path: ".vitest-screenshots/settings-notifications-compact.png" });
+  });
+
+  test("search reaches the AI & agents tabs through their old slugs", async () => {
+    await renderSettings({ kind: "section", section: "general" }, DEFAULT_WIDTH, true);
+    await page.getByTestId("settings-search-input").fill("usage");
+    await page.getByTestId("settings-search-result-host-section-usage").click();
+    expect(
+      visual.navigations.some((entry) => entry.endsWith("/settings/hosts/studio-pc/usage")),
+    ).toBe(true);
+  });
+
+  test("scope headers collapse and expand without leaving the page", async () => {
+    await renderSettings({ kind: "section", section: "general" }, DEFAULT_WIDTH, true);
+    expect(railLabels()).not.toContain("Overview");
+    await page.getByTestId("settings-scope-computer").click();
+    await waitFor(() => expect(railLabels()).toContain("Overview"));
+    await page.getByTestId("settings-scope-this-device").click();
+    await waitFor(() => expect(railLabels()).not.toContain("Appearance"));
+    expect(visual.navigations).toEqual([]);
+  });
+});
+
+// Keep theme objects referenced so a bundler never tree-shakes the mock's dynamic import.
+void darkTheme;
+void lightTheme;

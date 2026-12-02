@@ -1,0 +1,60 @@
+import { expect, test } from "vitest";
+import { createStartAction, nativeInspectionAction, nativeTargetGrant } from "./native-target";
+
+const target = {
+  id: "target",
+  platform: "ios" as const,
+  label: "App",
+  variants: [],
+  schemes: ["App"],
+};
+test("does not send new fields to older hosts", () => {
+  expect(nativeInspectionAction(false, false)).toEqual({ kind: "inspect" });
+  expect(nativeInspectionAction(true, false)).toEqual({
+    kind: "inspect",
+    includeProjectSetup: true,
+  });
+  expect(createStartAction(target, "target")).toEqual({
+    kind: "start",
+    targetId: "target",
+    scheme: "App",
+  });
+  expect(nativeTargetGrant(target)).toBe("control");
+});
+test("negotiates watch inventory and requests only view authority", () => {
+  const watch = { ...target, platform: "watchos" as const, viewOnly: true };
+  expect(nativeInspectionAction(false, true)).toEqual({ kind: "inspect", includeWatchos: true });
+  expect(createStartAction(watch, "target")).toEqual({
+    kind: "start",
+    targetId: "target",
+    scheme: "App",
+    includeWatchos: true,
+  });
+  expect(nativeTargetGrant(watch)).toBe("view");
+  expect(nativeTargetGrant({ ...watch, viewOnly: undefined })).toBe("view");
+});
+test("retains Android variant selection", () => {
+  expect(
+    createStartAction({ ...target, platform: "android", variants: ["demoDebug"] }, "target"),
+  ).toEqual({ kind: "start", targetId: "target", variant: "demoDebug" });
+});
+
+test("negotiates Wear separately and starts the chosen debug variant with view authority", () => {
+  const wear = { ...target, platform: "wearos" as const, schemes: [], variants: ["demoDebug"] };
+  expect(nativeInspectionAction(false, false, true)).toEqual({
+    kind: "inspect",
+    includeWearos: true,
+  });
+  expect(nativeInspectionAction(false, true, true)).toEqual({
+    kind: "inspect",
+    includeWatchos: true,
+    includeWearos: true,
+  });
+  expect(createStartAction(wear, "target")).toEqual({
+    kind: "start",
+    targetId: "target",
+    variant: "demoDebug",
+    includeWearos: true,
+  });
+  expect(nativeTargetGrant(wear)).toBe("view");
+});

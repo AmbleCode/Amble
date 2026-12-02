@@ -1,0 +1,69 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { useCallback, useMemo } from "react";
+import { View } from "react-native";
+import { useTranslation } from "react-i18next";
+import {
+  SettingsCard,
+  SettingsSection,
+  SettingsSelect,
+  SettingsSwitch,
+} from "@/components/settings";
+import { isNative } from "@/constants/platform";
+import { useAppSettings, type ChatDisplay } from "@/hooks/use-settings";
+import { AccountHandoffSetting } from "@/features/providers/harness-experiments";
+import { ReasoningVisibilitySettings } from "@/features/conversations/reasoning-visibility/settings/index";
+import { ReplySpeedSetting } from "@/features/agent-session/reply-speed";
+import { TerminalSection } from "@/screens/settings/terminal/terminal-section";
+
+const CHAT_DISPLAYS: readonly ChatDisplay[] = ["full", "collapseToolCalls", "collapseTurns"];
+
+export function ChatSection() {
+  const { t } = useTranslation();
+  const { settings, updateSettings } = useAppSettings();
+
+  const chatDisplayOptions = useMemo(
+    () =>
+      CHAT_DISPLAYS.map((value) => ({
+        value,
+        label: t(`settings.general.chatDisplay.options.${value}`),
+      })),
+    [t],
+  );
+
+  const changeChatDisplay = useCallback(
+    (chatDisplay: ChatDisplay) => void updateSettings({ chatDisplay }),
+    [updateSettings],
+  );
+  const changeChatOutline = useCallback(
+    (chatOutlineEnabled: boolean) => void updateSettings({ chatOutlineEnabled }),
+    [updateSettings],
+  );
+
+  return (
+    <View>
+      <SettingsSection title={t("settings.appearance.detailLevel.title")}>
+        <SettingsCard>
+          <ReasoningVisibilitySettings settings={settings} updateSettings={updateSettings} />
+          <SettingsSelect
+            label={t("settings.general.chatDisplay.label")}
+            hint={t("settings.general.chatDisplay.description")}
+            value={settings.chatDisplay}
+            options={chatDisplayOptions}
+            onValueChange={changeChatDisplay}
+          />
+          {isNative ? null : (
+            <SettingsSwitch
+              label={t("settings.appearance.chatOutline.title")}
+              hint={t("settings.appearance.chatOutline.description")}
+              value={settings.chatOutlineEnabled}
+              onValueChange={changeChatOutline}
+            />
+          )}
+          <ReplySpeedSetting />
+          <AccountHandoffSetting />
+        </SettingsCard>
+      </SettingsSection>
+      <TerminalSection />
+    </View>
+  );
+}

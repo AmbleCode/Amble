@@ -1,0 +1,141 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
+import { emptyDotsData } from "./model";
+
+const appearance = vi.hoisted(() => ({ mode: "light" }));
+const OUT = "../../../../../../../output/bots-talk-back-20261116";
+function noop() {}
+
+function buildProps() {
+  const dot = {
+    id: "researcher",
+    name: "Researcher",
+    instructions: "",
+    spaceId: null,
+    readAloud: true,
+  };
+  const data = { ...emptyDotsData(), selectedDotId: dot.id, dots: [dot] };
+  const actions = {
+    change: () => true,
+    createId: () => "id",
+    confirm: async () => false,
+    prepareChat: noop,
+    renderComposer: () => null,
+  } as unknown as DotsWorkspaceActions;
+  return { dot, data, actions, close: noop, placement: "embedded" as const };
+}
+
+async function mount(mode: "light" | "dark", width: number) {
+  appearance.mode = mode;
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(width, 900);
+  document.body.style.background = mode === "dark" ? "#0b0b0c" : "#ffffff";
+  const settingsProps = buildProps();
+  const container = document.createElement("div");
+  Object.assign(container.style, { width: `${width}px`, padding: "0" });
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => root.render(<DotSettings {...settingsProps} />));
+  return async () => {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  };
+}
+
+for (const mode of ["light", "dark"] as const) {
+  for (const width of [1100, 390]) {
+    test(`read-aloud switch ${mode} ${width}`, async () => {
+      const cleanup = await mount(mode, width);
+      try {
+        const row = page.getByTestId("song-settings-read-aloud");
+        await expect.element(row).toBeVisible();
+        await expect.element(page.getByText("Read answers aloud")).toBeVisible();
+        await row.element().scrollIntoView();
+        await page.screenshot({ path: `${OUT}/settings-switch-${mode}-${width}.png` });
+      } finally {
+        await cleanup();
+      }
+    }, 60_000);
+  }
+}
+
+vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("react-native-svg", async () => {
+  const react = await import("react");
+  const entries = [
+    "Svg",
+    "Path",
+    "Circle",
+    "G",
+    "Line",
+    "Rect",
+    "Polyline",
+    "Polygon",
+    "Ellipse",
+    "Defs",
+    "ClipPath",
+  ].map((name) => {
+    const tag = name === "ClipPath" ? "clipPath" : name.toLowerCase();
+    const Component = ({
+      children,
+      testID,
+      ...props
+    }: React.SVGProps<SVGSVGElement> & { testID?: string }) =>
+      react.createElement(tag, { ...props, "data-testid": testID }, children);
+    return [name, Component];
+  });
+  const components = Object.fromEntries(entries);
+  // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
+  const stub = await import("../../../../test-stubs/react-native-svg");
+  return { ...stub, ...components, default: components.Svg };
+});
+vi.mock("react-native-unistyles", async () => {
+  const { darkTheme, lightTheme } = await import("@/styles/theme");
+  const { StyleSheet: nativeStyles } = await import("react-native");
+  const current = () => (appearance.mode === "dark" ? darkTheme : lightTheme);
+  type Palette = ReturnType<typeof current>;
+  return {
+    useUnistyles: () => ({ theme: current(), rt: {} }),
+    UnistylesRuntime: { themeName: "light", setTheme: () => undefined },
+    StyleSheet: {
+      ...nativeStyles,
+      create: (styles: Record<string, unknown> | ((theme: Palette) => Record<string, unknown>)) =>
+        new Proxy(
+          {},
+          {
+            get: (_target, key: string) =>
+              typeof styles === "function" ? styles(current())[key] : styles[key],
+          },
+        ),
+    },
+    withUnistyles: (
+      Component: React.ElementType,
+      mapping?: (theme: Palette, rt?: object) => object,
+    ) =>
+      function Themed({
+        uniProps,
+        ...props
+      }: {
+        uniProps?: (theme: Palette, rt?: object) => object;
+      }) {
+        return React.createElement(Component, {
+          ...props,
+          ...mapping?.(current(), { breakpoint: "md" }),
+          ...uniProps?.(current(), { breakpoint: "md" }),
+        });
+      },
+  };
+});
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({
+    t: (key: string, values: Record<string, string> = {}) =>
+      key === "common.actions.close"
+        ? "Close"
+        : key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name]),
+  }),
+}));

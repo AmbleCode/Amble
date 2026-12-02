@@ -1,0 +1,5 @@
+<!-- Modified by Amble. Converted from the component NewRelicIcon in apps/sim/components/icons.tsx of Sim (Apache-2.0, Copyright 2026 Sim Studio) at e6ad87b39a: attribute names rewritten, generated ids fixed, root width and height removed. -->
+<svg viewBox="0 0 159.36 159.36" xmlns="http://www.w3.org/2000/svg">
+<polygon fill="#46B978" points="79.68 .19 18.89 35.29 45.38 50.58 79.68 30.77 122.04 55.23 122.04 104.13 87.73 123.94 87.73 154.52 148.52 119.42 148.52 39.94 79.68 .19"/>
+<polygon fill="#46B978" points="53.2 94.97 53.2 143.88 79.68 159.17 79.68 79.68 10.84 39.94 10.84 70.51 53.2 94.97"/>
+</svg>

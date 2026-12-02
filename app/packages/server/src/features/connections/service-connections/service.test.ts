@@ -1,0 +1,207 @@
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import { ServiceConnectionSummarySchema } from "@getpaseo/protocol/messages";
+import { OAUTH_SERVICES, TOKEN_SERVICES } from "./catalog.js";
+import { createOAuthCredentialStore } from "./oauth/storage.js";
+import { connectionFixture } from "./test-fixtures.js";
+
+describe("Connections catalog and authority", () => {
+  const fixture = connectionFixture();
+  it("lists configured and unavailable services, with existing token readers and no invented connection", async () => {
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      isAuthorized: () => true,
+      clients: { google: { clientId: "test" } },
+    });
+    const connections = service.list();
+    expect(connections).toHaveLength(27);
+    for (const connection of connections)
+      expect(ServiceConnectionSummarySchema.safeParse(connection).success).toBe(true);
+    expect(connections.find((connection) => connection.providerId === "gmail")).toMatchObject({
+      status: "not_connected",
+    });
+    expect(connections.find((connection) => connection.providerId === "google-docs")).toMatchObject(
+      {
+        category: "files",
+        authKind: "oauth",
+        status: "not_connected",
+      },
+    );
+    expect(connections.find((connection) => connection.providerId === "sharepoint")).toMatchObject({
+      category: "files",
+      status: "unavailable",
+      unavailableReason: "oauth_not_configured",
+    });
+    expect(
+      connections.find((connection) => connection.providerId === "microsoft-todo"),
+    ).toMatchObject({
+      category: "projects",
+      status: "unavailable",
+      unavailableReason: "oauth_not_configured",
+    });
+    expect(connections.find((connection) => connection.providerId === "outlook")).toMatchObject({
+      status: "unavailable",
+      unavailableReason: "oauth_not_configured",
+    });
+    expect(connections.find((connection) => connection.providerId === "slack")).toMatchObject({
+      authKind: "token",
+      status: "not_connected",
+    });
+    expect(await service.start("outlook")).toMatchObject({
+      status: "error",
+      code: "oauth_not_configured",
+    });
+    expect(await service.start("not-a-service")).toMatchObject({
+      status: "error",
+      code: "unknown_provider",
+    });
+    expect(await service.start("slack")).toMatchObject({ status: "error", code: "unsupported" });
+  });
+  it("saves an OAuth client on this computer and makes that vendor connectable", () => {
+    const home = fixture.home();
+    const service = fixture.service({ paseoHome: home, isAuthorized: () => true });
+    const clientsFile = path.join(home, "service-connections", "oauth-clients.json");
+    const readClients = () => JSON.parse(readFileSync(clientsFile, "utf8"));
+    const find = (providerId: string) =>
+      service.list().find((connection) => connection.providerId === providerId);
+
+    // Google ships with the build, so it is connectable without a host file.
+    expect(find("gmail")).toMatchObject({ status: "not_connected" });
+    // Microsoft does not, so it stays unavailable until the host registers one.
+    expect(find("outlook")).toMatchObject({
+      status: "unavailable",
+      unavailableReason: "oauth_not_configured",
+    });
+
+    expect(
+      service.saveClient({
+        providerId: "outlook",
+        clientId: "ms-client",
+        clientSecret: " s3cret ",
+      }),
+    ).toMatchObject({ status: "saved" });
+    // The shipped registration is not copied into the host file.
+    expect(readClients()).toEqual({
+      microsoft: { clientId: "ms-client", clientSecret: "s3cret" },
+    });
+    // The memoized client config is replaced, so the whole vendor becomes connectable.
+    expect(find("microsoft-calendar")).toMatchObject({ status: "not_connected" });
+
+    expect(service.saveClient({ providerId: "gmail", clientId: "  client-123  " })).toMatchObject({
+      status: "saved",
+      connection: { providerId: "gmail", status: "not_connected" },
+    });
+    expect(readClients()).toEqual({
+      microsoft: { clientId: "ms-client", clientSecret: "s3cret" },
+      google: { clientId: "client-123" },
+    });
+
+    expect(service.saveClient({ providerId: "gmail", clientId: "   " })).toMatchObject({
+      status: "error",
+      code: "invalid_client",
+    });
+    expect(service.saveClient({ providerId: "slack", clientId: "x" })).toMatchObject({
+      status: "error",
+      code: "unsupported",
+    });
+    expect(service.saveClient({ providerId: "not-a-service", clientId: "x" })).toMatchObject({
+      status: "error",
+      code: "unknown_provider",
+    });
+  });
+  it("stores an owner-pasted access token and expires it on the provider's hour", () => {
+    const home = fixture.home();
+    let clock = Date.parse("2026-11-01T00:00:00.000Z");
+    const service = fixture.service({
+      paseoHome: home,
+      isAuthorized: () => true,
+      now: () => clock,
+    });
+
+    expect(
+      service.saveAccessToken({ providerId: "gmail", accessToken: " ya29.test-token " }),
+    ).toMatchObject({
+      status: "saved",
+      connection: { providerId: "gmail", status: "connected" },
+    });
+    expect(createOAuthCredentialStore(home).read("gmail")).toMatchObject({
+      accessToken: "ya29.test-token",
+      scopes: [],
+    });
+
+    clock += 56 * 60 * 1000;
+    expect(service.list().find((connection) => connection.providerId === "gmail")).toMatchObject({
+      status: "needs_reauth",
+    });
+
+    expect(service.saveAccessToken({ providerId: "gmail", accessToken: "   " })).toMatchObject({
+      status: "error",
+      code: "invalid_token",
+    });
+    expect(service.saveAccessToken({ providerId: "slack", accessToken: "x" })).toMatchObject({
+      status: "error",
+      code: "unsupported",
+    });
+  });
+  it("reports expired/corrupt saved credentials as needs_reauth and disconnects without a configured OAuth client", () => {
+    const home = fixture.home();
+    const store = createOAuthCredentialStore(home);
+    store.write("gmail", {
+      accessToken: "secret",
+      refreshToken: "refresh",
+      expiresAt: 1,
+      scopes: [],
+      connectedAt: "2026-10-31T12:00:00.000Z",
+    });
+    const service = fixture.service({ paseoHome: home, isAuthorized: () => true, clients: {} });
+    expect(service.list().find((connection) => connection.providerId === "gmail")?.status).toBe(
+      "needs_reauth",
+    );
+    expect(service.disconnect("gmail").status).toBe("unavailable");
+    expect(store.read("gmail")).toBeNull();
+  });
+  it("requests one read-only scope set per service so a new row cannot change another row's consent", () => {
+    const providerIds = OAUTH_SERVICES.map((service) => service.providerId);
+    expect(new Set(providerIds).size).toBe(providerIds.length);
+    expect(providerIds).toEqual(expect.arrayContaining(["google-tasks", "google-contacts"]));
+    expect(new Set(TOKEN_SERVICES.map((service) => service.providerId)).size).toBe(
+      TOKEN_SERVICES.length,
+    );
+    const families = {
+      google: "https://www.googleapis.com/auth/",
+      microsoft: "https://graph.microsoft.com/",
+    } as const;
+    for (const service of OAUTH_SERVICES) {
+      expect(service.scopes.length).toBeGreaterThan(0);
+      for (const scope of service.scopes) {
+        expect(scope.startsWith(families[service.family])).toBe(true);
+        expect(scope.endsWith(".readonly") || /\.Read(\.All)?$/u.test(scope)).toBe(true);
+      }
+    }
+    // Existing rows keep their exact scope so their previously granted consent stays valid.
+    const scopes = (providerId: string) =>
+      OAUTH_SERVICES.find((service) => service.providerId === providerId)?.scopes;
+    expect(scopes("gmail")).toEqual(["https://www.googleapis.com/auth/gmail.readonly"]);
+    expect(scopes("google-calendar")).toEqual([
+      "https://www.googleapis.com/auth/calendar.readonly",
+    ]);
+    expect(scopes("google-drive")).toEqual(["https://www.googleapis.com/auth/drive.readonly"]);
+    expect(scopes("outlook")).toEqual(["https://graph.microsoft.com/Mail.Read"]);
+    expect(scopes("microsoft-calendar")).toEqual(["https://graph.microsoft.com/Calendars.Read"]);
+    expect(scopes("onedrive")).toEqual(["https://graph.microsoft.com/Files.Read"]);
+  });
+  it("denies reads, starts, statuses and disconnects when caller authority is lost", async () => {
+    let allowed = true;
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      isAuthorized: () => allowed,
+      clients: {},
+    });
+    allowed = false;
+    expect(() => service.list()).toThrow("CONNECTIONS_ACCESS_DENIED");
+    await expect(service.start("gmail")).rejects.toThrow("CONNECTIONS_ACCESS_DENIED");
+    expect(() => service.status("unknown")).toThrow("CONNECTIONS_ACCESS_DENIED");
+    expect(() => service.disconnect("gmail")).toThrow("CONNECTIONS_ACCESS_DENIED");
+  });
+});

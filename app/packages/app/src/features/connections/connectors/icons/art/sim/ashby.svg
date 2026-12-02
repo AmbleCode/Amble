@@ -1,0 +1,4 @@
+<!-- Modified by Amble. Converted from the component AshbyIcon in apps/sim/components/icons.tsx of Sim (Apache-2.0, Copyright 2026 Sim Studio) at e6ad87b39a: attribute names rewritten, generated ids fixed, root width and height removed. -->
+<svg viewBox="0 0 254 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M76.07 250.54v9.16H.343v-9.16c19.62 0 27.47-4.38 34.53-23.5l73.76-209.09h34.92l81.22 209.09c7.85 19.52 11.77 23.5 28.64 23.5v9.16H134.36v-9.16c28.24 0 30.63-2.58 22.14-23.5l-21.58-57.35H69.4l-19.23 56.16c-5.61 19-4.39 24.69 25.9 24.69zm24.33-171.65l-26.68 78.46h56.5l-29.82-78.46z" fill="currentColor"/>
+</svg>

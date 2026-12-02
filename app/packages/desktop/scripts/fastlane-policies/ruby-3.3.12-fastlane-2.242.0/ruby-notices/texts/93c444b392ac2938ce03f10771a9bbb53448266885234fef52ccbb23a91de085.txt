@@ -1,0 +1,7 @@
+Upstream gem attribution for io-console-0.7.1
+Authors: Nobu Nakada
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/io-console-0.7.1.gem
+Archive SHA256: a5ffa9fa6be28c4cc7337f7924d2e094ac6c34776f480e3b418a427f155bbcba
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

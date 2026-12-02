@@ -1,0 +1,29 @@
+# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+# Build output
+dist/
+release/
+release-v011/
+release-new/
+
+# Dependencies
+node_modules/
+
+# TypeScript
+*.tsbuildinfo
+
+# Isolated dev environment (PASEO_HOME + Electron userData) created by scripts/dev.sh
+.dev/
+release-*/
+
+# Vendored fastlane toolchain payload (built by scripts/vendor-fastlane.mjs).
+# Only the tracked README that keeps the packaging source path present is kept.
+toolchain/fastlane/*
+!toolchain/fastlane/README.md
+
+# Prepared GNOME portal helper payload (built by scripts/build-linux-portal.cjs
+# on a matching Linux host). The sources stay tracked under
+# src/features/stream-relay/virtual-display.
+toolchain/native-portal/runtime/
+
+# Python bytecode from the GNOME portal helper and its tests.
+**/__pycache__/

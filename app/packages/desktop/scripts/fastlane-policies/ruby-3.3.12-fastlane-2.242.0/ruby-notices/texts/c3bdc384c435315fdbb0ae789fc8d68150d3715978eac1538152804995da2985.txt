@@ -1,0 +1,7 @@
+Upstream gem attribution for syntax_suggest-2.0.3
+Authors: schneems
+Declared licenses: ["MIT"]
+Source: https://rubygems.org/downloads/syntax_suggest-2.0.3.gem
+Archive SHA256: 37de319d635e7b1ca3c0540b684620c517f18ab8edfbb55ff37ff5c5111c6804
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

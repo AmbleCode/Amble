@@ -1,0 +1,153 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+export const CLIENT_CAPS = {
+  // Source-rule policy is optional and projected away until a peer opts in.
+  songSourceRules: "song_source_rules_v1",
+  // COMPAT(songResponsibilities): omit new source/result/cadence variants for older clients.
+  // Retain through 2027-04-20 and the supported previous-peer floor.
+  songResponsibilities: "song_responsibilities_v1",
+  songConnectionsV2: "song_connections_v2",
+  songApprovalAnswers: "song_approval_answers_v1",
+  // COMPAT(songHostBrowser): older clients reject a bot document containing a host-browser
+  // computer source, so hosts project it to no source for them. Retain while older peers are supported.
+  songHostBrowser: "song_host_browser_v1",
+  // COMPAT(songPetLibrary): older clients reject a bot carrying `mascot`; hosts project it away.
+  songPetLibrary: "song_pet_library_v1",
+  // COMPAT(songPetsChanged, ADR-0189): the host sends `song.pets.changed` only to clients that
+  // understand it. Retain while older peers are supported.
+  songPetsChanged: "song_pets_changed_v1",
+  // COMPAT(botLiveBrowserGeneration): older clients reject `generation` on live-browser state, so hosts
+  // project it away for them (ADR-0167). Retain while older peers are supported.
+  botLiveBrowserGeneration: "bot_live_browser_generation_v1",
+  // COMPAT(songTeachRecorder, ADR-0182): older clients reject `recording`/`recorded` on live-browser results,
+  // so hosts omit them. Retain while older peers are supported.
+  songTeachRecorder: "song_teach_recorder_v1",
+  // COMPAT(songTeachDrafts, ADR-0162): older clients reject draft list/get/delete results, so hosts omit
+  // them and the app never sends those actions to a host without the flag. Retain while older peers are supported.
+  songTeachDrafts: "song_teach_drafts_v1",
+  scheduleAt: "schedule_at_v1",
+  // COMPAT(botRunTarget): added 2026-11-25. Older peers receive schedules without
+  // `runOn` because they cannot show or preserve it. Remove after 2027-11-25 and
+  // once the supported client floor advertises it.
+  botRunTarget: "bot_run_target_v1",
+  terminalChunkedReplay: "terminal_chunked_replay",
+  binaryChunkingV1: "binary_chunking_v1",
+  helloRejection: "hello_rejection",
+  // COMPAT(ownedSubscriptions): added in v0.8.0, remove legacy ownership after 2027-03-09.
+  ownedSubscriptions: "owned_subscriptions",
+  // Clients outside the Paseo app version series can explicitly accept provider IDs.
+  // COMPAT(explicitEventSubscriptions): added in v0.8.0, remove legacy broadcasts after 2027-03-08.
+  explicitEventSubscriptions: "explicit_event_subscriptions",
+  allProviders: "all_providers",
+  // COMPAT(nativeAccountProviders): additive beta.72; retain downgrade until 2027-04-01.
+  nativeAccountProviders: "native_account_providers",
+  // COMPAT(hostWakePolicy): per-recipient config push projection. Retain the
+  // older strict-schema projection until at least 2027-04-04 and while supported.
+  hostWakePolicy: "host_wake_policy",
+  // COMPAT(appActionPolicy): old clients reject the new remoteAccess keys.
+  // Keep response/push projection through 2027-04-12 and the supported peer floor.
+  appActionPolicy: "app_action_policy",
+  // COMPAT(desktopControlPolicy): retain config projection through 2027-04-13
+  // and until the supported peer floor accepts the independent control key.
+  desktopControlPolicy: "desktop_control_policy",
+  // COMPAT(fileTransfer): old clients strictly parse remoteAccess; only
+  // advertise the new files policy to clients that understand it. Retain
+  // through at least 2027-04-27 and while older peers remain supported.
+  fileTransfer: "file_transfer_v1",
+  // COMPAT(geminiNativeAccounts): added in beta.76; retain downgrade until 2027-04-01.
+  geminiNativeAccounts: "gemini_native_accounts",
+  // COMPAT(selectiveAgentTimeline): added in v0.1.106. Capable clients receive
+  // agent streams only for their explicit viewed set. Remove after 2027-01-12
+  // once the supported client floor is >= v0.1.106.
+  selectiveAgentTimeline: "selective_agent_timeline",
+  reasoningMergeEnum: "reasoning_merge_enum",
+  // COMPAT(customModeIcons): added in v0.1.84. Old clients pin AgentModeIcon to
+  // a closed enum and crash rendering unknown values; daemon downgrades icons
+  // outside the legacy set to "ShieldCheck" when this cap is absent. Drop the
+  // gate when floor >= v0.1.84.
+  customModeIcons: "custom_mode_icons",
+  // COMPAT(terminalReflowableSnapshot): added in v0.1.88. The daemon attaches
+  // per-row soft-wrap flags (gridWrapped/scrollbackWrapped) to terminal snapshots
+  // only when the client advertises this, so restored content can reflow on resize.
+  // Old clients use a strict TerminalState schema and would reject the extra fields.
+  // Drop the gate (always send the flags) when floor >= v0.1.88.
+  terminalReflowableSnapshot: "terminal_reflowable_snapshot",
+  // COMPAT(providerSubagents): added in v0.1.107. The daemon emits provider-owned
+  // child descriptors and timelines only to clients that understand the new messages.
+  providerSubagents: "provider_subagents",
+  // COMPAT(projectedSubagentTimeline): added after v0.8.0, remove gates after 2027-03-14; retain wire capability.
+  projectedSubagentTimeline: "projected_subagent_timeline",
+  // COMPAT(projectUpdates): added in v0.1.109, remove gate after 2027-01-15.
+  projectUpdates: "project_updates",
+  // COMPAT(compactProviderSnapshots): added in v0.2.X. Capable clients receive
+  // provider catalogs with shared thinking sets and may revalidate by content hash.
+  // Remove the legacy snapshot encoding after 2027-02-04.
+  compactProviderSnapshots: "compact_provider_snapshots",
+  providerSnapshotReferences: "provider_snapshot_references",
+  // COMPAT(timelineReplacementInvalidation): added in v0.5.0, remove legacy
+  // reconstructed timeline replay after 2027-02-21 once the client floor supports invalidation.
+  timelineReplacementInvalidation: "timeline_replacement_invalidation",
+  // COMPAT(timelineNotifications): added in v0.7.2. The daemon omits notification
+  // timeline items for older clients whose strict timeline union rejects them.
+  // Remove after 2027-03-03 once the supported client floor is >= v0.7.2.
+  timelineNotifications: "timeline_notifications",
+  // COMPAT(pluginTimelineItems): added in v0.8.0, remove after 2027-03-07 once client floor >= v0.8.0.
+  pluginTimelineItems: "plugin_timeline_items",
+  // COMPAT(pluginRequirementCapabilities): beta.100; same-version older clients
+  // must not receive extensions requiring newly added SDK/storage contracts.
+  // Retain until at least 2027-04-05 and while those older peers are supported.
+  pluginRequirementCapabilities: "plugin_requirement_capabilities",
+  // COMPAT(teamsPeople): beta.105; supplied only by clients implementing the
+  // credential-free People SDK. Generic beta.100 Teams support is insufficient.
+  // Retain until at least 2027-04-05 and while older clients are supported.
+  teamsPeople: "teams_people_v1",
+  // COMPAT(pluginDictationAudio): beta.151; older clients must not load microphone-hook plugins.
+  pluginDictationAudio: "plugin_dictation_audio_v1",
+  // COMPAT(pluginTerminalAppearance): beta.158; same-product-version older
+  // clients must not receive plugins requiring the device-local appearance bridge.
+  // Retain until at least 2027-04-18 and while those peers remain supported.
+  pluginTerminalAppearance: "plugin_terminal_appearance_v1",
+  // Explicit bridge opt-in; same-version clients without it receive no Chords plugins.
+  pluginChords: "plugin_chords_v1",
+  workspaceSetupObservation: "workspace_setup_observation",
+  // COMPAT(workspaceCleanupOriginReasons): added 2026-11-26, remove after 2027-05-26
+  // once the supported client floor accepts `bot-run` and `automation-run` reasons.
+  // Older clients validate cleanup reasons strictly and reject the new values.
+  workspaceCleanupOriginReasons: "workspace_cleanup_origin_reasons_v1",
+  // COMPAT(pluginBinaryPayloads): added in v0.15.0, remove after 2027-05-02 once client floor >= v0.15.0.
+  // The daemon sends plugin RPC outputs as binary opcode 0x21 only to clients that decode it.
+  pluginBinaryPayloads: "plugin_binary_payloads",
+  // COMPAT(workspaceSetupBlocked): added in v0.8.0, remove after 2027-03-07 once client floor >= v0.8.0.
+  workspaceSetupBlocked: "workspace_setup_blocked",
+  // COMPAT(backgroundAgents): added in v0.15.0, remove after 2027-05-03 once client floor >= v0.15.0.
+  // Sources without it never receive agent-level background agents in inclusive lists or
+  // update subscriptions, because older apps auto-open a tab for every replicated root agent.
+  backgroundAgents: "background_agents",
+  browserHost: "browser_host",
+  // COMPAT(remoteModelLimitReached): older clients understand only DENIED. Remove the
+  // server downgrade after 2027-03-28 when the supported client floor has this code.
+  remoteModelLimitReached: "remote_model_limit_reached",
+  // COMPAT(songRuntimeCallEnded): send exact call retirement only to opted-in
+  // clients. Retain until at least 2027-04-19 and while older peers are supported.
+  songRuntimeCallEnded: "song_runtime_call_ended_v1",
+  // COMPAT(speechSettingsConfig): the previous release parses `features` in the host config
+  // strictly (peerCoordination, remoteAccess only). Hosts project dictation/voiceMode away for
+  // clients without this. Retain while that release is supported (until at least 2027-06-01).
+  speechSettingsConfig: "speech_settings_config_v1",
+  // COMPAT(lyreWireNames): v0.1.11 peers know provider ids only as `lyre-ai` / `lyre-routing`.
+  // Hosts send the `amble-*` ids only to clients that advertise this; everyone else (including
+  // peers that cannot be identified) gets the v0.1.11 spelling. Remove after 2027-05-16.
+  ambleProviderIds: "amble_provider_ids_v1",
+  // COMPAT(agentActiveTurnBehaviors): added in v0.17.2, remove after 2027-05-22 once client floor >= v0.17.2.
+  // An agent sender's steer means wait-for-turn-end from clients without it, because older
+  // CLIs and connected hosts send an explicit steer for every default agent send.
+  agentActiveTurnBehaviors: "agent_active_turn_behaviors",
+  // COMPAT(channelAgentWebhookChannels): ADR-0196 added Nextcloud Talk and Synology Chat. Older
+  // clients strict-parse the platform enum, so the host omits these connections unless the client
+  // advertises this. Retain through 2027-11-25 and while older peers are supported.
+  channelAgentWebhookChannels: "channel_agent_webhook_channels_v1",
+  // COMPAT(chatBotTarget, ADR-0350): older clients strict-parse chat connections, so the host
+  // leaves a connection that names a Bot out of their list. Retain through 2027-11-28.
+  chatBotTarget: "chat_bot_target_v1",
+} as const;
+
+export type ClientCapability = (typeof CLIENT_CAPS)[keyof typeof CLIENT_CAPS];

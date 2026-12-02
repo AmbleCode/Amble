@@ -1,0 +1,337 @@
+# Modified by The Amble Authors. See app/MODIFICATIONS.md.
+npmRebuild: false
+# Amble identity. appId and the per-platform executableName are the install identity; productName
+# is display only (installer title, shortcuts, Add/Remove Programs, macOS bundle and helper names,
+# Linux /opt folder and .desktop Name). The profile folder is pinned in src/product-identity.ts and
+# scripts/product-display-name.cjs fails the build if productName or an executable name drifts.
+# There is intentionally no top-level executableName: a platform that forgot one would fall back to
+# productName and rename its install.
+appId: net.lyrestudio.lyre.desktop
+productName: Amble
+beforePack: ./scripts/before-pack.js
+protocols:
+  # Not claiming `paseo`: that scheme belongs to a separately installed application.
+  - name: Amble agent link
+    schemes:
+      - amble
+      - amble-foundation
+      - lyre
+      - lyre-foundation
+afterPack: ./scripts/after-pack.js
+afterSign: ./scripts/after-sign.js
+electronFuses:
+  # Daemon/CLI subprocesses intentionally use this executable as Node.
+  runAsNode: true
+  enableNodeCliInspectArguments: false
+  # Preserve owner-supplied Node options and custom provider CA certificates.
+  enableNodeOptionsEnvironmentVariable: true
+  onlyLoadAppFromAsar: true
+  enableEmbeddedAsarIntegrityValidation: true
+  # Hidden authored capture pages use file://, but no file fetches/frames.
+  grantFileProtocolExtraPrivileges: false
+directories:
+  output: release
+files:
+  - dist/**/*
+  # The optional Mac setup app is a physical, signable extraResource only.
+  - "!dist/development-tools-*/**"
+  # Local speech loads only the manifest-qualified feature bundle, never stock TTS libraries.
+  - "!node_modules/sherpa-onnx-*/**"
+  - "!**/*.map"
+  # Type declarations are never runtime inputs. electron-builder excludes `.d.ts`
+  # by default but not the `.d.mts`/`.d.cts` variants, so exclude all three here.
+  - "!**/*.d.ts"
+  - "!**/*.d.mts"
+  - "!**/*.d.cts"
+  - "!**/*.tsbuildinfo"
+  - "!**/.env*"
+  # Project/store credentials and local agent state are never release inputs.
+  - "!**/{.lyre,.claude,.codex,.agents}/**"
+  - "!**/*.{test,spec}.*"
+  # Desktop compiled E2E harnesses are development-only first-party inputs.
+  - "!dist/**/*.e2e.*"
+  # Staged helper for this target; shipped as the computer-use extraResource,
+  # never duplicated inside app.asar.
+  - "!dist/computer-use/**"
+  # Compiled add-ons ship as an extraResource beside the app, not inside app.asar.
+  - "!dist/bundled-addons/**"
+  - "!**/{bench,benchmark,benchmarks,test,tests,__tests__,__fixtures__,examples,coverage}/**/*"
+  - "!node_modules/**/{README*,CHANGELOG*,HISTORY*,CONTRIBUTING*}"
+  - "!**/{AGENTS.md,Design.md}"
+  - "!node_modules/@getpaseo/*/src/**"
+  # undici (nested under the server package since upstream 0.16) ships API docs that are
+  # not runtime inputs and that the payload audit counts as internal documentation.
+  - "!**/node_modules/undici/docs/**"
+  - "!node_modules/@getpaseo/**/*.test.*"
+  - "!node_modules/@getpaseo/**/*.spec.*"
+  - "!node_modules/@getpaseo/*/scripts/**"
+  # Package-owned generators only; nested dependency runtime code remains eligible.
+  - "!**/node_modules/@getpaseo/*/codegen/**"
+  - "!node_modules/@getpaseo/**/*.{ts,tsx,mts,cts}"
+  # Modified by Amble (2026-11-07, perf): payload trimming. docs/implementation/perf-package-startup-20261107.md
+  # records the evidence that none of this is a runtime input of the desktop main
+  # process, the daemon or the CLI.
+  # React Native toolchain. It arrives only through @lyre/plugin's optional
+  # react-native peer plus hoisting; the packaged app has no Metro or Hermes
+  # consumer (plugin client bundles keep react-native external and the renderer is
+  # the prebuilt app-dist resource). Metro for a user's Expo project is that
+  # project's own copy, never this one.
+  - "!**/node_modules/react-native/**"
+  - "!**/node_modules/@react-native/**"
+  - "!**/node_modules/metro/**"
+  - "!**/node_modules/metro-*/**"
+  - "!**/node_modules/hermes-estree/**"
+  - "!**/node_modules/hermes-parser/**"
+  - "!**/node_modules/react-devtools-core/**"
+  # Third-party TypeScript sources (effect alone ships 28 MB under src/). Every
+  # package in the production closure resolves its runtime entry to compiled
+  # JavaScript; scripts/packaging-file-filters.node-test.cjs pins this.
+  - "!node_modules/**/*.{ts,tsx,mts,cts}"
+  # TypeScript is a runtime dependency (plugin import reader, code intelligence)
+  # through lib/typescript.js only. The command-line compiler is never launched.
+  - "!node_modules/typescript/bin/**"
+  - "!node_modules/typescript/lib/_tsc.js"
+  - "!node_modules/typescript/lib/tsc.js"
+  # onnxruntime-node ships every platform and architecture (294 MB). Platform-specific
+  # `files` entries create a second file set, and ${os} names (mac) differ from the
+  # folder names, so the architecture is cut here and the platform in scripts/after-pack.js
+  # (pruneOnnxRuntime), the same way node-pty prebuilds are. asarUnpack stays platform-agnostic.
+  - "!node_modules/onnxruntime-node/bin/napi-v6/*/!(${arch})/**"
+  - "!node_modules/@anthropic-ai/claude-agent-sdk-*/**/*"
+  # Keep platform exclusions in this file set: linux.files creates a second set.
+  # Electron's Linux build uses glibc, so omit musl before ASAR indexing.
+  - "!node_modules/@img/sharp-${os}musl-*/**/*"
+  - "!node_modules/@img/sharp-libvips-${os}musl-*/**/*"
+  - "!node_modules/@getpaseo/server/dist/server/web-ui/**"
+  - "!node_modules/@getpaseo/server/dist/server/builtin-plugins/**"
+  # Workspace packages are symlinked, so anything a dev generates inside them
+  # lands in the asar. CI never has these; a local .debug run adds gigabytes.
+  # Relay's local wrangler dev state/cache (sqlite DBs, tmp bundles) and its
+  # Cloudflare deploy config are dev artifacts; the packaged app only consumes
+  # @getpaseo/relay/e2ee at runtime. Use **/ so nested workspace packages are
+  # covered, and keep the guard in scripts/audit-packaged-personal-data.mjs as
+  # the backstop that fails the build if any of these ever slip through.
+  - "!node_modules/@getpaseo/**/.wrangler/**"
+  - "!node_modules/@getpaseo/**/cf.json"
+  - "!node_modules/@getpaseo/**/wrangler.toml"
+  # Every owner/dev/tooling state directory that a local run writes inside a
+  # symlinked workspace package. None of these are runtime inputs.
+  - "!node_modules/@getpaseo/**/.dev/**"
+  - "!node_modules/@getpaseo/**/.vercel/**"
+  - "!node_modules/@getpaseo/**/.expo/**"
+  - "!node_modules/@getpaseo/**/.eas/**"
+  - "!node_modules/@getpaseo/**/.tasks/**"
+  - "!node_modules/@getpaseo/**/.debug/**"
+  # Runtime chat data at a package root only: `features/conversations` is source.
+  - "!node_modules/@getpaseo/*/conversations/**"
+  - "!node_modules/@getpaseo/**/test-results/**"
+  - "!node_modules/@getpaseo/**/user-data/**"
+  - "!node_modules/@getpaseo/**/*.tsbuildinfo"
+  # A per-install CLI client identity must never be baked into a shared build.
+  - "!node_modules/@getpaseo/**/cli-client-id"
+  # Dev/test/QA files that ride along inside symlinked workspace packages:
+  # node test harnesses, tsconfig files, and stray repo docs.
+  - "!node_modules/@getpaseo/**/*.node-test.*"
+  - "!node_modules/@getpaseo/**/tsconfig*.json"
+  - "!node_modules/@getpaseo/**/{CLAUDE.md,USAGE.md}"
+  # ACP SDK test-support fixtures are unused by the packaged daemon.
+  - "!node_modules/@getpaseo/**/test-support/**"
+  # `test-fixtures` (the Android/iOS sample projects) is a build input that no
+  # pattern above covered. `@getpaseo/*/dist/src/**` must stay: the packaged
+  # daemon supervisor is `dist/scripts/supervisor-entrypoint.js`, and it (with
+  # supervisor.js) imports `../src/server/*` and `../src/utils/*`, which tsc emits
+  # under `dist/src/**`. Excluding that tree leaves the packaged daemon unable to
+  # resolve its own entrypoint and it exits 1 before writing a log.
+  - "!node_modules/@getpaseo/**/test-fixtures/**"
+  # Compiled QA harnesses inside the workspace server package. The packaged
+  # daemon never imports these (mock-load-test-agent.js and mock-slow-provider.js
+  # stay: the runtime provider-registry requires them).
+  - "!node_modules/@getpaseo/server/dist/server/features/pairing/client-identity/testing.js"
+  - "!node_modules/@getpaseo/server/dist/server/server/agent/providers/claude/test-rewind-claude-sdk.js"
+  - "!node_modules/@getpaseo/server/dist/server/server/agent/providers/opencode/test-server-manager.js"
+  - "!node_modules/@getpaseo/server/dist/server/server/agent/rewind/test-rewind-session.js"
+  # dev-runner.js bootstraps `npm run dev`; the packaged daemon starts through
+  # supervisor-entrypoint.js, which stays along with its helpers.
+  - "!node_modules/@getpaseo/server/dist/scripts/dev-runner.js"
+  # Dev/QA config files at workspace package roots.
+  - "!node_modules/@getpaseo/**/vitest.config.*"
+  - "!node_modules/@getpaseo/**/playwright.config.*"
+asarUnpack:
+  - dist/daemon/node-entrypoint-runner.js
+  # Everything below is dlopen'd or spawned as a separate executable, so it has to
+  # exist as a real file on disk. Keep this list platform-agnostic: a checkout only
+  # has the binaries for the platform it was installed on, so each glob has to
+  # cover every platform variant rather than just the one a build host can see.
+  - node_modules/@esbuild/*/**
+  - node_modules/@img/sharp-*/**
+  - node_modules/@img/sharp-libvips-*/**
+  - node_modules/@getpaseo/server/dist/**/server/speech/providers/local/sherpa/native-runtime/**
+  - node_modules/onnxruntime-node/bin/**
+  - node_modules/node-pty/**
+  - node_modules/fsevents/**
+  - node_modules/iconv-corefoundation/**
+  - node_modules/@getpaseo/server/dist/server/features/file-previews/image-input/native/**/*
+  - node_modules/@getpaseo/server/dist/server/utils/native/**/*
+  - node_modules/@getpaseo/server/dist/server/terminal/shell-integration/**/*
+# smartUnpack defaults to true and adds `stat.moduleRootPath` — the entire package
+# — for any .node/.exe/.dll/.so it finds, then unpacks every file beneath it. One
+# ProjectJobHost.exe under @getpaseo/server therefore shipped 1030 files loose,
+# 927 of them plain JS, and isbinaryfile flagged ~25 more LICENSE/Makefile files as
+# binary. With it off, the asarUnpack list above is the whole contract: a native
+# module missing from it fails at runtime on a dlopen, not at build time.
+asar:
+  smartUnpack: false
+extraResources:
+  # Preserve physical compiler inputs, including .d.ts files omitted from packaged node_modules.
+  - from: ../server/dist/server/builtin-plugins
+    to: builtin-plugins
+  # Add-ons that ship with the app. The daemon registers each one in the plugin list at start.
+  # Compiled by scripts/build-bundled-addons.cjs in beforePack; the audit rejects shipped TypeScript.
+  - from: dist/bundled-addons
+    to: addons
+  - from: ../app/dist
+    to: app-dist
+  - from: assets/editor-targets
+    to: editor-target-icons
+  - from: ../app/assets/legal
+    to: legal
+  - from: toolchain/fastlane
+    to: fastlane
+  - from: dist/computer-use
+    to: computer-use
+# Explicit null also prevents token-based publisher auto-detection. Update-enabled builds use
+# electron-builder.updates.cjs, which names Amble's own feed.
+publish: null
+mac:
+  executableName: Lyre Foundation
+  binaries:
+    - Contents/Resources/native-virtual-display/amble-virtual-display
+    - Contents/Resources/native-desktop-audio/amble-audio
+    # Bundled computer-use helper. Its accessibility/recording prompts are
+    # attributed to this nested bundle, so it must be signed with the app.
+    # @electron/osx-sign already walks Contents recursively and signs nested
+    # `.app`/`.framework` bundles plus every Mach-O it finds, so this entry is a
+    # guard for the main executable, not the mechanism that signs the bundle.
+    - Contents/Resources/computer-use/Open Computer Use.app/Contents/MacOS/OpenComputerUse
+    # `.bundle` is not a bundle type osx-sign's walk signs as a bundle; it only
+    # signs the Mach-O inside it. Sign the bundle too so its resource seal and
+    # identifier match the re-signed plugin.
+    - Contents/Resources/computer-use/Open Computer Use.app/Contents/Resources/LockedUse/OCULockAuth.bundle
+  extendInfo:
+    NSScreenCaptureDescription: Amble shares this computer's screen with your authorized devices when you start Remote Desktop.
+    # System audio is captured by the bundled amble-audio helper under the same
+    # Remote Desktop session. Purpose text supports macOS audio consent surfaces;
+    # authorization and the available recording controls remain OS-owned.
+    NSAudioCaptureUsageDescription: Amble captures system audio while you share a Remote Desktop session with your authorized devices.
+    NSLocalNetworkUsageDescription: Amble uses your local network to connect your devices.
+    NSBonjourServices:
+      - _originai._tcp
+  artifactName: "Amble-${version}-${arch}.${ext}"
+  minimumSystemVersion: "13.0.0"
+  category: public.app-category.developer-tools
+  icon: assets/icon.icns
+  hardenedRuntime: true
+  notarize: true
+  entitlements: build/entitlements.mac.plist
+  entitlementsInherit: build/entitlements.mac.inherit.plist
+  extraResources:
+    # Optional native setup helper; nested signing/notarization belongs to the
+    # containing app. The DMG also exposes a copy after app signing.
+    - from: dist/development-tools-${arch}
+      to: development-tools
+    - from: dist/native-desktop-audio
+      to: native-desktop-audio
+      filter:
+        - amble-audio
+    - from: dist/native-desktop-input
+      to: native-desktop-input
+    - from: dist/native-virtual-display
+      to: native-virtual-display
+    - from: bin/paseo
+      to: bin/paseo
+    - from: assets/icon.png
+      to: icon.png
+  target:
+    - dmg
+    - zip
+dmg:
+  backgroundColor: "#ffffff"
+  window:
+    width: 540
+    height: 460
+  contents:
+    - x: 130
+      y: 180
+      type: file
+    - x: 410
+      y: 180
+      type: link
+      path: /Applications
+linux:
+  # Lower case, no space: the /usr/bin command and the binary under /opt/Amble.
+  executableName: lyre
+  category: Development
+  icon: assets
+  artifactName: "Amble-${version}-${arch}.${ext}"
+  maintainer: "The Amble Authors <support@lyrestudio.net>"
+  vendor: "Amble"
+  extraResources:
+    - from: toolchain/native-portal/runtime
+      to: native-portal
+    - from: bin/paseo
+      to: bin/paseo
+    - from: assets/icon.png
+      to: icon.png
+  target:
+    - AppImage
+    - deb
+    - rpm
+    - tar.gz
+deb:
+  packageName: lyre-foundation
+  afterInstall: scripts/linux-sandbox/after-install.tpl
+rpm:
+  packageName: lyre-foundation
+  afterInstall: scripts/linux-sandbox/after-install.tpl
+appImage:
+  # A nonempty argument list replaces builder's hardcoded --no-sandbox default.
+  executableArgs: ["--class=Lyre Foundation"]
+  # Keep the AppImage filename stable across versions (no ${version}) so
+  # electron-updater overwrites the file in place instead of renaming it to a new
+  # versioned path. A rename orphans the old binary, breaks desktop shortcuts, and
+  # dangles the ~/.local/bin/paseo CLI symlink, which points at $APPIMAGE. The
+  # version stays discoverable via the release tag and the in-app version.
+  artifactName: "Amble-${arch}.${ext}"
+win:
+  # Fresh installs go to ...\Programs\Amble; upgrades keep their registered install folder.
+  executableName: Amble
+  artifactName: "Amble-Setup-${version}-${arch}.${ext}"
+  icon: assets/icon.ico
+  extraResources:
+    - from: dist/native-vdd-${arch}
+      to: native-vdd
+      filter:
+        - amble-vdd.exe
+        - driver/MttVDD.inf
+        - driver/MttVDD.dll
+        - driver/mttvdd.cat
+        - VirtualDrivers-LICENSE.txt
+        - Chromium-LICENSE.txt
+        - SuperFastHash-LICENSE.txt
+        - vdd-build.json
+    - from: bin/paseo.cmd
+      to: bin/paseo.cmd
+  target:
+    - target: nsis
+      arch:
+        - x64
+        - arm64
+    - target: zip
+      arch:
+        - x64
+        - arm64
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  include: scripts/nsis/installer.nsh

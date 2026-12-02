@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2700" version="1.7">
+  <BuildAction parallelizeBuildables="YES" buildImplicitDependencies="NO" buildForTesting="YES"/>
+  <TestAction buildConfiguration="Debug" shouldUseLaunchSchemeArgsEnv="YES">
+    <Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="000000000000000000000008" BuildableName="AmblePreviewTests.xctest" BlueprintName="AmblePreviewTests" ReferencedContainer="container:AmblePreview.xcodeproj"/></TestableReference></Testables>
+  </TestAction>
+</Scheme>

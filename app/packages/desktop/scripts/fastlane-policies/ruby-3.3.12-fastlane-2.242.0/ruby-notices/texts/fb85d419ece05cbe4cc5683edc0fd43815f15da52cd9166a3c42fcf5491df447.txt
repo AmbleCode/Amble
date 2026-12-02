@@ -1,0 +1,7 @@
+Upstream gem attribution for ruby2_keywords-0.0.5
+Authors: Nobuyoshi Nakada
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/ruby2_keywords-0.0.5.gem
+Archive SHA256: ffd13740c573b7301cf7a2e61fc857b2a8e3d3aff32545d6f8300d8bae10e3ef
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

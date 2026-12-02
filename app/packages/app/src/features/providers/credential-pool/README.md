@@ -1,0 +1,40 @@
+# Credential pool (app)
+
+The Settings > AI & agents > Connections section **Accounts and keys**. It drives the host's
+credential pool ([ADR-0208](../../../../../../docs/adr/0208-hermes-credential-pool.md); host side
+in `packages/server/src/features/providers/credential-pool/README.md`) through `client.providerPool`.
+
+- Gate: `server_info.features.credentialPool`. A host without it renders nothing; the flag is
+  only sent to Owner/`daemon.manage` sessions, so there is no role logic here.
+- `credential-pool-section.tsx` is the one call site (rendered by `DirectProviderConnections`).
+  The host body is keyed by host and its controller is closed on unmount, so a late response from a
+  previous host cannot update another one.
+- `pool-controller.ts` holds the snapshot. Every response carries the full snapshot, so mutations
+  adopt it instead of calling `list` again. One tracked request at a time; polling uses
+  `track: false`.
+- `model.ts` (grouping, source notes, status, move math) and `login-flow.ts` (Codex poll timing,
+  poller) are pure and unit tested.
+- Sign-in: Claude is open URL, paste code, `login-finish`. Codex shows the user code and polls
+  `login-finish` every `intervalSeconds` (3 s minimum). The poller lives in the Codex step's
+  effect, so closing the sheet, going back or unmounting stops it. A diagnostic ends the flow with
+  a retry.
+- One list (ADR-0341): the Connections screen passes `screen`, its own saved-connection flows.
+  When the host sends `describesConnections`, rows also offer on/off, **Edit** or **Rename** and
+  CLI **Sign in**, and **Add account** hands API keys and CLI sign-ins to those flows. Add account
+  offers no CLI sign-in for Claude or Codex, since the pool signs them in itself (owner decision
+  2026-11-27); a saved CLI account for either keeps its row actions, including **Sign in** when it
+  expires. Without `screen` or the flag the list behaves as before.
+- Add account lists one row per way in: the provider's mark from `components/provider-icons.ts`
+  (a key for an API key), the name and what choosing it does. API key comes first, then the
+  Claude, Codex and CLI sign-ins (owner decision 2026-11-29). No row is emphasized.
+- Drafts live in the sheet's own state; snapshot updates never reset them. Nothing polls while the
+  panel is hidden.
+- UI copy says Amble. The page has no Hermes import (removed 2026-11-27: the
+  accounts it would bring in are already in the list). The host's `import-hermes` operation stays
+  for clients one release back.
+- A Mac host sends `keychainCopy`. Turning on existing logins then shows a second warning, that
+  the Keychain access token is copied into a private file in Amble's account folder; only accepting
+  it sends `allowKeychainCopy` (owner decision 2026-11-29, ADR-0392). Declining still turns the
+  other logins on. With them already on, a row under the switch offers **Review and allow**.
+- Strings: `src/i18n/resources/credential-pool.ts`, in all ten locales; `src/i18n/credential-pool-resources.test.ts`
+  checks keys and `{{fields}}` match English.

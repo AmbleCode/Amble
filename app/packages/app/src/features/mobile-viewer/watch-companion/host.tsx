@@ -1,0 +1,365 @@
+import { useEffect, useRef } from "react";
+import { AppState } from "react-native";
+import * as Crypto from "expo-crypto";
+import Constants from "expo-constants";
+import { UnistylesRuntime } from "react-native-unistyles";
+import type { CrossHostAgentPermissionResponse } from "@getpaseo/protocol/cross-host-agent-bridge";
+import {
+  matchesCrossHostPermissionResolution,
+  prepareCrossHostPermissionResponse,
+} from "@/features/cross-host/cross-host-orchestration";
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
+import { selectAgentTurnPresentation, useSessionStore } from "@/stores/session-store";
+import { dispatchComposerAgentMessage } from "@/composer/actions";
+import { createMessageSubmissionWriter } from "@/composer/submission/writer";
+import {
+  createBackgroundAgeProbe,
+  useAgeAssuranceAccess,
+  useAgeAssuranceBlocked,
+} from "@/features/account-billing/age-assurance";
+import { DictationStreamSender } from "@/dictation/dictation-stream-sender";
+import { PCM_DICTATION_FORMAT } from "@/hooks/use-dictation.shared";
+import {
+  THIRD_PARTY_AI_DISABLED_MESSAGE,
+  isThirdPartyAiAllowed,
+} from "@/features/safety/third-party-ai-consent";
+import { resolveVoiceUnavailableMessage } from "@/utils/server-info-capabilities";
+import { createWatchBackgroundRefresh } from "./background-refresh";
+import { createWatchPresence } from "./presence";
+import { createWatchBridge } from "./platform";
+import { mountWatchCompanion } from "./lifetime";
+import { pendingRequestsFor, readPhoneWatchTargets } from "./phone-source";
+import { watchCapabilities } from "./capabilities";
+import { createWatchLiveCallController } from "./live-call";
+import { clearWatchRingSource, setWatchRingSource, type WatchRingTarget } from "./ring";
+
+/** Composition only; hosts retain all RPC, project and provider authority. */
+export function WatchCompanionHost() {
+  const allowed = useAgeAssuranceAccess();
+  const blocked = useAgeAssuranceBlocked();
+  const access = useRef(allowed);
+  access.current = allowed;
+  const refused = useRef(blocked);
+  refused.current = blocked;
+  const accessChanged = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    accessChanged.current?.();
+  }, [allowed, blocked]);
+  // One bridge for the app's lifetime. Leaving the front pauses actions; it no longer
+  // removes the watch's status.
+  useEffect(() => {
+    const bridge = createWatchBridge();
+    if (!bridge) return;
+    const runtime = getHostRuntimeStore();
+    const presence = createWatchPresence({
+      appActive: () => AppState.currentState === "active",
+      admitted: () => access.current,
+      refused: () => refused.current,
+      probe: createBackgroundAgeProbe(),
+      now: Date.now,
+    });
+    const prepareRefresh = createWatchBackgroundRefresh({
+      serverIds: () => runtime.getHosts().map((host) => host.serverId),
+      connect: (serverId) => runtime.refreshConnection(serverId),
+      demand: (serverId) => runtime.acquireDirectoryDemand(serverId),
+      current: (serverId) => runtime.hasCurrentAgentSnapshot(serverId),
+      now: Date.now,
+      wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+    });
+    // One recording at a time (the controller enforces it). Audio is streamed, never stored.
+    const voices = new Map<string, DictationStreamSender>();
+    const connectionFor = (serverId: string) => {
+      const snapshot = runtime.getSnapshot(serverId);
+      const client = snapshot?.client;
+      const session = useSessionStore.getState().sessions[serverId];
+      if (!snapshot || !client || session?.client !== client) return null;
+      const info = client.getLastServerInfoMessage();
+      return {
+        // Away from the front, a saved list counts only once it matches the live connection.
+        online:
+          snapshot.connectionStatus === "online" &&
+          client.getConnectionState().status === "connected" &&
+          info?.serverId === serverId &&
+          (presence.phoneActive() || runtime.hasCurrentAgentSnapshot(serverId)),
+        identity: JSON.stringify([
+          snapshot.clientGeneration,
+          snapshot.connectionEpoch,
+          snapshot.activeConnectionId,
+          info?.permissions,
+        ]),
+        permissions: info?.permissions,
+      };
+    };
+    const readTargets = () =>
+      presence.permitted()
+        ? readPhoneWatchTargets({
+            hosts: runtime.getHosts(),
+            sessions: useSessionStore.getState().sessions,
+            connection: connectionFor,
+            isWorking: (serverId, agent) =>
+              selectAgentTurnPresentation(useSessionStore.getState().sessions[serverId], agent.id)
+                .isActive,
+          })
+        : [];
+    const readCapabilities = () => {
+      const writable = runtime.getHosts().filter((host) => {
+        const connection = connectionFor(host.serverId);
+        const permissions = connection?.permissions;
+        return (
+          connection?.online === true &&
+          permissions?.includes("workspace.read") === true &&
+          permissions?.includes("workspace.write") === true
+        );
+      });
+      const speechReady = writable.some(
+        (host) =>
+          resolveVoiceUnavailableMessage({
+            serverInfo: useSessionStore.getState().sessions[host.serverId]?.serverInfo,
+            mode: "dictation",
+          }) === null,
+      );
+      return watchCapabilities({
+        connected: writable.length > 0,
+        canWrite: writable.length > 0,
+        thirdPartyAiAllowed: isThirdPartyAiAllowed("managed-voice"),
+        // The computer says whether it can transcribe. An older computer says nothing, and a
+        // failed start still reports WATCH_VOICE_UNAVAILABLE.
+        speechReady,
+        phoneActive: presence.phoneActive(),
+        liveCallsEnabled: Constants.expoConfig?.extra?.ambleWatchLiveCallsEnabled === true,
+        // The optional host runtime serves streamed audio; the default turn-taking call uses the
+        // person's existing speech provider and does not require it.
+        liveRuntimeReady: true,
+      });
+    };
+    const liveCall = createWatchLiveCallController({
+      now: Date.now,
+      uuid: Crypto.randomUUID,
+      canCall: () => readCapabilities().liveCalls,
+      findTarget(targetKey, identity) {
+        const target = readTargets().find(
+          (row) =>
+            JSON.stringify([row.serverId, row.agentId]) === targetKey && row.identity === identity,
+        );
+        return target ? { targetKey, identity, title: target.title } : null;
+      },
+      ring(call) {
+        void bridge.ring?.({
+          id: call.id,
+          title: call.title,
+          state: "ringing",
+          startedAt: call.startedAt,
+        });
+      },
+      async start() {
+        // The watch runs its own foreground audio loop through the phone-relayed voice path.
+      },
+      async stop() {},
+    });
+    const ringHandler = (target: WatchRingTarget) =>
+      liveCall.ringIncoming(target.targetKey, target.identity) !== null;
+    const publishRingSource = () => {
+      const capabilities = readCapabilities();
+      setWatchRingSource(
+        readTargets().map((row) => ({
+          targetKey: JSON.stringify([row.serverId, row.agentId]),
+          identity: row.identity,
+          title: row.title,
+          label: `${row.title} · ${row.project} · ${row.computer}`,
+        })),
+        ringHandler,
+        capabilities.liveCalls.available,
+      );
+    };
+    publishRingSource();
+    // The live connection still grants this computer's workspace to this device.
+    const writableTarget = (serverId: string) => {
+      const connection = connectionFor(serverId);
+      return (
+        connection?.online === true &&
+        connection.permissions?.includes("workspace.read") === true &&
+        connection.permissions?.includes("workspace.write") === true
+      );
+    };
+    const cleanup = mountWatchCompanion(bridge, {
+      readTargets,
+      uuid: Crypto.randomUUID,
+      now: Date.now,
+      // Rechecked at send time, including a queued send. The controller also compares the
+      // target identity (connection, workspace, project); this adds the live host grant and the
+      // app's access gate.
+      canSend: (target) => presence.phoneActive() && writableTarget(target.serverId),
+      // A note the person already asked to send may also go away from the front, after the
+      // same fresh access check that reading needs there.
+      canSendQueued: (target) => presence.permitted() && writableTarget(target.serverId),
+      // A request waiting on the person is the one case where a new note waits instead of
+      // steering the current turn.
+      busy: (target) => target.status === "needsInput",
+      // Read when a snapshot is built; a theme change shows on the next publish.
+      accent: () => UnistylesRuntime.getTheme().colors.accent,
+      capabilities: readCapabilities,
+      liveCall,
+      onPublish: publishRingSource,
+      phoneActive: presence.phoneActive,
+      admit: presence.admit,
+      blocked: presence.blocked,
+      prepareRefresh,
+      publishable: () =>
+        runtime.getHosts().some((host) => runtime.hasCurrentAgentSnapshot(host.serverId)),
+      voice: {
+        async start(target, voiceId) {
+          // The same explicit consent the phone's own dictation requires.
+          if (!isThirdPartyAiAllowed("managed-voice"))
+            throw new Error(THIRD_PARTY_AI_DISABLED_MESSAGE);
+          const client = runtime.getClient(target.serverId);
+          if (!client?.isConnected) throw new Error("WATCH_TARGET_UNAVAILABLE");
+          const sender = new DictationStreamSender({ client, format: PCM_DICTATION_FORMAT });
+          voices.set(voiceId, sender);
+          try {
+            await sender.restartStream("watch");
+          } catch (error) {
+            voices.delete(voiceId);
+            sender.dispose();
+            throw error;
+          }
+        },
+        chunk(voiceId, _seq, audio) {
+          const sender = voices.get(voiceId);
+          if (!sender) throw new Error("WATCH_VOICE_UNAVAILABLE");
+          sender.enqueueSegment(audio);
+        },
+        async finish(voiceId, finalSeq) {
+          const sender = voices.get(voiceId);
+          if (!sender) throw new Error("WATCH_VOICE_UNAVAILABLE");
+          try {
+            return (await sender.finish(finalSeq)).text;
+          } finally {
+            voices.delete(voiceId);
+            sender.dispose();
+          }
+        },
+        cancel(voiceId) {
+          const sender = voices.get(voiceId);
+          voices.delete(voiceId);
+          sender?.cancel();
+          sender?.dispose();
+        },
+      },
+      async respond(target, requestId, decision) {
+        const client = runtime.getClient(target.serverId);
+        const session = useSessionStore.getState().sessions[target.serverId];
+        const live = session?.agents.get(target.agentId);
+        if (!client || !live || session?.client !== client) return false;
+        // Allow names the one-time action the phone chose; it is never a lasting allow.
+        const { allowActionId, denyActionId } = target.approval ?? {};
+        const answer: CrossHostAgentPermissionResponse =
+          decision === "allow"
+            ? { behavior: "allow", ...(allowActionId ? { selectedActionId: allowActionId } : {}) }
+            : { behavior: "deny", ...(denyActionId ? { selectedActionId: denyActionId } : {}) };
+        // The same validator the controller used, against the live request list.
+        const response = prepareCrossHostPermissionResponse(
+          pendingRequestsFor(session, live),
+          requestId,
+          answer,
+        );
+        const resolved = await client.respondToPermissionAndWait(
+          target.agentId,
+          requestId,
+          response,
+          15000,
+          { answeredBy: "person" },
+        );
+        return (
+          resolved.agentId === target.agentId &&
+          resolved.requestId === requestId &&
+          matchesCrossHostPermissionResolution(resolved.resolution, answer)
+        );
+      },
+      async send(target, text, messageId) {
+        const client = runtime.getClient(target.serverId);
+        const current = readTargets().find(
+          (row) =>
+            row.serverId === target.serverId &&
+            row.agentId === target.agentId &&
+            row.identity === target.identity,
+        );
+        if (!client || !current) throw new Error("WATCH_TARGET_UNAVAILABLE");
+        await dispatchComposerAgentMessage({
+          client: {
+            sendAgentMessage(agentId, message, options) {
+              // The composer encodes attachments asynchronously. Recheck at its actual RPC boundary.
+              const live = readTargets().find(
+                (row) =>
+                  row.serverId === target.serverId &&
+                  row.agentId === agentId &&
+                  row.identity === target.identity,
+              );
+              if (!live || runtime.getClient(target.serverId) !== client)
+                throw new Error("WATCH_TARGET_UNAVAILABLE");
+              return client.sendAgentMessage(agentId, message, options);
+            },
+            uploadFile: (input) => client.uploadFile(input),
+            getLastServerInfoMessage: () => client.getLastServerInfoMessage(),
+          },
+          agentId: target.agentId,
+          text,
+          messageId,
+          attachments: [],
+          submission: createMessageSubmissionWriter(target.serverId),
+          // Use the phone composer's existing follow-up behavior.
+          activeTurnBehavior: "steer",
+        });
+      },
+      subscribe(listener) {
+        const stopSession = useSessionStore.subscribe((next, previous) => {
+          let contentChanged = false;
+          for (const host of runtime.getHosts()) {
+            const current = next.sessions[host.serverId];
+            const old = previous.sessions[host.serverId];
+            if (current === old) continue;
+            if (!current || !old) {
+              listener(true);
+              return;
+            }
+            if (
+              current.client !== old.client ||
+              current.clientGeneration !== old.clientGeneration ||
+              current.serverInfo !== old.serverInfo ||
+              current.agents !== old.agents ||
+              current.workspaces !== old.workspaces ||
+              current.hasHydratedAgents !== old.hasHydratedAgents
+            ) {
+              listener(true);
+              return;
+            }
+            if (
+              current.agentStreamTail !== old.agentStreamTail ||
+              current.messageSubmissions !== old.messageSubmissions
+            )
+              contentChanged = true;
+          }
+          if (contentChanged) listener(false);
+        });
+        const stopRuntime = runtime.subscribeAll(() => listener(true));
+        // Leaving the front sends the last state at once; returning rechecks and sends again.
+        const appState = AppState.addEventListener("change", (state) => {
+          if (state === "active") presence.reset();
+          listener(true, true);
+        });
+        accessChanged.current = () => listener(true, true);
+        return () => {
+          stopSession();
+          stopRuntime();
+          appState.remove();
+          accessChanged.current = null;
+        };
+      },
+    });
+    return () => {
+      cleanup();
+      liveCall.dispose();
+      clearWatchRingSource(ringHandler);
+    };
+  }, []);
+  return null;
+}

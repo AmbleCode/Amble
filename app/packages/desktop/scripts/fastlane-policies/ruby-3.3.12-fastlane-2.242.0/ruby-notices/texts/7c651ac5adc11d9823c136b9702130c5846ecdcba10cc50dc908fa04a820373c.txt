@@ -1,0 +1,7 @@
+Upstream gem attribution for english-0.8.0
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/english-0.8.0.gem
+Archive SHA256: 84999dacb12dd621190432bc146e9f5b9d616fa4b5b7137b7badca3a1752533c
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

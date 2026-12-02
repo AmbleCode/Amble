@@ -1,0 +1,7 @@
+Upstream gem attribution for json-2.7.2
+Authors: Florian Frank
+Declared licenses: ["Ruby"]
+Source: https://rubygems.org/downloads/json-2.7.2.gem
+Archive SHA256: 1898b5cbc81cd36c0fd4d0b7ad2682c39fb07c5ff682fc6265f678f550d4982c
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

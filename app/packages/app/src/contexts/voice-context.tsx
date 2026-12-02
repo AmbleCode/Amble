@@ -1,0 +1,206 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
+import { useSessionStore } from "@/stores/session-store";
+import { managedVoiceUsage } from "@/features/voice/managed-voice";
+import { createAudioEngine } from "@/audio";
+import type { AudioEngine } from "@/audio";
+import {
+  createVoiceRuntime,
+  type VoiceRuntime,
+  type VoiceRuntimeStartOptions,
+  type VoiceRuntimeSnapshot,
+  type VoiceRuntimeTelemetrySnapshot,
+} from "@/voice/voice-runtime";
+
+interface VoiceContextValue extends VoiceRuntimeSnapshot {
+  startVoice: (
+    serverId: string,
+    agentId: string,
+    options?: VoiceRuntimeStartOptions,
+  ) => Promise<void>;
+  stopVoice: () => Promise<void>;
+  isVoiceModeForAgent: (serverId: string, agentId: string) => boolean;
+  toggleMute: () => void;
+  toggleOutputMute: () => void;
+}
+
+const EMPTY_SNAPSHOT: VoiceRuntimeSnapshot = {
+  phase: "disabled",
+  isVoiceMode: false,
+  isVoiceSwitching: false,
+  isMuted: false,
+  isOutputMuted: false,
+  callStartedAt: null,
+  userCaption: "",
+  assistantCaption: "",
+  activeServerId: null,
+  activeAgentId: null,
+  botVoiceStatus: "none",
+};
+
+const EMPTY_TELEMETRY: VoiceRuntimeTelemetrySnapshot = {
+  volume: 0,
+  isSpeaking: false,
+  segmentDuration: 0,
+};
+
+const VoiceRuntimeContext = createContext<VoiceRuntime | null>(null);
+const VoiceAudioEngineContext = createContext<AudioEngine | null>(null);
+
+const noopSubscribe = () => () => {};
+const getEmptySnapshot = () => EMPTY_SNAPSHOT;
+const getEmptyTelemetry = () => EMPTY_TELEMETRY;
+
+export function useVoice() {
+  const value = useVoiceOptional();
+  if (!value) {
+    throw new Error("useVoice must be used within VoiceProvider");
+  }
+  return value;
+}
+
+export function useVoiceOptional(): VoiceContextValue | null {
+  const runtime = useContext(VoiceRuntimeContext);
+  const snapshot = useSyncExternalStore(
+    runtime ? runtime.subscribe : noopSubscribe,
+    runtime ? runtime.getSnapshot : getEmptySnapshot,
+    runtime ? runtime.getSnapshot : getEmptySnapshot,
+  );
+
+  // Methods on the runtime object literal close over factory-local state; they
+  // don't use `this`, so no binding is needed. Memoising on [snapshot, runtime]
+  // keeps the returned object reference stable across re-renders that don't
+  // change either, preventing downstream memo/useMemo misses.
+  return useMemo(() => {
+    if (!runtime) {
+      return null;
+    }
+    return {
+      ...snapshot,
+      startVoice: runtime.startVoice,
+      stopVoice: runtime.stopVoice,
+      isVoiceModeForAgent: runtime.isVoiceModeForAgent,
+      toggleMute: runtime.toggleMute,
+      toggleOutputMute: runtime.toggleOutputMute,
+    };
+  }, [snapshot, runtime]);
+}
+
+export function useVoiceTelemetry() {
+  const telemetry = useVoiceTelemetryOptional();
+  if (!telemetry) {
+    throw new Error("useVoiceTelemetry must be used within VoiceProvider");
+  }
+  return telemetry;
+}
+
+export function useVoiceTelemetryOptional(): VoiceRuntimeTelemetrySnapshot | null {
+  const runtime = useContext(VoiceRuntimeContext);
+  const snapshot = useSyncExternalStore(
+    runtime ? runtime.subscribeTelemetry.bind(runtime) : noopSubscribe,
+    runtime ? runtime.getTelemetrySnapshot.bind(runtime) : getEmptyTelemetry,
+    runtime ? runtime.getTelemetrySnapshot.bind(runtime) : getEmptyTelemetry,
+  );
+
+  return runtime ? snapshot : null;
+}
+
+export function useVoiceRuntimeOptional(): VoiceRuntime | null {
+  return useContext(VoiceRuntimeContext);
+}
+
+export function useVoiceAudioEngineOptional(): AudioEngine | null {
+  return useContext(VoiceAudioEngineContext);
+}
+
+interface VoiceProviderProps {
+  children: ReactNode;
+}
+
+export function VoiceProvider({ children }: VoiceProviderProps) {
+  const engineRef = useRef<AudioEngine | null>(null);
+  const runtimeRef = useRef<VoiceRuntime | null>(null);
+
+  if (!engineRef.current) {
+    let runtime: VoiceRuntime | null = null;
+    const engine = createAudioEngine({
+      onCaptureData: (pcm) => {
+        runtime?.handleCapturePcm(pcm);
+      },
+      onVolumeLevel: (level) => {
+        runtime?.handleCaptureVolume(level);
+      },
+      onInterruption: () => {
+        void runtime?.stopVoice().catch((error) => {
+          console.error("[VoiceEngine] Failed to stop after audio interruption:", error);
+        });
+      },
+    });
+
+    runtime = createVoiceRuntime({
+      engine,
+      getServerInfo: (serverId) =>
+        useSessionStore.getState().getSession(serverId)?.serverInfo ?? null,
+      activateKeepAwake: async (tag) => {
+        await activateKeepAwakeAsync(tag);
+      },
+      deactivateKeepAwake: async (tag) => {
+        await deactivateKeepAwake(tag);
+      },
+    });
+
+    engineRef.current = engine;
+    runtimeRef.current = runtime;
+  }
+
+  const engine = engineRef.current;
+  const runtime = runtimeRef.current!;
+
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let updating = false;
+    // Re-read the managed allowance whenever the session store or runtime changes, and
+    // again when the current usage window expires, so a spent allowance stops new input.
+    const reconcile = () => {
+      if (updating) return;
+      updating = true;
+      try {
+        if (timer) clearTimeout(timer);
+        runtime.refreshAccess();
+        const serverId = runtime.getSnapshot().activeServerId;
+        const usage = serverId
+          ? managedVoiceUsage(useSessionStore.getState().sessions[serverId]?.serverInfo)
+          : null;
+        if (usage)
+          timer = setTimeout(reconcile, Math.max(1, Date.parse(usage.expiresAt) - Date.now()));
+      } finally {
+        updating = false;
+      }
+    };
+    const unsubscribeStore = useSessionStore.subscribe(reconcile);
+    const unsubscribeRuntime = runtime.subscribe(reconcile);
+    return () => {
+      unsubscribeStore();
+      unsubscribeRuntime();
+      if (timer) clearTimeout(timer);
+      void runtime.destroy().catch((error) => {
+        console.error("[VoiceProvider] Failed to destroy voice runtime", error);
+      });
+    };
+  }, [runtime]);
+
+  return (
+    <VoiceAudioEngineContext.Provider value={engine}>
+      <VoiceRuntimeContext.Provider value={runtime}>{children}</VoiceRuntimeContext.Provider>
+    </VoiceAudioEngineContext.Provider>
+  );
+}

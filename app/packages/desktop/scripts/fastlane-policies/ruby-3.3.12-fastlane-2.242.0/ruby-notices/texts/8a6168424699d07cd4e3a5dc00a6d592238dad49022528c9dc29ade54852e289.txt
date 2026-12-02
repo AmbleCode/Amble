@@ -1,0 +1,7 @@
+Upstream gem attribution for bigdecimal-3.1.5
+Authors: Kenta Murata, Zachary Scott, Shigeo Kobayashi
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/bigdecimal-3.1.5.gem
+Archive SHA256: 534faee5ae3b4a0a6369fe56cd944e907bf862a9209544a9e55f550592c22fac
+Notice mapping: exact-version-declared-Ruby-BSD-with-complete-core-terms
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

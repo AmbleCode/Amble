@@ -1,0 +1,7 @@
+Upstream gem attribution for forwardable-1.3.3
+Authors: Keiju ISHITSUKA
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/forwardable-1.3.3.gem
+Archive SHA256: f17df4bd6afa6f46a003217023fe5716ef88ce261f5c4cf0edbdeed6470cafac
+Notice mapping: exact-version-declared-Ruby-BSD-with-complete-core-terms
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

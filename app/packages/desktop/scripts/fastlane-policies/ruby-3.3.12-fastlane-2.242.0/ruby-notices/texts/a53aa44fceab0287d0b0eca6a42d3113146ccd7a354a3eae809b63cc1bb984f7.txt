@@ -1,0 +1,7 @@
+Upstream gem attribution for strscan-3.0.9
+Authors: Minero Aoki, Sutou Kouhei, Charles Oliver Nutter
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/strscan-3.0.9.gem
+Archive SHA256: 6cb0e8421385c3661fcd10c02a3828e9bceba5422c60af2b82a2e6e977ff4bc7
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

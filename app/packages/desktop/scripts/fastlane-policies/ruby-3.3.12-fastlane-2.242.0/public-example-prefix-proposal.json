@@ -1,0 +1,131 @@
+{
+  "schema": "amble-public-example-prefix-proposal/v1",
+  "sourceBase": "ef74bf618f85e3a768137e5da2ff2cfcb36de335",
+  "status": "REVIEW_ONLY generated copies, not applied to payload or canonical Main; rederived for fastlane 2.242.0 from rubygems.org archives",
+  "rows": [
+    {
+      "path": "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/docs/build_app.md",
+      "beforeBytes": 7956,
+      "beforeSha256": "476db2d38650cae38ff6ae41e1d8205fe8af48028c6d7553ab9843812d3c7cb7",
+      "afterBytes": 7950,
+      "afterSha256": "fb6e7dfc2b8dbaeedf2c666caee1ebde92cb611e9c12e558fe090eb52adb0d3d",
+      "literalRules": [
+        {
+          "before": "/Users/felixkrause/",
+          "after": "/path/to/user/",
+          "expectedOccurrences": 1
+        },
+        {
+          "before": "/Users/fkrause/",
+          "after": "/path/to/user/",
+          "expectedOccurrences": 1
+        }
+      ],
+      "affectedOriginalLines": [
+        216,
+        229
+      ],
+      "acknowledgement": null,
+      "loadingIdentity": "Same package-relative file/action name; only public example-prefix bytes change",
+      "originalFrozenFileMutated": false
+    },
+    {
+      "path": "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/docs/run_tests.md",
+      "beforeBytes": 10032,
+      "beforeSha256": "39c2cfb5d2551823015bdd3c4f9b798ff207df22bb0b88f7fb7957e3f61e8447",
+      "afterBytes": 9912,
+      "afterSha256": "6342d099ed91130bfb8242f4ca63b72a170904eb6667c4465064a1912c6430ad",
+      "literalRules": [
+        {
+          "before": "/Users/felixkrause/",
+          "after": "/path/to/user/",
+          "expectedOccurrences": 24
+        }
+      ],
+      "affectedOriginalLines": [
+        37,
+        38,
+        40,
+        41
+      ],
+      "acknowledgement": null,
+      "loadingIdentity": "Same package-relative file/action name; only public example-prefix bytes change",
+      "originalFrozenFileMutated": false
+    },
+    {
+      "path": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/README.md",
+      "beforeBytes": 40282,
+      "beforeSha256": "31a4d7f53d5b84244971a5827738723813f7ae22176c4fbd8ec23c101ca0263a",
+      "afterBytes": 40290,
+      "afterSha256": "a8eb790ed1676319268459666025c03e861b3e2fa0157fd86105889e46ec0e5c",
+      "literalRules": [
+        {
+          "before": "/home/ko1/",
+          "after": "/path/to/user/",
+          "expectedOccurrences": 2
+        }
+      ],
+      "affectedOriginalLines": [
+        304,
+        308
+      ],
+      "acknowledgement": {
+        "bytes": 265,
+        "sha256": "35ae35b8c7af2575f5b7a62187c33a2295b8bf156b238de26cbcee7bd9500d38",
+        "unchanged": true
+      },
+      "loadingIdentity": "Same package-relative file/action name; only public example-prefix bytes change",
+      "originalFrozenFileMutated": false
+    }
+  ],
+  "patchBytes": null,
+  "patchSha256": null,
+  "protectedLicenseEvidence": [
+    {
+      "path": "gems/gems/dotenv-2.8.1/LICENSE",
+      "sha256": "6b2edd44729dabf8c820ba16553c2ab5f995c269fb50f594bab849f30158cc00",
+      "bytes": 1071
+    },
+    {
+      "path": "gems/gems/fastlane-2.242.0/LICENSE",
+      "sha256": "1d16588b99af3cbece1d980c5c9aa57540c7c5b2a6bc473cec281dba0c86b98f",
+      "bytes": 1092
+    },
+    {
+      "path": "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/plugins/template/LICENSE.erb",
+      "sha256": "63109221da75ed04436a3aba2373639b37b2ddc9806d11b655fd89d717bfb7e2",
+      "bytes": 1111
+    },
+    {
+      "path": "gems/gems/mini_magick-4.13.2/MIT-LICENSE",
+      "sha256": "73b16cb4e55a14138a6bd0cf6f7c293af7d9cff1bfb2b05cd383e6ce450c4dd5",
+      "bytes": 1087
+    },
+    {
+      "path": "gems/gems/security-0.4.0/LICENSE.md",
+      "sha256": "53706409e20a581b58ad9c4c02d0bbfa2b356d6ad26bd09a5aa43e743c8a478f",
+      "bytes": 1088
+    },
+    {
+      "path": "gems/gems/xcpretty-0.4.1/LICENSE.txt",
+      "sha256": "810f02eb9f5c1cfaf0dff2ba64ca080c1f2239bbce44865bb550a951576ef3e6",
+      "bytes": 3602
+    },
+    {
+      "path": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt",
+      "sha256": "a5e3042dacb53eebda91f3b1caefbfec8307711df8c4ed1ed20e4e97c43307a4",
+      "bytes": 1282
+    }
+  ],
+  "legal": "All original licenses/notice paths are untouched. The complete debug acknowledgement tail is byte-identical. mini_magick notice/eight omissions remain the separate reviewed proposal02 control. Original upstream docs remain in retained exact archives.",
+  "scannerPolicy": "Unchanged; no skip/exemption/hash whitelist. Full final payload remains unaccepted.",
+  "validation": {
+    "literalByteInvariants": "PASS for all3 proposed copies",
+    "originalInputBinding": "PASS against rubygems.org archives: fastlane 2.242.0 build_app.md/run_tests.md hashed from the verified gem (run_tests.md byte-identical to 2.241.2), other rows unchanged",
+    "lineAndLoadingIdentity": "Unchanged file names, line counts and all nonreplacement bytes; no installed dynamic-reader execution claimed"
+  },
+  "startedAtUtc": null,
+  "endedAtUtc": null,
+  "durationSeconds": null,
+  "patchNote": "The 2.240.1 review patch was not regenerated for 2.241.2 or 2.242.0; the literalRules are authoritative and are enforced by transformPublicExample."
+}

@@ -1,0 +1,34 @@
+export interface ShareAppTarget {
+  workspaceId: string;
+  scriptName: string;
+  title: string;
+  available?: boolean;
+  publishedBuild?: true;
+  buildDownloads?: true;
+  buildVersion?: { appId: string; releaseId?: string; createdAt?: string };
+}
+
+/**
+ * Pick the prepared app to share for the workspace the user is looking at.
+ *
+ * The host advertises prepared previews keyed by workspace and script. Identity here is the
+ * workspace id only: a title is a display label, not an admitted identity, so matching by project
+ * name could hand a coincidentally named project's app to the wrong workspace. A workspace with no
+ * exact match, or with more than one prepared target, is ambiguous and resolves to none so the
+ * caller fails closed to the existing management flow.
+ */
+export function resolveWorkspaceShareTarget(
+  targets: readonly ShareAppTarget[],
+  input: { workspaceId: string; scriptName?: string },
+): ShareAppTarget | null {
+  const workspaceId = input.workspaceId.trim();
+  if (!workspaceId) {
+    return null;
+  }
+  const matches = targets.filter(
+    (target) =>
+      target.workspaceId === workspaceId &&
+      (input.scriptName === undefined || target.scriptName === input.scriptName),
+  );
+  return matches.length === 1 ? matches[0] : null;
+}

@@ -1,0 +1,485 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { useCallback, useEffect, useMemo, useReducer, useState, type ReactElement } from "react";
+import { Pressable, Text, View } from "react-native";
+import { CalendarClock } from "lucide-react-native";
+import { StyleSheet } from "react-native-unistyles";
+import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
+import type { ControlSize } from "@/components/ui/control-geometry";
+import { Field, FormTextInput } from "@/components/ui/form-field";
+import {
+  SelectField,
+  type SelectFieldDisplay,
+  type SelectFieldOption,
+} from "@/components/ui/select-field";
+import {
+  buildRepeatExpression,
+  CADENCE_PRESET_OPTIONS,
+  normalizeScheduleFormCadence,
+  REPEAT_SHAPE_LABELS,
+  repeatShapeHasTime,
+  resolveCronPresetDisplay,
+  resolveCronPresetId,
+  resolveRepeatSelection,
+} from "@/schedules/schedule-cadence-options";
+import { buildTimeZoneOptions } from "@/schedules/schedule-timezone-options";
+import { getDeviceTimeZone } from "@/utils/device-timezone";
+import { describeCron, formatCadence, validateCron } from "@/utils/schedule-format";
+
+type CronCadence = Extract<ScheduleCadence, { type: "cron" }>;
+
+export interface CadenceEditorProps {
+  value: ScheduleCadence;
+  onChange: (next: ScheduleCadence) => void;
+  error?: string;
+  size?: ControlSize;
+  /**
+   * Reports the Time field's validation so the sheet can block submission. A partial or
+   * out-of-range time never rewrites the cadence, so without this a submit would silently keep
+   * the previous cron.
+   */
+  onTimeErrorChange?: (error: string | null) => void;
+}
+
+const TIME_PATTERN = /^(\d{1,2}):(\d{2})$/;
+
+const PRESET_OPTIONS: SelectFieldOption<string>[] = CADENCE_PRESET_OPTIONS.map((option) => ({
+  id: option.id,
+  value: option.id,
+  label: option.label,
+  testID: `schedule-cadence-preset-${option.id}`,
+}));
+
+function pad2(value: number): string {
+  return value < 10 ? `0${value}` : String(value);
+}
+
+function formatTime(hour: number, minute: number): string {
+  return `${pad2(hour)}:${pad2(minute)}`;
+}
+
+function parseTime(text: string): { hour: number; minute: number } | null {
+  const match = TIME_PATTERN.exec(text.trim());
+  if (!match) {
+    return null;
+  }
+  const hour = Number.parseInt(match[1], 10);
+  const minute = Number.parseInt(match[2], 10);
+  if (hour > 23 || minute > 59) {
+    return null;
+  }
+  return { hour, minute };
+}
+
+function buildCronCadence(expression: string, timeZone: string): CronCadence {
+  return { type: "cron", expression, timezone: timeZone };
+}
+
+/**
+ * Everything the cadence controls need to render, owned by `useCadenceController`. The sheet
+ * renders the Repeat/Time/zone row and its description bar in the main body, then places the raw
+ * cron controls under Advanced; one controller keeps both in step.
+ */
+export interface CadenceController {
+  oneShotAt: string | null;
+  presetValue: string | null;
+  presetDisplay: SelectFieldDisplay;
+  onPresetChange: (presetId: string) => void;
+  showTime: boolean;
+  timeText: string;
+  timeError: string | null;
+  onTimeChange: (text: string) => void;
+  timeResetKey: number;
+  timeZone: string;
+  timeZoneOptions: SelectFieldOption<string>[];
+  onTimeZoneChange: (zone: string) => void;
+  showCronToggle: boolean;
+  cronRevealed: boolean;
+  onToggleCronRevealed: () => void;
+  showCronField: boolean;
+  cronText: string;
+  onCronChange: (text: string) => void;
+  cronResetKey: number;
+  /** Human description of the stored expression, or null while it is invalid. */
+  preview: string | null;
+  /** Blocking message for the current cron expression (from the sheet or local validation). */
+  error: string | null;
+}
+
+/**
+ * Present the stored cron cadence as Repeat + Time + Time zone, with the raw 5-field expression
+ * kept available beside them. The preset select and the raw expression keep their existing ids and
+ * behavior, so a custom expression is edited as exactly the bytes the user wrote and is never
+ * rounded into a preset. The cadence still stores an IANA zone, so DST behavior is unchanged.
+ */
+export function useCadenceController({
+  value,
+  onChange,
+  error,
+  onTimeErrorChange,
+}: CadenceEditorProps): CadenceController {
+  const deviceTimeZone = useMemo(getDeviceTimeZone, []);
+  const normalizedValue = normalizeScheduleFormCadence(value, deviceTimeZone);
+  const oneShotAt = normalizedValue.type === "at" ? normalizedValue.at : null;
+  const initialCronExpression = normalizedValue.type === "cron" ? normalizedValue.expression : "";
+  const initialSelection = resolveRepeatSelection(initialCronExpression);
+  const [cronText, setCronText] = useState(() => initialCronExpression);
+  const [timeText, setTimeText] = useState(() =>
+    formatTime(initialSelection.hour, initialSelection.minute),
+  );
+  // Separate reset keys so editing one control can refresh the other without stealing focus from
+  // the one the person is typing in.
+  const [cronResetKey, bumpCronResetKey] = useReducer((key: number) => key + 1, 0);
+  const [timeResetKey, bumpTimeResetKey] = useReducer((key: number) => key + 1, 0);
+  // A custom expression is editable immediately; a recognized one keeps the raw field behind an
+  // explicit control so the simple Repeat/Time/zone view stays the default.
+  const [cronRevealed, setCronRevealed] = useState(() => initialSelection.shape === "custom");
+
+  const timeZone =
+    normalizedValue.type === "cron" ? (normalizedValue.timezone ?? deviceTimeZone) : deviceTimeZone;
+  const trimmedCron = cronText.trim();
+  const localCronError = trimmedCron ? validateCron(trimmedCron) : null;
+  const effectiveError = error ?? localCronError;
+  const selection = resolveRepeatSelection(trimmedCron);
+  const showTime = repeatShapeHasTime(selection.shape);
+  const showRawCron = selection.shape === "custom" || cronRevealed;
+  // A partial or out-of-range time must be visible and must block submit; it never rewrites the
+  // cadence, so silence here would submit the previous expression as if the edit were accepted.
+  const timeError = showTime && parseTime(timeText) === null ? "Enter a time like 09:00" : null;
+  useEffect(() => {
+    onTimeErrorChange?.(timeError);
+  }, [onTimeErrorChange, timeError]);
+  // The description reads the stored expression, not the in-progress time: a rejected time edit
+  // must not look like a cadence that was accepted.
+  const preview = effectiveError
+    ? null
+    : (describeCron({ type: "cron", expression: trimmedCron, timezone: timeZone }) ?? trimmedCron);
+
+  const currentCadence = useMemo<CronCadence>(
+    () => buildCronCadence(trimmedCron, timeZone),
+    [timeZone, trimmedCron],
+  );
+  const selectedPresetId = resolveCronPresetId(currentCadence);
+  const selectedPresetDisplay = useMemo(() => {
+    if (selectedPresetId !== "custom") {
+      return resolveCronPresetDisplay(currentCadence);
+    }
+    // A timed expression whose time no longer matches a preset still reads as its shape.
+    if (repeatShapeHasTime(selection.shape)) {
+      return {
+        label: `${REPEAT_SHAPE_LABELS[selection.shape]} ${formatTime(selection.hour, selection.minute)}`,
+      };
+    }
+    return { label: "Custom cron" };
+  }, [currentCadence, selectedPresetId, selection.hour, selection.minute, selection.shape]);
+
+  const timeZoneOptions = useMemo<SelectFieldOption<string>[]>(
+    () =>
+      buildTimeZoneOptions(timeZone).map((zone) => ({
+        id: zone,
+        value: zone,
+        label: zone,
+        testID: `schedule-cadence-timezone-option-${zone}`,
+      })),
+    [timeZone],
+  );
+
+  const emit = useCallback(
+    (expression: string, nextTimeZone: string) => {
+      if (oneShotAt !== null) return;
+      onChange(buildCronCadence(expression, nextTimeZone));
+    },
+    [onChange, oneShotAt],
+  );
+
+  const handlePresetChange = useCallback(
+    (presetId: string) => {
+      const preset = CADENCE_PRESET_OPTIONS.find((option) => option.id === presetId);
+      if (!preset) {
+        return;
+      }
+      setCronText(preset.expression);
+      const parsed = resolveRepeatSelection(preset.expression);
+      setTimeText(formatTime(parsed.hour, parsed.minute));
+      bumpCronResetKey();
+      bumpTimeResetKey();
+      emit(preset.expression, timeZone);
+    },
+    [emit, timeZone],
+  );
+
+  const handleTimeChange = useCallback(
+    (text: string) => {
+      setTimeText(text);
+      const parsedTime = parseTime(text);
+      if (!parsedTime || !showTime) {
+        return;
+      }
+      const expression = buildRepeatExpression({
+        shape: selection.shape,
+        hour: parsedTime.hour,
+        minute: parsedTime.minute,
+      });
+      if (!expression) {
+        return;
+      }
+      setCronText(expression);
+      // Refresh the raw cron field to the rewritten expression.
+      bumpCronResetKey();
+      emit(expression, timeZone);
+    },
+    [emit, selection.shape, showTime, timeZone],
+  );
+
+  const handleCronChange = useCallback(
+    (text: string) => {
+      setCronText(text);
+      emit(text.trim(), timeZone);
+      const parsed = resolveRepeatSelection(text.trim());
+      if (repeatShapeHasTime(parsed.shape)) {
+        setTimeText(formatTime(parsed.hour, parsed.minute));
+        // Keep the Time field in step with an expression typed by hand.
+        bumpTimeResetKey();
+      }
+    },
+    [emit, timeZone],
+  );
+
+  const handleTimeZoneChange = useCallback(
+    (zone: string) => {
+      setCronText(trimmedCron);
+      emit(trimmedCron, zone);
+    },
+    [emit, trimmedCron],
+  );
+
+  const handleToggleCronRevealed = useCallback(() => {
+    setCronRevealed((current) => !current);
+  }, []);
+
+  return {
+    oneShotAt,
+    presetValue: selectedPresetId === "custom" ? null : selectedPresetId,
+    presetDisplay: selectedPresetDisplay,
+    onPresetChange: handlePresetChange,
+    showTime,
+    timeText,
+    timeError,
+    onTimeChange: handleTimeChange,
+    timeResetKey,
+    timeZone,
+    timeZoneOptions,
+    onTimeZoneChange: handleTimeZoneChange,
+    showCronToggle: selection.shape !== "custom",
+    cronRevealed,
+    onToggleCronRevealed: handleToggleCronRevealed,
+    showCronField: showRawCron,
+    cronText,
+    onCronChange: handleCronChange,
+    cronResetKey,
+    preview,
+    error: effectiveError,
+  };
+}
+
+/** Repeat + Time + Time zone on one row, with the live description bar beneath. */
+export function CadenceFields({
+  controller,
+  size = "md",
+}: {
+  controller: CadenceController;
+  size?: ControlSize;
+}): ReactElement {
+  const summaryText = controller.error ?? controller.preview ?? "";
+  const timeZoneDisplay = useMemo(() => ({ label: controller.timeZone }), [controller.timeZone]);
+  if (controller.oneShotAt !== null) {
+    return (
+      <Field label="Run once">
+        <Text testID="schedule-one-shot-time">
+          {formatCadence({ type: "at", at: controller.oneShotAt })}
+        </Text>
+      </Field>
+    );
+  }
+  return (
+    <View style={styles.stack}>
+      <View style={styles.fieldsRow}>
+        <View style={styles.fieldItem}>
+          <SelectField
+            label="Repeat"
+            value={controller.presetValue}
+            selectedDisplay={controller.presetDisplay}
+            options={PRESET_OPTIONS}
+            onChange={controller.onPresetChange}
+            placeholder="Select cadence"
+            emptyText="No cadences found"
+            searchable={false}
+            title="Repeat"
+            size={size}
+            triggerTestID="schedule-cadence-preset-trigger"
+          />
+        </View>
+
+        {controller.showTime ? (
+          <View style={styles.fieldItem}>
+            <Field label="Time" error={controller.timeError} testID="schedule-cadence-time-field">
+              <FormTextInput
+                size={size}
+                testID="schedule-cadence-time"
+                accessibilityLabel="Time"
+                initialValue={controller.timeText}
+                resetKey={`cadence-time-${controller.timeResetKey}`}
+                onChangeText={controller.onTimeChange}
+                placeholder="09:00"
+                autoCapitalize="none"
+                autoCorrect={false}
+                spellCheck={false}
+              />
+            </Field>
+          </View>
+        ) : null}
+
+        <View style={styles.fieldItem}>
+          <SelectField
+            label="Time zone"
+            value={controller.timeZone}
+            selectedDisplay={timeZoneDisplay}
+            options={controller.timeZoneOptions}
+            onChange={controller.onTimeZoneChange}
+            placeholder="Select time zone"
+            emptyText="No time zones found"
+            searchable
+            searchPlaceholder="Search time zones..."
+            title="Time zone"
+            size={size}
+            triggerTestID="schedule-cadence-timezone-trigger"
+          />
+        </View>
+      </View>
+
+      <View style={styles.summaryBar}>
+        <CalendarClock size={16} color={styles.summaryIcon.color} />
+        <Text
+          style={controller.error ? styles.summaryError : styles.summaryText}
+          numberOfLines={1}
+          testID="schedule-cadence-summary"
+        >
+          {summaryText}
+        </Text>
+      </View>
+    </View>
+  );
+}
+
+/** The raw cron toggle and expression field. Lives under Advanced in the schedule form. */
+export function CadenceCronEditor({
+  controller,
+  size = "md",
+}: {
+  controller: CadenceController;
+  size?: ControlSize;
+}): ReactElement | null {
+  const cronToggleState = useMemo(
+    () => ({ expanded: controller.cronRevealed }),
+    [controller.cronRevealed],
+  );
+  if (controller.oneShotAt !== null) return null;
+  return (
+    <View style={styles.stack}>
+      {controller.showCronToggle ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={cronToggleState}
+          onPress={controller.onToggleCronRevealed}
+          testID="schedule-cadence-cron-toggle"
+          style={styles.cronToggle}
+        >
+          <Text style={styles.cronToggleText}>
+            {controller.cronRevealed ? "Hide cron expression" : "Edit cron expression"}
+          </Text>
+        </Pressable>
+      ) : null}
+
+      {controller.showCronField ? (
+        <Field label="Cron expression" testID="schedule-cadence-cron-field">
+          <FormTextInput
+            size={size}
+            testID="cadence-cron-expression"
+            accessibilityLabel="Cron expression"
+            initialValue={controller.cronText}
+            resetKey={`cadence-cron-${controller.cronResetKey}`}
+            onChangeText={controller.onCronChange}
+            placeholder="0 9 * * *"
+            autoCapitalize="none"
+            autoCorrect={false}
+            spellCheck={false}
+            style={styles.cronInput}
+          />
+        </Field>
+      ) : null}
+    </View>
+  );
+}
+
+/** The full cadence block for surfaces without a separate Advanced section (heartbeat edit). */
+export function CadenceEditor(props: CadenceEditorProps): ReactElement {
+  const controller = useCadenceController(props);
+  return (
+    <View style={styles.stack}>
+      <CadenceFields controller={controller} size={props.size} />
+      <CadenceCronEditor controller={controller} size={props.size} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  stack: {
+    gap: theme.spacing[3],
+  },
+  // One row of three on desktop; stacked on compact so a phone keeps readable controls.
+  fieldsRow: {
+    flexDirection: { xs: "column", md: "row" },
+    gap: theme.spacing[3],
+  },
+  fieldItem: {
+    flex: 1,
+    minWidth: 0,
+  },
+  summaryBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[3],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
+  summaryIcon: {
+    color: theme.colors.foregroundMuted,
+  },
+  summaryText: {
+    flex: 1,
+    minWidth: 0,
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.base,
+  },
+  summaryError: {
+    flex: 1,
+    minWidth: 0,
+    color: theme.colors.palette.red[300],
+    fontSize: theme.fontSize.sm,
+  },
+  cronInput: {
+    fontFamily: theme.fontFamily.mono,
+  },
+  cronToggle: {
+    alignSelf: "flex-start",
+    minHeight: 32,
+    justifyContent: "center",
+  },
+  cronToggleText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+}));

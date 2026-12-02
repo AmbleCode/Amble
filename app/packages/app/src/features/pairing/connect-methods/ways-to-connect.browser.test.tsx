@@ -1,0 +1,181 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { page } from "vitest/browser";
+import { afterEach, expect, test, vi } from "vitest";
+import type { Theme } from "@/styles/theme";
+
+const device = vi.hoisted(() => ({
+  lan: true,
+  scanApi: true,
+  dark: true,
+  opened: [] as string[],
+  locale: "en" as "en" | "fr",
+}));
+
+// The workspace's default icon stub draws nothing; the screenshots need the shipped icons.
+vi.mock("lucide-react-native", async () => {
+  const original = await vi.importActual("lucide-react-native");
+  const names = {
+    ChevronRight: "chevron-right",
+    ExternalLink: "external-link",
+    ArrowUpRight: "arrow-up-right",
+    Monitor: "monitor",
+    QrCode: "qr-code",
+    Search: "search",
+    Waypoints: "waypoints",
+  };
+  const icons = await Promise.all(
+    Object.entries(names).map(async ([name, path]) => {
+      const icon = await vi.importActual<{ default: React.ElementType }>(
+        `lucide-react-native/icons/${path}`,
+      );
+      return [name, icon.default];
+    }),
+  );
+  return { ...original, ...Object.fromEntries(icons) };
+});
+vi.mock("react-native-svg", async () => {
+  // @ts-expect-error Web-only SVG elements have no declaration file.
+  const elements = await import("react-native-svg/lib/module/elements.web.js");
+  return { ...elements, SvgXml: () => null };
+});
+vi.mock("react-native-unistyles", async () => {
+  const { darkTheme, lightTheme } = await import("@/styles/theme");
+  const current = () => (device.dark ? darkTheme : lightTheme) as Theme;
+  return {
+    StyleSheet: {
+      absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+      create: (styles: object | ((theme: Theme) => Record<string, unknown>)) =>
+        typeof styles === "function"
+          ? new Proxy({}, { get: (_target, key) => styles(current())[String(key)] })
+          : styles,
+    },
+    useUnistyles: () => ({ theme: current(), rt: {} }),
+    withUnistyles:
+      (Component: React.ElementType, map?: (theme: Theme) => object) =>
+      ({ uniProps, ...props }: { uniProps?: (theme: Theme) => object }) =>
+        React.createElement(Component, { ...props, ...map?.(current()), ...uniProps?.(current()) }),
+  };
+});
+vi.mock("react-i18next", async () => {
+  const { en } = await import("@/i18n/resources/en");
+  const { phoneAuditResources } = await import("@/i18n/resources/phone-audit");
+  const t = (key: string, options?: { defaultValue?: string }) => {
+    const value = key
+      .split(".")
+      .reduce<unknown>((node, part) => (node as Record<string, unknown>)?.[part], {
+        ...en,
+        phoneAudit: phoneAuditResources[device.locale],
+      });
+    return typeof value === "string" ? value : (options?.defaultValue ?? key);
+  };
+  return { useTranslation: () => ({ t }), initReactI18next: { type: "3rdParty", init() {} } };
+});
+vi.mock("@/hosts/add-host", () => ({
+  useAddHost:
+    ({ method }: { method: string }) =>
+    () =>
+      device.opened.push(method),
+  canScanQr: () => device.scanApi,
+  canSearchLocalNetwork: () => device.lan,
+}));
+vi.mock("@/features/account-billing/onboarding-plan-gate/hook", () => ({
+  useRelayNeedsPaidPlan: () => false,
+}));
+vi.mock("@/devices/pair-device-section", () => ({
+  CONNECTIVITY_DOCS_URL: "https://example.test/connectivity",
+}));
+vi.mock("@/devices/pair-device-modal", () => ({
+  PairDeviceModal: ({ visible }: { visible: boolean }) =>
+    visible ? <div data-testid="devices-relay-pairing">pairing code</div> : null,
+}));
+
+import { WaysToConnect } from "@/devices/ways-to-connect";
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  Object.assign(device, { lan: true, scanApi: true, dark: true, opened: [], locale: "en" });
+});
+
+function cameras(...kinds: MediaDeviceKind[]) {
+  vi.spyOn(navigator.mediaDevices, "enumerateDevices").mockResolvedValue(
+    kinds.map((kind) => ({ kind, deviceId: "", groupId: "", label: "" }) as MediaDeviceInfo),
+  );
+}
+
+async function mount(width: number, run: () => Promise<void>) {
+  await page.viewport(width, 720);
+  document.body.style.margin = "0";
+  const container = document.createElement("div");
+  container.style.padding = "16px";
+  container.style.background = device.dark ? "#151616" : "#f8faf9";
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<WaysToConnect serverId="host" />));
+    await run();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+}
+
+const row = (name: string) => page.getByRole("button", { name, exact: true });
+
+test.each([
+  { name: "desktop", width: 1024 },
+  { name: "compact", width: 360 },
+])("offers every way to connect, each with an outcome line ($name)", async ({ name, width }) => {
+  cameras("videoinput");
+  await mount(width, async () => {
+    for (const label of ["Relay", "Scan QR code", "Nearby Search", "Your computers"])
+      await expect.element(row(label)).toBeVisible();
+    await expect.element(page.getByText("Encrypted relay connection.")).toBeVisible();
+    await expect.element(page.getByText("Find computers on your local network.")).toBeVisible();
+    await expect.element(page.getByText("Find computers signed in to your account.")).toBeVisible();
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
+    await page.screenshot({ path: `__screenshots__/ways-to-connect-${name}.png` });
+    await act(async () => {
+      await row("Scan QR code").click();
+      await row("Nearby Search").click();
+      await row("Your computers").click();
+    });
+    expect(device.opened).toEqual(["scan", "nearby", "computers"]);
+  });
+});
+
+test("without a camera the scan row is hidden and Relay shows the code to scan instead", async () => {
+  cameras("audioinput");
+  await mount(1024, async () => {
+    await expect.element(row("Your computers")).toBeVisible();
+    expect(row("Scan QR code").query()).toBeNull();
+    await page.screenshot({ path: "__screenshots__/ways-to-connect-no-camera.png" });
+    await act(async () => row("Relay").click());
+    await expect.element(page.getByTestId("devices-relay-pairing")).toBeVisible();
+  });
+});
+
+test("a hosted browser cannot search the local network", async () => {
+  device.lan = false;
+  device.scanApi = false;
+  await mount(360, async () => {
+    await expect.element(row("Your computers")).toBeVisible();
+    expect(row("Nearby Search").query()).toBeNull();
+    expect(row("Scan QR code").query()).toBeNull();
+  });
+});
+
+test("the added rows use the chosen language", async () => {
+  device.locale = "fr";
+  cameras("videoinput");
+  await mount(360, async () => {
+    await expect.element(row("Recherche à proximité")).toBeVisible();
+    await expect.element(row("Vos ordinateurs")).toBeVisible();
+    await expect
+      .element(page.getByText("Trouvez des ordinateurs sur votre réseau local."))
+      .toBeVisible();
+    await expect
+      .element(page.getByText("Trouvez les ordinateurs connectés à votre compte."))
+      .toBeVisible();
+  });
+});

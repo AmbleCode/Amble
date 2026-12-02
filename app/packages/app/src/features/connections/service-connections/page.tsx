@@ -1,0 +1,1543 @@
+import { useCallback, useMemo, useState, type ReactNode } from "react";
+import type { LayoutChangeEvent, PressableStateCallbackType } from "react-native";
+import { Pressable, Text, View } from "react-native";
+import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { Plus } from "lucide-react-native";
+import type {
+  ConnectionsAccessTokenSaveResult,
+  ServiceConnectionClientSaveResult,
+  ServiceConnectionSummary,
+} from "@getpaseo/protocol/messages";
+import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { CARD_GRID_GAP, cardGridColumns, cardGridWidth } from "@/components/fluid-grid";
+import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { Button } from "@/components/ui/button";
+import { Field, FormTextInput } from "@/components/ui/form-field";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EditingTextInput } from "@/components/ui/text-input";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { useIntegrationConnections } from "@/desktop/hooks/use-integration-connections";
+import { ChannelAgentSection } from "@/features/chat-agents/channel-agent";
+import { A2ASection } from "@/features/chat-agents/a2a-channel";
+import { SlackAgentSection } from "@/features/chat-agents/slack-agent";
+import {
+  AppMarkTile,
+  ConnectorSheet,
+  connectorStatus,
+  connectorText,
+  useAgentApps,
+  type AgentApps,
+} from "@/features/connections/connectors";
+import { SavedSignIns } from "./saved-sign-ins";
+import { PasswordManagers } from "./password-managers";
+import type { Theme } from "@/styles/theme";
+import { useSessionStore } from "@/stores/session-store";
+import { buildSettingsSectionRoute } from "@/utils/host-routes";
+import { confirmDialog } from "@/utils/confirm-dialog";
+import { openExternalUrl } from "@/utils/open-external-url";
+import {
+  CONNECTION_VIEWS,
+  isInstalledConnection,
+  needsOAuthClientSetup,
+  serviceConnectionAction,
+  serviceConnectionBadge,
+  serviceConnectionUnavailableReasonKey,
+  SERVICE_CONNECTION_SEARCH_THRESHOLD,
+  toIntegrationConnectionProvider,
+  type ConnectionView,
+} from "./model";
+import {
+  filterConnectionEntries,
+  groupConnectionEntries,
+  initialSurface,
+  isInstalledEntry,
+  mergeConnectionEntries,
+  previewConnectionEntries,
+  type ConnectionEntry,
+  type ConnectionEntryGroup,
+} from "./directory-model";
+import {
+  connectedApplicationDescriptionKey,
+  connectedApplicationSetupUrl,
+  connectedApplicationTokenCopy,
+  connectedApplicationVendor,
+} from "./providers";
+import { useServiceConnections, type ServiceConnectionAttempt } from "./use-service-connections";
+
+/** Cards need room for a name, two description lines and a trailing action. */
+const MIN_CARD_WIDTH = 340;
+
+/** Same catalog search treatment as the Extensions list beside it. */
+const ConnectionSearchInput = withUnistyles(EditingTextInput, (theme) => ({
+  placeholderTextColor: theme.colors.foregroundMuted,
+  selectionColor: theme.colors.accent,
+}));
+
+const ThemedPlus = withUnistyles(Plus);
+const plusIconProps = (theme: Theme) => ({
+  size: theme.iconSize.sm,
+  color: theme.colors.foreground,
+});
+
+function oauthFailureKey(code: string): string {
+  switch (code) {
+    case "oauth_not_configured":
+      return "serviceConnections.unavailableReasons.oauthNotConfigured";
+    case "already_pending":
+      return "serviceConnections.oauth.alreadyPending";
+    case "denied":
+      return "serviceConnections.oauth.denied";
+    case "expired":
+      return "serviceConnections.oauth.expired";
+    case "failed":
+      return "serviceConnections.oauth.failed";
+    case "open_failed":
+      return "serviceConnections.oauth.openFailed";
+    default:
+      return "serviceConnections.oauth.startFailed";
+  }
+}
+
+function clientSaveFailureKey(code: string): string {
+  switch (code) {
+    case "invalid_client":
+      return "serviceConnections.clientSetup.invalid";
+    case "storage_unavailable":
+      return "serviceConnections.clientSetup.storageFailed";
+    default:
+      return "serviceConnections.clientSetup.failed";
+  }
+}
+
+function pendingAttempt(
+  attempt: ServiceConnectionAttempt | null,
+  providerId: string,
+): ServiceConnectionAttempt | null {
+  return attempt?.providerId === providerId ? attempt : null;
+}
+
+interface ConnectionCardProps {
+  entry: ConnectionEntry;
+  width: number | "100%";
+  onOpen: (entry: ConnectionEntry) => void;
+}
+
+/** The chip an app earns: never "connected" unless its owner reports it. */
+function entryBadge(entry: ConnectionEntry, t: ReturnType<typeof useTranslation>["t"]) {
+  if (entry.connection && isInstalledConnection(entry.connection)) {
+    const badge = serviceConnectionBadge(entry.connection.status, false);
+    return { label: t(badge.labelKey), variant: badge.variant };
+  }
+  const account = entry.agentApp?.account;
+  if (!account || account.state === "not-connected") return null;
+  const status = connectorStatus(account);
+  return { label: connectorText(t, status.key), variant: status.tone };
+}
+
+function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const { connection } = entry;
+  const description = connection
+    ? t(connectedApplicationDescriptionKey(entry.id), { service: entry.name })
+    : (entry.agentApp?.definition.description ?? "");
+  const vendor = connection ? connectedApplicationVendor(entry.id) : null;
+  const open = useCallback(() => onOpen(entry), [entry, onOpen]);
+  const cardStyle = useCallback(
+    ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
+      styles.card,
+      { width },
+      Boolean(hovered || pressed) && styles.cardActive,
+    ],
+    [width],
+  );
+  const badge = entryBadge(entry, t);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={entry.name}
+      accessibilityHint={description}
+      onPress={open}
+      style={cardStyle}
+      testID={`service-connection-${entry.id}`}
+    >
+      <AppMarkTile id={entry.id} name={entry.name} size="card" />
+      <View style={styles.cardBody}>
+        <Text style={styles.cardName} numberOfLines={1}>
+          {entry.name}
+        </Text>
+        <Text style={styles.cardDescription} numberOfLines={2}>
+          {description}
+        </Text>
+        {vendor ? (
+          <Text style={styles.cardVendor} numberOfLines={1}>
+            {t("serviceConnections.card.vendorBy", { vendor })}
+          </Text>
+        ) : null}
+      </View>
+      <View style={styles.cardTrailing}>
+        {badge ? (
+          <StatusBadge label={badge.label} variant={badge.variant} />
+        ) : (
+          // The whole card is the button; a nested Button would render <button> in <button>.
+          <View
+            style={isCompact ? styles.addAffordanceCompact : styles.addAffordance}
+            accessibilityElementsHidden
+            importantForAccessibility="no-hide-descendants"
+            testID={`service-connection-${entry.id}-open`}
+          >
+            <ThemedPlus uniProps={plusIconProps} />
+          </View>
+        )}
+      </View>
+    </Pressable>
+  );
+}
+
+function CardGrid({
+  entries,
+  onOpen,
+}: {
+  entries: readonly ConnectionEntry[];
+  onOpen: (entry: ConnectionEntry) => void;
+}) {
+  const [gridWidth, setGridWidth] = useState(0);
+  const measure = useCallback(
+    (event: LayoutChangeEvent) => setGridWidth(event.nativeEvent.layout.width),
+    [],
+  );
+  const columns = cardGridColumns(gridWidth, MIN_CARD_WIDTH);
+  const cardWidth = cardGridWidth(gridWidth, columns);
+  return (
+    <View style={styles.grid} onLayout={measure} testID="service-connections-grid">
+      {entries.map((entry) => (
+        <ConnectionCard key={entry.id} entry={entry} width={cardWidth} onOpen={onOpen} />
+      ))}
+    </View>
+  );
+}
+
+interface ConnectionSheetNotesProps {
+  connection: ServiceConnectionSummary;
+  description: string;
+  action: ReturnType<typeof serviceConnectionAction>;
+  pending: ServiceConnectionAttempt | null;
+  waiting: boolean;
+  openFailed: boolean;
+  unavailableReason: string | null;
+  canStartOAuthOnThisDevice: boolean;
+}
+
+/** Identity-adjacent prose: what the service authorizes and what is blocking it. */
+function ConnectionSheetNotes({
+  connection,
+  description,
+  action,
+  pending,
+  waiting,
+  openFailed,
+  unavailableReason,
+  canStartOAuthOnThisDevice,
+}: ConnectionSheetNotesProps) {
+  const { t } = useTranslation();
+  return (
+    <>
+      <Text style={styles.sheetDescription}>{description}</Text>
+      {connection.authKind === "oauth" ? (
+        <Text style={styles.sheetNote}>{t("serviceConnections.sheet.authorizationOnly")}</Text>
+      ) : null}
+      {connection.accountLabel ? (
+        <Text style={styles.sheetNote}>
+          {t("serviceConnections.hints.account", { account: connection.accountLabel })}
+        </Text>
+      ) : null}
+      {connection.status === "needs_reauth" ? (
+        <Text style={styles.sheetNote}>{t("serviceConnections.hints.needsReauth")}</Text>
+      ) : null}
+      {action === "unavailable" && unavailableReason ? (
+        <Text style={styles.sheetError}>{t(unavailableReason)}</Text>
+      ) : null}
+      {connection.authKind === "oauth" && !canStartOAuthOnThisDevice ? (
+        <Text style={styles.sheetNote}>{t("serviceConnections.hints.remoteSignIn")}</Text>
+      ) : null}
+      {pending?.kind === "failed" ? (
+        <Text style={styles.sheetError}>{t(oauthFailureKey(pending.code))}</Text>
+      ) : null}
+      {waiting ? (
+        <Text accessibilityLiveRegion="polite" style={styles.sheetNote}>
+          {t("serviceConnections.status.waiting")}
+        </Text>
+      ) : null}
+      {openFailed ? (
+        <Text style={styles.sheetError}>{t("serviceConnections.oauth.openFailed")}</Text>
+      ) : null}
+    </>
+  );
+}
+
+interface ConnectionFooterActionProps {
+  connection: ServiceConnectionSummary;
+  action: ReturnType<typeof serviceConnectionAction>;
+  installed: boolean;
+  waiting: boolean;
+  busy: boolean;
+  tokenReady: boolean;
+  controlSize: "sm" | "md";
+  starting: boolean;
+  canStartOAuthOnThisDevice: boolean;
+  /** The host needs its OAuth client first; that form owns the action. */
+  hidden: boolean;
+  onSave: () => void;
+  onRemove: () => void;
+  onReopen: () => void;
+  onConnect: () => void;
+}
+
+function ConnectionFooterAction({
+  connection,
+  action,
+  installed,
+  waiting,
+  busy,
+  tokenReady,
+  controlSize,
+  starting,
+  canStartOAuthOnThisDevice,
+  hidden,
+  onSave,
+  onRemove,
+  onReopen,
+  onConnect,
+}: ConnectionFooterActionProps) {
+  const { t } = useTranslation();
+  if (hidden) return null;
+  if (installed) {
+    return (
+      <Button
+        variant="outline"
+        size={controlSize}
+        loading={busy}
+        disabled={busy}
+        onPress={onRemove}
+        textStyle={styles.destructiveText}
+        testID={`service-connection-${connection.providerId}-disconnect`}
+      >
+        {t("serviceConnections.actions.disconnect")}
+      </Button>
+    );
+  }
+  if (connection.authKind === "token") {
+    return (
+      <Button
+        size={controlSize}
+        loading={busy}
+        disabled={busy || !tokenReady}
+        onPress={onSave}
+        testID={`service-connection-${connection.providerId}-save`}
+      >
+        {busy
+          ? t("settings.integrations.connection.saving")
+          : t("settings.integrations.connection.save")}
+      </Button>
+    );
+  }
+  if (waiting) {
+    return (
+      <Button
+        size={controlSize}
+        variant="outline"
+        onPress={onReopen}
+        testID={`service-connection-${connection.providerId}-action`}
+      >
+        {t("serviceConnections.actions.openSignIn")}
+      </Button>
+    );
+  }
+  return (
+    <Button
+      size={controlSize}
+      loading={starting}
+      disabled={action === "unavailable" || !canStartOAuthOnThisDevice || starting}
+      onPress={onConnect}
+      testID={`service-connection-${connection.providerId}-action`}
+    >
+      {action === "reconnect"
+        ? t("serviceConnections.actions.reconnect")
+        : t("serviceConnections.actions.connect")}
+    </Button>
+  );
+}
+
+function tokenSaveFailureKey(code: string): string {
+  switch (code) {
+    case "invalid_token":
+      return "serviceConnections.tokenSetup.invalid";
+    case "storage_unavailable":
+      return "serviceConnections.tokenSetup.storageFailed";
+    default:
+      return "serviceConnections.tokenSetup.failed";
+  }
+}
+
+interface OAuthTokenSetupProps {
+  connection: ServiceConnectionSummary;
+  controlSize: "sm" | "md";
+  installed: boolean;
+  onSaveAccessToken: (
+    connection: ServiceConnectionSummary,
+    accessToken: string,
+  ) => Promise<ConnectionsAccessTokenSaveResult>;
+}
+
+/** The manual path: paste a token the provider issued. It expires within the hour. */
+function OAuthTokenSetup({
+  connection,
+  controlSize,
+  installed,
+  onSaveAccessToken,
+}: OAuthTokenSetupProps) {
+  const { t } = useTranslation();
+  const [token, setToken] = useState("");
+  const [revealed, setRevealed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = useCallback(async () => {
+    const value = token.trim();
+    if (busy || value.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await onSaveAccessToken(connection, value);
+      if (result.status === "error") {
+        setError(t(tokenSaveFailureKey(result.code)));
+        return;
+      }
+      setToken("");
+      setRevealed(false);
+    } catch {
+      setError(t("serviceConnections.tokenSetup.failed"));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, connection, onSaveAccessToken, t, token]);
+
+  const handleSavePress = useCallback(() => {
+    void save();
+  }, [save]);
+  const toggleReveal = useCallback(() => setRevealed((value) => !value), []);
+
+  if (installed || connection.authKind !== "oauth") return null;
+
+  return (
+    <View
+      style={styles.tokenForm}
+      testID={`service-connection-${connection.providerId}-access-token-form`}
+    >
+      <Text style={styles.sheetNote}>{t("serviceConnections.tokenSetup.hint")}</Text>
+      <Field
+        label={t("serviceConnections.tokenSetup.label")}
+        error={error}
+        testID={`service-connection-${connection.providerId}-access-token`}
+      >
+        <FormTextInput
+          size={controlSize}
+          initialValue=""
+          onChangeText={setToken}
+          secureTextEntry={!revealed}
+          editable={!busy}
+          autoComplete="off"
+          autoCorrect={false}
+          autoCapitalize="none"
+          placeholder={t("serviceConnections.tokenSetup.placeholder")}
+          returnKeyType="done"
+          onSubmitEditing={handleSavePress}
+          accessibilityLabel={t("serviceConnections.tokenSetup.label")}
+          testID={`service-connection-${connection.providerId}-access-token-input`}
+        />
+      </Field>
+      <View style={styles.sheetFooter}>
+        <Button
+          variant="ghost"
+          size={controlSize}
+          onPress={toggleReveal}
+          disabled={busy}
+          testID={`service-connection-${connection.providerId}-access-token-reveal`}
+        >
+          {revealed
+            ? t("settings.integrations.connection.hideToken")
+            : t("settings.integrations.connection.showToken")}
+        </Button>
+        <Button
+          size={controlSize}
+          loading={busy}
+          disabled={busy || token.trim().length === 0}
+          onPress={handleSavePress}
+          testID={`service-connection-${connection.providerId}-access-token-save`}
+        >
+          {busy
+            ? t("serviceConnections.tokenSetup.saving")
+            : t("serviceConnections.tokenSetup.save")}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+interface OAuthClientSetupProps {
+  connection: ServiceConnectionSummary;
+  controlSize: "sm" | "md";
+  needed: boolean;
+  onSaveClient: (
+    connection: ServiceConnectionSummary,
+    clientId: string,
+    clientSecret: string,
+  ) => Promise<ServiceConnectionClientSaveResult>;
+}
+
+/**
+ * The host has no OAuth client for this vendor. The owner registers one and
+ * pastes its ID here; Amble writes the host file, so nobody edits JSON by hand.
+ */
+function OAuthClientSetup({
+  connection,
+  controlSize,
+  needed,
+  onSaveClient,
+}: OAuthClientSetupProps) {
+  const { t } = useTranslation();
+  const [clientId, setClientId] = useState("");
+  const [clientSecret, setClientSecret] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const save = useCallback(async () => {
+    const id = clientId.trim();
+    if (busy || id.length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const result = await onSaveClient(connection, id, clientSecret.trim());
+      if (result.status === "error") {
+        setError(t(clientSaveFailureKey(result.code)));
+        return;
+      }
+      setClientId("");
+      setClientSecret("");
+    } catch {
+      setError(t("serviceConnections.clientSetup.failed"));
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, clientId, clientSecret, connection, onSaveClient, t]);
+
+  const handleSavePress = useCallback(() => {
+    void save();
+  }, [save]);
+
+  if (!needed) return null;
+
+  return (
+    <View
+      style={styles.tokenForm}
+      testID={`service-connection-${connection.providerId}-client-form`}
+    >
+      <Text style={styles.sheetNote}>{t("serviceConnections.clientSetup.hint")}</Text>
+      <Field
+        label={t("serviceConnections.clientSetup.clientIdLabel")}
+        error={error}
+        testID={`service-connection-${connection.providerId}-client-id`}
+      >
+        <FormTextInput
+          size={controlSize}
+          initialValue=""
+          onChangeText={setClientId}
+          editable={!busy}
+          autoFocus
+          autoComplete="off"
+          autoCorrect={false}
+          autoCapitalize="none"
+          placeholder={t("serviceConnections.clientSetup.clientIdPlaceholder")}
+          returnKeyType="done"
+          onSubmitEditing={handleSavePress}
+          accessibilityLabel={t("serviceConnections.clientSetup.clientIdLabel")}
+          testID={`service-connection-${connection.providerId}-client-id-input`}
+        />
+      </Field>
+      <Field
+        label={t("serviceConnections.clientSetup.clientSecretLabel")}
+        hint={t("serviceConnections.clientSetup.clientSecretHint")}
+        testID={`service-connection-${connection.providerId}-client-secret`}
+      >
+        <FormTextInput
+          size={controlSize}
+          initialValue=""
+          onChangeText={setClientSecret}
+          secureTextEntry
+          editable={!busy}
+          autoComplete="off"
+          autoCorrect={false}
+          autoCapitalize="none"
+          returnKeyType="done"
+          onSubmitEditing={handleSavePress}
+          accessibilityLabel={t("serviceConnections.clientSetup.clientSecretLabel")}
+          testID={`service-connection-${connection.providerId}-client-secret-input`}
+        />
+      </Field>
+      <View style={styles.sheetFooter}>
+        <Button
+          size={controlSize}
+          loading={busy}
+          disabled={busy || clientId.trim().length === 0}
+          onPress={handleSavePress}
+          testID={`service-connection-${connection.providerId}-client-save`}
+        >
+          {busy
+            ? t("serviceConnections.clientSetup.saving")
+            : t("serviceConnections.clientSetup.save")}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+interface ConnectionSheetProps {
+  connection: ServiceConnectionSummary;
+  attempt: ServiceConnectionAttempt | null;
+  startingProviderId: string | null;
+  onClose: () => void;
+  onDisconnect: (connection: ServiceConnectionSummary) => Promise<void>;
+  onStartOAuth: (providerId: string) => Promise<void>;
+  onReopenSignIn: () => Promise<void>;
+  onSaveToken: (connection: ServiceConnectionSummary, token: string) => Promise<void>;
+  onSaveClient: (
+    connection: ServiceConnectionSummary,
+    clientId: string,
+    clientSecret: string,
+  ) => Promise<ServiceConnectionClientSaveResult>;
+  onSaveAccessToken: (
+    connection: ServiceConnectionSummary,
+    accessToken: string,
+  ) => Promise<ConnectionsAccessTokenSaveResult>;
+  tokenEditorAvailable: boolean;
+  canStartOAuthOnThisDevice: boolean;
+  /** Present when this app also has agent tools. */
+  onOpenAgentTools?: () => void;
+}
+
+function AgentToolsLink({ size, onPress }: { size: "sm" | "md"; onPress?: () => void }) {
+  const { t } = useTranslation();
+  if (!onPress) return null;
+  return (
+    <View style={styles.sheetGuide}>
+      <Button variant="ghost" size={size} onPress={onPress}>
+        {connectorText(t, "openAgentTools")}
+      </Button>
+    </View>
+  );
+}
+
+function ConnectionSheet({
+  onOpenAgentTools,
+  connection,
+  attempt,
+  startingProviderId,
+  onClose,
+  onDisconnect,
+  onStartOAuth,
+  onReopenSignIn,
+  onSaveToken,
+  onSaveClient,
+  onSaveAccessToken,
+  tokenEditorAvailable,
+  canStartOAuthOnThisDevice,
+}: ConnectionSheetProps) {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const controlSize = isCompact ? "md" : "sm";
+  const [token, setToken] = useState("");
+  const [revealed, setRevealed] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const action = serviceConnectionAction(connection);
+  const installed = isInstalledConnection(connection);
+  const pending = pendingAttempt(attempt, connection.providerId);
+  const waiting = pending?.kind === "waiting";
+  const openFailed = pending?.kind === "waiting" && pending.openFailed;
+  const vendor = connectedApplicationVendor(connection.providerId);
+  const setupUrl = connectedApplicationSetupUrl(connection.providerId);
+  const description = t(connectedApplicationDescriptionKey(connection.providerId), {
+    service: connection.displayName,
+  });
+  const unavailableReason = serviceConnectionUnavailableReasonKey(connection.unavailableReason);
+  const provider = toIntegrationConnectionProvider(connection.providerId);
+  const canEditToken = connection.authKind === "token" && tokenEditorAvailable && provider !== null;
+  const tokenCopy = connectedApplicationTokenCopy(connection.providerId);
+  const tokenLabel = t(tokenCopy.labelKey);
+  const tokenHint = t(tokenCopy.hintKey);
+  const needsClient = needsOAuthClientSetup(connection);
+
+  const save = useCallback(async () => {
+    if (busy || token.trim().length === 0) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onSaveToken(connection, token);
+      setToken("");
+      setRevealed(false);
+      onClose();
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error
+          ? saveError.message
+          : t("settings.integrations.connection.saveFailed"),
+      );
+    } finally {
+      setBusy(false);
+    }
+  }, [busy, connection, onClose, onSaveToken, t, token]);
+
+  const remove = useCallback(async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await onDisconnect(connection);
+      onClose();
+    } catch {
+      setError(t("serviceConnections.disconnect.failed"));
+    } finally {
+      setBusy(false);
+    }
+  }, [connection, onClose, onDisconnect, t]);
+
+  const connect = useCallback(async () => {
+    if (!canStartOAuthOnThisDevice) return;
+    setError(null);
+    try {
+      await onStartOAuth(connection.providerId);
+    } catch {
+      setError(t("serviceConnections.oauth.startFailed"));
+    }
+  }, [canStartOAuthOnThisDevice, connection.providerId, onStartOAuth, t]);
+
+  const header = useMemo(() => ({ title: connection.displayName }), [connection.displayName]);
+  const handleSavePress = useCallback(() => {
+    void save();
+  }, [save]);
+  const handleRemovePress = useCallback(() => {
+    void remove();
+  }, [remove]);
+  const handleReopenPress = useCallback(() => {
+    void onReopenSignIn();
+  }, [onReopenSignIn]);
+  const handleConnectPress = useCallback(() => {
+    void connect();
+  }, [connect]);
+  const toggleReveal = useCallback(() => setRevealed((value) => !value), []);
+  const openGuide = useCallback(() => {
+    if (setupUrl) void openExternalUrl(setupUrl);
+  }, [setupUrl]);
+
+  const footer = (
+    <View style={styles.sheetFooter}>
+      <ConnectionFooterAction
+        connection={connection}
+        action={action}
+        installed={installed}
+        waiting={waiting}
+        busy={busy}
+        tokenReady={token.trim().length > 0}
+        controlSize={controlSize}
+        starting={startingProviderId === connection.providerId}
+        canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+        hidden={needsClient}
+        onSave={handleSavePress}
+        onRemove={handleRemovePress}
+        onReopen={handleReopenPress}
+        onConnect={handleConnectPress}
+      />
+    </View>
+  );
+
+  return (
+    <AdaptiveModalSheet
+      header={header}
+      visible
+      onClose={onClose}
+      footer={footer}
+      desktopMaxWidth={520}
+      testID={`service-connection-sheet-${connection.providerId}`}
+    >
+      <View style={styles.sheetBody}>
+        <View style={styles.sheetIdentity}>
+          <AppMarkTile id={connection.providerId} name={connection.displayName} size="sheet" />
+          <View style={styles.sheetIdentityText}>
+            <Text style={styles.sheetVendor}>
+              {vendor ? t("serviceConnections.card.vendorBy", { vendor }) : connection.displayName}
+            </Text>
+            <StatusBadge
+              label={t(serviceConnectionBadge(connection.status, waiting).labelKey)}
+              variant={serviceConnectionBadge(connection.status, waiting).variant}
+            />
+          </View>
+        </View>
+        <ConnectionSheetNotes
+          connection={connection}
+          description={description}
+          action={action}
+          pending={pending}
+          waiting={waiting}
+          openFailed={openFailed}
+          unavailableReason={unavailableReason}
+          canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+        />
+        <OAuthTokenSetup
+          connection={connection}
+          controlSize={controlSize}
+          installed={installed}
+          onSaveAccessToken={onSaveAccessToken}
+        />
+        <OAuthClientSetup
+          connection={connection}
+          controlSize={controlSize}
+          needed={needsClient}
+          onSaveClient={onSaveClient}
+        />
+        {!installed && canEditToken ? (
+          <View
+            style={styles.tokenForm}
+            testID={`service-connection-${connection.providerId}-form`}
+          >
+            <Field
+              label={tokenLabel}
+              hint={tokenHint}
+              error={error}
+              testID={`service-connection-${connection.providerId}-token`}
+              trailing={
+                <Button
+                  variant="ghost"
+                  size={controlSize}
+                  onPress={toggleReveal}
+                  disabled={busy}
+                  testID={`service-connection-${connection.providerId}-reveal`}
+                >
+                  {revealed
+                    ? t("settings.integrations.connection.hideToken")
+                    : t("settings.integrations.connection.showToken")}
+                </Button>
+              }
+            >
+              <FormTextInput
+                size={controlSize}
+                initialValue=""
+                onChangeText={setToken}
+                secureTextEntry={!revealed}
+                editable={!busy}
+                autoFocus
+                autoComplete="off"
+                autoCorrect={false}
+                autoCapitalize="none"
+                placeholder={t("settings.integrations.connection.tokenPlaceholder")}
+                returnKeyType="done"
+                onSubmitEditing={handleSavePress}
+                accessibilityLabel={tokenLabel}
+                testID={`service-connection-${connection.providerId}-token-input`}
+              />
+            </Field>
+            {setupUrl ? (
+              <Button
+                variant="ghost"
+                size={controlSize}
+                onPress={openGuide}
+                accessibilityLabel={t("settings.integrations.connection.openSetupGuide", {
+                  provider: connection.displayName,
+                })}
+              >
+                {t("settings.integrations.connection.setupGuide")}
+              </Button>
+            ) : null}
+          </View>
+        ) : null}
+        {!installed && connection.authKind === "token" && !canEditToken ? (
+          <Text style={styles.sheetNote}>{t("settings.integrations.connection.updateHost")}</Text>
+        ) : null}
+        {error && !canEditToken ? <Text style={styles.sheetError}>{error}</Text> : null}
+        {setupUrl && (installed || connection.authKind === "oauth") ? (
+          <View style={styles.sheetGuide}>
+            <Button
+              variant="ghost"
+              size={controlSize}
+              onPress={openGuide}
+              accessibilityLabel={t("settings.integrations.connection.openSetupGuide", {
+                provider: connection.displayName,
+              })}
+            >
+              {t("settings.integrations.connection.setupGuide")}
+            </Button>
+          </View>
+        ) : null}
+        <AgentToolsLink size={controlSize} onPress={onOpenAgentTools} />
+      </View>
+    </AdaptiveModalSheet>
+  );
+}
+
+function ConnectionViewButton({
+  view,
+  selected,
+  label,
+  onSelect,
+}: {
+  view: ConnectionView;
+  selected: boolean;
+  label: string;
+  onSelect: (view: ConnectionView) => void;
+}) {
+  const isCompact = useIsCompactFormFactor();
+  const select = useCallback(() => onSelect(view), [onSelect, view]);
+  const state = useMemo(() => ({ selected }), [selected]);
+  return (
+    <Button
+      variant={selected ? "secondary" : "ghost"}
+      size={isCompact ? "md" : "sm"}
+      accessibilityRole="tab"
+      accessibilityState={state}
+      aria-selected={selected}
+      onPress={select}
+      testID={`service-connections-view-${view}`}
+    >
+      {label}
+    </Button>
+  );
+}
+
+export function ServiceConnectionsPage({ serverId }: { serverId: string }) {
+  const hostTier = useSessionStore(
+    (state) => state.sessions[serverId]?.serverInfo?.hostTier ?? null,
+  );
+  if (hostTier === "free") return <ServiceConnectionsGate serverId={serverId} />;
+  return <ServiceConnectionsContent serverId={serverId} />;
+}
+
+/** Account connections are paid. Apps that agents use are not, so they stay listed. */
+function ServiceConnectionsGate({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const agentApps = useAgentApps(serverId);
+  const openAccount = useCallback(
+    () => router.push(buildSettingsSectionRoute("account")),
+    [router],
+  );
+  return (
+    <View testID="service-connections-page">
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard testID="service-connections-paid-required">
+          <SettingsRow
+            label={t("serviceConnections.paidRequiredTitle", {
+              defaultValue: "Connections are included in Amble Premium and above",
+            })}
+            hint={t("serviceConnections.paidRequiredHint", {
+              defaultValue:
+                "Upgrade the account signed in on this computer to add Google, Microsoft, Slack, GitHub and other connections.",
+            })}
+            stackOnCompact
+          >
+            <Button variant="outline" size="sm" onPress={openAccount}>
+              {t("serviceConnections.paidRequiredAction", {
+                defaultValue: "Open Account settings",
+              })}
+            </Button>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
+      <AppDirectory connections={NO_CONNECTIONS} agentApps={agentApps} />
+    </View>
+  );
+}
+
+const NO_CONNECTIONS: readonly ServiceConnectionSummary[] = [];
+
+interface AccountSheetInput {
+  connection: ServiceConnectionSummary;
+  onClose: () => void;
+  onOpenAgentTools?: () => void;
+}
+
+function DirectoryToolbar({
+  searchable,
+  query,
+  onQuery,
+  view,
+  onView,
+  installedCount,
+}: {
+  searchable: boolean;
+  query: string;
+  onQuery: (query: string) => void;
+  view: ConnectionView;
+  onView: (view: ConnectionView) => void;
+  installedCount: number;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.toolbar}>
+      {searchable ? (
+        <View style={styles.search}>
+          <ConnectionSearchInput
+            accessibilityLabel={t("serviceConnections.searchPlaceholder")}
+            placeholder={t("serviceConnections.searchPlaceholder")}
+            initialValue={query}
+            onChangeText={onQuery}
+            maxLength={128}
+            autoCorrect={false}
+            autoCapitalize="none"
+            style={styles.searchInput}
+            testID="service-connections-search"
+          />
+        </View>
+      ) : null}
+      <View style={styles.filters} accessibilityRole="tablist">
+        {CONNECTION_VIEWS.map((candidate) => (
+          <ConnectionViewButton
+            key={candidate}
+            view={candidate}
+            selected={view === candidate}
+            label={
+              candidate === "connected"
+                ? `${t("serviceConnections.filters.connected")} · ${installedCount}`
+                : t("serviceConnections.filters.all")
+            }
+            onSelect={onView}
+          />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+function AgentAppsNotice({ notice }: { notice: NonNullable<AgentApps["notice"]> }) {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  return (
+    <SettingsCard testID="service-connections-agent-apps-notice">
+      <SettingsRow label={notice.text} stackOnCompact>
+        {notice.retry ? (
+          <Button variant="outline" size={isCompact ? "md" : "sm"} onPress={notice.retry}>
+            {connectorText(t, "retry")}
+          </Button>
+        ) : null}
+      </SettingsRow>
+    </SettingsCard>
+  );
+}
+
+function AgentSheet({
+  row,
+  agentApps,
+  onClose,
+  onOpenAccount,
+}: {
+  row: NonNullable<ConnectionEntry["agentApp"]>;
+  agentApps: AgentApps;
+  onClose: () => void;
+  onOpenAccount?: () => void;
+}) {
+  const { manage, feedback } = agentApps;
+  const handleManage = useCallback(
+    (input: Parameters<AgentApps["manage"]>[1]) => manage(row, input),
+    [manage, row],
+  );
+  return (
+    <ConnectorSheet
+      row={row}
+      serverId={agentApps.serverId}
+      computerName={agentApps.computerName}
+      active={agentApps.active}
+      pending={agentApps.pendingId === row.definition.id}
+      feedback={feedback?.connectorId === row.definition.id ? feedback : null}
+      onClose={onClose}
+      onManage={handleManage}
+      onOpenAccount={onOpenAccount}
+    />
+  );
+}
+
+function DirectoryGroups({
+  groups,
+  hasEntries,
+  nothingConnected,
+  collapsible,
+  onOpen,
+}: {
+  groups: readonly ConnectionEntryGroup[];
+  hasEntries: boolean;
+  nothingConnected: boolean;
+  /** False while searching or filtering: every match is shown. */
+  collapsible: boolean;
+  onOpen: (entry: ConnectionEntry) => void;
+}) {
+  const { t } = useTranslation();
+  if (hasEntries && groups.length === 0) {
+    return (
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard>
+          <SettingsRow
+            label={
+              nothingConnected
+                ? t("serviceConnections.noInstalled")
+                : t("serviceConnections.noSearchResults")
+            }
+          />
+        </SettingsCard>
+      </SettingsSection>
+    );
+  }
+  return groups.map((group) => (
+    <DirectoryGroup key={group.key} group={group} collapsible={collapsible} onOpen={onOpen} />
+  ));
+}
+
+function DirectoryGroup({
+  group,
+  collapsible,
+  onOpen,
+}: {
+  group: ConnectionEntryGroup;
+  collapsible: boolean;
+  onOpen: (entry: ConnectionEntry) => void;
+}) {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const [expanded, setExpanded] = useState(false);
+  const expand = useCallback(() => setExpanded(true), []);
+  const shown = useMemo(
+    () => (collapsible && !expanded ? previewConnectionEntries(group.entries) : group.entries),
+    [collapsible, expanded, group.entries],
+  );
+  return (
+    <SettingsSection
+      title={group.category ? t(`serviceConnections.categories.${group.category}`) : group.title}
+      testID={`service-connections-group-${group.key}`}
+    >
+      <CardGrid entries={shown} onOpen={onOpen} />
+      {shown.length < group.entries.length ? (
+        <View style={styles.sheetGuide}>
+          <Button
+            variant="ghost"
+            size={isCompact ? "md" : "sm"}
+            onPress={expand}
+            testID={`service-connections-show-all-${group.key}`}
+          >
+            {connectorText(t, "showAll", { count: group.entries.length })}
+          </Button>
+        </View>
+      ) : null}
+    </SettingsSection>
+  );
+}
+
+/** The selected app's open surface: its agent tools or its account connection. */
+function SelectedSheet({
+  entry,
+  surface,
+  agentApps,
+  onClose,
+  onShowAgent,
+  onShowAccount,
+  renderAccountSheet,
+}: {
+  entry: ConnectionEntry;
+  surface: "agent" | "account";
+  agentApps: AgentApps;
+  onClose: () => void;
+  onShowAgent: () => void;
+  onShowAccount: () => void;
+  renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
+}) {
+  const { agentApp, connection } = entry;
+  if (surface === "agent") {
+    return agentApp ? (
+      <AgentSheet
+        key={agentApp.definition.id}
+        row={agentApp}
+        agentApps={agentApps}
+        onClose={onClose}
+        onOpenAccount={connection && renderAccountSheet ? onShowAccount : undefined}
+      />
+    ) : null;
+  }
+  if (!connection) return null;
+  return renderAccountSheet?.({
+    connection,
+    onClose,
+    onOpenAgentTools: agentApp ? onShowAgent : undefined,
+  });
+}
+
+/** The one app list: search, filter, categories and whichever sheet the selected app needs. */
+function AppDirectory({
+  connections,
+  agentApps,
+  renderAccountSheet,
+}: {
+  connections: readonly ServiceConnectionSummary[];
+  agentApps: AgentApps;
+  renderAccountSheet?: (input: AccountSheetInput) => ReactNode;
+}) {
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<ConnectionView>("all");
+  const [selection, setSelection] = useState<{ id: string; surface: "agent" | "account" } | null>(
+    null,
+  );
+
+  const entries = useMemo(
+    () => mergeConnectionEntries(connections, agentApps.rows),
+    [connections, agentApps.rows],
+  );
+  const installedCount = useMemo(() => entries.filter(isInstalledEntry).length, [entries]);
+  const groups = useMemo(
+    () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
+    [entries, query, view],
+  );
+  const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
+
+  const open = useCallback((entry: ConnectionEntry) => {
+    setSelection({ id: entry.id, surface: initialSurface(entry) });
+  }, []);
+  const close = useCallback(() => setSelection(null), []);
+  const showAgent = useCallback(
+    () => setSelection((current) => (current ? { ...current, surface: "agent" } : current)),
+    [],
+  );
+  const showAccount = useCallback(
+    () => setSelection((current) => (current ? { ...current, surface: "account" } : current)),
+    [],
+  );
+
+  return (
+    <>
+      {entries.length > 0 ? (
+        <DirectoryToolbar
+          searchable={entries.length > SERVICE_CONNECTION_SEARCH_THRESHOLD}
+          query={query}
+          onQuery={setQuery}
+          view={view}
+          onView={setView}
+          installedCount={installedCount}
+        />
+      ) : null}
+
+      {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
+
+      <DirectoryGroups
+        groups={groups}
+        hasEntries={entries.length > 0}
+        nothingConnected={view === "connected" && installedCount === 0}
+        collapsible={view === "all" && !query.trim()}
+        onOpen={open}
+      />
+
+      {selected && selection ? (
+        <SelectedSheet
+          entry={selected}
+          surface={selection.surface}
+          agentApps={agentApps}
+          onClose={close}
+          onShowAgent={showAgent}
+          onShowAccount={showAccount}
+          renderAccountSheet={renderAccountSheet}
+        />
+      ) : null}
+    </>
+  );
+}
+
+function ServiceConnectionsContent({ serverId }: { serverId: string }) {
+  const { t } = useTranslation();
+  const isCompact = useIsCompactFormFactor();
+  const controlSize = isCompact ? "md" : "sm";
+  const {
+    connections,
+    isLoading,
+    isError,
+    isConnected,
+    supported,
+    canStartOAuthOnThisDevice,
+    startingProviderId,
+    attempt,
+    startOAuth,
+    saveClient: saveOAuthClient,
+    saveAccessToken: saveOAuthAccessToken,
+    reopenSignIn,
+    disconnect,
+    refresh,
+  } = useServiceConnections(serverId);
+  const tokenConnections = useIntegrationConnections(serverId);
+  const agentApps = useAgentApps(serverId);
+  const all = useMemo(() => connections ?? [], [connections]);
+
+  const saveToken = useCallback(
+    async (connection: ServiceConnectionSummary, token: string) => {
+      const provider = toIntegrationConnectionProvider(connection.providerId);
+      if (!provider) throw new Error(t("settings.integrations.connection.updateHost"));
+      await tokenConnections.save(provider, token);
+      await refresh();
+    },
+    [refresh, t, tokenConnections],
+  );
+
+  const disconnectConnection = useCallback(
+    async (connection: ServiceConnectionSummary) => {
+      const confirmed = await confirmDialog({
+        title: t("serviceConnections.disconnect.title", { service: connection.displayName }),
+        message: t("serviceConnections.disconnect.message"),
+        confirmLabel: t("serviceConnections.disconnect.confirm"),
+        cancelLabel: t("common.actions.cancel"),
+        destructive: true,
+      });
+      if (!confirmed) return;
+      if (connection.authKind === "token") {
+        const provider = toIntegrationConnectionProvider(connection.providerId);
+        if (!provider) throw new Error(t("settings.integrations.connection.updateHost"));
+        await tokenConnections.remove(provider);
+        await refresh();
+        return;
+      }
+      await disconnect(connection);
+    },
+    [disconnect, refresh, t, tokenConnections],
+  );
+
+  const saveClient = useCallback(
+    async (connection: ServiceConnectionSummary, clientId: string, clientSecret: string) =>
+      saveOAuthClient(
+        connection.providerId,
+        clientId,
+        clientSecret.length > 0 ? clientSecret : undefined,
+      ),
+    [saveOAuthClient],
+  );
+
+  const saveAccessToken = useCallback(
+    async (connection: ServiceConnectionSummary, accessToken: string) =>
+      saveOAuthAccessToken(connection.providerId, accessToken),
+    [saveOAuthAccessToken],
+  );
+
+  const handleRefresh = useCallback(() => {
+    void refresh();
+  }, [refresh]);
+
+  const chatApps = (
+    <SettingsSection title={t("serviceConnections.sections.chatApps")}>
+      <SlackAgentSection serverId={serverId} />
+      <ChannelAgentSection serverId={serverId} />
+      <A2ASection serverId={serverId} />
+    </SettingsSection>
+  );
+
+  // Called as a function so the sheet keeps its identity while this page re-renders.
+  const renderAccountSheet = useCallback(
+    ({ connection, onClose, onOpenAgentTools }: AccountSheetInput) => (
+      <ConnectionSheet
+        key={connection.providerId}
+        connection={connection}
+        attempt={attempt}
+        startingProviderId={startingProviderId}
+        onClose={onClose}
+        onDisconnect={disconnectConnection}
+        onStartOAuth={startOAuth}
+        onReopenSignIn={reopenSignIn}
+        onSaveToken={saveToken}
+        onSaveClient={saveClient}
+        onSaveAccessToken={saveAccessToken}
+        tokenEditorAvailable={tokenConnections.supported}
+        canStartOAuthOnThisDevice={canStartOAuthOnThisDevice}
+        onOpenAgentTools={onOpenAgentTools}
+      />
+    ),
+    [
+      attempt,
+      startingProviderId,
+      disconnectConnection,
+      startOAuth,
+      reopenSignIn,
+      saveToken,
+      saveClient,
+      saveAccessToken,
+      tokenConnections.supported,
+      canStartOAuthOnThisDevice,
+    ],
+  );
+
+  // Why account connections are missing; the apps agents use are listed either way.
+  let accountState: ReactNode = null;
+  if (!supported) {
+    accountState = (
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard testID="service-connections-unsupported">
+          <SettingsRow
+            label={t("serviceConnections.unsupportedTitle")}
+            hint={t("serviceConnections.unsupportedHint")}
+            stackOnCompact
+          />
+        </SettingsCard>
+      </SettingsSection>
+    );
+  } else if (isLoading) {
+    accountState = (
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard testID="service-connections-loading">
+          <SettingsRow label={t("serviceConnections.loading")} />
+        </SettingsCard>
+      </SettingsSection>
+    );
+  } else if (isError || !isConnected) {
+    accountState = (
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard testID="service-connections-error">
+          <SettingsRow
+            label={t("serviceConnections.errorTitle")}
+            hint={t("serviceConnections.errorHint")}
+            stackOnCompact
+          >
+            <Button variant="outline" size={controlSize} onPress={handleRefresh}>
+              {t("serviceConnections.refresh")}
+            </Button>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
+    );
+  } else if (all.length === 0) {
+    accountState = (
+      <SettingsSection title={t("serviceConnections.title")} heading={false}>
+        <SettingsCard testID="service-connections-empty">
+          <SettingsRow
+            label={t("serviceConnections.emptyTitle")}
+            hint={t("serviceConnections.emptyHint")}
+            stackOnCompact
+          >
+            <Button variant="outline" size={controlSize} onPress={handleRefresh}>
+              {t("serviceConnections.refresh")}
+            </Button>
+          </SettingsRow>
+        </SettingsCard>
+      </SettingsSection>
+    );
+  }
+
+  return (
+    <View testID="service-connections-page">
+      {accountState}
+      <AppDirectory
+        connections={accountState ? NO_CONNECTIONS : all}
+        agentApps={agentApps}
+        renderAccountSheet={renderAccountSheet}
+      />
+
+      {chatApps}
+
+      {accountState ? null : (
+        <>
+          <PasswordManagers serverId={serverId} />
+          <SavedSignIns serverId={serverId} />
+        </>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  toolbar: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[3],
+    marginBottom: theme.spacing[4],
+  },
+  search: { flexGrow: 1, flexShrink: 1, minWidth: 220 },
+  searchInput: {
+    minWidth: 0,
+    minHeight: 44,
+    backgroundColor: theme.colors.surface1,
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+  },
+  filters: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    flexShrink: 1,
+    maxWidth: "100%",
+    gap: theme.spacing[2],
+    marginLeft: "auto",
+  },
+  grid: { flexDirection: "row", flexWrap: "wrap", gap: CARD_GRID_GAP },
+  card: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    gap: theme.spacing[3],
+    padding: theme.spacing[4],
+    borderRadius: theme.borderRadius.lg,
+    borderWidth: theme.borderWidth[1],
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.surface1,
+  },
+  cardActive: { backgroundColor: theme.colors.surface2 },
+  cardBody: { flex: 1, minWidth: 0, gap: theme.spacing[1] },
+  cardName: {
+    color: theme.colors.foreground,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
+  },
+  cardDescription: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 18,
+  },
+  cardVendor: {
+    color: theme.colors.foregroundExtraMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+  },
+  cardTrailing: { alignItems: "center", justifyContent: "flex-start" },
+  addAffordance: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  addAffordanceCompact: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  sheetBody: { gap: theme.spacing[3] },
+  sheetIdentity: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
+  sheetIdentityText: { gap: theme.spacing[2], alignItems: "flex-start" },
+  sheetVendor: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.base,
+  },
+  sheetDescription: {
+    color: theme.colors.foreground,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.base,
+  },
+  sheetNote: {
+    color: theme.colors.foregroundMuted,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    lineHeight: 18,
+  },
+  sheetError: {
+    color: theme.colors.statusDanger,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+  },
+  sheetFooter: { flexDirection: "row", justifyContent: "flex-end", gap: theme.spacing[2] },
+  sheetGuide: { alignItems: "flex-start" },
+  tokenForm: { gap: theme.spacing[3] },
+  destructiveText: { color: theme.colors.destructive },
+}));

@@ -1,0 +1,20 @@
+{
+  "name": "amble",
+  "private": true,
+  "description": "Amble application: desktop, mobile, server, protocol and extensions",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "install:app": "npm --prefix app ci",
+    "typecheck": "npm --prefix app run typecheck",
+    "build": "npm --prefix app run build:server && npm --prefix app run build:web --workspace=@getpaseo/app && npm --prefix app run build:main --workspace=@getpaseo/desktop"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "app-builder-lib": "26.18.0",
+    "typescript": "5.9.3",
+    "yauzl": "3.4.0"
+  }
+}

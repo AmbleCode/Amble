@@ -1,0 +1,7 @@
+Upstream gem attribution for pstore-0.2.1
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/pstore-0.2.1.gem
+Archive SHA256: 03904d0f2c66579e96d1e6704cdabc0c88df7ea8ed8782d9f3569f6f6c702c1a
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

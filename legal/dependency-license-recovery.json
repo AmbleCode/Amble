@@ -1,0 +1,480 @@
+{
+  "schemaVersion": 1,
+  "coverage": "Explicit parent component license text recovery; not archive verification or compiled-payload distribution clearance.",
+  "qualification": "Source pins reviewed; final lock-aware adoption and generated output qualification pending dependency settlement.",
+  "historicalInputs": {
+    "appPackageLockSha256": "314f9e8cf01ac83035f1a457d3242ae71436d02c17c78397848b41cf933174cd",
+    "rootLockLfSha256": "c9cdcdd975a194b35f8e844ca6d0bfc99c8fdb9de578ee50747c3e69c1c4ecaf",
+    "scope": "Historical analysis hashes only; not a later whole-tree qualification."
+  },
+  "expectedRecords": 26,
+  "parents": [
+    {
+      "id": "esbuild-bundled-0.27.3",
+      "name": "esbuild",
+      "version": "0.27.3",
+      "tree": "bundled",
+      "sourceLockPath": "node_modules/esbuild",
+      "sourceLockIntegrity": "sha512-8VwMnyGCONIs6cWue2IdpHxHnAjzxnw2Zr7MkVxB2vjmQ2ivqGFb4LEG3SMnv0Gb2F/G/2yA8zUaiL1gywDCCg==",
+      "sourceLockResolved": "https://registry.npmjs.org/esbuild/-/esbuild-0.27.3.tgz",
+      "declaredLicense": "MIT",
+      "manifestSha256": "24655ca1d9c91fe7517a99ec27bf1125b46efae71b54a55125d2a930b6ad61f9",
+      "licenseFilename": "LICENSE.md",
+      "licenseRawSha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
+      "licenseCanonicalSha256": "f2b90afb27a6bc02915e506d60b5271f69a4dcc643b674c83584077c547d71dc",
+      "expectedCopyright": "Copyright (c) 2020 Evan Wallace",
+      "expectedNotice": "",
+      "publisher": {
+        "repository": "https://github.com/evanw/esbuild",
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataUrl": "https://registry.npmjs.org/esbuild/0.27.3",
+        "metadataSha256": "e66cb29491e99b8338da635767f3dc1a4abbb07643fbccff7796cde261fd8c13",
+        "licenseUrl": "https://raw.githubusercontent.com/evanw/esbuild/9129e00e6c36a3e374820cb5e3fc2cd319c8ab85/LICENSE.md"
+      }
+    }
+  ],
+  "records": [
+    {
+      "target": {
+        "name": "@esbuild/aix-ppc64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/aix-ppc64",
+        "resolved": "https://registry.npmjs.org/@esbuild/aix-ppc64/-/aix-ppc64-0.27.3.tgz",
+        "integrity": "sha512-9fJMTNFTWZMh5qwrBItuziu834eOCUcEqymSH7pY+zoMVEZg3gcPuBNxH1EvfVYe9h0x/Ptw8KBzv7qxb7l8dg==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "5c0cdaf314c86ab567f999f3a94d182b3c39e2167c123e69794276e2bbf912d8",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/android-arm",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/android-arm",
+        "resolved": "https://registry.npmjs.org/@esbuild/android-arm/-/android-arm-0.27.3.tgz",
+        "integrity": "sha512-i5D1hPY7GIQmXlXhs2w8AWHhenb00+GxjxRncS2ZM7YNVGNfaMxgzSGuO8o8SJzRc/oZwU2bcScvVERk03QhzA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "cd7785e82357c71078773e33cf2b794433dcb90a9ae76a41371ded09ce6ae0c0",
+        "publishedFileCount": 6
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/android-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/android-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/android-arm64/-/android-arm64-0.27.3.tgz",
+        "integrity": "sha512-YdghPYUmj/FX2SYKJ0OZxf+iaKgMsKHVPF1MAq/P8WirnSpCStzKJFjOjzsW0QQ7oIAiccHdcqjbHmJxRb/dmg==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "7a927368e482fe1a0fc264d17fa4b598764ea76aa1cb9ed8a97b0502b45fe907",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/android-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/android-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/android-x64/-/android-x64-0.27.3.tgz",
+        "integrity": "sha512-IN/0BNTkHtk8lkOM8JWAYFg4ORxBkZQf9zXiEOfERX/CzxW3Vg1ewAhU7QSWQpVIzTW+b8Xy+lGzdYXV6UZObQ==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "45b61c0b06910f9ac9da651bd0fb15ac58921e418a77834c9ed90b5c6f3cad53",
+        "publishedFileCount": 6
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/darwin-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/darwin-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/darwin-arm64/-/darwin-arm64-0.27.3.tgz",
+        "integrity": "sha512-Re491k7ByTVRy0t3EKWajdLIr0gz2kKKfzafkth4Q8A5n1xTHrkqZgLLjFEHVD+AXdUGgQMq+Godfq45mGpCKg==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "38a756f3fe9426ff46790df2708652567aa9fe3bbf6ce6b7e2006db836e48984",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/darwin-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/darwin-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/darwin-x64/-/darwin-x64-0.27.3.tgz",
+        "integrity": "sha512-vHk/hA7/1AckjGzRqi6wbo+jaShzRowYip6rt6q7VYEDX4LEy1pZfDpdxCBnGtl+A5zq8iXDcyuxwtv3hNtHFg==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "8996b5608071d333206a0f80fb51b657a091388d7079b44279d9b194d01e4f14",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/freebsd-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/freebsd-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/freebsd-arm64/-/freebsd-arm64-0.27.3.tgz",
+        "integrity": "sha512-ipTYM2fjt3kQAYOvo6vcxJx3nBYAzPjgTCk7QEgZG8AUO3ydUhvelmhrbOheMnGOlaSFUoHXB6un+A7q4ygY9w==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "bbbe7a9c099707c6002c3086e9c826f6871d4dd48f4a04617ab162f1debbab79",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/freebsd-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/freebsd-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/freebsd-x64/-/freebsd-x64-0.27.3.tgz",
+        "integrity": "sha512-dDk0X87T7mI6U3K9VjWtHOXqwAMJBNN2r7bejDsc+j03SEjtD9HrOl8gVFByeM0aJksoUuUVU9TBaZa2rgj0oA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "67527eb9267712abce04219a34d751acb0dc0b98f6ba04633d6ede2a2cdc242c",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-arm",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-arm",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-arm/-/linux-arm-0.27.3.tgz",
+        "integrity": "sha512-s6nPv2QkSupJwLYyfS+gwdirm0ukyTFNl3KTgZEAiJDd+iHZcbTPPcWCcRYH+WlNbwChgH2QkE9NSlNrMT8Gfw==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "5cbb7c262c4ca857d2db4c55c97d8a3a458ccdb7379bd496b1c6455256025cec",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-arm64/-/linux-arm64-0.27.3.tgz",
+        "integrity": "sha512-sZOuFz/xWnZ4KH3YfFrKCf1WyPZHakVzTiqji3WDc0BCl2kBwiJLCXpzLzUBLgmp4veFZdvN5ChW4Eq/8Fc2Fg==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "6c51fceffd88925a86651b925559c26d51a64dc689dfa18b0a1cb7e8bef21036",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-ia32",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-ia32",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-ia32/-/linux-ia32-0.27.3.tgz",
+        "integrity": "sha512-yGlQYjdxtLdh0a3jHjuwOrxQjOZYD/C9PfdbgJJF3TIZWnm/tMd/RcNiLngiu4iwcBAOezdnSLAwQDPqTmtTYg==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "b8f9668a76f1eb5e192b382c28d1c2e98e3241a71e7c64a015fefbc719cfc341",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-loong64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-loong64",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-loong64/-/linux-loong64-0.27.3.tgz",
+        "integrity": "sha512-WO60Sn8ly3gtzhyjATDgieJNet/KqsDlX5nRC5Y3oTFcS1l0KWba+SEa9Ja1GfDqSF1z6hif/SkpQJbL63cgOA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "73bc5935cf1339fd00426e978fe7da7a21d14f8e320c29e539dd6e91e67ac134",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-mips64el",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-mips64el",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-mips64el/-/linux-mips64el-0.27.3.tgz",
+        "integrity": "sha512-APsymYA6sGcZ4pD6k+UxbDjOFSvPWyZhjaiPyl/f79xKxwTnrn5QUnXR5prvetuaSMsb4jgeHewIDCIWljrSxw==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "01948dff6401735e39a728accdff235d4e33d47d83fb4cac301d6a1aff8b1802",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-ppc64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-ppc64",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-ppc64/-/linux-ppc64-0.27.3.tgz",
+        "integrity": "sha512-eizBnTeBefojtDb9nSh4vvVQ3V9Qf9Df01PfawPcRzJH4gFSgrObw+LveUyDoKU3kxi5+9RJTCWlj4FjYXVPEA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "d50bbc3ca6433a891f0ad2f0d60b046faa9bff0da6576d576aecce13f72b9933",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-riscv64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-riscv64",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-riscv64/-/linux-riscv64-0.27.3.tgz",
+        "integrity": "sha512-3Emwh0r5wmfm3ssTWRQSyVhbOHvqegUDRd0WhmXKX2mkHJe1SFCMJhagUleMq+Uci34wLSipf8Lagt4LlpRFWQ==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "949343ec753891b8104979b02fe45e80235c431a4ce700fd7d8606c197998c6e",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-s390x",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-s390x",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-s390x/-/linux-s390x-0.27.3.tgz",
+        "integrity": "sha512-pBHUx9LzXWBc7MFIEEL0yD/ZVtNgLytvx60gES28GcWMqil8ElCYR4kvbV2BDqsHOvVDRrOxGySBM9Fcv744hw==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "ec889c0a1a98159e751d87f3b87a70da5148a8ea76b2cbcf0d3382b2fe3e9054",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/linux-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/linux-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.27.3.tgz",
+        "integrity": "sha512-Czi8yzXUWIQYAtL/2y6vogER8pvcsOsk5cpwL4Gk5nJqH5UZiVByIY8Eorm5R13gq+DQKYg0+JyQoytLQas4dA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "0b9df6365169773654b1ded9f5a120d83326ccf3b0733ca265625fca9dfe60ce",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/netbsd-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/netbsd-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/netbsd-arm64/-/netbsd-arm64-0.27.3.tgz",
+        "integrity": "sha512-sDpk0RgmTCR/5HguIZa9n9u+HVKf40fbEUt+iTzSnCaGvY9kFP0YKBWZtJaraonFnqef5SlJ8/TiPAxzyS+UoA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "db86ff5c1738a3116e89a709ded17f31a37e34dc067e0725f564fde37ddb7a24",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/netbsd-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/netbsd-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/netbsd-x64/-/netbsd-x64-0.27.3.tgz",
+        "integrity": "sha512-P14lFKJl/DdaE00LItAukUdZO5iqNH7+PjoBm+fLQjtxfcfFE20Xf5CrLsmZdq5LFFZzb5JMZ9grUwvtVYzjiA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "638051fc5e1fc4114a83bbf47f420681c75e8c0adabf2c73fa1128d8d350bf41",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/openbsd-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/openbsd-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/openbsd-arm64/-/openbsd-arm64-0.27.3.tgz",
+        "integrity": "sha512-AIcMP77AvirGbRl/UZFTq5hjXK+2wC7qFRGoHSDrZ5v5b8DK/GYpXW3CPRL53NkvDqb9D+alBiC/dV0Fb7eJcw==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "955d72f73155dbc97bce3879f4e770a106bf4d6cea22a138b29cc0f3e04cd453",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/openbsd-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/openbsd-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/openbsd-x64/-/openbsd-x64-0.27.3.tgz",
+        "integrity": "sha512-DnW2sRrBzA+YnE70LKqnM3P+z8vehfJWHXECbwBmH/CU51z6FiqTQTHFenPlHmo3a8UgpLyH3PT+87OViOh1AQ==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "b69a3ea9392160388e25fc57dd437dc505e2c6d671f088d2a1ea8f087c91ea95",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/openharmony-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/openharmony-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/openharmony-arm64/-/openharmony-arm64-0.27.3.tgz",
+        "integrity": "sha512-NinAEgr/etERPTsZJ7aEZQvvg/A6IsZG/LgZy+81wON2huV7SrK3e63dU0XhyZP4RKGyTm7aOgmQk0bGp0fy2g==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "d64fd7ce0a5afd1a6efbafefcbbb62c27e246d48391f5ccbc4f50fed8f138f5e",
+        "publishedFileCount": 6
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/sunos-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/sunos-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/sunos-x64/-/sunos-x64-0.27.3.tgz",
+        "integrity": "sha512-PanZ+nEz+eWoBJ8/f8HKxTTD172SKwdXebZ0ndd953gt1HRBbhMsaNqjTyYLGLPdoWHy4zLU7bDVJztF5f3BHA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "8e229374cccf31e9365f611dc89309ed6baddf56211f4f087e32e423737c9fad",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/win32-arm64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/win32-arm64",
+        "resolved": "https://registry.npmjs.org/@esbuild/win32-arm64/-/win32-arm64-0.27.3.tgz",
+        "integrity": "sha512-B2t59lWWYrbRDw/tjiWOuzSsFh1Y/E95ofKz7rIVYSQkUYBjfSgf6oeYPNWHToFRr2zx52JKApIcAS/D5TUBnA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "15e40b064bed296bfc684863b2883e24c590196444e17601486a29aa214e9cce",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/win32-ia32",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/win32-ia32",
+        "resolved": "https://registry.npmjs.org/@esbuild/win32-ia32/-/win32-ia32-0.27.3.tgz",
+        "integrity": "sha512-QLKSFeXNS8+tHW7tZpMtjlNb7HKau0QDpwm49u0vUp9y1WOF+PEzkU84y9GqYaAVW8aH8f3GcBck26jh54cX4Q==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "f8d911a61a0aca04b892decb0577362e9bab26f9947c3575a88923cf0960294c",
+        "publishedFileCount": 3
+      }
+    },
+    {
+      "target": {
+        "name": "@esbuild/win32-x64",
+        "version": "0.27.3",
+        "tree": "bundled",
+        "sourceLockPath": "node_modules/@esbuild/win32-x64",
+        "resolved": "https://registry.npmjs.org/@esbuild/win32-x64/-/win32-x64-0.27.3.tgz",
+        "integrity": "sha512-4uJGhsxuptu3OcpVAzli+/gWusVGwZZHTlS63hh++ehExkVT8SgiEf7/uC/PclrPPkLhZqGgCTjd0VWLo6xMqA==",
+        "declaredLicense": "MIT"
+      },
+      "parentId": "esbuild-bundled-0.27.3",
+      "publisher": {
+        "commit": "9129e00e6c36a3e374820cb5e3fc2cd319c8ab85",
+        "metadataSha256": "a37342b9d5981bb16b354e7abcbab25351f43652b3fda81bf0f9b3574e96a5d8",
+        "publishedFileCount": 3
+      }
+    }
+  ]
+}

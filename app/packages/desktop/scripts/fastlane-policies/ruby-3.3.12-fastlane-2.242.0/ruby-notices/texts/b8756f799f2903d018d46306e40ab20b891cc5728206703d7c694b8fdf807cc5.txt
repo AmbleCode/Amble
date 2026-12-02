@@ -1,0 +1,7 @@
+Upstream gem attribution for resolv-0.3.1
+Authors: Tanaka Akira
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/resolv-0.3.1.gem
+Archive SHA256: 4f3925765fd142f9861e3525f901882b40dea0f9a3e5bf47f4f9e1000259570c
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

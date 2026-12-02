@@ -1,0 +1,1 @@
+export { comparisonEnglish } from "../text";

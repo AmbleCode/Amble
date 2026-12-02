@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "useTabs": false,
+  "tabWidth": 2,
+  "printWidth": 100,
+  "singleQuote": false,
+  "jsxSingleQuote": false,
+  "quoteProps": "as-needed",
+  "trailingComma": "all",
+  "semi": true,
+  "arrowParens": "always",
+  "bracketSameLine": false,
+  "bracketSpacing": true,
+  "ignorePatterns": [
+    "*.lock",
+    "**/*.gen.ts",
+    "**/*.gen.tsx",
+    "packages/app/public/archive-preview/decoder.js",
+    "packages/app/public/archive-preview/native-decoder.html",
+    "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
+    "packages/server/src/server/speech/providers/local/kokoro/vendor/**",
+    "extensions/*/vendor/**",
+    "**/*.icon/**",
+    "packages/react-native-enriched-markdown/**"
+  ]
+}

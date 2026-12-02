@@ -1,0 +1,155 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { z } from "zod";
+import { AgentProviderSchema } from "../provider-manifest.js";
+import { PromptTaskModeSchema, type PromptTaskMode } from "../task-mode.js";
+
+export const ScheduleStatusSchema = z.enum(["active", "paused", "completed"]);
+export type ScheduleStatus = z.infer<typeof ScheduleStatusSchema>;
+
+export const ScheduleCadenceSchema = z.discriminatedUnion("type", [
+  // Negotiated separately from recurring schedules; older peers never receive it.
+  z.object({
+    type: z.literal("at"),
+    at: z.iso.datetime({ offset: true }).refine((value) => Number.isFinite(Date.parse(value))),
+  }),
+  z.object({
+    type: z.literal("every"),
+    everyMs: z.number().int().positive(),
+  }),
+  z.object({
+    type: z.literal("cron"),
+    expression: z.string().trim().min(1),
+    timezone: z.string().trim().min(1).optional(),
+  }),
+]);
+export type ScheduleCadence = z.infer<typeof ScheduleCadenceSchema>;
+
+export const ScheduleTargetSchema = z.discriminatedUnion("type", [
+  z.object({
+    type: z.literal("agent"),
+    agentId: z.guid(),
+  }),
+  z.object({
+    type: z.literal("new-agent"),
+    config: z.object({
+      provider: AgentProviderSchema,
+      cwd: z.string().trim().min(1),
+      modeId: z.string().trim().min(1).optional(),
+      /**
+       * Set when an agent created or last edited the schedule: the least restrictive permission tier
+       * (1 acts freely ... 4 plan) its runs may use. Absent means created by the owner.
+       */
+      modeCeiling: z.number().int().min(1).max(4).optional(),
+      model: z.string().trim().min(1).optional(),
+      thinkingOptionId: z.string().trim().min(1).optional(),
+      archiveOnFinish: z.boolean().optional(),
+      isolation: z.enum(["local", "worktree"]).optional(),
+      title: z.string().trim().min(1).nullable().optional(),
+      providerOptions: z.record(z.string(), z.json()).optional(),
+      // COMPAT(featureValues): added in v0.15.0, remove after 2027-05-01. Folded into providerOptions.
+      featureValues: z.record(z.string(), z.unknown()).optional(),
+      systemPrompt: z.string().optional(),
+      mcpServers: z.record(z.string(), z.unknown()).optional(),
+    }),
+  }),
+]);
+export type ScheduleTarget = z.infer<typeof ScheduleTargetSchema>;
+type NewAgentScheduleConfig = Extract<ScheduleTarget, { type: "new-agent" }>["config"];
+
+/**
+ * Where one scheduled Bot run happens. Absent means this computer.
+ *
+ * COMPAT(botRunTarget): added 2026-11-25, remove after 2027-11-25 and once the
+ * supported peer floor advertises `bot_run_target_v1`. Older peers store and
+ * return schedules without it; a missing value is local.
+ */
+export const ScheduleRunOnSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("local") }),
+  z.object({ type: z.literal("cloud") }),
+]);
+export type ScheduleRunOn = z.infer<typeof ScheduleRunOnSchema>;
+
+export const ScheduleRunSchema = z.object({
+  id: z.string(),
+  scheduledFor: z.string(),
+  startedAt: z.string(),
+  endedAt: z.string().nullable(),
+  status: z.enum(["running", "succeeded", "failed"]),
+  agentId: z.guid().nullable(),
+  workspaceId: z.string().nullable().optional(),
+  output: z.string().nullable(),
+  error: z.string().nullable(),
+});
+export type ScheduleRun = z.infer<typeof ScheduleRunSchema>;
+
+export const StoredScheduleSchema = z.object({
+  id: z.string(),
+  name: z.string().nullable(),
+  prompt: z.string().min(1),
+  taskMode: PromptTaskModeSchema.optional(),
+  cadence: ScheduleCadenceSchema,
+  target: ScheduleTargetSchema,
+  /** COMPAT(botRunTarget): optional; absent is this computer. */
+  runOn: ScheduleRunOnSchema.optional(),
+  status: ScheduleStatusSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+  nextRunAt: z.string().nullable(),
+  lastRunAt: z.string().nullable(),
+  pausedAt: z.string().nullable(),
+  expiresAt: z.string().nullable(),
+  maxRuns: z.number().int().positive().nullable(),
+  runs: z.array(ScheduleRunSchema),
+});
+export type StoredSchedule = z.infer<typeof StoredScheduleSchema>;
+
+export const ScheduleSummarySchema = StoredScheduleSchema.omit({
+  runs: true,
+});
+export type ScheduleSummary = z.infer<typeof ScheduleSummarySchema>;
+
+export interface CreateScheduleInput {
+  name?: string | null;
+  prompt: string;
+  taskMode?: PromptTaskMode;
+  cadence: ScheduleCadence;
+  target: ScheduleTarget;
+  /** COMPAT(botRunTarget): optional; absent is this computer. */
+  runOn?: ScheduleRunOn;
+  maxRuns?: number | null;
+  expiresAt?: string | null;
+  runOnCreate?: boolean | null;
+}
+
+export interface UpdateScheduleNewAgentConfig {
+  provider?: string;
+  model?: string | null;
+  modeId?: string | null;
+  modeCeiling?: number;
+  thinkingOptionId?: string | null;
+  archiveOnFinish?: boolean;
+  isolation?: "local" | "worktree";
+  cwd?: string;
+  title?: string | null;
+  providerOptions?: NewAgentScheduleConfig["providerOptions"] | null;
+  featureValues?: Record<string, unknown> | null;
+  systemPrompt?: string | null;
+}
+
+export interface UpdateScheduleInput {
+  id: string;
+  name?: string | null;
+  prompt?: string;
+  taskMode?: PromptTaskMode;
+  cadence?: ScheduleCadence;
+  newAgentConfig?: UpdateScheduleNewAgentConfig;
+  /** COMPAT(botRunTarget): optional; `{type:"local"}` clears a Cloud target. */
+  runOn?: ScheduleRunOn;
+  maxRuns?: number | null;
+  expiresAt?: string | null;
+}
+
+export interface ScheduleExecutionResult {
+  agentId: string | null;
+  output: string | null;
+}

@@ -1,0 +1,7 @@
+Upstream gem attribution for erb-4.0.3.1
+Authors: Masatoshi SEKI, Takashi Kokubun
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/erb-4.0.3.1.gem
+Archive SHA256: bcaaef8cbaa9c46674487c95636050820262ba61293cf33f10242a90dc80654f
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

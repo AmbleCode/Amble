@@ -1,0 +1,217 @@
+import { test, expect, type Page } from "../support/fixtures";
+import { buildHostWorkspaceRoute } from "../../src/utils/host-routes";
+
+const dragType = "application/x-amble-workspace-tab";
+const eventName = "window-tab-drag-test";
+
+// Real workspace UI, layout, drafts and native drag handlers. Only window IPC is substituted.
+test("tabs move both ways between existing windows and retain unsent drafts", async ({
+  page,
+  withWorkspace,
+  e2eWorkerClient,
+}) => {
+  test.setTimeout(180_000);
+  const workspace = await withWorkspace({ prefix: "window-tab-drag-" });
+  const agents = await Promise.all(
+    ["First conversation", "Second conversation"].map((title) =>
+      e2eWorkerClient.createAgent({
+        provider: "mock",
+        cwd: workspace.repoPath,
+        workspaceId: workspace.workspaceId,
+        title,
+      }),
+    ),
+  );
+  const pending = new Map<
+    string,
+    { source: Page; target?: Page; route: string; paneId?: string; index?: number }
+  >();
+  const emit = (target: Page, name: string, value: unknown) =>
+    target.evaluate(
+      ({ eventName, name, value }) =>
+        window.dispatchEvent(new CustomEvent(eventName, { detail: { name, value } })),
+      { eventName, name, value },
+    );
+  let child: Page | undefined;
+  const install = async (target: Page, token: string | null) => {
+    await target.exposeFunction(
+      "tabWindowAction",
+      async (
+        action: string,
+        value: {
+          token: string;
+          route: string;
+          paneId?: string;
+          index?: number;
+          accepted?: boolean;
+        },
+      ) => {
+        if (action === "prepare") pending.set(value.token, { source: target, route: value.route });
+        if (action === "drop") {
+          const drag = pending.get(value.token)!;
+          expect(drag.route).toBe(value.route);
+          expect(drag.source).not.toBe(target);
+          expect(drag.target).toBeUndefined();
+          Object.assign(drag, { target, paneId: value.paneId, index: value.index });
+          await emit(drag.source, "workspace-tabs-drop", value);
+        }
+        if (action === "end") return Boolean(pending.get(value.token)?.target);
+        if (action === "transfer") {
+          const drag = pending.get(value.token)!;
+          expect(drag.source).toBe(target);
+          await emit(drag.target!, "workspace-tabs-reattach", {
+            ...value,
+            paneId: drag.paneId,
+            index: drag.index,
+          });
+        }
+        if (action === "reattach") {
+          pending.set(value.token, { source: target, target: page, route: value.route });
+          await emit(page, "workspace-tabs-reattach", value);
+        }
+        if (action === "receipt") {
+          const transfer = pending.get(value.token)!;
+          expect(transfer.target).toBe(target);
+          await emit(transfer.source, "workspace-tabs-receipt", value);
+        }
+        if (action === "complete" || action === "cancel") pending.delete(value.token);
+        if (action === "detach") {
+          child = await page.context().newPage();
+          pending.set(value.token, { source: target, target: child, route: value.route });
+          await install(child, value.token);
+          await child.goto(new URL(value.route, page.url()).href);
+        }
+        if (action === "close")
+          setTimeout(() => {
+            void target.close();
+          }, 0);
+        return undefined;
+      },
+    );
+    await target.addInitScript(
+      ({ token, eventName }) => {
+        const call = (action: string, value: unknown) =>
+          (
+            window as unknown as { tabWindowAction(action: string, value: unknown): Promise<never> }
+          ).tabWindowAction(action, value);
+        window.ambleDesktop = {
+          platform: "win32",
+          windowChromeMode: "custom-windows",
+          invoke: async (command) =>
+            command === "get_desktop_settings"
+              ? {
+                  daemon: { manageBuiltInDaemon: false, keepRunningAfterQuit: true },
+                  interfaceZoom: 100,
+                }
+              : null,
+          events: {
+            on: (name, handler) => {
+              const listener = (event: Event) => {
+                const detail = (event as CustomEvent).detail;
+                if (detail.name === name) handler(detail.value);
+              };
+              window.addEventListener(eventName, listener);
+              return () => window.removeEventListener(eventName, listener);
+            },
+          },
+          window: {
+            detachedTabToken: token,
+            prepareTabDrag: (value) => call("prepare", value),
+            dropTab: (value) => call("drop", value),
+            endTabDrag: (token) => call("end", { token }),
+            transferTabs: (value) => call("transfer", value),
+            acknowledgeTabs: (value) => call("receipt", value),
+            tabTransfersReady: async () => undefined,
+            openDetachedTab: (value) => call("detach", value),
+            reattachTabs: (value) => call("reattach", value),
+            cancelDetachedTab: (token) => call("cancel", { token }),
+            completeDetachedTab: (token) => call("complete", { token }),
+            getCurrentWindow: () => ({
+              close: () => call("close", null),
+              isFullscreen: async () => false,
+              isMaximized: async () => false,
+              onResized: () => () => undefined,
+            }),
+          },
+        };
+      },
+      { token, eventName },
+    );
+  };
+  await install(page, null);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(buildHostWorkspaceRoute(process.env.E2E_SERVER_ID!, workspace.workspaceId));
+  const tab = (target: Page, id: string) =>
+    target.getByTestId(`workspace-tab-agent_${id}`).filter({ visible: true }).first();
+  const composer = (target: Page) =>
+    target.locator("textarea[data-composer-input]").filter({ visible: true }).first();
+  await expect(tab(page, agents[0].id)).toBeVisible();
+  await expect(tab(page, agents[1].id)).toBeVisible();
+  await tab(page, agents[0].id).click({ button: "right" });
+  await page.getByRole("menuitem", { name: "Move to new window", exact: true }).click();
+  await expect.poll(() => Boolean(child)).toBe(true);
+  const detached = child!;
+  try {
+    await detached.setViewportSize({ width: 1000, height: 760 });
+    await expect(tab(detached, agents[0].id)).toBeVisible();
+    await tab(page, agents[1].id).click();
+    await composer(page).fill("Keep this unsent text while moving windows");
+    const move = async (source: Page, destination: Page, id: string) => {
+      const chip = source
+        .locator(`[data-workspace-tab-id="agent_${id}"]`)
+        .filter({ visible: true })
+        .first();
+      await expect(chip).toHaveAttribute("draggable", "true");
+      const payload = await chip.evaluate((element, dragType) => {
+        const dataTransfer = new DataTransfer();
+        element.dispatchEvent(
+          new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer }),
+        );
+        return dataTransfer.getData(dragType);
+      }, dragType);
+      expect(payload).not.toBe("");
+      await destination
+        .getByTestId("workspace-tabs-row")
+        .filter({ visible: true })
+        .first()
+        .evaluate(
+          (element, { payload, dragType }) => {
+            const dataTransfer = new DataTransfer();
+            dataTransfer.setData(dragType, payload);
+            const rect = element.getBoundingClientRect();
+            const event = {
+              bubbles: true,
+              cancelable: true,
+              dataTransfer,
+              clientX: rect.right - 8,
+              clientY: rect.top + rect.height / 2,
+            };
+            element.dispatchEvent(new DragEvent("dragover", event));
+            element.dispatchEvent(new DragEvent("drop", event));
+          },
+          { payload, dragType },
+        );
+      await expect(tab(destination, id)).toBeVisible();
+      await expect(tab(source, id)).toHaveCount(0);
+      await expect.poll(() => pending.size).toBe(0);
+      for (const target of [source, destination])
+        await expect(
+          target.getByText("Could not move the tab. It remains in the original window.", {
+            exact: true,
+          }),
+        ).toHaveCount(0);
+    };
+    await move(page, detached, agents[1].id);
+    await expect(composer(detached)).toHaveValue("Keep this unsent text while moving windows");
+    await composer(detached).fill("Updated in the detached window");
+    await move(detached, page, agents[1].id);
+    await expect(composer(page)).toHaveValue("Updated in the detached window");
+    await expect(tab(detached, agents[0].id)).toBeVisible();
+    await detached.getByTestId("reattach-panels").click();
+    await expect(tab(page, agents[0].id)).toBeVisible();
+    await expect(tab(page, agents[1].id)).toBeVisible();
+    await expect.poll(() => detached.isClosed()).toBe(true);
+  } finally {
+    await detached.close().catch(() => undefined);
+  }
+});

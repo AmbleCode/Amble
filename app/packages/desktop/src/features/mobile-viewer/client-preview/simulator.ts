@@ -1,0 +1,392 @@
+import { app, ipcMain, type WebContents } from "electron";
+import {
+  createNativeSimulatorChannel,
+  type NativeSimulatorChannel,
+} from "@getpaseo/client/native-preview";
+import {
+  NativePreviewInputSchema,
+  NativePreviewShareSchema,
+} from "@getpaseo/protocol/native-preview";
+import { z } from "zod";
+import { openPreviewChannel } from "./transport.js";
+import { connections, type Connection } from "./credentials.js";
+
+const Request = z.union([
+  z.object({ viewerId: z.string().uuid(), connectionId: z.string().min(1).max(200) }).strict(),
+  z
+    .object({
+      viewerId: z.string().uuid(),
+      serverId: z.string().min(1).max(200),
+      target: NativePreviewShareSchema,
+      includeIdleSettings: z.literal(true).optional(),
+    })
+    .strict(),
+]);
+const Capture = z
+  .object({
+    viewerId: z.string().uuid(),
+    width: z.number().int().min(1).max(7680),
+    height: z.number().int().min(1).max(4320),
+  })
+  .strict();
+const Viewer = z.object({ viewerId: z.string().uuid() }).strict();
+
+export interface SimulatorBridgeDependencies {
+  connections: () => Connection[];
+  createChannel?: typeof createNativeSimulatorChannel;
+  openChannel?: typeof openPreviewChannel;
+  isSenderAuthorized?: (senderId: number) => boolean;
+  remoteConnection?: (
+    serverId: string,
+  ) => Promise<
+    { credential: string; offer: Connection["offer"]; isCurrent(): boolean } | undefined
+  >;
+  localConnection?: (serverId: string) => Promise<
+    | {
+        credential: string;
+        offer: Connection["offer"];
+        isCurrent(): boolean;
+        openChannel: typeof openPreviewChannel;
+      }
+    | undefined
+  >;
+}
+
+interface OwnedViewer {
+  senderId: number;
+  controller: AbortController;
+  channel?: NativeSimulatorChannel;
+  remoteCurrent?: () => boolean;
+}
+
+function denied(): Error {
+  return new Error("PREVIEW_ACCESS_DENIED");
+}
+
+export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
+  const deps = Object.freeze({
+    connections: config.connections,
+    createChannel: config.createChannel ?? createNativeSimulatorChannel,
+    openChannel: config.openChannel ?? openPreviewChannel,
+    isSenderAuthorized: config.isSenderAuthorized ?? (() => true),
+    remoteConnection: config.remoteConnection,
+    localConnection: config.localConnection,
+  });
+  const byViewer = new Map<string, OwnedViewer>();
+  const bySender = new Map<number, OwnedViewer>();
+  const viewerIdFor = (owned: OwnedViewer): string | undefined =>
+    [...byViewer.entries()].find(([, value]) => value === owned)?.[0];
+  const remove = (owned: OwnedViewer): void => {
+    const viewerId = viewerIdFor(owned);
+    if (viewerId) byViewer.delete(viewerId);
+    if (bySender.get(owned.senderId) === owned) bySender.delete(owned.senderId);
+  };
+  const dispose = (owned: OwnedViewer): void => {
+    owned.controller.abort();
+    try {
+      owned.channel?.close();
+    } catch {
+      /* already closed */
+    }
+    remove(owned);
+  };
+  const close = (senderId: number, viewerId: string): void => {
+    const owned = byViewer.get(viewerId);
+    if (!owned) return;
+    if (owned.senderId !== senderId) throw denied();
+    dispose(owned);
+  };
+  const resolveConnection = async (request: z.infer<typeof Request>) => {
+    if ("serverId" in request) {
+      const local = await deps.localConnection?.(request.serverId);
+      if (local) {
+        if (!local.isCurrent()) throw denied();
+        return {
+          connection: {
+            credential: local.credential,
+            offer: local.offer,
+            nativePreview: request.target,
+          },
+          remoteCurrent: local.isCurrent.bind(local),
+          openChannel: local.openChannel,
+          remote: false,
+        };
+      }
+      const remote = await deps.remoteConnection?.(request.serverId);
+      if (!remote || !remote.isCurrent()) throw denied();
+      return {
+        connection: {
+          credential: remote.credential,
+          offer: remote.offer,
+          nativePreview: request.target,
+        } as Pick<Connection, "credential" | "offer"> & {
+          nativePreview: NonNullable<Connection["nativePreview"]>;
+        },
+        remoteCurrent: remote.isCurrent.bind(remote),
+        openChannel: deps.openChannel,
+        remote: true,
+      };
+    }
+    const local = deps.connections().find((item) => item.connectionId === request.connectionId);
+    return local?.nativePreview
+      ? {
+          connection: local,
+          remoteCurrent: undefined,
+          openChannel: deps.openChannel,
+          remote: false,
+        }
+      : undefined;
+  };
+  const ownerValid = (senderId: number, viewerId: string, owned: OwnedViewer): boolean =>
+    !owned.controller.signal.aborted &&
+    deps.isSenderAuthorized(senderId) &&
+    (owned.remoteCurrent?.() ?? true) &&
+    byViewer.get(viewerId) === owned &&
+    bySender.get(senderId) === owned;
+  const open = async (senderId: number, raw: unknown) => {
+    if (!deps.isSenderAuthorized(senderId)) throw denied();
+    const request = Request.safeParse(raw);
+    if (!request.success) throw denied();
+    const viewerId = request.data.viewerId;
+    if (byViewer.has(viewerId)) throw denied();
+    const previous = bySender.get(senderId);
+    if (previous) dispose(previous);
+    const controller = new AbortController();
+    const owned: OwnedViewer = { senderId, controller };
+    byViewer.set(viewerId, owned);
+    bySender.set(senderId, owned);
+    let resolved: Awaited<ReturnType<typeof resolveConnection>> | undefined;
+    try {
+      resolved = await resolveConnection(request.data);
+    } catch {
+      dispose(owned);
+      throw denied();
+    }
+    if (!resolved?.connection.nativePreview) {
+      dispose(owned);
+      throw denied();
+    }
+    const { connection, remoteCurrent } = resolved;
+    const native = connection.nativePreview;
+    const policySupport = ("previewIdleSettings" in connection && connection.previewIdleSettings === true) || ("includeIdleSettings" in request.data && request.data.includeIdleSettings === true);
+    if (!native) {
+      dispose(owned);
+      throw denied();
+    }
+    owned.remoteCurrent = remoteCurrent;
+    try {
+      if (!ownerValid(senderId, viewerId, owned)) throw denied();
+      const channelInput = {
+        offer: connection.offer,
+        credential: connection.credential,
+        target: native.target,
+        targetId: native.scope.targetId,
+        grant: native.scope.grant,
+        expectedProjectId: native.scope.projectId,
+        ...(resolved.remote ? { remote: true } : {}),
+        signal: controller.signal,
+        openChannel: async (
+          offer: Parameters<typeof openPreviewChannel>[0],
+          signal: Parameters<typeof openPreviewChannel>[1],
+        ) => (await resolved.openChannel!(offer, signal)).channel,
+      } as const;
+      let channel: NativeSimulatorChannel;
+      try {
+        channel = await deps.createChannel({ ...channelInput, frameFlow: "v4", ...(policySupport ? { includeIdleSettings: true } : {}) });
+      } catch {
+        if (!ownerValid(senderId, viewerId, owned)) throw denied();
+        if (policySupport) throw denied();
+        // A saved pairing may target an older host. Keep its original v2 path.
+        channel = await deps.createChannel({ ...channelInput, frameFlow: "v2" });
+      }
+      if (!ownerValid(senderId, viewerId, owned)) {
+        channel.close();
+        throw denied();
+      }
+      owned.channel = channel;
+      if (!ownerValid(senderId, viewerId, owned)) {
+        dispose(owned);
+        throw denied();
+      }
+      return {
+        binding: channel.binding,
+        viewport: channel.viewport,
+        ...(channel.idleDeadlineAt ? { idleDeadlineAt: channel.idleDeadlineAt } : {}),
+        ...(channel.idleSettings ? { idleSettings: channel.idleSettings } : {}),
+      };
+    } catch {
+      dispose(owned);
+      throw denied();
+    }
+  };
+  const capture = async (senderId: number, raw: unknown): Promise<Uint8Array> => {
+    const request = Capture.safeParse(raw);
+    const owned = request.success ? byViewer.get(request.data.viewerId) : undefined;
+    if (
+      !request.success ||
+      !owned ||
+      owned.senderId !== senderId ||
+      !ownerValid(senderId, request.data.viewerId, owned) ||
+      !owned.channel
+    )
+      throw denied();
+    try {
+      const result = await owned.channel.capture({
+        width: request.data.width,
+        height: request.data.height,
+      });
+      if (!ownerValid(senderId, request.data.viewerId, owned)) {
+        dispose(owned);
+        throw denied();
+      }
+      return result;
+    } catch {
+      dispose(owned);
+      throw denied();
+    }
+  };
+  const sendInput = async (
+    senderId: number,
+    raw: unknown,
+  ): Promise<{ idleDeadlineAt?: number }> => {
+    if (!raw || typeof raw !== "object") throw denied();
+    const parsed = z
+      .object({ viewerId: z.string().uuid(), input: NativePreviewInputSchema })
+      .strict()
+      .safeParse(raw);
+    const owned = parsed.success ? byViewer.get(parsed.data.viewerId) : undefined;
+    if (
+      !parsed.success ||
+      !owned ||
+      owned.senderId !== senderId ||
+      !ownerValid(senderId, parsed.data.viewerId, owned) ||
+      !owned.channel
+    )
+      throw denied();
+    try {
+      await owned.channel.input(parsed.data.input);
+      if (!ownerValid(senderId, parsed.data.viewerId, owned)) {
+        dispose(owned);
+        throw denied();
+      }
+      return owned.channel.idleDeadlineAt ? { idleDeadlineAt: owned.channel.idleDeadlineAt } : {};
+    } catch {
+      dispose(owned);
+      throw denied();
+    }
+  };
+  const keepRunning = async (
+    senderId: number,
+    raw: unknown,
+  ): Promise<{ idleDeadlineAt: number }> => {
+    const request = Viewer.safeParse(raw);
+    const owned = request.success ? byViewer.get(request.data.viewerId) : undefined;
+    if (
+      !request.success ||
+      !owned ||
+      owned.senderId !== senderId ||
+      !ownerValid(senderId, request.data.viewerId, owned) ||
+      !owned.channel?.keepRunning
+    )
+      throw denied();
+    const idleDeadlineAt = await owned.channel.keepRunning();
+    if (!ownerValid(senderId, request.data.viewerId, owned)) {
+      dispose(owned);
+      throw denied();
+    }
+    return { idleDeadlineAt };
+  };
+  const closeSender = (senderId: number) => {
+    const owned = bySender.get(senderId);
+    if (!owned) return;
+    const viewerId = viewerIdFor(owned);
+    if (viewerId) close(senderId, viewerId);
+  };
+  return {
+    open,
+    capture,
+    input: sendInput,
+    keepRunning,
+    idleStatus: async (senderId: number, raw: unknown) => {
+      const request = Viewer.safeParse(raw);
+      const owned = request.success ? byViewer.get(request.data.viewerId) : undefined;
+      if (!request.success || !owned || owned.senderId !== senderId || !ownerValid(senderId, request.data.viewerId, owned) || !owned.channel?.idleStatus) throw denied();
+      try {
+        const value = await owned.channel.idleStatus();
+        if (!ownerValid(senderId, request.data.viewerId, owned)) throw denied();
+        return value;
+      } catch (error) {
+        if (!(error instanceof Error && error.message === "NATIVE_CHANNEL_BUSY")) dispose(owned);
+        throw error;
+      }
+    },
+    close,
+    closeSender,
+    closeAll: () => [...bySender.keys()].forEach(closeSender),
+  };
+}
+
+export function registerNativeSimulatorIpc(
+  isTrustedOwner: (sender: WebContents) => boolean,
+  deps: SimulatorBridgeDependencies = { connections },
+) {
+  const senders = new Map<number, WebContents>();
+  const bridge = createSimulatorBridge({
+    ...deps,
+    isSenderAuthorized: (senderId) => {
+      const sender = senders.get(senderId);
+      if (!sender || sender.isDestroyed()) return false;
+      try {
+        return isTrustedOwner(sender);
+      } catch {
+        return false;
+      }
+    },
+  });
+  const attachedSenders = new Set<number>();
+  const handler = (name: string, fn: (senderId: number, input: unknown) => unknown) => {
+    ipcMain.handle(`lyre:client-preview:simulator-${name}`, (event, input) => {
+      if (
+        event.sender.getType() !== "window" ||
+        event.senderFrame !== event.sender.mainFrame ||
+        !isTrustedOwner(event.sender)
+      )
+        throw denied();
+      senders.set(event.sender.id, event.sender);
+      if (!attachedSenders.has(event.sender.id)) {
+        attachedSenders.add(event.sender.id);
+        const onNavigation = (
+          _navigationEvent: Electron.Event,
+          _url: string,
+          _isInPlace: boolean,
+          isMainFrame: boolean,
+        ) => {
+          if (isMainFrame) bridge.closeSender(event.sender.id);
+        };
+        event.sender.on("did-start-navigation", onNavigation);
+        event.sender.once("destroyed", () => {
+          attachedSenders.delete(event.sender.id);
+          senders.delete(event.sender.id);
+          event.sender.removeListener("did-start-navigation", onNavigation);
+          bridge.closeSender(event.sender.id);
+        });
+      }
+      return fn(event.sender.id, input);
+    });
+  };
+  handler("open", bridge.open);
+  handler("capture", bridge.capture);
+  handler("input", bridge.input);
+  handler("keep-running", bridge.keepRunning);
+  handler("idle-status", bridge.idleStatus);
+  handler("close", (senderId, raw) => {
+    const parsed = Viewer.safeParse(raw);
+    if (!parsed.success) throw denied();
+    return bridge.close(senderId, parsed.data.viewerId);
+  });
+  app.on("before-quit", () => {
+    bridge.closeAll();
+    senders.clear();
+  });
+  return { bridge };
+}

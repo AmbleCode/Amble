@@ -1,0 +1,57 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { WorkspaceShareSummary } from "@getpaseo/protocol/workspace-share";
+import { useHostFeature } from "@/runtime/host-features";
+import { useSessionStore } from "@/stores/session-store";
+import { shareErrorCode } from "./model";
+import { rememberShares } from "./remembered";
+
+const REFRESH_MS = 30_000;
+
+const listeners = new Map<string, Set<() => void>>();
+/** Tells every view of this computer's shares to read them again. */
+export function sharesChanged(serverId: string): void {
+  for (const listener of listeners.get(serverId) ?? []) listener();
+}
+
+/** The Owner's shares on one computer, refreshed while a view needs them. */
+export function useOwnerShares(serverId: string) {
+  const supported = useHostFeature(serverId, "workspaceShare");
+  const client = useSessionStore((state) => state.sessions[serverId]?.client ?? null);
+  const [shares, setShares] = useState<WorkspaceShareSummary[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+  const [error, setError] = useState<string | null>(null);
+  const generation = useRef(0);
+
+  const refresh = useCallback(async () => {
+    if (!client || !supported) return;
+    const mine = generation.current;
+    try {
+      const next = await client.listWorkspaceShares();
+      rememberShares(serverId, next);
+      if (generation.current !== mine) return;
+      setShares(next);
+      setError(null);
+    } catch (failure) {
+      if (generation.current === mine) setError(shareErrorCode(failure));
+    }
+    if (generation.current === mine) setNow(Date.now());
+  }, [client, serverId, supported]);
+
+  useEffect(() => {
+    generation.current += 1;
+    setShares([]);
+    setError(null);
+    void refresh();
+    const listener = () => void refresh();
+    const set = listeners.get(serverId) ?? new Set();
+    listeners.set(serverId, set.add(listener));
+    const timer = setInterval(listener, REFRESH_MS);
+    return () => {
+      generation.current += 1;
+      clearInterval(timer);
+      set.delete(listener);
+    };
+  }, [refresh, serverId]);
+
+  return { supported, client, shares, now, error, refresh };
+}

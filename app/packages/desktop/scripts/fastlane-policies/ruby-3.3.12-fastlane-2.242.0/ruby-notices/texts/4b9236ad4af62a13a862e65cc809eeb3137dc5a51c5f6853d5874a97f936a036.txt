@@ -1,0 +1,7 @@
+Upstream gem attribution for open3-0.2.1
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/open3-0.2.1.gem
+Archive SHA256: 8e2d7d2113526351201438c1aa35c8139f0141c9e8913baa007c898973bf3952
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

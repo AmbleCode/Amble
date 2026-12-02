@@ -1,0 +1,145 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
+import { View, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { useTranslation } from "react-i18next";
+import { SidebarHeaderRow } from "@/components/sidebar/sidebar-header-row";
+import {
+  useSidebarNavActions,
+  type SidebarNavAction,
+} from "@/components/sidebar/use-sidebar-nav-actions";
+import { useSharedAppsNavState } from "@/components/sidebar/use-shared-apps-nav";
+import { useActivityCounts } from "@/features/navigation/activity/hooks";
+import { PluginSidebarItem } from "@/plugins/sidebar-items";
+import type { SidebarNavItem } from "@/sidebar-nav/model";
+import { useSidebarNavItems } from "@/sidebar-nav/use-sidebar-nav-items";
+
+interface SidebarNavRowProps {
+  onBeforeNavigate?: () => void;
+}
+
+interface SidebarNavRowsProps extends SidebarNavRowProps {
+  /** Style for the group wrapper, which the sidebar owns. */
+  style?: StyleProp<ViewStyle>;
+  /** Sits to the right of the first row, which shrinks to make room. */
+  firstRowTrailing?: ReactNode;
+  /** Desktop composes the first visible row with other chrome, such as the sidebar toggle. */
+  renderFirstRow?: (row: ReactNode) => ReactNode;
+  /** Shows only the first row. The other items keep their order and visibility. */
+  collapsed?: boolean;
+}
+
+/** The top-level items the user keeps visible, in display order. */
+export function useVisibleSidebarNavItems() {
+  const { items } = useSidebarNavItems("header");
+  return useMemo(() => items.filter((item) => item.visible), [items]);
+}
+
+/**
+ * User-ordered navigation. Every item keeps its saved order and visibility. Shared apps keeps its
+ * saved position like any other row; it is absent, not disabled, when this device has saved no
+ * app-only connections. Renders nothing, not even the bordered group wrapper, when every item is
+ * hidden and there is no `firstRowTrailing`.
+ */
+export function SidebarNavRows({
+  style,
+  onBeforeNavigate,
+  firstRowTrailing,
+  renderFirstRow,
+  collapsed = false,
+}: SidebarNavRowsProps) {
+  const { items } = useSidebarNavItems("header");
+  const actions = useSidebarNavActions();
+  // The same real Activity attention count as the project badge, from the shared selector.
+  const counts = useActivityCounts();
+  const sharedApps = useSharedAppsNavState();
+  const groupRef = useRef<View | null>(null);
+  const visibleItems = useMemo(
+    () =>
+      items.filter(
+        (item) =>
+          item.visible &&
+          // Hidden rather than disabled when this device has saved none: an invitation nobody
+          // can use yet is not a destination, and the viewer's own empty state asks for one.
+          !(item.kind === "builtin" && item.id === "shared-apps" && !sharedApps.available),
+      ),
+    [items, sharedApps.available],
+  );
+
+  if (visibleItems.length === 0 && !firstRowTrailing) return null;
+
+  const renderRow = (item: SidebarNavItem<"header">) => {
+    if (item.kind === "plugin") {
+      return (
+        <PluginSidebarItem
+          key={item.key}
+          group={item.group}
+          section="header"
+          fallbackAnchorRef={groupRef}
+          onBeforeNavigate={onBeforeNavigate}
+        />
+      );
+    }
+    return (
+      <SidebarActionRow
+        key={item.key}
+        action={actions[item.id]}
+        badge={item.id === "activity" ? counts.total : 0}
+        trailingCount={item.id === "shared-apps" ? sharedApps.count : 0}
+        onBeforeNavigate={onBeforeNavigate}
+      />
+    );
+  };
+
+  const [firstRow, ...remainingRows] = visibleItems.map(renderRow);
+  const presentedFirstRow = renderFirstRow ? renderFirstRow(firstRow) : firstRow;
+  return (
+    <View ref={groupRef} collapsable={false} style={style}>
+      {firstRowTrailing ? (
+        <View style={styles.firstRow}>
+          <View style={styles.firstRowItem}>{presentedFirstRow}</View>
+          {firstRowTrailing}
+        </View>
+      ) : (
+        presentedFirstRow
+      )}
+      {collapsed ? null : remainingRows}
+    </View>
+  );
+}
+
+function SidebarActionRow({
+  action,
+  badge,
+  trailingCount = 0,
+  onBeforeNavigate,
+}: SidebarNavRowProps & {
+  action: SidebarNavAction;
+  badge: number;
+  trailingCount?: number;
+}) {
+  const { t } = useTranslation();
+  const handlePress = useCallback(() => {
+    onBeforeNavigate?.();
+    action.onPress();
+  }, [action, onBeforeNavigate]);
+  return (
+    <SidebarHeaderRow
+      icon={action.icon}
+      label={action.label}
+      tooltip={t(`sidebar.tooltips.${action.id}`)}
+      onPress={handlePress}
+      isActive={action.isActive}
+      testID={action.testID}
+      variant="compact"
+      shortcutKeys={action.shortcutKeys}
+      badge={badge}
+      trailingCount={trailingCount}
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  firstRow: { flexDirection: "row", alignItems: "center" },
+  firstRowItem: { flex: 1, minWidth: 0 },
+});

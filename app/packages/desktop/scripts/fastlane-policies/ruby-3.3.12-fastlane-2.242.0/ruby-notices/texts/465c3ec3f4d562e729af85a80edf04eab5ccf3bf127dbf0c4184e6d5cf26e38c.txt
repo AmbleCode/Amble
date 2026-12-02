@@ -1,0 +1,7 @@
+Upstream gem attribution for prism-0.19.0
+Authors: Shopify
+Declared licenses: ["MIT"]
+Source: https://rubygems.org/downloads/prism-0.19.0.gem
+Archive SHA256: 47f17ea8c0b35d051de183608f9bb7e29fa0ced37f3fcc5550542896734c3b62
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

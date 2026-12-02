@@ -1,0 +1,120 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { AppearanceText as Text } from "@/appearance/text";
+import { useMemo, type ReactNode } from "react";
+import { View, type LayoutChangeEvent, type StyleProp, type ViewStyle } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { ExternalLink, type ExternalLinkProps } from "@/components/ui/external-link";
+import { HeadingTrailing } from "./heading-trailing";
+import { SettingsInfoTip } from "./settings-info-tip";
+import { settingsStyles } from "@/styles/settings";
+
+interface SettingsSectionProps {
+  title: string;
+  /** An icon before the section title. */
+  leading?: ReactNode;
+  /**
+   * Render the section's own heading. Off when the page chrome already names
+   * the destination, so the same name is not shown twice. Info and trailing
+   * controls stay; `title` still names the info tooltip.
+   */
+  heading?: boolean;
+  /**
+   * What this section is for. Renders as an info tooltip on the header; a
+   * paragraph between the header and the card is wrong (docs/design.md §7).
+   */
+  info?: ReactNode;
+  /**
+   * A page outside the app, such as the docs, shown at the header's end as "Label ↗". Its glyph
+   * sits as far inside the card's edge as the title does on the other side.
+   */
+  link?: Pick<ExternalLinkProps, "href" | "label" | "accessibilityLabel" | "tooltip" | "testID">;
+  /** An action at the header's end, such as Refresh or Add. A link to a page is `link`. */
+  trailing?: ReactNode;
+  testID?: string;
+  style?: StyleProp<ViewStyle>;
+  onLayout?: (event: LayoutChangeEvent) => void;
+  /**
+   * Drops the section's bottom margin. Use when the section is the last child
+   * of a SettingsGroup, so the group's own bottom margin owns the trailing gap.
+   */
+  flush?: boolean;
+  children: ReactNode;
+}
+
+/**
+ * iOS-style grouped settings block: muted label + children stacked with a
+ * consistent gap. The single primitive used for every section across settings;
+ * don't reach for ad-hoc `<Text>` headers or bare card margins.
+ */
+export function SettingsSection({
+  title,
+  heading = true,
+  leading,
+  info,
+  link,
+  trailing,
+  testID,
+  style,
+  onLayout,
+  flush,
+  children,
+}: SettingsSectionProps) {
+  const sectionStyle = useMemo(
+    () => [settingsStyles.section, flush ? styles.flush : null, style],
+    [flush, style],
+  );
+  const showHeader =
+    heading || Boolean(info) || Boolean(link) || Boolean(trailing) || Boolean(leading);
+  return (
+    <View style={sectionStyle} testID={testID} onLayout={onLayout}>
+      {showHeader ? (
+        <View style={styles.header}>
+          <View style={styles.titleRow}>
+            {leading}
+            {heading ? <Text style={settingsStyles.sectionHeaderTitle}>{title}</Text> : null}
+            {info ? (
+              <SettingsInfoTip
+                title={title}
+                info={info}
+                testID={testID ? `${testID}-info` : undefined}
+              />
+            ) : null}
+          </View>
+          {link ? (
+            <View style={styles.link}>
+              <ExternalLink {...link} />
+            </View>
+          ) : null}
+          <HeadingTrailing>{trailing}</HeadingTrailing>
+        </View>
+      ) : null}
+      <View style={styles.content}>{children}</View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[2],
+    marginBottom: theme.spacing[3],
+    marginLeft: theme.spacing[1],
+  },
+  // Mirrors the header's marginLeft, so the link's glyph and the title's sit on matching rails.
+  link: {
+    marginRight: theme.spacing[1],
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+  },
+  content: {
+    gap: theme.spacing[3],
+  },
+  flush: {
+    marginBottom: 0,
+  },
+}));

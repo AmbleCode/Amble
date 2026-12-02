@@ -1,0 +1,1 @@
+export { SharedConfigurationAction } from "./action";

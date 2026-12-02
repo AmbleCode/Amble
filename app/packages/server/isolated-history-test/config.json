@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "daemon": {
+    "listen": "127.0.0.1:6777",
+    "cors": {
+      "allowedOrigins": [
+        "https://app.lyrestudio.net"
+      ]
+    },
+    "relay": {
+      "enabled": false
+    }
+  },
+  "app": {
+    "baseUrl": "https://app.lyrestudio.net"
+  },
+  "agents": {
+    "providers": {
+      "claude": {
+        "enabled": false
+      },
+      "codex": {
+        "enabled": false
+      },
+      "omniroute": {
+        "enabled": false
+      },
+      "copilot": {
+        "enabled": false
+      },
+      "opencode": {
+        "enabled": false
+      },
+      "pi": {
+        "enabled": false
+      },
+      "omp": {
+        "enabled": false
+      }
+    },
+    "initialProviderChecksPending": true
+  }
+}

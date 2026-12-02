@@ -1,0 +1,335 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { expect, test } from "vitest";
+import { z } from "zod";
+import { isAuthorityKey, withFailClosedExtensions } from "./daemon-config-extensions.js";
+import {
+  PersistedConfigSchema,
+  loadPersistedConfig,
+  readPersistedConfig,
+  savePersistedConfig,
+} from "./persisted-config.js";
+
+test("upgrades the memory-pressure setting without discarding it on read or save", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-config-compat-"));
+  try {
+    const config = { version: 1, daemon: { unloadChatsUnderMemoryPressure: true } };
+    const file = path.join(home, "config.json");
+    writeFileSync(file, JSON.stringify(config));
+    const before = readFileSync(file, "utf8");
+    expect(loadPersistedConfig(home).daemon?.unloadChatsUnderMemoryPressure).toBe(true);
+    expect(readFileSync(file, "utf8")).toBe(before);
+    savePersistedConfig(home, loadPersistedConfig(home));
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(config);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("a compatibility-capable downgrade preserves unknown settings for the next upgrade", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-config-downgrade-"));
+  try {
+    const futureSettings = { optionalFuturePerformanceSetting: { enabled: true, grace: 10 } };
+    const config = { version: 1, daemon: { displayName: "Studio", ...futureSettings } };
+    // A future version knows this field; the current version must preserve it
+    // without interpreting it, including when another preference is saved.
+    const futureSchema = z.object({
+      daemon: z.object({
+        optionalFuturePerformanceSetting: z.object({ enabled: z.boolean(), grace: z.number() }),
+      }),
+    });
+    const file = path.join(home, "config.json");
+    writeFileSync(file, JSON.stringify(config));
+    const downgraded = loadPersistedConfig(home);
+    expect(downgraded.daemon?.optionalFuturePerformanceSetting).toEqual(
+      futureSettings.optionalFuturePerformanceSetting,
+    );
+    savePersistedConfig(home, {
+      ...downgraded,
+      daemon: { ...downgraded.daemon, displayName: "Renamed" },
+    });
+    expect(futureSchema.parse(JSON.parse(readFileSync(file, "utf8"))).daemon).toEqual(
+      futureSettings,
+    );
+    expect(loadPersistedConfig(home).daemon?.displayName).toBe("Renamed");
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test.each([
+  { unloadChatsUnderMemoryPressure: "true" },
+  { auth: { password: 123 } },
+  { auth: { bypass: true } },
+  { ownerLan: { enabled: "true" } },
+  { webAccess: { enabled: "true" } },
+  { trustedProxies: 123 },
+  { relay: { enabled: "true" } },
+])("compatibility still rejects invalid known settings and authority: %j", (daemon) => {
+  expect(PersistedConfigSchema.safeParse({ daemon }).success).toBe(false);
+});
+
+// Every known daemon key is classified here so a new key has to be placed on one side. Authority
+// keys must be matched by the fail-closed rule, which is what lets an older host refuse a newer
+// host's restriction instead of ignoring it.
+const AUTHORITY_DAEMON_KEYS = [
+  "listen",
+  "hostnames",
+  "allowedHosts",
+  "trustedProxies",
+  "ownerLan",
+  "previewLan",
+  "cors",
+  "relay",
+  "webAccess",
+  "serviceProxy",
+  "remoteDesktop",
+  // ADR-0109: the local-owner switch and app allowlist are input authority.
+  "computerUse",
+  "auth",
+];
+const NON_AUTHORITY_DAEMON_KEYS = [
+  "displayName",
+  "mcp",
+  "usage",
+  "browserTools",
+  "git",
+  "autoArchiveAfterMerge",
+  "enableTerminalAgentHooks",
+  "autoUpdateProviderClis",
+  "autoContextHandoff",
+  "autoArchiveFinishedSubagents",
+  "loadOnlyVisibleChats",
+  "botsBotsOnOwnComputer",
+  "chordsBotsOnOwnComputer",
+  "chordsRunReflection",
+  // ADR-0319: Bot checkpoints and curator are host-owned, owner-RPC-only settings; they grant
+  // and restrict nothing about access.
+  "botCheckpoints",
+  "botCurator",
+  "autoUnloadHiddenChats",
+  "hiddenChatUnloadGraceMinutes",
+  "unloadChatsUnderMemoryPressure",
+  "idleChatUnloadAfterMinutes",
+  "autoRestart",
+  "appendSystemPrompt",
+  "terminalProfiles",
+  "agentProfiles",
+  "previewIdle",
+];
+
+function knownDaemonKeys(): string[] {
+  const daemon = PersistedConfigSchema.shape.daemon.unwrap() as unknown as z.ZodPipe<z.ZodObject>;
+  return Object.keys(daemon.in.shape);
+}
+
+test("every known daemon setting is classified and the authority rule covers the authority ones", () => {
+  expect([...AUTHORITY_DAEMON_KEYS, ...NON_AUTHORITY_DAEMON_KEYS].sort()).toEqual(
+    knownDaemonKeys().sort(),
+  );
+  for (const key of AUTHORITY_DAEMON_KEYS) expect(isAuthorityKey(key), key).toBe(true);
+  for (const key of NON_AUTHORITY_DAEMON_KEYS) expect(isAuthorityKey(key), key).toBe(false);
+});
+
+test.each([false, true])(
+  "a reader without computer-use support refuses the local-owner authority (enabled=%s)",
+  (enabled) => {
+    // Model a downgrade: it knows the older daemon shape, but uses the shared
+    // fail-closed extension policy rather than interpreting the new allowlist.
+    const olderReader = withFailClosedExtensions(z.object({ displayName: z.string().optional() }));
+    const result = olderReader.safeParse({
+      displayName: "Studio",
+      computerUse: { enabled, appAllowlist: ["Calculator"] },
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues).toEqual([
+      expect.objectContaining({
+        path: ["computerUse"],
+        message: expect.stringContaining("update Amble"),
+      }),
+    ]);
+  },
+);
+
+test.each([
+  { allowedClients: ["a"] },
+  { deviceGrants: {} },
+  { projectGrants: { p: "developer" } },
+  { permissions: { terminal: false } },
+  { allowedOrigins: [] },
+  { blockedPeers: [] },
+  { denyList: ["x"] },
+  { restrictedProjects: [] },
+  { relayRestrictions: { regions: [] } },
+  { listenRestrictions: { loopbackOnly: true } },
+  { webAccessPolicy: { enabled: false } },
+  { remoteDesktopLimits: { maxStreams: 0 } },
+  { pairingRequiresApproval: true },
+  { trustedDevices: [] },
+  { lanOnly: true },
+  { ownerLAN: { enabled: false } },
+  { guestLan: false },
+  { requireAuthentication: true },
+  { sessionTokenTtl: 60 },
+  { allowedclients: [] },
+  { tlsMinimumVersion: "1.3" },
+  { readOnly: true },
+  { viewOnly: true },
+  { lockdown: true },
+  { extAccessPolicy: true },
+  { consent: "required" },
+  { requireConfirmation: true },
+  { blacklist: [] },
+  { whitelist: [] },
+  { ipWhitelist: [] },
+  { localOnly: true },
+  { loopbackOnly: true },
+  { maxSessions: 1 },
+  { maxClients: 1 },
+  { maxConnections: 1 },
+  { throttle: { rps: 1 } },
+  { autoLock: true },
+  { sessionTimeout: 60 },
+  { idleTimeout: 60 },
+  { requirePin: true },
+  { loginRequired: true },
+  { mfaRequired: true },
+  { jwt: {} },
+  { sso: {} },
+  { perms: {} },
+  { rbac: {} },
+  { filesystemRoots: [] },
+  { noTerminal: true },
+  { noShell: true },
+  { encryption: "required" },
+  { killSwitch: true },
+  { jail: true },
+  { container: true },
+  { audit: true },
+  { signedOnly: true },
+])("an unrecognized authority-restricting setting fails closed: %j", (daemon) => {
+  const result = PersistedConfigSchema.safeParse({ version: 1, daemon });
+  expect(result.success).toBe(false);
+  expect(JSON.stringify(result.error?.issues)).toContain("update Amble");
+});
+
+test("nested content of a benign-named setting is not inspected", () => {
+  const nested = { futureOptions: { allowedOrigins: ["https://x"], deny: true } };
+  expect(PersistedConfigSchema.parse({ daemon: nested }).daemon).toMatchObject(nested);
+});
+
+test("an unrecognized authority setting prevents the host from loading and leaves the file intact", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-config-authority-"));
+  try {
+    const file = path.join(home, "config.json");
+    const raw = JSON.stringify({ version: 1, daemon: { deviceGrants: { phone: "viewer" } } });
+    writeFileSync(file, raw);
+    expect(() => loadPersistedConfig(home)).toThrow(/Invalid config.*deviceGrants/s);
+    expect(() => readPersistedConfig(home)).toThrow(/Invalid config.*deviceGrants/s);
+    expect(readFileSync(file, "utf8")).toBe(raw);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("an unrecognized setting that is not shaped like a setting or is oversized is rejected", () => {
+  for (const key of ["", "a.b", "1abc", "has space", "x".repeat(65)]) {
+    const daemon = JSON.parse(`{${JSON.stringify(key)}: true}`);
+    expect(PersistedConfigSchema.safeParse({ daemon }).success, key).toBe(false);
+  }
+  // The parser never materializes this key, so it cannot reach the runtime config or the prototype.
+  const polluted = PersistedConfigSchema.parse({ daemon: JSON.parse('{"__proto__":{"x":1}}') });
+  expect(Object.hasOwn(polluted.daemon ?? {}, "__proto__")).toBe(false);
+  expect(({} as Record<string, unknown>).x).toBeUndefined();
+  expect(
+    PersistedConfigSchema.safeParse({ daemon: { futureBlob: "x".repeat(70 * 1024) } }).success,
+  ).toBe(false);
+  const tooMany = Object.fromEntries(Array.from({ length: 65 }, (_, i) => [`future${i}`, i]));
+  expect(PersistedConfigSchema.safeParse({ daemon: tooMany }).success).toBe(false);
+});
+
+test.each([
+  { optionalFuturePerformanceSetting: { enabled: true, grace: 10 } },
+  { unloadChatsGraceSeconds: 30 },
+  { futureDisplayDensity: "compact" },
+  { experimentalIdleSummary: null },
+  { extIdleSummary: { enabled: true } },
+  { skillsHint: "x" },
+  { assignedAgent: "x" },
+  { plannerDepth: 2 },
+  { languageHint: "en" },
+  { associateHint: "x" },
+  { settleDelayMs: 100 },
+])("an unrecognized benign setting is preserved on read and save: %j", (future) => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-config-benign-"));
+  try {
+    const config = { version: 1, daemon: { displayName: "Studio", ...future } };
+    const file = path.join(home, "config.json");
+    writeFileSync(file, JSON.stringify(config));
+    const loaded = loadPersistedConfig(home);
+    expect(loaded.daemon).toMatchObject(future);
+    savePersistedConfig(home, loaded);
+    expect(JSON.parse(readFileSync(file, "utf8"))).toEqual(config);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("a v0.1.8-era configuration still loads unchanged", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-config-v018-"));
+  try {
+    writeFileSync(
+      path.join(home, "config.json"),
+      JSON.stringify({
+        version: 1,
+        daemon: {
+          listen: "127.0.0.1:6767",
+          allowedHosts: ["studio.local"],
+          cors: { allowedOrigins: ["https://app.lyrestudio.net"] },
+          relay: { enabled: false },
+          serviceProxy: { enabled: false },
+          autoArchiveAfterMerge: true,
+        },
+        app: { baseUrl: "https://app.lyrestudio.net" },
+        providers: { openai: { apiKey: "k", voice: { model: "removed" } } },
+      }),
+    );
+    const loaded = loadPersistedConfig(home);
+    expect(loaded.daemon).toEqual({
+      listen: "127.0.0.1:6767",
+      cors: { allowedOrigins: ["https://app.lyrestudio.net"] },
+      relay: { enabled: false },
+      serviceProxy: { enabled: false },
+      autoArchiveAfterMerge: true,
+      hostnames: ["studio.local"],
+    });
+    // Superseded by the upstream speech provider fold (COMPAT(speechProviderConfig) in persisted-config.ts):
+    // shared `providers.openai` credentials move to the feature that selects OpenAI, and the legacy
+    // block is dropped on read with a warning. The v0.1.8 daemon block above is the preserved contract.
+    expect(loaded.providers?.openai).toBeUndefined();
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});
+
+test("a home written by the 0.1.x line still loads and keeps its agents settings on save", () => {
+  const home = mkdtempSync(path.join(tmpdir(), "amble-config-agents-compat-"));
+  try {
+    const config = {
+      version: 1,
+      agents: {
+        removedProviders: ["local-754218d20839c0f101f6e872"],
+        orchestration: { enabled: true },
+      },
+    };
+    const file = path.join(home, "config.json");
+    writeFileSync(file, JSON.stringify(config));
+    const loaded = loadPersistedConfig(home);
+    expect(loaded.agents?.removedProviders).toEqual(["local-754218d20839c0f101f6e872"]);
+    savePersistedConfig(home, loaded);
+    expect(JSON.parse(readFileSync(file, "utf8")).agents).toEqual(config.agents);
+  } finally {
+    rmSync(home, { recursive: true, force: true });
+  }
+});

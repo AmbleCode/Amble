@@ -1,0 +1,7 @@
+Upstream gem attribution for error_highlight-0.6.0
+Authors: Yusuke Endoh
+Declared licenses: ["MIT"]
+Source: https://rubygems.org/downloads/error_highlight-0.6.0.gem
+Archive SHA256: 458d7388cc237759e100977530997a71248108475f7600af752e8767de9c72b3
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

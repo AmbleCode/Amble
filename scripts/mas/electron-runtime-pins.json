@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "versions": {
+    "44.2.0": {
+      "arm64": {
+        "sha256": "91eb10e13656e1a2e312470e9c2ad895085f66e9feb4c462ab49f6db694c6b94",
+        "checksumsSha256": "e1d6cd036f52eaa19e2454ae66e3e9630efdee4240647de8f8647824718370ca"
+      },
+      "x64": null
+    }
+  }
+}

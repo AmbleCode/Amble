@@ -1,0 +1,3 @@
+Deliverables guide
+Open budget.csv for the plan and swatch.png for a small static color sample.
+These files are safe, local demonstration content.

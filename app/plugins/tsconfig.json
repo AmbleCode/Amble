@@ -1,0 +1,22 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "target": "ES2022",
+    "lib": ["ES2023", "DOM"],
+    "types": ["node", "vitest/globals"],
+    "incremental": false,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "paths": {
+      "@amble/plugin": ["../packages/plugin/dist/index.d.ts"],
+      "@amble/plugin/client": ["../packages/plugin/dist/client/index.d.ts"],
+      "@amble/plugin/server": ["../packages/plugin/dist/server/index.d.ts"],
+      "@amble/plugin/client/ui": ["../packages/plugin/dist/client/ui.d.ts"],
+      "@amble/plugin/*": ["../packages/plugin/dist/*.d.ts"]
+    }
+  },
+  "include": ["**/*.ts", "**/*.tsx"],
+  "exclude": ["node_modules", "**/*.test.ts"]
+}

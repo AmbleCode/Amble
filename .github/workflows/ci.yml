@@ -1,0 +1,100 @@
+name: CI
+
+# Uses no secrets, so it runs the same way for pull requests from forks. Do not add a
+# pull_request_target trigger.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NPM_VERSION: '11.18.0'
+
+jobs:
+  notices:
+    name: Licence and change notices
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Check change notices
+        run: node scripts/check-change-notices.mjs
+      - name: Check licences
+        run: node scripts/check-licences.mjs
+
+  verify:
+    name: Build, typecheck, lint, format and focused tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply patches and prepare esbuild
+        run: |
+          set -euo pipefail
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Build
+        # The default 2 GiB compiler heap is too small for the declaration builds.
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
+        run: |
+          set -euo pipefail
+          npm run build:server
+          npm run build:app-deps
+      - name: Format check
+        run: npm run format:check
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
+        run: npm run typecheck
+      - name: Protocol tests
+        run: npm run test --workspace=@getpaseo/protocol -- --maxWorkers=1
+      - name: Highlighter tests
+        run: npm run test --workspace=@getpaseo/highlight -- --maxWorkers=1
+      - name: Encrypted channel tests
+        working-directory: app/packages/relay
+        run: >-
+          npx --no-install vitest run
+          src/crypto.test.ts
+          src/encrypted-channel.test.ts
+          src/protected-records.test.ts
+          src/secure-channel.test.ts
+          --maxWorkers=1
+      - name: Plugin licence rule tests
+        working-directory: app/packages/server
+        run: >-
+          npx --no-install vitest run
+          src/server/plugins/managed-source/license.test.ts
+          src/features/plugin-inventory/curated-plugins/index.test.ts
+          --maxWorkers=1

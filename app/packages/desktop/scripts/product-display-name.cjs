@@ -1,0 +1,29 @@
+// Lyre-owned packaging: every platform shows the product as "Amble" (renamed from "Lyre"
+// on 2026-11-06). productName is display only (installer title, shortcuts, Add/Remove Programs, exe properties,
+// macOS bundle/helper names, Linux /opt folder and .desktop Name, DMG volume); install
+// identity comes from appId and executableName. Fail the build if a configuration or
+// command-line override brings a legacy name back.
+const PRODUCT_DISPLAY_NAME = "Amble";
+
+// The install identity per platform (ADR-0092, Windows renamed 2026-11-06). Windows moved
+// to the Amble executable (Amble.exe, from Lyre.exe and before that Lyre Foundation.exe);
+// Linux keeps "lyre" and macOS keeps the "Lyre Foundation" bundle until an Amble build is
+// verified on those systems.
+const EXECUTABLE_IDENTITY = { win32: "Amble", linux: "lyre", darwin: "Lyre Foundation" };
+
+function assertProductDisplayName(appInfo, platform = process.platform) {
+  if (appInfo?.productName !== PRODUCT_DISPLAY_NAME) {
+    throw new Error(
+      `Packaged productName must be "${PRODUCT_DISPLAY_NAME}", not "${String(
+        appInfo?.productName,
+      )}".`,
+    );
+  }
+  const expected = EXECUTABLE_IDENTITY[platform];
+  if (expected === undefined || appInfo.productFilename !== expected) {
+    // The install folder, bundle file name and uninstaller derive from executableName.
+    throw new Error("Packaged executable identity changed; upgrades would not find the install.");
+  }
+}
+
+module.exports = { EXECUTABLE_IDENTITY, PRODUCT_DISPLAY_NAME, assertProductDisplayName };

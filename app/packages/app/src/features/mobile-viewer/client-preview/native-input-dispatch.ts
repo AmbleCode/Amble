@@ -1,0 +1,243 @@
+import type { NativePreviewInput } from "@getpaseo/protocol/native-preview";
+
+/**
+ * Browser-to-target mapping for native preview input.
+ *
+ * The host contract has exactly four operations: a single-pointer touch, a
+ * swipe, bounded text and orientation. There is no key operation, so this
+ * module never invents one. Printable characters become bounded text; every
+ * other key is either ignored (a chord component) or refused with the key name
+ * so the viewer can explain the limit instead of silently dropping it.
+ *
+ * Pure functions only, so the mapping is testable without a DOM.
+ */
+
+/** The target's own pixel grid. Every emitted point is inside it. */
+export interface NativeFrameSize {
+  width: number;
+  height: number;
+}
+
+/** The viewport element's CSS box, which letterboxes the frame inside it. */
+export interface NativeViewportBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+export interface NativeInputPoint {
+  x: number;
+  y: number;
+}
+
+/** Matches the target-scoped slop the host applies before calling a touch a tap. */
+export const NATIVE_TAP_SLOP_PX = 8;
+export const NATIVE_MAX_GESTURE_MS = 30_000;
+export const NATIVE_MAX_TEXT = 4096;
+/** A wheel notch smaller than this is a stray trackpad pixel, not a scroll. */
+const NATIVE_MIN_WHEEL_DELTA = 24;
+/** How much of the frame one wheel notch travels. */
+const NATIVE_WHEEL_FRACTION = 0.25;
+const NATIVE_WHEEL_DURATION_MS = 120;
+
+const VALID_FRAME = /^[1-9][0-9]{0,3}$/u;
+const MAX_FRAME_EDGE = 7680;
+
+/**
+ * Modifier keys are chord components rather than a key press the target should
+ * see. Treating them as unsupported input would report a problem for the
+ * ordinary act of holding Shift.
+ */
+const IGNORED_KEYS = new Set([
+  "Shift",
+  "Control",
+  "Alt",
+  "AltGraph",
+  "Meta",
+  "OS",
+  "CapsLock",
+  "NumLock",
+  "ScrollLock",
+  "Fn",
+  "FnLock",
+  "Hyper",
+  "Super",
+  "Symbol",
+  "SymbolLock",
+  "Dead",
+  "Unidentified",
+]);
+
+export interface NativeKeyEventLike {
+  key: string;
+  altKey: boolean;
+  ctrlKey: boolean;
+  metaKey: boolean;
+  shiftKey: boolean;
+  isComposing: boolean;
+  repeat?: boolean;
+}
+
+export type NativeKeyIntent =
+  | { outcome: "text"; text: string }
+  | { outcome: "unsupported"; key: string }
+  | { outcome: "ignored" };
+
+export type NativeTextRefusal = "empty" | "too-long";
+
+function validFrame(frame: NativeFrameSize): boolean {
+  return (
+    VALID_FRAME.test(String(frame.width)) &&
+    VALID_FRAME.test(String(frame.height)) &&
+    frame.width <= MAX_FRAME_EDGE &&
+    frame.height <= MAX_FRAME_EDGE
+  );
+}
+
+/**
+ * Map a viewport client point onto the target's pixels.
+ *
+ * The frame is letterboxed inside the viewport, so points in the margin belong
+ * to the panel, not the device. This mirrors the responder path exactly so a
+ * mouse and a finger agree on which pixel they touched.
+ */
+export function nativeFramePoint(
+  box: NativeViewportBox,
+  frame: NativeFrameSize,
+  clientX: number,
+  clientY: number,
+): NativeInputPoint | null {
+  if (!validFrame(frame)) return null;
+  if (!Number.isFinite(box.width) || !Number.isFinite(box.height)) return null;
+  if (box.width <= 0 || box.height <= 0) return null;
+  if (!Number.isFinite(clientX) || !Number.isFinite(clientY)) return null;
+  const scale = Math.min(box.width / frame.width, box.height / frame.height);
+  const displayWidth = frame.width * scale;
+  const displayHeight = frame.height * scale;
+  const offsetX = (box.left ?? 0) + (box.width - displayWidth) / 2;
+  const offsetY = (box.top ?? 0) + (box.height - displayHeight) / 2;
+  const localX = clientX - offsetX;
+  const localY = clientY - offsetY;
+  if (localX < 0 || localY < 0 || localX >= displayWidth || localY >= displayHeight) return null;
+  return {
+    x: Math.max(0, Math.min(frame.width - 1, Math.floor(localX / scale))),
+    y: Math.max(0, Math.min(frame.height - 1, Math.floor(localY / scale))),
+  };
+}
+
+/** The exact contract shapes this module can produce, narrowed for callers. */
+export type NativeSwipeInput = Extract<NativePreviewInput, { kind: "swipe" }>;
+
+export function nativeTapInputs(
+  down: NativeInputPoint,
+  up: NativeInputPoint = down,
+): NativePreviewInput[] {
+  return [
+    { kind: "touch", action: "down", pointerId: 0, x: down.x, y: down.y },
+    { kind: "touch", action: "up", pointerId: 0, x: up.x, y: up.y },
+  ];
+}
+
+export function nativeSwipeInput(
+  from: NativeInputPoint,
+  to: NativeInputPoint,
+  durationMs: number,
+): NativeSwipeInput {
+  return {
+    kind: "swipe",
+    x1: from.x,
+    y1: from.y,
+    x2: to.x,
+    y2: to.y,
+    durationMs: Math.min(
+      NATIVE_MAX_GESTURE_MS,
+      Math.max(1, Math.round(Number.isFinite(durationMs) ? durationMs : 1)),
+    ),
+  };
+}
+
+export function nativeDragDistance(from: NativeInputPoint, to: NativeInputPoint): number {
+  return Math.hypot(to.x - from.x, to.y - from.y);
+}
+
+/**
+ * A completed drag is a tap only while it stayed inside the target's own slop.
+ * The host re-checks the same threshold, so agreeing here keeps the viewer from
+ * labelling a real drag as a tap. The press and release keep their own
+ * coordinates because the host takes the tap's position from the release.
+ */
+export function nativeGestureInputs(
+  start: NativeInputPoint,
+  end: NativeInputPoint,
+  durationMs: number,
+): NativePreviewInput[] {
+  if (nativeDragDistance(start, end) < NATIVE_TAP_SLOP_PX) return nativeTapInputs(start, end);
+  return [nativeSwipeInput(start, end, durationMs)];
+}
+
+/**
+ * Turn one wheel notch into a scroll gesture on the device.
+ *
+ * Only the dominant axis becomes a gesture, matching how a real scroll works,
+ * and a pinch-zoom gesture (ctrl held) is left to the host window.
+ */
+export function nativeWheelInput(
+  box: NativeViewportBox,
+  frame: NativeFrameSize,
+  deltaX: number,
+  deltaY: number,
+  ctrlKey: boolean,
+): { input: NativePreviewInput; point: NativeInputPoint } | null {
+  if (ctrlKey) return null;
+  if (!Number.isFinite(deltaX) || !Number.isFinite(deltaY)) return null;
+  const vertical = Math.abs(deltaY) >= Math.abs(deltaX);
+  const delta = vertical ? deltaY : deltaX;
+  if (Math.abs(delta) < NATIVE_MIN_WHEEL_DELTA) return null;
+  if (!validFrame(frame) || box.width <= 0 || box.height <= 0) return null;
+  const centerX = box.left + box.width / 2;
+  const centerY = box.top + box.height / 2;
+  const travelled = Math.max(
+    1,
+    Math.round(frame[vertical ? "height" : "width"] * NATIVE_WHEEL_FRACTION),
+  );
+  const near: NativeInputPoint = vertical
+    ? { x: centerX, y: centerY - travelled / 2 }
+    : { x: centerX - travelled / 2, y: centerY };
+  const far: NativeInputPoint = vertical
+    ? { x: centerX, y: centerY + travelled / 2 }
+    : { x: centerX + travelled / 2, y: centerY };
+  // Scrolling down moves content up, which is a finger dragged downward.
+  const [origin, destination] = delta > 0 ? [near, far] : [far, near];
+  const start = nativeFramePoint(box, frame, origin.x, origin.y);
+  const end = nativeFramePoint(box, frame, destination.x, destination.y);
+  if (!start || !end) return null;
+  if (nativeDragDistance(start, end) < NATIVE_TAP_SLOP_PX) return null;
+  return { input: nativeSwipeInput(start, end, NATIVE_WHEEL_DURATION_MS), point: start };
+}
+
+/**
+ * Decide what a hardware key means for the running app.
+ *
+ * Only printable characters and bounded paste text can reach a native app
+ * through this contract. Modifiers, chords and browser shortcuts are ignored so
+ * the viewer never steals Amble's own commands, and named keys are refused by
+ * name because the host cannot deliver them.
+ */
+export function nativeKeyIntent(event: NativeKeyEventLike): NativeKeyIntent {
+  if (typeof event.key !== "string" || event.key.length === 0) return { outcome: "ignored" };
+  // An IME owns composition; the committed text arrives as its own event.
+  if (event.isComposing) return { outcome: "ignored" };
+  if (event.ctrlKey || event.metaKey) return { outcome: "ignored" };
+  if (event.altKey) return { outcome: "ignored" };
+  if (IGNORED_KEYS.has(event.key)) return { outcome: "ignored" };
+  if (event.key.length === 1) return { outcome: "text", text: event.key };
+  return { outcome: "unsupported", key: event.key };
+}
+
+/** Reject text the host would refuse, so the viewer can explain before dispatch. */
+export function nativeTextRefusal(text: string): NativeTextRefusal | null {
+  if (typeof text !== "string" || text.length === 0) return "empty";
+  if (text.length > NATIVE_MAX_TEXT) return "too-long";
+  return null;
+}

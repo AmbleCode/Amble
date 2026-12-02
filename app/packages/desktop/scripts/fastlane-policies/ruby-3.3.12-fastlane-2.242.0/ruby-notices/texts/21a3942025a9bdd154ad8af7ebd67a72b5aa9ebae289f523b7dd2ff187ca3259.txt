@@ -1,0 +1,7 @@
+Upstream gem attribution for observer-0.1.2
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/observer-0.1.2.gem
+Archive SHA256: d8a3107131ba661138d748e7be3dbafc0d82e732fffba9fccb3d7829880950ac
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

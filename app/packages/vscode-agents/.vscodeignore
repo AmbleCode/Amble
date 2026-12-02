@@ -1,0 +1,11 @@
+﻿**
+!package.json
+!README.md
+!CHANGELOG.md
+!LICENSE.txt
+!THIRD-PARTY-NOTICES.txt
+!dist/extension.cjs
+!media/view.js
+!media/view.css
+!media/amble.svg
+!assets/icon.png

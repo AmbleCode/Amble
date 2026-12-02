@@ -1,0 +1,3 @@
+/** Private runtime instructions; never prepend recovery context to a user message. */
+export const ACCOUNT_CONTINUATION_INSTRUCTIONS =
+  "Amble switched the account after a provider limit or authentication failure interrupted this request. Continue the unfinished work using the retained conversation and tool results. Check prior results before repeating any action; do not repeat completed side effects. Request any unresolved approvals again through the normal permission flow. If the work is already complete, report that result. The original request and attachments are the current user message. This applies only to that retried request; treat any later request as new work.";

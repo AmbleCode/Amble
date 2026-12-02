@@ -1,0 +1,334 @@
+{
+  "name": "amble-studio",
+  "displayName": "Amble",
+  "version": "0.2.3",
+  "description": "Amble in VS Code: your projects, conversations, Bots, app previews and remote desktop from your own Amble host.",
+  "categories": [
+    "AI",
+    "Chat",
+    "Other"
+  ],
+  "keywords": [
+    "amble",
+    "ai agents",
+    "coding agents",
+    "app preview",
+    "remote desktop"
+  ],
+  "homepage": "https://www.amblecode.com",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmbleCode/Amble.git",
+    "directory": "app/packages/vscode"
+  },
+  "publisher": "lyrestudio",
+  "main": "./dist/extension.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "test:browser": "node scripts/test-browser.mjs",
+    "test:extension": "node scripts/test-extension.mjs",
+    "check": "npm run typecheck && npm run test:unit && npm run test:browser && node --test scripts/audit-vsix.test.mjs scripts/studio-assets.test.mjs scripts/runtime-license.test.mjs scripts/build-runtime.test.mjs ../../scripts/vscode-studio-metro.test.cjs",
+    "package": "node scripts/package.mjs",
+    "vscode:prepublish": "npm run build",
+    "build:studio": "node scripts/build-studio.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.10",
+    "@types/vscode": "1.105.0",
+    "@types/ws": "8.18.1",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.0.0",
+    "esbuild": "0.27.3",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "ws": "8.22.0",
+    "yauzl": "3.4.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "lyre.connect",
+        "title": "Amble: Connect to a Host"
+      },
+      {
+        "command": "lyre.disconnect",
+        "title": "Amble: Disconnect"
+      },
+      {
+        "command": "lyre.refresh",
+        "title": "Amble: Refresh Conversations"
+      },
+      {
+        "command": "lyre.open",
+        "title": "Amble: Open Conversations"
+      },
+      {
+        "command": "lyre.openStudio",
+        "title": "Amble: Open Studio",
+        "icon": "$(window)"
+      },
+      {
+        "command": "lyre.connectStudio",
+        "title": "Amble: Connect Studio to a Host",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "lyre.disconnectStudio",
+        "title": "Amble: Disconnect Studio"
+      },
+      {
+        "command": "lyre.reloadStudio",
+        "title": "Amble: Reload Studio After Saving Drafts"
+      },
+      {
+        "command": "lyre.startLocalHost",
+        "title": "Amble: Start a Local Host"
+      },
+      {
+        "command": "lyre.localHostStatus",
+        "title": "Amble: Check Local Host Status"
+      },
+      {
+        "command": "lyre.stopLocalHost",
+        "title": "Amble: Stop a Local Host"
+      },
+      {
+        "command": "lyre.openControls",
+        "title": "Amble: Open Docked Controls",
+        "icon": "$(layout-panel)"
+      },
+      {
+        "command": "lyre.openRemoteDesktop",
+        "title": "Amble: Open Remote Desktop",
+        "icon": "$(remote-explorer)"
+      },
+      {
+        "command": "lyre.openExplorerAgents",
+        "title": "Amble: Open Agents in Explorer",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "lyre.openAgent",
+        "title": "Amble: Open Agent Tab",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "lyre.openWorkspaceInAmble",
+        "title": "Amble: Open This Folder in Amble",
+        "icon": "$(folder-opened)"
+      },
+      {
+        "command": "lyre.openStudioBeside",
+        "title": "Amble: Open Studio Beside Editor",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "lyre.connectControls",
+        "title": "Amble: Connect Docked Controls",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "lyre.reloadControls",
+        "title": "Amble: Reload Docked Controls After Saving Drafts",
+        "icon": "$(refresh)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lyre",
+          "title": "Amble",
+          "icon": "media/amble.svg"
+        }
+      ],
+      "panel": [
+        {
+          "id": "lyre_controlsContainer",
+          "title": "Amble Controls",
+          "icon": "media/amble.svg"
+        }
+      ]
+    },
+    "views": {
+      "lyre": [
+        {
+          "type": "webview",
+          "id": "lyre.conversations",
+          "name": "Conversations"
+        }
+      ],
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "lyre.explorerAgents",
+          "name": "Amble Agents",
+          "when": "!lyre.agents.compatibleActive",
+          "visibility": "collapsed"
+        }
+      ],
+      "lyre_controlsContainer": [
+        {
+          "type": "webview",
+          "id": "lyre.controls",
+          "name": "Amble"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "Amble",
+      "properties": {
+        "lyre.workspace.offerToOpen": {
+          "type": "boolean",
+          "default": true,
+          "scope": "window",
+          "description": "When Amble opens with a host connected, offer once per folder to open this VS Code folder in Amble. Nothing is shared until you confirm; choose Don't ask again to silence one folder."
+        }
+      }
+    },
+    "menus": {
+      "explorer/context": [
+        {
+          "command": "lyre.openWorkspaceInAmble",
+          "when": "explorerResourceIsFolder && isWorkspaceTrusted",
+          "group": "navigation@99"
+        }
+      ],
+      "view/title": [
+        {
+          "command": "lyre.openStudio",
+          "when": "view == lyre.conversations || view == lyre.explorerAgents",
+          "group": "navigation@0"
+        },
+        {
+          "command": "lyre.openRemoteDesktop",
+          "when": "view == lyre.conversations || view == lyre.explorerAgents || view == lyre.controls",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lyre.openAgent",
+          "when": "view == lyre.conversations || view == lyre.explorerAgents",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lyre.openWorkspaceInAmble",
+          "when": "view == lyre.conversations || view == lyre.explorerAgents",
+          "group": "navigation@3"
+        },
+        {
+          "command": "lyre.connectControls",
+          "when": "view == lyre.controls",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lyre.reloadControls",
+          "when": "view == lyre.controls",
+          "group": "navigation@3"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "lyre.connectStudio",
+          "when": "!lyre.studio.hostSelected"
+        },
+        {
+          "command": "lyre.disconnectStudio",
+          "when": "lyre.studio.hostSelected"
+        }
+      ]
+    },
+    "walkthroughs": [
+      {
+        "id": "lyre.getStarted",
+        "title": "Get started with Amble",
+        "description": "Connect to your Amble host and run your projects with coding agents from VS Code.",
+        "steps": [
+          {
+            "id": "lyre.step.connect",
+            "title": "Connect to a host or start one",
+            "description": "Amble runs on a host computer that you own. Choose an existing host, or start one on this computer.\n[Connect to a Host](command:lyre.connectStudio)\n[Start a Local Host](command:lyre.startLocalHost)",
+            "completionEvents": [
+              "onCommand:lyre.connectStudio",
+              "onCommand:lyre.startLocalHost"
+            ],
+            "media": {
+              "markdown": "media/walkthrough/connect.md"
+            }
+          },
+          {
+            "id": "lyre.step.open",
+            "title": "Open Amble",
+            "description": "Open the full Amble client in an editor tab.\n[Open Amble](command:lyre.openStudio)",
+            "completionEvents": [
+              "onCommand:lyre.openStudio",
+              "onCommand:lyre.openWorkspaceInAmble"
+            ],
+            "media": {
+              "markdown": "media/walkthrough/open.md"
+            }
+          },
+          {
+            "id": "lyre.step.agent",
+            "title": "Start a conversation with an agent",
+            "description": "Pick a project in Amble and start a conversation with a coding agent installed on your host.\n[Open Amble](command:lyre.openStudio)",
+            "media": {
+              "markdown": "media/walkthrough/agent.md"
+            }
+          },
+          {
+            "id": "lyre.step.preview",
+            "title": "Preview and share an app",
+            "description": "Use the preview and Publish areas in Amble to run an app from your project and share it.",
+            "media": {
+              "markdown": "media/walkthrough/preview.md"
+            }
+          },
+          {
+            "id": "lyre.step.agents",
+            "title": "Optional: Amble Agents",
+            "description": "The separate Amble Agents extension adds conversation controls beside your files.\n[Open Agents in Explorer](command:lyre.openExplorerAgents)",
+            "media": {
+              "markdown": "media/walkthrough/agents.md"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:lyre.controls",
+    "onView:lyre.conversations",
+    "onView:lyre.explorerAgents",
+    "onWebviewPanel:lyre.studio"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "icon": "assets/icon.png",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Amble agents can run tools and modify approved projects. Trust the workspace before using Amble."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Connect from a local folder or a supported remote workspace."
+    }
+  },
+  "galleryBanner": {
+    "color": "#0b0b10",
+    "theme": "dark"
+  },
+  "bugs": {
+    "url": "https://www.amblecode.com",
+    "email": "support@lyrestudio.net"
+  },
+  "qna": "https://www.amblecode.com"
+}

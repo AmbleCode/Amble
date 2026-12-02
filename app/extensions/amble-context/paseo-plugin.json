@@ -1,0 +1,29 @@
+{
+  "id": "amble-context",
+  "name": "Amble Context",
+  "description": "Review, save and cite linked information from your connected apps.",
+  "requirements": {
+    "paseo": ">=0.11.0-beta.3 <1.0.0",
+    "lyre": ">=0.1.6 <1.0.0 || 0.1.8-test || 0.2.0-test",
+    "capabilities": ["context-links-v1"]
+  },
+  "icon": "assets/icon.png",
+  "demo": {
+    "title": "Review saved source context",
+    "summary": "The real Context panel showing a saved discussion from synthetic test data.",
+    "recordedVersion": "0.1.0-preview.3",
+    "steps": [
+      "Open Context and choose Read a link.",
+      "Review the source before reading or saving an excerpt.",
+      "Attach a saved excerpt from the conversation attachment menu."
+    ],
+    "images": [
+      {
+        "src": "assets/demo/panel.png",
+        "alt": "Context source filters, saved excerpts and a sample discussion",
+        "caption": "Real Context panel with synthetic saved excerpts; no connected account was read."
+      }
+    ],
+    "agentUses": []
+  }
+}

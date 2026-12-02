@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "modelId": "kokoro-multi-lang-v1_0",
+  "qualification": "qualified",
+  "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2",
+  "archiveSha256": "60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4",
+  "files": [
+    {
+      "name": "model.onnx",
+      "sha256": "b40f62b166ac8164b0627ef48a0b358eda0985e272fb03ef5252e7206305da11",
+      "bytes": 325560556
+    },
+    {
+      "name": "voices.bin",
+      "sha256": "1c5a5b983d3d50d8586d437a51f3faa2da7919ce76a013c081e65671a3447c29",
+      "bytes": 28200960
+    },
+    {
+      "name": "tokens.txt",
+      "sha256": "6ebb6bb288f20f3ae8d004d3c2ca27697da27c037d75e81a60e2a6a663f95425",
+      "bytes": 687
+    },
+    {
+      "name": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  ],
+  "limitation": "Canonical archive and four selected members verified by SHA-256 on 2026-11-17 (Apache-2.0 LICENSE member matches the shipped v0.19 licence). Only the four pinned members are extracted; the archive's espeak-ng-data and lexicon members are never written or shipped. This model is selectable and is not the default. No English listening comparison against kokoro-en-v0_19 has been recorded yet, and no native target beyond Windows x64 has been exercised."
+}

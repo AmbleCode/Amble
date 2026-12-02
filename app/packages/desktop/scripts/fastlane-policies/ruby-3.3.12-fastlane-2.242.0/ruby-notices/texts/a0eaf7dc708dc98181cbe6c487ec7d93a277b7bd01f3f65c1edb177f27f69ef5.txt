@@ -1,0 +1,7 @@
+Upstream gem attribution for stringio-3.1.1
+Authors: Nobu Nakada, Charles Oliver Nutter
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/stringio-3.1.1.gem
+Archive SHA256: 53456e14175c594e0e8eb2206a1be33f3974d4fe21c131e628908b05c8c2ae1e
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

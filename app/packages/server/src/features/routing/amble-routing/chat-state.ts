@@ -1,0 +1,46 @@
+import {
+  LYRE_ROUTING_ENABLED_LABEL,
+  type AmbleRoutingStrategy,
+} from "@getpaseo/protocol/amble-routing";
+
+/**
+ * Chat labels are a display mirror only. Whether a chat is routed, which entry it is on and which
+ * services hold its history live in `RoutingChatStore` (host storage); no decision reads a label,
+ * because any client with write access can set a label.
+ */
+export const LYRE_ROUTING_LABEL_PREFIX = "lyre.routing.";
+/** Entry the chat is on now. */
+export const LYRE_ROUTING_ENTRY_LABEL = "lyre.routing.entry";
+/** Doc-specified label naming the list; this host has one list, so its value is "default". */
+export const LYRE_ROUTING_LIST_LABEL = "lyre.routing.list";
+/** Existing Automatic same-service failover. A chat uses it or Amble Routing, never both. */
+const AUTO_FAILOVER_LABEL = "lyre.keys.autoFailover";
+
+export interface ChatRoutingState {
+  currentEntryId: string | null;
+  usedServices: ReadonlySet<string>;
+  /** How this chat picks its starting entry. Absent keeps the ordered priority behavior. */
+  strategy?: AmbleRoutingStrategy;
+}
+
+/** Drop every `lyre.routing.*` label. Client-supplied labels pass through this. */
+export function stripRoutingLabels<T extends Record<string, string> | undefined>(labels: T): T {
+  if (!labels) return labels;
+  return Object.fromEntries(
+    Object.entries(labels).filter(([key]) => !key.startsWith(LYRE_ROUTING_LABEL_PREFIX)),
+  ) as T;
+}
+
+/** Display labels for a chat that is on an entry. Written by the host after its own state. */
+export function routingLabels(input: { entryId: string }): Record<string, string> {
+  return {
+    [LYRE_ROUTING_ENABLED_LABEL]: "true",
+    [LYRE_ROUTING_LIST_LABEL]: "default",
+    [LYRE_ROUTING_ENTRY_LABEL]: input.entryId,
+  };
+}
+
+/** A new routed chat also turns Automatic off: a chat uses Amble Routing or Automatic, never both. */
+export function routingCreationLabels(input: { entryId: string }): Record<string, string> {
+  return { ...routingLabels(input), [AUTO_FAILOVER_LABEL]: "false" };
+}

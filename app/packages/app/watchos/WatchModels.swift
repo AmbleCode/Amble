@@ -1,0 +1,452 @@
+import Foundation
+
+struct WatchApproval: Codable, Equatable {
+  let id: String
+  let title: String
+  let detail: String
+  /// The full command after phone-side redaction. Also sent by a phone that supports full text.
+  var command: String? = nil
+  /// The phone cut the command, so Allow must be disabled on the wrist.
+  var commandTruncated: Bool = false
+  /// A secret-shaped value was replaced before sending.
+  var commandRedacted: Bool = false
+
+  enum CodingKeys: String, CodingKey { case id, title, detail, command, commandTruncated, commandRedacted }
+
+  init(id: String, title: String, detail: String, command: String? = nil,
+       commandTruncated: Bool = false, commandRedacted: Bool = false) {
+    self.id = id
+    self.title = title
+    self.detail = detail
+    self.command = command
+    self.commandTruncated = commandTruncated
+    self.commandRedacted = commandRedacted
+  }
+
+  // Older phones omit the command fields; a missing key keeps the bounded card working.
+  init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(String.self, forKey: .id)
+    title = try container.decode(String.self, forKey: .title)
+    detail = try container.decode(String.self, forKey: .detail)
+    command = try container.decodeIfPresent(String.self, forKey: .command)
+    commandTruncated = try container.decodeIfPresent(Bool.self, forKey: .commandTruncated) ?? false
+    commandRedacted = try container.decodeIfPresent(Bool.self, forKey: .commandRedacted) ?? false
+  }
+}
+
+struct WatchQueuedSend: Codable, Equatable {
+  let id: String
+  let expiresAt: Double
+}
+
+struct WatchCallSummary: Codable, Equatable {
+  let id: String
+  let state: String
+}
+
+/// A live call as the watch shows it. Audio still travels through the phone-relayed voice path.
+struct WatchCallInfo: Codable, Equatable, Identifiable {
+  let id: String
+  let title: String
+  var state: String
+  var muted: Bool = false
+  var startedAt: Double = 0
+
+  enum CodingKeys: String, CodingKey { case id, title, state, muted, startedAt }
+
+  init(id: String, title: String, state: String, muted: Bool = false, startedAt: Double = 0) {
+    self.id = id
+    self.title = title
+    self.state = state
+    self.muted = muted
+    self.startedAt = startedAt
+  }
+
+  // A ring payload carries only id, title and state.
+  init(from decoder: Decoder) throws {
+    let container = try decoder.container(keyedBy: CodingKeys.self)
+    id = try container.decode(String.self, forKey: .id)
+    title = try container.decode(String.self, forKey: .title)
+    state = try container.decode(String.self, forKey: .state)
+    muted = try container.decodeIfPresent(Bool.self, forKey: .muted) ?? false
+    startedAt = try container.decodeIfPresent(Double.self, forKey: .startedAt) ?? 0
+  }
+}
+
+/// "#RRGGBB" from the phone's theme, or nil. Anything else is ignored, never trusted.
+func watchAccentComponents(_ hex: String?) -> (red: Double, green: Double, blue: Double)? {
+  guard let hex, hex.utf8.count == 7, hex.hasPrefix("#"), let value = UInt32(hex.dropFirst(), radix: 16) else { return nil }
+  return (Double((value >> 16) & 0xFF) / 255, Double((value >> 8) & 0xFF) / 255, Double(value & 0xFF) / 255)
+}
+
+struct WatchAgent: Codable, Identifiable {
+  let id: String
+  let conversationId: String
+  let title: String
+  let computer: String
+  let project: String
+  let status: String
+  let latestReply: String
+  /// Only present when the phone found this exact tool request safe to answer from the wrist.
+  var approval: WatchApproval? = nil
+  /// One reviewed note waiting for this chat to become free.
+  var pendingSend: WatchQueuedSend? = nil
+  /// The last queue outcome, shown briefly so a disappearing note is explained.
+  var queueResult: String? = nil
+
+  var statusLabel: String {
+    switch status {
+    case "needsInput": return "Needs your input"
+    case "ready": return "Ready to review"
+    case "working": return "Working"
+    case "error": return "Needs attention"
+    default: return "Idle"
+    }
+  }
+
+  /// A shape per status, so state never depends on color alone.
+  var symbol: String {
+    switch status {
+    case "needsInput": return "exclamationmark.bubble.fill"
+    case "ready": return "checkmark.circle.fill"
+    case "working": return "ellipsis.circle.fill"
+    case "error": return "exclamationmark.triangle.fill"
+    default: return "moon.zzz.fill"
+    }
+  }
+
+  /// Lower sorts first: what needs the person comes before what is only running.
+  var attentionRank: Int {
+    switch status {
+    case "needsInput": return 0
+    case "error": return 1
+    case "ready": return 2
+    case "working": return 3
+    default: return 4
+    }
+  }
+}
+
+/// Counts over the agents the phone shared. `total` can exceed what fits on the wrist.
+struct WatchSummary: Equatable {
+  let needsInput: Int
+  let ready: Int
+  let working: Int
+  let attention: Int
+
+  init(_ agents: [WatchAgent]) {
+    needsInput = agents.filter { $0.status == "needsInput" }.count
+    ready = agents.filter { $0.status == "ready" }.count
+    working = agents.filter { $0.status == "working" }.count
+    attention = agents.filter { $0.status == "error" }.count
+  }
+
+  var isQuiet: Bool { needsInput + ready + working + attention == 0 }
+}
+
+struct WatchSnapshot: Codable {
+  let version: Int
+  let sessionId: String
+  let updatedAt: Double
+  let expiresAt: Double
+  let total: Int
+  /// The phone's accent. Absent from an older phone app.
+  var accent: String? = nil
+  /// Readiness booleans and reasons. Absent from an older phone app.
+  var capabilities: WatchCapabilities? = nil
+  /// False when Amble was not in front on the iPhone, so the watch can only read.
+  var phoneActive: Bool? = nil
+  let agents: [WatchAgent]
+
+  /// Attention first, then the phone's own (recency) order; stable within a status.
+  var ordered: [WatchAgent] {
+    agents.enumerated()
+      .sorted { ($0.element.attentionRank, $0.offset) < ($1.element.attentionRank, $1.offset) }
+      .map(\.element)
+  }
+
+  var summary: WatchSummary { WatchSummary(agents) }
+
+  /// Current enough to act on.
+  func isFresh(at date: Date = Date()) -> Bool {
+    let now = date.timeIntervalSince1970 * 1000
+    return version == 1 && UUID(uuidString: sessionId) != nil &&
+      updatedAt <= now + 5000 && expiresAt > now && expiresAt <= now + 90_000 &&
+      agents.count <= 20 && Set(agents.map(\.id)).count == agents.count
+  }
+
+  /// A snapshot worth showing, read-only, even after it stops being fresh.
+  func isWellFormed(at date: Date = Date()) -> Bool {
+    let now = date.timeIntervalSince1970 * 1000
+    return version == 1 && UUID(uuidString: sessionId) != nil &&
+      updatedAt.isFinite && expiresAt.isFinite && updatedAt > 0 && updatedAt <= now + 5000 &&
+      expiresAt > updatedAt && expiresAt <= updatedAt + 90_000 &&
+      agents.count <= 20 && Set(agents.map(\.id)).count == agents.count
+  }
+
+  /// Agent text is kept on the wrist for at most a day without a newer snapshot.
+  static let retainedForMilliseconds: Double = 24 * 60 * 60 * 1000
+
+  func isRetained(at date: Date = Date()) -> Bool {
+    date.timeIntervalSince1970 * 1000 - updatedAt <= Self.retainedForMilliseconds
+  }
+
+  /// The empty snapshot a phone sends to remove what it shared.
+  var isRetirement: Bool { updatedAt == 0 && expiresAt == 0 && agents.isEmpty }
+}
+
+enum WatchSnapshotDecision: Equatable {
+  case ignore
+  case replace
+  case clear
+}
+
+/// What a received snapshot does to the one already on screen. An older or malformed one is
+/// ignored; only the phone's explicit empty snapshot, or age, removes what is shown.
+func watchSnapshotDecision(current: WatchSnapshot?, incoming: WatchSnapshot,
+                           now: Date = Date()) -> WatchSnapshotDecision {
+  if incoming.isRetirement { return .clear }
+  guard incoming.isWellFormed(at: now), incoming.isRetained(at: now) else { return .ignore }
+  if let current, current.updatedAt > incoming.updatedAt { return .ignore }
+  return .replace
+}
+
+/// True when an agent that was not waiting on the person now is. Used for one haptic.
+func watchNewlyNeedsInput(previous: WatchSnapshot?, next: WatchSnapshot) -> Bool {
+  guard let previous else { return false }
+  let waiting = Set(previous.agents.filter { $0.status == "needsInput" }.map(\.conversationId))
+  return next.agents.contains { $0.status == "needsInput" && !waiting.contains($0.conversationId) }
+}
+
+extension WatchGlance {
+  init(_ snapshot: WatchSnapshot) {
+    let summary = snapshot.summary
+    self.init(needsInput: summary.needsInput, ready: summary.ready, working: summary.working,
+              attention: summary.attention, updatedAt: snapshot.updatedAt)
+  }
+}
+
+/// A duration as whole milliseconds that fits a 32-bit `Int`, or nil when it is not a number.
+/// Converting NaN, infinity or a large value to `Int` traps on arm64_32 watches.
+func watchMilliseconds(_ seconds: TimeInterval) -> Int? {
+  guard seconds.isFinite else { return nil }
+  return Int(min(max(seconds * 1000, 0), 1_000_000_000))
+}
+
+/// A duration in words, at least one second, or nil when it is not a number.
+func watchDurationText(_ seconds: TimeInterval) -> String? {
+  guard seconds.isFinite else { return nil }
+  let whole = Int(min(max(seconds.rounded(), 1), 1_000_000))
+  if whole < 60 { return whole == 1 ? "1 second" : "\(whole) seconds" }
+  let minutes = whole / 60
+  return minutes == 1 ? "1 minute" : "\(minutes) minutes"
+}
+
+/// The phone drops an unanswered ring after this long.
+let watchRingLifetime: TimeInterval = 30
+
+/// Seconds a received ring should still show, or nil when it arrived too late. `startedAt` is
+/// milliseconds from the phone; an older phone sends none and the ring gets the full time.
+func watchRingRemaining(startedAt: Double, now: Date = Date()) -> TimeInterval? {
+  guard startedAt.isFinite, startedAt > 0 else { return watchRingLifetime }
+  let age = max(0, now.timeIntervalSince1970 - startedAt / 1000)
+  let remaining = watchRingLifetime - age
+  return remaining > 0 ? remaining : nil
+}
+
+/// A call that ended, shown until dismissed. A note is never sent by ending a call.
+struct WatchEndedCall: Equatable {
+  let conversation: String
+  let duration: TimeInterval?
+  let discardedRecording: Bool
+
+  var title: String {
+    duration.flatMap(watchDurationText).map { "Call ended after \($0)." } ?? "Call ended."
+  }
+}
+
+struct WatchReply: Decodable {
+  let ok: Bool
+  let snapshot: WatchSnapshot?
+  let messageId: String?
+  let code: String?
+  var resolved: String? = nil
+  var voiceId: String? = nil
+  var text: String? = nil
+  var queued: WatchQueuedSend? = nil
+  var call: WatchCallSummary? = nil
+}
+
+struct WatchDraft: Codable {
+  var text = ""
+  var messageId = UUID().uuidString
+  // Persist before transmission. Relaunch must never replay a possibly delivered note.
+  var attempted = false
+  var sent = false
+
+  var canSend: Bool {
+    !attempted && !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty && text.utf16.count <= 2000
+  }
+}
+
+func watchRecovery(_ code: String?) -> String {
+  switch code {
+  case "WATCH_TARGET_UNAVAILABLE": return "Refresh agents. This conversation or its access changed."
+  case "WATCH_CONSENT_REQUIRED": return "Sending from the watch is unavailable. Open Amble on your iPhone to continue."
+  case "WATCH_BUSY": return "Another note is being sent. Wait, then try again."
+  case "WATCH_INVALID_REQUEST": return "Keep your note under 2,000 characters. Update Amble on both devices if this continues."
+  case "WATCH_LIMIT_REACHED": return "Open Amble on your iPhone to continue messaging."
+  case "WATCH_APPROVAL_UNAVAILABLE": return "Refresh agents. This request was answered or changed. Review it on your iPhone."
+  case "WATCH_VOICE_UNAVAILABLE": return "Voice notes are unavailable right now. Check Voice and AI consent in Amble on your iPhone, or type your note."
+  case "WATCH_VOICE_FAILED": return "Could not turn that into text. Record again or type your note."
+  case "WATCH_DELIVERY_UNKNOWN": return "Delivery is unconfirmed. Check this conversation on your iPhone before sending again."
+  default: return "Open Amble on your iPhone and connect to your computer, then refresh."
+  }
+}
+
+enum WatchVoiceState: Equatable {
+  case idle
+  case starting
+  case recording(since: Date)
+  case sending
+  case failed(String)
+
+  var isBusy: Bool {
+    switch self {
+    case .starting, .recording, .sending: return true
+    default: return false
+    }
+  }
+}
+
+/// What to say aloud for an agent after a note was sent, or nil to keep waiting.
+/// `baseline` is the reply that was already there when the note went out.
+func watchSpokenLine(for agent: WatchAgent, baseline: String) -> String? {
+  switch agent.status {
+  case "working": return nil
+  case "needsInput": return "Amble needs your input."
+  case "error": return "Something went wrong."
+  default: return !agent.latestReply.isEmpty && agent.latestReply != baseline ? agent.latestReply : nil
+  }
+}
+
+/// Readiness from the phone: a boolean and, when false, one reason code. Older phones omit it.
+struct WatchCapability: Codable, Equatable {
+  let available: Bool
+  var reason: String? = nil
+}
+
+struct WatchCapabilities: Codable, Equatable {
+  let voiceNotes: WatchCapability
+  let approvals: WatchCapability
+  let fullCommand: WatchCapability
+  let queuedSend: WatchCapability
+  let liveCalls: WatchCapability
+}
+
+/// The sentence for a capability reason. The phone sends only the code.
+func watchCapabilityReason(_ reason: String?) -> String? {
+  switch reason {
+  case "connection": return "Connect to your computer on your iPhone."
+  case "permission": return "This device needs workspace access on your computer."
+  case "consent": return "Turn on third-party AI consent in Amble on your iPhone."
+  case "provider": return "Set up a speech provider on your computer."
+  case "plan": return "Your plan does not include this."
+  case "runtime": return "The optional voice runtime is not installed on your computer."
+  case "background": return "Turn on Run in background in this watch app."
+  case "phone": return "Open Amble on your iPhone to do this."
+  case "unavailable": return "Not available in this build."
+  default: return nil
+  }
+}
+
+enum WatchFailureKind: String {
+  case recording
+  case transcription
+  case call
+}
+
+/// A short end state: what stopped, how long it ran, and whether a new try is safe. Recorded
+/// audio is discarded, so Try again always starts a new recording.
+struct WatchFailureSummary: Equatable {
+  let kind: WatchFailureKind
+  /// Nil when nothing ran, so no length is claimed.
+  let duration: TimeInterval?
+  let detail: String
+  let retryable: Bool
+
+  var durationText: String? { duration.flatMap(watchDurationText) }
+
+  var title: String {
+    switch kind {
+    case .transcription: return "Your recording was not turned into text."
+    case .recording:
+      return durationText.map { "Recording stopped after \($0)." } ?? "Recording did not start."
+    case .call: return durationText.map { "Call stopped after \($0)." } ?? "Call did not start."
+    }
+  }
+}
+
+func watchFailureSummary(kind: WatchFailureKind, duration: TimeInterval?,
+                         code: String?) -> WatchFailureSummary {
+  let detail: String
+  switch code {
+  case "WATCH_VOICE_FAILED", "WATCH_VOICE_UNAVAILABLE":
+    detail = "Could not turn that into text. Nothing was sent."
+  case "WATCH_TARGET_UNAVAILABLE":
+    detail = "This conversation or its access changed. Nothing was sent."
+  case "WATCH_CONSENT_REQUIRED":
+    detail = "Sending from the watch is unavailable. Nothing was sent."
+  case "WATCH_BUSY":
+    detail = "The chat was busy. Nothing was sent."
+  case "WATCH_PHONE_UNAVAILABLE":
+    detail = "Your iPhone did not answer. Nothing was sent."
+  case "AUDIO_INTERRUPTED":
+    detail = "The audio session stopped. Nothing was sent."
+  case "MIC_DENIED":
+    detail = "The microphone is not allowed. Nothing was sent."
+  case "MIC_UNAVAILABLE":
+    detail = "The microphone is unavailable. Nothing was sent."
+  case "EMPTY_RECORDING":
+    detail = "Nothing was recorded."
+  default:
+    detail = "Recording stopped. Nothing was sent."
+  }
+  return WatchFailureSummary(kind: kind, duration: duration, detail: detail, retryable: true)
+}
+
+/// The failed recording, bound to the conversation whose Try again control should show it.
+struct WatchFailureState: Equatable {
+  let conversation: String
+  let summary: WatchFailureSummary
+}
+
+/// What the watch should do after the system took or returned the audio session.
+enum WatchAudioEvent: Equatable {
+  case interrupted
+  case interruptionEnded(shouldResume: Bool)
+  case routeLost
+  case routeRestored
+}
+
+enum WatchAudioRecovery: Equatable {
+  case stopAndPrompt(String)
+  case stop
+  case none
+}
+
+/// The one sentence to show. Speech can continue when the system says so; a recording cannot,
+/// because the discarded audio is never resent.
+func watchAudioRecovery(for event: WatchAudioEvent) -> WatchAudioRecovery {
+  switch event {
+  case .interrupted:
+    return .stopAndPrompt("Audio was interrupted. Tap to continue.")
+  case .interruptionEnded(let shouldResume):
+    return shouldResume ? .none : .stop
+  case .routeLost:
+    return .stopAndPrompt("Your audio route changed. Tap to continue.")
+  case .routeRestored:
+    return .none
+  }
+}

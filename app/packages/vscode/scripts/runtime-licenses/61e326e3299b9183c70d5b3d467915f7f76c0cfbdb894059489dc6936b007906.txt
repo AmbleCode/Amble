@@ -1,0 +1,25 @@
+standard-navigation@0.0.5
+Author as published: Satyajit Sahoo <satyajit.happy@gmail.com>
+The exact published package manifest declares MIT. No standalone license/copyright text is present at this source revision (react-navigation/standard-navigation commit 0016fae7800b9f27bab91326697b740a6d2266dc, version 0.0.5); the repository added a LICENSE file in a later commit. The standard MIT grant follows; this note does not invent an upstream copyright notice.
+Source: https://raw.githubusercontent.com/react-navigation/standard-navigation/0016fae7800b9f27bab91326697b740a6d2266dc/package.json
+
+Published license declaration:
+"license": "MIT"
+
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the
+following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial
+portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT
+LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO
+EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
+IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE
+USE OR OTHER DEALINGS IN THE SOFTWARE.

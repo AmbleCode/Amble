@@ -1,0 +1,42 @@
+{
+  "name": "amble-research-mlflow",
+  "version": "0.1.1",
+  "private": true,
+  "description": "Optional MLflow experiments workspace panel for Amble",
+  "license": "Apache-2.0",
+  "files": [
+    "amble-plugin.json",
+    "OVERVIEW.md",
+    "README.md",
+    "NOTICE.md",
+    "index.client.tsx",
+    "index.server.ts",
+    "client",
+    "server",
+    "shared",
+    "LICENSE",
+    "assets",
+    "LICENSE-PASEO.txt"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --config vitest.config.mts",
+    "test:browser": "vitest run --config vitest.browser.config.mts"
+  },
+  "devDependencies": {
+    "@amble/client": "0.11.2",
+    "@amble/plugin": "0.11.2",
+    "@amble/protocol": "0.9.7-beta.150",
+    "@types/node": "^20.9.0",
+    "@types/react": "~19.2.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.6"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "^5.0.0",
+    "react": "~19.1.0",
+    "react-native": ">=0.81.5",
+    "zod": "^4.4.3"
+  }
+}

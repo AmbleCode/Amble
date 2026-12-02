@@ -1,0 +1,11 @@
+apply plugin: 'com.android.library'
+group = 'org.amble.wake'
+version = '0.1.0'
+apply plugin: 'expo-module-gradle-plugin'
+android {
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+  namespace "org.amble.wake"
+}

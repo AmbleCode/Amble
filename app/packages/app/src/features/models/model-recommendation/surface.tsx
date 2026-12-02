@@ -1,0 +1,213 @@
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import type { LocalModelDiagnostic } from "@getpaseo/protocol/local-model-catalog";
+import type { LocalModelRecommendationResult } from "@getpaseo/protocol/local-model-recommendation";
+import { Button } from "@/components/ui/button";
+import { useHostFeature } from "@/runtime/host-features";
+import { openExternalUrl } from "@/utils/open-external-url";
+import {
+  createModelRecommendationModel,
+  recommendationRefreshDelay,
+  type ModelRecommendationClient,
+} from "./model";
+
+export interface ModelRecommendationSectionProps {
+  serverId?: string | null;
+  client: ModelRecommendationClient;
+  /** Opens the existing provider setup when no local model fits. Optional. */
+  onOpenProviders?: () => void;
+}
+
+function formatGigabytes(bytes: number): string {
+  return `${(bytes / 1e9).toFixed(1)} GB`;
+}
+
+function modelLabel(fit: LocalModelRecommendationResult["recommendations"][number]): string {
+  return `${fit.model.family} ${fit.model.tier} · ${fit.model.quantization}`;
+}
+
+/**
+ * Hardware-aware local-model fit composed into the existing Local Models sheet. The host
+ * measures its own memory/CPU; the section shows the best approved artifact that fits, or a
+ * configured remote provider when no local model makes sense. It never downloads a model.
+ */
+export function ModelRecommendationSection({
+  serverId,
+  client,
+  onOpenProviders,
+}: ModelRecommendationSectionProps) {
+  const supported = useHostFeature(serverId, "localModelRecommendation");
+  const recommendLocalModel = client.recommendLocalModel;
+  const [model] = useState(() => createModelRecommendationModel(client));
+  const automaticRefreshPending = useRef(false);
+  const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const checkAgain = useCallback(() => {
+    void model.refresh();
+  }, [model]);
+
+  useEffect(() => {
+    if (!supported || !recommendLocalModel) return;
+    void model.start();
+    return () => model.close();
+  }, [model, supported, recommendLocalModel]);
+
+  // Schedule: while the sheet stays open, refresh once the host's cached result expires.
+  // Only a ready result carries a real expiry; a diagnostic result must not auto-retry.
+  const expiresAt = state.phase === "ready" ? state.result?.expiresAt : undefined;
+  const generatedAt = state.phase === "ready" ? state.result?.generatedAt : undefined;
+  useEffect(() => {
+    const delay = recommendationRefreshDelay(state.phase, expiresAt, Date.now());
+    if (!supported || delay === undefined) return;
+    // A host with stale cached timestamps or a clock behind this device can keep
+    // returning an already-expired result. Try once, then keep it usable until an
+    // explicit retry or a result with a future expiry restores normal scheduling.
+    if (delay === 0 && automaticRefreshPending.current) return;
+    automaticRefreshPending.current = false;
+    const timer = setTimeout(() => {
+      automaticRefreshPending.current = true;
+      void model.refresh();
+    }, delay);
+    return () => clearTimeout(timer);
+  }, [model, supported, expiresAt, generatedAt, state.phase]);
+
+  if (!supported || !recommendLocalModel) return null;
+  if (state.phase === "idle" || state.phase === "loading") return null;
+  if (state.phase === "error" || !state.result) {
+    return <RecommendationError diagnostic={state.diagnostic} onCheckAgain={checkAgain} />;
+  }
+  if (state.result.fallback === "remote" || state.result.recommendations.length === 0) {
+    return (
+      <RemoteFallback
+        result={state.result}
+        onOpenProviders={onOpenProviders}
+        onCheckAgain={checkAgain}
+      />
+    );
+  }
+  return <LocalRecommendation result={state.result} />;
+}
+
+function RecommendationError({
+  diagnostic,
+  onCheckAgain,
+}: {
+  diagnostic?: LocalModelDiagnostic;
+  onCheckAgain: () => void;
+}) {
+  return (
+    <View style={styles.section} testID="model-recommendation-section" accessibilityRole="alert">
+      <Text style={styles.body}>
+        {diagnostic?.message ?? "We couldn't check this computer's hardware."}
+      </Text>
+      {diagnostic ? (
+        <Text selectable style={styles.muted}>
+          {diagnostic.code}
+        </Text>
+      ) : null}
+      <Button variant="ghost" onPress={onCheckAgain}>
+        Check again
+      </Button>
+    </View>
+  );
+}
+
+function RemoteFallback({
+  result,
+  onOpenProviders,
+  onCheckAgain,
+}: {
+  result: LocalModelRecommendationResult;
+  onOpenProviders?: () => void;
+  onCheckAgain: () => void;
+}) {
+  const { budget, remoteSuggestion } = result;
+  return (
+    <View style={styles.section} testID="model-recommendation-section">
+      <Text style={styles.heading}>A local model may be too slow on this computer</Text>
+      <Text style={styles.body}>
+        Only {formatGigabytes(budget.budgetBytes)} is available for running a model here.
+      </Text>
+      {remoteSuggestion ? (
+        <Text style={styles.body}>
+          Use {remoteSuggestion.label}, which is already set up on this computer, or add a cloud
+          provider.
+        </Text>
+      ) : (
+        <Text style={styles.body}>
+          Connect a cloud provider to keep working, or close other apps and check again.
+        </Text>
+      )}
+      {onOpenProviders ? (
+        <Button
+          variant="outline"
+          onPress={onOpenProviders}
+          testID="model-recommendation-provider-setup"
+        >
+          Set up a provider
+        </Button>
+      ) : null}
+      <Button variant="ghost" onPress={onCheckAgain}>
+        Check again
+      </Button>
+    </View>
+  );
+}
+
+function LocalRecommendation({ result }: { result: LocalModelRecommendationResult }) {
+  const { budget, recommendations } = result;
+  const top = recommendations[0];
+  if (!top) return null;
+  const alternatives = recommendations.slice(1, 4);
+  const referenceUrl = top.model.referenceUrl;
+  return (
+    <View style={styles.section} testID="model-recommendation-section">
+      <Text style={styles.heading}>Recommended for this computer</Text>
+      <Text style={styles.name}>{modelLabel(top)}</Text>
+      <Text style={styles.body}>
+        Needs about {formatGigabytes(top.model.estimatedWorkingSetBytes)} and fits your{" "}
+        {formatGigabytes(budget.budgetBytes)} model memory budget.
+      </Text>
+      {top.installedModelId ? (
+        <Text style={styles.muted}>Already installed as {top.installedModelId}.</Text>
+      ) : null}
+      {alternatives.length > 0 ? (
+        <Text style={styles.muted}>
+          Also fits: {alternatives.map((fit) => modelLabel(fit)).join(", ")}
+        </Text>
+      ) : null}
+      <Text style={styles.muted}>
+        Sizes are estimates until Amble benchmarks this computer. Get the model in your local model
+        app, then scan again.
+      </Text>
+      {referenceUrl ? <ViewModelButton referenceUrl={referenceUrl} /> : null}
+    </View>
+  );
+}
+
+function ViewModelButton({ referenceUrl }: { referenceUrl: string }) {
+  const open = useCallback(() => {
+    void openExternalUrl(referenceUrl).catch(() => undefined);
+  }, [referenceUrl]);
+  return (
+    <Button variant="outline" onPress={open}>
+      View model
+    </Button>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  section: { gap: theme.spacing[3] },
+  heading: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
+  },
+  name: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.medium,
+  },
+  body: { color: theme.colors.foreground, fontSize: theme.fontSize.base, lineHeight: 22 },
+  muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, lineHeight: 20 },
+}));

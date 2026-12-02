@@ -1,0 +1,241 @@
+import React, { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DangerousCommandPolicySnapshot } from "@getpaseo/protocol/dangerous-commands";
+import type { DangerousCommandPolicyClient } from "./settings-section";
+
+function snapshot(
+  overrides: Partial<DangerousCommandPolicySnapshot> = {},
+): DangerousCommandPolicySnapshot {
+  return {
+    effectiveMode: "floor",
+    savedMode: "floor",
+    allowRules: [],
+    fileState: "ok",
+    environmentOverride: null,
+    ...overrides,
+  };
+}
+
+const fixture = vi.hoisted(() => ({
+  supported: true,
+  owner: true,
+  confirmResult: true,
+  confirm: vi.fn(),
+  state: null as unknown,
+  set: vi.fn(),
+  get: vi.fn(),
+}));
+
+vi.mock("@/runtime/host-features", () => ({
+  useHostFeature: () => fixture.supported,
+}));
+vi.mock("@/runtime/host-runtime", () => ({
+  useHostRuntimeClient: () => ({ dangerousCommandPolicy: { get: fixture.get, set: fixture.set } }),
+}));
+vi.mock("@/stores/session-store", () => ({
+  useSessionStore: (selector: (state: unknown) => unknown) =>
+    selector({
+      sessions: {
+        "host-a": {
+          serverInfo: { permissions: fixture.owner ? ["daemon.manage"] : ["workspace.read"] },
+        },
+      },
+    }),
+}));
+vi.mock("react-i18next", () => ({
+  useTranslation: () => ({
+    t: (key: string) => key,
+  }),
+}));
+vi.mock("@/utils/confirm-dialog", () => ({
+  confirmDialog: (input: unknown) => {
+    fixture.confirm(input);
+    return Promise.resolve(fixture.confirmResult);
+  },
+}));
+vi.mock("@/components/settings/headings/settings-section", () => ({
+  SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
+}));
+vi.mock("@/components/ui/button", () => ({
+  Button: ({ children, onPress, disabled }: { children: React.ReactNode; onPress?: () => void; disabled?: boolean }) => (
+    <button type="button" disabled={disabled} onClick={onPress}>
+      {children}
+    </button>
+  ),
+}));
+vi.mock("@/components/ui/switch", () => ({
+  Switch: ({
+    value,
+    disabled,
+    onValueChange,
+    testID,
+  }: {
+    value: boolean;
+    disabled?: boolean;
+    onValueChange?: (value: boolean) => void;
+    testID?: string;
+  }) => {
+    const onClick = React.useCallback(() => onValueChange?.(!value), [onValueChange, value]);
+    return (
+      <button
+        type="button"
+        role="switch"
+        aria-checked={value}
+        aria-disabled={disabled ? "true" : "false"}
+        data-testid={testID}
+        disabled={disabled}
+        onClick={onClick}
+      />
+    );
+  },
+}));
+vi.mock("@/styles/settings", () => ({
+  settingsStyles: {
+    card: {},
+    row: {},
+    rowBorder: {},
+    rowContent: {},
+    rowTitle: {},
+    rowHint: {},
+    rowError: {},
+    diagnosticCode: {},
+  },
+}));
+
+import { DangerousCommandPolicySettingsSection } from "./settings-section";
+
+let root: Root | null = null;
+let container: HTMLDivElement | null = null;
+
+async function render(serverId = "host-a") {
+  container = document.createElement("div");
+  document.body.appendChild(container);
+  root = createRoot(container);
+  await act(async () => {
+    root!.render(<DangerousCommandPolicySettingsSection serverId={serverId} />);
+  });
+}
+
+function cleanup() {
+  if (root) act(() => root!.unmount());
+  container?.remove();
+  root = null;
+  container = null;
+}
+
+function toggle(): HTMLButtonElement {
+  return container!.querySelector('[data-testid="dangerous-command-toggle"]')!;
+}
+
+function text(testId: string): string | null {
+  return container!.querySelector(`[data-testid="${testId}"]`)?.textContent ?? null;
+}
+
+beforeEach(() => {
+  fixture.supported = true;
+  fixture.owner = true;
+  fixture.confirmResult = true;
+  fixture.confirm.mockReset();
+  fixture.get.mockReset();
+  fixture.set.mockReset();
+  fixture.get.mockResolvedValue({ policy: snapshot() });
+  fixture.set.mockResolvedValue({ policy: snapshot({ effectiveMode: "off", savedMode: "off" }) });
+});
+
+afterEach(cleanup);
+
+describe("dangerous command policy setting", () => {
+  it("shows the check on, the coverage hint and the switch", async () => {
+    await render();
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+    expect(toggle().disabled).toBe(false);
+    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.on");
+    expect(container!.textContent).toContain("dangerousCommands.hint");
+  });
+
+  it("confirms before turning the check off, and sends the one mode the host accepts", async () => {
+    await render();
+    await act(async () => toggle().click());
+    expect(fixture.confirm).toHaveBeenCalledTimes(1);
+    expect(fixture.set).toHaveBeenCalledWith("off");
+    expect(toggle().getAttribute("aria-checked")).toBe("false");
+    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.off");
+  });
+
+  it("keeps the check on when the confirmation is cancelled", async () => {
+    fixture.confirmResult = false;
+    await render();
+    await act(async () => toggle().click());
+    expect(fixture.set).not.toHaveBeenCalled();
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("turns the check back on without a confirmation", async () => {
+    fixture.get.mockResolvedValue({ policy: snapshot({ effectiveMode: "off", savedMode: "off" }) });
+    fixture.set.mockResolvedValue({ policy: snapshot() });
+    await render();
+    expect(toggle().getAttribute("aria-checked")).toBe("false");
+    await act(async () => toggle().click());
+    expect(fixture.confirm).not.toHaveBeenCalled();
+    expect(fixture.set).toHaveBeenCalledWith("floor");
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("disables the switch and names the environment variable that decides", async () => {
+    fixture.get.mockResolvedValue({
+      policy: snapshot({ effectiveMode: "off", environmentOverride: "off" }),
+    });
+    await render();
+    expect(toggle().disabled).toBe(true);
+    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.environmentOff");
+  });
+
+  it("keeps an unreadable file's check on and shows no writable switch", async () => {
+    fixture.get.mockResolvedValue({
+      policy: snapshot({ savedMode: null, fileState: "unreadable" }),
+    });
+    await render();
+    expect(toggle().disabled).toBe(true);
+    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.unreadable");
+  });
+
+  it("reports a refused save, shows its diagnostic code, then resyncs on retry", async () => {
+    fixture.set.mockRejectedValue({ code: "DANGEROUS_COMMAND_POLICY_SAVE_FAILED" });
+    fixture.get.mockResolvedValueOnce({ policy: snapshot() });
+    await render();
+    await act(async () => toggle().click());
+    expect(text("dangerous-command-failure-code")).toBe("DANGEROUS_COMMAND_POLICY_SAVE_FAILED");
+    expect(text("dangerous-command-status")).toBe("dangerousCommands.status.saveFailed");
+    expect(toggle().getAttribute("aria-checked")).toBe("true");
+    const readsAfterFailure = fixture.get.mock.calls.length;
+    fixture.get.mockResolvedValue({ policy: snapshot() });
+    await act(async () => {
+      container!.querySelector("button:not([role=switch])")?.dispatchEvent(
+        new MouseEvent("click", { bubbles: true }),
+      );
+    });
+    expect(fixture.get.mock.calls.length).toBeGreaterThan(readsAfterFailure);
+    expect(text("dangerous-command-failure-code")).toBeNull();
+  });
+
+  it("reports an unreachable host with a diagnostic code", async () => {
+    fixture.get.mockRejectedValue(new Error("disconnected"));
+    await render();
+    expect(text("dangerous-command-failure-code")).toBe("DANGEROUS_COMMAND_POLICY_UNAVAILABLE");
+  });
+
+  it("renders nothing for a Viewer or an older host", async () => {
+    fixture.owner = false;
+    await render();
+    expect(container!.querySelector('[data-testid="dangerous-command-settings"]')).toBeNull();
+    cleanup();
+    fixture.owner = true;
+    fixture.supported = false;
+    await render();
+    expect(container!.querySelector('[data-testid="dangerous-command-settings"]')).toBeNull();
+  });
+});
+
+/** Type-only use keeps the client contract honest without a socket. */
+export type ClientContract = DangerousCommandPolicyClient;

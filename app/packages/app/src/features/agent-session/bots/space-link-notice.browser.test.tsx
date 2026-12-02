@@ -1,0 +1,159 @@
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { botsActionsResources } from "@/i18n/resources/bots-actions";
+import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
+import { emptyDotsData } from "./model";
+
+const appearance = vi.hoisted(() => ({ mode: "light" }));
+function noop() {}
+
+function buildProps() {
+  const dot = {
+    id: "jett",
+    name: "Jett",
+    instructions: "",
+    spaceId: "marketing",
+    authorizedSpaceIds: ["marketing", "held"],
+  };
+  const space = (id: string, name: string, linked: boolean) => ({
+    id,
+    name,
+    description: "",
+    ...(linked ? { hostBinding: { serverId: "host", spaceId: id } } : {}),
+  });
+  const data = {
+    ...emptyDotsData(),
+    selectedDotId: dot.id,
+    dots: [dot],
+    spaces: [
+      space("marketing", "Marketing Team", false),
+      space("held", "Held", true),
+      space("other", "Not ticked", false),
+    ],
+  };
+  const actions = {
+    change: () => true,
+    createId: () => "id",
+    confirm: async () => false,
+    prepareChat: noop,
+    renderComposer: () => null,
+  } as unknown as DotsWorkspaceActions;
+  return { dot, data, actions, close: noop, placement: "embedded" as const };
+}
+
+for (const width of [1100, 390]) {
+  test(`only a ticked Space with no computer says to link it (${width}px)`, async () => {
+    vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+    await page.viewport(width, 900);
+    const container = document.createElement("div");
+    Object.assign(container.style, { width: `${width}px`, padding: "0" });
+    document.body.append(container);
+    const root = createRoot(container);
+    await act(async () => root.render(<DotSettings {...buildProps()} />));
+    try {
+      await act(async () => {
+        await page.getByTestId("song-settings-spaces-toggle").click();
+      });
+      const notice = page.getByText("SONG_PAGES_SPACE_NOT_LINKED", { exact: false });
+      await expect.element(notice).toBeVisible();
+      expect(notice.elements()).toHaveLength(1);
+      await expect.element(notice).toHaveTextContent("choose Link Space");
+      const box = notice.element().getBoundingClientRect();
+      expect(box.right).toBeLessThanOrEqual(width + 1);
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+      vi.unstubAllGlobals();
+    }
+  }, 60_000);
+}
+
+vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("react-native-svg", async () => {
+  const react = await import("react");
+  const entries = [
+    "Svg",
+    "Path",
+    "Circle",
+    "G",
+    "Line",
+    "Rect",
+    "Polyline",
+    "Polygon",
+    "Ellipse",
+    "Defs",
+    "ClipPath",
+    "SvgXml",
+    "LinearGradient",
+    "Stop",
+    "Text",
+    "Mask",
+    "Image",
+  ].map((name) => {
+    const tags: Record<string, string> = {
+      ClipPath: "clipPath",
+      LinearGradient: "linearGradient",
+      SvgXml: "svg",
+    };
+    const tag = tags[name] ?? name.toLowerCase();
+    const Component = ({
+      children,
+      testID,
+      ...props
+    }: React.SVGProps<SVGSVGElement> & { testID?: string }) =>
+      react.createElement(tag, { ...props, "data-testid": testID }, children);
+    return [name, Component];
+  });
+  const components = Object.fromEntries(entries);
+  return { ...components, default: components.Svg };
+});
+vi.mock("react-native-unistyles", async () => {
+  const { darkTheme, lightTheme } = await import("@/styles/theme");
+  const { StyleSheet: nativeStyles } = await import("react-native");
+  const current = () => (appearance.mode === "dark" ? darkTheme : lightTheme);
+  type Palette = ReturnType<typeof current>;
+  return {
+    useUnistyles: () => ({ theme: current(), rt: {} }),
+    UnistylesRuntime: { themeName: "light", setTheme: () => undefined },
+    StyleSheet: {
+      ...nativeStyles,
+      create: (styles: Record<string, unknown> | ((theme: Palette) => Record<string, unknown>)) =>
+        new Proxy(
+          {},
+          {
+            get: (_target, key: string) =>
+              typeof styles === "function" ? styles(current())[key] : styles[key],
+          },
+        ),
+    },
+    withUnistyles: (
+      Component: React.ElementType,
+      mapping?: (theme: Palette, rt?: object) => object,
+    ) =>
+      function Themed({
+        uniProps,
+        ...props
+      }: {
+        uniProps?: (theme: Palette, rt?: object) => object;
+      }) {
+        return React.createElement(Component, {
+          ...props,
+          ...mapping?.(current(), { breakpoint: "md" }),
+          ...uniProps?.(current(), { breakpoint: "md" }),
+        });
+      },
+  };
+});
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  I18nextProvider: ({ children }: { children: React.ReactNode }) => children,
+  useTranslation: () => ({
+    t: (key: string, values: Record<string, string> = {}) =>
+      (key === "botsActions.spaceNotLinked" ? botsActionsResources.en.spaceNotLinked : key).replace(
+        /\{\{(\w+)\}\}/gu,
+        (_match, name: string) => values[name],
+      ),
+  }),
+}));

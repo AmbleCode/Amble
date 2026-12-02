@@ -1,0 +1,7 @@
+Upstream gem attribution for date-3.3.4
+Authors: Tadayoshi Funaba
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/date-3.3.4.gem
+Archive SHA256: 971f2cb66b945bcbea4ddd9c7908c9400b31a71bc316833cb42fa584b59d3291
+Notice mapping: exact-version-declared-Ruby-BSD-with-complete-core-terms
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

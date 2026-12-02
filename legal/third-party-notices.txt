@@ -1,0 +1,739 @@
+AMBLE — THIRD-PARTY LICENSES AND ACKNOWLEDGMENTS
+Notice revision: 2026-11-26
+
+The Amble code is licensed under the Apache License, Version 2.0 (see LICENSE
+and NOTICE in the source repository). The licenses below apply only to the
+identified third-party material, which keeps its own license. Amble is not
+affiliated with or endorsed by the projects named below. Project names identify
+provenance; no trademark rights are granted.
+
+CONTRIBUTIONS FROM APACHE-2.0 FORKS
+Notification reliability by MMMohebi (MrMohebi/paseo) and math parsing, SVG
+rendering and copy handling by derrickzhde (derrickzhde/paseo) are included under
+Apache-2.0 and were changed by Amble. The Paseo copyright and Apache license
+reproduced below apply. No additional NOTICE file was identified for these paths.
+
+KEEFEERE/PASEO-APP — Apache License, Version 2.0
+Ukrainian locale strings and console-transcript highlighting by Chechulin Serhii
+(keefeere/paseo-app) are included under Apache-2.0 and were changed by Amble, in
+app/packages/app/src/i18n/resources/uk.ts and app/packages/highlight/src/parsers.ts.
+That license text is identical to the Paseo Apache-2.0 text reproduced below
+(Copyright (c) 2025-present Mohamed Boudra).
+
+PLUGIN ADAPTATIONS — MIT License
+app/plugins/worktree-include: Copyright (c) 2026 Carlos Precioso.
+app/plugins/openrouter-host-usage-source: Copyright (c) 2026 Sian Lerk Lau.
+Each plugin folder keeps its MIT LICENSE, reproduced below.
+
+CODE SYNTAX GRAMMARS — MIT License
+Generated Lezer grammars, reduced to pure parser primitives, in
+app/packages/highlight/src:
+  nix/ — @replit/codemirror-lang-nix 6.0.1, Copyright (c) 2021 Replit
+  csharp/ — @replit/codemirror-lang-csharp 6.2.0, Copyright (c) 2021 Replit
+  svelte/ — @replit/codemirror-lang-svelte 6.0.0, Copyright (c) 2021 Replit
+  hcl/ — codemirror-lang-hcl 0.2.0, Copyright (C) 2021 Marijn Haverbeke and others
+The HCL grammar's LICENSE is kept beside it. The MIT texts are reproduced below.
+The Astro grammar keeps its own notice (Astro highlighting component).
+
+MUSE CODE SDK — MIT License
+Source: https://github.com/meta-models/muse-code-sdk
+Copyright (c) Meta Platforms, Inc. and affiliates
+app/plugins/muse-provider/server/msp.d.ts holds the SDK's protocol type
+declarations. The MIT text is reproduced below.
+
+PASEO — application source, Apache License, Version 2.0
+Source: https://github.com/getpaseo/paseo
+Copyright (c) 2025-present Mohamed Boudra
+Amble includes and modifies this application source. The complete license,
+including its copyright and third-party exception preamble, is reproduced below.
+Its incorporated third-party components keep their own licenses and notices.
+
+I18NEXT — MIT License
+Source: https://github.com/i18next/i18next
+The license follows below.
+
+DESKPAD CGIRTUALDISPLAY DECLARATIONS — MIT License
+Source: https://github.com/Stengo/DeskPad
+Declarations and a virtual-display creation pattern adapted for the macOS helper.
+The license follows below.
+
+SOURCE SANS 3 — SIL Open Font License 1.1
+The unmodified Adobe Source Sans 3 upright and italic fonts are bundled under
+SIL OFL-1.1. Source: https://github.com/adobe-fonts/source-sans
+The complete font license follows below.
+
+QUERY-STRING AND DECODE-URI-COMPONENT — MIT License
+query-string@7.1.3: https://github.com/sindresorhus/query-string
+decode-uri-component@0.5.0: https://github.com/SamVerschueren/decode-uri-component
+query-string is modified for decoder interoperability and plus normalization; the
+source patch marks the changes. Both MIT licenses are reproduced below.
+
+PLATFORM, LINEAR, NOTION AND TELEGRAM BRAND MARKS — CC0 1.0 Universal
+Path data from Simple Icons (https://github.com/simple-icons/simple-icons).
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Android, Apple, Google Play, Windows, Linux/Tux, Linear, Notion and Telegram are
+trademarks of their respective owners; CC0 grants no trademark rights and this use
+implies no affiliation or endorsement.
+
+CONNECTED APPLICATION MARKS — CC0 1.0 Universal
+Path data from Simple Icons (https://github.com/simple-icons/simple-icons).
+License: CC0 1.0 Universal (https://creativecommons.org/publicdomain/zero/1.0/)
+Dropbox, Zoom, HubSpot, Stripe, Shopify and X are trademarks of their owners; CC0
+grants no trademark rights and this use implies no affiliation or endorsement.
+
+CONNECTED APP LOGOS — MIT, Apache-2.0 and CC0 1.0 Universal
+Logo files that identify connected apps
+(app/packages/app/src/features/connections/connectors/icons; manifest.json records
+the source of each file). Brand logos are trademarks of their owners, shown only to
+identify the app named beside them. No logo implies affiliation or endorsement.
+Devicon 2.18.0, MIT, Copyright (c) 2015 konpa
+LobeHub Icons 1.106.0, MIT, Copyright (c) 2023 LobeHub
+SuperTinyIcons, MIT, SuperTiny Icons Copyright ⓒ 2017 Terence Eden
+Developer Icons v7.1.0, MIT, Copyright (c) 2024 Sandesh Katwal aka xandemon
+Sim, Apache-2.0, Copyright 2026 Sim Studio
+Source: https://github.com/simstudioai/sim
+Amble modified these files: named icon components were converted into standalone
+SVG files (attribute names rewritten, generated ids fixed, root width and height
+removed). Their paths and colours are unchanged. The NOTICE is reproduced with the
+licence below.
+Simple Icons 16.38.1, CC0 1.0 Universal.
+The licence texts are reproduced below.
+
+VSCODIUM MARK — MIT License
+Source: https://github.com/VSCodium/vscodium
+Copyright (c) 2018-present The VSCodium contributors
+Copyright (c) 2018-present Peter Squicciarini
+Copyright (c) 2015-present Microsoft Corporation
+The MIT notice is reproduced below. VSCodium and Visual Studio Code names and marks
+remain their owners' trademarks; the license grants no trademark rights.
+
+PICTOGRAMMERS MATERIAL DESIGN ICONS — Apache License, Version 2.0
+Source: https://github.com/Templarian/MaterialDesign-SVG (@mdi/svg 7.4.47)
+Copyright (c) Pictogrammers. The "slack" and "microsoft-teams" path data are used
+as provider marks. Slack and Microsoft Teams are trademarks of their owners; the
+icon license grants no trademark rights. The Apache-2.0 text included elsewhere in
+this notice set applies to these icon paths.
+
+BUNDLED FASTLANE TOOLCHAIN (RUBY, FASTLANE, GEMS) — MIT / Ruby / Apache-2.0
+Lyre ships a portable Ruby runtime and a pinned fastlane installation so store
+submission works on a computer with no system Ruby. fastlane is MIT (Copyright (c)
+2015-2022 The Fastlane Authors, https://github.com/fastlane/fastlane). The Ruby runtime
+is distributed under the Ruby license and BSD-2-Clause
+(https://www.ruby-lang.org/en/about/license.txt). The bundled gems carry their own
+permissive licenses, including Apache-2.0, MIT, and BSD-2-Clause. The complete license
+texts must ship inside the application at fastlane/LICENSES/ when that payload is included, with
+the corresponding distribution. Lyre pins the versions and bundles the payload unmodified.
+
+Additional runtime/dependency notices accompany their respective distributions,
+including uuid@11.1.1 (https://github.com/uuidjs/uuid/tree/v11.1.1), used by Expo's
+Xcode project tooling through xcode@3.0.1. The unchanged upstream MIT license is
+reproduced below. This scoped dependency override does not modify upstream source.
+
+SHARP AND LIBVIPS — Apache-2.0 wrapper with an LGPL shared library
+The desktop application bundles the prebuilt image library sharp
+(@img/sharp-win32-x64 0.35.5 on Windows and @img/sharp-linux-x64 0.35.5 on
+Linux x64) and its shared library libvips 8.18.7 (libvips-42.dll and
+libvips-cpp-8.18.7.dll on Windows; the corresponding shared objects in the
+Linux package). The sharp wrapper packages are declared Apache-2.0. The Linux
+libvips package is declared LGPL-3.0-or-later; the Windows package metadata
+declares the libvips component as "Apache-2.0 AND LGPL-3.0-or-later". The upstream
+libvips LICENSE at the v8.18.7 tag carries LGPL-2.1; sharp-libvips 1.3.4's
+component notices explain its use under LGPLv3 through the earlier licenses'
+"any later version" provision. Windows bundles the libvips DLLs inside @img/sharp-win32-x64; there is no separate Windows libvips1.3.4 package.
+Both the LGPL-3.0 text (with the GNU GPL version 3 text it
+incorporates) and the upstream LGPL-2.1 text are reproduced below. The bundled
+libvips is used unmodified as a dynamically linked shared library; Lyre does not
+modify libvips source.
+Corresponding source for the bundled version is available upstream at
+https://github.com/libvips/libvips/releases/tag/v8.18.7. Windows producer source and build configuration are retained at https://github.com/libvips/build-win64-mxe/tree/ef19ca09af2453d127453d677c849ccb37cf5694, with the sharp-libvips v1.3.4 Windows recipe and component version file at https://github.com/lovell/sharp-libvips/tree/v1.3.4. The prebuilt
+package provenance is https://github.com/lovell/sharp. Lyre will provide, on
+request to support@lyrestudio.net, the corresponding source code for the bundled
+libvips version and the build configuration used to produce the shipped shared
+library, for at least three years from distribution.
+
+NODE-PTY 1.2.0-beta.15 — MIT License
+Source: https://github.com/microsoft/node-pty
+The MIT notices (Christopher Jeffrey, Daniel Imms and Microsoft Corporation) are
+reproduced below.
+
+SUPERFASTHASH — BSD-3-Clause
+Copyright (c) 2010, Paul Hsieh
+Source: Chromium base/third_party/superfasthash/LICENSE and superfasthash.c
+Lyre's Windows virtual-display helper adapts this hashing algorithm. It retains
+the component's own Paul Hsieh copyright and BSD license below; Chromium's
+project-wide license is not a substitute for this component notice. Including
+the notice does not establish that the source-only Windows driver is qualified
+or shipped in a particular release.
+
+VIRTUAL DISPLAY DRIVER 25.7.23 — MIT License
+Source: https://github.com/VirtualDrivers/Virtual-Display-Driver
+Copyright (c) 2024 Virtual Display
+Amble's Windows Virtual Screens install this reviewed driver package
+(MttVDD.dll, MttVDD.inf and mttvdd.cat) from
+.github/inputs/windows-vdd-25.7.23, pinned by size and SHA-256 before packaging
+and shipped signed and unmodified. The MIT notice travels with the package and
+is reproduced below. Virtual Screens remain an optional, separately installed
+Windows feature.
+
+RUSTDESK IDD DRIVER — Microsoft Public License (MS-PL), source tree only
+Source: https://github.com/rustdesk-org/RustDeskIddDriver
+Copyright (c) 2015 Microsoft
+The driver source in windows-driver-source is a modified, source-only fork of this
+sample driver. The MS-PL text retained in the tree is reproduced below.
+
+MICROSOFT VISUAL STUDIO CODE SOURCE — MIT License
+Copyright (c) Microsoft Corporation
+The terminal local-link parsing and provider code, and the static drag region and
+top-edge resizer in
+app/packages/app/src/components/desktop/titlebar-drag-region.tsx, come from VS
+Code. The MIT text below covers both.
+
+PLAYWRIGHT-DERIVED ARIA SNAPSHOTS — Apache License, Version 2.0
+Copyright (c) Microsoft Corporation
+Amble adapts Playwright's injected ARIA snapshot model and retains Playwright's
+NOTICE, including its Puppeteer provenance. The complete Apache-2.0 license is
+included in this notice set.
+
+SILERO VAD v4 MODEL — MIT
+Copyright (c) 2020-present Silero Team
+Source: https://github.com/snakers4/silero-vad/tree/v4.0
+Lyre's bundled silero_vad.onnx identifies Silero VAD v4, exported by k2-fsa
+with only its 16 kHz branch retained. The model's SHA-256 is
+9e2449e1087496d8d4caba907f23e0bd3f78d91fa552479bb9c23ac09cbb1fd6.
+Its upstream MIT license is reproduced below. Sherpa and downloaded speech
+models retain their own separate licensing and provenance requirements.
+
+eSpeak NG — GPL-3.0-or-later (historical Sherpa component attribution)
+Source: https://github.com/csukuangfj/espeak-ng/tree/f6fed6c58b5e0998b8e68c6610125e2d07d595a7
+Historical Sherpa distributions incorporated eSpeak NG through Piper
+phonemization. The selected Windows Sherpa1.12.28 no-TTS build excludes
+eSpeak NG and Piper; these historical license texts remain retained. eSpeak NG's README and implementation headers grant GPL version 3
+or later; its complete pinned COPYING text is reproduced below. The separate
+COPYING.BSD2 text for its NetBSD-derived getopt compatibility implementation is
+also retained. The upstream BSD text refers to copyright notices in the source;
+retaining that text alone does not establish a complete source-level attribution
+inventory. Sherpa's Apache license does not replace these component terms.
+Historical runtime distributions retain these component terms and their
+applicable corresponding-source obligations.
+
+PIPER PHONEMIZATION WRAPPER — MIT License
+Copyright (c) 2023 Michael Hansen
+Source: https://github.com/csukuangfj/piper-phonemize/tree/78a788e0b719013401572d70fef372e77bff8e43
+Piper's historical MIT text is reproduced below. Its wrapper links eSpeak NG;
+the selected Windows no-TTS distribution excludes both components.
+the wrapper license does not replace eSpeak NG's GPL-3.0-or-later terms.
+
+FASTLANE — MIT License
+Source: https://github.com/fastlane/fastlane
+Lyre's store-submission flow declares and invokes fastlane (the `deliver` and
+`supply` actions) to upload a user's own signed build to App Store Connect and
+Google Play. fastlane is a host-installed Ruby tool declared in the Lyre
+application's Gemfile when a bundled toolchain is absent. Desktop packaging also
+supports a portable Ruby toolchain with fastlane 2.241.0; its preparation and
+artifact-level license inventory are separate from the npm dependency inventory.
+The upstream MIT notice (Copyright (c) 2015-2022 The Fastlane Authors) is
+reproduced in legal/licenses/fastlane-MIT.txt and in the generated dependency
+attribution. Lyre is not affiliated with or endorsed by fastlane.
+
+HERMES AGENT — MIT License
+Source: https://github.com/NousResearch/hermes-agent
+Copyright (c) 2025 Nous Research
+Amble includes code adapted from this project and changed. Its pet packing is itself
+derived from OpenAI's Apache-2.0 hatch-pet skill. The MIT notice is reproduced below.
+
+HERMES CONDUIT — MIT License
+Source: https://github.com/kaishi00/hermes-conduit
+Copyright (c) 2026 kaishi00
+The MIT notice is reproduced below.
+
+OPENBOT, OPENDOTS AND OPENFUSE — MIT License
+Sources: https://github.com/CopilotKit/OpenBot,
+https://github.com/CopilotKit/OpenDots and https://github.com/CopilotKit/openfuse
+Copyright (c) 2026 CopilotKit (OpenBot); Copyright (c) Atai Barkai (OpenDots);
+Copyright (c) 2026 OpenFuse contributors (OpenFuse)
+Amble includes code and images adapted from these projects and changed. The three
+MIT notices are reproduced below. No upstream name, logo or brand asset is used as
+Amble branding.
+
+HERMES CONDUIT ADAPTATIONS — MIT License
+Source: https://github.com/kaishi00/hermes-conduit
+Copyright (c) 2026 kaishi00
+The Apple Watch audio route and the call intent and CallKit code are adapted from
+this project. The MIT notice is reproduced below.
+
+PASEO-COLLAB — MIT License
+Source: https://github.com/bendavid/paseo-collab
+Revision: bc58ca1bdde63676dee8d8fc78435b8695c54053
+Copyright (c) 2026 Josh Bendavid
+Amble's shared chat (the workspace-share feature in app/packages/server, app/packages/app
+and app/packages/protocol) includes modified copies of this plugin's guest view of a
+conversation, history folding, guest message wrapper, guest names, snapshot batching and
+their tests, and adapts its link format, guest messages, guest connection and the way tool
+calls are shown. Each file says what it took and changed. The plugin itself, its web page,
+relay endpoint and bundled dependencies are not included, and no paseo.sh service is used.
+The upstream MIT notice is reproduced below. Amble is not affiliated with or endorsed by
+its author.
+
+ORCA WORKFLOW ADAPTATIONS — MIT License
+Source: https://github.com/stablyai/orca
+Copyright (c) 2026 Lovecast Inc.
+Amble includes behavior adapted from this project. The MIT notice is reproduced
+below.
+
+OPEN CODESIGN — MIT License (optional Amble Design add-on)
+Source: https://github.com/OpenCoworkAI/open-codesign
+Copyright (c) 2026 OpenCoworkAI Contributors
+The add-on includes adapted code and design guidance and bundles text scaffolds
+and device frames. The MIT notice is reproduced below.
+
+OPENDESIGN — Apache License, Version 2.0 (optional Amble Design add-on)
+Source: https://github.com/nexu-io/open-design
+The add-on bundles design systems, craft rulebooks, templates and skills as
+presets. Some keep their own MIT licence files, and many design systems originate
+in VoltAgent/awesome-design-md, bergside/awesome-design-skills,
+Tom-Opencart/tom-modern-html-style-rule and cloudflare/kumo (MIT). Which system
+came from which source is not recorded, so the notices for all of them are
+reproduced below for the whole library. No upstream NOTICE file was shipped.
+
+OPENREEL UI PORT — MIT License (optional Video Editor extension)
+Source: https://github.com/Augani/openreel-video
+Copyright (c) 2024-2026 Augustus Otu and Contributors
+The extension's layout, spacing metrics and surface vocabulary are adapted from
+this project. The MIT notice is reproduced below.
+
+TRANSFORMERS.JS AND ONNX RUNTIME WEB — Apache-2.0 and MIT (optional Video Editor extension)
+Sources: https://github.com/huggingface/transformers.js (4.3.2) and
+https://github.com/microsoft/onnxruntime (onnxruntime-web 1.31.1)
+The Video Editor extension vendors built browser files for local auto-captions, with their
+bundled dependencies (jinja, tokenizers, protobufjs, long, flatbuffers, platform,
+guid-typescript). Their licence texts and Microsoft's ThirdPartyNotices ship inside the
+extension's vendor/ folder. The ONNX Runtime WebAssembly binary statically contains Eigen,
+licensed under MPL-2.0 (file-level copyleft); Eigen's source is public. The model
+(Xenova/whisper-tiny.en, an Apache-2.0 conversion of OpenAI's Whisper) is downloaded on
+demand and is not bundled. The transformers.js Apache-2.0 text is reproduced below and the
+onnxruntime MIT text appears in this notice set with the desktop ONNX Runtime entry.
+
+TERMINAL APPEARANCE — adapted from SilentHacks/paseo-plus, Apache-2.0 (optional extension)
+Source: https://github.com/SilentHacks/paseo-plus
+The extension adapts the Ghostty import and preview code, with changes by Amble to
+validation, persistence and rendering. The Apache-2.0 text is reproduced below.
+
+ANTHROPIC CLAUDE AGENT SDK — proprietary terms, not open source
+The desktop application bundles @anthropic-ai/claude-agent-sdk (and, where present,
+its platform binary package). Its LICENSE.md states: "© Anthropic PBC. All rights
+reserved. Use is subject to the Legal Agreements outlined here:
+https://code.claude.com/docs/en/legal-and-compliance." This is not an open-source
+license and grants no redistribution right by itself. The full file text is
+reproduced in legal/third-party-notices.generated.txt. Amble is not affiliated with
+or endorsed by Anthropic.
+
+COMPLETE DEPENDENCY ATTRIBUTION — generated
+The file legal/third-party-notices.generated.txt (delivered alongside this
+notice as third-party-notices.generated.txt, and reproduced in the Lyre
+application's bundled legal assets) lists every package resolved for production
+in the root pnpm workspace and the application npm workspace, plus the locked
+cross-platform native packages required by release targets,
+with its declared license, copyright line and shared license text. It is
+generated by scripts/build-dependency-notices.mjs and checked by
+`pnpm legal:inventory:check`. Packages that declare no license, or a
+copyleft/source-available license, or lack required license text, are flagged
+there for review. This generated
+list is attribution; it grants no rights in Lyre's own code.
+
+Additional runtime/dependency notices accompany their respective distributions,
+including Electron/Chromium. The generated attribution above is a dependency
+inventory for the installed production trees and locked platform packages, not a
+signed-artifact SBOM.
+The presence of a notice is not an endorsement, a privacy policy, or a license
+grant for user projects, model weights, generated assets or marketplace content.
+
+
+PRESERVED BROWSER PUBLISHER NOTICES
+The exact publisher texts below retain identified source attributions.
+Their inclusion does not constitute complete distribution clearance.
+
+---
+
+HTML-PARSE-STRINGIFY — retained 3.0.1 source, MIT
+
+Source: https://github.com/henrikjoreteg/html-parse-stringify
+Publisher notice: commit a2659e6eac3603ba8b46958e0bd35b337108261f/LICENSE
+The publisher added only this LICENSE immediately after the 3.0.1 release
+commit. All four source files in the published 3.0.1 source map match that
+licensed source. The complete publisher text is preserved below. This source
+binding does not assert that the changed 3.1.0 bundles are byte-identical.
+
+MIT License
+
+Copyright (c) 2025 Henrik Joreteg <henrik@joreteg.com>
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+REACT-NATIVE-UNISTYLES — preserved v3 publisher notice, MIT
+
+Source: https://github.com/jpudysz/react-native-unistyles
+Publisher notice: official npm 3.0.23 archive LICENSE; the same text exists
+at commit 590ac8a8b207b0c7c8b833f43a4f5d9f72f3c629/LICENSE.
+Publisher metadata for exactly 3.2.4 declares MIT. Preserve the complete
+v3 body published by the same author below. Of the 81 captured browser
+modules, 66 match files in the licensed 3.0.23 archive and 15 differ. Those
+byte differences alone do not identify a new holder or alter the exact
+publisher license declaration. This reviewed notice-text mapping does not establish complete artifact
+distribution acceptance.
+
+MIT License
+
+Copyright (c) 2023-2025 Jacek Pudysz
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+TINYCON — preserved fork-origin notice, MIT
+
+Source: https://github.com/tommoor/tinycon
+Publisher notice: tag 0.6.5, commit ea8e815cb7bc0cb12b1944e865ebd8323b3523dc/LICENSE
+Badgin 1.2.3 identifies its favicon implementation as a refactored Tinycon
+fork. Preserve this complete Tinycon notice for that origin.
+The exact Tinycon version is not pinned by the fork credit. The six retained
+Badgin source files match the licensed publisher revision; its complete
+Julian Hundeloh notice is preserved below. Artifact-specific attribution
+and distribution acceptance remain separate.
+
+Copyright (c) 2015 Tom Moor
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+---
+
+BADGIN — complete publisher notice for retained 1.2.3 source, MIT
+
+Source: https://github.com/jaulz/badgin
+Publisher notice: commit 5cc9e8b1331a4a9205487f8a66c5fdad21123e96/LICENSE
+All six Badgin source files are byte-identical between the published 1.2.3
+commit and this licensed publisher revision. The complete publisher text
+follows. The Tinycon fork-origin notice above remains preserved; this
+source identity does not change the dependency version or runtime behavior.
+
+MIT License
+
+Copyright (c) 2019 Julian Hundeloh
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+---
+
+HARNESS2 (Harness squared) -- Apache License, Version 2.0
+
+Source: https://github.com/google-research/harness2
+Copyright 2026 Google LLC
+Adapted source: harness2/core/prompts.py and harness2/core/recursion.py. Amble
+changed the adapted material. The complete, unchanged license is in
+legal/licenses/harness2-Apache-2.0.txt. No upstream NOTICE file was present.
+Google does not endorse this integration.
+
+Complete Harness2 Apache-2.0 license:
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+==============================================================================
+OpenCode (parts of the session migration code) — MIT
+https://github.com/anomalyco/opencode
+
+MIT License
+
+Copyright (c) 2025 opencode
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+==============================================================================
+OpenMausBot (parts of agent mode confirmation and MCP sign-in) — Apache-2.0
+Copyright 2026 Milind Soni and OpenMausBot contributors
+Copyright 2026 Supamaus Software Private Limited
+The licence text is in legal/licenses/openmausbot-Apache-2.0.txt and is the Apache License, Version 2.0.

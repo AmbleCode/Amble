@@ -1,0 +1,500 @@
+import {
+  DIRECT_INPUT_CHANNEL,
+  type StreamIceServer,
+  type StreamSignal,
+} from "@getpaseo/protocol/remote-desktop";
+import {
+  NATIVE_AUDIO_SYNC_SOURCE,
+  NATIVE_STATS_SANITIZER_SOURCE,
+  NATIVE_TRACK_JOIN_SOURCE,
+} from "./native-page-helpers.generated";
+
+/**
+ * Viewer-side WebRTC helpers for a `remote-app` session.
+ *
+ * The host capture page creates the offer; the viewer answers and exchanges
+ * ICE candidates. Everything here is structural so tests can drive a fake
+ * peer without a browser WebRTC stack, and the browser-only guard in
+ * `createWebRtcPeer` fails closed on runtimes without `RTCPeerConnection`.
+ */
+
+export interface RemotePeerCandidate {
+  candidate: string;
+  sdpMid?: string | null;
+  sdpMLineIndex?: number | null;
+  usernameFragment?: string | null;
+}
+
+/** Mirrors `RTCSdpType` without depending on the DOM lib name. */
+export type RemoteSdpType = "offer" | "answer" | "pranswer" | "rollback";
+
+/** The transport states a viewer reacts to; every other state is ignored. */
+export type RemotePeerConnectionState = "connected" | "disconnected" | "failed" | "other";
+
+/**
+ * Direct host/LAN (including STUN-reflexive) versus a relayed TURN path.
+ * The candidate addresses themselves never leave the peer.
+ */
+export type RemoteStatsRoute = "direct" | "relay";
+
+/** Negotiated codec families this product can actually display. */
+export type RemoteVideoCodec = "vp8" | "vp9" | "av1" | "h264" | "h265";
+
+/**
+ * Hardware or software, classified from the engine's own implementation
+ * string. The string is never forwarded: it can carry library versions, build
+ * paths and driver names. `decoder` describes this client's decoding; `encoder`
+ * is only reported when the peer genuinely sends encoding telemetry.
+ */
+export type RemoteVideoEngineKind = "hardware" | "software";
+
+/**
+ * One bounded video inbound report. Every field is a number, a fixed enum or
+ * absent; no address, URL, candidate, SDP or implementation string crosses
+ * this boundary.
+ */
+export interface RemoteInboundVideoStats {
+  type: "inbound-rtp";
+  kind: "video";
+  /**
+   * Client-local identity of this inbound track, hashed from the engine's own
+   * stream identifier. A new track on the same peer gets a different key, so
+   * rate and mean calculations restart instead of mixing two streams. The key
+   * reveals nothing about the stream itself.
+   */
+  streamKey: number;
+  bytesReceived?: number;
+  framesDecoded?: number;
+  framesReceived?: number;
+  framesRendered?: number;
+  packetsReceived?: number;
+  packetsLost?: number;
+  frameWidth?: number;
+  frameHeight?: number;
+  framesPerSecond?: number;
+  /** Interarrival jitter in seconds, as reported by the engine. */
+  jitter?: number;
+  /** Cumulative seconds spent in the jitter buffer. */
+  jitterBufferDelay?: number;
+  /** Cumulative frames released from the jitter buffer. */
+  jitterBufferEmittedCount?: number;
+  /** Cumulative seconds spent decoding. */
+  totalDecodeTime?: number;
+  roundTripTimeMs?: number;
+  route?: RemoteStatsRoute;
+  codec?: RemoteVideoCodec;
+  decoder?: RemoteVideoEngineKind;
+  encoder?: RemoteVideoEngineKind;
+}
+
+export interface RemotePeer {
+  setRemoteDescription(description: { type: RemoteSdpType; sdp?: string }): Promise<void>;
+  createAnswer(): Promise<{ sdp?: string }>;
+  setLocalDescription(description: { type: RemoteSdpType; sdp?: string }): Promise<void>;
+  addIceCandidate(candidate: {
+    candidate: string;
+    sdpMid?: string;
+    sdpMLineIndex?: number;
+  }): Promise<void>;
+  readonly localDescription: { sdp?: string | null } | null;
+  setIceCandidateHandler(handler: (event: { candidate: RemotePeerCandidate | null }) => void): void;
+  setTrackHandler(handler: (event: { streams: readonly unknown[] }) => void): void;
+  /**
+   * Optional because the fake peers in tests need not model transport state;
+   * the viewer only reconnects when an implementation reports a drop.
+   */
+  setConnectionStateHandler?(handler: (state: RemotePeerConnectionState) => void): void;
+  /**
+   * Sends one serialized input event on the host's direct channel (ADR-0336).
+   * False when that channel is not open, so the caller uses the daemon path.
+   */
+  sendInput?(data: string): boolean;
+  /**
+   * Sanitized consumer reads only aggregate inbound media counters. A peer
+   * implementation returns the same bounded shape the browser peer produces,
+   * so the native page can be measured identically.
+   */
+  getStats?(): Promise<readonly unknown[]>;
+  close(): void;
+}
+
+/** An `RTCStatsReport`, a plain entry list, or anything else with entries. */
+export type RemoteStatsLike =
+  | Map<string, unknown>
+  | ReadonlyArray<readonly [string, unknown]>
+  | { entries(): Iterable<readonly [string, unknown]> };
+
+/**
+ * Reduces an `RTCStatsReport` to bounded, enumerable values: inbound video
+ * counters, the negotiated codec family, this client's decoder classification,
+ * the selected-pair round trip time and whether that pair is direct or relayed.
+ *
+ * This function is deliberately self-contained — no module-scope reference, no
+ * import, no closure — so the authored native page can embed it verbatim with
+ * `nativeStatsSanitizerSource()` instead of keeping a second sanitizer.
+ */
+// oxlint-disable-next-line complexity -- Serialized into the native page; the bounded reducer must be self-contained.
+export function sanitizeInboundVideoStats(report: RemoteStatsLike): RemoteInboundVideoStats[] {
+  const entries: Array<readonly [string, unknown]> = [];
+  const reportEntries = Array.isArray(report) ? report : report.entries();
+  for (const entry of reportEntries) {
+    entries.push(entry);
+    if (entries.length === 128) break;
+  }
+  const MAX_BYTE_COUNTER = 9007199254740991;
+  const MAX_FRAME_COUNTER = 1099511627776;
+  const MAX_DIMENSION = 16384;
+  const MAX_FRAME_RATE = 240;
+  const MAX_SECONDS = 2147483648;
+  const MAX_TEXT_LENGTH = 256;
+  const byId = new Map<string, Record<string, unknown>>();
+  for (const entry of entries) {
+    const value = entry[1];
+    if (value && typeof value === "object") {
+      const stat = value as Record<string, unknown>;
+      byId.set(String(entry[0]), stat);
+      if (typeof stat.id === "string" && stat.id.length <= MAX_TEXT_LENGTH) byId.set(stat.id, stat);
+    }
+  }
+  const list = Array.from(new Set(byId.values())).slice(0, 128);
+  const bounded = (value: unknown, max: number): number | undefined =>
+    typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= max
+      ? value
+      : undefined;
+  const codecFamily = (mimeType: unknown): string | undefined => {
+    if (typeof mimeType !== "string" || mimeType.length > MAX_TEXT_LENGTH) return undefined;
+    const family = mimeType.split("/")[1]?.toLowerCase().split(".")[0];
+    if (family === "vp8" || family === "vp9") return family;
+    if (family === "av1" || family === "av1x") return "av1";
+    if (family === "h264" || family === "avc1") return "h264";
+    if (family === "h265" || family === "hev1" || family === "hvc1") return "h265";
+    return undefined;
+  };
+  // Classification only: the implementation string itself never leaves here.
+  const engineKind = (implementation: unknown): string | undefined => {
+    if (
+      typeof implementation !== "string" ||
+      implementation.length === 0 ||
+      implementation.length > MAX_TEXT_LENGTH
+    )
+      return undefined;
+    const text = implementation.toLowerCase();
+    if (/(hardware|nvenc|nvidia|rtx|qsv|vaapi|videotoolbox|mediafoundation|\bamf\b)/.test(text))
+      return "hardware";
+    if (/(software|libvpx|libaom|openh264|x264|ffmpeg)/.test(text)) return "software";
+    return undefined;
+  };
+  // A stable numeric key for one inbound track. Hashing keeps the raw
+  // engine's stream identifier out of the payload while still letting a viewer
+  // tell "same track" from "new track".
+  const streamKey = (stat: Record<string, unknown>): number => {
+    const source = `${String(stat.id ?? "")}|${String(stat.ssrc ?? "")}`;
+    let hash = 2166136261;
+    for (let index = 0; index < source.length; index += 1) {
+      hash ^= source.charCodeAt(index);
+      hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0) % 2147483647 || 1;
+  };
+  const codecs = new Map<string, Record<string, unknown>>();
+  const candidates = new Map<string, Record<string, unknown>>();
+  let transport: Record<string, unknown> | undefined;
+  let nominated: Record<string, unknown> | undefined;
+  for (const stat of list) {
+    if (stat.type === "codec" && typeof stat.id === "string") codecs.set(stat.id, stat);
+    else if (
+      (stat.type === "local-candidate" || stat.type === "remote-candidate") &&
+      typeof stat.id === "string"
+    )
+      candidates.set(stat.id, stat);
+    else if (stat.type === "transport") transport ??= stat;
+    else if (stat.type === "candidate-pair" && stat.state === "succeeded" && stat.nominated)
+      nominated ??= stat;
+  }
+  const selectedId =
+    typeof transport?.selectedCandidatePairId === "string" ? transport.selectedCandidatePairId : "";
+  const pair = byId.get(selectedId) ?? (nominated?.state === "succeeded" ? nominated : undefined);
+  let route: string | undefined;
+  let roundTripTimeMs: number | undefined;
+  if (pair) {
+    const types = [pair.localCandidateId, pair.remoteCandidateId].map((id) => {
+      const candidate = typeof id === "string" ? (byId.get(id) ?? candidates.get(id)) : undefined;
+      return candidate?.candidateType;
+    });
+    if (types.some((type) => type === "relay")) route = "relay";
+    else if (types.every((type) => type === "host" || type === "srflx" || type === "prflx"))
+      route = "direct";
+    const seconds = bounded(pair.currentRoundTripTime, 60);
+    if (seconds !== undefined) roundTripTimeMs = Number((seconds * 1000).toFixed(1));
+  }
+  const result: RemoteInboundVideoStats[] = [];
+  for (const stat of list) {
+    if (
+      stat.type !== "inbound-rtp" ||
+      (stat.kind !== "video" && stat.mediaType !== "video") ||
+      stat.isRemote === true
+    )
+      continue;
+    const codec =
+      typeof stat.codecId === "string" ? (codecs.get(stat.codecId) ?? undefined) : undefined;
+    const sanitized: RemoteInboundVideoStats = {
+      type: "inbound-rtp",
+      kind: "video",
+      streamKey: streamKey(stat),
+    };
+    const numbers: Array<[string, unknown, number]> = [
+      ["bytesReceived", stat.bytesReceived, MAX_BYTE_COUNTER],
+      ["framesDecoded", stat.framesDecoded, MAX_FRAME_COUNTER],
+      ["framesReceived", stat.framesReceived, MAX_FRAME_COUNTER],
+      ["framesRendered", stat.framesRendered, MAX_FRAME_COUNTER],
+      ["packetsReceived", stat.packetsReceived, MAX_BYTE_COUNTER],
+      ["packetsLost", stat.packetsLost, MAX_BYTE_COUNTER],
+      ["frameWidth", stat.frameWidth, MAX_DIMENSION],
+      ["frameHeight", stat.frameHeight, MAX_DIMENSION],
+      ["framesPerSecond", stat.framesPerSecond, MAX_FRAME_RATE],
+      ["jitter", stat.jitter, MAX_SECONDS],
+      ["jitterBufferDelay", stat.jitterBufferDelay, MAX_SECONDS],
+      ["jitterBufferEmittedCount", stat.jitterBufferEmittedCount, MAX_FRAME_COUNTER],
+      ["totalDecodeTime", stat.totalDecodeTime, MAX_SECONDS],
+    ];
+    for (const field of numbers) {
+      const value = bounded(field[1], field[2]);
+      if (value !== undefined) (sanitized as unknown as Record<string, unknown>)[field[0]] = value;
+    }
+    const family = codecFamily(codec?.mimeType);
+    if (family) sanitized.codec = family as RemoteVideoCodec;
+    // `decoderImplementation` describes this client's decoder. It is never
+    // presented as the host's encoder.
+    const decoder = engineKind(stat.decoderImplementation);
+    if (decoder) sanitized.decoder = decoder as RemoteVideoEngineKind;
+    if (route) sanitized.route = route as RemoteStatsRoute;
+    if (roundTripTimeMs !== undefined) sanitized.roundTripTimeMs = roundTripTimeMs;
+    result.push(sanitized);
+  }
+  // Actual encoding telemetry only: a peer that also sends video reports which
+  // codec its own outbound encoder negotiated.
+  for (const stat of list) {
+    if (stat.type !== "outbound-rtp" || (stat.kind !== "video" && stat.mediaType !== "video"))
+      continue;
+    const encoder = engineKind(stat.encoderImplementation);
+    if (!encoder) continue;
+    for (const inbound of result) inbound.encoder = encoder as RemoteVideoEngineKind;
+  }
+  return result.slice(0, 4);
+}
+
+/**
+ * Source text of `sanitizeInboundVideoStats` as an evaluable expression, for
+ * the authored native page which cannot import from this module. Self
+ * containment is what makes this safe; keep the function free of module-scope
+ * references.
+ */
+export function nativeStatsSanitizerSource(): string {
+  return NATIVE_STATS_SANITIZER_SOURCE;
+}
+
+/**
+ * A complete `async (peer) => snapshot` reader as source text, for the authored
+ * native page. It embeds the same sanitizer, so the page and the browser peer
+ * cannot drift into two different definitions of a bounded snapshot, and it
+ * never rejects: an unreadable report reads as no measurement.
+ */
+export function nativeStatsReaderSource(): string {
+  return `(async function readBoundedVideoStats(peer) {
+  const sanitize = ${NATIVE_STATS_SANITIZER_SOURCE};
+  try {
+    const report = await peer.getStats();
+    return sanitize(report);
+  } catch {
+    return [];
+  }
+})`;
+}
+
+/** `separateAudioSyncGroup` as an expression for the authored native page. */
+export function nativeAudioSyncSource(): string {
+  return NATIVE_AUDIO_SYNC_SOURCE;
+}
+
+/** `joinSeparatedTracks` as an expression for the authored native page. */
+export function nativeTrackJoinSource(): string {
+  return NATIVE_TRACK_JOIN_SOURCE;
+}
+
+/** Flattens an RTCIceCandidate into the bounded wire shape. */
+export function toStreamCandidate(candidate: RemotePeerCandidate): StreamSignal {
+  return {
+    kind: "candidate",
+    candidate: candidate.candidate,
+    ...(candidate.sdpMid != null ? { sdpMid: candidate.sdpMid } : {}),
+    ...(candidate.sdpMLineIndex != null ? { sdpMLineIndex: candidate.sdpMLineIndex } : {}),
+    ...(candidate.usernameFragment != null ? { usernameFragment: candidate.usernameFragment } : {}),
+  };
+}
+
+/**
+ * Tells the host this viewer keeps audio on its own sync group, so asking it to
+ * show frames immediately helps. Earlier hosts ignore the line.
+ */
+export const SEPARATE_AUDIO_DECLARATION = "a=x-amble-separate-audio";
+
+/**
+ * Applies one host signal. An offer produces the answer to send back; a
+ * candidate is added and produces nothing.
+ */
+export async function applyRemoteSignal(
+  peer: RemotePeer,
+  signal: StreamSignal,
+): Promise<StreamSignal | null> {
+  if (signal.kind === "offer") {
+    await peer.setRemoteDescription({ type: "offer", sdp: signal.sdp });
+    const answer = await peer.createAnswer();
+    const sdp = peer.localDescription?.sdp ?? answer.sdp;
+    if (!sdp) return null;
+    await peer.setLocalDescription({ type: "answer", sdp });
+    if (separateAudioSyncGroup(signal.sdp) === signal.sdp) return { kind: "answer", sdp };
+    return { kind: "answer", sdp: `${sdp}${SEPARATE_AUDIO_DECLARATION}\r\n` };
+  }
+  if (signal.kind === "candidate") {
+    await peer.addIceCandidate({
+      candidate: signal.candidate,
+      ...(signal.sdpMid !== undefined ? { sdpMid: signal.sdpMid } : {}),
+      ...(signal.sdpMLineIndex !== undefined ? { sdpMLineIndex: signal.sdpMLineIndex } : {}),
+    });
+  }
+  return null;
+}
+
+/**
+ * A receiver holds video back to stay in step with audio that shares its stream
+ * id, and that wait also defeats a host's minimal playout delay. Giving audio
+ * its own id in the offer this viewer applies keeps pictures on their own
+ * schedule. The wire offer is unchanged, so older hosts and viewers are
+ * unaffected. Self-contained so the native page can embed it.
+ */
+export function separateAudioSyncGroup(sdp: string): string {
+  const sections = sdp.split(/(?=^m=)/m);
+  const video = sections.find((section) => section.startsWith("m=video"));
+  const shared = video ? /^a=(?:ssrc:\d+ )?msid:(\S+)/m.exec(video)?.[1] : undefined;
+  if (!shared || shared === "-") return sdp;
+  // A stream id is at most 64 characters.
+  const separate = `${shared.slice(0, 58)}-audio`;
+  return sections
+    .map((section) =>
+      section.startsWith("m=audio")
+        ? section.replace(/^(a=(?:ssrc:\d+ )?msid:)(\S+)/gm, (line, prefix: string, id: string) =>
+            id === shared ? prefix + separate : line,
+          )
+        : section,
+    )
+    .join("");
+}
+
+interface JoinableStream<Track> {
+  addTrack(track: Track): void;
+}
+
+/**
+ * Separate sync groups make the peer report two streams; playback still gets
+ * one. Returns the picture's stream with every audio track on it, or the given
+ * value while no picture has arrived. Self-contained for the native page.
+ */
+export function joinSeparatedTracks<
+  Track extends { kind: string },
+  Stream extends JoinableStream<Track>,
+>(
+  receivers: ReadonlyArray<{ track: Track }>,
+  event: { track: Track; streams: readonly Stream[] },
+  picture: Stream | null,
+): Stream | null {
+  if (event.track.kind !== "video") {
+    // `addTrack` ignores a track the stream already holds.
+    if (picture) picture.addTrack(event.track);
+    return picture;
+  }
+  const stream = event.streams[0];
+  if (!stream) return picture;
+  for (const receiver of receivers)
+    if (receiver.track.kind === "audio") stream.addTrack(receiver.track);
+  return stream;
+}
+
+/**
+ * LAN-direct peer by default; host-configured STUN/TURN servers are passed
+ * through so media can traverse NAT when the operator provides them.
+ */
+export function createWebRtcPeer(iceServers: readonly StreamIceServer[] = []): RemotePeer | null {
+  if (typeof RTCPeerConnection === "undefined") return null;
+  const peer = new RTCPeerConnection({
+    iceServers: iceServers.map((server) => ({
+      urls: Array.isArray(server.urls) ? [...server.urls] : server.urls,
+      ...(server.username !== undefined ? { username: server.username } : {}),
+      ...(server.credential !== undefined ? { credential: server.credential } : {}),
+    })),
+  });
+  let audioSeparated = false;
+  let picture: MediaStream | null = null;
+  let beforePicture = 0;
+  let inputChannel: RTCDataChannel | null = null;
+  peer.ondatachannel = (event) => {
+    if (event.channel.label === DIRECT_INPUT_CHANNEL) inputChannel = event.channel;
+  };
+  return {
+    sendInput: (data) => {
+      if (inputChannel?.readyState !== "open") return false;
+      try {
+        inputChannel.send(data);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    setRemoteDescription: (description) => {
+      if (description.type !== "offer" || !description.sdp)
+        return peer.setRemoteDescription(description);
+      const sdp = separateAudioSyncGroup(description.sdp);
+      audioSeparated = sdp !== description.sdp;
+      return peer.setRemoteDescription({ type: "offer", sdp });
+    },
+    createAnswer: () => peer.createAnswer(),
+    setLocalDescription: (description) => peer.setLocalDescription(description),
+    addIceCandidate: (candidate) => peer.addIceCandidate(candidate),
+    get localDescription() {
+      return peer.localDescription;
+    },
+    setIceCandidateHandler: (handler) => {
+      peer.onicecandidate = (event) => {
+        // Browsers may report end-of-candidates as an object with an empty candidate string.
+        // The wire protocol carries only actual candidates, not this marker.
+        if (!event.candidate?.candidate) return;
+        handler({ candidate: event.candidate });
+      };
+    },
+    setTrackHandler: (handler) => {
+      peer.ontrack = (event) => {
+        if (!audioSeparated) {
+          handler({ streams: event.streams });
+          return;
+        }
+        picture = joinSeparatedTracks(peer.getReceivers(), event, picture);
+        if (!picture) {
+          beforePicture += 1;
+          return;
+        }
+        // Each track is still reported once, including any that preceded the picture.
+        for (; beforePicture >= 0; beforePicture -= 1) handler({ streams: [picture] });
+        beforePicture = 0;
+      };
+    },
+    setConnectionStateHandler: (handler) => {
+      peer.onconnectionstatechange = () => {
+        const state = peer.connectionState;
+        handler(
+          state === "connected" || state === "disconnected" || state === "failed" ? state : "other",
+        );
+      };
+    },
+    getStats: async () => sanitizeInboundVideoStats(await peer.getStats()),
+    close: () => peer.close(),
+  };
+}

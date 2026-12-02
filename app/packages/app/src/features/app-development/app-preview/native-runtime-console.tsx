@@ -1,0 +1,178 @@
+import { useCallback, useMemo, useState } from "react";
+import { ScrollView, Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import type { NativeRuntimeConsole } from "@getpaseo/protocol/native-preview-control";
+import { Button } from "@/components/ui/button";
+import { SelectField } from "@/components/ui/select-field";
+import { EditingTextInput } from "@/components/ui/text-input";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import type { WorkspaceFileLocation } from "@/workspace/file-open";
+import {
+  filterNativeRuntimeRecords,
+  NATIVE_RUNTIME_MESSAGES,
+  type NativeRuntimeRecord,
+} from "./native-runtime-console-model";
+
+const LEVELS = ["all", "debug", "info", "warning", "error"].map((value) => ({
+  id: value,
+  value,
+  label: value === "all" ? "All levels" : value,
+}));
+const SOURCES = ["all", "app-stdout", "app-stderr", "android-logcat", "flutter"].map((value) => ({
+  id: value,
+  value,
+  label: value === "all" ? "All sources" : value,
+}));
+export function NativeRuntimeConsoleView({
+  snapshot,
+  onOpenSource,
+}: {
+  snapshot?: NativeRuntimeConsole;
+  onOpenSource?(location: WorkspaceFileLocation): void;
+}) {
+  const compact = useIsCompactFormFactor();
+  const [expanded, setExpanded] = useState(false);
+  const [query, setQuery] = useState("");
+  const [level, setLevel] = useState("all"),
+    [source, setSource] = useState("all");
+  const toggle = useCallback(() => setExpanded((current) => !current), []);
+  const expansion = useMemo(() => ({ expanded }), [expanded]);
+  const levelsDisplay = useMemo(
+    () => ({ label: LEVELS.find((entry) => entry.value === level)!.label }),
+    [level],
+  );
+  const sourcesDisplay = useMemo(
+    () => ({ label: SOURCES.find((entry) => entry.value === source)!.label }),
+    [source],
+  );
+  const records = useMemo(
+    () => filterNativeRuntimeRecords(snapshot?.records ?? [], query, level, source),
+    [snapshot, query, level, source],
+  );
+  if (!snapshot) return null;
+  return (
+    <View style={styles.container} testID="native-runtime-console">
+      <Button
+        variant="ghost"
+        size={compact ? "md" : "sm"}
+        accessibilityLabel="App console"
+        accessibilityState={expansion}
+        onPress={toggle}
+      >
+        App console
+      </Button>
+      {expanded ? (
+        <View style={styles.content}>
+          <Text style={styles.note}>
+            Safe summaries only. App text may contain secrets and stays private.
+          </Text>
+          <Text style={styles.note} accessibilityLiveRegion="polite">
+            {consoleStatus(snapshot)}
+          </Text>
+          <EditingTextInput
+            accessibilityLabel="Search app console"
+            placeholder="Search summaries or source"
+            initialValue={query}
+            onChangeText={setQuery}
+            style={styles.search}
+          />
+          <SelectField
+            label="Console level"
+            field={false}
+            size={compact ? "md" : "sm"}
+            value={level}
+            selectedDisplay={levelsDisplay}
+            options={LEVELS}
+            onChange={setLevel}
+            placeholder="Choose level"
+            emptyText="No levels"
+          />
+          <SelectField
+            label="Console source"
+            field={false}
+            size={compact ? "md" : "sm"}
+            value={source}
+            selectedDisplay={sourcesDisplay}
+            options={SOURCES}
+            onChange={setSource}
+            placeholder="Choose source"
+            emptyText="No sources"
+          />
+          <ScrollView style={styles.records} nestedScrollEnabled>
+            {records.map((entry) => (
+              <RuntimeRow key={entry.sequence} entry={entry} onOpenSource={onOpenSource} />
+            ))}
+          </ScrollView>
+          {!records.length ? <Text style={styles.note}>No matching app observations.</Text> : null}
+          {snapshot.truncated || snapshot.code === "NATIVE_CONSOLE_LIMIT_REACHED" ? (
+            <Text style={styles.note}>
+              Some app observations were omitted to keep the console bounded.
+            </Text>
+          ) : null}
+        </View>
+      ) : null}
+    </View>
+  );
+}
+function consoleStatus(snapshot: NativeRuntimeConsole) {
+  if (snapshot.state === "unavailable") return "App console unavailable for this app process.";
+  if (snapshot.state === "ended") return "This app console has ended.";
+  if (snapshot.state === "starting") return "Waiting for the app console.";
+  return "Observing the selected app process.";
+}
+function RuntimeRow({
+  entry,
+  onOpenSource,
+}: {
+  entry: NativeRuntimeRecord;
+  onOpenSource?(location: WorkspaceFileLocation): void;
+}) {
+  const compact = useIsCompactFormFactor();
+  const { location } = entry;
+  const open = useCallback(() => {
+    if (location)
+      onOpenSource?.({
+        path: location.path,
+        lineStart: location.line,
+        columnStart: location.column,
+      });
+  }, [location, onOpenSource]);
+  return (
+    <View style={styles.row}>
+      <Text
+        style={styles.message}
+      >{`${entry.level} · ${NATIVE_RUNTIME_MESSAGES[entry.code]}${entry.occurrences > 1 ? ` (${entry.occurrences})` : ""}`}</Text>
+      <Text style={styles.note}>{entry.source}</Text>
+      {entry.location && onOpenSource ? (
+        <Button
+          variant="outline"
+          size={compact ? "md" : "sm"}
+          accessibilityLabel={`Open app source ${entry.location.path}`}
+          onPress={open}
+        >{`${entry.location.path}${entry.location.line ? `:${entry.location.line}` : ""}`}</Button>
+      ) : null}
+    </View>
+  );
+}
+const styles = StyleSheet.create((theme) => ({
+  container: { gap: theme.spacing[2], flexShrink: 1 },
+  content: { gap: theme.spacing[2], flexShrink: 1 },
+  records: { maxHeight: theme.spacing[8] * 7, flexShrink: 1 },
+  row: {
+    gap: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+    borderTopWidth: 1,
+    borderColor: theme.colors.border,
+  },
+  note: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm, flexShrink: 1 },
+  message: { color: theme.colors.foreground, fontSize: theme.fontSize.sm, flexShrink: 1 },
+  search: {
+    color: theme.colors.foreground,
+    backgroundColor: theme.colors.surface1,
+    borderColor: theme.colors.border,
+    borderWidth: 1,
+    borderRadius: theme.borderRadius.md,
+    padding: theme.spacing[2],
+    fontSize: theme.fontSize.sm,
+  },
+}));

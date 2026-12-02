@@ -1,0 +1,33 @@
+import { expect, test } from "vitest";
+import type { ProviderSnapshotEntry } from "@getpaseo/protocol/agent-types";
+import {
+  isRetiredHostedProviderId,
+  isRetiredHostedSelection,
+  withoutRetiredHostedProviders,
+} from "./index";
+
+const entry = (provider: string, extra: Partial<ProviderSnapshotEntry> = {}) =>
+  ({ provider, enabled: true, status: "ready", models: [], ...extra }) as ProviderSnapshotEntry;
+
+test("an older host's amble-ai or managed provider never reaches the picker", () => {
+  const local = entry("opencode");
+  const entries = [local, entry("amble-ai", { managed: true }), entry("other", { managed: true })];
+  expect(withoutRetiredHostedProviders(entries)).toEqual([local]);
+});
+
+test("a snapshot without hosted providers keeps its identity", () => {
+  const entries = [entry("claude"), entry("opencode")];
+  expect(withoutRetiredHostedProviders(entries)).toBe(entries);
+  expect(withoutRetiredHostedProviders(undefined)).toBeUndefined();
+});
+
+test("recognises saved references to the retired offer and nothing else", () => {
+  expect(isRetiredHostedProviderId("amble-ai")).toBe(true);
+  expect(isRetiredHostedProviderId("omniroute")).toBe(true);
+  expect(isRetiredHostedSelection({ provider: "claude", model: "omniroute/auto" })).toBe(true);
+  expect(isRetiredHostedProviderId("amble-routing")).toBe(false);
+  expect(isRetiredHostedSelection({ provider: "claude", model: "amble-free" })).toBe(true);
+  expect(isRetiredHostedSelection({ provider: "claude", model: "amble-ai/vendor" })).toBe(true);
+  expect(isRetiredHostedSelection({ provider: "claude", model: "opus" })).toBe(false);
+  expect(isRetiredHostedSelection({})).toBe(false);
+});

@@ -1,0 +1,14 @@
+{
+  "name": "@lyre/build-source-map-parser",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Isolated build-only parser for release source-map policy",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "acorn": "8.16.0",
+    "acorn-jsx": "5.3.2",
+    "hermes-parser": "0.29.1",
+    "hermes-estree": "0.29.1",
+    "@babel/parser": "7.29.8"
+  }
+}

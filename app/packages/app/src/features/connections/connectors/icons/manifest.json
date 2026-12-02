@@ -1,0 +1,988 @@
+{
+  "note": "Brand marks are trademarks of their owners. They are bundled unmodified in shape and colour (monochrome artwork takes the text colour, or the brand colour its set records) only to identify the app they name, and imply no affiliation or endorsement. A file licence grants no trademark right.",
+  "sources": {
+    "devicon": {
+      "name": "Devicon",
+      "license": "MIT",
+      "url": "https://github.com/devicons/devicon",
+      "pin": "npm devicon 2.18.0 (4fbcc685c9a85434bc01b1c236c9076f54806236)",
+      "licenseFile": "legal/licenses/devicon-2.18.0-MIT.txt"
+    },
+    "lobehub": {
+      "name": "LobeHub Icons (static SVG)",
+      "license": "MIT",
+      "url": "https://github.com/lobehub/lobe-icons",
+      "pin": "npm @lobehub/icons-static-svg 1.106.0 (c9236c6735763f2778e7ca759488f9a486450249)",
+      "licenseFile": "legal/licenses/lobe-icons-c9236c6-MIT.txt"
+    },
+    "supertinyicons": {
+      "name": "SuperTinyIcons",
+      "license": "MIT",
+      "url": "https://github.com/edent/SuperTinyIcons",
+      "pin": "d532b8a9e8a96ed5462f3813106f0b1e230249dc",
+      "licenseFile": "legal/licenses/supertinyicons-d532b8a-MIT.txt"
+    },
+    "developer-icons": {
+      "name": "Developer Icons",
+      "license": "MIT",
+      "url": "https://github.com/xandemon/developer-icons",
+      "pin": "v7.1.0 (2a9e6bfd88d5dafe53597b34932255c0f6ae2d22)",
+      "licenseFile": "legal/licenses/developer-icons-2a9e6bf-MIT.txt"
+    },
+    "sim": {
+      "name": "Sim",
+      "license": "Apache-2.0",
+      "url": "https://github.com/simstudioai/sim",
+      "pin": "e6ad87b39a99cad9a0eccd3a7f3117d5fb2b26f5",
+      "licenseFile": "legal/licenses/sim-e6ad87b-Apache-2.0.txt"
+    },
+    "simple-icons": {
+      "name": "Simple Icons",
+      "license": "CC0-1.0",
+      "url": "https://github.com/simple-icons/simple-icons",
+      "pin": "npm simple-icons 16.38.1 (585b247ff866e6d359124bcf3d63c4346dfaed03)",
+      "licenseFile": "legal/licenses/simple-icons-16.38.1.txt"
+    }
+  },
+  "icons": {
+    "developer-icons/axiom": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/axiom.svg",
+      "sha256": "15a9fa0acd3d81ef4c7bc42b451d96b45830a909d01172094027b059b64e846a",
+      "paint": "own",
+      "plate": "light"
+    },
+    "developer-icons/clerk": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/clerk.svg",
+      "sha256": "9dcad1711d002111d419e86acc996500be970e7f9394692dd1fb8572bb152ef2",
+      "paint": "own"
+    },
+    "developer-icons/cloudinary": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/cloudinary.svg",
+      "sha256": "1b782a7ed8c743dc278bb7849b97c5849cebe76528cf01892b8835a00b04147a",
+      "paint": "own"
+    },
+    "developer-icons/dovetail": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/dovetail.svg",
+      "sha256": "6df5d502bd6c570e5b1fc278fc498a66a7e1e968f03c15458b509155ed1bd2eb",
+      "paint": "own",
+      "plate": "light"
+    },
+    "developer-icons/flyio": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/flyio.svg",
+      "sha256": "421a4a502dea4fcb957afb74313a1fad857717a64921d813d15a221982cb54ab",
+      "paint": "own"
+    },
+    "developer-icons/hashnode": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/hashnode.svg",
+      "sha256": "91f142230dae062d06b704850f5e18cfe9c2b42dbb872f6fb3bc27a56ea0280e",
+      "paint": "own"
+    },
+    "developer-icons/logrocket": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/logrocket.svg",
+      "sha256": "430085a358b012c5140386664e7b7f3f5a1f4bba1813ded97b3423ce6991ab19",
+      "paint": "own"
+    },
+    "developer-icons/miro": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/miro.svg",
+      "sha256": "2818db16d99c009d119b4b84efc765ce162be7c79ec34f026dce234b13ca5ffa",
+      "paint": "own"
+    },
+    "developer-icons/netlify": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/netlify.svg",
+      "sha256": "0c9728d9df91123f95bd780a9a19f0a7d727b6359c861a55e52f14ca60474742",
+      "paint": "own"
+    },
+    "developer-icons/posthog": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/posthog.svg",
+      "sha256": "70c9c47eb3704680ca3a477013a81ee8e222b5a6fa17c6f68369c3b61323b006",
+      "paint": "own"
+    },
+    "developer-icons/wordpress": {
+      "source": "developer-icons",
+      "upstreamPath": "icons/wordpress.svg",
+      "sha256": "8be72ea602413bbe1b394e133ee1c9c0916071db664705ca33cf7c1e2a0c8731",
+      "paint": "own"
+    },
+    "devicon/algolia-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/algolia/algolia-original.svg",
+      "sha256": "e1847da6f2c3066b31c25fc9dfa16257b571943c5f6714444ea0dfe48179673c",
+      "paint": "own"
+    },
+    "devicon/apify-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/apify/apify-original.svg",
+      "sha256": "b92b9f2938700489b474016d2b996b9f618505ab7af34f192480ef20cf155e63",
+      "paint": "own"
+    },
+    "devicon/appwrite-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/appwrite/appwrite-original.svg",
+      "sha256": "6bec7a9df3c9ca29868bbf39101d0a1f0bbb8279b63c65ecc899e7f2846d2a2d",
+      "paint": "own"
+    },
+    "devicon/circleci-plain": {
+      "source": "devicon",
+      "upstreamPath": "icons/circleci/circleci-plain.svg",
+      "sha256": "77a7fb145905ac57daa12223b40dcf6527eb4c001120a3a92f5bb065dec93688",
+      "paint": "own",
+      "plate": "light"
+    },
+    "devicon/clickhouse-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/clickhouse/clickhouse-original.svg",
+      "sha256": "12cde67e9662314d8934293bc609875d111f761cb4ebb71a946f1a46cd66f841",
+      "paint": "own"
+    },
+    "devicon/cloudflare-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/cloudflare/cloudflare-original.svg",
+      "sha256": "6bb87edf9d3759ab11efb064a4cbe25271d4761539aa4928e68bcaf795839c63",
+      "paint": "own"
+    },
+    "devicon/datadog-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/datadog/datadog-original.svg",
+      "sha256": "37536bdc59abe690f2f7b8b7913b9d761dfd70d9b8fda19e3faf0b3924b29496",
+      "paint": "own"
+    },
+    "devicon/digitalocean-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/digitalocean/digitalocean-original.svg",
+      "sha256": "237e683e4a5f982e299d77ad4afc4f77a6245c3905d5344d5de7cdfaaeef95af",
+      "paint": "own"
+    },
+    "devicon/gitbook-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/gitbook/gitbook-original.svg",
+      "sha256": "d4b6a07acb96986921a816d8fb2d3a3087eb9e546663980046e94e60e2183e26",
+      "paint": "own"
+    },
+    "devicon/grafana-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/grafana/grafana-original.svg",
+      "sha256": "2dec200d4e56521bec8dd463173c623b33b8c97e6159cac9b3ed00b6bff0f6ad",
+      "paint": "own"
+    },
+    "devicon/heroku-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/heroku/heroku-original.svg",
+      "sha256": "3385de8966d218b6a837a6c5f2f07ba52de24a40d1b3b53dc918ede14acb9d13",
+      "paint": "own"
+    },
+    "devicon/huggingface-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/huggingface/huggingface-original.svg",
+      "sha256": "3b54de1f78f35be6d6bf908444124689caba53cea63e0857d72d4373c327077d",
+      "paint": "own"
+    },
+    "devicon/mapbox-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/mapbox/mapbox-original.svg",
+      "sha256": "3951e8e3f6db90aa9315cef06e5e283a32cad4dfe8754fba53bed817c979406d",
+      "paint": "inherit"
+    },
+    "devicon/ngrok-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/ngrok/ngrok-original.svg",
+      "sha256": "684d7be6a0221a6944312da573b47aa78918b5ba207305138afd50ae1fa2d115",
+      "paint": "own",
+      "plate": "light"
+    },
+    "devicon/postman-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/postman/postman-original.svg",
+      "sha256": "0b366c7a023328b0d95e8c90d9050519b8c31d206f8b34db17742488f72efccb",
+      "paint": "own"
+    },
+    "devicon/prisma-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/prisma/prisma-original.svg",
+      "sha256": "0d7625558f360303e7c090d746407569b37bb340d5e358ef0d22d918bad298b0",
+      "paint": "own",
+      "plate": "light"
+    },
+    "devicon/pulumi-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/pulumi/pulumi-original.svg",
+      "sha256": "19f2e8918f9cec09a4bee042426bf7b9b910d232d7482574a2b6731581fbc507",
+      "paint": "own"
+    },
+    "devicon/sanity-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/sanity/sanity-original.svg",
+      "sha256": "ad1aa9770c2c3a498a76bdf2defc489d0c9d20171c65d3c6197131482ee22cb6",
+      "paint": "own",
+      "plate": "light"
+    },
+    "devicon/supabase-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/supabase/supabase-original.svg",
+      "sha256": "bb8d502577de5e864437542bc2655b5d4d4782589386fc4583d912f46ac73181",
+      "paint": "own"
+    },
+    "devicon/swagger-original": {
+      "source": "devicon",
+      "upstreamPath": "icons/swagger/swagger-original.svg",
+      "sha256": "131cccbc020a496396df7856b7737f09fbe27e970dbd03e90401f4b86e408835",
+      "paint": "own"
+    },
+    "lobehub/assemblyai-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/assemblyai-color.svg",
+      "sha256": "77b042c7432be780de00d431e27e1226f08bcc772663bd187fd05783c39fee22",
+      "paint": "own"
+    },
+    "lobehub/deepl-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/deepl-color.svg",
+      "sha256": "260365ff62ba4ca1716dce5e829336af2cf1f25233d7115c175de6937bf508e8",
+      "paint": "own",
+      "plate": "light"
+    },
+    "lobehub/exa-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/exa-color.svg",
+      "sha256": "8d8113b2d6796bc680cccba6578a1487e49407adf08bbe20fccd949b59a8371a",
+      "paint": "own"
+    },
+    "lobehub/fal-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/fal-color.svg",
+      "sha256": "577d952ac6f863d6b0dd129918597692230b2fe0633cb4ea0e0a5085aa3f8c7d",
+      "paint": "own"
+    },
+    "lobehub/langsmith-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/langsmith-color.svg",
+      "sha256": "7cb7852a25becfaf3b7bbe6179b379352be5efdd347546adc6b09059b1d35cfe",
+      "paint": "own",
+      "plate": "light"
+    },
+    "lobehub/openrouter-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/openrouter-color.svg",
+      "sha256": "17bede1b89166f824ee06753dc526a3f5e18b769706deaab09d04a3a98de1a78",
+      "paint": "own",
+      "plate": "dark"
+    },
+    "lobehub/perplexity-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/perplexity-color.svg",
+      "sha256": "8353f3ab20822f1a933224b0ea32cc39f0c32d5740f4af8c254b0f418e0a3a70",
+      "paint": "own"
+    },
+    "lobehub/railway": {
+      "source": "lobehub",
+      "upstreamPath": "icons/railway.svg",
+      "sha256": "caa276064b3fd60a871f8054024ce946911887cecc8bd04fca590f888eb6a946",
+      "paint": "inherit"
+    },
+    "lobehub/recraft": {
+      "source": "lobehub",
+      "upstreamPath": "icons/recraft.svg",
+      "sha256": "e4e0c1843c4fd5bfc6550bbddf6ebce3e73e5091f7b7741c08c3dd5bc5a6143c",
+      "paint": "inherit"
+    },
+    "lobehub/runway": {
+      "source": "lobehub",
+      "upstreamPath": "icons/runway.svg",
+      "sha256": "dba3459264af7b4fffb5c4bfc909748e1ec1f122ffcaf0a8fbb626781888eaf2",
+      "paint": "inherit"
+    },
+    "lobehub/searchapi": {
+      "source": "lobehub",
+      "upstreamPath": "icons/searchapi.svg",
+      "sha256": "23c8ca301e5dd89b931846e6b3fb71a769c99ec16da8ee68552555a4925bf5b5",
+      "paint": "inherit"
+    },
+    "lobehub/tavily-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/tavily-color.svg",
+      "sha256": "2dec98b9ce5a9dd1edc52d4f8a4de7bbabe82f710dd224931f19c6bf5e3ccaff",
+      "paint": "own"
+    },
+    "lobehub/unstructured-color": {
+      "source": "lobehub",
+      "upstreamPath": "icons/unstructured-color.svg",
+      "sha256": "0687e41907b5bfe2bd008c55ccc4071a1f7ea0aa486d2a59df53554f5c48ca1a",
+      "paint": "own"
+    },
+    "sim/agentmail": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "d962470c2cfa3d4398baa67a167ee43e2b126f937d4d014cdaf321a75a4c6bbe",
+      "modified": "Converted from the JSX component AgentMailIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/ahrefs": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "3a1c5e25f84ff4d673670195118f7ed1c9df5713dd5529f85bfc9592cb7278aa",
+      "modified": "Converted from the JSX component AhrefsIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/amplitude": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "05c2ce07ba1ee4c18bccd381ea9451cc294c794f29eb493093205d3095e93805",
+      "modified": "Converted from the JSX component AmplitudeIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/apollo": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "c089ef78ff57b7d721a650c4b7d55515a9167e4cf1cb24052687593fe0e735c3",
+      "modified": "Converted from the JSX component ApolloIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/ashby": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "316d9b631870f4b0a326ba08b53623db2d2af06bd1f89b641007e80455099bf1",
+      "modified": "Converted from the JSX component AshbyIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/attio": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "7c59e5e5a1fc7b845c4e6e13accd5871568c274179c5161862a4ca8a586de01a",
+      "modified": "Converted from the JSX component AttioIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/brex": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "cb43b9fbd057da2beecd50320994c7d37e49ae9e48bf59607e9e0f55c91ca098",
+      "modified": "Converted from the JSX component BrexIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/cal-com": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "6c9f726e0c163d7fd3ec9390138f469f43ea6f49679c912a3930e773b75549d9",
+      "modified": "Converted from the JSX component CalComIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/calendly": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "ab047407932e0151b0b35eb32efa8ebadfaa6397c846b755db5212b7fddca338",
+      "modified": "Converted from the JSX component CalendlyIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/clickup": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "e70ce52df0346988881a2f8180eac2fca05f854701936e20add23ba807bbd697",
+      "modified": "Converted from the JSX component ClickUpIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/dub-partners": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "3012195a52e4324fd3f3cc31e6d49a2ce176c1412a06c66a33331675684f3e15",
+      "modified": "Converted from the JSX component DubIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/fathom": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "59475ff5cbf3b953968de9418628989199aad9df2baf2afbb77e808d79253bc6",
+      "modified": "Converted from the JSX component FathomIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/fireflies": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "39c336c3004dd7a07fad441ee5716d4f57d351c27629c9fb24d9ae28ca4d18c7",
+      "modified": "Converted from the JSX component FirefliesIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/grain": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "356704d3ff5a60caecdcf210a0e9db66dbc504ec16a6ce8b80d6ac3ce71a9e67",
+      "modified": "Converted from the JSX component GrainIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/granola": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "e503316634ad8480cc17fe256afee373e23504e50b87f3131de0740dcb677903",
+      "modified": "Converted from the JSX component GranolaIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/greenhouse": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "ff3dc136f4b79180214ee8303b7a87ed88d4b79f1297265502294d255fdfe6ca",
+      "modified": "Converted from the JSX component GreenhouseIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/greptile": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "d33466b71426fb96ed21c7ca8205eaba5f58595247fe7ef00539cc690f92d7f4",
+      "modified": "Converted from the JSX component GreptileIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/help-scout": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "ec19136e34afca728f936077ff18c06fca0c69157eb7ee80512cbd20bae71ae0",
+      "modified": "Converted from the JSX component HelpScoutIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/hex": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "4c2edf9653d249b6a9cc56a7ef5ef6e6caed4e785e04ecd0df9e4597dae7f067",
+      "modified": "Converted from the JSX component HexIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/higgsfield": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "90c0ba654ce2f040821fcae52997edd515d8d136aceea2a9a69b4d5a12a18f1c",
+      "modified": "Converted from the JSX component HiggsfieldIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/hunter": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "6655673cc7f3b74ee752e8cac9c78d45a54d64c5f95c537f0ea2cb9627c93aaa",
+      "modified": "Converted from the JSX component HunterIOIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/incident-io": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "828bdcf48a6c8f9e8fc34439a7500982d0b09107835cf0dc4bf2fc6d7e5ad59b",
+      "modified": "Converted from the JSX component IncidentioIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/jotform": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "47c48ae9f6d22f44eda8242c3ddf342d7cc0ff6b727362212c6b54ba7d457ec8",
+      "modified": "Converted from the JSX component JotformIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/launchdarkly": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "57afced875434d126d317e0083e4b15040d485588e71362d0dd48fb32b08b1b9",
+      "modified": "Converted from the JSX component LaunchDarklyIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/lemlist": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "536c48a7b109fdb8c92f5ca0b7de1086f3ba2866cef910d88d3a37a5d196c6de",
+      "modified": "Converted from the JSX component LemlistIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/lucid": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "fc04eaddad6c524810d10a65baf090daecbc1528796870b9cb93772aeb90b29b",
+      "modified": "Converted from the JSX component LucidIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/mem0": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "84ac700c00c7cb63edaf1c9b6ab20107bd61b8d8a5786b02519262d7ca04aaad",
+      "modified": "Converted from the JSX component Mem0Icon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/mintlify": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "3b126d7098e81128092ff6c88c5a1c6353ba9bb6d2ef38908e0564e565c559b1",
+      "modified": "Converted from the JSX component MintlifyIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/newrelic": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "07ad2edc143fbcf5cd7d6a4bff66ac6e35e8821963073bc9483bdbb31a898158",
+      "modified": "Converted from the JSX component NewRelicIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/planetscale": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "a2e9507065410d26e3cf2612b797961983fb5fa62f18d126c862236ca580b733",
+      "modified": "Converted from the JSX component PlanetScaleIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/resend": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "5f30cb8ae9179dec31cb0f7b18e4accbc5436a39765e93bd3d698df828b1d8ae",
+      "modified": "Converted from the JSX component ResendIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/rocketlane": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "74cf9afc45c4ee48deb67b3502b45b49a826e018c944775ddcb04b3c09b73251",
+      "modified": "Converted from the JSX component RocketlaneIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "inherit"
+    },
+    "sim/semrush": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "4bb0deec358ceba2cd84bc346830216318f0c8b7f857714666e7b135d14662fc",
+      "modified": "Converted from the JSX component SemrushIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/uptimerobot": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "cb3b330af13a5a9997fa4ae708d9e3ed7ffc1e930995c5968b7612334c2ba480",
+      "modified": "Converted from the JSX component UptimeRobotIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/webflow": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "5ca74a132f6678ec82faab7e09e0ecd6c436f481824e0e7d2e45f6dc51060651",
+      "modified": "Converted from the JSX component WebflowIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "sim/zoominfo": {
+      "source": "sim",
+      "upstreamPath": "apps/sim/components/icons.tsx",
+      "sha256": "313d0696f2f036ce458289878b5676dbe47b0bb2b9689bf9551b4b30cc1785fb",
+      "modified": "Converted from the JSX component ZoomInfoIcon to a standalone SVG: attribute names rewritten, generated ids fixed, root width and height removed.",
+      "paint": "own"
+    },
+    "simple-icons/alphaxiv": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/alphaxiv.svg",
+      "sha256": "8c542cfe8c91053a6fc3b793a9d39c7ed7c4002691369a4a657688c0aae88a1a",
+      "paint": "inherit"
+    },
+    "simple-icons/basecamp": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/basecamp.svg",
+      "sha256": "e74bfc5d0bbd91c8194728537dae8878d0df6b50623ff10b5e6942084adf7def",
+      "paint": "inherit"
+    },
+    "simple-icons/baserow": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/baserow.svg",
+      "sha256": "19132895ad4bf5bc2642ea0f2359f982dc54f60468b80b1d9d0979521286e74f",
+      "paint": "inherit",
+      "color": "#5190ef"
+    },
+    "simple-icons/betterstack": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/betterstack.svg",
+      "sha256": "641d8d3b8c1bfa3a775f41c2da1f9f47b36358256b05b584653bf070099c302c",
+      "paint": "inherit"
+    },
+    "simple-icons/bigcommerce": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/bigcommerce.svg",
+      "sha256": "361cbe00b86c34f73d8b4b3e0f2222c71a7ca46774d6ac45ee41b0bbb1a1ac8d",
+      "paint": "inherit",
+      "guidelines": "https://www.elastic.co/legal/trademarks"
+    },
+    "simple-icons/bitly": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/bitly.svg",
+      "sha256": "7d83c6fd18021f9845c192ce4765c7ffc147638a461d78c1b1d7fb13e1dfb11f",
+      "paint": "inherit",
+      "color": "#ee6123"
+    },
+    "simple-icons/brevo": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/brevo.svg",
+      "sha256": "0a90b5a6ed0ca8af580e24b2dee298d297b1c7923d805c2ccf5dfe6c757cc914",
+      "paint": "inherit",
+      "color": "#0b996e"
+    },
+    "simple-icons/buildkite": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/buildkite.svg",
+      "sha256": "32d45e2a770e5198bd0b12da30a43c3f560a54dd182a970fb32949e91f807a3f",
+      "paint": "inherit",
+      "guidelines": "https://buildkite.com/brand-assets"
+    },
+    "simple-icons/cockroachlabs": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/cockroachlabs.svg",
+      "sha256": "f7cb07444e7a4c0a93546a974b42fea77dda63c1e669061647c179673b7cd35e",
+      "paint": "inherit",
+      "color": "#6933ff"
+    },
+    "simple-icons/contentful": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/contentful.svg",
+      "sha256": "37d1f9836c010f260186b59b004edad87660f0f8fde0161085a83aa8e18c37dd",
+      "paint": "inherit",
+      "color": "#2478cc"
+    },
+    "simple-icons/crowdin": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/crowdin.svg",
+      "sha256": "4c759172245029f9c1728fc2dee239f32fe44b1275d57cb6b7a7423bbb0ce97e",
+      "paint": "inherit"
+    },
+    "simple-icons/datocms": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/datocms.svg",
+      "sha256": "bee4811a8a630ddbc32d09acc120d8c4a8d0b6726909163dc8186eff8ea1b9a4",
+      "paint": "inherit",
+      "guidelines": "https://www.datocms.com/company/brand-assets",
+      "color": "#ff7751"
+    },
+    "simple-icons/eraser": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/eraser.svg",
+      "sha256": "7605e99860b0984855a547aabf424f32e948fc5447fd9ca070b08b484f59ce20",
+      "paint": "inherit",
+      "color": "#ec2c40"
+    },
+    "simple-icons/expensify": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/expensify.svg",
+      "sha256": "a44894ce06da7e37ee08231282f0947b06c82afa751aaf8a261b15a6cb1fdb54",
+      "paint": "inherit",
+      "guidelines": "https://use.expensify.com/press-kit",
+      "color": "#0185ff"
+    },
+    "simple-icons/framer": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/framer.svg",
+      "sha256": "c6c80c9ba890e199e94d35340fb4cf2d5790f339d9846800d68283e3e58e6031",
+      "paint": "inherit",
+      "color": "#0055ff"
+    },
+    "simple-icons/here": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/here.svg",
+      "sha256": "81d9230b3863d4760af1380bc7a1bd81f225b490b0e2930bfa282d233cfbd9f9",
+      "paint": "inherit",
+      "color": "#00afaa"
+    },
+    "simple-icons/hibob": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/hibob.svg",
+      "sha256": "a7ed5e1ee14d976b2e9e22e7278348e6763cf94852e327a181f1111834074963",
+      "paint": "inherit",
+      "color": "#e42c51"
+    },
+    "simple-icons/honeybadger": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/honeybadger.svg",
+      "sha256": "5b9b2a7ab29c9f8ced8de8b89ae231389877b90fbd35f7de613cf1dc6cffdd40",
+      "paint": "inherit",
+      "color": "#ea5937"
+    },
+    "simple-icons/hostinger": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/hostinger.svg",
+      "sha256": "59eae501e770f8e6618132721ac92942b1b01ec3f67b629189c30ba9a64e9b98",
+      "paint": "inherit",
+      "guidelines": "https://www.hostinger.com/newsroom",
+      "color": "#673de6"
+    },
+    "simple-icons/mixpanel": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/mixpanel.svg",
+      "sha256": "ef2991fa5082f2bd28a63da31de062730dcf3b8e769266d4875d95d001b4db19",
+      "paint": "inherit",
+      "guidelines": "https://brand.mixpanel.com",
+      "color": "#7856ff"
+    },
+    "simple-icons/neon": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/neon.svg",
+      "sha256": "5750d31d5f07d3e5bcf7db3d7202111f863d39cb2f78aeeec0987a427819387e",
+      "paint": "inherit",
+      "guidelines": "https://neon.com/brand"
+    },
+    "simple-icons/opslevel": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/opslevel.svg",
+      "sha256": "330536b743c50f9458c3b8e3d6651ed473f9f679e2f5e8bcaf0b678a9d85d4c2",
+      "paint": "inherit",
+      "color": "#0a53e0"
+    },
+    "simple-icons/paddle": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/paddle.svg",
+      "sha256": "dd792261c6badda146ba15c07286d7baa5eb5fb380405261bb3c859043dd6432",
+      "paint": "inherit"
+    },
+    "simple-icons/prismic": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/prismic.svg",
+      "sha256": "3980cda256d0146adf19ba0e154bc865f99db504107e8a53587bf20117a56d40",
+      "paint": "inherit",
+      "color": "#5163ba"
+    },
+    "simple-icons/qdrant": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/qdrant.svg",
+      "sha256": "c5fbbbf771648975f22973627b4eb5620c68a4f81ccfb6c21633bb1d04f9fdf1",
+      "paint": "inherit",
+      "guidelines": "https://qdrant.tech/brand-resources/",
+      "color": "#dc244c"
+    },
+    "simple-icons/roboflow": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/roboflow.svg",
+      "sha256": "d3674449d5c94fdee65715816f1f38213ccf67849b6a55668971ae4af2e61c9d",
+      "paint": "inherit"
+    },
+    "simple-icons/shortcut": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/shortcut.svg",
+      "sha256": "ad04535e82ecd4ebf282ac6057375a51d3ee53460bc61178fc0ce27b639a199f",
+      "paint": "inherit",
+      "guidelines": "https://www.shortcut.com/branding",
+      "color": "#494bcb"
+    },
+    "simple-icons/snyk": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/snyk.svg",
+      "sha256": "244614f41c69a083a40b69dbc2505b7098c0e00af44a0de032278e5819cd91e6",
+      "paint": "inherit"
+    },
+    "simple-icons/socket": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/socket.svg",
+      "sha256": "53da2aa69a0f9ddb1aaadaff5e53e81815d7989dd10eb3ad32036f30058ee92c",
+      "paint": "inherit",
+      "color": "#c93cd7"
+    },
+    "simple-icons/ticktick": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/ticktick.svg",
+      "sha256": "2c5e136be3f009e4ad66481c8cd85e04fe0775015af13bc27a7944db6ca3af8f",
+      "paint": "inherit",
+      "color": "#4772fa"
+    },
+    "simple-icons/turso": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/turso.svg",
+      "sha256": "1944fde231d3137dcf5a5601ad0078087b375e8b90ce81158b1ef120867b2b2f",
+      "paint": "inherit"
+    },
+    "simple-icons/vimeo": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/vimeo.svg",
+      "sha256": "8769e0252009f9babc5f1de2ba6c0638411a2104e7f6f3af6b13cc8310cbd992",
+      "guidelines": "https://press.vimeo.com/brand-guidelines",
+      "paint": "inherit",
+      "color": "#1ab7ea"
+    },
+    "simple-icons/virustotal": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/virustotal.svg",
+      "sha256": "db13bd3c1704f3c93ca31412ab2d93a295a7994539e08a8368e695b35370e28d",
+      "paint": "inherit",
+      "color": "#394eff"
+    },
+    "simple-icons/wistia": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/wistia.svg",
+      "sha256": "542cf5c47500311516f0451e5e3aa35a7f076684727567ff163668edbc52772b",
+      "paint": "inherit",
+      "guidelines": "https://wistia.com/about/assets"
+    },
+    "simple-icons/wix": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/wix.svg",
+      "sha256": "42e69ee9be7b1d51191160e7e68c98839121a90ce8ec9fc01d03580f8d9d96bd",
+      "paint": "inherit",
+      "guidelines": "https://www.wix.com/about/design-assets",
+      "color": "#0c6efc"
+    },
+    "simple-icons/zoho": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/zoho.svg",
+      "sha256": "6571537c1ebb1c0cbea06d94c403d7e4e0685499c963996b559485d5aa013b9b",
+      "paint": "inherit",
+      "color": "#e42527"
+    },
+    "simple-icons/zyte": {
+      "source": "simple-icons",
+      "upstreamPath": "icons/zyte.svg",
+      "sha256": "66cb87af2bb1aa4fbd8297ca124cffd69e2d34de64b38899610605ccbdb32244",
+      "paint": "inherit",
+      "color": "#b02cce"
+    },
+    "supertinyicons/coderabbit": {
+      "source": "supertinyicons",
+      "upstreamPath": "images/svg/coderabbit.svg",
+      "sha256": "a4982de85ea0797d05d4f9a28a4f44681e8220b392d506a1dd2b54c5635eda3a",
+      "paint": "own"
+    },
+    "supertinyicons/producthunt": {
+      "source": "supertinyicons",
+      "upstreamPath": "images/svg/producthunt.svg",
+      "sha256": "259ab1bae58125494618b8952875c87bf74cc56355862612423cb62fec97d445",
+      "paint": "own"
+    },
+    "supertinyicons/todoist": {
+      "source": "supertinyicons",
+      "upstreamPath": "images/svg/todoist.svg",
+      "sha256": "376fa65ab1ce6b15723b0b98c1bb3b15b748160d6391ac1ce23d9a3962dea2ad",
+      "paint": "own"
+    }
+  },
+  "apps": {
+    "agentmail": "sim/agentmail",
+    "ahrefs": "sim/ahrefs",
+    "algolia": "devicon/algolia-original",
+    "alphaxiv": "simple-icons/alphaxiv",
+    "amplitude": "sim/amplitude",
+    "apify": "devicon/apify-original",
+    "apollo": "sim/apollo",
+    "appwrite": "devicon/appwrite-original",
+    "ashby": "sim/ashby",
+    "assemblyai": "lobehub/assemblyai-color",
+    "attio": "sim/attio",
+    "axiom": "developer-icons/axiom",
+    "basecamp": "simple-icons/basecamp",
+    "baserow": "simple-icons/baserow",
+    "better-stack": "simple-icons/betterstack",
+    "bigcommerce": "simple-icons/bigcommerce",
+    "bitly": "simple-icons/bitly",
+    "brevo": "simple-icons/brevo",
+    "brex": "sim/brex",
+    "buildkite": "simple-icons/buildkite",
+    "cal-com": "sim/cal-com",
+    "calendly": "sim/calendly",
+    "circleci": "devicon/circleci-plain",
+    "clerk": "developer-icons/clerk",
+    "clickhouse": "devicon/clickhouse-original",
+    "clickup": "sim/clickup",
+    "cloudflare-api": "devicon/cloudflare-original",
+    "cloudflare-browser": "devicon/cloudflare-original",
+    "cloudflare-casb": "devicon/cloudflare-original",
+    "cloudflare-containers": "devicon/cloudflare-original",
+    "cloudflare-dex": "devicon/cloudflare-original",
+    "cloudinary-analysis": "developer-icons/cloudinary",
+    "cloudinary-asset-management": "developer-icons/cloudinary",
+    "cloudinary-environment-config": "developer-icons/cloudinary",
+    "cloudinary-structured-metadata": "developer-icons/cloudinary",
+    "cockroachdb-cloud": "simple-icons/cockroachlabs",
+    "coderabbit": "supertinyicons/coderabbit",
+    "contentful": "simple-icons/contentful",
+    "crowdin": "simple-icons/crowdin",
+    "datadog": "devicon/datadog-original",
+    "datocms": "simple-icons/datocms",
+    "deepl": "lobehub/deepl-color",
+    "digitalocean": "devicon/digitalocean-original",
+    "dovetail": "developer-icons/dovetail",
+    "dub-partners": "sim/dub-partners",
+    "eraser": "simple-icons/eraser",
+    "exa": "lobehub/exa-color",
+    "expensify": "simple-icons/expensify",
+    "fal": "lobehub/fal-color",
+    "fathom": "sim/fathom",
+    "fireflies": "sim/fireflies",
+    "fly-sprites": "developer-icons/flyio",
+    "framer": "simple-icons/framer",
+    "gitbook": "devicon/gitbook-original",
+    "grafana-cloud": "devicon/grafana-original",
+    "grain": "sim/grain",
+    "granola": "sim/granola",
+    "greenhouse": "sim/greenhouse",
+    "greptile": "sim/greptile",
+    "hashnode": "developer-icons/hashnode",
+    "help-scout": "sim/help-scout",
+    "here-location-reasoning": "simple-icons/here",
+    "heroku": "devicon/heroku-original",
+    "hex": "sim/hex",
+    "hibob": "simple-icons/hibob",
+    "higgsfield": "sim/higgsfield",
+    "honeybadger": "simple-icons/honeybadger",
+    "hostinger": "simple-icons/hostinger",
+    "hugging-face": "devicon/huggingface-original",
+    "hunter": "sim/hunter",
+    "incident-io": "sim/incident-io",
+    "jotform": "sim/jotform",
+    "langsmith": "lobehub/langsmith-color",
+    "launchdarkly": "sim/launchdarkly",
+    "lemlist": "sim/lemlist",
+    "logrocket": "developer-icons/logrocket",
+    "lucid": "sim/lucid",
+    "mapbox": "devicon/mapbox-original",
+    "mem0": "sim/mem0",
+    "mintlify": "sim/mintlify",
+    "miro": "developer-icons/miro",
+    "mixpanel": "simple-icons/mixpanel",
+    "neon": "simple-icons/neon",
+    "netlify": "developer-icons/netlify",
+    "newrelic": "sim/newrelic",
+    "ngrok": "devicon/ngrok-original",
+    "openrouter": "lobehub/openrouter-color",
+    "opslevel": "simple-icons/opslevel",
+    "paddle": "simple-icons/paddle",
+    "perplexity": "lobehub/perplexity-color",
+    "planetscale": "sim/planetscale",
+    "posthog": "developer-icons/posthog",
+    "postman": "devicon/postman-original",
+    "prisma": "devicon/prisma-original",
+    "prismic": "simple-icons/prismic",
+    "product-hunt": "supertinyicons/producthunt",
+    "pulumi": "devicon/pulumi-original",
+    "qdrant-cloud": "simple-icons/qdrant",
+    "railway": "lobehub/railway",
+    "recraft": "lobehub/recraft",
+    "resend": "sim/resend",
+    "roboflow": "simple-icons/roboflow",
+    "rocketlane": "sim/rocketlane",
+    "runway": "lobehub/runway",
+    "runway-developer": "lobehub/runway",
+    "sanity": "devicon/sanity-original",
+    "searchapi": "lobehub/searchapi",
+    "semrush": "sim/semrush",
+    "shortcut": "simple-icons/shortcut",
+    "smartbear-swagger": "devicon/swagger-original",
+    "snyk-evo": "simple-icons/snyk",
+    "socket": "simple-icons/socket",
+    "supabase": "devicon/supabase-original",
+    "tavily": "lobehub/tavily-color",
+    "ticktick": "simple-icons/ticktick",
+    "todoist": "supertinyicons/todoist",
+    "turso": "simple-icons/turso",
+    "unstructured-transform": "lobehub/unstructured-color",
+    "uptimerobot": "sim/uptimerobot",
+    "vimeo": "simple-icons/vimeo",
+    "virustotal": "simple-icons/virustotal",
+    "webflow": "sim/webflow",
+    "wistia": "simple-icons/wistia",
+    "wix": "simple-icons/wix",
+    "wordpress-com": "developer-icons/wordpress",
+    "zoho-projects": "simple-icons/zoho",
+    "zoominfo": "sim/zoominfo",
+    "zyte": "simple-icons/zyte"
+  },
+  "withoutIcon": {
+    "circleback": "The only artwork found embeds a raster image, which phones may not draw.",
+    "photon": "Simple Icons 'Photon' is Photon Engine (photonengine.com), not photon.codes.",
+    "kit": "Simple Icons 'Kit' is sourced from kit.co; the vendor at kit.com uses a different mark.",
+    "braintrust": "Simple Icons 'Braintrust' does not match the mark on braintrust.dev.",
+    "browserless": "The LobeHub 'browserless' artwork does not match the mark on browserless.io."
+  }
+}

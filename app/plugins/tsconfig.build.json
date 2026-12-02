@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": false,
+    "sourceMap": false,
+    "rootDir": ".",
+    "outDir": "../packages/server/dist/server/builtin-plugins"
+    // Resolve the plugin SDK (including the retained @amble/plugin alias) through its
+    // built package (dist/*.d.ts), as plugins/tsconfig.json maps it, so the emit covers
+    // only the plugins' own files. The server build runs build:plugin first.
+  }
+}

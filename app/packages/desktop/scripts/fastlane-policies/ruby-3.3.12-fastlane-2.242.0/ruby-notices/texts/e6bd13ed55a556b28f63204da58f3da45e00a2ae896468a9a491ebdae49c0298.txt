@@ -1,0 +1,7 @@
+Upstream gem attribution for resolv-replace-0.1.1
+Authors: Tanaka Akira
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/resolv-replace-0.1.1.gem
+Archive SHA256: 473519b05a0189452034f950f0e0af7fa745b2657ab3db85402953ac6beb688f
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

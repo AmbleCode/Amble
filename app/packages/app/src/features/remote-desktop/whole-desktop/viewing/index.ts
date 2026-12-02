@@ -1,0 +1,1 @@
+export { resumeNativeDesktopSession } from "../resume";

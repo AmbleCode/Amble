@@ -1,0 +1,106 @@
+import { describe, expect, it, vi } from 'vitest';
+import { DaemonClient } from '../../daemon-client';
+
+// COMPAT gating for the Stage 9 requests (ADR-0184, ADR-0185, ADR-0186): a host that does not
+// advertise the flag is never sent the request, so the previous release stays safe.
+
+type Features = Record<string, boolean | undefined> | undefined;
+
+function fakeClient(features: Features, response?: { error: string | null; result: unknown }) {
+  const send = vi.fn(async () => response ?? { error: null, result: null });
+  const self = {
+    getLastServerInfoMessage: () => (features === undefined ? null : { features }),
+    sendNamespacedCorrelatedSessionRequest: send,
+  };
+  return { self, send };
+}
+
+const proto = DaemonClient.prototype as unknown as Record<
+  string,
+  (this: unknown, request: unknown) => Promise<unknown>
+>;
+
+const TRANSCRIPT_REQUEST = { action: 'read', projectId: 'project-1' };
+const TRIGGERS_REQUEST = { action: 'list' };
+// The gate throws before the request is parsed, so the shape does not matter for the absent cases.
+const AUTOREVIEW_REQUEST = {};
+
+const cases = [
+  {
+    method: 'songRoomTranscript',
+    flag: 'songRoomTranscript',
+    unavailable: 'SONG_ROOM_TRANSCRIPT_UNAVAILABLE',
+    request: TRANSCRIPT_REQUEST,
+    sentType: 'song.room-transcript.request',
+  },
+  {
+    method: 'eventTriggers',
+    flag: 'eventTriggers',
+    unavailable: 'EVENT_TRIGGER_UNAVAILABLE',
+    request: TRIGGERS_REQUEST,
+    sentType: 'event.triggers.manage.request',
+  },
+  {
+    method: 'songComputerAutoReview',
+    flag: 'songComputerActions',
+    unavailable: 'SONG_COMPUTER_UNAVAILABLE',
+    request: AUTOREVIEW_REQUEST,
+    sentType: 'song.computer.request',
+  },
+] as const;
+
+describe.each(cases)('$method capability gating', (c) => {
+  it('sends nothing when the host has no server info yet', async () => {
+    const { self, send } = fakeClient(undefined);
+    await expect(proto[c.method].call(self, c.request)).rejects.toThrow(c.unavailable);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the host does not advertise the flag', async () => {
+    const { self, send } = fakeClient({});
+    await expect(proto[c.method].call(self, c.request)).rejects.toThrow(c.unavailable);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing when the flag is explicitly false', async () => {
+    const { self, send } = fakeClient({ [c.flag]: false });
+    await expect(proto[c.method].call(self, c.request)).rejects.toThrow(c.unavailable);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing for a truthy non-boolean flag', async () => {
+    const { self, send } = fakeClient({ [c.flag]: 'yes' as unknown as boolean });
+    await expect(proto[c.method].call(self, c.request)).rejects.toThrow(c.unavailable);
+    expect(send).not.toHaveBeenCalled();
+  });
+});
+
+describe('requests reach a host that advertises the flag', () => {
+  for (const c of cases.filter((entry) => entry.method !== 'songComputerAutoReview')) {
+    it(`${c.method} sends ${c.sentType} and surfaces the host's error code`, async () => {
+      const { self, send } = fakeClient(
+        { [c.flag]: true },
+        { error: 'HOST_REFUSED', result: null },
+      );
+      await expect(proto[c.method].call(self, c.request)).rejects.toThrow('HOST_REFUSED');
+      expect(send).toHaveBeenCalledTimes(1);
+      const [arg] = send.mock.calls[0] as unknown as [{ message: { type: string } }];
+      expect(arg.message.type).toBe(c.sentType);
+    });
+  }
+
+  it('songRoomTranscript refuses an invalid request before sending', async () => {
+    const { self, send } = fakeClient({ songRoomTranscript: true });
+    await expect(
+      proto.songRoomTranscript.call(self, { action: 'read', projectId: '' }),
+    ).rejects.toThrow();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('songRoomTranscript treats an empty answer as unavailable', async () => {
+    const { self } = fakeClient({ songRoomTranscript: true }, { error: null, result: null });
+    await expect(proto.songRoomTranscript.call(self, TRANSCRIPT_REQUEST)).rejects.toThrow(
+      'SONG_ROOM_TRANSCRIPT_UNAVAILABLE',
+    );
+  });
+});

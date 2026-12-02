@@ -1,0 +1,19 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+apply plugin: 'com.android.library'
+
+group = 'sh.paseo.trace'
+version = '0.1.0'
+
+apply plugin: 'expo-module-gradle-plugin'
+
+android {
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+  }
+  namespace "sh.paseo.trace"
+}
+
+dependencies {
+  testImplementation "junit:junit:4.13.2"
+}

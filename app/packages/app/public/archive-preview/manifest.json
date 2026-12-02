@@ -1,0 +1,7 @@
+{
+  "package": "libarchive-wasm@1.2.0",
+  "memoryMaximumBytes": 134217728,
+  "sourceSha256": "99889a4e7c3d1968303ef334a0ca89efffaf8867eb7cbd7c265602d8e0b50e63",
+  "cappedSha256": "50b02123869c96cdd4604567d004d66254041721139de4e96511413db34d4a3f",
+  "wasmBytes": 613234
+}

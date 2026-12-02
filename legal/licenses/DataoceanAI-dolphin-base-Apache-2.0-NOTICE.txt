@@ -1,0 +1,24 @@
+DOLPHIN (Dataocean AI) - APACHE LICENSE 2.0
+
+Creator: Dataocean AI, with Tsinghua University collaboration.
+Model: DataoceanAI/dolphin-base.
+Primary model card: https://huggingface.co/DataoceanAI/dolphin-base
+License: Apache License, Version 2.0,
+https://www.apache.org/licenses/LICENSE-2.0
+A copy of the license text is included with this distribution in
+legal/licenses/sherpa-onnx-1.12.28-LICENSE.txt.
+
+The upstream k2-fsa Sherpa ONNX project supplies the ONNX export and
+quantization used as
+sherpa-onnx-dolphin-base-ctc-multi-lang-int8-2025-04-02:
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/asr-models
+The conversion and quantization are upstream modifications; Lyre does not claim
+to have converted the model. Dataocean AI's license remains applicable to the
+converted weights. This attribution grants no trademark rights and implies no
+endorsement by Dataocean AI, Tsinghua University or Sherpa ONNX.
+
+The model card states that the model supports 40 Eastern languages and 22
+Chinese dialects under "zh".
+
+This notice applies to dolphin-base. Other models retain their own notices and
+terms.

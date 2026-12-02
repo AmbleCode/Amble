@@ -1,0 +1,40 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, chmodSync } from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { afterEach, describe, expect, it } from "vitest";
+import { createNodeExec } from "./node-exec.js";
+
+const dirs: string[] = [];
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+/** Installs a fake command-line tool in the folder the platform's package managers use. */
+function install(name: string): Record<string, string> {
+  const root = mkdtempSync(path.join(os.tmpdir(), "amble-pm-"));
+  dirs.push(root);
+  if (process.platform === "win32") {
+    const bin = path.join(root, "npm");
+    mkdirSync(bin, { recursive: true });
+    writeFileSync(path.join(bin, `${name}.js`), `console.log("${name} 9.9.9");\n`);
+    writeFileSync(
+      path.join(bin, `${name}.cmd`),
+      `@ECHO off\r\n"%_prog%"  "%dp0%\\${name}.js" %*\r\n`,
+    );
+    return { APPDATA: root, PATH: path.dirname(process.execPath) };
+  }
+  const bin = path.join(root, ".local", "bin");
+  mkdirSync(bin, { recursive: true });
+  const file = path.join(bin, name);
+  writeFileSync(file, `#!/bin/sh\necho "${name} 9.9.9"\n`);
+  chmodSync(file, 0o755);
+  return { HOME: root, PATH: "/usr/bin:/bin" };
+}
+
+describe("createNodeExec", () => {
+  it.each(["op", "bw"])("finds %s outside the host's PATH", async (name) => {
+    const env = install(name);
+    const result = await createNodeExec()(name, ["--version"], { env, timeoutMs: 8000 });
+    expect(result).toEqual({ stdout: `${name} 9.9.9\n`, exitCode: 0 });
+  });
+});

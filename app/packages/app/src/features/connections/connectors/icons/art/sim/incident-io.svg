@@ -1,0 +1,11 @@
+<!-- Modified by Amble. Converted from the component IncidentioIcon in apps/sim/components/icons.tsx of Sim (Apache-2.0, Copyright 2026 Sim Studio) at e6ad87b39a: attribute names rewritten, generated ids fixed, root width and height removed. -->
+<svg viewBox="0 0 128 163" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g clip-path="url(#incidentio_clip_incident-io)">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M48.73 139.64V163C20.76 156.32 0 131.71 0 102.37C0 85.46 7.16 72.04 18.11 58.87C27.18 47.95 49.6 19.04 56.65 3.09C58.37 -0.78 62.73 -0.63 64.62 1.45C70.64 8.1 78.07 22.64 80.5 39.14C80.99 42.5 81.2 45.24 81.36 47.42C81.71 52.1 81.86 54.17 84.29 54.17C88.1 54.17 90.59 48.4 91.14 42.43C91.49 38.61 95.28 37.33 97.89 38.61C110.46 44.76 123.29 74.04 126.39 88.41C127.37 92.92 128 97.57 128 102.37C128 131.65 107.34 156.21 79.45 162.96V139.64H48.73ZM64 130.33C73.83 130.33 81.8 122.79 81.8 113.48C81.8 98.64 70.86 88.03 65.4 84.81C65.04 84.59 64.85 84.48 64.35 84.5C63.98 84.51 63.44 84.74 63.18 84.99C62.82 85.34 62.73 85.74 62.54 86.54C61.57 90.61 58.53 93.51 55.33 96.56C50.91 100.76 46.2 105.25 46.2 113.48C46.2 122.79 54.17 130.33 64 130.33Z" fill="#F25533"/>
+</g>
+<defs>
+<clipPath id="incidentio_clip_incident-io">
+<rect width="128" height="163" fill="white" />
+</clipPath>
+</defs>
+</svg>

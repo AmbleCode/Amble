@@ -1,0 +1,527 @@
+import React, { act, useCallback, useState } from "react";
+import { createRoot } from "react-dom/client";
+import { expect, test, vi } from "vitest";
+import { page } from "vitest/browser";
+import { BotsConversationPanel, type BotsConversationSelection } from "./conversation-panel";
+import { BotsConversationTools } from "./conversation-tools";
+import { RetainedPanelActivity } from "@/components/retained-panel";
+import { useComposerPurpose } from "@/composer/purpose";
+import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
+import type { ViewedTimelineOwner } from "@/timeline/viewed-timeline-sync";
+import {
+  ComposerEditingSessionsProvider,
+  type ComposerEditingSession,
+} from "@/composer/editing-session";
+
+// This fixture tests the presentation seams only. Both canonical execution
+// boundaries are replaced before import; no daemon or provider can be started.
+const observed = vi.hoisted(() => ({
+  prepare: vi.fn(),
+  import: vi.fn(),
+  supporting: vi.fn(),
+  prepareTimeline: vi.fn(async () => {}),
+  timeline: { replaceVisibleAgentIds: vi.fn() },
+  otherTimeline: { replaceVisibleAgentIds: vi.fn() },
+  editors: new Map<string, ComposerEditingSession>(),
+}));
+vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
+  useHosts: () => [{ serverId: "host", label: "Test computer" }],
+  getHostRuntimeStore: () => ({ prepareAgentTimeline: observed.prepareTimeline }),
+  isHostRuntimeConnected: () => true,
+  useHostRuntimeConnectionStatuses: () => new Map([["host", "online"]]),
+}));
+vi.mock("@/stores/session-store", () => ({
+  useSessionStore: (
+    selector: (state: {
+      sessions: Record<
+        string,
+        { viewedTimelineSync: Pick<ViewedTimelineOwner, "replaceVisibleAgentIds"> }
+      >;
+    }) => unknown,
+  ) =>
+    selector({
+      sessions: {
+        host: { viewedTimelineSync: observed.timeline },
+        other: { viewedTimelineSync: observed.otherTimeline },
+      },
+    }),
+}));
+vi.mock("@/runtime/host-features", () => ({
+  useHostFeature: () => true,
+}));
+vi.mock("./computer", () => ({
+  createLiveBrowserPorts: () => ({}),
+  getBotCloudDesktopPort: () => ({}),
+  BotsComputerPane: ({ onClose }: { onClose?: () => void }) => (
+    <div data-testid="song-live-browser">
+      live browser
+      <button type="button" aria-label="Close computer view" onClick={onClose} />
+    </div>
+  ),
+}));
+vi.mock("@/hooks/use-import-session", () => ({
+  useImportSession: () => ({ open: observed.import, sheet: null }),
+}));
+vi.mock("@/screens/new-workspace-screen", () => {
+  function NewWorkspaceScreenMock(props: {
+    draftId: string;
+    activePathname: string;
+    isPresentationCurrent(): boolean;
+    onOpenConversation(value: NewWorkspaceConversationDestination): void;
+  }) {
+    const handleSend = useCallback(() => {
+      if (!props.isPresentationCurrent()) return;
+      observed.prepare(props.draftId, props.activePathname);
+      props.onOpenConversation({
+        serverId: "host",
+        workspaceId: "workspace",
+        target: { kind: "draft", draftId: props.draftId },
+      });
+    }, [props]);
+    return (
+      <button type="button" onClick={handleSend} data-composer-purpose={useComposerPurpose()}>
+        Send prepared draft
+      </button>
+    );
+  }
+  return { NewWorkspaceScreen: NewWorkspaceScreenMock };
+});
+vi.mock("@/panels/agent-panel", async () => {
+  const { usePaneContext, usePaneFocus } = await import("@/panels/pane-context");
+  const { useRetainedPanelActive } = await import("@/components/retained-panel");
+  const { useComposerEditingSession } = await import("@/composer/editing-session");
+  return {
+    AgentConversationPanel: () => {
+      const pane = usePaneContext();
+      const focus = usePaneFocus();
+      const active = useRetainedPanelActive();
+      const editor = useComposerEditingSession("chat");
+      if (pane.target.kind === "agent") observed.editors.set(pane.target.agentId, editor);
+      const selectAgent = useCallback(
+        () => pane.retargetCurrentTab({ kind: "agent", agentId: "agent" }),
+        [pane],
+      );
+      const clearDraft = useCallback(
+        () =>
+          pane.retargetCurrentTab({
+            kind: "draft",
+            draftId: "clear-draft",
+            setup: {
+              provider: "claude",
+              cwd: "/repo",
+              modeId: null,
+              model: null,
+              thinkingOptionId: null,
+              providerOptions: {},
+            },
+          }),
+        [pane],
+      );
+      const openResult = useCallback(
+        () =>
+          pane.openFileInWorkspace({
+            location: { path: "/repo/result.md", lineStart: 7 },
+            disposition: "main",
+          }),
+        [pane],
+      );
+      const openImport = useCallback(() => pane.openImportSheet(), [pane]);
+      const openReview = useCallback(
+        () => pane.revealWorkspaceSupportingView?.(observed.supporting),
+        [pane],
+      );
+      const closeTab = useCallback(() => pane.closeCurrentTab(), [pane]);
+      return (
+        <div data-composer-purpose={useComposerPurpose()}>
+          <span>{`${pane.serverId}/${pane.workspaceId}/${pane.target.kind}/${pane.host}`}</span>
+          <span>
+            {focus.isInteractive && active ? "Conversation active" : "Conversation hidden"}
+          </span>
+          <button type="button" onClick={selectAgent}>
+            Canonical agent ready
+          </button>
+          <button type="button" onClick={clearDraft}>
+            Canonical clear
+          </button>
+          <button type="button" onClick={openResult}>
+            Open result file
+          </button>
+          <button type="button" onClick={openImport}>
+            Import session
+          </button>
+          <button type="button" onClick={openReview}>
+            Open review attachment
+          </button>
+          <button type="button" onClick={closeTab}>
+            Canonical close
+          </button>
+        </div>
+      );
+    },
+  };
+});
+
+test("the app-owned editing registry retains caret and fullscreen across specialist unmount/remount", async () => {
+  observed.editors.clear();
+  destination.mockClear();
+  close.mockClear();
+  open.mockClear();
+  current = true;
+  function Fixture({ selection }: { selection: BotsConversationSelection }) {
+    return (
+      <ComposerEditingSessionsProvider>
+        <BotsConversationPanel
+          key={selection.draftId}
+          selection={selection}
+          active
+          isCurrent={isCurrent}
+          onDestination={destination}
+          onClose={close}
+          openWorkspace={open}
+        />
+      </ComposerEditingSessionsProvider>
+    );
+  }
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<Fixture selection={agentFirstSelection} />));
+    const editor = observed.editors.get("first")!;
+    editor.retainEditor({ selection: { start: 4, end: 12 }, focused: true });
+    editor.setFullscreen(true);
+    await act(async () => root.render(<Fixture selection={writerSelection} />));
+    expect(observed.editors.get("second")).not.toBe(editor);
+    expect(observed.editors.get("second")!.getFullscreen()).toBe(false);
+    await act(async () => root.render(<Fixture selection={agentFirstSelection} />));
+    expect(observed.editors.get("first")).toBe(editor);
+    expect(observed.editors.get("first")!.getFullscreen()).toBe(true);
+    expect(observed.editors.get("first")!.takeEditor()).toEqual({
+      selection: { start: 4, end: 12 },
+      focused: true,
+    });
+    expect(open).not.toHaveBeenCalled();
+    expect(destination).not.toHaveBeenCalled();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+const prepared: BotsConversationSelection = {
+  dotId: "dot",
+  draftId: "saved-draft",
+  serverId: "host",
+  workspaceId: null,
+  target: null,
+};
+const agentFirstSelection: BotsConversationSelection = {
+  ...prepared,
+  workspaceId: "workspace",
+  target: { kind: "agent", agentId: "first" },
+};
+const writerSelection: BotsConversationSelection = {
+  ...agentFirstSelection,
+  dotId: "writer",
+  draftId: "writer-draft",
+  target: { kind: "agent", agentId: "second" },
+};
+const draftSelection: BotsConversationSelection = {
+  ...agentFirstSelection,
+  target: { kind: "draft", draftId: prepared.draftId },
+};
+const secondAgentSelection: BotsConversationSelection = {
+  ...agentFirstSelection,
+  target: { kind: "agent", agentId: "second" },
+};
+const otherHostSelection: BotsConversationSelection = {
+  ...agentFirstSelection,
+  serverId: "other",
+};
+const destination = vi.fn();
+const close = vi.fn();
+const open = vi.fn();
+const callback = vi.fn();
+let current = true;
+const isCurrent = () => current;
+
+test("Bots registers only the current visible chat and releases its exact host source", async () => {
+  const originalTimeline = observed.timeline;
+  observed.timeline.replaceVisibleAgentIds.mockClear();
+  observed.otherTimeline.replaceVisibleAgentIds.mockClear();
+  observed.prepareTimeline.mockClear();
+  current = true;
+  callback.mockClear();
+  function Fixture({ selection = agentFirstSelection, active = true }) {
+    return (
+      <BotsConversationPanel
+        selection={selection}
+        active={active}
+        isCurrent={isCurrent}
+        onDestination={callback}
+        onClose={callback}
+        openWorkspace={callback}
+      />
+    );
+  }
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  let finalSourceId: string | undefined;
+  try {
+    await act(async () => root.render(<Fixture selection={prepared} />));
+    expect(container.querySelector('[data-composer-purpose="assistant"]')).toBeTruthy();
+    expect(observed.timeline.replaceVisibleAgentIds).not.toHaveBeenCalled();
+    expect(observed.prepareTimeline).not.toHaveBeenCalled();
+    await act(async () => root.render(<Fixture selection={draftSelection} />));
+    expect(observed.timeline.replaceVisibleAgentIds.mock.lastCall![1]).toEqual([]);
+    expect(observed.prepareTimeline).not.toHaveBeenCalled();
+    await act(async () => root.render(<Fixture />));
+    expect(container.querySelector('[data-composer-purpose="assistant"]')).toBeTruthy();
+    const sourceId = observed.timeline.replaceVisibleAgentIds.mock.lastCall![0];
+    expect(JSON.parse(sourceId)[0]).toBe("song-conversation");
+    expect(observed.timeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, ["first"]);
+    expect(observed.prepareTimeline).toHaveBeenLastCalledWith("host", "first");
+
+    await act(async () => root.render(<Fixture active={false} />));
+    expect(observed.timeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, []);
+    expect(observed.prepareTimeline).toHaveBeenCalledTimes(1);
+    await act(async () => root.render(<Fixture />));
+    expect(observed.timeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, ["first"]);
+    expect(observed.prepareTimeline).toHaveBeenCalledTimes(2);
+
+    await act(async () => root.render(<Fixture selection={secondAgentSelection} />));
+    expect(observed.timeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, ["second"]);
+    expect(observed.prepareTimeline).toHaveBeenLastCalledWith("host", "second");
+    current = false;
+    await act(async () => root.render(<Fixture selection={secondAgentSelection} active={false} />));
+    await act(async () => root.render(<Fixture selection={secondAgentSelection} />));
+    expect(observed.timeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, []);
+    expect(observed.prepareTimeline).toHaveBeenCalledTimes(3);
+
+    current = true;
+    observed.timeline = observed.otherTimeline;
+    await act(async () => root.render(<Fixture selection={secondAgentSelection} />));
+    expect(originalTimeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, []);
+    expect(observed.otherTimeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, [
+      "second",
+    ]);
+    expect(originalTimeline.replaceVisibleAgentIds.mock.invocationCallOrder.at(-1)!).toBeLessThan(
+      observed.otherTimeline.replaceVisibleAgentIds.mock.invocationCallOrder.at(-1)!,
+    );
+    const callsBeforeHostChange = observed.otherTimeline.replaceVisibleAgentIds.mock.calls.length;
+    await act(async () => root.render(<Fixture selection={otherHostSelection} />));
+    expect(originalTimeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(sourceId, []);
+    const otherSource = observed.otherTimeline.replaceVisibleAgentIds.mock.lastCall![0];
+    finalSourceId = otherSource;
+    expect(otherSource).not.toBe(sourceId);
+    expect(observed.otherTimeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(otherSource, [
+      "first",
+    ]);
+    expect(
+      observed.otherTimeline.replaceVisibleAgentIds.mock.calls.slice(callsBeforeHostChange),
+    ).toEqual([
+      [sourceId, []],
+      [otherSource, ["first"]],
+    ]);
+    expect(observed.prepareTimeline).toHaveBeenLastCalledWith("other", "first");
+  } finally {
+    await act(async () => root.unmount());
+    observed.timeline = originalTimeline;
+    container.remove();
+  }
+  expect(observed.otherTimeline.replaceVisibleAgentIds).toHaveBeenLastCalledWith(finalSourceId, []);
+});
+
+test.each([1440, 390])(
+  "prepared draft becomes the exact canonical pane inside Bots at %s",
+  async (width) => {
+    await page.viewport(width, 900);
+    observed.prepare.mockClear();
+    observed.import.mockClear();
+    observed.supporting.mockClear();
+    const revealSupporting = vi.fn((reveal: () => void) => reveal());
+    const openWorkspace = vi.fn();
+    const closeCanonical = vi.fn();
+    function Fixture({ active = true }: { active?: boolean }) {
+      const [selection, setSelection] = useState(prepared);
+      const isActive = useCallback(() => active, [active]);
+      const receiveDestination = useCallback((value: NewWorkspaceConversationDestination) => {
+        if (value.target.kind === "draft" || value.target.kind === "agent") {
+          const target = value.target;
+          setSelection((previous) => ({ ...previous, ...value, target }));
+        }
+      }, []);
+      return (
+        <BotsConversationPanel
+          selection={selection}
+          active={active}
+          isCurrent={isActive}
+          onDestination={receiveDestination}
+          onClose={closeCanonical}
+          openWorkspace={openWorkspace}
+          openSupportingWorkspace={revealSupporting}
+          headerActions={selection.target?.kind === "agent" ? conversationHeaderAction : undefined}
+          headerNotice={selection.target?.kind === "agent" ? conversationHeaderNotice : undefined}
+        />
+      );
+    }
+    const container = document.createElement("div");
+    Object.assign(container.style, { display: "flex", height: "100vh" });
+    document.body.append(container);
+    const root = createRoot(container);
+    try {
+      await act(async () => root.render(<Fixture />));
+      expect(observed.prepare).not.toHaveBeenCalled();
+      expect(container.textContent).not.toContain("Conversation header action");
+      await page.getByRole("button", { name: "Send prepared draft", exact: true }).click();
+      expect(observed.prepare).toHaveBeenCalledExactlyOnceWith("saved-draft", "/dots");
+      await expect
+        .element(page.getByText("host/workspace/draft/main", { exact: true }))
+        .toBeVisible();
+      await page.getByRole("button", { name: "Canonical agent ready", exact: true }).click();
+      await expect
+        .element(page.getByText("host/workspace/agent/main", { exact: true }))
+        .toBeVisible();
+      expect(openWorkspace).not.toHaveBeenCalled();
+      await expect
+        .element(page.getByText("Conversation header action", { exact: true }))
+        .toBeVisible();
+      await expect
+        .element(page.getByText("Conversation header notice", { exact: true }))
+        .toBeVisible();
+      await page.getByRole("button", { name: "Open review attachment", exact: true }).click();
+      expect(revealSupporting).toHaveBeenCalledOnce();
+      expect(observed.supporting).toHaveBeenCalledOnce();
+      expect(
+        page.getByRole("button", { name: "Open workspace", exact: true }).elements(),
+      ).toHaveLength(0);
+      await page.getByRole("button", { name: "Open result file", exact: true }).click();
+      expect(openWorkspace).toHaveBeenLastCalledWith({
+        serverId: "host",
+        workspaceId: "workspace",
+        target: { kind: "file", path: "/repo/result.md", lineStart: 7 },
+      });
+      await page.getByRole("button", { name: "Import session", exact: true }).click();
+      expect(observed.import).toHaveBeenCalledOnce();
+      await page.getByRole("button", { name: "Canonical clear", exact: true }).click();
+      expect(openWorkspace).toHaveBeenLastCalledWith({
+        serverId: "host",
+        workspaceId: "workspace",
+        target: {
+          kind: "draft",
+          draftId: "clear-draft",
+          setup: {
+            provider: "claude",
+            cwd: "/repo",
+            modeId: null,
+            model: null,
+            thinkingOptionId: null,
+            providerOptions: {},
+          },
+        },
+      });
+      await page.getByRole("button", { name: "Canonical close", exact: true }).click();
+      expect(closeCanonical).toHaveBeenCalledOnce();
+      await act(async () => root.render(<Fixture active={false} />));
+      await expect.element(page.getByText("Conversation hidden", { exact: true })).toBeVisible();
+      const previous = openWorkspace.mock.calls.length;
+      await page.getByRole("button", { name: "Open review attachment", exact: true }).click();
+      expect(observed.supporting).toHaveBeenCalledOnce();
+      expect(openWorkspace).toHaveBeenCalledTimes(previous);
+      expect(observed.prepare).toHaveBeenCalledOnce();
+    } finally {
+      await act(async () => root.unmount());
+      container.remove();
+    }
+  },
+);
+
+const conversationHeaderAction = <span>Conversation header action</span>;
+const conversationHeaderNotice = <span>Conversation header notice</span>;
+
+test("Bots browser and learning controls use the exact current conversation and pause while hidden", async () => {
+  await page.viewport(390, 900);
+  const panel = vi.fn();
+  let latest = true;
+  const check = vi.fn(() => latest);
+  const openBrowser = vi.fn();
+  function Fixture({ active = true, retained = true }) {
+    return (
+      <RetainedPanelActivity active={retained}>
+        <BotsConversationTools
+          dotId="writer"
+          draftId="writer-draft"
+          active={active}
+          isCurrent={check}
+          openPanel={panel}
+          hasBrowser
+          openBrowser={openBrowser}
+        />
+      </RetainedPanelActivity>
+    );
+  }
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<Fixture />));
+    expect(panel).not.toHaveBeenCalled();
+    await page.getByRole("button", { name: "View browser", exact: true }).click();
+    expect(openBrowser).toHaveBeenLastCalledWith("writer");
+    await page.getByRole("button", { name: "Skills & learning", exact: true }).click();
+    expect(panel).toHaveBeenLastCalledWith("learning", "writer", "writer-draft");
+    expect(panel).toHaveBeenCalledTimes(1);
+    latest = false;
+    await page.getByRole("button", { name: "View browser", exact: true }).click();
+    await page.getByRole("button", { name: "Skills & learning", exact: true }).click();
+    expect(panel).toHaveBeenCalledTimes(1);
+    expect(openBrowser).toHaveBeenCalledOnce();
+    latest = true;
+    await act(async () => root.render(<Fixture active={false} />));
+    await expect
+      .element(page.getByRole("button", { name: "View browser", exact: true }))
+      .toBeDisabled();
+    await act(async () => root.render(<Fixture retained={false} />));
+    await expect
+      .element(page.getByRole("button", { name: "Skills & learning", exact: true }))
+      .toBeDisabled();
+    expect(panel).toHaveBeenCalledTimes(1);
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+test("the bot browser opens inside its own chat and closes from the view", async () => {
+  current = true;
+  const closeBrowser = vi.fn();
+  function Fixture() {
+    return (
+      <BotsConversationPanel
+        selection={agentFirstSelection}
+        active
+        isCurrent={isCurrent}
+        onDestination={destination}
+        onClose={close}
+        openWorkspace={open}
+        browserOpen
+        onCloseBrowser={closeBrowser}
+      />
+    );
+  }
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () => root.render(<Fixture />));
+    expect(container.querySelector('[data-testid="song-conversation-browser"]')).toBeTruthy();
+    expect(container.querySelector('[data-testid="song-live-browser"]')).toBeTruthy();
+    await page.getByRole("button", { name: "Close computer view", exact: true }).click();
+    expect(closeBrowser).toHaveBeenCalledOnce();
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});

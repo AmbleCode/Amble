@@ -1,0 +1,453 @@
+{
+  "version": 1,
+  "authority": "Reference inventory only. This is the union of built-in source catalogs, not a promise that this session exposes all tools. Current schemas, host/provider policy, caller role and grants are authoritative. Never rename runtime namespaces.",
+  "families": [
+    {
+      "id": "extensions",
+      "intent": "Use an installed editor or another extension through the current workspace's Amble agent.",
+      "availability": "Optional native extension port and original owner authority. Enabled plugins explicitly advertise scoped actions. Live generations, project/workspace binding, provider policies and outgoing revocation checks apply. No separate AI editor or per-extension MCP entry.",
+      "tools": ["list_extensions", "call_extension"]
+    },
+    {
+      "id": "workflow-discovery",
+      "intent": "Find this session's actual tools and open the exact Publish, Share app, native preview, Remote Desktop or review controls.",
+      "availability": "Current caller catalog and negotiated connected UI owners; live original caller/project authority, client generation and exact target binding. Opening is presentation only. Manager/Music/voice restrictions remain. Direct file download is not registered.",
+      "tools": ["get_capabilities", "open_workflow"]
+    },
+    {
+      "id": "publish-preparation",
+      "intent": "Inspect supported publishing choices, prepare an immutable review and recover that preparation.",
+      "availability": "Optional Publish port, agent scope, proven original principal and current Publish/project authority. No release/approval tool; no durable host-job recovery. Missing provenance is unavailable; actual execution remains in Publish.",
+      "tools": ["inspect_publish", "prepare_publish", "get_publish_preparation"]
+    },
+    {
+      "id": "workspaces",
+      "intent": "Create or find a workspace, use a worktree, rename it or record its details, or archive work.",
+      "availability": "Current host/project membership and archive/worktree guards; agent and top-level schemas differ.",
+      "tools": [
+        "archive_workspace",
+        "create_workspace",
+        "list_workspaces",
+        "rename_workspace",
+        "update_workspace"
+      ]
+    },
+    {
+      "id": "agents",
+      "intent": "Start or continue an agent, inspect progress, change settings, safely unload a finished runtime, stop or archive it.",
+      "availability": "Current host/project/child ownership and provider support; cancel interrupts; kill closes the runtime and interrupts work while its saved chat remains resumable; unload retains the saved chat; current host hidden-chat eligibility, configured idle grace, work/input/provider safety and configured pressure policy govern release, with Owner or approved-project Developer authority; check unloaded before reporting release; archive uses existing lifecycle.",
+      "tools": [
+        "archive_agent",
+        "cancel_agent",
+        "create_agent",
+        "get_agent_activity",
+        "get_agent_status",
+        "kill_agent",
+        "list_agent_switch_targets",
+        "list_agents",
+        "send_agent_prompt",
+        "set_agent_mode",
+        "switch_agent_account",
+        "unload_agent",
+        "update_agent"
+      ]
+    },
+    {
+      "id": "song-agents",
+      "intent": "Create or discover a reusable Bot, read its Project and Space assignment, create a project or change its membership, check project status, assign it to existing Bots Projects and Spaces, or remove it from Bots.",
+      "availability": "Agent-scoped full owner only; canonical creation/model/permission/pause/schedule owners. An owner agent may manage any project and assignment; a Bot may create a project, manage a project it belongs to, and add or remove only Bots it can already access. Space creation, Space association and Space grants stay owner-only: authorizing a Space or setting a default Space is prepared and waits for the owner to approve it in Bots settings. Project membership grants no Space, model, browser or host access. They use the host-owned Bots document and only existing Projects and Spaces; a canonical bot with no document row yet is adopted on first assignment, while an existing saved row is never overwritten. Removing from Bots keeps the canonical agent and history. Reuse setup request IDs after unknown results. Connected apps and source monitoring retain separate grants.",
+      "tools": [
+        "assign_bot",
+        "create_bot",
+        "get_bots_project",
+        "list_bot_assignments",
+        "list_bots",
+        "manage_bots_project",
+        "manage_bots_project_members",
+        "manage_bots_space",
+        "remove_bot"
+      ]
+    },
+    {
+      "id": "bot-pets",
+      "intent": "Add an animated pet sprite sheet to the owner's pet library, then give it to a Bot as its mascot, or clear it.",
+      "availability": "Agent-scoped, on a host with the pet library. add_pet is owner agents only. set_bot_pet: an owner agent may set any Bot's pet; a Bot may set only its own. The pet must already be in the library. It changes only the Bot's icon and grants no access. A host or client without the pet library never sees the mascot.",
+      "tools": ["add_pet", "set_bot_pet"]
+    },
+    {
+      "id": "chords-runtime-control",
+      "intent": "Read whether Bots are paused, pause them, or ask the owner to resume them; read, revoke or ask the owner to grant a Bot browser access; read or set a Bot's computer allow/deny rules and dry-run mode.",
+      "availability": "Owner-origin agents only; never a Bot, and a bot can never read or change its own runtime or grant. Pausing and revoking apply at once. Resuming and granting are prepared and wait for the owner to approve them in Bots settings each time (10 minute expiry); no agent tool approves. Needs a host that advertises owner approvals.",
+      "tools": [
+        "get_bots_approval",
+        "get_bot_computer",
+        "get_bot_computer_policy",
+        "get_bots_runtime",
+        "set_bot_computer_grant",
+        "set_bot_computer_policy",
+        "set_bots_runtime_paused"
+      ]
+    },
+    {
+      "id": "multitask",
+      "intent": "Delegate a requested team, recover assignments or queue dependent follow-up work.",
+      "availability": "Agent scope; current child ownership, queue port, configured limits and stable request IDs; do not replay unknown deliveries.",
+      "tools": [
+        "cancel_queued_agent_tasks",
+        "create_agents",
+        "get_multitask_teams",
+        "get_queued_agent_tasks",
+        "queue_agent_tasks"
+      ]
+    },
+    {
+      "id": "providers",
+      "intent": "Choose a configured profile/model, inspect provider availability or orchestration preferences.",
+      "availability": "Use current profiles and user settings; discovery does not switch this conversation or install software.",
+      "tools": [
+        "get_orchestration",
+        "inspect_provider",
+        "list_models",
+        "list_profiles",
+        "list_providers"
+      ]
+    },
+    {
+      "id": "message-reactions",
+      "intent": "Acknowledge the person's latest message with one emoji reaction instead of a reply, or take it back.",
+      "availability": "Built-in catalog for a caller with its own agent identity; reaches only that conversation. Use rarely. The person's own reactions to your replies arrive as a short note at the start of your next turn and never start one.",
+      "tools": ["react_to_message"]
+    },
+    {
+      "id": "cross-computer",
+      "intent": "Find matching work on a connected computer, read explicitly shared CLI work summaries, or send a file to a connected computer.",
+      "availability": "Bridge/CLI-summary ports and caller scope are conditional; connected approved workspaces only; summaries grant no control. send_file_to_computer needs a file inside the current workspace or Downloads, and the receiving computer must allow Files from connected computers; it saves into that computer's Downloads without overwriting.",
+      "tools": ["cross_host_agent", "list_connected_cli_agents", "send_file_to_computer"]
+    },
+    {
+      "id": "workspace-scripts",
+      "intent": "Run, inspect or stop the configured app service.",
+      "availability": "Existing workspace-script launcher and approved workspace; process, health and private proxy delivery are distinct.",
+      "tools": ["list_workspace_scripts", "start_workspace_script", "stop_workspace_script"]
+    },
+    {
+      "id": "terminals",
+      "intent": "Open a workspace terminal, read output, send keys or stop its session.",
+      "availability": "Terminal service and project authority; owned-terminal restrictions may be narrower for hosted/remote models.",
+      "tools": [
+        "capture_terminal",
+        "create_terminal",
+        "kill_terminal",
+        "list_terminals",
+        "send_terminal_keys"
+      ]
+    },
+    {
+      "id": "schedules",
+      "intent": "Run a recurring task in a fresh agent, inspect history, edit/pause/resume/run once or delete it.",
+      "availability": "Schedule service, current project/provider permissions, exact cron/time zone and expiry.",
+      "tools": [
+        "create_schedule",
+        "delete_schedule",
+        "inspect_schedule",
+        "list_schedules",
+        "pause_schedule",
+        "resume_schedule",
+        "run_schedule_once",
+        "schedule_logs",
+        "update_schedule"
+      ]
+    },
+    {
+      "id": "heartbeats",
+      "intent": "Return a recurring reminder/check to this conversation.",
+      "availability": "Agent caller and existing schedule owner; no heartbeat update tool.",
+      "tools": ["create_heartbeat", "delete_heartbeat"]
+    },
+    {
+      "id": "permissions",
+      "intent": "Inspect and respond to existing provider permission requests.",
+      "availability": "Actual pending request and host/provider rules; cannot manufacture user approval for Manager, Music actions, store releases or OS consent.",
+      "tools": ["list_pending_permissions", "respond_to_permission"]
+    },
+    {
+      "id": "voice",
+      "intent": "Speak a response through the current voice session.",
+      "availability": "Conditional voice handler; voice-only profile exposes only speak.",
+      "tools": ["speak"]
+    },
+    {
+      "id": "peer-claims",
+      "intent": "Coordinate advisory file/worktree claims and inspect their local audit trail.",
+      "availability": "Default-off connected-peer policy; local daemon state does not imply cross-host claim transport.",
+      "tools": [
+        "peer_audit_list",
+        "peer_claim_acquire",
+        "peer_claim_list",
+        "peer_claim_release",
+        "peer_claim_renew"
+      ]
+    },
+    {
+      "id": "code-intelligence",
+      "intent": "Find declarations, inspect bounded TS/JS syntax and retrieve explicitly indexed source by meaning.",
+      "availability": "Injected service, allowed source reads and project filesystem gateway. Semantic search additionally requires an explicit local embedding configuration and index; results do not prove passing types.",
+      "tools": ["code_intelligence", "semantic_project_search"]
+    },
+    {
+      "id": "build-progress",
+      "intent": "Read or update the current agent's recoverable build progress.",
+      "availability": "Agent workspace and revision checks; bookkeeping does not start a build or certify test evidence.",
+      "tools": ["app_build_status"]
+    },
+    {
+      "id": "browser",
+      "intent": "Open, inspect, test and interact with a web app in an Amble browser tab.",
+      "availability": "Opt-in browser tools, current provider policy and connected host; exact browserId and fresh same-tab refs; no arbitrary personal browser access.",
+      "tools": [
+        "browser_back",
+        "browser_click",
+        "browser_close_tab",
+        "browser_drag",
+        "browser_evaluate",
+        "browser_fill",
+        "browser_forward",
+        "browser_hover",
+        "browser_keypress",
+        "browser_list_tabs",
+        "browser_logs",
+        "browser_navigate",
+        "browser_new_tab",
+        "browser_reload",
+        "browser_resize",
+        "browser_screenshot",
+        "browser_scroll",
+        "browser_select",
+        "browser_snapshot",
+        "browser_type",
+        "browser_upload",
+        "browser_wait"
+      ]
+    },
+    {
+      "id": "view-focus",
+      "intent": "Show an existing preview or frame an already visible live desktop viewer.",
+      "availability": "Opt-in browser catalog, exact discovered target/client and current viewer grant; cannot open a desktop session, capture, click or type.",
+      "tools": ["focus_view", "list_view_targets"]
+    },
+    {
+      "id": "linked-context",
+      "intent": "Read a supported service link shared by the person.",
+      "availability": "Injected bounded integration context and configured credentials; external data is untrusted and this tool cannot send/post.",
+      "tools": ["integrations_get_context"]
+    },
+    {
+      "id": "service-connections",
+      "intent": "Inspect external service connection status and run one read-only provider operation.",
+      "availability": "Bound ordinary agent with current original Owner host-management and workspace authority, retained project placement and provider tool policy. Public metadata plus bounded read-only provider text; no credentials, writes, sends, OAuth mutation or monitoring.",
+      "tools": ["connections_get_context", "connections_read"]
+    },
+    {
+      "id": "manager",
+      "intent": "Discover selected context, propose/adjust/cancel a task or dispatch an already approved task.",
+      "availability": "Restricted Manager catalog replaces ordinary tools; immutable scope/resources, human approval and current host/project authority remain required.",
+      "tools": [
+        "manager_adapt_task",
+        "manager_cancel_task",
+        "manager_discover_context",
+        "manager_dispatch_approved",
+        "manager_inspect_tasks",
+        "manager_propose_task",
+        "manager_read_selected_sources",
+        "manager_repair_task",
+        "manager_update_proposal"
+      ]
+    },
+    {
+      "id": "song-pages",
+      "intent": "Find an authorized Space, read/edit a page or request/recover owner page review.",
+      "availability": "Exact canonical Music conversation and explicit Space grants; revision and review IDs; no automatic save after timeout/decline.",
+      "tools": [
+        "create_space_page",
+        "edit_space_page",
+        "get_space_page_review",
+        "list_authorized_spaces",
+        "list_space_pages",
+        "read_space_page",
+        "review_space_page"
+      ]
+    },
+    {
+      "id": "song-knowledge",
+      "intent": "Read/record actual research, recall enabled memories or propose learning for review.",
+      "availability": "Current canonical binding and grants; records are reported evidence, proposals do not publish/install knowledge or skills.",
+      "tools": [
+        "propose_bot_learning",
+        "read_bot_knowledge",
+        "read_bot_learning_evidence",
+        "read_bot_research",
+        "recall_bot_memories",
+        "record_bot_research"
+      ]
+    },
+    {
+      "id": "song-research",
+      "intent": "Search eligible public sources or read explicit public URLs.",
+      "availability": "Research permission; search requires a configured search service; bounded static public text, no private logged-in browser.",
+      "tools": ["read_bot_public_sources", "search_bot_public_sources"]
+    },
+    {
+      "id": "song-connections",
+      "intent": "Discover a connected service tool, inspect its schema, prepare/review/run an action or recover its result.",
+      "availability": "Per-conversation enabled servers/tools, current grants and independent Ask first policy. Resource preparation requires an owner-enabled exact URI; monitor effect state requires the active host responsibility. Preparation does not run a source; unknown outcomes must not be replayed.",
+      "tools": [
+        "describe_bot_connection_tool",
+        "get_bot_connection_action",
+        "get_bot_monitor_effect_state",
+        "list_bot_connection_tools",
+        "list_bot_connections",
+        "prepare_bot_connection_action",
+        "prepare_bot_connection_resource",
+        "run_bot_connection_action"
+      ]
+    },
+    {
+      "id": "song-responsibilities",
+      "intent": "Read or save authorized responsibilities, check reviewed sources and report or reserve their bounded follow-up.",
+      "availability": "Optional host responsibility port and exact canonical Music caller with current owner/project authority. Source checks require an already reviewed host rule, current wake identity and bounded budget; metadata visibility does not grant execution or approval. Uncertain checks and external effects must not be replayed.",
+      "tools": [
+        "check_bot_responsibility_sources",
+        "create_bot_responsibility",
+        "list_bot_responsibilities",
+        "report_bot_responsibility",
+        "schedule_bot_responsibility_wake"
+      ]
+    },
+    {
+      "id": "song-skills",
+      "intent": "Load a published reviewed skill or its exact companion file.",
+      "availability": "Turn-admitted immutable snapshot and current grants; reading is not filesystem/execution/installation authority.",
+      "tools": ["copilotkit_load_skill", "copilotkit_read_skill_file"]
+    },
+    {
+      "id": "song-browser",
+      "intent": "Use an exact browser tab explicitly granted to the specialist.",
+      "availability": "Canonical Music binding, exact tab and fresh one-use snapshot receipt for input; not native desktop/files/terminal authority.",
+      "tools": [
+        "music_browser_click",
+        "music_browser_key",
+        "music_browser_navigate",
+        "music_browser_read",
+        "music_browser_screenshot",
+        "music_browser_scroll",
+        "music_browser_snapshot",
+        "music_browser_type"
+      ]
+    }
+  ],
+  "profiles": [
+    {
+      "id": "manager",
+      "tools": [
+        "manager_adapt_task",
+        "manager_cancel_task",
+        "manager_discover_context",
+        "manager_dispatch_approved",
+        "manager_inspect_tasks",
+        "manager_propose_task",
+        "manager_read_selected_sources",
+        "manager_repair_task",
+        "manager_update_proposal"
+      ]
+    },
+    {
+      "id": "song-slack",
+      "tools": [
+        "copilotkit_load_skill",
+        "copilotkit_read_skill_file",
+        "create_space_page",
+        "describe_bot_connection_tool",
+        "edit_space_page",
+        "get_bot_connection_action",
+        "get_space_page_review",
+        "list_authorized_spaces",
+        "list_bot_connection_tools",
+        "list_bot_connections",
+        "list_space_pages",
+        "prepare_bot_connection_action",
+        "propose_bot_learning",
+        "read_bot_knowledge",
+        "read_bot_public_sources",
+        "read_bot_research",
+        "read_space_page",
+        "recall_bot_memories",
+        "record_bot_research",
+        "run_bot_connection_action",
+        "search_bot_public_sources"
+      ]
+    },
+    {
+      "id": "voice-only",
+      "tools": ["speak"]
+    }
+  ],
+  "dynamicTools": "Provider-native tools, installed trusted plugins, configured external MCP servers and approved Music connection leaves vary by installation. Discover their live catalogs; this file does not install, enable or grant them.",
+  "providerDefinitions": [
+    {
+      "id": "managed-files",
+      "tools": ["read_file", "list_files", "grep", "write_file", "edit_file"],
+      "availability": "Managed model workspace tools; inspect schema. grep accepts regex and write_file may overwrite."
+    },
+    {
+      "id": "remote-files",
+      "tools": ["read_file", "list_files", "grep", "write_file", "edit_file"],
+      "availability": "Execution-host project gateway; bounded literal grep, exclusive write_file, current read/write authority."
+    },
+    {
+      "id": "remote-discovery",
+      "tools": ["amble_tools", "amble_call"],
+      "availability": "Caller-filtered Amble discovery/schema lookup and execution wrappers; Plan discovery only and existing Build approval."
+    }
+  ],
+  "adapterDefinitions": [
+    {
+      "id": "opencode-structured-output",
+      "tools": ["amble_structured_output"],
+      "availability": "Only a current structured-output request. Completion serialization, no action authority."
+    }
+  ],
+  "optionalExamples": [
+    {
+      "id": "app-operations",
+      "tools": ["list_tasks", "add_task", "set_task_done"],
+      "availability": "Shipped example requiring explicit owner installation/configuration; not a built-in task catalog."
+    },
+    {
+      "id": "desktop-control",
+      "tools": [
+        "desktop_list_apps",
+        "desktop_get_app_state",
+        "desktop_click",
+        "desktop_secondary_action",
+        "desktop_scroll",
+        "desktop_drag",
+        "desktop_type_text",
+        "desktop_press_key",
+        "desktop_set_value",
+        "desktop_request_app_access"
+      ],
+      "availability": "Off by default; present only when the owner enables Computer use for this computer. Each call must name an app on the allowlist; desktop_request_app_access asks the person to allow one more. The person can Stop your control from the chat: the call returns COMPUTER_USE_STOPPED, and your next desktop action asks them again. Separate from the Music computer_* browser tools; not Music or remote-desktop authority."
+    },
+    {
+      "id": "remote-desktop-view",
+      "tools": [
+        "remote_desktop_list_screens",
+        "remote_desktop_request_session",
+        "remote_desktop_status",
+        "remote_desktop_screenshot",
+        "remote_desktop_end_session"
+      ],
+      "availability": "View only, as still images of this computer's screen. Present when the host built the agent viewing service; each session needs the person's approval in the app, an Owner-level conversation and a paid plan, and Bots are refused. No click or type tools exist. Separate from desktop_* (app control) and browser_*."
+    }
+  ]
+}

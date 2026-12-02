@@ -1,0 +1,7 @@
+Upstream gem attribution for drb-2.2.0
+Authors: Masatoshi SEKI
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/drb-2.2.0.gem
+Archive SHA256: e9e4af1cded3306cfe37e064a0086e302d5f40df9cb4d161d059a6bb3a75d40f
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

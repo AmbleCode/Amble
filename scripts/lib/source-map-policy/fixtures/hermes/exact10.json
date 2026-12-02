@@ -1,0 +1,12 @@
+{
+  "PlatformObjects.js.fixture": "9a70d0e2473e82bfe5ac400923005012d57a2c200cdef8363211ea6602ac46be",
+  "createAnimatedPropsHook.js.fixture": "80d8ffd3fc96f30f91701d3c5c17a5a131a571f5781ef4cd5bc4ec68f64de34d",
+  "HermesInternalType.js.fixture": "2cdc6a9dba9b8f178e8583f0b758b7d865e7dbd0c3bf822962ce606014da21a1",
+  "Platform.android.js.fixture": "ae2719d8b741ca5162eb820cf2df494155f6ae69e79202ac453621f02308c0f6",
+  "Platform.ios.js.fixture": "fa5a74c596b547744cd35139aec9c9bd084693247014c359470fb28fe056b162",
+  "PlatformTypes.js.fixture": "ead261afe469da202b8d3d11364990d2e6f0e3607dfa5ed71d4dd4e8f6e5dbcd",
+  "ReactNativeTypes.js.fixture": "c3c8bf433eab6240b3233a9d9293bf471229bbe30d597639f6f96024af0ac1fa",
+  "requireNativeComponent.js.fixture": "b0dbaec93e9a32a646a8a70e9ab8bc0c740446cd84fb51bff3d99efe9f6a332e",
+  "InteractionManager.js.fixture": "2b133dbcd1f17d141e6548ae2214c609d0514a8aac5d59107b5dcb4b17ced81b",
+  "InteractionManagerStub.js.fixture": "fdb19d8f2cb7b45d4b7df97306206ad5c491fd369619c53d6d5ea28396392bf8"
+}

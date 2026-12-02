@@ -1,0 +1,80 @@
+import { link, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { afterEach, expect, test, vi } from "vitest";
+import { preparePiDirectKeyAuth } from "./direct-key-auth.js";
+
+const created: string[] = [];
+afterEach(async () => {
+  for (const path of created.splice(0)) await rm(path, { recursive: true, force: true });
+});
+
+test("named Pi key takes priority through isolated auth without changing global Pi auth or resources", async () => {
+  const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
+  created.push(base);
+  await mkdir(join(base, "extensions"));
+  await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
+  await writeFile(join(base, "auth.json"), '{"groq":{"type":"api_key","key":"other-secret"}}');
+  const result = await preparePiDirectKeyAuth({
+    PI_CODING_AGENT_DIR: base,
+    LYRE_DIRECT_PI_PROVIDER: "groq",
+    LYRE_DIRECT_PI_KEY_ENV: "GROQ_API_KEY",
+    GROQ_API_KEY: "amble-secret",
+  });
+  const isolated = result.env.PI_CODING_AGENT_DIR;
+  expect(isolated).not.toBe(base);
+  expect(result.env.PI_CODING_AGENT_SESSION_DIR).toBe(join(base, "sessions"));
+  expect(JSON.parse(await readFile(join(isolated, "auth.json"), "utf8"))).toEqual({
+    groq: { type: "api_key", key: "GROQ_API_KEY" },
+  });
+  expect(await readFile(join(isolated, "settings.json"), "utf8")).toBe('{"theme":"dark"}');
+  expect(await readFile(join(base, "auth.json"), "utf8")).toContain("other-secret");
+  expect(await readFile(join(isolated, "auth.json"), "utf8")).not.toContain("amble-secret");
+  await result.cleanup();
+  await expect(readFile(join(isolated, "auth.json"))).rejects.toThrow();
+});
+
+test("Windows-style file symlink denial uses a hard link and failed linking cleans up", async () => {
+  const base = await mkdtemp(join(tmpdir(), "amble-pi-base-"));
+  created.push(base);
+  await writeFile(join(base, "settings.json"), '{"theme":"dark"}');
+  const env = {
+    PI_CODING_AGENT_DIR: base,
+    LYRE_DIRECT_PI_PROVIDER: "groq",
+    LYRE_DIRECT_PI_KEY_ENV: "GROQ_API_KEY",
+    GROQ_API_KEY: "private",
+  };
+  const symlinkDenied = vi.fn(async (from: string, to: string, type?: string) => {
+    if (type === "file") throw new Error("symlink denied");
+    return symlink(from, to, type as "dir");
+  });
+  const hardlink = vi.fn(link);
+  const isolated = await preparePiDirectKeyAuth(env, {
+    symlink: symlinkDenied as typeof symlink,
+    link: hardlink,
+  });
+  expect(hardlink).toHaveBeenCalledOnce();
+  expect(await readFile(join(isolated.env.PI_CODING_AGENT_DIR, "settings.json"), "utf8")).toBe(
+    '{"theme":"dark"}',
+  );
+  await isolated.cleanup();
+
+  let failedDir = "";
+  await expect(
+    preparePiDirectKeyAuth(env, {
+      symlink: symlinkDenied as typeof symlink,
+      link: async (_from, to) => {
+        failedDir = dirname(to);
+        throw new Error("link denied");
+      },
+    }),
+  ).rejects.toThrow("link denied");
+  expect(failedDir).not.toBe("");
+  await expect(readFile(join(failedDir, "auth.json"))).rejects.toThrow();
+  await expect(
+    preparePiDirectKeyAuth({
+      ...env,
+      GROQ_API_KEY: "",
+    }),
+  ).rejects.toThrow("Named Pi provider key is unavailable.");
+});

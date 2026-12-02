@@ -1,0 +1,308 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import type pino from "pino";
+import { v4 as uuidv4 } from "uuid";
+import { getErrorMessage, getErrorMessageOr } from "@getpaseo/protocol/error-utils";
+import {
+  AGENT_KEY_DIAGNOSTIC_CODES,
+  AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES,
+} from "@getpaseo/protocol/errors";
+import type { AgentConfigApply } from "@getpaseo/protocol/messages";
+import type { AgentProviderNotice } from "../../agent/agent-sdk-types.js";
+import type { ProviderOptionsPatch } from "../../agent/option-controls.js";
+import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
+
+/**
+ * The agent-config response messages share one payload shape; deriving the type
+ * keeps it pinned to the protocol schema instead of restating it.
+ */
+type AgentActionResponsePayload = Extract<
+  SessionOutboundMessage,
+  { type: "set_agent_mode_response" }
+>["payload"];
+
+export interface AgentConfigSessionHost {
+  emit(msg: SessionOutboundMessage): void;
+}
+
+/**
+ * The per-agent config mutations this subsystem drives. The shell adapts these
+ * onto the AgentManager and loads a closed agent before mutation (mode still
+ * routes through setAgentModeCommand); tests wire an in-memory fake. Mode and
+ * thinking yield a provider notice; model and options do not.
+ */
+export interface AgentConfigOperations {
+  ensureLoaded(agentId: string): Promise<void>;
+  setMode(agentId: string, modeId: string): Promise<AgentProviderNotice | null>;
+  setModel(agentId: string, modelId: string | null): Promise<void>;
+  switchDirectKey?(agentId: string, provider: string, modelId: string): Promise<void>;
+  /** Continue this chat on another provider; absent when the shell does not offer it. */
+  continueOnProvider?(agentId: string, provider: string, modelId?: string): Promise<void>;
+  setAutoKeyFailover?(agentId: string, enabled: boolean): Promise<void>;
+  setOptions(agentId: string, patch: ProviderOptionsPatch): Promise<void>;
+  setThinking(
+    agentId: string,
+    thinkingOptionId: string | null,
+  ): Promise<AgentProviderNotice | null>;
+}
+
+export interface AgentConfigSessionOptions {
+  host: AgentConfigSessionHost;
+  operations: AgentConfigOperations;
+  logger: pino.Logger;
+}
+
+/** Fields only `agent.provider.continue.response` adds to the shared action payload. */
+interface ProviderContinuationFields {
+  code?: string;
+  provider?: string;
+}
+
+interface ConfigChange {
+  agentId: string;
+  requestId: string;
+  logLabel: string;
+  logFields: Record<string, unknown>;
+  failureText: string;
+  run: () => Promise<AgentProviderNotice | null | undefined>;
+  emitResponse: (payload: AgentActionResponsePayload & ProviderContinuationFields) => void;
+  /** Extra fields on the accepted response. */
+  successFields?: ProviderContinuationFields;
+  /** Extra fields on the rejected response, read from the error. */
+  failureFields?: (error: unknown) => ProviderContinuationFields;
+}
+
+/** Host errors start with their diagnostic code, as saved-key switching does. */
+function diagnosticCodeOf(error: unknown): ProviderContinuationFields {
+  const code = /^([A-Z][A-Z0-9_]+): /.exec(getErrorMessage(error))?.[1];
+  return code ? { code } : {};
+}
+
+/**
+ * A client's per-agent config surface: set mode, model, feature, or thinking
+ * option one at a time, or apply all of them together. Each request shares one
+ * envelope — log, run the mutation, then emit the accepted response, or on
+ * failure emit an activity_log error frame followed by the rejected response.
+ * Reaches no state beyond the injected operations and the outbound channel.
+ */
+export class AgentConfigSession {
+  private readonly host: AgentConfigSessionHost;
+  private readonly operations: AgentConfigOperations;
+  private readonly logger: pino.Logger;
+
+  constructor(options: AgentConfigSessionOptions) {
+    this.host = options.host;
+    this.operations = options.operations;
+    this.logger = options.logger;
+  }
+
+  handleSetAgentModeRequest(
+    msg: Extract<SessionInboundMessage, { type: "set_agent_mode_request" }>,
+  ): Promise<void> {
+    const { agentId, modeId, requestId } = msg;
+    return this.applyConfigChange({
+      agentId,
+      requestId,
+      logLabel: "set_agent_mode_request",
+      logFields: { agentId, modeId, requestId },
+      failureText: "Failed to set agent mode",
+      run: () => this.operations.setMode(agentId, modeId),
+      emitResponse: (payload) => this.host.emit({ type: "set_agent_mode_response", payload }),
+    });
+  }
+
+  handleSetAgentModelRequest(
+    msg: Extract<SessionInboundMessage, { type: "set_agent_model_request" }>,
+  ): Promise<void> {
+    const { agentId, modelId, requestId } = msg;
+    return this.applyConfigChange({
+      agentId,
+      requestId,
+      logLabel: "set_agent_model_request",
+      logFields: { agentId, modelId, requestId },
+      failureText: "Failed to set agent model",
+      run: async () => {
+        await this.operations.setModel(agentId, modelId);
+        return undefined;
+      },
+      emitResponse: (payload) => this.host.emit({ type: "set_agent_model_response", payload }),
+    });
+  }
+
+  handleSetAgentFeatureRequest(
+    msg: Extract<SessionInboundMessage, { type: "set_agent_feature_request" }>,
+  ): Promise<void> {
+    const { agentId, featureId, value, requestId } = msg;
+    return this.applyConfigChange({
+      agentId,
+      requestId,
+      logLabel: "set_agent_feature_request",
+      logFields: { agentId, featureId, value, requestId },
+      failureText: "Failed to set agent feature",
+      // COMPAT(featureValues): added in v0.15.0, remove after 2027-05-01. A feature is a one-key options patch.
+      run: async () => {
+        await this.operations.setOptions(agentId, { [featureId]: value });
+        return undefined;
+      },
+      emitResponse: (payload) => this.host.emit({ type: "set_agent_feature_response", payload }),
+    });
+  }
+
+  handleSetAgentThinkingRequest(
+    msg: Extract<SessionInboundMessage, { type: "set_agent_thinking_request" }>,
+  ): Promise<void> {
+    const { agentId, thinkingOptionId, requestId } = msg;
+    return this.applyConfigChange({
+      agentId,
+      requestId,
+      logLabel: "set_agent_thinking_request",
+      logFields: { agentId, thinkingOptionId, requestId },
+      failureText: "Failed to set agent thinking option",
+      run: () => this.operations.setThinking(agentId, thinkingOptionId),
+      emitResponse: (payload) => this.host.emit({ type: "set_agent_thinking_response", payload }),
+    });
+  }
+
+  handleAgentProviderContinueRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.provider.continue.request" }>,
+  ): Promise<void> {
+    const { agentId, provider, model, requestId } = msg;
+    return this.applyConfigChange({
+      agentId,
+      requestId,
+      logLabel: "agent.provider.continue.request",
+      logFields: { agentId, provider, model, requestId },
+      failureText: "Failed to continue on another provider",
+      run: async () => {
+        if (!this.operations.continueOnProvider)
+          throw new Error(
+            `${AGENT_PROVIDER_CONTINUATION_DIAGNOSTIC_CODES.PROVIDER_UNAVAILABLE}: Continuing on another provider is unavailable on this computer.`,
+          );
+        await this.operations.continueOnProvider(agentId, provider, model);
+        return undefined;
+      },
+      successFields: { provider },
+      failureFields: diagnosticCodeOf,
+      emitResponse: (payload) =>
+        this.host.emit({ type: "agent.provider.continue.response", payload }),
+    });
+  }
+
+  handleAgentConfigApplyRequest(
+    msg: Extract<SessionInboundMessage, { type: "agent.config.apply.request" }>,
+  ): Promise<void> {
+    const { agentId, config, requestId } = msg;
+    return this.applyConfigChange({
+      agentId,
+      requestId,
+      logLabel: "agent.config.apply.request",
+      logFields: { agentId, requestId, config },
+      failureText: "Failed to apply agent config",
+      run: () => this.applyBundle(agentId, config),
+      emitResponse: (payload) => this.host.emit({ type: "agent.config.apply.response", payload }),
+    });
+  }
+
+  /**
+   * Model first, because a thinking option only means anything against the model
+   * that offers it; options last so they settle on top of the rest. An omitted
+   * field is left alone. The first notice produced is the one the client sees —
+   * later steps still run, so a notice never truncates the bundle.
+   *
+   * This is not a transaction. A step that rejects aborts the rest, and steps
+   * that already applied stay applied — provider setters validate against the
+   * agent's live model, so a bundle that omits `modelId` can have its mode land
+   * and its feature rejected. Nothing is hidden by that: every AgentManager
+   * setter emits agent state before returning, so what applied is already
+   * streamed to the client alongside the rejected response and the error frame.
+   *
+   * Rolling back would re-invoke the setters that just failed, most often
+   * against a session that is already gone. Pre-flight validation would restate
+   * each provider's model-dependent checks somewhere they would drift from the
+   * setters that own them. What sending the bundle in one request does remove is
+   * the multi-round-trip failure class: interruption between hops, and
+   * interleaving with another client's mutation.
+   */
+  private async applyBundle(
+    agentId: string,
+    config: AgentConfigApply,
+  ): Promise<AgentProviderNotice | null> {
+    let notice: AgentProviderNotice | null = null;
+
+    if (config.providerId !== undefined) {
+      if (
+        !this.operations.switchDirectKey ||
+        config.modelId === undefined ||
+        config.modelId === null
+      ) {
+        throw new Error(
+          `${AGENT_KEY_DIAGNOSTIC_CODES.SWITCH_INVALID_SELECTION}: Select a saved key and model to switch this conversation.`,
+        );
+      }
+      await this.operations.switchDirectKey(agentId, config.providerId, config.modelId);
+    } else if (config.modelId !== undefined) {
+      await this.operations.setModel(agentId, config.modelId);
+    }
+    if (config.autoKeyFailover !== undefined) {
+      if (!this.operations.setAutoKeyFailover) {
+        throw new Error(
+          `${AGENT_KEY_DIAGNOSTIC_CODES.AUTOMATIC_UNAVAILABLE}: Automatic key switching is unavailable on this computer.`,
+        );
+      }
+      await this.operations.setAutoKeyFailover(agentId, config.autoKeyFailover);
+    }
+    if (config.modeId !== undefined) {
+      // Await first, assign second: `notice ??= await ...` would skip the call
+      // entirely once an earlier step produced a notice.
+      const modeNotice = await this.operations.setMode(agentId, config.modeId);
+      notice ??= modeNotice;
+    }
+    if (config.thinkingOptionId !== undefined) {
+      const thinkingNotice = await this.operations.setThinking(agentId, config.thinkingOptionId);
+      notice ??= thinkingNotice;
+    }
+    // COMPAT(featureValues): added in v0.15.0, remove after 2027-05-01. `featureValues` is an options patch.
+    const optionsPatch = { ...config.featureValues, ...config.options };
+    if (Object.keys(optionsPatch).length > 0) {
+      await this.operations.setOptions(agentId, optionsPatch);
+    }
+
+    return notice;
+  }
+
+  private async applyConfigChange(change: ConfigChange): Promise<void> {
+    const { agentId, requestId, logLabel, logFields, failureText, run, emitResponse } = change;
+    this.logger.info(logFields, `session: ${logLabel}`);
+
+    try {
+      await this.operations.ensureLoaded(agentId);
+      const notice = await run();
+      this.logger.info(logFields, `session: ${logLabel} success`);
+      emitResponse({
+        requestId,
+        agentId,
+        accepted: true,
+        error: null,
+        notice,
+        ...change.successFields,
+      });
+    } catch (error) {
+      this.logger.error({ err: error, ...logFields }, `session: ${logLabel} error`);
+      this.host.emit({
+        type: "activity_log",
+        payload: {
+          id: uuidv4(),
+          timestamp: new Date(),
+          type: "error",
+          content: `${failureText}: ${getErrorMessage(error)}`,
+        },
+      });
+      emitResponse({
+        requestId,
+        agentId,
+        accepted: false,
+        error: getErrorMessageOr(error, failureText),
+        ...change.failureFields?.(error),
+      });
+    }
+  }
+}

@@ -1,0 +1,3529 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; img-src 'none'; script-src 'none'; connect-src 'none'; font-src 'none'"
+    />
+    <title>DESIGN PROPOSAL — Amble Agents, Astra model picker proposal</title>
+    <!-- Static design proposal. No runtime API, scripts, network or installed acceptance.
+     Canonical Amble token samples; implementation must reuse the owning app theme.
+     Icons reproduced from installed lucide-react. ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+—-
+
+The following Lucide icons are derived from the Feather project:
+
+airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
+
+The MIT License (MIT) (for the icons listed above)
+
+Copyright (c) 2013-present Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+-->
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      :root {
+        --ui:
+          "Source Sans 3", "Segoe UI Variable Text", system-ui, -apple-system, BlinkMacSystemFont,
+          "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        --mono:
+          SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      }
+      body {
+        margin: 0;
+        padding: 32px;
+        background: #f4f4f5;
+        color: #1a1a1e;
+        font: 14px/1.45 var(--ui);
+      }
+      .proposal {
+        max-width: 1120px;
+        margin: 0 0 24px;
+      }
+      .proposal .eyebrow {
+        font-size: 12px;
+        font-weight: 500;
+        color: #62625e;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .proposal .tag {
+        background: #e4e4e7;
+        border-radius: 9999px;
+        padding: 4px 8px;
+      }
+      .proposal h1 {
+        font-size: 26px;
+        font-weight: 300;
+        margin: 12px 0 8px;
+      }
+      .proposal p {
+        margin: 0;
+        color: #62625e;
+        max-width: 820px;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 24px;
+        align-items: flex-start;
+        margin-bottom: 32px;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        font-size: 12px;
+        color: #62625e;
+        margin: 0 0 8px;
+        max-width: 800px;
+      }
+      .page {
+        font-size: 16px;
+        font-weight: 500;
+        margin: 0 0 16px;
+      }
+      .dark {
+        --s0: #141618;
+        --s1: #1b1e21;
+        --s2: #24282c;
+        --s3: #33383d;
+        --sidebar: #141618;
+        --workspace: #1b1e21;
+        --fg: #f2f2f0;
+        --muted: #b0b0ac;
+        --extra: #93938f;
+        --border: #2c3136;
+        --border-accent: #414950;
+        --accent: #326b9e;
+        --accent-fg: #ffffff;
+        --selected: #24282c;
+        --hover: #1b1e21;
+        --success: #6cb17b;
+        --warning: #c09664;
+        --danger: #d8847b;
+        --warning-tint: #c0966429;
+        --dot-success: #35c264;
+        --dot-warning: #db932e;
+        --dot-danger: #f7796d;
+        --dot-running: #5caaf6;
+        --native-bg: #181818;
+        --native-fg: #cccccc;
+        --native-border: #2b2b2b;
+      }
+      .light {
+        --s0: #ffffff;
+        --s1: #fafafa;
+        --s2: #f4f4f5;
+        --s3: #e4e4e7;
+        --sidebar: #f4f4f5;
+        --workspace: #ffffff;
+        --fg: #1a1a1e;
+        --muted: #62625e;
+        --extra: #70706c;
+        --border: #e4e4e7;
+        --border-accent: #ececf1;
+        --accent: #326b9e;
+        --accent-fg: #ffffff;
+        --selected: #e4e4e7;
+        --hover: #fafafa;
+        --success: #3e704a;
+        --warning: #7b5d39;
+        --danger: #9d433b;
+        --warning-tint: #7b5d391f;
+        --dot-success: #299f51;
+        --dot-warning: #b37824;
+        --dot-danger: #f12e2f;
+        --dot-running: #268ae0;
+        --native-bg: #f8f8f8;
+        --native-fg: #3b3b3b;
+        --native-border: #e5e5e5;
+      }
+      .frame {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: var(--sidebar);
+        color: var(--fg);
+        font: 14px/1.45 var(--ui);
+        container: panel / size;
+        width: 280px;
+        height: 700px;
+        min-width: 0;
+      }
+      .w800 {
+        width: 800px;
+      }
+      .w360 {
+        width: 360px;
+      }
+      .settings-frame {
+        height: 850px;
+      }
+      .new-frame {
+        height: 800px;
+      }
+      .editor {
+        background: var(--workspace);
+      }
+      .icon {
+        display: block;
+        width: 14px;
+        height: 14px;
+        flex: none;
+      }
+      .chrome {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 36px;
+        padding: 4px 8px 4px 12px;
+        border-bottom: 1px solid var(--native-border);
+        color: var(--native-fg);
+        background: var(--native-bg);
+        font:
+          12px/1.4 "Segoe UI",
+          system-ui,
+          sans-serif;
+        flex: none;
+      }
+      .chrome .view-title {
+        font-size: 11px;
+        letter-spacing: 0.03em;
+      }
+      .chrome .icon-button {
+        color: var(--native-fg);
+        min-height: 28px;
+        width: 28px;
+        border-radius: 4px;
+      }
+      .chrome .tabname {
+        font-size: 13px;
+      }
+      .close-icon {
+        width: 12px;
+        height: 12px;
+      }
+      .spacer {
+        flex: 1;
+      }
+      button {
+        font: 400 14px/1.4 var(--ui);
+        min-height: 32px;
+        padding: 4px 12px;
+        border: 1px solid transparent;
+        border-radius: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: var(--fg);
+        background: var(--s3);
+        cursor: default;
+        white-space: nowrap;
+        flex: none;
+      }
+      button.small {
+        min-height: 28px;
+        font-size: 12px;
+      }
+      button.primary {
+        background: var(--accent);
+        color: var(--accent-fg);
+      }
+      button.secondary {
+        background: var(--s3);
+      }
+      button.outline {
+        border-color: var(--border-accent);
+        background: transparent;
+      }
+      button.ghost {
+        background: transparent;
+        border-color: transparent;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      textarea:focus-visible,
+      .agent:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 1px;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      .icon-button {
+        width: 28px;
+        min-height: 28px;
+        padding: 0;
+      }
+      .icon-button:hover,
+      button.ghost:hover {
+        background: var(--hover);
+      }
+      .hostbar {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 12px;
+        border-bottom: 1px solid var(--border);
+        flex: none;
+        min-width: 0;
+      }
+      .host-icon {
+        color: var(--muted);
+        width: 16px;
+        height: 16px;
+      }
+      .host-context {
+        flex: 1;
+        min-width: 0;
+      }
+      .host-name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        font-weight: 400;
+      }
+      .host-meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .separator {
+        margin: 0 4px;
+      }
+      .connected-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 9999px;
+        background: var(--dot-success);
+        margin-left: 4px;
+      }
+      .hostbar .small {
+        padding-left: 8px;
+        padding-right: 4px;
+        color: var(--muted);
+      }
+      .toolbar {
+        padding: 12px;
+        display: grid;
+        gap: 8px;
+        flex: none;
+      }
+      .search-field {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: var(--s2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 0 12px;
+        color: var(--muted);
+        min-height: 32px;
+      }
+      .search-field input {
+        flex: 1;
+        min-width: 0;
+        width: 100%;
+        border: 0;
+        background: transparent;
+        color: var(--fg);
+        font: inherit;
+        outline: 0;
+        padding: 0;
+      }
+      .search-field input::placeholder {
+        color: var(--muted);
+      }
+      .filters {
+        display: flex;
+        gap: 8px;
+        min-width: 0;
+      }
+      .input {
+        font: inherit;
+        min-height: 32px;
+        padding: 4px 12px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: var(--s2);
+        color: var(--fg);
+        min-width: 0;
+      }
+      .input.select {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      .input.select span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .filters .input {
+        flex: 1;
+        padding: 4px 12px;
+        font-size: 14px;
+      }
+      .filters .input:first-child {
+        flex: 1.35;
+      }
+      .list-actions {
+        display: flex;
+        gap: 4px;
+        flex-wrap: wrap;
+      }
+      .list {
+        padding: 0 4px 12px;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--s3) transparent;
+      }
+      .section {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+        padding: 12px 8px 8px;
+      }
+      .count {
+        font-weight: 400;
+        color: var(--muted);
+      }
+      .agent {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 8px 12px 8px 8px;
+        border-radius: 8px;
+        margin-bottom: 4px;
+        min-width: 0;
+        min-height: 36px;
+      }
+      .agent.selected {
+        background: var(--selected);
+      }
+      .agent:hover {
+        background: var(--hover);
+      }
+      .agent-state {
+        width: 16px;
+        min-height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: none;
+      }
+      .agent-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .agent-name {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-weight: 400;
+        line-height: 20px;
+      }
+      .meta,
+      .activity {
+        font-size: 12px;
+        color: var(--muted);
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        line-height: 18px;
+      }
+      .activity.input {
+        min-height: 0;
+        border: 0;
+        padding: 0;
+        background: none;
+        display: block;
+        color: var(--warning);
+      }
+      .activity.error {
+        color: var(--danger);
+      }
+      .row-more {
+        width: 14px;
+        padding-top: 3px;
+        flex: none;
+        color: var(--muted);
+      }
+      .state-alert {
+        width: 12px;
+        height: 12px;
+        fill: var(--dot-warning);
+        stroke: var(--s0);
+      }
+      .state-ring {
+        width: 12px;
+        height: 12px;
+        border: 1.5px solid var(--dot-running);
+        border-right-color: transparent;
+        border-radius: 9999px;
+        display: block;
+      }
+      .state-dot {
+        width: 6px;
+        height: 6px;
+        background: var(--extra);
+        border-radius: 9999px;
+        opacity: 0.3;
+      }
+      .state-dot.error {
+        background: var(--dot-danger);
+        opacity: 1;
+      }
+      .state-muted {
+        width: 12px;
+        height: 12px;
+        color: var(--muted);
+      }
+      .archived-disclosure {
+        justify-content: flex-start;
+        color: var(--muted);
+        font-size: 12px;
+        margin: 8px 0;
+        padding: 4px 8px;
+      }
+      .split {
+        flex: 1;
+        min-height: 0;
+        display: grid;
+        grid-template-columns: clamp(240px, 32%, 340px) minmax(0, 1fr);
+      }
+      .col {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        min-height: 0;
+        background: var(--workspace);
+      }
+      .listcol {
+        background: var(--sidebar);
+        border-right: 1px solid var(--border);
+      }
+      .chat {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        min-height: 0;
+        min-width: 0;
+        background: var(--workspace);
+      }
+      .chathead {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 12px;
+        border-bottom: 1px solid var(--border);
+        flex: none;
+        min-width: 0;
+      }
+      .chat-title {
+        flex: 1;
+        min-width: 0;
+      }
+      .screen-title {
+        font-size: 14px;
+        font-weight: 300;
+        line-height: 20px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        overflow-wrap: anywhere;
+      }
+      .w360 .screen-title {
+        font-weight: 400;
+      }
+      .back {
+        padding: 0 4px;
+      }
+      .history {
+        flex: 1;
+        min-height: 80px;
+        overflow: auto;
+        padding: 16px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--s3) transparent;
+      }
+      .history-content {
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .history p {
+        font-size: 15px;
+        line-height: 1.5;
+        margin: 0;
+        white-space: pre-wrap;
+      }
+      .user-turn {
+        margin: 0 0 24px auto;
+        max-width: 90%;
+        background: var(--s3);
+        padding: 16px;
+        border-radius: 16px;
+        border-top-right-radius: 2px;
+      }
+      .agent-turn {
+        margin-bottom: 24px;
+      }
+      .reason {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--muted);
+        font-size: 12px;
+        margin-bottom: 12px;
+      }
+      .toolline {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font: 12px/1.6 var(--mono);
+        margin: 8px 0;
+      }
+      .history-top {
+        text-align: center;
+        margin: -8px 0 12px;
+      }
+      .permission-stack {
+        padding: 0 12px;
+        flex: none;
+        max-height: 40%;
+        overflow: auto;
+      }
+      .permission {
+        background: var(--s1);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 12px 16px;
+        margin: 0 0 12px;
+      }
+      .permission-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+      .permission-title .icon {
+        color: var(--dot-warning);
+      }
+      .hint {
+        font-size: 12px;
+        line-height: 1.45;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .permission .hint {
+        margin-left: 22px;
+      }
+      .actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+      .composer-dock {
+        padding: 0 12px 12px;
+        flex: none;
+        max-height: 40%;
+        overflow: auto;
+      }
+      .composer {
+        padding: 12px 16px;
+        background: var(--s1);
+        border: 1px solid var(--border-accent);
+        border-radius: 16px;
+        max-width: 820px;
+        margin: 0 auto;
+      }
+      .composer textarea {
+        width: 100%;
+        min-width: 0;
+        min-height: 48px;
+        max-height: 180px;
+        resize: none;
+        display: block;
+        font: 400 15px/1.4 var(--ui);
+        padding: 0;
+        border: 0;
+        color: var(--fg);
+        background: transparent;
+        outline: 0;
+      }
+      .composer textarea::placeholder {
+        color: var(--muted);
+      }
+      .composer-controls {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .provider-context {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .keyboard-hint {
+        margin-left: auto;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .send {
+        width: 28px;
+        min-height: 28px;
+        padding: 0;
+        border-radius: 9999px;
+        background: var(--accent);
+        color: var(--accent-fg);
+      }
+      .send .icon {
+        width: 16px;
+        height: 16px;
+      }
+      .composer-hint {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px auto 0;
+        max-width: 820px;
+        overflow-wrap: anywhere;
+      }
+      .read-only {
+        border-style: dotted;
+      }
+      .read-only textarea {
+        color: var(--muted);
+      }
+      .alert {
+        background: var(--s1);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 12px;
+        padding: 12px;
+        flex: none;
+      }
+      .alert-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+      .alert-title .icon {
+        color: var(--muted);
+      }
+      .alert p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0 0;
+      }
+      .alert.warning {
+        background: var(--warning-tint);
+        border-color: transparent;
+      }
+      .alert.warning .alert-title {
+        color: var(--warning);
+      }
+      .alert.warning .icon {
+        color: var(--warning);
+      }
+      .alert button {
+        font-size: 12px;
+      }
+      .pane {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 4px 12px 16px;
+        background: var(--workspace);
+        scrollbar-width: thin;
+        scrollbar-color: var(--s3) transparent;
+      }
+      .pane-title {
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: 400;
+        margin: 12px 4px;
+      }
+      .settings-card {
+        background: var(--s1);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .settings-row {
+        padding: 16px;
+      }
+      .settings-row + .settings-row {
+        border-top: 1px solid var(--border);
+      }
+      .settings-row .field {
+        margin: 0 0 8px;
+      }
+      .switchrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .switch {
+        width: 34px;
+        height: 20px;
+        border-radius: 9999px;
+        background: var(--accent);
+        display: block;
+        position: relative;
+        flex: none;
+      }
+      .switch::after {
+        content: "";
+        position: absolute;
+        right: 2px;
+        top: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 9999px;
+        background: var(--accent-fg);
+      }
+      .field {
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        margin: 16px 0 8px;
+      }
+      .field-hint {
+        margin: -4px 0 8px;
+      }
+      .model-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+        gap: 8px;
+      }
+      .helper-row + .helper-row {
+        margin-top: 12px;
+      }
+      .helper-remove {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 4px;
+      }
+      .helper-remove button {
+        min-height: 28px;
+        font-size: 12px;
+        padding: 0 8px;
+      }
+      .form-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+      }
+      .error-text {
+        color: var(--danger);
+        font-size: 12px;
+        margin-top: 4px;
+      }
+      .input.invalid {
+        border-color: var(--danger);
+      }
+      .message-input {
+        min-height: 88px;
+        font-size: 15px;
+        line-height: 1.4;
+      }
+      .form-footer {
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 12px;
+      }
+      .explanation {
+        color: #62625e;
+        max-width: 1120px;
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .explanation p {
+        margin: 8px 0;
+      }
+      .permission button.small,
+      .chathead button.outline.small {
+        min-height: 32px;
+        font-size: 14px;
+      }
+      @container panel (max-width:46em) {
+        .split {
+          grid-template-columns: 1fr;
+        }
+        .split .listcol {
+          display: none;
+        }
+        .screen-title {
+          font-weight: 400;
+        }
+      }
+      @container panel (max-height:30em) {
+        .chat {
+          display: block;
+          overflow-y: auto;
+          min-height: 0;
+        }
+        .chathead,
+        .history,
+        .permission-stack,
+        .composer-dock {
+          flex: none;
+        }
+        .history {
+          overflow: visible;
+          min-height: 80px;
+        }
+        .permission-stack,
+        .composer-dock {
+          max-height: none;
+          overflow: visible;
+        }
+        .toolbar {
+          padding: 8px 12px;
+        }
+        .chathead {
+          position: relative;
+        }
+      }
+      @media (forced-colors: active) {
+        .frame {
+          --fg: CanvasText;
+          --muted: CanvasText;
+          --extra: CanvasText;
+          --s0: Canvas;
+          --s1: Canvas;
+          --s2: Canvas;
+          --s3: Canvas;
+          --sidebar: Canvas;
+          --workspace: Canvas;
+          --border: CanvasText;
+          --border-accent: CanvasText;
+          --selected: Canvas;
+          --accent: Highlight;
+          --accent-fg: HighlightText;
+          --warning: CanvasText;
+          --danger: CanvasText;
+          --warning-tint: Canvas;
+        }
+        .selected,
+        button,
+        .input,
+        .alert,
+        .permission,
+        .composer {
+          border: 1px solid CanvasText;
+        }
+        .agent.selected {
+          outline: 1px solid Highlight;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+
+      /* Model control: AgentControlTrigger + ModelBrowser hierarchy, static adapter. */
+      .composer-controls {
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .model-trigger {
+        min-width: 0;
+        max-width: 100%;
+        flex: 0 1 auto;
+        padding: 4px 8px;
+        min-height: 44px;
+        border-radius: 16px;
+        justify-content: space-between;
+        text-align: left;
+        white-space: normal;
+      }
+      .model-trigger-text {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        text-align: left;
+        flex: 1;
+      }
+      .model-name {
+        color: var(--fg);
+        font-size: 14px;
+        line-height: 20px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .model-provider {
+        font-size: 12px;
+        line-height: 16px;
+        color: var(--muted);
+      }
+      .model-trigger .icon {
+        color: var(--muted);
+      }
+      .composer-controls .model-trigger {
+        max-width: calc(100% - 40px);
+      }
+      .composer-controls .keyboard-hint {
+        margin-left: auto;
+      }
+      .composer-controls .send {
+        margin-left: auto;
+      }
+      .model-anchor {
+        position: relative;
+        min-width: 0;
+      }
+      .model-anchor > .model-trigger {
+        width: 100%;
+        background: var(--s2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 4px 12px;
+      }
+      .model-anchor > .model-trigger[aria-expanded="true"] {
+        outline: 1px solid var(--accent);
+      }
+      .picker-form {
+        width: min(100%, 480px);
+        margin: auto;
+      }
+      .picker-surface {
+        color: var(--fg);
+        background: var(--s1);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        min-width: 0;
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--s3) transparent;
+      }
+      .picker-popover {
+        position: absolute;
+        z-index: 2;
+        top: calc(100% + 4px);
+        left: 0;
+        width: min(420px, 100%);
+        max-height: min(420px, 65cqh);
+      }
+      .picker-header {
+        padding: 12px 16px 8px;
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+      }
+      .picker-heading {
+        font-size: 14px;
+        font-weight: 500;
+        flex: 1;
+        min-width: 0;
+      }
+      .picker-scope {
+        font-size: 12px;
+        font-weight: 400;
+        color: var(--muted);
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .picker-search {
+        margin: 0 12px 8px;
+      }
+      .picker-results {
+        padding: 0 4px 8px;
+      }
+      .picker-group {
+        margin: 0;
+        padding: 8px 12px;
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--muted);
+      }
+      .model-option {
+        display: flex;
+        width: 100%;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 12px;
+        min-height: 44px;
+        border-radius: 8px;
+        background: transparent;
+        text-align: left;
+        white-space: normal;
+      }
+      .model-option[aria-selected="true"] {
+        background: var(--s2);
+      }
+      .model-option:hover {
+        background: var(--s2);
+      }
+      .model-option-copy {
+        min-width: 0;
+        flex: 1;
+        display: block;
+      }
+      .model-option-label {
+        display: block;
+        font-size: 14px;
+        font-weight: 400;
+        overflow-wrap: anywhere;
+      }
+      .model-id {
+        display: block;
+        color: var(--muted);
+        font: 12px/1.5 var(--mono);
+        overflow-wrap: anywhere;
+        user-select: text;
+        white-space: normal;
+      }
+      .model-option .icon {
+        color: var(--muted);
+      }
+      .model-note {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+      }
+      .picker-footer {
+        border-top: 1px solid var(--border);
+        padding: 8px 12px 12px;
+      }
+      .picker-footer summary {
+        font-size: 12px;
+        padding: 8px 4px;
+        color: var(--muted);
+        cursor: default;
+      }
+      .picker-footer .field {
+        font-size: 12px;
+        margin-top: 8px;
+      }
+      .picker-footer input {
+        width: 100%;
+      }
+      .picker-footer .actions {
+        margin-top: 8px;
+      }
+      .picker-footer .hint {
+        margin: 4px 4px 0;
+      }
+      .picker-stage {
+        flex: 1;
+        min-height: 0;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        background: var(--workspace);
+        overflow: auto;
+      }
+      .sheet-context {
+        padding: 16px;
+        flex: none;
+        color: var(--muted);
+        font-size: 12px;
+      }
+      .picker-sheet {
+        max-height: 90cqh;
+        border-radius: 16px 16px 0 0;
+        flex: 0 1 auto;
+        border-bottom: 0;
+      }
+      .picker-sheet .search-field {
+        min-height: 44px;
+      }
+      .picker-sheet .icon-button {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .picker-sheet .picker-footer summary {
+        min-height: 44px;
+      }
+      .model-details {
+        padding: 16px;
+      }
+      .model-details .model-option-label {
+        margin-bottom: 4px;
+      }
+      .model-details .detail-provider {
+        color: var(--muted);
+        margin: 0 0 12px;
+        font-size: 12px;
+      }
+      .model-details .detail-message {
+        font-size: 14px;
+        color: var(--muted);
+        margin: 16px 0;
+      }
+      .detail-card {
+        background: var(--s1);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+      }
+      .model-state-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
+        gap: 16px;
+        max-width: 1120px;
+        margin-bottom: 24px;
+      }
+      .model-state {
+        background: var(--s1);
+        color: var(--fg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 16px;
+        min-width: 0;
+      }
+      .model-state h3 {
+        font-size: 14px;
+        font-weight: 500;
+        margin: 0 0 8px;
+      }
+      .model-state p {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+      }
+      .model-state .input {
+        width: 100%;
+      }
+      .state-caption {
+        font-size: 12px;
+        color: var(--muted);
+        margin: 0 0 8px;
+      }
+      @container panel (max-width:46em) {
+        .composer-controls .keyboard-hint {
+          display: none;
+        }
+        .model-trigger {
+          min-height: 44px;
+        }
+        .picker-popover {
+          position: relative;
+          top: auto;
+          width: 100%;
+          max-height: none;
+          margin-top: 4px;
+        }
+      }
+      @container panel (max-height:30em) {
+        .picker-popover {
+          position: relative;
+          top: auto;
+          max-height: none;
+          margin-top: 4px;
+        }
+        .picker-sheet {
+          max-height: 100%;
+          flex: 1;
+        }
+        .picker-stage {
+          justify-content: flex-start;
+        }
+        .sheet-context {
+          display: none;
+        }
+        .picker-header {
+          padding-top: 8px;
+        }
+        .picker-results {
+          overflow: visible;
+        }
+        .picker-frame .pane {
+          overflow: auto;
+        }
+        .model-trigger .model-name {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+      @media (forced-colors: active) {
+        .picker-surface,
+        .detail-card {
+          border-color: CanvasText;
+        }
+        .model-option[aria-selected="true"] {
+          outline: 1px solid Highlight;
+        }
+        .model-trigger {
+          border-color: ButtonText;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="proposal">
+      <div class="eyebrow">
+        <span class="tag">DESIGN PROPOSAL</span> Amble Agents · Astra model picker refinement
+      </div>
+      <h1>Amble’s agent workspace, inside VS Code</h1>
+      <p>
+        Amble surfaces, rows, conversation and composer. Native VS Code titles and menus. Static
+        examples with synthetic data; not implemented, installed or qualified. Local font fallback
+        is used; Source Sans 3 is not bundled in this mockup.
+      </p>
+    </header>
+    <h2 class="page">Agent list and conversation</h2>
+    <div class="row">
+      <figure>
+        <figcaption>A · Compact Agents view · 280px</figcaption>
+        <div class="frame dark">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="toolbar">
+            <div class="search-field">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m21 21-4.34-4.34"></path>
+                <circle cx="11" cy="11" r="8"></circle></svg
+              ><input readonly aria-label="Search agents" placeholder="Search agents" />
+            </div>
+            <div class="filters">
+              <div class="input select" title="All workspaces">
+                <span>All workspaces</span
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <div class="input select" title="Active">
+                <span>Active</span
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+            </div>
+            <div class="list-actions">
+              <button class="secondary small">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M5 12h14"></path>
+                  <path d="M12 5v14"></path>
+                </svg>
+                New agent
+              </button>
+            </div>
+          </div>
+          <div class="list" role="listbox" aria-label="Agents">
+            <div class="section"><span>Needs input</span><span class="count">1</span></div>
+            <div class="agent selected" role="option" aria-selected="true" tabindex="0">
+              <div class="agent-state">
+                <svg
+                  class="icon state-alert"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="12" x2="12" y1="8" y2="12"></line>
+                  <line x1="12" x2="12.01" y1="16" y2="16"></line>
+                </svg>
+              </div>
+              <div class="agent-body">
+                <div class="agent-name" title="Add offline sync to notes app">
+                  Add offline sync to notes app
+                </div>
+                <div class="activity input">Needs input</div>
+                <div class="meta" title="notes-app / offline-sync">
+                  notes-app / offline-sync · claude
+                </div>
+              </div>
+              <span class="row-more" aria-hidden="true"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle></svg
+              ></span>
+            </div>
+            <div class="section"><span>Working</span><span class="count">2</span></div>
+            <div class="agent" role="option" aria-selected="false" tabindex="-1">
+              <div class="agent-state"><span class="state-ring" aria-hidden="true"></span></div>
+              <div class="agent-body">
+                <div
+                  class="agent-name"
+                  title="Review image upload limits and retry policy for very large files"
+                >
+                  Review image upload limits and retry policy for very large files
+                </div>
+                <div class="activity working">Working</div>
+                <div class="meta" title="notes-app / main">notes-app / main · codex</div>
+              </div>
+              <span class="row-more" aria-hidden="true"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle></svg
+              ></span>
+            </div>
+            <div class="agent" role="option" aria-selected="false" tabindex="-1">
+              <div class="agent-state"><span class="state-ring" aria-hidden="true"></span></div>
+              <div class="agent-body">
+                <div class="agent-name" title="Write sync conflict tests">
+                  Write sync conflict tests
+                </div>
+                <div class="activity working">Working</div>
+                <div class="meta" title="notes-app / offline-sync">
+                  notes-app / offline-sync · claude
+                </div>
+              </div>
+              <span class="row-more" aria-hidden="true"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle></svg
+              ></span>
+            </div>
+            <div class="section"><span>Other agents</span><span class="count">3</span></div>
+            <div class="agent" role="option" aria-selected="false" tabindex="-1">
+              <div class="agent-state">
+                <span class="state-dot error" aria-hidden="true"></span>
+              </div>
+              <div class="agent-body">
+                <div class="agent-name" title="Fix flaky login test">Fix flaky login test</div>
+                <div class="activity error">Failed</div>
+                <div class="meta" title="notes-app / main">notes-app / main · opencode</div>
+              </div>
+              <span class="row-more" aria-hidden="true"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle></svg
+              ></span>
+            </div>
+            <div class="agent" role="option" aria-selected="false" tabindex="-1">
+              <div class="agent-state"><span class="state-dot idle" aria-hidden="true"></span></div>
+              <div class="agent-body">
+                <div class="agent-name" title="Landing page copy pass">Landing page copy pass</div>
+                <div class="meta" title="marketing-site">marketing-site · claude</div>
+              </div>
+              <span class="row-more" aria-hidden="true"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle></svg
+              ></span>
+            </div>
+            <div class="agent" role="option" aria-selected="false" tabindex="-1">
+              <div class="agent-state">
+                <span class="state-dot stopped" aria-hidden="true"></span>
+              </div>
+              <div class="agent-body">
+                <div class="agent-name" title="Scratch questions">Scratch questions</div>
+                <div class="meta" title="No workspace">No workspace · claude · Not running</div>
+              </div>
+              <span class="row-more" aria-hidden="true"
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle></svg
+              ></span>
+            </div>
+            <button class="ghost archived-disclosure">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m9 18 6-6-6-6"></path>
+              </svg>
+              Archived <span class="count">2</span>
+            </button>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>B · Agent editor tab · 800px · independent list and chat</figcaption>
+        <div class="frame w800 editor dark">
+          <div class="chrome tab">
+            <svg
+              class="icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+              <path d="M3 9h18"></path>
+              <path d="M9 21V9"></path></svg
+            ><span class="tabname">Amble Agents</span
+            ><svg
+              class="icon close-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18"></path>
+              <path d="m6 6 12 12"></path></svg
+            ><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="split">
+            <div class="col listcol">
+              <div class="toolbar">
+                <div class="search-field">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m21 21-4.34-4.34"></path>
+                    <circle cx="11" cy="11" r="8"></circle></svg
+                  ><input readonly aria-label="Search agents" placeholder="Search agents" />
+                </div>
+                <div class="filters">
+                  <div class="input select" title="offline-sync">
+                    <span>offline-sync</span
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                  </div>
+                  <div class="input select" title="Active">
+                    <span>Active</span
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </div>
+                <div class="list-actions">
+                  <button class="secondary small">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12h14"></path>
+                      <path d="M12 5v14"></path>
+                    </svg>
+                    New agent</button
+                  ><button class="ghost small">Clear filters</button>
+                </div>
+              </div>
+              <div class="list" role="listbox" aria-label="Agents">
+                <div class="section"><span>Needs input</span><span class="count">1</span></div>
+                <div class="agent selected" role="option" aria-selected="true" tabindex="0">
+                  <div class="agent-state">
+                    <svg
+                      class="icon state-alert"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <line x1="12" x2="12" y1="8" y2="12"></line>
+                      <line x1="12" x2="12.01" y1="16" y2="16"></line>
+                    </svg>
+                  </div>
+                  <div class="agent-body">
+                    <div class="agent-name" title="Add offline sync to notes app">
+                      Add offline sync to notes app
+                    </div>
+                    <div class="activity input">Needs input</div>
+                    <div class="meta" title="notes-app / offline-sync">
+                      notes-app / offline-sync · claude
+                    </div>
+                  </div>
+                  <span class="row-more" aria-hidden="true"
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="1"></circle>
+                      <circle cx="12" cy="5" r="1"></circle>
+                      <circle cx="12" cy="19" r="1"></circle></svg
+                  ></span>
+                </div>
+                <div class="section"><span>Working</span><span class="count">1</span></div>
+                <div class="agent" role="option" aria-selected="false" tabindex="-1">
+                  <div class="agent-state"><span class="state-ring" aria-hidden="true"></span></div>
+                  <div class="agent-body">
+                    <div class="agent-name" title="Write sync conflict tests">
+                      Write sync conflict tests
+                    </div>
+                    <div class="activity working">Working</div>
+                    <div class="meta" title="notes-app / offline-sync">
+                      notes-app / offline-sync · claude
+                    </div>
+                  </div>
+                  <span class="row-more" aria-hidden="true"
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="1"></circle>
+                      <circle cx="12" cy="5" r="1"></circle>
+                      <circle cx="12" cy="19" r="1"></circle></svg
+                  ></span>
+                </div>
+                <button class="ghost archived-disclosure">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6"></path>
+                  </svg>
+                  Archived <span class="count">1</span>
+                </button>
+              </div>
+            </div>
+            <div class="col">
+              <div class="chat">
+                <div class="chathead">
+                  <div class="chat-title">
+                    <div class="screen-title">Add offline sync to notes app</div>
+                    <div class="meta">notes-app / offline-sync · claude · Needs input</div>
+                  </div>
+                  <button class="outline small">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <rect width="18" height="18" x="3" y="3" rx="2"></rect>
+                    </svg>
+                    Stop</button
+                  ><button
+                    class="ghost icon-button"
+                    aria-label="Conversation actions"
+                    title="Conversation actions"
+                  >
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="12" cy="12" r="1"></circle>
+                      <circle cx="12" cy="5" r="1"></circle>
+                      <circle cx="12" cy="19" r="1"></circle>
+                    </svg>
+                  </button>
+                </div>
+                <div class="history" role="log" aria-label="Conversation history">
+                  <div class="history-content">
+                    <div class="history-top"><button class="ghost small">Load older</button></div>
+                    <div class="user-turn">
+                      <p>
+                        Add offline sync to the notes list. Keep edits made while offline and merge
+                        them when the connection returns.
+                      </p>
+                    </div>
+                    <div class="reason">
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6"></path>
+                      </svg>
+                      Reasoning
+                    </div>
+                    <div class="agent-turn">
+                      <p>
+                        I’ll store pending edits in a local queue and replay them on reconnect.
+                        First I need to add a migration for the queue table.
+                      </p>
+                    </div>
+                    <div class="toolline">
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6"></path>
+                      </svg>
+                      edit_file · completed
+                    </div>
+                    <div class="toolline">
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m9 18 6-6-6-6"></path>
+                      </svg>
+                      run_command · waiting for permission
+                    </div>
+                  </div>
+                </div>
+                <div class="permission-stack">
+                  <div class="permission" role="group" aria-label="Permission request">
+                    <div class="permission-title">
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <line x1="12" x2="12" y1="8" y2="12"></line>
+                        <line x1="12" x2="12.01" y1="16" y2="16"></line></svg
+                      ><span>Run “npm run db:migrate”</span>
+                    </div>
+                    <div class="hint">Provider permission · command</div>
+                    <div class="actions">
+                      <button class="secondary small">Allow once</button
+                      ><button class="secondary small">Allow for this session</button
+                      ><button class="outline small">Deny</button>
+                    </div>
+                  </div>
+                </div>
+                <div class="composer-dock">
+                  <div class="composer">
+                    <textarea aria-label="Message agent" placeholder="Ask a follow-up...">
+Also keep the last sync time visible in the header</textarea>
+                    <div class="composer-controls">
+                      <button
+                        class="ghost model-trigger"
+                        aria-haspopup="dialog"
+                        aria-expanded="false"
+                        aria-label="Model details: Claude Opus 5.5, Claude"
+                        title="Claude Opus 5.5 · Claude · claude-opus-5-5"
+                      >
+                        <span class="model-trigger-text"
+                          ><span class="model-name">Claude Opus 5.5</span
+                          ><span class="model-provider">Claude</span></span
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <circle cx="12" cy="12" r="10"></circle>
+                          <path d="M12 16v-4"></path>
+                          <path d="M12 8h.01"></path>
+                        </svg></button
+                      ><span class="keyboard-hint">Ctrl+Enter</span
+                      ><button class="send" aria-label="Send message" title="Send">
+                        <svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="m5 12 7-7 7 7"></path>
+                          <path d="M12 19V5"></path>
+                        </svg>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="composer-hint" role="status">
+                    Message Add offline sync to notes app
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+    <h2 class="page">The same Amble controls in compact light views</h2>
+    <div class="row">
+      <figure>
+        <figcaption>C · Archived conversation · 360px</figcaption>
+        <div class="frame w360 light">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="chat">
+            <div class="chathead">
+              <button class="ghost small back">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m15 18-6-6 6-6"></path>
+                </svg>
+                Agents
+              </button>
+              <div class="chat-title">
+                <div class="screen-title">Migrate settings storage</div>
+                <div class="meta">Workspace unavailable · codex · Archived</div>
+              </div>
+              <button
+                class="ghost icon-button"
+                aria-label="Conversation actions"
+                title="Conversation actions"
+              >
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="1"></circle>
+                  <circle cx="12" cy="5" r="1"></circle>
+                  <circle cx="12" cy="19" r="1"></circle>
+                </svg>
+              </button>
+            </div>
+            <div class="alert">
+              <div class="alert-title">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <path d="M12 16v-4"></path>
+                  <path d="M12 8h.01"></path></svg
+                ><span>Archived Oct 2</span>
+              </div>
+              <p>History is readable here; unarchive in Amble.</p>
+              <div class="actions"><button class="outline small">Open Studio</button></div>
+            </div>
+            <div class="history" role="log" aria-label="Archived conversation">
+              <div class="history-content">
+                <div class="user-turn">
+                  <p>Move settings to the new table and keep a backup.</p>
+                </div>
+                <div class="agent-turn">
+                  <p>
+                    Done. The backup is in settings.backup.json and the migration is idempotent.
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div class="composer-dock">
+              <div class="composer read-only">
+                <textarea
+                  disabled
+                  aria-label="Archived conversation (read-only)"
+                  placeholder="Archived conversation"
+                ></textarea>
+                <div class="composer-controls">
+                  <span class="model-trigger-text"
+                    ><span class="model-name">Model unavailable</span
+                    ><span class="model-provider">Codex · Archived</span></span
+                  ><span class="keyboard-hint">Ctrl+Enter</span
+                  ><button class="send" disabled aria-label="Send message" title="Send">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m5 12 7-7 7 7"></path>
+                      <path d="M12 19V5"></path>
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              <div class="composer-hint" role="status">Archived chats are read-only</div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>D · Model orchestration · 360px · unknown-result recovery</figcaption>
+        <div class="frame w360 light settings-frame">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">Windows <span class="separator">·</span> Offline</div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="chathead">
+            <button class="ghost small back">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              Agents
+            </button>
+            <div class="chat-title">
+              <div class="screen-title">Model orchestration</div>
+              <div class="meta">Applies to this host</div>
+            </div>
+            <button
+              class="ghost icon-button"
+              aria-label="Conversation actions"
+              title="Conversation actions"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="pane">
+            <div class="alert warning">
+              <div class="alert-title">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path
+                    d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"
+                  ></path>
+                  <path d="M12 9v4"></path>
+                  <path d="M12 17h.01"></path></svg
+                ><span>Save result unknown</span>
+              </div>
+              <p>The host may or may not have applied these changes. Your edits are kept.</p>
+              <div class="actions">
+                <button class="outline small">Reload from host</button
+                ><button class="outline small" disabled>Retry save</button>
+              </div>
+            </div>
+            <p class="hint">Reconnect before retrying the save.</p>
+            <div class="pane-title">Orchestration</div>
+            <div class="settings-card">
+              <div class="settings-row">
+                <div class="switchrow">
+                  <span>Use orchestration</span
+                  ><span
+                    class="switch"
+                    role="switch"
+                    aria-checked="true"
+                    aria-label="Use orchestration"
+                  ></span>
+                </div>
+              </div>
+              <div class="settings-row">
+                <label class="field">Orchestrator</label>
+                <div class="model-row">
+                  <div class="input select" title="claude">
+                    <span>claude</span
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                  </div>
+                  <div class="input select" title="claude-opus-5-5">
+                    <span>Claude Opus 5.5</span
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m6 9 6 6 6-6"></path>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="settings-row">
+                <label class="field">Helper models</label>
+                <div class="helper-row">
+                  <div class="model-row">
+                    <div class="input select" title="codex">
+                      <span>codex</span
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </div>
+                    <div class="input select" title="gpt-6.1-sol">
+                      <span>GPT-6.1 Sol</span
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="helper-remove"><button class="ghost small">Remove</button></div>
+                </div>
+                <div class="helper-row">
+                  <div class="model-row">
+                    <div class="input select" title="claude">
+                      <span>claude</span
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </div>
+                    <div class="input select" title="claude-haiku-4-5">
+                      <span>claude-haiku-4-5</span
+                      ><svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m6 9 6 6 6-6"></path>
+                      </svg>
+                    </div>
+                  </div>
+                  <div class="hint">Saved model is not in the current catalog</div>
+                  <div class="helper-remove"><button class="ghost small">Remove</button></div>
+                </div>
+                <button class="ghost small">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M5 12h14"></path>
+                    <path d="M12 5v14"></path>
+                  </svg>
+                  Add helper model
+                </button>
+              </div>
+              <div class="settings-row">
+                <label class="field">Maximum workers</label>
+                <div
+                  class="input"
+                  style="width: 96px"
+                  role="textbox"
+                  aria-readonly="true"
+                  aria-label="Maximum workers: 4, read-only"
+                >
+                  4
+                </div>
+                <div class="hint">Managed in Amble.</div>
+                <div class="actions"><button class="outline small">Open Studio</button></div>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="primary" disabled>Save</button
+              ><button class="secondary">Revert</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>E · New agent · 360px · Start in is separate from list filters</figcaption>
+        <div class="frame w360 light new-frame">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="chathead">
+            <button class="ghost small back">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              Agents
+            </button>
+            <div class="chat-title">
+              <div class="screen-title">New agent</div>
+              <div class="meta">On Studio PC</div>
+            </div>
+            <button
+              class="ghost icon-button"
+              aria-label="Conversation actions"
+              title="Conversation actions"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="pane">
+            <label class="field">Start in</label>
+            <div class="input select" title="notes-app / offline-sync">
+              <span>notes-app / offline-sync</span
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+            <div class="hint">Workspace on Studio PC</div>
+            <label class="field">Provider</label>
+            <div class="input select" title="claude">
+              <span>claude</span
+              ><svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m6 9 6 6 6-6"></path>
+              </svg>
+            </div>
+            <label class="field">Model</label>
+            <div class="model-anchor">
+              <button
+                class="ghost model-trigger"
+                aria-haspopup="dialog"
+                aria-expanded="false"
+                aria-label="Choose model: Claude Opus 5.5, Claude"
+                title="Claude Opus 5.5 · Claude · claude-opus-5-5"
+              >
+                <span class="model-trigger-text"
+                  ><span class="model-name">Claude Opus 5.5</span
+                  ><span class="model-provider">Claude</span></span
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </button>
+            </div>
+            <label class="field">Title (optional)</label>
+            <div class="input" style="color: var(--muted)">Named from your first message</div>
+            <label class="field">First message (optional)</label>
+            <div class="input message-input">Write tests for merge conflicts in the sync queue</div>
+            <div class="form-actions">
+              <button class="primary">Start agent</button><button class="ghost">Cancel</button>
+            </div>
+            <div class="form-footer">
+              Cancel keeps these values for this host while this view is open.
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+    <h2 class="page">Choosing a model</h2>
+    <p class="explanation">
+      Model names lead; providers give context. F and G choose only for a new-agent draft. H shows
+      the supported existing-agent fallback. Catalog rows, names and availability here are synthetic
+      examples. No thinking, mode or profile controls are implied.
+    </p>
+    <div class="row">
+      <figure>
+        <figcaption>F · Open model picker · 800px · New agent only</figcaption>
+        <div class="frame w800 dark new-frame picker-frame">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="chathead">
+            <button class="ghost small back">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m15 18-6-6 6-6"></path>
+              </svg>
+              Agents
+            </button>
+            <div class="chat-title">
+              <div class="screen-title">New agent</div>
+              <div class="meta">On Studio PC</div>
+            </div>
+            <button
+              class="ghost icon-button"
+              aria-label="Conversation actions"
+              title="Conversation actions"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="pane">
+            <div class="picker-form">
+              <label class="field">Start in</label>
+              <div class="input select" title="notes-app / offline-sync">
+                <span>notes-app / offline-sync</span
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <div class="hint">Workspace on Studio PC</div>
+              <label class="field">Provider</label>
+              <div class="input select" title="claude">
+                <span>claude</span
+                ><svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6"></path>
+                </svg>
+              </div>
+              <label class="field">Model</label>
+              <div class="model-anchor">
+                <button
+                  class="ghost model-trigger"
+                  aria-haspopup="dialog"
+                  aria-expanded="true"
+                  aria-controls="desktop-model-picker"
+                  aria-label="Choose model: Claude Opus 5.5, Claude"
+                  title="Claude Opus 5.5 · Claude · claude-opus-5-5"
+                >
+                  <span class="model-trigger-text"
+                    ><span class="model-name">Claude Opus 5.5</span
+                    ><span class="model-provider">Claude</span></span
+                  ><svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6"></path>
+                  </svg>
+                </button>
+                <section
+                  class="picker-surface picker-popover"
+                  role="dialog"
+                  aria-label="Choose model for new agent on Studio PC"
+                  id="desktop-model-picker"
+                >
+                  <div class="picker-header">
+                    <div class="picker-heading">
+                      Choose model
+                      <div class="picker-scope">New agent · Studio PC</div>
+                    </div>
+                    <button class="ghost icon-button" aria-label="Close model picker">
+                      <svg
+                        class="icon"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                      >
+                        <path d="m18 6-12 12M6 6l12 12"></path>
+                      </svg>
+                    </button>
+                  </div>
+                  <div class="search-field picker-search">
+                    <svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <circle cx="11" cy="11" r="8"></circle>
+                      <path d="m21 21-4.3-4.3"></path></svg
+                    ><input
+                      aria-label="Search models or IDs"
+                      placeholder="Search models or IDs"
+                      role="combobox"
+                      aria-expanded="true"
+                      aria-controls="desktop-model-picker-list"
+                      aria-autocomplete="list"
+                    />
+                  </div>
+                  <div
+                    class="picker-results"
+                    role="listbox"
+                    aria-label="Models for Claude"
+                    id="desktop-model-picker-list"
+                  >
+                    <h3 class="picker-group" id="desktop-model-picker-claude">Claude</h3>
+                    <div role="group" aria-labelledby="desktop-model-picker-claude">
+                      <button
+                        class="model-option"
+                        role="option"
+                        aria-selected="true"
+                        title="claude-opus-5-5"
+                      >
+                        <span class="model-option-copy"
+                          ><span class="model-option-label">Claude Opus 5.5</span
+                          ><span class="model-id">claude-opus-5-5</span></span
+                        ><svg
+                          class="icon"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          stroke-width="2"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                          aria-hidden="true"
+                        >
+                          <path d="m20 6-11 11-5-5"></path>
+                        </svg></button
+                      ><button
+                        class="model-option"
+                        role="option"
+                        aria-selected="false"
+                        title="claude-sonnet-5-5"
+                      >
+                        <span class="model-option-copy"
+                          ><span class="model-option-label">Claude Sonnet 5.5</span
+                          ><span class="model-id">claude-sonnet-5-5</span></span
+                        >
+                      </button>
+                    </div>
+                  </div>
+                  <div class="picker-footer">
+                    <details>
+                      <summary>Enter model ID</summary>
+                      <label class="field" for="desktop-model-picker-custom"
+                        >Model ID for Claude</label
+                      ><input
+                        class="input"
+                        id="desktop-model-picker-custom"
+                        placeholder="Exact model ID"
+                      />
+                      <div class="hint">Host validation applies when you start the agent.</div>
+                      <div class="actions">
+                        <button class="secondary small">Use model ID</button>
+                      </div>
+                    </details>
+                  </div>
+                </section>
+              </div>
+              <label class="field">Title (optional)</label>
+              <div class="input" style="color: var(--muted)">Named from your first message</div>
+              <label class="field">First message (optional)</label>
+              <div class="input message-input">
+                Write tests for merge conflicts in the sync queue
+              </div>
+              <div class="form-actions">
+                <button class="primary">Start agent</button><button class="ghost">Cancel</button>
+              </div>
+              <div class="form-footer">
+                Cancel keeps these values for this host while this view is open.
+              </div>
+            </div>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>G · Compact model sheet · 360px · saved ID preserved</figcaption>
+        <div class="frame w360 light picker-frame">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="picker-stage">
+            <div class="sheet-context">
+              New agent · notes-app / offline-sync<br />Choose a model for this draft.
+            </div>
+            <section
+              class="picker-surface picker-sheet"
+              role="dialog"
+              aria-label="Choose model for new agent on Studio PC"
+              id="compact-model-picker"
+            >
+              <div class="picker-header">
+                <div class="picker-heading">
+                  Choose model
+                  <div class="picker-scope">New agent · Studio PC</div>
+                </div>
+                <button class="ghost icon-button" aria-label="Close model picker">
+                  <svg
+                    class="icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="m18 6-12 12M6 6l12 12"></path>
+                  </svg>
+                </button>
+              </div>
+              <div class="search-field picker-search">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path></svg
+                ><input
+                  aria-label="Search models or IDs"
+                  placeholder="Search models or IDs"
+                  role="combobox"
+                  aria-expanded="true"
+                  aria-controls="compact-model-picker-list"
+                  aria-autocomplete="list"
+                />
+              </div>
+              <div
+                class="picker-results"
+                role="listbox"
+                aria-label="Models for Claude"
+                id="compact-model-picker-list"
+              >
+                <h3 class="picker-group" id="saved-label">Saved selection</h3>
+                <div role="group" aria-labelledby="saved-label">
+                  <button
+                    class="model-option"
+                    role="option"
+                    aria-selected="true"
+                    title="team/notes-review/claude-opus-5-5/extended-project-configuration"
+                  >
+                    <span class="model-option-copy"
+                      ><span class="model-option-label"
+                        >Notes review — extended project configuration</span
+                      ><span class="model-id"
+                        >team/notes-review/claude-opus-5-5/extended-project-configuration</span
+                      ><span class="model-note">Not in current catalog · Claude</span></span
+                    ><svg
+                      class="icon"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="m20 6-11 11-5-5"></path>
+                    </svg>
+                  </button>
+                </div>
+                <h3 class="picker-group" id="compact-model-picker-claude">Claude</h3>
+                <div role="group" aria-labelledby="compact-model-picker-claude">
+                  <button
+                    class="model-option"
+                    role="option"
+                    aria-selected="false"
+                    title="claude-opus-5-5"
+                  >
+                    <span class="model-option-copy"
+                      ><span class="model-option-label">Claude Opus 5.5</span
+                      ><span class="model-id">claude-opus-5-5</span></span
+                    ></button
+                  ><button
+                    class="model-option"
+                    role="option"
+                    aria-selected="false"
+                    title="claude-sonnet-5-5"
+                  >
+                    <span class="model-option-copy"
+                      ><span class="model-option-label">Claude Sonnet 5.5</span
+                      ><span class="model-id">claude-sonnet-5-5</span></span
+                    >
+                  </button>
+                </div>
+              </div>
+              <div class="picker-footer">
+                <details>
+                  <summary>Enter model ID</summary>
+                  <label class="field" for="compact-model-picker-custom">Model ID for Claude</label
+                  ><input
+                    class="input"
+                    id="compact-model-picker-custom"
+                    placeholder="Exact model ID"
+                  />
+                  <div class="hint">Host validation applies when you start the agent.</div>
+                  <div class="actions"><button class="secondary small">Use model ID</button></div>
+                </details>
+              </div>
+            </section>
+          </div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption>
+          H · Existing-agent details · 360px · public SDK has no update action
+        </figcaption>
+        <div class="frame w360 dark">
+          <div class="chrome">
+            <span class="view-title">LYRE AGENTS</span><span class="spacer"></span
+            ><button class="ghost icon-button" aria-label="Refresh" title="Refresh">
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path>
+                <path d="M21 3v5h-5"></path>
+                <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path>
+                <path d="M8 16H3v5"></path>
+              </svg></button
+            ><button
+              class="ghost icon-button"
+              aria-label="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+              title="More: Model orchestration, Open Studio, Remote desktop, Disconnect"
+            >
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="1"></circle>
+                <circle cx="12" cy="5" r="1"></circle>
+                <circle cx="12" cy="19" r="1"></circle>
+              </svg>
+            </button>
+          </div>
+          <div class="hostbar">
+            <svg
+              class="icon host-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="20" height="14" x="2" y="3" rx="2"></rect>
+              <line x1="8" x2="16" y1="21" y2="21"></line>
+              <line x1="12" x2="12" y1="17" y2="21"></line>
+            </svg>
+            <div class="host-context">
+              <div class="host-name">Studio PC</div>
+              <div class="host-meta">
+                Windows <span class="separator">·</span>
+                <span class="connected-dot"></span> Connected
+              </div>
+            </div>
+            <button class="ghost small">
+              Change
+              <svg
+                class="icon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="m7 15 5 5 5-5"></path>
+                <path d="m7 9 5-5 5 5"></path>
+              </svg>
+            </button>
+          </div>
+          <div class="pane model-details">
+            <div class="picker-header">
+              <div class="picker-heading">
+                Model details
+                <div class="picker-scope">Add offline sync to notes app</div>
+              </div>
+              <button class="ghost icon-button" aria-label="Close model details">
+                <svg
+                  class="icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="m18 6-12 12M6 6l12 12"></path>
+                </svg>
+              </button>
+            </div>
+            <div class="detail-card">
+              <div class="model-option-label">Claude Opus 5.5</div>
+              <div class="detail-provider">Claude · Studio PC</div>
+              <span class="model-id">claude-opus-5-5</span>
+              <p class="detail-message">Model changes are managed in Amble.</p>
+              <button class="outline">Open Studio</button>
+            </div>
+          </div>
+        </div>
+      </figure>
+    </div>
+    <h2 class="page">Model states · alternate examples</h2>
+    <div class="model-state-grid">
+      <section class="model-state light">
+        <div class="state-caption">Loading · no catalog yet</div>
+        <h3>Loading models…</h3>
+        <p>Selected: Claude Opus 5.5</p>
+        <p role="status">Waiting for Studio PC.</p>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Ready · empty catalog</div>
+        <h3>No models returned for Claude.</h3>
+        <div class="actions">
+          <button class="outline small">Open Studio</button
+          ><button class="ghost small">Enter model ID</button>
+        </div>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Search · zero matches</div>
+        <h3>No models match “local review”.</h3>
+        <button class="ghost small">Clear search</button>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Provider unavailable</div>
+        <h3>Claude is unavailable on Studio PC.</h3>
+        <p>Saved selection: Claude Opus 5.5</p>
+        <button class="outline small">Open Studio</button>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Catalog error · last snapshot retained</div>
+        <h3>Couldn’t load models for Claude.</h3>
+        <p>Last received: Claude Opus 5.5 · claude-opus-5-5</p>
+        <button class="outline small">Retry</button>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Existing agent · unknown model</div>
+        <h3>Model unavailable</h3>
+        <p>Claude · This host did not report the agent’s model.</p>
+        <button class="outline small">Open Studio</button>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Future supported update only · pending</div>
+        <h3>Changing model…</h3>
+        <p>Requested: Claude Sonnet 5.5</p>
+        <p>Confirmed: Claude Opus 5.5</p>
+        <p role="status">Waiting for the host. Your message draft is kept.</p>
+      </section>
+      <section class="model-state light">
+        <div class="state-caption">Future supported update only · unknown outcome</div>
+        <h3>Change result unknown</h3>
+        <p>Requested: Claude Sonnet 5.5</p>
+        <p>Last confirmed: Claude Opus 5.5</p>
+        <button class="outline small">Refresh from host</button>
+        <p>Check the host result before retrying.</p>
+      </section>
+    </div>
+    <footer class="explanation">
+      <p>
+        <strong>Review boundary:</strong> the earlier five-frame captures apply to the old exact
+        design inputs. This model-picker revision needs new parent rendering and review.
+      </p>
+      <p>
+        <strong>Design scope:</strong> one shared host connection; independent Agents, Explorer and
+        editor surfaces. Every count represents synthetic sample agents, counted once. Archived
+        groups are collapsed; their counts include their matching sample records.
+      </p>
+      <p>
+        The mockup has no working actions. The spec marks current draft behavior and proposed
+        contracts separately. Closing a view does not preserve drafts in the current runtime; the
+        proposed draft owner is still required. Publication, full-client and installed acceptance
+        remain separate.
+      </p>
+      <p>
+        Inline icons: Lucide, ISC License. The complete notice is retained in this document’s
+        source. No font, image or other resource is fetched.
+      </p>
+    </footer>
+  </body>
+</html>

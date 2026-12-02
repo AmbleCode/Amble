@@ -1,0 +1,7 @@
+{
+  "modules/language-en-us.mjs": "18b2f18c874ad19ccf8bf27e29c61b4f7ae57ca0e56ebfcf50f7b1b286b4e928",
+  "modules/language.mjs": "c65e360f94af979df0e2d9582419e5f4bb23231418daa38024e69f95963fdedf",
+  "modules/utils.mjs": "9f7cfc7df64314bd2f0e62538468fd02fd6d642dbeb224cc7bd5ce05e74e3207",
+  "dictionaries/en-us.txt": "5edf7f0e8e8c49fdf5fa1d27481980d9a83edf2c9a89de5898a1a88eb215cd2e",
+  "LICENSE": "d45d4192f4e7502846c6b01d743eddbff20b3752e4c350a88418f59e4587a60f"
+}

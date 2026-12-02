@@ -1,0 +1,141 @@
+import type { Locator } from "@playwright/test";
+import { test, expect } from "../support/fixtures";
+import { openWorkspaceContextMenu } from "../support/helpers/sidebar";
+import { getServerId } from "../support/helpers/server-id";
+
+async function bounds(locator: Locator) {
+  const box = await locator.boundingBox();
+  if (!box) throw new Error("Workspace is not visible");
+  return box;
+}
+
+async function expectHeaderFits(pane: Locator) {
+  const header = pane.getByTestId("screen-header-drag-row");
+  const row = await bounds(header);
+  const buttons = await header.getByRole("button").filter({ visible: true }).all();
+  let rightEdge = row.x;
+  for (const button of buttons) {
+    const box = await bounds(button);
+    expect(box.x).toBeGreaterThanOrEqual(row.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(row.x + row.width);
+    rightEdge = Math.max(rightEdge, box.x + box.width);
+  }
+  expect(row.x + row.width - rightEdge).toBeLessThanOrEqual(24);
+}
+
+test("beside workspaces resize, retain drafts and keep their header actions reachable", async ({
+  page,
+  withWorkspace,
+}, testInfo) => {
+  test.setTimeout(180_000);
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  const primary = await withWorkspace({ prefix: "beside-primary-long-project-name-" });
+  const secondary = await withWorkspace({ prefix: "beside-secondary-long-project-name-" });
+  await primary.navigateTo();
+  const serverId = getServerId();
+  const first = page.getByTestId(`workspace-deck-entry-${serverId}:${primary.workspaceId}`);
+  const second = page.getByTestId(`workspace-deck-entry-${serverId}:${secondary.workspaceId}`);
+  const firstDraft = first.getByRole("textbox", { name: "Message agent..." });
+  const secondDraft = second.getByRole("textbox", { name: "Message agent..." });
+  await first.getByTestId("workspace-new-tab-agent").click();
+  await firstDraft.fill("Keep my primary draft while I resize");
+  await openWorkspaceContextMenu(page, secondary.workspaceId);
+  await page.getByText("Open beside on right", { exact: true }).click();
+  await second.getByTestId("workspace-new-tab-agent").click();
+  await secondDraft.fill("Keep my beside draft too");
+  const firstHeading = page.getByTestId(
+    `workspace-pair-heading-${serverId}:${primary.workspaceId}`,
+  );
+  const secondHeading = page.getByTestId(
+    `workspace-pair-heading-${serverId}:${secondary.workspaceId}`,
+  );
+  await firstHeading.getByRole("button").click();
+  await expect(firstHeading.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  await secondHeading.getByRole("button").focus();
+  await page.keyboard.press("Enter");
+  await expect(secondHeading.getByRole("button")).toHaveAttribute("aria-pressed", "true");
+  const closeBeside = second.getByRole("button", { name: "Close workspace beside" });
+  await expect(first.getByTestId("workspace-close-beside")).toHaveCount(0);
+  await expect(
+    second.getByTestId("screen-header-drag-row").getByTestId("workspace-close-beside"),
+  ).toBeVisible();
+  // The Windows caption controls occupy the first 36px; beside actions live below them.
+  expect((await bounds(closeBeside)).y).toBeGreaterThanOrEqual(36);
+  const divider = page.getByRole("separator", { name: "Resize workspaces" });
+  await expect(divider).toBeVisible();
+  await expect
+    .poll(async () => Math.abs((await bounds(first)).width - (await bounds(second)).width))
+    .toBeLessThan(2);
+  const start = await bounds(divider);
+  await page.mouse.move(start.x + start.width / 2, start.y + 180);
+  await page.mouse.down();
+  await page.mouse.move(start.x + 170, start.y + 180, { steps: 12 });
+  await page.mouse.up();
+  const firstWidth = (await bounds(first)).width;
+  expect(firstWidth).toBeGreaterThan((await bounds(second)).width + 250);
+  await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
+  await expect(secondDraft).toHaveValue("Keep my beside draft too");
+  await expect(first.getByTestId("workspace-header-menu-trigger")).toBeInViewport({ ratio: 1 });
+  await expect(second.getByTestId("workspace-header-menu-trigger")).toBeInViewport({ ratio: 1 });
+  await expectHeaderFits(first);
+  await expectHeaderFits(second);
+  await first.getByTestId("workspace-header-menu-trigger").click();
+  await expect(page.getByTestId("changes-menu-pull")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.screenshot({ path: testInfo.outputPath("beside-resized-dark.png") });
+
+  await divider.focus();
+  await page.keyboard.press("ArrowLeft");
+  await expect.poll(async () => (await bounds(first)).width).toBeLessThan(firstWidth - 40);
+  await page.keyboard.press("End");
+  await expect.poll(async () => (await bounds(second)).width).toBeCloseTo(340, 0);
+  await expect(second.getByTestId("workspace-header-menu-trigger")).toBeInViewport({ ratio: 1 });
+  await expectHeaderFits(second);
+  const titleBounds = await bounds(secondHeading.getByRole("button"));
+  const dragBounds = await bounds(secondHeading.getByTestId("workspace-pair-drag-space"));
+  expect(dragBounds.width).toBeGreaterThanOrEqual(48);
+  expect(titleBounds.x + titleBounds.width).toBeLessThanOrEqual(dragBounds.x);
+  await page.screenshot({ path: testInfo.outputPath("beside-minimum-pane.png") });
+  await page.keyboard.press("Enter");
+  await expect
+    .poll(async () => Math.abs((await bounds(first)).width - (await bounds(second)).width))
+    .toBeLessThan(2);
+  await page.keyboard.press("ArrowLeft");
+  await expect(divider).toHaveAttribute("aria-valuenow", "45");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await expect(divider).toBeHidden();
+  await expect(second).toBeHidden();
+  await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
+  await page.screenshot({ path: testInfo.outputPath("beside-compact.png") });
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await expect(divider).toHaveAttribute("aria-valuenow", "45");
+  await expect(secondDraft).toHaveValue("Keep my beside draft too");
+  await closeBeside.focus();
+  await page.keyboard.press("Enter");
+  await expect(second).toBeHidden();
+  await openWorkspaceContextMenu(page, secondary.workspaceId);
+  await page.getByText("Open beside on left", { exact: true }).click();
+  await expect(divider).toHaveAttribute("aria-valuenow", "45");
+  expect((await bounds(second)).x).toBeLessThan((await bounds(first)).x);
+  await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
+  await expect(secondDraft).toHaveValue("Keep my beside draft too");
+  await expectHeaderFits(second);
+  expect((await bounds(closeBeside)).y).toBeGreaterThanOrEqual(36);
+  await page.screenshot({ path: testInfo.outputPath("beside-on-left.png") });
+  await page.reload();
+  await expect(divider).toHaveAttribute("aria-valuenow", "45", { timeout: 30_000 });
+  await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
+  await expect(secondDraft).toHaveValue("Keep my beside draft too");
+  // Focus mode hides the toolbar; its tab row retains the same close action.
+  await secondDraft.click();
+  await closeBeside.focus();
+  const modifier = process.platform === "darwin" ? "Meta" : "Control";
+  await page.keyboard.press(`${modifier}+Shift+F`);
+  await expect(second.getByTestId("screen-header-drag-row")).toBeHidden();
+  await expect(closeBeside).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath("beside-close-focus-mode.png") });
+  await closeBeside.click();
+  await expect(second).toBeHidden();
+  await expect(firstDraft).toHaveValue("Keep my primary draft while I resize");
+});

@@ -1,0 +1,4 @@
+<!-- Modified by Amble. Converted from the component WebflowIcon in apps/sim/components/icons.tsx of Sim (Apache-2.0, Copyright 2026 Sim Studio) at e6ad87b39a: attribute names rewritten, generated ids fixed, root width and height removed. -->
+<svg viewBox="0 0 1080 674" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path fill-rule="evenodd" clip-rule="evenodd" d="M1080 0L735.39 673.68H411.7L555.92 394.48H549.45C430.46 548.93 252.94 650.61 0 673.68V398.34C0 398.34 161.81 388.79 256.94 288.78H0V0.01H288.77V237.52L295.25 237.49L413.25 0.01H631.64V236.01L638.13 236L760.56 0H1080Z" fill="#146EF5"/>
+</svg>

@@ -1,0 +1,786 @@
+/** @vitest-environment jsdom */
+import React from "react";
+import { cleanup, fireEvent, render, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import type { ServiceConnectionSummary } from "@getpaseo/protocol/messages";
+import type { ConnectorRow } from "@getpaseo/protocol/connectors";
+import { useSessionStore } from "@/stores/session-store";
+
+const fixture = vi.hoisted(() => ({
+  compact: false,
+  connections: [] as ServiceConnectionSummary[],
+  agentRows: [] as ConnectorRow[],
+  loading: false,
+  isError: false,
+  connected: true,
+  supported: true,
+  integrationsSupported: true,
+  canStart: true,
+  startingProviderId: null as string | null,
+  attempt: null as {
+    kind: "waiting" | "failed";
+    providerId: string;
+    attemptId?: string;
+    authorizationUrl?: string;
+    expiresAt?: string;
+    openFailed?: boolean;
+    code?: string;
+  } | null,
+  confirm: true,
+  startOAuth: vi.fn(async () => undefined),
+  reopenSignIn: vi.fn(async () => undefined),
+  disconnect: vi.fn(async (_connection: ServiceConnectionSummary) => undefined),
+  refresh: vi.fn(async () => undefined),
+  saveToken: vi.fn(async () => undefined),
+  removeToken: vi.fn(async () => undefined),
+  saveClient: vi.fn(async () => ({
+    status: "saved" as const,
+    connection: fixture.connections[0]!,
+  })),
+  saveAccessToken: vi.fn(async () => ({
+    status: "saved" as const,
+    connection: fixture.connections[0]!,
+  })),
+}));
+
+vi.mock("@/features/connections/connectors/use-connectors", () => ({
+  useConnectorsPort: () => ({}),
+}));
+vi.mock("@/features/connections/connectors/use-agent-apps", () => ({
+  useAgentApps: () => ({
+    rows: fixture.agentRows,
+    notice: null,
+    computerName: "Studio",
+    active: true,
+    pendingId: null,
+    feedback: null,
+    manage: vi.fn(),
+    refresh: vi.fn(),
+  }),
+}));
+vi.mock("./password-managers", () => ({ PasswordManagers: () => null }));
+vi.mock("./saved-sign-ins", () => ({ SavedSignIns: () => null }));
+vi.mock("react-i18next", () => ({
+  initReactI18next: { type: "3rdParty", init: () => undefined },
+  useTranslation: () => ({ t: (key: string) => key, i18n: { language: "en" } }),
+}));
+vi.mock("react-native", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
+  const ReactModule = await import("react");
+  const passthrough =
+    (tag: string) =>
+    ({ children, testID }: { children?: React.ReactNode; testID?: string }) =>
+      ReactModule.createElement(tag, { "data-testid": testID }, children);
+  return {
+    ...actual,
+    Platform: { OS: "web", select: (spec: Record<string, unknown>) => spec.web ?? spec.default },
+    View: passthrough("div"),
+    Text: passthrough("span"),
+    Pressable: ({
+      children,
+      testID,
+      onPress,
+      accessibilityLabel,
+    }: {
+      children?:
+        | React.ReactNode
+        | ((state: { hovered: boolean; pressed: boolean }) => React.ReactNode);
+      testID?: string;
+      onPress?: () => void;
+      accessibilityLabel?: string;
+      style?: unknown;
+    }) =>
+      ReactModule.createElement(
+        "button",
+        {
+          type: "button",
+          "data-testid": testID,
+          "aria-label": accessibilityLabel,
+          onClick: onPress,
+        },
+        typeof children === "function" ? children({ hovered: false, pressed: false }) : children,
+      ),
+  };
+});
+vi.mock("@/styles/settings", () => ({
+  settingsStyles: { rowHint: {}, card: {}, row: {}, rowContent: {}, section: {} },
+}));
+vi.mock("@/constants/layout", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  useIsCompactFormFactor: () => fixture.compact,
+}));
+vi.mock("@/utils/confirm-dialog", () => ({
+  confirmDialog: vi.fn(async () => fixture.confirm),
+}));
+vi.mock("@/utils/open-external-url", () => ({
+  openExternalUrl: vi.fn(async () => undefined),
+}));
+vi.mock("@/components/icons/service-brand-marks", async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  ServiceBrandMark: ({ providerId }: { providerId: string }) => (
+    <span data-testid={`brand-${providerId}`} />
+  ),
+}));
+vi.mock("@/components/settings", () => ({
+  SettingsSection: ({
+    title,
+    testID,
+    children,
+  }: {
+    title: string;
+    testID?: string;
+    children?: React.ReactNode;
+  }) => (
+    <section data-testid={testID}>
+      <h3>{title}</h3>
+      {children}
+    </section>
+  ),
+  SettingsCard: ({ testID, children }: { testID?: string; children?: React.ReactNode }) => (
+    <div data-testid={testID}>{children}</div>
+  ),
+  SettingsRow: ({ label, hint }: { label: string; hint?: string }) => (
+    <div>
+      <span>{label}</span>
+      {hint ? <span>{hint}</span> : null}
+    </div>
+  ),
+}));
+vi.mock("@/components/ui/button", () => ({
+  Button: ({
+    children,
+    onPress,
+    disabled,
+    loading,
+    size,
+    testID,
+    accessibilityLabel,
+  }: {
+    children?: React.ReactNode;
+    onPress?: () => void;
+    disabled?: boolean;
+    loading?: boolean;
+    size?: string;
+    testID?: string;
+    accessibilityLabel?: string;
+  }) => (
+    <button
+      type="button"
+      data-testid={testID}
+      data-size={size}
+      aria-label={accessibilityLabel}
+      disabled={disabled || loading}
+      onClick={onPress}
+    >
+      {children}
+    </button>
+  ),
+}));
+vi.mock("@/components/ui/status-badge", () => ({
+  StatusBadge: ({ label, variant }: { label: string; variant?: string }) => (
+    <span data-badge={variant}>{label}</span>
+  ),
+}));
+vi.mock("@/components/ui/form-field", async () => {
+  const ReactModule = await import("react");
+  return {
+    Field: ({
+      label,
+      hint,
+      error,
+      children,
+    }: {
+      label: string;
+      hint?: string;
+      error?: string | null;
+      children?: React.ReactNode;
+    }) =>
+      ReactModule.createElement(
+        "div",
+        null,
+        ReactModule.createElement("span", null, label),
+        hint ? ReactModule.createElement("span", null, hint) : null,
+        error ? ReactModule.createElement("span", { role: "alert" }, error) : null,
+        children,
+      ),
+    FormTextInput: ({
+      onChangeText,
+      placeholder,
+      accessibilityLabel,
+      testID,
+    }: {
+      onChangeText?: (value: string) => void;
+      placeholder?: string;
+      accessibilityLabel?: string;
+      testID?: string;
+    }) =>
+      ReactModule.createElement("input", {
+        "data-testid": testID,
+        "aria-label": accessibilityLabel,
+        placeholder,
+        onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+          onChangeText?.(event.target.value),
+      }),
+  };
+});
+vi.mock("@/components/ui/text-input", async () => {
+  const ReactModule = await import("react");
+  return {
+    EditingTextInput: ({
+      onChangeText,
+      placeholder,
+      accessibilityLabel,
+      testID,
+    }: {
+      onChangeText?: (value: string) => void;
+      placeholder?: string;
+      accessibilityLabel?: string;
+      testID?: string;
+    }) =>
+      ReactModule.createElement("input", {
+        "data-testid": testID,
+        "aria-label": accessibilityLabel,
+        placeholder,
+        onChange: (event: React.ChangeEvent<HTMLInputElement>) =>
+          onChangeText?.(event.target.value),
+      }),
+  };
+});
+vi.mock("@/components/adaptive-modal-sheet", () => ({
+  AdaptiveModalSheet: ({
+    header,
+    children,
+    footer,
+    testID,
+  }: {
+    header: { title: string };
+    children?: React.ReactNode;
+    footer?: React.ReactNode;
+    testID?: string;
+  }) => (
+    <div data-testid={testID} data-sheet={header.title}>
+      {children}
+      {footer}
+    </div>
+  ),
+}));
+vi.mock("@/features/chat-agents/slack-agent", () => ({
+  SlackAgentSection: ({ serverId }: { serverId: string }) => (
+    <div data-testid="slack-agent">{serverId}</div>
+  ),
+}));
+vi.mock("@/features/chat-agents/channel-agent", () => ({
+  ChannelAgentSection: ({ serverId }: { serverId: string }) => (
+    <div data-testid="channel-agent">{serverId}</div>
+  ),
+}));
+vi.mock("./use-service-connections", () => ({
+  useServiceConnections: () => ({
+    connections: fixture.connections,
+    isLoading: fixture.loading,
+    isError: fixture.isError,
+    isConnected: fixture.connected,
+    supported: fixture.supported,
+    integrationsSupported: fixture.integrationsSupported,
+    canStartOAuthOnThisDevice: fixture.canStart,
+    startingProviderId: fixture.startingProviderId,
+    attempt: fixture.attempt,
+    startOAuth: fixture.startOAuth,
+    saveClient: fixture.saveClient,
+    saveAccessToken: fixture.saveAccessToken,
+    reopenSignIn: fixture.reopenSignIn,
+    dismissAttempt: vi.fn(),
+    disconnect: fixture.disconnect,
+    refresh: fixture.refresh,
+  }),
+}));
+vi.mock("@/desktop/hooks/use-integration-connections", () => ({
+  useIntegrationConnections: () => ({
+    connections: null,
+    isLoading: false,
+    supported: fixture.integrationsSupported,
+    supportsProvider: () => true,
+    save: fixture.saveToken,
+    remove: fixture.removeToken,
+  }),
+}));
+
+const { ServiceConnectionsPage } = await import("./page");
+
+function connection(
+  patch: Partial<ServiceConnectionSummary> & Pick<ServiceConnectionSummary, "providerId">,
+): ServiceConnectionSummary {
+  return {
+    displayName: patch.providerId,
+    category: "files",
+    authKind: "oauth",
+    status: "not_connected",
+    ...patch,
+  };
+}
+
+const catalog: ServiceConnectionSummary[] = [
+  connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
+  connection({
+    providerId: "google-drive",
+    displayName: "Google Drive",
+    category: "files",
+    status: "connected",
+    accountLabel: "ada@example.com",
+  }),
+  connection({
+    providerId: "notion",
+    displayName: "Notion",
+    category: "files",
+    authKind: "token",
+  }),
+  connection({
+    providerId: "slack",
+    displayName: "Slack",
+    category: "messaging",
+    authKind: "token",
+    status: "connected",
+  }),
+  connection({
+    providerId: "github",
+    displayName: "GitHub",
+    category: "projects",
+    authKind: "token",
+  }),
+];
+
+function cardIds(container: HTMLElement): string[] {
+  return Array.from(container.querySelectorAll<HTMLElement>('[data-testid^="service-connection-"]'))
+    .map((element) => element.getAttribute("data-testid") ?? "")
+    .filter((id) => !id.startsWith("service-connection-sheet-"))
+    .filter((id) => !id.endsWith("-action"))
+    .filter((id) => !id.endsWith("-disconnect"))
+    .filter((id) => !id.endsWith("-save"))
+    .filter((id) => !id.endsWith("-client-save"))
+    .filter((id) => !id.endsWith("-client-form"))
+    .filter((id) => !id.endsWith("-client-id"))
+    .filter((id) => !id.endsWith("-client-id-input"))
+    .filter((id) => !id.endsWith("-client-secret"))
+    .filter((id) => !id.endsWith("-client-secret-input"))
+    .filter((id) => !id.endsWith("-access-token-form"))
+    .filter((id) => !id.endsWith("-access-token"))
+    .filter((id) => !id.endsWith("-access-token-input"))
+    .filter((id) => !id.endsWith("-access-token-save"))
+    .filter((id) => !id.endsWith("-access-token-reveal"))
+    .filter((id) => !id.endsWith("-reveal"))
+    .filter((id) => !id.endsWith("-form"))
+    .filter((id) => !id.endsWith("-token"))
+    .filter((id) => !id.endsWith("-token-input"));
+}
+
+beforeEach(() => {
+  fixture.compact = false;
+  fixture.connections = catalog;
+  fixture.agentRows = [];
+  fixture.loading = false;
+  fixture.isError = false;
+  fixture.connected = true;
+  fixture.supported = true;
+  fixture.integrationsSupported = true;
+  fixture.canStart = true;
+  fixture.startingProviderId = null;
+  fixture.attempt = null;
+  fixture.confirm = true;
+  fixture.startOAuth.mockReset();
+  fixture.reopenSignIn.mockReset();
+  fixture.disconnect.mockReset();
+  fixture.refresh.mockReset();
+  fixture.saveToken.mockReset();
+  fixture.removeToken.mockReset();
+  fixture.saveClient.mockReset();
+  fixture.saveClient.mockImplementation(async () => ({
+    status: "saved" as const,
+    connection: fixture.connections[0]!,
+  }));
+  fixture.saveAccessToken.mockReset();
+  fixture.saveAccessToken.mockImplementation(async () => ({
+    status: "saved" as const,
+    connection: fixture.connections[0]!,
+  }));
+});
+
+afterEach(cleanup);
+
+describe("ServiceConnectionsPage", () => {
+  test("renders each service as a card in its category, installed services first", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByText("serviceConnections.categories.email")).toBeTruthy();
+    expect(view.getByText("serviceConnections.categories.files")).toBeTruthy();
+    const files = view.getByTestId("service-connections-group-files");
+    const order = Array.from(
+      files.querySelectorAll<HTMLElement>('[data-testid^="service-connection-"]'),
+    )
+      .map((element) => element.getAttribute("data-testid"))
+      .filter((id) => !id?.endsWith("-open"));
+    expect(order).toEqual(["service-connection-google-drive", "service-connection-notion"]);
+    expect(view.getByTestId("brand-gmail")).toBeTruthy();
+  });
+
+  test("the Connected filter keeps only installed services and names the count", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-view-connected").textContent).toContain("2");
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(cardIds(view.container).sort()).toEqual([
+      "service-connection-google-drive",
+      "service-connection-slack",
+    ]);
+  });
+
+  test("the Connected filter explains an empty list instead of looking broken", () => {
+    fixture.connections = [connection({ providerId: "gmail", displayName: "Gmail" })];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connections-view-connected"));
+    expect(view.getByText("serviceConnections.noInstalled")).toBeTruthy();
+  });
+
+  test("search filters the cards and reports no matches", () => {
+    fixture.connections = [
+      ...catalog,
+      connection({
+        providerId: "linear",
+        displayName: "Linear",
+        category: "projects",
+        authKind: "token",
+      }),
+      connection({
+        providerId: "trello",
+        displayName: "Trello",
+        category: "projects",
+        authKind: "token",
+      }),
+      connection({
+        providerId: "asana",
+        displayName: "Asana",
+        category: "projects",
+        authKind: "token",
+      }),
+      connection({
+        providerId: "figma",
+        displayName: "Figma",
+        category: "files",
+        authKind: "token",
+      }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.change(view.getByTestId("service-connections-search"), {
+      target: { value: "drive" },
+    });
+    expect(cardIds(view.container)).toEqual(["service-connection-google-drive"]);
+    fireEvent.change(view.getByTestId("service-connections-search"), {
+      target: { value: "zzz" },
+    });
+    expect(view.getByText("serviceConnections.noSearchResults")).toBeTruthy();
+  });
+
+  test("opening a card shows the application's identity, capability and vendor", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    const sheet = view.getByTestId("service-connection-sheet-gmail");
+    expect(sheet.getAttribute("data-sheet")).toBe("Gmail");
+    expect(within(sheet).getByText("serviceConnections.capabilities.mail")).toBeTruthy();
+    expect(within(sheet).getByText("serviceConnections.card.vendorBy")).toBeTruthy();
+    expect(within(sheet).getByText("serviceConnections.sheet.authorizationOnly")).toBeTruthy();
+  });
+
+  test("an unavailable service offers the host's OAuth client setup instead of Connect", () => {
+    fixture.connections = [
+      connection({
+        providerId: "google-calendar",
+        displayName: "Google Calendar",
+        category: "calendar",
+        status: "unavailable",
+        unavailableReason: "oauth_not_configured",
+      }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-google-calendar"));
+    expect(view.getByText("serviceConnections.unavailableReasons.oauthNotConfigured")).toBeTruthy();
+    expect(view.getByText("serviceConnections.clientSetup.hint")).toBeTruthy();
+    expect(
+      view.getByTestId("service-connection-google-calendar-client-save").hasAttribute("disabled"),
+    ).toBe(true);
+    expect(view.queryByTestId("service-connection-google-calendar-action")).toBeNull();
+  });
+
+  test("saving an OAuth client sends the trimmed ID to the host for that service", async () => {
+    fixture.connections = [
+      connection({
+        providerId: "google-calendar",
+        displayName: "Google Calendar",
+        category: "calendar",
+        status: "unavailable",
+        unavailableReason: "oauth_not_configured",
+      }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-google-calendar"));
+    fireEvent.change(view.getByTestId("service-connection-google-calendar-client-id-input"), {
+      target: { value: "  client-123  " },
+    });
+    fireEvent.click(view.getByTestId("service-connection-google-calendar-client-save"));
+    await waitFor(() =>
+      expect(fixture.saveClient).toHaveBeenCalledWith("google-calendar", "client-123", undefined),
+    );
+  });
+
+  test("an OAuth card offers a pasted token and states the one-hour limit", async () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    expect(view.getByText("serviceConnections.tokenSetup.hint")).toBeTruthy();
+    fireEvent.change(view.getByTestId("service-connection-gmail-access-token-input"), {
+      target: { value: "  ya29.test  " },
+    });
+    fireEvent.click(view.getByTestId("service-connection-gmail-access-token-save"));
+    await waitFor(() => expect(fixture.saveAccessToken).toHaveBeenCalledWith("gmail", "ya29.test"));
+  });
+
+  test("a remote client can see a service but cannot start loopback sign-in", () => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
+    ];
+    fixture.canStart = false;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    expect(view.getByText("serviceConnections.hints.remoteSignIn")).toBeTruthy();
+    expect(view.getByTestId("service-connection-gmail-action").hasAttribute("disabled")).toBe(true);
+  });
+
+  test("connecting starts sign-in on this computer", () => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    fireEvent.click(view.getByTestId("service-connection-gmail-action"));
+    expect(fixture.startOAuth).toHaveBeenCalledWith("gmail");
+  });
+
+  test("a waiting sign-in reopens the browser page", () => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
+    ];
+    fixture.attempt = {
+      kind: "waiting",
+      providerId: "gmail",
+      attemptId: "a",
+      authorizationUrl: "https://example.test",
+      expiresAt: new Date(Date.now() + 60_000).toISOString(),
+      openFailed: false,
+    };
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    fireEvent.click(view.getByTestId("service-connection-gmail-action"));
+    expect(fixture.reopenSignIn).toHaveBeenCalled();
+  });
+
+  test("a failed sign-in shows the reason inside the application sheet", () => {
+    fixture.connections = [
+      connection({ providerId: "gmail", displayName: "Gmail", category: "email" }),
+    ];
+    fixture.attempt = { kind: "failed", providerId: "gmail", code: "denied" };
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-gmail"));
+    expect(view.getByText("serviceConnections.oauth.denied")).toBeTruthy();
+  });
+
+  test("a token service saves its access token inline and refreshes the list", async () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-github"));
+    fireEvent.change(view.getByTestId("service-connection-github-token-input"), {
+      target: { value: "ghp_example" },
+    });
+    fireEvent.click(view.getByTestId("service-connection-github-save"));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fixture.saveToken).toHaveBeenCalledWith("github", "ghp_example");
+    expect(fixture.refresh).toHaveBeenCalled();
+  });
+
+  test("a rejected token keeps the sheet open and shows the host message", async () => {
+    fixture.saveToken.mockRejectedValueOnce(new Error("Slack tokens start with xoxb-."));
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-notion"));
+    fireEvent.change(view.getByTestId("service-connection-notion-token-input"), {
+      target: { value: "bad" },
+    });
+    fireEvent.click(view.getByTestId("service-connection-notion-save"));
+    await waitFor(() => expect(view.getByText("Slack tokens start with xoxb-.")).toBeTruthy());
+    expect(view.getByTestId("service-connection-sheet-notion")).toBeTruthy();
+  });
+
+  test("an installed token service disconnects through the integration RPC after confirmation", async () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-slack"));
+    fireEvent.click(view.getByTestId("service-connection-slack-disconnect"));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fixture.removeToken).toHaveBeenCalledWith("slack");
+    expect(fixture.disconnect).not.toHaveBeenCalled();
+  });
+
+  test("cancelling the confirmation leaves the connection alone", async () => {
+    fixture.confirm = false;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-google-drive"));
+    fireEvent.click(view.getByTestId("service-connection-google-drive-disconnect"));
+    await Promise.resolve();
+    expect(fixture.disconnect).not.toHaveBeenCalled();
+    expect(fixture.removeToken).not.toHaveBeenCalled();
+  });
+
+  test("an installed OAuth service disconnects through the connections RPC", async () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-google-drive"));
+    fireEvent.click(view.getByTestId("service-connection-google-drive-disconnect"));
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(fixture.disconnect).toHaveBeenCalledWith(
+      expect.objectContaining({ providerId: "google-drive" }),
+    );
+  });
+
+  test("keeps the chat-app connections reachable in every state", () => {
+    fixture.supported = false;
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByText("serviceConnections.unsupportedTitle")).toBeTruthy();
+    expect(view.getByTestId("slack-agent")).toBeTruthy();
+    expect(view.getByTestId("channel-agent")).toBeTruthy();
+  });
+
+  test("shows loading, error and empty states truthfully", () => {
+    fixture.connections = [];
+    const empty = render(<ServiceConnectionsPage serverId="host" />);
+    expect(empty.getByText("serviceConnections.emptyTitle")).toBeTruthy();
+    empty.unmount();
+
+    fixture.loading = true;
+    const loading = render(<ServiceConnectionsPage serverId="host" />);
+    expect(loading.getByText("serviceConnections.loading")).toBeTruthy();
+    loading.unmount();
+    fixture.loading = false;
+
+    fixture.isError = true;
+    const error = render(<ServiceConnectionsPage serverId="host" />);
+    expect(error.getByText("serviceConnections.errorTitle")).toBeTruthy();
+  });
+});
+
+function agentApp(
+  id: string,
+  name: string,
+  category: string,
+  state: ConnectorRow["account"]["state"] = "not-connected",
+): ConnectorRow {
+  return {
+    definition: {
+      id,
+      name,
+      category,
+      description: `${name} tools.`,
+      docsUrl: "https://example.com/docs",
+      source: "test",
+      monogram: name.slice(0, 2),
+      availability: "general",
+      authKinds: ["oauth2"],
+      requiresOwnOAuthClient: false,
+      scopes: [],
+      endpoint: { kind: "mcp", transport: "http", url: "https://mcp.example.com/mcp" },
+      apiKey: null,
+      kindHints: ["read"],
+    },
+    account: { connectorId: id, state, verified: false, keySaved: false, managedServer: false },
+  };
+}
+
+describe("one app list", () => {
+  beforeEach(() => {
+    fixture.agentRows = [
+      agentApp("github", "GitHub", "Code"),
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("stripe", "Stripe", "Finance"),
+    ];
+  });
+
+  test("shows each app once and keeps catalogue-only categories", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getAllByTestId("service-connection-github")).toHaveLength(1);
+    expect(view.getAllByTestId("service-connection-gmail")).toHaveLength(1);
+    const finance = view.getByTestId("service-connections-group-app-finance");
+    expect(within(finance).getByTestId("service-connection-stripe")).toBeTruthy();
+  });
+
+  test("marks an app with the page's own mark, its bundled logo, or its initial", () => {
+    fixture.connections = [];
+    fixture.agentRows = [
+      agentApp("stripe", "Stripe", "Finance"),
+      agentApp("supabase", "Supabase", "Data"),
+      agentApp("zz-future-app", "quill", "Data"),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("app-mark-brand-stripe")).toBeTruthy();
+    expect(view.getByTestId("app-mark-logo-supabase")).toBeTruthy();
+    expect(view.getByTestId("app-mark-initial-zz-future-app").textContent).toBe("Q");
+
+    fireEvent.click(view.getByTestId("service-connection-supabase"));
+    const sheet = view.getByTestId("connector-sheet-supabase");
+    expect(within(sheet).getByTestId("app-mark-logo-supabase")).toBeTruthy();
+  });
+
+  test("opens agent tools first and moves between the two sheets of one app", () => {
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-github"));
+    expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
+    fireEvent.click(view.getByText("connectors.openAccount"));
+    expect(view.getByTestId("service-connection-sheet-github")).toBeTruthy();
+    expect(view.queryByTestId("connector-sheet-github")).toBeNull();
+    fireEvent.click(view.getByText("connectors.openAgentTools"));
+    expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
+  });
+
+  test("opens the account connection first when only it is in use", () => {
+    fixture.connections = [
+      connection({ providerId: "github", displayName: "GitHub", status: "connected" }),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    fireEvent.click(view.getByTestId("service-connection-github"));
+    expect(view.getByTestId("service-connection-sheet-github")).toBeTruthy();
+  });
+
+  test("starts a long category short and shows every match when searched or expanded", () => {
+    fixture.connections = [];
+    fixture.agentRows = Array.from({ length: 12 }, (_, index) =>
+      agentApp(`app-${index + 10}`, `App ${index + 10}`, "Finance"),
+    );
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.queryByTestId("service-connection-app-21")).toBeNull();
+    fireEvent.change(view.getByTestId("service-connections-search"), {
+      target: { value: "app 21" },
+    });
+    expect(view.getByTestId("service-connection-app-21")).toBeTruthy();
+    fireEvent.change(view.getByTestId("service-connections-search"), { target: { value: "" } });
+    fireEvent.click(view.getByTestId("service-connections-show-all-app-finance"));
+    expect(view.getByTestId("service-connection-app-21")).toBeTruthy();
+  });
+
+  test("counts an app connected through agent tools", () => {
+    fixture.connections = [];
+    fixture.agentRows = [agentApp("stripe", "Stripe", "Finance", "connected")];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-view-connected").textContent).toContain("1");
+  });
+
+  test("keeps agent apps listed on the free plan, without account connections", () => {
+    useSessionStore.setState({
+      sessions: { free: { serverInfo: { hostTier: "free" } } },
+    } as never);
+    const view = render(<ServiceConnectionsPage serverId="free" />);
+    expect(view.getByTestId("service-connections-paid-required")).toBeTruthy();
+    expect(view.getByTestId("service-connection-stripe")).toBeTruthy();
+    expect(view.queryByTestId("service-connection-slack")).toBeNull();
+  });
+});

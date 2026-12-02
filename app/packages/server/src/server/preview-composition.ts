@@ -1,0 +1,600 @@
+/**
+ * Composition of the private app-preview host: the preview host, per-client instances, the
+ * preview network settings and the viewer-app catalogue that Paired Devices manages.
+ *
+ * Not composed here yet (each is optional on the host): the rendered/native media engines,
+ * local publish builds and the IDE stream source. The host advertises only what is composed.
+ */
+import { createHash } from "node:crypto";
+import path from "node:path";
+import type { Logger } from "pino";
+import type { Server } from "node:http";
+import { Router } from "express";
+import { DEFAULT_PREVIEW_IDLE_SETTINGS } from "@getpaseo/protocol/preview-idle";
+import type { PreviewOffer } from "@getpaseo/protocol/client-preview";
+import {
+  PreviewInstanceManager,
+  PreviewLanSettings,
+  PrivatePreviewHost,
+  createPreviewAccessManagement,
+  createPreviewOwnerRoutes,
+  createViewerAppControl,
+  previewClientKey,
+  buildApprovalPreviewOffer,
+  buildCurrentPreviewOffer,
+  createPreviewInstanceAdapters,
+  selectViewerApps,
+  viewerScriptChoices,
+  type PreviewInstanceTarget,
+  type PreviewRuntime,
+  type PreviewTarget,
+} from "../features/mobile-viewer/client-preview/index.js";
+import {
+  createPreviewIdleCallbacks,
+  type SharedAppIdle,
+} from "../features/preview-lifecycle/app-idle/index.js";
+import {
+  NativeMediaEngineBridge,
+  NativeMediaSessions,
+  mountLocalNativePreview,
+  androidCommandLineToolsManifest,
+  createNativeViewerAuthorization,
+  createNativeWorkspaceHost,
+  createOwnerNativePreviewAuthority,
+  createSystemAndroidManagedSetup,
+  createSystemNativePreviewDriver,
+} from "../features/app-development/native-app-preview/index.js";
+import {
+  createFlutterBuildStorage,
+  createFlutterStorageEnvironment,
+  createNativeDevelopmentHost,
+} from "../features/native-builds/native-development-workflows/index.js";
+import { createConnectedBuildService } from "../features/native-builds/connected-build/index.js";
+import { createFileObserver } from "./file-observer/index.js";
+import { ClientAdmission, type PairingSnapshot } from "../features/pairing/client-identity/index.js";
+import { TIER_LIMITS, clientLimitError } from "../features/account-billing/entitlements/index.js";
+import type { OwnerLanSettings, RemoteOwnerAdmission } from "../features/remote-routes/remote-access/index.js";
+import type { TerminalManager } from "../terminal/terminal-manager.js";
+import type { DaemonConfigStore } from "./daemon-config-store.js";
+import type { ServiceProxySubsystem } from "./service-proxy.js";
+import { readPaseoConfigForProjection } from "./script-status-projection.js";
+import { deriveProjectServiceSlug, deriveProjectSlug } from "./workspace-git-metadata.js";
+import type { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
+import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
+import type {
+  FileBackedProjectRegistry,
+  FileBackedWorkspaceRegistry,
+} from "./workspace-registry.js";
+import type { WorkspaceScriptsService } from "./session/workspace-scripts/workspace-scripts-service.js";
+
+export interface PreviewCompositionDeps {
+  paseoHome: string;
+  serverId: string;
+  daemonPublicKeyB64: string;
+  logger: Logger;
+  pairings: PairingSnapshot;
+  remoteOwner: Pick<RemoteOwnerAdmission, "access">;
+  ownerLanSettings: Pick<OwnerLanSettings, "selection"> &
+    Partial<Pick<OwnerLanSettings, "nearbyInterfaces">>;
+  daemonConfigStore: Pick<
+    DaemonConfigStore,
+    "getPreviewLan" | "savePreviewLan" | "get" | "onChange"
+  >;
+  workspaceRegistry: Pick<
+    FileBackedWorkspaceRegistry,
+    "get" | "listActive" | "subscribeToMutations"
+  >;
+  projectRegistry: Pick<FileBackedProjectRegistry, "get" | "subscribeToMutations">;
+  workspaceGitService: Pick<WorkspaceGitServiceImpl, "getSnapshot">;
+  scriptRuntimeStore: WorkspaceScriptRuntimeStore;
+  serviceProxy: ServiceProxySubsystem;
+  terminalManager: TerminalManager;
+  scripts: Pick<WorkspaceScriptsService, "isConfiguredService" | "launch" | "list">;
+  /** Idle stop for shared workspace services; per-viewer instances follow the same settings. */
+  appIdle?: SharedAppIdle;
+  /** Relay and direct routes the next invitation may carry. */
+  offerRoute: () => {
+    direct?: Extract<PreviewOffer, { version: 2 }>["direct"];
+    relayAllowed: boolean;
+    relayControlReady: boolean;
+    relayEndpoint: string;
+    relayUseTls: boolean;
+    webAccessEnabled: boolean;
+  };
+  /** Configured stream sources an app-only share may point at. */
+  streamSources?: () => Promise<Array<{ id: string; displayLabel?: string }>>;
+  /** Called when paid access changes so gated providers and `server_info` refresh. */
+  onEntitlementChanged?: () => void;
+  /** Claims `lyre.stream.*` frames on the authenticated preview socket (remote desktop relay). */
+  admitExternal?: ConstructorParameters<typeof PrivatePreviewHost>[0]["admitExternal"];
+  /** Shared account time meter for relayed previews; see `features/remote-routes/remote-access-time`. */
+  remoteAccessTime?: ConstructorParameters<typeof PrivatePreviewHost>[0]["remoteAccessTime"];
+  /**
+   * COMPAT(previewOverlayDirect): the live owner-overlay direct preview endpoint. Present only
+   * while the overlay listener is up; offered only to clients that request `overlayDirect`.
+   */
+  overlayDirect?: () => Extract<PreviewOffer, { version: 2 }>["direct"] | undefined;
+  /** The live owner-LAN direct preview endpoint; the first candidate in the owner offer. */
+  lanDirect?: () => Extract<PreviewOffer, { version: 2 }>["direct"] | undefined;
+  /** True while the owner-LAN direct preview listener is live. */
+  lanAvailable?: () => boolean;
+}
+
+export interface NativeMediaAttachment {
+  rtc: ConstructorParameters<typeof NativeMediaSessions>[0]["rtc"];
+  relayAllowed?: () => boolean;
+  getTurnServers?: () => Promise<unknown>;
+  reserveRelayClient?: (principalId: string) => () => void;
+}
+
+export interface PreviewComposition {
+  privatePreview: PrivatePreviewHost;
+  nativePreviews: ReturnType<typeof createNativeWorkspaceHost>;
+  nativeDevelopment: ReturnType<typeof createNativeDevelopmentHost>;
+  connectedBuild: ReturnType<typeof createConnectedBuildService>;
+  ownerNativePreviews: ReturnType<typeof createOwnerNativePreviewAuthority>;
+  /** Native preview tools read build status through this port. */
+  nativeBuildStatus: {
+    read: ReturnType<typeof createNativeWorkspaceHost>["readBuildStatus"];
+  };
+  /** Binds native media once the browser RTC sessions exist. Media stays disabled. */
+  attachNativeMedia(attachment: NativeMediaAttachment): NativeMediaSessions;
+  /** Native targets Paired Devices can grant. */
+  /** Slot accounting for preview clients, keyed by proven installation identity. */
+  reserveClient(principalId: string): () => void;
+  /** The wire-level preview-access management (`preview.access.*`). */
+  accessManagement: ReturnType<typeof createPreviewAccessManagement>;
+  /** Owner routes for `/api/client-preview`. */
+  ownerRoutes: Router;
+  /** The app viewers see, for sessions (`preview.viewer-app.*`). */
+  viewerApps: ReturnType<typeof createViewerAppControl>;
+  /** Mounts the local-IPC native viewer on a server. Returns its disposer. */
+  mountLocalNativePreview(server: Server): () => void;
+  nativeTargets: () => Promise<ReturnType<ReturnType<typeof createNativeWorkspaceHost>["targets"]>>;
+  previewLanSettings: PreviewLanSettings;
+  /** COMPAT(previewOverlayDirect): true while an owner-overlay direct preview listener is live. */
+  previewOverlayAvailable(): boolean;
+  currentPreviewOffer(options?: { overlayDirect?: boolean }): PreviewOffer;
+  approvalPreviewOffer(): PreviewOffer;
+  listViewerAppTargets(
+    includeBuildVersions?: boolean,
+    selectedWorkspaceId?: string,
+  ): Promise<Array<{ workspaceId: string; scriptName: string; title: string }>>;
+  /** Revocation hooks for `RemoteOwnerAdmission`'s previewManagement argument. */
+  previewManagement: {
+    list: PrivatePreviewHost["access"]["list"];
+    revoke: PrivatePreviewHost["access"]["revoke"];
+    onRevocation: PrivatePreviewHost["access"]["onRevocation"];
+  };
+  dispose(): Promise<void>;
+}
+
+/** Resolves a workspace/script to a per-client instance target, or null when it shares a backend. */
+function createPerClientTargetResolver(
+  deps: Pick<
+    PreviewCompositionDeps,
+    "workspaceRegistry" | "projectRegistry" | "workspaceGitService" | "logger"
+  >,
+): (target: { workspaceId: string; scriptName: string }) => Promise<PreviewInstanceTarget | null> {
+  return async (target) => {
+    const workspace = await deps.workspaceRegistry.get(target.workspaceId);
+    if (!workspace || workspace.archivedAt) return null;
+    const projectConfig = await readPaseoConfigForProjection(workspace.cwd, deps.logger);
+    if (projectConfig?.preview?.backendMode !== "per-client") return null;
+    const project = await deps.projectRegistry.get(workspace.projectId);
+    const snapshot = await deps.workspaceGitService.getSnapshot(workspace.cwd).catch(() => null);
+    return {
+      workspaceId: target.workspaceId,
+      scriptName: target.scriptName,
+      repoRoot: workspace.cwd,
+      projectSlug: project ? deriveProjectServiceSlug(project) : deriveProjectSlug(workspace.cwd),
+      branchName: snapshot?.git.currentBranch ?? workspace.branch ?? null,
+    };
+  };
+}
+
+/** The one shared workspace service runtime, or null when it is not live. */
+function resolveSharedPreviewRuntime(
+  deps: Pick<PreviewCompositionDeps, "scriptRuntimeStore" | "serviceProxy" | "terminalManager">,
+  target: PreviewTarget,
+): PreviewRuntime | null {
+  const runtime = deps.scriptRuntimeStore.get(target);
+  if (
+    runtime?.type !== "service" ||
+    runtime.lifecycle !== "running" ||
+    !deps.terminalManager.getTerminal(runtime.terminalId)
+  ) {
+    return null;
+  }
+  const route = deps.serviceProxy
+    .getWorkspaceHealthTargets(target.workspaceId)
+    .find((entry) => entry.scriptName === target.scriptName);
+  return route ? { port: route.port, runtimeId: runtime.terminalId } : null;
+}
+
+export function createPreviewComposition(deps: PreviewCompositionDeps): PreviewComposition {
+  const previewInstances = new PreviewInstanceManager(
+    {
+      ...createPreviewInstanceAdapters({
+        terminalManager: deps.terminalManager,
+        logger: deps.logger,
+      }),
+      idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
+      inactivityRoute: (target, runtimeId) =>
+        privatePreviewRef?.inactivityRoute(target, runtimeId) ?? "unknown",
+    },
+    // The lease/identity capacity bounds the number of viewers; this bounds one viewer's apps.
+    { maxInstancesPerPrincipal: () => 5 },
+  );
+  const resolvePerClientTarget = createPerClientTargetResolver(deps);
+
+  // Native app previews. The owner/developer grant surface is read on every admission and frame.
+  const ownerNativePreviews = createOwnerNativePreviewAuthority(deps.pairings);
+  const nativeFiles = createFileObserver();
+  const nativeToolsHost = { platform: process.platform, architecture: process.arch };
+  const nativeRoot = path.join(deps.paseoHome, "native-preview");
+  const nativeAndroidSetup = androidCommandLineToolsManifest(nativeToolsHost)
+    ? createSystemAndroidManagedSetup({
+        managedRoot: path.join(nativeRoot, "android-v1", "tools-v1"),
+        host: nativeToolsHost,
+      })
+    : undefined;
+  const flutterStorageDirectory = path.join(nativeRoot, "flutter-builds-v1");
+  const flutterStorageEnvironment = createFlutterStorageEnvironment({
+    directory: flutterStorageDirectory,
+    environment: process.env,
+  });
+  const nativeDriver = createSystemNativePreviewDriver({
+    managedRoot: nativeRoot,
+    environment: process.env,
+    prepareFlutterBuildStorage: createFlutterBuildStorage({
+      directory: flutterStorageDirectory,
+      environment: process.env,
+    }),
+    inspectFlutterBuildStorage: (input) =>
+      flutterStorageEnvironment({
+        workspace: { root: input.root, revision: "native-preview-storage" },
+        signal: input.signal,
+        current: input.authorize,
+        authorize: async () => input.authorize(),
+      }),
+    commandLineToolsRoot: async () =>
+      nativeAndroidSetup && (await nativeAndroidSetup.inspect()).status === "installed"
+        ? nativeAndroidSetup.installationRoot()
+        : undefined,
+    managedAndroidSdkRoot: () =>
+      nativeAndroidSetup?.managedSdkRoot?.() ?? Promise.resolve(undefined),
+    managedJavaHome: () => nativeAndroidSetup?.managedJavaHome?.() ?? Promise.resolve(undefined),
+  });
+  let privatePreviewRef: PrivatePreviewHost | undefined;
+  const nativePreviews = createNativeWorkspaceHost({
+    logger: deps.logger,
+    idleSettings: () => deps.daemonConfigStore.get().previewIdle ?? DEFAULT_PREVIEW_IDLE_SETTINGS,
+    fileObserver: nativeFiles,
+    projects: deps.projectRegistry,
+    workspaces: deps.workspaceRegistry,
+    setup: nativeAndroidSetup,
+    driver: nativeDriver,
+    authorizeViewer: createNativeViewerAuthorization({
+      // Owners are admitted by their live pairing record; other host pairings need a grant (ADR-0038).
+      ownerNativeGrant: (id, scope) => ownerNativePreviews.allows(id, scope),
+      allowsNative: (...args) => privatePreviewRef?.access.allowsNative(...args) ?? false,
+    }),
+  });
+  const resolveNativeWorkspace = async (workspaceId: string) => {
+    const workspace = await deps.workspaceRegistry.get(workspaceId);
+    if (!workspace || workspace.archivedAt || workspace.untrustedSource) return null;
+    const project = await deps.projectRegistry.get(workspace.projectId);
+    if (!project || project.archivedAt) return null;
+    const revision = createHash("sha256")
+      .update(
+        JSON.stringify([
+          workspace.workspaceId,
+          workspace.projectId,
+          workspace.cwd,
+          workspace.createdAt,
+          project.rootPath,
+          project.createdAt,
+        ]),
+      )
+      .digest("hex");
+    return { workspaceId, projectId: workspace.projectId, root: workspace.cwd, revision };
+  };
+  const connectedBuild = createConnectedBuildService({
+    serverId: deps.serverId,
+    directory: path.join(deps.paseoHome, "connected-build-v1"),
+    fileObserver: nativeFiles,
+    subscribeScopeChanges: (listener) => {
+      const workspaces = deps.workspaceRegistry.subscribeToMutations?.(listener);
+      const projects = deps.projectRegistry.subscribeToMutations?.(listener);
+      return () => {
+        workspaces?.();
+        projects?.();
+      };
+    },
+    acquireMutation: (workspaceId, signal, options) =>
+      nativePreviews.acquireSourceMutation(workspaceId, signal, options),
+    resolveWorkspace: resolveNativeWorkspace,
+  });
+  const nativeDevelopment = createNativeDevelopmentHost({
+    serverId: deps.serverId,
+    directory: path.join(deps.paseoHome, "native-exports-v1"),
+    environment: process.env,
+    resolveWorkspace: resolveNativeWorkspace,
+    inspectTarget: (input) => nativePreviews.inspectBuildTarget(input),
+    inspectInventory: (input) => nativeDriver.inspect(input),
+    verifyReceipt: (input, authority) => connectedBuild.verifyTargetReceipt(input, authority),
+    acquireMutation: (workspaceId, signal) =>
+      nativePreviews.acquireSourceMutation(workspaceId, signal),
+    inspectFlutterEnvironment: flutterStorageEnvironment,
+  });
+  const unsubscribePreviewIdle = deps.daemonConfigStore.onChange(() => {
+    deps.appIdle?.registry.reconcileAll();
+    previewInstances.reconcileAll();
+    nativePreviews.reconcileIdle();
+  });
+  const nativeMediaEngine = new NativeMediaEngineBridge();
+  let nativeMediaSessions: NativeMediaSessions | null = null;
+
+  const privatePreview = new PrivatePreviewHost({
+    native: nativePreviews.channel,
+    nativeVideo: () => nativeMediaSessions,
+    home: deps.paseoHome,
+    pairings: deps.pairings,
+    serverId: deps.serverId,
+    onEntitlementChanged: deps.onEntitlementChanged,
+    admitExternal: deps.admitExternal,
+    ...(deps.remoteAccessTime ? { remoteAccessTime: deps.remoteAccessTime } : {}),
+    isConfiguredService: (target) => deps.scripts.isConfiguredService(target),
+    ...(deps.appIdle
+      ? createPreviewIdleCallbacks({
+          registry: deps.appIdle.registry,
+          runtimes: deps.scriptRuntimeStore,
+          instances: previewInstances,
+          isPerClient: async (target) => (await resolvePerClientTarget(target)) !== null,
+        })
+      : {}),
+    resolve: (principalId, target) =>
+      previewInstances.get(principalId, target) ?? resolveSharedPreviewRuntime(deps, target),
+    launch: async (principalId, target) => {
+      if (!(await deps.scripts.isConfiguredService(target)))
+        throw new Error("PREVIEW_ACCESS_DENIED");
+      const instanceTarget = await resolvePerClientTarget(target);
+      if (instanceTarget) {
+        await previewInstances.open({ principalId, target: instanceTarget });
+        return undefined;
+      }
+      return deps.scripts.launch({ ...target, requireService: true });
+    },
+    onLeaseRevoked: (principalId, target, remaining) => {
+      // Stop a per-client instance only when its last viewer has gone.
+      if (remaining !== 0) return;
+      void previewInstances
+        .close(principalId, target)
+        .catch(() =>
+          deps.logger.warn({ code: "PREVIEW_STOP_FAILED", target }, "Per-client app stop failed"),
+        );
+    },
+    remote: {
+      authenticate: async (credential, target) => {
+        const principal = deps.remoteOwner.access.authenticate(credential);
+        if (
+          !principal.permissions.includes("workspace.read") ||
+          !principal.permissions.includes("workspace.write")
+        )
+          throw new Error("PREVIEW_ACCESS_DENIED");
+        const workspace = await deps.workspaceRegistry.get(target.workspaceId);
+        if (!workspace || workspace.archivedAt) throw new Error("PREVIEW_ACCESS_DENIED");
+        deps.remoteOwner.access.requirePrincipal(principal.principalId);
+        return principal.principalId;
+      },
+      isActive: (principalId) => {
+        try {
+          const principal = deps.remoteOwner.access.requirePrincipal(principalId);
+          return (
+            principal.permissions.includes("workspace.read") &&
+            principal.permissions.includes("workspace.write")
+          );
+        } catch {
+          return false;
+        }
+      },
+    },
+  });
+
+  privatePreviewRef = privatePreview;
+  deps.appIdle?.useViewerRoute((target, runtimeId) =>
+    privatePreview.inactivityRoute(target, runtimeId),
+  );
+  // The capacity cap comes from the verified tier, so an absent lease resolves to Free.
+  const clientLimits = () => privatePreview.entitlement.limits() ?? TIER_LIMITS.free;
+  const clientAdmission = new ClientAdmission(
+    () => deps.pairings.read(),
+    () => clientLimits().activeClients,
+    () => clientLimitError(clientLimits().id, clientLimits().activeClients),
+  );
+  const reserveClient = (principalId: string) => {
+    const key = previewClientKey(principalId);
+    return clientAdmission.reserve(key.family, key.grantId);
+  };
+
+  const previewLanSettings = new PreviewLanSettings({
+    read: () => deps.daemonConfigStore.getPreviewLan(),
+    ownerLanSelection: () => deps.ownerLanSettings.selection(),
+    // Nearby app viewing also never uses an adapter the Owner named as their VPN (ADR-0323).
+    ...(deps.ownerLanSettings.nearbyInterfaces
+      ? { interfaces: () => deps.ownerLanSettings.nearbyInterfaces!() }
+      : {}),
+    save: (selection) => deps.daemonConfigStore.savePreviewLan(selection),
+    environment: process.env,
+    // The owner-LAN direct preview listener is composed at startup; its live state decides
+    // whether the configured LAN route is reachable.
+    available: () => deps.lanAvailable?.() === true,
+    withdraw: async () => {
+      privatePreview.revokeDirectSessions();
+    },
+  });
+
+  const offerInput = () => {
+    const route = deps.offerRoute();
+    return {
+      serverId: deps.serverId,
+      daemonPublicKeyB64: deps.daemonPublicKeyB64,
+      direct: route.direct,
+      relayAllowed: route.relayAllowed,
+      relayControlReady: route.relayControlReady,
+      relayEndpoint: route.relayEndpoint,
+      relayUseTls: route.relayUseTls,
+    };
+  };
+  // COMPAT(previewOverlayDirect): the owner offer carries LAN first, then the overlay candidate
+  // (only for a client that asks), then the relay. Older clients never request the overlay and
+  // keep the same LAN/relay candidates they already understand.
+  const currentPreviewOffer = (options?: { overlayDirect?: boolean }): PreviewOffer => {
+    const input = offerInput();
+    const direct = deps.lanDirect?.() ?? input.direct;
+    const overlay = options?.overlayDirect ? deps.overlayDirect?.() : undefined;
+    return buildCurrentPreviewOffer({
+      ...input,
+      ...(direct ? { direct } : {}),
+      ...(overlay ? { overlay } : {}),
+    });
+  };
+  const previewOverlayAvailable = () => deps.overlayDirect?.() !== undefined;
+
+  async function listViewerAppTargets(includeBuildVersions = false, selectedWorkspaceId?: string) {
+    const targets = [];
+    for (const workspace of await deps.workspaceRegistry.listActive()) {
+      if (selectedWorkspaceId && workspace.workspaceId !== selectedWorkspaceId) continue;
+      const project = await deps.projectRegistry.get(workspace.projectId);
+      targets.push({
+        projectId: workspace.projectId,
+        workspaceId: workspace.workspaceId,
+        kind: workspace.kind,
+        title:
+          project?.customName ?? project?.displayName ?? workspace.title ?? workspace.displayName,
+        scripts: await deps.scripts.list(workspace.workspaceId),
+      });
+    }
+    const choices = viewerScriptChoices(targets);
+    if (includeBuildVersions) return choices;
+    const result = selectViewerApps(targets, []);
+    // Keep invitation resolution exact, including an explicitly selected service.
+    for (const selected of privatePreview.viewerApps.list()) {
+      const target = choices.find(
+        (choice) =>
+          choice.workspaceId === selected.workspaceId && choice.scriptName === selected.scriptName,
+      );
+      if (
+        target &&
+        !result.some(
+          (choice) =>
+            choice.workspaceId === target.workspaceId && choice.scriptName === target.scriptName,
+        )
+      )
+        result.push({
+          workspaceId: target.workspaceId,
+          scriptName: target.scriptName,
+          title: target.title,
+        });
+    }
+    return result;
+  }
+
+  const viewerAppAvailable = (target: { workspaceId: string; scriptName: string }) =>
+    deps.scripts.isConfiguredService(target);
+  const viewerApps = createViewerAppControl({
+    host: privatePreview,
+    targets: listViewerAppTargets,
+    available: viewerAppAvailable,
+    prepare: async () => {},
+  });
+  const streamSources = deps.streamSources ?? (async () => []);
+  const nativeTargets = async () => nativePreviews.targets();
+  const accessManagement = createPreviewAccessManagement({
+    host: privatePreview,
+    targets: listViewerAppTargets,
+    available: viewerAppAvailable,
+    nativeTargets,
+    streamSources,
+    offer: () =>
+      buildApprovalPreviewOffer({
+        ...offerInput(),
+        webAccessEnabled: deps.offerRoute().webAccessEnabled,
+      }),
+  });
+  const ownerRoutes = createPreviewOwnerRoutes({
+    host: privatePreview,
+    nativeTargets,
+    lan: previewLanSettings,
+    targets: listViewerAppTargets,
+    viewerApps,
+    available: viewerAppAvailable,
+    streamSources,
+    // The same live authority the viewer path consults, so a grant set here is enforced next frame.
+    ownerNativeGrants: {
+      assign: (id, scopes) => ownerNativePreviews.assign(id, scopes),
+      revoke: (id) => ownerNativePreviews.revoke(id),
+      list: (id) => ownerNativePreviews.list(id),
+    },
+    offer: () => buildCurrentPreviewOffer(offerInput()),
+    approvalOffer: () =>
+      buildApprovalPreviewOffer({
+        ...offerInput(),
+        webAccessEnabled: deps.offerRoute().webAccessEnabled,
+      }),
+  });
+
+  return {
+    privatePreview,
+    reserveClient,
+    accessManagement,
+    ownerRoutes,
+    viewerApps,
+    mountLocalNativePreview: (server) =>
+      mountLocalNativePreview(server, nativePreviews.localOwnerChannel, {
+        serverId: deps.serverId,
+        daemonPublicKeyB64: deps.daemonPublicKeyB64,
+      }),
+    nativePreviews,
+    nativeDevelopment,
+    connectedBuild,
+    ownerNativePreviews,
+    nativeBuildStatus: { read: (input) => nativePreviews.readBuildStatus(input) },
+    attachNativeMedia: (attachment) => {
+      nativeMediaSessions = new NativeMediaSessions({
+        adapter: nativePreviews.channel,
+        rtc: attachment.rtc,
+        engine: nativeMediaEngine,
+        // Enable only after installed browser media/input and revocation acceptance.
+        enabled: () => false,
+        relayAllowed: attachment.relayAllowed,
+        getTurnServers: attachment.getTurnServers,
+        reserveRelayClient: attachment.reserveRelayClient ?? reserveClient,
+      });
+      return nativeMediaSessions;
+    },
+    nativeTargets,
+    previewLanSettings,
+    previewOverlayAvailable,
+    currentPreviewOffer,
+    approvalPreviewOffer: () =>
+      buildApprovalPreviewOffer({
+        ...offerInput(),
+        webAccessEnabled: deps.offerRoute().webAccessEnabled,
+      }),
+    listViewerAppTargets,
+    previewManagement: {
+      list: (...args) => privatePreview.access.list(...args),
+      revoke: (...args) => privatePreview.access.revoke(...args),
+      onRevocation: (...args) => privatePreview.access.onRevocation(...args),
+    },
+    dispose: async () => {
+      unsubscribePreviewIdle();
+      await nativeMediaSessions?.closeAll();
+      await connectedBuild.close();
+      await nativePreviews.dispose();
+      await privatePreview.stopActiveSessions();
+    },
+  };
+}

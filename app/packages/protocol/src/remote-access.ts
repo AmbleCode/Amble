@@ -1,0 +1,203 @@
+import { z } from "zod";
+import { OWNER_V1_KINDS } from "./lyre-wire-names.js";
+import { DAEMON_PERMISSIONS } from "./daemon-permissions.js";
+import { IdentityProofSchema } from "./client-identity.js";
+import { OwnerOverlayOfferSchema } from "./owner-overlay-offer.js";
+export {
+  isSharedRangeOverlayAddress,
+  OwnerOverlayOfferSchema,
+  type OwnerOverlayOffer,
+} from "./owner-overlay-offer.js";
+export {
+  AuthenticatedOwnerLanOfferSchema,
+  type AuthenticatedOwnerLanOffer,
+} from "./owner-route.js";
+
+export const RemoteOfferSchema = z
+  .object({
+    serverId: z.string().min(1).max(200),
+    daemonPublicKeyB64: z.string().min(1).max(200),
+    relayEndpoint: z
+      .string()
+      .min(1)
+      .max(300)
+      .regex(/^[A-Za-z0-9.[\]:-]+$/),
+    relayUseTls: z.boolean(),
+  })
+  .strict();
+export const RemotePermissionsSchema = z.array(z.enum(DAEMON_PERMISSIONS)).min(1).max(32);
+export const OwnerApprovalSchema = z
+  .object({
+    label: z.string().trim().min(1).max(80).optional(),
+    permissions: RemotePermissionsSchema,
+  })
+  .strict();
+export const OwnerInvitationSchema = z
+  .object({
+    kind: z.enum(OWNER_V1_KINDS),
+    code: z.preprocess(
+      (value) => (typeof value === "number" && Number.isInteger(value) ? String(value) : value),
+      z.string().min(1).max(128),
+    ),
+    offer: RemoteOfferSchema,
+    permissions: RemotePermissionsSchema,
+  })
+  .strict();
+export type RemoteOffer = z.infer<typeof RemoteOfferSchema>;
+export type OwnerInvitation = z.infer<typeof OwnerInvitationSchema>;
+
+/**
+ * Owner management requires a saved Full Access owner credential. The account token is
+ * optional: an account is never required. Hosts released before ADR-0121 still demand it,
+ * so a signed-in client keeps sending it. COMPAT(ownerManageToken): added in v0.2.0,
+ * stop sending it after 2027-06-30 once the host floor no longer requires it.
+ */
+const OwnerManagementAccessTokenSchema = z
+  .string()
+  .min(20)
+  .max(8192)
+  .regex(/^[A-Za-z0-9._-]+$/);
+export const OwnerManagementRequestSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("list"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      // Opt-in so an older client parsing a strict list item schema still
+      // receives only the fields it knows. See ADR-0034.
+      includePairingFacts: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("approve"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      label: z.string().trim().min(1).max(80),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("revoke"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      principalId: z.string().min(1).max(128),
+      kind: z.enum(["owner", "user"]),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.manage"),
+      action: z.literal("desktop-access"),
+      credential: z.string().min(1).max(128),
+      accessToken: OwnerManagementAccessTokenSchema.optional(),
+      principalId: z.string().min(1).max(128),
+      enabled: z.boolean(),
+    })
+    .strict(),
+]);
+export const OwnerManagementResponseSchema = z.discriminatedUnion("action", [
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("list"),
+      serverId: z.string(),
+      principals: z
+        .array(
+          z
+            .object({
+              id: z.string(),
+              label: z.string(),
+              projectIds: z.array(z.string()).optional(),
+              self: z.boolean().optional(),
+              pairedBy: z.string().max(80).optional(),
+              pairedAt: z.number().int().nonnegative().optional(),
+              lastSeenAt: z.number().int().nonnegative().optional(),
+            })
+            .strict(),
+        )
+        .max(256),
+      users: z
+        .array(
+          z
+            .object({
+              id: z.string(),
+              label: z.string(),
+              workspaceId: z.string(),
+              scriptName: z.string(),
+              desktopAccess: z.boolean().optional(),
+              pairedBy: z.string().max(80).optional(),
+              pairedAt: z.number().int().nonnegative().optional(),
+              lastSeenAt: z.number().int().nonnegative().optional(),
+            })
+            .strict(),
+        )
+        .max(256),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("approve"),
+      invitation: OwnerInvitationSchema,
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("revoke"),
+      ok: z.literal(true),
+    })
+    .strict(),
+  z
+    .object({
+      type: z.literal("lyre.owner.managed"),
+      action: z.literal("desktop-access"),
+      ok: z.literal(true),
+    })
+    .strict(),
+]);
+export type OwnerManagementResponse = z.infer<typeof OwnerManagementResponseSchema>;
+
+/** Authenticated owner routing metadata; null withdraws a previously saved route. */
+export const OwnerReadySchema = z
+  .object({
+    type: z.literal("lyre.owner.ready"),
+    relayOffer: RemoteOfferSchema.nullable().optional(),
+    overlayOffer: OwnerOverlayOfferSchema.nullable().optional(),
+  })
+  .strict();
+
+/**
+ * Account-authorized owner enrollment. The client proves possession of its device
+ * key with an `owner.account` identity challenge and presents a live account
+ * session for the host's bound owner account. The host verifies the session and
+ * returns an owner credential plus its current relay route. This is not an
+ * invitation: a session for any other account is denied.
+ */
+export const OwnerAccountEnrollRequestSchema = z
+  .object({
+    type: z.literal("lyre.owner.account"),
+    accessToken: z
+      .string()
+      .min(20)
+      .max(8192)
+      .regex(/^[A-Za-z0-9._-]+$/),
+    identity: IdentityProofSchema,
+    deviceModel: z.string().trim().min(1).max(80).optional(),
+  })
+  .strict();
+export const OwnerAccountEnrollmentSchema = z
+  .object({
+    principalId: z.string().min(1).max(200),
+    label: z.string().max(80),
+    credential: z.string().min(1).max(128),
+    permissions: RemotePermissionsSchema,
+    relayOffer: RemoteOfferSchema.nullable().optional(),
+  })
+  .strict();
+export type OwnerAccountEnrollRequest = z.infer<typeof OwnerAccountEnrollRequestSchema>;
+export type OwnerAccountEnrollment = z.infer<typeof OwnerAccountEnrollmentSchema>;

@@ -1,0 +1,35 @@
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
+import { generateMessageId } from "@/types/stream";
+import { isArtifactsClient, type ArtifactsPorts } from "./client";
+
+/**
+ * Reads the live host each call, so a reconnect, a revoke or an older host simply
+ * stops further requests. The client method refuses unadvertised hosts.
+ */
+export function createArtifactsPorts(serverId: string): ArtifactsPorts {
+  const read = () => {
+    const runtime = getHostRuntimeStore().getSnapshot(serverId);
+    const sessions =
+      (useSessionStore.getState as (() => { sessions?: Record<string, unknown> }) | undefined)?.()
+        ?.sessions ?? {};
+    const info = (sessions[serverId] as { serverInfo?: { features?: unknown } } | undefined)
+      ?.serverInfo;
+    return {
+      client: runtime?.connectionStatus === "online" ? runtime.client : null,
+      supported: (info?.features as { artifacts?: boolean } | undefined)?.artifacts === true,
+    };
+  };
+  return {
+    supports: () => {
+      const host = read();
+      return host.supported && isArtifactsClient(host.client);
+    },
+    async request(request) {
+      const { client } = read();
+      if (!isArtifactsClient(client)) throw new Error("ARTIFACTS_UNAVAILABLE");
+      return client.artifacts(request);
+    },
+    newRequestId: () => `artifacts_${generateMessageId()}`,
+  };
+}

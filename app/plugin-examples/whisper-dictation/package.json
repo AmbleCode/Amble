@@ -1,0 +1,36 @@
+{
+  "name": "@lyrestudio/whisper-dictation",
+  "version": "0.1.2",
+  "private": true,
+  "description": "Optional offline multilingual dictation extension for Amble",
+  "license": "Apache-2.0",
+  "files": [
+    "amble-plugin.json",
+    "tsconfig.json",
+    "OVERVIEW.md",
+    "README.md",
+    "LICENSE",
+    "NOTICES.md",
+    "index.client.tsx",
+    "index.server.ts",
+    "client/",
+    "server/",
+    "shared/",
+    "!**/*.test.*",
+    "licenses/",
+    "assets"
+  ],
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@amble/plugin": "0.11.2",
+    "@types/node": "^20.9.0",
+    "@types/react": "~19.2.0",
+    "react": "19.1.0",
+    "react-native": "0.81.5",
+    "typescript": "^5.9.3",
+    "zod": "^4.4.3"
+  }
+}

@@ -1,0 +1,66 @@
+name: Bug report
+description: Something behaves incorrectly
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: >-
+        Security problems must not be reported here. See the security policy of this repository.
+        Remove credentials, pairing links and private content before you submit.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      multiple: true
+      options:
+        - Desktop app
+        - iOS app
+        - Android app
+        - Web client
+        - Host daemon
+        - Command-line client
+        - Extension or plugin
+        - Build from source
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
+      description: Give the client and the daemon versions if they differ.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and device
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Diagnostic code
+      description: From the error screen or the logs. Write "none shown" if there was none.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs, screenshots or a recording
+  - type: checkboxes
+    id: misled
+    attributes:
+      label: Did the product mislead you?
+      options:
+        - label: Something was shown as ready and then did not run
+        - label: A stated permission or security behaviour did not hold (report privately instead)

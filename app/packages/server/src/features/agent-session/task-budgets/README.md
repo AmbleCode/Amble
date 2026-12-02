@@ -1,0 +1,11 @@
+# Task budgets
+
+Public entry: `index.ts`. `TaskBudgetController` owns one bounded timer for each active manager run and the most recent partial task report. It receives injected current-run and cancellation ports. AgentManager retains admission, lifecycle queues, durable agent labels, provider callbacks and actual cancellation. Shutdown/agent close dispose owned timers. Timer dispatch and cancellation inside the foreground lane both verify the manager run token.
+
+Configuration is off by default. The authenticated optional get/set RPCs use `workspace.write`; Developer policy retains project and private remote-agent isolation and correlated outgoing checks. Session revalidates current principal/project authority before and after asynchronous persistence and before delivery. A staged snapshot enables limits only after persistence succeeds. Revoked persistence restores the prior record. No source grant, new credential or orchestration owner exists.
+
+Running seconds cover an observed active turn, including permission waits, rather than pre-turn admission. Native accounting is opaque at task scope and cannot enable cost stops. Only `amble-ai` completed request deltas qualify for an additive lower bound and reported-cost cancellation. The internal `task_usage_delta` is consumed by the manager and suppressed from timeline/stream transport. Helpers, unknown fields and in-flight requests stay outside the subtotal, with missing coverage always explicit. The existing managed account budget retains reservation/reconciliation authority; a task stop is not a billing hard cap.
+
+The last task report is host-memory state; a new turn resets its period and daemon restart makes it unknown. Limits persist with the retained agent record. Reading a cold unloaded agent does not start a provider; unavailable is reported. Status separates off, armed, requested, execution_stopped and refused. Execution_stopped means settlement through the retained owning-turn cancellation path, not proof of a provider billing or external-process guarantee.
+
+See `docs/implementation/research12-budgets-20261008.md` and `docs/validation/research-12-20261008/06-manual.md` for qualification and human acceptance.

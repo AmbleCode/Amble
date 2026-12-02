@@ -1,0 +1,71 @@
+{
+  "name": "@getpaseo/desktop",
+  "version": "0.2.3",
+  "private": true,
+  "description": "Amble desktop app",
+  "homepage": "https://www.amblecode.com",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "The Amble Authors",
+    "email": "support@lyrestudio.net"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmbleCode/Amble.git",
+    "directory": "app/packages/desktop"
+  },
+  "main": "dist/main.js",
+  "scripts": {
+    "build:mac:store:dev": "node ../../../scripts/mas/build.cjs mas-dev",
+    "build:mac:store": "node ../../../scripts/mas/build.cjs mas",
+    "build:mas:bookmarks": "node scripts/build-mas-bookmarks.mjs",
+    "build": "npm --prefix ../.. run build:server:clean && npm run build:main && node scripts/run-electron-builder.cjs --config electron-builder.yml --publish never",
+    "build:mac:updates": "npm --prefix ../.. run build:server:clean && npm run build:main && electron-builder --config electron-builder.updates.cjs --publish never",
+    "build:win:updates": "npm --prefix ../.. run build:server:clean && npm run build:main && electron-builder --config electron-builder.updates.cjs --publish never",
+    "build:linux:updates": "npm --prefix ../.. run build:server:clean && npm run build:main && electron-builder --config electron-builder.updates.cjs --publish never",
+    "build:main": "tsc -p tsconfig.json && node scripts/copy-build-assets.cjs && node scripts/build-account-public-config.cjs --from-root-env",
+    "vendor:fastlane": "node scripts/vendor-fastlane.mjs",
+    "stage:computer-use": "node scripts/stage-computer-use-local.cjs",
+    "test:computer-use-payload": "node --test scripts/stage-computer-use.node-test.cjs",
+    "capture-harness": "npm run build:main && ./capture-harness/run.sh",
+    "dev": "./scripts/dev.sh",
+    "dev:win": "powershell ./scripts/dev.ps1",
+    "test:e2e:renderer": "cross-env E2E_DESKTOP_RUNTIME=1 playwright test --config=playwright.config.ts --project=desktop",
+    "test:e2e:browser-tabs": "npm run build:main && node ./e2e/browser-tabs.e2e.mjs",
+    "verify:electron-cdp": "node ./scripts/verify-electron-cdp.mjs",
+    "test": "install-electron && vitest run src --exclude \"e2e/**\"",
+    "typecheck": "tsgo --noEmit -p tsconfig.json",
+    "test:e2e:lifecycle": "npm run build:main && node ./e2e/daemon-lifecycle.e2e.mjs",
+    "test:e2e:window-startup": "npm run build:main && node ./e2e/window-startup.e2e.mjs"
+  },
+  "dependencies": {
+    "@electron/fuses": "1.8.0",
+    "@getpaseo/cli": "*",
+    "@getpaseo/relay": "*",
+    "@getpaseo/server": "*",
+    "electron-log": "^5.4.3",
+    "electron-updater": "^6.6.2",
+    "tar": "^7.5.22",
+    "ws": "^8.14.2",
+    "yauzl": "^3.4.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@electron/asar": "3.4.1",
+    "@types/node": "24.6.0",
+    "@types/ws": "^8.5.14",
+    "@types/yauzl": "^3.4.0",
+    "electron": "44.11.6",
+    "electron-builder": "26.18.0",
+    "esbuild": "0.27.3",
+    "javascript-obfuscator": "5.9.0",
+    "typescript": "5.9.3",
+    "unzip-crx-3": "^0.2.0",
+    "vitest": "^4.1.6",
+    "wait-on": "8.0.5"
+  },
+  "desktopName": "Lyre Foundation.desktop",
+  "optionalDependencies": {
+    "dmg-license": "1.0.11"
+  }
+}

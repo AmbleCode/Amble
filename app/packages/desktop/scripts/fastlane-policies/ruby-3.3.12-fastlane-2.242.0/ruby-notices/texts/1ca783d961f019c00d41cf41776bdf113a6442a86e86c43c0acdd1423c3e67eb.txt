@@ -1,0 +1,7 @@
+Upstream gem attribution for digest-3.1.1
+Authors: Akinori MUSHA
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/digest-3.1.1.gem
+Archive SHA256: 81a6fd1da320e03d60f730df90b0b002eaf4b29c023aede3b87120dce7ba1307
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

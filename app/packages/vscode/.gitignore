@@ -1,0 +1,8 @@
+node_modules/
+dist/
+artifacts/
+.vscode-test/
+THIRD-PARTY-NOTICES.txt
+EULA.txt
+!.vscode/
+!.vscode/launch.json

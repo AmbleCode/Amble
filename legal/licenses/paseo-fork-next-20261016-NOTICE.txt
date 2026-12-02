@@ -1,0 +1,65 @@
+ADDITIONAL PASEO FORK CONTRIBUTIONS - isolated Lyre experiment, 2026-10-16
+
+The following selected contribution deltas retain Apache-2.0 licensing and
+their original attribution. Lyre changes their composition, bounds, validation,
+compatibility and authorization through its existing feature owners.
+
+SilentHacks/paseo-plus - saved-snapshot search and explicit terminal appearance:
+07ec324dec6a1f09dff4877eac1e8667cd0bde55
+1930ce35ca920f8e079cf080ee99880e29c6222c
+41e44f11cdb60b47efb08ef2fab7e2c80a6beb61
+0684defa233d26545150c96044e3552d22633863
+fa27c2d53e13bd599730e398f94697095f4983ef
+82f01f9d7b1963b2a0f682a041a52dae5f8ff557
+
+derrickzhde/paseo - autonomous turn steering:
+284f8872e34f6b5d95662cf5f1c6e2b872f44e0c
+
+n24q02m/paseo - identified turn settlement and paged OMP history:
+d94abe04f6450ad4ecf4272d2e5af36d3ea5f1ec
+77cff74cc5bff505d7ad67b215ce6924de4c5612
+
+walter-erquinigo/paseito - newly added structured suggestions/review progress:
+7ae97fcc407082043521243805a42f2a45e2207c
+018d9cde03915abb96b39d068f375a125b1e870a
+The exact Paseito notice follows below. This selection does not import or clear
+the historical AGPL baseline described in that notice.
+
+MrMohebi/paseo - explicit recipient-scoped ntfy delivery:
+cffea3989d13ba8a7e931851293966a82c606111
+
+keefeere/paseo-app - Ukrainian translation resource:
+abbcbc5b81365e77918e4b7278027e6351fca10b
+Additional current Lyre translations are original adaptations.
+
+Contribution and immediate-parent licenses were checked at these exact refs;
+the retained Paseo Apache license/copyright applies. No additional dependency
+is introduced by these six slices. Automatic home reads, provider-home transcript
+readers, persisted notification content queues, proxy/dependency deltas, historical
+AGPL tablet source and voice/model contributions are excluded.
+
+Source maps and evidence: docs/implementation/paseo-fork-next-20261016.md.
+This notice identifies source provenance, not release or physical-device acceptance.
+
+--- Exact NOTICE-PASEITO.md at 7ae97fcc407082043521243805a42f2a45e2207c ---
+
+# Paseito modification notice
+
+Paseito is an independent fork of [Paseo](https://github.com/getpaseo/paseo), maintained by
+Walter Erquinigo at <https://github.com/walter-erquinigo/paseito>.
+
+Fork baseline: Paseo `v0.2.5`, peeled commit `6fc491e6220fba6543bbbe4bf1b1f58cfe59228b`.
+
+Modifications begun 2026-08-04:
+
+- a separate macOS product identity, application data directory, daemon home, port, URL scheme,
+  CLI name, update source, and original icon;
+- a read-only Changes base selector with per-repository and per-branch persistence;
+- fail-closed upstream rebase, verification, release, installation, migration, and reporting
+  automation for Apple Silicon macOS.
+
+Paseito retains Paseo's upstream copyrights. The fork began from Paseo `v0.2.5` while upstream was
+distributed under the GNU Affero General Public License, version 3 or later. Paseo `v0.7.2` and
+this Paseito release use upstream's Apache License 2.0. See [LICENSE](LICENSE). Internal
+`@getpaseo/*` package and type names are intentionally retained where renaming would add rebase
+risk without changing Paseito's technical identity.

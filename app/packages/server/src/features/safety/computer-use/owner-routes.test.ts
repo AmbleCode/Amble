@@ -1,0 +1,183 @@
+import http from "node:http";
+import os from "node:os";
+import path from "node:path";
+import { randomUUID } from "node:crypto";
+import express from "express";
+import pino from "pino";
+import { expect, test, vi } from "vitest";
+import { requirePreviewLocalOwner } from "../../mobile-viewer/client-preview/index.js";
+import { createComputerUseRoutes } from "./owner-routes.js";
+import { createBotComputerAccess } from "./bot-access.js";
+import { ComputerUseService } from "./service.js";
+import type { ComputerUseSettings } from "./settings.js";
+
+const logger = pino({ level: "silent" });
+
+interface Harness {
+  request: (
+    body: unknown,
+    target?: { method: "GET" | "POST"; path: string },
+  ) => Promise<{ status: number; body: string }>;
+  close: () => Promise<void>;
+  parsed: { count: number };
+  saveSettings: ReturnType<typeof vi.fn>;
+}
+
+async function startHarness(tcp: boolean): Promise<Harness> {
+  let settings: ComputerUseSettings = { enabled: false, appAllowlist: [] };
+  const saveSettings = vi.fn((next: ComputerUseSettings) => {
+    settings = next;
+  });
+  const service = new ComputerUseService({
+    readSettings: () => settings,
+    logger,
+    resolveLaunch: () => null,
+  });
+  const parsed = { count: 0 };
+  const app = express();
+  app.use("/api/computer-use", requirePreviewLocalOwner);
+  app.use(
+    express.json({
+      verify: () => {
+        parsed.count++;
+      },
+    }),
+  );
+  app.use(
+    "/api/computer-use",
+    createComputerUseRoutes({
+      service,
+      saveSettings,
+      bots: createBotComputerAccess("unused.json", "linux"),
+      listBotChoices: async () => [],
+      listInstalledApps: async () => ["Finder", "TextEdit"],
+    }),
+  );
+  const server = http.createServer(app);
+  const socketPath =
+    process.platform === "win32"
+      ? `\\\\.\\pipe\\amble-cu-${randomUUID()}`
+      : path.join(os.tmpdir(), `amble-cu-${randomUUID()}.sock`);
+  await new Promise<void>((resolve) =>
+    tcp ? server.listen(0, "127.0.0.1", resolve) : server.listen(socketPath, resolve),
+  );
+  const connection = tcp
+    ? { host: "127.0.0.1", port: (server.address() as import("node:net").AddressInfo).port }
+    : { socketPath };
+  return {
+    parsed,
+    saveSettings,
+    request: (body, target = { method: "POST", path: "" }) =>
+      new Promise((resolve, reject) => {
+        const request = http.request(
+          {
+            ...connection,
+            path: `/api/computer-use${target.path}`,
+            method: target.method,
+            agent: false,
+            headers: { "content-type": "application/json" },
+          },
+          (response) => {
+            let data = "";
+            response.on("data", (chunk) => {
+              data += chunk;
+            });
+            response.on("end", () => resolve({ status: response.statusCode!, body: data }));
+          },
+        );
+        request.on("error", reject);
+        request.end(JSON.stringify(body));
+      }),
+    close: () => new Promise<void>((resolve) => server.close(() => resolve())),
+  };
+}
+
+test("computer-use settings are host-local only and parsed only on local IPC", async () => {
+  for (const tcp of [false, true]) {
+    const harness = await startHarness(tcp);
+    try {
+      const response = await harness.request({
+        enabled: true,
+        appAllowlist: ["TextEdit"],
+      });
+      if (tcp) {
+        expect(response.status).toBe(403);
+        expect(JSON.parse(response.body)).toEqual({ code: "PREVIEW_LOCAL_OWNER_REQUIRED" });
+        expect(harness.parsed.count).toBe(0);
+        expect(harness.saveSettings).not.toHaveBeenCalled();
+      } else {
+        expect(response.status).toBe(200);
+        expect(JSON.parse(response.body)).toEqual({
+          enabled: true,
+          appAllowlist: ["TextEdit"],
+          helperInstalled: false,
+          supported: true,
+        });
+        expect(harness.parsed.count).toBe(1);
+        expect(harness.saveSettings).toHaveBeenCalledWith({
+          enabled: true,
+          appAllowlist: ["TextEdit"],
+        });
+      }
+    } finally {
+      await harness.close();
+    }
+  }
+});
+
+test("installed app list is host-local only", async () => {
+  for (const tcp of [false, true]) {
+    const harness = await startHarness(tcp);
+    try {
+      const response = await harness.request(undefined, { method: "GET", path: "/apps" });
+      if (tcp) {
+        expect(response.status).toBe(403);
+      } else {
+        expect(response.status).toBe(200);
+        expect(JSON.parse(response.body)).toEqual({ apps: ["Finder", "TextEdit"] });
+      }
+    } finally {
+      await harness.close();
+    }
+  }
+});
+
+test("computer-use setter normalizes duplicates and bounds before persisting", async () => {
+  const harness = await startHarness(false);
+  try {
+    const response = await harness.request({
+      enabled: true,
+      appAllowlist: ["TextEdit", " textedit ", "Google Chrome"],
+    });
+    expect(response.status).toBe(200);
+    expect(harness.saveSettings).toHaveBeenCalledWith({
+      enabled: true,
+      appAllowlist: ["TextEdit", "Google Chrome"],
+    });
+  } finally {
+    await harness.close();
+  }
+});
+
+test("computer-use setter rejects an unknown field instead of ignoring it", async () => {
+  const harness = await startHarness(false);
+  try {
+    const response = await harness.request({ enabled: true, allowAll: true });
+    expect(response.status).toBe(400);
+    expect(JSON.parse(response.body)).toEqual({ code: "COMPUTER_USE_REQUEST_INVALID" });
+    expect(harness.saveSettings).not.toHaveBeenCalled();
+  } finally {
+    await harness.close();
+  }
+});
+
+test("computer-use setter rejects a non-boolean enable", async () => {
+  const harness = await startHarness(false);
+  try {
+    const response = await harness.request({ enabled: "yes" });
+    expect(response.status).toBe(400);
+    expect(harness.saveSettings).not.toHaveBeenCalled();
+  } finally {
+    await harness.close();
+  }
+});

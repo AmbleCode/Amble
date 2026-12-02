@@ -1,0 +1,112 @@
+import { StyleSheet } from "react-native-unistyles";
+import { CONTROL_HEIGHTS } from "@/components/ui/control-geometry";
+
+export const nativeStyles = StyleSheet.create((theme) => ({
+  root: { flex: 1, backgroundColor: theme.colors.surface0 },
+  hidden: { display: "none" },
+  header: {
+    gap: theme.spacing[1],
+    paddingHorizontal: theme.spacing[2],
+  },
+  headerRow: {
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[1],
+  },
+  headerIdentity: {
+    flex: 1,
+    minWidth: 0,
+  },
+  headerActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[1],
+  },
+  headerTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.base,
+    fontWeight: theme.fontWeight.semibold,
+  },
+  headerSubtitle: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+  },
+  viewingControls: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: theme.spacing[1],
+  },
+  zoomControls: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  optionsTrigger: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.borderRadius.md,
+  },
+  actions: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+  },
+  stage: {
+    flex: 1,
+    minHeight: 180,
+    backgroundColor: "#000",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  errorStage: {
+    flex: 1,
+    minHeight: 180,
+    backgroundColor: theme.colors.surface0,
+    alignItems: "center",
+    justifyContent: "center",
+    padding: theme.spacing[4],
+  },
+  media: { backgroundColor: "#000" },
+  notice: {
+    flex: 1,
+    justifyContent: "center",
+    padding: theme.spacing[4],
+    gap: theme.spacing[3],
+    alignItems: "center",
+  },
+  text: { color: theme.colors.foreground, fontSize: theme.fontSize.sm },
+  zoomReadout: {
+    minWidth: 52,
+    minHeight: CONTROL_HEIGHTS.md,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  zoomReadoutText: {
+    color: theme.colors.foregroundMuted,
+    fontSize: theme.fontSize.sm,
+    fontVariant: ["tabular-nums"],
+  },
+  muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  performanceOverlay: {
+    position: "absolute",
+    top: theme.spacing[3],
+    left: theme.spacing[3],
+    right: theme.spacing[3],
+    padding: theme.spacing[2],
+    borderRadius: theme.borderRadius.md,
+    backgroundColor: theme.colors.surface0,
+  },
+  input: {
+    flex: 1,
+    minWidth: 140,
+    color: theme.colors.foreground,
+    borderColor: theme.colors.border,
+    borderWidth: 1,
+    borderRadius: theme.borderRadius.md,
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+  },
+}));

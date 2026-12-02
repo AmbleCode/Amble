@@ -1,0 +1,518 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { useCallback, useMemo, useRef, useState, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
+import { Keyboard, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import type { AgentProvider } from "@getpaseo/protocol/agent-types";
+import type { AgentProfile, AgentProfilePicker, AgentProfileSeed } from "@/agent-profiles";
+import {
+  AdaptiveModalSheet,
+  type SheetHeader,
+  type SheetKeyboard,
+} from "@/components/adaptive-modal-sheet";
+import { ModelProviderGlyph } from "@/components/model-browser";
+import type { ModelPickerActions } from "@/components/model-browser-panes";
+import {
+  CollapsibleProfilesCard,
+  getSheetSearchFooterStyle,
+  MobileModelPageView,
+  SheetSearchDock,
+  useMobileModelPage,
+} from "@/components/mobile-model-page";
+import { SettingsCard, SettingsDetailRow } from "@/components/settings";
+import { MODEL_BROWSER_KEYBOARD_KEYS } from "@/components/model-browser-view";
+import {
+  useCompactPickerPage,
+  useFirstConnection,
+  useModelPickerPages,
+  type ModelPickerSource,
+} from "@/features/models/model-picker";
+import type { ContextBridge } from "@/components/ui/isolated-bottom-sheet-modal";
+import type { KeyboardInputEvent } from "@/keyboard";
+import { ICON_SIZE } from "@/styles/theme";
+import { AGENT_SHEET_HOME, resolveAgentSheetEscape, type AgentSheetPage } from "./model-sheet-flow";
+import {
+  AgentSheetHome,
+  AgentSheetSelectPage,
+  selectPageIsSearchable,
+  selectPageTitle,
+  type AgentSheetControls,
+} from "./sheet-home";
+
+const SNAP_POINTS = ["80%", "90%"];
+const ESCAPE_KEYS = ["Escape"] as const;
+const PAGE_KEYS = ["Escape", ...MODEL_BROWSER_KEYBOARD_KEYS] as const;
+
+export interface AgentSettingsDrawerProps {
+  visible: boolean;
+  onClose: () => void;
+  contextBridge: ContextBridge | null;
+  /** The browser behind the Model page, with the chat's switching controls. */
+  source: ModelPickerSource;
+  selectedModel: string;
+  selectedModelLabel: string;
+  canSwitchProvider: boolean;
+  serverId: string | null;
+  disabled: boolean;
+  controls: AgentSheetControls;
+  /** Drawn below the controls on Home. */
+  pluginItems: ReactNode;
+  profiles: AgentProfilePicker | null;
+  onSelect: (provider: string, modelId: string) => void;
+  onApplyProfile?: (profileId: string) => void;
+  onEditProfiles?: () => void;
+  onCreateProfile?: (seed: AgentProfileSeed) => Promise<AgentProfile | null> | void;
+  onEditProfile?: (profileId: string) => void;
+  onRetryProvider?: (provider: AgentProvider) => void;
+  isRetryingProvider: boolean;
+}
+
+/**
+ * The compact agent settings: one drawer whose page changes in place. Home lays out every control;
+ * Model (which also holds Profiles) and a long select each take the drawer over with a way back
+ * to Home.
+ */
+export function AgentSettingsDrawer({
+  visible,
+  onClose,
+  contextBridge,
+  source,
+  selectedModel,
+  selectedModelLabel,
+  canSwitchProvider,
+  serverId,
+  disabled,
+  controls,
+  pluginItems,
+  profiles,
+  onSelect,
+  onApplyProfile,
+  onEditProfiles,
+  onCreateProfile,
+  onEditProfile,
+  onRetryProvider,
+  isRetryingProvider,
+}: AgentSettingsDrawerProps) {
+  const { t } = useTranslation();
+  const [page, setPage] = useState<AgentSheetPage>(AGENT_SHEET_HOME);
+  const [profilesExpanded, setProfilesExpanded] = useState(false);
+  // Select pages search with this; the Model page keeps its own.
+  const [pageQuery, setPageQuery] = useState("");
+  const [pageSearchKey, setPageSearchKey] = useState(0);
+  const selectedProvider = source.browser.selectedProvider;
+  const actionsRef = useRef<ModelPickerActions | null>(null);
+  const pageActions = useMemo<ModelPickerActions>(
+    () => ({
+      onSelect: (provider, modelId) => actionsRef.current?.onSelect(provider, modelId),
+      onApplyProfile: (profileId) => actionsRef.current?.onApplyProfile?.(profileId),
+      onEditProfiles: onEditProfiles ? () => actionsRef.current?.onEditProfiles?.() : undefined,
+      onCreateProfile: onCreateProfile
+        ? (seed) => actionsRef.current?.onCreateProfile?.(seed)
+        : undefined,
+      onEditProfile: onEditProfile
+        ? (profileId) => actionsRef.current?.onEditProfile?.(profileId)
+        : undefined,
+      onRetryProvider,
+      isRetryingProvider,
+    }),
+    [isRetryingProvider, onCreateProfile, onEditProfile, onEditProfiles, onRetryProvider],
+  );
+  const basePages = useModelPickerPages(source, pageActions);
+  const { pages, bindClose } = useFirstConnection(basePages, serverId);
+  const compact = useCompactPickerPage(pages, false);
+  const modelPage = useMobileModelPage({
+    providers: pages.entries,
+    searchProviders: pages.searchProviders,
+    selectedEntryId: pages.selectedEntryId,
+    profiles: profiles?.rows ?? null,
+    canCreateProfile: Boolean(onEditProfiles),
+    // Profiles lives directly on Agent settings Home above Model; unified search still covers it.
+    showProfilesSection: false,
+    selectedProvider: pages.selectedProvider,
+    selectedModel,
+  });
+
+  const toggleProfiles = useCallback(() => {
+    setProfilesExpanded((expanded) => !expanded);
+  }, []);
+
+  const { reset: resetCompact, openSelection } = compact;
+  const goTo = useCallback((next: AgentSheetPage) => {
+    Keyboard.dismiss();
+    setPageQuery("");
+    setPageSearchKey((key) => key + 1);
+    setPage(next);
+  }, []);
+  const goHome = useCallback(() => goTo(AGENT_SHEET_HOME), [goTo]);
+  const openModel = useCallback(() => {
+    modelPage.reset();
+    resetCompact();
+    // A chat that cannot change provider opens on the page holding its connection.
+    if (!canSwitchProvider) openSelection();
+    goTo({ kind: "model" });
+  }, [canSwitchProvider, goTo, modelPage, openSelection, resetCompact]);
+  const openSelect = useCallback(
+    (controlId: string) => goTo({ kind: "select", controlId }),
+    [goTo],
+  );
+
+  const close = useCallback(() => {
+    Keyboard.dismiss();
+    setPage(AGENT_SHEET_HOME);
+    setProfilesExpanded(false);
+    setPageQuery("");
+    modelPage.reset();
+    resetCompact();
+    source.browser.reset();
+    onClose();
+  }, [modelPage, onClose, resetCompact, source.browser]);
+  bindClose(close);
+
+  const clearPageQuery = useCallback(() => {
+    setPageQuery("");
+    setPageSearchKey((key) => key + 1);
+  }, []);
+
+  const openPageId = page.kind === "model" ? compact.entryId : null;
+  const { handleKey } = pages;
+  const keyboard = useMemo<SheetKeyboard>(
+    () => ({
+      keys: openPageId ? PAGE_KEYS : ESCAPE_KEYS,
+      onKeyDown: (event: KeyboardInputEvent) => {
+        if (openPageId) {
+          if (event.key !== "Escape") return handleKey(event);
+          goHome();
+          return true;
+        }
+        if (event.key !== "Escape") return false;
+        const query = page.kind === "model" ? modelPage.query : pageQuery;
+        const step = resolveAgentSheetEscape({ page, query });
+        if (step === "close") return false;
+        if (step === "home") goHome();
+        else if (page.kind === "model") modelPage.clearQuery();
+        else clearPageQuery();
+        return true;
+      },
+    }),
+    [clearPageQuery, goHome, handleKey, modelPage, openPageId, page, pageQuery],
+  );
+
+  const handlePickModel = useCallback(
+    (provider: string, modelId: string) => {
+      onSelect(provider, modelId);
+      goHome();
+    },
+    [goHome, onSelect],
+  );
+  const handleApplyProfile = useCallback(
+    (profileId: string) => {
+      onApplyProfile?.(profileId);
+      close();
+    },
+    [close, onApplyProfile],
+  );
+  const handleEditProfiles = useCallback(() => {
+    close();
+    onEditProfiles?.();
+  }, [close, onEditProfiles]);
+  const handleCreateProfile = useCallback(
+    (seed: AgentProfileSeed) => {
+      if (seed.modelId) onSelect(seed.provider, seed.modelId);
+      close();
+      void onCreateProfile?.(seed);
+    },
+    [close, onCreateProfile, onSelect],
+  );
+  const handleEditProfile = useCallback(
+    (profileId: string) => {
+      close();
+      onEditProfile?.(profileId);
+    },
+    [close, onEditProfile],
+  );
+  actionsRef.current = {
+    onSelect: handlePickModel,
+    onApplyProfile: handleApplyProfile,
+    onEditProfiles: handleEditProfiles,
+    onCreateProfile: handleCreateProfile,
+    onEditProfile: handleEditProfile,
+    isRetryingProvider,
+  };
+  const pickerActions = useMemo<ModelPickerActions>(
+    () => ({
+      onSelect: pages.select,
+      onApplyProfile: handleApplyProfile,
+      onEditProfiles: onEditProfiles ? handleEditProfiles : undefined,
+      onCreateProfile: onCreateProfile ? handleCreateProfile : undefined,
+      onEditProfile: onEditProfile ? handleEditProfile : undefined,
+      onRetryProvider,
+      isRetryingProvider,
+    }),
+    [
+      handleApplyProfile,
+      handleCreateProfile,
+      handleEditProfile,
+      handleEditProfiles,
+      isRetryingProvider,
+      onCreateProfile,
+      onEditProfile,
+      onEditProfiles,
+      onRetryProvider,
+      pages.select,
+    ],
+  );
+
+  const pageHeader = openPageId ? pages.header(openPageId, compact.close ?? goHome) : null;
+  const header = useMemo<SheetHeader>(() => {
+    const back = { onPress: goHome };
+    switch (page.kind) {
+      case "home":
+        return { title: t("agentControls.sheet.title") };
+      case "model":
+        return { title: t("modelSelector.model"), back };
+      case "select":
+        return {
+          title: selectPageTitle(page.controlId, controls, t("agentControls.mode.title")),
+          back,
+        };
+    }
+  }, [controls, goHome, page, t]);
+
+  const footer = useMemo(() => {
+    switch (page.kind) {
+      case "home":
+        return null;
+      case "model": {
+        if (openPageId) return null;
+        let placeholder = t("modelSelector.searchPlaceholder");
+        if (profiles && profiles.rows.length > 0) {
+          placeholder = t("modelSelector.searchModelsAndProfilesPlaceholder");
+        } else if (canSwitchProvider) {
+          placeholder = t("modelSelector.searchAllPlaceholder");
+        }
+        return (
+          <SheetSearchDock
+            query={modelPage.query}
+            searchKey={modelPage.searchKey}
+            onChangeText={modelPage.setQuery}
+            placeholder={placeholder}
+            testID="model-search-all-input"
+          />
+        );
+      }
+      case "select":
+        return selectPageIsSearchable(page.controlId, controls) ? (
+          <SelectSearchDock
+            controlId={page.controlId}
+            controls={controls}
+            query={pageQuery}
+            searchKey={pageSearchKey}
+            onChangeText={setPageQuery}
+          />
+        ) : null;
+    }
+  }, [
+    canSwitchProvider,
+    controls,
+    modelPage.query,
+    modelPage.searchKey,
+    modelPage.setQuery,
+    openPageId,
+    page,
+    pageQuery,
+    pageSearchKey,
+    profiles,
+    t,
+  ]);
+
+  const topCard = useMemo(
+    () => (
+      <View style={styles.topStack}>
+        {profiles !== null ? (
+          <CollapsibleProfilesCard
+            profiles={profiles.rows}
+            expanded={profilesExpanded}
+            onToggle={toggleProfiles}
+            serverId={serverId}
+            onApplyProfile={handleApplyProfile}
+            onEditProfiles={onEditProfiles ? handleEditProfiles : undefined}
+          />
+        ) : null}
+        <AgentSheetTopCard
+          selectedProvider={selectedProvider}
+          serverId={serverId}
+          selectedModelLabel={selectedModelLabel}
+          disabled={disabled}
+          onOpenModel={openModel}
+        />
+      </View>
+    ),
+    [
+      disabled,
+      handleApplyProfile,
+      handleEditProfiles,
+      onEditProfiles,
+      openModel,
+      profiles,
+      profilesExpanded,
+      selectedModelLabel,
+      selectedProvider,
+      serverId,
+      toggleProfiles,
+    ],
+  );
+
+  let body: ReactNode;
+  switch (page.kind) {
+    case "home":
+      body = (
+        <AgentSheetHome
+          controls={controls}
+          disabled={disabled}
+          topCard={topCard}
+          footer={pluginItems}
+          onOpenSelect={openSelect}
+        />
+      );
+      break;
+    case "model":
+      body = (
+        <MobileModelPageView
+          page={modelPage}
+          selectedProvider={pages.selectedProvider}
+          selectedModel={selectedModel}
+          serverId={serverId}
+          profiles={profiles?.rows ?? null}
+          actions={pickerActions}
+          compact={compact}
+        />
+      );
+      break;
+    case "select":
+      body = (
+        <AgentSheetSelectPage
+          controlId={page.controlId}
+          controls={controls}
+          query={pageQuery}
+          disabled={disabled}
+          onPicked={goHome}
+        />
+      );
+      break;
+  }
+
+  return (
+    <AdaptiveModalSheet
+      header={pageHeader ?? header}
+      visible={visible}
+      onClose={close}
+      snapPoints={SNAP_POINTS}
+      scrollable={false}
+      footer={footer}
+      footerContainerStyle={getSheetSearchFooterStyle()}
+      keyboard={keyboard}
+      contentStyle={styles.sheetBody}
+      contextBridge={contextBridge}
+      testID="agent-controls-model-sheet"
+    >
+      {/* Keyed by page, so each page opens at its top. */}
+      <View key={pageKey(page)} style={styles.page}>
+        {body}
+      </View>
+    </AdaptiveModalSheet>
+  );
+}
+
+/** The Model row that heads Home. */
+function AgentSheetTopCard({
+  selectedProvider,
+  serverId,
+  selectedModelLabel,
+  disabled,
+  onOpenModel,
+}: {
+  selectedProvider: string;
+  serverId: string | null;
+  selectedModelLabel: string;
+  disabled: boolean;
+  onOpenModel: () => void;
+}) {
+  const { t } = useTranslation();
+  const hasProvider = selectedProvider.trim().length > 0;
+  const summaryLeading = useMemo(
+    () =>
+      hasProvider ? (
+        <ModelProviderGlyph provider={selectedProvider} serverId={serverId} size={ICON_SIZE.sm} />
+      ) : undefined,
+    [hasProvider, selectedProvider, serverId],
+  );
+  return (
+    <SettingsCard>
+      <SettingsDetailRow
+        label={t("modelSelector.model")}
+        summary={selectedModelLabel}
+        summaryLeading={summaryLeading}
+        onPress={onOpenModel}
+        disabled={disabled}
+        accessibilityLabel={t("modelSelector.selectedModel", { model: selectedModelLabel })}
+        testID="agent-controls-model"
+      />
+    </SettingsCard>
+  );
+}
+
+function pageKey(page: AgentSheetPage): string {
+  return page.kind === "select" ? `select:${page.controlId}` : page.kind;
+}
+
+function SelectSearchDock({
+  controlId,
+  controls,
+  query,
+  searchKey,
+  onChangeText,
+}: {
+  controlId: string;
+  controls: AgentSheetControls;
+  query: string;
+  searchKey: number;
+  onChangeText: (query: string) => void;
+}) {
+  const { t } = useTranslation();
+  const item = [...controls.thinkingItems, ...controls.featureItems].find(
+    (candidate) => candidate.id === controlId,
+  );
+  const onSearchQueryChange = item?.type === "select" ? item.onSearchQueryChange : undefined;
+  const handleChange = useCallback(
+    (next: string) => {
+      onChangeText(next);
+      onSearchQueryChange?.(next);
+    },
+    [onChangeText, onSearchQueryChange],
+  );
+  return (
+    <SheetSearchDock
+      query={query}
+      searchKey={searchKey}
+      onChangeText={handleChange}
+      placeholder={item ? t("common.actions.search") : t("agentControls.mode.searchPlaceholder")}
+      testID="agent-controls-select-search"
+    />
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  sheetBody: {
+    paddingHorizontal: 0,
+    paddingTop: 0,
+    paddingBottom: 0,
+    gap: 0,
+  },
+  topStack: {
+    gap: theme.spacing[3],
+  },
+  page: {
+    flex: 1,
+    minHeight: 0,
+  },
+}));

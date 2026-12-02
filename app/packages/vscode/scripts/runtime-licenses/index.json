@@ -1,0 +1,379 @@
+{
+  "version": 1,
+  "coverage": "Exact retained browser dependencies whose npm archives omit license text; recovered from the npm version metadata gitHead at the public upstream repository root.",
+  "packages": [
+    {
+      "name": "expo-crypto",
+      "version": "15.0.8",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "8ec85d871c7acc1908cf845c5feb098499cd6c3864e3621151f091941f55fd81",
+      "installedManifestSha256": "8364643a306dd5214acf1c63bb6eaf6a98085673b5b33e9c853779e998b89ffb",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-modules-core",
+      "version": "3.0.29",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/599ebc94db5c972f961641db9aa33e2964498c42/LICENSE",
+      "metadataSha256": "abc782b2c361c609cab7ae02badaa86ebd54f90c39c1aa06f85c998758f4c5f9",
+      "installedManifestSha256": "3394373a2a527e47362252d5f391030bed813ae8349d6ce22fd9463e691a6aaf",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "@expo/cli",
+      "version": "54.0.23",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/cfd65241fb73317b63e6736e7890a784a69940fc/LICENSE",
+      "metadataSha256": "11719fdc202d313811ae55c774e5002af0934792050e9a4045a7183ca3de5518",
+      "installedManifestSha256": "30411904733e5430e06348a922a5e4b6ea59dd4919ea4b775de8037e2b929bf4",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "@react-native/js-polyfills",
+      "version": "0.81.5",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/facebook/react-native/57ff54492f4a5a0e9d331e880b3c2264a2bd81f7/LICENSE",
+      "metadataSha256": "f94469a73c148d9aa11b68115698d55655ae6242340705a03b26bca34e6c8a5d",
+      "installedManifestSha256": "0d16c941bcfa115c5981882ccb02b368f8644bef40f96ca0140e46cf3a1d5ef2",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "name": "react-native-unistyles",
+      "version": "3.2.4",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/jpudysz/react-native-unistyles/993430ad6eb6ef91acff73a1735aaf4ec7544593/README.md",
+      "recovery": {
+        "kind": "published-MIT-reference",
+        "readmeSha256": "6d4a8b4fe94e11580282f9e15205f0c61113d0555beb291663e6464b2c5bba77",
+        "termsSource": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt",
+        "termsSha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+      },
+      "metadataSha256": "468851715b635a5df264375b50bf82989d5456fd77bd1481afa3fe517da38a4a",
+      "installedManifestSha256": "7e3b0d69d07d3c5d5bb5461ce44b325184ef2e3b6a945ea38acc88105d4988a5",
+      "file": "c26727080595471d2c8c77ab49e85f08f29ca5baa418179a3e911a1fc4c3ab43.txt",
+      "sha256": "c26727080595471d2c8c77ab49e85f08f29ca5baa418179a3e911a1fc4c3ab43"
+    },
+    {
+      "name": "@react-native/normalize-colors",
+      "version": "0.81.6",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/facebook/react-native/cddf8a7536de12db889e35e946281cfaf327197a/LICENSE",
+      "metadataSha256": "3ddaa4d8b0d3cddeb1e4487e190d4577a6b869b7860946740037c1766a8b4b61",
+      "installedManifestSha256": "d58d235da62c7e1be5ed61ad3c1724e347a3093e64e6bcadfb9741711f52e29f",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "name": "@react-native/normalize-colors",
+      "version": "0.74.89",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/facebook/react-native/a2066d730d933126bbf7055f4e47c575936e62f3/LICENSE",
+      "metadataSha256": "a2e8c70c799d02309533526512dcd0c1a706ef21fd9780cf81a69508a123208c",
+      "installedManifestSha256": "2caf5d83871044031c75f95b4043f15731b2c5bdfe8c5ca3ab5f25e288cd8259",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "name": "@expo/metro-runtime",
+      "version": "6.1.2",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/8581f7205044e7cf98b1d45b373430d6194b4939/LICENSE",
+      "metadataSha256": "ed9545a68ebc37297746bd444c14d65dcc6880f00505c3e2da7eb115b4ab6ec9",
+      "installedManifestSha256": "31f742f550d88c0cfdc9541991b496c3b21825546623e83c31a94a78029bdda6",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-router",
+      "version": "6.0.23",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/cfd65241fb73317b63e6736e7890a784a69940fc/LICENSE",
+      "metadataSha256": "f092cc9b94b15b8485324a42bd5f0a20968a143ae2943f36ff750fbe755652da",
+      "installedManifestSha256": "d904ef88a010ff7a6817bb89b72ebbfbb909f05eb9b748e78019d88c51fb52d4",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo",
+      "version": "54.0.33",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/cfd65241fb73317b63e6736e7890a784a69940fc/LICENSE",
+      "metadataSha256": "dacc99da16c7c9681db41f3c2dc4c42de9012cfca8c5af343883257bf1f30022",
+      "installedManifestSha256": "91a3aa7465811146a3fef52021c461fa04e2a087bf5f2f794977d0d6ba65d6e0",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-linking",
+      "version": "8.0.11",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/19c457054271b67be9145b575692d1437150aaa7/LICENSE",
+      "metadataSha256": "f480005960af7f2c699715e9d442f98e9cfd37fd8a8918fb973677d7e8a8ac63",
+      "installedManifestSha256": "58036f7f0277b0efc60c877049b928e62f739c42fb01779eeec2d3482eaf1562",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-constants",
+      "version": "18.0.13",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/e615daa250a27c60da3cea1f0572dcde93df5b68/LICENSE",
+      "metadataSha256": "40ced20504807ae521bb24a7c532359bb06aaa764a7e222fcc80a0bdd4b673fe",
+      "installedManifestSha256": "a1d02c74f6a530f1d802458fc04768a231dc1259771cedea391062fb3d0c71da",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-localization",
+      "version": "17.0.9",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/45c60e10956764bbac6c62454890eeb25c74bbd6/LICENSE",
+      "metadataSha256": "02be0efb393e22b400e6370e06552a73332efe419f13316e8aafb20bf8ad3b0d",
+      "installedManifestSha256": "f8389651926d8a02eb469b047f5443c09436247a977fea7e319eb68a14b34073",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "html-parse-stringify",
+      "version": "3.0.1",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/henrikjoreteg/html-parse-stringify/ce46022f537ef9b050fac592f9fcc30bf838e5ba/README.md",
+      "recovery": {
+        "kind": "published-MIT-reference",
+        "readmeSha256": "0d993e8258d7e8b40fbe58121912f95b68f0d035f6788000b27bd09d9ae51d0f",
+        "termsSource": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt",
+        "termsSha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+      },
+      "metadataSha256": "02983650726c4881367a3034c1c8bd58ef7b8b40b7f60f0ea3e9e29b63575284",
+      "installedManifestSha256": "b1345152f4baffd1efbdd51ce6864a1f0f10a4bfe9376fc06023fc22716f75d4",
+      "file": "ecbf472d66689f8cda5dc7151c3c737fb60ca058d9b32104fc9a7a87b45496c6.txt",
+      "sha256": "ecbf472d66689f8cda5dc7151c3c737fb60ca058d9b32104fc9a7a87b45496c6"
+    },
+    {
+      "name": "@radix-ui/react-slot",
+      "version": "1.2.0",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/radix-ui/primitives/fcef0668a5c827e5a4baac405474d75680f9a4eb/LICENSE",
+      "metadataSha256": "03e667dded0c8b0cca9e6db3c5498e55d2b47be3f84f090b4458738706d6634e",
+      "installedManifestSha256": "66bf20fc1f7e34beeb48ad5f67aaf1b93efd71f8992e11a7f0b165aeadb723b7",
+      "file": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "name": "@radix-ui/react-compose-refs",
+      "version": "1.1.2",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/radix-ui/primitives/fcef0668a5c827e5a4baac405474d75680f9a4eb/LICENSE",
+      "metadataSha256": "a2446f7b24a5ea03f100d759c2daefe2379e4178e5415e860289272e28934e1a",
+      "installedManifestSha256": "ad3822f8c184c548b4799fd57edd4c0a25c46a61bc718a4e0b81b4af7275ff6c",
+      "file": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138.txt",
+      "sha256": "0e80a2d229d2fd4fc7e8636142ec5d0ff0bc031f14c15b682e2ac01dfd5b5138"
+    },
+    {
+      "name": "expo-clipboard",
+      "version": "8.0.7",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/088e79428be97cf3ee11fc93e0e5a1fc1c8bea1e/LICENSE",
+      "metadataSha256": "7cc812d9608274215e80bc24b5ce3517f64c031b029bde006a7dc14a6ba2527c",
+      "installedManifestSha256": "60ef13e41c3ed3171cfa4917eba39d929bb1fd6bf32ca6e3db5e2ed95755bcf8",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "metro-runtime",
+      "version": "0.83.3",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/facebook/metro/0ba344b0528de8c3a6f8ea7f1e931f3574c028b8/LICENSE",
+      "metadataSha256": "cf758388c544d39284ad10f9826a2e2f9b0414b9f8e5b38618b1965a7d4c4608",
+      "installedManifestSha256": "eae2a9cd928233c8dd5292048ad3d7bd0bb363ecb70a5aed82e26d854164c321",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    {
+      "name": "expo-splash-screen",
+      "version": "31.0.13",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/309f8dc09d24203fb80eca0ad534106c5f73c4b7/LICENSE",
+      "metadataSha256": "77fcee536b1d662541b35681a86758ebdd59247010fc2b19de9b803c34c49033",
+      "installedManifestSha256": "a3d5f81953dc848a7e600f40ce4cdeb7c225f3ec7d232972f334d3146391eb12",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-file-system",
+      "version": "19.0.21",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/599ebc94db5c972f961641db9aa33e2964498c42/LICENSE",
+      "metadataSha256": "ba1195ac45b126af47d32eca552dab3df68b457ebf007659293d9f69a7b22f28",
+      "installedManifestSha256": "fda971f4804a1f2e9fd42c88097aec4c6afddd2db28b52ea89c05e61fce1d1f1",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-notifications",
+      "version": "0.32.16",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/e615daa250a27c60da3cea1f0572dcde93df5b68/LICENSE",
+      "metadataSha256": "e7aba47fcc09bd158122d094bfce52b067d1fc82f6fc5d48b661072f775777d8",
+      "installedManifestSha256": "989113ad8ec670507907d3ca2f98266053bd050931aa9c5ef3070ed83a8628d8",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-sharing",
+      "version": "14.0.8",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "56c7fb0b3b23c5149edb181c82e053753c4b929f5e0251ddc877edfd819d14b0",
+      "installedManifestSha256": "9f8ec483e3e2e27c34eaf5449b88780fec3db405d6c72233ced49bb6460366c2",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-application",
+      "version": "7.0.8",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "e2fbaa4add9041b929972f4c86c8141edda167c6204ea504fc9d9fbc21752ed5",
+      "installedManifestSha256": "619fa307b7196f978b2bed866345f4ca3ca8b95912f12e22d8ca23b05f401200",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-camera",
+      "version": "17.0.10",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "9583a57cf1ca56db26a8418885446b67090d667e4031a68ca5351b3a9a84e76a",
+      "installedManifestSha256": "ed1566d0bd3e75204afb0882916ac864b9270d828ff55dea960a8f6b14324a50",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-document-picker",
+      "version": "14.0.8",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "08e5f006c9676d780cb2b3baf4be6634e315a30e1a45bcbfd708967e8ff5f6e3",
+      "installedManifestSha256": "9c23913bbda9f49b44abf017670f358c224cb0e58b0219448e7cdc7739fa244a",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-haptics",
+      "version": "15.0.8",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "e7515951a94f037bb985ed9863f31fb4e06f6fb16b57158a86aeecb8aa3c62f3",
+      "installedManifestSha256": "4312d28b00dffc4539a2073269cac5c213c38a2ccbd1553e287a09fc213c5dcd",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "badgin",
+      "version": "1.2.3",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/jaulz/badgin/12854c19b87b8fb725aedb879a3efad866d9c793/README.md",
+      "recovery": {
+        "kind": "published-MIT-reference",
+        "readmeSha256": "758ce1eee9ed2e92b9b8b2271242c4a0c895b31751f611d4b9e890517fe54101",
+        "termsSource": "https://raw.githubusercontent.com/spdx/license-list-data/main/text/MIT.txt",
+        "termsSha256": "b05785f9f18e6716bab63424b11454513b9943a222595b70411009202fc592b5"
+      },
+      "metadataSha256": "6e059d55c9753a6ac11102f45bedbdfe2d1205f8bbf7c03ac7351b3aed03c3b6",
+      "installedManifestSha256": "34b1c756803c07813b6c985642a1f02f1ddd01330650400bddb497952e24919f",
+      "file": "3204d48541d5db55a2f981b2619da4dbda772f45e65b8dc5ac8459fa1b1c964c.txt",
+      "sha256": "3204d48541d5db55a2f981b2619da4dbda772f45e65b8dc5ac8459fa1b1c964c"
+    },
+    {
+      "name": "expo-asset",
+      "version": "12.0.12",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/19c457054271b67be9145b575692d1437150aaa7/LICENSE",
+      "metadataSha256": "d0b9486628aacbfe9cfa140b05cf8e1c4a13d4eb54dc71a2b1594e2cfdd96a3b",
+      "installedManifestSha256": "6725be8621ab31cb62c2ed001bd0d52263539a79038abdf7fddb5644be85e186",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-image-picker",
+      "version": "17.0.10",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/b6d1de9d53724e311e417c51dd0a9f9bee1c040d/LICENSE",
+      "metadataSha256": "5173b4252a7de7569cd61c83aa84ad6514930443c608ea0f9915286a658d5725",
+      "installedManifestSha256": "8ea108968615c437163a748a02e058cd792bbb6db8dbc233e113079bb6f72567",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-audio",
+      "version": "1.0.16",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/e8b838828e5e985379c07294dc932dba66c89562/LICENSE",
+      "metadataSha256": "f5f07514d7b41faef924542ba50f9cab17524f8f703e795629ce41a370ece931",
+      "installedManifestSha256": "28d23b39b7e2d00baad062ea784ed1d497b6e079f9920a327c170f5277f2ad1a",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "expo-keep-awake",
+      "version": "15.0.8",
+      "license": "MIT",
+      "source": "https://raw.githubusercontent.com/expo/expo/172a69f5f70c1d0e043e1532f924de97210cabc3/LICENSE",
+      "metadataSha256": "eecb2f6819429f3c0287de601223638f751b270bb916a71f8a56242ad54911ed",
+      "installedManifestSha256": "20f8c53ba49e09d9dab9c084cfc95af9bff82485f71136986f42f442ced126a3",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4"
+    },
+    {
+      "name": "metro-runtime",
+      "version": "0.84.5",
+      "license": "MIT",
+      "installedManifestSha256": "c690b9a9b1acde12a087ce006e851077b256651ecb457b3834154cd0f4452b2c",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "source": "https://raw.githubusercontent.com/facebook/metro/b71015ef83904e7086342ddb72205b7242dcd129/LICENSE"
+    },
+    {
+      "name": "@react-native/js-polyfills",
+      "version": "0.86.3",
+      "license": "MIT",
+      "installedManifestSha256": "3c1e6768ef83129b583078ac681af439556700a009ad82b61d4d1724621218d7",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "source": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/LICENSE"
+    },
+    {
+      "name": "@react-native/normalize-colors",
+      "version": "0.86.3",
+      "license": "MIT",
+      "installedManifestSha256": "d0ec255906b7a5ea3ad60a37c1145bb2aec1412355c26c4631f6e681dd52ba19",
+      "file": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93.txt",
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
+      "source": "https://raw.githubusercontent.com/facebook/react-native/95cffbff2e071e278987c7d7cd51fbc970dd5622/LICENSE"
+    },
+    {
+      "name": "expo-router",
+      "version": "57.0.28",
+      "license": "MIT",
+      "installedManifestSha256": "58c9570682b758657e23f612d43770d4feee98f45079bd5369c66b6f89294968",
+      "file": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4.txt",
+      "sha256": "fb3ca4a837f5779e83cef89b78253a8949cfb9429c340309f62d0465ec6610b4",
+      "source": "https://raw.githubusercontent.com/expo/expo/396da4641605bb19c1e6b3efff1cafaab8890a29/LICENSE"
+    },
+    {
+      "name": "standard-navigation",
+      "version": "0.0.5",
+      "license": "MIT",
+      "installedManifestSha256": "69e327d8ed8f7c4c880a8849ae07960c1b2c68cede0270738ae2fe13246fc7f3",
+      "file": "61e326e3299b9183c70d5b3d467915f7f76c0cfbdb894059489dc6936b007906.txt",
+      "sha256": "61e326e3299b9183c70d5b3d467915f7f76c0cfbdb894059489dc6936b007906",
+      "source": "https://raw.githubusercontent.com/react-navigation/standard-navigation/0016fae7800b9f27bab91326697b740a6d2266dc/package.json"
+    }
+  ]
+}

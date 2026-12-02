@@ -1,0 +1,170 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Text, View } from "react-native";
+import type { Artifact, ArtifactsAction, ArtifactVersion } from "@getpaseo/protocol/artifacts";
+import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native-unistyles";
+import { Button } from "@/components/ui/button";
+import { ArtifactActions, type ArtifactActionName } from "./actions";
+import { sendArtifactsAction, type ArtifactsPorts } from "./client";
+import { mergeVersions } from "./model";
+import { ArtifactViewer } from "./viewer";
+
+export interface ArtifactDetailProps {
+  ports: ArtifactsPorts;
+  artifactId: string;
+  /** The computer's store changed, or may have: the list should read it again. */
+  onChanged(): void;
+  onDeleted(): void;
+}
+
+interface OpenArtifact {
+  artifact: Artifact;
+  versions: readonly ArtifactVersion[];
+  versionId: string;
+}
+
+/** One published item: its versions, content, archive, restore and delete. Owns no route. */
+export function ArtifactDetail({ ports, artifactId, onChanged, onDeleted }: ArtifactDetailProps) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState<OpenArtifact | null>(null);
+  const [openError, setOpenError] = useState<string | null>(null);
+  const [busy, setBusy] = useState<ArtifactActionName | null>(null);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const reading = useRef(0);
+  const requested = useRef<string | undefined>(undefined);
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const read = useCallback(
+    async (versionId?: string) => {
+      const attempt = ++reading.current;
+      requested.current = versionId;
+      setOpenError(null);
+      const result = await sendArtifactsAction(ports, {
+        op: "get",
+        artifactId,
+        ...(versionId === undefined ? {} : { versionId }),
+      });
+      if (!mounted.current || attempt !== reading.current) return;
+      if (result?.kind !== "artifact") {
+        setOpenError(
+          result?.kind === "error" ? result.message : t("artifactsLibrary.publishedOpenFailed"),
+        );
+        return;
+      }
+      setOpen((previous) => ({
+        artifact: result.artifact,
+        // The host sends the stored version list; an older host sends only the one.
+        versions: result.versions?.length
+          ? result.versions
+          : mergeVersions(previous?.versions ?? [], result.version),
+        versionId: result.version.id,
+      }));
+    },
+    [ports, artifactId, t],
+  );
+  useEffect(() => {
+    void read();
+  }, [read]);
+  const retry = useCallback(() => void read(requested.current), [read]);
+  const selectVersion = useCallback((versionId: string) => void read(versionId), [read]);
+
+  const change = useCallback(
+    async (name: ArtifactActionName, action: ArtifactsAction) => {
+      if (busy) return;
+      setBusy(name);
+      setActionError(null);
+      const result = await sendArtifactsAction(ports, action);
+      const failed = !result || result.kind === "error";
+      // A lost reply can still have changed the store, so the list checks again then too.
+      if (!result || !failed) onChanged();
+      if (!mounted.current) return;
+      setBusy(null);
+      if (result?.kind === "archived") {
+        // Show what the host reports, not what was requested.
+        setOpen((previous) => (previous ? { ...previous, artifact: result.artifact } : previous));
+        return;
+      }
+      if (result?.kind === "deleted") {
+        onDeleted();
+        return;
+      }
+      setActionError(
+        result?.kind === "error" ? result.message : t("artifactsLibrary.publishedNoReply"),
+      );
+    },
+    [busy, ports, onChanged, onDeleted, t],
+  );
+  const archive = useCallback(
+    () => void change("archive", { op: "archive", artifactId, archived: true }),
+    [change, artifactId],
+  );
+  const restore = useCallback(
+    () => void change("restore", { op: "archive", artifactId, archived: false }),
+    [change, artifactId],
+  );
+  const requestDelete = useCallback(() => {
+    setActionError(null);
+    setConfirmingDelete(true);
+  }, []);
+  const cancelDelete = useCallback(() => setConfirmingDelete(false), []);
+  const confirmDelete = useCallback(
+    () => void change("delete", { op: "delete", artifactId }),
+    [change, artifactId],
+  );
+
+  const problem = openError ? (
+    <View style={styles.status}>
+      <Text accessibilityRole="alert" style={styles.message}>
+        {openError}
+      </Text>
+      <Button variant="outline" onPress={retry}>
+        {t("artifactsLibrary.retry")}
+      </Button>
+    </View>
+  ) : null;
+  if (!open)
+    return (
+      problem ?? (
+        <View style={styles.status}>
+          <Text accessibilityLiveRegion="polite" style={styles.message}>
+            {t("artifactsLibrary.opening")}
+          </Text>
+        </View>
+      )
+    );
+  return (
+    <View style={styles.container}>
+      <ArtifactActions
+        artifact={open.artifact}
+        busy={busy}
+        confirmingDelete={confirmingDelete}
+        error={actionError}
+        onArchive={archive}
+        onRestore={restore}
+        onRequestDelete={requestDelete}
+        onConfirmDelete={confirmDelete}
+        onCancelDelete={cancelDelete}
+      />
+      {problem}
+      <ArtifactViewer
+        artifact={open.artifact}
+        versions={open.versions}
+        versionId={open.versionId}
+        onSelectVersion={selectVersion}
+      />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  container: { flex: 1, minHeight: 0 },
+  status: { padding: theme.spacing[4], gap: theme.spacing[3], alignItems: "flex-start" },
+  message: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.base },
+}));

@@ -1,0 +1,21 @@
+{
+  "fastlaneVersion": "2.242.0",
+  "rubyVersion": "3.3.12",
+  "ruby": {
+    "darwin": {
+      "url": null,
+      "sha256": null,
+      "archive": "tar.gz"
+    },
+    "linux": {
+      "url": null,
+      "sha256": null,
+      "archive": "tar.gz"
+    },
+    "win32": {
+      "url": null,
+      "sha256": null,
+      "archive": "zip"
+    }
+  }
+}

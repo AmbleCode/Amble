@@ -1,0 +1,28 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+apply plugin: 'com.android.library'
+
+group = 'sh.paseo.diffprototype'
+version = '0.1.0'
+
+apply plugin: 'expo-module-gradle-plugin'
+
+def skiaPackage = new File(["node", "--print", "require.resolve('@shopify/react-native-skia/package.json')"].execute(null, projectDir).text.trim()).parentFile
+
+android {
+  ndkVersion rootProject.ext.ndkVersion
+  namespace "sh.paseo.diffprototype"
+  defaultConfig {
+    versionCode 1
+    versionName '0.1.0'
+   
+    externalNativeBuild {
+      cmake {
+        arguments "-DSKIA_PACKAGE=${skiaPackage.absolutePath}"
+        cppFlags "-std=c++20 -O2 -fexceptions -frtti"
+      }
+    }
+  }
+  externalNativeBuild {
+    cmake { path "CMakeLists.txt" }
+  }
+}

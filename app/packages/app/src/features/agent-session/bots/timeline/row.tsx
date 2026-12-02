@@ -1,0 +1,290 @@
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { Text, View } from "react-native";
+import { router } from "expo-router";
+import { useTranslation } from "react-i18next";
+import type { ToolCallDetail } from "@getpaseo/protocol/agent-types";
+import { Button } from "@/components/ui/button";
+import {
+  BotsComputerActionCard,
+  createLiveBrowserPorts,
+  isBotsBrowserHelpTool,
+  isBotsComputerTool,
+  type BotsComputerCardStatus,
+} from "../computer/timeline";
+import { useDotsAccess } from "../access";
+import { dotsRepository } from "../device-store";
+import { requestBotsPages } from "../host-pages";
+import { requestBotsLiveBrowser } from "../host-capabilities";
+import {
+  ConnectionActionCard,
+  deriveOwnerApprovalIntent,
+  OwnerApprovalCard,
+  parseHeldConnectionAction,
+  parseOwnerApprovalRequest,
+} from "../owner-approvals";
+import { CheckInOfferCard, parseCheckInOffer } from "../check-ins";
+import { GenerativeResultCard, parseGenerativeCard } from "../generative-results";
+import { useHostFeature } from "@/runtime/host-features";
+import { BotsChatPageLinkNote, useBotsChatPageLink } from "../page-chat-link-hook";
+import { styles } from "../styles";
+import {
+  isBotsCheckInOfferTool,
+  isBotsPageTimelineTool,
+  botsSavedPageResult,
+  botsTimelineChat,
+  botsTimelineComputerRoute,
+  type BotsTimelineContext,
+} from "./model";
+import { openBotsTimelinePage } from "./open-page";
+
+interface Props {
+  serverId: string | null | undefined;
+  agentId: string;
+  workspaceId: string | null | undefined;
+  active: boolean;
+  readOnly: boolean;
+  toolName: string;
+  status: BotsComputerCardStatus;
+  detail?: ToolCallDetail;
+  children: ReactNode;
+}
+function pushBotsRoute(route: string) {
+  const url = new URL(route, "https://song.invalid");
+  if (url.pathname !== "/dots") throw Error("DOTS_LINK_UNAVAILABLE");
+  router.push({ pathname: "/dots", params: Object.fromEntries(url.searchParams) });
+}
+/**
+ * A tool call that left a change waiting for the owner (ADR-0108) gets an approval card under it,
+ * like a schedule the agent created. The card is owner-only chrome: never in a read-only or
+ * hidden transcript.
+ */
+export function BotsTimelineToolRow(props: Props) {
+  const card = parseGenerativeCard(props.toolName, props.status, props.detail);
+  // A card the Bot drew (ADR-0347) sits under its ordinary tool row, in any transcript.
+  if (card)
+    return (
+      <>
+        {props.children}
+        <GenerativeResultCard
+          result={card}
+          serverId={props.serverId}
+          agentId={props.agentId}
+          active={props.active}
+          readOnly={props.readOnly}
+          detail={props.detail}
+        />
+      </>
+    );
+  // Keyed by the tool and its input, like a schedule card; the result only pins down which request it was.
+  const request =
+    props.readOnly || !props.serverId
+      ? null
+      : parseOwnerApprovalRequest(props.status, props.detail);
+  const intent =
+    props.readOnly || !props.serverId
+      ? null
+      : deriveOwnerApprovalIntent(props.toolName, props.status, props.detail);
+  // A connection action the host is holding for the Owner (ADR-0160): same chrome, same rules.
+  const held =
+    props.readOnly || !props.serverId
+      ? null
+      : parseHeldConnectionAction(props.toolName, props.status, props.detail);
+  if ((!request && !intent && !held) || !props.serverId) return <BotsTimelineGatedRow {...props} />;
+  return (
+    <>
+      <BotsTimelineGatedRow {...props} />
+      {request || intent ? (
+        <OwnerApprovalCard
+          serverId={props.serverId}
+          agentId={props.agentId}
+          request={request}
+          intent={intent}
+          active={props.active}
+        />
+      ) : null}
+      {held ? (
+        <ConnectionActionCard
+          serverId={props.serverId}
+          agentId={props.agentId}
+          held={held}
+          active={props.active}
+        />
+      ) : null}
+    </>
+  );
+}
+/** Ordinary rows never load Song. Canonical details and MCP presentation retain their owners. */
+function BotsTimelineGatedRow(props: Props) {
+  if (
+    props.readOnly ||
+    !props.active ||
+    !props.serverId ||
+    !props.workspaceId ||
+    (!isBotsComputerTool(props.toolName) &&
+      !isBotsBrowserHelpTool(props.toolName) &&
+      !isBotsPageTimelineTool(props.toolName) &&
+      !isBotsCheckInOfferTool(props.toolName))
+  )
+    return props.children;
+  return <BotsTimelineAuthorizedRow {...props} />;
+}
+function BotsTimelineAuthorizedRow(props: Props) {
+  const access = useDotsAccess();
+  if (access !== "allowed") return props.children;
+  return <BotsTimelineResultRow {...props} />;
+}
+function BotsTimelineResultRow({ children, ...props }: Props) {
+  const { t } = useTranslation();
+  const snapshot = useSyncExternalStore(
+    dotsRepository.subscribe,
+    dotsRepository.getSnapshot,
+    dotsRepository.getSnapshot,
+  );
+  const [feedback, setFeedback] = useState("");
+  const [busy, setBusy] = useState(false);
+  const context = useMemo<BotsTimelineContext>(
+    () => ({ serverId: props.serverId!, agentId: props.agentId, workspaceId: props.workspaceId! }),
+    [props.serverId, props.agentId, props.workspaceId],
+  );
+  const identity = JSON.stringify([context, props.active, props.readOnly]);
+  const current = useRef({ identity, active: true });
+  current.current = { identity, active: true };
+  useEffect(() => {
+    void dotsRepository.load();
+    return () => {
+      current.current.active = false;
+    };
+  }, []);
+  const computerRoute = snapshot.ready ? botsTimelineComputerRoute(snapshot.data, context) : null;
+  const page = botsSavedPageResult(props.toolName, props.detail);
+  // COMPAT(songLiveBrowser): an older host without the flag keeps the static card.
+  const hostId = props.serverId!;
+  // Reactive: the flag can appear or disappear when the host reconnects.
+  const liveSupported = useHostFeature(hostId, "songLiveBrowser");
+  const pageLink = useBotsChatPageLink(snapshot, hostId, props.agentId, page);
+  const live = useMemo(
+    () =>
+      liveSupported
+        ? createLiveBrowserPorts(props.agentId, (request) =>
+            requestBotsLiveBrowser(hostId, request),
+          )
+        : undefined,
+    [liveSupported, hostId, props.agentId],
+  );
+  const openComputer = useCallback(() => {
+    if (!current.current.active || current.current.identity !== identity) return;
+    const route = botsTimelineComputerRoute(dotsRepository.getSnapshot().data, context);
+    if (route) pushBotsRoute(route);
+  }, [identity, context]);
+  const openPage = useCallback(async () => {
+    if (!page || busy || !current.current.active) return;
+    setBusy(true);
+    setFeedback("");
+    try {
+      await openBotsTimelinePage(context, page, {
+        data: () => dotsRepository.getSnapshot().data,
+        current: () => current.current.active && current.current.identity === identity,
+        readPage: (serverId, spaceId, pageId) =>
+          requestBotsPages(serverId, { action: "read_page", spaceId, pageId }),
+        change: dotsRepository.change,
+        save: async () => {
+          await dotsRepository.flush();
+          if (dotsRepository.getSnapshot().status !== "saved") throw Error("DOTS_SAVE_REQUIRED");
+        },
+        navigate: pushBotsRoute,
+      });
+    } catch {
+      if (current.current.active && current.current.identity === identity)
+        setFeedback(
+          t(
+            "This page could not be opened. Device drafts were retained. Open Bots to review its Space and connection.",
+          ),
+        );
+    } finally {
+      if (current.current.active && current.current.identity === identity) setBusy(false);
+    }
+  }, [page, busy, context, identity, t]);
+  const openPagePressed = useCallback(() => {
+    void openPage();
+  }, [openPage]);
+  // A credential change is the Owner's. The card only tells the Bot the Owner's answer.
+  const answerCredentialHandoff = useCallback(
+    async (answer: "did" | "decline") => {
+      if (!current.current.active || current.current.identity !== identity)
+        throw new Error("SONG_UNAVAILABLE");
+      const { getHostRuntimeStore } = await import("@/runtime/host-runtime");
+      const client = getHostRuntimeStore().getClient(hostId);
+      if (!client) throw new Error("SONG_CAPABILITY_UNAVAILABLE");
+      await client.sendAgentMessage(
+        props.agentId,
+        answer === "did"
+          ? "I did it myself. Continue without changing the credential."
+          : "Don't do it. Do not change the credential; stop this task.",
+        { messageId: crypto.randomUUID(), images: [], attachments: [] },
+      );
+    },
+    [hostId, identity, props.agentId],
+  );
+  const timelineChat = snapshot.ready ? botsTimelineChat(snapshot.data, context) : null;
+  if (!snapshot.ready || !timelineChat) return children;
+  const offer = parseCheckInOffer(props.toolName, props.status, props.detail);
+  const offerDot = offer
+    ? snapshot.data.dots.find((entry) => entry.id === timelineChat.dotId)
+    : null;
+  return (
+    <>
+      {children}
+      {offer && offerDot && (
+        <CheckInOfferCard
+          serverId={props.serverId!}
+          agentId={props.agentId}
+          chat={timelineChat}
+          dot={offerDot}
+          offer={offer}
+          active={props.active}
+        />
+      )}
+      {(isBotsComputerTool(props.toolName) || isBotsBrowserHelpTool(props.toolName)) && (
+        <BotsComputerActionCard
+          toolName={props.toolName}
+          status={props.status}
+          detail={props.detail}
+          onOpenComputer={computerRoute ? openComputer : undefined}
+          onHandoffAnswer={answerCredentialHandoff}
+          live={live}
+        />
+      )}
+      {page && props.status === "completed" && (
+        <View style={styles.section} testID="song-saved-page-card">
+          <Text style={styles.text}>
+            {page.title || t(page.deleted ? "Page deleted" : "Saved page")} · {t("Revision")}{" "}
+            {page.revision}
+          </Text>
+          {!page.deleted && (
+            <Button
+              variant="outline"
+              disabled={busy || pageLink?.kind === "disabled"}
+              onPress={openPagePressed}
+            >
+              {t("Open saved page")}
+            </Button>
+          )}
+          <BotsChatPageLinkNote link={pageLink} />
+          {!!feedback && (
+            <Text style={styles.error} accessibilityRole="alert">
+              {feedback}
+            </Text>
+          )}
+        </View>
+      )}
+    </>
+  );
+}

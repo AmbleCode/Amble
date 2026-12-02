@@ -1,0 +1,188 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { readFile, writeFile } from "node:fs/promises";
+import { createRequire } from "node:module";
+import { dirname, relative, resolve, sep } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import ts from "typescript";
+import { generateAotAtomically, inlineSchemaBindings } from "./aot-generation.mjs";
+import { generateMessageDefaultsModule } from "./extract-message-defaults.mjs";
+
+const packageRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
+const envelopeSource = resolve(packageRoot, "src/validation/ws-outbound-envelope.ts");
+const output = resolve(packageRoot, "src/generated/validation/ws-outbound.aot.ts");
+const defaultsOutput = resolve(packageRoot, "src/generated/validation/message-defaults.ts");
+
+const require = createRequire(import.meta.url);
+const zodAotEntry = require.resolve("zod-aot");
+const zodAotRoot = resolve(dirname(zodAotEntry), "..");
+const emitterPath = resolve(zodAotRoot, "dist/cli/emitter.js");
+const discriminatedUnionPath = resolve(
+  zodAotRoot,
+  "dist/core/codegen/schemas/discriminated-union.js",
+);
+
+async function ensureZodAotRuntimeImportExtensionPatch() {
+  const emitter = await readFile(emitterPath, "utf8");
+  if (emitter.includes('sourceRelPath.endsWith(".js")')) {
+    return;
+  }
+
+  const before = 'let importPath = sourceRelPath.replace(/\\.[cm]?[jt]sx?$/, "");';
+  const after =
+    'let importPath = sourceRelPath.endsWith(".js")\n        ? sourceRelPath\n        : sourceRelPath.replace(/\\.[cm]?[jt]sx?$/, "");';
+  if (!emitter.includes(before)) {
+    throw new Error("zod-aot emitter shape changed; update the runtime import extension patch");
+  }
+  await writeFile(emitterPath, emitter.replace(before, after));
+}
+
+async function ensureZodAotDiscriminatedUnionOutputPatch() {
+  let discriminatedUnionEmitter = await readFile(discriminatedUnionPath, "utf8");
+  if (
+    discriminatedUnionEmitter.includes(
+      "const needsOutputPropagation = ir.options.some(hasMutation);",
+    )
+  ) {
+    return;
+  }
+
+  const importBefore = 'import { escapeString } from "../context.js";';
+  const importAfter = 'import { escapeString, hasMutation } from "../context.js";';
+  const outputFlagBefore = "const discKey = escapeString(ir.discriminator);\n    let code = emit `";
+  const outputFlagAfter =
+    "const discKey = escapeString(ir.discriminator);\n    const needsOutputPropagation = ir.options.some(hasMutation);\n    let code = emit `";
+  const propagationBefore =
+    "        ${g.visit(option, { input: objVar, output: objVar })}\n        break;`;";
+  const propagationAfter =
+    '        ${g.visit(option, { input: objVar, output: objVar })}\n        ${needsOutputPropagation ? `${g.output}=${objVar};` : ""}\n        break;`;';
+
+  if (
+    !discriminatedUnionEmitter.includes(importBefore) ||
+    !discriminatedUnionEmitter.includes(outputFlagBefore) ||
+    !discriminatedUnionEmitter.includes(propagationBefore)
+  ) {
+    throw new Error("zod-aot discriminated-union emitter shape changed; update the output patch");
+  }
+
+  discriminatedUnionEmitter = discriminatedUnionEmitter
+    .replace(importBefore, importAfter)
+    .replace(outputFlagBefore, outputFlagAfter)
+    .replace(propagationBefore, propagationAfter);
+  await writeFile(discriminatedUnionPath, discriminatedUnionEmitter);
+}
+
+await Promise.all([
+  ensureZodAotRuntimeImportExtensionPatch(),
+  ensureZodAotDiscriminatedUnionOutputPatch(),
+]);
+
+const [
+  { loadSourceFile },
+  { discoverSchemas },
+  { compileSchemas },
+  { generateCompiledFileContent },
+] = await Promise.all([
+  import(pathToFileURL(resolve(zodAotRoot, "dist/loader.js")).href),
+  import(pathToFileURL(resolve(zodAotRoot, "dist/discovery.js")).href),
+  import(pathToFileURL(resolve(zodAotRoot, "dist/core/pipeline.js")).href),
+  import(pathToFileURL(resolve(zodAotRoot, "dist/cli/emitter.js")).href),
+]);
+
+// One compiled validator per session message plus a tag-only envelope. zod-aot emits one function
+// per compiled schema, so this keeps every generated function small enough for V8 to optimize cheaply.
+const {
+  sessionOutboundMessageOptions,
+  sessionInboundMessageOptions,
+  helloRejectedReasons,
+  agentSnapshotPayloadSchema,
+  legacySchemaTransformDefaults,
+} = await loadSourceFile(envelopeSource, { cacheBust: true });
+const sessionTags = sessionOutboundMessageOptions.map((option) => option.shape.type.value);
+function sessionExport(index) {
+  return `SessionOutboundMessage${index}`;
+}
+const runtimeImportPath = relative(dirname(output), envelopeSource)
+  .replace(/\.ts$/, ".js")
+  .split(sep)
+  .join("/");
+
+await generateAotAtomically(packageRoot, async ({ source, writeSource }) => {
+  const envelopeImport = relative(dirname(source), envelopeSource)
+    .replace(/\.ts$/, ".js")
+    .split(sep)
+    .join("/");
+  await writeSource(
+    [
+      "// AUTO-GENERATED by generate-validation-aot.mjs — DO NOT EDIT",
+      'import { compile } from "zod-aot";',
+      `import { WSOutboundEnvelopeSchema, sessionOutboundMessageOptions } from "${envelopeImport}";`,
+      "export const WSOutboundEnvelope = compile(WSOutboundEnvelopeSchema);",
+      ...sessionTags.map(
+        (_, index) =>
+          `export const ${sessionExport(index)} = compile(sessionOutboundMessageOptions[${index}]);`,
+      ),
+      "",
+    ].join("\n"),
+  );
+  const schemas = await discoverSchemas(source, { cacheBust: true });
+  if (schemas.length !== sessionTags.length + 1) {
+    throw new Error(
+      `Expected ${sessionTags.length + 1} zod-aot compile() exports in ${relative(packageRoot, source)}, found ${schemas.length}`,
+    );
+  }
+
+  const compiled = compileSchemas(schemas, { mode: "inline" });
+  const generated = generateCompiledFileContent(compiled, runtimeImportPath, {
+    zodCompat: false,
+  }).replace(
+    "// AUTO-GENERATED by zod-aot — DO NOT EDIT",
+    "// @ts-nocheck\n// AUTO-GENERATED by zod-aot — DO NOT EDIT",
+  );
+  const sessionMessageValidators = [
+    "export const SessionOutboundMessageValidators = {",
+    ...sessionTags.map((tag, index) => `  ${JSON.stringify(tag)}: ${sessionExport(index)},`),
+    "};",
+    "",
+  ].join("\n");
+
+  // During a development build, TypeScript can emit a newer messages.js before
+  // this generated validator is emitted. The AOT code indexes the source schema by
+  // option number, so importing that pair otherwise throws before even read-only
+  // CLI commands can start. Keep validating through the current Zod schema during
+  // that short mismatch. The build check below rejects this fallback for a package.
+  let content = generated;
+  for (const schema of compiled) {
+    // Only validators with runtime references can observe an in-flight source update.
+    if (schema.refEntries.length === 0) continue;
+    const name = schema.exportName;
+    const start = `export const ${name} = /* @__PURE__ */ (() => {`;
+    const end = `return __mkv(safeParse_${name},null);\n})();`;
+    if (!content.includes(start) || !content.includes(end)) {
+      throw new Error(
+        `zod-aot output shape changed for ${name}; update the validator import guard`,
+      );
+    }
+    content = content
+      .replace(start, `${start}\ntry {`)
+      .replace(
+        end,
+        `${end.slice(0, -5)}\n} catch (error) {\n  return { __aotFallback: true, __aotFailure: error instanceof Error ? error.message : "Runtime reference unavailable", safeParse: (input) => __src_${name}.schema.safeParse(input) };\n}\n})();`,
+      );
+  }
+
+  content = inlineSchemaBindings(ts, content, runtimeImportPath, sessionTags.length, compiled);
+  return `${content}\n${sessionMessageValidators}`;
+});
+
+const generatedDefaults = generateMessageDefaultsModule({
+  sessionOutboundMessageOptions,
+  sessionInboundMessageOptions,
+  helloRejectedReasons,
+  agentSnapshotPayloadSchema,
+  legacySchemaTransformDefaults,
+});
+await writeFile(defaultsOutput, generatedDefaults.content);
+
+console.info(
+  `generated ${relative(packageRoot, output)}: envelope + ${sessionTags.length} session message validators; ${relative(packageRoot, defaultsOutput)}: ${generatedDefaults.outboundCount} outbound + ${generatedDefaults.inboundCount} inbound default tables`,
+);

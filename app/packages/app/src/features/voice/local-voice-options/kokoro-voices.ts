@@ -1,0 +1,178 @@
+// Voices and speeds for the local Kokoro read-aloud models.
+//
+// The host already accepts `speakerId` and `speed` for the local voice-mode TTS (protocol
+// `LocalTtsFields`, `features.voiceMode.tts`); nothing in Settings let a person choose them. The
+// speaker ids below are the order of each model's `voices.bin`, from the sherpa-onnx Kokoro
+// pages. Every voice is offered, including the v1.0 Spanish, French, Hindi, Italian, Japanese,
+// Portuguese and Chinese ones. The host only has an English frontend, so those voices read
+// Latin-script text with English pronunciation rules and produce nothing for Hindi, Japanese or
+// Chinese script; `isEnglishVoice` lets the sheet say so.
+
+export type KokoroVoiceLanguage =
+  | "american"
+  | "british"
+  | "spanish"
+  | "french"
+  | "hindi"
+  | "italian"
+  | "japanese"
+  | "portuguese"
+  | "chinese";
+
+export interface KokoroVoice {
+  speakerId: number;
+  /** Display name, for example "Heart". */
+  name: string;
+  language: KokoroVoiceLanguage;
+  gender: "female" | "male";
+}
+
+function voice(
+  speakerId: number,
+  name: string,
+  language: KokoroVoice["language"],
+  gender: KokoroVoice["gender"],
+): KokoroVoice {
+  return { speakerId, name, language, gender };
+}
+
+const KOKORO_VOICES: Record<string, readonly KokoroVoice[]> = {
+  // 11 speakers.
+  "kokoro-en-v0_19": [
+    voice(0, "Default", "american", "female"),
+    voice(1, "Bella", "american", "female"),
+    voice(2, "Nicole", "american", "female"),
+    voice(3, "Sarah", "american", "female"),
+    voice(4, "Sky", "american", "female"),
+    voice(5, "Adam", "american", "male"),
+    voice(6, "Michael", "american", "male"),
+    voice(7, "Emma", "british", "female"),
+    voice(8, "Isabella", "british", "female"),
+    voice(9, "George", "british", "male"),
+    voice(10, "Lewis", "british", "male"),
+  ],
+  // 54 speakers; ids 0-27 are English.
+  "kokoro-multi-lang-v1_0": [
+    voice(0, "Alloy", "american", "female"),
+    voice(1, "Aoede", "american", "female"),
+    voice(2, "Bella", "american", "female"),
+    voice(3, "Heart", "american", "female"),
+    voice(4, "Jessica", "american", "female"),
+    voice(5, "Kore", "american", "female"),
+    voice(6, "Nicole", "american", "female"),
+    voice(7, "Nova", "american", "female"),
+    voice(8, "River", "american", "female"),
+    voice(9, "Sarah", "american", "female"),
+    voice(10, "Sky", "american", "female"),
+    voice(11, "Adam", "american", "male"),
+    voice(12, "Echo", "american", "male"),
+    voice(13, "Eric", "american", "male"),
+    voice(14, "Fenrir", "american", "male"),
+    voice(15, "Liam", "american", "male"),
+    voice(16, "Michael", "american", "male"),
+    voice(17, "Onyx", "american", "male"),
+    voice(18, "Puck", "american", "male"),
+    voice(19, "Santa", "american", "male"),
+    voice(20, "Alice", "british", "female"),
+    voice(21, "Emma", "british", "female"),
+    voice(22, "Isabella", "british", "female"),
+    voice(23, "Lily", "british", "female"),
+    voice(24, "Daniel", "british", "male"),
+    voice(25, "Fable", "british", "male"),
+    voice(26, "George", "british", "male"),
+    voice(27, "Lewis", "british", "male"),
+    voice(28, "Dora", "spanish", "female"),
+    voice(29, "Alex", "spanish", "male"),
+    voice(30, "Siwis", "french", "female"),
+    voice(31, "Alpha", "hindi", "female"),
+    voice(32, "Beta", "hindi", "female"),
+    voice(33, "Omega", "hindi", "male"),
+    voice(34, "Psi", "hindi", "male"),
+    voice(35, "Sara", "italian", "female"),
+    voice(36, "Nicola", "italian", "male"),
+    voice(37, "Alpha", "japanese", "female"),
+    voice(38, "Gongitsune", "japanese", "female"),
+    voice(39, "Nezumi", "japanese", "female"),
+    voice(40, "Tebukuro", "japanese", "female"),
+    voice(41, "Kumo", "japanese", "male"),
+    voice(42, "Dora", "portuguese", "female"),
+    voice(43, "Alex", "portuguese", "male"),
+    voice(44, "Santa", "portuguese", "male"),
+    voice(45, "Xiaobei", "chinese", "female"),
+    voice(46, "Xiaoni", "chinese", "female"),
+    voice(47, "Xiaoxiao", "chinese", "female"),
+    voice(48, "Xiaoyi", "chinese", "female"),
+    voice(49, "Yunjian", "chinese", "male"),
+    voice(50, "Yunxi", "chinese", "male"),
+    voice(51, "Yunxia", "chinese", "male"),
+    voice(52, "Yunyang", "chinese", "male"),
+    voice(53, "Santa", "spanish", "male"),
+  ],
+};
+
+// Total speakers in each model's table, which bounds a valid `speakerId` (server `model-inputs.ts`).
+const KOKORO_SPEAKER_COUNT: Record<string, number> = {
+  "kokoro-en-v0_19": 11,
+  "kokoro-multi-lang-v1_0": 54,
+};
+
+/** True for the American and British voices, which the host's English frontend can speak. */
+export function isEnglishVoice(entry: KokoroVoice): boolean {
+  return entry.language === "american" || entry.language === "british";
+}
+
+/** Languages the optional pronunciation add-on can speak natively (ADR-0177). */
+export function needsPronunciationAddon(entry: KokoroVoice): boolean {
+  return (
+    entry.language === "spanish" ||
+    entry.language === "french" ||
+    entry.language === "hindi" ||
+    entry.language === "italian" ||
+    entry.language === "portuguese"
+  );
+}
+
+/** The host's default read-aloud model, used while none is saved (`DEFAULT_LOCAL_TTS_MODEL`). */
+export const KOKORO_DEFAULT_MODEL_ID = "kokoro-en-v0_19";
+
+/** Voices to offer for a model, or an empty list for a model this app does not know. */
+export function kokoroVoicesFor(modelId: string): readonly KokoroVoice[] {
+  return KOKORO_VOICES[modelId] ?? [];
+}
+
+/** False only when the model is known and the speaker is outside its table. */
+export function isSpeakerValidForModel(modelId: string, speakerId: number): boolean {
+  const count = KOKORO_SPEAKER_COUNT[modelId];
+  return (
+    count === undefined || (Number.isInteger(speakerId) && speakerId >= 0 && speakerId < count)
+  );
+}
+
+/** The speaker the host uses when none is saved (`kokoroModelProfile.defaultSpeakerId`). */
+export function defaultSpeakerFor(modelId: string): number {
+  return modelId === "kokoro-multi-lang-v1_0" ? 3 : 0;
+}
+
+/** The voice a sheet shows as selected: the picked or saved one, if this model has it. */
+export function selectedSpeakerFor(
+  modelId: string,
+  speakerId: number | null,
+  savedSpeakerId: number | undefined,
+): number {
+  const effective = speakerId ?? savedSpeakerId ?? defaultSpeakerFor(modelId);
+  // A saved voice from another model's table is not offered; fall back to this model's own.
+  return kokoroVoicesFor(modelId).some((entry) => entry.speakerId === effective)
+    ? effective
+    : defaultSpeakerFor(modelId);
+}
+
+export const KOKORO_SPEEDS: readonly number[] = [0.75, 0.9, 1, 1.1, 1.25, 1.5];
+export const KOKORO_DEFAULT_SPEED = 1;
+
+/** The offered speed closest to a saved one, so a hand-edited value still selects something. */
+export function nearestSpeed(speed: number | undefined): number {
+  if (speed === undefined || !Number.isFinite(speed)) return KOKORO_DEFAULT_SPEED;
+  return KOKORO_SPEEDS.reduce((best, candidate) =>
+    Math.abs(candidate - speed) < Math.abs(best - speed) ? candidate : best,
+  );
+}

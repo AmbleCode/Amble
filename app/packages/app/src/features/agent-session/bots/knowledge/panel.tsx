@@ -1,0 +1,1999 @@
+import {
+  Fragment,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from "react";
+import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import type {
+  SongKnowledgePolicy,
+  SongKnowledgeRequest,
+  SongKnowledgeResult,
+  SongKnowledgeSkill,
+  SongLearningProposal,
+  SongResearchCapture,
+  SongSpecialistMemory,
+} from "@getpaseo/protocol/song-knowledge";
+import type { SongTeachDraft, SongTeachDraftSummary } from "@getpaseo/protocol/song-live-browser";
+import { Button } from "@/components/ui/button";
+import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SelectField } from "@/components/ui/select-field";
+import { SegmentedControl } from "@/components/ui/segmented-control";
+import { Switch } from "@/components/ui/switch";
+import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
+import { RefreshCw } from "lucide-react-native";
+import { ProjectMemoryPanel, type ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
+import { openExternalUrl } from "@/utils/open-external-url";
+import type { Dot, DotChat, DotsData } from "../model";
+import {
+  createBotsKnowledgeModel,
+  researchCaptureMarkdown,
+  reviewBotsProjectMemory,
+  type BotsKnowledgeModel,
+  type BotsKnowledgeModelState,
+  type BotsKnowledgeTarget,
+} from "./model";
+import { exportBotsKnowledge } from "./export";
+import { styles } from "./styles";
+import { createBotsSkillSelection, botsSkillKey } from "./skill-selection";
+import { BotsKnowledgeCleanup } from "./cleanup";
+import { BotsLearningSetup, type BotsLearningPanelPorts } from "./learning";
+import { prepareBotsResearchTask } from "./research-task";
+import { botToolRef } from "../bot-tool-names";
+import { BotsSkillPublication } from "./skill-publication";
+import { BotsTeachSection } from "./teach";
+import { LearningStatusCard, type StartLearningResult } from "./learning-status-card";
+import { MemoryConflict, MemoryConsent } from "./memory-notices";
+import { useBotsKnowledgeText, type BotsKnowledgeText } from "./strings";
+import { StatusBadge } from "@/components/ui/status-badge";
+
+export interface BotsKnowledgePanelPorts {
+  request(serverId: string, request: SongKnowledgeRequest): Promise<SongKnowledgeResult>;
+  supports(serverId: string): boolean;
+  createId(): string;
+  confirm(input: {
+    title: string;
+    message: string;
+    confirmLabel: string;
+    destructive?: boolean;
+  }): Promise<boolean>;
+  /** Must append through the existing unsent composer and recheck the exact target. Never sends. */
+  addContext?(target: BotsKnowledgeTarget, text: string): Promise<void>;
+  /** Stages a task through the existing reviewed unsent composer. Execution stays with Amble agents. */
+  prepareResearch?(target: BotsKnowledgeTarget, dot: Dot, task: string): Promise<void>;
+  /** COMPAT(songTeachDrafts, ADR-0162): Owner-only recorded lessons. Absent on a host without the flag. */
+  teachLessons?: {
+    supported(serverId: string): boolean;
+    list(target: BotsKnowledgeTarget): Promise<SongTeachDraftSummary[]>;
+    get(target: BotsKnowledgeTarget, draftId: string): Promise<SongTeachDraft>;
+    delete(target: BotsKnowledgeTarget, draftId: string): Promise<void>;
+  };
+  onPolicySaved?(target: BotsKnowledgeTarget, policy: SongKnowledgePolicy): void;
+  /** Re-resolve current memory revision and this exact canonical target's approved project before staging. */
+  reviewProjectMemory?(target: BotsKnowledgeTarget, memory: SongSpecialistMemory): Promise<void>;
+  /**
+   * Prepares a new, empty conversation for this Bot with learning on, through the existing start
+   * composer. Never sends. Returns "policy-off" when the Bot's own learning permission is off.
+   */
+  startLearningConversation?(target: BotsKnowledgeTarget, dot: Dot): Promise<StartLearningResult>;
+  /** Open the real reviewed project setup-import owner. This prepares a draft, not an applied-skill receipt. */
+  prepareNewSkill?(target: BotsKnowledgeTarget, proposal: SongLearningProposal): Promise<void>;
+  /** Legacy exact-scope callers only. A conversation picker must prefer reviewProjectMemory. */
+  projectMemory?: ProjectMemoryModel;
+  learning?: BotsLearningPanelPorts;
+  renderResearch?(target: BotsKnowledgeTarget, active: boolean, onCaptured: () => void): ReactNode;
+}
+const disabledPolicy: SongKnowledgePolicy = {
+  research: false,
+  memory: false,
+  learning: false,
+  skillDelivery: false,
+};
+const expandedState = { expanded: true };
+const collapsedState = { expanded: false };
+const hiddenStyle = { display: "none" as const };
+const rejectedCodes = new Set([
+  "SONG_KNOWLEDGE_INVALID",
+  "SONG_KNOWLEDGE_DENIED",
+  "SONG_KNOWLEDGE_CONFLICT",
+  "SONG_KNOWLEDGE_NOT_ENROLLED",
+  "SONG_KNOWLEDGE_REVIEW_CHANGED",
+  "SONG_KNOWLEDGE_LIMIT",
+  "SONG_KNOWLEDGE_RETIRED",
+]);
+/** Equal source entries retain separate identity without tying keys to list positions. */
+function keyedRecords<T>(items: readonly T[]) {
+  const occurrences = new Map<string, number>();
+  return items.map((item) => {
+    const value = JSON.stringify(item);
+    const occurrence = occurrences.get(value) ?? 0;
+    occurrences.set(value, occurrence + 1);
+    return { key: `${value}:${occurrence}`, item };
+  });
+}
+
+/** Explicit host selection and canonical conversation identity precede all data loading. */
+export function BotsKnowledgePanel({
+  data,
+  chat,
+  dot,
+  ports,
+  onClose,
+  active = true,
+  initialTab = "research",
+}: {
+  data: DotsData;
+  chat: DotChat | null;
+  dot: Dot | null;
+  ports: BotsKnowledgePanelPorts;
+  onClose(): void;
+  active?: boolean;
+  initialTab?: "research" | "memories" | "learning";
+}) {
+  const { t } = useTranslation();
+  const [draftId, setDraftId] = useState(chat?.draftId ?? "");
+  const chats = data.chats.filter(
+    (entry) => entry.dotId === dot?.id && entry.serverId && entry.agentId && entry.workspaceId,
+  );
+  const selected = chats.find((entry) => entry.draftId === draftId);
+  const dotId = dot?.id;
+  const target = useMemo(
+    () =>
+      selected && dotId && selected.serverId && selected.agentId && selected.workspaceId
+        ? {
+            serverId: selected.serverId,
+            workspaceId: selected.workspaceId,
+            agentId: selected.agentId,
+            draftId: selected.draftId,
+            dotId,
+          }
+        : null,
+    [selected, dotId],
+  );
+  const targetKey = target ? JSON.stringify(target) : "";
+  const [retained, setRetained] = useState<Array<{ target: BotsKnowledgeTarget; dot: Dot }>>([]);
+  useEffect(() => {
+    if (target && dot)
+      setRetained((current) =>
+        current.some((entry) => JSON.stringify(entry.target) === targetKey)
+          ? current
+          : [...current, { target, dot }],
+      );
+  }, [targetKey, dot, target]);
+  // Never evict a visited form or unknown request merely because the picker/connection changes.
+  const instances =
+    target && dot && !retained.some((entry) => JSON.stringify(entry.target) === targetKey)
+      ? [...retained, { target, dot }]
+      : retained;
+  const selectedDisplay = useMemo(
+    () => ({ label: selected?.title || t("Choose a conversation") }),
+    [selected?.title, t],
+  );
+  return (
+    <View style={styles.root}>
+      <SelectField
+        label={t("Bots conversation")}
+        value={draftId}
+        selectedDisplay={selectedDisplay}
+        placeholder={t("Choose a conversation")}
+        emptyText={t("No linked conversations")}
+        options={chats.map((entry) => ({
+          id: entry.draftId,
+          value: entry.draftId,
+          label: `${entry.title || t("Conversation")} · ${entry.serverId}`,
+        }))}
+        onChange={setDraftId}
+      />
+      {(!target || !ports.supports(target.serverId)) && (
+        <View style={styles.notice} accessibilityRole="alert">
+          <Text style={styles.text}>
+            {target
+              ? t("Bots knowledge is unavailable on this computer")
+              : t("No conversation selected")}
+          </Text>
+          <Text style={styles.muted}>
+            {target
+              ? t(
+                  "Reconnect this computer with Bots knowledge support to review research and memories. (SONG_KNOWLEDGE_UNAVAILABLE)",
+                )
+              : t(
+                  "Prepare and send an Amble conversation, then explicitly grant its Bots Space access before using research and memory.",
+                )}
+          </Text>
+        </View>
+      )}
+      {instances.map((entry) => {
+        const key = JSON.stringify(entry.target);
+        const selectedInstance = key === targetKey;
+        return (
+          <View key={key} style={!selectedInstance ? hiddenStyle : undefined}>
+            <KnowledgeContent
+              target={entry.target}
+              dot={data.dots.find((item) => item.id === entry.target.dotId) ?? entry.dot}
+              ports={ports}
+              active={active && selectedInstance && ports.supports(entry.target.serverId)}
+              initialTab={initialTab}
+            />
+          </View>
+        );
+      })}
+      <View style={styles.footer}>
+        <Button variant="outline" onPress={onClose}>
+          {t("Close")}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+function accessSummary(policy: SongKnowledgePolicy, loaded: boolean) {
+  const enabled = Object.values(policy).filter(Boolean).length;
+  return { enabled, open: !loaded || enabled === 0 };
+}
+
+function KnowledgeContent({
+  target,
+  dot,
+  ports,
+  active,
+  initialTab,
+}: {
+  target: BotsKnowledgeTarget;
+  dot: Dot;
+  ports: BotsKnowledgePanelPorts;
+  active: boolean;
+  initialTab: "research" | "memories" | "learning";
+}) {
+  const { t } = useTranslation();
+  const latest = useRef(ports);
+  latest.current = ports;
+  const alive = useRef(true);
+  const current = useRef(active);
+  current.current = active;
+  const [model] = useState(() =>
+    createBotsKnowledgeModel(target, {
+      request: (serverId, request) => latest.current.request(serverId, request),
+      isCurrent: () => alive.current && current.current && latest.current.supports(target.serverId),
+    }),
+  );
+  useEffect(() => {
+    alive.current = true;
+    model.setActive(active);
+    if (active) void model.refresh();
+    return () => {
+      alive.current = false;
+      model.setActive(false);
+    };
+  }, [model, active]);
+  const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const [tab, setTab] = useState<"research" | "memories" | "learning">(initialTab);
+  const [feedback, setFeedback] = useState("");
+  const binding = state.snapshot?.binding;
+  const policy = binding?.policy ?? disabledPolicy;
+  const disabled = !active || state.busy || !!state.pending;
+  const changePolicy = useCallback(
+    async (key: keyof SongKnowledgePolicy, value: boolean) => {
+      const next = { ...policy, [key]: value };
+      if (
+        value &&
+        !(await ports.confirm({
+          title: t("Allow this Bots capability?"),
+          message: t(
+            "This grants the selected canonical conversation access to Bots-supplied records and tools on this computer. Existing Amble provider permissions remain separate. Learning uses review before saving; enabling it does not enroll an old conversation.",
+          ),
+          confirmLabel: t("Allow capability"),
+        }))
+      )
+        return;
+      const result = await model.execute({
+        action: "bind_policy",
+        agentId: target.agentId,
+        expectedRevision: binding?.revision ?? 0,
+        policy: next,
+      });
+      if (result?.type === "binding") latest.current.onPolicySaved?.(target, result.binding.policy);
+    },
+    [policy, ports, t, model, target, binding?.revision],
+  );
+  const startNew = ports.startLearningConversation;
+  const startLearning = useMemo(
+    () => (startNew ? () => startNew({ ...target }, dot) : undefined),
+    [startNew, target, dot],
+  );
+  const enableMemory = useCallback(() => {
+    void changePolicy("memory", true);
+  }, [changePolicy]);
+  const notify = useCallback((message: string) => {
+    if (alive.current && current.current) setFeedback(message);
+  }, []);
+  const refresh = useCallback(() => {
+    void model.refresh();
+  }, [model]);
+  const access = accessSummary(policy, !!state.snapshot);
+  const tabOptions = useMemo(
+    () => [
+      { value: "research" as const, label: t("Research") },
+      { value: "memories" as const, label: t("Memories") },
+      { value: "learning" as const, label: t("Learning") },
+    ],
+    [t],
+  );
+  return (
+    <View style={styles.section}>
+      <View style={styles.headerRow}>
+        <View style={styles.headerText}>
+          <Text style={styles.headerTitle} numberOfLines={1}>
+            {dot.name.trim() || t("Unnamed bot")}
+          </Text>
+          <Text style={styles.muted} numberOfLines={1}>
+            {t("Computer")}: {target.serverId}
+          </Text>
+        </View>
+        <Button
+          variant="ghost"
+          leftIcon={RefreshCw}
+          accessibilityLabel={t("Refresh records")}
+          disabled={!active || state.busy}
+          onPress={refresh}
+        >
+          {state.busy ? t("Working…") : undefined}
+        </Button>
+      </View>
+      <SegmentedControl value={tab} onValueChange={setTab} options={tabOptions} />
+      <PendingRequest state={state} model={model} ports={ports} active={active} notify={notify} />
+      <LoadingNotice state={state} />
+      {!!feedback && (
+        <Text accessibilityLiveRegion="polite" style={styles.muted}>
+          {feedback}
+        </Text>
+      )}
+      {/* Keep forms mounted across tabs so a disclosure cannot discard a draft. */}
+      <View style={tab !== "research" ? hiddenStyle : undefined}>
+        <ResearchWorkflowEntry
+          render={ports.renderResearch}
+          target={target}
+          active={active}
+          disabled={disabled}
+          selected={tab === "research"}
+          onCaptured={refresh}
+        />
+        <ResearchSection
+          target={target}
+          dot={dot}
+          model={model}
+          ports={ports}
+          disabled={disabled}
+          notify={notify}
+        />
+      </View>
+      <View style={tab !== "memories" ? hiddenStyle : undefined}>
+        <MemoriesSection
+          target={target}
+          dot={dot}
+          model={model}
+          ports={ports}
+          disabled={disabled}
+          notify={notify}
+          onTurnOnMemory={enableMemory}
+        />
+      </View>
+      <View style={tab !== "learning" ? hiddenStyle : undefined}>
+        <LearningStatusCard
+          snapshot={state.snapshot}
+          error={state.error}
+          start={startLearning}
+          notify={notify}
+        />
+        <TeachWorkflow
+          target={target}
+          model={model}
+          ports={ports}
+          disabled={disabled || tab !== "learning"}
+          notify={notify}
+        />
+        {ports.learning && (
+          <BotsLearningSetup
+            target={target}
+            ports={ports.learning}
+            active={active && tab === "learning" && !disabled}
+            confirm={ports.confirm}
+            notify={notify}
+          />
+        )}
+        <LearningSection
+          target={target}
+          model={model}
+          ports={ports}
+          disabled={disabled || tab !== "learning"}
+          notify={notify}
+        />
+      </View>
+      <SettingsDisclosureRow
+        title={t("Access & permissions")}
+        description={t("{{count}} of 4 enabled", { count: access.enabled })}
+        defaultOpen={access.open}
+        testID="song-knowledge-access"
+      >
+        <View style={styles.accessBody}>
+          {(
+            [
+              ["research", t("Research records")],
+              ["memory", t("Explicit specialist memories")],
+              ["learning", t("Reviewed learning proposals")],
+              ["skillDelivery", t("Apply approved skills")],
+            ] as const
+          ).map(([key, label]) => (
+            <CapabilitySwitch
+              key={key}
+              capability={key}
+              label={label}
+              value={policy[key]}
+              disabled={disabled || !state.snapshot}
+              onChange={changePolicy}
+            />
+          ))}
+          <Text style={styles.muted}>
+            {t("Enrollment")}:{" "}
+            {binding?.enrollment.enabled
+              ? t(
+                  "Enabled for this conversation; only explicitly submitted eligible captures can support proposals.",
+                )
+              : t(
+                  "Not enrolled. Learning preferences apply to new empty conversations; existing enrollment is unchanged.",
+                )}
+          </Text>
+        </View>
+      </SettingsDisclosureRow>
+      <BotsKnowledgeCleanup
+        target={target}
+        model={model}
+        ports={ports}
+        disabled={disabled}
+        notify={notify}
+      />
+    </View>
+  );
+}
+
+function TeachWorkflow({ target, model, ports, disabled, notify }: SectionProps) {
+  const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const stage = ports.addContext;
+  const addContext = useCallback(
+    (text: string) => (stage ? stage({ ...target }, text) : Promise.resolve()),
+    [stage, target],
+  );
+  const lessons = ports.teachLessons;
+  const teach = useMemo(
+    () =>
+      lessons?.supported(target.serverId)
+        ? {
+            list: () => lessons.list(target),
+            get: (draftId: string) => lessons.get(target, draftId),
+            delete: (draftId: string) => lessons.delete(target, draftId),
+          }
+        : undefined,
+    [lessons, target],
+  );
+  return (
+    <BotsTeachSection
+      dotId={target.dotId}
+      snapshot={snapshot}
+      addContext={stage ? addContext : undefined}
+      teach={teach}
+      disabled={disabled}
+      notify={notify}
+    />
+  );
+}
+
+function ResearchWorkflowEntry({
+  render,
+  target,
+  active,
+  disabled,
+  selected,
+  onCaptured,
+}: {
+  render: BotsKnowledgePanelPorts["renderResearch"];
+  target: BotsKnowledgeTarget;
+  active: boolean;
+  disabled: boolean;
+  selected: boolean;
+  onCaptured(): void;
+}) {
+  return render?.(target, active && selected && !disabled, onCaptured) ?? null;
+}
+
+interface SectionProps {
+  target: BotsKnowledgeTarget;
+  model: BotsKnowledgeModel;
+  ports: BotsKnowledgePanelPorts;
+  disabled: boolean;
+  notify(message: string): void;
+}
+function CapabilitySwitch({
+  capability,
+  label,
+  value,
+  disabled,
+  onChange,
+}: {
+  capability: keyof SongKnowledgePolicy;
+  label: string;
+  value: boolean;
+  disabled: boolean;
+  onChange(key: keyof SongKnowledgePolicy, value: boolean): Promise<void>;
+}) {
+  const change = useCallback(
+    (next: boolean) => {
+      void onChange(capability, next);
+    },
+    [capability, onChange],
+  );
+  return (
+    <View style={styles.row}>
+      <Switch value={value} disabled={disabled} accessibilityLabel={label} onValueChange={change} />
+      <Text style={styles.text}>{label}</Text>
+    </View>
+  );
+}
+function PendingRequest({
+  state,
+  model,
+  ports,
+  active,
+  notify,
+}: {
+  state: BotsKnowledgeModelState;
+  model: BotsKnowledgeModel;
+  ports: BotsKnowledgePanelPorts;
+  active: boolean;
+  notify(message: string): void;
+}) {
+  const { t } = useTranslation();
+  const retry = useCallback(() => {
+    void model.retry();
+  }, [model]);
+  const exportRequest = useCallback(() => {
+    void exportBotsKnowledge(
+      "Bots exact pending request",
+      JSON.stringify(state.pending, null, 2),
+    ).catch(() => notify(t("Could not export pending request. (SONG_KNOWLEDGE_UNAVAILABLE)")));
+  }, [state.pending, notify, t]);
+  const dismiss = useCallback(async () => {
+    if (
+      state.error === "SONG_KNOWLEDGE_RETIRED" &&
+      !(await ports.confirm({
+        title: t("Dismiss retired request marker?"),
+        message: t(
+          "The original request may already have committed. Refresh its records and export the exact request before dismissing this pending marker. Its form draft is retained.",
+        ),
+        confirmLabel: t("Dismiss marker"),
+      }))
+    )
+      return;
+    model.acknowledgeRejected();
+  }, [state.error, ports, model, t]);
+  const k = useBotsKnowledgeText();
+  if (!state.error && !state.pending) return null;
+  // A memory conflict has its own notice in the Memories tab, with what changed and what is kept.
+  if (isMemoryConflict(state)) return null;
+  if (!state.pending && state.error)
+    return (
+      <View style={styles.notice} accessibilityRole="alert" testID="knowledge-state">
+        <Text style={styles.text}>{k(stateHeadline(state.error, !!state.snapshot))}</Text>
+        <Text style={styles.muted}>
+          {k(stateNextStep(state.error, !!state.snapshot))} ({state.error})
+        </Text>
+      </View>
+    );
+  return (
+    <View style={styles.section}>
+      <Text accessibilityRole="alert" style={styles.error}>
+        {t("This request needs review. Your draft is still here.")}{" "}
+        {state.error ?? "SONG_KNOWLEDGE_RESULT_UNCERTAIN"}
+      </Text>
+      {state.pending && (
+        <Button variant="outline" disabled={!active || state.busy} onPress={retry}>
+          {t("Retry exact request")}
+        </Button>
+      )}
+      {state.pending && (
+        <Button variant="outline" onPress={exportRequest}>
+          {t("Export exact request")}
+        </Button>
+      )}
+      {state.error === "SONG_KNOWLEDGE_RETIRED" && (
+        <Text style={styles.muted}>
+          {t(
+            "This exact request belongs to a retired generation. Refresh records to review its outcome before starting a replacement.",
+          )}
+        </Text>
+      )}
+      {state.pending && state.error && rejectedCodes.has(state.error) && (
+        <Button variant="ghost" disabled={state.busy} onPress={dismiss}>
+          {t("Keep draft and dismiss rejected request")}
+        </Button>
+      )}
+    </View>
+  );
+}
+function isMemoryConflict(state: BotsKnowledgeModelState) {
+  return (
+    state.error === "SONG_KNOWLEDGE_CONFLICT" &&
+    !!state.pending &&
+    (state.pending.action === "save_memory" || state.pending.action === "delete_memory")
+  );
+}
+/** Plain headline for a failed read or write, saying whether older records are still shown. */
+function stateHeadline(error: string, hasRecords: boolean) {
+  if (error === "SONG_KNOWLEDGE_DENIED") return "stateDeniedHeadline" as const;
+  if (error === "SONG_KNOWLEDGE_UNAVAILABLE")
+    return hasRecords ? ("stateStaleHeadline" as const) : ("stateUnavailableHeadline" as const);
+  return hasRecords ? ("stateStaleHeadline" as const) : ("stateFailedHeadline" as const);
+}
+function stateNextStep(error: string, hasRecords: boolean) {
+  if (error === "SONG_KNOWLEDGE_DENIED") return "stateDeniedNext" as const;
+  if (error === "SONG_KNOWLEDGE_UNAVAILABLE") return "stateUnavailableNext" as const;
+  return hasRecords ? ("stateStaleNext" as const) : ("stateFailedNext" as const);
+}
+/** Shown while the first read is still running, so a tab never looks empty when it is only loading. */
+function LoadingNotice({ state }: { state: BotsKnowledgeModelState }) {
+  const k = useBotsKnowledgeText();
+  if (state.snapshot || state.error) return null;
+  return (
+    <Text accessibilityLiveRegion="polite" style={styles.muted} testID="knowledge-loading">
+      {k("stateLoading")}
+    </Text>
+  );
+}
+function ResearchSection({
+  target,
+  dot,
+  model,
+  ports,
+  disabled,
+  notify,
+}: SectionProps & { dot: Dot }) {
+  const { t } = useTranslation();
+  const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const { snapshot } = state;
+  const k = useBotsKnowledgeText();
+  const [task, setTask] = useState("");
+  const [queries, setQueries] = useState("");
+  const [urls, setUrls] = useState("");
+  const [archiveQuery, setArchiveQuery] = useState("");
+  const [preparing, setPreparing] = useState(false);
+  const [showChatSetup, setShowChatSetup] = useState(!ports.renderResearch);
+  const toggleChatSetup = useCallback(() => setShowChatSetup((value) => !value), []);
+  const shown = (snapshot?.archive ?? []).filter((row) =>
+    `${row.draft.title} ${row.draft.query} ${row.draft.brief}`
+      .toLocaleLowerCase()
+      .includes(archiveQuery.toLocaleLowerCase()),
+  );
+  const prepare = useCallback(() => {
+    let prepared: string;
+    try {
+      prepared = prepareBotsResearchTask({ question: task, queries, urls });
+    } catch {
+      notify(
+        t(
+          "Use up to three topic queries and five public HTTP(S) source URLs, one per line. (SONG_RESEARCH_INVALID)",
+        ),
+      );
+      return;
+    }
+    setPreparing(true);
+    void ports
+      .prepareResearch?.({ ...target }, dot, prepared)
+      .then(() =>
+        notify(t("Research task prepared in the unsent Amble composer. Review and send it there.")),
+      )
+      .catch(() =>
+        notify(
+          t(
+            "Could not prepare research. Your question is still here. (SONG_KNOWLEDGE_UNAVAILABLE)",
+          ),
+        ),
+      )
+      .finally(() => setPreparing(false));
+  }, [task, queries, urls, ports, target, dot, notify, t]);
+  const renderCapture = useCallback(
+    (capture: SongResearchCapture, defaultOpen: boolean) => (
+      <ResearchCaptureCard
+        key={capture.id}
+        capture={capture}
+        model={model}
+        target={target}
+        disabled={disabled}
+        notify={notify}
+        defaultOpen={defaultOpen}
+      />
+    ),
+    [model, target, disabled, notify],
+  );
+  return (
+    <SettingsSection title={t("Research")}>
+      <Text style={styles.muted}>{k("researchSourcesNote")}</Text>
+      <Text accessibilityRole="header" style={styles.text}>
+        {k("researchStartTitle")}
+      </Text>
+      <Text style={styles.muted}>{k("researchStartHint")}</Text>
+      <Button
+        variant="outline"
+        accessibilityState={showChatSetup ? expandedState : collapsedState}
+        onPress={toggleChatSetup}
+      >
+        {t("Prepare in chat")}
+      </Button>
+      <View style={showChatSetup ? styles.section : hiddenStyle}>
+        <Text style={styles.muted}>
+          {t(
+            "An Amble agent researches through its available permitted tools and records its actual sources. No new search service is activated.",
+          )}
+        </Text>
+        <Field label={t(ports.renderResearch ? "Agent research question" : "Research question")}>
+          <FormTextInput
+            accessibilityLabel={t(
+              ports.renderResearch ? "Agent research question" : "Research question",
+            )}
+            initialValue={task}
+            onChangeText={setTask}
+            maxLength={4000}
+            multiline
+            style={styles.editor}
+          />
+        </Field>
+        <Field label={t("Topic queries (optional, up to three)")}>
+          <FormTextInput
+            accessibilityLabel={t("Topic queries")}
+            initialValue={queries}
+            onChangeText={setQueries}
+            maxLength={3004}
+            multiline
+            style={styles.editor}
+          />
+        </Field>
+        <Field label={t("Public source URLs (optional, up to five)")}>
+          <FormTextInput
+            accessibilityLabel={t("Public source URLs")}
+            initialValue={urls}
+            onChangeText={setUrls}
+            maxLength={20500}
+            multiline
+            style={styles.editor}
+          />
+        </Field>
+        <Button
+          disabled={
+            disabled ||
+            preparing ||
+            !task.trim() ||
+            !ports.prepareResearch ||
+            !snapshot?.binding?.policy.research
+          }
+          onPress={prepare}
+        >
+          {t("Prepare research task")}
+        </Button>
+        {!snapshot?.binding?.policy.research && (
+          <Text style={styles.muted}>
+            {t("Allow Research records above before preparing research.")}
+          </Text>
+        )}
+      </View>
+      <ResearchSaved
+        state={state}
+        shown={shown}
+        archiveQuery={archiveQuery}
+        onArchiveQuery={setArchiveQuery}
+        renderCapture={renderCapture}
+      />
+    </SettingsSection>
+  );
+}
+function ResearchSaved({
+  state,
+  shown,
+  archiveQuery,
+  onArchiveQuery,
+  renderCapture,
+}: {
+  state: BotsKnowledgeModelState;
+  shown: SongResearchCapture[];
+  archiveQuery: string;
+  onArchiveQuery(value: string): void;
+  renderCapture(capture: SongResearchCapture, defaultOpen: boolean): ReactNode;
+}) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const { snapshot } = state;
+  const hasRecords = !!snapshot && (!!snapshot.latestCapture || snapshot.archive.length > 0);
+  return (
+    <>
+      <Text accessibilityRole="header" style={styles.text}>
+        {k("researchSavedTitle")}
+      </Text>
+      {!snapshot && !state.error && <Text style={styles.muted}>{k("stateLoading")}</Text>}
+      {snapshot && !hasRecords && <Text style={styles.muted}>{k("researchEmpty")}</Text>}
+      {snapshot?.latestCapture && (
+        <>
+          <Text style={styles.muted}>{t("Latest capture in this conversation")}</Text>
+          {renderCapture(snapshot.latestCapture, true)}
+        </>
+      )}
+      {!!snapshot?.archive.length && (
+        <Field label={t("Search reusable archive")}>
+          <FormTextInput
+            accessibilityLabel={t("Search reusable archive")}
+            initialValue={archiveQuery}
+            onChangeText={onArchiveQuery}
+            maxLength={1000}
+          />
+        </Field>
+      )}
+      {shown.map((capture) => renderCapture(capture, false))}
+      {!!snapshot?.archive.length && !shown.length && (
+        <Text style={styles.muted}>{t("No archived research matches.")}</Text>
+      )}
+    </>
+  );
+}
+const outcomeKey = {
+  complete: "outcomeComplete",
+  partial: "outcomePartial",
+  failed: "outcomeFailed",
+  cancelled: "outcomeCancelled",
+} as const;
+const outcomeVariant = {
+  complete: "success",
+  partial: "warning",
+  failed: "error",
+  cancelled: "muted",
+} as const;
+function ResearchCaptureCard({
+  capture,
+  target,
+  model,
+  disabled,
+  notify,
+  defaultOpen,
+}: Omit<SectionProps, "ports"> & { capture: SongResearchCapture; defaultOpen: boolean }) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const [open, setOpen] = useState(defaultOpen);
+  const toggleOpen = useCallback(() => setOpen((value) => !value), []);
+  const exportCapture = useCallback(() => {
+    void exportBotsKnowledge(capture.draft.title, researchCaptureMarkdown(capture)).catch(() =>
+      notify(t("Could not export research. (SONG_KNOWLEDGE_UNAVAILABLE)")),
+    );
+  }, [capture, notify, t]);
+  const archive = useCallback(() => {
+    void model.execute({
+      action: "archive_capture",
+      agentId: target.agentId,
+      captureId: capture.id,
+      archived: !capture.archived,
+    });
+  }, [model, target.agentId, capture.id, capture.archived]);
+  const name = capture.draft.query || capture.draft.title;
+  return (
+    <View style={styles.record} testID="research-record">
+      <Text selectable numberOfLines={open ? undefined : 2} style={styles.text}>
+        {name}
+      </Text>
+      <View style={styles.row}>
+        <StatusBadge
+          label={k(outcomeKey[capture.draft.status])}
+          variant={outcomeVariant[capture.draft.status]}
+        />
+        <Text selectable style={styles.muted}>
+          {k("researchSourceCount", { count: capture.draft.sources.length })} ·{" "}
+          {new Date(capture.origin.createdAt).toLocaleDateString()}
+        </Text>
+      </View>
+      <Button
+        variant="outline"
+        accessibilityLabel={`${open ? k("researchHideDetails") : k("researchShowDetails")}: ${name}`}
+        accessibilityState={open ? expandedState : collapsedState}
+        onPress={toggleOpen}
+      >
+        {open ? k("researchHideDetails") : k("researchShowDetails")}
+      </Button>
+      {open && (
+        <>
+          <Text selectable style={styles.text}>
+            {capture.draft.title} · {capture.draft.status}
+          </Text>
+          <Text selectable style={styles.text}>
+            {capture.draft.brief}
+          </Text>
+          {!!capture.draft.sources.length && (
+            <Text accessibilityRole="header" style={styles.muted}>
+              {k("researchSourcesHeading")}
+            </Text>
+          )}
+          {keyedRecords(capture.draft.sources).map(({ key, item }, index) => (
+            <ResearchSource key={key} source={item} number={index + 1} notify={notify} />
+          ))}
+          {keyedRecords(capture.draft.limitations).map(({ key, item }) => (
+            <Text key={key} style={styles.muted}>
+              {t("Limitation")}: {item}
+            </Text>
+          ))}
+          {!!capture.draft.errorCode && <Text style={styles.error}>{capture.draft.errorCode}</Text>}
+          <Text selectable style={styles.muted}>
+            {t("Agent-reported evidence")}: {capture.origin.agentId} ·{" "}
+            {new Date(capture.origin.createdAt).toLocaleString()} · {capture.id}
+          </Text>
+          <View style={styles.row}>
+            <Button variant="outline" onPress={exportCapture}>
+              {t("Export brief and sources")}
+            </Button>
+            <Button variant="outline" disabled={disabled} onPress={archive}>
+              {capture.archived ? t("Remove from archive") : t("Keep in research archive")}
+            </Button>
+          </View>
+        </>
+      )}
+    </View>
+  );
+}
+function ResearchSource({
+  source,
+  number,
+  notify,
+}: {
+  source: SongResearchCapture["draft"]["sources"][number];
+  number: number;
+  notify(message: string): void;
+}) {
+  const { t } = useTranslation();
+  const open = useCallback(() => {
+    void openExternalUrl(source.url).catch(() =>
+      notify(t("Could not open source. (SONG_KNOWLEDGE_UNAVAILABLE)")),
+    );
+  }, [source.url, notify, t]);
+  return (
+    <View style={styles.section}>
+      <Text selectable style={styles.text}>
+        {number}. {source.title}
+      </Text>
+      <Text selectable style={styles.muted}>
+        {source.url}
+      </Text>
+      <Text selectable style={styles.text}>
+        {source.excerpt}
+      </Text>
+      <Button variant="ghost" onPress={open}>
+        {t("Open source")}
+      </Button>
+    </View>
+  );
+}
+
+function MemoryFilter({
+  count,
+  value,
+  onChange,
+}: {
+  count: number;
+  value: string;
+  onChange(value: string): void;
+}) {
+  const k = useBotsKnowledgeText();
+  if (count <= 5) return null;
+  return (
+    <Field label={k("memorySearch")}>
+      <FormTextInput
+        accessibilityLabel={k("memorySearch")}
+        initialValue={value}
+        onChangeText={onChange}
+        maxLength={200}
+      />
+    </Field>
+  );
+}
+function MemoryListState({
+  loaded,
+  total,
+  shown,
+}: {
+  loaded: boolean;
+  total: number;
+  shown: number;
+}) {
+  const k = useBotsKnowledgeText();
+  if (!loaded) return <Text style={styles.muted}>{k("memoryLoading")}</Text>;
+  if (!total) return <Text style={styles.muted}>{k("memoryEmpty")}</Text>;
+  return shown ? null : <Text style={styles.muted}>{k("memoryNoMatch")}</Text>;
+}
+interface MemoryDraft {
+  id: string;
+  title: string;
+  text: string;
+  revision: number;
+  enabled: boolean;
+}
+/**
+ * A lost revision race: remember what was being changed, drop the rejected request and reload so the
+ * notice can show what is saved now. The person's form text is never touched.
+ */
+function useMemoryConflict({
+  state,
+  model,
+  setDraft,
+  createId,
+  notify,
+}: {
+  state: BotsKnowledgeModelState;
+  model: BotsKnowledgeModel;
+  setDraft(update: (value: MemoryDraft) => MemoryDraft): void;
+  createId(): string;
+  notify(message: string): void;
+}) {
+  const k = useBotsKnowledgeText();
+  const [conflict, setConflict] = useState<{
+    action: "save_memory" | "delete_memory";
+    memoryId: string;
+  } | null>(null);
+  const rejected = isMemoryConflict(state) ? state.pending : null;
+  useEffect(() => {
+    if (!rejected || (rejected.action !== "save_memory" && rejected.action !== "delete_memory"))
+      return;
+    setConflict({ action: rejected.action, memoryId: rejected.memoryId });
+    model.acknowledgeRejected();
+    void model.refresh();
+  }, [rejected, model]);
+  const current = conflict
+    ? (state.snapshot?.memories.find((row) => row.id === conflict.memoryId) ?? null)
+    : null;
+  const keepMine = useCallback(() => {
+    if (current) setDraft((value) => ({ ...value, revision: current.revision }));
+    setConflict(null);
+    notify(k("conflictKeepNotice"));
+  }, [current, setDraft, notify, k]);
+  const saveAsNew = useCallback(() => {
+    setDraft((value) => ({ ...value, id: createId(), revision: 0 }));
+    setConflict(null);
+    notify(k("conflictSaveAsNewNotice"));
+  }, [setDraft, createId, notify, k]);
+  const dismiss = useCallback(() => setConflict(null), []);
+  return { conflict, current, keepMine, saveAsNew, dismiss };
+}
+function filterMemories(memories: SongSpecialistMemory[], filter: string) {
+  const needle = filter.trim().toLocaleLowerCase();
+  return needle
+    ? memories.filter((row) => `${row.title} ${row.text}`.toLocaleLowerCase().includes(needle))
+    : memories;
+}
+function MemoriesSection({
+  target,
+  dot,
+  model,
+  ports,
+  disabled,
+  notify,
+  onTurnOnMemory,
+}: SectionProps & { dot: Dot; onTurnOnMemory(): void }) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const state = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const { snapshot } = state;
+  const [draft, setDraft] = useState(() => ({
+    id: ports.createId(),
+    title: "",
+    text: "",
+    revision: 0,
+    enabled: true,
+  }));
+  const [filter, setFilter] = useState("");
+  const createId = ports.createId;
+  const {
+    conflict,
+    current: conflictMemory,
+    keepMine,
+    saveAsNew,
+    dismiss: dismissConflict,
+  } = useMemoryConflict({ state, model, setDraft, createId, notify });
+  const memories = snapshot?.memories ?? [];
+  const shownMemories = filterMemories(memories, filter);
+  const [projectOpen, setProjectOpen] = useState(false);
+  const [projectBusy, setProjectBusy] = useState(false);
+  const legacyProjectMemory =
+    !ports.reviewProjectMemory && ports.projectMemory?.getState().conversationId === target.agentId
+      ? ports.projectMemory
+      : undefined;
+  const edit = useCallback(
+    (memory: SongSpecialistMemory) =>
+      setDraft({
+        id: memory.id,
+        title: memory.title,
+        text: memory.text,
+        revision: memory.revision,
+        enabled: memory.enabled,
+      }),
+    [],
+  );
+  const changeTitle = useCallback(
+    (title: string) => setDraft((value) => ({ ...value, title })),
+    [],
+  );
+  const changeText = useCallback((text: string) => setDraft((value) => ({ ...value, text })), []);
+  const save = useCallback(async () => {
+    const adding = draft.revision === 0;
+    const result = await model.execute({
+      action: "save_memory",
+      agentId: target.agentId,
+      memoryId: draft.id,
+      expectedRevision: draft.revision,
+      title: draft.title,
+      text: draft.text,
+      enabled: draft.enabled,
+    });
+    if (result?.type === "memory") {
+      // An added memory clears the form for the next one; an edit stays open at its new revision.
+      if (adding)
+        setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true });
+      else edit(result.memory);
+      notify(adding ? k("memoryAdded") : k("memorySaved"));
+    }
+  }, [model, target.agentId, draft, edit, notify, ports, k]);
+  const newMemory = useCallback(
+    () => setDraft({ id: ports.createId(), title: "", text: "", revision: 0, enabled: true }),
+    [ports],
+  );
+  const reviewMemory = useCallback(
+    async (memory: SongSpecialistMemory) => {
+      setProjectBusy(true);
+      try {
+        const result = await reviewBotsProjectMemory(target, memory, ports);
+        if (result === "staged") setProjectOpen(true);
+        else if (result === "unavailable")
+          notify(
+            t(
+              "Load the project brief and finish its current draft before staging this memory. (SONG_KNOWLEDGE_CONFLICT)",
+            ),
+          );
+      } catch {
+        notify(
+          t(
+            "Could not open the selected conversation’s project brief. Its drafts are retained. (SONG_KNOWLEDGE_UNAVAILABLE)",
+          ),
+        );
+      } finally {
+        setProjectBusy(false);
+      }
+    },
+    [target, ports, notify, t],
+  );
+  const toggleProject = useCallback(() => setProjectOpen((open) => !open), []);
+  const useProject = useCallback(
+    async (selection: { text: string }) => {
+      if (ports.addContext) await ports.addContext(target, selection.text);
+    },
+    [ports, target],
+  );
+  const editing = draft.revision > 0;
+  const bot = dot.name.trim() || t("Unnamed bot");
+  return (
+    <SettingsSection title={t("Explicit specialist memories")}>
+      <MemoryConsent snapshot={snapshot} disabled={disabled} onTurnOn={onTurnOnMemory} />
+      <Text style={styles.muted}>{k("memoryWhat")}</Text>
+      {conflict && (
+        <MemoryConflict
+          action={conflict.action}
+          current={conflictMemory}
+          ownsDraft={draft.id === conflict.memoryId}
+          busy={state.busy}
+          onKeepMine={keepMine}
+          onSaveAsNew={saveAsNew}
+          onDismiss={dismissConflict}
+        />
+      )}
+      <Text accessibilityRole="header" style={styles.text}>
+        {editing ? k("memoryEditTitle") : k("memoryAddTitle")}
+      </Text>
+      {editing && (
+        <Text style={styles.muted}>{k("memoryEditHint", { revision: draft.revision })}</Text>
+      )}
+      <Field label={t("Memory title")}>
+        <FormTextInput
+          key={`${draft.id}:title`}
+          accessibilityLabel={t("Memory title")}
+          initialValue={draft.title}
+          onChangeText={changeTitle}
+          maxLength={160}
+        />
+      </Field>
+      <Field label={t("Memory text")}>
+        <FormTextInput
+          key={`${draft.id}:text`}
+          accessibilityLabel={t("Memory text")}
+          initialValue={draft.text}
+          onChangeText={changeText}
+          maxLength={4000}
+          multiline
+          style={styles.editor}
+        />
+      </Field>
+      <View style={styles.row}>
+        <Button
+          disabled={
+            disabled ||
+            !draft.title.trim() ||
+            !draft.text.trim() ||
+            !snapshot?.binding?.policy.memory
+          }
+          onPress={save}
+        >
+          {editing ? k("memorySaveChanges") : k("memoryAdd")}
+        </Button>
+        {editing && (
+          <Button variant="ghost" disabled={disabled} onPress={newMemory}>
+            {k("memoryCancelEdit")}
+          </Button>
+        )}
+      </View>
+      <Text accessibilityRole="header" style={styles.text}>
+        {k("memorySavedTitle", { count: memories.length })}
+      </Text>
+      <MemoryFilter count={memories.length} value={filter} onChange={setFilter} />
+      {shownMemories.map((memory) => (
+        <MemoryCard
+          key={memory.id}
+          memory={memory}
+          bot={bot}
+          target={target}
+          model={model}
+          ports={ports}
+          disabled={disabled}
+          notify={notify}
+          onEdit={edit}
+          onReview={reviewMemory}
+          projectBusy={projectBusy}
+          canReview={!!(ports.reviewProjectMemory || legacyProjectMemory)}
+          canRecall={!!snapshot?.binding?.policy.memory}
+        />
+      ))}
+      <MemoryListState loaded={!!snapshot} total={memories.length} shown={shownMemories.length} />
+      {legacyProjectMemory && (
+        <Button variant="outline" onPress={toggleProject}>
+          {projectOpen ? t("Hide project brief") : t("Open project brief")}
+        </Button>
+      )}
+      {legacyProjectMemory && (
+        <View style={!projectOpen ? hiddenStyle : undefined}>
+          <ProjectMemoryPanel model={legacyProjectMemory} applying={false} onUse={useProject} />
+        </View>
+      )}
+    </SettingsSection>
+  );
+}
+function MemoryCard({
+  memory,
+  bot,
+  target,
+  model,
+  ports,
+  disabled,
+  notify,
+  onEdit,
+  onReview,
+  projectBusy,
+  canReview,
+  canRecall,
+}: SectionProps & {
+  memory: SongSpecialistMemory;
+  bot: string;
+  onEdit(memory: SongSpecialistMemory): void;
+  onReview(memory: SongSpecialistMemory): Promise<void>;
+  projectBusy: boolean;
+  canReview: boolean;
+  canRecall: boolean;
+}) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const edit = useCallback(() => onEdit(memory), [onEdit, memory]);
+  const toggle = useCallback(() => {
+    void model.execute({
+      action: "save_memory",
+      agentId: target.agentId,
+      memoryId: memory.id,
+      expectedRevision: memory.revision,
+      title: memory.title,
+      text: memory.text,
+      enabled: !memory.enabled,
+    });
+  }, [model, target.agentId, memory]);
+  const recall = useCallback(async () => {
+    const result = await model.execute({
+      action: "recall_memories",
+      agentId: target.agentId,
+      memoryIds: [memory.id],
+    });
+    if (result?.type === "context") {
+      try {
+        await ports.addContext?.(target, result.text);
+        notify(t("Memory added to the unsent request."));
+      } catch {
+        notify(t("Could not add memory to the request. (SONG_KNOWLEDGE_UNAVAILABLE)"));
+      }
+    }
+  }, [model, target, memory.id, ports, notify, t]);
+  const review = useCallback(() => {
+    void onReview(memory);
+  }, [onReview, memory]);
+  const remove = useCallback(async () => {
+    if (
+      await ports.confirm({
+        title: k("removeConfirmTitle"),
+        message: `${memory.title}\n\n${k("removeConfirmMessage")}`,
+        confirmLabel: k("memoryRemove"),
+        destructive: true,
+      })
+    )
+      await model.execute({
+        action: "delete_memory",
+        agentId: target.agentId,
+        memoryId: memory.id,
+        expectedRevision: memory.revision,
+      });
+  }, [ports, k, model, target.agentId, memory.id, memory.revision, memory.title]);
+  const named = (label: string) => `${label}: ${memory.title}`;
+  return (
+    <View style={styles.record} testID="memory-record">
+      <Text selectable style={styles.text}>
+        {memory.title}
+      </Text>
+      <View style={styles.row}>
+        <StatusBadge
+          label={memory.enabled ? t("Recall enabled") : t("Recall disabled")}
+          variant={memory.enabled ? "success" : "muted"}
+        />
+        <Text style={styles.muted}>{k("memoryScope", { bot })}</Text>
+      </View>
+      <Text selectable numberOfLines={3} style={styles.text}>
+        {memory.text}
+      </Text>
+      <Text selectable style={styles.muted}>
+        {memory.origin.method} · {memory.origin.agentId} · {t("Changed")}{" "}
+        {new Date(memory.updatedAt).toLocaleString()} · {t("Revision")} {memory.revision}
+      </Text>
+      <View style={styles.row}>
+        <Button
+          variant="outline"
+          disabled={disabled}
+          accessibilityLabel={named(k("memoryEdit"))}
+          onPress={edit}
+        >
+          {k("memoryEdit")}
+        </Button>
+        <Button
+          variant="outline"
+          disabled={disabled}
+          accessibilityLabel={named(memory.enabled ? t("Disable recall") : t("Enable recall"))}
+          onPress={toggle}
+        >
+          {memory.enabled ? t("Disable recall") : t("Enable recall")}
+        </Button>
+        <Button
+          variant="outline"
+          disabled={disabled || !memory.enabled || !ports.addContext || !canRecall}
+          accessibilityLabel={named(t("Add to request"))}
+          onPress={recall}
+        >
+          {t("Add to request")}
+        </Button>
+        {canReview && (
+          <Button
+            variant="outline"
+            disabled={disabled || projectBusy}
+            accessibilityLabel={named(t("Review in project brief"))}
+            onPress={review}
+          >
+            {t("Review in project brief")}
+          </Button>
+        )}
+        <Button
+          variant="outline"
+          disabled={disabled}
+          accessibilityLabel={named(k("memoryRemove"))}
+          onPress={remove}
+        >
+          {k("memoryRemove")}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+function learningEligibility(snapshot: BotsKnowledgeModelState["snapshot"]) {
+  return {
+    learning: !!snapshot?.binding?.policy.learning,
+    skillDelivery: !!snapshot?.binding?.policy.skillDelivery,
+    enrolled: !!snapshot?.binding?.enrollment.enabled,
+    eligible: !!snapshot?.latestCapture?.learningEligible,
+  };
+}
+function LearningSection({ target, model, ports, disabled, notify }: SectionProps) {
+  const { t } = useTranslation();
+  const k = useBotsKnowledgeText();
+  const { snapshot } = useSyncExternalStore(model.subscribe, model.getSnapshot, model.getSnapshot);
+  const [selected, setSelected] = useState<SongLearningProposal | null>(null);
+  const [skills, setSkills] = useState<SongKnowledgeSkill[]>([]);
+  const skillSelection = useMemo(
+    () =>
+      createBotsSkillSelection({
+        canRead: () => model.isActive() && !model.getSnapshot().pending,
+        read: async (chosen) => {
+          const result = await model.execute({
+            action: "read_skill",
+            agentId: target.agentId,
+            skillId: chosen.id,
+            ...(chosen.projectId ? { projectId: chosen.projectId } : {}),
+          });
+          return result?.type === "skill" ? result.skill : null;
+        },
+      }),
+    [model, target.agentId],
+  );
+  const [evidence, setEvidence] = useState<Record<string, SongResearchCapture>>({});
+  const [proposalKind, setProposalKind] = useState<"memory" | "skill">("memory");
+  const [preparing, setPreparing] = useState(false);
+  const [preparingNewSkill, setPreparingNewSkill] = useState(false);
+  const { learning, skillDelivery, enrolled, eligible } = learningEligibility(snapshot);
+  const pendingProposals = (snapshot?.proposals ?? []).filter((row) => row.decision === "pending");
+  const closedProposals = (snapshot?.proposals ?? []).filter((row) => row.decision !== "pending");
+  const proposalDisplay = useMemo(
+    () => ({ label: proposalKind === "memory" ? t("Memory") : t("Skill draft") }),
+    [proposalKind, t],
+  );
+  const proposalOptions = useMemo(
+    () => [
+      { id: "memory", value: "memory", label: t("Memory") },
+      { id: "skill", value: "skill", label: t("Skill draft") },
+    ],
+    [t],
+  );
+  const changeKind = useCallback(
+    (value: string) => setProposalKind(value === "skill" ? "skill" : "memory"),
+    [],
+  );
+  const prepare = useCallback(() => {
+    const capture = snapshot?.latestCapture;
+    if (!capture) return;
+    setPreparing(true);
+    const kind =
+      proposalKind === "memory" ? "memory of at most 4000 characters" : "complete SKILL.md draft";
+    void ports
+      .addContext?.(
+        target,
+        "Prepare a reusable " +
+          kind +
+          " from Bots research capture " +
+          capture.id +
+          ". Read its actual evidence through " +
+          botToolRef("read_bot_research", "read_song_research") +
+          " and use " +
+          botToolRef("propose_bot_learning", "propose_song_learning") +
+          " with captureIds [" +
+          JSON.stringify(capture.id) +
+          "]. Explain uncertainty and propose only guidance supported by that evidence. The proposal must wait for owner review; do not save a memory, install a skill, or change instructions yourself.",
+      )
+      .then(() =>
+        notify(t("Learning task added to the unsent request. Review and send it in Amble.")),
+      )
+      .catch(() => notify(t("Could not prepare the learning task. (SONG_KNOWLEDGE_UNAVAILABLE)")))
+      .finally(() => setPreparing(false));
+  }, [snapshot?.latestCapture, proposalKind, ports, target, notify, t]);
+  const readEvidence = useCallback(
+    async (id: string) => {
+      const result = await model.execute({
+        action: "read_capture",
+        agentId: target.agentId,
+        captureId: id,
+      });
+      if (result?.type === "capture")
+        setEvidence((current) => ({ ...current, [id]: result.capture }));
+    },
+    [model, target.agentId],
+  );
+  const reviewDestination = useCallback(
+    async (proposal: SongLearningProposal) => {
+      const result = await model.execute({ action: "list_skills", agentId: target.agentId });
+      if (result?.type === "skills") {
+        skillSelection.reset();
+        setSelected(proposal);
+        setSkills(result.skills);
+      }
+    },
+    [model, target.agentId, skillSelection],
+  );
+  const prepareNew = useCallback(
+    async (proposal: SongLearningProposal) => {
+      setPreparingNewSkill(true);
+      try {
+        await ports.prepareNewSkill?.(
+          { ...target },
+          {
+            ...proposal,
+            origin: { ...proposal.origin },
+            captureIds: [...proposal.captureIds],
+          },
+        );
+        notify(t("Project skill draft opened for destination review."));
+      } catch {
+        notify(
+          t(
+            "Could not prepare this project skill. Select an approved project on this computer and retry. (SONG_KNOWLEDGE_UNAVAILABLE)",
+          ),
+        );
+      } finally {
+        setPreparingNewSkill(false);
+      }
+    },
+    [ports, target, notify, t],
+  );
+  const applied = useCallback(() => {
+    setSelected(null);
+    skillSelection.reset();
+    notify(
+      t(
+        "Reviewed definition applied through the Amble skills catalog. Provider loading remains with the existing skill owner.",
+      ),
+    );
+  }, [skillSelection, notify, t]);
+  return (
+    <SettingsSection
+      title={t("Reviewed learning")}
+      info={t(
+        "Amble agents may propose reusable memories or complete skill drafts from explicitly eligible captures. Nothing is collected, trained, published or installed automatically.",
+      )}
+    >
+      <SelectField
+        label={t("Proposal type")}
+        value={proposalKind}
+        selectedDisplay={proposalDisplay}
+        placeholder={t("Choose a proposal type")}
+        emptyText={t("No proposal types")}
+        options={proposalOptions}
+        onChange={changeKind}
+      />
+      <Button
+        disabled={disabled || preparing || !ports.addContext || !learning || !enrolled || !eligible}
+        onPress={prepare}
+      >
+        {t("Prepare learning proposal")}
+      </Button>
+      {(!enrolled || !eligible) && (
+        <Text style={styles.muted}>
+          {t(
+            "Needs an enrolled conversation and an eligible research capture. Old history is never enrolled.",
+          )}
+        </Text>
+      )}
+      {pendingProposals.length > 0 && (
+        <Text accessibilityRole="header" style={styles.text}>
+          {k("proposalsWaitingTitle")}
+        </Text>
+      )}
+      {[...pendingProposals, ...closedProposals].map((proposal) => (
+        <Fragment key={proposal.id}>
+          {proposal === closedProposals[0] && (
+            <Text accessibilityRole="header" style={styles.text}>
+              {k("proposalsHistoryTitle")}
+            </Text>
+          )}
+
+          <LearningProposalCard
+            proposal={proposal}
+            target={target}
+            model={model}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+            evidence={evidence}
+            readEvidence={readEvidence}
+            onReviewDestination={reviewDestination}
+            onPrepareNew={prepareNew}
+            preparingNewSkill={preparingNewSkill}
+            canDeliver={learning && skillDelivery}
+          />
+        </Fragment>
+      ))}
+      {!snapshot?.proposals.length && <Text style={styles.muted}>{k("proposalsEmpty")}</Text>}
+      {selected && (
+        <SkillDestination
+          selected={selected}
+          skills={skills}
+          selection={skillSelection}
+          target={target}
+          model={model}
+          ports={ports}
+          disabled={disabled}
+          canDeliver={skillDelivery}
+          onApplied={applied}
+        />
+      )}
+    </SettingsSection>
+  );
+}
+interface ProposalProps extends SectionProps {
+  proposal: SongLearningProposal;
+  evidence: Record<string, SongResearchCapture>;
+  readEvidence(id: string): Promise<void>;
+  onReviewDestination(proposal: SongLearningProposal): Promise<void>;
+  onPrepareNew(proposal: SongLearningProposal): Promise<void>;
+  preparingNewSkill: boolean;
+  canDeliver: boolean;
+}
+function LearningProposalCard({
+  proposal,
+  target,
+  model,
+  ports,
+  disabled,
+  notify,
+  evidence,
+  readEvidence,
+  onReviewDestination,
+  onPrepareNew,
+  preparingNewSkill,
+  canDeliver,
+}: ProposalProps) {
+  const { t } = useTranslation();
+  const skillReady =
+    proposal.kind === "skill" && proposal.decision === "approved" && !proposal.appliedSkill;
+  const approve = useCallback(async () => {
+    if (
+      !(await ports.confirm({
+        title: proposal.kind === "memory" ? t("Save proposed memory?") : t("Approve skill draft?"),
+        message:
+          proposal.kind === "memory"
+            ? t("Save this exact reviewed text as a specialist memory on this computer.")
+            : t(
+                "Approve this exact draft for a separate reviewed application to an existing editable Amble skill. Approval alone does not install it.",
+              ),
+        confirmLabel: proposal.kind === "memory" ? t("Save memory") : t("Approve draft"),
+      }))
+    )
+      return;
+    await model.execute({
+      action: "decide_proposal",
+      agentId: target.agentId,
+      proposalId: proposal.id,
+      expectedDigest: proposal.digest,
+      decision: "approve",
+    });
+  }, [ports, proposal, t, model, target.agentId]);
+  const decline = useCallback(() => {
+    void model.execute({
+      action: "decide_proposal",
+      agentId: target.agentId,
+      proposalId: proposal.id,
+      expectedDigest: proposal.digest,
+      decision: "decline",
+    });
+  }, [model, target.agentId, proposal.id, proposal.digest]);
+  const exportDraft = useCallback(() => {
+    void exportBotsKnowledge(proposal.title, proposal.content).catch(() =>
+      notify(t("Could not export proposal. (SONG_KNOWLEDGE_UNAVAILABLE)")),
+    );
+  }, [proposal.title, proposal.content, notify, t]);
+  const reviewDestination = useCallback(() => {
+    void onReviewDestination(proposal);
+  }, [onReviewDestination, proposal]);
+  const prepareNew = useCallback(() => {
+    void onPrepareNew(proposal);
+  }, [onPrepareNew, proposal]);
+  const k = useBotsKnowledgeText();
+  return (
+    <View style={styles.record} testID="learning-proposal">
+      <Text style={styles.text}>{proposal.title}</Text>
+      <View style={styles.row}>
+        <StatusBadge
+          label={proposal.kind === "memory" ? k("kindMemory") : k("kindSkill")}
+          variant="muted"
+        />
+        <StatusBadge
+          label={decisionLabel(proposal.decision, k)}
+          variant={proposal.decision === "approved" ? "success" : "muted"}
+        />
+      </View>
+      <Text selectable style={styles.text}>
+        {proposal.content}
+      </Text>
+      <Text selectable style={styles.muted}>
+        {t("Evidence capture IDs")}: {proposal.captureIds.join(", ")} · {t("Source conversation")}:{" "}
+        {proposal.origin.agentId}
+      </Text>
+      {proposal.captureIds.map((id) => (
+        <ProposalEvidence
+          key={id}
+          id={id}
+          capture={evidence[id]}
+          disabled={disabled}
+          onRead={readEvidence}
+        />
+      ))}
+      {proposal.decision === "pending" && <ApprovalConsequence kind={proposal.kind} />}
+      <View style={styles.row}>
+        {proposal.decision === "pending" && (
+          <DecisionButtons
+            title={proposal.title}
+            disabled={disabled}
+            onApprove={approve}
+            onReject={decline}
+          />
+        )}
+        <Button variant="outline" onPress={exportDraft}>
+          {t("Export draft")}
+        </Button>
+        {skillReady && (
+          <Button variant="outline" disabled={disabled} onPress={reviewDestination}>
+            {t("Review skill destination")}
+          </Button>
+        )}
+        {skillReady && ports.prepareNewSkill && (
+          <Button
+            variant="outline"
+            disabled={disabled || preparingNewSkill || !canDeliver}
+            onPress={prepareNew}
+          >
+            {t("Review new project skill")}
+          </Button>
+        )}
+        {proposal.kind === "skill" && proposal.decision === "approved" && ports.learning && (
+          <BotsSkillPublication
+            proposal={proposal}
+            target={target}
+            ports={ports}
+            disabled={disabled}
+            notify={notify}
+          />
+        )}
+      </View>
+      {skillReady && (
+        <SkillReadyNotes hasPrepare={!!ports.prepareNewSkill} canDeliver={canDeliver} />
+      )}
+      {proposal.appliedSkill && (
+        <Text selectable style={styles.muted}>
+          {t("Applied to existing skill")}: {proposal.appliedSkill.id} ·{" "}
+          {proposal.appliedSkill.revision}
+        </Text>
+      )}
+    </View>
+  );
+}
+function SkillReadyNotes({ hasPrepare, canDeliver }: { hasPrepare: boolean; canDeliver: boolean }) {
+  const { t } = useTranslation();
+  if (hasPrepare && canDeliver) return null;
+  return (
+    <Text style={styles.muted}>
+      {hasPrepare
+        ? t(
+            "Allow Reviewed learning proposals and Apply approved skills before preparing a project skill.",
+          )
+        : t(
+            "A new project skill requires a selected approved project and reviewed setup-import support on this computer. Research and draft export remain available.",
+          )}
+    </Text>
+  );
+}
+function DecisionButtons({
+  title,
+  disabled,
+  onApprove,
+  onReject,
+}: {
+  title: string;
+  disabled: boolean;
+  onApprove(): void;
+  onReject(): void;
+}) {
+  const k = useBotsKnowledgeText();
+  return (
+    <>
+      <Button
+        disabled={disabled}
+        accessibilityLabel={`${k("proposalApprove")}: ${title}`}
+        onPress={onApprove}
+      >
+        {k("proposalApprove")}
+      </Button>
+      <Button
+        variant="outline"
+        disabled={disabled}
+        accessibilityLabel={`${k("proposalReject")}: ${title}`}
+        onPress={onReject}
+      >
+        {k("proposalReject")}
+      </Button>
+    </>
+  );
+}
+function decisionLabel(decision: SongLearningProposal["decision"], k: BotsKnowledgeText) {
+  if (decision === "pending") return k("decisionPending");
+  if (decision === "approved") return k("decisionApproved");
+  return k("decisionRejected");
+}
+function ApprovalConsequence({ kind }: { kind: SongLearningProposal["kind"] }) {
+  const k = useBotsKnowledgeText();
+  return (
+    <Text style={styles.muted}>
+      {kind === "memory" ? k("approveMemoryConsequence") : k("approveSkillConsequence")}
+    </Text>
+  );
+}
+function ProposalEvidence({
+  id,
+  capture,
+  disabled,
+  onRead,
+}: {
+  id: string;
+  capture?: SongResearchCapture;
+  disabled: boolean;
+  onRead(id: string): Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const read = useCallback(() => {
+    void onRead(id);
+  }, [onRead, id]);
+  return (
+    <View style={styles.section}>
+      <Button variant="outline" disabled={disabled} onPress={read}>
+        {t("Review evidence")} · {id}
+      </Button>
+      {capture && (
+        <>
+          <Text selectable style={styles.text}>
+            {capture.draft.title} · {capture.draft.status}
+          </Text>
+          <Text selectable style={styles.muted}>
+            {capture.draft.query}
+          </Text>
+          <Text selectable style={styles.text}>
+            {capture.draft.brief}
+          </Text>
+          {keyedRecords(capture.draft.sources).map(({ key, item }) => (
+            <Text selectable key={key} style={styles.text}>
+              {item.title}
+              {"\n"}
+              {item.url}
+              {"\n"}
+              {item.excerpt}
+            </Text>
+          ))}
+          {keyedRecords(capture.draft.limitations).map(({ key, item }) => (
+            <Text selectable key={key} style={styles.muted}>
+              {item}
+            </Text>
+          ))}
+        </>
+      )}
+    </View>
+  );
+}
+function SkillDestination({
+  selected,
+  skills,
+  selection,
+  target,
+  model,
+  ports,
+  disabled,
+  canDeliver,
+  onApplied,
+}: {
+  selected: SongLearningProposal;
+  skills: SongKnowledgeSkill[];
+  selection: ReturnType<typeof createBotsSkillSelection>;
+  target: BotsKnowledgeTarget;
+  model: BotsKnowledgeModel;
+  ports: BotsKnowledgePanelPorts;
+  disabled: boolean;
+  canDeliver: boolean;
+  onApplied(): void;
+}) {
+  const { t } = useTranslation();
+  const { skill, key, busy } = useSyncExternalStore(
+    selection.subscribe,
+    selection.getSnapshot,
+    selection.getSnapshot,
+  );
+  const selectedDisplay = useMemo(
+    () => ({ label: busy ? t("Reading skill…") : skill?.name || t("Choose a skill") }),
+    [busy, skill?.name, t],
+  );
+  const change = useCallback(
+    (value: string) => {
+      if (model.getSnapshot().busy || model.getSnapshot().pending || selection.getSnapshot().busy)
+        return;
+      const chosen = skills.find((entry) => botsSkillKey(entry) === value);
+      if (chosen) void selection.select(chosen);
+    },
+    [model, selection, skills],
+  );
+  const apply = useCallback(async () => {
+    if (
+      !skill ||
+      !(await ports.confirm({
+        title: t("Replace existing skill definition?"),
+        message:
+          skill.name +
+          "\n\n" +
+          t(
+            "Replace only this definition with the reviewed draft. Existing host and project authorization and revision checks apply.",
+          ),
+        confirmLabel: t("Apply reviewed skill"),
+      }))
+    )
+      return;
+    const result = await model.execute({
+      action: "apply_skill",
+      agentId: target.agentId,
+      proposalId: selected.id,
+      expectedDigest: selected.digest,
+      skillId: skill.id,
+      expectedRevision: skill.revision,
+      ...(skill.projectId ? { projectId: skill.projectId } : {}),
+    });
+    if (result?.type === "proposal" && result.proposal.appliedSkill) onApplied();
+  }, [skill, ports, t, model, target.agentId, selected.id, selected.digest, onApplied]);
+  return (
+    <View style={styles.section}>
+      <Text style={styles.text}>
+        {t("Apply approved draft")}: {selected.title}
+      </Text>
+      <Text style={styles.muted}>
+        {t(
+          "Choose an existing editable skill. Its current definition is replaced with the exact approved draft after review. Companion files and provider skill loading retain their existing Amble owners.",
+        )}
+      </Text>
+      <SelectField
+        label={t("Existing skill")}
+        value={key}
+        disabled={disabled || busy}
+        selectedDisplay={selectedDisplay}
+        placeholder={t("Choose a skill")}
+        emptyText={t(
+          "No editable skills. Export the draft to manage it through the existing skill owner.",
+        )}
+        options={skills.map((entry) => ({
+          id: botsSkillKey(entry),
+          value: botsSkillKey(entry),
+          label: entry.name,
+        }))}
+        onChange={change}
+      />
+      {skill && (
+        <>
+          <Text style={styles.muted}>{t("Current definition")}</Text>
+          <Text selectable style={styles.text}>
+            {skill.content}
+          </Text>
+          <Text style={styles.muted}>{t("Approved replacement")}</Text>
+          <Text selectable style={styles.text}>
+            {selected.content}
+          </Text>
+          <Button disabled={disabled || !canDeliver} onPress={apply}>
+            {t("Apply reviewed skill")}
+          </Button>
+          {!canDeliver && (
+            <Text style={styles.muted}>
+              {t("Allow Apply approved skills above before applying a definition.")}
+            </Text>
+          )}
+        </>
+      )}
+    </View>
+  );
+}

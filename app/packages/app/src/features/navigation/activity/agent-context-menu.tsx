@@ -1,0 +1,88 @@
+import { useCallback, useMemo, type ComponentProps, type KeyboardEvent } from "react";
+import { Archive, Copy, Pencil, RotateCw } from "lucide-react-native";
+import { withUnistyles } from "react-native-unistyles";
+import { useTranslation } from "react-i18next";
+import {
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuHint,
+  ContextMenuSeparator,
+  ContextMenuTrigger,
+  useContextMenu,
+} from "@/components/ui/context-menu";
+import type { Theme } from "@/styles/theme";
+import { isWeb } from "@/constants/platform";
+import type { ActivityItem } from "./model";
+import type { ActivityAgentAction } from "./agent-actions";
+
+const ThemedCopy = withUnistyles(Copy);
+const ThemedPencil = withUnistyles(Pencil);
+const ThemedRotateCw = withUnistyles(RotateCw);
+const ThemedArchive = withUnistyles(Archive);
+const iconColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+const copyIcon = <ThemedCopy size={16} uniProps={iconColor} />;
+const renameIcon = <ThemedPencil size={16} uniProps={iconColor} />;
+const reloadIcon = <ThemedRotateCw size={16} uniProps={iconColor} />;
+const archiveIcon = <ThemedArchive size={16} uniProps={iconColor} />;
+
+type TriggerProps = ComponentProps<typeof ContextMenuTrigger>;
+type Props = TriggerProps & {
+  item: ActivityItem;
+  onAction: (item: ActivityItem, action: ActivityAgentAction) => void;
+};
+
+export function ActivityAgentContextMenu({ item, onAction, ...triggerProps }: Props) {
+  const { t } = useTranslation();
+  const agentIdHint = useMemo(
+    () => <ContextMenuHint>{item.agentId.slice(0, 7)}</ContextMenuHint>,
+    [item.agentId],
+  );
+  const copyResume = useCallback(() => onAction(item, "copy-resume-command"), [item, onAction]);
+  const copyId = useCallback(() => onAction(item, "copy-agent-id"), [item, onAction]);
+  const rename = useCallback(() => onAction(item, "rename"), [item, onAction]);
+  const reload = useCallback(() => onAction(item, "reload"), [item, onAction]);
+  const archive = useCallback(() => onAction(item, "archive"), [item, onAction]);
+  return (
+    <ContextMenu compactMode={isWeb ? "popover" : "sheet"}>
+      <AgentRowTrigger {...triggerProps} />
+      <ContextMenuContent
+        testID="activity-agent-menu"
+        sheetTitle={item.title ?? t("agentList.fallbackTitle")}
+      >
+        <ContextMenuItem onSelect={copyResume} leading={copyIcon}>
+          {t("workspace.tabs.menu.copyResumeCommand")}
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={copyId} trailing={agentIdHint} leading={copyIcon}>
+          {t("workspace.tabs.menu.copyAgentId")}
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={rename} leading={renameIcon}>
+          {t("workspace.tabs.menu.rename")}
+        </ContextMenuItem>
+        <ContextMenuSeparator />
+        <ContextMenuItem onSelect={reload} leading={reloadIcon}>
+          {t("workspace.tabs.menu.reloadAgent")}
+        </ContextMenuItem>
+        <ContextMenuItem onSelect={archive} leading={archiveIcon}>
+          {t("workspace.tabs.menu.archiveAgent")}
+        </ContextMenuItem>
+      </ContextMenuContent>
+    </ContextMenu>
+  );
+}
+
+function AgentRowTrigger(props: TriggerProps) {
+  const menu = useContextMenu();
+  const onKeyDown = useCallback(
+    (event: KeyboardEvent<HTMLElement>) => {
+      if (event.key !== "ContextMenu" && !(event.shiftKey && event.key === "F10")) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const rect = event.currentTarget.getBoundingClientRect();
+      menu.setAnchorRect({ x: rect.left, y: rect.bottom, width: 0, height: 0 });
+      menu.setOpen(true);
+    },
+    [menu],
+  );
+  return <ContextMenuTrigger {...props} {...{ onKeyDown }} />;
+}

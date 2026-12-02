@@ -1,0 +1,705 @@
+import {
+  createDirectInputGate,
+  type DirectInputGate,
+  type DirectInputLease,
+} from "./direct-input.js";
+import {
+  isValidNativeClipboardText,
+  NativeSnapshotResultSchema,
+  type NativeClipboardResult,
+  type NativeSnapshotResult,
+} from "@getpaseo/protocol/whole-desktop";
+import { randomBytes } from "node:crypto";
+import {
+  normalizeStreamText,
+  StreamBitrateKbpsSchema,
+  type StreamBitrateResult,
+} from "@getpaseo/protocol/remote-desktop";
+import type {
+  StreamDenialCode,
+  StreamEncoder,
+  StreamEngineHost,
+  StreamHostCapabilities,
+  StreamIceServer,
+  StreamInputEvent,
+  StreamInputOutcome,
+  StreamOpenOptions,
+  StreamOpenOutcome,
+  StreamSessionDescriptor,
+  StreamSignal,
+  StreamSource,
+  StreamWindowSizeRequest,
+  StreamWindowSizeResult,
+  StreamVideoPreference,
+} from "@getpaseo/protocol/remote-desktop";
+import { StreamWindowSizeRequestSchema } from "@getpaseo/protocol/remote-desktop";
+
+/**
+ * Amble-native host engine (Phase B, primary path). Lives in the Electron main
+ * process, where `desktopCapturer`, WebCodecs and the OS input path are
+ * available; the daemon's control plane talks to it through a host adapter.
+ *
+ * The engine owns session policy only: pairing, per-source admission, encoder
+ * negotiation, view/control enforcement, device/session teardown. Capture,
+ * encode and input travel through an injected `StreamCapturePipeline`, so the
+ * policy half is testable without Electron and the media half stays
+ * replaceable.
+ *
+ * Owner decision 2026-09-20: Electron `desktopCapturer` + WebCodecs is the
+ * host pipeline.
+ */
+
+export interface StreamCaptureStart {
+  sessionId: string;
+  /** Opaque source id; the pipeline resolves it through the source directory. */
+  sourceId: string;
+  encoder: StreamEncoder;
+  grant?: "view" | "control";
+  systemAudio?: boolean;
+  allowLockedDesktop?: boolean;
+  allowSecureDesktop?: boolean;
+  maxWidth?: number;
+  maxHeight?: number;
+  maxBitrateKbps?: number;
+  maxFrameRate?: number;
+  videoPreference?: StreamVideoPreference;
+  /** Host-configured STUN/TURN servers for the capture page's peer. */
+  iceServers?: StreamIceServer[];
+  /** Fires when capture ends on its own (source closed, encoder crash). */
+  onEnded: (reason: StreamCaptureEndReason) => void;
+  /** Fires for every WebRTC signal the capture produces (offer, candidates). */
+  onSignal: (signal: StreamSignal) => void;
+  /** Open a direct input channel to this viewer. Events arrive at `onInput`. */
+  directInput?: boolean;
+  onInput?: (event: StreamInputEvent) => void;
+}
+
+export type StreamCaptureEndReason = "source-ended" | "capture-error";
+
+/** Includes host-initiated teardown, which the daemon must retire too. */
+export type StreamSessionRetireReason = StreamCaptureEndReason | "stopped";
+
+export interface StreamCaptureHandle {
+  updateBitrate?(maxBitrateKbps: number | null): Promise<StreamBitrateResult>;
+  applyInput(event: StreamInputEvent): StreamInputOutcome;
+  resize?(size: StreamWindowSizeRequest): Promise<StreamWindowSizeResult>;
+  /** Forwards one viewer signal into the capture. False once capture ended. */
+  signal(signal: StreamSignal): boolean;
+  /** Lifts every key and button the session holds down. */
+  releaseInput?(): void;
+  stop(): Promise<void>;
+}
+
+export interface StreamCapturePipeline {
+  supportsLiveBitrate?(sourceId: string): boolean;
+  start(input: StreamCaptureStart): Promise<StreamCaptureHandle>;
+}
+
+/** Matches the protocol's `maxBitrateKbps` ceiling; the host never exceeds it. */
+const MAX_SESSION_BITRATE_KBPS = 200_000;
+
+export interface DesktopStreamEngineOptions {
+  nowMs?: () => number;
+  /** Resolves opaque ids and lists them without exposing raw host handles. */
+  directory: {
+    list(): StreamSource[];
+    has(sourceId: string): boolean;
+  };
+  capabilities: StreamHostCapabilities;
+  /** A source-bound input mapper may override host-wide pointer coordinates. */
+  pointerSpaceForSource?: (sourceId: string) => "screen" | "normalized" | undefined;
+  /** Final local OS lock check before any input reaches a capture handle. */
+  inputAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
+  resizeAllowed?: () => boolean;
+  bitrateAllowed?: (sourceId: string, allowLockedDesktop: boolean) => boolean;
+  clipboard?: {
+    readText(): string | Promise<string>;
+    writeText(text: string): void | Promise<void>;
+  };
+  clipboardAllowed?: (sourceId: string, operation: "read" | "write") => boolean;
+  /** One still frame of a listed screen for an Owner-approved agent session (ADR-0158). */
+  stills?: {
+    capture(input: {
+      sourceId: string;
+      maxWidth: number;
+      maxHeight: number;
+      quality: number;
+    }): Promise<NativeSnapshotResult>;
+  };
+  /** Final local lock and permission check before a still is taken. False reports "locked". */
+  stillAllowed?: (sourceId: string) => boolean;
+  pipeline: StreamCapturePipeline;
+  /** COMPAT(streamIce): added 2026-09-21; published with each opened session. */
+  iceServers?: readonly StreamIceServer[];
+  /**
+   * Fires when a session retires outside a daemon stop: the capture ended on
+   * its own, the start failed after the open response was already answered, or
+   * the host is closing. The host composition maps the local id back to the
+   * daemon session so the viewer's next lease check fails closed.
+   */
+  onSessionRetired?: (sessionId: string, reason: StreamSessionRetireReason) => void;
+  /**
+   * Fires for every WebRTC signal the capture produces; the host composition
+   * maps the local id back to the daemon session and relays it to the viewer.
+   */
+  onSessionSignal?: (sessionId: string, signal: StreamSignal) => void;
+}
+
+interface EngineSession {
+  readonly liveBitrateUpdate: boolean;
+  readonly allowLockedDesktop: boolean;
+  bitrateBusy?: boolean;
+  readonly textInput: boolean;
+  readonly nativeClipboard: boolean;
+  clipboardBusy?: boolean;
+  textBudget?: { startedAtMs: number; count: number; units: number };
+  readonly sessionId: string;
+  readonly deviceId: string;
+  readonly sourceId: string;
+  readonly grant: "view" | "control";
+  readonly windowResize: boolean;
+  readonly encoder: StreamEncoder;
+  readonly softwareFallback: boolean;
+  /** Opaque join token minted host-side. Never a credential; never a path. */
+  readonly transport: string;
+  readonly iceServers?: StreamIceServer[];
+  handle: StreamCaptureHandle | null;
+  pendingSignals: StreamSignal[];
+  closing: boolean;
+  /** Present only when this session's input arrives over the media peer. */
+  readonly directInput?: DirectInputGate;
+}
+
+export class DesktopStreamEngine implements StreamEngineHost {
+  private readonly sessions = new Map<string, EngineSession>();
+  private readonly revokedDevices = new Set<string>();
+  private nextSession = 1;
+  private closed = false;
+
+  constructor(private readonly options: DesktopStreamEngineOptions) {}
+
+  /**
+   * Host-side per-session caps: a viewer can ask for less than the advertised
+   * maximum, never more, and the protocol's own bound is the ceiling when the
+   * host advertises none. The capture page receives the clamped values.
+   */
+  private clampSessionLimits(options: StreamOpenOptions): {
+    maxWidth?: number;
+    maxHeight?: number;
+    maxBitrateKbps?: number;
+    maxFrameRate?: number;
+    videoPreference?: StreamVideoPreference;
+  } {
+    const limits: {
+      maxWidth?: number;
+      maxHeight?: number;
+      maxBitrateKbps?: number;
+      maxFrameRate?: number;
+      videoPreference?: StreamVideoPreference;
+    } = {};
+    const maxWidth = clampLimit(options.maxWidth, this.options.capabilities.maxWidth);
+    const maxHeight = clampLimit(options.maxHeight, this.options.capabilities.maxHeight);
+    const maxBitrateKbps = clampLimit(options.maxBitrateKbps, MAX_SESSION_BITRATE_KBPS);
+    const videoPreference =
+      options.videoPreference &&
+      this.options.capabilities.videoPreferences?.includes(options.videoPreference)
+        ? options.videoPreference
+        : undefined;
+    const maxFrameRate = clampLimit(
+      options.maxFrameRate ?? (videoPreference === "motion" ? 60 : undefined),
+      this.options.capabilities.maxFrameRate ?? 120,
+    );
+    if (maxWidth !== undefined) limits.maxWidth = maxWidth;
+    if (maxHeight !== undefined) limits.maxHeight = maxHeight;
+    if (maxBitrateKbps !== undefined) limits.maxBitrateKbps = maxBitrateKbps;
+    if (maxFrameRate !== undefined) limits.maxFrameRate = maxFrameRate;
+    if (videoPreference) limits.videoPreference = videoPreference;
+    return limits;
+  }
+
+  listSources(): StreamSource[] {
+    return this.options.directory.list().map(copySource);
+  }
+
+  /**
+   * A still frame of one listed screen. It opens no capture session. The daemon has already enforced the
+   * Owner approval, plan, rate and size; this makes the final local checks and allows one capture at a time.
+   */
+  async snapshot(input: {
+    sourceId: string;
+    authorized: boolean;
+    maxWidth: number;
+    maxHeight: number;
+    quality: number;
+  }): Promise<NativeSnapshotResult> {
+    if (input.authorized !== true) return denied("STREAM_ACCESS_DENIED");
+    if (!this.options.stills) return denied("STREAM_UNAVAILABLE");
+    if (!this.options.directory.has(input.sourceId))
+      return { status: "unavailable", reason: "no-source" };
+    if (this.options.stillAllowed?.(input.sourceId) === false) {
+      return { status: "unavailable", reason: "locked" };
+    }
+    if (this.stillBusy) return denied("STREAM_UNAVAILABLE");
+    this.stillBusy = true;
+    try {
+      const capabilities = this.options.capabilities;
+      const result = await this.options.stills.capture({
+        sourceId: input.sourceId,
+        maxWidth: Math.min(input.maxWidth, capabilities.maxWidth ?? input.maxWidth),
+        maxHeight: Math.min(input.maxHeight, capabilities.maxHeight ?? input.maxHeight),
+        quality: input.quality,
+      });
+      // The screen may have been removed while the frame was captured; never deliver that frame.
+      if (!this.options.directory.has(input.sourceId)) return denied("STREAM_REVOKED");
+      const parsed = NativeSnapshotResultSchema.safeParse(result);
+      return parsed.success ? parsed.data : { status: "unavailable", reason: "failed" };
+    } catch {
+      return { status: "unavailable", reason: "failed" };
+    } finally {
+      this.stillBusy = false;
+    }
+  }
+
+  private stillBusy = false;
+
+  getCapabilities(): StreamHostCapabilities {
+    return {
+      ...this.options.capabilities,
+      ...(this.options.stills ? { nativeSnapshot: true } : {}),
+      encoders: [...this.options.capabilities.encoders],
+      ...(this.options.capabilities.videoPreferences
+        ? { videoPreferences: [...this.options.capabilities.videoPreferences] }
+        : {}),
+    };
+  }
+
+  openSession(
+    options: StreamOpenOptions & {
+      iceServers?: StreamIceServer[];
+      allowLockedDesktop?: boolean;
+      allowSecureDesktop?: boolean;
+    },
+  ): StreamOpenOutcome {
+    if (this.closed) return denied("STREAM_UNAVAILABLE");
+    if (!options.paired) return denied("STREAM_PAIRING_REQUIRED");
+    if (this.revokedDevices.has(options.deviceId)) return denied("STREAM_REVOKED");
+    if (!this.options.directory.has(options.sourceId)) return denied("STREAM_SIBLING_DENIED");
+    const encoder = options.requestedEncoder ?? this.options.capabilities.encoders[0];
+    if (encoder === undefined || !this.options.capabilities.encoders.includes(encoder))
+      return denied("STREAM_ENCODER_UNSUPPORTED");
+
+    const sessionId = `desktop-${this.nextSession++}`;
+    const session: EngineSession = {
+      ...this.directInputGate(sessionId, options),
+      liveBitrateUpdate:
+        this.options.capabilities.liveBitrateUpdate === true &&
+        this.options.pipeline.supportsLiveBitrate?.(options.sourceId) === true,
+      allowLockedDesktop: options.allowLockedDesktop === true,
+      nativeClipboard: this.options.capabilities.nativeClipboard === true,
+      textInput: options.grant === "control" && this.options.capabilities.textInput === true,
+      sessionId,
+      deviceId: options.deviceId,
+      sourceId: options.sourceId,
+      grant: options.grant,
+      windowResize:
+        options.grant === "control" &&
+        this.options.directory
+          .list()
+          .some((source) => source.sourceId === options.sourceId && source.windowResize === true),
+      encoder,
+      softwareFallback:
+        encoder === "software" && this.options.capabilities.encoders[0] !== "software",
+      transport: randomBytes(24).toString("base64url"),
+      ...(options.iceServers?.length ? { iceServers: options.iceServers.map(copyIceServer) } : {}),
+      handle: null,
+      pendingSignals: [],
+      closing: false,
+    };
+    this.sessions.set(session.sessionId, session);
+    void this.startCapture(session, options);
+    return { status: "opened", session: this.publicSession(session) };
+  }
+
+  closeSession(sessionId: string): void {
+    this.stopSession(sessionId);
+  }
+
+  /** The daemon's latest answer about this session's authority for direct input. */
+  setInputLease(sessionId: string, lease: DirectInputLease): void {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing || this.revokedDevices.has(session.deviceId)) return;
+    session.directInput?.lease(lease);
+  }
+
+  private directInputGate(
+    sessionId: string,
+    options: StreamOpenOptions,
+  ): { directInput?: DirectInputGate } {
+    if (
+      options.directInput !== true ||
+      options.grant !== "control" ||
+      this.options.capabilities.directInput !== true
+    )
+      return {};
+    return {
+      directInput: createDirectInputGate({
+        ...(this.options.nowMs ? { nowMs: this.options.nowMs } : {}),
+        // The relayed path's checks all run again here: grant, revocation, local lock.
+        apply: (event, allowLockedDesktop) =>
+          void this.sendInput(sessionId, event, allowLockedDesktop),
+        release: () => this.sessions.get(sessionId)?.handle?.releaseInput?.(),
+      }),
+    };
+  }
+
+  /** Retire only viewers of a removed host-owned source. Physical screens remain live. */
+  async closeSourceSessions(sourceId: string): Promise<void> {
+    await Promise.all(
+      [...this.sessions.values()]
+        .filter((session) => session.sourceId === sourceId)
+        .map((session) => this.releaseSession(session)),
+    );
+  }
+
+  revokeDevice(deviceId: string): void {
+    this.revokedDevices.add(deviceId);
+    for (const session of Array.from(this.sessions.values())) {
+      if (session.deviceId === deviceId) this.stopSession(session.sessionId);
+    }
+  }
+
+  revokeSession(sessionId: string): void {
+    this.stopSession(sessionId);
+  }
+
+  getSession(sessionId: string): StreamSessionDescriptor | null {
+    const session = this.sessions.get(sessionId);
+    return session ? this.publicSession(session) : null;
+  }
+
+  sessionOwner(sessionId: string): string | null {
+    return this.sessions.get(sessionId)?.deviceId ?? null;
+  }
+
+  sendInput(
+    sessionId: string,
+    event: StreamInputEvent,
+    allowLockedDesktop = false,
+  ): StreamInputOutcome {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing || this.revokedDevices.has(session.deviceId))
+      return denied("STREAM_REVOKED");
+    if (session.grant !== "control") return denied("STREAM_INPUT_DENIED");
+    if (this.options.inputAllowed?.(session.sourceId, allowLockedDesktop) === false)
+      return denied("STREAM_INPUT_DENIED");
+    if (!session.handle) return denied("STREAM_UNAVAILABLE");
+    if (event.kind === "text") {
+      if (!session.textInput) return denied("STREAM_INPUT_DENIED");
+      const text = normalizeStreamText(event.text);
+      if (text === null) return denied("STREAM_INPUT_DENIED");
+      const now = (this.options.nowMs ?? Date.now)();
+      if (!Number.isFinite(now)) return denied("STREAM_UNAVAILABLE");
+      const previous = session.textBudget;
+      const budget =
+        previous && now >= previous.startedAtMs && now - previous.startedAtMs < 1000
+          ? previous
+          : { startedAtMs: now, count: 0, units: 0 };
+      if (budget.count >= 10 || budget.units + text.length > 2560)
+        return denied("STREAM_INPUT_DENIED");
+      budget.count += 1;
+      budget.units += text.length;
+      session.textBudget = budget;
+      return session.handle.applyInput({ kind: "text", text });
+    }
+    return session.handle.applyInput(event);
+  }
+
+  private clipboardRequestDenial(
+    session: EngineSession,
+    operation: "read" | "write",
+    authorized: boolean,
+    text?: string,
+  ): StreamDenialCode | undefined {
+    if (authorized !== true) return "STREAM_ACCESS_DENIED";
+    if (operation !== "read" && operation !== "write") return "STREAM_INPUT_DENIED";
+    if (operation === "write" && session.grant !== "control") return "STREAM_INPUT_DENIED";
+    if (operation === "write" ? !isValidNativeClipboardText(text) : text !== undefined)
+      return "STREAM_INPUT_DENIED";
+    return undefined;
+  }
+
+  async clipboard(
+    sessionId: string,
+    operation: "read" | "write",
+    authorized: boolean,
+    text?: string,
+  ): Promise<NativeClipboardResult> {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing || this.revokedDevices.has(session.deviceId))
+      return denied("STREAM_REVOKED");
+    const rejection = this.clipboardRequestDenial(session, operation, authorized, text);
+    if (rejection) return denied(rejection);
+    const fresh = () =>
+      this.sessions.get(sessionId) === session &&
+      !session.closing &&
+      !this.revokedDevices.has(session.deviceId) &&
+      this.options.directory.has(session.sourceId) &&
+      this.options.clipboardAllowed?.(session.sourceId, operation) === true;
+    if (!fresh()) return denied("STREAM_ACCESS_DENIED");
+    if (session.clipboardBusy) return denied("STREAM_UNAVAILABLE");
+    if (
+      !session.handle ||
+      !this.options.clipboard ||
+      !session.nativeClipboard ||
+      this.options.capabilities.nativeClipboard !== true
+    )
+      return denied("STREAM_UNAVAILABLE");
+    session.clipboardBusy = true;
+    try {
+      if (operation === "write") {
+        await this.options.clipboard.writeText(text!);
+        return fresh() && this.options.capabilities.nativeClipboard === true
+          ? { status: "written" }
+          : denied("STREAM_REVOKED");
+      }
+      const value = await this.options.clipboard.readText();
+      if (!fresh() || this.options.capabilities.nativeClipboard !== true)
+        return denied("STREAM_REVOKED");
+      return isValidNativeClipboardText(value)
+        ? { status: "read", text: value }
+        : denied("STREAM_UNAVAILABLE");
+    } catch {
+      return denied("STREAM_UNAVAILABLE");
+    } finally {
+      session.clipboardBusy = false;
+    }
+  }
+
+  async updateBitrate(
+    sessionId: string,
+    maxBitrateKbps: number | null,
+  ): Promise<StreamBitrateResult> {
+    const session = this.sessions.get(sessionId);
+    const fresh = () =>
+      Boolean(session) &&
+      this.sessions.get(sessionId) === session &&
+      !session!.closing &&
+      !this.revokedDevices.has(session!.deviceId) &&
+      this.options.directory.has(session!.sourceId) &&
+      this.options.bitrateAllowed?.(session!.sourceId, session!.allowLockedDesktop) !== false;
+    if (!fresh()) return denied("STREAM_REVOKED");
+    if (!StreamBitrateKbpsSchema.safeParse(maxBitrateKbps).success)
+      return { status: "denied", code: "STREAM_UNAVAILABLE", reason: "invalid" };
+    if (
+      !session!.liveBitrateUpdate ||
+      this.options.capabilities.liveBitrateUpdate !== true ||
+      !session!.handle?.updateBitrate
+    )
+      return { status: "denied", code: "STREAM_UNAVAILABLE", reason: "unsupported" };
+    if (session!.bitrateBusy)
+      return { status: "denied", code: "STREAM_UNAVAILABLE", reason: "busy" };
+    session!.bitrateBusy = true;
+    try {
+      const result = await session!.handle!.updateBitrate!(maxBitrateKbps);
+      return fresh() ? result : denied("STREAM_REVOKED");
+    } catch {
+      return { status: "denied", code: "STREAM_UNAVAILABLE", reason: "unknown" };
+    } finally {
+      session!.bitrateBusy = false;
+    }
+  }
+
+  async resizeSession(
+    sessionId: string,
+    size: StreamWindowSizeRequest,
+  ): Promise<StreamWindowSizeResult> {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing || this.revokedDevices.has(session.deviceId))
+      return denied("STREAM_REVOKED");
+    if (session.grant !== "control" || this.options.resizeAllowed?.() === false)
+      return denied("STREAM_INPUT_DENIED");
+    if (!session.windowResize) return denied("STREAM_RESIZE_UNSUPPORTED");
+    if (!StreamWindowSizeRequestSchema.safeParse(size).success)
+      return denied("STREAM_RESIZE_FAILED");
+    if (!session.handle?.resize) return denied("STREAM_UNAVAILABLE");
+    const result = await session.handle.resize(size);
+    if (session.closing || this.sessions.get(sessionId) !== session)
+      return denied("STREAM_REVOKED");
+    return result;
+  }
+
+  /** Routes one viewer signal to the session's capture; fail closed. */
+  signalSession(sessionId: string, signal: StreamSignal): boolean {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing || this.revokedDevices.has(session.deviceId)) return false;
+    if (!session.handle) {
+      // The capture page can emit its offer while input permission is still
+      // pending. Keep the answer/candidates until the pipeline is ready.
+      if (session.pendingSignals.length >= 32) return false;
+      session.pendingSignals.push(signal);
+      return true;
+    }
+    return session.handle.signal(signal);
+  }
+
+  /** Stops capture for every session. The composition root calls this on quit. */
+  async close(): Promise<void> {
+    if (this.closed) return;
+    this.closed = true;
+    const stops: Promise<void>[] = [];
+    for (const session of Array.from(this.sessions.values())) {
+      stops.push(this.releaseSession(session));
+    }
+    await Promise.allSettled(stops);
+  }
+
+  private async startCapture(
+    session: EngineSession,
+    options: StreamOpenOptions & { allowLockedDesktop?: boolean; allowSecureDesktop?: boolean },
+  ): Promise<void> {
+    const limits = this.clampSessionLimits(options);
+    let handle: StreamCaptureHandle;
+    try {
+      handle = await this.options.pipeline.start({
+        sessionId: session.sessionId,
+        sourceId: session.sourceId,
+        encoder: session.encoder,
+        grant: session.grant,
+        systemAudio: options.systemAudio === true,
+        allowLockedDesktop: options.allowLockedDesktop === true,
+        allowSecureDesktop: options.allowSecureDesktop === true,
+        ...limits,
+        ...((session.iceServers ?? this.options.iceServers)?.length
+          ? { iceServers: (session.iceServers ?? this.options.iceServers)!.map(copyIceServer) }
+          : {}),
+        onEnded: (reason) => this.captureEnded(session.sessionId, reason),
+        onSignal: (signal) => this.options.onSessionSignal?.(session.sessionId, signal),
+        ...(session.directInput
+          ? {
+              directInput: true,
+              onInput: (event: StreamInputEvent) => session.directInput?.input(event),
+            }
+          : {}),
+      });
+    } catch {
+      // The open response already carried the session and transport token; a
+      // failed start retires them so the viewer's next lease check fails closed.
+      this.sessions.delete(session.sessionId);
+      this.options.onSessionRetired?.(session.sessionId, "capture-error");
+      return;
+    }
+    if (session.closing || this.closed || !this.sessions.has(session.sessionId)) {
+      await handle.stop().catch(() => undefined);
+      return;
+    }
+    session.handle = handle;
+    for (const signal of session.pendingSignals.splice(0)) handle.signal(signal);
+  }
+
+  private captureEnded(sessionId: string, reason: StreamCaptureEndReason): void {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing) return;
+    this.sessions.delete(sessionId);
+    session.directInput?.dispose();
+    const handle = session.handle;
+    if (handle) void handle.stop().catch(() => undefined);
+    this.options.onSessionRetired?.(sessionId, reason);
+  }
+
+  private stopSession(sessionId: string): void {
+    const session = this.sessions.get(sessionId);
+    if (!session) return;
+    void this.releaseSession(session);
+  }
+
+  private async releaseSession(session: EngineSession): Promise<void> {
+    session.closing = true;
+    session.directInput?.dispose();
+    this.sessions.delete(session.sessionId);
+    const handle = session.handle;
+    session.handle = null;
+    if (handle) await handle.stop().catch(() => undefined);
+    this.options.onSessionRetired?.(session.sessionId, "stopped");
+  }
+
+  /**
+   * Session descriptor for the daemon and viewer. `pointerSpace` and
+   * `iceServers` describe what this host accepts and offers, so the viewer can
+   * send normalized pointer input and reach media off-LAN.
+   */
+  private publicSession(session: EngineSession): StreamSessionDescriptor {
+    const pointerSpace =
+      this.options.pointerSpaceForSource?.(session.sourceId) ??
+      this.options.capabilities.pointerSpace;
+    return publicSession(session, {
+      ...(pointerSpace !== undefined ? { pointerSpace } : {}),
+      ...((session.iceServers ?? this.options.iceServers)?.length
+        ? { iceServers: (session.iceServers ?? this.options.iceServers)!.map(copyIceServer) }
+        : {}),
+    });
+  }
+}
+
+function copyIceServer(server: StreamIceServer): StreamIceServer {
+  return {
+    ...(Array.isArray(server.urls) ? { urls: [...server.urls] } : { urls: server.urls }),
+    ...(server.username !== undefined ? { username: server.username } : {}),
+    ...(server.credential !== undefined ? { credential: server.credential } : {}),
+  };
+}
+
+function clampLimit(
+  requested: number | undefined,
+  hostMax: number | undefined,
+): number | undefined {
+  if (requested === undefined) return undefined;
+  return hostMax === undefined ? requested : Math.min(requested, hostMax);
+}
+
+function publicSession(
+  session: EngineSession,
+  extras?: { pointerSpace?: "screen" | "normalized"; iceServers?: StreamIceServer[] },
+): StreamSessionDescriptor {
+  return {
+    sessionId: session.sessionId,
+    ...(session.liveBitrateUpdate ? { liveBitrateUpdate: true as const } : {}),
+    ...(session.textInput ? { textInput: true } : {}),
+    ...(session.directInput ? { directInput: true as const } : {}),
+    sourceId: session.sourceId,
+    grant: session.grant,
+    ...(session.windowResize ? { windowResize: true } : {}),
+    encoder: session.encoder,
+    ...(session.softwareFallback ? { softwareFallback: true } : {}),
+    transport: session.transport,
+    ...(extras?.pointerSpace !== undefined ? { pointerSpace: extras.pointerSpace } : {}),
+    ...(extras?.iceServers !== undefined && extras.iceServers.length > 0
+      ? { iceServers: extras.iceServers }
+      : {}),
+  };
+}
+
+function denied(code: StreamDenialCode): { status: "denied"; code: StreamDenialCode } {
+  return { status: "denied", code };
+}
+
+function copySource(source: StreamSource): StreamSource {
+  const copy: StreamSource = {
+    sourceId: source.sourceId,
+    kind: source.kind,
+    title: source.title,
+  };
+  if (source.detail !== undefined) copy.detail = source.detail;
+  if (source.projectTool !== undefined) copy.projectTool = source.projectTool;
+  if (source.projectLaunchTarget !== undefined)
+    copy.projectLaunchTarget = source.projectLaunchTarget;
+  if (source.projectFileExtensions !== undefined)
+    copy.projectFileExtensions = [...source.projectFileExtensions];
+  if (source.documentLaunchAvailable !== undefined)
+    copy.documentLaunchAvailable = source.documentLaunchAvailable;
+  if (source.launchAvailable !== undefined) copy.launchAvailable = source.launchAvailable;
+  if (source.iconPngDataUrl !== undefined) copy.iconPngDataUrl = source.iconPngDataUrl;
+  if (source.available !== undefined) copy.available = source.available;
+  if (source.controlAvailable !== undefined) copy.controlAvailable = source.controlAvailable;
+  if (source.windowResize !== undefined) copy.windowResize = source.windowResize;
+  return copy;
+}

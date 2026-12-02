@@ -1,0 +1,7 @@
+Upstream gem attribution for csv-3.2.8
+Authors: James Edward Gray II, Kouhei Sutou
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/csv-3.2.8.gem
+Archive SHA256: 2f5e11e8897040b97baf2abfe8fa265b314efeb8a9b7f756db9ebcf79e7db9fe
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

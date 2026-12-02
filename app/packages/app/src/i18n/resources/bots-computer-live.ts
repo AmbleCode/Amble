@@ -1,0 +1,198 @@
+/**
+ * Live browser page keys and the cloud desktop Stop control, for every supported locale. They
+ * are merged into `botsComputerPaneResources` (`bots-computer-pane.ts`), so the keys are
+ * `botsComputerPane.liveBrowser.*` and `botsComputerPane.desktopStop.*`. Keyboard key names stay
+ * recognisable on every language; the surrounding labels are translated.
+ */
+export const botsComputerLiveResources = {
+  en: {
+    liveBrowser: {
+      keys: "Page keys",
+      backspace: "Backspace",
+      enter: "Enter",
+      tab: "Tab",
+      escape: "Escape",
+      arrowLeft: "Left arrow",
+      arrowUp: "Up arrow",
+      arrowRight: "Right arrow",
+      arrowDown: "Down arrow",
+    },
+    desktopStop: {
+      stop: "Stop desktop",
+      stopping: "Stopping…",
+      failed: "The cloud desktop could not be stopped.",
+      stopped: "The cloud desktop is stopped.",
+    },
+  },
+  es: {
+    liveBrowser: {
+      keys: "Teclas de la página",
+      backspace: "Retroceso",
+      enter: "Intro",
+      tab: "Tabulador",
+      escape: "Escape",
+      arrowLeft: "Flecha izquierda",
+      arrowUp: "Flecha arriba",
+      arrowRight: "Flecha derecha",
+      arrowDown: "Flecha abajo",
+    },
+    desktopStop: {
+      stop: "Detener escritorio",
+      stopping: "Deteniendo…",
+      failed: "No se pudo detener el escritorio en la nube.",
+      stopped: "El escritorio en la nube está detenido.",
+    },
+  },
+  fr: {
+    liveBrowser: {
+      keys: "Touches de la page",
+      backspace: "Retour arrière",
+      enter: "Entrée",
+      tab: "Tabulation",
+      escape: "Échap",
+      arrowLeft: "Flèche gauche",
+      arrowUp: "Flèche haut",
+      arrowRight: "Flèche droite",
+      arrowDown: "Flèche bas",
+    },
+    desktopStop: {
+      stop: "Arrêter le bureau",
+      stopping: "Arrêt…",
+      failed: "Impossible d’arrêter le bureau cloud.",
+      stopped: "Le bureau cloud est arrêté.",
+    },
+  },
+  ar: {
+    liveBrowser: {
+      keys: "مفاتيح الصفحة",
+      backspace: "مسافة للخلف",
+      enter: "إدخال",
+      tab: "جدولة",
+      escape: "إيقاف",
+      arrowLeft: "سهم لليسار",
+      arrowUp: "سهم لأعلى",
+      arrowRight: "سهم لليمين",
+      arrowDown: "سهم لأسفل",
+    },
+    desktopStop: {
+      stop: "إيقاف سطح المكتب",
+      stopping: "جارٍ الإيقاف…",
+      failed: "تعذر إيقاف سطح المكتب السحابي.",
+      stopped: "سطح المكتب السحابي متوقف.",
+    },
+  },
+  ja: {
+    liveBrowser: {
+      keys: "ページのキー",
+      backspace: "バックスペース",
+      enter: "エンター",
+      tab: "タブ",
+      escape: "エスケープ",
+      arrowLeft: "左矢印",
+      arrowUp: "上矢印",
+      arrowRight: "右矢印",
+      arrowDown: "下矢印",
+    },
+    desktopStop: {
+      stop: "デスクトップを停止",
+      stopping: "停止中…",
+      failed: "クラウドデスクトップを停止できませんでした。",
+      stopped: "クラウドデスクトップは停止しています。",
+    },
+  },
+  ko: {
+    liveBrowser: {
+      keys: "페이지 키",
+      backspace: "백스페이스",
+      enter: "엔터",
+      tab: "탭",
+      escape: "이스케이프",
+      arrowLeft: "왼쪽 화살표",
+      arrowUp: "위쪽 화살표",
+      arrowRight: "오른쪽 화살표",
+      arrowDown: "아래쪽 화살표",
+    },
+    desktopStop: {
+      stop: "데스크톱 중지",
+      stopping: "중지 중…",
+      failed: "클라우드 데스크톱을 중지하지 못했습니다.",
+      stopped: "클라우드 데스크톱이 중지되었습니다.",
+    },
+  },
+  "pt-BR": {
+    liveBrowser: {
+      keys: "Teclas da página",
+      backspace: "Retroceder",
+      enter: "Entrar",
+      tab: "Tabulação",
+      escape: "Esc",
+      arrowLeft: "Seta esquerda",
+      arrowUp: "Seta para cima",
+      arrowRight: "Seta direita",
+      arrowDown: "Seta para baixo",
+    },
+    desktopStop: {
+      stop: "Parar desktop",
+      stopping: "Parando…",
+      failed: "Não foi possível parar o desktop na nuvem.",
+      stopped: "O desktop na nuvem está parado.",
+    },
+  },
+  ru: {
+    liveBrowser: {
+      keys: "Клавиши страницы",
+      backspace: "Бэкспейс",
+      enter: "Ввод",
+      tab: "Табуляция",
+      escape: "Esc",
+      arrowLeft: "Стрелка влево",
+      arrowUp: "Стрелка вверх",
+      arrowRight: "Стрелка вправо",
+      arrowDown: "Стрелка вниз",
+    },
+    desktopStop: {
+      stop: "Остановить рабочий стол",
+      stopping: "Остановка…",
+      failed: "Не удалось остановить облачный рабочий стол.",
+      stopped: "Облачный рабочий стол остановлен.",
+    },
+  },
+  uk: {
+    liveBrowser: {
+      keys: "Клавіші сторінки",
+      backspace: "Бекспейс",
+      enter: "Введення",
+      tab: "Табуляція",
+      escape: "Esc",
+      arrowLeft: "Стрілка вліво",
+      arrowUp: "Стрілка вгору",
+      arrowRight: "Стрілка вправо",
+      arrowDown: "Стрілка вниз",
+    },
+    desktopStop: {
+      stop: "Зупинити робочий стіл",
+      stopping: "Зупинення…",
+      failed: "Не вдалося зупинити хмарний робочий стіл.",
+      stopped: "Хмарний робочий стіл зупинено.",
+    },
+  },
+  "zh-CN": {
+    liveBrowser: {
+      keys: "页面按键",
+      backspace: "退格",
+      enter: "回车",
+      tab: "制表符",
+      escape: "退出",
+      arrowLeft: "左箭头",
+      arrowUp: "上箭头",
+      arrowRight: "右箭头",
+      arrowDown: "下箭头",
+    },
+    desktopStop: {
+      stop: "停止桌面",
+      stopping: "正在停止…",
+      failed: "无法停止云桌面。",
+      stopped: "云桌面已停止。",
+    },
+  },
+};

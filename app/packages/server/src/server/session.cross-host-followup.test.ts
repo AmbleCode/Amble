@@ -1,0 +1,111 @@
+import { expect, test, vi } from "vitest";
+import type { SessionInboundMessage, SessionOutboundMessage } from "@getpaseo/protocol/messages";
+vi.mock("./agent/agent-prompt.js", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./agent/agent-prompt.js")>()),
+  sendPromptToAgent: vi.fn(async () => ({ disposition: "steered" })),
+}));
+import { Session } from "./session.js";
+import { sendPromptToAgent } from "./agent/agent-prompt.js";
+
+type Request = Extract<SessionInboundMessage, { type: "send_agent_message_request" }>;
+interface Delivery {
+  request: unknown;
+  send(beforeDispatch: () => Promise<void>): Promise<void>;
+}
+function fixture() {
+  const signal = new AbortController().signal;
+  const replies: SessionOutboundMessage[] = [];
+  const context = {
+    delivery: { requestSignal: signal },
+    imageValidationSignal: () => signal,
+    resolveAgentIdentifier: async () => ({ ok: true, agentId: "worker" }),
+    admitLockedHostPrompt: vi.fn(),
+    assertRemoteMessageAllowed: async () => {},
+    remoteTurnRunOptions: () => ({}),
+    remoteProviderInitializationAdmission: () => undefined,
+    prepareAgentMessage: vi.fn(async () => {}),
+    authorization: { allowsPermission: () => true },
+    resolveHarnessExperiment: async () => undefined,
+    goalTurnAdmission: () => ({}),
+    captureScreeningConsent: () => undefined,
+    captureScreeningOrigin: () => undefined,
+    agentManager: {
+      getAgent: () => ({ provider: "codex", workspaceId: "approved" }),
+      isRemoteModelProvider: () => false,
+    },
+    agentStorage: {},
+    messageReceipts: {
+      // The handler prepares the conversation inside `send`, which takes the pre-dispatch step.
+      send: vi.fn(async ({ send }: Delivery) => {
+        await send(async () => {});
+      }),
+    },
+    sessionLogger: { trace: vi.fn() },
+    handleAgentRunError: vi.fn(),
+    emit: (message: SessionOutboundMessage) => replies.push(message),
+  };
+  // Exercises the real correlated handler with injected admission/provider stubs;
+  // existing session denial suites own transport/principal admission acceptance.
+  const handler = Session.prototype as unknown as {
+    handleSendAgentMessageRequest(message: Request): Promise<void>;
+  };
+  return {
+    context,
+    replies,
+    run: (overrides: Partial<Request> = {}) =>
+      handler.handleSendAgentMessageRequest.call(context, {
+        type: "send_agent_message_request",
+        requestId: "request",
+        agentId: "worker",
+        text: "Continue this assignment",
+        messageId: "message",
+        ...overrides,
+      }),
+  };
+}
+
+test.each([
+  "Continue this assignment",
+  "/goal Ship the app",
+  "/goal pause",
+  "/goal resume",
+  "/goal clear",
+])(
+  "safe remote follow-up of %s retains raw input, pending permission and native steering",
+  async (text) => {
+    vi.mocked(sendPromptToAgent).mockClear();
+    const { run, context, replies } = fixture();
+    await run({ text, safeFollowup: true, activeTurnBehavior: "steer" });
+    expect(sendPromptToAgent).toHaveBeenCalledWith(
+      expect.objectContaining({
+        prompt: text,
+        activeTurnBehavior: "steer",
+        taskMode: "multitask",
+        clearPendingPermissions: false,
+        runOptions: expect.objectContaining({ multitaskWorkerFollowup: true }),
+      }),
+    );
+    expect(context.messageReceipts.send).toHaveBeenCalledWith(
+      expect.objectContaining({ request: expect.objectContaining({ safeFollowup: true }) }),
+    );
+    expect(replies.at(-1)).toMatchObject({
+      type: "send_agent_message_response",
+      payload: { accepted: true },
+    });
+  },
+);
+
+test("ordinary sends keep their existing interruption and permission behavior", async () => {
+  vi.mocked(sendPromptToAgent).mockClear();
+  const { run } = fixture();
+  await run();
+  const input = vi.mocked(sendPromptToAgent).mock.calls[0]![0];
+  expect(input.activeTurnBehavior).toBe("interrupt");
+  expect(input.clearPendingPermissions).toBe(true);
+  expect(input.runOptions?.multitaskWorkerFollowup).toBeUndefined();
+});
+
+// Not carried: the "target access is revoked" cases (Developer resource policy) and the Owner
+// connection actor cases (assertAgentMessageResources / ownerConnectionActor are Developer-era
+// hooks; Amble has no Developer access level, and cross-host sends are audited by the
+// bridge feature itself).

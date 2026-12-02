@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "modelId": "kokoro-en-v0_19",
+  "qualification": "qualified",
+  "archiveUrl": "https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-en-v0_19.tar.bz2",
+  "archiveSha256": "912804855a04745fa77a30be545b3f9a5d15c4d66db00b88cbcd4921df605ac7",
+  "files": [
+    {
+      "name": "model.onnx",
+      "sha256": "10ff414106a038ce7e9e0126c6461e4dc8a86efaa89dc91d2009d69fe635e339",
+      "bytes": 345555491
+    },
+    {
+      "name": "voices.bin",
+      "sha256": "a372c67b056ef0b695c375d39b99630d23fb07ad4c8d87aa32a19a62fca523ad",
+      "bytes": 5755904
+    },
+    {
+      "name": "tokens.txt",
+      "sha256": "4f31c71282d14af4e926cd12462078fe9d20d00c589e63fe2750a8f56d6d7f7b",
+      "bytes": 1078
+    },
+    {
+      "name": "LICENSE",
+      "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+      "bytes": 11358
+    }
+  ],
+  "limitation": "Canonical archive and four selected members verified. The ordinary Kokoro resources passed all eleven English voices and queue/lifecycle checks on Windows x64, including shared-worker coexistence and Electron binding load. This model qualification does not qualify other native targets, packaged or installed-device behavior, or release admission. See docs/releases/history/2026-10-03-v016-test-build.md."
+}

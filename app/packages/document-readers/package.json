@@ -1,0 +1,61 @@
+{
+  "name": "@getpaseo/document-readers",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Shared bounded Amble document readers",
+  "license": "Apache-2.0",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "exports": {
+    "./office": {
+      "types": "./dist/office/index.d.ts",
+      "source": "./src/office/index.ts",
+      "default": "./dist/office/index.js"
+    },
+    "./office/guards": {
+      "types": "./dist/office/guards/index.d.ts",
+      "source": "./src/office/guards/index.ts",
+      "default": "./dist/office/guards/index.js"
+    },
+    "./spreadsheet": {
+      "types": "./dist/spreadsheet/index.d.ts",
+      "source": "./src/spreadsheet/index.ts",
+      "default": "./dist/spreadsheet/index.js"
+    },
+    "./spreadsheet/formats": {
+      "types": "./dist/spreadsheet/formats.d.ts",
+      "source": "./src/spreadsheet/formats.ts",
+      "default": "./dist/spreadsheet/formats.js"
+    },
+    "./apple": {
+      "types": "./dist/apple/index.d.ts",
+      "source": "./src/apple/index.ts",
+      "default": "./dist/apple/index.js"
+    },
+    "./apple/guards": {
+      "types": "./dist/apple/guards/index.d.ts",
+      "source": "./src/apple/guards/index.ts",
+      "default": "./dist/apple/guards/index.js"
+    },
+    "./pdf": {
+      "types": "./dist/pdf/index.d.ts",
+      "source": "./src/pdf/index.ts",
+      "default": "./dist/pdf/index.js"
+    }
+  },
+  "scripts": {
+    "clean": "node ../../scripts/clean-package-dist.mjs",
+    "build": "tsc -p tsconfig.json",
+    "build:clean": "npm run clean && npm run build",
+    "typecheck": "tsgo --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "htmlparser2": "12.0.0",
+    "pdfjs-dist": "6.4.299",
+    "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
+  }
+}

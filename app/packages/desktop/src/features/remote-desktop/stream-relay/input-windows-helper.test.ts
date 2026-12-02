@@ -1,0 +1,271 @@
+import { spawnSync } from "node:child_process";
+import { describe, expect, it } from "vitest";
+import {
+  WINDOWS_INPUT_HELPER_SCRIPT,
+  WINDOWS_PHYSICAL_KEYS,
+  WINDOWS_TEXT_RETURN,
+} from "./input-windows.js";
+
+/**
+ * Executes the authored PowerShell half of the Windows helper against a stubbed
+ * `AmbleInput`, so the real ownership, text and release logic is exercised without
+ * a single OS call. The C# class is replaced by a recording PowerShell class, so
+ * `user32` is never loaded and `SendInput` is never reached.
+ *
+ * This is the only way to prove the helper's own decisions, and it covers the
+ * cross-layer composition the host ledger relies on: the host stops an event
+ * reaching the OS while another session owns it, and the helper must agree.
+ */
+
+const windows = process.platform === "win32";
+
+function stubClass(): string {
+  return `
+class AmbleInput {
+  static [System.Collections.Generic.List[string]]$Calls = [System.Collections.Generic.List[string]]::new()
+  static [void] Record([string]$call) { [AmbleInput]::Calls.Add($call) }
+  static [void] Key([int]$vk, [bool]$down, [bool]$extended) {
+    [AmbleInput]::Record("key|$vk|$down|$extended")
+  }
+  static [void] Text([int[]]$plan) {
+    [AmbleInput]::Record("text|" + (($plan | ForEach-Object { "$_" }) -join ','))
+  }
+  static [void] MouseMove([int]$x, [int]$y) { [AmbleInput]::Record("move|$x|$y") }
+  static [void] MouseButton([int]$flags) { [AmbleInput]::Record("button|$flags") }
+  static [void] Mouse([int]$flags, [int]$x, [int]$y) {
+    [AmbleInput]::Record("move|$x|$y")
+    if ($flags -ne 0x0001) { [AmbleInput]::Record("button|$flags") }
+  }
+  static [void] Wheel([int]$dx, [int]$dy) { [AmbleInput]::Record("wheel|$dx|$dy") }
+  static [bool] AppFocused([string]$windowId) { return $true }
+  static [bool] NormalizedMouse([int]$flags, [string]$windowId, [int]$x, [int]$y) { return $true }
+  static [bool] ScreenMouse([int]$flags, [int]$left, [int]$top, [int]$width, [int]$height, [int]$x, [int]$y) {
+    $px = $left + [int][Math]::Round(([double]$x * ($width - 1)) / 16384.0)
+    $py = $top + [int][Math]::Round(([double]$y * ($height - 1)) / 16384.0)
+    [AmbleInput]::Record("move|$px|$py")
+    if ($flags -ne 0x0001) { [AmbleInput]::Record("button|$flags") }
+    return $true
+  }
+}
+`;
+}
+
+/** The script's PowerShell half: everything after the Add-Type here-string. */
+function powerShellHalf(): string {
+  const marker = '"@\n';
+  const at = WINDOWS_INPUT_HELPER_SCRIPT.indexOf(marker);
+  if (at < 0) throw new Error("helper script has no PowerShell half");
+  return WINDOWS_INPUT_HELPER_SCRIPT.slice(at + marker.length);
+}
+
+function codeTable(): string {
+  const entries = Object.entries(WINDOWS_PHYSICAL_KEYS)
+    .map(([code, { vk, extended }]) => `'${code}'=@(${vk},${extended ? 1 : 0})`)
+    .join(";");
+  return `$script:codes=@{${entries}}\n$script:named=@{}\n`;
+}
+
+/** Runs commands through the real script and returns the recorded stub calls. */
+function runHelper(commands: object[]): string[] {
+  const harness = [
+    "$ErrorActionPreference = 'Stop'",
+    stubClass(),
+    codeTable(),
+    powerShellHalf(),
+    '[Console]::Out.Write(($([AmbleInput]::Calls -join "`n")))',
+  ].join("\n");
+  const input = `${commands.map((command) => JSON.stringify(command)).join("\n")}\n`;
+  const result = spawnSync(
+    "powershell.exe",
+    ["-NoProfile", "-NonInteractive", "-Command", harness],
+    { input, encoding: "utf8", timeout: 60_000 },
+  );
+  if (result.status !== 0) throw new Error(`helper failed: ${result.stderr || result.stdout}`);
+  const printed = result.stdout.trim();
+  return printed ? printed.split("\n") : [];
+}
+
+const screen = { kind: "bind-screen", sessionId: "s1", x: 0, y: 0, width: 1920, height: 1080 };
+
+describe.skipIf(!windows)("authored Windows helper, executed with a stubbed OS", () => {
+  it("two sessions holding one key: the first to let go never lifts it", () => {
+    const calls = runHelper([
+      screen,
+      { kind: "bind-screen", sessionId: "s2", x: 0, y: 0, width: 1920, height: 1080 },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: true, vk: 160, sessionId: "s1" },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: true, vk: 160, sessionId: "s2" },
+      // s1 lets go: its owner record goes, and no key-up reaches the OS.
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: false, vk: 160, sessionId: "s1" },
+    ]);
+    // s1's release produced nothing. The key-up at the end is s2's, released by
+    // the EOF path, which proves s2 still owned the key after s1 let go.
+    expect(calls).toEqual(["key|160|True|False", "key|160|True|False", "key|160|False|False"]);
+  });
+
+  it("the last owner releasing does produce the key-up, and EOF releases the rest", () => {
+    const calls = runHelper([
+      screen,
+      { kind: "bind-screen", sessionId: "s2", x: 0, y: 0, width: 1920, height: 1080 },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: true, vk: 160, sessionId: "s1" },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: true, vk: 160, sessionId: "s2" },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: false, vk: 160, sessionId: "s1" },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: false, vk: 160, sessionId: "s2" },
+      // s2 holds Control now and never releases it: EOF must let it go.
+      { kind: "key", key: "Control", code: "ControlLeft", down: true, vk: 162, sessionId: "s2" },
+    ]);
+    expect(calls).toEqual([
+      "key|160|True|False",
+      "key|160|True|False",
+      "key|160|False|False",
+      "key|162|True|False",
+      // EOF release, on the way out.
+      "key|162|False|False",
+    ]);
+  });
+
+  it("unbinding a session releases only its own holds", () => {
+    const calls = runHelper([
+      screen,
+      { kind: "bind-screen", sessionId: "s2", x: 0, y: 0, width: 1920, height: 1080 },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: true, vk: 160, sessionId: "s1" },
+      { kind: "key", key: "Shift", code: "ShiftLeft", down: true, vk: 160, sessionId: "s2" },
+      { kind: "unbind", sessionId: "s1" },
+      { kind: "release-all", sessionId: "s1" },
+    ]);
+    // Unbinding s1 must not emit Shift's key-up: s2 still owns it. release-all
+    // then releases it once, because s2 is still bound and holding it.
+    expect(calls).toEqual(["key|160|True|False", "key|160|True|False", "key|160|False|False"]);
+  });
+
+  it("a repeat from one session adds no second owner", () => {
+    const calls = runHelper([
+      screen,
+      { kind: "key", key: "a", code: "KeyA", down: true, vk: 65, sessionId: "s1" },
+      { kind: "key", key: "a", code: "KeyA", down: true, vk: 65, sessionId: "s1" },
+      { kind: "key", key: "a", code: "KeyA", down: true, vk: 65, sessionId: "s1" },
+      { kind: "key", key: "a", code: "KeyA", down: false, vk: 65, sessionId: "s1" },
+    ]);
+    // Three presses reach the OS, and one release ends all three.
+    expect(calls).toEqual([
+      "key|65|True|False",
+      "key|65|True|False",
+      "key|65|True|False",
+      "key|65|False|False",
+    ]);
+  });
+
+  it("an unmatched release produces nothing", () => {
+    const calls = runHelper([
+      screen,
+      { kind: "key", key: "a", code: "KeyA", down: false, vk: 65, sessionId: "s1" },
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it("a held button is released without moving the pointer", () => {
+    const calls = runHelper([
+      screen,
+      {
+        kind: "mouse",
+        action: "down",
+        x: 4096,
+        y: 4096,
+        button: "left",
+        normalized: true,
+        sessionId: "s1",
+      },
+      { kind: "unbind", sessionId: "s1" },
+    ]);
+    // The press moved the pointer to the mapped point; the release must not
+    // move it. 0x0002 is left-down and 0x0004 left-up.
+    expect(calls.filter((call) => call === "button|2").length).toBe(1);
+    expect(calls.filter((call) => call === "button|4").length).toBe(1);
+    expect(calls.filter((call) => call.startsWith("move|")).length).toBe(1);
+  });
+
+  it("both sessions holding one button: only the last release lifts it", () => {
+    const down = {
+      kind: "mouse",
+      action: "down",
+      x: 100,
+      y: 200,
+      button: "right",
+      normalized: true,
+    };
+    const calls = runHelper([
+      screen,
+      { kind: "bind-screen", sessionId: "s2", x: 0, y: 0, width: 1920, height: 1080 },
+      { ...down, sessionId: "s1" },
+      { ...down, sessionId: "s2" },
+      { kind: "unbind", sessionId: "s1" },
+      { kind: "unbind", sessionId: "s2" },
+    ]);
+    // Two presses, and only one release: 0x0008 right-down, 0x0010 right-up.
+    expect(calls.filter((call) => call === "button|8").length).toBe(2);
+    expect(calls.filter((call) => call === "button|16").length).toBe(1);
+  });
+
+  it("a text plan is injected once, with every unit and Return intact", () => {
+    const plan = [0x61, WINDOWS_TEXT_RETURN, 0xd83d, 0xde00];
+    const calls = runHelper([
+      screen,
+      { kind: "text", text: "a\n😀", units: plan, sessionId: "s1" },
+    ]);
+    // One batch for the whole payload: both surrogate units and the Return.
+    expect(calls).toEqual(["text|97,-1,55357,56832"]);
+  });
+
+  it("an unbound session's input reaches nothing", () => {
+    const calls = runHelper([
+      { kind: "key", key: "a", code: "KeyA", down: true, vk: 65, sessionId: "ghost" },
+      { kind: "text", text: "hi", units: [0x68, 0x69], sessionId: "ghost" },
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it("an explicit mouse up from a session that does not own the button injects nothing", () => {
+    const press = {
+      kind: "mouse",
+      action: "down",
+      x: 100,
+      y: 200,
+      button: "left",
+      normalized: true,
+    };
+    const calls = runHelper([
+      screen,
+      { kind: "bind-screen", sessionId: "s2", x: 0, y: 0, width: 1920, height: 1080 },
+      { ...press, sessionId: "s1" },
+      { ...press, sessionId: "s2" },
+      // s1 lifts first: no button-up may reach the OS, only s2's later one.
+      { ...press, action: "up", sessionId: "s1" },
+      { ...press, action: "up", sessionId: "s2" },
+    ]);
+    expect(calls.filter((call) => call === "button|2").length).toBe(2);
+    expect(calls.filter((call) => call === "button|4").length).toBe(1);
+    // Two presses and the one accepted release moved the pointer; the dropped
+    // release produced nothing at all, not even a move.
+    expect(calls.filter((call) => call.startsWith("move|")).length).toBe(3);
+  });
+
+  it("an unmatched mouse up injects nothing at all", () => {
+    const calls = runHelper([
+      screen,
+      {
+        kind: "mouse",
+        action: "up",
+        x: 10,
+        y: 20,
+        button: "left",
+        normalized: true,
+        sessionId: "s1",
+      },
+    ]);
+    expect(calls).toEqual([]);
+  });
+
+  it("horizontal scroll is injected alongside vertical", () => {
+    const calls = runHelper([screen, { kind: "wheel", dx: -2, dy: 3, sessionId: "s1" }]);
+    expect(calls).toEqual(["wheel|-2|3"]);
+  });
+});

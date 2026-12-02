@@ -1,0 +1,332 @@
+import { createHash } from "node:crypto";
+import {
+  ArtifactsRequestSchema,
+  ArtifactsResultSchema,
+  type Artifact,
+  type ArtifactKind,
+  type ArtifactVersion,
+  type ArtifactsAction,
+  type ArtifactsResult,
+} from "@getpaseo/protocol/artifacts";
+import { ArtifactsFailure, ArtifactsStorageError } from "./errors.js";
+import {
+  ArtifactsStore,
+  createArtifactId,
+  type StoredArtifact,
+  type StoredArtifactVersion,
+} from "./store.js";
+
+const MAX_MESSAGE_LENGTH = 1_024;
+
+const MESSAGES = {
+  denied: "This session does not have access to agent artifacts.",
+  invalid: "Check the artifact kind, title and content, then try again.",
+  notFound: "That artifact no longer exists. Refresh the gallery.",
+  conflict: "This artifact changed. Refresh it before publishing again.",
+  archived: "Archived artifacts cannot receive new versions. Restore the artifact first.",
+  unavailable: "Artifacts could not be loaded on this computer.",
+  versionLimit: "This artifact has reached its version limit.",
+  artifactLimit:
+    "This computer has reached its artifact limit. Delete unused artifacts before publishing.",
+  contentLimit: "This artifact version is too large to publish.",
+} as const;
+
+/**
+ * Session authority. Production supplies assertions bound to the current connection;
+ * `assertCurrent` is the final fence before a write and before a result leaves the host.
+ */
+export interface ArtifactsAuthority {
+  assertDeveloper(): void | Promise<void>;
+  assertCurrent?(artifactId?: string): void | Promise<void>;
+  signal?: AbortSignal;
+}
+
+export interface ArtifactsServiceOptions {
+  hostHome: string;
+  /** Test-only injected store. Production builds the host store from `hostHome`. */
+  store?: ArtifactsStore;
+  now?: () => Date;
+}
+
+export interface ArtifactsService {
+  handle(input: unknown, authority: ArtifactsAuthority): Promise<ArtifactsResult>;
+}
+
+export function createArtifactsService(options: ArtifactsServiceOptions): ArtifactsService {
+  const now = options.now ?? (() => new Date());
+  let storageFailure: ArtifactsStorageError | null = null;
+  let store: ArtifactsStore | null = options.store ?? null;
+  if (!store) {
+    try {
+      store = new ArtifactsStore(options.hostHome);
+    } catch (error) {
+      storageFailure =
+        error instanceof ArtifactsStorageError
+          ? error
+          : new ArtifactsStorageError(MESSAGES.unavailable);
+    }
+  }
+  let tail: Promise<unknown> = Promise.resolve();
+
+  function exclusive<T>(run: () => Promise<T>): Promise<T> {
+    const result = tail.then(run, run);
+    tail = result.then(
+      () => undefined,
+      () => undefined,
+    );
+    return result;
+  }
+
+  function requireStore(): ArtifactsStore {
+    if (!store) throw storageFailure ?? new ArtifactsStorageError(MESSAGES.unavailable);
+    return store;
+  }
+
+  async function fence(authority: ArtifactsAuthority, artifactId?: string): Promise<void> {
+    try {
+      authority.signal?.throwIfAborted();
+      await authority.assertCurrent?.(artifactId);
+      authority.signal?.throwIfAborted();
+    } catch {
+      throw new ArtifactsFailure("ARTIFACTS_DENIED", MESSAGES.denied);
+    }
+  }
+
+  function metadataOf(artifact: StoredArtifact): Artifact {
+    const latest = artifact.versions[artifact.versions.length - 1];
+    if (!latest) throw new ArtifactsStorageError(MESSAGES.unavailable);
+    return {
+      id: artifact.id,
+      kind: artifact.kind,
+      title: artifact.title,
+      createdAt: artifact.createdAt,
+      updatedAt: artifact.updatedAt,
+      archivedAt: artifact.archivedAt,
+      versionCount: artifact.versions.length,
+      currentVersionId: latest.id,
+      currentVersion: latest.version,
+      currentContentHash: latest.contentHash,
+      contentBytes: Buffer.byteLength(latest.content, "utf8"),
+    };
+  }
+
+  function versionOf(artifact: StoredArtifact, version: StoredArtifactVersion): ArtifactVersion {
+    return {
+      id: version.id,
+      artifactId: artifact.id,
+      version: version.version,
+      title: version.title,
+      content: version.content,
+      contentHash: version.contentHash,
+      createdAt: version.createdAt,
+      ...(version.note === undefined ? {} : { note: version.note }),
+    };
+  }
+
+  function list(action: Extract<ArtifactsAction, { op: "list" }>): ArtifactsResult {
+    const kind: ArtifactKind | undefined = action.kind;
+    const artifacts = requireStore()
+      .list()
+      .filter((artifact) => (action.includeArchived === true ? true : !artifact.archivedAt))
+      .filter((artifact) => (kind === undefined ? true : artifact.kind === kind))
+      .sort(
+        (left, right) =>
+          right.updatedAt.localeCompare(left.updatedAt) ||
+          left.title.localeCompare(right.title) ||
+          left.id.localeCompare(right.id),
+      );
+    return { kind: "list", artifacts: artifacts.map(metadataOf) };
+  }
+
+  function get(action: Extract<ArtifactsAction, { op: "get" }>): ArtifactsResult {
+    const artifact = requireStore().get(action.artifactId);
+    if (!artifact) throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
+    const version = action.versionId
+      ? artifact.versions.find((candidate) => candidate.id === action.versionId)
+      : artifact.versions[artifact.versions.length - 1];
+    if (!version) throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
+    return {
+      kind: "artifact",
+      artifact: metadataOf(artifact),
+      version: versionOf(artifact, version),
+      versions: artifact.versions.map((candidate) => versionOf(artifact, candidate)),
+    };
+  }
+
+  function publish(action: Extract<ArtifactsAction, { op: "publish" }>): ArtifactsResult {
+    const host = requireStore();
+    const title = action.title;
+    if (!title) throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.invalid);
+    if (Buffer.byteLength(action.content, "utf8") > host.limits.maxContentBytes) {
+      throw new ArtifactsFailure("ARTIFACTS_LIMIT", MESSAGES.contentLimit);
+    }
+    const contentHash = sha256(action.content);
+    const existing = action.artifactId ? host.get(action.artifactId) : null;
+    if (action.artifactId && !existing) {
+      throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
+    }
+    if (existing && existing.kind !== action.kind) {
+      throw new ArtifactsFailure(
+        "ARTIFACTS_INVALID",
+        "An artifact's kind cannot change after its first version.",
+      );
+    }
+    if (existing?.archivedAt) {
+      throw new ArtifactsFailure("ARTIFACTS_INVALID", MESSAGES.archived);
+    }
+    const latest = existing ? existing.versions[existing.versions.length - 1] : undefined;
+    if (existing && action.expectedVersionId && latest?.id !== action.expectedVersionId) {
+      throw new ArtifactsFailure("ARTIFACTS_CONFLICT", MESSAGES.conflict);
+    }
+    if (existing && latest && latest.contentHash === contentHash) {
+      return {
+        kind: "published",
+        artifact: metadataOf(existing),
+        version: versionOf(existing, latest),
+        deduped: true,
+      };
+    }
+    if (!existing && host.list().length >= host.limits.maxArtifacts) {
+      throw new ArtifactsFailure("ARTIFACTS_LIMIT", MESSAGES.artifactLimit);
+    }
+    if (existing && existing.versions.length >= host.limits.maxVersionsPerArtifact) {
+      throw new ArtifactsFailure("ARTIFACTS_LIMIT", MESSAGES.versionLimit);
+    }
+
+    const timestamp = now().toISOString();
+    const version: StoredArtifactVersion = {
+      id: createArtifactId(),
+      version: (existing ? existing.versions.length : 0) + 1,
+      title,
+      content: action.content,
+      contentHash,
+      createdAt: timestamp,
+      ...(action.note === undefined ? {} : { note: action.note }),
+    };
+    const next: StoredArtifact = existing
+      ? {
+          ...existing,
+          title,
+          updatedAt: timestamp,
+          versions: [...existing.versions, version],
+        }
+      : {
+          id: createArtifactId(),
+          kind: action.kind,
+          title,
+          createdAt: timestamp,
+          updatedAt: timestamp,
+          archivedAt: null,
+          versions: [version],
+        };
+    host.save(next);
+    return {
+      kind: "published",
+      artifact: metadataOf(next),
+      version: versionOf(next, version),
+      deduped: false,
+    };
+  }
+
+  function archive(action: Extract<ArtifactsAction, { op: "archive" }>): ArtifactsResult {
+    const host = requireStore();
+    const current = host.get(action.artifactId);
+    if (!current) throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
+    const archivedAt = action.archived
+      ? (current.archivedAt ?? now().toISOString())
+      : null;
+    if (current.archivedAt === archivedAt) {
+      return { kind: "archived", artifact: metadataOf(current) };
+    }
+    const next: StoredArtifact = {
+      ...current,
+      archivedAt,
+      updatedAt: now().toISOString(),
+    };
+    host.save(next);
+    return { kind: "archived", artifact: metadataOf(next) };
+  }
+
+  function remove(action: Extract<ArtifactsAction, { op: "delete" }>): ArtifactsResult {
+    if (!requireStore().remove(action.artifactId)) {
+      throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
+    }
+    return { kind: "deleted", artifactId: action.artifactId };
+  }
+
+  async function execute(
+    action: ArtifactsAction,
+    authority: ArtifactsAuthority,
+  ): Promise<ArtifactsResult> {
+    switch (action.op) {
+      case "list":
+        return list(action);
+      case "get":
+        return get(action);
+      case "publish": {
+        await fence(authority, action.artifactId);
+        return publish(action);
+      }
+      case "archive": {
+        await fence(authority, action.artifactId);
+        return archive(action);
+      }
+      case "delete": {
+        await fence(authority, action.artifactId);
+        return remove(action);
+      }
+    }
+  }
+
+  return {
+    async handle(input, authority) {
+      try {
+        await authority.assertDeveloper();
+      } catch {
+        return deny();
+      }
+      const parsed = ArtifactsRequestSchema.safeParse(input);
+      if (!parsed.success) {
+        return { kind: "error", code: "ARTIFACTS_INVALID", message: MESSAGES.invalid };
+      }
+      const action = parsed.data.action;
+      return exclusive(async () => {
+        try {
+          const result = await execute(action, authority);
+          await fence(authority);
+          return ArtifactsResultSchema.parse(result);
+        } catch (error) {
+          return failure(error);
+        }
+      });
+    },
+  };
+}
+
+function deny(): ArtifactsResult {
+  return { kind: "error", code: "ARTIFACTS_DENIED", message: MESSAGES.denied };
+}
+
+function failure(error: unknown): ArtifactsResult {
+  if (error instanceof ArtifactsFailure) {
+    return { kind: "error", code: error.code, message: bound(error.message, MESSAGES.invalid) };
+  }
+  if (error instanceof ArtifactsStorageError) {
+    return {
+      kind: "error",
+      code: "ARTIFACTS_UNAVAILABLE",
+      message: bound(error.message, MESSAGES.unavailable),
+    };
+  }
+  return { kind: "error", code: "ARTIFACTS_UNAVAILABLE", message: MESSAGES.unavailable };
+}
+
+function sha256(value: string): string {
+  return createHash("sha256").update(value, "utf8").digest("hex");
+}
+
+function bound(value: string, fallback: string): string {
+  const text = value.trim();
+  const safe = text.length > 0 ? text : fallback;
+  return Array.from(safe).slice(0, MAX_MESSAGE_LENGTH).join("");
+}

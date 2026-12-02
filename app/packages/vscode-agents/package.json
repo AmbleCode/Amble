@@ -1,0 +1,175 @@
+{
+  "name": "amble-agents",
+  "displayName": "Amble Agents",
+  "version": "0.2.3",
+  "description": "Browse and control Amble agents, conversations and model orchestration across your workspaces using your shared Amble connection.",
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "amble",
+    "agents",
+    "chat",
+    "orchestration"
+  ],
+  "homepage": "https://www.amblecode.com",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmbleCode/Amble.git",
+    "directory": "app/packages/vscode-agents"
+  },
+  "publisher": "lyrestudio",
+  "main": "./dist/extension.cjs",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "test:unit": "vitest run",
+    "test:browser": "node scripts/test-browser.mjs",
+    "check": "npm run typecheck && npm run test:unit && npm run test:browser && npm run test:package",
+    "package": "node scripts/package.mjs",
+    "vscode:prepublish": "npm run build",
+    "test:package": "node --test scripts/audit-vsix.test.mjs scripts/extension-ids.test.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "22.18.10",
+    "@types/vscode": "1.105.0",
+    "@types/ws": "8.18.1",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.0.0",
+    "esbuild": "0.27.3",
+    "playwright": "1.58.2",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12",
+    "ws": "8.22.0",
+    "yauzl": "3.4.0"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "lyre.agents.open",
+        "title": "Amble Agents: Open Agent Panel",
+        "icon": "$(comment-discussion)"
+      },
+      {
+        "command": "lyre.agents.openExplorer",
+        "title": "Amble Agents: Open in Explorer",
+        "icon": "$(list-tree)"
+      },
+      {
+        "command": "lyre.agents.openEditor",
+        "title": "Amble Agents: Open Agent Tab",
+        "icon": "$(split-horizontal)"
+      },
+      {
+        "command": "lyre.agents.connect",
+        "title": "Amble Agents: Select Shared Host",
+        "icon": "$(plug)"
+      },
+      {
+        "command": "lyre.agents.disconnect",
+        "title": "Amble Agents: Disconnect Shared Host"
+      },
+      {
+        "command": "lyre.agents.refresh",
+        "title": "Amble Agents: Refresh Agents",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "lyre.agents.orchestration",
+        "title": "Amble Agents: Edit Model Orchestration",
+        "icon": "$(organization)"
+      },
+      {
+        "command": "lyre.agents.studio",
+        "title": "Amble Agents: Open Studio Tools",
+        "icon": "$(tools)"
+      },
+      {
+        "command": "lyre.agents.desktop",
+        "title": "Amble Agents: Open Remote Desktop",
+        "icon": "$(remote-explorer)"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "lyre_agents",
+          "title": "Amble Agents",
+          "icon": "media/amble.svg"
+        }
+      ]
+    },
+    "views": {
+      "lyre_agents": [
+        {
+          "type": "webview",
+          "id": "lyre.agents.panel",
+          "name": "Agents"
+        }
+      ],
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "lyre.agents.explorer",
+          "name": "Amble Agents",
+          "visibility": "collapsed"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "lyre.agents.connect",
+          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "group": "navigation@1"
+        },
+        {
+          "command": "lyre.agents.refresh",
+          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "group": "navigation@2"
+        },
+        {
+          "command": "lyre.agents.orchestration",
+          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "group": "lyre@1"
+        },
+        {
+          "command": "lyre.agents.desktop",
+          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "group": "lyre@2"
+        },
+        {
+          "command": "lyre.agents.studio",
+          "when": "view == lyre.agents.panel || view == lyre.agents.explorer",
+          "group": "lyre@3"
+        }
+      ]
+    }
+  },
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:lyre.agents.explorer",
+    "onView:lyre.agents.panel"
+  ],
+  "extensionDependencies": [
+    "lyrestudio.amble-studio"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "icon": "assets/icon.png",
+  "engines": {
+    "vscode": "^1.105.0"
+  },
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "Trust the workspace before controlling Amble agents or changing host orchestration."
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "Use a local folder or a supported remote extension host."
+    }
+  }
+}

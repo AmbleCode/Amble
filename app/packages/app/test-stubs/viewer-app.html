@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shared app fixture</title>
+  <style>
+    body {
+      margin: 0;
+      background: #eef4f1;
+      color: #17352a;
+      font: 18px system-ui;
+    }
+    main {
+      max-width: 720px;
+      margin: auto;
+      padding: 72px 24px;
+    }
+    h1 {
+      font-size: 40px;
+    }
+    button {
+      background: #17352a;
+      color: white;
+      border: 0;
+      border-radius: 12px;
+      padding: 16px 24px;
+      font: inherit;
+    }
+  </style>
+  <main>
+    <p>SHARED APP TEST FIXTURE</p>
+    <h1>Your next adventure</h1>
+    <p>Plan a day together.</p>
+    <button onclick="this.textContent = 'Added to your plan'">Start a plan</button>
+  </main>
+  <script>
+    parent.postMessage({ kind: "viewer-fixture-loaded" }, "*");
+  </script>
+</html>

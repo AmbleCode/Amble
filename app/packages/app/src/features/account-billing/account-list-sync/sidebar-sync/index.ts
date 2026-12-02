@@ -1,0 +1,1 @@
+export { SidebarSyncWatch } from "./watch";

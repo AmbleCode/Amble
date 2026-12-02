@@ -1,0 +1,7 @@
+Upstream gem attribution for minitest-5.20.0
+Authors: Ryan Davis
+Declared licenses: ["MIT"]
+Source: https://rubygems.org/downloads/minitest-5.20.0.gem
+Archive SHA256: a3faf26a757ced073aaae0bd10481340f53e221a4f50d8a6033591555374752e
+Notice mapping: exact-gem-readme-license-section
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

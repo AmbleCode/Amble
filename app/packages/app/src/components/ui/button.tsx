@@ -1,0 +1,325 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { AppearanceText as Text } from "@/appearance/text";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { useContainedControlSize } from "@/components/ui/control-size";
+import {
+  default as React,
+  useCallback,
+  useMemo,
+  useState,
+  type ComponentType,
+  type PropsWithChildren,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { Pressable, View } from "react-native";
+import type {
+  PressableProps,
+  PressableStateCallbackType,
+  StyleProp,
+  TextStyle,
+  ViewStyle,
+} from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import {
+  controlIconSize,
+  createControlGeometry,
+  type ControlSize,
+} from "@/components/ui/control-geometry";
+import type { Theme } from "@/styles/theme";
+import { isWeb } from "@/constants/platform";
+
+type ButtonVariant = "default" | "secondary" | "outline" | "ghost" | "destructive";
+
+type LeftIcon =
+  | ReactElement
+  | ComponentType<{ color: string; size: number }>
+  | ((color: string) => ReactElement)
+  | null;
+
+interface ButtonIconProps {
+  loading: boolean;
+  leftIcon?: LeftIcon;
+  iconSize: number;
+  iconColor: string;
+}
+
+function ButtonIcon({ loading, leftIcon, iconSize, iconColor }: ButtonIconProps) {
+  if (loading) {
+    return (
+      <View>
+        <LoadingSpinner size="small" color={iconColor} />
+      </View>
+    );
+  }
+
+  if (!leftIcon) return null;
+
+  if (typeof leftIcon === "object" && "type" in leftIcon) {
+    return <View>{leftIcon}</View>;
+  }
+
+  if (
+    typeof leftIcon === "function" &&
+    !leftIcon.prototype?.isReactComponent &&
+    leftIcon.length > 0
+  ) {
+    return <View>{(leftIcon as (color: string) => ReactElement)(iconColor)}</View>;
+  }
+
+  const Icon = leftIcon as ComponentType<{ color: string; size: number }>;
+  return (
+    <View>
+      <Icon color={iconColor} size={iconSize} />
+    </View>
+  );
+}
+
+const ThemedButtonIcon = withUnistyles(ButtonIcon);
+
+const foregroundIconMapping = (theme: Theme) => ({ iconColor: theme.colors.foreground });
+const foregroundMutedIconMapping = (theme: Theme) => ({
+  iconColor: theme.colors.foregroundMuted,
+});
+const accentForegroundIconMapping = (theme: Theme) => ({
+  iconColor: theme.colors.accentForeground,
+});
+const destructiveForegroundIconMapping = (theme: Theme) => ({
+  iconColor: theme.colors.destructiveForeground,
+});
+
+const styles = StyleSheet.create((theme) => {
+  const geometry = createControlGeometry(theme);
+
+  return {
+    base: {
+      flexDirection: "row",
+      alignItems: "center",
+      justifyContent: "center",
+      gap: theme.spacing[2],
+      borderRadius: theme.borderRadius.base,
+      borderWidth: 1,
+      borderColor: "transparent",
+    },
+    // Opt-in bubble shape for surfaces that keep the rounded look (Notifications settings).
+    round: {
+      borderRadius: theme.borderRadius.full,
+    },
+    md: {
+      ...geometry.buttonMd,
+    },
+    sm: {
+      ...geometry.buttonSm,
+    },
+    iconOnlySm: geometry.buttonIconOnlySm,
+    iconOnlyMd: geometry.buttonIconOnlyMd,
+    default: {
+      backgroundColor: theme.colors.accent,
+      borderColor: theme.colors.accent,
+    },
+    secondary: {
+      backgroundColor: theme.colors.surface3,
+      borderColor: theme.colors.surface3,
+    },
+    outline: {
+      backgroundColor: "transparent",
+      borderColor: theme.colors.borderAccent,
+    },
+    ghost: {
+      backgroundColor: "transparent",
+      borderColor: "transparent",
+    },
+    destructive: {
+      backgroundColor: theme.colors.destructive,
+      borderColor: theme.colors.destructive,
+    },
+    pressed: {
+      opacity: 0.85,
+    },
+    focused: {
+      ...geometry.controlActive,
+      outlineColor: theme.colors.ring,
+      outlineOffset: 2,
+    },
+    disabled: {
+      opacity: theme.opacity[50],
+    },
+    text: {
+      color: theme.colors.foreground,
+      ...geometry.buttonTextMd,
+      fontFamily: theme.fontFamily.ui,
+      fontWeight: theme.fontWeight.medium,
+    },
+    textSm: {
+      ...geometry.buttonTextSm,
+    },
+    textDefault: {
+      color: theme.colors.accentForeground,
+    },
+    textDestructive: {
+      color: theme.colors.destructiveForeground,
+    },
+    textGhost: {
+      color: theme.colors.foregroundMuted,
+    },
+    textGhostHovered: {
+      color: theme.colors.foreground,
+    },
+  };
+});
+
+export function Button({
+  children,
+  variant = "secondary",
+  size: sizeProp,
+  shape,
+  leftIcon,
+  trailing,
+  style,
+  textStyle,
+  numberOfLines,
+  disabled,
+  loading = false,
+  accessibilityRole,
+  accessibilityState: accessibilityStateProp,
+  onFocus,
+  onBlur,
+  ...props
+}: PropsWithChildren<
+  Omit<PressableProps, "style"> & {
+    ref?: React.Ref<View>;
+    variant?: ButtonVariant;
+    size?: ControlSize;
+    /** `block` (default) has squared corners; `round` is the bubble shape. */
+    shape?: "block" | "round";
+    leftIcon?: LeftIcon;
+    trailing?: ReactNode;
+    style?: StyleProp<ViewStyle>;
+    textStyle?: StyleProp<TextStyle>;
+    numberOfLines?: number;
+    loading?: boolean;
+  }
+>) {
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  const containedSize = useContainedControlSize();
+  const size = sizeProp ?? containedSize ?? "md";
+  const isDisabled = disabled || loading;
+
+  let variantStyle: ViewStyle;
+  if (variant === "default") {
+    variantStyle = styles.default;
+  } else if (variant === "secondary") {
+    variantStyle = styles.secondary;
+  } else if (variant === "outline") {
+    variantStyle = styles.outline;
+  } else if (variant === "ghost") {
+    variantStyle = styles.ghost;
+  } else {
+    variantStyle = styles.destructive;
+  }
+
+  const isIconOnly = children == null && leftIcon != null && trailing == null;
+  const sizeStyle = size === "sm" ? styles.sm : styles.md;
+  const iconOnlyStyle = size === "sm" ? styles.iconOnlySm : styles.iconOnlyMd;
+  const isGhostHovered = hovered && variant === "ghost";
+
+  const handleHoverIn = useCallback(() => setHovered(true), []);
+  const handleHoverOut = useCallback(() => setHovered(false), []);
+
+  // Show the focus ring for keyboard focus only, never for pointer presses.
+  const handleFocus = useCallback<NonNullable<PressableProps["onFocus"]>>(
+    (event) => {
+      setFocused(
+        !isWeb || (event.target as unknown as HTMLElement).matches?.(":focus-visible") === true,
+      );
+      onFocus?.(event);
+    },
+    [onFocus],
+  );
+  const handleBlur = useCallback<NonNullable<PressableProps["onBlur"]>>(
+    (event) => {
+      setFocused(false);
+      onBlur?.(event);
+    },
+    [onBlur],
+  );
+
+  const pressableStyle = useCallback(
+    ({ pressed }: PressableStateCallbackType): StyleProp<ViewStyle> => [
+      styles.base,
+      sizeStyle,
+      isIconOnly ? iconOnlyStyle : null,
+      shape === "round" ? styles.round : null,
+      variantStyle,
+      pressed ? styles.pressed : null,
+      isDisabled ? styles.disabled : null,
+      style,
+      focused && !isDisabled ? styles.focused : null,
+    ],
+    [sizeStyle, isIconOnly, iconOnlyStyle, shape, variantStyle, isDisabled, style, focused],
+  );
+
+  const resolvedTextStyle = useMemo(
+    () => [
+      styles.text,
+      size === "sm" ? styles.textSm : null,
+      variant === "default" ? styles.textDefault : null,
+      variant === "destructive" ? styles.textDestructive : null,
+      variant === "ghost" ? styles.textGhost : null,
+      textStyle,
+      isGhostHovered ? styles.textGhostHovered : null,
+    ],
+    [size, variant, textStyle, isGhostHovered],
+  );
+
+  const accessibilityState = useMemo(
+    () => ({ ...accessibilityStateProp, disabled: isDisabled, busy: loading }),
+    [accessibilityStateProp, isDisabled, loading],
+  );
+
+  function resolveIconMapping() {
+    if (variant === "default") {
+      return accentForegroundIconMapping;
+    }
+    if (variant === "destructive") {
+      return destructiveForegroundIconMapping;
+    }
+    if (variant === "ghost") {
+      return isGhostHovered ? foregroundIconMapping : foregroundMutedIconMapping;
+    }
+    return foregroundIconMapping;
+  }
+
+  return (
+    <Pressable
+      {...props}
+      accessibilityRole={accessibilityRole ?? "button"}
+      accessibilityState={accessibilityState}
+      aria-checked={props["aria-checked"] ?? accessibilityState.checked}
+      aria-selected={props["aria-selected"] ?? accessibilityState.selected}
+      aria-expanded={props["aria-expanded"] ?? accessibilityState.expanded}
+      aria-busy={props["aria-busy"] ?? accessibilityState.busy}
+      aria-disabled={props["aria-disabled"] ?? accessibilityState.disabled}
+      disabled={isDisabled}
+      onHoverIn={handleHoverIn}
+      onHoverOut={handleHoverOut}
+      onFocus={handleFocus}
+      onBlur={handleBlur}
+      style={pressableStyle}
+    >
+      <ThemedButtonIcon
+        loading={loading}
+        leftIcon={leftIcon}
+        iconSize={controlIconSize[size]}
+        uniProps={resolveIconMapping()}
+      />
+      {children != null ? (
+        <Text numberOfLines={numberOfLines} style={resolvedTextStyle}>
+          {children}
+        </Text>
+      ) : null}
+      {trailing}
+    </Pressable>
+  );
+}

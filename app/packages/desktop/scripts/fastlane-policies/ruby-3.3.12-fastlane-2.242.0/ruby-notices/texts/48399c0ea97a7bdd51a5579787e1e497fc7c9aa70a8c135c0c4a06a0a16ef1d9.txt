@@ -1,0 +1,7 @@
+Upstream gem attribution for logger-1.6.0
+Authors: Naotoshi Seo, SHIBATA Hiroshi
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/logger-1.6.0.gem
+Archive SHA256: 0ab7c120262dd8de2a18cb8d377f1f318cbe98535160a508af9e7710ff43ef3e
+Notice mapping: exact-version-declared-Ruby-BSD-with-complete-core-terms
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

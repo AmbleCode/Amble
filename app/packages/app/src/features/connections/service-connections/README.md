@@ -1,0 +1,116 @@
+---
+type: documentation
+entity: feature
+feature: Connections
+version: 1.0
+---
+
+# Feature: Connections
+
+> Part of [Amble](../../../../../../README.md)
+
+## Summary
+
+Connections is the computer-scoped page where people connect the third-party
+applications Amble may read from: Google and Microsoft apps, Slack, Teams, Discord,
+Linear, GitHub, GitLab, Jira, Asana, Trello, Notion, Airtable, Sentry and Figma.
+It replaces the former **Integrations** surface and keeps every capability that
+surface had.
+
+It is also where agent apps live: the connector catalogue (`features/connections/connectors`, ADR-0161)
+joins the same grid, one card per app. An app with both an account connection and agent tools
+opens whichever is already in use (agent tools first when neither is), and each sheet links to
+the other. Account connections need a paid plan; agent apps are listed on every plan.
+
+The page presents the host's catalogs as a card grid grouped by category. Each card
+carries the provider's brand mark, a one-line description, the vendor and either a
+connected state or an add action. A toolbar filter switches between what is already
+installed and the whole catalog, and the application's detail sheet owns the token
+editor, sign-in progress, account identity and disconnect.
+
+## How It Works
+
+### User Flow
+
+1. Open **Customize → Connections**, or **Settings → computer → Add-ons →
+   Connections**. Both routes (`integrations` and `service-connections`) render this
+   page; the row sits where Integrations used to be.
+2. Choose a category or filter to **Connected**. The installed count comes from the
+   host's reported status, never from local state.
+3. Select a card to open its sheet.
+   - **Token applications** show an inline access-token field. The token goes to the
+     selected computer; only connection status returns.
+   - **Authorized applications** start the host's loopback OAuth flow on this
+     computer. A remote client can view and disconnect but cannot start sign-in.
+4. **Amble in your chat apps** keeps the Slack and channel-agent setup sections at the
+   bottom of the page.
+5. **Read-only tool setup** (`tool-setup.tsx`, composed by the Settings page on every plan)
+   opens GitHub's and Linear's documented read-only MCP drafts, which the connector
+   catalogue does not offer, links each service's setup guide and Figma's eligibility
+   guide, and lists the UIs saved tools declare. All moved here from the former AI & agents >
+   Tools & Prompts tab.
+
+   The saved tools' UI browser ("Computer tool registry") had one place before this move:
+
+   | Before                                     | Now                                                            |
+   | ------------------------------------------ | -------------------------------------------------------------- |
+   | AI & agents > Tools, under the saved tools | The computer's Connections page, under Read-only tool setup    |
+   | Old links `.../mcp`                        | Open Tools & prompts; the browser is on `.../integrations`     |
+   | Always shown to a managing connection      | Shown to a managing connection once at least one tool is saved |
+
+   `.../service-connections` opens the same page. `mcp-apps/tools.browser.test.tsx` drives the
+   browser from `ToolSetupSection`. MCP app views inside conversations are unaffected.
+
+### Technical Flow
+
+1. `ServiceConnectionsPage` composes `useServiceConnections` (host catalog, OAuth
+   start/status, disconnect) and `useIntegrationConnections` (token save/remove).
+   Both pause while the owning panel is hidden.
+2. `model.ts` owns grouping, search and the installed filter; `providers.ts` owns the
+   vendor name, description key and setup-guide link for each provider id.
+3. `AppMarkTile` (connectors feature) marks each card and sheet: the provider's mark in
+   `components/icons/service-brand-marks.tsx`, else the app's
+   [bundled logo](../connectors/icons/README.md), else the app's initial.
+4. Cards measure their container once and use the shared fluid-grid helper
+   (`components/fluid-grid.ts`) for two columns on desktop and one on compact widths.
+5. Every action keeps its existing owner: `connections.oauth.*` and
+   `connections.list` for authorized apps, `integrations.connection.*` for token
+   apps, and the Slack/channel-agent features for chat platforms.
+
+## Implementation
+
+| Module                                                                  | Symbols                                                                                                             | Role                                                                 |
+| ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| [Public entry](index.ts)                                                | `ServiceConnectionsPage`                                                                                            | Feature export used by Settings and Customize                        |
+| [Page](page.tsx)                                                        | `ServiceConnectionsPage`, `ConnectionCard`, `ConnectionSheet`                                                       | Grid, filter, search, detail sheet                                   |
+| [Directory model](directory-model.ts)                                   | `mergeConnectionEntries`, `groupConnectionEntries`                                                                  | One card per app across both catalogs                                |
+| [Model](model.ts)                                                       | `groupServiceConnections`, `filterServiceConnectionsByView`, `countInstalledConnections`, `serviceConnectionAction` | Pure presentation logic                                              |
+| [Provider metadata](providers.ts)                                       | `CONNECTED_APPLICATION_META`, `connectedApplicationTokenCopy`                                                       | Vendor, description keys, setup links, token copy                    |
+| [Host hook](use-service-connections.ts)                                 | `useServiceConnections`                                                                                             | Catalog read, OAuth attempts, disconnect                             |
+| [Brand marks](../../components/icons/service-brand-marks.tsx)           | `ServiceBrandMark`, `SERVICE_BRAND_MARK_IDS`                                                                        | Colored provider marks                                               |
+| [App logos](../connectors/icons/README.md)                              | `AppMarkTile`                                                                                                       | Bundled catalogue logos with the initial as fallback                 |
+| [Grid helper](../../components/fluid-grid.ts)                           | `cardGridColumns`, `cardGridWidth`                                                                                  | Shared fluid columns                                                 |
+| [Settings destination](../../screens/settings/settings-destinations.ts) | `HOST_SETTINGS_DESTINATIONS`                                                                                        | One visible Connections row; `service-connections` is a hidden alias |
+| [Customize tab](../customize/model.ts)                                  | `CUSTOMIZE_TAB_LABELS`                                                                                              | Connections label at the former Integrations tab position            |
+
+## Configuration
+
+Authorized applications need OAuth client configuration on the selected computer
+(`~/.amble/service-connections/oauth-clients.json`). Without it the host
+reports `unavailable` with `oauth_not_configured`, and the page says the computer is
+not set up rather than offering a sign-in that cannot succeed. Token applications
+need no host configuration beyond an updated host that advertises
+`integrationsConnections`.
+
+## Edge Cases & Limitations
+
+- Authorized apps currently store a read-only authorization and report status.
+  Reading their content from an agent is not implemented; the detail sheet says so.
+  Token apps read the exact links a person shares.
+- A remote client cannot complete the loopback OAuth callback. The sheet disables
+  Connect and explains that sign-in must run on the computer.
+- Hosts without `serviceConnections` keep the unsupported state; hosts without
+  `integrationsConnections` show the update-host hint instead of a token field.
+- Browser fixtures prove presentation and interaction against synthetic host data.
+  They do not prove real OAuth consent, provider reads, installed desktop or
+  physical-device acceptance.

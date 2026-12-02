@@ -1,0 +1,7 @@
+Upstream gem attribution for prettyprint-0.2.0
+Authors: Tanaka Akira
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/prettyprint-0.2.0.gem
+Archive SHA256: 2bc9e15581a94742064a3cc8b0fb9d45aae3d03a1baa6ef80922627a0766f193
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

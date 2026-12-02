@@ -1,0 +1,7 @@
+<!-- Modified by Amble. Converted from the component UptimeRobotIcon in apps/sim/components/icons.tsx of Sim (Apache-2.0, Copyright 2026 Sim Studio) at e6ad87b39a: attribute names rewritten, generated ids fixed, root width and height removed. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 298 298">
+<g fill="#3BD771" transform="translate(.9 .9)">
+<circle cx="148.1" cy="148.1" r="148.1" opacity=".3" />
+<circle cx="148.1" cy="148.1" r="98.9" />
+</g>
+</svg>

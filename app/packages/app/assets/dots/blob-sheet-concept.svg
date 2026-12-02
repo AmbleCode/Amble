@@ -1,0 +1,246 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="1192" viewBox="0 0 2048 1192" role="img" aria-label="Concept sheet of eight new plush blob characters">
+  <defs>
+    <filter id="fuzz" x="-12%" y="-12%" width="124%" height="124%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="3" seed="11" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="4" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+
+    <radialGradient id="sheen" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="shade" cx="50%" cy="50%" r="50%">
+      <stop offset="0" stop-color="#000000" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <g id="eye">
+      <ellipse cx="0" cy="0" rx="33" ry="36" fill="#1a1412"/>
+      <ellipse cx="-11" cy="-13" rx="10.5" ry="10" fill="#ffffff" opacity="0.92"/>
+      <ellipse cx="12" cy="14" rx="5" ry="5" fill="#ffffff" opacity="0.55"/>
+    </g>
+
+    <radialGradient id="g-rose" gradientUnits="userSpaceOnUse" cx="198" cy="150" r="374">
+      <stop offset="0" stop-color="#f9b7c6"/><stop offset="0.55" stop-color="#f27a94"/><stop offset="1" stop-color="#c4526f"/>
+    </radialGradient>
+    <radialGradient id="g-teal" gradientUnits="userSpaceOnUse" cx="198" cy="150" r="374">
+      <stop offset="0" stop-color="#9be0d5"/><stop offset="0.55" stop-color="#4fbfb0"/><stop offset="1" stop-color="#2f8c82"/>
+    </radialGradient>
+    <radialGradient id="g-butter" gradientUnits="userSpaceOnUse" cx="198" cy="150" r="374">
+      <stop offset="0" stop-color="#fce3a5"/><stop offset="0.55" stop-color="#f5c24b"/><stop offset="1" stop-color="#c8932b"/>
+    </radialGradient>
+    <radialGradient id="g-lilac" gradientUnits="userSpaceOnUse" cx="198" cy="150" r="374">
+      <stop offset="0" stop-color="#d6c6f5"/><stop offset="0.55" stop-color="#a98be0"/><stop offset="1" stop-color="#7a5fb5"/>
+    </radialGradient>
+    <radialGradient id="g-coral" gradientUnits="userSpaceOnUse" cx="196" cy="156" r="394">
+      <stop offset="0" stop-color="#f8c0a3"/><stop offset="0.55" stop-color="#f08a5d"/><stop offset="1" stop-color="#c25f38"/>
+    </radialGradient>
+    <radialGradient id="g-sky" gradientUnits="userSpaceOnUse" cx="198" cy="150" r="374">
+      <stop offset="0" stop-color="#b3dcf7"/><stop offset="0.55" stop-color="#6fb6e8"/><stop offset="1" stop-color="#4685be"/>
+    </radialGradient>
+    <radialGradient id="g-slate" gradientUnits="userSpaceOnUse" cx="198" cy="150" r="374">
+      <stop offset="0" stop-color="#b4bfcc"/><stop offset="0.55" stop-color="#6e7c8c"/><stop offset="1" stop-color="#48545f"/>
+    </radialGradient>
+    <radialGradient id="g-lime" gradientUnits="userSpaceOnUse" cx="202" cy="200" r="382">
+      <stop offset="0" stop-color="#cbe8a1"/><stop offset="0.55" stop-color="#a3ce55"/><stop offset="1" stop-color="#76a02f"/>
+    </radialGradient>
+
+    <clipPath id="clip-std"><path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z"/></clipPath>
+    <clipPath id="clip-coral"><path d="M256 36 C214 36 176 64 160 110 C146 150 140 220 142 300 C144 362 148 408 160 428 C172 446 200 454 224 457 C246 459 266 459 288 457 C312 454 340 446 352 428 C364 408 368 362 370 300 C372 220 366 150 352 110 C336 64 298 36 256 36 Z"/></clipPath>
+    <clipPath id="clip-lime"><path d="M256 56 C288 56 312 78 324 116 C348 188 372 272 386 346 C396 390 392 424 368 441 C344 456 302 460 256 460 C210 460 168 456 144 441 C120 424 116 390 126 346 C140 272 164 188 188 116 C200 78 224 56 256 56 Z"/></clipPath>
+  </defs>
+
+  <g id="header" fill="#6b635a" font-family="-apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="32" y="50" font-size="30" font-weight="600">Dots — new blob concepts</text>
+    <text x="2016" y="50" text-anchor="end" font-size="19" fill="#9a9086">vector concept sheet · 8 characters · parallels the 4 existing plush Dots</text>
+  </g>
+
+  <g id="row1" transform="translate(0,72)">
+    <!-- rose -->
+    <g transform="translate(0,0)">
+      <g filter="url(#fuzz)">
+        <ellipse cx="202" cy="450" rx="27" ry="17" fill="url(#g-rose)"/>
+        <ellipse cx="310" cy="450" rx="27" ry="17" fill="url(#g-rose)"/>
+        <ellipse cx="118" cy="300" rx="22" ry="36" transform="rotate(-12 118 300)" fill="url(#g-rose)"/>
+        <ellipse cx="394" cy="300" rx="22" ry="36" transform="rotate(12 394 300)" fill="url(#g-rose)"/>
+        <path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z" fill="url(#g-rose)"/>
+        <g clip-path="url(#clip-std)">
+          <ellipse cx="196" cy="156" rx="130" ry="118" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="434" rx="172" ry="84" fill="url(#shade)"/>
+        </g>
+        <path d="M254 64 C252 42 236 28 218 32 C205 35 203 51 214 57" fill="none" stroke="#c4526f" stroke-width="18" stroke-linecap="round"/>
+      </g>
+      <use href="#eye" transform="translate(207,246)"/>
+      <use href="#eye" transform="translate(305,246)"/>
+      <path d="M238 312 Q256 328 274 312" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">rose</text>
+    </g>
+
+    <!-- teal -->
+    <g transform="translate(512,0)">
+      <g filter="url(#fuzz)">
+        <circle cx="150" cy="100" r="46" fill="url(#g-teal)"/>
+        <circle cx="362" cy="100" r="46" fill="url(#g-teal)"/>
+        <ellipse cx="202" cy="450" rx="27" ry="17" fill="url(#g-teal)"/>
+        <ellipse cx="310" cy="450" rx="27" ry="17" fill="url(#g-teal)"/>
+        <ellipse cx="118" cy="300" rx="22" ry="36" transform="rotate(-12 118 300)" fill="url(#g-teal)"/>
+        <ellipse cx="394" cy="300" rx="22" ry="36" transform="rotate(12 394 300)" fill="url(#g-teal)"/>
+        <path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z" fill="url(#g-teal)"/>
+        <g clip-path="url(#clip-std)">
+          <ellipse cx="196" cy="156" rx="130" ry="118" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="434" rx="172" ry="84" fill="url(#shade)"/>
+        </g>
+        <ellipse cx="152" cy="86" rx="18" ry="21" fill="#9be0d5" opacity="0.85"/>
+        <ellipse cx="360" cy="86" rx="18" ry="21" fill="#9be0d5" opacity="0.85"/>
+      </g>
+      <use href="#eye" transform="translate(207,246)"/>
+      <use href="#eye" transform="translate(305,246)"/>
+      <path d="M234 306 Q256 340 278 306 Z" fill="#241712"/>
+      <path d="M244 318 Q256 333 268 318 Z" fill="#f08ba0"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">teal</text>
+    </g>
+
+    <!-- butter -->
+    <g transform="translate(1024,0)">
+      <g filter="url(#fuzz)">
+        <ellipse cx="202" cy="450" rx="27" ry="17" fill="url(#g-butter)"/>
+        <ellipse cx="310" cy="450" rx="27" ry="17" fill="url(#g-butter)"/>
+        <ellipse cx="118" cy="300" rx="22" ry="36" transform="rotate(-12 118 300)" fill="url(#g-butter)"/>
+        <ellipse cx="394" cy="300" rx="22" ry="36" transform="rotate(12 394 300)" fill="url(#g-butter)"/>
+        <path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z" fill="url(#g-butter)"/>
+        <g clip-path="url(#clip-std)">
+          <ellipse cx="196" cy="156" rx="130" ry="118" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="434" rx="172" ry="84" fill="url(#shade)"/>
+        </g>
+        <g transform="translate(316,168) rotate(-12)">
+          <circle cx="0" cy="0" r="28" fill="#c8932b" opacity="0.14"/>
+          <ellipse cx="0" cy="-19" rx="9" ry="19" fill="#fffaf0"/>
+          <ellipse cx="0" cy="-19" rx="9" ry="19" transform="rotate(45)" fill="#fffaf0"/>
+          <ellipse cx="0" cy="-19" rx="9" ry="19" transform="rotate(90)" fill="#fffaf0"/>
+          <ellipse cx="0" cy="-19" rx="9" ry="19" transform="rotate(135)" fill="#fffaf0"/>
+          <circle cx="0" cy="0" r="10" fill="#f5c24b"/>
+          <circle cx="0" cy="0" r="4.5" fill="#c8932b" opacity="0.7"/>
+        </g>
+      </g>
+      <use href="#eye" transform="translate(207,246)"/>
+      <use href="#eye" transform="translate(305,246)"/>
+      <path d="M238 312 Q256 328 274 312" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">butter</text>
+    </g>
+
+    <!-- lilac -->
+    <g transform="translate(1536,0)">
+      <g filter="url(#fuzz)">
+        <ellipse cx="202" cy="450" rx="27" ry="17" fill="url(#g-lilac)"/>
+        <ellipse cx="310" cy="450" rx="27" ry="17" fill="url(#g-lilac)"/>
+        <ellipse cx="118" cy="300" rx="22" ry="36" transform="rotate(-12 118 300)" fill="url(#g-lilac)"/>
+        <ellipse cx="394" cy="300" rx="22" ry="36" transform="rotate(12 394 300)" fill="url(#g-lilac)"/>
+        <path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z" fill="url(#g-lilac)"/>
+        <g clip-path="url(#clip-std)">
+          <ellipse cx="196" cy="156" rx="130" ry="118" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="434" rx="172" ry="84" fill="url(#shade)"/>
+        </g>
+        <path d="M256 352 L216 332 L216 372 Z" fill="#7a5fb5"/>
+        <path d="M256 352 L296 332 L296 372 Z" fill="#7a5fb5"/>
+        <rect x="244" y="340" width="24" height="24" rx="8" fill="#d6c6f5"/>
+      </g>
+      <use href="#eye" transform="translate(207,246)"/>
+      <use href="#eye" transform="translate(305,246)"/>
+      <path d="M240 308 Q248 316 256 308 Q264 316 272 308" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">lilac</text>
+    </g>
+  </g>
+
+  <g id="row2" transform="translate(0,632)">
+    <!-- coral -->
+    <g transform="translate(0,0)">
+      <g filter="url(#fuzz)">
+        <ellipse cx="212" cy="456" rx="26" ry="16" fill="url(#g-coral)"/>
+        <ellipse cx="300" cy="456" rx="26" ry="16" fill="url(#g-coral)"/>
+        <ellipse cx="134" cy="312" rx="21" ry="38" transform="rotate(-10 134 312)" fill="url(#g-coral)"/>
+        <ellipse cx="378" cy="312" rx="21" ry="38" transform="rotate(10 378 312)" fill="url(#g-coral)"/>
+        <path d="M256 36 C214 36 176 64 160 110 C146 150 140 220 142 300 C144 362 148 408 160 428 C172 446 200 454 224 457 C246 459 266 459 288 457 C312 454 340 446 352 428 C364 408 368 362 370 300 C372 220 366 150 352 110 C336 64 298 36 256 36 Z" fill="url(#g-coral)"/>
+        <g clip-path="url(#clip-coral)">
+          <ellipse cx="196" cy="160" rx="124" ry="120" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="436" rx="166" ry="82" fill="url(#shade)"/>
+        </g>
+        <path d="M256 404 C232 386 214 372 214 354 C214 340 226 332 238 336 C246 339 252 346 256 352 C260 346 266 339 274 336 C286 332 298 340 298 354 C298 372 280 386 256 404 Z" fill="#fdf1e4" stroke="#b4552f" stroke-width="3.5" stroke-dasharray="7 7"/>
+      </g>
+      <use href="#eye" transform="translate(211,258)"/>
+      <use href="#eye" transform="translate(301,258)"/>
+      <path d="M238 318 Q256 334 274 318" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">coral</text>
+    </g>
+
+    <!-- sky -->
+    <g transform="translate(512,0)">
+      <g filter="url(#fuzz)">
+        <ellipse cx="226" cy="52" rx="12" ry="26" transform="rotate(-24 226 52)" fill="#4685be"/>
+        <ellipse cx="256" cy="40" rx="13" ry="30" fill="#4685be"/>
+        <ellipse cx="286" cy="52" rx="12" ry="26" transform="rotate(24 286 52)" fill="#4685be"/>
+        <ellipse cx="202" cy="450" rx="27" ry="17" fill="url(#g-sky)"/>
+        <ellipse cx="310" cy="450" rx="27" ry="17" fill="url(#g-sky)"/>
+        <ellipse cx="118" cy="300" rx="22" ry="36" transform="rotate(-12 118 300)" fill="url(#g-sky)"/>
+        <ellipse cx="394" cy="300" rx="22" ry="36" transform="rotate(12 394 300)" fill="url(#g-sky)"/>
+        <path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z" fill="url(#g-sky)"/>
+        <g clip-path="url(#clip-std)">
+          <ellipse cx="196" cy="156" rx="130" ry="118" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="434" rx="172" ry="84" fill="url(#shade)"/>
+        </g>
+      </g>
+      <use href="#eye" transform="translate(207,246)"/>
+      <use href="#eye" transform="translate(305,246)"/>
+      <path d="M238 312 Q256 328 274 312" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">sky</text>
+    </g>
+
+    <!-- slate -->
+    <g transform="translate(1024,0)">
+      <g filter="url(#fuzz)">
+        <ellipse cx="202" cy="450" rx="27" ry="17" fill="url(#g-slate)"/>
+        <ellipse cx="310" cy="450" rx="27" ry="17" fill="url(#g-slate)"/>
+        <ellipse cx="118" cy="300" rx="22" ry="36" transform="rotate(-12 118 300)" fill="url(#g-slate)"/>
+        <ellipse cx="394" cy="300" rx="22" ry="36" transform="rotate(12 394 300)" fill="url(#g-slate)"/>
+        <path d="M256 58 C208 58 166 84 144 128 C126 164 116 216 114 268 C112 316 116 368 128 402 C138 430 170 448 206 452 C222 455 290 455 306 452 C342 448 374 430 384 402 C396 368 400 316 398 268 C396 216 386 164 368 128 C346 84 304 58 256 58 Z" fill="url(#g-slate)"/>
+        <g clip-path="url(#clip-std)">
+          <ellipse cx="196" cy="156" rx="130" ry="118" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="434" rx="172" ry="84" fill="url(#shade)"/>
+        </g>
+        <path d="M154 158 C154 104 202 64 256 64 C310 64 358 104 358 158 Z" fill="#f3ede3"/>
+        <rect x="152" y="148" width="208" height="32" rx="16" fill="#e3d9c8"/>
+        <path d="M184 160 L184 176 M216 160 L216 176 M248 160 L248 176 M280 160 L280 176 M312 160 L312 176 M336 160 L336 176" stroke="#d8cbb4" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="256" cy="54" r="23" fill="#f3ede3"/>
+      </g>
+      <use href="#eye" transform="translate(207,264)"/>
+      <use href="#eye" transform="translate(305,264)"/>
+      <path d="M238 328 Q256 344 274 328" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round"/>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">slate</text>
+    </g>
+
+    <!-- lime -->
+    <g transform="translate(1536,0)">
+      <g filter="url(#fuzz)">
+        <path d="M256 54 C276 26 306 22 318 36 C302 60 274 66 256 54 Z" fill="#76a02f"/>
+        <ellipse cx="212" cy="462" rx="26" ry="15" fill="url(#g-lime)"/>
+        <ellipse cx="300" cy="462" rx="26" ry="15" fill="url(#g-lime)"/>
+        <ellipse cx="146" cy="348" rx="20" ry="34" transform="rotate(-16 146 348)" fill="url(#g-lime)"/>
+        <ellipse cx="366" cy="348" rx="20" ry="34" transform="rotate(16 366 348)" fill="url(#g-lime)"/>
+        <path d="M256 56 C288 56 312 78 324 116 C348 188 372 272 386 346 C396 390 392 424 368 441 C344 456 302 460 256 460 C210 460 168 456 144 441 C120 424 116 390 126 346 C140 272 164 188 188 116 C200 78 224 56 256 56 Z" fill="url(#g-lime)"/>
+        <g clip-path="url(#clip-lime)">
+          <ellipse cx="202" cy="200" rx="126" ry="124" fill="url(#sheen)"/>
+          <ellipse cx="256" cy="442" rx="156" ry="74" fill="url(#shade)"/>
+        </g>
+      </g>
+      <use href="#eye" transform="translate(220,292) scale(0.92)"/>
+      <use href="#eye" transform="translate(292,292) scale(0.92)"/>
+      <path d="M242 348 Q256 364 270 348" fill="none" stroke="#241712" stroke-width="9" stroke-linecap="round"/>
+      <g fill="#76a02f" opacity="0.35">
+        <circle cx="198" cy="322" r="4"/>
+        <circle cx="186" cy="336" r="3"/>
+        <circle cx="314" cy="322" r="4"/>
+        <circle cx="326" cy="336" r="3"/>
+      </g>
+      <text x="256" y="524" text-anchor="middle" font-family="-apple-system, 'Segoe UI', Roboto, sans-serif" font-size="26" letter-spacing="1" fill="#8a8177">lime</text>
+    </g>
+  </g>
+</svg>

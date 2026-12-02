@@ -1,0 +1,138 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { useEffect } from "react";
+import { getDesktopHost, type DesktopBrowserNewTabRequestEvent } from "@/desktop/host";
+import { collectAllTabs, type WorkspaceLayout } from "@/stores/workspace-layout-store";
+import { getIsElectron } from "@/constants/platform";
+import { useStableEvent } from "@/hooks/use-stable-event";
+import {
+  classifyPreviewScreenChange,
+  PREVIEW_FULL_GRANT,
+  type PreviewScreenBlockCode,
+  type PreviewScreenChange,
+} from "@/features/app-development/app-preview/screen-transitions";
+
+export type BrowserNewTabRequest = DesktopBrowserNewTabRequestEvent;
+
+function readDesktopBrowserNewTabRequest(payload: unknown): BrowserNewTabRequest | null {
+  if (!payload || typeof payload !== "object") {
+    return null;
+  }
+  const candidate = payload as Partial<BrowserNewTabRequest>;
+  if (typeof candidate.sourceBrowserId !== "string" || !candidate.sourceBrowserId.trim()) {
+    return null;
+  }
+  if (typeof candidate.url !== "string") {
+    return null;
+  }
+  if (
+    candidate.profileId !== undefined &&
+    (typeof candidate.profileId !== "string" ||
+      !candidate.profileId ||
+      candidate.profileId.length > 64)
+  )
+    return null;
+  return {
+    sourceBrowserId: candidate.sourceBrowserId,
+    url: candidate.url,
+    ...(candidate.profileId ? { profileId: candidate.profileId } : {}),
+  };
+}
+
+function workspaceContainsBrowser(input: {
+  workspaceLayout: WorkspaceLayout | null | undefined;
+  browserId: string;
+}): boolean {
+  if (!input.workspaceLayout) {
+    return false;
+  }
+  return collectAllTabs(input.workspaceLayout.root).some((tab) => {
+    return tab.target.kind === "browser" && tab.target.browserId === input.browserId;
+  });
+}
+
+/**
+ * Classify a desktop window-open request against the preview policy. The host
+ * only forwards requests it decided are not real popups, so every forwarded
+ * request is treated as a new preview surface with full view/control authority.
+ * A `blocked` result means the URL must not be rendered.
+ */
+export function resolvePreviewScreenChange(input: {
+  payload: unknown;
+  workspaceLayout: WorkspaceLayout | null | undefined;
+}): PreviewScreenChange | null {
+  const request = readDesktopBrowserNewTabRequest(input.payload);
+  if (!request) {
+    return null;
+  }
+  if (
+    !workspaceContainsBrowser({
+      workspaceLayout: input.workspaceLayout,
+      browserId: request.sourceBrowserId,
+    })
+  ) {
+    return null;
+  }
+  return classifyPreviewScreenChange({
+    sourceBrowserId: request.sourceBrowserId,
+    kind: "popup",
+    url: request.url,
+    grant: PREVIEW_FULL_GRANT,
+  });
+}
+
+/** Backwards-compatible shape: the capture URL, or null when blocked or untrusted. */
+export function resolveBrowserNewTabRequest(input: {
+  payload: unknown;
+  workspaceLayout: WorkspaceLayout | null | undefined;
+}): BrowserNewTabRequest | null {
+  const change = resolvePreviewScreenChange(input);
+  if (!change || change.action === "blocked") {
+    return null;
+  }
+  const source = readDesktopBrowserNewTabRequest(input.payload);
+  return {
+    sourceBrowserId: change.sourceBrowserId,
+    url: change.url,
+    ...(source?.profileId ? { profileId: source.profileId } : {}),
+  };
+}
+
+export function useDesktopBrowserNewTabRequests(input: {
+  enabled: boolean;
+  workspaceLayout: WorkspaceLayout | null | undefined;
+  openUrl: (url: string, profileId?: string) => void;
+  onBlocked?: (code: PreviewScreenBlockCode) => void;
+}): void {
+  const { onBlocked } = input;
+  const handleNewTabRequest = useStableEvent((payload: unknown) => {
+    const change = resolvePreviewScreenChange({
+      payload,
+      workspaceLayout: input.workspaceLayout,
+    });
+    if (!change) {
+      return;
+    }
+    if (change.action === "blocked") {
+      onBlocked?.(change.code);
+      return;
+    }
+    const source = readDesktopBrowserNewTabRequest(payload);
+    input.openUrl(change.url, source?.profileId);
+  });
+
+  useEffect(() => {
+    if (!input.enabled || !getIsElectron()) {
+      return;
+    }
+    const unsubscribe = getDesktopHost()?.events?.on?.(
+      "browser-new-tab-request",
+      handleNewTabRequest,
+    );
+    if (typeof unsubscribe === "function") {
+      return unsubscribe;
+    }
+    return () => {
+      void unsubscribe?.then((dispose) => dispose());
+    };
+  }, [handleNewTabRequest, input.enabled]);
+}

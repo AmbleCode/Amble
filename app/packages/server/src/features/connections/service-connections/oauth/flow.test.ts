@@ -1,0 +1,197 @@
+import { describe, expect, it, vi } from "vitest";
+import { createHash } from "node:crypto";
+import { request } from "node:http";
+import { Server as NetServer } from "node:net";
+import { createOAuthCredentialStore } from "./storage.js";
+import { connectionFixture, callbackFrom, tokenResponse } from "../test-fixtures.js";
+
+function malformedCallbackStatus(callback: URL) {
+  return new Promise<number | undefined>((resolve, reject) => {
+    const malformed = request(
+      { hostname: callback.hostname, port: callback.port, path: "//[", method: "GET" },
+      (response) => {
+        response.resume();
+        response.on("end", () => resolve(response.statusCode));
+      },
+    );
+    malformed.on("error", reject);
+    malformed.end();
+  });
+}
+
+describe("OAuth loopback connection", () => {
+  const fixture = connectionFixture();
+  function setup(fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse())) {
+    const home = fixture.home();
+    let allowed = true;
+    let now = Date.now();
+    const service = fixture.service({
+      paseoHome: home,
+      clients: { google: { clientId: "synthetic-client" } },
+      isAuthorized: () => allowed,
+      fetchImpl,
+      now: () => now,
+    });
+    return {
+      home,
+      service,
+      fetchImpl,
+      deny: () => {
+        allowed = false;
+        service.revoke();
+      },
+      expire: () => {
+        now += 301000;
+      },
+    };
+  }
+  it("requires PKCE and exact state, consumes code once, stores encrypted credentials and returns public status", async () => {
+    const { home, service, fetchImpl } = setup();
+    const result = await service.start("gmail");
+    expect(result.status).toBe("started");
+    if (result.status !== "started") throw new Error("fixture start failed");
+    const authorization = new URL(result.authorizationUrl);
+    expect(authorization.origin).toBe("https://accounts.google.com");
+    expect(authorization.searchParams.get("code_challenge_method")).toBe("S256");
+    expect(authorization.searchParams.get("scope")).toBe(
+      "https://www.googleapis.com/auth/gmail.readonly",
+    );
+    const callback = callbackFrom(result.authorizationUrl);
+    expect(callback.hostname).toBe("127.0.0.1");
+    const badState = new URL(callback);
+    badState.searchParams.set("state", "wrong");
+    expect((await fetch(badState)).status).toBe(400);
+    const duplicates = new URL(callback);
+    duplicates.searchParams.append("state", callback.searchParams.get("state")!);
+    expect((await fetch(duplicates)).status).toBe(400);
+    const malformedStatus = await malformedCallbackStatus(callback);
+    expect(malformedStatus).toBe(400);
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(await service.start("gmail")).toMatchObject({
+      status: "error",
+      code: "already_pending",
+    });
+    const text = await (await fetch(callback)).text();
+    expect(text).not.toContain("synthetic-code");
+    await vi.waitFor(() =>
+      expect(service.status(result.attemptId).attemptStatus).toBe("connected"),
+    );
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const init = fetchImpl.mock.calls[0]?.[1] as RequestInit;
+    const params = init.body as URLSearchParams;
+    expect(createHash("sha256").update(params.get("code_verifier")!).digest("base64url")).toBe(
+      authorization.searchParams.get("code_challenge"),
+    );
+    expect(init.redirect).toBe("error");
+    expect(createOAuthCredentialStore(home).read("gmail")?.refreshToken).toBe(
+      "test-refresh-secret",
+    );
+    expect(JSON.stringify(service.list())).not.toContain("test-access-secret");
+    await expect(fetch(callback)).rejects.toThrow();
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it("rejects code replay while exchange is pending", async () => {
+    let release!: (response: Response) => void;
+    const fetchImpl = vi.fn<typeof fetch>(
+      () =>
+        new Promise<Response>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const { service } = setup(fetchImpl);
+    const start = await service.start("gmail");
+    if (start.status !== "started") throw new Error();
+    const callback = callbackFrom(start.authorizationUrl);
+    await fetch(callback);
+    expect((await fetch(callback)).status).toBe(400);
+    release(tokenResponse());
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("connected"));
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+  });
+  it("handles user denial and expiry without contacting the token endpoint", async () => {
+    const { service, fetchImpl, expire } = setup();
+    const denied = await service.start("gmail");
+    if (denied.status !== "started") throw new Error();
+    const callback = callbackFrom(denied.authorizationUrl);
+    callback.searchParams.delete("code");
+    callback.searchParams.set("error", "access_denied");
+    await fetch(callback);
+    expect(service.status(denied.attemptId).attemptStatus).toBe("denied");
+    const expired = await service.start("gmail");
+    if (expired.status !== "started") throw new Error();
+    expire();
+    expect(service.status(expired.attemptId).attemptStatus).toBe("expired");
+    expect(fetchImpl).not.toHaveBeenCalled();
+    expect(service.status("not-this-session").attemptStatus).toBe("expired");
+  });
+  it.each(["disconnect", "revocation", "other-session-disconnect"])(
+    "blocks delayed credential writes after %s",
+    async (action) => {
+      let release!: (response: Response) => void;
+      const { home, service, deny } = setup(
+        vi.fn(
+          () =>
+            new Promise<Response>((resolve) => {
+              release = resolve;
+            }),
+        ),
+      );
+      const start = await service.start("gmail");
+      if (start.status !== "started") throw new Error();
+      await fetch(callbackFrom(start.authorizationUrl));
+      if (action === "disconnect") service.disconnect("gmail");
+      else if (action === "revocation") deny();
+      else fixture.service({ paseoHome: home, isAuthorized: () => true }).disconnect("gmail");
+      release(tokenResponse());
+      await service.dispose();
+      expect(createOAuthCredentialStore(home).read("gmail")).toBeNull();
+    },
+  );
+  it("rejects wrong scope and redacts token endpoint errors", async () => {
+    const { service } = setup(vi.fn(async () => tokenResponse("unrelated-scope")));
+    const start = await service.start("gmail");
+    if (start.status !== "started") throw new Error();
+    await fetch(callbackFrom(start.authorizationUrl));
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("failed"));
+    expect(JSON.stringify(service.status(start.attemptId))).not.toContain("secret");
+  });
+  it("uses Microsoft's dynamic-port localhost redirect and accepts canonical short Graph scope names", async () => {
+    const fetchImpl = vi.fn<typeof fetch>(async () => tokenResponse("Mail.Read offline_access"));
+    const service = fixture.service({
+      paseoHome: fixture.home(),
+      clients: { microsoft: { clientId: "test" } },
+      isAuthorized: () => true,
+      fetchImpl,
+    });
+    const start = await service.start("outlook");
+    if (start.status !== "started") throw new Error();
+    const authorization = new URL(start.authorizationUrl);
+    expect(authorization.origin).toBe("https://login.microsoftonline.com");
+    expect(authorization.searchParams.get("scope")).toContain("offline_access");
+    const callback = callbackFrom(start.authorizationUrl);
+    expect(callback.hostname).toBe("localhost");
+    await fetch(callback);
+    await vi.waitFor(() => expect(service.status(start.attemptId).attemptStatus).toBe("connected"));
+  });
+  it("closes a listener when disposed during startup", async () => {
+    const { service, fetchImpl } = setup();
+    const starting = service.start("gmail");
+    const outcome = starting.catch((error: Error) => error);
+    await service.dispose();
+    expect(await outcome).toHaveProperty("message", "CONNECTIONS_ACCESS_DENIED");
+    expect(fetchImpl).not.toHaveBeenCalled();
+  });
+  it("finishes cleanup when the host cannot bind a callback listener", async () => {
+    const { service, fetchImpl } = setup();
+    const binding = vi.spyOn(NetServer.prototype, "listen").mockImplementationOnce(() => {
+      throw new Error("synthetic bind failure");
+    });
+    try {
+      expect(await service.start("gmail")).toMatchObject({ status: "error", code: "unsupported" });
+      await service.dispose();
+      expect(fetchImpl).not.toHaveBeenCalled();
+    } finally {
+      binding.mockRestore();
+    }
+  });
+});

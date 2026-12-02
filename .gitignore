@@ -1,0 +1,63 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+out/
+coverage/
+artifacts/
+test-results/
+*.tsbuildinfo
+.expo/
+.turbo/
+.tmp/
+.vitest-screenshots/
+.vitest-attachments/
+.playwright-cli/
+__pycache__/
+
+# Source directories whose names match the output rules above
+!app/packages/cli/src/output/
+!app/packages/cli/src/output/**
+!app/packages/desktop/build/
+!app/packages/desktop/build/*.plist
+!app/packages/app/src/features/agent-session/artifacts/
+!app/packages/app/src/features/agent-session/artifacts/**
+!app/packages/server/src/features/agent-session/artifacts/
+!app/packages/server/src/features/agent-session/artifacts/**
+
+# The root manifest only lists packaging tools; its lockfile is not committed
+/package-lock.json
+
+# Local development data
+.dev/
+cli-client-id
+
+# Prepared native speech binaries are downloaded and verified, not committed
+app/packages/server/src/server/speech/providers/local/sherpa/native-runtime/assets/
+
+# Logs and operating system files
+*.log
+.DS_Store
+
+# Secrets and signing material. Never commit these.
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+*.local
+.secrets/
+*.p8
+*.p12
+*.pfx
+*.pem
+*.cer
+*.jks
+*.keystore
+keystore.properties
+*.mobileprovision
+*.provisionprofile
+credentials.json
+service-account*.json
+*service-account*.json
+*service_account*.json

@@ -1,0 +1,7 @@
+{
+  "id": "deepseek-harness-example",
+  "description": "Optional DeepSeek Harness ACP provider; install the pinned dsh launcher separately",
+  "requirements": {
+    "paseo": ">=0.10.0"
+  }
+}

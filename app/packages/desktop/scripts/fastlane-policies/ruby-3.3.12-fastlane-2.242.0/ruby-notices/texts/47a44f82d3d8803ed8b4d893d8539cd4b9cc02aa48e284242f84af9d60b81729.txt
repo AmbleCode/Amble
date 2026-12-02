@@ -1,0 +1,7 @@
+Upstream gem attribution for rinda-0.2.0
+Authors: Masatoshi SEKI
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/rinda-0.2.0.gem
+Archive SHA256: bb4566af73c9b78e80bc41202140860e33150ee2a0eacdf6dfe583e1aa0b03fa
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

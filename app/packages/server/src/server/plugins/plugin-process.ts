@@ -1,0 +1,1504 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { PluginAgentTools, describePluginAgentAction } from "./agent-tools.js";
+import { PluginHookHandlers } from "./lifecycle/index.js";
+import { evaluateBundle } from "./bundle-evaluator.js";
+import {
+  PluginProcessRequestSchema,
+  TunnelEventSchema,
+  TunnelProviderStatusSchema,
+  type PluginProcessMessage,
+  type PluginProcessRequest,
+  type PluginTunnelProviderMetadata,
+} from "./plugin-process-protocol.js";
+import type { UsageSourceRegistration } from "@getpaseo/plugin/server/usage";
+import type {
+  SettingsDefinition,
+  PluginRpcContract,
+  PluginSubscriptionContract,
+} from "@getpaseo/plugin";
+import type {
+  PluginHandlerContext,
+  PluginNotificationSendInput,
+  PluginNotificationSendResult,
+  PluginNotifications,
+  PluginServerContext,
+  PluginServerContribution,
+  PluginIntegrationCredential,
+  PluginIntegrationProvider,
+  PluginWorktreeCreateInput,
+  PluginWorktreeRemoveRequest,
+  PluginWorktreeRestoreRequest,
+  TunnelProviderRegistration,
+  WorktreeManagerRegistration,
+} from "@getpaseo/plugin/server";
+import { randomUUID } from "node:crypto";
+import { loadIntegrationCredentials } from "../../features/connections/integration-context/index.js";
+import {
+  IdleTaskScheduler,
+  redactText,
+} from "../../features/plugin-inventory/plugin-api-additions/index.js";
+import { assertPluginWireValue } from "@getpaseo/protocol/binary-frames/index";
+import {
+  PluginSubscriptionHandlers,
+  type PluginSubscriptionHandler,
+} from "./subscription-handlers.js";
+import { mkdir } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import type { ZodType } from "zod";
+import {
+  DERIVABLE_ADAPTERS,
+  ProviderDerivationStateSchema,
+  ProviderCatalogRefreshModeSchema,
+  parseProviderEvent,
+  type ProviderConnection,
+  type ProviderRegistration,
+  ProviderStatusSchema,
+  ProviderInspectionSchema,
+  ProviderUpdateCheckSchema,
+  ProviderUpdateReportSchema,
+  ProviderUpdateResultSchema,
+} from "@getpaseo/plugin/server/provider";
+import { createPaseoApi, type PaseoApi } from "@getpaseo/client";
+import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+import { createPluginDaemonTransportFactory } from "./daemon-transport.js";
+import { createPluginClientId } from "./plugin-session-identity.js";
+
+import { PluginSettingsStore } from "./settings/index.js";
+import { readPluginProviderIcon } from "./provider-icon.js";
+import { initializeEnvironmentProxy } from "../network/index.js";
+function describeError(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+const PLUGIN_INTEGRATION_PROVIDERS: readonly PluginIntegrationProvider[] = [
+  "slack",
+  "microsoft-teams",
+  "discord",
+  "linear",
+  "github",
+  "notion",
+  "gitlab",
+  "jira",
+  "asana",
+  "trello",
+  "airtable",
+  "sentry",
+  "figma",
+];
+
+/** Reuse the link-reader credential store instead of asking for a second API key. */
+function readIntegrationCredential(
+  homeDirectory: string | undefined,
+  provider: PluginIntegrationProvider,
+): PluginIntegrationCredential {
+  if (!homeDirectory) return { status: "missing", provider };
+  const credentials = loadIntegrationCredentials(homeDirectory);
+  const loaded = credentials[provider === "microsoft-teams" ? "microsoftTeams" : provider];
+  if (loaded.status !== "connected") return { status: loaded.status, provider };
+  const values = loaded.credentials;
+  let credential: string;
+  if ("apiKey" in values) credential = values.apiKey;
+  else if ("accessToken" in values) credential = values.accessToken;
+  else credential = values.token;
+  return { status: "connected", provider, credential };
+}
+
+function isHttpUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === "https:" || protocol === "http:";
+  } catch {
+    return false;
+  }
+}
+
+function validateProviderInstallation(
+  id: string,
+  installation: ProviderRegistration["installation"],
+): void {
+  if (installation === undefined) return;
+  for (const url of [installation.installUrl, installation.updateUrl]) {
+    if (url !== undefined && (typeof url !== "string" || !isHttpUrl(url)))
+      throw new Error(`Plugin provider ${id} installation links must be http(s) URLs`);
+  }
+  if (installation.inspect !== undefined && typeof installation.inspect !== "function")
+    throw new Error(`Invalid installation inspect callback for plugin provider ${id}`);
+  if (
+    installation.checkForUpdates !== undefined &&
+    typeof installation.checkForUpdates !== "function"
+  )
+    throw new Error(`Invalid installation checkForUpdates callback for plugin provider ${id}`);
+  if (installation.update !== undefined && typeof installation.update !== "function")
+    throw new Error(`Invalid installation update callback for plugin provider ${id}`);
+}
+
+export interface PluginWorkerChannel {
+  send(message: PluginProcessMessage, callback?: () => void): void;
+  onMessage(handler: (message: PluginProcessRequest) => void): () => void;
+  disconnect(): void;
+}
+
+export function createPluginWorker(options: {
+  channel: PluginWorkerChannel;
+  contribute: PluginServerContribution;
+}): { shutdown(): Promise<void> } {
+  const { channel, contribute } = options;
+  let settingsStore: PluginSettingsStore | null = null;
+  function registerSettings<Schema extends ZodType>(definition: SettingsDefinition<Schema>) {
+    if (!settingsStore) throw new Error("Plugin settings storage is unavailable");
+    const handlers = settingsStore.register(definition);
+    register(handlers.read.contract, handlers.read.handle);
+    register(handlers.write.contract, (input) =>
+      handlers.write.handle(handlers.write.contract.input.parse(input)),
+    );
+    register(handlers.reset.contract, (input) =>
+      handlers.reset.handle(handlers.reset.contract.input.parse(input)),
+    );
+    return handlers.settings;
+  }
+
+  type RpcHandler = (input: unknown, context: PluginHandlerContext) => unknown | Promise<unknown>;
+
+  interface RegisteredRpc {
+    contract: PluginRpcContract;
+    handler: RpcHandler;
+  }
+
+  const agentTools = new PluginAgentTools();
+  const hooks = new PluginHookHandlers(() => {
+    send({ type: "hooks.changed", hooks: hooks.catalog() });
+  }, agentTools);
+  const handlers = new Map<string, RegisteredRpc>();
+  const subscriptions = new PluginSubscriptionHandlers({ send, sendAndWait });
+  const providers = new Map<string, ProviderRegistration>();
+  const usageSources = new Map<string, UsageSourceRegistration>();
+  const legacyMessages = new Map<
+    string,
+    (input: unknown, context: PluginHandlerContext) => unknown | Promise<unknown>
+  >();
+  const tunnelProviders = new Map<string, TunnelProviderRegistration>();
+  const tunnelStatusRequests = new Map<string, AbortController>();
+  const activeTunnels = new Map<
+    string,
+    {
+      providerId: string;
+      controller: AbortController;
+      abortedByHost: boolean;
+      done: Promise<void>;
+    }
+  >();
+  let worktreeManager: WorktreeManagerRegistration | null = null;
+  const worktreeRequests = new Map<string, AbortController>();
+  let readySent = false;
+  const providerConnections = new Map<
+    string,
+    { connection: ProviderConnection; unsubscribe: () => void; closing?: Promise<void> }
+  >();
+  const pendingProviderConnections = new Map<string, { tombstoned: boolean }>();
+  const installationRequests = new Map<string, AbortController>();
+  const notificationRequests = new Map<
+    string,
+    {
+      resolve: (result: PluginNotificationSendResult) => void;
+      reject: (error: Error) => void;
+    }
+  >();
+  let cleanup: (() => void | Promise<void>) | null = null;
+  let stopIdleTasks: (() => void) | null = null;
+  let daemonClient: DaemonClient | null = null;
+  let paseo: PaseoApi | null = null;
+  let stopping = false;
+  function send(message: PluginProcessMessage): void {
+    channel.send(message);
+  }
+
+  function sendAndWait(message: PluginProcessMessage): Promise<void> {
+    return new Promise((resolve) => {
+      channel.send(message, () => resolve());
+    });
+  }
+
+  function jsonTransportValue<Value>(value: Value): Value {
+    const encoded = JSON.stringify(value);
+    if (encoded === undefined) throw new Error("Provider value is not JSON-serializable");
+    return JSON.parse(encoded) as Value;
+  }
+
+  function validateMethod(method: string): string {
+    const normalized = method.trim();
+    if (!/^[a-z][a-z0-9._-]*$/.test(normalized)) {
+      throw new Error(`Invalid plugin RPC method: ${method}`);
+    }
+    if (handlers.has(normalized) || subscriptions.has(normalized)) {
+      throw new Error(`Duplicate plugin RPC method: ${normalized}`);
+    }
+    return normalized;
+  }
+
+  function registerSubscription(
+    contract: PluginSubscriptionContract,
+    handler: PluginSubscriptionHandler,
+  ): void {
+    if (typeof handler !== "function") {
+      throw new Error(`Plugin subscription ${contract.name} must provide a handler`);
+    }
+    const method = validateMethod(contract.name);
+    subscriptions.register({ ...contract, name: method }, handler);
+  }
+
+  // One name serves either an RPC or a subscription; the contract says which.
+  const handle = ((
+    contract: PluginRpcContract | PluginSubscriptionContract,
+    handler: (input: unknown, context: never) => unknown,
+  ) => {
+    if ("event" in contract) {
+      // The subscription handlers parse the input once and pass the result here.
+      registerSubscription(contract, handler as PluginSubscriptionHandler);
+      return;
+    }
+    register(contract, (input, context) => handler(input, context as never));
+  }) as PluginServerContext["handle"];
+
+  function register(contract: PluginRpcContract, handler: RpcHandler): void {
+    if (typeof handler !== "function") {
+      throw new Error(`Plugin RPC ${contract.name} must provide a handler`);
+    }
+    const method = validateMethod(contract.name);
+    handlers.set(method, { contract: { ...contract, name: method }, handler });
+  }
+
+  function registerProvider(provider: ProviderRegistration): void {
+    const id = provider.id.trim();
+    if (!/^[a-z][a-z0-9._-]*$/.test(id)) {
+      throw new Error(`Invalid plugin provider ID: ${provider.id}`);
+    }
+    if (!provider.label.trim()) throw new Error(`Plugin provider ${id} requires a label`);
+    if (typeof provider.connect !== "function") {
+      throw new Error(`Plugin provider ${id} must implement connect()`);
+    }
+    if (
+      provider.catalogRefresh !== undefined &&
+      !ProviderCatalogRefreshModeSchema.safeParse(provider.catalogRefresh).success
+    ) {
+      throw new Error(`Invalid catalogRefresh mode for plugin provider ${id}`);
+    }
+    if (
+      provider.getCatalogCacheKey !== undefined &&
+      typeof provider.getCatalogCacheKey !== "function"
+    ) {
+      throw new Error(`Invalid catalogue key callback for plugin provider ${id}`);
+    }
+    if (provider.status !== undefined && typeof provider.status !== "function")
+      throw new Error(`Invalid status callback for plugin provider ${id}`);
+    if (
+      provider.docsUrl !== undefined &&
+      (typeof provider.docsUrl !== "string" || !isHttpUrl(provider.docsUrl))
+    )
+      throw new Error(`Plugin provider ${id} docsUrl must be an http(s) URL`);
+    validateProviderInstallation(id, provider.installation);
+    if (
+      provider.command !== undefined &&
+      (provider.command.length === 0 ||
+        provider.command.some((part) => typeof part !== "string" || !part.trim()))
+    )
+      throw new Error(`Invalid command for plugin provider ${id}`);
+    if (provider.derive !== undefined) {
+      if (
+        !(DERIVABLE_ADAPTERS as readonly string[]).includes(provider.derive.from) ||
+        typeof provider.derive.resolve !== "function"
+      )
+        throw new Error(`Invalid derivation for plugin provider ${id}`);
+    }
+    if (providers.has(id)) throw new Error(`Duplicate plugin provider ID: ${id}`);
+    providers.set(id, { ...provider, id });
+  }
+
+  function requirePaseo(): PaseoApi {
+    if (!paseo) throw new Error("Plugin API is not connected");
+    return paseo;
+  }
+
+  function handleLegacyMessage(
+    type: string,
+    handler: (input: unknown, context: PluginHandlerContext) => unknown | Promise<unknown>,
+  ): void {
+    if (!/^[a-z][a-z0-9.-]*\.request$/.test(type))
+      throw new Error(`Invalid legacy message type: ${type}`);
+    if (typeof handler !== "function") throw new Error(`Legacy message ${type} needs a handler`);
+    if (legacyMessages.has(type)) throw new Error(`Duplicate legacy message handler: ${type}`);
+    legacyMessages.set(type, handler);
+  }
+
+  function registerUsageSource(source: UsageSourceRegistration): void {
+    const id = source.id.trim();
+    if (
+      !/^[a-z][a-z0-9._-]*$/.test(id) ||
+      !source.label.trim() ||
+      typeof source.fetch !== "function" ||
+      (source.discover !== undefined && typeof source.discover !== "function") ||
+      (source.identify !== undefined && typeof source.identify !== "function") ||
+      (!source.discover && !source.identify) ||
+      !source.input ||
+      typeof source.input.parseAsync !== "function" ||
+      (source.providers !== undefined &&
+        (!Array.isArray(source.providers) ||
+          source.providers.some((provider) => typeof provider !== "string" || !provider.trim())))
+    ) {
+      throw new Error(`Invalid usage source: ${source.id}`);
+    }
+    if (usageSources.has(id)) throw new Error(`Duplicate usage source: ${id}`);
+    usageSources.set(id, { ...source, id });
+  }
+
+  function worktreeManagerCapabilities() {
+    if (!worktreeManager) return null;
+    return {
+      hasRemove: worktreeManager.remove !== undefined,
+      hasRestore: worktreeManager.restore !== undefined,
+    };
+  }
+
+  function registerWorktreeManager(manager: WorktreeManagerRegistration): () => void {
+    if (!manager || typeof manager.create !== "function") {
+      throw new Error("Plugin worktree manager must implement create()");
+    }
+    if (manager.remove !== undefined && typeof manager.remove !== "function") {
+      throw new Error("Invalid remove callback for plugin worktree manager");
+    }
+    if (manager.restore !== undefined && typeof manager.restore !== "function") {
+      throw new Error("Invalid restore callback for plugin worktree manager");
+    }
+    if (worktreeManager !== null) {
+      throw new Error("Plugin already registered a worktree manager");
+    }
+    worktreeManager = manager;
+    send({ type: "worktree_manager.changed", worktreeManager: worktreeManagerCapabilities() });
+    return () => {
+      if (worktreeManager !== manager) return;
+      worktreeManager = null;
+      send({ type: "worktree_manager.changed", worktreeManager: null });
+    };
+  }
+
+  function tunnelProviderCatalog(): PluginTunnelProviderMetadata[] {
+    return [...tunnelProviders.values()]
+      .sort((left, right) => left.id.localeCompare(right.id))
+      .map((provider) => {
+        const entry: PluginTunnelProviderMetadata = {
+          id: provider.id,
+          label: provider.label,
+        };
+        if (provider.description !== undefined) entry.description = provider.description;
+        if (provider.docsUrl !== undefined) entry.docsUrl = provider.docsUrl;
+        return entry;
+      });
+  }
+
+  function registerTunnelProvider(provider: TunnelProviderRegistration): () => void {
+    const id = typeof provider?.id === "string" ? provider.id.trim() : "";
+    if (!/^[a-z][a-z0-9._-]*$/.test(id)) {
+      throw new Error(`Invalid tunnel provider ID: ${provider?.id}`);
+    }
+    if (typeof provider.label !== "string" || !provider.label.trim()) {
+      throw new Error(`Tunnel provider ${id} requires a label`);
+    }
+    if (typeof provider.status !== "function") {
+      throw new Error(`Tunnel provider ${id} must implement status()`);
+    }
+    if (typeof provider.open !== "function") {
+      throw new Error(`Tunnel provider ${id} must implement open()`);
+    }
+    if (
+      provider.docsUrl !== undefined &&
+      (typeof provider.docsUrl !== "string" || !isHttpUrl(provider.docsUrl))
+    ) {
+      throw new Error(`Tunnel provider ${id} docsUrl must be an http(s) URL`);
+    }
+    if (tunnelProviders.has(id)) {
+      throw new Error(`Duplicate tunnel provider ID: ${id}`);
+    }
+    const registered: TunnelProviderRegistration = {
+      ...provider,
+      id,
+      label: provider.label.trim(),
+    };
+    tunnelProviders.set(id, registered);
+    if (readySent && !stopping) {
+      send({ type: "tunnel_providers.changed", tunnelProviders: tunnelProviderCatalog() });
+    }
+    return () => {
+      if (tunnelProviders.get(id) !== registered) return;
+      tunnelProviders.delete(id);
+      for (const active of activeTunnels.values()) {
+        if (active.providerId === id) {
+          active.abortedByHost = true;
+          active.controller.abort(new Error(`Tunnel provider unregistered: ${id}`));
+        }
+      }
+      if (readySent && !stopping) {
+        send({ type: "tunnel_providers.changed", tunnelProviders: tunnelProviderCatalog() });
+      }
+    };
+  }
+
+  const notifications: PluginNotifications = {
+    send(input: PluginNotificationSendInput): Promise<PluginNotificationSendResult> {
+      if (stopping) {
+        return Promise.reject(new Error("Plugin is stopping"));
+      }
+      let payload: unknown;
+      try {
+        payload = jsonTransportValue(input);
+      } catch (error) {
+        return Promise.reject(error instanceof Error ? error : new Error(String(error)));
+      }
+      const requestId = randomUUID();
+      return new Promise<PluginNotificationSendResult>((resolve, reject) => {
+        notificationRequests.set(requestId, { resolve, reject });
+        send({
+          type: "notification.send",
+          requestId,
+          input: payload,
+        });
+      });
+    },
+  };
+
+  function providerMetadata(provider: ProviderRegistration) {
+    return {
+      id: provider.id,
+      label: provider.label,
+      description: provider.description,
+      iconPath: provider.icon,
+      docsUrl: provider.docsUrl,
+      requiresConfiguration: provider.requiresConfiguration,
+      catalogRefresh: provider.catalogRefresh,
+      hasCatalogCacheKey: provider.getCatalogCacheKey !== undefined,
+      hasStatus: provider.status !== undefined,
+      installation: provider.installation
+        ? {
+            installUrl: provider.installation.installUrl,
+            updateUrl: provider.installation.updateUrl,
+            hasInspect: provider.installation.inspect !== undefined,
+            hasCheckForUpdates: provider.installation.checkForUpdates !== undefined,
+            hasUpdate: provider.installation.update !== undefined,
+          }
+        : undefined,
+      command: provider.command,
+      ...(provider.derive ? { derive: { from: provider.derive.from } } : {}),
+      launchWrap: provider.launchWrap,
+    };
+  }
+
+  /** Handles installation requests; returns false for any other message. */
+  function handleInstallationMessage(message: PluginProcessRequest): boolean {
+    if (message.type === "provider.installation.cancel") {
+      installationRequests
+        .get(message.requestId)
+        ?.abort(new Error("Installation request canceled"));
+      return true;
+    }
+    if (
+      message.type !== "provider.installation.inspect" &&
+      message.type !== "provider.installation.check_updates" &&
+      message.type !== "provider.installation.update"
+    )
+      return false;
+    const controller = new AbortController();
+    installationRequests.set(message.requestId, controller);
+    const context = { launch: message.request.launch, signal: controller.signal };
+    const installedVersion =
+      message.type === "provider.installation.check_updates"
+        ? message.request.installedVersion
+        : undefined;
+    void (async () => {
+      const installation = providers.get(message.providerId)?.installation;
+      if (message.type === "provider.installation.update") {
+        if (!installation?.update)
+          throw new Error(`Provider has no update capability: ${message.providerId}`);
+        let settled = false;
+        const report = (event: unknown) => {
+          const parsed = ProviderUpdateReportSchema.safeParse(event);
+          if (settled || !parsed.success) return;
+          send({
+            type: "provider.installation.report",
+            requestId: message.requestId,
+            report: parsed.data,
+          });
+        };
+        try {
+          return ProviderUpdateResultSchema.parse(
+            await installation.update({ ...context, report }),
+          );
+        } finally {
+          settled = true;
+        }
+      }
+      if (message.type === "provider.installation.inspect") {
+        if (!installation?.inspect)
+          throw new Error(`Provider has no inspect capability: ${message.providerId}`);
+        return ProviderInspectionSchema.parse(await installation.inspect(context));
+      }
+      if (!installation?.checkForUpdates)
+        throw new Error(`Provider has no checkForUpdates capability: ${message.providerId}`);
+      return ProviderUpdateCheckSchema.parse(
+        await installation.checkForUpdates({ ...context, installedVersion }),
+      );
+    })()
+      .then(
+        (output) => send({ type: "result", requestId: message.requestId, output }),
+        (error) =>
+          send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+      )
+      .finally(() => installationRequests.delete(message.requestId));
+    return true;
+  }
+
+  async function connectProvider(
+    message: Extract<PluginProcessRequest, { type: "provider.connect" }>,
+  ): Promise<void> {
+    if (stopping) throw new Error("Plugin is stopping");
+    const provider = providers.get(message.providerId);
+    if (!provider) throw new Error(`Unknown plugin provider: ${message.providerId}`);
+    if (
+      providerConnections.has(message.connectionId) ||
+      pendingProviderConnections.has(message.connectionId)
+    ) {
+      throw new Error(`Duplicate provider connection: ${message.connectionId}`);
+    }
+    const pending = { tombstoned: false };
+    pendingProviderConnections.set(message.connectionId, pending);
+    let connection: ProviderConnection;
+    try {
+      connection = await provider.connect(message.request);
+    } catch (error) {
+      pendingProviderConnections.delete(message.connectionId);
+      if (pending.tombstoned || stopping) return;
+      throw error;
+    }
+    pendingProviderConnections.delete(message.connectionId);
+    if (pending.tombstoned || stopping) {
+      await connection.close().catch(() => undefined);
+      return;
+    }
+    let unsubscribe = () => {};
+    unsubscribe = connection.onEvent((event) => {
+      try {
+        // An event kind this daemon does not know is dropped; a malformed event closes the connection.
+        const parsed = parseProviderEvent(jsonTransportValue(event));
+        if (!parsed) return;
+        send({ type: "provider.event", connectionId: message.connectionId, event: parsed });
+      } catch (error) {
+        providerConnections.delete(message.connectionId);
+        unsubscribe();
+        void connection.close().catch(() => undefined);
+        send({
+          type: "provider.closed",
+          connectionId: message.connectionId,
+          error: describeError(error),
+        });
+      }
+    });
+    providerConnections.set(message.connectionId, { connection, unsubscribe });
+    send({
+      type: "provider.connected",
+      connectionId: message.connectionId,
+      version: connection.version,
+      capabilities: connection.capabilities,
+    });
+  }
+
+  async function sendProviderInput(
+    message: Extract<PluginProcessRequest, { type: "provider.send" }>,
+  ): Promise<void> {
+    if (stopping) throw new Error("Plugin is stopping");
+    const current = providerConnections.get(message.connectionId);
+    if (!current) throw new Error(`Unknown provider connection: ${message.connectionId}`);
+    if (current.closing) throw new Error("Provider connection is closing");
+    await current.connection.send(message.input);
+    send({
+      type: "provider.accepted",
+      connectionId: message.connectionId,
+      acceptanceId: message.acceptanceId,
+    });
+  }
+
+  // The connection stays registered until its close has reported, so shutdown
+  // waits for a close already in flight instead of disconnecting underneath it.
+  async function closeProviderConnection(connectionId: string): Promise<void> {
+    const current = providerConnections.get(connectionId);
+    if (!current) return;
+    if (current.closing) return current.closing;
+    const closing = (async () => {
+      current.unsubscribe();
+      try {
+        await current.connection.close();
+        send({ type: "provider.closed", connectionId });
+      } catch (error) {
+        send({ type: "provider.closed", connectionId, error: describeError(error) });
+      } finally {
+        providerConnections.delete(connectionId);
+      }
+    })();
+    current.closing = closing;
+    return closing;
+  }
+
+  const transportFactory = createPluginDaemonTransportFactory({
+    send,
+    onMessage(handler) {
+      return channel.onMessage(handler);
+    },
+  });
+
+  async function initialize(message: Extract<PluginProcessRequest, { type: "initialize" }>) {
+    daemonClient = new DaemonClient({
+      url: `ipc://plugin/${encodeURIComponent(message.pluginId)}`,
+      clientId: createPluginClientId(message.pluginId),
+      clientType: "cli",
+      appVersion: message.appVersion,
+      // The runtime re-attaches a session when the daemon drops this socket.
+      reconnect: { enabled: true },
+      transportFactory,
+      // The channel is a pipe to the daemon (or an in-process queue for built-in plugins); its
+      // loss is reported directly, so a 10 s ping would only wake both sides.
+      livenessHeartbeat: false,
+    });
+    // Every add-on is handed an existing data directory so first-run writes never hit ENOENT.
+    if (message.dataDirectory) await mkdir(message.dataDirectory, { recursive: true, mode: 0o700 });
+    paseo = createPaseoApi(daemonClient);
+    await daemonClient.connect();
+    // Idle clock for registerIdleTask: any agent update this plugin's connection sees is activity.
+    let lastActivityAt = Date.now();
+    const stopActivity = paseo.agents.subscribe(() => {
+      lastActivityAt = Date.now();
+    });
+    const idleDirectory = message.dataDirectory;
+    const idleTasks = idleDirectory
+      ? new IdleTaskScheduler({
+          dataDirectory: idleDirectory,
+          lastActivityAt: () => lastActivityAt,
+          onError: (name, error) => console.error(`Plugin idle task ${name} failed`, error),
+        })
+      : null;
+    stopIdleTasks = () => {
+      stopActivity();
+      idleTasks?.stop();
+    };
+    settingsStore = message.settingsDirectory
+      ? new PluginSettingsStore(message.settingsDirectory, (settingsId) =>
+          send({ type: "settings.changed", settingsId }),
+        )
+      : null;
+    const contributedCleanup = contribute({
+      host: {
+        productVersion: message.appVersion,
+        dataDirectory: message.dataDirectory,
+        homeDirectory: message.homeDirectory,
+        pluginDirectory: message.pluginDirectory,
+        ownedFeatures: message.ownedFeatures,
+      },
+      integrations: {
+        read: (provider) => readIntegrationCredential(message.homeDirectory, provider),
+        list: () =>
+          PLUGIN_INTEGRATION_PROVIDERS.map((provider) =>
+            readIntegrationCredential(message.homeDirectory, provider),
+          ),
+      },
+      redactText,
+      registerIdleTask: (task) => {
+        if (!idleTasks) throw new Error("Idle tasks need the plugin data directory");
+        return idleTasks.register(task);
+      },
+      handle,
+      registerProvider,
+      handleLegacyMessage,
+      registerUsageSource,
+      registerWorktreeManager,
+      registerTunnelProvider,
+      registerSettings,
+      notifications,
+      addHook: hooks.addHook,
+      on: hooks.on,
+      before: hooks.before,
+    });
+    if (typeof contributedCleanup !== "function") {
+      throw new Error("Plugin contribution must return a cleanup function");
+    }
+    cleanup = contributedCleanup;
+    const usageSourceMetadata = await Promise.all(
+      [...usageSources.values()]
+        .sort((a, b) => a.id.localeCompare(b.id))
+        .map(async (source) => ({
+          id: source.id,
+          identify: typeof source.identify === "function",
+          label: source.label,
+          provider: source.provider,
+          providers: source.providers ? [...source.providers] : undefined,
+          icon: source.icon
+            ? await readPluginProviderIcon(message.pluginDirectory, source.icon)
+            : undefined,
+        })),
+    );
+    send({
+      type: "ready",
+      methods: [...handlers.keys()].sort(),
+      subscriptions: subscriptions.catalog(),
+      hooks: hooks.catalog(),
+      worktreeManager: worktreeManagerCapabilities(),
+      tunnelProviders: tunnelProviderCatalog(),
+      providers: [...providers.values()]
+        .sort((left, right) => left.id.localeCompare(right.id))
+        .map(providerMetadata),
+      agentTools: [...handlers.values()]
+        .map(({ contract }) => describePluginAgentAction(contract))
+        .filter((action) => action !== null),
+      usageSources: usageSourceMetadata,
+      ...(legacyMessages.size > 0 ? { legacyMessages: [...legacyMessages.keys()].sort() } : {}),
+    });
+    readySent = true;
+  }
+
+  async function shutdown(): Promise<void> {
+    if (stopping) return;
+    stopping = true;
+    const releaseApi = paseo
+      ?.dispose()
+      .catch((error) => console.error("Plugin API cleanup failed", error));
+    stopIdleTasks?.();
+    stopIdleTasks = null;
+    hooks.close();
+    agentTools.close();
+    subscriptions.releaseAll();
+    for (const pending of pendingProviderConnections.values()) pending.tombstoned = true;
+    for (const request of installationRequests.values())
+      request.abort(new Error("Plugin is stopping"));
+    for (const request of worktreeRequests.values()) request.abort(new Error("Plugin is stopping"));
+    for (const request of tunnelStatusRequests.values())
+      request.abort(new Error("Plugin is stopping"));
+    const closingTunnels: Promise<void>[] = [];
+    for (const active of activeTunnels.values()) {
+      active.abortedByHost = true;
+      active.controller.abort(new Error("Plugin is stopping"));
+      closingTunnels.push(active.done);
+    }
+    await Promise.allSettled(closingTunnels);
+    tunnelProviders.clear();
+    for (const pending of notificationRequests.values())
+      pending.reject(new Error("Plugin is stopping"));
+    notificationRequests.clear();
+    worktreeManager = null;
+    const currentCleanup = cleanup;
+    cleanup = null;
+    try {
+      await currentCleanup?.();
+    } catch (error) {
+      console.error("Plugin cleanup failed", error);
+    }
+    await Promise.all([...providerConnections.keys()].map(closeProviderConnection));
+    await releaseApi;
+    await daemonClient?.close().catch(() => undefined);
+    await sendAndWait({ type: "paseo_close" });
+    daemonClient = null;
+    paseo = null;
+    channel.disconnect();
+  }
+
+  function handleUsageRequest(
+    message: Extract<
+      PluginProcessRequest,
+      { type: "usage.fetch" | "usage.discover" | "usage.identify" }
+    >,
+  ): void {
+    void (async () => {
+      const source = usageSources.get(message.sourceId);
+      if (!source) throw new Error(`Unknown usage source: ${message.sourceId}`);
+      if (message.type === "usage.discover") {
+        const discovered = source.discover ? await source.discover(message.scope) : [];
+        // COMPAT(usageIdentity): added in v0.10.0, remove after 2027-04-02.
+        if (
+          source.identify &&
+          !discovered.every(
+            (entry) => entry && typeof entry === "object" && "key" in entry && "input" in entry,
+          )
+        ) {
+          const accounts = await Promise.all(
+            discovered.map(async (input) => {
+              const parsed = await source.input.parseAsync(input);
+              const account = await source.identify!(parsed);
+              return account ? { ...account, input: parsed } : null;
+            }),
+          );
+          return jsonTransportValue(accounts.filter((account) => account !== null));
+        }
+        return jsonTransportValue(discovered);
+      }
+      const input = await source.input.parseAsync(message.input);
+      if (message.type === "usage.identify")
+        return jsonTransportValue(source.identify ? await source.identify(input) : null);
+      return jsonTransportValue(await source.fetch(input));
+    })().then(
+      (output) => send({ type: "result", requestId: message.requestId, output }),
+      (error) => send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+    );
+  }
+
+  type ProviderRequest = Extract<
+    PluginProcessRequest,
+    { type: "provider.status" | "provider.catalog_key" | "provider.derive" | "legacy.message" }
+  >;
+
+  function isProviderRequest(message: PluginProcessRequest): message is ProviderRequest {
+    return (
+      message.type === "provider.status" ||
+      message.type === "provider.catalog_key" ||
+      message.type === "provider.derive" ||
+      message.type === "legacy.message"
+    );
+  }
+
+  /** Requests that read a provider or answer a legacy message; each replies by request id. */
+  function handleProviderRequest(message: ProviderRequest): void {
+    void (async () => {
+      if (message.type === "legacy.message") {
+        const handler = legacyMessages.get(message.messageType);
+        if (!handler) throw new Error(`No handler for ${message.messageType}`);
+        if (!paseo) throw new Error("Plugin API is not connected");
+        return handler(message.input, { paseo, amble: paseo });
+      }
+      const provider = providers.get(message.providerId);
+      if (message.type === "provider.status") {
+        if (!provider || !provider.status)
+          throw new Error(`Provider has no status capability: ${message.providerId}`);
+        return ProviderStatusSchema.parse(await provider.status(message.request));
+      }
+      if (message.type === "provider.derive") {
+        if (!provider?.derive) throw new Error(`Provider is not derived: ${message.providerId}`);
+        return ProviderDerivationStateSchema.parse(
+          await provider.derive.resolve({ paseo: requirePaseo(), amble: requirePaseo() }),
+        );
+      }
+      if (!provider) throw new Error(`Unknown provider: ${message.providerId}`);
+      const output = await provider.getCatalogCacheKey?.(message.options);
+      if (output !== undefined && typeof output !== "string")
+        throw new Error("Invalid catalogue key");
+      return output;
+    })().then(
+      (output) => send({ type: "result", requestId: message.requestId, output }),
+      (error) => send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+    );
+  }
+
+  function rejectWhileStopping(message: PluginProcessRequest): void {
+    if (answersWithStoppingError(message)) {
+      send({ type: "error", requestId: message.requestId, error: "Plugin is stopping" });
+    } else if (message.type === "tunnel.open") {
+      send({
+        type: "tunnel.closed",
+        exposureId: message.exposureId,
+        error: "Plugin is stopping",
+      });
+    } else if (message.type === "tunnel.close") {
+      if (!activeTunnels.has(message.exposureId)) {
+        send({ type: "tunnel.closed", exposureId: message.exposureId });
+      }
+    } else if (message.type === "provider.connect") {
+      send({
+        type: "provider.connect_failed",
+        connectionId: message.connectionId,
+        error: "Plugin is stopping",
+      });
+    } else if (message.type === "provider.send") {
+      send({
+        type: "provider.rejected",
+        connectionId: message.connectionId,
+        acceptanceId: message.acceptanceId,
+        error: "Plugin is stopping",
+      });
+    } else if (message.type === "provider.close") {
+      send({ type: "provider.closed", connectionId: message.connectionId });
+    }
+  }
+
+  function handleToolMessage(
+    message: PluginProcessRequest,
+  ): message is Extract<
+    PluginProcessRequest,
+    { type: "tool.call" | "tool.cancel" | "tools.detach" }
+  > {
+    if (message.type === "tools.detach") {
+      agentTools.detach(message.agentId);
+      return true;
+    }
+    if (message.type === "tool.cancel") {
+      agentTools.cancel(message.requestId);
+      return true;
+    }
+    if (message.type === "tool.call") {
+      if (!paseo) {
+        send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
+        return true;
+      }
+      void agentTools
+        .call(message.requestId, message.agent, message.name, message.input, paseo)
+        .then((output) =>
+          send({
+            type: "result",
+            requestId: message.requestId,
+            output: jsonTransportValue(output),
+          }),
+        )
+        .catch((error) =>
+          send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+        );
+      return true;
+    }
+    return false;
+  }
+
+  function handleSubscriptionMessage(
+    message: Extract<PluginProcessRequest, { type: "subscribe" | "unsubscribe" }>,
+  ): void {
+    if (message.type === "unsubscribe") subscriptions.release(message.subscriptionId);
+    else if (paseo) subscriptions.start(message, paseo);
+    else send({ type: "error", requestId: message.requestId, error: "Plugin API unavailable" });
+  }
+
+  /** Handles a provider's status, catalogue key and installation requests; false for others. */
+  function handleProviderQueryMessage(message: PluginProcessRequest): message is Extract<
+    PluginProcessRequest,
+    {
+      type:
+        | "provider.status"
+        | "provider.catalog_key"
+        | "provider.installation.inspect"
+        | "provider.installation.check_updates"
+        | "provider.installation.update"
+        | "provider.installation.cancel";
+    }
+  > {
+    if (message.type === "provider.status") {
+      void (async () => {
+        const provider = providers.get(message.providerId);
+        if (!provider || !provider.status)
+          throw new Error(`Provider has no status capability: ${message.providerId}`);
+        const output = ProviderStatusSchema.parse(await provider.status(message.request));
+        send({ type: "result", requestId: message.requestId, output });
+      })().catch((error) =>
+        send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+      );
+      return true;
+    }
+    if (message.type === "provider.catalog_key") {
+      void (async () => {
+        const provider = providers.get(message.providerId);
+        if (!provider) throw new Error(`Unknown provider: ${message.providerId}`);
+        const output = await provider.getCatalogCacheKey?.(message.options);
+        if (output !== undefined && typeof output !== "string")
+          throw new Error("Invalid catalogue key");
+        send({ type: "result", requestId: message.requestId, output });
+      })().catch((error) =>
+        send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+      );
+      return true;
+    }
+    return handleInstallationMessage(message);
+  }
+
+  function handleNotificationMessage(
+    message: PluginProcessRequest,
+  ): message is Extract<
+    PluginProcessRequest,
+    { type: "notification.result" | "notification.error" }
+  > {
+    if (message.type !== "notification.result" && message.type !== "notification.error") {
+      return false;
+    }
+    const pending = notificationRequests.get(message.requestId);
+    if (!pending) return true;
+    notificationRequests.delete(message.requestId);
+    if (message.type === "notification.result") pending.resolve(message.result);
+    else pending.reject(new Error(message.error));
+    return true;
+  }
+
+  function handleProviderConnectOrSend(
+    message: PluginProcessRequest,
+  ): message is Extract<
+    PluginProcessRequest,
+    { type: "provider.connect" | "provider.send" | "provider.close" }
+  > {
+    if (message.type === "provider.connect") {
+      void connectProvider(message).catch((error) => {
+        if (stopping) return;
+        send({
+          type: "provider.connect_failed",
+          connectionId: message.connectionId,
+          error: describeError(error),
+        });
+      });
+      return true;
+    }
+    if (message.type === "provider.send") {
+      void sendProviderInput(message).catch((error) => {
+        if (stopping) return;
+        send({
+          type: "provider.rejected",
+          connectionId: message.connectionId,
+          acceptanceId: message.acceptanceId,
+          error: describeError(error),
+        });
+      });
+      return true;
+    }
+    if (message.type === "provider.close") {
+      void closeProviderConnection(message.connectionId);
+      return true;
+    }
+    return false;
+  }
+
+  function handleMessage(rawMessage: unknown): void {
+    const parsed = PluginProcessRequestSchema.safeParse(rawMessage);
+    if (!parsed.success) {
+      const value = rawMessage as { connectionId?: unknown; acceptanceId?: unknown } | null;
+      if (
+        value &&
+        typeof value.connectionId === "string" &&
+        typeof value.acceptanceId === "string"
+      ) {
+        send({
+          type: "provider.rejected",
+          connectionId: value.connectionId,
+          acceptanceId: value.acceptanceId,
+          error: `Invalid provider input: ${parsed.error.message}`,
+        });
+        void closeProviderConnection(value.connectionId);
+        return;
+      }
+      send({ type: "fatal", error: `Invalid plugin process request: ${parsed.error.message}` });
+      void shutdown();
+      return;
+    }
+    const message = parsed.data;
+    if (message.type === "initialize") {
+      void initialize(message).catch(async (error) => {
+        send({ type: "fatal", error: describeError(error) });
+        await paseo
+          ?.dispose()
+          .catch((failure) => console.error("Plugin API cleanup failed", failure));
+        await daemonClient?.close().catch(() => undefined);
+      });
+      return;
+    }
+    if (message.type === "shutdown") {
+      void shutdown();
+      return;
+    }
+    if (handleNotificationMessage(message)) return;
+    if (stopping) {
+      rejectWhileStopping(message);
+      return;
+    }
+    if (handleToolMessage(message)) return;
+    if (isProviderRequest(message)) {
+      handleProviderRequest(message);
+      return;
+    }
+    if (handleProviderQueryMessage(message)) return;
+    if (
+      message.type === "usage.fetch" ||
+      message.type === "usage.discover" ||
+      message.type === "usage.identify"
+    ) {
+      handleUsageRequest(message);
+      return;
+    }
+    if (handleProviderConnectOrSend(message)) return;
+    if (message.type === "paseo_frame" || message.type === "paseo_close") return;
+    if (isHookMessage(message)) {
+      handleHookMessage(message);
+      return;
+    }
+    if (isWorktreeMessage(message)) {
+      handleWorktreeMessage(message);
+      return;
+    }
+    if (isTunnelMessage(message)) {
+      handleTunnelMessage(message);
+      return;
+    }
+    if (message.type === "invoke") invoke(message);
+    else handleSubscriptionMessage(message);
+  }
+
+  function invoke(message: Extract<PluginProcessRequest, { type: "invoke" }>): void {
+    const registered = handlers.get(message.method);
+    if (!registered) {
+      send({
+        type: "error",
+        requestId: message.requestId,
+        error: `Unknown RPC method: ${message.method}`,
+      });
+      return;
+    }
+    void registered.contract.input
+      .parseAsync(message.input)
+      .then((input) => {
+        if (!paseo) throw new Error("Plugin Amble API is unavailable");
+        return registered.handler(input, { paseo, amble: paseo });
+      })
+      .then((output: unknown) => {
+        assertPluginWireValue(output, "output");
+        return output;
+      })
+      .then(
+        (output) => send({ type: "result", requestId: message.requestId, output }),
+        (error) =>
+          send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+      );
+  }
+  channel.onMessage(handleMessage);
+
+  function handleHookMessage(
+    message: Extract<PluginProcessRequest, { type: "hook" | "hook.cancel" }>,
+  ): void {
+    if (message.type === "hook.cancel") {
+      hooks.cancel(message.requestId);
+      return;
+    }
+    if (message.type === "hook") {
+      if (!paseo) {
+        send({
+          type: "error",
+          requestId: message.requestId,
+          error: "Plugin Amble API is unavailable",
+        });
+        return;
+      }
+      void hooks.invoke(message.requestId, message.name, message.input, paseo).then(
+        (output) => {
+          return send({ type: "result", requestId: message.requestId, output });
+        },
+        (error) => {
+          return send({ type: "error", requestId: message.requestId, error: describeError(error) });
+        },
+      );
+      return;
+    }
+  }
+
+  function isHookMessage(
+    message: PluginProcessRequest,
+  ): message is Extract<PluginProcessRequest, { type: "hook" | "hook.cancel" }> {
+    return message.type === "hook" || message.type === "hook.cancel";
+  }
+
+  function isWorktreeMessage(
+    message: PluginProcessRequest,
+  ): message is Extract<
+    PluginProcessRequest,
+    { type: "worktree.create" | "worktree.remove" | "worktree.restore" | "worktree.cancel" }
+  > {
+    return (
+      message.type === "worktree.create" ||
+      message.type === "worktree.remove" ||
+      message.type === "worktree.restore" ||
+      message.type === "worktree.cancel"
+    );
+  }
+
+  function handleWorktreeMessage(
+    message: Extract<
+      PluginProcessRequest,
+      { type: "worktree.create" | "worktree.remove" | "worktree.restore" | "worktree.cancel" }
+    >,
+  ): void {
+    if (message.type === "worktree.cancel") {
+      worktreeRequests.get(message.requestId)?.abort(new Error("Worktree request canceled"));
+      return;
+    }
+    if (!paseo) {
+      send({
+        type: "error",
+        requestId: message.requestId,
+        error: "Plugin Amble API is unavailable",
+      });
+      return;
+    }
+    const manager = worktreeManager;
+    if (!manager) {
+      send({
+        type: "error",
+        requestId: message.requestId,
+        error: "Plugin has no registered worktree manager",
+      });
+      return;
+    }
+    const controller = new AbortController();
+    worktreeRequests.set(message.requestId, controller);
+    const context = { paseo, amble: paseo, signal: controller.signal };
+    void (async () => {
+      if (message.type === "worktree.create") {
+        return (
+          (await manager.create(
+            structuredClone(message.request) as PluginWorktreeCreateInput,
+            context,
+          )) ?? null
+        );
+      }
+      if (message.type === "worktree.remove") {
+        if (!manager.remove) {
+          throw new Error("Plugin worktree manager does not implement remove");
+        }
+        return (
+          (await manager.remove(
+            structuredClone(message.request) as PluginWorktreeRemoveRequest,
+            context,
+          )) ?? null
+        );
+      }
+      if (!manager.restore) {
+        throw new Error("Plugin worktree manager does not implement restore");
+      }
+      return (
+        (await manager.restore(
+          structuredClone(message.request) as PluginWorktreeRestoreRequest,
+          context,
+        )) ?? null
+      );
+    })()
+      .then(
+        (output) => send({ type: "result", requestId: message.requestId, output }),
+        (error) =>
+          send({ type: "error", requestId: message.requestId, error: describeError(error) }),
+      )
+      .finally(() => worktreeRequests.delete(message.requestId));
+  }
+
+  function isTunnelMessage(
+    message: PluginProcessRequest,
+  ): message is Extract<
+    PluginProcessRequest,
+    { type: "tunnel.status" | "tunnel.status.cancel" | "tunnel.open" | "tunnel.close" }
+  > {
+    return (
+      message.type === "tunnel.status" ||
+      message.type === "tunnel.status.cancel" ||
+      message.type === "tunnel.open" ||
+      message.type === "tunnel.close"
+    );
+  }
+
+  function handleTunnelMessage(
+    message: Extract<
+      PluginProcessRequest,
+      { type: "tunnel.status" | "tunnel.status.cancel" | "tunnel.open" | "tunnel.close" }
+    >,
+  ): void {
+    if (message.type === "tunnel.status.cancel") {
+      tunnelStatusRequests.get(message.requestId)?.abort(new Error("Tunnel status canceled"));
+      return;
+    }
+    if (message.type === "tunnel.close") {
+      const active = activeTunnels.get(message.exposureId);
+      if (!active) {
+        send({ type: "tunnel.closed", exposureId: message.exposureId });
+        return;
+      }
+      active.abortedByHost = true;
+      active.controller.abort(new Error("Tunnel closed"));
+      return;
+    }
+    if (!paseo) {
+      if (message.type === "tunnel.status") {
+        send({
+          type: "error",
+          requestId: message.requestId,
+          error: "Plugin Amble API is unavailable",
+        });
+      } else {
+        send({
+          type: "tunnel.closed",
+          exposureId: message.exposureId,
+          error: "Plugin Amble API is unavailable",
+        });
+      }
+      return;
+    }
+    const provider = tunnelProviders.get(message.providerId);
+    if (!provider) {
+      if (message.type === "tunnel.status") {
+        send({
+          type: "error",
+          requestId: message.requestId,
+          error: `Unknown tunnel provider: ${message.providerId}`,
+        });
+      } else {
+        send({
+          type: "tunnel.closed",
+          exposureId: message.exposureId,
+          error: `Unknown tunnel provider: ${message.providerId}`,
+        });
+      }
+      return;
+    }
+    if (message.type === "tunnel.status") {
+      const controller = new AbortController();
+      tunnelStatusRequests.set(message.requestId, controller);
+      void Promise.resolve()
+        .then(() => provider.status({ paseo: paseo!, signal: controller.signal }))
+        .then((raw) => {
+          const parsed = TunnelProviderStatusSchema.parse(jsonTransportValue(raw));
+          if (
+            parsed.status === "unavailable" &&
+            parsed.installUrl !== undefined &&
+            !isHttpUrl(parsed.installUrl)
+          ) {
+            throw new Error(`Tunnel provider ${provider.id} installUrl must be an http(s) URL`);
+          }
+          send({ type: "result", requestId: message.requestId, output: parsed });
+          return undefined;
+        })
+        .catch((error) => {
+          send({ type: "error", requestId: message.requestId, error: describeError(error) });
+          return undefined;
+        })
+        .finally(() => {
+          tunnelStatusRequests.delete(message.requestId);
+        });
+      return;
+    }
+    if (activeTunnels.has(message.exposureId)) {
+      send({
+        type: "tunnel.closed",
+        exposureId: message.exposureId,
+        error: `Duplicate tunnel exposure: ${message.exposureId}`,
+      });
+      return;
+    }
+    const controller = new AbortController();
+    let settled = false;
+    let reportFailure: string | undefined;
+    const entry = {
+      providerId: provider.id,
+      controller,
+      abortedByHost: false,
+      done: Promise.resolve(),
+    };
+    const report = (rawEvent: unknown) => {
+      if (settled) return;
+      try {
+        const event = TunnelEventSchema.parse(jsonTransportValue(rawEvent));
+        if (event.type === "ready" && !isHttpUrl(event.url)) {
+          throw new Error(`Tunnel provider ${provider.id} reported invalid URL: ${event.url}`);
+        }
+        send({ type: "tunnel.event", exposureId: message.exposureId, event });
+      } catch (error) {
+        reportFailure = describeError(error);
+        controller.abort(error);
+      }
+    };
+    const done = Promise.resolve()
+      .then(() =>
+        provider.open(structuredClone(message.target), {
+          paseo: paseo!,
+          signal: controller.signal,
+          report,
+        }),
+      )
+      .then(
+        () => {
+          settled = true;
+          activeTunnels.delete(message.exposureId);
+          send({
+            type: "tunnel.closed",
+            exposureId: message.exposureId,
+            ...(reportFailure ? { error: reportFailure } : {}),
+          });
+          return undefined;
+        },
+        (error) => {
+          settled = true;
+          activeTunnels.delete(message.exposureId);
+          const failure = reportFailure ?? (entry.abortedByHost ? undefined : describeError(error));
+          send({
+            type: "tunnel.closed",
+            exposureId: message.exposureId,
+            ...(failure ? { error: failure } : {}),
+          });
+          return undefined;
+        },
+      );
+    entry.done = done;
+    activeTunnels.set(message.exposureId, entry);
+  }
+  return { shutdown };
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  let worker: ReturnType<typeof createPluginWorker> | null = null;
+  let closedByShutdown = false;
+  const handlers = new Set<(message: PluginProcessRequest) => void>();
+  const channel: PluginWorkerChannel = {
+    send(message, callback) {
+      if (callback) process.send?.(message, () => callback());
+      else process.send?.(message);
+    },
+    onMessage(handler) {
+      handlers.add(handler);
+      return () => {
+        handlers.delete(handler);
+      };
+    },
+    disconnect() {
+      closedByShutdown = true;
+      process.disconnect?.();
+    },
+  };
+  // The daemon worker owns this process through the IPC channel. When the channel closes without
+  // this process closing it (the worker crashed or was killed), nothing can reach the plugin any
+  // more, so exit instead of running on as an orphan. A normal shutdown closes the channel itself
+  // and lets work still in flight finish.
+  process.once("disconnect", () => {
+    if (!closedByShutdown) process.exit(0);
+  });
+  process.on("message", (raw) => {
+    const parsed = PluginProcessRequestSchema.safeParse(raw);
+    if (!worker && parsed.success && parsed.data.type === "initialize") {
+      try {
+        initializeEnvironmentProxy();
+        worker = createPluginWorker({ channel, contribute: evaluateBundle(parsed.data.bundle) });
+      } catch (error) {
+        channel.send({ type: "fatal", error: describeError(error) });
+        return;
+      }
+    }
+    if (worker) for (const handler of handlers) handler(raw as PluginProcessRequest);
+  });
+}
+
+/** Requests that a stopping plugin answers with a plain error reply. */
+const STOPPING_ERROR_REPLY_TYPES = [
+  "provider.status",
+  "provider.installation.inspect",
+  "provider.installation.check_updates",
+  "provider.installation.update",
+  "provider.catalog_key",
+  "provider.derive",
+  "legacy.message",
+  "usage.fetch",
+  "usage.discover",
+  "usage.identify",
+  "worktree.create",
+  "worktree.remove",
+  "worktree.restore",
+  "tunnel.status",
+  "subscribe",
+] as const;
+
+function answersWithStoppingError(
+  message: PluginProcessRequest,
+): message is Extract<PluginProcessRequest, { type: (typeof STOPPING_ERROR_REPLY_TYPES)[number] }> {
+  return (STOPPING_ERROR_REPLY_TYPES as readonly string[]).includes(message.type);
+}

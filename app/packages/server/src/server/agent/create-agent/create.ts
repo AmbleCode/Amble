@@ -1,0 +1,906 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import type { FinishSubscriptions } from "../finish-subscriptions/index.js";
+import type { AgentPromptSource } from "../agent-messages/index.js";
+import type { Logger } from "pino";
+import { randomUUID } from "node:crypto";
+import { z } from "zod";
+import type { PromptTaskMode } from "@getpaseo/protocol/messages";
+import { ManagerError } from "../../../features/manager-suite/manager/index.js";
+import { hasPromptImages } from "../../../features/file-previews/image-input/index.js";
+import {
+  assertActorMayCreateWith,
+  type ModeChangeActor,
+} from "../../../features/agent-session/agent-mode-guard/index.js";
+import { buildSerializableConfig } from "../agent-projections.js";
+import { parseStoredAgentRecord } from "../agent-storage.js";
+import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
+
+import type { TerminalManager } from "../../../terminal/terminal-manager.js";
+import type { CreatePaseoWorktreeInput } from "../../paseo-worktree-service.js";
+import { expandUserPath, resolvePathFromBase } from "../../path-utils.js";
+import { toWorktreeRequestError } from "../../worktree-errors.js";
+import type {
+  CreatePaseoWorktreeWorkflowFn,
+  CreatePaseoWorktreeWorkflowResult,
+} from "../../worktree-session.js";
+import type { AgentAttachment, FirstAgentContext } from "../../messages.js";
+import type { AgentManager, CreateAgentOptions, ManagedAgent } from "../agent-manager.js";
+import type { AgentPromptInput, AgentRunOptions, AgentSessionConfig } from "../agent-sdk-types.js";
+import type { AgentStorage } from "../agent-storage.js";
+import {
+  routeMcpCreation,
+  routeSessionCreation,
+  type RoutingEnrollment,
+} from "../../../features/routing/amble-routing/index.js";
+import type { AgentOwner } from "../agent-owner.js";
+import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
+import { startCreatedAgentInitialPrompt } from "../agent-prompt.js";
+import { resolveCreateAgentTitles } from "../create-agent-title.js";
+import { resolveAgentPrompt } from "../prompt-attachments.js";
+import { normalizeClientMessageId, resolveClientMessageId } from "../../client-message-id.js";
+import { resolveRequiredProviderModel, type ResolvedProviderModel } from "../mcp-shared.js";
+import {
+  inheritAgentBackground,
+  inheritWorkspaceBackground,
+  resolveCreateAgentIntent,
+} from "./intent.js";
+import type { ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
+import { foldFeatureValues, type LegacyFeatureValues } from "../option-controls.js";
+
+/** How a workspace this creation makes inherits its creator's visibility. */
+interface McpWorkspaceIntent {
+  background?: boolean;
+  callerWorkspaceId?: string;
+}
+
+export interface CreateAgentCommandDependencies {
+  finishSubscriptions?: FinishSubscriptions;
+  agentManager: AgentManager;
+  agentStorage: AgentStorage;
+  logger: Logger;
+  paseoHome?: string;
+  worktreesRoot?: string;
+  terminalManager?: TerminalManager | null;
+  providerSnapshotManager: Pick<ProviderSnapshotManager, "resolveCreateConfig"> &
+    Partial<Pick<ProviderSnapshotManager, "listModes" | "getSnapshot">>;
+  createPaseoWorktree?: CreatePaseoWorktreeWorkflowFn;
+  // Mints a fresh directory workspace for a cwd and returns its id.
+  ensureWorkspaceForCreate?: EnsureWorkspaceForCreate;
+}
+
+export type EnsureWorkspaceForCreate = (
+  cwd: string,
+  firstAgentContext?: FirstAgentContext,
+  context?: { background?: boolean; callerWorkspaceId?: string },
+) => Promise<string>;
+
+export interface CreateAgentFromSessionInput {
+  /** Host-only: the chat starts routed. Never taken from a client request. */
+  routing?: RoutingEnrollment;
+  initializationAdmission?: CreateAgentOptions["initializationAdmission"];
+  kind: "session";
+  taskMode?: PromptTaskMode;
+  /** Trusted host composition admits the inert chat's strict role/context before any native creation. */
+  prepareInitialTurn?(agent: ManagedAgent, messageId: string): Promise<{ assertCurrent(): void }>;
+  assertCanRun?: () => void;
+  /** Host-only: cancels image validation when the request or session ends. */
+  imageValidationSignal?: AbortSignal;
+  imageInputOwnershipSignal?: AbortSignal;
+  /** Host-only: resolves current project consent for the first human turn; never client input. */
+  resolveHarnessExperiment?: AgentRunOptions["resolveHarnessExperiment"];
+  /** Trusted host-only current authority, rechecked after asynchronous configuration. */
+  assertAdmissionCurrent?: () => Promise<void>;
+  /** Host-only: workflow-created agents run unattended; never taken from a client request. */
+  unattended?: boolean;
+  /**
+   * Host-only late configuration (e.g. a worktree built for this creation). The returned config
+   * is used for provider resolution; a created workspace id replaces the requested workspace.
+   */
+  buildSessionConfig?: (
+    config: AgentSessionConfig,
+  ) => Promise<{ sessionConfig: AgentSessionConfig; createdWorkspaceId?: string }>;
+  onAgentReady?: (agent: ManagedAgent) => Promise<void>;
+  agentId?: string;
+  owner?: AgentOwner;
+  /** Wire configs from older clients can still carry `featureValues`; they are folded on entry. */
+  config: AgentSessionConfig & LegacyFeatureValues;
+  workspaceId: string;
+  background?: boolean;
+  initialPrompt?: string;
+  source?: AgentPromptSource;
+  clientMessageId?: string;
+  outputSchema?: Record<string, unknown>;
+  reasoningSummary?: AgentRunOptions["reasoningSummary"];
+  images?: Array<{ data: string; mimeType: string }>;
+  attachments?: AgentAttachment[];
+  labels: Record<string, string>;
+  metadata?: CreateAgentOptions["metadata"];
+  env?: Record<string, string>;
+  provisionalTitle: string | null;
+  firstAgentContext: FirstAgentContext;
+}
+
+export interface CreateAgentFromMcpInput {
+  /** Host-only: the chat starts routed. Set by the creation seam, not by the caller. */
+  routing?: RoutingEnrollment;
+  kind: "mcp";
+  /** Host-only creation authority, rechecked before and after provider setup. */
+  assertCanRun?: () => void;
+  /** Trusted host-only current authority, rechecked after asynchronous configuration. */
+  assertAdmissionCurrent?: () => Promise<void>;
+  provider: string;
+  title: string;
+  initialPrompt?: string;
+  config?: Partial<AgentSessionConfig>;
+  cwd?: string;
+  workspaceId?: string;
+  thinking?: string;
+  providerOptions?: ProviderOptions;
+  labels?: Record<string, string>;
+  mode?: string;
+  unattended?: boolean;
+  promptFailure?: CreateAgentPromptFailureMode;
+  notifyOnFinish: boolean;
+  internal?: boolean;
+  /** Omitted with a caller, the caller agent's own background applies. */
+  background?: boolean;
+  detached?: boolean;
+  owner?: AgentOwner;
+  env?: Record<string, string>;
+  onCreated?: (created: {
+    agentId: string;
+    createdWorktree: CreatePaseoWorktreeWorkflowResult | null;
+  }) => void | Promise<void>;
+  onWorktreeCreated?: (createdWorktree: CreatePaseoWorktreeWorkflowResult) => void;
+  callerAgentId?: string;
+  /**
+   * Who asks for the explicit `mode` / permission-granting `features`. An agent actor is held to
+   * its own tier; with a `callerAgentId` and no actor it defaults to that agent.
+   */
+  modeActor?: ModeChangeActor;
+  callerContext?: {
+    lockedCwd?: string;
+    allowCustomCwd?: boolean;
+    childAgentDefaultLabels?: Record<string, string>;
+  } | null;
+
+  worktree?: {
+    worktreeName?: string;
+    branchName?: string;
+    baseBranch?: string;
+    refName?: string;
+    action?: "branch-off" | "checkout";
+    githubPrNumber?: number;
+  };
+}
+
+export type CreateAgentCommandInput = CreateAgentFromSessionInput | CreateAgentFromMcpInput;
+export type CreateAgentPromptFailureMode = "throw" | "log" | "return-error";
+
+export interface CreateAgentCommandResult {
+  snapshot: ManagedAgent;
+  liveSnapshot: ManagedAgent;
+  initialPromptStarted: boolean;
+  initialPromptError: unknown | null;
+  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+}
+
+export type BoundCreateAgentCommand = (
+  input: CreateAgentCommandInput,
+) => Promise<CreateAgentCommandResult>;
+
+function requireResolvedWorkspaceId(workspaceId: string | undefined): string {
+  if (!workspaceId) {
+    throw new Error("createAgentCommand requires a resolved workspaceId");
+  }
+  return workspaceId;
+}
+
+export function formatProviderModel(provider: string, model: string | null | undefined): string {
+  if (!model || provider.includes("/")) {
+    return provider;
+  }
+  return `${provider}/${model}`;
+}
+
+function resolveProviderModel(providerValue: string): ResolvedProviderModel {
+  const providerInput = providerValue.trim();
+  if (providerInput.includes("/")) {
+    return resolveRequiredProviderModel(providerInput);
+  }
+  if (!providerInput) {
+    throw new Error("provider is required");
+  }
+  return { provider: providerInput, model: undefined };
+}
+
+interface ResolvedCreateAgent {
+  config: AgentSessionConfig;
+  createOptions: CreateAgentOptions;
+  prompt?: AgentPromptInput;
+  uploadedImages?: readonly UploadedImage[];
+  source?: AgentPromptSource;
+  runOptions?: AgentRunOptions;
+  promptFailure: CreateAgentPromptFailureMode;
+  promptLogger?: Logger;
+  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+}
+
+import { normalizeLyreWireProviderId } from "@getpaseo/protocol/lyre-wire-names";
+import {
+  isRemovedHostedProvider,
+  pickFallbackProvider,
+  REMOVED_HOSTED_PROVIDER_NOTICE,
+} from "./removed-hosted-provider.js";
+import { withoutHostOnlyLabels } from "../reserved-agent-labels.js";
+
+export async function createAgentCommand(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentCommandInput,
+): Promise<CreateAgentCommandResult> {
+  // COMPAT(lyreWireNames): a v0.1.11 client names the provider `lyre-ai` / `lyre-routing`.
+  // Accept it as the current id. Remove after 2027-05-16.
+  input =
+    input.kind === "session"
+      ? {
+          ...input,
+          config: { ...input.config, provider: normalizeLyreWireProviderId(input.config.provider) },
+        }
+      : { ...input, provider: normalizeLyreWireProviderId(input.provider) };
+  // COMPAT(ambleAiRemoved): a saved selection of the removed hosted provider starts on the default.
+  const removedHosted = resolveRemovedHostedSelection(dependencies, input);
+  if (removedHosted) input = removedHosted.input;
+  // The one seam every creation path shares (session, MCP, Hub, schedules): a `amble-routing`
+  // request becomes the first usable entry's real provider before any admission runs.
+  input = await routeRoutingCreation(dependencies, input);
+  if (input.kind === "session" && input.taskMode === "manager" && !input.prepareInitialTurn)
+    throw new ManagerError("MANAGER_UNAVAILABLE");
+  const resolved =
+    input.kind === "session"
+      ? await resolveSessionCreateAgent(dependencies, input)
+      : await resolveMcpCreateAgent(dependencies, input);
+  // Image validation runs before any provider exists, so a rejected or revoked draft creates
+  // nothing; the same fence is rechecked once validation settles.
+  const pendingAdmission = validateCreateAdmission(dependencies, input, resolved);
+  if (pendingAdmission) await pendingAdmission;
+  input.assertCanRun?.();
+
+  const snapshot =
+    input.kind === "session" && input.taskMode === "manager"
+      ? await createAdmittedManager(dependencies, input, resolved)
+      : await dependencies.agentManager.createAgent(
+          resolved.config,
+          input.kind === "session" ? input.agentId : undefined,
+          resolved.createOptions,
+        );
+
+  if (removedHosted)
+    await dependencies.agentManager
+      .appendTimelineItem(snapshot.id, {
+        type: "notification",
+        level: "warning",
+        message: REMOVED_HOSTED_PROVIDER_NOTICE,
+      })
+      .catch(() => undefined);
+
+  // The readiness callback may await host work (journals, team admission). Authority is
+  // rechecked afterwards so a revoked creator cannot start the first turn.
+  await notifyCreated(input, resolved, snapshot);
+
+  let liveSnapshot = snapshot;
+  let initialPromptStarted = false;
+  let initialPromptError: unknown | null = null;
+  const notification =
+    input.kind === "mcp" &&
+    input.notifyOnFinish &&
+    input.callerAgentId &&
+    resolved.prompt !== undefined
+      ? await requireFinishSubscriptions(dependencies).register(
+          {
+            childAgentId: snapshot.id,
+            callerAgentId: input.callerAgentId,
+            requireParentOwnership: !(input.detached ?? false),
+          },
+          true,
+        )
+      : undefined;
+
+  if (resolved.prompt !== undefined) {
+    const sendResult = await sendInitialPrompt(dependencies, resolved, snapshot).catch(
+      async (error) => {
+        await notification?.reject();
+        throw error;
+      },
+    );
+    notification?.accept();
+    initialPromptStarted = sendResult.started;
+    liveSnapshot = sendResult.liveSnapshot;
+    initialPromptError = sendResult.error ?? null;
+  }
+
+  return {
+    snapshot,
+    liveSnapshot,
+    initialPromptStarted,
+    initialPromptError,
+    ...(resolved.createdWorktree ? { createdWorktree: resolved.createdWorktree } : {}),
+  };
+}
+
+function validateCreateAdmission(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentCommandInput,
+  resolved: ResolvedCreateAgent,
+): Promise<void> | undefined {
+  const current = input.assertAdmissionCurrent;
+  if (!hasPromptImages(resolved.prompt) && !current) {
+    input.assertCanRun?.();
+    return undefined;
+  }
+  return (async () => {
+    if (hasPromptImages(resolved.prompt))
+      resolved.prompt = await dependencies.agentManager.validateImagePrompt(
+        resolved.prompt,
+        resolved.runOptions,
+      );
+    input.assertCanRun?.();
+    if (current) await current();
+    input.assertCanRun?.();
+  })();
+}
+
+async function notifyCreated(
+  input: CreateAgentCommandInput,
+  resolved: ResolvedCreateAgent,
+  snapshot: ManagedAgent,
+): Promise<void> {
+  if (input.kind === "session") await input.onAgentReady?.(snapshot);
+  else
+    await input.onCreated?.({
+      agentId: snapshot.id,
+      createdWorktree: resolved.createdWorktree ?? null,
+    });
+  resolved.runOptions?.assertCanRun?.();
+  input.assertCanRun?.();
+}
+
+function resolveRemovedHostedSelection(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentCommandInput,
+): { input: CreateAgentCommandInput } | null {
+  const requested = input.kind === "session" ? input.config.provider : input.provider;
+  if (!isRemovedHostedProvider(requested)) return null;
+  const cwd = input.kind === "session" ? input.config.cwd : (input.cwd ?? input.config?.cwd);
+  const snapshot = dependencies.providerSnapshotManager.getSnapshot?.(cwd);
+  const fallback = snapshot
+    ? pickFallbackProvider(snapshot.records.map((record) => record.entry))
+    : null;
+  // With no ready provider the original request keeps its normal unavailable-provider answer.
+  if (!fallback) return null;
+  if (input.kind === "session") {
+    // The hosted model, mode and thinking choice do not exist on the fallback: drop them so the
+    // fallback provider's defaults apply.
+    const { model: _model, modeId: _mode, thinkingOptionId: _thinking, ...rest } = input.config;
+    return { input: { ...input, config: { ...rest, provider: fallback } } };
+  }
+  const { mode: _mode, thinking: _thinking, config: savedConfig, ...rest } = input;
+  const { model: _model, ...config } = savedConfig ?? {};
+  return { input: { ...rest, provider: fallback, config } as CreateAgentCommandInput };
+}
+
+async function routeRoutingCreation(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentCommandInput,
+): Promise<CreateAgentCommandInput> {
+  const manager = dependencies.agentManager;
+  const start = (strategy: AmbleRoutingStrategy) => manager.resolveRoutingStart(strategy);
+  const routed =
+    input.kind === "session" ? routeSessionCreation(input, start) : routeMcpCreation(input, start);
+  // An enrollment the session already resolved stays; a caller cannot supply one on the wire.
+  const routing = routed.routing ?? input.routing;
+  const routedInput =
+    routed.input.kind === "session" && routed.routing
+      ? await keepValidRoutingDefaultMode(dependencies, routed.input)
+      : routed.input;
+  return routing ? { ...routedInput, routing } : routedInput;
+}
+
+/**
+ * The entry's saved default mode applies only if its provider still offers it; a mode removed
+ * since it was saved must not make chat creation fail, so it falls back to the provider default.
+ */
+async function keepValidRoutingDefaultMode(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentFromSessionInput,
+): Promise<CreateAgentFromSessionInput> {
+  const { modeId, provider, cwd } = input.config;
+  if (!modeId) return input;
+  const modes = await dependencies.providerSnapshotManager
+    .listModes?.({ provider, cwd })
+    .catch(() => undefined);
+  if (modes?.some((mode) => mode.id === modeId)) return input;
+  return { ...input, config: { ...input.config, modeId: undefined } };
+}
+
+async function createAdmittedManager(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentFromSessionInput,
+  resolved: ResolvedCreateAgent,
+): Promise<ManagedAgent> {
+  if (
+    resolved.config.internal ||
+    dependencies.agentManager.managerCoordinatorUnavailableReason(resolved.config.provider)
+  )
+    throw new ManagerError("MANAGER_PROVIDER_UNSUPPORTED");
+  const id = z.guid().parse(input.agentId ?? randomUUID());
+  if (await dependencies.agentStorage.get(id))
+    throw new ManagerError("MANAGER_EXECUTION_UNCERTAIN");
+  resolved.runOptions?.assertCanRun?.();
+  const timestamp = new Date().toISOString();
+  await dependencies.agentStorage.upsert(
+    parseStoredAgentRecord({
+      id,
+      provider: resolved.config.provider,
+      cwd: resolved.config.cwd,
+      workspaceId: resolved.createOptions.workspaceId,
+      owner: resolved.createOptions.owner,
+      labels: resolved.createOptions.labels ?? {},
+      config: buildSerializableConfig(resolved.config),
+      title: input.provisionalTitle,
+      createdAt: timestamp,
+      updatedAt: timestamp,
+      lastStatus: "idle",
+      persistence: null,
+      lastUserMessageAt: null,
+    }),
+  );
+  resolved.runOptions?.assertCanRun?.();
+  const inert = await dependencies.agentManager.loadStoredAgentHistory(id);
+  const messageId = resolveClientMessageId(resolved.runOptions?.clientMessageId);
+  const admission = await input.prepareInitialTurn!(inert, messageId);
+  const originalGuard = resolved.runOptions?.assertCanRun;
+  const assertCurrent = () => {
+    originalGuard?.();
+    admission.assertCurrent();
+  };
+  assertCurrent();
+  if (!dependencies.agentManager.isManagerCoordinator(id))
+    throw new ManagerError("MANAGER_ACCESS_DENIED");
+  resolved.runOptions = {
+    ...resolved.runOptions,
+    clientMessageId: messageId,
+    taskMode: "manager",
+    assertCanRun: assertCurrent,
+  };
+  return dependencies.agentManager.getAgent(id) ?? inert;
+}
+
+async function resolveSessionCreateAgent(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentFromSessionInput,
+): Promise<ResolvedCreateAgent> {
+  const trimmedPrompt = input.initialPrompt?.trim();
+  const built = input.buildSessionConfig
+    ? await input.buildSessionConfig(input.config)
+    : { sessionConfig: foldFeatureValues(input.config) };
+  const builtSessionConfig = built.sessionConfig;
+  const resolvedCreateConfig = await dependencies.providerSnapshotManager.resolveCreateConfig({
+    cwd: builtSessionConfig.cwd,
+    provider: builtSessionConfig.provider,
+    requestedMode: builtSessionConfig.modeId,
+    providerOptions: builtSessionConfig.providerOptions,
+    parent: null,
+    unattended: input.unattended ?? false,
+  });
+  const sessionConfig: AgentSessionConfig = {
+    ...builtSessionConfig,
+    modeId: resolvedCreateConfig.modeId,
+    providerOptions: resolvedCreateConfig.providerOptions,
+  };
+  const { prompt, uploadedImages } = await resolveAgentPrompt({
+    paseoHome: dependencies.paseoHome,
+    text: trimmedPrompt ?? "",
+    images: input.images,
+    attachments: input.attachments,
+  });
+  const hasPromptContent = Array.isArray(prompt) ? prompt.length > 0 : prompt.length > 0;
+  const clientMessageId = normalizeClientMessageId(input.clientMessageId);
+  const runOptions = buildSessionInitialRunOptions(input, clientMessageId);
+  const workspaceId = built.createdWorkspaceId ?? input.workspaceId;
+
+  return {
+    config: sessionConfig,
+    createOptions: {
+      owner: input.owner,
+      ...(input.initializationAdmission
+        ? { initializationAdmission: input.initializationAdmission }
+        : {}),
+      labels: withoutHostOnlyLabels(input.labels),
+      ...(input.routing ? { routing: input.routing } : {}),
+      metadata: input.metadata,
+      initialPrompt: trimmedPrompt,
+      env: input.env,
+      initialTitle: input.provisionalTitle,
+      // Paseo never persists an internal agent, so nothing could resume its
+      // provider session either. Same as the daemon's own ephemeral helpers.
+      ...(sessionConfig.internal ? { persistSession: false } : {}),
+      workspaceId: requireResolvedWorkspaceId(workspaceId),
+      background: input.background,
+    },
+    prompt: hasPromptContent ? prompt : undefined,
+    ...(uploadedImages.length > 0 ? { uploadedImages } : {}),
+    source: input.source,
+    runOptions,
+    // Registration commits creation. First-turn failures belong to the created agent.
+    promptFailure: "return-error",
+    promptLogger: dependencies.logger.child({
+      clientMessageId: resolveClientMessageId(input.clientMessageId),
+    }),
+  };
+}
+
+function buildSessionInitialRunOptions(
+  input: CreateAgentFromSessionInput,
+  clientMessageId: string | undefined,
+): AgentRunOptions | undefined {
+  const options: AgentRunOptions = {
+    ...(input.taskMode ? { taskMode: input.taskMode } : {}),
+    ...(input.outputSchema ? { outputSchema: input.outputSchema } : {}),
+    ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
+    ...(clientMessageId ? { clientMessageId } : {}),
+    ...(input.assertCanRun ? { assertCanRun: input.assertCanRun } : {}),
+    ...(input.resolveHarnessExperiment
+      ? { resolveHarnessExperiment: input.resolveHarnessExperiment }
+      : {}),
+    ...(input.imageValidationSignal ? { imageValidationSignal: input.imageValidationSignal } : {}),
+    ...(input.imageInputOwnershipSignal
+      ? { imageInputOwnershipSignal: input.imageInputOwnershipSignal }
+      : {}),
+  };
+  return Object.keys(options).length > 0 ? options : undefined;
+}
+
+export async function resolveMcpCreateAgent(
+  dependencies: CreateAgentCommandDependencies,
+  input: CreateAgentFromMcpInput,
+): Promise<ResolvedCreateAgent> {
+  const resolvedProviderModel = resolveProviderModel(input.provider);
+  const provider = resolvedProviderModel.provider;
+  const parentAgent = input.callerAgentId
+    ? requireParentAgent(dependencies.agentManager, input.callerAgentId)
+    : null;
+  const cwd = resolveMcpInitialCwd(input, parentAgent);
+  const workspaceIntent = {
+    background: inheritWorkspaceBackground(input.background, parentAgent),
+    callerWorkspaceId: parentAgent?.workspaceId,
+  };
+  const { resolvedCwd, createdWorkspaceId, createdWorktree } = await resolveMcpCwd({
+    dependencies,
+    cwd,
+    worktree: input.worktree,
+    initialPrompt: input.initialPrompt ?? "",
+    workspaceIntent,
+  });
+  if (createdWorktree) input.onWorktreeCreated?.(createdWorktree);
+  const intent = await resolveCreateAgentIntent({
+    explicitWorkspaceId: createdWorkspaceId ?? input.workspaceId,
+    caller: parentAgent
+      ? { id: parentAgent.id, cwd: parentAgent.cwd, workspaceId: parentAgent.workspaceId }
+      : null,
+    labels: withoutHostOnlyLabels(input.labels),
+    childAgentDefaultLabels: input.callerContext?.childAgentDefaultLabels,
+    legacyDetached: input.detached ?? false,
+    resolveWorkspace: async (workspaceId) => ({ workspaceId, cwd: resolvedCwd }),
+    createWorkspace: async () => ({
+      workspaceId: requireResolvedWorkspaceId(
+        await ensureWorkspaceForMcpCreate(
+          dependencies,
+          resolvedCwd,
+          input.initialPrompt ?? "",
+          workspaceIntent,
+        ),
+      ),
+      cwd: resolvedCwd,
+    }),
+  });
+  const resolvedCreateConfig = await resolveMcpProviderCreateConfig({
+    dependencies,
+    input,
+    provider,
+    resolvedCwd,
+    parentAgent,
+  });
+
+  const trimmedPrompt = input.initialPrompt?.trim() ?? "";
+  const runOptions = buildMcpInitialRunOptions(input);
+  return {
+    config: buildMcpSessionConfig({
+      input,
+      resolvedProviderModel,
+      provider,
+      resolvedCwd: intent.cwd,
+      trimmedPrompt,
+      resolvedMode: resolvedCreateConfig.modeId,
+      resolvedProviderOptions: resolvedCreateConfig.providerOptions,
+    }),
+    createOptions: {
+      ...(Object.keys(intent.labels).length > 0 ? { labels: intent.labels } : {}),
+      ...(input.routing ? { routing: input.routing } : {}),
+      workspaceId: intent.workspaceId,
+      owner: input.owner,
+      background: inheritAgentBackground(input.background, parentAgent),
+      env: input.env,
+    },
+    prompt: trimmedPrompt ? trimmedPrompt : undefined,
+    runOptions: Object.keys(runOptions).length ? runOptions : undefined,
+    source: input.callerAgentId
+      ? { kind: "agent-message", agentId: input.callerAgentId }
+      : undefined,
+    createdWorktree,
+    promptFailure: input.promptFailure ?? "log",
+  };
+}
+
+function buildMcpInitialRunOptions(input: CreateAgentFromMcpInput): AgentRunOptions {
+  return {
+    ...(input.assertCanRun ? { assertCanRun: input.assertCanRun } : {}),
+  };
+}
+
+function resolveMcpInitialCwd(
+  input: CreateAgentFromMcpInput,
+  parentAgent: ManagedAgent | null,
+): string {
+  if (!parentAgent) {
+    return expandUserPath(input.cwd ?? process.cwd());
+  }
+  return resolveChildAgentCwd({
+    parentCwd: parentAgent.cwd,
+    requestedCwd: input.cwd,
+    lockedCwd: input.callerContext?.lockedCwd,
+    allowCustomCwd: input.callerContext?.allowCustomCwd ?? true,
+  });
+}
+
+async function resolveMcpProviderCreateConfig(params: {
+  dependencies: CreateAgentCommandDependencies;
+  input: CreateAgentFromMcpInput;
+  provider: string;
+  resolvedCwd: string;
+  parentAgent: ManagedAgent | null;
+}): Promise<{ modeId?: string; providerOptions?: ProviderOptions }> {
+  const passthroughConfig = params.input.config;
+  const requestedMode = params.input.mode ?? passthroughConfig?.modeId;
+  // Provider validation of the mode id runs first so an invalid id keeps its existing error.
+  const resolved = await params.dependencies.providerSnapshotManager.resolveCreateConfig({
+    cwd: params.resolvedCwd,
+    provider: params.provider,
+    requestedMode,
+    providerOptions: mergeMcpProviderOptions(params.input),
+    parent: params.parentAgent,
+    unattended: params.input.unattended ?? false,
+  });
+  const { providerSnapshotManager, agentManager } = params.dependencies;
+  const modeActor =
+    params.input.modeActor ??
+    (params.input.callerAgentId
+      ? ({ kind: "agent", callerAgentId: params.input.callerAgentId } as const)
+      : undefined);
+  // Without a caller or an explicit actor there is nothing to hold to a tier (owner-only host).
+  if (modeActor) {
+    const targetModes =
+      requestedMode !== undefined && modeActor.kind === "agent"
+        ? await providerSnapshotManager
+            .listModes?.({ provider: params.provider, cwd: params.resolvedCwd })
+            .catch(() => undefined)
+        : undefined;
+    assertActorMayCreateWith({
+      actor: modeActor,
+      lookup: agentManager,
+      provider: params.provider,
+      modeId: requestedMode,
+      modes: targetModes,
+      featureValues: mergeMcpProviderOptions(params.input),
+    });
+  }
+  return resolved;
+}
+
+function mergeMcpProviderOptions(input: CreateAgentFromMcpInput): ProviderOptions | undefined {
+  if (!input.providerOptions) return input.config?.providerOptions;
+  return { ...input.config?.providerOptions, ...input.providerOptions };
+}
+
+function buildMcpSessionConfig(params: {
+  input: CreateAgentFromMcpInput;
+  resolvedProviderModel: ResolvedProviderModel;
+  provider: string;
+  resolvedCwd: string;
+  trimmedPrompt: string;
+  resolvedMode?: string;
+  resolvedProviderOptions?: ProviderOptions;
+}): AgentSessionConfig {
+  const passthroughConfig = params.input.config;
+  const { provisionalTitle } = resolveCreateAgentTitles({
+    configTitle: passthroughConfig?.title ?? params.input.title,
+    initialPrompt: params.trimmedPrompt,
+  });
+  const providerOptions = params.resolvedProviderOptions ?? mergeMcpProviderOptions(params.input);
+  const config: AgentSessionConfig = {
+    ...passthroughConfig,
+    provider: params.provider,
+    cwd: params.resolvedCwd,
+    modeId: params.resolvedMode ?? passthroughConfig?.modeId,
+    model: params.resolvedProviderModel.model ?? passthroughConfig?.model,
+    thinkingOptionId: params.input.thinking ?? passthroughConfig?.thinkingOptionId,
+    internal: params.input.internal ?? passthroughConfig?.internal,
+  };
+  if (provisionalTitle) {
+    config.title = provisionalTitle;
+  }
+  if (providerOptions) {
+    config.providerOptions = providerOptions;
+  }
+  return config;
+}
+
+async function ensureWorkspaceForMcpCreate(
+  dependencies: CreateAgentCommandDependencies,
+  cwd: string,
+  initialPrompt: string,
+  workspaceIntent: McpWorkspaceIntent,
+): Promise<string | undefined> {
+  if (!dependencies.ensureWorkspaceForCreate) {
+    return undefined;
+  }
+  return dependencies.ensureWorkspaceForCreate(cwd, { prompt: initialPrompt }, workspaceIntent);
+}
+
+async function sendInitialPrompt(
+  dependencies: CreateAgentCommandDependencies,
+  resolved: ResolvedCreateAgent,
+  snapshot: ManagedAgent,
+): Promise<{ started: boolean; liveSnapshot: ManagedAgent; error?: unknown }> {
+  try {
+    const prompt = resolved.prompt;
+    if (prompt === undefined) {
+      return { started: false, liveSnapshot: snapshot };
+    }
+    const liveSnapshot = await startCreatedAgentInitialPrompt({
+      agentStorage: dependencies.agentStorage,
+      agentManager: dependencies.agentManager,
+      agentId: snapshot.id,
+      snapshot,
+      prompt,
+      ...(resolved.uploadedImages ? { uploadedImages: resolved.uploadedImages } : {}),
+      source: resolved.source,
+      runOptions: resolved.runOptions,
+      logger: resolved.promptLogger ?? dependencies.logger,
+    });
+    return { started: true, liveSnapshot };
+  } catch (error) {
+    if (resolved.promptFailure === "throw") {
+      throw error;
+    }
+    if (resolved.promptFailure === "return-error") {
+      return {
+        started: false,
+        liveSnapshot: dependencies.agentManager.getAgent(snapshot.id) ?? snapshot,
+        error,
+      };
+    }
+    dependencies.logger.error({ err: error, agentId: snapshot.id }, "Failed to run initial prompt");
+    return { started: false, liveSnapshot: snapshot };
+  }
+}
+
+function requireParentAgent(agentManager: AgentManager, parentAgentId: string): ManagedAgent {
+  const parentAgent = agentManager.getAgent(parentAgentId);
+  if (!parentAgent) {
+    throw new Error(`Parent agent ${parentAgentId} not found`);
+  }
+  return parentAgent;
+}
+
+function resolveChildAgentCwd(params: {
+  parentCwd: string;
+  requestedCwd?: string;
+  lockedCwd?: string;
+  allowCustomCwd: boolean;
+}): string {
+  const lockedCwd = params.lockedCwd?.trim();
+  if (lockedCwd) {
+    return expandUserPath(lockedCwd);
+  }
+
+  const requestedCwd = params.requestedCwd?.trim();
+  if (!requestedCwd || !params.allowCustomCwd) {
+    return params.parentCwd;
+  }
+
+  return resolvePathFromBase(params.parentCwd, requestedCwd);
+}
+
+interface CreateMcpWorktreeOptions {
+  input: CreatePaseoWorktreeInput;
+  createPaseoWorktree: CreatePaseoWorktreeWorkflowFn | undefined;
+  resolveDefaultBranch?: (repoRoot: string) => Promise<string>;
+}
+
+async function createMcpWorktree(
+  options: CreateMcpWorktreeOptions,
+): Promise<CreatePaseoWorktreeWorkflowResult> {
+  try {
+    if (!options.createPaseoWorktree) {
+      throw new Error("Amble worktree service is not configured");
+    }
+    return await options.createPaseoWorktree(
+      options.input,
+      options.resolveDefaultBranch ? { resolveDefaultBranch: options.resolveDefaultBranch } : {},
+    );
+  } catch (error) {
+    throw toWorktreeRequestError(error);
+  }
+}
+
+async function resolveMcpCwd(params: {
+  dependencies: CreateAgentCommandDependencies;
+  cwd: string;
+  initialPrompt: string;
+  workspaceIntent: McpWorkspaceIntent;
+  worktree: CreateAgentFromMcpInput["worktree"];
+}): Promise<{
+  resolvedCwd: string;
+  createdWorkspaceId?: string;
+  createdWorktree?: CreatePaseoWorktreeWorkflowResult;
+}> {
+  const { dependencies, worktree } = params;
+  if (!worktree) {
+    return { resolvedCwd: params.cwd };
+  }
+  const shouldCreateWorktree = Boolean(
+    worktree.worktreeName || worktree.refName || worktree.action || worktree.githubPrNumber,
+  );
+  if (!shouldCreateWorktree) {
+    return { resolvedCwd: params.cwd };
+  }
+  if (
+    worktree.worktreeName &&
+    !worktree.baseBranch &&
+    !worktree.refName &&
+    !worktree.action &&
+    worktree.githubPrNumber === undefined
+  ) {
+    throw new Error("baseBranch is required when creating a worktree");
+  }
+  const baseBranch = worktree.baseBranch;
+  const createdWorktree = await createMcpWorktree({
+    input: {
+      cwd: params.cwd,
+      ...params.workspaceIntent,
+      worktreeSlug: worktree.worktreeName,
+      branchName: worktree.branchName,
+      refName: worktree.refName,
+      action: worktree.action,
+      githubPrNumber: worktree.githubPrNumber,
+      firstAgentContext: { prompt: params.initialPrompt },
+
+      paseoHome: dependencies.paseoHome,
+      worktreesRoot: dependencies.worktreesRoot,
+    },
+    createPaseoWorktree: dependencies.createPaseoWorktree,
+    resolveDefaultBranch: baseBranch ? async () => baseBranch : undefined,
+  });
+  return {
+    resolvedCwd: createdWorktree.workspace.cwd,
+    createdWorkspaceId: createdWorktree.workspace.workspaceId,
+    createdWorktree,
+  };
+}
+
+function requireFinishSubscriptions(
+  dependencies: CreateAgentCommandDependencies,
+): FinishSubscriptions {
+  if (!dependencies.finishSubscriptions) throw new Error("Finish subscriptions are not configured");
+  return dependencies.finishSubscriptions;
+}

@@ -1,0 +1,72 @@
+# Local speech
+
+The existing worker/client owns serialization and lifecycle. Recognition and VAD
+use the narrow Sherpa bridge at `sherpa/native-runtime/index.cjs`; synthesis uses
+the public `kokoro/index.ts` entry with official ONNX Runtime and a pinned MIT
+English frontend (see its `vendor/LICENSE`). The retired Sherpa OfflineTts path is not an alternative
+provider. OpenAI/provider selection retains its existing owner.
+
+`sherpa/native-runtime/source.json` records exact native files and separate official
+ONNX Node files per target. A pending target, changed hash, linked path, extra member
+or stale compiled descriptor denies use/packaging. Stock npm Sherpa native packages
+are excluded from Electron delivery. Do not add a stock-package fallback.
+
+Prepare an admitted target from an exact reviewed, ordinary source directory:
+
+```sh
+node packages/server/scripts/prepare-speech-runtime.mjs --target win32-x64 --source /path/to/reviewed/four-files
+```
+
+For a clean checkout, acquire the pinned public archives instead:
+
+```sh
+node packages/server/scripts/prepare-speech-runtime.mjs --target win32-x64 --download
+```
+
+This checks the full no-TTS archive SHA-256 and npm addon archive SHA-512,
+then streams only approved regular members to ordinary output files. It never
+installs the stock wrapper or copies its GPL-bearing companions. Each selected
+member and the complete payload must match the descriptor. A valid existing
+target is reused; changed existing files and pending targets deny before download.
+Transient request failures have at most three attempts with one-second backoff
+inside one 120-second deadline. Cancellation, failed body transfers and integrity
+failures are terminal; failed transfers remove only their newly created file.
+The five desktop producer workflows use this same preparation path. Mac builds
+remain blocked until genuinely macOS 13-compatible binaries are qualified.
+
+Run from `app`. Preparation validates before staging and refuses an existing target
+directory when using `--source`; owned failed staging directories are removed.
+The normal server asset copier supplies both compiled layouts, and
+beforePack verifies those layouts plus the separate official ONNX binding.
+afterPack/final payload auditing rejects unreviewed Sherpa/eSpeak files, including
+lib-prefixed Linux/Mac libraries. Qualifying native inputs does not qualify an
+installed application or store release.
+
+Nix tracing retains only host speech assets, Kokoro vendor/data and the separate
+official ONNX Node closure. Nix fixed-output sourcing, its Node 22/platform matrix
+and ELF fixups remain unqualified. Post-fixup checks deny changed native bytes;
+there is no stock-package fallback.
+
+Kokoro uses the clean `amble-runtime-v1` model namespace. Only its four canonical
+members and bound component manifest are accepted. Existing model/cache directories
+remain preserved; never copy `espeak-ng-data` into the clean namespace. Model/front
+end licenses, complete native notices and exact covered-source access travel through
+the existing legal generator.
+
+See [the current replacement record](../../../../../../../../docs/implementation/speech-non-gpl-completion-20261004.md)
+for per-platform native results, historical failures and remaining package/Mac gates.
+The [November 4 upstream update](../../../../../../../../docs/implementation/speech-upstream-update-20261019.md)
+records the new pins, owner-trusted Windows/Linux inventory admission and pending
+native requalification. Both new Mac targets remain denied; earlier signed
+derivative and native receipts apply only to their original bytes.
+
+## Pronunciation add-on (ADR-0177)
+
+Kokoro 1.0 Spanish, French, Hindi, Italian and Portuguese speakers use an optional, separate,
+unmodified `espeak-ng` program found at `<models>/pronunciation/espeak-ng/`. `pronunciation-addon.ts`
+runs it only if every file matches `manifest.json`; otherwise the voice keeps the English frontend.
+`espeak-frontend.ts` starts it with fixed arguments and bounded time and output, never in process, and
+rewrites its IPA to Kokoro symbols as hexgrad/misaki (Apache-2.0) does. eSpeak is GPL-3.0-or-later: it is
+never linked, bundled or added to core code, and the add-on is built and released from its own
+repository (`AmbleCode/amble-espeak-ng-addon`), not this one. Japanese and Chinese have no route. To test the real program,
+set `ESPEAK_NG_TEST_DIR` to a directory that contains `espeak-ng` and `espeak-ng-data`.

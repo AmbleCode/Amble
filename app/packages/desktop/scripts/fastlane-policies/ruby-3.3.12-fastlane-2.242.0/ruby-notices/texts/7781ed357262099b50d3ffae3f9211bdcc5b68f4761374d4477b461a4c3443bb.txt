@@ -1,0 +1,7 @@
+Upstream gem attribution for timeout-0.4.1
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/timeout-0.4.1.gem
+Archive SHA256: 6f1f4edd4bca28cffa59501733a94215407c6960bd2107331f0280d4abdebb9a
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

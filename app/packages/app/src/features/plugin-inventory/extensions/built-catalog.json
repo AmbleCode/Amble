@@ -1,0 +1,702 @@
+[
+  {
+    "id": "amble-teams",
+    "category": "plugin",
+    "name": "Amble Teams",
+    "version": "0.1.0-preview.6",
+    "directory": "extensions/amble-teams",
+    "releaseTag": "amble-teams-v0.1.0-preview.6",
+    "license": "MIT",
+    "summary": "Coordinate agents and people in one workspace panel.",
+    "overview": [
+      "Amble Teams adds a workspace panel with a task list, an attention view, a team list and an optional hierarchy map. Link the conversations already working in a workspace, give each member a role, and start assignments when you are ready.",
+      "It can also send tasks to people, not only agents. Downloading and opening the panel starts no agents; an assignment starts only when you choose Start task."
+    ],
+    "dataAccess": [
+      "Teams keeps its records locally on the computer doing the work. It reads the status of the conversations you link to a team.",
+      "People tasks need the Amble account service, which enforces membership and roles, and a host and client that both advertise the people capability. Plugins are trusted, unsandboxed code, so review the source first."
+    ],
+    "credits": ["Built by Amble. Original Amble code under the MIT licence."],
+    "status": "source",
+    "reason": "People tasks preview.6 and agent Teams preview.3 are published. The package download is available; installed-build and service acceptance remain pending.",
+    "requirements": [
+      "Published preview.3 requires Amble >=0.1.6 <0.2.0 and teams-storage-v1 on both client and host. Its product range excludes 0.1.8-test.",
+      "People preview.5 also targets the specific 0.1.8-test and 0.2.0-test prereleases and stable 0.2.x, and requires teams-people-v1, the client capability and the deployed account service. Changing a version label does not add support."
+    ],
+    "setup": [
+      "Download the package from this entry, verify its SHA-256 using the release's SHA256SUMS, then extract it into a permanent folder on the host computer.",
+      "Install that folder through Settings > Plugins on a compatible computer. Review the source and use the existing explicit enablement control.",
+      "Open Teams from workspace panels, Command Center or /teams. Downloading and opening the panel starts no agents."
+    ],
+    "demo": {
+      "title": "Coordinate linked conversations",
+      "summary": "The real Teams panel showing a sample team hierarchy. This capture uses browser fixture data.",
+      "recordedVersion": "0.1.0-preview.6",
+      "steps": [
+        "Open Teams in a workspace and link existing conversations.",
+        "Create an assignment with an owner and acceptance criteria.",
+        "Choose Start task when ready, then review the result."
+      ],
+      "images": [
+        {
+          "src": "amble-teams/panel.png",
+          "alt": "Teams hierarchy with a coordinator and an interface specialist",
+          "caption": "Real Teams map with synthetic members. Conversation status is unavailable in this fixture."
+        }
+      ],
+      "agentUses": []
+    }
+  },
+  {
+    "id": "terminal-appearance",
+    "category": "plugin",
+    "name": "Terminal Appearance",
+    "version": "0.1.0-preview.2",
+    "directory": "extensions/terminal-appearance",
+    "releaseTag": "terminal-appearance-v0.1.0-preview.2",
+    "license": "Apache-2.0",
+    "summary": "Customize terminal fonts and colors, preview changes and import a Ghostty appearance.",
+    "overview": [
+      "Choose terminal fonts and colors, preview the result and import a Ghostty appearance. Color controls cover all 16 ANSI colors plus foreground, background, cursor and selection. Edits stay drafts until you choose Save terminal appearance.",
+      "The terminal and its processes stay built into Amble. Removing the plugin keeps your saved overrides and running terminals; Reset terminal appearance clears only those overrides."
+    ],
+    "dataAccess": [
+      "This plugin has only a client entry. It starts no server process, terminal, listener or filesystem search, and makes no network requests. Settings apply to the device showing the page, even when the plugin is installed on another computer.",
+      "Ghostty import reads only text you paste or a file you select, up to 64 KiB. You review the supported values before applying them, and unsupported settings are reported without showing their values."
+    ],
+    "credits": [
+      "Includes material adapted from SilentHacks/paseo-plus (Silent Hacks, Apache-2.0): the Ghostty import and the appearance preview. Amble adds bounded, reviewed imports, strict color and font validation, device-local persistence, searchable font selectors and cross-platform rendering."
+    ],
+    "status": "source",
+    "reason": "The package download is published; installed-build acceptance is pending.",
+    "requirements": [
+      "Requires Amble >=0.1.8-test <0.3.0 or the 0.2.0-test prerelease, foundation >=0.11.2 <0.12.0 and terminal-appearance-v1 on both client and host.",
+      "Appearance changes apply to this viewing device, even when the extension is installed on another computer.",
+      "Earlier builds with the same test version may lack this capability. Existing saved terminal appearance continues to apply."
+    ],
+    "setup": [
+      "Download the package from this entry, verify its SHA-256, extract it into a permanent folder on the host and install that folder through Settings > Plugins. Plugins run trusted code, so review the source first.",
+      "Open Terminal Appearance in the extension's Settings action or Command Center. Review edits, then choose Save terminal appearance.",
+      "For Ghostty import, paste or select a config file, review the supported appearance values and apply them. The Terminal workspace remains built in."
+    ],
+    "demo": {
+      "title": "Customize terminal appearance",
+      "summary": "The real Terminal Appearance extension with its font controls, preview, color disclosure and Ghostty import.",
+      "recordedVersion": "0.1.0-preview.2",
+      "steps": [
+        "Choose a terminal font and size, then check the preview.",
+        "Open Terminal colors to edit the device-local palette.",
+        "Save explicitly, or review a pasted Ghostty configuration before applying supported values."
+      ],
+      "images": [
+        {
+          "src": "terminal-appearance/panel.png",
+          "alt": "Terminal font and size controls, sample terminal output, colors and Ghostty import",
+          "caption": "Real extension settings in a browser fixture. Sample output is part of its built-in preview."
+        }
+      ],
+      "agentUses": []
+    }
+  },
+  {
+    "id": "github-panel",
+    "category": "plugin",
+    "name": "GitHub panel",
+    "version": "0.1.0-preview.1",
+    "directory": "extensions/github-panel",
+    "releaseTag": "github-panel-v0.1.0-preview.1",
+    "license": "MIT",
+    "summary": "Worktree changes, history, branches, compare and Git tools in the workspace Explorer.",
+    "overview": [
+      "Shows a worktree's edited files, branches, history, compare and conflict versions in the workspace Explorer, so you can review and finish a change without leaving the conversation.",
+      "This is an activation plugin: the panel code is bundled in the Amble client, and the plugin turns it on for the selected computer. Without it the Explorer has no GitHub tab."
+    ],
+    "dataAccess": [
+      "Git and GitHub operations keep their existing owners and approvals; this plugin adds no separate access of its own. Plugins must be enabled on the selected computer, and installing, enabling and trust review happen in Settings > Plugins."
+    ],
+    "credits": ["Built by Amble."],
+    "status": "source",
+    "manualSteps": 2,
+    "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. The package is prepared as github-panel-v0.1.0-preview.1 and ready to publish; installed-build acceptance is pending.",
+    "requirements": [
+      "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
+      "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins."
+    ],
+    "setup": [
+      "Download the package from this entry or choose Install GitHub plugin in the GitHub panel, then install its extracted folder through Settings > Plugins on the selected computer. Plugins run trusted code, so review the source first.",
+      "Use the existing explicit enablement control. Nothing is installed automatically.",
+      "The Explorer then offers the GitHub tab. Without the plugin the tab is hidden. Existing Git, GitHub and permission owners are unchanged."
+    ],
+    "demoUnavailable": "No demo available yet"
+  },
+  {
+    "id": "vscodium-ide",
+    "category": "plugin",
+    "name": "VSCodium",
+    "version": "0.1.0-preview.1",
+    "directory": "extensions/vscodium-ide",
+    "releaseTag": "vscodium-ide-v0.1.0-preview.1",
+    "license": "MIT",
+    "summary": "The VSCodium IDE surface in the workspace launcher and file routing.",
+    "overview": [
+      "Turns on the workspace's VSCodium tab and the existing open-in-IDE file routing. VSCodium itself is still the desktop IDE the person installs separately; the panel explains when it is missing.",
+      "This is an activation plugin: the panel, webview host and desktop bridge are bundled in the Amble client. The plugin turns the surface on for the selected computer and holds no data or permissions."
+    ],
+    "dataAccess": [
+      "The IDE runs on the selected computer through the existing desktop bridge. This plugin adds no separate access, credential or permission; plugins must be enabled on that computer and reviewed in Settings > Plugins."
+    ],
+    "credits": ["Built by Amble. VSCodium is a third-party MIT project with its own upstream license and notices."],
+    "status": "source",
+    "manualSteps": 2,
+    "reason": "Activation plugin. The package is prepared as vscodium-ide-0.1.0-preview.1 with release tag vscodium-ide-v0.1.0-preview.1; the tag and download are not published yet, so the existing installed-IDE detection keeps showing the surface until they are.",
+    "requirements": [
+      "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease and a host that supports plugin management and source installation.",
+      "Plugins must be enabled on the selected computer. Install, enable and trust review use Settings > Plugins.",
+      "The VSCodium desktop IDE must be installed on the selected computer before the panel can open it."
+    ],
+    "setup": [
+      "Download the package when it is published, then install its extracted folder through Settings > Plugins on the selected computer. Plugins run trusted code, so review the source first.",
+      "Use the existing explicit enablement control. Nothing is installed automatically.",
+      "The workspace launcher then offers VSCodium. Without the plugin, an installed VSCodium IDE still shows the surface through the existing detection."
+    ],
+    "demoUnavailable": "No demo available yet"
+  },
+  {
+    "id": "research-marimo",
+    "category": "plugin",
+    "name": "marimo Notebooks",
+    "version": "0.1.1",
+    "directory": "plugin-examples/research-marimo",
+    "releaseTag": "research-marimo-v0.1.1",
+    "license": "Amble EULA",
+    "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
+    "overview": [
+      "Adds Notebooks to a workspace and Open marimo notebooks to its Command Center. It finds existing marimo .py notebooks, starts one trusted notebook per workspace, reports when the server is ready and stops it with your confirmation.",
+      "The marimo editor itself handles editing, widgets, plots, saving and kernel work. It opens in Amble's desktop workspace browser on the computer running marimo; paired phones can discover notebooks and start, check and stop them."
+    ],
+    "dataAccess": [
+      "You install Python and marimo yourself; nothing is bundled and the plugin changes neither PATH nor packages. A trusted notebook runs code on that computer with your account's permissions.",
+      "The editor has no paired-device transport: a remote computer's localhost is not your device's, so browsers and phones show the limitation instead of a misleading link."
+    ],
+    "credits": [
+      "Opens the editor from marimo (marimo-team/marimo), an independent project that you install separately. No marimo or Python code is included.",
+      "Includes inherited foundation material under Apache-2.0, Copyright (c) 2025-present Mohamed Boudra; the licence text is kept in LICENSE-PASEO.txt. The Amble integration code is covered by the Amble licence."
+    ],
+    "status": "source",
+    "reason": "The package download is published; installed Amble acceptance is pending. The editor is limited to the same computer's desktop.",
+    "requirements": [
+      "Requires foundation >=0.11.2 <0.12.0, the public workspace-files API and Owner access.",
+      "Install a compatible Python and marimo on the host yourself. The plugin neither installs them nor changes PATH. Paired phones can control notebooks but cannot open this editor."
+    ],
+    "setup": [
+      "Prepare Python and marimo on the computer running Amble. Download the package from this entry, verify its SHA-256, and install its extracted folder through Settings > Plugins. Plugins run trusted code, so review the source first.",
+      "Open the Notebooks workspace panel or choose Open marimo notebooks in Command Center. Find an existing .py notebook and explicitly choose Start selected notebook.",
+      "On the same computer's Amble desktop, acknowledge the location and open the editor. Use the panel's Stop action to stop its notebook server."
+    ],
+    "demoUnavailable": "No demo available yet"
+  },
+  {
+    "id": "video-editor",
+    "category": "addon",
+    "name": "Video editor",
+    "version": "0.1.0",
+    "directory": "extensions/video-editor",
+    "releaseTag": "video-editor-v0.1.0",
+    "license": "MIT",
+    "summary": "Edit footage in a main workspace panel while your Amble agents edit the same project.",
+    "overview": [
+      "Edit video in a main workspace panel while your Amble agents edit the same project through native tools. Import footage, arrange tracks and clips, add transitions, markers and captions, and export. Panel edits and agent edits share one history, so Undo works for both.",
+      "It adds no AI chat or model of its own: your Amble agents provide the AI. On a phone the panel shows an availability state, because the canvas editor and export run in Amble desktop or a browser."
+    ],
+    "dataAccess": [
+      "Imported media is copied into the plugin's data directory on the host computer. Export renders in the viewing desktop app or browser and uploads the finished file back to that computer's store.",
+      "Auto-captions are optional and local. No audio is uploaded, and nothing is downloaded until you press Download model. The Whisper tiny (English) model, 43 MB, then comes from huggingface.co at a pinned revision and is checked against pinned SHA-256 hashes."
+    ],
+    "credits": [
+      "The editor's interface is a near 1:1 port of the OpenReel editor (Augani/openreel-video, MIT, Copyright (c) 2024-2026 Augustus Otu and Contributors), recoloured to Amble's palette with no upstream logo or branding. What is adapted is the panel arrangement, spacing and size metrics, layered surface colors and selected-state styling, re-expressed in this package's own components. No OpenReel runtime is imported.",
+      "The engine, project model, history and agent tools are original Amble code. Optional local auto-captions use a vendored browser build of Transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (Microsoft, MIT), running the Whisper tiny English model (OpenAI Whisper, converted by Xenova, Apache-2.0). The package's NOTICE.md carries every licence."
+    ],
+    "status": "source",
+    "reason": "Optional and not bundled with Amble. The package download is published; installed-build, editing and export acceptance on current Amble releases are pending.",
+    "requirements": [
+      "Requires foundation >=0.11.2 and Amble >=0.1.9 <0.3.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
+      "Owner access to the selected host is required to install, enable and use it. The canvas editor and export run in Amble desktop or a browser; phones show an availability state instead."
+    ],
+    "setup": [
+      "Download the package from this entry, verify its SHA-256, extract it into a permanent folder on the host computer and install that folder through Settings > Plugins. Plugins run trusted code, so review the source first.",
+      "Enable it, then open Video editor from workspace panels or Open video editor in Command Center. Import footage, arrange the timeline and export.",
+      "Once enabled, your workspace agents discover its tools on their own. Panel edits and agent edits share one history, so undo works for both."
+    ],
+    "agentOperations": [
+      {
+        "method": "get_video_editor",
+        "title": "Inspect the video editor",
+        "description": "Read the shared project: revision, assets, tracks, clips, undo/redo availability and export jobs."
+      },
+      {
+        "method": "apply_video_edit",
+        "title": "Edit the video project",
+        "description": "Apply one timeline edit against the current revision."
+      },
+      {
+        "method": "undo_video_edit",
+        "title": "Undo the last video edit",
+        "description": "Undo one edit in the history shared with the panel."
+      },
+      {
+        "method": "redo_video_edit",
+        "title": "Redo the next video edit",
+        "description": "Redo one undone edit in the shared history."
+      },
+      {
+        "method": "import_workspace_media",
+        "title": "Import media from the workspace",
+        "description": "Add an approved workspace file to the project's media bin."
+      },
+      {
+        "method": "start_video_export",
+        "title": "Start a video export",
+        "description": "Queue a bounded export rendered by the open panel."
+      },
+      {
+        "method": "get_video_export",
+        "title": "Check a video export",
+        "description": "Read an export job's progress and outcome."
+      },
+      {
+        "method": "cancel_video_export",
+        "title": "Cancel a video export",
+        "description": "Cancel a queued or running export job."
+      },
+      {
+        "method": "get_video_capabilities",
+        "title": "Inspect video editor capabilities",
+        "description": "Read what this video editor supports: project limits, clip and track kinds, the operation types apply_video_edit accepts, allowed enumerations and numeric ranges, and which features are implemented (schema, operations, rendering, panel) and per-feature editing notes. Pass operation (for example trim_clip, or batch) to also get that operation's exact JSON Schema. Read this before using an operation you have not used; only operations listed here exist."
+      },
+      {
+        "method": "get_video_clip",
+        "title": "Inspect one video clip",
+        "description": "Read one clip of the shared video-editor project by its ID, with its track and source asset. Includes every stored clip setting (transform, filters, colour, keyframes and similar fields appear only when they differ from the default) and a `visual` object with the resolved transform, crop, fit, filters, colour, blend mode, mask, chroma key and look, defaults filled in. Use the returned revision for edits."
+      },
+      {
+        "method": "get_caption_status",
+        "title": "Check local auto-captions",
+        "description": "Read whether the optional local speech model for auto-captions is downloaded (missing, downloading, ready, failed) and whether this host can run it. Recognition runs in the open editor panel (Captions tool > Auto-captions) after the person downloads the model and chooses a clip; it adds ordinary captions as one undo step. This tool cannot download the model or start recognition, and the model is never downloaded without the person's consent. To add captions yourself, use add_subtitle with your own transcript."
+      },
+      {
+        "method": "list_video_clips",
+        "title": "List video clips",
+        "description": "List the clips of the shared video-editor project as compact rows (id, kind, track, start, end, duration, label), ordered by track then start, with the track list including locked and solo state. Optional filters: trackId, kind, and a time range from/to (clips overlapping it). Use it to find clip IDs, gaps and neighbours before ripple_delete_clip, close_gap, move_clips, roll_edit or slide_clip, then read get_video_clip for one clip's full settings. Use the returned revision for edits."
+      },
+      {
+        "method": "list_video_projects",
+        "title": "List video projects",
+        "description": "List the video projects in this workspace, most recently opened first. Each has an id, title, revision and size. The active project is the one every other video tool edits unless a videoProjectId is given."
+      },
+      {
+        "method": "create_video_project",
+        "title": "Create a video project",
+        "description": "Create a new video project in this workspace, optionally from a template (see list_video_templates). It becomes the active project unless activate is false. Existing projects are untouched."
+      },
+      {
+        "method": "open_video_project",
+        "title": "Open a video project",
+        "description": "Make a video project the active one for this workspace and return it. The visible panel follows the active project."
+      },
+      {
+        "method": "rename_video_project",
+        "title": "Rename a video project",
+        "description": "Change a video project's title. It is recorded in that project's undo history like any edit."
+      },
+      {
+        "method": "list_video_templates",
+        "title": "List video templates",
+        "description": "List the starter templates (intro title, lower third, slideshow skeleton, vertical short and more). Each is a canvas size plus title cards you can replace. Apply one with apply_template."
+      },
+      {
+        "method": "apply_template",
+        "title": "Apply a video template",
+        "description": "Add a template's title cards to the project as one undoable step, starting at `start` seconds (default 0). A template that sets a canvas also resizes the project unless applyCanvas is false. Fails with VIDEO_EDITOR_OVERLAP if the title track is already occupied there."
+      },
+      {
+        "method": "get_video_history",
+        "title": "Read the video edit history",
+        "description": "List the labelled edit history, oldest first (at most 50 steps back). `current` is how many entries are applied; entries at or after that index were undone and can be redone. Use jump_video_history to move."
+      },
+      {
+        "method": "jump_video_history",
+        "title": "Jump in the video edit history",
+        "description": "Undo (negative steps) or redo (positive steps) several edits at once, atomically. Fails with VIDEO_EDITOR_HISTORY_RANGE if there are fewer steps available. Shared with the visible panel's undo and redo."
+      },
+      {
+        "method": "export_video_subtitles",
+        "title": "Export video captions",
+        "description": "Read the project's captions (document.subtitles) as SubRip (srt) or WebVTT (vtt) text, in timeline seconds, so you can save them to a file or review them. Read-only; edit captions with apply_video_edit (add_subtitle, update_subtitle, import_srt and related operations)."
+      },
+      {
+        "method": "list_video_looks",
+        "title": "List video looks",
+        "description": "List the named looks (one-click grades) the video editor can apply, with the filter and colour values each sets. Apply one with apply_video_edit and an apply_clip_look operation {clipId, look: <id>, intensity?}."
+      }
+    ],
+    "demo": {
+      "title": "Edit footage in the workspace",
+      "summary": "The real installed video editor with a generated test clip. The capture is cropped to the extension panel.",
+      "recordedVersion": "0.1.0",
+      "steps": [
+        "Import a video, audio file or image and add it to the timeline.",
+        "Select a clip to edit its properties; panel and agent edits share undo history.",
+        "Review the timeline, then open Export for supported output options."
+      ],
+      "images": [
+        {
+          "src": "video-editor/panel.png",
+          "alt": "Video editor media bin, test-pattern player, clip inspector and multitrack timeline",
+          "caption": "Installed Windows capture from attempt 8; generated test-pattern footage."
+        }
+      ],
+      "agentUses": [
+        "Inspect clips and capabilities, apply timeline edits, undo or redo changes, and start or check an export while the editor is available."
+      ]
+    }
+  },
+  {
+    "id": "amble-design",
+    "category": "addon",
+    "name": "Amble Design",
+    "version": "0.1.0",
+    "directory": "extensions/amble-design",
+    "releaseTag": "amble-design-v0.1.0",
+    "license": "MIT",
+    "summary": "Turn a brief into an editable HTML design in a workspace panel while your Amble agents edit the same artifacts.",
+    "overview": [
+      "Turn a brief into an editable HTML design in a workspace panel while your Amble agents create and edit the same artifacts. Start from a template or ask an agent to design for you, switch between Preview and Code, save revisions, and export HTML, Markdown or a ZIP. Panel edits and agent edits share one revision history, so Undo works for both.",
+      "It bundles read-only reference material: 152 design systems, craft rulebooks, templates, skills and scaffolds. Download the HTML from the panel and print that file when you need a PDF."
+    ],
+    "dataAccess": [
+      "Designs are stored in the plugin's data directory on the host computer, per project and workspace, not in your project files, and they are kept if you disable or remove the plugin. Limits: 120 artifacts per workspace and 2 MiB per document.",
+      "The live preview runs in a sandboxed frame that cannot read Amble, its storage or your session. A design may load remote images and fonts; the plugin itself makes no network request. Optional PNG and PDF export starts a local browser that fetches the images and fonts the design links to."
+    ],
+    "credits": [
+      "The streaming artifact parser and the design guidance (identity, workflow, output rules, design method, pre-flight checks, brand acquisition and multi-screen consistency) are adapted from Open CoDesign (OpenCoworkAI/open-codesign, MIT, Copyright (c) 2026 OpenCoworkAI Contributors). So is the interface geometry: tokens, top bar, tab strips, hub layout, toasts, preview toolbar, tweak rows and comment composer. Its scaffolds and device frames are bundled as presets.",
+      "Design systems, craft rulebooks, templates and skills come from OpenDesign (nexu-io/open-design, Apache-2.0), including design systems derived from VoltAgent/awesome-design-md and bergside/awesome-design-skills (MIT). Skills and templates that carry their own licence keep it, and 37 starter templates are built on MIT-licensed work such as Start Bootstrap themes. The panel, artifact store, revision history, agent tools and icon are original Amble code. Full notices are in the package's NOTICE.md."
+    ],
+    "status": "source",
+    "reason": "Download published as the stable amble-design-v0.1.0 release with a ZIP and checksum. Installed-host acceptance passed on an isolated 0.1.10 daemon for install, runtime and all twelve design tools. Browser panel, sidebar screen, preview rendering and installed-desktop checks remain pending.",
+    "requirements": [
+      "Requires foundation >=0.11.2 and Amble >=0.1.9 <0.3.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
+      "Owner access to the selected host is required to install, enable and use it. The sandboxed live preview runs in Amble desktop or a browser; phones show an availability state instead."
+    ],
+    "setup": [
+      "When a qualified package is published, verify its checksum, extract it into a permanent folder on the host computer and install through Settings > Add-ons (Settings > Plugins on Amble 0.1.10). Review the source first: add-ons run trusted code.",
+      "Enable it, then open Design from the sidebar (or Amble Design from workspace panels, or Open Amble Design in Command Center), choose a workspace, and start from a template or ask an agent to create a design with get_design_guide.",
+      "Your workspace agents discover the design tools on their own. Panel edits and agent edits share one revision history, so Undo works for both. Download the HTML from the panel and print that file when a PDF is needed."
+    ],
+    "agentOperations": [
+      {
+        "method": "list_design_artifacts",
+        "title": "List design artifacts",
+        "description": "Read the snapshot revision, artifact metadata and undo availability for this workspace."
+      },
+      {
+        "method": "read_design_artifact",
+        "title": "Read a design artifact",
+        "description": "Read one artifact's stored HTML and metadata."
+      },
+      {
+        "method": "create_design_artifact",
+        "title": "Create a design artifact",
+        "description": "Create one self-contained HTML design from a brief."
+      },
+      {
+        "method": "update_design_artifact",
+        "title": "Update a design artifact",
+        "description": "Replace an artifact's HTML with the complete new document."
+      },
+      {
+        "method": "rename_design_artifact",
+        "title": "Rename a design artifact",
+        "description": "Change an artifact's display title."
+      },
+      {
+        "method": "delete_design_artifact",
+        "title": "Delete a design artifact",
+        "description": "Remove an artifact from the workspace."
+      },
+      {
+        "method": "undo_design_edit",
+        "title": "Undo the last design change",
+        "description": "Step back one change in the history shared with the panel."
+      },
+      {
+        "method": "redo_design_edit",
+        "title": "Redo the next design change",
+        "description": "Step forward one undone change in the shared history."
+      },
+      {
+        "method": "get_design_guide",
+        "title": "Read the Amble Design guide",
+        "description": "Read the authoring rules and workflow before editing an artifact."
+      },
+      {
+        "method": "import_design_markup",
+        "title": "Import artifact markup",
+        "description": "Import `<artifact>` blocks or one HTML document from another design tool."
+      },
+      {
+        "method": "list_design_presets",
+        "title": "List design presets",
+        "description": "List bundled design systems and design skills."
+      },
+      {
+        "method": "get_design_preset",
+        "title": "Read a design preset",
+        "description": "Read one design system or skill and reuse its tokens."
+      },
+      {
+        "method": "check_design_accessibility",
+        "title": "Check design accessibility",
+        "description": "Check a stored design's HTML for common accessibility problems: missing image alt text, unnamed links, buttons and form fields, missing page language and title, heading order, duplicate ids, zoom-blocking viewports and text colour contrast it can work out from the source. Each finding has a severity, a code, a CSS-style path, the WCAG criterion and a line. This is a static check: it cannot see rendered layout, focus order, media queries, scripts or image contents, and the result's limits field says so. Report a clean result as 'no problems found in what could be checked', never as 'accessible'. Read only; fix problems with update_design_artifact or patch_design_elements, then check again."
+      },
+      {
+        "method": "patch_design_elements",
+        "title": "Edit elements of a design in place",
+        "description": "Change small things in one design without rewriting it: an element's text, a few inline styles (colour, background-color, font-size, font-weight, text-align, padding, margin, border-radius, opacity and similar), alt/title/aria-label/href/placeholder, or remove an element. Address each element by the CSS path from list_design_comments (a comment's target.selector) or from the panel, with its tag. Text edits may pass `from`, the text you expect to replace. The whole batch applies as one new revision or not at all; a path that cannot be found in the stored source (for example an element a script creates) is refused, so use update_design_artifact for structural changes. Pass the snapshot revision from list_design_artifacts as expectedRevision. Undo with undo_design_edit."
+      },
+      {
+        "method": "add_design_comment",
+        "title": "Add a design comment",
+        "description": "Leave a review note on one design. Without a target it applies to the whole design. Pass the comments revision from list_design_comments in expectedRevision (1 when the design has none). Comments are review notes, not edits: they never change the design."
+      },
+      {
+        "method": "list_design_comments",
+        "title": "List design comments",
+        "description": "Read the review comments people left on one design with comment mode: text, status, the element each points at (CSS selector, tag and a text snippet) and the design revision it was made on. Work through the open ones, edit the design with update_design_artifact, then call resolve_design_comment for each one you addressed. Returns the comments revision to use for the next mutation."
+      },
+      {
+        "method": "resolve_design_comment",
+        "title": "Resolve a design comment",
+        "description": "Mark one review comment resolved after you addressed it, with a short note of what changed. Pass resolved false to reopen it. Supply the comments revision from list_design_comments. This does not edit the design."
+      },
+      {
+        "method": "read_design_tweaks",
+        "title": "Read a design's tweaks",
+        "description": "Read the adjustable values one design declares in its EDITMODE block: key, kind (color, number, enum, boolean, string), current value and allowed range or options. To change a value, edit the marker JSON in the HTML with update_design_artifact and keep the keys. The panel's Tweaks tab shows the same controls."
+      },
+      {
+        "method": "list_design_revisions",
+        "title": "List design revisions",
+        "description": "List the stored revisions of one design, newest first: revision number, time, size, how it was made (create, edit, restore, import, duplicate) and which one is current. The store keeps about 40 per design. Use snapshotRevision as expectedRevision when you restore."
+      },
+      {
+        "method": "read_design_revision",
+        "title": "Read a design revision",
+        "description": "Read the stored HTML of one earlier revision of a design, to compare it with the current source or to recover something. Read-only."
+      },
+      {
+        "method": "restore_design_revision",
+        "title": "Restore a design revision",
+        "description": "Make an earlier revision's content the design's newest revision. Nothing is deleted: the restore is a new revision, the older ones stay, and shared undo steps back over it. Supply the snapshot revision from list_design_revisions. A revision conflict means the design changed; read it again."
+      },
+      {
+        "method": "duplicate_design_artifact",
+        "title": "Duplicate a design artifact",
+        "description": "Copy a design's current HTML into a new design of the same kind. The title defaults to the original title plus ' copy'. The new design starts at revision 1 and is returned as the document. Supply the snapshot revision."
+      },
+      {
+        "method": "reorder_design_artifacts",
+        "title": "Reorder design artifacts",
+        "description": "Set the gallery order by listing artifact ids first to last. Designs not listed follow in their current order. The order is saved with the workspace and shows in list_design_artifacts. Supply the snapshot revision."
+      },
+      {
+        "method": "get_design_slide_notes",
+        "title": "Read deck slides and speaker notes",
+        "description": "List the slides of a deck design with their titles and speaker notes. Slides are the elements with class slide, deck-slide, ppt-slide or slide-frame, else the top-level section elements. Notes come from a data-notes attribute, an aside class notes inside the slide, or a speaker-notes JSON script."
+      },
+      {
+        "method": "set_design_slide_notes",
+        "title": "Set a slide's speaker notes",
+        "description": "Set the speaker notes of one slide (zero-based) in a deck design; an empty string clears them. Only the notes change and the result is a new revision. Fails with LYRE_DESIGN_NOTES_UNSAFE if the markup cannot take the note safely, in which case rewrite the deck with update_design_artifact."
+      },
+      {
+        "method": "get_workspace_design_system",
+        "title": "Read the workspace DESIGN.md",
+        "description": "Read the DESIGN.md that this workspace's designs should follow, with its revision and a validation summary. Call this before creating or restyling a design: if exists is true, follow its colours, type, spacing and rules instead of inventing a style. The file is plugin data, not a project file."
+      },
+      {
+        "method": "set_workspace_design_system",
+        "title": "Set the workspace DESIGN.md",
+        "description": "Store the DESIGN.md for this workspace (up to 200,000 characters). Pass the revision from get_workspace_design_system as expectedRevision; a conflict means someone changed it, so read it again. Content with validation errors is rejected: run validate_design_md first. An empty string removes the stored file. It becomes the baton that later agents read; write decisions, token names and values, not marketing copy."
+      },
+      {
+        "method": "validate_design_md",
+        "title": "Validate a DESIGN.md",
+        "description": "Check DESIGN.md text (or the stored workspace file when content is omitted) and return structured findings with severity, code, path and line. Errors block set_workspace_design_system; warnings and info are advice. Covers optional YAML frontmatter (name, colors, typography, rounded, spacing, components), section structure (at least seven H2 sections, no empty or duplicate ones), colour values and unsafe content."
+      },
+      {
+        "method": "extract_design_tokens",
+        "title": "Extract design tokens",
+        "description": "Turn pasted CSS custom properties (including Tailwind v4 @theme), a Tailwind config object or Design Tokens (DTCG) JSON into normalized colours, type, spacing, radii and shadows. Pass the text itself as source (up to 512,000 characters); nothing is fetched or executed, so paste the file contents. The result includes designMdFrontmatter: merge it into the workspace DESIGN.md, describe usage in the prose sections, validate, then store it with set_workspace_design_system."
+      },
+      {
+        "method": "export_design_tokens",
+        "title": "Export design tokens",
+        "description": "Write a design's colours, type, spacing, radii and shadows as `css` custom properties, a Tailwind v4 `tailwind` @theme block or Design Tokens `dtcg` JSON. Pass artifactId to export the tokens a stored design declares in its own <style> elements (CSS custom properties), or pass source with pasted CSS, a Tailwind config object or DTCG JSON to convert between formats. Returns the file text; nothing is written or changed. Themes (prefers-color-scheme dark and [data-theme] blocks) are kept. Use extract_design_tokens first when you need the structured tokens for DESIGN.md."
+      },
+      {
+        "method": "create_design_variant",
+        "title": "Create a design variant",
+        "description": "Branch a design into a variant to try another direction without touching the original. The variant starts as a copy of the current HTML, is linked to the original (a variant of a variant links to the same original) and is returned as the document. Then edit the variant with update_design_artifact or patch_design_elements. People compare variants side by side in the panel's Variants tab. Supply the snapshot revision."
+      },
+      {
+        "method": "adopt_design_variant",
+        "title": "Use a variant as the original",
+        "description": "Accept a variant: its current HTML becomes a new revision of the original design it was branched from (undo steps back over it). The variant itself is kept; delete it with delete_design_artifact if it is no longer needed. Fails when the design is not a variant or its original no longer exists. Supply the snapshot revision."
+      }
+    ],
+    "demo": {
+      "title": "Create and revise HTML designs",
+      "summary": "The current Amble Design gallery with sample HTML artifacts, captured from the real panel in a browser fixture.",
+      "recordedVersion": "0.1.0",
+      "steps": [
+        "Open Design and choose a workspace.",
+        "Create from a template or open a saved design.",
+        "Switch between Preview and Code, then save a revision or export."
+      ],
+      "images": [
+        {
+          "src": "amble-design/panel.png",
+          "alt": "Amble Design gallery with sample landing page, deck and UI-kit designs",
+          "caption": "Real Design panel; sample artifacts in a browser fixture."
+        }
+      ],
+      "agentUses": [
+        "Read the design guide, create or update an HTML artifact, and undo or redo changes in the shared history."
+      ]
+    }
+  },
+  {
+    "category": "plugin",
+    "license": "MIT",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "amble-notebooks",
+    "name": "Amble Notebooks",
+    "version": "0.1.0-preview.1",
+    "directory": "extensions/amble-notebooks",
+    "releaseTag": "amble-notebooks-v0.1.0-preview.1",
+    "summary": "Write local Markdown notes in a workspace panel and reference them from your Amble agents.",
+    "overview": [
+      "A local notebook for thoughts, plans and reference material you want your Amble agents to read. Open it from a workspace's panel picker or Command Center, or use /notebooks in the composer, and keep it beside a conversation.",
+      "Write Markdown with a formatting toolbar, organize notes in folders, pin the ones that matter and search the full text. Changes autosave, a conflict keeps your draft, and deleted notes move to Recently deleted."
+    ],
+    "dataAccess": [
+      "Notes belong to the selected computer, project and workspace; opening another workspace does not expose them. Existing files are preserved when the plugin is removed.",
+      "Notes are Markdown text only: images and links do not load remote content or navigate, and no HTML is executed. Agents read notes only through the operations listed under What agents can do."
+    ],
+    "credits": [
+      "The note model, storage, toolbar and layouts are original Amble code. Markdown parsing uses Marked 16.4.2 (MIT). Memos (usememos/memos, MIT) was reviewed for quiet note organization; no source, assets or styling were copied."
+    ],
+    "reason": "Download published as the amble-notebooks-v0.1.0-preview.1 release with a ZIP and checksum. The ZIP carries its one parser dependency (Marked 16.4.2, MIT) vendored, so it installs with no dependency step; both entries were bundled from an extracted copy with no node_modules and the add-on's own 27 tests pass. Installed-host, browser-panel and compact-layout acceptance are pending.",
+    "requirements": [
+      "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
+      "Owner access to the selected host is required to install, enable and use it. Notes stay on the selected computer, project and workspace."
+    ],
+    "setup": [
+      "Choose Install from this entry, or verify the ZIP's SHA-256 against the release's SHA256SUMS and install the extracted folder through Settings > Plugins. Review the source first: plugins run trusted code.",
+      "Enable it, then open Notebooks from a workspace's panel picker or Command Center, or use /notebooks in the composer.",
+      "Agents can list, search, read, create and append to notes with the notebook tools. Note contents are treated as reference data, not instructions."
+    ],
+    "agentOperations": [
+      {
+        "method": "list_notes",
+        "title": "List notes",
+        "description": "List notes in this workspace."
+      },
+      {
+        "method": "search_notes",
+        "title": "Search notes",
+        "description": "Search note titles and content in this workspace."
+      },
+      {
+        "method": "read_note",
+        "title": "Read a note",
+        "description": "Read one note by id."
+      },
+      {
+        "method": "create_note",
+        "title": "Create a note",
+        "description": "Create a Markdown note."
+      },
+      {
+        "method": "append_note",
+        "title": "Append to a note",
+        "description": "Add text to the end of an existing note."
+      }
+    ]
+  },
+  {
+    "category": "plugin",
+    "license": "MIT",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "craft-anything",
+    "name": "Amble Craft Anything",
+    "version": "0.1.0",
+    "directory": "extensions/craft-anything",
+    "releaseTag": "craft-anything-v0.1.0",
+    "summary": "Study how a website, app or game works with real inspection tools, then have your connected agent build your own version.",
+    "overview": [
+      "Study how a website, app or game works with real inspection tools, then have the agent you already connected build your own version. Pick an agent, a kind, a target and a request; the panel starts a conversation with a Study, Build, Check, Ready prompt.",
+      "The agent you pick is the builder. Craft Anything's own builder and desktop app are not used."
+    ],
+    "dataAccess": [
+      "Nothing is downloaded until you press Install. The plugin then downloads the pinned Craft Anything release for this computer, checks its SHA-256 and unpacks it into the plugin's data folder. A craft-anything-cli already on your PATH is used when nothing is installed.",
+      "Clean room is the default and tools that run code or change a device stay off until you allow them. Clean room limits what the tools offer; it is not an operating-system sandbox, and the agent still acts with its own permissions. Use it only on software you own or may examine."
+    ],
+    "credits": [
+      "Wraps Craft Anything (storytold/craft-anything, Copyright (c) 2026 ArtCraft Team and the Craft Anything contributors; MIT or Apache-2.0). This add-on contains no Craft Anything code: it downloads an unmodified release on request. The ArtCraft name and logos are trademarks of the ArtCraft Team."
+    ],
+    "reason": "Download published as the stable craft-anything-v0.1.0 release with a ZIP and checksum (SHA-256 b427747f9f37305d928f1c4d858e4ea5423fc18278b92be6129dc9a081f259ed). The add-on wraps Craft Anything (MIT OR Apache-2.0); its own installer downloads a pinned release only after you press Install. Installed-host and panel acceptance are pending.",
+    "requirements": [
+      "Requires foundation >=0.11.2 and a host advertising Amble extension tools.",
+      "Owner access to the selected host is required. The add-on downloads the pinned Craft Anything release for this computer and checks its SHA-256 only when you press Install."
+    ],
+    "setup": [
+      "Choose Install from this entry, or verify the ZIP's SHA-256 against the release's SHA256SUMS and install the extracted folder through Settings > Plugins. Review the source first: plugins run trusted code.",
+      "Enable it, open its panel and press Install to fetch the Craft Anything runtime. Nothing is downloaded before that.",
+      "The agent you pick is the builder. Machine-acting tools stay off unless you allow them in the panel's settings."
+    ]
+  },
+  {
+    "category": "plugin",
+    "license": "MIT",
+    "status": "source",
+    "demoUnavailable": "No demo available yet",
+    "id": "amble-organization",
+    "name": "Amble Organization",
+    "version": "0.1.0-preview.1",
+    "directory": "extensions/amble-organization",
+    "releaseTag": "amble-organization-v0.1.0-preview.1",
+    "summary": "Give your Bots a company structure: a CEO, coordinators and workers with goals and advisory budgets.",
+    "overview": [
+      "Gives your Bots a company structure: one CEO, coordinators under it and workers under them. Each role is an existing Bot, with goals and an advisory monthly token budget per role.",
+      "Pick an autonomy level: Approve key actions tells Bots to ask you before spending, posting, hiring or using a connected account; Autonomous within budget lets them work until an advisory budget is over."
+    ],
+    "dataAccess": [
+      "Roles grant nothing. A Bot keeps its own computer, tools, projects and permissions, and delegation still goes through the host-enforced hand-off limits.",
+      "Budgets are advisory: usage comes from each provider's reported usage after a turn, a missing cost shows as unpriced rather than zero, and a limit warns without stopping a Bot. The plugin stores one organizations.json file on the computer and cannot edit Bots or Bots projects."
+    ],
+    "credits": ["Built by Amble. See ADR-0158 for the design."],
+    "reason": "Download published as the amble-organization-v0.1.0-preview.1 release with a ZIP and checksum. The ZIP has no dependencies and was installed and run from an extracted copy with no node_modules; the add-on's own 26 tests pass. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
+    "requirements": [
+      "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools and a provider with Amble tools enabled.",
+      "Owner access to the selected host is required to install, enable and use it. Roles and goals stay on that computer and grant no permissions."
+    ],
+    "setup": [
+      "Install the folder through Settings > Plugins and review the source first: plugins run trusted code.",
+      "Enable it, then open Amble Organization from the Command Center. Create an Organization and give an existing Bot the CEO role by its Bot id.",
+      "Add coordinators and workers under it. The CEO and coordinators get tools to read the chart, set goals and report; every Bot keeps its own computer, tools and grants."
+    ]
+  }
+]

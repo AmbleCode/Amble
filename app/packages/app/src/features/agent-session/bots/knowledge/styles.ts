@@ -1,0 +1,41 @@
+import { StyleSheet } from "react-native-unistyles";
+export const styles = StyleSheet.create((theme) => ({
+  root: {
+    width: "100%",
+    maxWidth: 720,
+    alignSelf: "center",
+    gap: theme.spacing[4],
+    padding: theme.spacing[4],
+  },
+  notice: {
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: theme.colors.surface1,
+    padding: theme.spacing[3],
+    gap: theme.spacing[1],
+  },
+  footer: { flexDirection: "row", justifyContent: "flex-end", paddingTop: theme.spacing[2] },
+  section: { gap: theme.spacing[3] },
+  headerRow: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  headerText: { flex: 1, minWidth: 0, gap: 2 },
+  headerTitle: {
+    color: theme.colors.foreground,
+    fontSize: theme.fontSize.lg,
+    fontWeight: theme.fontWeight.medium,
+  },
+  accessBody: { gap: theme.spacing[3], padding: theme.spacing[3] },
+  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: theme.spacing[2] },
+  text: { color: theme.colors.foreground, fontSize: theme.fontSize.base },
+  muted: { color: theme.colors.foregroundMuted, fontSize: theme.fontSize.sm },
+  error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
+  editor: { minHeight: 120, textAlignVertical: "top" },
+  record: {
+    gap: theme.spacing[2],
+    padding: theme.spacing[3],
+    borderWidth: 1,
+    borderColor: theme.colors.border,
+    borderRadius: theme.borderRadius.lg,
+    backgroundColor: theme.colors.surface1,
+  },
+}));

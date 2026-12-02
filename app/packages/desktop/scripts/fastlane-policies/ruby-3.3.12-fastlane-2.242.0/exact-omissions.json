@@ -1,0 +1,222 @@
+{
+  "schema": "amble-exact-generated-omission-proposal/v1",
+  "status": "NOT_APPLIED; independent producer/legal review required",
+  "sourceBase": "ef74bf618f85e3a768137e5da2ff2cfcb36de335",
+  "target": "New task-owned generated payload only; never retained EF payload",
+  "rows": [
+    {
+      "path": "gems/gems/dotenv-2.8.1/README.md",
+      "expectedSha256": "a350dc7c14685df81151caa8eac44de5aecf50d56fafe98044db72fe1fd77f6c",
+      "archiveSha256": "c5944793349ae03c432e1780a2ca929d60b88c7d14d52d630db0508c3a8a17d8",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: top-level usage README only; no lib/bin/helper/reflection reader found. No unique license/notice conditions lost; original copyright/permission/disclaimer remains in the package LICENSE file and normal collector.",
+      "licenseRows": [
+        {
+          "name": "dotenv-2.8.1",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/dotenv-2.8.1",
+          "licenseFiles": [
+            "gems/gems/dotenv-2.8.1/LICENSE"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/docs/build_app.md",
+      "expectedSha256": "476db2d38650cae38ff6ae41e1d8205fe8af48028c6d7553ab9843812d3c7cb7",
+      "archiveSha256": "c1df04d5ba83049b239c9979727c2adf05f19e8bd8ad9e183a3df27029d16d2e",
+      "disposition": "KEEP",
+      "reason": "KEEP: MarkdownDocsGenerator#load_custom_action_md reads action.action_name dynamically; removal changes custom documentation API. This is not the normal fastlane docs/standard action-help route, but the packaged module still provides this behavior. No approved capability removal.",
+      "licenseRows": [
+        {
+          "name": "fastlane-2.242.0",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/fastlane-2.242.0",
+          "licenseFiles": [
+            "gems/gems/fastlane-2.242.0/LICENSE",
+            "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/plugins/template/LICENSE.erb"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/actions/docs/run_tests.md",
+      "expectedSha256": "39c2cfb5d2551823015bdd3c4f9b798ff207df22bb0b88f7fb7957e3f61e8447",
+      "archiveSha256": "c1df04d5ba83049b239c9979727c2adf05f19e8bd8ad9e183a3df27029d16d2e",
+      "disposition": "KEEP",
+      "reason": "KEEP: same dynamic custom documentation reader, including superclass action-name lookup.",
+      "licenseRows": [
+        {
+          "name": "fastlane-2.242.0",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/fastlane-2.242.0",
+          "licenseFiles": [
+            "gems/gems/fastlane-2.242.0/LICENSE",
+            "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/plugins/template/LICENSE.erb"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/fastlane-2.242.0/fastlane/swift/formatting/Brewfile.lock.json",
+      "expectedSha256": "1ac83ca0d8277c7e6af57d163e02a9e6250433e1a359308aa4263cebe252350a",
+      "archiveSha256": "c1df04d5ba83049b239c9979727c2adf05f19e8bd8ad9e183a3df27029d16d2e",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: Swift maintainer formatting Homebrew lock only; formatting/Rakefile is development brew/lint work. No installed Swift runner/CLI/help reader of this lock found; Swift runtime/build sources remain.",
+      "licenseRows": [
+        {
+          "name": "fastlane-2.242.0",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/fastlane-2.242.0",
+          "licenseFiles": [
+            "gems/gems/fastlane-2.242.0/LICENSE",
+            "gems/gems/fastlane-2.242.0/fastlane/lib/fastlane/plugins/template/LICENSE.erb"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/mini_magick-4.13.2/README.md",
+      "expectedSha256": "9c7805c72841d706c2f771acecb8ac81c0b1ac0992f87d16a82bf5161b54b458",
+      "archiveSha256": "71d6258e0e8a3d04a9a0a09784d5d857b403a198a51dd4f882510435eb95ddd9",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT WITH NOTICE: no lib/bin/helper/reflection reader found. Preserve every copyright/license-labelled sample-output line verbatim in new NOTICE-example-attributions.txt before full collection; MIT-LICENSE stays byte-identical. This does not claim ImageMagick is bundled.",
+      "licenseRows": [
+        {
+          "name": "mini_magick-4.13.2",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/mini_magick-4.13.2",
+          "licenseFiles": [
+            "gems/gems/mini_magick-4.13.2/MIT-LICENSE"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/security-0.4.0/README.md",
+      "expectedSha256": "bbdb92c85894a28525e230d42f4287cdb85b66aab81b70249ade2fa0d2ee5d66",
+      "archiveSha256": "fd3fdbd2e50e45616082dbeec0bf0813b1134b2420a034ad35c3af2807f3fdbc",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: top-level usage README only; no lib/bin/helper/reflection reader found. No unique license/notice conditions lost; original copyright/permission/disclaimer remains in the package LICENSE file and normal collector.",
+      "licenseRows": [
+        {
+          "name": "security-0.4.0",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/security-0.4.0",
+          "licenseFiles": [
+            "gems/gems/security-0.4.0/LICENSE.md"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/xcpretty-0.4.1/spec/fixtures/raw_kiwi_compilation_fail.txt",
+      "expectedSha256": "50fe7200e0217833fcf0635f3e575b4cbf81b66972c11515e5a43e7064072d3c",
+      "archiveSha256": "b14c50e721f6589ee3d6f5353e2c2cfcd8541fa1ea16d6c602807dd7327f3892",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: exact spec/fixtures test-output file; package lib/bin entry paths do not load spec/fixtures. No license/notice text in this fixture; LICENSE.txt and all code remain.",
+      "licenseRows": [
+        {
+          "name": "xcpretty-0.4.1",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/xcpretty-0.4.1",
+          "licenseFiles": [
+            "gems/gems/xcpretty-0.4.1/LICENSE.txt"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/xcpretty-0.4.1/spec/fixtures/raw_kiwi_fail.txt",
+      "expectedSha256": "3c6bfc9f5f01a7104cb85f371676619bdd48e1ec6fc55eb009bfc0e741eb874e",
+      "archiveSha256": "b14c50e721f6589ee3d6f5353e2c2cfcd8541fa1ea16d6c602807dd7327f3892",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: exact spec/fixtures test-output file; package lib/bin entry paths do not load spec/fixtures. No license/notice text in this fixture; LICENSE.txt and all code remain.",
+      "licenseRows": [
+        {
+          "name": "xcpretty-0.4.1",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/xcpretty-0.4.1",
+          "licenseFiles": [
+            "gems/gems/xcpretty-0.4.1/LICENSE.txt"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "gems/gems/xcpretty-0.4.1/spec/fixtures/raw_specta_fail.txt",
+      "expectedSha256": "e1ad3abb84941771e4cfc5ef4c128359e3669fdfc86755bb60aa21cd1577f7c2",
+      "archiveSha256": "b14c50e721f6589ee3d6f5353e2c2cfcd8541fa1ea16d6c602807dd7327f3892",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: exact spec/fixtures test-output file; package lib/bin entry paths do not load spec/fixtures. No license/notice text in this fixture; LICENSE.txt and all code remain.",
+      "licenseRows": [
+        {
+          "name": "xcpretty-0.4.1",
+          "origin": "fastlane-gems",
+          "sourcePath": "gems/gems/xcpretty-0.4.1",
+          "licenseFiles": [
+            "gems/gems/xcpretty-0.4.1/LICENSE.txt"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/CONTRIBUTING.md",
+      "expectedSha256": "3f08939b17c536d92efa60c8b7bca287f3234892e5afca96fc6893558b17e1a6",
+      "archiveSha256": "48e026c0852c7a10c60263e2e527968308958e266231e36d64e3efcabec7e7fc",
+      "disposition": "PROPOSE_EXACT_OMIT_AFTER_REVIEW",
+      "reason": "PROPOSE OMIT: contributor workflow documentation only; debug lib/exe help/config is code-driven. README acknowledgement retained. Its README link becomes archive/upstream-only; document that bounded documentation effect in the omission inventory.",
+      "licenseRows": [
+        {
+          "name": "debug-1.9.2",
+          "origin": "ruby-gems",
+          "sourcePath": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2",
+          "licenseFiles": [
+            "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    },
+    {
+      "path": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/README.md",
+      "expectedSha256": "31a4d7f53d5b84244971a5827738723813f7ae22176c4fbd8ec23c101ca0263a",
+      "archiveSha256": "48e026c0852c7a10c60263e2e527968308958e266231e36d64e3efcabec7e7fc",
+      "disposition": "KEEP",
+      "reason": "KEEP: acknowledgement section credits byebug tests and ladybug-derived server_cdp code; do not discard attribution merely because CLI help is generated from code.",
+      "licenseRows": [
+        {
+          "name": "debug-1.9.2",
+          "origin": "ruby-gems",
+          "sourcePath": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2",
+          "licenseFiles": [
+            "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt"
+          ],
+          "missingLicenseText": false
+        }
+      ]
+    }
+  ],
+  "noticeAddition": {
+    "path": "gems/gems/mini_magick-4.13.2/NOTICE-example-attributions.txt",
+    "bytes": 321,
+    "sha256": "45f3859a07691d223a1e26e4e7ad04f9793edd512fcd88b4578f4949bc91c98d"
+  },
+  "preservation": {
+    "allArchiveOriginals": "retain externally intact",
+    "licenseInventory": "Run unchanged full collector after exact recipe, retain complete prior and fresh inventories; no reused clearance",
+    "LICENSE_NOTICE": "All existing files and their bytes remain; additional explicit notice collected normally",
+    "runtime": "Keep all lib/bin/exe/native/reflection/help files and the three KEEP rows",
+    "guards": "Verify exact pinned archive/file bytes and ordinary paths before any removal; reject already missing/mismatched targets, links, extra paths, license filenames, wildcard selectors or changed package versions; full fresh payload scanner still mandatory"
+  },
+  "firstRemainingBlocker": "The eleven-file blanket omission is NOT supported. Two custom documentation assets and acknowledgement README must remain. Remaining public-example scanner findings require an independently reviewed preservation solution; no exception or sanitization is authorized/applied."
+}

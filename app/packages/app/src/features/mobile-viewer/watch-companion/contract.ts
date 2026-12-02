@@ -1,0 +1,211 @@
+import { z } from "zod";
+
+// Local iPhone/watch messages, never host RPCs or credentials.
+export const WATCH_VERSION = 1;
+export const WATCH_MAX_AGENTS = 20;
+export const WATCH_MAX_NOTE = 2000;
+export const WATCH_FRESH_MS = 60_000;
+export const WATCH_MAX_BYTES = 48_000;
+
+export const WATCH_ACCENT = /^#[0-9A-Fa-f]{6}$/;
+
+/** 0.2 s of 16 kHz mono PCM16 is 6,400 bytes, 8,536 base64 characters. */
+export const WATCH_VOICE_MAX_CHUNKS = 160;
+export const WATCH_VOICE_MAX_AUDIO_CHARS = 9000;
+export const WATCH_VOICE_IDLE_MS = 20_000;
+const voiceBase = {
+  version: z.literal(1),
+  sessionId: z.string().uuid(),
+  voiceId: z.string().uuid(),
+};
+
+export const WatchRequestSchema = z.discriminatedUnion("action", [
+  z.object({ version: z.literal(1), action: z.literal("refresh") }).strict(),
+  // Phone-relayed voice note. One recording at a time, strictly ordered, never replayed.
+  z.object({ ...voiceBase, action: z.literal("voiceStart"), targetId: z.string().uuid() }).strict(),
+  z
+    .object({
+      ...voiceBase,
+      action: z.literal("voiceChunk"),
+      seq: z
+        .number()
+        .int()
+        .min(0)
+        .max(WATCH_VOICE_MAX_CHUNKS - 1),
+      audio: z
+        .string()
+        .min(4)
+        .max(WATCH_VOICE_MAX_AUDIO_CHARS)
+        .regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    })
+    .strict(),
+  z
+    .object({
+      ...voiceBase,
+      action: z.literal("voiceFinish"),
+      finalSeq: z
+        .number()
+        .int()
+        .min(0)
+        .max(WATCH_VOICE_MAX_CHUNKS - 1),
+    })
+    .strict(),
+  z.object({ ...voiceBase, action: z.literal("voiceCancel") }).strict(),
+  // One plain tool request, allow once or deny. The watch never sees or picks lasting rules.
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("respond"),
+      sessionId: z.string().uuid(),
+      targetId: z.string().uuid(),
+      approvalId: z.string().uuid(),
+      messageId: z.string().uuid(),
+      decision: z.enum(["allow", "deny"]),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("send"),
+      sessionId: z.string().uuid(),
+      targetId: z.string().uuid(),
+      messageId: z.string().uuid(),
+      text: z.string().trim().min(1).max(WATCH_MAX_NOTE),
+      /** Set only after the person chose to wait for a busy chat. */
+      queueIfBusy: z.boolean().optional(),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("cancelQueued"),
+      sessionId: z.string().uuid(),
+      targetId: z.string().uuid(),
+      queueId: z.string().uuid(),
+    })
+    .strict(),
+  // Live calls. Audio still uses the phone-relayed voice path; these actions own the call state.
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("callStart"),
+      sessionId: z.string().uuid(),
+      targetId: z.string().uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("callAnswer"),
+      sessionId: z.string().uuid(),
+      callId: z.string().uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("callDecline"),
+      sessionId: z.string().uuid(),
+      callId: z.string().uuid(),
+    })
+    .strict(),
+  z
+    .object({
+      version: z.literal(1),
+      action: z.literal("callEnd"),
+      sessionId: z.string().uuid(),
+      callId: z.string().uuid(),
+    })
+    .strict(),
+]);
+
+export type WatchRequest = z.infer<typeof WatchRequestSchema>;
+export type WatchStatus = "needsInput" | "ready" | "working" | "idle" | "error";
+/** A pending tool request the watch may answer. Bounded summary text plus the full command. */
+export interface WatchApproval {
+  id: string;
+  title: string;
+  detail: string;
+  /** The full command after phone-side redaction, up to WATCH_COMMAND_MAX_CHARS. */
+  command?: string;
+  /** The phone had to cut the command, so the watch must not allow it. */
+  commandTruncated?: boolean;
+  /** At least one secret-shaped value was replaced before sending. */
+  commandRedacted?: boolean;
+}
+export interface WatchAgent {
+  id: string;
+  conversationId: string;
+  title: string;
+  computer: string;
+  project: string;
+  status: WatchStatus;
+  latestReply: string;
+  /** Present only when this exact request is safe to answer from the watch. */
+  approval?: WatchApproval;
+  /** One reviewed note waiting for this chat to become free. */
+  pendingSend?: { id: string; expiresAt: number };
+  /** The last queue outcome, shown briefly so a disappearing note is explained. */
+  queueResult?: "sent" | "unknown" | "expired" | "cancelled";
+}
+/** Why a watch control is unavailable. The watch owns the sentence; the phone sends a code. */
+export type WatchCapabilityReason =
+  | "connection"
+  | "permission"
+  | "consent"
+  | "provider"
+  | "plan"
+  | "runtime"
+  | "background"
+  /** Amble on the iPhone is not in front, so the watch can only read. */
+  | "phone"
+  | "unavailable";
+export interface WatchCapability {
+  available: boolean;
+  reason?: WatchCapabilityReason;
+}
+/** Additive snapshot fields. An older watch ignores them; an older phone omits them. */
+export interface WatchCapabilities {
+  voiceNotes: WatchCapability;
+  approvals: WatchCapability;
+  fullCommand: WatchCapability;
+  queuedSend: WatchCapability;
+  liveCalls: WatchCapability;
+}
+export interface WatchSnapshot {
+  version: 1;
+  sessionId: string;
+  updatedAt: number;
+  expiresAt: number;
+  total: number;
+  /** The phone's current accent as #RRGGBB. Optional: older watches ignore it. */
+  accent?: string;
+  /** Capability readiness with reason codes only. Optional for older phones. */
+  capabilities?: WatchCapabilities;
+  /** False when the snapshot was read while Amble on the iPhone was not in front. */
+  phoneActive?: boolean;
+  agents: WatchAgent[];
+}
+export type WatchCode =
+  | "WATCH_INVALID_REQUEST"
+  | "WATCH_TARGET_UNAVAILABLE"
+  | "WATCH_CONSENT_REQUIRED"
+  | "WATCH_BUSY"
+  | "WATCH_LIMIT_REACHED"
+  | "WATCH_DELIVERY_UNKNOWN"
+  | "WATCH_PHONE_UNAVAILABLE"
+  | "WATCH_APPROVAL_UNAVAILABLE"
+  | "WATCH_VOICE_UNAVAILABLE"
+  | "WATCH_VOICE_FAILED";
+export type WatchReply =
+  | { ok: true; voiceId: string; text?: string }
+  | { ok: true; snapshot: WatchSnapshot }
+  | { ok: true; messageId: string; resolved?: "allow" | "deny" }
+  | { ok: true; messageId: string; queued?: { id: string; expiresAt: number } }
+  | { ok: true; call: { id: string; state: "ringing" | "active" } }
+  | { ok: false; code: WatchCode };
+
+export function watchJsonBytes(value: string): number {
+  // Hermes and native builds need no TextEncoder polyfill.
+  return new Blob([value]).size;
+}

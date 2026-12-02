@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "releaseVersion": "0.2.3",
+  "enforcement": "apple-regulated-regions",
+  "updates": [
+    {
+      "id": "amble-regional-age-assurance-20261013",
+      "introducedBuild": "18000056",
+      "description": "Amble now requests your age category where local rules require it. Significant app changes may require a parent's permission or an adult's acknowledgement before you continue. Your exact birthday is not requested."
+    }
+  ]
+}

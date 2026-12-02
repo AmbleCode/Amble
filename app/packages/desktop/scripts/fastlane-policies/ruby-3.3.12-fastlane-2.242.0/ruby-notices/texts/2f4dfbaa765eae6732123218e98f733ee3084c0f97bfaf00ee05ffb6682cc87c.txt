@@ -1,0 +1,7 @@
+Upstream gem attribution for abbrev-0.1.2
+Authors: Akinori MUSHA
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/abbrev-0.1.2.gem
+Archive SHA256: ad1b4eaaaed4cb722d5684d63949e4bde1d34f2a95e20db93aecfe7cbac74242
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

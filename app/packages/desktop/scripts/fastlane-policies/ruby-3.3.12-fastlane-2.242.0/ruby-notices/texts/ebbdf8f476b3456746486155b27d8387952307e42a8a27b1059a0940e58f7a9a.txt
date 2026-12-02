@@ -1,0 +1,7 @@
+Upstream gem attribution for syslog-0.1.2
+Authors: Akinori MUSHA
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/syslog-0.1.2.gem
+Archive SHA256: 599ba10f64d9dc868abc5e4d4ad6a356f0651214df4b05f561815d69b37cb88b
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

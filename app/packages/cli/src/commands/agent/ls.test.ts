@@ -1,0 +1,211 @@
+// Modified by The Amble Authors. See app/MODIFICATIONS.md.
+import { describe, expect, it, vi } from "vitest";
+import { buildAgentLsFetchOptions, runLsCommand, listAgents } from "./ls.js";
+import { connectToDaemon } from "../../utils/client.js";
+import type { Command } from "commander";
+
+vi.mock("../../utils/client.js", () => ({ connectToDaemon: vi.fn() }));
+import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import { render } from "../../output/render.js";
+
+const daemonTarget = { kind: "endpoint" as const, host: "example.test:12345" };
+
+function createPagingClient() {
+  const daemonAgents: AgentSnapshotPayload[] = [3, 2, 1].map((n) => ({
+    id: `${n}${n}${n}${n}${n}${n}${n}${n}-0000-4000-8000-000000000000`,
+    provider: "codex",
+    title: `agent ${n}`,
+    status: "closed",
+    archivedAt: null,
+    cwd: "/tmp/project",
+    createdAt: `2026-10-0${n}T00:00:00.000Z`,
+    updatedAt: `2026-10-0${n}T00:00:00.000Z`,
+    labels: n === 3 ? { bot: "worker", issue: "42" } : {},
+    workspaceId: n === 3 ? "workspace-3" : undefined,
+    model: null,
+    lastUserMessageAt: null,
+    currentModeId: null,
+    availableModes: [],
+    pendingPermissions: [],
+    persistence: null,
+    capabilities: {
+      supportsStreaming: true,
+      supportsSessionPersistence: true,
+      supportsDynamicModes: false,
+      supportsMcpServers: true,
+      supportsReasoningStream: true,
+      supportsToolInvocations: true,
+    },
+  }));
+
+  // The fake daemon pages two agents at a time, newest first by the requested key
+  // (updated_at by default), and agent 1 is updated right after the first page is served.
+  const fetchAgents = async (options?: {
+    sort?: { key: string }[];
+    page?: { cursor?: string };
+  }) => {
+    const key: "createdAt" | "updatedAt" =
+      options?.sort?.[0]?.key === "created_at" ? "createdAt" : "updatedAt";
+    const cursor = options?.page?.cursor;
+    const ordered = daemonAgents
+      .filter((agent) => cursor === undefined || agent[key] < cursor)
+      .sort((left, right) => right[key].localeCompare(left[key]));
+    const page = ordered.slice(0, 2);
+    const hasMore = ordered.length > 2;
+    if (cursor === undefined) {
+      daemonAgents[2]!.updatedAt = "2026-10-09T00:00:00.000Z";
+    }
+    return {
+      entries: page.map((agent) => ({ agent })),
+      pageInfo: { nextCursor: hasMore ? page[page.length - 1]![key] : null },
+    };
+  };
+  return { fetchAgents, supportsBackgroundWorkspaces: () => true, close: async () => {} };
+}
+
+describe("buildAgentLsFetchOptions", () => {
+  it("fetches active agents by default", () => {
+    expect(buildAgentLsFetchOptions({})).toEqual({
+      scope: "active",
+    });
+  });
+
+  it("keeps label and thinking filters within the active scope", () => {
+    expect(
+      buildAgentLsFetchOptions({
+        label: ["surface=workspace"],
+        thinking: " medium ",
+      }),
+    ).toEqual({
+      scope: "active",
+      filter: {
+        labels: { surface: "workspace" },
+        thinkingOptionId: "medium",
+      },
+    });
+  });
+
+  it("includes background agents when explicitly requested", () => {
+    expect(buildAgentLsFetchOptions({ background: true, global: true })).toEqual({
+      filter: { includeBackground: true },
+    });
+  });
+
+  it("fetches global non-archived agents for -g", () => {
+    expect(buildAgentLsFetchOptions({ global: true })).toEqual({});
+  });
+
+  it("includes archived and background agents with -a", () => {
+    expect(buildAgentLsFetchOptions({ all: true })).toEqual({
+      filter: {
+        includeArchived: true,
+        includeBackground: true,
+      },
+    });
+  });
+
+  it("fetches all global agents for -a -g", () => {
+    expect(buildAgentLsFetchOptions({ all: true, global: true })).toEqual({
+      filter: {
+        includeArchived: true,
+        includeBackground: true,
+      },
+    });
+  });
+
+  it("applies filters to global queries", () => {
+    expect(
+      buildAgentLsFetchOptions({
+        global: true,
+        label: ["surface=workspace"],
+        thinking: " medium ",
+      }),
+    ).toEqual({
+      filter: {
+        labels: { surface: "workspace" },
+        thinkingOptionId: "medium",
+      },
+    });
+  });
+});
+
+describe("runLsCommand host compatibility", () => {
+  it("keeps --all usable on a host without background workspace support", async () => {
+    const fetchAgents = vi.fn().mockResolvedValue({ entries: [] });
+    vi.mocked(connectToDaemon).mockResolvedValue({
+      supportsBackgroundWorkspaces: () => false,
+      fetchAgents,
+      close: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Awaited<ReturnType<typeof connectToDaemon>>);
+    await runLsCommand({ all: true }, {} as Command);
+    expect(fetchAgents).toHaveBeenCalledWith({
+      filter: { includeArchived: true },
+      sort: [{ key: "created_at", direction: "desc" }],
+      page: { limit: 200 },
+    });
+  });
+
+  it("retains the explicit background request for SDK capability validation", async () => {
+    const fetchAgents = vi.fn().mockRejectedValue(new Error("Update the Amble host"));
+    vi.mocked(connectToDaemon).mockResolvedValue({
+      supportsBackgroundWorkspaces: () => false,
+      fetchAgents,
+      close: vi.fn().mockResolvedValue(undefined),
+    } as unknown as Awaited<ReturnType<typeof connectToDaemon>>);
+    await expect(
+      runLsCommand({ all: true, background: true }, {} as Command),
+    ).rejects.toMatchObject({
+      code: "LIST_AGENTS_FAILED",
+    });
+    expect(fetchAgents).toHaveBeenCalledWith({
+      filter: { includeArchived: true, includeBackground: true },
+      sort: [{ key: "created_at", direction: "desc" }],
+      page: { limit: 200 },
+    });
+  });
+});
+
+describe("runLsCommand", () => {
+  it("includes labels and workspace IDs in JSON listings", async () => {
+    const result = await listAgents({ daemonTarget, global: true }, async () =>
+      createPagingClient(),
+    );
+    const rows = JSON.parse(render(result, { format: "json" }));
+
+    expect(rows).toMatchObject([
+      { name: "agent 3", labels: { bot: "worker", issue: "42" }, workspaceId: "workspace-3" },
+      { name: "agent 2", labels: {}, workspaceId: null },
+      { name: "agent 1", labels: {}, workspaceId: null },
+    ]);
+  });
+
+  it("lists agents on every page, including one updated during the listing", async () => {
+    const result = await listAgents({ daemonTarget, all: true, global: true }, async () =>
+      createPagingClient(),
+    );
+
+    expect(result.data.map((item) => item.name)).toEqual(["agent 3", "agent 2", "agent 1"]);
+  });
+
+  it("marks background agents in a BACKGROUND column only for inclusive listings", async () => {
+    const client = createPagingClient();
+    const fetchAgents: typeof client.fetchAgents = async (options) => {
+      const page = await client.fetchAgents(options);
+      return {
+        ...page,
+        entries: page.entries.map(({ agent }) => ({
+          agent: agent.title === "agent 2" ? { ...agent, background: true } : agent,
+        })),
+      };
+    };
+    const connect = async () => ({ ...client, fetchAgents });
+
+    const inclusive = await listAgents({ daemonTarget, all: true, global: true }, connect);
+    const rows = render(inclusive, { noColor: true }).split("\n");
+    expect(rows[0]).toMatch(/BACKGROUND\s*$/);
+    expect(rows.slice(1).map((row) => row.trim().split(/\s+/).at(-1))).toEqual(["-", "yes", "-"]);
+
+    const ordinary = await listAgents({ daemonTarget, global: true }, connect);
+    expect(render(ordinary, { noColor: true })).not.toContain("BACKGROUND");
+  });
+});

@@ -1,0 +1,170 @@
+import { useCallback, useMemo, useState, type ReactElement, type ReactNode } from "react";
+import { Text, View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { MoreHorizontal } from "lucide-react-native";
+import { useTranslation } from "react-i18next";
+import {
+  MenuHint,
+  MenuItem,
+  MenuRoot,
+  MenuSeparator,
+  MenuSubTrigger,
+  MenuSurface,
+  MenuTextField,
+  MenuTrigger,
+  type MenuPageDefinition,
+} from "@/components/ui/menu";
+import { ContextMenuTrigger, ContextMenu } from "@/components/ui/context-menu";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import type { Dot } from "../model";
+import { RENAME_MAX_LENGTH, type BotRosterActions } from "./types";
+
+function botLabel(dot: Dot, fallback: string): string {
+  return dot.name.trim() || fallback;
+}
+
+/**
+ * The one list of bot actions, rendered by both the right-click menu and the visible "More"
+ * button so the two cannot drift (docs/menus.md). Every item calls an existing owner through
+ * `BotRosterActions`; nothing here changes data itself.
+ */
+function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActions }) {
+  const { t } = useTranslation();
+  const [draftName, setDraftName] = useState(dot.name);
+  const [renameError, setRenameError] = useState("");
+  const name = botLabel(dot, t("Unnamed bot"));
+  const open = useCallback(() => actions.open(dot.id), [actions, dot.id]);
+  const newTask = useCallback(() => actions.newTask(dot.id), [actions, dot.id]);
+  const changePet = useCallback(() => actions.changePet(dot.id), [actions, dot.id]);
+  const exportBot = useCallback(() => actions.exportBot(dot.id), [actions, dot.id]);
+  const remove = useCallback(() => actions.remove(dot.id), [actions, dot.id]);
+  const saveName = useCallback(() => {
+    const next = draftName.trim();
+    if (!next) {
+      setRenameError(t("Enter a name for this bot. DOTS_BOT_NAME_REQUIRED"));
+      return;
+    }
+    setRenameError("");
+    actions.rename(dot.id, next);
+  }, [actions, dot.id, draftName, t]);
+  const pages = useMemo<MenuPageDefinition[]>(
+    () => [
+      {
+        id: "rename",
+        title: t("Rename bot"),
+        hoverIntent: false,
+        content: (
+          <>
+            <MenuTextField
+              initialValue={draftName}
+              onChangeText={setDraftName}
+              placeholder={t("Bot name")}
+              accessibilityLabel={t("Name for {{name}}", { name })}
+              autoFocus
+              testID={`song-roster-rename-field-${dot.id}`}
+            />
+            {renameError ? (
+              <Text accessibilityRole="alert" style={styles.error}>
+                {renameError}
+              </Text>
+            ) : (
+              <MenuHint>{t("Up to {{count}} characters", { count: RENAME_MAX_LENGTH })}</MenuHint>
+            )}
+            <MenuItem
+              onSelect={saveName}
+              closeOnSelect={Boolean(draftName.trim())}
+              testID={`song-roster-rename-save-${dot.id}`}
+            >
+              {t("Save name")}
+            </MenuItem>
+          </>
+        ),
+      },
+    ],
+    [t, draftName, name, dot.id, renameError, saveName],
+  );
+  return (
+    <MenuSurface pages={pages} sheetTitle={name} width={240} testID={`song-roster-menu-${dot.id}`}>
+      <MenuItem onSelect={open} testID={`song-roster-open-${dot.id}`}>
+        {t("Open")}
+      </MenuItem>
+      <MenuItem onSelect={newTask} testID={`song-roster-new-task-${dot.id}`}>
+        {t("New task with this bot")}
+      </MenuItem>
+      <MenuSubTrigger id="rename" testID={`song-roster-rename-${dot.id}`}>
+        {t("Rename")}
+      </MenuSubTrigger>
+      <MenuItem onSelect={changePet} testID={`song-roster-pet-${dot.id}`}>
+        {t("Change pet")}
+      </MenuItem>
+      <MenuItem onSelect={exportBot} testID={`song-roster-export-${dot.id}`}>
+        {t("Export bot package")}
+      </MenuItem>
+      <MenuSeparator />
+      <MenuItem destructive onSelect={remove} testID={`song-roster-remove-${dot.id}`}>
+        {t("Remove bot")}
+      </MenuItem>
+    </MenuSurface>
+  );
+}
+
+/**
+ * Wraps a roster row. Right click opens the menu on the web and desktop; the always-visible More
+ * button opens the same menu for keyboard, touch and anyone who does not right click. Long press
+ * stays with drag-to-reorder, which is why touch gets the button instead.
+ */
+export function BotRosterRow({
+  dot,
+  actions,
+  children,
+}: {
+  dot: Dot;
+  actions: BotRosterActions;
+  children: ReactNode;
+}): ReactElement {
+  const { t } = useTranslation();
+  const compact = useIsCompactFormFactor();
+  const label = t("More actions for {{name}}", { name: botLabel(dot, t("Unnamed bot")) });
+  return (
+    <View style={styles.frame} testID={`song-roster-frame-${dot.id}`}>
+      <ContextMenu>
+        <ContextMenuTrigger contextOnly enabledOnMobile={false} style={styles.rowSlot}>
+          {children}
+        </ContextMenuTrigger>
+        <RosterMenuSurface dot={dot} actions={actions} />
+      </ContextMenu>
+      <MenuRoot compactMode="sheet">
+        <MenuTrigger
+          accessibilityRole="button"
+          accessibilityLabel={label}
+          style={compact ? styles.moreTouch : styles.more}
+          testID={`song-roster-more-${dot.id}`}
+        >
+          <MoreHorizontal size={16} color={styles.moreIcon.color} />
+        </MenuTrigger>
+        <RosterMenuSurface dot={dot} actions={actions} />
+      </MenuRoot>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  frame: { flexDirection: "row", alignItems: "center", gap: theme.spacing[0.5] },
+  rowSlot: { flex: 1, minWidth: 0 },
+  more: {
+    width: 28,
+    height: 28,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.borderRadius.md,
+  },
+  moreTouch: {
+    width: 44,
+    height: 44,
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: theme.borderRadius.md,
+  },
+  moreIcon: { color: theme.colors.foregroundMuted },
+  error: { color: theme.colors.destructive, fontSize: theme.fontSize.sm },
+}));

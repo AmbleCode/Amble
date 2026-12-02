@@ -1,0 +1,8 @@
+JavaScript class wrappers adapted from sherpa-onnx-node 2.0.3:
+non-streaming-asr.js and vad.js, upstream producer csukuangfj/sherpa-onnx,
+release/source commit 5d2bd37de78b223a2e8e00e25483d12c5b164299.
+Lyre replaces import-time native addon loading with explicit injected factories
+and a strict qualified-payload loader. Original class methods remain retained.
+Sherpa's full upstream Apache-2.0 license and attribution are in LICENSE.txt.
+That license covers the wrapper source; it does not replace separately linked
+component terms or qualify the pending no-TTS native bundles/ONNX binding.

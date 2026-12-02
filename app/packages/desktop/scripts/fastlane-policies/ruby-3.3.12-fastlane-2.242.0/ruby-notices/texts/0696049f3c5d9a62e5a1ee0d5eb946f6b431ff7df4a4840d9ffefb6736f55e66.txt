@@ -1,0 +1,7 @@
+Upstream gem attribution for yaml-0.3.0
+Authors: Aaron Patterson, SHIBATA Hiroshi
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/yaml-0.3.0.gem
+Archive SHA256: 00572f3bccbd439a93ed4ffd5045f1588726e7daa59d93a08c3156bc609e41c4
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.

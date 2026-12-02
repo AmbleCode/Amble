@@ -1,0 +1,164 @@
+import { realpath } from "node:fs/promises";
+import { isAbsolute, relative, sep } from "node:path";
+import type { CodeIntelligenceAccess } from "./contracts.js";
+import type { SourceReadPolicy } from "../../../server/file-explorer/workspace-search.js";
+
+interface AgentIdentity {
+  cwd: string;
+  provider: string;
+  workspaceId?: string | null;
+  session?: unknown;
+  internal?: boolean;
+  owner?:
+    | { kind: "device"; principalId: string }
+    | { kind: "daemon"; daemonId: string; executionId: string };
+}
+interface WorkspaceIdentity {
+  cwd: string;
+  projectId: string;
+  archivedAt?: string | null;
+}
+interface ProjectIdentity {
+  rootPath: string;
+  archivedAt?: string | null;
+}
+
+export interface CodeIntelligenceAuthorityDependencies {
+  getAgent(id: string): AgentIdentity | null | undefined;
+  getWorkspace(id: string): Promise<WorkspaceIdentity | null>;
+  getProject(id: string): Promise<ProjectIdentity | null>;
+  isRemoteModelProvider(provider: string): boolean;
+  requirePrincipal(id: string): {
+    permissions: readonly string[];
+    developer?: { projectIds: readonly string[] };
+  };
+  sourceReadPolicy?(
+    principalId: string,
+    projectId: string,
+  ): Pick<SourceReadPolicy, "authorizeRead">;
+}
+
+function usableActor(
+  agent: AgentIdentity | null | undefined,
+  deps: CodeIntelligenceAuthorityDependencies,
+): agent is AgentIdentity & { workspaceId: string } {
+  return (
+    !!agent?.workspaceId &&
+    !agent.internal &&
+    agent.owner?.kind !== "daemon" &&
+    !deps.isRemoteModelProvider(agent.provider)
+  );
+}
+
+function identityOf(agent: AgentIdentity | null | undefined) {
+  return agent
+    ? JSON.stringify({
+        cwd: agent.cwd,
+        provider: agent.provider,
+        workspaceId: agent.workspaceId,
+        owner: agent.owner,
+        internal: agent.internal,
+      })
+    : null;
+}
+
+function principalAllows(
+  agent: AgentIdentity,
+  projectId: string,
+  deps: CodeIntelligenceAuthorityDependencies,
+): boolean {
+  if (!agent.owner) return true; // Existing local Owner admission.
+  if (agent.owner.kind !== "device") return false;
+  const principal = deps.requirePrincipal(agent.owner.principalId);
+  return (
+    principal.permissions.includes("workspace.read") &&
+    principal.permissions.includes("workspace.write") &&
+    principal.permissions.includes("hub.execute") &&
+    (!principal.developer || principal.developer.projectIds.includes(projectId))
+  );
+}
+
+/** Retained MCP caller identity, never a tool argument. No remote inference tools. */
+export function createCodeIntelligenceAccessResolver(deps: CodeIntelligenceAuthorityDependencies) {
+  return async (callerAgentId: string | undefined): Promise<CodeIntelligenceAccess | null> => {
+    if (!callerAgentId) return null;
+    const initial = deps.getAgent(callerAgentId);
+    if (!usableActor(initial, deps)) return null;
+    const session = initial.session;
+    const identity = identityOf(initial);
+    const workspaceId = initial.workspaceId;
+    const cwd = initial.cwd;
+    const initialWorkspace = await deps.getWorkspace(workspaceId);
+    if (!initialWorkspace || initialWorkspace.archivedAt) return null;
+    const projectId = initialWorkspace.projectId;
+    const initialProject = await deps.getProject(projectId);
+    if (!initialProject || initialProject.archivedAt) return null;
+    const workspaceIdentity = JSON.stringify(initialWorkspace);
+    const projectIdentity = JSON.stringify(initialProject);
+    let root: string;
+    let workspaceRoot: string;
+    try {
+      root = await realpath(cwd);
+      workspaceRoot = await realpath(initialWorkspace.cwd);
+    } catch {
+      return null;
+    }
+    const within = relative(workspaceRoot, root);
+    if (within === ".." || within.startsWith(`..${sep}`) || isAbsolute(within)) return null;
+    const authorize = async (): Promise<boolean> => {
+      try {
+        if (
+          identityOf(deps.getAgent(callerAgentId)) !== identity ||
+          deps.getAgent(callerAgentId)?.session !== session
+        )
+          return false;
+        const workspace = await deps.getWorkspace(workspaceId);
+        const project = await deps.getProject(projectId);
+        if (
+          JSON.stringify(workspace) !== workspaceIdentity ||
+          JSON.stringify(project) !== projectIdentity
+        )
+          return false;
+        if (
+          (await realpath(cwd)) !== root ||
+          (await realpath(initialWorkspace.cwd)) !== workspaceRoot
+        )
+          return false;
+        // Metadata and actor are re-resolved after filesystem awaits; principal is
+        // checked last so a mid-read revocation cannot authorize outgoing data.
+        if (
+          JSON.stringify(await deps.getWorkspace(workspaceId)) !== workspaceIdentity ||
+          JSON.stringify(await deps.getProject(projectId)) !== projectIdentity ||
+          identityOf(deps.getAgent(callerAgentId)) !== identity ||
+          deps.getAgent(callerAgentId)?.session !== session
+        )
+          return false;
+        const current = deps.getAgent(callerAgentId);
+        return usableActor(current, deps) && principalAllows(current, projectId, deps);
+      } catch {
+        return false;
+      }
+    };
+    const sourcePolicy =
+      initial.owner?.kind === "device"
+        ? deps.sourceReadPolicy?.(initial.owner.principalId, projectId)
+        : null;
+    if (initial.owner && !sourcePolicy) return null;
+    const authorizePath = async (relativePath: string) => {
+      if (!(await authorize())) return false;
+      if (sourcePolicy) {
+        const workspaceRelative = relative(workspaceRoot, root).split(sep).join("/");
+        if (
+          !(await sourcePolicy.authorizeRead({
+            root: initialWorkspace.cwd,
+            relativePath: workspaceRelative ? `${workspaceRelative}/${relativePath}` : relativePath,
+          }))
+        )
+          return false;
+      }
+      return authorize();
+    };
+    const access = { root, projectId, authorize, authorizePath };
+    return (await authorize()) ? access : null;
+  };
+}

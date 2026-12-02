@@ -1,0 +1,44 @@
+LYRE DEPENDENCY SECURITY BACKPORTS — LOCAL MODIFICATIONS
+
+Braces3.0.3 (MIT): Lyre applies the reviewed resource-bound backport to root and foundation copies. It bounds recognized nesting, expansion/range work and direct AST traversal, including cyclic parent-chain denial; escaped delimiters and existing validation order remain covered by actual-consumer tests. Upstream: https://github.com/micromatch/braces. Local source modifications: patches/braces@3.0.3.patch and app/patches/braces+3.0.3.patch.
+
+image-size2.0.4 (MIT): Lyre modifies dimension metadata parsing in both Metro copies to validate classic TIFF/BigTIFF counted-directory boundaries, offsets and truncated input, including zero-count and trailing-byte cases. This does not qualify raster decoding. Source modifications and adjacent attribution: app/patches/metro++image-size+2.0.4.patch, app/patches/@react-native+metro-config++image-size+2.0.4.patch and app/patches/image-size-tiff.md. Upstream: https://github.com/image-size/image-size.
+
+Existing Forge and query-string modification notices remain retained. Foundation now uses unmodified upstream markdown-it14.3.2 and linkify-it5.0.2; their historical backport records remain available for older inputs. ONNX1.23.2-scoped adm-zip0.6.1 selection changes a dependency version without changing upstream source. Scoped checks do not waive unchanged version-based audit findings or qualify native payloads.
+
+BRACES — EXACT INSTALLED MIT LICENSE
+
+The MIT License (MIT)
+
+Copyright (c) 2014-present, Jon Schlinkert.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+
+IMAGE-SIZE — EXACT INSTALLED MIT LICENSE
+
+The MIT License (MIT)
+
+Copyright © 2013-Present Aditya Yadav, http://netroy.in
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the “Software”), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED “AS IS”, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

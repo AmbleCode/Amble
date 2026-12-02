@@ -1,0 +1,7 @@
+Upstream gem attribution for net-protocol-0.2.2
+Authors: Yukihiro Matsumoto
+Declared licenses: ["Ruby","BSD-2-Clause"]
+Source: https://rubygems.org/downloads/net-protocol-0.2.2.gem
+Archive SHA256: aa73e0cba6a125369de9837b8d8ef82a61849360eba0521900e2c3713aa162a8
+Notice mapping: exact-gem-archive-members
+This attribution is generated from exact pinned public registry metadata; license texts retain their upstream bytes.
