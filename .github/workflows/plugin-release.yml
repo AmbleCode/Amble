@@ -37,7 +37,7 @@ jobs:
       sha256: ${{ steps.stage.outputs.sha256 }}
       artifact_id: ${{ steps.upload.outputs.artifact-id }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
           persist-credentials: false
@@ -136,7 +136,7 @@ jobs:
       NAME: ${{ needs.package.outputs.name }}
       SHA256: ${{ needs.package.outputs.sha256 }}
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
@@ -183,7 +183,7 @@ jobs:
             if (release.draft !== false || !asset || asset.digest !== `sha256:${process.env.SHA256}`)
               throw new Error("The published release does not match what the host verifies");
           ' "$release"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AmbleCode/extensions
           token: ${{ secrets.EXTENSIONS_FEED_TOKEN }}
@@ -199,7 +199,7 @@ jobs:
           git add addons.json
           git commit --message "Publish $NAME $VERSION (revision $revision)" --message "Release: https://github.com/AmbleCode/amble-releases/releases/tag/$TAG"
           git push origin HEAD:main
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: AmbleCode/amble-plugins
           token: ${{ secrets.AMBLE_PLUGINS_TOKEN }}
@@ -226,7 +226,7 @@ jobs:
       - name: Find the add-on's standalone repository
         id: standalone
         run: node scripts/plugin-release.mjs standalone --id "$ID" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.standalone.outputs.repository != ''
         with:
           repository: ${{ steps.standalone.outputs.repository }}
