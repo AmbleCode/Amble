@@ -73,7 +73,9 @@ export type NativePreviewOwnerGrantScope = z.infer<typeof NativePreviewOwnerGran
  * the record is persisted inside the 2 MiB pairing snapshot alongside every
  * other pairing; an unbounded list would let one principal crowd out others.
  */
-export const NativePreviewOwnerGrantsSchema = z.array(NativePreviewOwnerGrantScopeSchema).max(16);
+export const NativePreviewOwnerGrantsSchema = z
+  .array(NativePreviewOwnerGrantScopeSchema)
+  .max(16);
 export type NativePreviewOwnerGrants = z.infer<typeof NativePreviewOwnerGrantsSchema>;
 
 export const NativePreviewOpenSchema = z
@@ -206,20 +208,16 @@ export const NativePreviewOpenedV4Schema = NativePreviewOpenedV3Schema.extend({
   idleDeadlineAt: z.number().int().nonnegative().optional(),
   idleSettings: PreviewIdleSettingsSchema.optional(),
 });
-export const NativePreviewIdleStatusRequestSchema = z
-  .object({
-    type: z.literal("lyre.native.idle-status"),
-    ...RequestBinding,
-  })
-  .strict();
-export const NativePreviewIdleStatusSchema = z
-  .object({
-    type: z.literal("lyre.native.idle-status"),
-    ...RequestBinding,
-    idleSettings: PreviewIdleSettingsSchema,
-    idleDeadlineAt: z.number().int().nonnegative().optional(),
-  })
-  .strict();
+export const NativePreviewIdleStatusRequestSchema = z.object({
+  type: z.literal("lyre.native.idle-status"),
+  ...RequestBinding,
+}).strict();
+export const NativePreviewIdleStatusSchema = z.object({
+  type: z.literal("lyre.native.idle-status"),
+  ...RequestBinding,
+  idleSettings: PreviewIdleSettingsSchema,
+  idleDeadlineAt: z.number().int().nonnegative().optional(),
+}).strict();
 export const NativePreviewOpenedAnySchema = z.discriminatedUnion("version", [
   NativePreviewOpenedSchema,
   NativePreviewOpenedV3Schema,

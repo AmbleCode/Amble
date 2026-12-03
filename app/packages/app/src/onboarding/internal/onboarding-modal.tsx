@@ -18,10 +18,7 @@ import { useProjectSuggestions, type ProjectSuggestionsController } from "@/proj
 import type { Theme } from "@/styles/theme";
 import type { OnboardingModel, OnboardingState, OnboardingStepId } from "./model";
 import { useOrchestrationSetup, type OrchestrationSetupController } from "./orchestration-setup";
-import {
-  usePluginsSetup,
-  type PluginsSetupController,
-} from "@/features/plugin-inventory/complimentary-plugins";
+import { usePluginsSetup, type PluginsSetupController } from "@/features/plugin-inventory/complimentary-plugins";
 import { SETUP_CARD_FRAME } from "./setup-card";
 import { OnboardingStepContent } from "./steps";
 

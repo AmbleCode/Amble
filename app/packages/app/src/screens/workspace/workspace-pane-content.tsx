@@ -11,10 +11,7 @@ import {
 import { useStableEvent } from "@/hooks/use-stable-event";
 import { getPanelRegistration } from "@/panels/panel-registry";
 import { UnifiedScriptSurfaceProvider } from "@/features/app-development/app-preview";
-import {
-  isIdlePreviewTab,
-  WorkspacePreviewActivity,
-} from "@/features/preview-lifecycle/preview-idle";
+import { isIdlePreviewTab, WorkspacePreviewActivity } from "@/features/preview-lifecycle/preview-idle";
 import { UnifiedScriptPreviewSurface } from "@/desktop/browser/panel";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";
 import { RenderProfile } from "@/utils/render-profiler";

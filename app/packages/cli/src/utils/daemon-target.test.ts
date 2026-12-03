@@ -13,10 +13,7 @@ import { tmpdir } from "node:os";
 
 test("explicit selectors win over both environment selectors", () => {
   const env = { PASEO_HOME: "/tmp/a", PASEO_HOST: "unused:12345" };
-  expect(selectDaemonTarget({ home: "/tmp/b" }, env)).toEqual({
-    kind: "instance",
-    home: resolve("/tmp/b"),
-  });
+  expect(selectDaemonTarget({ home: "/tmp/b" }, env)).toEqual({ kind: "instance", home: resolve("/tmp/b") });
   expect(selectDaemonTarget({ host: "chosen:23456" }, env)).toEqual({
     kind: "endpoint",
     host: "chosen:23456",

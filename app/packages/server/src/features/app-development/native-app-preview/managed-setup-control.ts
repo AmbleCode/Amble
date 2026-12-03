@@ -58,15 +58,7 @@ export function createNativeSetupControl(options: {
       licenseTextDigest: manifest.licenseTextDigest,
       bytes: manifest.bytes,
       ...(packages ? { packages: [...packages] } : {}),
-      ...(jdk
-        ? {
-            jdk: {
-              state: jdk.state,
-              ...(jdk.reason ? { reason: jdk.reason } : {}),
-              ...(jdk.offer ? { offer: jdk.offer } : {}),
-            },
-          }
-        : {}),
+      ...(jdk ? { jdk: { state: jdk.state, ...(jdk.reason ? { reason: jdk.reason } : {}), ...(jdk.offer ? { offer: jdk.offer } : {}) } } : {}),
       status: value.status === "unsupported" ? "failed" : value.status,
       ...(value.status === "unsupported" ? { code: "ANDROID_SETUP_UNAVAILABLE" as const } : {}),
     };
@@ -98,20 +90,14 @@ export function createNativeSetupControl(options: {
         await inspect();
         if (!allowed() || requestedRevision !== revision) return denied();
         if (action.acceptance.artifactId !== state?.artifactId) {
-          const selected = state?.packages?.find(
-            (item) => item.offer?.artifactId === action.acceptance.artifactId,
-          );
+          const selected = state?.packages?.find((item) => item.offer?.artifactId === action.acceptance.artifactId);
           const offer = selected?.offer ?? state?.jdk?.offer;
           selectedJdk = !selected && state?.jdk?.offer?.artifactId === action.acceptance.artifactId;
-          if (
-            (!selected && !selectedJdk) ||
-            !offer ||
-            (selectedJdk ? !options.setup.installJdk : !options.setup.installSdkPackage) ||
+          if ((!selected && !selectedJdk) || !offer || (selectedJdk ? !options.setup.installJdk : !options.setup.installSdkPackage) ||
             action.acceptance.version !== offer.version ||
             action.acceptance.sourceUrl !== offer.sourceUrl ||
             action.acceptance.sha256 !== offer.sha256 ||
-            action.acceptance.licenseTextDigest !== offer.licenseTextDigest
-          )
+            action.acceptance.licenseTextDigest !== offer.licenseTextDigest)
             return { ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" };
           packageId = selectedJdk ? "android-temurin-jdk17" : selected!.id;
         } else {
@@ -130,47 +116,18 @@ export function createNativeSetupControl(options: {
       const controller = new AbortController();
       const entry = { controller, done: Promise.resolve() };
       active = entry;
-      state = {
-        ...state!,
-        status: "downloading",
-        ...(packageId ? { activePackageId: packageId } : {}),
-      };
+      state = { ...state!, status: "downloading", ...(packageId ? { activePackageId: packageId } : {}) };
       entry.done = Promise.resolve()
         .then(async () => {
           if (!allowed() || controller.signal.aborted) return undefined;
-          if (selectedJdk)
-            await options.setup.installJdk!(
-              action.acceptance,
-              controller.signal,
-              (bytes, total) => {
-                if (
-                  allowed() &&
-                  active === entry &&
-                  !controller.signal.aborted &&
-                  Number.isSafeInteger(bytes) &&
-                  bytes >= 0 &&
-                  bytes <= total
-                )
-                  state = { ...state!, downloadedBytes: bytes };
-              },
-            );
-          else if (packageId)
-            await options.setup.installSdkPackage!(
-              packageId,
-              action.acceptance,
-              controller.signal,
-              (bytes, total) => {
-                if (
-                  allowed() &&
-                  active === entry &&
-                  !controller.signal.aborted &&
-                  Number.isSafeInteger(bytes) &&
-                  bytes >= 0 &&
-                  bytes <= total
-                )
-                  state = { ...state!, downloadedBytes: bytes };
-              },
-            );
+          if (selectedJdk) await options.setup.installJdk!(action.acceptance, controller.signal, (bytes, total) => {
+            if (allowed() && active === entry && !controller.signal.aborted && Number.isSafeInteger(bytes) && bytes >= 0 && bytes <= total)
+              state = { ...state!, downloadedBytes: bytes };
+          });
+          else if (packageId) await options.setup.installSdkPackage!(packageId, action.acceptance, controller.signal, (bytes, total) => {
+            if (allowed() && active === entry && !controller.signal.aborted && Number.isSafeInteger(bytes) && bytes >= 0 && bytes <= total)
+              state = { ...state!, downloadedBytes: bytes };
+          });
           else await options.setup.install(controller.signal);
           return undefined;
         })
@@ -179,12 +136,7 @@ export function createNativeSetupControl(options: {
             if (packageId) {
               const previous = state;
               state = undefined;
-              try {
-                await inspect();
-              } catch (error) {
-                state = previous;
-                throw error;
-              }
+              try { await inspect(); } catch (error) { state = previous; throw error; }
             } else state = { ...state!, status: "installed" };
           }
           return undefined;

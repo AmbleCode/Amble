@@ -46,7 +46,10 @@ export function addNotice(path, text) {
     take(/^<!DOCTYPE[^>]*>[ \t]*\r?\n?/i);
   }
   if (head && !head.endsWith("\n")) head += eol;
-  return `${bom}${head}${line}${eol}${rest}`;
+  // In Markdown a comment line directly above a heading or paragraph joins that block; the blank
+  // line keeps the notice its own block, which is also how the formatter writes it.
+  const gap = /\.(md|mdx)$/.test(path) && rest && !/^\r?\n/.test(rest) ? eol : "";
+  return `${bom}${head}${line}${eol}${gap}${rest}`;
 }
 
 const isBinary = (buf) => buf.subarray(0, 8000).includes(0);

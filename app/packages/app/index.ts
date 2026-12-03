@@ -50,9 +50,7 @@ runStartup(
     {
       name: "device-identity",
       run: () => {
-        const {
-          setErrorHistoryDeviceIdentity,
-        } = require("./src/features/diagnostics/error-history/record");
+        const { setErrorHistoryDeviceIdentity } = require("./src/features/diagnostics/error-history/record");
         const { getOrCreateClientId } = require("./src/utils/client-id");
         void getOrCreateClientId().then((clientId: string) =>
           setErrorHistoryDeviceIdentity({ clientId }),

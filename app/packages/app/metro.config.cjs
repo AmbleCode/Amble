@@ -165,17 +165,11 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
     customWebPlatform === "vscode" &&
     moduleName === "@react-native-async-storage/async-storage" &&
     context.originModulePath !==
-      path.join(
-        appSrcRoot,
-        "features/app-development/vscode-studio/composition/async-storage.vscode.ts",
-      )
+      path.join(appSrcRoot, "features/app-development/vscode-studio/composition/async-storage.vscode.ts")
   ) {
     return {
       type: "sourceFile",
-      filePath: path.join(
-        appSrcRoot,
-        "features/app-development/vscode-studio/composition/async-storage.vscode.ts",
-      ),
+      filePath: path.join(appSrcRoot, "features/app-development/vscode-studio/composition/async-storage.vscode.ts"),
     };
   }
   if (

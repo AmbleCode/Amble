@@ -17,36 +17,26 @@ const JobSchema = z.object({
 });
 
 /** Model downloads are explicit. Ollama itself is installed and started by the user. */
-export const ManagedLocalModelRequestSchema = z
-  .object({
-    type: z.literal("localmodel.managed.request"),
+export const ManagedLocalModelRequestSchema = z.object({
+  type: z.literal("localmodel.managed.request"),
+  requestId: z.string(),
+  operation: z.enum(["status", "pull", "cancel-pull"]),
+  modelId: z.string().max(100).optional(),
+  confirmedLicense: z.string().max(100).optional(),
+  confirmedModelBytes: z.number().int().nonnegative().optional(),
+}).strict();
+
+export const ManagedLocalModelResponseSchema = z.object({
+  type: z.literal("localmodel.managed.response"),
+  payload: z.object({
     requestId: z.string(),
-    operation: z.enum(["status", "pull", "cancel-pull"]),
-    modelId: z.string().max(100).optional(),
-    confirmedLicense: z.string().max(100).optional(),
-    confirmedModelBytes: z.number().int().nonnegative().optional(),
-  })
-  .strict();
+    ollama: z.enum(["running", "unavailable"]),
+    installed: z.boolean(),
+    models: z.array(ModelSchema),
+    job: JobSchema.nullable(),
+    diagnostic: z.object({ code: z.string(), message: z.string() }).optional(),
+  }),
+}).strict();
 
-export const ManagedLocalModelResponseSchema = z
-  .object({
-    type: z.literal("localmodel.managed.response"),
-    payload: z.object({
-      requestId: z.string(),
-      ollama: z.enum(["running", "unavailable"]),
-      installed: z.boolean(),
-      models: z.array(ModelSchema),
-      job: JobSchema.nullable(),
-      diagnostic: z.object({ code: z.string(), message: z.string() }).optional(),
-    }),
-  })
-  .strict();
-
-export type ManagedLocalModelInput = Omit<
-  z.infer<typeof ManagedLocalModelRequestSchema>,
-  "type" | "requestId"
->;
-export type ManagedLocalModelResult = Omit<
-  z.infer<typeof ManagedLocalModelResponseSchema>["payload"],
-  "requestId"
->;
+export type ManagedLocalModelInput = Omit<z.infer<typeof ManagedLocalModelRequestSchema>, "type" | "requestId">;
+export type ManagedLocalModelResult = Omit<z.infer<typeof ManagedLocalModelResponseSchema>["payload"], "requestId">;

@@ -139,9 +139,7 @@ export function legacyLyreWireProviderIds<T>(value: T, depth = 0): T {
     if (typeof entry === "string" && PROVIDER_ID_KEYS.has(key)) {
       mapped = legacyLyreWireProviderId(entry);
     } else if (Array.isArray(entry) && PROVIDER_ID_LIST_KEYS.has(key)) {
-      mapped = entry.map((item) =>
-        typeof item === "string" ? legacyLyreWireProviderId(item) : item,
-      );
+      mapped = entry.map((item) => (typeof item === "string" ? legacyLyreWireProviderId(item) : item));
       if ((mapped as unknown[]).every((item, index) => item === entry[index])) mapped = entry;
     } else {
       mapped = legacyLyreWireProviderIds(entry, depth + 1);

@@ -1,5 +1,8 @@
 import { z } from "zod";
-import { LocalModelDiagnosticSchema, LocalModelProviderSchema } from "./local-model-catalog.js";
+import {
+  LocalModelDiagnosticSchema,
+  LocalModelProviderSchema,
+} from "./local-model-catalog.js";
 
 /**
  * Bounded, opt-in discovery of user-run OpenAI-compatible model servers. A candidate is

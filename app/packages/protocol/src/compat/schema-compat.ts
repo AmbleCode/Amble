@@ -49,9 +49,7 @@ class Checker {
     for (let guard = 0; guard < 20 && typeof current.$ref === "string"; guard += 1) {
       let target: unknown = root;
       for (const part of current.$ref.replace(/^#\/?/, "").split("/").filter(Boolean)) {
-        target = isObject(target)
-          ? target[part.replace(/~1/g, "/").replace(/~0/g, "~")]
-          : undefined;
+        target = isObject(target) ? target[part.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined;
       }
       current = isObject(target) ? target : {};
     }
@@ -93,9 +91,7 @@ class Checker {
     }
     if ("const" in reader || Array.isArray(reader.enum)) {
       const allowed = "const" in reader ? [reader.const] : (reader.enum as unknown[]);
-      return [
-        `${path}: writer is not limited to reader's literal set ${JSON.stringify(allowed).slice(0, 80)}`,
-      ];
+      return [`${path}: writer is not limited to reader's literal set ${JSON.stringify(allowed).slice(0, 80)}`];
     }
     const writerTypes = typesOf(writer);
     const readerTypes = typesOf(reader);
@@ -110,9 +106,7 @@ class Checker {
           !readerTypes.includes(type) && !(type === "integer" && readerTypes.includes("number")),
       );
       if (bad.length > 0) {
-        return [
-          `${path}: writer may send ${bad.join("|")}, reader accepts ${readerTypes.join("|")}`,
-        ];
+        return [`${path}: writer may send ${bad.join("|")}, reader accepts ${readerTypes.join("|")}`];
       }
     }
     const reasons: string[] = [];
@@ -144,9 +138,7 @@ class Checker {
     const reasons: string[] = [];
     const writerProps = isObject(writer.properties) ? writer.properties : {};
     const readerProps = isObject(reader.properties) ? reader.properties : {};
-    const writerRequired = new Set(
-      Array.isArray(writer.required) ? (writer.required as string[]) : [],
-    );
+    const writerRequired = new Set(Array.isArray(writer.required) ? (writer.required as string[]) : []);
     const readerRequired = Array.isArray(reader.required) ? (reader.required as string[]) : [];
     for (const name of readerRequired) {
       if (!writerRequired.has(name)) {
@@ -187,9 +179,7 @@ class Checker {
 
   private valueIn(value: unknown, reader: Json, path: string): string[] {
     if ("const" in reader) {
-      return reader.const === value
-        ? []
-        : [`${path}: literal ${JSON.stringify(value)} not accepted`];
+      return reader.const === value ? [] : [`${path}: literal ${JSON.stringify(value)} not accepted`];
     }
     if (Array.isArray(reader.enum)) {
       return reader.enum.includes(value)
@@ -201,9 +191,7 @@ class Checker {
       const ok = branches.some(
         (branch) => this.valueIn(value, this.deref(this.readerRoot, branch), path).length === 0,
       );
-      return ok
-        ? []
-        : [`${path}: value ${JSON.stringify(value)} not accepted by any reader branch`];
+      return ok ? [] : [`${path}: value ${JSON.stringify(value)} not accepted by any reader branch`];
     }
     const types = typesOf(reader);
     if (!types) return [];
@@ -230,11 +218,7 @@ export function compareMessageUnions(
   const readerRoot = asJson(reader);
   const checker = new Checker(writerRoot, readerRoot);
   const branches = (root: Json): unknown[] =>
-    (Array.isArray(root.anyOf)
-      ? root.anyOf
-      : Array.isArray(root.oneOf)
-        ? root.oneOf
-        : [root]) as unknown[];
+    (Array.isArray(root.anyOf) ? root.anyOf : Array.isArray(root.oneOf) ? root.oneOf : [root]) as unknown[];
   const literal = (root: Json, branch: unknown): string | undefined => {
     const node = (checker as unknown as { deref(r: Json, n: unknown): Json }).deref(root, branch);
     const props = isObject(node.properties) ? node.properties : {};
@@ -250,10 +234,9 @@ export function compareMessageUnions(
         : null;
     if (!nested) return undefined;
     const labels = nested.map((inner) => {
-      const innerNode = (checker as unknown as { deref(r: Json, n: unknown): Json }).deref(
-        root,
-        inner,
-      );
+      const innerNode = (
+        checker as unknown as { deref(r: Json, n: unknown): Json }
+      ).deref(root, inner);
       const innerProps = isObject(innerNode.properties) ? innerNode.properties : {};
       const innerType = isObject(innerProps.type) ? innerProps.type : null;
       return innerType && "const" in innerType ? String(innerType.const) : undefined;

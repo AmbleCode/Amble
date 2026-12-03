@@ -33,8 +33,7 @@ export function createRestartRecovery(deps: Dependencies) {
         // persisted `running` status whatever this setting says. Every other stale active record
         // is closed, and with resume disabled none is marked for resume.
         if (deps.claimed?.(record)) {
-          if (record.resumeOnStartup)
-            await deps.storage.upsert({ ...record, resumeOnStartup: false });
+          if (record.resumeOnStartup) await deps.storage.upsert({ ...record, resumeOnStartup: false });
           continue;
         }
         const pending =

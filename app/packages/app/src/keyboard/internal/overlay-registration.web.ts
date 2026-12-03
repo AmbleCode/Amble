@@ -324,8 +324,7 @@ export function useOverlayRegistration({
     const shouldRegister =
       !disposedRef.current &&
       activeRef.current &&
-      typeof window !== "undefined" &&
-      typeof document !== "undefined";
+      typeof window !== "undefined" && typeof document !== "undefined";
     if (!shouldRegister) {
       const shouldRestoreFocus = !activeRef.current || disposedRef.current;
       const removeEntry = removeEntryRef.current ?? detachedRemoveEntryRef.current;

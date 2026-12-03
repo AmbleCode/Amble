@@ -15,3 +15,4 @@ The generated TypeScript is intentionally gitignored. Successful generation atom
 A build compiles and checks a staged `dist` before publishing it. On Windows, an open module may prevent renaming the live directory; the build then promotes checked files individually, with the validator before `messages.js`. A transient mismatch validates through the current source Zod schema so unrelated CLI commands remain usable; package checks reject that fallback.
 
 `generate:validators` alone is for the watch process and does not publish a coherent `dist`. zod-aot is exact-pinned; retain the protocol validation and fallback checks when upgrading it. See ADR-0082 and `../../../codegen/README.md` for the lifecycle decision and ownership rules.
+

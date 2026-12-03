@@ -17,10 +17,7 @@ import { PressHighlight } from "@/components/ui/press-highlight";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { defaultHostAppearance, resolveHostIcon, type HostAppearance } from "@/hosts/appearance";
 import { HostIconGlyph, HostLatencyLabel } from "@/hosts/host-icon";
-import {
-  HostPickerConnectionLine,
-  useHostPickerProfile,
-} from "@/features/host-presence/hosts/picker/index";
+import { HostPickerConnectionLine, useHostPickerProfile } from "@/features/host-presence/hosts/picker/index";
 import {
   getHostRuntimeStore,
   useHostRuntimeConnectionStatus,
