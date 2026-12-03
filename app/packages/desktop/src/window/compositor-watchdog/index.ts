@@ -94,7 +94,6 @@ function findGpuProcessPid(): number | null {
 // watchdog polls frame production and, on a sustained stall, restarts the GPU
 // process so Chromium rebuilds the display link.
 export function setupCompositorWatchdog(win: BrowserWindow): void {
-
   // Deliberately do NOT call win.webContents.setBackgroundThrottling(false) here.
   // Disabling background throttling keeps Chromium's compositor producing frames
   // continuously, which pins ProMotion displays at their max refresh rate (120Hz)

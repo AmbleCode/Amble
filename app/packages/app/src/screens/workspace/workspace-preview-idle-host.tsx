@@ -24,11 +24,18 @@ export function WorkspacePreviewIdleHost({ children }: { children: ReactNode }) 
   const controllerRef = useRef<ReturnType<typeof createPreviewIdleController> | null>(null);
   const idleSettings = useRef(new Map<string, PreviewIdleSettings | undefined>());
   const syncRef = useRef<() => void>(() => {});
-  const hostKeys = useWorkspaceLayoutStore((state) => [...new Set(Object.keys(state.layoutByWorkspace).map((key) => key.slice(0, key.indexOf(":"))))].sort().join("\n"));
-  const settingsChanged = useCallback((serverId: string, settings: PreviewIdleSettings | undefined) => {
-    idleSettings.current.set(serverId, settings);
-    syncRef.current();
-  }, []);
+  const hostKeys = useWorkspaceLayoutStore((state) =>
+    [...new Set(Object.keys(state.layoutByWorkspace).map((key) => key.slice(0, key.indexOf(":"))))]
+      .sort()
+      .join("\n"),
+  );
+  const settingsChanged = useCallback(
+    (serverId: string, settings: PreviewIdleSettings | undefined) => {
+      idleSettings.current.set(serverId, settings);
+      syncRef.current();
+    },
+    [],
+  );
   useEffect(() => {
     const entries = new Map<string, { workspaceKey: string; tabId: string }>();
     const policies = new Map<string, PreviewInactivityPolicy>();
@@ -81,7 +88,11 @@ export function WorkspacePreviewIdleHost({ children }: { children: ReactNode }) 
           let establishedRoute: "local" | "relay" | null = null;
           if (route) establishedRoute = route.type === "relay" ? "relay" : "local";
           const policy = resolvePreviewInactivityPolicy(
-            { ownerIdentity: `${serverId}:${identity}`, establishedRoute, idleSettings: idleSettings.current.get(serverId) },
+            {
+              ownerIdentity: `${serverId}:${identity}`,
+              establishedRoute,
+              idleSettings: idleSettings.current.get(serverId),
+            },
             policies.get(key),
           );
           policies.set(key, policy);
@@ -114,8 +125,20 @@ export function WorkspacePreviewIdleHost({ children }: { children: ReactNode }) 
     };
   }, []);
   const activity = useCallback((key: string) => controllerRef.current?.activity(key), []);
-  return <PreviewIdleActivityProvider value={activity}>
-    {hostKeys ? hostKeys.split("\n").map((serverId) => <HostPreviewIdleSettingsObserver key={serverId} serverId={serverId} onChange={settingsChanged} />) : null}
-    {children}
-  </PreviewIdleActivityProvider>;
+  return (
+    <PreviewIdleActivityProvider value={activity}>
+      {hostKeys
+        ? hostKeys
+            .split("\n")
+            .map((serverId) => (
+              <HostPreviewIdleSettingsObserver
+                key={serverId}
+                serverId={serverId}
+                onChange={settingsChanged}
+              />
+            ))
+        : null}
+      {children}
+    </PreviewIdleActivityProvider>
+  );
 }

@@ -324,7 +324,7 @@ export class TaskQueueStore {
       this.expire(batch, now);
       const byId = new Map(batch.tasks.map((task) => [task.id, task]));
       // Iterate to propagate failures even when tasks were submitted in reverse dependency order.
-      for (let changed = true; changed;) {
+      for (let changed = true; changed; ) {
         changed = false;
         for (const task of batch.tasks)
           if (

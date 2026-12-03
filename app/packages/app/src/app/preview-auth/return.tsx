@@ -9,7 +9,8 @@ export default function PreviewAuthReturn() {
   return (
     <View style={styles.root}>
       <Text style={styles.text}>
-        Return to your original Amble tab. If its preview has closed, start sign-in again in the app.
+        Return to your original Amble tab. If its preview has closed, start sign-in again in the
+        app.
       </Text>
     </View>
   );

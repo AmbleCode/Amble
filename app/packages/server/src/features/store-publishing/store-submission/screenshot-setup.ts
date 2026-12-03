@@ -232,7 +232,10 @@ export function writeScreenshotScaffold(
   } catch {
     // A racing write is preserved just like a file present during inspection.
     if (env.exists(target)) {
-      return { status: "refused", message: `${relPath} already exists. Amble never overwrites it.` };
+      return {
+        status: "refused",
+        message: `${relPath} already exists. Amble never overwrites it.`,
+      };
     }
     return {
       status: "failed",

@@ -903,12 +903,20 @@ export interface SessionOptions {
     removeWorktree: import("./plugins/runtime.js").PluginWorktreeManagerRuntime["removeWorktree"];
     restoreWorktree: import("./plugins/runtime.js").PluginWorktreeManagerRuntime["restoreWorktree"];
     listPlugins(): Promise<import("@getpaseo/protocol/messages").PluginListItem[]>;
+    /** Formerly shipped add-ons to offer a one-click reinstall for (2026-12-02). */
+    listReinstallOffers?(): Promise<string[]>;
     getLogs(pluginId: string): import("@getpaseo/protocol/messages").PluginLogEntry[];
     installDirectory(input: {
       path: string;
       id?: string;
     }): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     inspectDirectory(path: string): Promise<{ id: string }>;
+    /** Lets an official add-on download update its own earlier release install. */
+    addonSource?(id: string): Promise<{ path: string; bundledVersion?: string } | null>;
+    replaceAddonDirectory?(input: {
+      id: string;
+      path: string;
+    }): Promise<import("@getpaseo/protocol/messages").PluginListItem>;
     installSource(input: {
       source: string;
       id?: string;
@@ -6710,10 +6718,18 @@ export class Session {
 
   private dispatchPluginMessage(msg: SessionInboundMessage): Promise<void> | undefined {
     if (msg.type === "plugin.list.request") {
-      return (this.pluginRuntime?.listPlugins() ?? Promise.resolve([])).then((plugins) => {
+      const runtime = this.pluginRuntime;
+      return Promise.all([
+        runtime?.listPlugins() ?? Promise.resolve([]),
+        runtime?.listReinstallOffers?.() ?? Promise.resolve([] as string[]),
+      ]).then(([plugins, reinstallOffers]) => {
         this.emit({
           type: "plugin.list.response",
-          payload: { requestId: msg.requestId, plugins },
+          payload: {
+            requestId: msg.requestId,
+            plugins,
+            ...(reinstallOffers.length > 0 ? { reinstallOffers } : {}),
+          },
         });
         return undefined;
       });

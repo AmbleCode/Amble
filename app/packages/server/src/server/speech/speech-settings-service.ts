@@ -260,11 +260,7 @@ export function createSpeechSettingsService(params: {
               : "The watch voice runtime could not be installed.";
           logger.warn({ err: installError }, "Watch live runtime install failed");
         }
-        return watchRuntimeResponse(
-          "speech.watch_runtime.install.response",
-          msg.requestId,
-          error,
-        );
+        return watchRuntimeResponse("speech.watch_runtime.install.response", msg.requestId, error);
       }
       case "speech.watch_runtime.remove.request": {
         const msg = WatchLiveRuntimeRemoveRequestSchema.parse(raw);
@@ -275,11 +271,7 @@ export function createSpeechSettingsService(params: {
           error = "The watch voice runtime could not be removed.";
           logger.warn({ err: removeError }, "Watch live runtime removal failed");
         }
-        return watchRuntimeResponse(
-          "speech.watch_runtime.remove.response",
-          msg.requestId,
-          error,
-        );
+        return watchRuntimeResponse("speech.watch_runtime.remove.response", msg.requestId, error);
       }
       case "speech.local_models.delete.request": {
         const msg = SpeechLocalModelsDeleteRequestSchema.parse(raw);

@@ -465,7 +465,6 @@ export function createFastlaneInstallEnvironment({
   };
 }
 
-
 /**
  * Remove documentation, specs and test fixtures that fastlane never reads at run time. The release
  * payload audit flags example keys and home paths inside them, and they add tens of megabytes.

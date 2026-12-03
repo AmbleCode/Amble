@@ -670,7 +670,8 @@ export function createHostService(deps: HostServiceDependencies = {}): HostServi
     listProviders: () =>
       run(async (c) => {
         const result = await c.providers.listAvailable();
-        if (result.error) fail("AMBLE_HOST_REQUEST_FAILED", "Provider availability is unavailable.");
+        if (result.error)
+          fail("AMBLE_HOST_REQUEST_FAILED", "Provider availability is unavailable.");
         return result.providers.map((p) => ({ id: id(p.provider), available: p.available }));
       }),
     listModels: (providerId) =>

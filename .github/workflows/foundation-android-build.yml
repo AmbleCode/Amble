@@ -1,0 +1,116 @@
+# Reusable Android producer. The caller supplies the authorization gate: the mobile release
+# lane (a stable version bump on main, `lane: mobile`) or a version-matched
+# non-apple-vX.Y.Z-test.N dispatch. This workflow captures a
+# detached source, builds and audits unsigned APK/AAB, and uploads only this run
+# attempt's artifacts. Signing stays in each caller so the Play upload key and the
+# direct-download APK key never share a job or an environment.
+name: Foundation Android build (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      lane:
+        description: mobile for the mobile release lane; empty for the tag-gated lane
+        type: string
+        default: ''
+    outputs:
+      artifact_name:
+        description: Unsigned Android artifact uploaded for this run attempt
+        value: ${{ jobs.android-build.outputs.artifact_name }}
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    outputs:
+      artifact_name: ${{ steps.artifact.outputs.name }}
+    env:
+      CI: '1'
+      AMBLE_RELEASE_LANE: ${{ inputs.lane }}
+      APP_VARIANT: production
+      EXPO_NO_DOTENV: '1'
+      EXPO_NO_TELEMETRY: '1'
+      SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+    steps:
+      - name: Select isolated build paths
+        id: artifact
+        run: |
+          echo "STAGE=$RUNNER_TEMP/amble-android-stage" >> "$GITHUB_ENV"
+          echo "EVIDENCE_ROOT=$RUNNER_TEMP/amble-android-evidence" >> "$GITHUB_ENV"
+          echo "GRADLE_USER_HOME=$RUNNER_TEMP/amble-android-gradle" >> "$GITHUB_ENV"
+          echo "ANDROID_UNSIGNED=$RUNNER_TEMP/amble-android-unsigned" >> "$GITHUB_ENV"
+          echo "BUNDLETOOL=$RUNNER_TEMP/bundletool-all-1.18.3.jar" >> "$GITHUB_ENV"
+          echo "name=android-unsigned-${{ github.sha }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Capture detached source and prepare pinned native tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir "$EVIDENCE_ROOT" "$GRADLE_USER_HOME"
+          git clone --local --no-hardlinks --no-checkout "$GITHUB_WORKSPACE" "$STAGE"
+          git -C "$STAGE" -c core.autocrlf=false checkout --detach "$GITHUB_SHA"
+          node scripts/foundation-non-apple-release.mjs capture
+          sdkmanager_path="${ANDROID_HOME:?}/cmdline-tools/latest/bin/sdkmanager"
+          test -x "$sdkmanager_path"
+          "$sdkmanager_path" 'cmdline-tools;21.0' 'platforms;android-36' 'build-tools;36.0.0' 'ndk;27.1.12297006' 'cmake;3.22.1'
+          curl --fail --location --proto '=https' --tlsv1.2 \
+            https://github.com/google/bundletool/releases/download/1.18.3/bundletool-all-1.18.3.jar -o "$BUNDLETOOL"
+          echo "a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29  $BUNDLETOOL" | sha256sum --check
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare locked foundation dependencies without signing credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$STAGE/app"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE_ROOT/install.log" 2>&1
+          npm run postinstall > "$EVIDENCE_ROOT/patches.log" 2>&1
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Check Android producer imports against prepared staged dependencies
+        env:
+          NODE_PATH: ${{ env.STAGE }}/app/node_modules
+        run: node --test scripts/android-release-preflight.test.mjs
+      - name: Build unsigned APK and AAB with source, manifest, legal and 16 KB audits
+        env:
+          NODE_PATH: ${{ env.STAGE }}/app/node_modules
+        run: node scripts/foundation-non-apple-release.mjs android-build
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-unsigned-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.ANDROID_UNSIGNED }}/*
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain unsigned build diagnostics
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: android-build-evidence-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.EVIDENCE_ROOT }}/*.log
+            ${{ env.EVIDENCE_ROOT }}/*.json
+            ${{ env.EVIDENCE_ROOT }}/*.sha256
+            ${{ env.EVIDENCE_ROOT }}/candidate/*.log
+            ${{ env.EVIDENCE_ROOT }}/candidate/*.json
+            ${{ env.EVIDENCE_ROOT }}/candidate/*.sha256
+          retention-days: 7

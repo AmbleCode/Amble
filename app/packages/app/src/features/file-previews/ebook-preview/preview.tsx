@@ -29,7 +29,10 @@ import {
   useReaderKeyProps,
   type FindMatch,
 } from "@/features/file-previews/reader-chrome";
-import { createViewportState, type ViewportState } from "@/features/file-previews/office-preview/surfaces/index";
+import {
+  createViewportState,
+  type ViewportState,
+} from "@/features/file-previews/office-preview/surfaces/index";
 import { disposePublicationLayout } from "./layout/render";
 import { chapterSearchSource, chapterMarks } from "./search";
 import { LayoutView } from "./layout/layout-view";

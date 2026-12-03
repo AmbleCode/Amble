@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Composer controls
 
 Install this directory as a plugin and open the agent, draft, or New workspace composer. Four

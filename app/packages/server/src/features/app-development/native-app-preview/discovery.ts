@@ -66,10 +66,7 @@ function displayName(projectPath: string): string {
  * hidden. This reads the same bounded metadata watch selection reads; it runs only when the
  * caller asks for platform detection, and never for a preview's own inventory.
  */
-async function applePlatform(
-  rootPath: string,
-  projectPath: string,
-): Promise<"ios" | "watchos"> {
+async function applePlatform(rootPath: string, projectPath: string): Promise<"ios" | "watchos"> {
   try {
     const gateway = createSystemIosSelectionGateway(() => true);
     const schemes = await listIosSharedSchemes(gateway, {
@@ -150,12 +147,7 @@ export async function inspectNativeProjectStructure(
   // Capacitor keeps its Xcode project one level deeper, in ios/App.
   const capacitorDirectory = iosDirectory ? await containedDirectory(rootPath, "ios/App") : null;
   if (capacitorDirectory) {
-    await addAppleTargets(
-      targets,
-      "ios/App",
-      await boundedEntries(capacitorDirectory),
-      detection,
-    );
+    await addAppleTargets(targets, "ios/App", await boundedEntries(capacitorDirectory), detection);
   }
 
   return { rootPath, targets };

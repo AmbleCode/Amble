@@ -23,11 +23,19 @@ function resolver(
 describe("agent caller resolver", () => {
   it("treats an agent with no stored owner as the host owner's own", async () => {
     const resolve = resolver({ a: {} }, {});
-    expect(await resolve("a")).toEqual({ agentId: "a", ownerLevel: true, hostRun: true, botManaged: false });
+    expect(await resolve("a")).toEqual({
+      agentId: "a",
+      ownerLevel: true,
+      hostRun: true,
+      botManaged: false,
+    });
   });
 
   it("accepts a paired device whose credential is a live Owner", async () => {
-    const resolve = resolver({ a: { owner: { kind: "device", principalId: "p1" } } }, { p1: OWNER });
+    const resolve = resolver(
+      { a: { owner: { kind: "device", principalId: "p1" } } },
+      { p1: OWNER },
+    );
     expect((await resolve("a"))?.ownerLevel).toBe(true);
   });
 

@@ -11,7 +11,10 @@ import {
 } from "../bot-panel";
 import { DotMascot } from "../mascot";
 import type { Dot, DotChat, DotsData } from "../model";
-import { useProviderContinue, type ContinueTarget } from "@/features/providers/provider-continuation";
+import {
+  useProviderContinue,
+  type ContinueTarget,
+} from "@/features/providers/provider-continuation";
 import {
   backupContext,
   backupEntries,

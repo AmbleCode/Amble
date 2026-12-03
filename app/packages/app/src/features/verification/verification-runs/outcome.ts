@@ -8,7 +8,10 @@ export function verificationOutcomeCopy(status: TestEvidence["status"]) {
     case "failed":
       return { key: "workspace.git.pr.accessibility.checkStatus.failed", defaultValue: "Failed" };
     case "cancelled":
-      return { key: "workspace.git.pr.accessibility.checkStatus.cancelled", defaultValue: "Cancelled" };
+      return {
+        key: "workspace.git.pr.accessibility.checkStatus.cancelled",
+        defaultValue: "Cancelled",
+      };
     case "running":
     case "unknown":
       return { key: "verificationRuns.pending", defaultValue: "Result not reported" };

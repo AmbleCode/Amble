@@ -22,21 +22,24 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 function fixture() {
-  const download = vi.fn(async (command: FileDownloadCommand): Promise<FileDownloadResult> =>
-    command.action === "open"
-      ? {
-          status: "opened",
-          transferId: "stream",
-          mimeType: "video/mp4",
-          fileName: "clip.mp4",
-          size: 20,
-        }
-      : { status: "closed" },
+  const download = vi.fn(
+    async (command: FileDownloadCommand): Promise<FileDownloadResult> =>
+      command.action === "open"
+        ? {
+            status: "opened",
+            transferId: "stream",
+            mimeType: "video/mp4",
+            fileName: "clip.mp4",
+            size: 20,
+          }
+        : { status: "closed" },
   );
-  const token = vi.fn(async (): Promise<{ token: string; error: null; mimeType?: string }> => ({
-    token: "once",
-    error: null,
-  }));
+  const token = vi.fn(
+    async (): Promise<{ token: string; error: null; mimeType?: string }> => ({
+      token: "once",
+      error: null,
+    }),
+  );
   let status: ((state: { status: string }) => void) | undefined;
   const client = {
     isConnected: true,

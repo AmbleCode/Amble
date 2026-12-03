@@ -243,12 +243,18 @@ vi.mock("react-native-unistyles", async () => {
     }),
     UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
     StyleSheet: {
-      create: (styles: Styles | ((theme: ReturnType<typeof current>, rt: { breakpoint: string }) => Styles)) =>
+      create: (
+        styles:
+          | Styles
+          | ((theme: ReturnType<typeof current>, rt: { breakpoint: string }) => Styles),
+      ) =>
         new Proxy(
           {},
           {
             get: (_target, key: string) =>
-              typeof styles === "function" ? styles(current(), { breakpoint: "md" })[key] : styles[key],
+              typeof styles === "function"
+                ? styles(current(), { breakpoint: "md" })[key]
+                : styles[key],
           },
         ),
     },
@@ -259,7 +265,10 @@ vi.mock("react-native-unistyles", async () => {
       }: {
         uniProps?: (theme: ReturnType<typeof current>, rt: { breakpoint: string }) => object;
       }) {
-        return React.createElement(Component, { ...props, ...uniProps?.(current(), { breakpoint: "md" }) });
+        return React.createElement(Component, {
+          ...props,
+          ...uniProps?.(current(), { breakpoint: "md" }),
+        });
       },
   };
 });

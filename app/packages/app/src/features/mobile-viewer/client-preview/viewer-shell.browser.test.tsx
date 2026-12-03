@@ -4,7 +4,9 @@ import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { ReceivedAppsScreen } from "./section";
 import type { ClientPreviewBridge } from "./contracts";
-vi.mock("@/features/account-billing/account", () => ({ AccountSection: () => <div>Account sign-in</div> }));
+vi.mock("@/features/account-billing/account", () => ({
+  AccountSection: () => <div>Account sign-in</div>,
+}));
 
 const CAPTURE_ROOT = "../../../../../../../output/desktop-role-policy-20261012/viewer-shell";
 
@@ -32,9 +34,7 @@ vi.mock("react-native-unistyles", async () => {
   const current = () => (fixture.mode === "dark" ? darkTheme : lightTheme);
   return {
     StyleSheet: {
-      create: (
-        styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>),
-      ) =>
+      create: (styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>)) =>
         typeof styles === "function"
           ? new Proxy({}, { get: (_target, key) => styles(current())[String(key)] })
           : styles,
@@ -57,7 +57,10 @@ vi.mock("@/features/app-development/app-preview", () => ({
   HostedRenderedViewer: () => null,
 }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()), isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm", useIsCompactFormFactor: () => window.innerWidth < 720 }));
+  ...(await importOriginal<Record<string, unknown>>()),
+  isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
+  useIsCompactFormFactor: () => window.innerWidth < 720,
+}));
 vi.mock("@/desktop/daemon/desktop-daemon-transport", () => ({
   createDesktopDaemonTransportFactory: () => () => ({}),
   buildDesktopDaemonTransportUrl: () => "paseo+desktop://viewerdesktop?connectionId=app",

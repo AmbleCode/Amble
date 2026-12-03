@@ -806,7 +806,6 @@ function StatusWorkspaceRowWithMenu({
       })
     : undefined;
 
-
   return (
     <>
       <StatusWorkspaceRowInner

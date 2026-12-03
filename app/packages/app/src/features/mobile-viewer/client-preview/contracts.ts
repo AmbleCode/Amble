@@ -293,7 +293,9 @@ export interface ClientPreviewBridge {
   keepRunning?(input: { viewerId: string }): Promise<{ idleDeadlineAt: number }>;
   authentication?(
     viewerId: string,
-  ): import("@/features/mobile-viewer/preview-authentication").PreviewAuthenticationPort | undefined;
+  ):
+    | import("@/features/mobile-viewer/preview-authentication").PreviewAuthenticationPort
+    | undefined;
   attachFrame?(input: { viewerId: string; frame: HTMLIFrameElement | null }): void;
 }
 

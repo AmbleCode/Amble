@@ -42,7 +42,10 @@ import {
   resolveNativeRemotePreview,
 } from "@/features/remote-routes/remote-access/client";
 import { useSessionStore } from "@/stores/session-store";
-import { getAccountAccessToken, getAccountSessionGeneration } from "@/features/account-billing/account";
+import {
+  getAccountAccessToken,
+  getAccountSessionGeneration,
+} from "@/features/account-billing/account";
 import {
   createChannelAccountPreviewTransport,
   runAccountPreviewRestore,

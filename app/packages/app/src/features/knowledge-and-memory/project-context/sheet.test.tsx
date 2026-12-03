@@ -3,7 +3,10 @@ import React, { useCallback, useEffect, useSyncExternalStore, type ReactNode } f
 import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProjectContextSheet, type ProjectContextSheetProps } from "./sheet";
-import type { DesignContextModel, DesignContextPanelProps } from "@/features/knowledge-and-memory/design-context";
+import type {
+  DesignContextModel,
+  DesignContextPanelProps,
+} from "@/features/knowledge-and-memory/design-context";
 import type { MigrationCompatibilityPanelProps } from "@/features/navigation/migration-compatibility";
 
 const fixtures = vi.hoisted(() => ({
@@ -129,7 +132,8 @@ vi.mock("@/features/mcp/mcp-servers", async () => {
   };
 });
 vi.mock("@/features/knowledge-and-memory/design-context", async (importOriginal) => {
-  const actual = await importOriginal<typeof import("@/features/knowledge-and-memory/design-context")>();
+  const actual =
+    await importOriginal<typeof import("@/features/knowledge-and-memory/design-context")>();
   return {
     ...actual,
     designContextRepository: fixtures.repository,

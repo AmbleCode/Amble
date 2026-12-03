@@ -25,7 +25,10 @@ export const WORKTREE_RELATIONSHIP_DIRECTIONAL_KINDS = [
   "merged_into",
   "cherry_picks_from",
 ] as const;
-export const WORKTREE_RELATIONSHIP_SYMMETRIC_KINDS = ["conflicts_with", "shares_context_with"] as const;
+export const WORKTREE_RELATIONSHIP_SYMMETRIC_KINDS = [
+  "conflicts_with",
+  "shares_context_with",
+] as const;
 export const WORKTREE_RELATIONSHIP_HOST_KINDS = [
   "spawned_by",
   "forked_from",

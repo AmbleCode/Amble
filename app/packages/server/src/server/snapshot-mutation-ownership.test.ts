@@ -177,9 +177,7 @@ describe("snapshot mutation ownership boundary", () => {
     expect(archiveResult.archivedAt).toBeTruthy();
 
     // Enter through request ownership so cancellation and delivery have a source.
-    await (
-      session as unknown as { handleMessage(message: object): Promise<void> }
-    ).handleMessage({
+    await (session as unknown as { handleMessage(message: object): Promise<void> }).handleMessage({
       type: "update_agent_request",
       agentId: "agent-1",
       name: "Renamed agent",

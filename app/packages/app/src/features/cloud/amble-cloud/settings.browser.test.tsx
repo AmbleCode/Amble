@@ -569,9 +569,7 @@ test("signed in with Cloud shows hosted controls and no signed-out note", async 
   };
   installBridge(() => billingStatus(cloudActive, { tier: "premium", status: "active" }));
   await mount(null, 1200);
-  await expect
-    .element(page.getByTestId("amble-cloud-signed-out-hosted"))
-    .not.toBeInTheDocument();
+  await expect.element(page.getByTestId("amble-cloud-signed-out-hosted")).not.toBeInTheDocument();
   await expect
     .element(page.getByRole("button", { name: "Connect a server", exact: true }))
     .toBeVisible();

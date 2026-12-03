@@ -34,9 +34,9 @@ describe("chat access policy", () => {
     expect(
       evaluateAccess(pairing, { userId: "alice", channelId: "dm-1", chatKind: "dm" }).kind,
     ).toBe("admit");
-    expect(
-      evaluateAccess(pairing, { userId: "bob", channelId: "dm-2", chatKind: "dm" }).kind,
-    ).toBe("pair");
+    expect(evaluateAccess(pairing, { userId: "bob", channelId: "dm-2", chatKind: "dm" }).kind).toBe(
+      "pair",
+    );
     // Pairing never applies to groups or unknown chats.
     expect(
       evaluateAccess(pairing, { userId: "bob", channelId: "room", chatKind: "group" }).kind,
@@ -54,13 +54,15 @@ describe("chat access policy", () => {
       allowedUserIds: ["alice", "carol"],
       senderRules: [{ channelId: "room", userIds: ["carol"] }],
     };
-    expect(evaluateAccess(ruled, { userId: "alice", channelId: "room", chatKind: "group" })).toEqual({
+    expect(
+      evaluateAccess(ruled, { userId: "alice", channelId: "room", chatKind: "group" }),
+    ).toEqual({
       kind: "deny",
       reason: "rule",
     });
-    expect(evaluateAccess(ruled, { userId: "carol", channelId: "room", chatKind: "group" }).kind).toBe(
-      "admit",
-    );
+    expect(
+      evaluateAccess(ruled, { userId: "carol", channelId: "room", chatKind: "group" }).kind,
+    ).toBe("admit");
     expect(senderRuleAllows(ruled, "other", undefined, "alice")).toBe(true);
   });
   it("matches WhatsApp numbers in rules however they were typed", () => {

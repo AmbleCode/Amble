@@ -31,7 +31,9 @@ describe("execution route observation", () => {
     const { client, snapshot } = fixture(undefined, "directTcp");
     expect(observedExecutionRoute(snapshot, client, 8)).toBeNull();
     expect(observedExecutionRoute({ ...snapshot, client: null }, client, 7)).toBeNull();
-    expect(observedExecutionRoute({ ...snapshot, connectionStatus: "offline" }, client, 7)).toBeNull();
+    expect(
+      observedExecutionRoute({ ...snapshot, connectionStatus: "offline" }, client, 7),
+    ).toBeNull();
   });
 
   it("does not label desktop socket or unknown routes as physical LAN or relay", () => {

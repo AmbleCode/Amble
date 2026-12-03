@@ -180,10 +180,7 @@ export async function resolveRegistryPlugin(
   return resolvedFromArtifact(plugin.id, plugin.artifact);
 }
 
-function resolvedFromArtifact(
-  _id: string,
-  artifact: z.infer<typeof PluginRegistryArtifactSchema>,
-) {
+function resolvedFromArtifact(_id: string, artifact: z.infer<typeof PluginRegistryArtifactSchema>) {
   const target: PluginUpdateTarget =
     artifact.kind === "npm"
       ? {

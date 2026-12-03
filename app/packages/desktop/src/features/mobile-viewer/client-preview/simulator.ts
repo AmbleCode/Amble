@@ -168,7 +168,9 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
     }
     const { connection, remoteCurrent } = resolved;
     const native = connection.nativePreview;
-    const policySupport = ("previewIdleSettings" in connection && connection.previewIdleSettings === true) || ("includeIdleSettings" in request.data && request.data.includeIdleSettings === true);
+    const policySupport =
+      ("previewIdleSettings" in connection && connection.previewIdleSettings === true) ||
+      ("includeIdleSettings" in request.data && request.data.includeIdleSettings === true);
     if (!native) {
       dispose(owned);
       throw denied();
@@ -192,7 +194,11 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
       } as const;
       let channel: NativeSimulatorChannel;
       try {
-        channel = await deps.createChannel({ ...channelInput, frameFlow: "v4", ...(policySupport ? { includeIdleSettings: true } : {}) });
+        channel = await deps.createChannel({
+          ...channelInput,
+          frameFlow: "v4",
+          ...(policySupport ? { includeIdleSettings: true } : {}),
+        });
       } catch {
         if (!ownerValid(senderId, viewerId, owned)) throw denied();
         if (policySupport) throw denied();
@@ -310,7 +316,14 @@ export function createSimulatorBridge(config: SimulatorBridgeDependencies) {
     idleStatus: async (senderId: number, raw: unknown) => {
       const request = Viewer.safeParse(raw);
       const owned = request.success ? byViewer.get(request.data.viewerId) : undefined;
-      if (!request.success || !owned || owned.senderId !== senderId || !ownerValid(senderId, request.data.viewerId, owned) || !owned.channel?.idleStatus) throw denied();
+      if (
+        !request.success ||
+        !owned ||
+        owned.senderId !== senderId ||
+        !ownerValid(senderId, request.data.viewerId, owned) ||
+        !owned.channel?.idleStatus
+      )
+        throw denied();
       try {
         const value = await owned.channel.idleStatus();
         if (!ownerValid(senderId, request.data.viewerId, owned)) throw denied();

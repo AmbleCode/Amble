@@ -6,7 +6,7 @@
 const CHUNK_SIZE = 0x2000;
 
 export function decodeLatin1(bytes: Uint8Array): string {
-  let text = '';
+  let text = "";
   for (let offset = 0; offset < bytes.length; offset += CHUNK_SIZE) {
     // Chunked because a single call would exceed the engine's argument limit.
     text += String.fromCharCode(...bytes.subarray(offset, offset + CHUNK_SIZE));

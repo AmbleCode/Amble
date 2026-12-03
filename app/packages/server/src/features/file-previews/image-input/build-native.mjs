@@ -9,7 +9,10 @@ if (process.platform === "win32") {
     throw new Error("IMAGE_NATIVE_BUILD_UNSUPPORTED");
   const feature = path.dirname(fileURLToPath(import.meta.url));
   const server = path.resolve(feature, "../../../..");
-  const destination = path.join(server, "dist/server/features/file-previews/image-input/native/windows");
+  const destination = path.join(
+    server,
+    "dist/server/features/file-previews/image-input/native/windows",
+  );
   // Refuse linked output ancestors before creating/writing the fixed dist destination.
   let cursor = destination;
   while (cursor !== path.dirname(cursor)) {

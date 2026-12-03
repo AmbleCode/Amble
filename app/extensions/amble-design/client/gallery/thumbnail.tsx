@@ -221,7 +221,8 @@ export function Thumbnail({
   const html = query.data?.html;
   const showFrame = web && Boolean(html) && width > 0;
   const failed = web && !html && query.isError && !queued && !query.isFetching;
-  const loading = enabled && web && !showFrame && !failed && (query.data === undefined || width === 0);
+  const loading =
+    enabled && web && !showFrame && !failed && (query.data === undefined || width === 0);
   const state = failed ? "error" : loading ? "loading" : "idle";
 
   return (

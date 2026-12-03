@@ -90,13 +90,7 @@
       "checkedAt": "2026-10-17T00:19:39.256Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--omit=dev"]],
       "manifestId": "ccusage-stats",
       "entries": {
         "client": "index.client.tsx",
@@ -149,13 +143,7 @@
       "checkedAt": "2026-10-17T00:19:39.263Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--include=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--include=dev"]],
       "errors": [
         "Could not resolve type dependency \"@shikijs/core\" imported by <artifact>\\279dbb6d9b5573a4add0cacea1bb7230cee54f7bc8145e3d518aff3bf170cd8a\\beautiful-chat-42b61d8301b5400a67821bbbfcf99fa8b681dc37\\index.server.ts"
       ],
@@ -175,13 +163,7 @@
       "checkedAt": "2026-10-17T00:19:44.193Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--include=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--include=dev"]],
       "manifestId": "usage-monitor",
       "entries": {
         "client": "index.client.tsx",
@@ -326,10 +308,7 @@
         "archiveSha256": "cddd8bd968d8821f0430548d33dad920a1fc062fcfb5e941ae351881840ab5e0",
         "checkedAt": "2026-10-17T00:21:23.114Z",
         "result": "isolated-theme-registration-disposal-passed",
-        "themeIds": [
-          "adwaita",
-          "adwaita-light"
-        ],
+        "themeIds": ["adwaita", "adwaita-light"],
         "details": "Unmodified reviewed literal-only client entry compiled with current compiler, real runPluginClientBundle and real theme schema; expected registrations accepted and all removed on cleanup; second cleanup harmless. Other UI/account/host imports inert and no network/provider/daemon operations. This does not establish rendering, installed desktop/mobile, CSP or general runtime compatibility."
       }
     },
@@ -365,10 +344,7 @@
         "archiveSha256": "3b7aed0a50f032384df2c97f88079065d2c2734257617a15c656d66b3f42d2cb",
         "checkedAt": "2026-10-17T00:21:23.691Z",
         "result": "isolated-theme-registration-disposal-passed",
-        "themeIds": [
-          "amethyst",
-          "amethyst-light"
-        ],
+        "themeIds": ["amethyst", "amethyst-light"],
         "details": "Unmodified reviewed literal-only client entry compiled with current compiler, real runPluginClientBundle and real theme schema; expected registrations accepted and all removed on cleanup; second cleanup harmless. Other UI/account/host imports inert and no network/provider/daemon operations. This does not establish rendering, installed desktop/mobile, CSP or general runtime compatibility."
       }
     },
@@ -404,10 +380,7 @@
         "archiveSha256": "141bff252dee6a110b869a64a4fcacf8448da206c92ed15d52104b65b7f87c24",
         "checkedAt": "2026-10-17T00:21:24.744Z",
         "result": "isolated-theme-registration-disposal-passed",
-        "themeIds": [
-          "anuppuccin",
-          "anuppuccin-light"
-        ],
+        "themeIds": ["anuppuccin", "anuppuccin-light"],
         "details": "Unmodified reviewed literal-only client entry compiled with current compiler, real runPluginClientBundle and real theme schema; expected registrations accepted and all removed on cleanup; second cleanup harmless. Other UI/account/host imports inert and no network/provider/daemon operations. This does not establish rendering, installed desktop/mobile, CSP or general runtime compatibility."
       }
     },
@@ -3525,9 +3498,7 @@
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
-      "errors": [
-        "Could not resolve \"@iarna/toml\""
-      ],
+      "errors": ["Could not resolve \"@iarna/toml\""],
       "failureKind": "missing-dependency",
       "durationMs": 2623
     },
@@ -3676,19 +3647,8 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--ignore-scripts",
-          "--legacy-peer-deps",
-          "--no-audit",
-          "--no-fund"
-        ],
-        [
-          "npm",
-          "run",
-          "check"
-        ]
+        ["npm", "ci", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"],
+        ["npm", "run", "check"]
       ],
       "errors": [
         "Could not resolve \"prism-react-renderer/dist/index.mjs\"",
@@ -3713,9 +3673,7 @@
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
-      "errors": [
-        "Could not resolve \"@agentclientprotocol/sdk\""
-      ],
+      "errors": ["Could not resolve \"@agentclientprotocol/sdk\""],
       "failureKind": "missing-dependency",
       "durationMs": 291
     },
@@ -3734,19 +3692,8 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--ignore-scripts",
-          "--legacy-peer-deps",
-          "--no-audit",
-          "--no-fund"
-        ],
-        [
-          "npm",
-          "run",
-          "check"
-        ]
+        ["npm", "ci", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"],
+        ["npm", "run", "check"]
       ],
       "errors": [
         "Plugin \"maka\" requires runtime >=0.9.0-beta.1 <0.10.0. Your daemon is 0.11.2. Use a compatible plugin version or update the daemon. Help: https://lyrestudio.net/docs/troubleshooting.html#plugin-compatibility"
@@ -3769,29 +3716,10 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--ignore-scripts",
-          "--legacy-peer-deps",
-          "--no-audit",
-          "--no-fund"
-        ],
-        [
-          "npm",
-          "run",
-          "prepare:markdown"
-        ],
-        [
-          "npm",
-          "run",
-          "prepare:wasm"
-        ],
-        [
-          "npm",
-          "run",
-          "typecheck"
-        ]
+        ["npm", "ci", "--ignore-scripts", "--legacy-peer-deps", "--no-audit", "--no-fund"],
+        ["npm", "run", "prepare:markdown"],
+        ["npm", "run", "prepare:wasm"],
+        ["npm", "run", "typecheck"]
       ],
       "errors": [
         "Could not resolve type dependency \"markdown-it/lib/token.mjs\" imported by <artifact>\\e6fe99e8869ca07358d831292d807c7c0e45880f4bf58a288eb13e034dfdc23e\\paseo-stuff-abc4d96de8648fae95f778e19c4393cbd9fcd7a6\\plugins\\math-renderer\\shared\\markdown.ts"
@@ -4116,13 +4044,7 @@
       "checkedAt": "2026-10-17T00:20:31.959Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--ignore-scripts"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--ignore-scripts"]],
       "errors": [
         "Could not resolve type dependency \"undici-types\" imported by <artifact>\\135448d689f5b04d65dc1478ef22b39757b74e3bf5d3f19a39ea5f66a94820e0\\paseo-plugin-daemon-54641d4e3e0c83b7829155ba3d415ed49c34b1af\\server\\binaries.ts"
       ],
@@ -4195,16 +4117,8 @@
       "checkedAt": "2026-10-17T00:20:46.820Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev"
-        ]
-      ],
-      "errors": [
-        "Could not resolve \"aside-acp/agent\""
-      ],
+      "declaredPreparation": [["npm", "ci", "--omit=dev"]],
+      "errors": ["Could not resolve \"aside-acp/agent\""],
       "failureKind": "missing-dependency",
       "durationMs": 661
     },
@@ -4222,14 +4136,7 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts",
-          "--no-audit",
-          "--no-fund"
-        ]
+        ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"]
       ],
       "errors": [
         "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\cb7fdf7e20a1b7642a5508d8af277e515f686789856b6a6bddc88249d86373fc\\flowly-39da96e754ef178244257906517901241f230561\\index.server.ts"
@@ -4380,14 +4287,7 @@
       "checkedAt": "2026-10-17T00:21:02.305Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--omit=dev", "--ignore-scripts"]],
       "errors": [
         "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\eb6193cccb401974b376391e0de351af9d327c90fb772a3a92f200cdcbed040b\\paseo-buddy-aa11a4124c358de401de17a4665342557529b6a4\\server\\agent-state.ts"
       ],
@@ -4851,14 +4751,7 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts",
-          "--no-audit",
-          "--no-fund"
-        ]
+        ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"]
       ],
       "errors": [
         "Could not resolve type dependency \"@getpaseo/highlight\" imported by <artifact>\\aaf63ef1d717d43e87769b0a1a0b85abf3ecd73e3f7773d4782be471722e3071\\paseo-turn-changes-21cf7b9ca742b664c1c6cdb350a5e1666a6e11b0\\client\\syntax-color.ts"
@@ -4936,19 +4829,10 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci"
-        ],
-        [
-          "npm",
-          "run",
-          "build"
-        ]
+        ["npm", "ci"],
+        ["npm", "run", "build"]
       ],
-      "errors": [
-        "Could not resolve \"./runtime.gen\""
-      ],
+      "errors": ["Could not resolve \"./runtime.gen\""],
       "failureKind": "missing-dependency",
       "durationMs": 8758
     },
@@ -4993,13 +4877,7 @@
       "checkedAt": "2026-10-17T00:22:06.532Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--omit=dev"]],
       "manifestId": "paseo-chat-polish",
       "entries": {
         "client": "index.client.tsx",
@@ -5027,17 +4905,9 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts",
-          "--legacy-peer-deps"
-        ]
+        ["npm", "ci", "--omit=dev", "--ignore-scripts", "--legacy-peer-deps"]
       ],
-      "errors": [
-        "Could not resolve \"chokidar\""
-      ],
+      "errors": ["Could not resolve \"chokidar\""],
       "failureKind": "missing-dependency",
       "durationMs": 2747
     },
@@ -5309,14 +5179,7 @@
       "checkedAt": "2026-10-17T00:22:36.135Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--omit=dev", "--ignore-scripts"]],
       "errors": [
         "Could not resolve \"mammoth\"",
         "Could not resolve \"heic-decode/lib.js\"",
@@ -5563,12 +5426,7 @@
       "checkedAt": "2026-10-17T00:22:43.959Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "node",
-          "scripts/prepare-dependencies.mjs"
-        ]
-      ],
+      "declaredPreparation": [["node", "scripts/prepare-dependencies.mjs"]],
       "errors": [
         "Could not resolve type dependency \"@modelcontextprotocol/sdk/shared/transport.js\" imported by <artifact>\\4f35904032de5451d6a5c536560ba08cbd6b43991f8b681e972c41de0cff2637\\package\\server\\provider\\mcp-transport.ts"
       ],
@@ -5647,15 +5505,8 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "node",
-          "scripts/prepare-dependencies.mjs"
-        ],
-        [
-          "npm",
-          "run",
-          "prepare:runtime"
-        ]
+        ["node", "scripts/prepare-dependencies.mjs"],
+        ["npm", "run", "prepare:runtime"]
       ],
       "manifestId": "shared-browser",
       "entries": {
@@ -5984,13 +5835,7 @@
       "checkedAt": "2026-10-17T00:23:06.646Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--omit=dev"]],
       "errors": [
         "Could not resolve type dependency \"@getpaseo/client\" imported by <artifact>\\894b61eb5b4241005ff5318ceae7dc23ec2462561cc710b6c1455968c0ba9e2b\\paseo-sidebar-organizer-662d1e1c4532afbdc73f59108c6fd91afdba76a9\\index.server.ts"
       ],
@@ -6192,12 +6037,7 @@
       "checkedAt": "2026-10-17T00:23:31.037Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "node",
-          "server/prepare.cjs"
-        ]
-      ],
+      "declaredPreparation": [["node", "server/prepare.cjs"]],
       "errors": [
         "Plugin \"paseo-plain\" requires runtime >=0.8.0-beta.1 <0.9.0. Your daemon is 0.11.2. Use a compatible plugin version or update the daemon. Help: https://lyrestudio.net/docs/troubleshooting.html#plugin-compatibility"
       ],
@@ -6454,9 +6294,7 @@
       "stage": "static-check",
       "preparation": "not-declared",
       "declaredPreparation": [],
-      "errors": [
-        "Could not resolve \"@getpaseo/client/internal/daemon-client\""
-      ],
+      "errors": ["Could not resolve \"@getpaseo/client/internal/daemon-client\""],
       "failureKind": "missing-dependency",
       "durationMs": 754
     },
@@ -6502,16 +6340,8 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--include=dev"
-        ],
-        [
-          "npm",
-          "run",
-          "setup"
-        ]
+        ["npm", "ci", "--include=dev"],
+        ["npm", "run", "setup"]
       ],
       "errors": [
         "Could not resolve type dependency \"hast\" imported by <artifact>\\c29ae0359b60fd4801fee49422fffe1f403dd4a27292b97a00a1d97a9e8b95b7\\paseo-plugin-canvas-746aa1b927b656e7e2e9fa870ea2227b7997f979\\shared\\document.ts"
@@ -6532,13 +6362,7 @@
       "checkedAt": "2026-10-17T00:24:14.263Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--include=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--include=dev"]],
       "errors": [
         "Could not resolve \"semver\"",
         "Could not resolve \"./build-info.js\"",
@@ -6755,13 +6579,7 @@
       "checkedAt": "2026-10-17T00:24:11.825Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--include=dev"
-        ]
-      ],
+      "declaredPreparation": [["npm", "ci", "--include=dev"]],
       "manifestId": "peer-agents",
       "entries": {
         "client": "index.client.tsx",
@@ -6992,12 +6810,7 @@
       "checkedAt": "2026-10-17T00:24:42.323Z",
       "stage": "static-check",
       "preparation": "not-executed",
-      "declaredPreparation": [
-        [
-          "node",
-          "scripts/prepare-plugin.mjs"
-        ]
-      ],
+      "declaredPreparation": [["node", "scripts/prepare-plugin.mjs"]],
       "manifestId": "ratex-formula",
       "entries": {
         "client": "index.client.tsx",
@@ -7078,19 +6891,8 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts",
-          "--no-audit",
-          "--no-fund"
-        ],
-        [
-          "npm",
-          "run",
-          "build"
-        ]
+        ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"],
+        ["npm", "run", "build"]
       ],
       "manifestId": "project-notes",
       "entries": {
@@ -7173,18 +6975,9 @@
       "stage": "static-check",
       "preparation": "not-executed",
       "declaredPreparation": [
-        [
-          "npm",
-          "ci",
-          "--omit=dev",
-          "--ignore-scripts",
-          "--no-audit",
-          "--no-fund"
-        ]
+        ["npm", "ci", "--omit=dev", "--ignore-scripts", "--no-audit", "--no-fund"]
       ],
-      "errors": [
-        "Could not resolve \"@getpaseo/protocol/tool-name-normalization\""
-      ],
+      "errors": ["Could not resolve \"@getpaseo/protocol/tool-name-normalization\""],
       "failureKind": "missing-dependency",
       "durationMs": 10329
     },

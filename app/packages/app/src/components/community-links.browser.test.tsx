@@ -6,7 +6,9 @@ import { LYRE_DONATION_URL } from "@/features/navigation/branding";
 import { openExternalUrl } from "@/utils/open-external-url";
 
 const electron = vi.hoisted(() => ({ value: false, store: false }));
-vi.mock("@/features/host-presence/host-distribution", () => ({ isMacAppStoreDesktop: () => electron.store }));
+vi.mock("@/features/host-presence/host-distribution", () => ({
+  isMacAppStoreDesktop: () => electron.store,
+}));
 
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn() }));
 // The branding barrel reaches logo.tsx, whose expo-asset native module is not

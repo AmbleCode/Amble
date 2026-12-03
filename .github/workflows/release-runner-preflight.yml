@@ -1,0 +1,50 @@
+name: Release runner preflight
+
+# Proves this public repository is allocated every standard hosted runner the release lanes use, at no
+# cost: standard GitHub-hosted runners are free for public repositories, including macOS. Larger
+# runners are billed and must not be used here. Uses no secrets and builds nothing.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '41 6 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  runner:
+    name: ${{ matrix.os }} ${{ matrix.arch }} (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            os: Linux
+            arch: X64
+          - runner: windows-2025
+            os: Windows
+            arch: X64
+          - runner: macos-15
+            os: macOS
+            arch: ARM64
+          - runner: macos-15-intel
+            os: macOS
+            arch: X64
+          - runner: macos-26
+            os: macOS
+            arch: ARM64
+    steps:
+      - name: Verify the allocated runner is the expected standard hosted runner
+        shell: bash
+        env:
+          EXPECTED_OS: ${{ matrix.os }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          RUNNER_KIND: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_KIND" = github-hosted
+          test "$RUNNER_OS" = "$EXPECTED_OS"
+          test "$RUNNER_ARCH" = "$EXPECTED_ARCH"
+          printf '%s %s (%s) allocated.\n' "$RUNNER_OS" "$RUNNER_ARCH" "$ImageOS" >> "$GITHUB_STEP_SUMMARY"

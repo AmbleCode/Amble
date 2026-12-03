@@ -6,12 +6,16 @@ const { assert } = require('./policy.cjs');
 const { contained, real } = require('./physical-inputs.cjs');
 
 function prepareSigningCopies(app, outputRoot) {
-  assert(typeof outputRoot === 'string' && app !== outputRoot && contained(outputRoot, app), 'MAS_OUTPUT_SIGNING_SCOPE_INVALID');
+  assert(
+    typeof outputRoot === 'string' && app !== outputRoot && contained(outputRoot, app),
+    'MAS_OUTPUT_SIGNING_SCOPE_INVALID',
+  );
   real(outputRoot);
   real(app);
   function walk(directory) {
     for (const name of fs.readdirSync(directory)) {
-      const file = path.join(directory, name), info = fs.lstatSync(file);
+      const file = path.join(directory, name),
+        info = fs.lstatSync(file);
       if (info.isSymbolicLink()) {
         assert(contained(app, fs.realpathSync(file)), 'MAS_OUTPUT_SIGNING_LINK_ESCAPE');
       } else if (info.isDirectory()) walk(file);

@@ -1,5 +1,8 @@
 import { getDesktopHost, type AccountStatus } from "@/desktop/host";
-import { clearHostWakeGrants, rearmHostWakeSync } from "@/features/host-presence/host-wake/runtime/index";
+import {
+  clearHostWakeGrants,
+  rearmHostWakeSync,
+} from "@/features/host-presence/host-wake/runtime/index";
 import type { AccountSignInBridge } from "./sign-in";
 import { notifyAccountSession } from "./session-events";
 import { clearAccountPairings } from "./pairing-lifecycle";

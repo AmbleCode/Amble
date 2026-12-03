@@ -219,7 +219,10 @@ test("staging leaves inputs unchanged, hides maps and verifies every emitted arc
     path.join(resources, "app-dist/entry.js"),
   );
   await fs.writeFile(path.join(resources, "app-dist/readable-copy.js"), original);
-  await assert.rejects(verifyProtectedPayload(resources, noVendor), /RELEASE_SOURCE_COVERAGE_MISMATCH/);
+  await assert.rejects(
+    verifyProtectedPayload(resources, noVendor),
+    /RELEASE_SOURCE_COVERAGE_MISMATCH/,
+  );
   await fs.writeFile(path.join(resources, "app-dist/leaked.js.map"), "{}");
   assert.equal(auditReleasePayload(path.dirname(resources), { asarModule: asar }).passed, false);
   assert.ok(
@@ -235,7 +238,10 @@ test("builder mappings replace raw dist inputs and retain normalized exclusions 
   const include = createSourceInclusion({ packager, outDir, arch: 1 });
   const stats = await fs.stat(__filename);
   const server = { name: "server", to: "node_modules/@getpaseo/server/dist", location: "archive" };
-  assert.equal(include(server, "server/features/agent-session/task-budgets/controller.js", stats), true);
+  assert.equal(
+    include(server, "server/features/agent-session/task-budgets/controller.js", stats),
+    true,
+  );
   assert.equal(include(server, "server/features/pairing/client-identity/testing.js", stats), false);
   assert.equal(include(server, "scripts/dev-runner.js", stats), false);
   const prepared = await prepareProtectedSources({
@@ -290,7 +296,10 @@ test("builder mappings replace raw dist inputs and retain normalized exclusions 
   assert.equal(config.extraMetadata.ambleSourceProtection, 1);
   assert.equal(config.electronFuses.enableEmbeddedAsarIntegrityValidation, true);
   const secondInclude = createSourceInclusion({ packager, outDir, arch: 1 });
-  assert.equal(secondInclude(server, "server/features/agent-session/task-budgets/controller.js", stats), true);
+  assert.equal(
+    secondInclude(server, "server/features/agent-session/task-budgets/controller.js", stats),
+    true,
+  );
   assert.equal(
     secondInclude({ name: "desktop", to: "dist", location: "archive" }, "main.js", stats),
     true,
@@ -395,7 +404,10 @@ test("normalized release file sets pack protected runtime without private cache,
   await put(".cache/other-build/private.js", "exports.internalCache = true;");
   const sourceDesktop = inputs.find((entry) => entry.name === "desktop");
   for (const suffix of ["test", "spec", "e2e"])
-    await fs.writeFile(path.join(sourceDesktop.from, `excluded.${suffix}.js`), "exports.qa = true;");
+    await fs.writeFile(
+      path.join(sourceDesktop.from, `excluded.${suffix}.js`),
+      "exports.qa = true;",
+    );
   await fs.mkdir(path.join(sourceDesktop.from, "daemon"), { recursive: true });
   await fs.writeFile(
     path.join(sourceDesktop.from, "daemon/node-entrypoint-runner.js"),
@@ -471,10 +483,15 @@ test("normalized release file sets pack protected runtime without private cache,
   assert.ok(names.includes("dist/entry.js"));
   for (const suffix of ["test", "spec", "e2e"]) {
     assert.equal(names.includes(`dist/excluded.${suffix}.js`), false);
-    assert.equal(prepared.manifest.entries.some((entry) => entry.path === `dist/excluded.${suffix}.js`), false);
+    assert.equal(
+      prepared.manifest.entries.some((entry) => entry.path === `dist/excluded.${suffix}.js`),
+      false,
+    );
   }
   assert.ok(
-    names.includes("node_modules/@getpaseo/server/dist/server/features/agent-session/task-budgets/controller.js"),
+    names.includes(
+      "node_modules/@getpaseo/server/dist/server/features/agent-session/task-budgets/controller.js",
+    ),
   );
   const coverageArchivePath = "node_modules/@getpaseo/server/dist/" + coverageLocal;
   assert.ok(names.includes(coverageArchivePath));
@@ -589,7 +606,10 @@ test("missing obfuscation inputs fail preparation instead of silently shipping a
 
 test("renderer chunks carry no hoisted name helper that can overwrite a sibling chunk's global", async () => {
   const chunk = "function namedHelper(a){return a+1}\nglobalThis.__chunkProbe=namedHelper;";
-  const browser = await transformJavascript(chunk, { name: "app-dist/chunk.js", platform: "browser" });
+  const browser = await transformJavascript(chunk, {
+    name: "app-dist/chunk.js",
+    platform: "browser",
+  });
   // Chunks are separate classic scripts sharing one global scope; a top-level
   // `var n=Object.defineProperty` in one would replace another chunk's helper.
   assert.doesNotMatch(browser.code, /Object\.defineProperty/);
@@ -602,10 +622,7 @@ test("pinned Kokoro vendor files ship byte for byte and the release check reject
   const { createHash } = require("node:crypto");
   const { verifyVendorPins } = require("./index.cjs");
   const { pins } = require("./policy.cjs");
-  const kokoro = path.resolve(
-    desktop,
-    "../server/src/server/speech/providers/local/kokoro",
-  );
+  const kokoro = path.resolve(desktop, "../server/src/server/speech/providers/local/kokoro");
   const cache = path.join(desktop, ".cache");
   await fs.mkdir(cache, { recursive: true });
   const root = await fs.mkdtemp(path.join(cache, "vendor-pin-test-"));
@@ -623,7 +640,9 @@ test("pinned Kokoro vendor files ship byte for byte and the release check reject
     await fs.cp(path.join(kokoro, "vendor"), path.join(target, "vendor"), { recursive: true });
   }
   await fs.writeFile(path.join(serverDist, "index.js"), "export const other = 2;\n");
-  await fs.mkdir(path.join(serverDist, "server/features/agent-session/task-budgets"), { recursive: true });
+  await fs.mkdir(path.join(serverDist, "server/features/agent-session/task-budgets"), {
+    recursive: true,
+  });
   await fs.writeFile(
     path.join(serverDist, "server/features/agent-session/task-budgets/controller.js"),
     "export class TaskBudgetController {}\nexport const readTaskBudgetLimits = () => ({});\nexport const TASK_BUDGET_LABEL = 'x';\n",
@@ -647,10 +666,7 @@ test("pinned Kokoro vendor files ship byte for byte and the release check reject
       );
       assert.equal(createHash("sha256").update(bytes).digest("hex"), pin, `${layout}/${file}`);
     }
-  assert.equal(
-    prepared.manifest.entries.filter((entry) => entry.mode === "verbatim").length,
-    6,
-  );
+  assert.equal(prepared.manifest.entries.filter((entry) => entry.mode === "verbatim").length, 6);
   const minified = await fs.readFile(path.join(staged, "index.js"), "utf8");
   assert.match(minified, /^\/\/ Modified by Amble for release/);
   // Package it and run the release check.
@@ -668,7 +684,10 @@ test("pinned Kokoro vendor files ship byte for byte and the release check reject
     archiveInput,
     "node_modules/@getpaseo/server/dist/server/server/speech/providers/local/kokoro/vendor/modules/utils.mjs",
   );
-  await fs.writeFile(drifted, "// Modified by Amble for release\n" + (await fs.readFile(drifted, "utf8")));
+  await fs.writeFile(
+    drifted,
+    "// Modified by Amble for release\n" + (await fs.readFile(drifted, "utf8")),
+  );
   asar.uncacheAll();
   await asar.createPackage(archiveInput, path.join(resources, "app.asar"));
   assert.throws(() => verifyVendorPins(resources), /RELEASE_VENDOR_PIN_MISMATCH/);

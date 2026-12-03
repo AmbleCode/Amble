@@ -182,7 +182,9 @@ test("a no-intent status failure names the check and recovers while preserving t
     ),
   );
   await expect
-    .element(page.getByText("Could not check preview sign-in availability. Amble will check again."))
+    .element(
+      page.getByText("Could not check preview sign-in availability. Amble will check again."),
+    )
     .toBeVisible();
   expect(container.textContent).not.toContain("Sign-in could not open or return");
   expect(container.textContent).not.toContain("private response content");

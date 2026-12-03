@@ -87,11 +87,11 @@ describe("spreadsheet saving to the viewing device", () => {
       },
     );
     let name = "";
-    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      name = this.download;
-    });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(
+      function (this: HTMLAnchorElement) {
+        name = this.download;
+      },
+    );
     vi.useFakeTimers();
     expect(await saveSpreadsheet(original, "/project/Budget.xlsx", () => true)).toBe("browser");
     expect(name).toBe("Budget.xlsx");

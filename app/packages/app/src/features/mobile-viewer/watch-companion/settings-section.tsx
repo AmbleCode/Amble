@@ -105,11 +105,7 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
     if (!confirmed) return;
     try {
       const ok = await runtime.install();
-      toast.show(
-        ok
-          ? t("watchCompanion.runtime.installed")
-          : t("watchCompanion.runtime.failed"),
-      );
+      toast.show(ok ? t("watchCompanion.runtime.installed") : t("watchCompanion.runtime.failed"));
     } catch {
       toast.show(t("watchCompanion.runtime.failed"));
     }
@@ -125,9 +121,7 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
     if (!confirmed) return;
     try {
       const ok = await runtime.remove();
-      toast.show(
-        ok ? t("watchCompanion.runtime.removed") : t("watchCompanion.runtime.failed"),
-      );
+      toast.show(ok ? t("watchCompanion.runtime.removed") : t("watchCompanion.runtime.failed"));
     } catch {
       toast.show(t("watchCompanion.runtime.failed"));
     }
@@ -219,7 +213,9 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
           />
           <SettingsRow
             label={t("watchCompanion.status.installed")}
-            hint={status?.installed ? t("watchCompanion.status.yes") : t("watchCompanion.status.no")}
+            hint={
+              status?.installed ? t("watchCompanion.status.yes") : t("watchCompanion.status.no")
+            }
           />
           <SettingsRow
             label={t("watchCompanion.status.reachable")}
@@ -236,21 +232,15 @@ function WatchSettingsContent({ module }: { module: NativeWatchModule }) {
       </SettingsSection>
       <SettingsSection title={t("watchCompanion.capabilities.title")} testID="watch-capabilities">
         <SettingsCard>
-          {(
-            [
-              "voiceNotes",
-              "approvals",
-              "fullCommand",
-              "queuedSend",
-              "liveCalls",
-            ] as const
-          ).map((key) => (
-            <SettingsRow
-              key={key}
-              label={t(`watchCompanion.capabilities.${key}`)}
-              hint={t(`watchCompanion.capabilities.hints.${key}`)}
-            />
-          ))}
+          {(["voiceNotes", "approvals", "fullCommand", "queuedSend", "liveCalls"] as const).map(
+            (key) => (
+              <SettingsRow
+                key={key}
+                label={t(`watchCompanion.capabilities.${key}`)}
+                hint={t(`watchCompanion.capabilities.hints.${key}`)}
+              />
+            ),
+          )}
         </SettingsCard>
       </SettingsSection>
       {ring.ready && ring.available ? (

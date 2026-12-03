@@ -42,7 +42,7 @@ their historical layouts and inputs.
   foreign-thread metadata is unknown. Native read failure retains an explicitly
   last-known goal. Raw provider errors never reach the UI.
 - `actions.ts` owns request lifetime only. It sends raw `/goal pause`, `/goal
-  resume` and `/goal clear` through existing authorized `sendAgentMessage`,
+resume` and `/goal clear` through existing authorized `sendAgentMessage`,
   retaining reported Multitask intent and omitting `activeTurnBehavior`. Native
   out-of-band interception, execution and exact device/project authorization
   remain host-owned. Clear dispatches directly without a confirmation popup,

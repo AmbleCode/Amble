@@ -8,6 +8,7 @@ import { app, autoUpdater as electronAutoUpdater, BrowserWindow } from "electron
 import { UUID } from "builder-util-runtime";
 import log from "electron-log/main";
 import { ambleUpdateUnavailableReason, lazyUpdater } from "./amble-update-policy.js";
+import { withAmbleUpdateFeeds } from "./host-presence/update-feeds/index.js";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
 import {
   createAppUpdateService,
@@ -283,8 +284,8 @@ export function runElectronQuitAndInstall({
 }
 
 // Amble: the Mac App Store build must not load Electron's external updater module.
-const autoUpdater = lazyUpdater<typeof import("electron-updater").autoUpdater>(
-  () => createRequire(__filename)("electron-updater").autoUpdater,
+const autoUpdater = lazyUpdater<typeof import("electron-updater").autoUpdater>(() =>
+  withAmbleUpdateFeeds(createRequire(__filename)("electron-updater").autoUpdater),
 );
 
 class ElectronAppUpdateRuntime implements AppUpdateRuntime {

@@ -176,7 +176,10 @@ test("imports reviewed companions, provenance and definition; retries dedupe wit
     await readFile(path.join(rootPath, preview.destination, "references/guide.md"), "utf8"),
   ).toBe(request.files[1]!.content);
   const provenance = JSON.parse(
-    await readFile(path.join(rootPath, preview.destination, "amble-import-provenance.json"), "utf8"),
+    await readFile(
+      path.join(rootPath, preview.destination, "amble-import-provenance.json"),
+      "utf8",
+    ),
   );
   expect(provenance).toMatchObject({
     source: "Team export / MIT",

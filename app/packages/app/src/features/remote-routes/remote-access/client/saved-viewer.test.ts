@@ -3,9 +3,18 @@ import { isSavedDeveloperRecord, savedRecordAsViewer } from "./saved-viewer";
 
 const owner = {
   principalId: "o",
-  permissions: ["daemon.read", "daemon.manage", "workspace.read", "workspace.write", "access.manage"],
+  permissions: [
+    "daemon.read",
+    "daemon.manage",
+    "workspace.read",
+    "workspace.write",
+    "access.manage",
+  ],
 };
-const developer = { principalId: "d", permissions: ["workspace.read", "workspace.write", "daemon.read"] };
+const developer = {
+  principalId: "d",
+  permissions: ["workspace.read", "workspace.write", "daemon.read"],
+};
 
 describe("saved Developer connection conversion", () => {
   it("reads a saved Developer record as a Viewer with narrower permissions", () => {

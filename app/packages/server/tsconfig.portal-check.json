@@ -4,5 +4,8 @@
     "paths": { "@getpaseo/protocol/*": ["../protocol/src/*.ts"] },
     "noEmit": true
   },
-  "files": ["src/features/remote-desktop/stream-relay/remote-engine.ts", "src/features/remote-desktop/whole-desktop/service.ts"]
+  "files": [
+    "src/features/remote-desktop/stream-relay/remote-engine.ts",
+    "src/features/remote-desktop/whole-desktop/service.ts"
+  ]
 }

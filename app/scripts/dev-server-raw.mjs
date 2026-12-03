@@ -19,7 +19,11 @@ const projectRoot = path.resolve(foundationRoot, "..");
 const daemonHome =
   process.env.AMBLE_HOME ?? process.env.PASEO_HOME ?? developmentHomeDir(projectRoot);
 
-const listen = process.env.AMBLE_LISTEN ?? process.env.LYRE_LISTEN ?? process.env.PASEO_LISTEN ?? "127.0.0.1:6768";
+const listen =
+  process.env.AMBLE_LISTEN ??
+  process.env.LYRE_LISTEN ??
+  process.env.PASEO_LISTEN ??
+  "127.0.0.1:6768";
 
 const env = {
   ...process.env,

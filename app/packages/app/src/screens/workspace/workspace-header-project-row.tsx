@@ -4,7 +4,10 @@ import { StyleSheet } from "react-native-unistyles";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { HostBadge } from "@/hosts/host-badge";
 import { useHostBadges } from "@/hosts/use-host-badges";
-import { ExecutionLocationBadge, useExecutionLocation } from "@/features/agent-session/execution-location";
+import {
+  ExecutionLocationBadge,
+  useExecutionLocation,
+} from "@/features/agent-session/execution-location";
 
 /**
  * Which project the workspace belongs to, and which machine it runs on.

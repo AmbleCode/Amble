@@ -64,11 +64,7 @@ interface WireSnapshot {
   outboundSamples: WireSample[];
 }
 
-function safeParseOption(
-  unionSchema: z.ZodType,
-  option: z.ZodType,
-  value: unknown,
-): unknown {
+function safeParseOption(unionSchema: z.ZodType, option: z.ZodType, value: unknown): unknown {
   try {
     return unionSchema.parse(value);
   } catch {
@@ -79,7 +75,9 @@ function safeParseOption(
 function collectUnionSamples(unionSchema: { options: readonly z.ZodType[] }): WireSample[] {
   const out: WireSample[] = [];
   for (const option of unionSchema.options) {
-    const type = String((option as { shape?: { type?: { value?: unknown } } }).shape?.type?.value ?? "?");
+    const type = String(
+      (option as { shape?: { type?: { value?: unknown } } }).shape?.type?.value ?? "?",
+    );
     try {
       const samples = generateSamples(option);
       const seenModes = new Set<string>();
@@ -145,7 +143,9 @@ if (process.env.WIRE_SNAPSHOT_WRITE === "1") {
 }
 
 describe("messages wire snapshot", () => {
-  const snapshot = JSON.parse(gunzipSync(readFileSync(snapshotPath)).toString("utf8")) as WireSnapshot;
+  const snapshot = JSON.parse(
+    gunzipSync(readFileSync(snapshotPath)).toString("utf8"),
+  ) as WireSnapshot;
   const current = buildCurrentSnapshot();
 
   test("snapshot fixture exists", () => {
@@ -171,7 +171,9 @@ describe("messages wire snapshot", () => {
 
   test("every exported schema output JSON Schema matches snapshot", () => {
     for (const [name, expected] of Object.entries(snapshot.outputJsonSchemas)) {
-      expect(current.outputJsonSchemas[name], `output schema mismatch for ${name}`).toEqual(expected);
+      expect(current.outputJsonSchemas[name], `output schema mismatch for ${name}`).toEqual(
+        expected,
+      );
     }
   });
 

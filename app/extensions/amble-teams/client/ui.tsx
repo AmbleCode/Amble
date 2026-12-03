@@ -322,11 +322,14 @@ function buildStyles(theme: PluginTheme, compact: boolean) {
       backgroundColor: c.surface0,
     } satisfies ViewStyle,
     mapCopy: { ...L.fill, minWidth: compact ? 100 : 0 } satisfies ViewStyle,
-    mapIndent: Array.from({ length: MAP_INDENT_LEVELS }, (_, depth): ViewStyle => ({
-      flexDirection: "row",
-      alignItems: "stretch",
-      marginLeft: depth * (compact ? space[4] : space[6]),
-    })),
+    mapIndent: Array.from(
+      { length: MAP_INDENT_LEVELS },
+      (_, depth): ViewStyle => ({
+        flexDirection: "row",
+        alignItems: "stretch",
+        marginLeft: depth * (compact ? space[4] : space[6]),
+      }),
+    ),
     connector: {
       width: space[4],
       height: 28,

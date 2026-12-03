@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Modal UI example
 
 Install on an Amble host with npm source installation support and npm available:

@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Lifecycle actions
 
 Small callbacks using the existing SDK:

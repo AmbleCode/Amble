@@ -5,6 +5,7 @@ import { validBotsSource } from "./composer-source";
 import { BotsStartComposer } from "./start-composer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AddHostProvider } from "@/hosts/add-host";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useDraftStore } from "@/stores/draft-store";
@@ -190,50 +191,58 @@ async function mount(
     return (
       <QueryClientProvider client={queryClient}>
         <AddHostProvider>
-          <KeyboardActionDispatcherProvider>
-            <KeyboardShiftProvider>
-              <ToastProvider>
-                <ChordsExtensionEnvironment access={access} visible registry={registry}>
-                  <ChordsTheme
-                    scope={{ access, visible: true, serverId: "computer", registry, selection: {} }}
-                  >
-                    <ReducedMotionConfig mode={ReduceMotion.Always} />
-                    {standalone === "settings" && (
-                      <BotsSettingsContent data={snapshot.data} actions={actions} active />
-                    )}
-                    {standalone === "page" && (
-                      <PageDocument
-                        page={snapshot.data.pages[0]}
-                        data={snapshot.data}
-                        actions={actions}
-                        compact={width === 390}
-                      />
-                    )}
-                    {standalone === "space" && (
-                      <SpaceLibrary
-                        space={snapshot.data.spaces[0]}
-                        data={snapshot.data}
-                        actions={actions}
-                        settings={noop}
-                      />
-                    )}
-                    {standalone === true && (
-                      <Specialists data={snapshot.data} actions={actions} edit={edit} />
-                    )}
-                    {standalone === false && (
-                      <DotsWorkspace
-                        snapshot={snapshot}
-                        actions={actions}
-                        retry={noop}
-                        copyBackup={noop}
-                        reloadSaved={noop}
-                      />
-                    )}
-                  </ChordsTheme>
-                </ChordsExtensionEnvironment>
-              </ToastProvider>
-            </KeyboardShiftProvider>
-          </KeyboardActionDispatcherProvider>
+          <CommandCenterProvider>
+            <KeyboardActionDispatcherProvider>
+              <KeyboardShiftProvider>
+                <ToastProvider>
+                  <ChordsExtensionEnvironment access={access} visible registry={registry}>
+                    <ChordsTheme
+                      scope={{
+                        access,
+                        visible: true,
+                        serverId: "computer",
+                        registry,
+                        selection: {},
+                      }}
+                    >
+                      <ReducedMotionConfig mode={ReduceMotion.Always} />
+                      {standalone === "settings" && (
+                        <BotsSettingsContent data={snapshot.data} actions={actions} active />
+                      )}
+                      {standalone === "page" && (
+                        <PageDocument
+                          page={snapshot.data.pages[0]}
+                          data={snapshot.data}
+                          actions={actions}
+                          compact={width === 390}
+                        />
+                      )}
+                      {standalone === "space" && (
+                        <SpaceLibrary
+                          space={snapshot.data.spaces[0]}
+                          data={snapshot.data}
+                          actions={actions}
+                          settings={noop}
+                        />
+                      )}
+                      {standalone === true && (
+                        <Specialists data={snapshot.data} actions={actions} edit={edit} />
+                      )}
+                      {standalone === false && (
+                        <DotsWorkspace
+                          snapshot={snapshot}
+                          actions={actions}
+                          retry={noop}
+                          copyBackup={noop}
+                          reloadSaved={noop}
+                        />
+                      )}
+                    </ChordsTheme>
+                  </ChordsExtensionEnvironment>
+                </ToastProvider>
+              </KeyboardShiftProvider>
+            </KeyboardActionDispatcherProvider>
+          </CommandCenterProvider>
         </AddHostProvider>
       </QueryClientProvider>
     );
@@ -722,6 +731,10 @@ test("wired web slash block inserts Markdown with undo and disappears on plugin 
   }
 });
 
+vi.mock("expo-router/react-navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsFocused: () => true,
+}));
 const saving = vi.hoisted(() => ({ save: vi.fn(async () => "browser") }));
 vi.mock("@/features/file-previews/device-file-save", async (importOriginal) => ({
   ...(await importOriginal<object>()),

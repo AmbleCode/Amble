@@ -173,8 +173,8 @@ export function EventWorkflowPanel({
       </Field>
       {invalid && (
         <Text style={styles.text}>
-          Choose a configured conversation, enter a prompt and valid running limit. Cost stops
-          are unsupported.
+          Choose a configured conversation, enter a prompt and valid running limit. Cost stops are
+          unsupported.
         </Text>
       )}
       <Button variant="outline" disabled={pending || invalid} onPress={review}>

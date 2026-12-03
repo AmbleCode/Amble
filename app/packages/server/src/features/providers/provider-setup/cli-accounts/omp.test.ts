@@ -1,7 +1,10 @@
 import { describe, expect, test, vi } from "vitest";
 import { createOmpCliAccountSetup } from "./omp.js";
 import { FakeOmp } from "../../../../server/agent/providers/omp/test-utils/fake-omp.js";
-import type { OmpRuntime, OmpRuntimeSession } from "../../../../server/agent/providers/omp/index.js";
+import type {
+  OmpRuntime,
+  OmpRuntimeSession,
+} from "../../../../server/agent/providers/omp/index.js";
 
 function fixture(service: string | undefined = "openai-codex") {
   const fake = new FakeOmp();

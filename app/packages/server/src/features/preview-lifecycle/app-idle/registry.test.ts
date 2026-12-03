@@ -3,7 +3,10 @@ import { APP_IDLE_TIMEOUT_MS, APP_RELAY_IDLE_TIMEOUT_MS, AppIdleRegistry } from 
 
 test("live Never and finite policy changes retain last input without renewing it on reads", () => {
   let now = 1000;
-  let settings = { localMinutes: 0, relayMinutes: 30 } as import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
+  let settings = {
+    localMinutes: 0,
+    relayMinutes: 30,
+  } as import("@getpaseo/protocol/preview-idle").PreviewIdleSettings;
   const tasks = new Set<() => void>();
   const target = { workspaceId: "workspace", scriptName: "app" };
   const registry = new AppIdleRegistry({

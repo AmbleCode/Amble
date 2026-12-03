@@ -5,15 +5,26 @@ import { join, resolve } from "node:path";
 
 /** Opt-in engineering fixture: native prompts select only this run's marked scratch host. */
 export function installStudioLocalFixture(api: typeof vscode) {
-  const home = (process.env.AMBLE_VSCODE_STUDIO_TEST_HOME ?? process.env.LYRE_VSCODE_STUDIO_TEST_HOME);
+  const home =
+    process.env.AMBLE_VSCODE_STUDIO_TEST_HOME ?? process.env.LYRE_VSCODE_STUDIO_TEST_HOME;
   if (!home) return undefined;
-  const directory = (process.env.AMBLE_VSCODE_UI_EVIDENCE_DIRECTORY ?? process.env.LYRE_VSCODE_UI_EVIDENCE_DIRECTORY);
+  const directory =
+    process.env.AMBLE_VSCODE_UI_EVIDENCE_DIRECTORY ?? process.env.LYRE_VSCODE_UI_EVIDENCE_DIRECTORY;
   assert.ok(directory);
-  assert.equal((process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST), "true");
+  assert.equal(
+    process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST,
+    "true",
+  );
   assert.equal(realpathSync(home), realpathSync(join(directory, "host-home")));
   const marker = JSON.parse(readFileSync(join(home, ".amble-vscode-test.json"), "utf8"));
-  assert.equal(marker.runId, (process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID));
-  assert.equal(marker.artifactSha256, (process.env.AMBLE_VSCODE_TEST_ARTIFACT_SHA256 ?? process.env.LYRE_VSCODE_TEST_ARTIFACT_SHA256));
+  assert.equal(
+    marker.runId,
+    process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID,
+  );
+  assert.equal(
+    marker.artifactSha256,
+    process.env.AMBLE_VSCODE_TEST_ARTIFACT_SHA256 ?? process.env.LYRE_VSCODE_TEST_ARTIFACT_SHA256,
+  );
   assert.equal(marker.home, resolve(home));
   const originals = new Map<string, PropertyDescriptor>();
   const errors: string[] = [];
@@ -37,7 +48,10 @@ export function installStudioLocalFixture(api: typeof vscode) {
     assert.ok(options.title?.startsWith("Select"));
     return [api.Uri.file(home)];
   });
-  if ((process.env.AMBLE_VSCODE_STUDIO_SAVE_TEST ?? process.env.LYRE_VSCODE_STUDIO_SAVE_TEST) === "true") {
+  if (
+    (process.env.AMBLE_VSCODE_STUDIO_SAVE_TEST ?? process.env.LYRE_VSCODE_STUDIO_SAVE_TEST) ===
+    "true"
+  ) {
     const destination = join(directory, "native-download", "README.md");
     replace("showSaveDialog", async (options: vscode.SaveDialogOptions) => {
       assert.equal(options.title, "Save README.md");

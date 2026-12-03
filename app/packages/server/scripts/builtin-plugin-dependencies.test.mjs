@@ -26,7 +26,7 @@ test("rejects an installed version outside the locked dependency closure", (t) =
 test("rejects a new transitive dependency before copying", (t) => {
   const args = fixture(t, {
     name: "cross-spawn",
-    version: "7.0.6",
+    version: "7.1.2",
     dependencies: { unreviewed: "1.0.0" },
   });
   assert.throws(
@@ -38,14 +38,14 @@ test("rejects a new transitive dependency before copying", (t) => {
 test("rejects optional dependency changes", (t) => {
   const args = fixture(t, {
     name: "cross-spawn",
-    version: "7.0.6",
+    version: "7.1.2",
     optionalDependencies: { optional: "1.0.0" },
   });
   assert.throws(() => stageBuiltinPluginDependencies(args), /Optional built-in dependencies/);
 });
 
 test("preserves an existing destination instead of overwriting it", (t) => {
-  const args = fixture(t, { name: "cross-spawn", version: "7.0.6" });
+  const args = fixture(t, { name: "cross-spawn", version: "7.1.2" });
   const modules = path.join(args.targetDirectory, "claude-code-mods/node_modules");
   mkdirSync(modules, { recursive: true });
   const existing = path.join(modules, "keep.txt");

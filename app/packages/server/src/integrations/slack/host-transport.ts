@@ -107,8 +107,7 @@ export function createSlackHostTransport(options: SlackHostTransportOptions): Sl
             { connectionId: connection.connectionId, only: "stop" },
             signal,
           ),
-        )
-        .jobs;
+        ).jobs;
     },
     async result(connection, result: SlackHostResult, signal) {
       if (result.connectionId !== connection.connectionId)

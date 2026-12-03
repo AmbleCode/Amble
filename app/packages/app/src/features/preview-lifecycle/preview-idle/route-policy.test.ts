@@ -8,11 +8,25 @@ import { resolvePreviewInactivityPolicy, type PreviewInactivityPolicy } from "./
 
 test("configured durations and Never follow the retained route without inventing Relay proof", () => {
   const idleSettings = { localMinutes: 0, relayMinutes: 300 } as const;
-  const initial = resolvePreviewInactivityPolicy({ ownerIdentity: "viewer", establishedRoute: null, idleSettings });
+  const initial = resolvePreviewInactivityPolicy({
+    ownerIdentity: "viewer",
+    establishedRoute: null,
+    idleSettings,
+  });
   expect(initial).toMatchObject({ confirmedRoute: null, timeoutMs: null });
-  const relay = resolvePreviewInactivityPolicy({ ownerIdentity: "viewer", establishedRoute: "relay", idleSettings }, initial);
+  const relay = resolvePreviewInactivityPolicy(
+    { ownerIdentity: "viewer", establishedRoute: "relay", idleSettings },
+    initial,
+  );
   expect(relay.timeoutMs).toBe(300 * 60_000);
-  const reconnect = resolvePreviewInactivityPolicy({ ownerIdentity: "viewer", establishedRoute: null, idleSettings: { localMinutes: 5, relayMinutes: 10 } }, relay);
+  const reconnect = resolvePreviewInactivityPolicy(
+    {
+      ownerIdentity: "viewer",
+      establishedRoute: null,
+      idleSettings: { localMinutes: 5, relayMinutes: 10 },
+    },
+    relay,
+  );
   expect(reconnect).toMatchObject({ confirmedRoute: "relay", timeoutMs: 10 * 60_000 });
 });
 

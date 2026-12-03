@@ -10,7 +10,10 @@ import {
   ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
-import { useExplorerPlacementStore, type ExplorerSide } from "@/features/navigation/explorer-layout";
+import {
+  useExplorerPlacementStore,
+  type ExplorerSide,
+} from "@/features/navigation/explorer-layout";
 import { getPanelManifest } from "@/panels/panel-manifest";
 import type { PanelIconProps } from "@/panels/panel-registry";
 import type { WorkspaceTabDescriptor } from "@/screens/workspace/workspace-tabs-types";

@@ -129,7 +129,12 @@ export class BackgroundProcessSession {
         emitForSource(
           {
             type: "agent.background_processes.response",
-            payload: { requestId: msg.requestId, agentId: msg.agentId, snapshot: null, error: code },
+            payload: {
+              requestId: msg.requestId,
+              agentId: msg.agentId,
+              snapshot: null,
+              error: code,
+            },
           },
           source,
         );

@@ -6,11 +6,17 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { AppLibrary } from "./app-library";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";
-import { ViewerErrorHistorySection, useErrorHistoryStore } from "@/features/diagnostics/error-history";
+import {
+  ViewerErrorHistorySection,
+  useErrorHistoryStore,
+} from "@/features/diagnostics/error-history";
 
 const fixture = vi.hoisted(() => ({ mode: "dark", scale: 1 }));
 vi.mock("@/constants/layout", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()), isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm", useIsCompactFormFactor: () => window.innerWidth < 720 }));
+  ...(await importOriginal<Record<string, unknown>>()),
+  isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
+  useIsCompactFormFactor: () => window.innerWidth < 720,
+}));
 // Browser compact evidence uses the real adaptive desktop dialog; native sheets require device acceptance.
 vi.mock("@/desktop/host", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/desktop/host")>()),
@@ -46,9 +52,7 @@ vi.mock("react-native-unistyles", async () => {
   return {
     StyleSheet: {
       ...StyleSheet,
-      create: (
-        styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>),
-      ) =>
+      create: (styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>)) =>
         typeof styles === "function"
           ? new Proxy({}, { get: (_target, key: string) => styles(current())[key] })
           : styles,

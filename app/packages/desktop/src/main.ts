@@ -221,6 +221,7 @@ import {
 } from "@getpaseo/protocol/agent-deep-link";
 import { AgentNavigationInbox, parseAgentDeepLinkFromArgv } from "./agent-navigation.js";
 import { applyProductEnvAliases } from "@getpaseo/server/product-env";
+import { resolvePaseoHome } from "@getpaseo/server/daemon-control";
 import {
   appVersionArgument,
   configureDesktopStorage,
@@ -1453,6 +1454,8 @@ async function bootstrap(): Promise<void> {
       resourcesPath: process.resourcesPath,
       mainDirectory: __dirname,
     }),
+    // Add-ons no longer ship with the app; their official downloads live in the daemon's home.
+    downloadsDirectory: path.join(resolvePaseoHome(process.env), "addons"),
   });
   protocol.handle(APP_SCHEME, (request) => {
     const { pathname, search, hash } = new URL(request.url);

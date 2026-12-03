@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
+import { mkdir, mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import JSZip from "jszip";
@@ -8,6 +8,7 @@ import type { PluginListItem } from "@getpaseo/protocol/messages";
 import {
   AddonDownloadError,
   installAddonDownload,
+  previousReleaseVersion,
   publishedChecksum,
   validateAddonRequest,
   type AddonDownloadRequest,
@@ -175,6 +176,228 @@ describe("installAddonDownload", () => {
     ]);
 
     expect(plugins.installDirectory).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("installAddonDownload updates", () => {
+  let home: string;
+  beforeEach(async () => {
+    home = await mkdtemp(path.join(tmpdir(), "addon-update-"));
+  });
+  afterEach(async () => {
+    await rm(home, { recursive: true, force: true });
+  });
+
+  const UPDATE_BASE =
+    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.0/";
+
+  function updateRequest(bytes: Buffer, version = "0.2.0") {
+    return requestFor(bytes, {
+      version,
+      url: `${UPDATE_BASE}amble-design-${version}.zip`,
+      checksumsUrl: `${UPDATE_BASE}SHA256SUMS-amble-design.txt`,
+    });
+  }
+
+  function updatePort(existingPath: string) {
+    const plugins: AddonPluginPort = {
+      inspectDirectory: vi.fn(async () => ({ id: "amble-design" })),
+      installDirectory: vi.fn(async () => {
+        throw new Error("already configured");
+      }),
+      addonSource: vi.fn(async () => ({ path: existingPath })),
+      replaceAddonDirectory: vi.fn(
+        async ({ id }) => ({ id, enabled: true, status: "running" }) as unknown as PluginListItem,
+      ),
+    };
+    return plugins;
+  }
+
+  function download(bytes: Buffer, request: AddonDownloadRequest): typeof fetch {
+    return vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      return url.endsWith(".zip")
+        ? respond(url, bytes)
+        : respond(url, `${request.sha256}  amble-design-${request.version}.zip\n`);
+    }) as unknown as typeof fetch;
+  }
+
+  it("replaces its own earlier release install with a newer version and removes the old folder", async () => {
+    const previous = path.join(home, "addons", "amble-design-0.1.0-1a2b3c4d");
+    await mkdir(previous, { recursive: true });
+    const bytes = await archiveBytes("amble-design", {
+      "paseo-plugin.json": '{"id":"amble-design"}',
+      "package.json": '{"version":"0.2.0"}',
+    });
+    const request = updateRequest(bytes);
+    const plugins = updatePort(previous);
+
+    await installAddonDownload({ request, plugins, home, fetcher: download(bytes, request) });
+
+    expect(plugins.installDirectory).not.toHaveBeenCalled();
+    const call = vi.mocked(plugins.replaceAddonDirectory!).mock.calls[0][0];
+    expect(call.id).toBe("amble-design");
+    expect(path.basename(call.path)).toMatch(/^amble-design-0\.2\.0-[0-9a-f]{8}$/u);
+    await expect(readdir(previous)).rejects.toThrow();
+  });
+
+  it("refuses an equal or older version before downloading anything", async () => {
+    const previous = path.join(home, "addons", "amble-design-0.2.0-1a2b3c4d");
+    for (const version of ["0.2.0", "0.1.9", "0.2.0-preview.9"]) {
+      const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+      const request = updateRequest(bytes, version);
+      const plugins = updatePort(previous);
+      const fetcher = download(bytes, request);
+      await expect(installAddonDownload({ request, plugins, home, fetcher })).rejects.toMatchObject(
+        { code: "ADDON_DOWNLOAD_CURRENT" },
+      );
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(plugins.replaceAddonDirectory).not.toHaveBeenCalled();
+    }
+  });
+
+  it("leaves a plugin installed from another source alone", async () => {
+    for (const other of [
+      path.join(home, "plugins", "amble-design"),
+      path.join(home, "addons", "amble-design"),
+      path.join(home, "addons", "nested", "amble-design-0.1.0-1a2b3c4d"),
+      path.join(home, "addons", "amble-design-0.1.0-notahex1"),
+    ]) {
+      const bytes = await archiveBytes("amble-design", { "paseo-plugin.json": "{}" });
+      const request = updateRequest(bytes);
+      const plugins = updatePort(other);
+      await expect(
+        installAddonDownload({ request, plugins, home, fetcher: download(bytes, request) }),
+      ).rejects.toMatchObject({ code: "ADDON_DOWNLOAD_OTHER_SOURCE" });
+      expect(plugins.replaceAddonDirectory).not.toHaveBeenCalled();
+    }
+  });
+
+  it("rejects a package whose own version differs from the request and keeps the old copy", async () => {
+    const previous = path.join(home, "addons", "amble-design-0.1.0-1a2b3c4d");
+    await mkdir(previous, { recursive: true });
+    const bytes = await archiveBytes("amble-design", {
+      "paseo-plugin.json": "{}",
+      "package.json": '{"version":"0.1.5"}',
+    });
+    const request = updateRequest(bytes);
+    const plugins = updatePort(previous);
+    await expect(
+      installAddonDownload({ request, plugins, home, fetcher: download(bytes, request) }),
+    ).rejects.toMatchObject({ code: "ADDON_DOWNLOAD_PACKAGE" });
+    expect(plugins.replaceAddonDirectory).not.toHaveBeenCalled();
+    expect(await readdir(path.join(home, "addons"))).toContain("amble-design-0.1.0-1a2b3c4d");
+  });
+});
+
+describe("installAddonDownload updates a bundled add-on", () => {
+  let home: string;
+  let bundledRoot: string;
+  beforeEach(async () => {
+    home = await mkdtemp(path.join(tmpdir(), "addon-bundled-home-"));
+    bundledRoot = await mkdtemp(path.join(tmpdir(), "addon-bundled-root-"));
+  });
+  afterEach(async () => {
+    await rm(home, { recursive: true, force: true });
+    await rm(bundledRoot, { recursive: true, force: true });
+  });
+
+  const BUNDLED_BASE =
+    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.0/";
+
+  function bundledPort(bundledPath: string, bundledVersion?: string) {
+    const plugins: AddonPluginPort = {
+      inspectDirectory: vi.fn(async () => ({ id: "amble-design" })),
+      installDirectory: vi.fn(async () => {
+        throw new Error("already configured");
+      }),
+      addonSource: vi.fn(async () => ({
+        path: bundledPath,
+        ...(bundledVersion ? { bundledVersion } : {}),
+      })),
+      replaceAddonDirectory: vi.fn(
+        async ({ id }) => ({ id, enabled: true, status: "running" }) as unknown as PluginListItem,
+      ),
+    };
+    return plugins;
+  }
+
+  async function bundledRequest(version: string) {
+    const bytes = await archiveBytes("amble-design", {
+      "paseo-plugin.json": '{"id":"amble-design"}',
+      "package.json": JSON.stringify({ version }),
+    });
+    const request = requestFor(bytes, {
+      version,
+      url: `${BUNDLED_BASE}amble-design-${version}.zip`,
+      checksumsUrl: `${BUNDLED_BASE}SHA256SUMS-amble-design.txt`,
+    });
+    const fetcher = vi.fn(async (input: string | URL | Request) => {
+      const url = String(input);
+      return url.endsWith(".zip")
+        ? respond(url, bytes)
+        : respond(url, `${request.sha256}  amble-design-${version}.zip\n`);
+    }) as unknown as typeof fetch;
+    return { request, fetcher };
+  }
+
+  it("replaces the shipped copy with a newer release and never deletes the shipped copy", async () => {
+    const shipped = path.join(bundledRoot, "amble-design");
+    await mkdir(shipped, { recursive: true });
+    const plugins = bundledPort(shipped, "0.1.0");
+    const { request, fetcher } = await bundledRequest("0.2.0");
+
+    await installAddonDownload({ request, plugins, home, fetcher });
+
+    const call = vi.mocked(plugins.replaceAddonDirectory!).mock.calls[0][0];
+    expect(path.dirname(call.path)).toBe(path.join(home, "addons"));
+    expect(path.basename(call.path)).toMatch(/^amble-design-0\.2\.0-[0-9a-f]{8}$/u);
+    expect(await readdir(shipped)).toEqual([]);
+  });
+
+  it.each(["0.1.0", "0.0.9", "0.1.0-preview.3"])(
+    "refuses %s against a shipped 0.1.0 before downloading",
+    async (version) => {
+      const plugins = bundledPort(path.join(bundledRoot, "amble-design"), "0.1.0");
+      const { request, fetcher } = await bundledRequest(version);
+      await expect(installAddonDownload({ request, plugins, home, fetcher })).rejects.toMatchObject(
+        {
+          code: "ADDON_DOWNLOAD_CURRENT",
+        },
+      );
+      expect(fetcher).not.toHaveBeenCalled();
+      expect(plugins.replaceAddonDirectory).not.toHaveBeenCalled();
+    },
+  );
+
+  it("refuses a bundled-looking folder whose version the host did not vouch for", async () => {
+    const plugins = bundledPort(path.join(bundledRoot, "amble-design"));
+    const { request, fetcher } = await bundledRequest("0.2.0");
+    await expect(installAddonDownload({ request, plugins, home, fetcher })).rejects.toMatchObject({
+      code: "ADDON_DOWNLOAD_OTHER_SOURCE",
+    });
+    expect(plugins.replaceAddonDirectory).not.toHaveBeenCalled();
+  });
+});
+
+describe("previousReleaseVersion", () => {
+  it("reads only this installer's folder names", () => {
+    const home = path.resolve("home");
+    const at = (name: string) => path.join(home, "addons", name);
+    expect(
+      previousReleaseVersion(at("amble-teams-0.1.0-preview.6-0a1b2c3d"), home, "amble-teams"),
+    ).toBe("0.1.0-preview.6");
+    expect(previousReleaseVersion(at("amble-teams-0.1.0-0a1b2c3d"), home, "amble")).toBeNull();
+    expect(
+      previousReleaseVersion(at("amble-teams-latest-0a1b2c3d"), home, "amble-teams"),
+    ).toBeNull();
+    expect(
+      previousReleaseVersion(
+        path.join(home, "elsewhere", "amble-teams-0.1.0-0a1b2c3d"),
+        home,
+        "amble-teams",
+      ),
+    ).toBeNull();
   });
 });
 

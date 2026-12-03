@@ -129,7 +129,8 @@ export class IdleTaskScheduler {
         runCount: typeof value.runCount === "number" ? value.runCount : 0,
         paused: value.paused === true,
         lastSummary: typeof value.lastSummary === "string" ? value.lastSummary : null,
-        lastStatus: value.lastStatus === "ok" || value.lastStatus === "error" ? value.lastStatus : null,
+        lastStatus:
+          value.lastStatus === "ok" || value.lastStatus === "error" ? value.lastStatus : null,
         lastError: typeof value.lastError === "string" ? value.lastError : null,
       };
     } catch (error) {

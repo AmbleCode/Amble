@@ -174,7 +174,10 @@ test("native capture is stopped and granted documents are discarded rather than 
     source,
     /private func discardBrowser\(\) \{[\s\S]*?media\?\.cancel\(\)\s+location\?\.cancel\(\)\s+if let browser \{ PreviewMediaPermissions\.stopCapture\(browser\) \}/,
   );
-  assert.match(source, /browser\?\.removeFromSuperview\(\); browser = nil\s+media = nil; location = nil/);
+  assert.match(
+    source,
+    /browser\?\.removeFromSuperview\(\); browser = nil\s+media = nil; location = nil/,
+  );
   assert.match(source, /else if self\.browser == nil \{ self\.createBrowser\(\) \}/);
   assert.match(source, /@objc private func closeDeviceAccess\(\) \{ onAction\?\("close"\) \}/);
   assert.match(source, /configuration\.websiteDataStore = \.nonPersistent\(\)/);
@@ -517,7 +520,10 @@ test("a lost-contact hold needs opt-in and device access, closes streams and exp
   );
   assert.match(activity, /PreviewContactHold\.eligible\(holdAllowed,deviceAccess\(\),/);
   assert.match(activity, /accessLost,departure\.pending\(\)\)/);
-  assert.match(coordinator, /accessLost: controller\.accessLost, departing: controller\.ownsDeparture\)/);
+  assert.match(
+    coordinator,
+    /accessLost: controller\.accessLost, departing: controller\.ownsDeparture\)/,
+  );
   assert.match(activity, /gateway\.suspend\(\);showDeviceAccess\(\);/);
   assert.match(
     activity,

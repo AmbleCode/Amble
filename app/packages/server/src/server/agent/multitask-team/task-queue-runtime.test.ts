@@ -233,9 +233,9 @@ test.each([
       if (mutation === "native-context-revoked") revoked = true;
       return {
         text,
-        digest: (await import("../../../features/manager-suite/manager/index.js")).managerDispatchContextDigest(
-          text,
-        ),
+        digest: (
+          await import("../../../features/manager-suite/manager/index.js")
+        ).managerDispatchContextDigest(text),
         assertCurrent: guard,
       };
     },

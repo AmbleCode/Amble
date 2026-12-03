@@ -20,8 +20,7 @@ export async function subscribeCheckoutFileStatus(
   msg: Extract<SessionInboundMessage, { type: "checkout.file_status.subscribe.request" }>,
   ownership: SessionDelivery,
 ): Promise<void> {
-  if (!ownership.isModern(ownership.currentSource))
-    throw new Error("FILE_GIT_STATUS_UNAVAILABLE");
+  if (!ownership.isModern(ownership.currentSource)) throw new Error("FILE_GIT_STATUS_UNAVAILABLE");
   const subscribe = workspaceGitService.subscribeCheckoutFileStatus;
   if (!subscribe) throw new Error("FILE_GIT_STATUS_UNAVAILABLE");
   const allowed = async () => {

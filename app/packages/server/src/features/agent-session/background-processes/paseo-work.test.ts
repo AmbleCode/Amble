@@ -21,7 +21,11 @@ test("the previous-release projection lists shells only, with opaque ids and a c
   expect(first.snapshot.state).toBe("ready");
   expect(first.snapshot.items).toHaveLength(1);
   const item = first.snapshot.items[0]!;
-  expect(item).toEqual({ id: expect.any(String), label: expect.stringMatching(/^npm · /), canStop: true });
+  expect(item).toEqual({
+    id: expect.any(String),
+    label: expect.stringMatching(/^npm · /),
+    canStop: true,
+  });
   expect(JSON.stringify(first.snapshot)).not.toContain("task-1");
   expect(JSON.stringify(first.snapshot)).not.toContain("secret");
   expect(first.byPublicId.get(item.id)?.stopToken).toBe("token-1");

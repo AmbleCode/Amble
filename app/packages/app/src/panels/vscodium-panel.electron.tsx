@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { getDesktopHost } from "@/desktop/host";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
-import { useVscodiumIdeInstalled, VscodiumRemoteView } from "@/features/plugin-inventory/extensions";
+import {
+  useVscodiumIdeInstalled,
+  VscodiumRemoteView,
+} from "@/features/plugin-inventory/extensions";
 import { usePaneContext } from "@/panels/pane-context";
 import { definePanel } from "@/panels/panel-registry";
 import { useWorkspaceDirectory } from "@/stores/session-store-hooks";

@@ -189,7 +189,9 @@ export class SharedQueueSession {
       .snapshot()
       .entries.find(
         (entry) =>
-          entry.sourceId === ref.sourceId && entry.agentId === ref.agentId && entry.id === ref.itemId,
+          entry.sourceId === ref.sourceId &&
+          entry.agentId === ref.agentId &&
+          entry.id === ref.itemId,
       );
   }
 

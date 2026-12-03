@@ -89,11 +89,13 @@ test("signs in, claims the verified lease and renews inside the lease window", a
 
 test("a Free plan clears paid access and polls slowly", async () => {
   const f = harness({
-    claim: vi.fn(async (): Promise<HostAccountPlan> => ({
-      tier: "free",
-      expiresAt: new Date(NOW + 90_000).toISOString(),
-      membershipExpiresAt: null,
-    })),
+    claim: vi.fn(
+      async (): Promise<HostAccountPlan> => ({
+        tier: "free",
+        expiresAt: new Date(NOW + 90_000).toISOString(),
+        membershipExpiresAt: null,
+      }),
+    ),
   });
   f.refresher.start();
   await f.fire();

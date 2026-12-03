@@ -111,11 +111,17 @@ export function installStudioFixture(api: typeof vscode) {
   const observeRenderer = async (
     phase: "renderer" | "reloaded" | "connected" | "connectedReloaded",
   ) => {
-    const evidenceDirectory = (process.env.AMBLE_VSCODE_UI_EVIDENCE_DIRECTORY ?? process.env.LYRE_VSCODE_UI_EVIDENCE_DIRECTORY);
+    const evidenceDirectory =
+      process.env.AMBLE_VSCODE_UI_EVIDENCE_DIRECTORY ??
+      process.env.LYRE_VSCODE_UI_EVIDENCE_DIRECTORY;
     if (!evidenceDirectory) return;
-    assert.equal((process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST), "true");
-    const runId = (process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID);
-    const artifactSha256 = (process.env.AMBLE_VSCODE_TEST_ARTIFACT_SHA256 ?? process.env.LYRE_VSCODE_TEST_ARTIFACT_SHA256);
+    assert.equal(
+      process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST,
+      "true",
+    );
+    const runId = process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID;
+    const artifactSha256 =
+      process.env.AMBLE_VSCODE_TEST_ARTIFACT_SHA256 ?? process.env.LYRE_VSCODE_TEST_ARTIFACT_SHA256;
     assert.match(runId ?? "", /^[a-zA-Z0-9_-]{1,64}$/u);
     assert.match(artifactSha256 ?? "", /^[a-f0-9]{64}$/u);
     const receipt = join(evidenceDirectory, `${phase}-acceptance.json`);

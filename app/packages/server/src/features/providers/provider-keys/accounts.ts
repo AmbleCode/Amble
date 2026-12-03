@@ -8,7 +8,10 @@ import {
   requiresNativeAccountService,
 } from "@getpaseo/protocol/native-cli-accounts";
 import type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/protocol/messages";
-import { ensurePrivateDirectory, writePrivateFileAtomicSync } from "../../../server/private-files.js";
+import {
+  ensurePrivateDirectory,
+  writePrivateFileAtomicSync,
+} from "../../../server/private-files.js";
 import { DirectProviderKeys } from "./store.js";
 import { managedNativeAccountProviders, nativeAccountEnvironment } from "./native-profiles.js";
 

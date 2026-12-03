@@ -24,7 +24,8 @@ export interface AgentDesktopCalloutText {
 
 /** A cross-host agent is named `serverId:agentId` by the host that owns the screen (ADR-0158). */
 const agentLabel = (row: AgentDesktopSessionRow): string =>
-  row.agentName?.trim() || (row.agentId.includes(":") ? "An agent on another computer" : "An agent");
+  row.agentName?.trim() ||
+  (row.agentId.includes(":") ? "An agent on another computer" : "An agent");
 /** Mid-sentence subject: a name as written, otherwise the generic label in lower case. */
 const agentSubject = (row: AgentDesktopSessionRow): string =>
   row.agentName?.trim() || agentLabel(row).replace(/^A/, "a");
@@ -60,7 +61,8 @@ export function agentDesktopCalloutText(
   }
   return {
     title: `${active.length} agents are viewing ${computerName}`,
-    description: "They can see the screen as still images. They cannot click or type. You can stop any of them.",
+    description:
+      "They can see the screen as still images. They cannot click or type. You can stop any of them.",
   };
 }
 

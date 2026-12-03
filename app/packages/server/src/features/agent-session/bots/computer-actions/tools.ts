@@ -3,7 +3,10 @@ import {
   type SongComputerActionResult,
   type SongComputerTarget as BotsComputerTarget,
 } from "@getpaseo/protocol/song-computer";
-import type { PaseoToolCatalog, PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
+import type {
+  PaseoToolCatalog,
+  PaseoToolDefinition,
+} from "../../../../server/agent/tools/types.js";
 import { BotsComputerError, type BotsComputerAccess } from "./contracts.js";
 import type { BotsComputerService } from "./service.js";
 

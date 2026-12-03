@@ -1,6 +1,9 @@
 import { useMemo } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { DesktopSurfaceEntry, type AutoOpenTarget } from "@/features/remote-desktop/whole-desktop/surface";
+import {
+  DesktopSurfaceEntry,
+  type AutoOpenTarget,
+} from "@/features/remote-desktop/whole-desktop/surface";
 export default function RemoteDesktopRoute() {
   const { serverId, open, sourceId, screenId } = useLocalSearchParams<{
     serverId?: string;

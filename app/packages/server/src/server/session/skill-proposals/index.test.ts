@@ -64,7 +64,8 @@ async function setup() {
     return sent[0] as { type: string; payload: Record<string, any> };
   };
   // Create writes a new SKILL.md folder under the project, not through the revision-checked catalog.
-  const written = () => existsSync(path.join(project.rootPath, ".agents", "skills", "helper", "SKILL.md"));
+  const written = () =>
+    existsSync(path.join(project.rootPath, ".agents", "skills", "helper", "SKILL.md"));
   return { host, handle, state, propose, call, saved, sent, written };
 }
 

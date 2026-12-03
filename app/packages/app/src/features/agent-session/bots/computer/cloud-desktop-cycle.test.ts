@@ -45,7 +45,9 @@ function fakePort(overrides: Partial<BotCloudDesktopPort> = {}) {
     status: vi.fn(async (): Promise<BotDesktopStatus> => RUNNING),
     open: vi.fn(async () => ({ ok: false as const, reason: "NOT_RUNNING" as const })),
     preview: vi.fn(async () => ({ dataBase64: "AAAA" })),
-    stop: vi.fn(async (): Promise<BotDesktopStatus> => ({ state: "unavailable", reason: "NO_RUNTIME" })),
+    stop: vi.fn(
+      async (): Promise<BotDesktopStatus> => ({ state: "unavailable", reason: "NO_RUNTIME" }),
+    ),
     ...overrides,
   };
   return port satisfies BotCloudDesktopPort;

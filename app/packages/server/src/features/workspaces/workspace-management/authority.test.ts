@@ -39,7 +39,9 @@ function registries() {
   };
 }
 
-function setup(overrides: { allowed?: boolean; allowsBoard?: boolean; allowsProject?: boolean } = {}) {
+function setup(
+  overrides: { allowed?: boolean; allowsBoard?: boolean; allowsProject?: boolean } = {},
+) {
   const ports = registries();
   const result = createWorkspaceManagementAuthority({
     sessionId: "session-1",
@@ -65,15 +67,9 @@ test("project and scope existence require an active record and matching project"
   const { authority } = setup();
   expect(await authority.projectExists("p")).toBe(true);
   expect(await authority.projectExists("missing")).toBe(false);
-  expect(await authority.scopeExists({ projectId: "p", workspaceId: "w" })).toBe(
-    true,
-  );
-  expect(
-    await authority.scopeExists({ projectId: "p", workspaceId: "other-project" }),
-  ).toBe(false);
-  expect(await authority.scopeExists({ projectId: "p", workspaceId: "missing" })).toBe(
-    false,
-  );
+  expect(await authority.scopeExists({ projectId: "p", workspaceId: "w" })).toBe(true);
+  expect(await authority.scopeExists({ projectId: "p", workspaceId: "other-project" })).toBe(false);
+  expect(await authority.scopeExists({ projectId: "p", workspaceId: "missing" })).toBe(false);
 });
 
 test("a changed project root revokes scopes recorded earlier", async () => {

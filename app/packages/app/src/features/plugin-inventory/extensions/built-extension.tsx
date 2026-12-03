@@ -10,7 +10,12 @@ import { useAddonManage } from "./use-addon-manage";
 import { CuratedExtensionCard } from "./curated-card";
 import type { BuiltExtension } from "./built-catalog";
 import { RegistryLink } from "./details";
-import { isInstalledStatus, type InstalledStatus } from "./installed-state";
+import {
+  isInstalledStatus,
+  resolveAddonUpdate,
+  type AddonUpdate,
+  type InstalledStatus,
+} from "./installed-state";
 import { ManagePluginsButton } from "./manage-plugins";
 import type { ReleasedExtension } from "./release-downloads";
 import { usableDemo } from "./demo";
@@ -97,6 +102,9 @@ export interface ExtensionActionHeader {
 export const INSTALL_NOTE =
   "Amble downloads it from the official release, checks its checksum, adds it to this computer and turns it on. Add-ons run trusted code.";
 
+export const UPDATE_NOTE =
+  "Amble downloads the new version from the official release, checks its checksum and replaces the copy on this computer. Its settings are kept, and nothing changes until you choose Update.";
+
 interface ActionState {
   entry: BuiltExtension;
   download?: ReleasedExtension;
@@ -105,6 +113,10 @@ interface ActionState {
   install: AddonInstallState;
   /** The selected computer can install this add-on in one step. */
   canInstall: boolean;
+  /** A newer version than the one installed here, from the catalogue or the feed. */
+  update: AddonUpdate | null;
+  /** The selected computer can install that update in one step, after the person confirms. */
+  canUpdate: boolean;
 }
 
 function actionStatusLabel(state: ActionState): string {
@@ -124,7 +136,8 @@ function actionStatusLabel(state: ActionState): string {
 }
 
 function actionNote(state: ActionState): string {
-  const { entry, download, installed, canInstall } = state;
+  const { entry, download, installed, canInstall, canUpdate } = state;
+  if (canUpdate) return UPDATE_NOTE;
   if (isInstalledStatus(installed)) return INSTALLED_NOTE;
   if (download && canInstall) return INSTALL_NOTE;
   if (download)
@@ -151,9 +164,27 @@ function ExtensionActionButtons({
   manager: ReturnType<typeof useAddonManage>;
 }) {
   const { t } = useTranslation();
-  const { entry, download, installed, install, canInstall } = state;
+  const { entry, download, installed, install, canInstall, update, canUpdate } = state;
   const isInstalled = isInstalledStatus(installed);
   const installing = install.kind === "installing";
+  const updateButton =
+    canUpdate && update ? (
+      <Button
+        variant="default"
+        leftIcon={Download}
+        loading={installing}
+        disabled={installing}
+        onPress={onInstall}
+        accessibilityLabel={t("Update {{name}} to version {{version}}", {
+          name: t(entry.name),
+          version: update.version,
+        })}
+      >
+        {install.kind === "failed"
+          ? t("Try again")
+          : t("Update to {{version}}", { version: update.version })}
+      </Button>
+    ) : null;
   const busyAction = manager.state.kind === "busy" ? manager.state.action : null;
   const managing = busyAction !== null;
   const enabled =
@@ -164,8 +195,9 @@ function ExtensionActionButtons({
   if (isInstalled && manager.supported)
     return (
       <>
+        {updateButton}
         <Button
-          variant="default"
+          variant={updateButton ? "outline" : "default"}
           loading={busyAction === "toggle"}
           disabled={managing}
           onPress={toggle}
@@ -188,6 +220,13 @@ function ExtensionActionButtons({
     );
   const manage = isInstalled ? <ManagePluginsButton serverId={serverId} name={entry.name} /> : null;
   if (entry.status === "held") return manage;
+  if (updateButton)
+    return (
+      <>
+        {updateButton}
+        {manage}
+      </>
+    );
   if (download && canInstall)
     return (
       <>
@@ -261,11 +300,33 @@ export function ExtensionActionPanel({
   // Only a known "not installed" state offers the one-step install; otherwise the host could
   // refuse a duplicate, and the manual links stay available.
   const canInstall = addon.supported && installed.kind === "not-installed";
-  const state = useMemo<ActionState>(
-    () => ({ entry, download, downloadStatus, installed, install: addon.state, canInstall }),
-    [addon.state, canInstall, download, downloadStatus, entry, installed],
+  // An update goes through the same verified download; the host replaces only its own earlier
+  // release install of this add-on, and only with a newer version.
+  const update = useMemo(
+    () => resolveAddonUpdate(installed, entry.id, entry.version),
+    [entry.id, entry.version, installed],
   );
-  const statusLabel = actionStatusLabel(state);
+  const canUpdate = addon.supported && update !== null;
+  const state = useMemo<ActionState>(
+    () => ({
+      entry,
+      download,
+      downloadStatus,
+      installed,
+      install: addon.state,
+      canInstall,
+      update,
+      canUpdate,
+    }),
+    [addon.state, canInstall, canUpdate, download, downloadStatus, entry, installed, update],
+  );
+  let statusLabel = t(actionStatusLabel(state));
+  if (update && addon.state.kind === "installing") statusLabel = t("Updating…");
+  else if (update)
+    statusLabel = t("Version {{version}} is available. This computer has {{installed}}.", {
+      version: update.version,
+      installed: update.installedVersion,
+    });
   const installFailure = addon.state.kind === "failed" ? addon.state.message : null;
   const manageFailure = manager.state.kind === "failed" ? manager.state.message : null;
   const failure = installFailure ?? manageFailure;
@@ -273,7 +334,7 @@ export function ExtensionActionPanel({
     () => (
       <View style={styles.status}>
         <Text style={settingsStyles.rowTitle} accessibilityLiveRegion="polite">
-          {t(statusLabel)}
+          {statusLabel}
         </Text>
         {failure ? (
           <Text accessibilityLiveRegion="polite" style={settingsStyles.rowError}>
@@ -282,7 +343,7 @@ export function ExtensionActionPanel({
         ) : null}
       </View>
     ),
-    [failure, statusLabel, t],
+    [failure, statusLabel],
   );
   const actions = useMemo(
     () => (

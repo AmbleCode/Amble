@@ -21,10 +21,7 @@
           "expectedOccurrences": 1
         }
       ],
-      "affectedOriginalLines": [
-        216,
-        229
-      ],
+      "affectedOriginalLines": [216, 229],
       "acknowledgement": null,
       "loadingIdentity": "Same package-relative file/action name; only public example-prefix bytes change",
       "originalFrozenFileMutated": false
@@ -42,12 +39,7 @@
           "expectedOccurrences": 24
         }
       ],
-      "affectedOriginalLines": [
-        37,
-        38,
-        40,
-        41
-      ],
+      "affectedOriginalLines": [37, 38, 40, 41],
       "acknowledgement": null,
       "loadingIdentity": "Same package-relative file/action name; only public example-prefix bytes change",
       "originalFrozenFileMutated": false
@@ -65,10 +57,7 @@
           "expectedOccurrences": 2
         }
       ],
-      "affectedOriginalLines": [
-        304,
-        308
-      ],
+      "affectedOriginalLines": [304, 308],
       "acknowledgement": {
         "bytes": 265,
         "sha256": "35ae35b8c7af2575f5b7a62187c33a2295b8bf156b238de26cbcee7bd9500d38",

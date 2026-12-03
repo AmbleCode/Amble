@@ -307,7 +307,7 @@ Copyright (c) 2024-2026 Augustus Otu and Contributors
 The extension's layout, spacing metrics and surface vocabulary are adapted from
 this project. The MIT notice is reproduced below.
 
-TRANSFORMERS.JS AND ONNX RUNTIME WEB — Apache-2.0 and MIT (optional Video Editor extension)
+TRANSFORMERS.JS AND ONNX RUNTIME WEB — Apache-2.0 and MIT (Video Editor extension, bundled with the desktop app)
 Sources: https://github.com/huggingface/transformers.js (4.3.2) and
 https://github.com/microsoft/onnxruntime (onnxruntime-web 1.31.1)
 The Video Editor extension vendors built browser files for local auto-captions, with their

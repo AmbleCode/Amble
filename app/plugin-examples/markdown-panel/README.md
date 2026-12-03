@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Markdown file panel example
 
 Requires daemon package (`@getpaseo/server`) 0.13.0 or later. Install the editor dependencies, then install this directory:

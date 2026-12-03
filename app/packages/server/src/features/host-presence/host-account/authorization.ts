@@ -48,9 +48,7 @@ export interface HostAccountAuthorizationOptions {
   maxAgeMs?: number;
 }
 
-export function createHostAccountAuthorization(
-  options: HostAccountAuthorizationOptions = {},
-) {
+export function createHostAccountAuthorization(options: HostAccountAuthorizationOptions = {}) {
   const now = options.now ?? Date.now;
   const maxAgeMs = options.maxAgeMs ?? HOST_ACCOUNT_AUTHORIZATION_MAX_AGE_MS;
   let active: { token: string; subject: string; hostId: string | null; expiresAt: number } | null =
@@ -68,7 +66,10 @@ export function createHostAccountAuthorization(
 
   return {
     current,
-    generation(): number { current(); return authorityGeneration; },
+    generation(): number {
+      current();
+      return authorityGeneration;
+    },
     subject(): string | null {
       return current()?.subject ?? null;
     },
@@ -106,7 +107,8 @@ export function createHostAccountAuthorization(
           ? Math.min(ttlMs, maxAgeMs)
           : maxAgeMs;
       current();
-      if (!identity || identity.subject !== subject || identity.hostId !== (hostId ?? null)) authorityGeneration += 1;
+      if (!identity || identity.subject !== subject || identity.hostId !== (hostId ?? null))
+        authorityGeneration += 1;
       identity = { subject, hostId: typeof hostId === "string" ? hostId : null };
       active = {
         token,

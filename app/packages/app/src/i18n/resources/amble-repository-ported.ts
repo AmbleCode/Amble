@@ -10,7 +10,8 @@ export const enRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -26,76 +27,99 @@ export const enRepositoryPorted = {
         desktopCommitOptions: "Commit options",
         desktopCommitBranch: "Commit to {{branch}}",
         desktopNoChanges: "No local changes",
-        metadataScanLimit: "Git metadata is too large to scan safely. On the selected computer, run `git maintenance run` in this repository (or move large tool data out of its .git folder), then retry.",
+        metadataScanLimit:
+          "Git metadata is too large to scan safely. On the selected computer, run `git maintenance run` in this repository (or move large tool data out of its .git folder), then retry.",
         maintenanceOptimize: "Optimize repository",
         maintenanceOrTerminal: "Or run this in a terminal on the selected computer:",
         maintenanceCopyCommand: "Copy command",
         maintenanceReviewTitle: "Optimize this repository?",
-        maintenanceReviewBody: "Branches, tags, stashes, history and worktree files are not deleted. You can stop it at any time.",
+        maintenanceReviewBody:
+          "Branches, tags, stashes, history and worktree files are not deleted. You can stop it at any time.",
         maintenanceConfirm: "Run maintenance",
         maintenanceNotNow: "Not now",
         maintenancePlanning: "Checking the repository…",
         maintenanceRunning: "Optimizing… step {{current}} of {{total}}",
         maintenanceStop: "Stop",
         maintenanceDone: "Optimized. Entries {{before}} → {{after}}. Reloading…",
-        maintenanceFailed: "Maintenance did not finish. Nothing was deleted. Try again or run the command in a terminal.",
+        maintenanceFailed:
+          "Maintenance did not finish. Nothing was deleted. Try again or run the command in a terminal.",
         maintenanceCancelled: "Maintenance stopped. Nothing was deleted.",
         maintenanceUnavailable: "Optimize is not available for this repository or computer.",
-        maintenancePruneNote: "git worktree prune removes the registration of linked worktrees whose folder is missing. No worktree files are deleted and the branches stay.",
-        maintenancePruneCount: "Linked worktrees with a missing folder: {{count}}. git worktree prune removes only their registration; no worktree files are deleted and the branches stay.",
+        maintenancePruneNote:
+          "git worktree prune removes the registration of linked worktrees whose folder is missing. No worktree files are deleted and the branches stay.",
+        maintenancePruneCount:
+          "Linked worktrees with a missing folder: {{count}}. git worktree prune removes only their registration; no worktree files are deleted and the branches stay.",
         maintenanceSkippedNote: "A step that did not apply to this repository was skipped.",
-        localProtectionProtectedReason: "This local branch is protected. Ask someone with Full Access to review its protection before deleting or renaming it.",
-        localProtectionUnknownReason: "This local branch needs an explicit unprotected decision from someone with Full Access before deletion or renaming.",
-        localProtectionStale: "Local branch protection changed. Inspect it again before another change.",
-        localProtectionUnavailable: "Local branch protection is unavailable. Verify the selected computer and project, then inspect again.",
+        localProtectionProtectedReason:
+          "This local branch is protected. Ask someone with Full Access to review its protection before deleting or renaming it.",
+        localProtectionUnknownReason:
+          "This local branch needs an explicit unprotected decision from someone with Full Access before deletion or renaming.",
+        localProtectionStale:
+          "Local branch protection changed. Inspect it again before another change.",
+        localProtectionUnavailable:
+          "Local branch protection is unavailable. Verify the selected computer and project, then inspect again.",
         localProtectionOwner: "Only people with Full Access can manage local branch protection.",
-        localProtectionUnknownResult: "The protection change result is unknown. Inspect local protection before another change.",
-        localProtectionBranchUnknownResult: "The branch change result is unknown. Refresh and inspect local branches before another change.",
+        localProtectionUnknownResult:
+          "The protection change result is unknown. Inspect local protection before another change.",
+        localProtectionBranchUnknownResult:
+          "The branch change result is unknown. Refresh and inspect local branches before another change.",
         localProtectionTitle: "Local branch protection",
-        localProtectionHelp: "Full Access decisions apply to local deletion and renaming in this project. Remote protection is managed separately.",
+        localProtectionHelp:
+          "Full Access decisions apply to local deletion and renaming in this project. Remote protection is managed separately.",
         localProtectionRef: "Full local branch ref",
         localProtectionInspect: "Inspect local protection",
         localProtectionRetry: "Inspect local protection again before another change.",
         localProtectionSave: "Save local branch protection",
-        localProtectionEffect: "Mark {{ref}} in project {{project}} as {{status}}. Protected or unknown decisions block local deletion and renaming, including renaming to this name.",
+        localProtectionEffect:
+          "Mark {{ref}} in project {{project}} as {{status}}. Protected or unknown decisions block local deletion and renaming, including renaming to this name.",
         remoteCleanupTitle: "Merged remote branch cleanup",
         remoteCleanupDelete: "Clean up merged remote branch",
-        remoteCleanupHelp: "Select one branch and a base on the same remote. Cleanup requires an explicit unprotected decision and locally available commits proving the branch merged into that base.",
+        remoteCleanupHelp:
+          "Select one branch and a base on the same remote. Cleanup requires an explicit unprotected decision and locally available commits proving the branch merged into that base.",
         remoteCleanupBase: "Full remote base branch ref",
         remoteCleanupExample: "For example, refs/heads/main",
         remoteCleanupInspect: "Inspect merged remote branch",
         remoteCleanupReview: "Review remote branch cleanup",
         remoteCleanupRetry: "Inspect the branch and base again before another cleanup.",
-        remoteCleanupEffect: "Delete {{ref}} ({{oid}}), merged into {{baseRef}} ({{baseOid}}), from remote {{remote}}, destination {{destination}}, under unprotected policy {{revision}}. The base branch, local branches and files are preserved.",
+        remoteCleanupEffect:
+          "Delete {{ref}} ({{oid}}), merged into {{baseRef}} ({{baseOid}}), from remote {{remote}}, destination {{destination}}, under unprotected policy {{revision}}. The base branch, local branches and files are preserved.",
         remoteCleanupReady: "This branch is merged into the selected remote base.",
         remoteCleanupNotMerged: "This branch is not proven merged into the selected remote base.",
-        remoteCleanupObjects: "Commit objects are unavailable locally. Inspect again after obtaining the required commits through the existing Fetch workflow.",
+        remoteCleanupObjects:
+          "Commit objects are unavailable locally. Inspect again after obtaining the required commits through the existing Fetch workflow.",
         remoteCleanupBaseAbsent: "Remote base branch is absent.",
         remoteCleanupSameBase: "The candidate branch cannot be its own base.",
         remoteDeletionTitle: "Remote branch deletion",
         remoteDeletionDelete: "Delete remote branch",
-        remoteDeletionHelp: "Only an explicitly unprotected branch on this exact remote destination can be deleted.",
+        remoteDeletionHelp:
+          "Only an explicitly unprotected branch on this exact remote destination can be deleted.",
         remoteDeletionInspect: "Inspect remote branch deletion",
         remoteDeletionReview: "Review remote branch deletion",
         remoteDeletionRetry: "Inspect this remote branch again before another deletion.",
         remoteDeletionAbsent: "Remote branch is absent.",
-        remoteDeletionEffect: "Delete {{ref}} ({{oid}}) from remote {{remote}}, destination {{destination}}, under unprotected policy {{revision}}. This removes only the remote branch. Local branches and files are preserved.",
+        remoteDeletionEffect:
+          "Delete {{ref}} ({{oid}}) from remote {{remote}}, destination {{destination}}, under unprotected policy {{revision}}. This removes only the remote branch. Local branches and files are preserved.",
         remoteTagProtectionTitle: "Remote tag protection",
-        remoteTagProtectionHelp: "Tag decisions apply to this remote destination and full tag ref. Branch decisions grant no tag authority.",
+        remoteTagProtectionHelp:
+          "Tag decisions apply to this remote destination and full tag ref. Branch decisions grant no tag authority.",
         remoteTagProtectionSave: "Save remote tag protection",
         remoteTagProtectionRetry: "Inspect this remote tag again before another protection change.",
-        remoteTagProtectionEffect: "Mark {{ref}} ({{oid}}) on remote {{remote}}, destination {{destination}}, as {{status}}. This changes tag protection for this destination only and preserves the remote tag.",
+        remoteTagProtectionEffect:
+          "Mark {{ref}} ({{oid}}) on remote {{remote}}, destination {{destination}}, as {{status}}. This changes tag protection for this destination only and preserves the remote tag.",
         remoteTagDeletionTitle: "Remote tag deletion",
         remoteTagDeletionDelete: "Delete remote tag",
-        remoteTagDeletionHelp: "Only an explicitly unprotected tag on this exact remote destination can be deleted.",
+        remoteTagDeletionHelp:
+          "Only an explicitly unprotected tag on this exact remote destination can be deleted.",
         remoteTagDeletionInspect: "Inspect remote tag deletion",
         remoteTagDeletionReview: "Review remote tag deletion",
         remoteTagDeletionRetry: "Inspect this remote tag again before another deletion.",
         remoteTagDeletionAbsent: "Remote tag is absent.",
-        remoteTagDeletionEffect: "Delete {{ref}} ({{oid}}) from remote {{remote}}, destination {{destination}}, under unprotected policy {{revision}}. This removes only the selected remote tag. Local tags and files are preserved.",
+        remoteTagDeletionEffect:
+          "Delete {{ref}} ({{oid}}) from remote {{remote}}, destination {{destination}}, under unprotected policy {{revision}}. This removes only the selected remote tag. Local tags and files are preserved.",
         remoteTagDeletionAcknowledge: "I understand this deletes the selected remote tag.",
         remoteProtectionTitle: "Remote branch protection",
-        remoteProtectionHelp: "Decisions apply to this remote destination and full branch ref. Local branch decisions grant no remote authority.",
+        remoteProtectionHelp:
+          "Decisions apply to this remote destination and full branch ref. Local branch decisions grant no remote authority.",
         remoteProtectionRef: "Full remote branch ref",
         remoteProtectionExample: "For example, refs/heads/topic",
         remoteProtectionDecision: "Protection decision",
@@ -107,9 +131,11 @@ export const enRepositoryPorted = {
         remoteProtectionReview: "Review protection change",
         remoteProtectionRetry: "Inspect this remote again before another protection change.",
         remoteProtectionSave: "Save remote protection",
-        remoteProtectionEffect: "Mark {{ref}} ({{oid}}) on remote {{remote}}, destination {{destination}}, as {{status}}. This changes protection for this destination only and preserves the remote branch.",
+        remoteProtectionEffect:
+          "Mark {{ref}} ({{oid}}) on remote {{remote}}, destination {{destination}}, as {{status}}. This changes protection for this destination only and preserves the remote branch.",
         tagPublishTitle: "Publish tag",
-        tagPublishHelp: "Inspect the selected remote before reviewing publication. Existing remote tags are preserved.",
+        tagPublishHelp:
+          "Inspect the selected remote before reviewing publication. Existing remote tags are preserved.",
         tagPublishRemote: "Remote name",
         tagPublishRef: "Full tag ref",
         tagPublishExample: "For example, refs/tags/v1.0.0",
@@ -117,7 +143,8 @@ export const enRepositoryPorted = {
         tagPublishReview: "Review publication",
         tagPublishScope: "Remote tag publication",
         tagPublishRetry: "Inspect again before another publication attempt.",
-        tagPublishEffect: "Publish {{ref}} ({{oid}}) to remote {{remote}}. This contacts the remote and creates this tag there.",
+        tagPublishEffect:
+          "Publish {{ref}} ({{oid}}) to remote {{remote}}. This contacts the remote and creates this tag there.",
         "500": "/500",
         readHistory: "Read history",
         showBlame: "Show blame",
@@ -133,8 +160,10 @@ export const enRepositoryPorted = {
         followRenames: "Follow renames",
         followingRenames: "Following renames",
         renamesNotFollowed: "Renames are not followed",
-        compareReadOnlyExplanation: "Compare changes from the common ancestor to Head. This reads the repository without changing your branch or files.",
-        readConnectRequired: "Connect to a supporting computer with access to this workspace to read repository details.",
+        compareReadOnlyExplanation:
+          "Compare changes from the common ancestor to Head. This reads the repository without changing your branch or files.",
+        readConnectRequired:
+          "Connect to a supporting computer with access to this workspace to read repository details.",
         readOffline: "Offline. Showing previously loaded repository details.",
         readDenied: "These repository details are not available with your access.",
         readUnsupported: "This computer does not support these repository details.",
@@ -156,7 +185,8 @@ export const enRepositoryPorted = {
         continueOlderResults: "Continue to older results",
         loadMore: "Load more",
         noMoreResults: "No more results returned.",
-        retainedWindowFull: "This retained window is full. Continue explicitly to the next results; your selected work stays selected.",
+        retainedWindowFull:
+          "This retained window is full. Continue explicitly to the next results; your selected work stays selected.",
         perPathComparison: "Per-path comparison; a combined rename patch is not shown.",
         structuredDiffUnavailable: "This file's structured diff is unavailable from this computer.",
         backToCommit: "Back to commit",
@@ -191,22 +221,34 @@ export const enRepositoryPorted = {
         discardSelectedLines: "Discard selected lines",
         discardWorkingFileChanges: "Discard working file changes",
         deleteUntrackedFile: "Delete untracked file",
-        permanentDeleteUntrackedFile: "Permanently delete the untracked file {{path}}. Git has no saved version to recover. No directories are recursively removed.",
-        restoreWorkingFromIndex: "Restore {{path}} from the current index. Staged changes stay intact; uncommitted working edits in this file will be lost.",
-        untrackedDeleteAcknowledgement: "I understand this untracked file will be permanently deleted and cannot be recovered from Git.",
-        untrackedLinesAcknowledgement: "I understand the selected text in this untracked file will be permanently removed and cannot be recovered from Git.",
-        discardSelectedLinesMessage: "File: {{path}}. Selected lines: {{count}}. Discard these working changes. Unselected working text and staged changes stay intact. This cannot be undone here.",
+        permanentDeleteUntrackedFile:
+          "Permanently delete the untracked file {{path}}. Git has no saved version to recover. No directories are recursively removed.",
+        restoreWorkingFromIndex:
+          "Restore {{path}} from the current index. Staged changes stay intact; uncommitted working edits in this file will be lost.",
+        untrackedDeleteAcknowledgement:
+          "I understand this untracked file will be permanently deleted and cannot be recovered from Git.",
+        untrackedLinesAcknowledgement:
+          "I understand the selected text in this untracked file will be permanently removed and cannot be recovered from Git.",
+        discardSelectedLinesMessage:
+          "File: {{path}}. Selected lines: {{count}}. Discard these working changes. Unselected working text and staged changes stay intact. This cannot be undone here.",
         selectedLinesCount: "Selected lines: {{count}}",
-        selectChangedLinesHint: "Select changed lines to choose an action. Context lines are read-only.",
+        selectChangedLinesHint:
+          "Select changed lines to choose an action. Context lines are read-only.",
         clearLineSelection: "Clear selection",
         conflictDiscardUnavailable: "Discard is unavailable for conflicted files.",
-        lineSelectionUnavailable: "Line selection is unavailable for this diff. Use the supported file or hunk actions.",
-        nativeOperationUnsupported: "This computer's Amble does not support this Git operation. Update it and refresh.",
+        lineSelectionUnavailable:
+          "Line selection is unavailable for this diff. Use the supported file or hunk actions.",
+        nativeOperationUnsupported:
+          "This computer's Amble does not support this Git operation. Update it and refresh.",
         staleDiffRecovery: "This diff changed. Refresh and review it before selecting lines again.",
-        invalidLineRecovery: "The selected lines no longer match this diff. Refresh and select them again.",
-        unsupportedLineRecovery: "Line operations are unavailable for this diff. Use a supported file-level action.",
-        unmergedPathRecovery: "Line selection and discard are unavailable for conflicted files. Open the file to resolve it.",
-        destructiveConfirmationRequired: "Review and confirm this destructive operation before retrying.",
+        invalidLineRecovery:
+          "The selected lines no longer match this diff. Refresh and select them again.",
+        unsupportedLineRecovery:
+          "Line operations are unavailable for this diff. Use a supported file-level action.",
+        unmergedPathRecovery:
+          "Line selection and discard are unavailable for conflicted files. Open the file to resolve it.",
+        destructiveConfirmationRequired:
+          "Review and confirm this destructive operation before retrying.",
         branchActionsAccessibility: "Actions for branch {{name}}",
         stashActionsAccessibility: "Actions for stash {{index}}",
         remoteActionsAccessibility: "Actions for remote {{name}}",
@@ -214,25 +256,37 @@ export const enRepositoryPorted = {
         operationRebase: "Rebase",
         operationCherryPick: "Cherry-pick",
         operationRevert: "Revert",
-        networkOwnerRequired: "Only people with Full Access can manage remotes or fetch with native Git tools.",
-        accessDenied: "Access to this repository is denied. Check the selected computer's project access.",
-        repositoryChangedRetry: "The repository changed. Refresh and review the current state before retrying.",
-        repositoryReadChanged: "The repository changed during the read. Refresh to load a consistent snapshot.",
-        workspaceChangedRetry: "This workspace changed. Refresh and verify the selected workspace before retrying.",
+        networkOwnerRequired:
+          "Only people with Full Access can manage remotes or fetch with native Git tools.",
+        accessDenied:
+          "Access to this repository is denied. Check the selected computer's project access.",
+        repositoryChangedRetry:
+          "The repository changed. Refresh and review the current state before retrying.",
+        repositoryReadChanged:
+          "The repository changed during the read. Refresh to load a consistent snapshot.",
+        workspaceChangedRetry:
+          "This workspace changed. Refresh and verify the selected workspace before retrying.",
         cleanTreeRequired: "Commit or stash unfinished changes before starting this operation.",
         unresolvedConflictsRecovery: "Resolve and stage every conflict before continuing.",
-        continueRequired: "Use Continue for the current Git operation instead of creating an ordinary commit.",
-        repositoryOutputLimit: "The repository output is too large for this view. Use a smaller file selection or the existing Changes view.",
-        noMatchingOperation: "The Git operation has changed or already finished. Refresh before continuing.",
-        repositoryRootRequired: "This workspace must use the approved repository root to run native Git tools.",
+        continueRequired:
+          "Use Continue for the current Git operation instead of creating an ordinary commit.",
+        repositoryOutputLimit:
+          "The repository output is too large for this view. Use a smaller file selection or the existing Changes view.",
+        noMatchingOperation:
+          "The Git operation has changed or already finished. Refresh before continuing.",
+        repositoryRootRequired:
+          "This workspace must use the approved repository root to run native Git tools.",
         hostUpdateRequired: "This computer's Amble needs an update to use native Git tools.",
         mainlineRequired: "Select a mainline parent before replaying this merge commit.",
         invalidMainline: "Choose one of this merge commit's actual parents.",
-        fileAccessDenied: "This file cannot be viewed or staged with this project's current access. Choose another file or check the computer's project access.",
+        fileAccessDenied:
+          "This file cannot be viewed or staged with this project's current access. Choose another file or check the computer's project access.",
         commitStagedFiles: "Commit {{count}} staged files",
         discardFilesAndReset: "Discard {{count}} changed files and reset",
-        amendCommitWarning: "Amending replaces {{sha}} “{{subject}}”. If already pushed, others may have it and you will need to force-push, which is not available here.",
-        replaceCommitConfirmation: "Replace {{sha}} with the staged contents and this message. If already shared, other people may still have the previous commit.",
+        amendCommitWarning:
+          "Amending replaces {{sha}} “{{subject}}”. If already pushed, others may have it and you will need to force-push, which is not available here.",
+        replaceCommitConfirmation:
+          "Replace {{sha}} with the staged contents and this message. If already shared, other people may still have the previous commit.",
         operationInProgress: "{{operation}} in progress",
         operationConflictCount: "{{operation}} · {{count}} conflicts",
         continueOperation: "Continue {{operation}}",
@@ -242,8 +296,10 @@ export const enRepositoryPorted = {
         conflictFilesCount: "Conflicts ({{count}})",
         remoteBranchesCount: "Remote branches ({{count}})",
         uncommittedChangesCount: "You have {{count}} uncommitted changes.",
-        applyStashConfirmation: "Apply stash@{ {{index}} } and remove its entry after successful application. Conflicts may need your input.",
-        removeStashConfirmation: "Remove stash@{ {{index}} } ({{subject}}). Saved edits may be permanently lost.",
+        applyStashConfirmation:
+          "Apply stash@{ {{index}} } and remove its entry after successful application. Conflicts may need your input.",
+        removeStashConfirmation:
+          "Remove stash@{ {{index}} } ({{subject}}). Saved edits may be permanently lost.",
         optional: " (optional)",
         inProgress: " in progress",
         aRepositoryOperationIsRunning: "A repository operation is running.",
@@ -256,10 +312,12 @@ export const enRepositoryPorted = {
         amendingReplaces: "Amending replaces",
         annotation: "Annotation",
         apply: "Apply",
-        applyThisCommitAsANewCommit: "Apply this commit as a new commit on the current branch. Conflicts may need your input.",
+        applyThisCommitAsANewCommit:
+          "Apply this commit as a new commit on the current branch. Conflicts may need your input.",
         branches: "Branches",
         cancel: "Cancel",
-        cancelTheCurrentGitOperationAndRestore: "Cancel the current Git operation and restore its starting state. Uncommitted edits made during the operation may be lost.",
+        cancelTheCurrentGitOperationAndRestore:
+          "Cancel the current Git operation and restore its starting state. Uncommitted edits made during the operation may be lost.",
         changed: "Changed",
         changes: "Changes",
         changes2: "Changes (",
@@ -270,14 +328,19 @@ export const enRepositoryPorted = {
         commitOrBranch: "Commit or branch",
         conflict: "Conflict",
         conflicts: "Conflicts (",
-        conflictsNeedYourInputResolveTheFiles: "Conflicts need your input. Resolve the files, stage them, then continue or abort.",
-        connectAndRefreshTheRepositoryBeforeContinuing: "Connect and refresh the repository before continuing.",
-        connectToAComputerThatSupportsNative: "Connect to a computer that supports native Git tools.",
+        conflictsNeedYourInputResolveTheFiles:
+          "Conflicts need your input. Resolve the files, stage them, then continue or abort.",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "Connect and refresh the repository before continuing.",
+        connectToAComputerThatSupportsNative:
+          "Connect to a computer that supports native Git tools.",
         connectToLoadRepositoryData: "Connect to load repository data.",
         continue: "Continue",
         copied: "Copied",
-        createABranchAtThisReflogCommit: "Create a branch at this reflog commit without resetting the current branch or working files.",
-        createANewCommitThatReversesThe: "Create a new commit that reverses the selected commit. Merge commits requiring a mainline are not supported here.",
+        createABranchAtThisReflogCommit:
+          "Create a branch at this reflog commit without resetting the current branch or working files.",
+        createANewCommitThatReversesThe:
+          "Create a new commit that reverses the selected commit. Merge commits requiring a mainline are not supported here.",
         createBranch: "Create branch",
         createBranchFromHere: "Create branch from here…",
         createBranchHere: "Create branch here…",
@@ -287,44 +350,58 @@ export const enRepositoryPorted = {
         current: "Current · ",
         deleteBranch: "Delete branch",
         deleteTag: "Delete tag",
-        deleteTheLocalBranchReferenceCommitsMay: "Delete the local branch reference. Commits may become unreachable. The current branch and branches used by a worktree cannot be deleted.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "Delete the local branch reference. Commits may become unreachable. The current branch and branches used by a worktree cannot be deleted.",
         deleted: "Deleted",
         delete: "Delete…",
         description: "Description",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "Download remote history without merging. Leave Remote blank to use the host's default remote. Prune removes stale remote-tracking references.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "Download remote history without merging. Leave Remote blank to use the host's default remote. Prune removes stale remote-tracking references.",
         dropStash: "Drop stash",
         drop: "Drop…",
         editUrl: "Edit URL…",
         enterACommitSummary: "Enter a commit summary.",
-        enterValidValuesForEachRequiredField: "Enter valid values for each required field. Names and references cannot contain spaces or Git special characters; remote URLs must use credential-free HTTPS or SSH.",
+        enterValidValuesForEachRequiredField:
+          "Enter valid values for each required field. Names and references cannot contain spaces or Git special characters; remote URLs must use credential-free HTTPS or SSH.",
         fetch: "Fetch",
         fetchRemote: "Fetch remote",
         fetch2: "Fetch:",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "Find a commit you lost and put a branch on it. This does not change your current branch or files. The host returns up to 100 local reflog entries.",
+        findACommitYouLostAndPut:
+          "Find a commit you lost and put a branch on it. This does not change your current branch or files. The host returns up to 100 local reflog entries.",
         finishOrAbortTheCurrentGitOperation: "Finish or abort the current Git operation first.",
         forceDeleteUnmergedBranch: "Force delete unmerged branch",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: This diff could not be loaded. Refresh and select the file again.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: The operation failed or its result is unknown. Refresh and inspect the repository before retrying.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: Repository data could not be refreshed. Retry when connected.",
-        gitActionsCommitStagesEverythingAndWrites: "Git actions ▸ Commit stages everything and writes a message for you.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: This diff could not be loaded. Refresh and select the file again.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: The operation failed or its result is unknown. Refresh and inspect the repository before retrying.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: Repository data could not be refreshed. Retry when connected.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Git actions ▸ Commit stages everything and writes a message for you.",
         stagingFiles: "Staging {{count}} files…",
         unstagingFiles: "Unstaging {{count}} files…",
         filesStaged: "Staged {{count}} files.",
         filesUnstaged: "Unstaged {{count}} files.",
-        partialFilesProcessed: "Only {{completed}} of {{total}} files were processed. Refresh and inspect the index before retrying.",
+        partialFilesProcessed:
+          "Only {{completed}} of {{total}} files were processed. Refresh and inspect the index before retrying.",
         refreshBeforeCommit: "Refresh repository data before committing.",
         mainlineParent: "Mainline parent (merge commits only)",
-        mergeRevertCaution: "Create a new commit that reverses the selected commit. For a merge commit, choose the parent whose history should remain.",
+        mergeRevertCaution:
+          "Create a new commit that reverses the selected commit. For a merge commit, choose the parent whose history should remain.",
         branchInOtherWorktree: "This branch is checked out in another worktree.",
         gitTools: "Git tools",
         gitToolsView: "Git tools view",
         httpsOrSshUrl: "HTTPS or SSH URL",
         hideDescription: "Hide description",
-        hunkStagingIsNotAvailableForThis: "Hunk staging is not available for this file; use Stage file or Unstage file.",
-        iUnderstandTheRebaseAndEditsMade: "I understand the rebase and edits made during it will be abandoned",
-        iUnderstandTrackedEditsWillBeOverwritten: "I understand tracked edits will be overwritten and cannot be recovered from the reflog",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "I understand unmerged commits may become unreachable",
+        hunkStagingIsNotAvailableForThis:
+          "Hunk staging is not available for this file; use Stage file or Unstage file.",
+        iUnderstandTheRebaseAndEditsMade:
+          "I understand the rebase and edits made during it will be abandoned",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "I understand tracked edits will be overwritten and cannot be recovered from the reflog",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "I understand unmerged commits may become unreachable",
         includeUntrackedFiles: "Include untracked files",
         loadingChanges: "Loading changes…",
         loadingDiff: "Loading diff…",
@@ -343,7 +420,8 @@ export const enRepositoryPorted = {
         noLocalBranches: "No local branches.",
         noReflogEntries: "No reflog entries.",
         noRemotesConfigured: "No remotes configured.",
-        noStashesStashSavesUncommittedWorkSo: "No stashes. Stash saves uncommitted work so you can switch tasks.",
+        noStashesStashSavesUncommittedWorkSo:
+          "No stashes. Stash saves uncommitted work so you can switch tasks.",
         noTags: "No tags.",
         noUncommittedChanges: "No uncommitted changes.",
         offline: "Offline.",
@@ -365,31 +443,39 @@ export const enRepositoryPorted = {
         remotes: "Remotes",
         removeRemote: "Remove remote",
         removeThisLocalTagRemoteTagsAre: "Remove this local tag. Remote tags are unchanged.",
-        removeThisRemoteConfigurationAndItsRemote: "Remove this remote configuration and its remote-tracking references. The remote repository is unchanged.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "Remove this remote configuration and its remote-tracking references. The remote repository is unchanged.",
         remove: "Remove…",
         renameBranch: "Rename branch",
         renamed: "Renamed",
         rename: "Rename…",
-        replayTheCurrentBranchOntoThisReference: "Replay the current branch onto this reference. Commit identities change. Coordinate before rewriting shared work.",
-        repositoryDataCouldNotBeLoadedLast: "Repository data could not be loaded. Last loaded data may be stale.",
+        replayTheCurrentBranchOntoThisReference:
+          "Replay the current branch onto this reference. Commit identities change. Coordinate before rewriting shared work.",
+        repositoryDataCouldNotBeLoadedLast:
+          "Repository data could not be loaded. Last loaded data may be stale.",
         repositoryOperationsAreUnavailable: "Repository operations are unavailable.",
         resetBranch: "Reset branch",
         resetCurrentBranch: "Reset current branch",
         resetCurrentBranchToHere: "Reset current branch to here…",
         resetMode: "Reset mode",
-        resolveAndStageAllConflictsBeforeCommitting: "Resolve and stage all conflicts before committing.",
-        resolveFilesAndStageEveryResolutionBefore: "Resolve files and stage every resolution before continuing.",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "Resolve and stage all conflicts before committing.",
+        resolveFilesAndStageEveryResolutionBefore:
+          "Resolve files and stage every resolution before continuing.",
         retry: "Retry",
         revertCommit: "Revert commit",
         revert: "Revert…",
         saveUrl: "Save URL",
         saveStash: "Save stash",
-        saveTrackedStagedAndWorkingChangesAnd: "Save tracked staged and working changes and remove them from this checkout. Untracked files remain unless Include untracked is selected.",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "Save tracked staged and working changes and remove them from this checkout. Untracked files remain unless Include untracked is selected.",
         selectAFileToReviewItsWorking: "Select a file to review its working or staged changes.",
         selectView: "Select view",
         showingLastLoadedRepositoryData: "Showing last loaded repository data.",
-        softMovesHeadAndKeepsStagedAnd: "Soft moves HEAD and keeps staged and working edits. Mixed also unstages edits. Hard replaces tracked staged and working files; those edits may be permanently lost.",
-        someFilesMayHaveChangedRefreshAnd: "Some files may have changed. Refresh and inspect the index before retrying.",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft moves HEAD and keeps staged and working edits. Mixed also unstages edits. Hard replaces tracked staged and working files; those edits may be permanently lost.",
+        someFilesMayHaveChangedRefreshAnd:
+          "Some files may have changed. Refresh and inspect the index before retrying.",
         stage: "Stage",
         stageAll: "Stage all",
         stageAtLeastOneFileBeforeCommitting: "Stage at least one file before committing.",
@@ -402,13 +488,16 @@ export const enRepositoryPorted = {
         stashes: "Stashes",
         summary: "Summary",
         tags: "Tags",
-        tagsAreLocalToThisComputerS: "Tags are local to this computer's repository; pushing tags is not available here.",
+        tagsAreLocalToThisComputerS:
+          "Tags are local to this computer's repository; pushing tags is not available here.",
         theCommitMessageIsTooLongOr: "The commit message is too long or contains null characters.",
         theCurrentBranchCannotBeDeleted: "The current branch cannot be deleted.",
-        theCurrentBranchReceivesTheSelectedHistory: "The current branch receives the selected history. Commit or stash unfinished changes first. Conflicts may need your input.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "The current branch receives the selected history. Commit or stash unfinished changes first. Conflicts may need your input.",
         theSummaryMustBeOneLineWithout: "The summary must be one line without null characters.",
         thereIsNoCommitToAmend: "There is no commit to amend.",
-        thisComputerSAmbleNeedsAnUpdate: "This computer's Amble needs an update to use native Git tools. History, Worktrees and Pull request remain available.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "This computer's Amble needs an update to use native Git tools. History, Worktrees and Pull request remain available.",
         typeChanged: "Type changed",
         unresolvedConflicts: "Unresolved conflicts",
         unstage: "Unstage",
@@ -422,14 +511,18 @@ export const enRepositoryPorted = {
         conflicts2: "conflicts",
         stash: "stash@",
         uncommittedChanges: "uncommitted changes.",
-        ifAlreadyPushedOthersMayHaveIt: "”. If already pushed, others may have it and you will need to force-push, which is not available here.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. If already pushed, others may have it and you will need to force-push, which is not available here.",
         allFiles: "‹ All files",
         replayAbortReplay: "Abort replay…",
         replayAnEmptyCommitNeedsYourChoice: "An empty commit needs your choice",
-        replayApplyTheReviewedVersionToPathThrough: "Apply the reviewed version to {{path}} through the file owner. An absent side deletes the file. This does not stage or continue the operation.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "Apply the reviewed version to {{path}} through the file owner. An absent side deletes the file. This does not stage or continue the operation.",
         replayBinaryVersion: "Binary version",
-        replayBinaryVersionsCannotBeAppliedByThis: "Binary versions cannot be applied by this view.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "Choose the upstream boundary before reviewing commits.",
+        replayBinaryVersionsCannotBeAppliedByThis:
+          "Binary versions cannot be applied by this view.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "Choose the upstream boundary before reviewing commits.",
         replayCommitChanges: "Commit changes",
         replayCommitChanges2: "Commit changes…",
         replayCommitReplayEdits: "Commit replay edits",
@@ -438,19 +531,26 @@ export const enRepositoryPorted = {
         replayDrop: "Drop",
         replayEdit: "Edit",
         replayEmptyTextVersion: "Empty text version",
-        replayEnterANonblankSingleLineSummaryOf: "Enter a nonblank, single-line summary of up to 500 characters and a body of up to 20,000 characters.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "Enter valid Git references before reviewing commits.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "Every previewed commit must appear exactly once, including dropped commits.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "Enter a nonblank, single-line summary of up to 500 characters and a body of up to 20,000 characters.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "Enter valid Git references before reviewing commits.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "Every previewed commit must appear exactly once, including dropped commits.",
         replayFixup: "Fixup",
         replayInspectState: "Inspect state",
-        replayInspectTheReplayStateBeforeChoosingThis: "Inspect the replay state before choosing this action.",
-        replayInspectTheReplayStateToObtainFresh: "Inspect the replay state to obtain fresh operation guards.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "Inspect the replay state before choosing this action.",
+        replayInspectTheReplayStateToObtainFresh:
+          "Inspect the replay state to obtain fresh operation guards.",
         replayKeepEmptyCommit: "Keep empty commit…",
         replayMoveDown: "Move down",
         replayMoveUp: "Move up",
         replayNoReplayInProgress: "No replay in progress",
-        replayNothingResumesUntilYouChooseInspectThe: "Nothing resumes until you choose. Inspect the current state before continuing.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "Only the current index is committed. This does not stage other changes.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "Nothing resumes until you choose. Inspect the current state before continuing.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "Only the current index is committed. This does not stage other changes.",
         replayOntoReferenceOptional: "Onto reference (optional)",
         replayPausedToEditACommit: "Paused to edit a commit",
         replayPick: "Pick",
@@ -460,46 +560,62 @@ export const enRepositoryPorted = {
         replayReplayAction: "Replay action",
         replayReplayDiscard: "Replay discard",
         replayReplayKeepEmpty: "Replay keep-empty",
-        replayReplayOrderOldestAtTheTopDropped: "Replay order: oldest at the top. Dropped commits stay visible. A recovery branch keeps the starting tip.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "Replay order: oldest at the top. Dropped commits stay visible. A recovery branch keeps the starting tip.",
         replayReplaySkip: "Replay skip",
         replayResolveReplayConflicts: "Resolve replay conflicts",
         replayReviewStart: "Review Start",
-        replayReviewACompleteLinearRangePreviewDoes: "Review a complete linear range. Preview does not rewrite commits or files.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "Review a complete linear range. Preview does not rewrite commits or files.",
         replayReviewCommitRewrite: "Review commit rewrite",
         replayReviewCommits: "Review commits",
         replayReviewSavedRewrite: "Review saved rewrite",
-        replayReviewTheActualSavedStepsBeforeConfirming: "Review the actual saved steps before confirming Start. Git commits and files are unchanged until Start.",
-        replayReviewThisSavedReplayActionSkippingMay: "Review this saved replay action. Skipping may pause again; abort restores only what the host can verify. The recovery branch is kept.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "Review the actual saved steps before confirming Start. Git commits and files are unchanged until Start.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "Review this saved replay action. Skipping may pause again; abort restores only what the host can verify. The recovery branch is kept.",
         replayReword: "Reword",
         replayRewriteAborted: "Rewrite aborted",
         replayRewriteCommitsOnto: "Rewrite commits onto…",
         replayRewriteFinished: "Rewrite finished",
         replayRewriteCountCommits: "Rewrite {{count}} commits",
         replayRewritingCommits: "Rewriting commits…",
-        replaySavePersistsThePlanOnThisComputer: "Save persists the plan on this computer. Git commits and files change only when you Start.",
+        replaySavePersistsThePlanOnThisComputer:
+          "Save persists the plan on this computer. Git commits and files change only when you Start.",
         replaySavePlan: "Save plan",
         replaySavedPlanUnavailable: "Saved plan unavailable",
         replaySkipCommit: "Skip commit…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash and Fixup need a preceding kept commit and cannot cross an Edit pause.",
-        replayStageTheFileToMarkItResolved: "Stage the file to mark it resolved. Choosing a version does not stage it.",
-        replayStartTheReviewedSavedPlanOnBranch: "Start the reviewed saved plan on {{branch}} from {{head}}. Commit identities may change; the host keeps a recovery branch.",
-        replayTheCompletePlanIsTooLargeShorten: "The complete plan is too large. Shorten its messages before saving.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash and Fixup need a preceding kept commit and cannot cross an Edit pause.",
+        replayStageTheFileToMarkItResolved:
+          "Stage the file to mark it resolved. Choosing a version does not stage it.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "Start the reviewed saved plan on {{branch}} from {{head}}. Commit identities may change; the host keeps a recovery branch.",
+        replayTheCompletePlanIsTooLargeShorten:
+          "The complete plan is too large. Shorten its messages before saving.",
         replayTheLastActionMayOrMayNot: "The last action may or may not have completed",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "The qualified replay runtime is unavailable on this computer.",
-        replayTheRecoveryBranchIsKeptWhenThe: "The recovery branch is kept when the rewrite finishes.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "The qualified replay runtime is unavailable on this computer.",
+        replayTheRecoveryBranchIsKeptWhenThe:
+          "The recovery branch is kept when the rewrite finishes.",
         replayTheRepositoryChangedOutsideThisRewrite: "The repository changed outside this rewrite",
-        replayTheSavedPlanIsUnavailableInspectThe: "The saved plan is unavailable. Inspect the replay state.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "The stopped commit is unavailable. Inspect the replay state.",
-        replayThisComputerDoesNotSupportSavedReplay: "This computer does not support saved replay plans.",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "The saved plan is unavailable. Inspect the replay state.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "The stopped commit is unavailable. Inspect the replay state.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "This computer does not support saved replay plans.",
         replayThisRewriteWasInterrupted: "This rewrite was interrupted",
         replayThisSideDeletesTheFile: "This side deletes the file.",
         replayThisVersionIsUnavailable: "This version is unavailable.",
         replayUpstreamBoundary: "Upstream boundary",
         replayUseLabelVersion: "Use {{label}} version",
-        replayStartAcknowledgement: "I understand commit identities or edits may be changed or abandoned.",
+        replayStartAcknowledgement:
+          "I understand commit identities or edits may be changed or abandoned.",
         replayStepsRemain: "{{count}} steps remain",
-        replayPlanSummary: "{{rewritten}} commits will be rewritten, {{dropped}} dropped, {{edited}} edited.",
+        replayPlanSummary:
+          "{{rewritten}} commits will be rewritten, {{dropped}} dropped, {{edited}} edited.",
         operationConflictCount_zero: "{{operation}} · {{count}} conflicts",
         operationConflictCount_one: "{{operation}} · {{count}} conflict",
         operationConflictCount_two: "{{operation}} · {{count}} conflicts",
@@ -539,7 +655,8 @@ export const enRepositoryPorted = {
         replaySubjectUnavailable: "Subject unavailable",
         replaySavedOntoContext: "{{branch}} · {{head}} → onto {{onto}}",
         replaySavedCommitCount: "{{count}} commits in this saved plan",
-        replayRecoveryStartingTip: "A recovery branch keeps the starting tip when the rewrite begins.",
+        replayRecoveryStartingTip:
+          "A recovery branch keeps the starting tip when the rewrite begins.",
         replayRecoveryBranchLabel: "Recovery branch",
         replayCurrentCommit: "Current commit: {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "{{count}} commit in this saved plan",
@@ -558,12 +675,15 @@ export const enRepositoryPorted = {
         stashDateUnavailable: "Date unavailable",
         stashListedIndex: "Currently listed as stash {{index}}",
         stashNotListed: "This object is not currently listed as a stash.",
-        stashAmbiguousMembership: "This object has multiple stash entries. Choose an explicit list entry for stash actions.",
+        stashAmbiguousMembership:
+          "This object has multiple stash entries. Choose an explicit list entry for stash actions.",
         stashAbsentUntracked: "This stash has no untracked-file component.",
         stashComponentEmpty: "No file changes in this stash component.",
         stashRecoverReference: "Recover stash reference",
-        stashRecoveryConfirmation: "Store {{oid}} as a stash reference. This does not apply it, restore the index, or delete the source object.",
-        stashRecoveryIntro: "Find retained stash objects and recover a reference. Recovery does not apply their changes.",
+        stashRecoveryConfirmation:
+          "Store {{oid}} as a stash reference. This does not apply it, restore the index, or delete the source object.",
+        stashRecoveryIntro:
+          "Find retained stash objects and recover a reference. Recovery does not apply their changes.",
         stashScanAgain: "Scan again",
         stashCandidatesOnPage: "{{count}} recovery candidates on this page",
         stashScanComplete: "The scan completed.",
@@ -571,21 +691,29 @@ export const enRepositoryPorted = {
         stashScanInspectedCount: " {{count}} objects inspected.",
         stashScanExpired: "This recovery scan expired. Inspect a fresh scan before recovering.",
         stashScanCandidateMissing: "This candidate is not in the current recovery scan.",
-        stashRecoveryUnsupported: "This computer can inspect candidates but does not support stash recovery.",
+        stashRecoveryUnsupported:
+          "This computer can inspect candidates but does not support stash recovery.",
         stashRecoveryEmpty: "No recoverable stash objects were found in this scan.",
         stashRecoveryPartialEmpty: "No candidates on this partial page. The scan is not complete.",
         stashPagePrevious: "Previous page",
         stashPageNext: "Next page",
-        stashRecoveryStored: "The stash reference was recovered. Your index and working files were not changed.",
-        stashRecoveryAlreadyListed: "This stash is already listed. Your index and working files were not changed.",
-        stashObjectUnavailable: "This stash object is no longer available. Refresh the stash list or inspect a new recovery scan.",
+        stashRecoveryStored:
+          "The stash reference was recovered. Your index and working files were not changed.",
+        stashRecoveryAlreadyListed:
+          "This stash is already listed. Your index and working files were not changed.",
+        stashObjectUnavailable:
+          "This stash object is no longer available. Refresh the stash list or inspect a new recovery scan.",
         stashInvalidTopology: "This object is not a supported stash. Choose another object.",
         stashComponentUnavailable: "This stash does not contain that component.",
-        stashScanStale: "This recovery scan changed or expired. Inspect a fresh scan before recovering.",
+        stashScanStale:
+          "This recovery scan changed or expired. Inspect a fresh scan before recovering.",
         stashCursorInvalid: "This page cursor is no longer valid. Start a fresh scan.",
-        stashCandidateIneligible: "This candidate is not eligible in the current scan. Inspect a fresh scan.",
-        stashRecoveryUnknown: "The recovery result is unknown. Refresh and inspect stash membership before trying again.",
-        stashProjectionUnavailable: "The current stash entries cannot be represented safely. Refresh and review explicit entries before continuing.",
+        stashCandidateIneligible:
+          "This candidate is not eligible in the current scan. Inspect a fresh scan.",
+        stashRecoveryUnknown:
+          "The recovery result is unknown. Refresh and inspect stash membership before trying again.",
+        stashProjectionUnavailable:
+          "The current stash entries cannot be represented safely. Refresh and review explicit entries before continuing.",
         stashCandidatesOnPage_zero: "{{count}} recovery candidates on this page",
         stashCandidatesOnPage_one: "{{count}} recovery candidate on this page",
         stashCandidatesOnPage_two: "{{count}} recovery candidates on this page",
@@ -615,16 +743,19 @@ export const enRepositoryPorted = {
         refsComparedBase: "Compared with {{ref}} at {{oid}}",
         refsNoTagsOnPage: "No tags on this reference page.",
         refsNoBranchesOnPage: "No branches on this reference page.",
-        trackingInspectAgain: "Inspect fresh reference details before trying this tracking change again.",
+        trackingInspectAgain:
+          "Inspect fresh reference details before trying this tracking change again.",
         trackingRemove: "Remove upstream",
         trackingSet: "Set upstream",
         trackingConfigure: "Configure upstream",
         trackingConfigureMenu: "Configure upstream…",
-        trackingEffect: "Change this local branch's upstream configuration. This does not fetch, push, or change working files.",
+        trackingEffect:
+          "Change this local branch's upstream configuration. This does not fetch, push, or change working files.",
         trackingUpstream: "Upstream branch",
         trackingSelect: "Select an upstream from this page",
         trackingNoEligible: "No eligible upstreams on this page.",
-        trackingPaging: "Choose from the current reference page. Paging preserves your selected upstream.",
+        trackingPaging:
+          "Choose from the current reference page. Paging preserves your selected upstream.",
         trackingStale: "Reference details changed. Refresh and review this tracking change again.",
         trackingLocalRequired: "Choose a local branch to configure tracking.",
         trackingUpstreamRequired: "Choose an upstream branch from the reference list.",
@@ -654,12 +785,16 @@ export const enRepositoryPorted = {
         reflogObservedCount_other: "{{count}} reflog entries observed",
         refsNameUnsupported: "Name-based actions are unavailable for this reference name.",
         worktreesManagedOnly: "Only registered linked worktrees support lock changes here.",
-        worktreesInspectionRequired: "This worktree needs inspection before its lock can be changed.",
+        worktreesInspectionRequired:
+          "This worktree needs inspection before its lock can be changed.",
         worktreesStale: "Worktree details changed. Refresh and review this lock change again.",
-        worktreesInspectAgain: "Inspect fresh worktree details before trying this lock change again.",
+        worktreesInspectAgain:
+          "Inspect fresh worktree details before trying this lock change again.",
         worktreesLockUnsupported: "This computer does not support worktree lock changes.",
-        worktreesUnlockEffect: "Remove the Git lock from {{name}}. This permits later pruning or removal; it does not remove the worktree or change its files.",
-        worktreesLockEffect: "Protect {{name}} from Git pruning or removal. This does not change its branch, index or working files.",
+        worktreesUnlockEffect:
+          "Remove the Git lock from {{name}}. This permits later pruning or removal; it does not remove the worktree or change its files.",
+        worktreesLockEffect:
+          "Protect {{name}} from Git pruning or removal. This does not change its branch, index or working files.",
         worktreesUnlock: "Unlock worktree",
         worktreesLock: "Lock worktree",
         worktreesUnlockMenu: "Unlock worktree?",
@@ -673,24 +808,37 @@ export const enRepositoryPorted = {
         worktreesLocked: "Locked",
         worktreesUnlocked: "Unlocked",
         worktreesMissing: "This registered worktree is missing from disk.",
-        worktreesPrunable: "Git reports this worktree as prunable. Inspect it through workspace management.",
+        worktreesPrunable:
+          "Git reports this worktree as prunable. Inspect it through workspace management.",
         worktreesScope: "Only registered workspaces admitted by this computer are shown.",
-        worktreesOmitted: "Other Git worktrees were omitted. Register them through the existing project workflow before using them here.",
+        worktreesOmitted:
+          "Other Git worktrees were omitted. Register them through the existing project workflow before using them here.",
         worktreesEmpty: "No registered worktrees on this page.",
-        worktreesPageCount: "{{count}} workspaces on this page; {{total}} admitted in this observation",
-        worktreesInvalidMetadata: "Worktree registration metadata is unavailable or inconsistent. Inspect it through workspace management.",
-        worktreesPageCount_zero: "{{count}} workspaces on this page; {{total}} admitted in this observation",
-        worktreesPageCount_one: "{{count}} workspace on this page; {{total}} admitted in this observation",
-        worktreesPageCount_two: "{{count}} workspaces on this page; {{total}} admitted in this observation",
-        worktreesPageCount_few: "{{count}} workspaces on this page; {{total}} admitted in this observation",
-        worktreesPageCount_many: "{{count}} workspaces on this page; {{total}} admitted in this observation",
-        worktreesPageCount_other: "{{count}} workspaces on this page; {{total}} admitted in this observation",
-        worktreesAmbiguous: "This worktree has multiple registrations. Inspect its registrations before changing the lock.",
+        worktreesPageCount:
+          "{{count}} workspaces on this page; {{total}} admitted in this observation",
+        worktreesInvalidMetadata:
+          "Worktree registration metadata is unavailable or inconsistent. Inspect it through workspace management.",
+        worktreesPageCount_zero:
+          "{{count}} workspaces on this page; {{total}} admitted in this observation",
+        worktreesPageCount_one:
+          "{{count}} workspace on this page; {{total}} admitted in this observation",
+        worktreesPageCount_two:
+          "{{count}} workspaces on this page; {{total}} admitted in this observation",
+        worktreesPageCount_few:
+          "{{count}} workspaces on this page; {{total}} admitted in this observation",
+        worktreesPageCount_many:
+          "{{count}} workspaces on this page; {{total}} admitted in this observation",
+        worktreesPageCount_other:
+          "{{count}} workspaces on this page; {{total}} admitted in this observation",
+        worktreesAmbiguous:
+          "This worktree has multiple registrations. Inspect its registrations before changing the lock.",
         worktreesCommitUnavailable: "Commit unavailable",
         submodules: "Submodules",
-        submodulesScope: "Submodules recorded by this parent repository. Local checkout uses objects already available on this computer.",
+        submodulesScope:
+          "Submodules recorded by this parent repository. Local checkout uses objects already available on this computer.",
         submodulesEmpty: "No parent-recorded submodules on this page.",
-        submodulesPageCount: "{{count}} submodules on this page; {{total}} recorded in this observation",
+        submodulesPageCount:
+          "{{count}} submodules on this page; {{total}} recorded in this observation",
         submoduleNotInitialized: "Not initialized",
         submoduleCheckoutUnavailable: "Checkout unavailable",
         submoduleDefinitionUnavailable: "Submodule definition unavailable",
@@ -705,29 +853,45 @@ export const enRepositoryPorted = {
         submoduleReviewIndexPath: "Review index commit for {{path}}",
         submoduleCheckoutRecorded: "Check out recorded commit",
         submoduleCheckoutIndex: "Check out index commit",
-        submoduleCheckoutEffect: "Check out {{path}} at {{oid}}. This changes the submodule's working files and detaches its HEAD. The parent repository's HEAD and index are preserved. Only local objects are used.",
-        submoduleResolveIndex: "Resolve the parent index conflict before checking out this submodule.",
-        submoduleInitializationUnavailable: "This submodule is not initialized. Local checkout cannot initialize it.",
+        submoduleCheckoutEffect:
+          "Check out {{path}} at {{oid}}. This changes the submodule's working files and detaches its HEAD. The parent repository's HEAD and index are preserved. Only local objects are used.",
+        submoduleResolveIndex:
+          "Resolve the parent index conflict before checking out this submodule.",
+        submoduleInitializationUnavailable:
+          "This submodule is not initialized. Local checkout cannot initialize it.",
         submoduleCheckoutDenied: "This submodule checkout is unavailable for this project.",
-        submodulePreserveChanges: "Preserve the submodule's uncommitted changes before checking out a commit.",
+        submodulePreserveChanges:
+          "Preserve the submodule's uncommitted changes before checking out a commit.",
         submoduleCurrentUnavailable: "The submodule's current commit is unavailable.",
         submoduleNoTarget: "This observation has no eligible commit for that target.",
         submoduleStale: "Submodule details changed. Refresh and review this checkout again.",
         submoduleInspectAgain: "Inspect fresh submodule details before trying this checkout again.",
-        submoduleUnknown: "The checkout result is unknown. Inspect the submodule before trying again.",
+        submoduleUnknown:
+          "The checkout result is unknown. Inspect the submodule before trying again.",
         submoduleUnsupported: "This computer does not support local submodule checkout.",
-        submoduleDirty: "Preserve the submodule's uncommitted changes and resolve index conflicts before checking out a commit.",
-        submoduleTargetUnavailable: "The selected commit is not available locally in this submodule.",
+        submoduleDirty:
+          "Preserve the submodule's uncommitted changes and resolve index conflicts before checking out a commit.",
+        submoduleTargetUnavailable:
+          "The selected commit is not available locally in this submodule.",
         submoduleRecursionUnavailable: "Recursive submodule checkout is unavailable here.",
-        submoduleMetadataDenied: "Submodule metadata is not available with this project's current access.",
-        submoduleInvalidObservation: "Submodule details are inconsistent. Refresh before reviewing a checkout.",
-        submoduleInvalidConfig: "The submodule configuration cannot be read safely. Inspect it before continuing.",
-        submodulesPageCount_zero: "{{count}} submodules on this page; {{total}} recorded in this observation",
-        submodulesPageCount_one: "{{count}} submodule on this page; {{total}} recorded in this observation",
-        submodulesPageCount_two: "{{count}} submodules on this page; {{total}} recorded in this observation",
-        submodulesPageCount_few: "{{count}} submodules on this page; {{total}} recorded in this observation",
-        submodulesPageCount_many: "{{count}} submodules on this page; {{total}} recorded in this observation",
-        submodulesPageCount_other: "{{count}} submodules on this page; {{total}} recorded in this observation",
+        submoduleMetadataDenied:
+          "Submodule metadata is not available with this project's current access.",
+        submoduleInvalidObservation:
+          "Submodule details are inconsistent. Refresh before reviewing a checkout.",
+        submoduleInvalidConfig:
+          "The submodule configuration cannot be read safely. Inspect it before continuing.",
+        submodulesPageCount_zero:
+          "{{count}} submodules on this page; {{total}} recorded in this observation",
+        submodulesPageCount_one:
+          "{{count}} submodule on this page; {{total}} recorded in this observation",
+        submodulesPageCount_two:
+          "{{count}} submodules on this page; {{total}} recorded in this observation",
+        submodulesPageCount_few:
+          "{{count}} submodules on this page; {{total}} recorded in this observation",
+        submodulesPageCount_many:
+          "{{count}} submodules on this page; {{total}} recorded in this observation",
+        submodulesPageCount_other:
+          "{{count}} submodules on this page; {{total}} recorded in this observation",
         lfsFileDetails: "LFS file details",
         lfsClose: "Close",
         lfsScope: "Network not contacted. LFS tool availability has not been checked.",
@@ -779,34 +943,45 @@ export const enRepositoryPorted = {
         settingsInspectAgain: "Inspect fresh repository settings before another change.",
         settingsStale: "Repository settings changed. Refresh and review this change again.",
         settingsExpired: "This settings observation expired. Refresh before reviewing a change.",
-        settingsUnavailable: "This repository-local value is ambiguous or invalid and cannot be changed here.",
-        settingsWorktreeUnavailable: "Worktree settings could not be observed safely. Editing is unavailable.",
-        settingsInvalid: "Enter a valid value for this setting, or explicitly remove the repository-local value.",
+        settingsUnavailable:
+          "This repository-local value is ambiguous or invalid and cannot be changed here.",
+        settingsWorktreeUnavailable:
+          "Worktree settings could not be observed safely. Editing is unavailable.",
+        settingsInvalid:
+          "Enter a valid value for this setting, or explicitly remove the repository-local value.",
         settingsUnchanged: "Choose a different value or remove the repository-local setting.",
         settingsUnsupported: "This computer does not support repository-local setting changes.",
         settingsRemove: "Remove repository-local value",
         settingsSave: "Save repository-local value",
-        settingsRemoveEffect: "Remove {{key}} from this repository's local configuration. Worktree overrides and global configuration remain unchanged; working files and index are preserved.",
-        settingsSaveEffect: "Set {{key}} to {{value}} in this repository's local configuration. Worktree overrides and global configuration remain unchanged; working files and index are preserved.",
+        settingsRemoveEffect:
+          "Remove {{key}} from this repository's local configuration. Worktree overrides and global configuration remain unchanged; working files and index are preserved.",
+        settingsSaveEffect:
+          "Set {{key}} to {{value}} in this repository's local configuration. Worktree overrides and global configuration remain unchanged; working files and index are preserved.",
         settingsConfiguration: "Repository-local configuration",
         settingsEditor: "Edit repository-local setting",
         settingsReview: "Review setting change",
-        settingsEditScope: "Only this repository's local configuration will change. Worktree overrides, included files and global configuration are preserved.",
+        settingsEditScope:
+          "Only this repository's local configuration will change. Worktree overrides, included files and global configuration are preserved.",
         settingsLocalValue: "Repository-local value",
         settingsChoose: "Choose a setting value",
-        settingsRemoveScope: "Removing this local value may expose another configured value. Global and included values have not been inspected.",
+        settingsRemoveScope:
+          "Removing this local value may expose another configured value. Global and included values have not been inspected.",
         settingsUnset: "Not set in this file",
         settingsDuplicate: "Unavailable: multiple values",
         settingsInvalidValue: "Unavailable: invalid value",
         settingsWorktreeValue: "Worktree value",
         settingsEdit: "Edit repository-local value",
         settingsWorktreeDisabled: "Worktree configuration is disabled.",
-        settingsWorktreeOverride: "Worktree values can override repository-local values. They are not edited here.",
-        settingsObservedScope: "These are values in the repository and applicable worktree configuration files, not effective global settings.",
-        settingsIncludes: "Included configuration files were detected but their values were not read.",
+        settingsWorktreeOverride:
+          "Worktree values can override repository-local values. They are not edited here.",
+        settingsObservedScope:
+          "These are values in the repository and applicable worktree configuration files, not effective global settings.",
+        settingsIncludes:
+          "Included configuration files were detected but their values were not read.",
         settingsPending: "A repository operation is in progress.",
         settingsDenied: "Repository settings are not available with this project's current access.",
-        settingsUnknown: "The setting change result is unknown. Inspect fresh repository settings before another change.",
+        settingsUnknown:
+          "The setting change result is unknown. Inspect fresh repository settings before another change.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -821,7 +996,8 @@ export const enRepositoryPorted = {
       currentWorktree: "Current worktree",
       switchWorktree: "Switch worktree: {{name}}",
       openChanges: "Open Changes in Explorer",
-      changesNeedUpdate: "Update Amble on this computer to review and stage files here. Changes remain available in Explorer.",
+      changesNeedUpdate:
+        "Update Amble on this computer to review and stage files here. Changes remain available in Explorer.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -838,11 +1014,13 @@ export const enRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -880,7 +1058,8 @@ export const enRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "Archived workspaces",
       archivesBack: "Active workspaces",
-      archivesRecovery: "Open an archived workspace to review recovery. Restore is a separate explicit action; deleted uncommitted changes cannot be recovered.",
+      archivesRecovery:
+        "Open an archived workspace to review recovery. Restore is a separate explicit action; deleted uncommitted changes cannot be recovered.",
       archivesEmpty: "No archived workspaces on this page.",
       archivesOpen: "Review recovery",
       archivesOpenNamed: "Review recovery for {{name}}",
@@ -888,7 +1067,8 @@ export const enRepositoryPorted = {
       archivesNext: "Next page",
       archivesArchive: "Archive workspace…",
       archivesArchiveNamed: "Archive {{name}}",
-      archivesArchiveUnavailable: "Archiving is unavailable until a present, managed, unlocked linked worktree is reviewed.",
+      archivesArchiveUnavailable:
+        "Archiving is unavailable until a present, managed, unlocked linked worktree is reviewed.",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -909,7 +1089,8 @@ export const arRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -925,12 +1106,14 @@ export const arRepositoryPorted = {
         desktopCommitOptions: "خيارات الالتزام",
         desktopCommitBranch: "الالتزام في {{branch}}",
         desktopNoChanges: "لا توجد تغييرات محلية",
-        metadataScanLimit: "بيانات Git الوصفية كبيرة جدًا لفحصها بأمان. على الكمبيوتر المحدد، شغّل `git maintenance run` في هذا المستودع (أو انقل بيانات الأدوات الكبيرة خارج مجلد .git)، ثم أعد المحاولة.",
+        metadataScanLimit:
+          "بيانات Git الوصفية كبيرة جدًا لفحصها بأمان. على الكمبيوتر المحدد، شغّل `git maintenance run` في هذا المستودع (أو انقل بيانات الأدوات الكبيرة خارج مجلد .git)، ثم أعد المحاولة.",
         maintenanceOptimize: "تحسين المستودع",
         maintenanceOrTerminal: "أو شغّل هذا في الطرفية على الكمبيوتر المحدد:",
         maintenanceCopyCommand: "نسخ الأمر",
         maintenanceReviewTitle: "هل تريد تحسين هذا المستودع؟",
-        maintenanceReviewBody: "لن يتم حذف الفروع أو الوسوم أو المخبأ أو السجل أو ملفات شجرة العمل. يمكنك الإيقاف في أي وقت.",
+        maintenanceReviewBody:
+          "لن يتم حذف الفروع أو الوسوم أو المخبأ أو السجل أو ملفات شجرة العمل. يمكنك الإيقاف في أي وقت.",
         maintenanceConfirm: "تشغيل الصيانة",
         maintenanceNotNow: "ليس الآن",
         maintenancePlanning: "جارٍ فحص المستودع…",
@@ -940,50 +1123,66 @@ export const arRepositoryPorted = {
         maintenanceFailed: "لم تكتمل الصيانة. لم يُحذف شيء. حاول مرة أخرى أو شغّل الأمر في الطرفية.",
         maintenanceCancelled: "توقفت الصيانة. لم يُحذف شيء.",
         maintenanceUnavailable: "التحسين غير متاح لهذا المستودع أو الكمبيوتر.",
-        maintenancePruneNote: "يزيل git worktree prune تسجيل أشجار العمل المرتبطة التي فُقد مجلدها. لا تُحذف ملفات شجرة العمل وتبقى الفروع.",
-        maintenancePruneCount: "أشجار العمل المرتبطة ذات المجلد المفقود: {{count}}. يزيل git worktree prune تسجيلها فقط؛ لا تُحذف ملفات شجرة العمل وتبقى الفروع.",
+        maintenancePruneNote:
+          "يزيل git worktree prune تسجيل أشجار العمل المرتبطة التي فُقد مجلدها. لا تُحذف ملفات شجرة العمل وتبقى الفروع.",
+        maintenancePruneCount:
+          "أشجار العمل المرتبطة ذات المجلد المفقود: {{count}}. يزيل git worktree prune تسجيلها فقط؛ لا تُحذف ملفات شجرة العمل وتبقى الفروع.",
         maintenanceSkippedNote: "تم تخطي خطوة لا تنطبق على هذا المستودع.",
-        localProtectionProtectedReason: "هذا الفرع المحلي محمي. اطلب من المالك مراجعة حمايته قبل حذفه أو إعادة تسميته.",
-        localProtectionUnknownReason: "يتطلب حذف هذا الفرع المحلي أو إعادة تسميته قرارًا صريحًا من المالك بأنه غير محمي.",
+        localProtectionProtectedReason:
+          "هذا الفرع المحلي محمي. اطلب من المالك مراجعة حمايته قبل حذفه أو إعادة تسميته.",
+        localProtectionUnknownReason:
+          "يتطلب حذف هذا الفرع المحلي أو إعادة تسميته قرارًا صريحًا من المالك بأنه غير محمي.",
         localProtectionStale: "تغيرت حماية الفروع المحلية. افحصها قبل إجراء تغيير آخر.",
-        localProtectionUnavailable: "حماية الفروع المحلية غير متاحة. تحقق من الكمبيوتر والمشروع المحددين، ثم افحص مجددًا.",
+        localProtectionUnavailable:
+          "حماية الفروع المحلية غير متاحة. تحقق من الكمبيوتر والمشروع المحددين، ثم افحص مجددًا.",
         localProtectionOwner: "يمكن لمالك الكمبيوتر فقط إدارة حماية الفروع المحلية.",
-        localProtectionUnknownResult: "نتيجة تغيير الحماية غير معروفة. افحص الحماية المحلية قبل إجراء تغيير آخر.",
-        localProtectionBranchUnknownResult: "نتيجة تغيير الفرع غير معروفة. حدّث البيانات وافحص الفروع المحلية قبل إجراء تغيير آخر.",
+        localProtectionUnknownResult:
+          "نتيجة تغيير الحماية غير معروفة. افحص الحماية المحلية قبل إجراء تغيير آخر.",
+        localProtectionBranchUnknownResult:
+          "نتيجة تغيير الفرع غير معروفة. حدّث البيانات وافحص الفروع المحلية قبل إجراء تغيير آخر.",
         localProtectionTitle: "حماية الفروع المحلية",
-        localProtectionHelp: "تسري قرارات المالك على الحذف وإعادة التسمية محليًا في هذا المشروع. تُدار الحماية البعيدة بشكل مستقل.",
+        localProtectionHelp:
+          "تسري قرارات المالك على الحذف وإعادة التسمية محليًا في هذا المشروع. تُدار الحماية البعيدة بشكل مستقل.",
         localProtectionRef: "المرجع الكامل للفرع المحلي",
         localProtectionInspect: "فحص الحماية المحلية",
         localProtectionRetry: "افحص الحماية المحلية مجددًا قبل إجراء تغيير آخر.",
         localProtectionSave: "حفظ حماية الفرع المحلي",
-        localProtectionEffect: "تعيين حالة {{ref}} في المشروع {{project}} إلى {{status}}. تمنع الحماية أو الحالة المجهولة الحذف وإعادة التسمية محليًا، بما في ذلك إعادة التسمية إلى هذا الاسم.",
+        localProtectionEffect:
+          "تعيين حالة {{ref}} في المشروع {{project}} إلى {{status}}. تمنع الحماية أو الحالة المجهولة الحذف وإعادة التسمية محليًا، بما في ذلك إعادة التسمية إلى هذا الاسم.",
         remoteCleanupTitle: "تنظيف الفروع البعيدة المدمجة",
         remoteCleanupDelete: "تنظيف فرع بعيد مدمج",
-        remoteCleanupHelp: "اختر فرعًا وفرع أساس على الوجهة البعيدة نفسها. يتطلب التنظيف قرارًا صريحًا بعدم الحماية والتزامات محلية تثبت الدمج في فرع الأساس.",
+        remoteCleanupHelp:
+          "اختر فرعًا وفرع أساس على الوجهة البعيدة نفسها. يتطلب التنظيف قرارًا صريحًا بعدم الحماية والتزامات محلية تثبت الدمج في فرع الأساس.",
         remoteCleanupBase: "المرجع الكامل لفرع الأساس البعيد",
         remoteCleanupExample: "مثال: refs/heads/main",
         remoteCleanupInspect: "فحص الفرع البعيد المدمج",
         remoteCleanupReview: "مراجعة تنظيف الفرع البعيد",
         remoteCleanupRetry: "افحص الفرع وفرع الأساس مجددًا قبل تنظيف آخر.",
-        remoteCleanupEffect: "حذف {{ref}} ({{oid}})، المدمج في {{baseRef}} ({{baseOid}})، من البعيد {{remote}}، الوجهة {{destination}}، وفق سياسة عدم الحماية {{revision}}. يتم الاحتفاظ بفرع الأساس والفروع المحلية والملفات.",
+        remoteCleanupEffect:
+          "حذف {{ref}} ({{oid}})، المدمج في {{baseRef}} ({{baseOid}})، من البعيد {{remote}}، الوجهة {{destination}}، وفق سياسة عدم الحماية {{revision}}. يتم الاحتفاظ بفرع الأساس والفروع المحلية والملفات.",
         remoteCleanupReady: "هذا الفرع مدمج في فرع الأساس البعيد المحدد.",
         remoteCleanupNotMerged: "لم يُثبت دمج هذا الفرع في فرع الأساس البعيد المحدد.",
-        remoteCleanupObjects: "كائنات الالتزام غير متاحة محليًا. احصل على الالتزامات المطلوبة من خلال عملية الجلب الحالية ثم أعد الفحص.",
+        remoteCleanupObjects:
+          "كائنات الالتزام غير متاحة محليًا. احصل على الالتزامات المطلوبة من خلال عملية الجلب الحالية ثم أعد الفحص.",
         remoteCleanupBaseAbsent: "فرع الأساس البعيد غير موجود.",
         remoteCleanupSameBase: "لا يمكن أن يكون الفرع المرشح فرع أساس لنفسه.",
         remoteDeletionTitle: "حذف فرع بعيد",
         remoteDeletionDelete: "حذف الفرع البعيد",
-        remoteDeletionHelp: "لا يمكن حذف الفرع إلا إذا تم تحديده صراحةً على أنه غير محمي في هذه الوجهة البعيدة المحددة.",
+        remoteDeletionHelp:
+          "لا يمكن حذف الفرع إلا إذا تم تحديده صراحةً على أنه غير محمي في هذه الوجهة البعيدة المحددة.",
         remoteDeletionInspect: "فحص حذف الفرع البعيد",
         remoteDeletionReview: "مراجعة حذف الفرع البعيد",
         remoteDeletionRetry: "افحص هذا الفرع البعيد مجددًا قبل أي حذف آخر.",
         remoteDeletionAbsent: "الفرع البعيد غير موجود.",
-        remoteDeletionEffect: "حذف {{ref}} ({{oid}}) من المستودع البعيد {{remote}}، الوجهة {{destination}}، وفق سياسة عدم الحماية {{revision}}. يؤدي ذلك إلى حذف الفرع البعيد فقط. تُحفظ الفروع والملفات المحلية.",
+        remoteDeletionEffect:
+          "حذف {{ref}} ({{oid}}) من المستودع البعيد {{remote}}، الوجهة {{destination}}، وفق سياسة عدم الحماية {{revision}}. يؤدي ذلك إلى حذف الفرع البعيد فقط. تُحفظ الفروع والملفات المحلية.",
         remoteTagProtectionTitle: "حماية الوسوم البعيدة",
-        remoteTagProtectionHelp: "تسري القرارات على هذه الوجهة البعيدة ومرجع الوسم الكامل. قرارات الفروع لا تمنح صلاحية على الوسوم.",
+        remoteTagProtectionHelp:
+          "تسري القرارات على هذه الوجهة البعيدة ومرجع الوسم الكامل. قرارات الفروع لا تمنح صلاحية على الوسوم.",
         remoteTagProtectionSave: "حفظ حماية الوسم البعيد",
         remoteTagProtectionRetry: "افحص هذا الوسم البعيد مجددًا قبل تغيير الحماية.",
-        remoteTagProtectionEffect: "وضع علامة {{status}} على {{ref}} ({{oid}}) في المستودع البعيد {{remote}}، الوجهة {{destination}}. تتغير حماية الوسم لهذه الوجهة فقط ويبقى الوسم البعيد محفوظًا.",
+        remoteTagProtectionEffect:
+          "وضع علامة {{status}} على {{ref}} ({{oid}}) في المستودع البعيد {{remote}}، الوجهة {{destination}}. تتغير حماية الوسم لهذه الوجهة فقط ويبقى الوسم البعيد محفوظًا.",
         remoteTagDeletionTitle: "حذف الوسم البعيد",
         remoteTagDeletionDelete: "حذف وسم بعيد",
         remoteTagDeletionHelp: "يمكن حذف وسم غير محمي صراحةً فقط في هذه الوجهة البعيدة المحددة.",
@@ -991,10 +1190,12 @@ export const arRepositoryPorted = {
         remoteTagDeletionReview: "مراجعة حذف الوسم البعيد",
         remoteTagDeletionRetry: "افحص هذا الوسم البعيد مجددًا قبل حذف آخر.",
         remoteTagDeletionAbsent: "الوسم البعيد غير موجود.",
-        remoteTagDeletionEffect: "حذف {{ref}} ({{oid}}) من المستودع البعيد {{remote}}، الوجهة {{destination}}، وفق سياسة عدم الحماية {{revision}}. يُحذف الوسم البعيد المحدد فقط. تبقى الوسوم المحلية والملفات محفوظة.",
+        remoteTagDeletionEffect:
+          "حذف {{ref}} ({{oid}}) من المستودع البعيد {{remote}}، الوجهة {{destination}}، وفق سياسة عدم الحماية {{revision}}. يُحذف الوسم البعيد المحدد فقط. تبقى الوسوم المحلية والملفات محفوظة.",
         remoteTagDeletionAcknowledge: "أفهم أن هذا يحذف الوسم البعيد المحدد.",
         remoteProtectionTitle: "حماية الفروع البعيدة",
-        remoteProtectionHelp: "تنطبق القرارات على هذه الوجهة البعيدة ومرجع الفرع الكامل. لا تمنح القرارات المحلية صلاحيات على المستودعات البعيدة.",
+        remoteProtectionHelp:
+          "تنطبق القرارات على هذه الوجهة البعيدة ومرجع الفرع الكامل. لا تمنح القرارات المحلية صلاحيات على المستودعات البعيدة.",
         remoteProtectionRef: "مرجع الفرع البعيد الكامل",
         remoteProtectionExample: "مثل refs/heads/topic",
         remoteProtectionDecision: "قرار الحماية",
@@ -1006,9 +1207,11 @@ export const arRepositoryPorted = {
         remoteProtectionReview: "مراجعة تغيير الحماية",
         remoteProtectionRetry: "افحص هذا المستودع البعيد مجددًا قبل أي تغيير آخر للحماية.",
         remoteProtectionSave: "حفظ الحماية البعيدة",
-        remoteProtectionEffect: "تعيين {{ref}} ({{oid}}) في المستودع البعيد {{remote}}، الوجهة {{destination}}، بالحالة {{status}}. تتغير حماية هذه الوجهة فقط ويبقى الفرع البعيد محفوظًا.",
+        remoteProtectionEffect:
+          "تعيين {{ref}} ({{oid}}) في المستودع البعيد {{remote}}، الوجهة {{destination}}، بالحالة {{status}}. تتغير حماية هذه الوجهة فقط ويبقى الفرع البعيد محفوظًا.",
         tagPublishTitle: "نشر وسم",
-        tagPublishHelp: "افحص المستودع البعيد المحدد قبل مراجعة النشر. تُحفظ الوسوم البعيدة الموجودة.",
+        tagPublishHelp:
+          "افحص المستودع البعيد المحدد قبل مراجعة النشر. تُحفظ الوسوم البعيدة الموجودة.",
         tagPublishRemote: "اسم المستودع البعيد",
         tagPublishRef: "مرجع الوسم الكامل",
         tagPublishExample: "مثلاً refs/tags/v1.0.0",
@@ -1016,7 +1219,8 @@ export const arRepositoryPorted = {
         tagPublishReview: "مراجعة النشر",
         tagPublishScope: "نشر وسم بعيد",
         tagPublishRetry: "افحص مجدداً قبل محاولة نشر أخرى.",
-        tagPublishEffect: "نشر {{ref}} ‏({{oid}}) إلى المستودع البعيد {{remote}}. يتصل هذا بالمستودع البعيد وينشئ الوسم هناك.",
+        tagPublishEffect:
+          "نشر {{ref}} ‏({{oid}}) إلى المستودع البعيد {{remote}}. يتصل هذا بالمستودع البعيد وينشئ الوسم هناك.",
         "500": "/500",
         readHistory: "قراءة السجل",
         showBlame: "عرض blame",
@@ -1032,8 +1236,10 @@ export const arRepositoryPorted = {
         followRenames: "تتبّع إعادة التسمية",
         followingRenames: "يجري تتبّع إعادة التسمية",
         renamesNotFollowed: "لا يتم تتبّع إعادة التسمية",
-        compareReadOnlyExplanation: "مقارنة التغييرات من السلف المشترك إلى Head. يقرأ هذا المستودع دون تغيير فرعك أو ملفاتك.",
-        readConnectRequired: "اتصل بحاسوب مدعوم له صلاحية الوصول إلى مساحة العمل هذه لقراءة تفاصيل المستودع.",
+        compareReadOnlyExplanation:
+          "مقارنة التغييرات من السلف المشترك إلى Head. يقرأ هذا المستودع دون تغيير فرعك أو ملفاتك.",
+        readConnectRequired:
+          "اتصل بحاسوب مدعوم له صلاحية الوصول إلى مساحة العمل هذه لقراءة تفاصيل المستودع.",
         readOffline: "غير متصل. تُعرض تفاصيل المستودع المحمّلة سابقًا.",
         readDenied: "تفاصيل المستودع هذه غير متاحة بصلاحيات وصولك.",
         readUnsupported: "لا يدعم هذا الحاسوب تفاصيل المستودع هذه.",
@@ -1055,7 +1261,8 @@ export const arRepositoryPorted = {
         continueOlderResults: "المتابعة إلى النتائج الأقدم",
         loadMore: "تحميل المزيد",
         noMoreResults: "لا توجد نتائج أخرى.",
-        retainedWindowFull: "هذه النافذة المحتفَظ بها ممتلئة. تابع صراحةً إلى النتائج التالية؛ يبقى تحديدك كما هو.",
+        retainedWindowFull:
+          "هذه النافذة المحتفَظ بها ممتلئة. تابع صراحةً إلى النتائج التالية؛ يبقى تحديدك كما هو.",
         perPathComparison: "مقارنة لكل مسار؛ لا يُعرض رقعة إعادة تسمية مدمجة.",
         structuredDiffUnavailable: "الفرق (diff) المنظَّم لهذا الملف غير متاح من هذا الحاسوب.",
         backToCommit: "العودة إلى الإيداع",
@@ -1080,7 +1287,8 @@ export const arRepositoryPorted = {
         continueComparisonWindow: "المتابعة إلى نافذة المقارنة المحتفَظ بها التالية.",
         selectLines: "تحديد الأسطر",
         lineSelectionLimit: "حدّد 1,000 سطر معدَّل على الأكثر في كل عملية.",
-        selectedPatchTooLarge: "هذا التحديد كبير جدًا بحيث لا يمكن تطبيقه. حدّد عددًا أقل من الأسطر المعدَّلة.",
+        selectedPatchTooLarge:
+          "هذا التحديد كبير جدًا بحيث لا يمكن تطبيقه. حدّد عددًا أقل من الأسطر المعدَّلة.",
         finishSelecting: "إنهاء التحديد",
         selectChangedLine: "تحديد السطر {{line}} ({{kind}})",
         stageSelectedLines: "تجهيز الأسطر المحددة",
@@ -1090,21 +1298,30 @@ export const arRepositoryPorted = {
         discardSelectedLines: "تجاهل الأسطر المحددة",
         discardWorkingFileChanges: "تجاهل تغييرات ملف العمل",
         deleteUntrackedFile: "حذف الملف غير المتتبَّع",
-        permanentDeleteUntrackedFile: "حذف الملف غير المتتبَّع {{path}} نهائيًا. لا يملك Git نسخة محفوظة يمكن استردادها. لا تُحذف أي مجلدات بشكل تعاودي.",
-        restoreWorkingFromIndex: "استعادة {{path}} من الفهرس الحالي. تبقى التغييرات المُجهَّزة كما هي؛ أما تعديلات العمل غير المودَعة في هذا الملف فستضيع.",
-        untrackedDeleteAcknowledgement: "أدرك أن هذا الملف غير المتتبَّع سيُحذف نهائيًا ولا يمكن استرداده من Git.",
-        untrackedLinesAcknowledgement: "أدرك أن النص المحدد في هذا الملف غير المتتبَّع سيُحذف نهائيًا ولا يمكن استرداده من Git.",
-        discardSelectedLinesMessage: "الملف: {{path}}. الأسطر المحددة: {{count}}. تجاهل تغييرات العمل هذه. يبقى نص العمل غير المحدد والتغييرات المُجهَّزة كما هي. لا يمكن التراجع عن هذا هنا.",
+        permanentDeleteUntrackedFile:
+          "حذف الملف غير المتتبَّع {{path}} نهائيًا. لا يملك Git نسخة محفوظة يمكن استردادها. لا تُحذف أي مجلدات بشكل تعاودي.",
+        restoreWorkingFromIndex:
+          "استعادة {{path}} من الفهرس الحالي. تبقى التغييرات المُجهَّزة كما هي؛ أما تعديلات العمل غير المودَعة في هذا الملف فستضيع.",
+        untrackedDeleteAcknowledgement:
+          "أدرك أن هذا الملف غير المتتبَّع سيُحذف نهائيًا ولا يمكن استرداده من Git.",
+        untrackedLinesAcknowledgement:
+          "أدرك أن النص المحدد في هذا الملف غير المتتبَّع سيُحذف نهائيًا ولا يمكن استرداده من Git.",
+        discardSelectedLinesMessage:
+          "الملف: {{path}}. الأسطر المحددة: {{count}}. تجاهل تغييرات العمل هذه. يبقى نص العمل غير المحدد والتغييرات المُجهَّزة كما هي. لا يمكن التراجع عن هذا هنا.",
         selectedLinesCount: "الأسطر المحددة: {{count}}",
         selectChangedLinesHint: "حدّد أسطرًا معدَّلة لاختيار إجراء. أسطر السياق للقراءة فقط.",
         clearLineSelection: "مسح التحديد",
         conflictDiscardUnavailable: "التجاهل غير متاح للملفات المتعارضة.",
-        lineSelectionUnavailable: "تحديد الأسطر غير متاح لهذا الفرق (diff). استخدم إجراءات الملف أو الكتلة المدعومة.",
-        nativeOperationUnsupported: "لا يدعم Amble على هذا الحاسوب عملية Git هذه. حدّثه ثم حدّث العرض.",
+        lineSelectionUnavailable:
+          "تحديد الأسطر غير متاح لهذا الفرق (diff). استخدم إجراءات الملف أو الكتلة المدعومة.",
+        nativeOperationUnsupported:
+          "لا يدعم Amble على هذا الحاسوب عملية Git هذه. حدّثه ثم حدّث العرض.",
         staleDiffRecovery: "تغيّر هذا الفرق (diff). حدّث وراجعه قبل تحديد الأسطر مرة أخرى.",
         invalidLineRecovery: "لم تعد الأسطر المحددة تطابق هذا الفرق (diff). حدّث ثم حدّدها من جديد.",
-        unsupportedLineRecovery: "عمليات الأسطر غير متاحة لهذا الفرق (diff). استخدم إجراءً مدعومًا على مستوى الملف.",
-        unmergedPathRecovery: "تحديد الأسطر والتجاهل غير متاحين للملفات المتعارضة. افتح الملف لحل التعارض.",
+        unsupportedLineRecovery:
+          "عمليات الأسطر غير متاحة لهذا الفرق (diff). استخدم إجراءً مدعومًا على مستوى الملف.",
+        unmergedPathRecovery:
+          "تحديد الأسطر والتجاهل غير متاحين للملفات المتعارضة. افتح الملف لحل التعارض.",
         destructiveConfirmationRequired: "راجع هذه العملية المدمّرة وأكّدها قبل إعادة المحاولة.",
         branchActionsAccessibility: "إجراءات الفرع {{name}}",
         stashActionsAccessibility: "إجراءات stash {{index}}",
@@ -1113,25 +1330,33 @@ export const arRepositoryPorted = {
         operationRebase: "Rebase",
         operationCherryPick: "Cherry-pick",
         operationRevert: "Revert",
-        networkOwnerRequired: "يمكن لمالك (Owner) الحاسوب فقط إدارة المستودعات البعيدة أو تنفيذ fetch باستخدام أدوات Git الأصلية.",
-        accessDenied: "تم رفض الوصول إلى هذا المستودع. تحقق من الوصول إلى المشروع على الحاسوب المحدد.",
+        networkOwnerRequired:
+          "يمكن لمالك (Owner) الحاسوب فقط إدارة المستودعات البعيدة أو تنفيذ fetch باستخدام أدوات Git الأصلية.",
+        accessDenied:
+          "تم رفض الوصول إلى هذا المستودع. تحقق من الوصول إلى المشروع على الحاسوب المحدد.",
         repositoryChangedRetry: "تغيّر المستودع. حدّث وراجع الحالة الحالية قبل إعادة المحاولة.",
         repositoryReadChanged: "تغيّر المستودع أثناء القراءة. حدّث لتحميل لقطة متسقة.",
-        workspaceChangedRetry: "تغيّرت مساحة العمل هذه. حدّث وتحقق من مساحة العمل المحددة قبل إعادة المحاولة.",
+        workspaceChangedRetry:
+          "تغيّرت مساحة العمل هذه. حدّث وتحقق من مساحة العمل المحددة قبل إعادة المحاولة.",
         cleanTreeRequired: "أودِع التغييرات غير المكتملة أو احفظها في stash قبل بدء هذه العملية.",
         unresolvedConflictsRecovery: "حلّ كل تعارض وجهّزه قبل المتابعة.",
         continueRequired: "استخدم «متابعة» لعملية Git الحالية بدلًا من إنشاء إيداع عادي.",
-        repositoryOutputLimit: "مخرجات المستودع كبيرة جدًا لهذا العرض. حدّد عددًا أقل من الملفات أو استخدم عرض «التغييرات» الحالي.",
+        repositoryOutputLimit:
+          "مخرجات المستودع كبيرة جدًا لهذا العرض. حدّد عددًا أقل من الملفات أو استخدم عرض «التغييرات» الحالي.",
         noMatchingOperation: "تغيّرت عملية Git أو انتهت بالفعل. حدّث قبل المتابعة.",
-        repositoryRootRequired: "يجب أن تستخدم مساحة العمل هذه جذر المستودع المعتمد لتشغيل أدوات Git الأصلية.",
+        repositoryRootRequired:
+          "يجب أن تستخدم مساحة العمل هذه جذر المستودع المعتمد لتشغيل أدوات Git الأصلية.",
         hostUpdateRequired: "يحتاج Amble على هذا الحاسوب إلى تحديث لاستخدام أدوات Git الأصلية.",
         mainlineRequired: "حدّد الأب الرئيسي (mainline) قبل إعادة تشغيل إيداع الدمج هذا.",
         invalidMainline: "اختر أحد الأبوين الفعليين لإيداع الدمج هذا.",
-        fileAccessDenied: "لا يمكن عرض هذا الملف أو تجهيزه بصلاحية الوصول الحالية لهذا المشروع. اختر ملفًا آخر أو تحقق من الوصول إلى المشروع على الحاسوب.",
+        fileAccessDenied:
+          "لا يمكن عرض هذا الملف أو تجهيزه بصلاحية الوصول الحالية لهذا المشروع. اختر ملفًا آخر أو تحقق من الوصول إلى المشروع على الحاسوب.",
         commitStagedFiles: "إيداع {{count}} من الملفات المُجهَّزة",
         discardFilesAndReset: "تجاهل {{count}} من الملفات المعدَّلة وإعادة الضبط",
-        amendCommitWarning: "سيحلّ التعديل محل {{sha}} “{{subject}}”. إذا سبق دفعه فقد يملكه آخرون وستحتاج إلى دفع قسري (force-push)، وهو غير متاح هنا.",
-        replaceCommitConfirmation: "استبدال {{sha}} بالمحتوى المُجهَّز وهذه الرسالة. إذا سبقت مشاركته فقد يظل لدى آخرين الإيداع السابق.",
+        amendCommitWarning:
+          "سيحلّ التعديل محل {{sha}} “{{subject}}”. إذا سبق دفعه فقد يملكه آخرون وستحتاج إلى دفع قسري (force-push)، وهو غير متاح هنا.",
+        replaceCommitConfirmation:
+          "استبدال {{sha}} بالمحتوى المُجهَّز وهذه الرسالة. إذا سبقت مشاركته فقد يظل لدى آخرين الإيداع السابق.",
         operationInProgress: "{{operation}} قيد التنفيذ",
         operationConflictCount: "{{operation}} · {{count}} من التعارضات",
         continueOperation: "متابعة: {{operation}}",
@@ -1141,8 +1366,10 @@ export const arRepositoryPorted = {
         conflictFilesCount: "التعارضات ({{count}})",
         remoteBranchesCount: "الفروع البعيدة ({{count}})",
         uncommittedChangesCount: "لديك {{count}} من التغييرات غير المودَعة.",
-        applyStashConfirmation: "تطبيق stash@{ {{index}} } وإزالة إدخاله بعد نجاح التطبيق. قد تحتاج التعارضات إلى تدخلك.",
-        removeStashConfirmation: "إزالة stash@{ {{index}} } ({{subject}}). قد تضيع التعديلات المحفوظة نهائيًا.",
+        applyStashConfirmation:
+          "تطبيق stash@{ {{index}} } وإزالة إدخاله بعد نجاح التطبيق. قد تحتاج التعارضات إلى تدخلك.",
+        removeStashConfirmation:
+          "إزالة stash@{ {{index}} } ({{subject}}). قد تضيع التعديلات المحفوظة نهائيًا.",
         optional: " (اختياري)",
         inProgress: " قيد التنفيذ",
         aRepositoryOperationIsRunning: "عملية على المستودع قيد التنفيذ.",
@@ -1155,10 +1382,12 @@ export const arRepositoryPorted = {
         amendingReplaces: "سيحلّ التعديل محل",
         annotation: "تعليق توضيحي",
         apply: "تطبيق",
-        applyThisCommitAsANewCommit: "تطبيق هذا الإيداع كإيداع جديد على الفرع الحالي. قد تحتاج التعارضات إلى تدخلك.",
+        applyThisCommitAsANewCommit:
+          "تطبيق هذا الإيداع كإيداع جديد على الفرع الحالي. قد تحتاج التعارضات إلى تدخلك.",
         branches: "الفروع",
         cancel: "إلغاء",
-        cancelTheCurrentGitOperationAndRestore: "إلغاء عملية Git الحالية واستعادة حالتها الأولى. قد تضيع التعديلات غير المودَعة التي أُجريت أثناء العملية.",
+        cancelTheCurrentGitOperationAndRestore:
+          "إلغاء عملية Git الحالية واستعادة حالتها الأولى. قد تضيع التعديلات غير المودَعة التي أُجريت أثناء العملية.",
         changed: "تغيّر",
         changes: "التغييرات",
         changes2: "التغييرات (",
@@ -1169,14 +1398,17 @@ export const arRepositoryPorted = {
         commitOrBranch: "إيداع أو فرع",
         conflict: "تعارض",
         conflicts: "التعارضات (",
-        conflictsNeedYourInputResolveTheFiles: "التعارضات تحتاج إلى تدخلك. حلّ الملفات، ثم جهّزها، ثم تابع أو أوقف العملية.",
+        conflictsNeedYourInputResolveTheFiles:
+          "التعارضات تحتاج إلى تدخلك. حلّ الملفات، ثم جهّزها، ثم تابع أو أوقف العملية.",
         connectAndRefreshTheRepositoryBeforeContinuing: "اتصل وحدّث المستودع قبل المتابعة.",
         connectToAComputerThatSupportsNative: "اتصل بحاسوب يدعم أدوات Git الأصلية.",
         connectToLoadRepositoryData: "اتصل لتحميل بيانات المستودع.",
         continue: "متابعة",
         copied: "تم النسخ",
-        createABranchAtThisReflogCommit: "إنشاء فرع عند هذا الإيداع من reflog دون إعادة ضبط الفرع الحالي أو ملفات العمل.",
-        createANewCommitThatReversesThe: "إنشاء إيداع جديد يعكس الإيداع المحدد. إيداعات الدمج التي تتطلب خطًا رئيسيًا (mainline) غير مدعومة هنا.",
+        createABranchAtThisReflogCommit:
+          "إنشاء فرع عند هذا الإيداع من reflog دون إعادة ضبط الفرع الحالي أو ملفات العمل.",
+        createANewCommitThatReversesThe:
+          "إنشاء إيداع جديد يعكس الإيداع المحدد. إيداعات الدمج التي تتطلب خطًا رئيسيًا (mainline) غير مدعومة هنا.",
         createBranch: "إنشاء فرع",
         createBranchFromHere: "إنشاء فرع من هنا…",
         createBranchHere: "إنشاء فرع هنا…",
@@ -1186,44 +1418,58 @@ export const arRepositoryPorted = {
         current: "الحالي · ",
         deleteBranch: "حذف الفرع",
         deleteTag: "حذف الوسم",
-        deleteTheLocalBranchReferenceCommitsMay: "حذف مرجع الفرع المحلي. قد تصبح الإيداعات غير قابلة للوصول. لا يمكن حذف الفرع الحالي ولا الفروع التي يستخدمها worktree.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "حذف مرجع الفرع المحلي. قد تصبح الإيداعات غير قابلة للوصول. لا يمكن حذف الفرع الحالي ولا الفروع التي يستخدمها worktree.",
         deleted: "محذوف",
         delete: "حذف…",
         description: "الوصف",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "تنزيل السجل البعيد دون دمج. اترك حقل المستودع البعيد فارغًا لاستخدام المستودع البعيد الافتراضي للمضيف. تزيل Prune مراجع التتبع البعيدة القديمة.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "تنزيل السجل البعيد دون دمج. اترك حقل المستودع البعيد فارغًا لاستخدام المستودع البعيد الافتراضي للمضيف. تزيل Prune مراجع التتبع البعيدة القديمة.",
         dropStash: "إسقاط stash",
         drop: "إسقاط…",
         editUrl: "تعديل URL…",
         enterACommitSummary: "أدخل ملخص الإيداع.",
-        enterValidValuesForEachRequiredField: "أدخل قيمًا صالحة لكل حقل مطلوب. لا يمكن أن تحتوي الأسماء والمراجع على مسافات أو أحرف Git خاصة، ويجب أن تستخدم عناوين المستودعات البعيدة HTTPS أو SSH دون بيانات اعتماد.",
+        enterValidValuesForEachRequiredField:
+          "أدخل قيمًا صالحة لكل حقل مطلوب. لا يمكن أن تحتوي الأسماء والمراجع على مسافات أو أحرف Git خاصة، ويجب أن تستخدم عناوين المستودعات البعيدة HTTPS أو SSH دون بيانات اعتماد.",
         fetch: "Fetch",
         fetchRemote: "Fetch للمستودع البعيد",
         fetch2: "Fetch:",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "ابحث عن إيداع فقدته وضع عليه فرعًا. هذا لا يغيّر فرعك الحالي أو ملفاتك. يعيد المضيف ما يصل إلى 100 إدخال محلي من reflog.",
+        findACommitYouLostAndPut:
+          "ابحث عن إيداع فقدته وضع عليه فرعًا. هذا لا يغيّر فرعك الحالي أو ملفاتك. يعيد المضيف ما يصل إلى 100 إدخال محلي من reflog.",
         finishOrAbortTheCurrentGitOperation: "أنهِ عملية Git الحالية أو أوقفها أولًا.",
         forceDeleteUnmergedBranch: "حذف قسري لفرع غير مدموج",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: تعذّر تحميل هذا الفرق (diff). حدّث ثم حدّد الملف مرة أخرى.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: فشلت العملية أو أن نتيجتها غير معروفة. حدّث وافحص المستودع قبل إعادة المحاولة.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: تعذّر تحديث بيانات المستودع. أعد المحاولة عند الاتصال.",
-        gitActionsCommitStagesEverythingAndWrites: "إجراءات Git ◂ «إيداع كل التغييرات» يجهّز كل شيء ويكتب الرسالة نيابةً عنك.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: تعذّر تحميل هذا الفرق (diff). حدّث ثم حدّد الملف مرة أخرى.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: فشلت العملية أو أن نتيجتها غير معروفة. حدّث وافحص المستودع قبل إعادة المحاولة.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: تعذّر تحديث بيانات المستودع. أعد المحاولة عند الاتصال.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "إجراءات Git ◂ «إيداع كل التغييرات» يجهّز كل شيء ويكتب الرسالة نيابةً عنك.",
         stagingFiles: "جارٍ تجهيز {{count}} من الملفات…",
         unstagingFiles: "جارٍ إلغاء تجهيز {{count}} من الملفات…",
         filesStaged: "تم تجهيز {{count}} من الملفات.",
         filesUnstaged: "تم إلغاء تجهيز {{count}} من الملفات.",
-        partialFilesProcessed: "تمت معالجة {{completed}} فقط من أصل {{total}} من الملفات. حدّث وافحص الفهرس قبل إعادة المحاولة.",
+        partialFilesProcessed:
+          "تمت معالجة {{completed}} فقط من أصل {{total}} من الملفات. حدّث وافحص الفهرس قبل إعادة المحاولة.",
         refreshBeforeCommit: "حدّث بيانات المستودع قبل الإيداع.",
         mainlineParent: "الأب الرئيسي (mainline، لإيداعات الدمج فقط)",
-        mergeRevertCaution: "إنشاء إيداع جديد يعكس الإيداع المحدد. بالنسبة إلى إيداع الدمج، اختر الأب الذي يجب أن يبقى سجله.",
+        mergeRevertCaution:
+          "إنشاء إيداع جديد يعكس الإيداع المحدد. بالنسبة إلى إيداع الدمج، اختر الأب الذي يجب أن يبقى سجله.",
         branchInOtherWorktree: "هذا الفرع محمّل في worktree آخر.",
         gitTools: "أدوات Git",
         gitToolsView: "عرض أدوات Git",
         httpsOrSshUrl: "عنوان HTTPS أو SSH",
         hideDescription: "إخفاء الوصف",
-        hunkStagingIsNotAvailableForThis: "التجهيز حسب الكتل غير متاح لهذا الملف؛ استخدم «تجهيز الملف» أو «إلغاء تجهيز الملف».",
-        iUnderstandTheRebaseAndEditsMade: "أدرك أن rebase والتعديلات التي أُجريت أثناءه سيتم التخلي عنها",
-        iUnderstandTrackedEditsWillBeOverwritten: "أدرك أن تعديلات الملفات المتتبَّعة ستُستبدل ولا يمكن استردادها من reflog",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "أدرك أن الإيداعات غير المدموجة قد تصبح غير قابلة للوصول",
+        hunkStagingIsNotAvailableForThis:
+          "التجهيز حسب الكتل غير متاح لهذا الملف؛ استخدم «تجهيز الملف» أو «إلغاء تجهيز الملف».",
+        iUnderstandTheRebaseAndEditsMade:
+          "أدرك أن rebase والتعديلات التي أُجريت أثناءه سيتم التخلي عنها",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "أدرك أن تعديلات الملفات المتتبَّعة ستُستبدل ولا يمكن استردادها من reflog",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "أدرك أن الإيداعات غير المدموجة قد تصبح غير قابلة للوصول",
         includeUntrackedFiles: "تضمين الملفات غير المتتبَّعة",
         loadingChanges: "جارٍ تحميل التغييرات…",
         loadingDiff: "جارٍ تحميل diff…",
@@ -1242,7 +1488,8 @@ export const arRepositoryPorted = {
         noLocalBranches: "لا توجد فروع محلية.",
         noReflogEntries: "لا توجد إدخالات في reflog.",
         noRemotesConfigured: "لم تُضبط أي مستودعات بعيدة.",
-        noStashesStashSavesUncommittedWorkSo: "لا توجد stashes. يحفظ stash العمل غير المودَع ليتيح لك التبديل بين المهام.",
+        noStashesStashSavesUncommittedWorkSo:
+          "لا توجد stashes. يحفظ stash العمل غير المودَع ليتيح لك التبديل بين المهام.",
         noTags: "لا توجد وسوم.",
         noUncommittedChanges: "لا توجد تغييرات غير مودَعة.",
         offline: "غير متصل.",
@@ -1264,13 +1511,16 @@ export const arRepositoryPorted = {
         remotes: "المستودعات البعيدة",
         removeRemote: "إزالة المستودع البعيد",
         removeThisLocalTagRemoteTagsAre: "إزالة هذا الوسم المحلي. الوسوم البعيدة لا تتغيّر.",
-        removeThisRemoteConfigurationAndItsRemote: "إزالة إعداد هذا المستودع البعيد ومراجع التتبع البعيدة الخاصة به. لا يتغيّر المستودع البعيد نفسه.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "إزالة إعداد هذا المستودع البعيد ومراجع التتبع البعيدة الخاصة به. لا يتغيّر المستودع البعيد نفسه.",
         remove: "إزالة…",
         renameBranch: "إعادة تسمية الفرع",
         renamed: "أُعيدت تسميته",
         rename: "إعادة تسمية…",
-        replayTheCurrentBranchOntoThisReference: "إعادة تشغيل الفرع الحالي فوق هذا المرجع. تتغيّر معرّفات الإيداعات. نسّق مع الآخرين قبل إعادة كتابة عمل مشترك.",
-        repositoryDataCouldNotBeLoadedLast: "تعذّر تحميل بيانات المستودع. قد تكون آخر بيانات محمّلة قديمة.",
+        replayTheCurrentBranchOntoThisReference:
+          "إعادة تشغيل الفرع الحالي فوق هذا المرجع. تتغيّر معرّفات الإيداعات. نسّق مع الآخرين قبل إعادة كتابة عمل مشترك.",
+        repositoryDataCouldNotBeLoadedLast:
+          "تعذّر تحميل بيانات المستودع. قد تكون آخر بيانات محمّلة قديمة.",
         repositoryOperationsAreUnavailable: "عمليات المستودع غير متاحة.",
         resetBranch: "إعادة ضبط الفرع",
         resetCurrentBranch: "إعادة ضبط الفرع الحالي",
@@ -1283,12 +1533,15 @@ export const arRepositoryPorted = {
         revert: "Revert…",
         saveUrl: "حفظ URL",
         saveStash: "حفظ stash",
-        saveTrackedStagedAndWorkingChangesAnd: "حفظ التغييرات المتتبَّعة المُجهَّزة وتغييرات العمل وإزالتها من نسخة العمل هذه. تبقى الملفات غير المتتبَّعة ما لم يُحدَّد «تضمين الملفات غير المتتبَّعة».",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "حفظ التغييرات المتتبَّعة المُجهَّزة وتغييرات العمل وإزالتها من نسخة العمل هذه. تبقى الملفات غير المتتبَّعة ما لم يُحدَّد «تضمين الملفات غير المتتبَّعة».",
         selectAFileToReviewItsWorking: "حدّد ملفًا لمراجعة تغييرات العمل أو التغييرات المُجهَّزة فيه.",
         selectView: "اختيار العرض",
         showingLastLoadedRepositoryData: "عرض آخر بيانات محمّلة للمستودع.",
-        softMovesHeadAndKeepsStagedAnd: "يحرّك Soft المؤشر HEAD ويُبقي التعديلات المُجهَّزة وتعديلات العمل. يلغي Mixed تجهيز التعديلات أيضًا. يستبدل Hard الملفات المتتبَّعة المُجهَّزة وملفات العمل؛ وقد تضيع هذه التعديلات نهائيًا.",
-        someFilesMayHaveChangedRefreshAnd: "ربما تغيّرت بعض الملفات. حدّث وافحص الفهرس قبل إعادة المحاولة.",
+        softMovesHeadAndKeepsStagedAnd:
+          "يحرّك Soft المؤشر HEAD ويُبقي التعديلات المُجهَّزة وتعديلات العمل. يلغي Mixed تجهيز التعديلات أيضًا. يستبدل Hard الملفات المتتبَّعة المُجهَّزة وملفات العمل؛ وقد تضيع هذه التعديلات نهائيًا.",
+        someFilesMayHaveChangedRefreshAnd:
+          "ربما تغيّرت بعض الملفات. حدّث وافحص الفهرس قبل إعادة المحاولة.",
         stage: "تجهيز",
         stageAll: "تجهيز الكل",
         stageAtLeastOneFileBeforeCommitting: "جهّز ملفًا واحدًا على الأقل قبل الإيداع.",
@@ -1304,10 +1557,12 @@ export const arRepositoryPorted = {
         tagsAreLocalToThisComputerS: "الوسوم محلية لمستودع هذا الحاسوب؛ دفع الوسوم غير متاح هنا.",
         theCommitMessageIsTooLongOr: "رسالة الإيداع طويلة جدًا أو تحتوي على أحرف فارغة (null).",
         theCurrentBranchCannotBeDeleted: "لا يمكن حذف الفرع الحالي.",
-        theCurrentBranchReceivesTheSelectedHistory: "يستقبل الفرع الحالي السجل المحدد. أودِع التغييرات غير المكتملة أو احفظها في stash أولًا. قد تحتاج التعارضات إلى تدخلك.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "يستقبل الفرع الحالي السجل المحدد. أودِع التغييرات غير المكتملة أو احفظها في stash أولًا. قد تحتاج التعارضات إلى تدخلك.",
         theSummaryMustBeOneLineWithout: "يجب أن يكون الملخص سطرًا واحدًا دون أحرف فارغة (null).",
         thereIsNoCommitToAmend: "لا يوجد إيداع لتعديله.",
-        thisComputerSAmbleNeedsAnUpdate: "يحتاج Amble على هذا الحاسوب إلى تحديث لاستخدام أدوات Git الأصلية. يظل السجل وWorktrees وPull request متاحة.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "يحتاج Amble على هذا الحاسوب إلى تحديث لاستخدام أدوات Git الأصلية. يظل السجل وWorktrees وPull request متاحة.",
         typeChanged: "تغيّر النوع",
         unresolvedConflicts: "تعارضات غير محلولة",
         unstage: "إلغاء التجهيز",
@@ -1321,14 +1576,17 @@ export const arRepositoryPorted = {
         conflicts2: "من التعارضات",
         stash: "stash@",
         uncommittedChanges: "من التغييرات غير المودَعة.",
-        ifAlreadyPushedOthersMayHaveIt: "”. إذا سبق دفعه فقد يملكه آخرون وستحتاج إلى دفع قسري (force-push)، وهو غير متاح هنا.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. إذا سبق دفعه فقد يملكه آخرون وستحتاج إلى دفع قسري (force-push)، وهو غير متاح هنا.",
         allFiles: "› كل الملفات",
         replayAbortReplay: "إيقاف إعادة التطبيق…",
         replayAnEmptyCommitNeedsYourChoice: "يتطلب إيداع فارغ اختيارك",
-        replayApplyTheReviewedVersionToPathThrough: "تطبيق النسخة التي راجعتها على {{path}} عبر إدارة الملفات. الجانب الغائب يحذف الملف. لا يجهّز هذا أي تغييرات ولا يواصل العملية.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "تطبيق النسخة التي راجعتها على {{path}} عبر إدارة الملفات. الجانب الغائب يحذف الملف. لا يجهّز هذا أي تغييرات ولا يواصل العملية.",
         replayBinaryVersion: "نسخة ثنائية",
         replayBinaryVersionsCannotBeAppliedByThis: "لا يمكن تطبيق النسخ الثنائية من هذا العرض.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "اختر الحدّ الأصلي قبل مراجعة الإيداعات.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "اختر الحدّ الأصلي قبل مراجعة الإيداعات.",
         replayCommitChanges: "إيداع التغييرات",
         replayCommitChanges2: "إيداع التغييرات…",
         replayCommitReplayEdits: "إيداع تعديلات إعادة التطبيق",
@@ -1337,19 +1595,26 @@ export const arRepositoryPorted = {
         replayDrop: "استبعاد",
         replayEdit: "تحرير",
         replayEmptyTextVersion: "نسخة نصية فارغة",
-        replayEnterANonblankSingleLineSummaryOf: "أدخل ملخصًا غير فارغ من سطر واحد حتى 500 حرف، ووصفًا حتى 20,000 حرف.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "أدخل مراجع Git صالحة قبل مراجعة الإيداعات.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "يجب أن يظهر كل إيداع في المعاينة مرة واحدة بالضبط، بما في ذلك الإيداعات المستبعدة.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "أدخل ملخصًا غير فارغ من سطر واحد حتى 500 حرف، ووصفًا حتى 20,000 حرف.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "أدخل مراجع Git صالحة قبل مراجعة الإيداعات.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "يجب أن يظهر كل إيداع في المعاينة مرة واحدة بالضبط، بما في ذلك الإيداعات المستبعدة.",
         replayFixup: "Fixup",
         replayInspectState: "فحص الحالة",
-        replayInspectTheReplayStateBeforeChoosingThis: "افحص حالة إعادة التطبيق قبل اختيار هذا الإجراء.",
-        replayInspectTheReplayStateToObtainFresh: "افحص حالة إعادة التطبيق للحصول على بيانات حماية جديدة للعملية.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "افحص حالة إعادة التطبيق قبل اختيار هذا الإجراء.",
+        replayInspectTheReplayStateToObtainFresh:
+          "افحص حالة إعادة التطبيق للحصول على بيانات حماية جديدة للعملية.",
         replayKeepEmptyCommit: "الاحتفاظ بالإيداع الفارغ…",
         replayMoveDown: "نقل لأسفل",
         replayMoveUp: "نقل لأعلى",
         replayNoReplayInProgress: "لا توجد إعادة تطبيق قيد التنفيذ",
-        replayNothingResumesUntilYouChooseInspectThe: "لن يُستأنف شيء حتى تختار. افحص الحالة الحالية قبل المتابعة.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "يُودع الفهرس الحالي فقط. لا يجهّز هذا تغييرات أخرى.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "لن يُستأنف شيء حتى تختار. افحص الحالة الحالية قبل المتابعة.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "يُودع الفهرس الحالي فقط. لا يجهّز هذا تغييرات أخرى.",
         replayOntoReferenceOptional: "مرجع الوجهة (اختياري)",
         replayPausedToEditACommit: "متوقف مؤقتًا لتحرير إيداع",
         replayPick: "تطبيق",
@@ -1359,38 +1624,50 @@ export const arRepositoryPorted = {
         replayReplayAction: "إجراء إعادة التطبيق",
         replayReplayDiscard: "حذف خطة إعادة التطبيق",
         replayReplayKeepEmpty: "الاحتفاظ بإيداع فارغ",
-        replayReplayOrderOldestAtTheTopDropped: "ترتيب إعادة التطبيق: الأقدم في الأعلى. تبقى الإيداعات المستبعدة ظاهرة. يحتفظ فرع الاستعادة بنقطة البداية.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "ترتيب إعادة التطبيق: الأقدم في الأعلى. تبقى الإيداعات المستبعدة ظاهرة. يحتفظ فرع الاستعادة بنقطة البداية.",
         replayReplaySkip: "تخطي إيداع أثناء إعادة التطبيق",
         replayResolveReplayConflicts: "حل تعارضات إعادة التطبيق",
         replayReviewStart: "مراجعة البدء",
-        replayReviewACompleteLinearRangePreviewDoes: "راجع نطاقًا خطيًا كاملًا. لا تعيد المعاينة كتابة الإيداعات أو الملفات.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "راجع نطاقًا خطيًا كاملًا. لا تعيد المعاينة كتابة الإيداعات أو الملفات.",
         replayReviewCommitRewrite: "مراجعة إعادة كتابة الإيداعات",
         replayReviewCommits: "مراجعة الإيداعات",
         replayReviewSavedRewrite: "مراجعة إعادة الكتابة المحفوظة",
-        replayReviewTheActualSavedStepsBeforeConfirming: "راجع الخطوات المحفوظة الفعلية قبل تأكيد البدء. لا تتغير الإيداعات والملفات حتى تبدأ.",
-        replayReviewThisSavedReplayActionSkippingMay: "راجع إجراء إعادة التطبيق المحفوظ هذا. قد يؤدي التخطي إلى توقف جديد؛ والإيقاف لا يستعيد إلا ما يستطيع المضيف التحقق منه. يبقى فرع الاستعادة محفوظًا.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "راجع الخطوات المحفوظة الفعلية قبل تأكيد البدء. لا تتغير الإيداعات والملفات حتى تبدأ.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "راجع إجراء إعادة التطبيق المحفوظ هذا. قد يؤدي التخطي إلى توقف جديد؛ والإيقاف لا يستعيد إلا ما يستطيع المضيف التحقق منه. يبقى فرع الاستعادة محفوظًا.",
         replayReword: "تغيير الرسالة",
         replayRewriteAborted: "أُوقفت إعادة الكتابة",
         replayRewriteCommitsOnto: "إعادة كتابة الإيداعات على…",
         replayRewriteFinished: "اكتملت إعادة الكتابة",
         replayRewriteCountCommits: "إعادة كتابة {{count}} إيداع",
         replayRewritingCommits: "جارٍ إعادة كتابة الإيداعات…",
-        replaySavePersistsThePlanOnThisComputer: "يحفظ أمر الحفظ الخطة على هذا الكمبيوتر. لا تتغير الإيداعات والملفات إلا عند البدء.",
+        replaySavePersistsThePlanOnThisComputer:
+          "يحفظ أمر الحفظ الخطة على هذا الكمبيوتر. لا تتغير الإيداعات والملفات إلا عند البدء.",
         replaySavePlan: "حفظ الخطة",
         replaySavedPlanUnavailable: "الخطة المحفوظة غير متاحة",
         replaySkipCommit: "تخطي الإيداع…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "يتطلب Squash وFixup إيداعًا سابقًا يُحتفظ به، ولا يمكنهما تجاوز توقف التحرير.",
-        replayStageTheFileToMarkItResolved: "جهّز الملف لوضع علامة أن التعارض حُلّ. لا يؤدي اختيار نسخة إلى تجهيزه.",
-        replayStartTheReviewedSavedPlanOnBranch: "بدء الخطة المحفوظة التي راجعتها على {{branch}} من {{head}}. قد تتغير معرّفات الإيداعات؛ ويحتفظ المضيف بفرع استعادة.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "يتطلب Squash وFixup إيداعًا سابقًا يُحتفظ به، ولا يمكنهما تجاوز توقف التحرير.",
+        replayStageTheFileToMarkItResolved:
+          "جهّز الملف لوضع علامة أن التعارض حُلّ. لا يؤدي اختيار نسخة إلى تجهيزه.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "بدء الخطة المحفوظة التي راجعتها على {{branch}} من {{head}}. قد تتغير معرّفات الإيداعات؛ ويحتفظ المضيف بفرع استعادة.",
         replayTheCompletePlanIsTooLargeShorten: "الخطة الكاملة كبيرة جدًا. اختصر رسائلها قبل الحفظ.",
         replayTheLastActionMayOrMayNot: "قد يكون الإجراء الأخير قد اكتمل أو لم يكتمل",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "بيئة إعادة التطبيق المعتمدة غير متاحة على هذا الكمبيوتر.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "بيئة إعادة التطبيق المعتمدة غير متاحة على هذا الكمبيوتر.",
         replayTheRecoveryBranchIsKeptWhenThe: "يبقى فرع الاستعادة محفوظًا عند اكتمال إعادة الكتابة.",
         replayTheRepositoryChangedOutsideThisRewrite: "تغير المستودع خارج إعادة الكتابة هذه",
-        replayTheSavedPlanIsUnavailableInspectThe: "الخطة المحفوظة غير متاحة. افحص حالة إعادة التطبيق.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "الإيداع المتوقف غير متاح. افحص حالة إعادة التطبيق.",
-        replayThisComputerDoesNotSupportSavedReplay: "هذا الكمبيوتر لا يدعم خطط إعادة التطبيق المحفوظة.",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "الخطة المحفوظة غير متاحة. افحص حالة إعادة التطبيق.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "الإيداع المتوقف غير متاح. افحص حالة إعادة التطبيق.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "هذا الكمبيوتر لا يدعم خطط إعادة التطبيق المحفوظة.",
         replayThisRewriteWasInterrupted: "انقطعت إعادة الكتابة هذه",
         replayThisSideDeletesTheFile: "هذا الجانب يحذف الملف.",
         replayThisVersionIsUnavailable: "هذه النسخة غير متاحة.",
@@ -1398,7 +1675,8 @@ export const arRepositoryPorted = {
         replayUseLabelVersion: "استخدام نسخة {{label}}",
         replayStartAcknowledgement: "أفهم أن معرّفات الإيداعات أو التعديلات قد تُغيَّر أو تُترك.",
         replayStepsRemain: "تبقت {{count}} خطوة",
-        replayPlanSummary: "الإيداعات المراد إعادة كتابتها: {{rewritten}}. المراد استبعادها: {{dropped}}. المراد تحريرها: {{edited}}.",
+        replayPlanSummary:
+          "الإيداعات المراد إعادة كتابتها: {{rewritten}}. المراد استبعادها: {{dropped}}. المراد تحريرها: {{edited}}.",
         operationConflictCount_zero: "{{operation}} · {{count}} تعارض",
         operationConflictCount_one: "{{operation}} · {{count}} تعارض",
         operationConflictCount_two: "{{operation}} · تعارضان ({{count}})",
@@ -1457,12 +1735,15 @@ export const arRepositoryPorted = {
         stashDateUnavailable: "التاريخ غير متاح",
         stashListedIndex: "مدرج حاليًا باسم stash {{index}}",
         stashNotListed: "هذا الكائن غير مدرج حاليًا ضمن stashes.",
-        stashAmbiguousMembership: "لهذا الكائن عدة إدخالات stash. اختر إدخالًا محددًا من القائمة لتنفيذ الإجراءات.",
+        stashAmbiguousMembership:
+          "لهذا الكائن عدة إدخالات stash. اختر إدخالًا محددًا من القائمة لتنفيذ الإجراءات.",
         stashAbsentUntracked: "لا يحتوي هذا stash على مكوّن ملفات غير متتبّعة.",
         stashComponentEmpty: "لا توجد تغييرات ملفات في مكوّن stash هذا.",
         stashRecoverReference: "استعادة مرجع stash",
-        stashRecoveryConfirmation: "حفظ {{oid}} كمرجع stash. لا يطبّقه ذلك ولا يستعيد الفهرس ولا يحذف الكائن المصدر.",
-        stashRecoveryIntro: "ابحث عن كائنات stash المحتفظ بها واستعد مرجعًا. لا تطبّق الاستعادة تغييراتها.",
+        stashRecoveryConfirmation:
+          "حفظ {{oid}} كمرجع stash. لا يطبّقه ذلك ولا يستعيد الفهرس ولا يحذف الكائن المصدر.",
+        stashRecoveryIntro:
+          "ابحث عن كائنات stash المحتفظ بها واستعد مرجعًا. لا تطبّق الاستعادة تغييراتها.",
         stashScanAgain: "الفحص مرة أخرى",
         stashCandidatesOnPage: "{{count}} مرشحين للاستعادة في هذه الصفحة",
         stashScanComplete: "اكتمل الفحص.",
@@ -1477,14 +1758,17 @@ export const arRepositoryPorted = {
         stashPageNext: "الصفحة التالية",
         stashRecoveryStored: "تمت استعادة مرجع stash. لم يتغير الفهرس أو ملفات العمل.",
         stashRecoveryAlreadyListed: "هذا stash مدرج بالفعل. لم يتغير الفهرس أو ملفات العمل.",
-        stashObjectUnavailable: "لم يعد كائن stash هذا متاحًا. حدّث القائمة أو راجع فحص استعادة جديدًا.",
+        stashObjectUnavailable:
+          "لم يعد كائن stash هذا متاحًا. حدّث القائمة أو راجع فحص استعادة جديدًا.",
         stashInvalidTopology: "هذا الكائن ليس stash مدعومًا. اختر كائنًا آخر.",
         stashComponentUnavailable: "لا يحتوي هذا stash على ذلك المكوّن.",
         stashScanStale: "تغيّر فحص الاستعادة هذا أو انتهت صلاحيته. راجع فحصًا جديدًا قبل الاستعادة.",
         stashCursorInvalid: "لم يعد مؤشر هذه الصفحة صالحًا. ابدأ فحصًا جديدًا.",
         stashCandidateIneligible: "هذا المرشح غير مؤهل في الفحص الحالي. راجع فحصًا جديدًا.",
-        stashRecoveryUnknown: "نتيجة الاستعادة غير معروفة. حدّث إدخالات stash وافحصها قبل المحاولة مجددًا.",
-        stashProjectionUnavailable: "لا يمكن تمثيل إدخالات stash الحالية بأمان. حدّث الإدخالات المحددة وراجعها قبل المتابعة.",
+        stashRecoveryUnknown:
+          "نتيجة الاستعادة غير معروفة. حدّث إدخالات stash وافحصها قبل المحاولة مجددًا.",
+        stashProjectionUnavailable:
+          "لا يمكن تمثيل إدخالات stash الحالية بأمان. حدّث الإدخالات المحددة وراجعها قبل المتابعة.",
         stashCandidatesOnPage_zero: "{{count}} مرشحين للاستعادة في هذه الصفحة",
         stashCandidatesOnPage_one: "{{count}} مرشح للاستعادة في هذه الصفحة",
         stashCandidatesOnPage_two: "مرشحان للاستعادة في هذه الصفحة ({{count}})",
@@ -1519,11 +1803,13 @@ export const arRepositoryPorted = {
         trackingSet: "تعيين الفرع المتتبَّع",
         trackingConfigure: "ضبط التتبّع",
         trackingConfigureMenu: "ضبط التتبّع…",
-        trackingEffect: "تغيير إعداد التتبّع لهذا الفرع المحلي. لا يجلب هذا التزامات أو يدفعها ولا يغيّر ملفات العمل.",
+        trackingEffect:
+          "تغيير إعداد التتبّع لهذا الفرع المحلي. لا يجلب هذا التزامات أو يدفعها ولا يغيّر ملفات العمل.",
         trackingUpstream: "الفرع المتتبَّع",
         trackingSelect: "اختر فرعًا للتتبّع من هذه الصفحة",
         trackingNoEligible: "لا توجد فروع مؤهلة للتتبّع في هذه الصفحة.",
-        trackingPaging: "اختر من صفحة المراجع الحالية. يبقى الفرع المتتبَّع المحدد محفوظًا عند تغيير الصفحة.",
+        trackingPaging:
+          "اختر من صفحة المراجع الحالية. يبقى الفرع المتتبَّع المحدد محفوظًا عند تغيير الصفحة.",
         trackingStale: "تغيّرت بيانات المراجع. حدّثها وراجع تغيير التتبّع مرة أخرى.",
         trackingLocalRequired: "اختر فرعًا محليًا لضبط التتبّع.",
         trackingUpstreamRequired: "اختر فرعًا للتتبّع من قائمة المراجع.",
@@ -1557,8 +1843,10 @@ export const arRepositoryPorted = {
         worktreesStale: "تغيّرت تفاصيل شجرة العمل. حدّثها وراجع تغيير القفل مجددًا.",
         worktreesInspectAgain: "افحص تفاصيل شجرة العمل الحديثة قبل محاولة تغيير القفل مجددًا.",
         worktreesLockUnsupported: "لا يدعم هذا الكمبيوتر تغيير أقفال أشجار العمل.",
-        worktreesUnlockEffect: "إزالة قفل Git عن {{name}}. يسمح ذلك بالتقليم أو الإزالة لاحقًا؛ ولا يزيل شجرة العمل أو يغيّر ملفاتها.",
-        worktreesLockEffect: "حماية {{name}} من التقليم أو الإزالة بواسطة Git. لا يغيّر ذلك فرعها أو فهرسها أو ملفات العمل.",
+        worktreesUnlockEffect:
+          "إزالة قفل Git عن {{name}}. يسمح ذلك بالتقليم أو الإزالة لاحقًا؛ ولا يزيل شجرة العمل أو يغيّر ملفاتها.",
+        worktreesLockEffect:
+          "حماية {{name}} من التقليم أو الإزالة بواسطة Git. لا يغيّر ذلك فرعها أو فهرسها أو ملفات العمل.",
         worktreesUnlock: "إلغاء قفل شجرة العمل",
         worktreesLock: "قفل شجرة العمل",
         worktreesUnlockMenu: "إلغاء قفل شجرة العمل؟",
@@ -1572,22 +1860,33 @@ export const arRepositoryPorted = {
         worktreesLocked: "مقفلة",
         worktreesUnlocked: "غير مقفلة",
         worktreesMissing: "شجرة العمل المسجّلة هذه غير موجودة على القرص.",
-        worktreesPrunable: "يفيد Git بأن شجرة العمل هذه قابلة للتقليم. افحصها من خلال إدارة مساحات العمل.",
+        worktreesPrunable:
+          "يفيد Git بأن شجرة العمل هذه قابلة للتقليم. افحصها من خلال إدارة مساحات العمل.",
         worktreesScope: "تُعرض فقط مساحات العمل المسجّلة التي يسمح بها هذا الكمبيوتر.",
-        worktreesOmitted: "تم إغفال أشجار عمل Git أخرى. سجّلها عبر مسار المشروع الحالي قبل استخدامها هنا.",
+        worktreesOmitted:
+          "تم إغفال أشجار عمل Git أخرى. سجّلها عبر مسار المشروع الحالي قبل استخدامها هنا.",
         worktreesEmpty: "لا توجد أشجار عمل مسجّلة في هذه الصفحة.",
-        worktreesPageCount: "{{count}} مساحة عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
-        worktreesInvalidMetadata: "بيانات تسجيل شجرة العمل غير متاحة أو غير متسقة. افحصها من خلال إدارة مساحات العمل.",
-        worktreesPageCount_zero: "لا توجد مساحات عمل في هذه الصفحة ({{count}})؛ {{total}} مسموح بها في هذه المعاينة",
-        worktreesPageCount_one: "مساحة عمل واحدة في هذه الصفحة ({{count}})؛ {{total}} مسموح بها في هذه المعاينة",
-        worktreesPageCount_two: "مساحتا عمل في هذه الصفحة ({{count}})؛ {{total}} مسموح بها في هذه المعاينة",
-        worktreesPageCount_few: "{{count}} مساحات عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
-        worktreesPageCount_many: "{{count}} مساحة عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
-        worktreesPageCount_other: "{{count}} مساحة عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesPageCount:
+          "{{count}} مساحة عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesInvalidMetadata:
+          "بيانات تسجيل شجرة العمل غير متاحة أو غير متسقة. افحصها من خلال إدارة مساحات العمل.",
+        worktreesPageCount_zero:
+          "لا توجد مساحات عمل في هذه الصفحة ({{count}})؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesPageCount_one:
+          "مساحة عمل واحدة في هذه الصفحة ({{count}})؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesPageCount_two:
+          "مساحتا عمل في هذه الصفحة ({{count}})؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesPageCount_few:
+          "{{count}} مساحات عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesPageCount_many:
+          "{{count}} مساحة عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
+        worktreesPageCount_other:
+          "{{count}} مساحة عمل في هذه الصفحة؛ {{total}} مسموح بها في هذه المعاينة",
         worktreesAmbiguous: "شجرة العمل هذه مسجّلة أكثر من مرة. افحص تسجيلاتها قبل تغيير القفل.",
         worktreesCommitUnavailable: "الالتزام غير متاح",
         submodules: "الوحدات الفرعية",
-        submodulesScope: "الوحدات الفرعية المسجلة في هذا المستودع الأصل. يستخدم الانتقال المحلي الكائنات المتوفرة بالفعل على هذا الكمبيوتر.",
+        submodulesScope:
+          "الوحدات الفرعية المسجلة في هذا المستودع الأصل. يستخدم الانتقال المحلي الكائنات المتوفرة بالفعل على هذا الكمبيوتر.",
         submodulesEmpty: "لا توجد في هذه الصفحة وحدات فرعية مسجلة في المستودع الأصل.",
         submodulesPageCount: "{{count}} وحدة فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
         submoduleNotInitialized: "غير مهيأة",
@@ -1596,7 +1895,8 @@ export const arRepositoryPorted = {
         submoduleCurrentCommit: "الالتزام الحالي: {{oid}}",
         submoduleRecordedCommit: "الالتزام المسجل في المستودع الأصل: {{oid}}",
         submoduleIndexCommit: "التزام gitlink في الفهرس: {{oid}}",
-        submoduleIndexConflict: "يحتوي فهرس المستودع الأصل على مراحل غير محسومة لهذه الوحدة الفرعية.",
+        submoduleIndexConflict:
+          "يحتوي فهرس المستودع الأصل على مراحل غير محسومة لهذه الوحدة الفرعية.",
         submoduleConfiguredBranch: "الفرع المهيأ: {{ref}}",
         submoduleReviewRecorded: "مراجعة الالتزام المسجل",
         submoduleReviewIndex: "مراجعة التزام الفهرس",
@@ -1604,29 +1904,42 @@ export const arRepositoryPorted = {
         submoduleReviewIndexPath: "مراجعة التزام الفهرس للمسار {{path}}",
         submoduleCheckoutRecorded: "الانتقال إلى الالتزام المسجل",
         submoduleCheckoutIndex: "الانتقال إلى التزام الفهرس",
-        submoduleCheckoutEffect: "الانتقال بالمسار {{path}} إلى {{oid}}. يغيّر هذا ملفات العمل للوحدة الفرعية ويفصل HEAD الخاص بها عن الفرع. يُحفظ HEAD وفهرس المستودع الأصل. تُستخدم الكائنات المحلية فقط.",
+        submoduleCheckoutEffect:
+          "الانتقال بالمسار {{path}} إلى {{oid}}. يغيّر هذا ملفات العمل للوحدة الفرعية ويفصل HEAD الخاص بها عن الفرع. يُحفظ HEAD وفهرس المستودع الأصل. تُستخدم الكائنات المحلية فقط.",
         submoduleResolveIndex: "احسم تعارض فهرس المستودع الأصل قبل الانتقال بهذه الوحدة الفرعية.",
-        submoduleInitializationUnavailable: "هذه الوحدة الفرعية غير مهيأة. لا يستطيع الانتقال المحلي تهيئتها.",
+        submoduleInitializationUnavailable:
+          "هذه الوحدة الفرعية غير مهيأة. لا يستطيع الانتقال المحلي تهيئتها.",
         submoduleCheckoutDenied: "الانتقال بهذه الوحدة الفرعية غير متاح لهذا المشروع.",
-        submodulePreserveChanges: "احفظ التغييرات غير المثبتة للوحدة الفرعية قبل الانتقال إلى التزام.",
+        submodulePreserveChanges:
+          "احفظ التغييرات غير المثبتة للوحدة الفرعية قبل الانتقال إلى التزام.",
         submoduleCurrentUnavailable: "الالتزام الحالي للوحدة الفرعية غير متاح.",
         submoduleNoTarget: "لا تتضمن هذه المعاينة التزامًا مؤهلًا لذلك الهدف.",
         submoduleStale: "تغيّرت تفاصيل الوحدة الفرعية. حدّثها وراجع هذا الانتقال مرة أخرى.",
-        submoduleInspectAgain: "افحص التفاصيل الحديثة للوحدة الفرعية قبل محاولة هذا الانتقال مرة أخرى.",
+        submoduleInspectAgain:
+          "افحص التفاصيل الحديثة للوحدة الفرعية قبل محاولة هذا الانتقال مرة أخرى.",
         submoduleUnknown: "نتيجة الانتقال غير معروفة. افحص الوحدة الفرعية قبل المحاولة مرة أخرى.",
         submoduleUnsupported: "لا يدعم هذا الكمبيوتر الانتقال المحلي للوحدات الفرعية.",
-        submoduleDirty: "احفظ التغييرات غير المثبتة للوحدة الفرعية واحسم تعارضات الفهرس قبل الانتقال إلى التزام.",
+        submoduleDirty:
+          "احفظ التغييرات غير المثبتة للوحدة الفرعية واحسم تعارضات الفهرس قبل الانتقال إلى التزام.",
         submoduleTargetUnavailable: "الالتزام المحدد غير متاح محليًا في هذه الوحدة الفرعية.",
-        submoduleRecursionUnavailable: "الانتقال المتكرر إلى الوحدات الفرعية المتداخلة غير متاح هنا.",
-        submoduleMetadataDenied: "البيانات الوصفية للوحدة الفرعية غير متاحة بصلاحيات الوصول الحالية لهذا المشروع.",
+        submoduleRecursionUnavailable:
+          "الانتقال المتكرر إلى الوحدات الفرعية المتداخلة غير متاح هنا.",
+        submoduleMetadataDenied:
+          "البيانات الوصفية للوحدة الفرعية غير متاحة بصلاحيات الوصول الحالية لهذا المشروع.",
         submoduleInvalidObservation: "تفاصيل الوحدة الفرعية غير متسقة. حدّثها قبل مراجعة انتقال.",
         submoduleInvalidConfig: "لا يمكن قراءة إعدادات الوحدة الفرعية بأمان. افحصها قبل المتابعة.",
-        submodulesPageCount_zero: "لا توجد وحدات فرعية في هذه الصفحة ({{count}})؛ {{total}} مسجلة في هذه المعاينة",
-        submodulesPageCount_one: "وحدة فرعية واحدة في هذه الصفحة ({{count}})؛ {{total}} مسجلة في هذه المعاينة",
-        submodulesPageCount_two: "وحدتان فرعيتان في هذه الصفحة ({{count}})؛ {{total}} مسجلة في هذه المعاينة",
-        submodulesPageCount_few: "{{count}} وحدات فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
-        submodulesPageCount_many: "{{count}} وحدة فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
-        submodulesPageCount_other: "{{count}} وحدة فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
+        submodulesPageCount_zero:
+          "لا توجد وحدات فرعية في هذه الصفحة ({{count}})؛ {{total}} مسجلة في هذه المعاينة",
+        submodulesPageCount_one:
+          "وحدة فرعية واحدة في هذه الصفحة ({{count}})؛ {{total}} مسجلة في هذه المعاينة",
+        submodulesPageCount_two:
+          "وحدتان فرعيتان في هذه الصفحة ({{count}})؛ {{total}} مسجلة في هذه المعاينة",
+        submodulesPageCount_few:
+          "{{count}} وحدات فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
+        submodulesPageCount_many:
+          "{{count}} وحدة فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
+        submodulesPageCount_other:
+          "{{count}} وحدة فرعية في هذه الصفحة؛ {{total}} مسجلة في هذه المعاينة",
         lfsFileDetails: "تفاصيل ملف LFS",
         lfsClose: "إغلاق",
         lfsScope: "لم يتم الاتصال بالشبكة. لم يتم التحقق من توفر أداة LFS.",
@@ -1685,15 +1998,19 @@ export const arRepositoryPorted = {
         settingsUnsupported: "هذا الكمبيوتر لا يدعم تغيير الإعدادات المحلية للمستودع.",
         settingsRemove: "إزالة القيمة المحلية للمستودع",
         settingsSave: "حفظ القيمة المحلية للمستودع",
-        settingsRemoveEffect: "إزالة {{key}} من الإعدادات المحلية لهذا المستودع. تبقى تجاوزات شجرة العمل والإعدادات العامة دون تغيير، وتُحفظ ملفات العمل والفهرس.",
-        settingsSaveEffect: "تعيين {{key}} إلى {{value}} في الإعدادات المحلية لهذا المستودع. تبقى تجاوزات شجرة العمل والإعدادات العامة دون تغيير، وتُحفظ ملفات العمل والفهرس.",
+        settingsRemoveEffect:
+          "إزالة {{key}} من الإعدادات المحلية لهذا المستودع. تبقى تجاوزات شجرة العمل والإعدادات العامة دون تغيير، وتُحفظ ملفات العمل والفهرس.",
+        settingsSaveEffect:
+          "تعيين {{key}} إلى {{value}} في الإعدادات المحلية لهذا المستودع. تبقى تجاوزات شجرة العمل والإعدادات العامة دون تغيير، وتُحفظ ملفات العمل والفهرس.",
         settingsConfiguration: "الإعدادات المحلية للمستودع",
         settingsEditor: "تحرير إعداد محلي للمستودع",
         settingsReview: "مراجعة تغيير الإعداد",
-        settingsEditScope: "ستتغير الإعدادات المحلية لهذا المستودع فقط. تُحفظ تجاوزات شجرة العمل والملفات المضمّنة والإعدادات العامة.",
+        settingsEditScope:
+          "ستتغير الإعدادات المحلية لهذا المستودع فقط. تُحفظ تجاوزات شجرة العمل والملفات المضمّنة والإعدادات العامة.",
         settingsLocalValue: "القيمة المحلية للمستودع",
         settingsChoose: "اختيار قيمة الإعداد",
-        settingsRemoveScope: "قد تؤدي إزالة هذه القيمة المحلية إلى تطبيق قيمة أخرى معدّة مسبقًا. لم تُفحص القيم العامة أو المضمّنة.",
+        settingsRemoveScope:
+          "قد تؤدي إزالة هذه القيمة المحلية إلى تطبيق قيمة أخرى معدّة مسبقًا. لم تُفحص القيم العامة أو المضمّنة.",
         settingsUnset: "غير معيّن في هذا الملف",
         settingsDuplicate: "غير متاح: قيم متعددة",
         settingsInvalidValue: "غير متاح: قيمة غير صالحة",
@@ -1701,11 +2018,13 @@ export const arRepositoryPorted = {
         settingsEdit: "تحرير القيمة المحلية للمستودع",
         settingsWorktreeDisabled: "إعدادات شجرة العمل معطّلة.",
         settingsWorktreeOverride: "قد تتجاوز قيم شجرة العمل القيم المحلية للمستودع. لا تُحرَّر هنا.",
-        settingsObservedScope: "هذه قيم ملفات إعدادات المستودع وشجرة العمل المعنية، وليست الإعدادات العامة الفعلية.",
+        settingsObservedScope:
+          "هذه قيم ملفات إعدادات المستودع وشجرة العمل المعنية، وليست الإعدادات العامة الفعلية.",
         settingsIncludes: "تم اكتشاف ملفات إعدادات مضمّنة، لكن قيمها لم تُقرأ.",
         settingsPending: "هناك عملية جارية في المستودع.",
         settingsDenied: "إعدادات المستودع غير متاحة بصلاحيات الوصول الحالية لهذا المشروع.",
-        settingsUnknown: "نتيجة تغيير الإعداد غير معروفة. افحص إعدادات المستودع من جديد قبل إجراء تغيير آخر.",
+        settingsUnknown:
+          "نتيجة تغيير الإعداد غير معروفة. افحص إعدادات المستودع من جديد قبل إجراء تغيير آخر.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -1720,7 +2039,8 @@ export const arRepositoryPorted = {
       currentWorktree: "شجرة العمل الحالية",
       switchWorktree: "تبديل شجرة العمل: {{name}}",
       openChanges: "فتح التغييرات في المستكشف",
-      changesNeedUpdate: "حدّث Amble على هذا الكمبيوتر لمراجعة الملفات وتجهيزها هنا. تبقى التغييرات متاحة في المستكشف.",
+      changesNeedUpdate:
+        "حدّث Amble على هذا الكمبيوتر لمراجعة الملفات وتجهيزها هنا. تبقى التغييرات متاحة في المستكشف.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -1741,7 +2061,8 @@ export const arRepositoryPorted = {
         inAmble: "في Amble",
         howTo: "كيفية الاستخدام",
         examples: "أمثلة لأوامر الطرفية",
-        exampleHint: "استبدل المسارات والفروع ومعرّفات الإيداعات في الأمثلة بقيمك. اقرأ الخطوات قبل استخدام أي أمر.",
+        exampleHint:
+          "استبدل المسارات والفروع ومعرّفات الإيداعات في الأمثلة بقيمك. اقرأ الخطوات قبل استخدام أي أمر.",
         caution: "قبل المتابعة",
         manual: "فتح دليل Git",
         related: "مواضيع ذات صلة",
@@ -1779,7 +2100,8 @@ export const arRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "مساحات العمل المؤرشفة",
       archivesBack: "مساحات العمل النشطة",
-      archivesRecovery: "افتح مساحة عمل مؤرشفة لمراجعة الاسترداد. تتطلب الاستعادة إجراءً صريحًا منفصلًا؛ لا يمكن استرداد التغييرات المحذوفة غير المثبتة.",
+      archivesRecovery:
+        "افتح مساحة عمل مؤرشفة لمراجعة الاسترداد. تتطلب الاستعادة إجراءً صريحًا منفصلًا؛ لا يمكن استرداد التغييرات المحذوفة غير المثبتة.",
       archivesEmpty: "لا توجد مساحات عمل مؤرشفة في هذه الصفحة.",
       archivesOpen: "مراجعة الاسترداد",
       archivesOpenNamed: "مراجعة استرداد {{name}}",
@@ -1808,7 +2130,8 @@ export const esRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -1824,76 +2147,104 @@ export const esRepositoryPorted = {
         desktopCommitOptions: "Opciones del commit",
         desktopCommitBranch: "Crear commit en {{branch}}",
         desktopNoChanges: "Sin cambios locales",
-        metadataScanLimit: "Los metadatos de Git son demasiado grandes para analizarlos de forma segura. En el equipo seleccionado, ejecute `git maintenance run` en este repositorio (o mueva los datos de herramientas grandes fuera de su carpeta .git) y vuelva a intentarlo.",
+        metadataScanLimit:
+          "Los metadatos de Git son demasiado grandes para analizarlos de forma segura. En el equipo seleccionado, ejecute `git maintenance run` en este repositorio (o mueva los datos de herramientas grandes fuera de su carpeta .git) y vuelva a intentarlo.",
         maintenanceOptimize: "Optimizar repositorio",
         maintenanceOrTerminal: "O ejecute esto en un terminal del equipo seleccionado:",
         maintenanceCopyCommand: "Copiar comando",
         maintenanceReviewTitle: "¿Optimizar este repositorio?",
-        maintenanceReviewBody: "No se eliminan ramas, etiquetas, stashes, historial ni archivos de worktrees. Puede detenerlo en cualquier momento.",
+        maintenanceReviewBody:
+          "No se eliminan ramas, etiquetas, stashes, historial ni archivos de worktrees. Puede detenerlo en cualquier momento.",
         maintenanceConfirm: "Ejecutar mantenimiento",
         maintenanceNotNow: "Ahora no",
         maintenancePlanning: "Comprobando el repositorio…",
         maintenanceRunning: "Optimizando… paso {{current}} de {{total}}",
         maintenanceStop: "Detener",
         maintenanceDone: "Optimizado. Entradas {{before}} → {{after}}. Recargando…",
-        maintenanceFailed: "El mantenimiento no terminó. No se eliminó nada. Inténtelo de nuevo o ejecute el comando en un terminal.",
+        maintenanceFailed:
+          "El mantenimiento no terminó. No se eliminó nada. Inténtelo de nuevo o ejecute el comando en un terminal.",
         maintenanceCancelled: "Mantenimiento detenido. No se eliminó nada.",
-        maintenanceUnavailable: "La optimización no está disponible para este repositorio o equipo.",
-        maintenancePruneNote: "git worktree prune elimina el registro de los worktrees vinculados cuya carpeta falta. No se eliminan archivos de worktrees y las ramas permanecen.",
-        maintenancePruneCount: "Worktrees vinculados con carpeta ausente: {{count}}. git worktree prune solo elimina su registro; no se eliminan archivos de worktrees y las ramas permanecen.",
+        maintenanceUnavailable:
+          "La optimización no está disponible para este repositorio o equipo.",
+        maintenancePruneNote:
+          "git worktree prune elimina el registro de los worktrees vinculados cuya carpeta falta. No se eliminan archivos de worktrees y las ramas permanecen.",
+        maintenancePruneCount:
+          "Worktrees vinculados con carpeta ausente: {{count}}. git worktree prune solo elimina su registro; no se eliminan archivos de worktrees y las ramas permanecen.",
         maintenanceSkippedNote: "Se omitió un paso que no se aplicaba a este repositorio.",
-        localProtectionProtectedReason: "Esta rama local está protegida. Pide al propietario que revise su protección antes de eliminarla o cambiarle el nombre.",
-        localProtectionUnknownReason: "Esta rama local necesita una decisión explícita de desprotección del propietario antes de eliminarla o cambiarle el nombre.",
-        localProtectionStale: "La protección de ramas locales cambió. Revísala antes de otro cambio.",
-        localProtectionUnavailable: "La protección de ramas locales no está disponible. Comprueba el equipo y el proyecto seleccionados y vuelve a inspeccionarlos.",
-        localProtectionOwner: "Solo el propietario del equipo puede administrar la protección de ramas locales.",
-        localProtectionUnknownResult: "El resultado del cambio de protección es desconocido. Inspecciona la protección local antes de otro cambio.",
-        localProtectionBranchUnknownResult: "El resultado del cambio de rama es desconocido. Actualiza e inspecciona las ramas locales antes de otro cambio.",
+        localProtectionProtectedReason:
+          "Esta rama local está protegida. Pide al propietario que revise su protección antes de eliminarla o cambiarle el nombre.",
+        localProtectionUnknownReason:
+          "Esta rama local necesita una decisión explícita de desprotección del propietario antes de eliminarla o cambiarle el nombre.",
+        localProtectionStale:
+          "La protección de ramas locales cambió. Revísala antes de otro cambio.",
+        localProtectionUnavailable:
+          "La protección de ramas locales no está disponible. Comprueba el equipo y el proyecto seleccionados y vuelve a inspeccionarlos.",
+        localProtectionOwner:
+          "Solo el propietario del equipo puede administrar la protección de ramas locales.",
+        localProtectionUnknownResult:
+          "El resultado del cambio de protección es desconocido. Inspecciona la protección local antes de otro cambio.",
+        localProtectionBranchUnknownResult:
+          "El resultado del cambio de rama es desconocido. Actualiza e inspecciona las ramas locales antes de otro cambio.",
         localProtectionTitle: "Protección de ramas locales",
-        localProtectionHelp: "Las decisiones del propietario rigen la eliminación y el cambio de nombre locales en este proyecto. La protección remota se gestiona por separado.",
+        localProtectionHelp:
+          "Las decisiones del propietario rigen la eliminación y el cambio de nombre locales en este proyecto. La protección remota se gestiona por separado.",
         localProtectionRef: "Referencia completa de la rama local",
         localProtectionInspect: "Inspeccionar protección local",
         localProtectionRetry: "Inspecciona de nuevo la protección local antes de otro cambio.",
         localProtectionSave: "Guardar protección local",
-        localProtectionEffect: "Marcar {{ref}} del proyecto {{project}} como {{status}}. La protección activa o desconocida bloquea la eliminación y el cambio de nombre locales, incluido cambiar al nombre indicado.",
+        localProtectionEffect:
+          "Marcar {{ref}} del proyecto {{project}} como {{status}}. La protección activa o desconocida bloquea la eliminación y el cambio de nombre locales, incluido cambiar al nombre indicado.",
         remoteCleanupTitle: "Limpieza de ramas remotas fusionadas",
         remoteCleanupDelete: "Limpiar rama remota fusionada",
-        remoteCleanupHelp: "Selecciona una rama y una base en el mismo remoto. La limpieza requiere una decisión explícita de no protección y commits locales que demuestren la fusión en esa base.",
+        remoteCleanupHelp:
+          "Selecciona una rama y una base en el mismo remoto. La limpieza requiere una decisión explícita de no protección y commits locales que demuestren la fusión en esa base.",
         remoteCleanupBase: "Referencia completa de la rama remota base",
         remoteCleanupExample: "Por ejemplo, refs/heads/main",
         remoteCleanupInspect: "Inspeccionar rama remota fusionada",
         remoteCleanupReview: "Revisar limpieza de rama remota",
         remoteCleanupRetry: "Inspecciona de nuevo la rama y la base antes de otra limpieza.",
-        remoteCleanupEffect: "Eliminar {{ref}} ({{oid}}), fusionada en {{baseRef}} ({{baseOid}}), del remoto {{remote}}, destino {{destination}}, según la política sin protección {{revision}}. Se conservan la rama base, las ramas locales y los archivos.",
+        remoteCleanupEffect:
+          "Eliminar {{ref}} ({{oid}}), fusionada en {{baseRef}} ({{baseOid}}), del remoto {{remote}}, destino {{destination}}, según la política sin protección {{revision}}. Se conservan la rama base, las ramas locales y los archivos.",
         remoteCleanupReady: "Esta rama está fusionada en la base remota seleccionada.",
-        remoteCleanupNotMerged: "No se ha demostrado la fusión de esta rama en la base remota seleccionada.",
-        remoteCleanupObjects: "Los objetos de commit no están disponibles localmente. Inspecciona de nuevo tras obtener los commits necesarios mediante la acción Obtener existente.",
+        remoteCleanupNotMerged:
+          "No se ha demostrado la fusión de esta rama en la base remota seleccionada.",
+        remoteCleanupObjects:
+          "Los objetos de commit no están disponibles localmente. Inspecciona de nuevo tras obtener los commits necesarios mediante la acción Obtener existente.",
         remoteCleanupBaseAbsent: "La rama remota base no existe.",
         remoteCleanupSameBase: "La rama candidata no puede ser su propia base.",
         remoteDeletionTitle: "Eliminación de rama remota",
         remoteDeletionDelete: "Eliminar rama remota",
-        remoteDeletionHelp: "Solo se puede eliminar una rama marcada explícitamente como no protegida en este destino remoto exacto.",
+        remoteDeletionHelp:
+          "Solo se puede eliminar una rama marcada explícitamente como no protegida en este destino remoto exacto.",
         remoteDeletionInspect: "Inspeccionar eliminación de rama remota",
         remoteDeletionReview: "Revisar eliminación de rama remota",
         remoteDeletionRetry: "Inspecciona esta rama remota de nuevo antes de otra eliminación.",
         remoteDeletionAbsent: "La rama remota no existe.",
-        remoteDeletionEffect: "Eliminar {{ref}} ({{oid}}) del remoto {{remote}}, destino {{destination}}, con la política no protegida {{revision}}. Esto elimina solo la rama remota. Las ramas y los archivos locales se conservan.",
+        remoteDeletionEffect:
+          "Eliminar {{ref}} ({{oid}}) del remoto {{remote}}, destino {{destination}}, con la política no protegida {{revision}}. Esto elimina solo la rama remota. Las ramas y los archivos locales se conservan.",
         remoteTagProtectionTitle: "Protección de etiquetas remotas",
-        remoteTagProtectionHelp: "Las decisiones se aplican a este destino remoto y a la referencia completa de la etiqueta. Las decisiones sobre ramas no otorgan autoridad sobre etiquetas.",
+        remoteTagProtectionHelp:
+          "Las decisiones se aplican a este destino remoto y a la referencia completa de la etiqueta. Las decisiones sobre ramas no otorgan autoridad sobre etiquetas.",
         remoteTagProtectionSave: "Guardar protección de etiqueta remota",
-        remoteTagProtectionRetry: "Inspecciona esta etiqueta remota de nuevo antes de cambiar su protección.",
-        remoteTagProtectionEffect: "Marcar {{ref}} ({{oid}}) en el remoto {{remote}}, destino {{destination}}, como {{status}}. Solo cambia la protección de la etiqueta en este destino; la etiqueta remota se conserva.",
+        remoteTagProtectionRetry:
+          "Inspecciona esta etiqueta remota de nuevo antes de cambiar su protección.",
+        remoteTagProtectionEffect:
+          "Marcar {{ref}} ({{oid}}) en el remoto {{remote}}, destino {{destination}}, como {{status}}. Solo cambia la protección de la etiqueta en este destino; la etiqueta remota se conserva.",
         remoteTagDeletionTitle: "Eliminación de etiqueta remota",
         remoteTagDeletionDelete: "Eliminar etiqueta remota",
-        remoteTagDeletionHelp: "Solo se puede eliminar una etiqueta explícitamente desprotegida en este destino remoto exacto.",
+        remoteTagDeletionHelp:
+          "Solo se puede eliminar una etiqueta explícitamente desprotegida en este destino remoto exacto.",
         remoteTagDeletionInspect: "Inspeccionar eliminación de etiqueta remota",
         remoteTagDeletionReview: "Revisar eliminación de etiqueta remota",
-        remoteTagDeletionRetry: "Inspecciona esta etiqueta remota de nuevo antes de otra eliminación.",
+        remoteTagDeletionRetry:
+          "Inspecciona esta etiqueta remota de nuevo antes de otra eliminación.",
         remoteTagDeletionAbsent: "La etiqueta remota no existe.",
-        remoteTagDeletionEffect: "Eliminar {{ref}} ({{oid}}) del remoto {{remote}}, destino {{destination}}, bajo la política desprotegida {{revision}}. Solo se elimina la etiqueta remota seleccionada. Se conservan las etiquetas locales y los archivos.",
+        remoteTagDeletionEffect:
+          "Eliminar {{ref}} ({{oid}}) del remoto {{remote}}, destino {{destination}}, bajo la política desprotegida {{revision}}. Solo se elimina la etiqueta remota seleccionada. Se conservan las etiquetas locales y los archivos.",
         remoteTagDeletionAcknowledge: "Entiendo que esto elimina la etiqueta remota seleccionada.",
         remoteProtectionTitle: "Protección de ramas remotas",
-        remoteProtectionHelp: "Las decisiones se aplican a este destino remoto y a la referencia completa de la rama. Las decisiones locales no otorgan permisos sobre remotos.",
+        remoteProtectionHelp:
+          "Las decisiones se aplican a este destino remoto y a la referencia completa de la rama. Las decisiones locales no otorgan permisos sobre remotos.",
         remoteProtectionRef: "Referencia completa de la rama remota",
         remoteProtectionExample: "Por ejemplo, refs/heads/topic",
         remoteProtectionDecision: "Decisión de protección",
@@ -1903,11 +2254,14 @@ export const esRepositoryPorted = {
         remoteProtectionObserved: "Protección observada: {{status}}",
         remoteProtectionInspect: "Inspeccionar protección remota",
         remoteProtectionReview: "Revisar cambio de protección",
-        remoteProtectionRetry: "Inspecciona este remoto de nuevo antes de otro cambio de protección.",
+        remoteProtectionRetry:
+          "Inspecciona este remoto de nuevo antes de otro cambio de protección.",
         remoteProtectionSave: "Guardar protección remota",
-        remoteProtectionEffect: "Marcar {{ref}} ({{oid}}) en el remoto {{remote}}, destino {{destination}}, como {{status}}. Solo cambia la protección de este destino y se conserva la rama remota.",
+        remoteProtectionEffect:
+          "Marcar {{ref}} ({{oid}}) en el remoto {{remote}}, destino {{destination}}, como {{status}}. Solo cambia la protección de este destino y se conserva la rama remota.",
         tagPublishTitle: "Publicar etiqueta",
-        tagPublishHelp: "Inspecciona el remoto seleccionado antes de revisar la publicación. Se conservan las etiquetas remotas existentes.",
+        tagPublishHelp:
+          "Inspecciona el remoto seleccionado antes de revisar la publicación. Se conservan las etiquetas remotas existentes.",
         tagPublishRemote: "Nombre del remoto",
         tagPublishRef: "Referencia completa de etiqueta",
         tagPublishExample: "Por ejemplo, refs/tags/v1.0.0",
@@ -1915,7 +2269,8 @@ export const esRepositoryPorted = {
         tagPublishReview: "Revisar publicación",
         tagPublishScope: "Publicación de etiqueta remota",
         tagPublishRetry: "Inspecciona de nuevo antes de otro intento de publicación.",
-        tagPublishEffect: "Publicar {{ref}} ({{oid}}) en el remoto {{remote}}. Esto contacta con el remoto y crea allí esta etiqueta.",
+        tagPublishEffect:
+          "Publicar {{ref}} ({{oid}}) en el remoto {{remote}}. Esto contacta con el remoto y crea allí esta etiqueta.",
         "500": "/500",
         readHistory: "Leer historial",
         showBlame: "Mostrar blame",
@@ -1931,9 +2286,12 @@ export const esRepositoryPorted = {
         followRenames: "Seguir cambios de nombre",
         followingRenames: "Siguiendo cambios de nombre",
         renamesNotFollowed: "No se siguen los cambios de nombre",
-        compareReadOnlyExplanation: "Compara los cambios desde el ancestro común hasta Head. Esto lee el repositorio sin cambiar su rama ni sus archivos.",
-        readConnectRequired: "Conéctese a un equipo compatible con acceso a este workspace para leer los detalles del repositorio.",
-        readOffline: "Sin conexión. Se muestran los detalles del repositorio cargados anteriormente.",
+        compareReadOnlyExplanation:
+          "Compara los cambios desde el ancestro común hasta Head. Esto lee el repositorio sin cambiar su rama ni sus archivos.",
+        readConnectRequired:
+          "Conéctese a un equipo compatible con acceso a este workspace para leer los detalles del repositorio.",
+        readOffline:
+          "Sin conexión. Se muestran los detalles del repositorio cargados anteriormente.",
         readDenied: "Estos detalles del repositorio no están disponibles con su acceso.",
         readUnsupported: "Este equipo no admite estos detalles del repositorio.",
         readFailed: "No se pudieron cargar los detalles del repositorio.",
@@ -1954,9 +2312,12 @@ export const esRepositoryPorted = {
         continueOlderResults: "Continuar con resultados más antiguos",
         loadMore: "Cargar más",
         noMoreResults: "No se devolvieron más resultados.",
-        retainedWindowFull: "Esta ventana retenida está llena. Continúe de forma explícita con los resultados siguientes; su selección se conserva.",
-        perPathComparison: "Comparación por ruta; no se muestra un parche combinado de cambio de nombre.",
-        structuredDiffUnavailable: "El diff estructurado de este archivo no está disponible desde este equipo.",
+        retainedWindowFull:
+          "Esta ventana retenida está llena. Continúe de forma explícita con los resultados siguientes; su selección se conserva.",
+        perPathComparison:
+          "Comparación por ruta; no se muestra un parche combinado de cambio de nombre.",
+        structuredDiffUnavailable:
+          "El diff estructurado de este archivo no está disponible desde este equipo.",
         backToCommit: "Volver al commit",
         backToBlame: "Volver al blame",
         blameProvenance: "Blame · {{path}} @ {{oid}}",
@@ -1966,20 +2327,25 @@ export const esRepositoryPorted = {
         searchLoadedCommits: "Buscar en los commits cargados",
         searchHistory: "Buscar en el historial",
         clearSearch: "Borrar búsqueda",
-        showingLoadedCommits: "Mostrando {{count}} commit(s). La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits:
+          "Mostrando {{count}} commit(s). La búsqueda solo abarca los commits cargados.",
         noMatchingLoadedCommits: "Ningún commit cargado coincide.",
         continueOlderCommits: "Continuar con commits más antiguos",
-        nativeDetailsUpdateRequired: "Este equipo necesita una actualización para mostrar los detalles nativos de los commits.",
+        nativeDetailsUpdateRequired:
+          "Este equipo necesita una actualización para mostrar los detalles nativos de los commits.",
         compareWithCurrentBranch: "Comparar con la rama actual…",
         followNeedsPath: "Elija una ruta de archivo antes de seguir los cambios de nombre.",
-        invalidBlameRange: "Introduzca una ruta y un rango de líneas con números enteros (máximo 200 líneas).",
+        invalidBlameRange:
+          "Introduzca una ruta y un rango de líneas con números enteros (máximo 200 líneas).",
         invalidCompareRefs: "Introduzca dos referencias de Git válidas.",
-        invalidHistoryRefPath: "Introduzca una referencia de Git válida y una ruta relativa al repositorio.",
+        invalidHistoryRefPath:
+          "Introduzca una referencia de Git válida y una ruta relativa al repositorio.",
         continueHistoryWindow: "Continuar con la siguiente ventana de historial retenida.",
         continueComparisonWindow: "Continuar con la siguiente ventana de comparación retenida.",
         selectLines: "Seleccionar líneas",
         lineSelectionLimit: "Seleccione como máximo 1.000 líneas modificadas por operación.",
-        selectedPatchTooLarge: "Esta selección es demasiado grande para aplicarla. Seleccione menos líneas modificadas.",
+        selectedPatchTooLarge:
+          "Esta selección es demasiado grande para aplicarla. Seleccione menos líneas modificadas.",
         finishSelecting: "Terminar la selección",
         selectChangedLine: "Seleccionar la línea {{line}} ({{kind}})",
         stageSelectedLines: "Preparar las líneas seleccionadas",
@@ -1989,22 +2355,35 @@ export const esRepositoryPorted = {
         discardSelectedLines: "Descartar las líneas seleccionadas",
         discardWorkingFileChanges: "Descartar los cambios del archivo de trabajo",
         deleteUntrackedFile: "Eliminar archivo sin rastrear",
-        permanentDeleteUntrackedFile: "Eliminar de forma permanente el archivo sin rastrear {{path}}. Git no tiene una versión guardada que recuperar. No se eliminan directorios de forma recursiva.",
-        restoreWorkingFromIndex: "Restaurar {{path}} desde el índice actual. Los cambios preparados se conservan; los cambios de trabajo sin commit de este archivo se perderán.",
-        untrackedDeleteAcknowledgement: "Entiendo que este archivo sin rastrear se eliminará de forma permanente y no se podrá recuperar desde Git.",
-        untrackedLinesAcknowledgement: "Entiendo que el texto seleccionado de este archivo sin rastrear se eliminará de forma permanente y no se podrá recuperar desde Git.",
-        discardSelectedLinesMessage: "Archivo: {{path}}. Líneas seleccionadas: {{count}}. Descartar estos cambios de trabajo. El texto de trabajo no seleccionado y los cambios preparados se conservan. Esto no se puede deshacer aquí.",
+        permanentDeleteUntrackedFile:
+          "Eliminar de forma permanente el archivo sin rastrear {{path}}. Git no tiene una versión guardada que recuperar. No se eliminan directorios de forma recursiva.",
+        restoreWorkingFromIndex:
+          "Restaurar {{path}} desde el índice actual. Los cambios preparados se conservan; los cambios de trabajo sin commit de este archivo se perderán.",
+        untrackedDeleteAcknowledgement:
+          "Entiendo que este archivo sin rastrear se eliminará de forma permanente y no se podrá recuperar desde Git.",
+        untrackedLinesAcknowledgement:
+          "Entiendo que el texto seleccionado de este archivo sin rastrear se eliminará de forma permanente y no se podrá recuperar desde Git.",
+        discardSelectedLinesMessage:
+          "Archivo: {{path}}. Líneas seleccionadas: {{count}}. Descartar estos cambios de trabajo. El texto de trabajo no seleccionado y los cambios preparados se conservan. Esto no se puede deshacer aquí.",
         selectedLinesCount: "Líneas seleccionadas: {{count}}",
-        selectChangedLinesHint: "Seleccione líneas modificadas para elegir una acción. Las líneas de contexto son de solo lectura.",
+        selectChangedLinesHint:
+          "Seleccione líneas modificadas para elegir una acción. Las líneas de contexto son de solo lectura.",
         clearLineSelection: "Borrar selección",
         conflictDiscardUnavailable: "Descartar no está disponible para archivos en conflicto.",
-        lineSelectionUnavailable: "La selección de líneas no está disponible para este diff. Use las acciones de archivo o de fragmento compatibles.",
-        nativeOperationUnsupported: "Amble en este equipo no admite esta operación de Git. Actualícelo y vuelva a actualizar la vista.",
-        staleDiffRecovery: "Este diff cambió. Actualice y revíselo antes de volver a seleccionar líneas.",
-        invalidLineRecovery: "Las líneas seleccionadas ya no coinciden con este diff. Actualice y vuelva a seleccionarlas.",
-        unsupportedLineRecovery: "Las operaciones por línea no están disponibles para este diff. Use una acción compatible a nivel de archivo.",
-        unmergedPathRecovery: "La selección de líneas y descartar no están disponibles para archivos en conflicto. Abra el archivo para resolverlo.",
-        destructiveConfirmationRequired: "Revise y confirme esta operación destructiva antes de reintentar.",
+        lineSelectionUnavailable:
+          "La selección de líneas no está disponible para este diff. Use las acciones de archivo o de fragmento compatibles.",
+        nativeOperationUnsupported:
+          "Amble en este equipo no admite esta operación de Git. Actualícelo y vuelva a actualizar la vista.",
+        staleDiffRecovery:
+          "Este diff cambió. Actualice y revíselo antes de volver a seleccionar líneas.",
+        invalidLineRecovery:
+          "Las líneas seleccionadas ya no coinciden con este diff. Actualice y vuelva a seleccionarlas.",
+        unsupportedLineRecovery:
+          "Las operaciones por línea no están disponibles para este diff. Use una acción compatible a nivel de archivo.",
+        unmergedPathRecovery:
+          "La selección de líneas y descartar no están disponibles para archivos en conflicto. Abra el archivo para resolverlo.",
+        destructiveConfirmationRequired:
+          "Revise y confirme esta operación destructiva antes de reintentar.",
         branchActionsAccessibility: "Acciones de la rama {{name}}",
         stashActionsAccessibility: "Acciones del stash {{index}}",
         remoteActionsAccessibility: "Acciones del remoto {{name}}",
@@ -2012,25 +2391,40 @@ export const esRepositoryPorted = {
         operationRebase: "Rebase",
         operationCherryPick: "Cherry-pick",
         operationRevert: "Reversión",
-        networkOwnerRequired: "Solo el propietario (Owner) del equipo puede gestionar remotos o hacer fetch con las herramientas nativas de Git.",
-        accessDenied: "Se denegó el acceso a este repositorio. Compruebe el acceso al proyecto en el equipo seleccionado.",
-        repositoryChangedRetry: "El repositorio cambió. Actualice y revise el estado actual antes de reintentar.",
-        repositoryReadChanged: "El repositorio cambió durante la lectura. Actualice para cargar una instantánea coherente.",
-        workspaceChangedRetry: "Este workspace cambió. Actualice y verifique el workspace seleccionado antes de reintentar.",
-        cleanTreeRequired: "Haga commit o guarde en stash los cambios sin terminar antes de iniciar esta operación.",
+        networkOwnerRequired:
+          "Solo el propietario (Owner) del equipo puede gestionar remotos o hacer fetch con las herramientas nativas de Git.",
+        accessDenied:
+          "Se denegó el acceso a este repositorio. Compruebe el acceso al proyecto en el equipo seleccionado.",
+        repositoryChangedRetry:
+          "El repositorio cambió. Actualice y revise el estado actual antes de reintentar.",
+        repositoryReadChanged:
+          "El repositorio cambió durante la lectura. Actualice para cargar una instantánea coherente.",
+        workspaceChangedRetry:
+          "Este workspace cambió. Actualice y verifique el workspace seleccionado antes de reintentar.",
+        cleanTreeRequired:
+          "Haga commit o guarde en stash los cambios sin terminar antes de iniciar esta operación.",
         unresolvedConflictsRecovery: "Resuelva y prepare todos los conflictos antes de continuar.",
-        continueRequired: "Use Continuar para la operación de Git en curso en lugar de crear un commit normal.",
-        repositoryOutputLimit: "La salida del repositorio es demasiado grande para esta vista. Seleccione menos archivos o use la vista Cambios existente.",
-        noMatchingOperation: "La operación de Git cambió o ya terminó. Actualice antes de continuar.",
-        repositoryRootRequired: "Este workspace debe usar la raíz de repositorio aprobada para ejecutar las herramientas nativas de Git.",
-        hostUpdateRequired: "Amble en este equipo necesita una actualización para usar las herramientas nativas de Git.",
-        mainlineRequired: "Seleccione un padre principal (mainline) antes de reaplicar este commit de fusión.",
+        continueRequired:
+          "Use Continuar para la operación de Git en curso en lugar de crear un commit normal.",
+        repositoryOutputLimit:
+          "La salida del repositorio es demasiado grande para esta vista. Seleccione menos archivos o use la vista Cambios existente.",
+        noMatchingOperation:
+          "La operación de Git cambió o ya terminó. Actualice antes de continuar.",
+        repositoryRootRequired:
+          "Este workspace debe usar la raíz de repositorio aprobada para ejecutar las herramientas nativas de Git.",
+        hostUpdateRequired:
+          "Amble en este equipo necesita una actualización para usar las herramientas nativas de Git.",
+        mainlineRequired:
+          "Seleccione un padre principal (mainline) antes de reaplicar este commit de fusión.",
         invalidMainline: "Elija uno de los padres reales de este commit de fusión.",
-        fileAccessDenied: "Este archivo no se puede ver ni preparar con el acceso actual de este proyecto. Elija otro archivo o compruebe el acceso al proyecto en el equipo.",
+        fileAccessDenied:
+          "Este archivo no se puede ver ni preparar con el acceso actual de este proyecto. Elija otro archivo o compruebe el acceso al proyecto en el equipo.",
         commitStagedFiles: "Hacer commit de {{count}} archivo(s) preparado(s)",
         discardFilesAndReset: "Descartar {{count}} archivo(s) modificado(s) y restablecer",
-        amendCommitWarning: "Enmendar reemplaza {{sha}} “{{subject}}”. Si ya se envió con push, otras personas pueden tenerlo y tendrá que forzar el push, algo que no está disponible aquí.",
-        replaceCommitConfirmation: "Reemplazar {{sha}} con el contenido preparado y este mensaje. Si ya se compartió, otras personas pueden seguir teniendo el commit anterior.",
+        amendCommitWarning:
+          "Enmendar reemplaza {{sha}} “{{subject}}”. Si ya se envió con push, otras personas pueden tenerlo y tendrá que forzar el push, algo que no está disponible aquí.",
+        replaceCommitConfirmation:
+          "Reemplazar {{sha}} con el contenido preparado y este mensaje. Si ya se compartió, otras personas pueden seguir teniendo el commit anterior.",
         operationInProgress: "{{operation}} en curso",
         operationConflictCount: "{{operation}} · {{count}} conflicto(s)",
         continueOperation: "Continuar: {{operation}}",
@@ -2040,8 +2434,10 @@ export const esRepositoryPorted = {
         conflictFilesCount: "Conflictos ({{count}})",
         remoteBranchesCount: "Ramas remotas ({{count}})",
         uncommittedChangesCount: "Tiene {{count}} cambio(s) sin commit.",
-        applyStashConfirmation: "Aplicar stash@{ {{index}} } y eliminar su entrada tras aplicarlo correctamente. Los conflictos pueden requerir su intervención.",
-        removeStashConfirmation: "Eliminar stash@{ {{index}} } ({{subject}}). Los cambios guardados pueden perderse de forma permanente.",
+        applyStashConfirmation:
+          "Aplicar stash@{ {{index}} } y eliminar su entrada tras aplicarlo correctamente. Los conflictos pueden requerir su intervención.",
+        removeStashConfirmation:
+          "Eliminar stash@{ {{index}} } ({{subject}}). Los cambios guardados pueden perderse de forma permanente.",
         optional: " (opcional)",
         inProgress: " en curso",
         aRepositoryOperationIsRunning: "Hay una operación del repositorio en ejecución.",
@@ -2054,10 +2450,12 @@ export const esRepositoryPorted = {
         amendingReplaces: "Enmendar reemplaza",
         annotation: "Anotación",
         apply: "Aplicar",
-        applyThisCommitAsANewCommit: "Aplicar este commit como un commit nuevo en la rama actual. Los conflictos pueden requerir su intervención.",
+        applyThisCommitAsANewCommit:
+          "Aplicar este commit como un commit nuevo en la rama actual. Los conflictos pueden requerir su intervención.",
         branches: "Ramas",
         cancel: "Cancelar",
-        cancelTheCurrentGitOperationAndRestore: "Cancelar la operación de Git en curso y restaurar su estado inicial. Los cambios sin commit hechos durante la operación pueden perderse.",
+        cancelTheCurrentGitOperationAndRestore:
+          "Cancelar la operación de Git en curso y restaurar su estado inicial. Los cambios sin commit hechos durante la operación pueden perderse.",
         changed: "Cambiado",
         changes: "Cambios",
         changes2: "Cambios (",
@@ -2068,14 +2466,19 @@ export const esRepositoryPorted = {
         commitOrBranch: "Commit o rama",
         conflict: "Conflicto",
         conflicts: "Conflictos (",
-        conflictsNeedYourInputResolveTheFiles: "Los conflictos requieren su intervención. Resuelva los archivos, prepárelos y luego continúe o cancele.",
-        connectAndRefreshTheRepositoryBeforeContinuing: "Conéctese y actualice el repositorio antes de continuar.",
-        connectToAComputerThatSupportsNative: "Conéctese a un equipo compatible con las herramientas nativas de Git.",
+        conflictsNeedYourInputResolveTheFiles:
+          "Los conflictos requieren su intervención. Resuelva los archivos, prepárelos y luego continúe o cancele.",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "Conéctese y actualice el repositorio antes de continuar.",
+        connectToAComputerThatSupportsNative:
+          "Conéctese a un equipo compatible con las herramientas nativas de Git.",
         connectToLoadRepositoryData: "Conéctese para cargar los datos del repositorio.",
         continue: "Continuar",
         copied: "Copiado",
-        createABranchAtThisReflogCommit: "Crear una rama en este commit del reflog sin restablecer la rama actual ni los archivos de trabajo.",
-        createANewCommitThatReversesThe: "Crear un commit nuevo que revierta el commit seleccionado. Los commits de fusión que requieren una línea principal no son compatibles aquí.",
+        createABranchAtThisReflogCommit:
+          "Crear una rama en este commit del reflog sin restablecer la rama actual ni los archivos de trabajo.",
+        createANewCommitThatReversesThe:
+          "Crear un commit nuevo que revierta el commit seleccionado. Los commits de fusión que requieren una línea principal no son compatibles aquí.",
         createBranch: "Crear rama",
         createBranchFromHere: "Crear rama desde aquí…",
         createBranchHere: "Crear rama aquí…",
@@ -2085,44 +2488,59 @@ export const esRepositoryPorted = {
         current: "Actual · ",
         deleteBranch: "Eliminar rama",
         deleteTag: "Eliminar etiqueta",
-        deleteTheLocalBranchReferenceCommitsMay: "Eliminar la referencia de la rama local. Los commits pueden quedar inaccesibles. No se pueden eliminar la rama actual ni las ramas usadas por un worktree.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "Eliminar la referencia de la rama local. Los commits pueden quedar inaccesibles. No se pueden eliminar la rama actual ni las ramas usadas por un worktree.",
         deleted: "Eliminado",
         delete: "Eliminar…",
         description: "Descripción",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "Descargar el historial remoto sin fusionar. Deje Remoto en blanco para usar el remoto predeterminado del host. Prune elimina las referencias de seguimiento remoto obsoletas.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "Descargar el historial remoto sin fusionar. Deje Remoto en blanco para usar el remoto predeterminado del host. Prune elimina las referencias de seguimiento remoto obsoletas.",
         dropStash: "Descartar stash",
         drop: "Descartar…",
         editUrl: "Editar URL…",
         enterACommitSummary: "Introduzca un resumen del commit.",
-        enterValidValuesForEachRequiredField: "Introduzca valores válidos en cada campo obligatorio. Los nombres y las referencias no pueden contener espacios ni caracteres especiales de Git; las URL remotas deben usar HTTPS o SSH sin credenciales.",
+        enterValidValuesForEachRequiredField:
+          "Introduzca valores válidos en cada campo obligatorio. Los nombres y las referencias no pueden contener espacios ni caracteres especiales de Git; las URL remotas deben usar HTTPS o SSH sin credenciales.",
         fetch: "Fetch",
         fetchRemote: "Fetch del remoto",
         fetch2: "Fetch:",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "Encuentre un commit perdido y póngale una rama. Esto no cambia su rama actual ni sus archivos. El host devuelve hasta 100 entradas locales del reflog.",
-        finishOrAbortTheCurrentGitOperation: "Termine o cancele primero la operación de Git en curso.",
+        findACommitYouLostAndPut:
+          "Encuentre un commit perdido y póngale una rama. Esto no cambia su rama actual ni sus archivos. El host devuelve hasta 100 entradas locales del reflog.",
+        finishOrAbortTheCurrentGitOperation:
+          "Termine o cancele primero la operación de Git en curso.",
         forceDeleteUnmergedBranch: "Forzar la eliminación de una rama sin fusionar",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: no se pudo cargar este diff. Actualice y vuelva a seleccionar el archivo.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: la operación falló o se desconoce su resultado. Actualice e inspeccione el repositorio antes de reintentar.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: no se pudieron actualizar los datos del repositorio. Reintente cuando haya conexión.",
-        gitActionsCommitStagesEverythingAndWrites: "Acciones de Git ▸ Hacer commit de todos los cambios prepara todo y escribe un mensaje por usted.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: no se pudo cargar este diff. Actualice y vuelva a seleccionar el archivo.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: la operación falló o se desconoce su resultado. Actualice e inspeccione el repositorio antes de reintentar.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: no se pudieron actualizar los datos del repositorio. Reintente cuando haya conexión.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Acciones de Git ▸ Hacer commit de todos los cambios prepara todo y escribe un mensaje por usted.",
         stagingFiles: "Preparando {{count}} archivo(s)…",
         unstagingFiles: "Quitando {{count}} archivo(s) de preparados…",
         filesStaged: "{{count}} archivo(s) preparado(s).",
         filesUnstaged: "{{count}} archivo(s) quitado(s) de preparados.",
-        partialFilesProcessed: "Solo se procesaron {{completed}} de {{total}} archivos. Actualice e inspeccione el índice antes de reintentar.",
+        partialFilesProcessed:
+          "Solo se procesaron {{completed}} de {{total}} archivos. Actualice e inspeccione el índice antes de reintentar.",
         refreshBeforeCommit: "Actualice los datos del repositorio antes de hacer commit.",
         mainlineParent: "Padre principal (mainline, solo commits de fusión)",
-        mergeRevertCaution: "Crear un commit nuevo que revierta el commit seleccionado. En un commit de fusión, elija el padre cuyo historial debe conservarse.",
+        mergeRevertCaution:
+          "Crear un commit nuevo que revierta el commit seleccionado. En un commit de fusión, elija el padre cuyo historial debe conservarse.",
         branchInOtherWorktree: "Esta rama está activa en otro worktree.",
         gitTools: "Herramientas de Git",
         gitToolsView: "Vista de herramientas de Git",
         httpsOrSshUrl: "URL HTTPS o SSH",
         hideDescription: "Ocultar descripción",
-        hunkStagingIsNotAvailableForThis: "La preparación por fragmentos no está disponible para este archivo; use Preparar archivo o Quitar archivo de preparados.",
-        iUnderstandTheRebaseAndEditsMade: "Entiendo que se descartarán el rebase y los cambios hechos durante él",
-        iUnderstandTrackedEditsWillBeOverwritten: "Entiendo que los cambios en archivos rastreados se sobrescribirán y no se podrán recuperar desde el reflog",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "Entiendo que los commits sin fusionar pueden quedar inaccesibles",
+        hunkStagingIsNotAvailableForThis:
+          "La preparación por fragmentos no está disponible para este archivo; use Preparar archivo o Quitar archivo de preparados.",
+        iUnderstandTheRebaseAndEditsMade:
+          "Entiendo que se descartarán el rebase y los cambios hechos durante él",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "Entiendo que los cambios en archivos rastreados se sobrescribirán y no se podrán recuperar desde el reflog",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "Entiendo que los commits sin fusionar pueden quedar inaccesibles",
         includeUntrackedFiles: "Incluir archivos sin rastrear",
         loadingChanges: "Cargando cambios…",
         loadingDiff: "Cargando diff…",
@@ -2141,7 +2559,8 @@ export const esRepositoryPorted = {
         noLocalBranches: "No hay ramas locales.",
         noReflogEntries: "No hay entradas en el reflog.",
         noRemotesConfigured: "No hay remotos configurados.",
-        noStashesStashSavesUncommittedWorkSo: "No hay stashes. Un stash guarda el trabajo sin commit para que pueda cambiar de tarea.",
+        noStashesStashSavesUncommittedWorkSo:
+          "No hay stashes. Un stash guarda el trabajo sin commit para que pueda cambiar de tarea.",
         noTags: "No hay etiquetas.",
         noUncommittedChanges: "No hay cambios sin commit.",
         offline: "Sin conexión.",
@@ -2162,32 +2581,42 @@ export const esRepositoryPorted = {
         remoteBranches: "Ramas remotas (",
         remotes: "Remotos",
         removeRemote: "Quitar remoto",
-        removeThisLocalTagRemoteTagsAre: "Quitar esta etiqueta local. Las etiquetas remotas no cambian.",
-        removeThisRemoteConfigurationAndItsRemote: "Quitar esta configuración remota y sus referencias de seguimiento remoto. El repositorio remoto no cambia.",
+        removeThisLocalTagRemoteTagsAre:
+          "Quitar esta etiqueta local. Las etiquetas remotas no cambian.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "Quitar esta configuración remota y sus referencias de seguimiento remoto. El repositorio remoto no cambia.",
         remove: "Quitar…",
         renameBranch: "Renombrar rama",
         renamed: "Renombrado",
         rename: "Renombrar…",
-        replayTheCurrentBranchOntoThisReference: "Reaplicar la rama actual sobre esta referencia. Cambian los identificadores de los commits. Coordínese antes de reescribir trabajo compartido.",
-        repositoryDataCouldNotBeLoadedLast: "No se pudieron cargar los datos del repositorio. Es posible que los últimos datos cargados estén obsoletos.",
+        replayTheCurrentBranchOntoThisReference:
+          "Reaplicar la rama actual sobre esta referencia. Cambian los identificadores de los commits. Coordínese antes de reescribir trabajo compartido.",
+        repositoryDataCouldNotBeLoadedLast:
+          "No se pudieron cargar los datos del repositorio. Es posible que los últimos datos cargados estén obsoletos.",
         repositoryOperationsAreUnavailable: "Las operaciones del repositorio no están disponibles.",
         resetBranch: "Restablecer rama",
         resetCurrentBranch: "Restablecer la rama actual",
         resetCurrentBranchToHere: "Restablecer la rama actual hasta aquí…",
         resetMode: "Modo de restablecimiento",
-        resolveAndStageAllConflictsBeforeCommitting: "Resuelva y prepare todos los conflictos antes de hacer commit.",
-        resolveFilesAndStageEveryResolutionBefore: "Resuelva los archivos y prepare cada resolución antes de continuar.",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "Resuelva y prepare todos los conflictos antes de hacer commit.",
+        resolveFilesAndStageEveryResolutionBefore:
+          "Resuelva los archivos y prepare cada resolución antes de continuar.",
         retry: "Reintentar",
         revertCommit: "Revertir commit",
         revert: "Revertir…",
         saveUrl: "Guardar URL",
         saveStash: "Guardar stash",
-        saveTrackedStagedAndWorkingChangesAnd: "Guardar los cambios rastreados, preparados y de trabajo, y quitarlos de este checkout. Los archivos sin rastrear permanecen salvo que se seleccione Incluir archivos sin rastrear.",
-        selectAFileToReviewItsWorking: "Seleccione un archivo para revisar sus cambios de trabajo o preparados.",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "Guardar los cambios rastreados, preparados y de trabajo, y quitarlos de este checkout. Los archivos sin rastrear permanecen salvo que se seleccione Incluir archivos sin rastrear.",
+        selectAFileToReviewItsWorking:
+          "Seleccione un archivo para revisar sus cambios de trabajo o preparados.",
         selectView: "Seleccionar vista",
         showingLastLoadedRepositoryData: "Mostrando los últimos datos cargados del repositorio.",
-        softMovesHeadAndKeepsStagedAnd: "Soft mueve HEAD y conserva los cambios preparados y de trabajo. Mixed también deja los cambios sin preparar. Hard reemplaza los archivos rastreados preparados y de trabajo; esos cambios pueden perderse de forma permanente.",
-        someFilesMayHaveChangedRefreshAnd: "Puede que algunos archivos hayan cambiado. Actualice e inspeccione el índice antes de reintentar.",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft mueve HEAD y conserva los cambios preparados y de trabajo. Mixed también deja los cambios sin preparar. Hard reemplaza los archivos rastreados preparados y de trabajo; esos cambios pueden perderse de forma permanente.",
+        someFilesMayHaveChangedRefreshAnd:
+          "Puede que algunos archivos hayan cambiado. Actualice e inspeccione el índice antes de reintentar.",
         stage: "Preparar",
         stageAll: "Preparar todo",
         stageAtLeastOneFileBeforeCommitting: "Prepare al menos un archivo antes de hacer commit.",
@@ -2200,13 +2629,18 @@ export const esRepositoryPorted = {
         stashes: "Stashes",
         summary: "Resumen",
         tags: "Etiquetas",
-        tagsAreLocalToThisComputerS: "Las etiquetas son locales al repositorio de este equipo; enviarlas con push no está disponible aquí.",
-        theCommitMessageIsTooLongOr: "El mensaje del commit es demasiado largo o contiene caracteres nulos.",
+        tagsAreLocalToThisComputerS:
+          "Las etiquetas son locales al repositorio de este equipo; enviarlas con push no está disponible aquí.",
+        theCommitMessageIsTooLongOr:
+          "El mensaje del commit es demasiado largo o contiene caracteres nulos.",
         theCurrentBranchCannotBeDeleted: "No se puede eliminar la rama actual.",
-        theCurrentBranchReceivesTheSelectedHistory: "La rama actual recibe el historial seleccionado. Haga commit o guarde en stash primero los cambios sin terminar. Los conflictos pueden requerir su intervención.",
-        theSummaryMustBeOneLineWithout: "El resumen debe ser una sola línea y sin caracteres nulos.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "La rama actual recibe el historial seleccionado. Haga commit o guarde en stash primero los cambios sin terminar. Los conflictos pueden requerir su intervención.",
+        theSummaryMustBeOneLineWithout:
+          "El resumen debe ser una sola línea y sin caracteres nulos.",
         thereIsNoCommitToAmend: "No hay ningún commit que enmendar.",
-        thisComputerSAmbleNeedsAnUpdate: "Amble en este equipo necesita una actualización para usar las herramientas nativas de Git. El historial, los Worktrees y las Pull requests siguen disponibles.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "Amble en este equipo necesita una actualización para usar las herramientas nativas de Git. El historial, los Worktrees y las Pull requests siguen disponibles.",
         typeChanged: "Tipo cambiado",
         unresolvedConflicts: "Conflictos sin resolver",
         unstage: "Quitar de preparados",
@@ -2220,14 +2654,18 @@ export const esRepositoryPorted = {
         conflicts2: "conflicto(s)",
         stash: "stash@",
         uncommittedChanges: "cambio(s) sin commit.",
-        ifAlreadyPushedOthersMayHaveIt: "”. Si ya se envió con push, otras personas pueden tenerlo y tendrá que forzar el push, algo que no está disponible aquí.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. Si ya se envió con push, otras personas pueden tenerlo y tendrá que forzar el push, algo que no está disponible aquí.",
         allFiles: "‹ Todos los archivos",
         replayAbortReplay: "Abortar la reaplicación…",
         replayAnEmptyCommitNeedsYourChoice: "Un commit vacío requiere tu decisión",
-        replayApplyTheReviewedVersionToPathThrough: "Aplicar la versión revisada a {{path}} mediante la gestión de archivos. Un lado ausente elimina el archivo. Esto no prepara cambios ni continúa la operación.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "Aplicar la versión revisada a {{path}} mediante la gestión de archivos. Un lado ausente elimina el archivo. Esto no prepara cambios ni continúa la operación.",
         replayBinaryVersion: "Versión binaria",
-        replayBinaryVersionsCannotBeAppliedByThis: "Esta vista no puede aplicar versiones binarias.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "Elige el límite de origen antes de revisar los commits.",
+        replayBinaryVersionsCannotBeAppliedByThis:
+          "Esta vista no puede aplicar versiones binarias.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "Elige el límite de origen antes de revisar los commits.",
         replayCommitChanges: "Confirmar cambios",
         replayCommitChanges2: "Confirmar cambios…",
         replayCommitReplayEdits: "Confirmar las ediciones de la reaplicación",
@@ -2236,19 +2674,26 @@ export const esRepositoryPorted = {
         replayDrop: "Omitir",
         replayEdit: "Editar",
         replayEmptyTextVersion: "Versión de texto vacía",
-        replayEnterANonblankSingleLineSummaryOf: "Introduce un resumen no vacío de una sola línea y hasta 500 caracteres, y una descripción de hasta 20 000 caracteres.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "Introduce referencias Git válidas antes de revisar los commits.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "Cada commit de la vista previa debe aparecer exactamente una vez, incluidos los omitidos.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "Introduce un resumen no vacío de una sola línea y hasta 500 caracteres, y una descripción de hasta 20 000 caracteres.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "Introduce referencias Git válidas antes de revisar los commits.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "Cada commit de la vista previa debe aparecer exactamente una vez, incluidos los omitidos.",
         replayFixup: "Fixup",
         replayInspectState: "Inspeccionar estado",
-        replayInspectTheReplayStateBeforeChoosingThis: "Inspecciona el estado de la reaplicación antes de elegir esta acción.",
-        replayInspectTheReplayStateToObtainFresh: "Inspecciona el estado de la reaplicación para obtener nuevas protecciones de operación.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "Inspecciona el estado de la reaplicación antes de elegir esta acción.",
+        replayInspectTheReplayStateToObtainFresh:
+          "Inspecciona el estado de la reaplicación para obtener nuevas protecciones de operación.",
         replayKeepEmptyCommit: "Conservar el commit vacío…",
         replayMoveDown: "Mover abajo",
         replayMoveUp: "Mover arriba",
         replayNoReplayInProgress: "No hay ninguna reaplicación en curso",
-        replayNothingResumesUntilYouChooseInspectThe: "Nada se reanuda hasta que decidas. Inspecciona el estado actual antes de continuar.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "Solo se confirma el índice actual. Esto no prepara otros cambios.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "Nada se reanuda hasta que decidas. Inspecciona el estado actual antes de continuar.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "Solo se confirma el índice actual. Esto no prepara otros cambios.",
         replayOntoReferenceOptional: "Referencia de destino (opcional)",
         replayPausedToEditACommit: "En pausa para editar un commit",
         replayPick: "Aplicar",
@@ -2258,46 +2703,63 @@ export const esRepositoryPorted = {
         replayReplayAction: "Acción de reaplicación",
         replayReplayDiscard: "Descarte del plan de reaplicación",
         replayReplayKeepEmpty: "Conservación de commit vacío",
-        replayReplayOrderOldestAtTheTopDropped: "Orden de reaplicación: el más antiguo arriba. Los commits omitidos siguen visibles. Una rama de recuperación conserva el punto de partida.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "Orden de reaplicación: el más antiguo arriba. Los commits omitidos siguen visibles. Una rama de recuperación conserva el punto de partida.",
         replayReplaySkip: "Omisión de commit en la reaplicación",
         replayResolveReplayConflicts: "Resolver conflictos de la reaplicación",
         replayReviewStart: "Revisar el inicio",
-        replayReviewACompleteLinearRangePreviewDoes: "Revisa un intervalo lineal completo. La vista previa no reescribe commits ni archivos.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "Revisa un intervalo lineal completo. La vista previa no reescribe commits ni archivos.",
         replayReviewCommitRewrite: "Revisar la reescritura de commits",
         replayReviewCommits: "Revisar commits",
         replayReviewSavedRewrite: "Revisar la reescritura guardada",
-        replayReviewTheActualSavedStepsBeforeConfirming: "Revisa los pasos realmente guardados antes de confirmar el inicio. Los commits y archivos no cambian hasta iniciar.",
-        replayReviewThisSavedReplayActionSkippingMay: "Revisa esta acción de reaplicación guardada. Omitir puede causar otra pausa; abortar solo restaura lo que el anfitrión pueda verificar. Se conserva la rama de recuperación.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "Revisa los pasos realmente guardados antes de confirmar el inicio. Los commits y archivos no cambian hasta iniciar.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "Revisa esta acción de reaplicación guardada. Omitir puede causar otra pausa; abortar solo restaura lo que el anfitrión pueda verificar. Se conserva la rama de recuperación.",
         replayReword: "Cambiar mensaje",
         replayRewriteAborted: "Reescritura abortada",
         replayRewriteCommitsOnto: "Reescribir commits sobre…",
         replayRewriteFinished: "Reescritura terminada",
         replayRewriteCountCommits: "Reescribir {{count}} commits",
         replayRewritingCommits: "Reescribiendo commits…",
-        replaySavePersistsThePlanOnThisComputer: "Guardar conserva el plan en este ordenador. Los commits y archivos solo cambian al iniciar.",
+        replaySavePersistsThePlanOnThisComputer:
+          "Guardar conserva el plan en este ordenador. Los commits y archivos solo cambian al iniciar.",
         replaySavePlan: "Guardar plan",
         replaySavedPlanUnavailable: "Plan guardado no disponible",
         replaySkipCommit: "Saltar commit…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash y Fixup requieren un commit conservado anterior y no pueden cruzar una pausa de edición.",
-        replayStageTheFileToMarkItResolved: "Prepara el archivo para marcarlo como resuelto. Elegir una versión no lo prepara.",
-        replayStartTheReviewedSavedPlanOnBranch: "Iniciar el plan guardado y revisado en {{branch}} desde {{head}}. Los identificadores de los commits pueden cambiar; el anfitrión conserva una rama de recuperación.",
-        replayTheCompletePlanIsTooLargeShorten: "El plan completo es demasiado grande. Acorta sus mensajes antes de guardarlo.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash y Fixup requieren un commit conservado anterior y no pueden cruzar una pausa de edición.",
+        replayStageTheFileToMarkItResolved:
+          "Prepara el archivo para marcarlo como resuelto. Elegir una versión no lo prepara.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "Iniciar el plan guardado y revisado en {{branch}} desde {{head}}. Los identificadores de los commits pueden cambiar; el anfitrión conserva una rama de recuperación.",
+        replayTheCompletePlanIsTooLargeShorten:
+          "El plan completo es demasiado grande. Acorta sus mensajes antes de guardarlo.",
         replayTheLastActionMayOrMayNot: "La última acción puede haberse completado o no",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "El entorno de reaplicación validado no está disponible en este ordenador.",
-        replayTheRecoveryBranchIsKeptWhenThe: "La rama de recuperación se conserva al terminar la reescritura.",
-        replayTheRepositoryChangedOutsideThisRewrite: "El repositorio cambió fuera de esta reescritura",
-        replayTheSavedPlanIsUnavailableInspectThe: "El plan guardado no está disponible. Inspecciona el estado de la reaplicación.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "El commit detenido no está disponible. Inspecciona el estado de la reaplicación.",
-        replayThisComputerDoesNotSupportSavedReplay: "Este ordenador no admite planes de reaplicación guardados.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "El entorno de reaplicación validado no está disponible en este ordenador.",
+        replayTheRecoveryBranchIsKeptWhenThe:
+          "La rama de recuperación se conserva al terminar la reescritura.",
+        replayTheRepositoryChangedOutsideThisRewrite:
+          "El repositorio cambió fuera de esta reescritura",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "El plan guardado no está disponible. Inspecciona el estado de la reaplicación.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "El commit detenido no está disponible. Inspecciona el estado de la reaplicación.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "Este ordenador no admite planes de reaplicación guardados.",
         replayThisRewriteWasInterrupted: "Esta reescritura fue interrumpida",
         replayThisSideDeletesTheFile: "Este lado elimina el archivo.",
         replayThisVersionIsUnavailable: "Esta versión no está disponible.",
         replayUpstreamBoundary: "Límite de origen",
         replayUseLabelVersion: "Usar la versión {{label}}",
-        replayStartAcknowledgement: "Entiendo que los identificadores de los commits o las ediciones pueden cambiarse o abandonarse.",
+        replayStartAcknowledgement:
+          "Entiendo que los identificadores de los commits o las ediciones pueden cambiarse o abandonarse.",
         replayStepsRemain: "Quedan {{count}} pasos",
-        replayPlanSummary: "Commits por reescribir: {{rewritten}}. Por omitir: {{dropped}}. Por editar: {{edited}}.",
+        replayPlanSummary:
+          "Commits por reescribir: {{rewritten}}. Por omitir: {{dropped}}. Por editar: {{edited}}.",
         operationConflictCount_zero: "{{operation}} · {{count}} conflictos",
         operationConflictCount_one: "{{operation}} · {{count}} conflicto",
         operationConflictCount_two: "{{operation}} · {{count}} conflictos",
@@ -2316,12 +2778,18 @@ export const esRepositoryPorted = {
         showingChangedFiles_few: "Mostrando {{count}} archivos modificados",
         showingChangedFiles_many: "Mostrando {{count}} de archivos modificados",
         showingChangedFiles_other: "Mostrando {{count}} archivos modificados",
-        showingLoadedCommits_zero: "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
-        showingLoadedCommits_one: "Mostrando {{count}} commit. La búsqueda solo abarca los commits cargados.",
-        showingLoadedCommits_two: "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
-        showingLoadedCommits_few: "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
-        showingLoadedCommits_many: "Mostrando {{count}} de commits. La búsqueda solo abarca los commits cargados.",
-        showingLoadedCommits_other: "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits_zero:
+          "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits_one:
+          "Mostrando {{count}} commit. La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits_two:
+          "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits_few:
+          "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits_many:
+          "Mostrando {{count}} de commits. La búsqueda solo abarca los commits cargados.",
+        showingLoadedCommits_other:
+          "Mostrando {{count}} commits. La búsqueda solo abarca los commits cargados.",
         replayRewriteCountCommits_zero: "Reescribir {{count}} commits",
         replayRewriteCountCommits_one: "Reescribir {{count}} commit",
         replayRewriteCountCommits_two: "Reescribir {{count}} commits",
@@ -2337,7 +2805,8 @@ export const esRepositoryPorted = {
         replaySubjectUnavailable: "Asunto no disponible",
         replaySavedOntoContext: "{{branch}} · {{head}} → sobre {{onto}}",
         replaySavedCommitCount: "{{count}} commits en este plan guardado",
-        replayRecoveryStartingTip: "Una rama de recuperación conserva el commit inicial al comenzar la reescritura.",
+        replayRecoveryStartingTip:
+          "Una rama de recuperación conserva el commit inicial al comenzar la reescritura.",
         replayRecoveryBranchLabel: "Rama de recuperación",
         replayCurrentCommit: "Commit actual: {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "{{count}} commit en este plan guardado",
@@ -2356,34 +2825,47 @@ export const esRepositoryPorted = {
         stashDateUnavailable: "Fecha no disponible",
         stashListedIndex: "Actualmente listado como stash {{index}}",
         stashNotListed: "Este objeto no figura actualmente como stash.",
-        stashAmbiguousMembership: "Este objeto tiene varias entradas de stash. Elige una entrada concreta para realizar acciones.",
+        stashAmbiguousMembership:
+          "Este objeto tiene varias entradas de stash. Elige una entrada concreta para realizar acciones.",
         stashAbsentUntracked: "Este stash no contiene un componente de archivos sin seguimiento.",
         stashComponentEmpty: "No hay cambios de archivos en este componente del stash.",
         stashRecoverReference: "Recuperar referencia del stash",
-        stashRecoveryConfirmation: "Guardar {{oid}} como referencia de stash. No lo aplica, no restaura el índice ni elimina el objeto de origen.",
-        stashRecoveryIntro: "Busca objetos de stash conservados y recupera una referencia. La recuperación no aplica sus cambios.",
+        stashRecoveryConfirmation:
+          "Guardar {{oid}} como referencia de stash. No lo aplica, no restaura el índice ni elimina el objeto de origen.",
+        stashRecoveryIntro:
+          "Busca objetos de stash conservados y recupera una referencia. La recuperación no aplica sus cambios.",
         stashScanAgain: "Analizar de nuevo",
         stashCandidatesOnPage: "{{count}} candidatos de recuperación en esta página",
         stashScanComplete: "El análisis ha terminado.",
         stashScanPartial: "Este análisis es parcial. Puede haber más objetos conservados.",
         stashScanInspectedCount: " {{count}} objetos examinados.",
-        stashScanExpired: "Este análisis de recuperación ha caducado. Revisa un análisis nuevo antes de recuperar.",
+        stashScanExpired:
+          "Este análisis de recuperación ha caducado. Revisa un análisis nuevo antes de recuperar.",
         stashScanCandidateMissing: "Este candidato no está en el análisis de recuperación actual.",
-        stashRecoveryUnsupported: "Este ordenador puede examinar candidatos, pero no admite la recuperación de stash.",
+        stashRecoveryUnsupported:
+          "Este ordenador puede examinar candidatos, pero no admite la recuperación de stash.",
         stashRecoveryEmpty: "No se encontraron objetos de stash recuperables en este análisis.",
-        stashRecoveryPartialEmpty: "No hay candidatos en esta página parcial. El análisis no ha terminado.",
+        stashRecoveryPartialEmpty:
+          "No hay candidatos en esta página parcial. El análisis no ha terminado.",
         stashPagePrevious: "Página anterior",
         stashPageNext: "Página siguiente",
-        stashRecoveryStored: "Se ha recuperado la referencia del stash. El índice y los archivos de trabajo no han cambiado.",
-        stashRecoveryAlreadyListed: "Este stash ya está listado. El índice y los archivos de trabajo no han cambiado.",
-        stashObjectUnavailable: "Este objeto de stash ya no está disponible. Actualiza la lista o revisa un nuevo análisis de recuperación.",
+        stashRecoveryStored:
+          "Se ha recuperado la referencia del stash. El índice y los archivos de trabajo no han cambiado.",
+        stashRecoveryAlreadyListed:
+          "Este stash ya está listado. El índice y los archivos de trabajo no han cambiado.",
+        stashObjectUnavailable:
+          "Este objeto de stash ya no está disponible. Actualiza la lista o revisa un nuevo análisis de recuperación.",
         stashInvalidTopology: "Este objeto no es un stash compatible. Elige otro objeto.",
         stashComponentUnavailable: "Este stash no contiene ese componente.",
-        stashScanStale: "Este análisis de recuperación ha cambiado o caducado. Revisa un análisis nuevo antes de recuperar.",
+        stashScanStale:
+          "Este análisis de recuperación ha cambiado o caducado. Revisa un análisis nuevo antes de recuperar.",
         stashCursorInvalid: "El cursor de esta página ya no es válido. Inicia un análisis nuevo.",
-        stashCandidateIneligible: "Este candidato no es apto en el análisis actual. Revisa un análisis nuevo.",
-        stashRecoveryUnknown: "El resultado de la recuperación es desconocido. Actualiza y revisa las entradas de stash antes de intentarlo de nuevo.",
-        stashProjectionUnavailable: "Las entradas de stash actuales no pueden representarse con seguridad. Actualiza y revisa las entradas concretas antes de continuar.",
+        stashCandidateIneligible:
+          "Este candidato no es apto en el análisis actual. Revisa un análisis nuevo.",
+        stashRecoveryUnknown:
+          "El resultado de la recuperación es desconocido. Actualiza y revisa las entradas de stash antes de intentarlo de nuevo.",
+        stashProjectionUnavailable:
+          "Las entradas de stash actuales no pueden representarse con seguridad. Actualiza y revisa las entradas concretas antes de continuar.",
         stashCandidatesOnPage_zero: "{{count}} candidatos de recuperación en esta página",
         stashCandidatesOnPage_one: "{{count}} candidato de recuperación en esta página",
         stashCandidatesOnPage_two: "{{count}} candidatos de recuperación en esta página",
@@ -2403,7 +2885,8 @@ export const esRepositoryPorted = {
         refsUpstream: "Rama de seguimiento: {{ref}}",
         refsUpstreamMissing: "Falta la rama de seguimiento: {{ref}}",
         refsNoUpstream: "No hay una rama de seguimiento configurada.",
-        refsUpstreamDivergence: "{{ahead}} por delante, {{behind}} por detrás de la rama de seguimiento",
+        refsUpstreamDivergence:
+          "{{ahead}} por delante, {{behind}} por detrás de la rama de seguimiento",
         refsBaseDivergence: "{{ahead}} por delante, {{behind}} por detrás de la base seleccionada",
         refsNoCommonAncestor: "Sin ancestro común",
         refsProtected: "Protegida por la política del repositorio",
@@ -2413,17 +2896,21 @@ export const esRepositoryPorted = {
         refsComparedBase: "Comparada con {{ref}} en {{oid}}",
         refsNoTagsOnPage: "No hay etiquetas en esta página de referencias.",
         refsNoBranchesOnPage: "No hay ramas en esta página de referencias.",
-        trackingInspectAgain: "Consulta referencias actualizadas antes de volver a intentar este cambio de seguimiento.",
+        trackingInspectAgain:
+          "Consulta referencias actualizadas antes de volver a intentar este cambio de seguimiento.",
         trackingRemove: "Quitar rama de seguimiento",
         trackingSet: "Establecer rama de seguimiento",
         trackingConfigure: "Configurar seguimiento",
         trackingConfigureMenu: "Configurar seguimiento…",
-        trackingEffect: "Cambia la configuración de seguimiento de esta rama local. No descarga ni publica commits ni cambia los archivos de trabajo.",
+        trackingEffect:
+          "Cambia la configuración de seguimiento de esta rama local. No descarga ni publica commits ni cambia los archivos de trabajo.",
         trackingUpstream: "Rama de seguimiento",
         trackingSelect: "Selecciona una rama de seguimiento de esta página",
         trackingNoEligible: "No hay ramas de seguimiento válidas en esta página.",
-        trackingPaging: "Elige entre las referencias de la página actual. Cambiar de página conserva la rama de seguimiento seleccionada.",
-        trackingStale: "Las referencias cambiaron. Actualiza y revisa de nuevo este cambio de seguimiento.",
+        trackingPaging:
+          "Elige entre las referencias de la página actual. Cambiar de página conserva la rama de seguimiento seleccionada.",
+        trackingStale:
+          "Las referencias cambiaron. Actualiza y revisa de nuevo este cambio de seguimiento.",
         trackingLocalRequired: "Elige una rama local para configurar el seguimiento.",
         trackingUpstreamRequired: "Elige una rama de seguimiento de la lista de referencias.",
         trackingInvalidUpstream: "Elige otra rama local o remota que identifique un commit.",
@@ -2436,7 +2923,8 @@ export const esRepositoryPorted = {
         reflogContext: "Reflog de {{ref}} en {{oid}}",
         refsUnavailable: "No disponible",
         reflogObservedCount: "{{count}} entradas del reflog observadas",
-        reflogBounded: "Esta observación del reflog está limitada. Puede haber entradas anteriores.",
+        reflogBounded:
+          "Esta observación del reflog está limitada. Puede haber entradas anteriores.",
         reflogNoEntriesPage: "No hay entradas en esta página del reflog.",
         refsPageCount_zero: "{{count}} referencias en esta página; {{total}} en esta observación",
         refsPageCount_one: "{{count}} referencia en esta página; {{total}} en esta observación",
@@ -2450,14 +2938,21 @@ export const esRepositoryPorted = {
         reflogObservedCount_few: "{{count}} entradas del reflog observadas",
         reflogObservedCount_many: "{{count}} entradas del reflog observadas",
         reflogObservedCount_other: "{{count}} entradas del reflog observadas",
-        refsNameUnsupported: "Las acciones basadas en nombres no están disponibles para este nombre de referencia.",
-        worktreesManagedOnly: "Aquí solo se puede cambiar el bloqueo de árboles de trabajo vinculados y registrados.",
-        worktreesInspectionRequired: "Es necesario inspeccionar este árbol de trabajo antes de cambiar su bloqueo.",
-        worktreesStale: "Los detalles han cambiado. Actualiza y revisa de nuevo este cambio de bloqueo.",
-        worktreesInspectAgain: "Consulta los detalles actualizados antes de volver a intentar este cambio de bloqueo.",
+        refsNameUnsupported:
+          "Las acciones basadas en nombres no están disponibles para este nombre de referencia.",
+        worktreesManagedOnly:
+          "Aquí solo se puede cambiar el bloqueo de árboles de trabajo vinculados y registrados.",
+        worktreesInspectionRequired:
+          "Es necesario inspeccionar este árbol de trabajo antes de cambiar su bloqueo.",
+        worktreesStale:
+          "Los detalles han cambiado. Actualiza y revisa de nuevo este cambio de bloqueo.",
+        worktreesInspectAgain:
+          "Consulta los detalles actualizados antes de volver a intentar este cambio de bloqueo.",
         worktreesLockUnsupported: "Este equipo no admite cambios de bloqueo de árboles de trabajo.",
-        worktreesUnlockEffect: "Quitar el bloqueo Git de {{name}}. Esto permite podarlo o eliminarlo posteriormente; no elimina el árbol de trabajo ni cambia sus archivos.",
-        worktreesLockEffect: "Proteger {{name}} de la poda o eliminación por Git. No cambia su rama, índice ni archivos de trabajo.",
+        worktreesUnlockEffect:
+          "Quitar el bloqueo Git de {{name}}. Esto permite podarlo o eliminarlo posteriormente; no elimina el árbol de trabajo ni cambia sus archivos.",
+        worktreesLockEffect:
+          "Proteger {{name}} de la poda o eliminación por Git. No cambia su rama, índice ni archivos de trabajo.",
         worktreesUnlock: "Desbloquear árbol de trabajo",
         worktreesLock: "Bloquear árbol de trabajo",
         worktreesUnlockMenu: "¿Desbloquear árbol de trabajo?",
@@ -2471,31 +2966,47 @@ export const esRepositoryPorted = {
         worktreesLocked: "Bloqueado",
         worktreesUnlocked: "Desbloqueado",
         worktreesMissing: "Este árbol de trabajo registrado no se encuentra en el disco.",
-        worktreesPrunable: "Git indica que este árbol de trabajo se puede podar. Inspecciónalo desde la gestión de espacios de trabajo.",
-        worktreesScope: "Solo se muestran los espacios de trabajo registrados y autorizados por este equipo.",
-        worktreesOmitted: "Se omitieron otros árboles de trabajo Git. Regístralos mediante el flujo de proyecto existente antes de usarlos aquí.",
+        worktreesPrunable:
+          "Git indica que este árbol de trabajo se puede podar. Inspecciónalo desde la gestión de espacios de trabajo.",
+        worktreesScope:
+          "Solo se muestran los espacios de trabajo registrados y autorizados por este equipo.",
+        worktreesOmitted:
+          "Se omitieron otros árboles de trabajo Git. Regístralos mediante el flujo de proyecto existente antes de usarlos aquí.",
         worktreesEmpty: "No hay árboles de trabajo registrados en esta página.",
-        worktreesPageCount: "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesInvalidMetadata: "Los metadatos de registro del árbol de trabajo no están disponibles o son incoherentes. Inspecciónalos desde la gestión de espacios de trabajo.",
-        worktreesPageCount_zero: "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesPageCount_one: "{{count}} espacio de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesPageCount_two: "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesPageCount_few: "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesPageCount_many: "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesPageCount_other: "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
-        worktreesAmbiguous: "Este árbol de trabajo tiene varios registros. Inspecciónalos antes de cambiar el bloqueo.",
+        worktreesPageCount:
+          "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesInvalidMetadata:
+          "Los metadatos de registro del árbol de trabajo no están disponibles o son incoherentes. Inspecciónalos desde la gestión de espacios de trabajo.",
+        worktreesPageCount_zero:
+          "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesPageCount_one:
+          "{{count}} espacio de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesPageCount_two:
+          "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesPageCount_few:
+          "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesPageCount_many:
+          "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesPageCount_other:
+          "{{count}} espacios de trabajo en esta página; {{total}} autorizados en esta observación",
+        worktreesAmbiguous:
+          "Este árbol de trabajo tiene varios registros. Inspecciónalos antes de cambiar el bloqueo.",
         worktreesCommitUnavailable: "Commit no disponible",
         submodules: "Submódulos",
-        submodulesScope: "Submódulos registrados por este repositorio principal. La extracción local usa objetos ya disponibles en este equipo.",
-        submodulesEmpty: "No hay submódulos registrados por el repositorio principal en esta página.",
-        submodulesPageCount: "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
+        submodulesScope:
+          "Submódulos registrados por este repositorio principal. La extracción local usa objetos ya disponibles en este equipo.",
+        submodulesEmpty:
+          "No hay submódulos registrados por el repositorio principal en esta página.",
+        submodulesPageCount:
+          "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
         submoduleNotInitialized: "Sin inicializar",
         submoduleCheckoutUnavailable: "Extracción no disponible",
         submoduleDefinitionUnavailable: "Definición del submódulo no disponible",
         submoduleCurrentCommit: "Commit actual: {{oid}}",
         submoduleRecordedCommit: "Commit registrado por el repositorio principal: {{oid}}",
         submoduleIndexCommit: "Commit gitlink del índice: {{oid}}",
-        submoduleIndexConflict: "El índice principal tiene etapas sin resolver para este submódulo.",
+        submoduleIndexConflict:
+          "El índice principal tiene etapas sin resolver para este submódulo.",
         submoduleConfiguredBranch: "Rama configurada: {{ref}}",
         submoduleReviewRecorded: "Revisar commit registrado",
         submoduleReviewIndex: "Revisar commit del índice",
@@ -2503,32 +3014,53 @@ export const esRepositoryPorted = {
         submoduleReviewIndexPath: "Revisar commit del índice de {{path}}",
         submoduleCheckoutRecorded: "Extraer commit registrado",
         submoduleCheckoutIndex: "Extraer commit del índice",
-        submoduleCheckoutEffect: "Extraer {{path}} en {{oid}}. Esto cambia los archivos de trabajo del submódulo y desvincula su HEAD de la rama. Se conservan el HEAD y el índice del repositorio principal. Solo se usan objetos locales.",
-        submoduleResolveIndex: "Resuelve el conflicto del índice principal antes de extraer este submódulo.",
-        submoduleInitializationUnavailable: "Este submódulo no está inicializado. La extracción local no puede inicializarlo.",
-        submoduleCheckoutDenied: "La extracción de este submódulo no está disponible para este proyecto.",
-        submodulePreserveChanges: "Conserva los cambios sin confirmar del submódulo antes de extraer un commit.",
+        submoduleCheckoutEffect:
+          "Extraer {{path}} en {{oid}}. Esto cambia los archivos de trabajo del submódulo y desvincula su HEAD de la rama. Se conservan el HEAD y el índice del repositorio principal. Solo se usan objetos locales.",
+        submoduleResolveIndex:
+          "Resuelve el conflicto del índice principal antes de extraer este submódulo.",
+        submoduleInitializationUnavailable:
+          "Este submódulo no está inicializado. La extracción local no puede inicializarlo.",
+        submoduleCheckoutDenied:
+          "La extracción de este submódulo no está disponible para este proyecto.",
+        submodulePreserveChanges:
+          "Conserva los cambios sin confirmar del submódulo antes de extraer un commit.",
         submoduleCurrentUnavailable: "El commit actual del submódulo no está disponible.",
         submoduleNoTarget: "Esta observación no contiene un commit apto para ese destino.",
-        submoduleStale: "Los detalles del submódulo cambiaron. Actualiza y vuelve a revisar esta extracción.",
-        submoduleInspectAgain: "Inspecciona los detalles actualizados del submódulo antes de volver a intentar esta extracción.",
-        submoduleUnknown: "Se desconoce el resultado de la extracción. Inspecciona el submódulo antes de volver a intentarlo.",
+        submoduleStale:
+          "Los detalles del submódulo cambiaron. Actualiza y vuelve a revisar esta extracción.",
+        submoduleInspectAgain:
+          "Inspecciona los detalles actualizados del submódulo antes de volver a intentar esta extracción.",
+        submoduleUnknown:
+          "Se desconoce el resultado de la extracción. Inspecciona el submódulo antes de volver a intentarlo.",
         submoduleUnsupported: "Este equipo no admite la extracción local de submódulos.",
-        submoduleDirty: "Conserva los cambios sin confirmar del submódulo y resuelve los conflictos del índice antes de extraer un commit.",
-        submoduleTargetUnavailable: "El commit seleccionado no está disponible localmente en este submódulo.",
-        submoduleRecursionUnavailable: "La extracción recursiva de submódulos no está disponible aquí.",
-        submoduleMetadataDenied: "Los metadatos del submódulo no están disponibles con el acceso actual de este proyecto.",
-        submoduleInvalidObservation: "Los detalles del submódulo son incoherentes. Actualiza antes de revisar una extracción.",
-        submoduleInvalidConfig: "No se puede leer de forma segura la configuración del submódulo. Inspecciónala antes de continuar.",
-        submodulesPageCount_zero: "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
-        submodulesPageCount_one: "{{count}} submódulo en esta página; {{total}} registrados en esta observación",
-        submodulesPageCount_two: "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
-        submodulesPageCount_few: "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
-        submodulesPageCount_many: "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
-        submodulesPageCount_other: "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
+        submoduleDirty:
+          "Conserva los cambios sin confirmar del submódulo y resuelve los conflictos del índice antes de extraer un commit.",
+        submoduleTargetUnavailable:
+          "El commit seleccionado no está disponible localmente en este submódulo.",
+        submoduleRecursionUnavailable:
+          "La extracción recursiva de submódulos no está disponible aquí.",
+        submoduleMetadataDenied:
+          "Los metadatos del submódulo no están disponibles con el acceso actual de este proyecto.",
+        submoduleInvalidObservation:
+          "Los detalles del submódulo son incoherentes. Actualiza antes de revisar una extracción.",
+        submoduleInvalidConfig:
+          "No se puede leer de forma segura la configuración del submódulo. Inspecciónala antes de continuar.",
+        submodulesPageCount_zero:
+          "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
+        submodulesPageCount_one:
+          "{{count}} submódulo en esta página; {{total}} registrados en esta observación",
+        submodulesPageCount_two:
+          "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
+        submodulesPageCount_few:
+          "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
+        submodulesPageCount_many:
+          "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
+        submodulesPageCount_other:
+          "{{count}} submódulos en esta página; {{total}} registrados en esta observación",
         lfsFileDetails: "Detalles del archivo LFS",
         lfsClose: "Cerrar",
-        lfsScope: "No se ha contactado con la red. No se ha comprobado la disponibilidad de la herramienta LFS.",
+        lfsScope:
+          "No se ha contactado con la red. No se ha comprobado la disponibilidad de la herramienta LFS.",
         lfsOrdinary: "Contenido normal",
         lfsPointerLike: "Contenido similar a un puntero sin atributo LFS en el índice",
         lfsPointerContent: "Contenido del puntero LFS",
@@ -2567,44 +3099,61 @@ export const esRepositoryPorted = {
         lfsNonregular: "No es un archivo normal",
         lfsWorkingAbsent: "Falta el archivo de trabajo",
         lfsCompleteHash: "SHA-256 del contenido completo: {{hash}}",
-        lfsBoundedHash: "El cálculo del hash estuvo limitado. La identidad del contenido completo no está verificada.",
+        lfsBoundedHash:
+          "El cálculo del hash estuvo limitado. La identidad del contenido completo no está verificada.",
         settings: "Configuración del repositorio",
         settingsAuthorName: "Nombre del autor de commits",
         settingsAuthorEmail: "Correo del autor de commits",
         settingsAutoCrlf: "Conversión de finales de línea",
         settingsSafeCrlf: "Protección de finales de línea",
         settingsDefaultBranch: "Rama predeterminada para repositorios nuevos",
-        settingsInspectAgain: "Vuelve a consultar la configuración del repositorio antes de realizar otro cambio.",
-        settingsStale: "La configuración del repositorio cambió. Actualiza y revisa este cambio de nuevo.",
-        settingsExpired: "Esta consulta de configuración caducó. Actualiza antes de revisar un cambio.",
-        settingsUnavailable: "Este valor local del repositorio es ambiguo o inválido y no se puede cambiar aquí.",
-        settingsWorktreeUnavailable: "No se pudo consultar de forma segura la configuración del árbol de trabajo. La edición no está disponible.",
-        settingsInvalid: "Introduce un valor válido para este ajuste o elimina explícitamente el valor local del repositorio.",
+        settingsInspectAgain:
+          "Vuelve a consultar la configuración del repositorio antes de realizar otro cambio.",
+        settingsStale:
+          "La configuración del repositorio cambió. Actualiza y revisa este cambio de nuevo.",
+        settingsExpired:
+          "Esta consulta de configuración caducó. Actualiza antes de revisar un cambio.",
+        settingsUnavailable:
+          "Este valor local del repositorio es ambiguo o inválido y no se puede cambiar aquí.",
+        settingsWorktreeUnavailable:
+          "No se pudo consultar de forma segura la configuración del árbol de trabajo. La edición no está disponible.",
+        settingsInvalid:
+          "Introduce un valor válido para este ajuste o elimina explícitamente el valor local del repositorio.",
         settingsUnchanged: "Elige otro valor o elimina el ajuste local del repositorio.",
-        settingsUnsupported: "Este equipo no admite cambios en la configuración local del repositorio.",
+        settingsUnsupported:
+          "Este equipo no admite cambios en la configuración local del repositorio.",
         settingsRemove: "Eliminar valor local del repositorio",
         settingsSave: "Guardar valor local del repositorio",
-        settingsRemoveEffect: "Eliminar {{key}} de la configuración local de este repositorio. Las opciones del árbol de trabajo y la configuración global no cambian; se conservan los archivos de trabajo y el índice.",
-        settingsSaveEffect: "Establecer {{key}} en {{value}} en la configuración local de este repositorio. Las opciones del árbol de trabajo y la configuración global no cambian; se conservan los archivos de trabajo y el índice.",
+        settingsRemoveEffect:
+          "Eliminar {{key}} de la configuración local de este repositorio. Las opciones del árbol de trabajo y la configuración global no cambian; se conservan los archivos de trabajo y el índice.",
+        settingsSaveEffect:
+          "Establecer {{key}} en {{value}} en la configuración local de este repositorio. Las opciones del árbol de trabajo y la configuración global no cambian; se conservan los archivos de trabajo y el índice.",
         settingsConfiguration: "Configuración local del repositorio",
         settingsEditor: "Editar ajuste local del repositorio",
         settingsReview: "Revisar cambio de configuración",
-        settingsEditScope: "Solo cambiará la configuración local de este repositorio. Se conservan las opciones del árbol de trabajo, los archivos incluidos y la configuración global.",
+        settingsEditScope:
+          "Solo cambiará la configuración local de este repositorio. Se conservan las opciones del árbol de trabajo, los archivos incluidos y la configuración global.",
         settingsLocalValue: "Valor local del repositorio",
         settingsChoose: "Elegir un valor",
-        settingsRemoveScope: "Eliminar este valor local puede hacer que se aplique otro valor configurado. No se han consultado los valores globales ni los incluidos.",
+        settingsRemoveScope:
+          "Eliminar este valor local puede hacer que se aplique otro valor configurado. No se han consultado los valores globales ni los incluidos.",
         settingsUnset: "Sin definir en este archivo",
         settingsDuplicate: "No disponible: varios valores",
         settingsInvalidValue: "No disponible: valor inválido",
         settingsWorktreeValue: "Valor del árbol de trabajo",
         settingsEdit: "Editar valor local del repositorio",
         settingsWorktreeDisabled: "La configuración del árbol de trabajo está desactivada.",
-        settingsWorktreeOverride: "Los valores del árbol de trabajo pueden prevalecer sobre los valores locales del repositorio. No se editan aquí.",
-        settingsObservedScope: "Estos son los valores de los archivos de configuración del repositorio y del árbol de trabajo correspondiente, no la configuración global efectiva.",
-        settingsIncludes: "Se detectaron archivos de configuración incluidos, pero no se leyeron sus valores.",
+        settingsWorktreeOverride:
+          "Los valores del árbol de trabajo pueden prevalecer sobre los valores locales del repositorio. No se editan aquí.",
+        settingsObservedScope:
+          "Estos son los valores de los archivos de configuración del repositorio y del árbol de trabajo correspondiente, no la configuración global efectiva.",
+        settingsIncludes:
+          "Se detectaron archivos de configuración incluidos, pero no se leyeron sus valores.",
         settingsPending: "Hay una operación del repositorio en curso.",
-        settingsDenied: "La configuración del repositorio no está disponible con el acceso actual a este proyecto.",
-        settingsUnknown: "El resultado del cambio de configuración es desconocido. Vuelve a consultar la configuración del repositorio antes de realizar otro cambio.",
+        settingsDenied:
+          "La configuración del repositorio no está disponible con el acceso actual a este proyecto.",
+        settingsUnknown:
+          "El resultado del cambio de configuración es desconocido. Vuelve a consultar la configuración del repositorio antes de realizar otro cambio.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -2619,7 +3168,8 @@ export const esRepositoryPorted = {
       currentWorktree: "Árbol de trabajo actual",
       switchWorktree: "Cambiar árbol de trabajo: {{name}}",
       openChanges: "Abrir Cambios en el explorador",
-      changesNeedUpdate: "Actualiza Amble en este equipo para revisar y preparar archivos aquí. Los cambios siguen disponibles en el explorador.",
+      changesNeedUpdate:
+        "Actualiza Amble en este equipo para revisar y preparar archivos aquí. Los cambios siguen disponibles en el explorador.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -2636,11 +3186,13 @@ export const esRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -2678,7 +3230,8 @@ export const esRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "Espacios archivados",
       archivesBack: "Espacios activos",
-      archivesRecovery: "Abre un espacio archivado para revisar su recuperación. Restaurar requiere una acción explícita; los cambios no confirmados eliminados no se pueden recuperar.",
+      archivesRecovery:
+        "Abre un espacio archivado para revisar su recuperación. Restaurar requiere una acción explícita; los cambios no confirmados eliminados no se pueden recuperar.",
       archivesEmpty: "No hay espacios archivados en esta página.",
       archivesOpen: "Revisar recuperación",
       archivesOpenNamed: "Revisar recuperación de {{name}}",
@@ -2686,7 +3239,8 @@ export const esRepositoryPorted = {
       archivesNext: "Página siguiente",
       archivesArchive: "Archivar espacio…",
       archivesArchiveNamed: "Archivar {{name}}",
-      archivesArchiveUnavailable: "Para archivar se debe revisar un worktree vinculado presente, administrado y desbloqueado.",
+      archivesArchiveUnavailable:
+        "Para archivar se debe revisar un worktree vinculado presente, administrado y desbloqueado.",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -2707,7 +3261,8 @@ export const frRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -2723,76 +3278,105 @@ export const frRepositoryPorted = {
         desktopCommitOptions: "Options du commit",
         desktopCommitBranch: "Créer un commit sur {{branch}}",
         desktopNoChanges: "Aucune modification locale",
-        metadataScanLimit: "Les métadonnées Git sont trop volumineuses pour être analysées en toute sécurité. Sur l’ordinateur sélectionné, exécutez `git maintenance run` dans ce dépôt (ou déplacez les données d’outils volumineuses hors de son dossier .git), puis réessayez.",
+        metadataScanLimit:
+          "Les métadonnées Git sont trop volumineuses pour être analysées en toute sécurité. Sur l’ordinateur sélectionné, exécutez `git maintenance run` dans ce dépôt (ou déplacez les données d’outils volumineuses hors de son dossier .git), puis réessayez.",
         maintenanceOptimize: "Optimiser le dépôt",
         maintenanceOrTerminal: "Ou exécutez ceci dans un terminal sur l’ordinateur sélectionné :",
         maintenanceCopyCommand: "Copier la commande",
         maintenanceReviewTitle: "Optimiser ce dépôt ?",
-        maintenanceReviewBody: "Aucune branche, étiquette, remisage, historique ni aucun fichier de worktree n’est supprimé. Vous pouvez l’arrêter à tout moment.",
+        maintenanceReviewBody:
+          "Aucune branche, étiquette, remisage, historique ni aucun fichier de worktree n’est supprimé. Vous pouvez l’arrêter à tout moment.",
         maintenanceConfirm: "Lancer la maintenance",
         maintenanceNotNow: "Pas maintenant",
         maintenancePlanning: "Vérification du dépôt…",
         maintenanceRunning: "Optimisation… étape {{current}} sur {{total}}",
         maintenanceStop: "Arrêter",
         maintenanceDone: "Optimisé. Entrées {{before}} → {{after}}. Rechargement…",
-        maintenanceFailed: "La maintenance ne s’est pas terminée. Rien n’a été supprimé. Réessayez ou exécutez la commande dans un terminal.",
+        maintenanceFailed:
+          "La maintenance ne s’est pas terminée. Rien n’a été supprimé. Réessayez ou exécutez la commande dans un terminal.",
         maintenanceCancelled: "Maintenance arrêtée. Rien n’a été supprimé.",
-        maintenanceUnavailable: "L’optimisation n’est pas disponible pour ce dépôt ou cet ordinateur.",
-        maintenancePruneNote: "git worktree prune supprime l’enregistrement des worktrees liés dont le dossier est manquant. Aucun fichier de worktree n’est supprimé et les branches restent.",
-        maintenancePruneCount: "Worktrees liés dont le dossier est manquant : {{count}}. git worktree prune ne supprime que leur enregistrement ; aucun fichier de worktree n’est supprimé et les branches restent.",
+        maintenanceUnavailable:
+          "L’optimisation n’est pas disponible pour ce dépôt ou cet ordinateur.",
+        maintenancePruneNote:
+          "git worktree prune supprime l’enregistrement des worktrees liés dont le dossier est manquant. Aucun fichier de worktree n’est supprimé et les branches restent.",
+        maintenancePruneCount:
+          "Worktrees liés dont le dossier est manquant : {{count}}. git worktree prune ne supprime que leur enregistrement ; aucun fichier de worktree n’est supprimé et les branches restent.",
         maintenanceSkippedNote: "Une étape sans objet pour ce dépôt a été ignorée.",
-        localProtectionProtectedReason: "Cette branche locale est protégée. Demandez au propriétaire de vérifier sa protection avant de la supprimer ou de la renommer.",
-        localProtectionUnknownReason: "Cette branche locale doit être explicitement déclarée non protégée par le propriétaire avant toute suppression ou tout renommage.",
-        localProtectionStale: "La protection des branches locales a changé. Vérifiez-la avant une autre modification.",
-        localProtectionUnavailable: "La protection des branches locales est indisponible. Vérifiez l’ordinateur et le projet sélectionnés, puis réinspectez-les.",
-        localProtectionOwner: "Seul le propriétaire de l’ordinateur peut gérer la protection des branches locales.",
-        localProtectionUnknownResult: "Le résultat du changement de protection est inconnu. Inspectez la protection locale avant une autre modification.",
-        localProtectionBranchUnknownResult: "Le résultat du changement de branche est inconnu. Actualisez et inspectez les branches locales avant une autre modification.",
+        localProtectionProtectedReason:
+          "Cette branche locale est protégée. Demandez au propriétaire de vérifier sa protection avant de la supprimer ou de la renommer.",
+        localProtectionUnknownReason:
+          "Cette branche locale doit être explicitement déclarée non protégée par le propriétaire avant toute suppression ou tout renommage.",
+        localProtectionStale:
+          "La protection des branches locales a changé. Vérifiez-la avant une autre modification.",
+        localProtectionUnavailable:
+          "La protection des branches locales est indisponible. Vérifiez l’ordinateur et le projet sélectionnés, puis réinspectez-les.",
+        localProtectionOwner:
+          "Seul le propriétaire de l’ordinateur peut gérer la protection des branches locales.",
+        localProtectionUnknownResult:
+          "Le résultat du changement de protection est inconnu. Inspectez la protection locale avant une autre modification.",
+        localProtectionBranchUnknownResult:
+          "Le résultat du changement de branche est inconnu. Actualisez et inspectez les branches locales avant une autre modification.",
         localProtectionTitle: "Protection des branches locales",
-        localProtectionHelp: "Les décisions du propriétaire régissent la suppression et le renommage locaux dans ce projet. La protection distante se gère séparément.",
+        localProtectionHelp:
+          "Les décisions du propriétaire régissent la suppression et le renommage locaux dans ce projet. La protection distante se gère séparément.",
         localProtectionRef: "Référence complète de la branche locale",
         localProtectionInspect: "Inspecter la protection locale",
-        localProtectionRetry: "Inspectez à nouveau la protection locale avant toute autre modification.",
+        localProtectionRetry:
+          "Inspectez à nouveau la protection locale avant toute autre modification.",
         localProtectionSave: "Enregistrer la protection locale",
-        localProtectionEffect: "Définir {{ref}} dans le projet {{project}} comme {{status}}. Une protection active ou inconnue bloque la suppression et le renommage locaux, y compris vers ce nom.",
+        localProtectionEffect:
+          "Définir {{ref}} dans le projet {{project}} comme {{status}}. Une protection active ou inconnue bloque la suppression et le renommage locaux, y compris vers ce nom.",
         remoteCleanupTitle: "Nettoyage des branches distantes fusionnées",
         remoteCleanupDelete: "Nettoyer la branche distante fusionnée",
-        remoteCleanupHelp: "Sélectionnez une branche et une base sur le même dépôt distant. Le nettoyage exige une décision explicite de non-protection et des commits locaux prouvant la fusion dans cette base.",
+        remoteCleanupHelp:
+          "Sélectionnez une branche et une base sur le même dépôt distant. Le nettoyage exige une décision explicite de non-protection et des commits locaux prouvant la fusion dans cette base.",
         remoteCleanupBase: "Référence complète de la branche distante de base",
         remoteCleanupExample: "Par exemple, refs/heads/main",
         remoteCleanupInspect: "Inspecter la branche distante fusionnée",
         remoteCleanupReview: "Vérifier le nettoyage de la branche distante",
         remoteCleanupRetry: "Inspectez à nouveau la branche et la base avant un autre nettoyage.",
-        remoteCleanupEffect: "Supprimer {{ref}} ({{oid}}), fusionnée dans {{baseRef}} ({{baseOid}}), du dépôt distant {{remote}}, destination {{destination}}, selon la politique non protégée {{revision}}. La branche de base, les branches locales et les fichiers sont préservés.",
+        remoteCleanupEffect:
+          "Supprimer {{ref}} ({{oid}}), fusionnée dans {{baseRef}} ({{baseOid}}), du dépôt distant {{remote}}, destination {{destination}}, selon la politique non protégée {{revision}}. La branche de base, les branches locales et les fichiers sont préservés.",
         remoteCleanupReady: "Cette branche est fusionnée dans la base distante sélectionnée.",
-        remoteCleanupNotMerged: "La fusion de cette branche dans la base distante sélectionnée n’est pas prouvée.",
-        remoteCleanupObjects: "Les objets de commit sont indisponibles localement. Inspectez à nouveau après avoir obtenu les commits nécessaires avec l’action Récupérer existante.",
+        remoteCleanupNotMerged:
+          "La fusion de cette branche dans la base distante sélectionnée n’est pas prouvée.",
+        remoteCleanupObjects:
+          "Les objets de commit sont indisponibles localement. Inspectez à nouveau après avoir obtenu les commits nécessaires avec l’action Récupérer existante.",
         remoteCleanupBaseAbsent: "La branche distante de base est absente.",
         remoteCleanupSameBase: "La branche à nettoyer ne peut pas être sa propre base.",
         remoteDeletionTitle: "Suppression de branche distante",
         remoteDeletionDelete: "Supprimer la branche distante",
-        remoteDeletionHelp: "Seule une branche explicitement déclarée non protégée sur cette destination distante précise peut être supprimée.",
+        remoteDeletionHelp:
+          "Seule une branche explicitement déclarée non protégée sur cette destination distante précise peut être supprimée.",
         remoteDeletionInspect: "Inspecter la suppression de branche distante",
         remoteDeletionReview: "Examiner la suppression de branche distante",
-        remoteDeletionRetry: "Inspectez à nouveau cette branche distante avant une autre suppression.",
+        remoteDeletionRetry:
+          "Inspectez à nouveau cette branche distante avant une autre suppression.",
         remoteDeletionAbsent: "La branche distante est absente.",
-        remoteDeletionEffect: "Supprimer {{ref}} ({{oid}}) du dépôt distant {{remote}}, destination {{destination}}, selon la politique non protégée {{revision}}. Seule la branche distante est supprimée. Les branches et fichiers locaux sont conservés.",
+        remoteDeletionEffect:
+          "Supprimer {{ref}} ({{oid}}) du dépôt distant {{remote}}, destination {{destination}}, selon la politique non protégée {{revision}}. Seule la branche distante est supprimée. Les branches et fichiers locaux sont conservés.",
         remoteTagProtectionTitle: "Protection des tags distants",
-        remoteTagProtectionHelp: "Les décisions concernent cette destination distante et la référence complète du tag. Les décisions sur les branches ne donnent aucun droit sur les tags.",
+        remoteTagProtectionHelp:
+          "Les décisions concernent cette destination distante et la référence complète du tag. Les décisions sur les branches ne donnent aucun droit sur les tags.",
         remoteTagProtectionSave: "Enregistrer la protection du tag distant",
-        remoteTagProtectionRetry: "Inspectez à nouveau ce tag distant avant de modifier sa protection.",
-        remoteTagProtectionEffect: "Marquer {{ref}} ({{oid}}) sur le dépôt distant {{remote}}, destination {{destination}}, comme {{status}}. Seule la protection du tag à cette destination change ; le tag distant est conservé.",
+        remoteTagProtectionRetry:
+          "Inspectez à nouveau ce tag distant avant de modifier sa protection.",
+        remoteTagProtectionEffect:
+          "Marquer {{ref}} ({{oid}}) sur le dépôt distant {{remote}}, destination {{destination}}, comme {{status}}. Seule la protection du tag à cette destination change ; le tag distant est conservé.",
         remoteTagDeletionTitle: "Suppression de tag distant",
         remoteTagDeletionDelete: "Supprimer le tag distant",
-        remoteTagDeletionHelp: "Seul un tag explicitement non protégé à cette destination distante exacte peut être supprimé.",
+        remoteTagDeletionHelp:
+          "Seul un tag explicitement non protégé à cette destination distante exacte peut être supprimé.",
         remoteTagDeletionInspect: "Inspecter la suppression du tag distant",
         remoteTagDeletionReview: "Examiner la suppression du tag distant",
         remoteTagDeletionRetry: "Inspectez à nouveau ce tag distant avant une autre suppression.",
         remoteTagDeletionAbsent: "Le tag distant est absent.",
-        remoteTagDeletionEffect: "Supprimer {{ref}} ({{oid}}) du dépôt distant {{remote}}, destination {{destination}}, selon la politique non protégée {{revision}}. Seul le tag distant sélectionné est supprimé. Les tags locaux et les fichiers sont conservés.",
+        remoteTagDeletionEffect:
+          "Supprimer {{ref}} ({{oid}}) du dépôt distant {{remote}}, destination {{destination}}, selon la politique non protégée {{revision}}. Seul le tag distant sélectionné est supprimé. Les tags locaux et les fichiers sont conservés.",
         remoteTagDeletionAcknowledge: "Je comprends que cela supprime le tag distant sélectionné.",
         remoteProtectionTitle: "Protection des branches distantes",
-        remoteProtectionHelp: "Les décisions concernent cette destination distante et la référence complète de la branche. Les décisions locales ne donnent aucun droit sur les dépôts distants.",
+        remoteProtectionHelp:
+          "Les décisions concernent cette destination distante et la référence complète de la branche. Les décisions locales ne donnent aucun droit sur les dépôts distants.",
         remoteProtectionRef: "Référence complète de la branche distante",
         remoteProtectionExample: "Par exemple, refs/heads/topic",
         remoteProtectionDecision: "Décision de protection",
@@ -2802,11 +3386,14 @@ export const frRepositoryPorted = {
         remoteProtectionObserved: "Protection observée : {{status}}",
         remoteProtectionInspect: "Examiner la protection distante",
         remoteProtectionReview: "Vérifier le changement de protection",
-        remoteProtectionRetry: "Examinez à nouveau ce dépôt distant avant un autre changement de protection.",
+        remoteProtectionRetry:
+          "Examinez à nouveau ce dépôt distant avant un autre changement de protection.",
         remoteProtectionSave: "Enregistrer la protection distante",
-        remoteProtectionEffect: "Marquer {{ref}} ({{oid}}) sur le dépôt distant {{remote}}, destination {{destination}}, comme {{status}}. Seule la protection de cette destination change ; la branche distante est conservée.",
+        remoteProtectionEffect:
+          "Marquer {{ref}} ({{oid}}) sur le dépôt distant {{remote}}, destination {{destination}}, comme {{status}}. Seule la protection de cette destination change ; la branche distante est conservée.",
         tagPublishTitle: "Publier une étiquette",
-        tagPublishHelp: "Inspectez le dépôt distant sélectionné avant de vérifier la publication. Les étiquettes distantes existantes sont conservées.",
+        tagPublishHelp:
+          "Inspectez le dépôt distant sélectionné avant de vérifier la publication. Les étiquettes distantes existantes sont conservées.",
         tagPublishRemote: "Nom du dépôt distant",
         tagPublishRef: "Référence complète de l’étiquette",
         tagPublishExample: "Par exemple, refs/tags/v1.0.0",
@@ -2814,7 +3401,8 @@ export const frRepositoryPorted = {
         tagPublishReview: "Vérifier la publication",
         tagPublishScope: "Publication d’une étiquette distante",
         tagPublishRetry: "Inspectez à nouveau avant une autre tentative de publication.",
-        tagPublishEffect: "Publier {{ref}} ({{oid}}) sur le dépôt distant {{remote}}. Cette action contacte le dépôt distant et y crée cette étiquette.",
+        tagPublishEffect:
+          "Publier {{ref}} ({{oid}}) sur le dépôt distant {{remote}}. Cette action contacte le dépôt distant et y crée cette étiquette.",
         "500": "/500",
         readHistory: "Lire l’historique",
         showBlame: "Afficher le blame",
@@ -2830,8 +3418,10 @@ export const frRepositoryPorted = {
         followRenames: "Suivre les renommages",
         followingRenames: "Suivi des renommages",
         renamesNotFollowed: "Les renommages ne sont pas suivis",
-        compareReadOnlyExplanation: "Compare les modifications entre l’ancêtre commun et Head. Cette action lit le dépôt sans modifier votre branche ni vos fichiers.",
-        readConnectRequired: "Connectez-vous à un ordinateur compatible ayant accès à cet espace de travail pour lire les détails du dépôt.",
+        compareReadOnlyExplanation:
+          "Compare les modifications entre l’ancêtre commun et Head. Cette action lit le dépôt sans modifier votre branche ni vos fichiers.",
+        readConnectRequired:
+          "Connectez-vous à un ordinateur compatible ayant accès à cet espace de travail pour lire les détails du dépôt.",
         readOffline: "Hors ligne. Affichage des détails du dépôt déjà chargés.",
         readDenied: "Ces détails du dépôt ne sont pas disponibles avec votre accès.",
         readUnsupported: "Cet ordinateur ne prend pas en charge ces détails du dépôt.",
@@ -2853,9 +3443,12 @@ export const frRepositoryPorted = {
         continueOlderResults: "Continuer vers les résultats plus anciens",
         loadMore: "Charger plus",
         noMoreResults: "Aucun autre résultat renvoyé.",
-        retainedWindowFull: "Cette fenêtre conservée est pleine. Continuez explicitement vers les résultats suivants ; votre sélection est conservée.",
-        perPathComparison: "Comparaison par chemin ; un patch de renommage combiné n’est pas affiché.",
-        structuredDiffUnavailable: "Le diff structuré de ce fichier n’est pas disponible depuis cet ordinateur.",
+        retainedWindowFull:
+          "Cette fenêtre conservée est pleine. Continuez explicitement vers les résultats suivants ; votre sélection est conservée.",
+        perPathComparison:
+          "Comparaison par chemin ; un patch de renommage combiné n’est pas affiché.",
+        structuredDiffUnavailable:
+          "Le diff structuré de ce fichier n’est pas disponible depuis cet ordinateur.",
         backToCommit: "Retour au commit",
         backToBlame: "Retour au blame",
         blameProvenance: "Blame · {{path}} @ {{oid}}",
@@ -2865,20 +3458,24 @@ export const frRepositoryPorted = {
         searchLoadedCommits: "Rechercher dans les commits chargés",
         searchHistory: "Rechercher dans l’historique",
         clearSearch: "Effacer la recherche",
-        showingLoadedCommits: "Affichage de {{count}} commit(s). La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits:
+          "Affichage de {{count}} commit(s). La recherche ne porte que sur les commits chargés.",
         noMatchingLoadedCommits: "Aucun commit chargé ne correspond.",
         continueOlderCommits: "Continuer vers les commits plus anciens",
-        nativeDetailsUpdateRequired: "Cet ordinateur doit être mis à jour pour afficher les détails natifs des commits.",
+        nativeDetailsUpdateRequired:
+          "Cet ordinateur doit être mis à jour pour afficher les détails natifs des commits.",
         compareWithCurrentBranch: "Comparer avec la branche actuelle…",
         followNeedsPath: "Choisissez un chemin de fichier avant de suivre les renommages.",
-        invalidBlameRange: "Saisissez un chemin et une plage de lignes en nombres entiers (200 lignes au plus).",
+        invalidBlameRange:
+          "Saisissez un chemin et une plage de lignes en nombres entiers (200 lignes au plus).",
         invalidCompareRefs: "Saisissez deux références Git valides.",
         invalidHistoryRefPath: "Saisissez une référence Git valide et un chemin relatif au dépôt.",
         continueHistoryWindow: "Continuer vers la fenêtre d’historique conservée suivante.",
         continueComparisonWindow: "Continuer vers la fenêtre de comparaison conservée suivante.",
         selectLines: "Sélectionner des lignes",
         lineSelectionLimit: "Sélectionnez au plus 1 000 lignes modifiées par opération.",
-        selectedPatchTooLarge: "Cette sélection est trop volumineuse pour être appliquée. Sélectionnez moins de lignes modifiées.",
+        selectedPatchTooLarge:
+          "Cette sélection est trop volumineuse pour être appliquée. Sélectionnez moins de lignes modifiées.",
         finishSelecting: "Terminer la sélection",
         selectChangedLine: "Sélectionner la ligne {{line}} ({{kind}})",
         stageSelectedLines: "Indexer les lignes sélectionnées",
@@ -2888,22 +3485,35 @@ export const frRepositoryPorted = {
         discardSelectedLines: "Abandonner les lignes sélectionnées",
         discardWorkingFileChanges: "Abandonner les modifications du fichier de travail",
         deleteUntrackedFile: "Supprimer le fichier non suivi",
-        permanentDeleteUntrackedFile: "Supprimer définitivement le fichier non suivi {{path}}. Git n’en conserve aucune version à récupérer. Aucun répertoire n’est supprimé récursivement.",
-        restoreWorkingFromIndex: "Restaurer {{path}} depuis l’index actuel. Les modifications indexées sont conservées ; les modifications de travail non commitées de ce fichier seront perdues.",
-        untrackedDeleteAcknowledgement: "Je comprends que ce fichier non suivi sera supprimé définitivement et ne pourra pas être récupéré depuis Git.",
-        untrackedLinesAcknowledgement: "Je comprends que le texte sélectionné de ce fichier non suivi sera supprimé définitivement et ne pourra pas être récupéré depuis Git.",
-        discardSelectedLinesMessage: "Fichier : {{path}}. Lignes sélectionnées : {{count}}. Abandonner ces modifications de travail. Le texte de travail non sélectionné et les modifications indexées sont conservés. Cette action ne peut pas être annulée ici.",
+        permanentDeleteUntrackedFile:
+          "Supprimer définitivement le fichier non suivi {{path}}. Git n’en conserve aucune version à récupérer. Aucun répertoire n’est supprimé récursivement.",
+        restoreWorkingFromIndex:
+          "Restaurer {{path}} depuis l’index actuel. Les modifications indexées sont conservées ; les modifications de travail non commitées de ce fichier seront perdues.",
+        untrackedDeleteAcknowledgement:
+          "Je comprends que ce fichier non suivi sera supprimé définitivement et ne pourra pas être récupéré depuis Git.",
+        untrackedLinesAcknowledgement:
+          "Je comprends que le texte sélectionné de ce fichier non suivi sera supprimé définitivement et ne pourra pas être récupéré depuis Git.",
+        discardSelectedLinesMessage:
+          "Fichier : {{path}}. Lignes sélectionnées : {{count}}. Abandonner ces modifications de travail. Le texte de travail non sélectionné et les modifications indexées sont conservés. Cette action ne peut pas être annulée ici.",
         selectedLinesCount: "Lignes sélectionnées : {{count}}",
-        selectChangedLinesHint: "Sélectionnez des lignes modifiées pour choisir une action. Les lignes de contexte sont en lecture seule.",
+        selectChangedLinesHint:
+          "Sélectionnez des lignes modifiées pour choisir une action. Les lignes de contexte sont en lecture seule.",
         clearLineSelection: "Effacer la sélection",
         conflictDiscardUnavailable: "L’abandon est indisponible pour les fichiers en conflit.",
-        lineSelectionUnavailable: "La sélection de lignes est indisponible pour ce diff. Utilisez les actions de fichier ou de bloc prises en charge.",
-        nativeOperationUnsupported: "Amble sur cet ordinateur ne prend pas en charge cette opération Git. Mettez-le à jour et actualisez.",
-        staleDiffRecovery: "Ce diff a changé. Actualisez et vérifiez-le avant de sélectionner à nouveau des lignes.",
-        invalidLineRecovery: "Les lignes sélectionnées ne correspondent plus à ce diff. Actualisez et sélectionnez-les à nouveau.",
-        unsupportedLineRecovery: "Les opérations sur les lignes sont indisponibles pour ce diff. Utilisez une action prise en charge au niveau du fichier.",
-        unmergedPathRecovery: "La sélection de lignes et l’abandon sont indisponibles pour les fichiers en conflit. Ouvrez le fichier pour le résoudre.",
-        destructiveConfirmationRequired: "Vérifiez et confirmez cette opération destructive avant de réessayer.",
+        lineSelectionUnavailable:
+          "La sélection de lignes est indisponible pour ce diff. Utilisez les actions de fichier ou de bloc prises en charge.",
+        nativeOperationUnsupported:
+          "Amble sur cet ordinateur ne prend pas en charge cette opération Git. Mettez-le à jour et actualisez.",
+        staleDiffRecovery:
+          "Ce diff a changé. Actualisez et vérifiez-le avant de sélectionner à nouveau des lignes.",
+        invalidLineRecovery:
+          "Les lignes sélectionnées ne correspondent plus à ce diff. Actualisez et sélectionnez-les à nouveau.",
+        unsupportedLineRecovery:
+          "Les opérations sur les lignes sont indisponibles pour ce diff. Utilisez une action prise en charge au niveau du fichier.",
+        unmergedPathRecovery:
+          "La sélection de lignes et l’abandon sont indisponibles pour les fichiers en conflit. Ouvrez le fichier pour le résoudre.",
+        destructiveConfirmationRequired:
+          "Vérifiez et confirmez cette opération destructive avant de réessayer.",
         branchActionsAccessibility: "Actions pour la branche {{name}}",
         stashActionsAccessibility: "Actions pour le stash {{index}}",
         remoteActionsAccessibility: "Actions pour le dépôt distant {{name}}",
@@ -2911,25 +3521,40 @@ export const frRepositoryPorted = {
         operationRebase: "Rebase",
         operationCherryPick: "Cherry-pick",
         operationRevert: "Revert",
-        networkOwnerRequired: "Seul le propriétaire (Owner) de l’ordinateur peut gérer les dépôts distants ou exécuter un fetch avec les outils Git natifs.",
-        accessDenied: "L’accès à ce dépôt est refusé. Vérifiez l’accès au projet sur l’ordinateur sélectionné.",
-        repositoryChangedRetry: "Le dépôt a changé. Actualisez et vérifiez l’état actuel avant de réessayer.",
-        repositoryReadChanged: "Le dépôt a changé pendant la lecture. Actualisez pour charger un instantané cohérent.",
-        workspaceChangedRetry: "Cet espace de travail a changé. Actualisez et vérifiez l’espace de travail sélectionné avant de réessayer.",
-        cleanTreeRequired: "Commitez ou mettez de côté (stash) les modifications en cours avant de lancer cette opération.",
+        networkOwnerRequired:
+          "Seul le propriétaire (Owner) de l’ordinateur peut gérer les dépôts distants ou exécuter un fetch avec les outils Git natifs.",
+        accessDenied:
+          "L’accès à ce dépôt est refusé. Vérifiez l’accès au projet sur l’ordinateur sélectionné.",
+        repositoryChangedRetry:
+          "Le dépôt a changé. Actualisez et vérifiez l’état actuel avant de réessayer.",
+        repositoryReadChanged:
+          "Le dépôt a changé pendant la lecture. Actualisez pour charger un instantané cohérent.",
+        workspaceChangedRetry:
+          "Cet espace de travail a changé. Actualisez et vérifiez l’espace de travail sélectionné avant de réessayer.",
+        cleanTreeRequired:
+          "Commitez ou mettez de côté (stash) les modifications en cours avant de lancer cette opération.",
         unresolvedConflictsRecovery: "Résolvez et indexez chaque conflit avant de poursuivre.",
-        continueRequired: "Utilisez Poursuivre pour l’opération Git en cours au lieu de créer un commit ordinaire.",
-        repositoryOutputLimit: "La sortie du dépôt est trop volumineuse pour cette vue. Sélectionnez moins de fichiers ou utilisez la vue Modifications existante.",
-        noMatchingOperation: "L’opération Git a changé ou est déjà terminée. Actualisez avant de poursuivre.",
-        repositoryRootRequired: "Cet espace de travail doit utiliser la racine de dépôt approuvée pour exécuter les outils Git natifs.",
-        hostUpdateRequired: "Amble doit être mis à jour sur cet ordinateur pour utiliser les outils Git natifs.",
-        mainlineRequired: "Sélectionnez un parent principal (mainline) avant de rejouer ce commit de fusion.",
+        continueRequired:
+          "Utilisez Poursuivre pour l’opération Git en cours au lieu de créer un commit ordinaire.",
+        repositoryOutputLimit:
+          "La sortie du dépôt est trop volumineuse pour cette vue. Sélectionnez moins de fichiers ou utilisez la vue Modifications existante.",
+        noMatchingOperation:
+          "L’opération Git a changé ou est déjà terminée. Actualisez avant de poursuivre.",
+        repositoryRootRequired:
+          "Cet espace de travail doit utiliser la racine de dépôt approuvée pour exécuter les outils Git natifs.",
+        hostUpdateRequired:
+          "Amble doit être mis à jour sur cet ordinateur pour utiliser les outils Git natifs.",
+        mainlineRequired:
+          "Sélectionnez un parent principal (mainline) avant de rejouer ce commit de fusion.",
         invalidMainline: "Choisissez l’un des parents réels de ce commit de fusion.",
-        fileAccessDenied: "Ce fichier ne peut pas être affiché ni indexé avec l’accès actuel de ce projet. Choisissez un autre fichier ou vérifiez l’accès au projet sur l’ordinateur.",
+        fileAccessDenied:
+          "Ce fichier ne peut pas être affiché ni indexé avec l’accès actuel de ce projet. Choisissez un autre fichier ou vérifiez l’accès au projet sur l’ordinateur.",
         commitStagedFiles: "Commiter {{count}} fichier(s) indexé(s)",
         discardFilesAndReset: "Abandonner {{count}} fichier(s) modifié(s) et réinitialiser",
-        amendCommitWarning: "La correction remplace {{sha}} « {{subject}} ». S’il a déjà été poussé, d’autres personnes peuvent le posséder et vous devrez forcer le push, ce qui n’est pas disponible ici.",
-        replaceCommitConfirmation: "Remplacer {{sha}} par le contenu indexé et ce message. S’il a déjà été partagé, d’autres personnes peuvent encore avoir le commit précédent.",
+        amendCommitWarning:
+          "La correction remplace {{sha}} « {{subject}} ». S’il a déjà été poussé, d’autres personnes peuvent le posséder et vous devrez forcer le push, ce qui n’est pas disponible ici.",
+        replaceCommitConfirmation:
+          "Remplacer {{sha}} par le contenu indexé et ce message. S’il a déjà été partagé, d’autres personnes peuvent encore avoir le commit précédent.",
         operationInProgress: "{{operation}} en cours",
         operationConflictCount: "{{operation}} · {{count}} conflit(s)",
         continueOperation: "Poursuivre : {{operation}}",
@@ -2939,8 +3564,10 @@ export const frRepositoryPorted = {
         conflictFilesCount: "Conflits ({{count}})",
         remoteBranchesCount: "Branches distantes ({{count}})",
         uncommittedChangesCount: "Vous avez {{count}} modification(s) non commitée(s).",
-        applyStashConfirmation: "Appliquer stash@{ {{index}} } et supprimer son entrée une fois l’application réussie. Des conflits peuvent nécessiter votre intervention.",
-        removeStashConfirmation: "Supprimer stash@{ {{index}} } ({{subject}}). Les modifications enregistrées peuvent être définitivement perdues.",
+        applyStashConfirmation:
+          "Appliquer stash@{ {{index}} } et supprimer son entrée une fois l’application réussie. Des conflits peuvent nécessiter votre intervention.",
+        removeStashConfirmation:
+          "Supprimer stash@{ {{index}} } ({{subject}}). Les modifications enregistrées peuvent être définitivement perdues.",
         optional: " (facultatif)",
         inProgress: " en cours",
         aRepositoryOperationIsRunning: "Une opération sur le dépôt est en cours.",
@@ -2953,10 +3580,12 @@ export const frRepositoryPorted = {
         amendingReplaces: "La correction remplace",
         annotation: "Annotation",
         apply: "Appliquer",
-        applyThisCommitAsANewCommit: "Appliquer ce commit comme nouveau commit sur la branche actuelle. Des conflits peuvent nécessiter votre intervention.",
+        applyThisCommitAsANewCommit:
+          "Appliquer ce commit comme nouveau commit sur la branche actuelle. Des conflits peuvent nécessiter votre intervention.",
         branches: "Branches",
         cancel: "Annuler",
-        cancelTheCurrentGitOperationAndRestore: "Annuler l’opération Git en cours et restaurer son état initial. Les modifications non commitées faites pendant l’opération peuvent être perdues.",
+        cancelTheCurrentGitOperationAndRestore:
+          "Annuler l’opération Git en cours et restaurer son état initial. Les modifications non commitées faites pendant l’opération peuvent être perdues.",
         changed: "Modifié",
         changes: "Modifications",
         changes2: "Modifications (",
@@ -2967,14 +3596,19 @@ export const frRepositoryPorted = {
         commitOrBranch: "Commit ou branche",
         conflict: "Conflit",
         conflicts: "Conflits (",
-        conflictsNeedYourInputResolveTheFiles: "Des conflits nécessitent votre intervention. Résolvez les fichiers, indexez-les, puis poursuivez ou abandonnez.",
-        connectAndRefreshTheRepositoryBeforeContinuing: "Connectez-vous et actualisez le dépôt avant de continuer.",
-        connectToAComputerThatSupportsNative: "Connectez-vous à un ordinateur qui prend en charge les outils Git natifs.",
+        conflictsNeedYourInputResolveTheFiles:
+          "Des conflits nécessitent votre intervention. Résolvez les fichiers, indexez-les, puis poursuivez ou abandonnez.",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "Connectez-vous et actualisez le dépôt avant de continuer.",
+        connectToAComputerThatSupportsNative:
+          "Connectez-vous à un ordinateur qui prend en charge les outils Git natifs.",
         connectToLoadRepositoryData: "Connectez-vous pour charger les données du dépôt.",
         continue: "Poursuivre",
         copied: "Copié",
-        createABranchAtThisReflogCommit: "Créer une branche sur ce commit du reflog sans réinitialiser la branche actuelle ni les fichiers de travail.",
-        createANewCommitThatReversesThe: "Créer un nouveau commit qui annule le commit sélectionné. Les commits de fusion nécessitant un parent principal ne sont pas pris en charge ici.",
+        createABranchAtThisReflogCommit:
+          "Créer une branche sur ce commit du reflog sans réinitialiser la branche actuelle ni les fichiers de travail.",
+        createANewCommitThatReversesThe:
+          "Créer un nouveau commit qui annule le commit sélectionné. Les commits de fusion nécessitant un parent principal ne sont pas pris en charge ici.",
         createBranch: "Créer la branche",
         createBranchFromHere: "Créer une branche à partir d’ici…",
         createBranchHere: "Créer une branche ici…",
@@ -2984,44 +3618,59 @@ export const frRepositoryPorted = {
         current: "Actuelle · ",
         deleteBranch: "Supprimer la branche",
         deleteTag: "Supprimer le tag",
-        deleteTheLocalBranchReferenceCommitsMay: "Supprimer la référence de branche locale. Des commits peuvent devenir inaccessibles. La branche actuelle et les branches utilisées par un worktree ne peuvent pas être supprimées.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "Supprimer la référence de branche locale. Des commits peuvent devenir inaccessibles. La branche actuelle et les branches utilisées par un worktree ne peuvent pas être supprimées.",
         deleted: "Supprimé",
         delete: "Supprimer…",
         description: "Description",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "Télécharger l’historique distant sans fusionner. Laissez Dépôt distant vide pour utiliser le dépôt distant par défaut de l’hôte. Prune supprime les références de suivi distantes obsolètes.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "Télécharger l’historique distant sans fusionner. Laissez Dépôt distant vide pour utiliser le dépôt distant par défaut de l’hôte. Prune supprime les références de suivi distantes obsolètes.",
         dropStash: "Supprimer le stash",
         drop: "Supprimer…",
         editUrl: "Modifier l’URL…",
         enterACommitSummary: "Saisissez un résumé de commit.",
-        enterValidValuesForEachRequiredField: "Saisissez des valeurs valides pour chaque champ obligatoire. Les noms et références ne peuvent pas contenir d’espaces ni de caractères spéciaux Git ; les URL distantes doivent utiliser HTTPS ou SSH sans identifiants.",
+        enterValidValuesForEachRequiredField:
+          "Saisissez des valeurs valides pour chaque champ obligatoire. Les noms et références ne peuvent pas contenir d’espaces ni de caractères spéciaux Git ; les URL distantes doivent utiliser HTTPS ou SSH sans identifiants.",
         fetch: "Fetch",
         fetchRemote: "Fetch du dépôt distant",
         fetch2: "Fetch :",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "Retrouvez un commit perdu et placez-y une branche. Cela ne modifie ni votre branche actuelle ni vos fichiers. L’hôte renvoie jusqu’à 100 entrées locales du reflog.",
-        finishOrAbortTheCurrentGitOperation: "Terminez ou abandonnez d’abord l’opération Git en cours.",
+        findACommitYouLostAndPut:
+          "Retrouvez un commit perdu et placez-y une branche. Cela ne modifie ni votre branche actuelle ni vos fichiers. L’hôte renvoie jusqu’à 100 entrées locales du reflog.",
+        finishOrAbortTheCurrentGitOperation:
+          "Terminez ou abandonnez d’abord l’opération Git en cours.",
         forceDeleteUnmergedBranch: "Forcer la suppression d’une branche non fusionnée",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED : impossible de charger ce diff. Actualisez puis sélectionnez à nouveau le fichier.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED : l’opération a échoué ou son résultat est inconnu. Actualisez et inspectez le dépôt avant de réessayer.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED : impossible d’actualiser les données du dépôt. Réessayez une fois connecté.",
-        gitActionsCommitStagesEverythingAndWrites: "Actions Git ▸ Commiter toutes les modifications indexe tout et rédige un message pour vous.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED : impossible de charger ce diff. Actualisez puis sélectionnez à nouveau le fichier.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED : l’opération a échoué ou son résultat est inconnu. Actualisez et inspectez le dépôt avant de réessayer.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED : impossible d’actualiser les données du dépôt. Réessayez une fois connecté.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Actions Git ▸ Commiter toutes les modifications indexe tout et rédige un message pour vous.",
         stagingFiles: "Indexation de {{count}} fichier(s)…",
         unstagingFiles: "Désindexation de {{count}} fichier(s)…",
         filesStaged: "{{count}} fichier(s) indexé(s).",
         filesUnstaged: "{{count}} fichier(s) désindexé(s).",
-        partialFilesProcessed: "Seuls {{completed}} fichiers sur {{total}} ont été traités. Actualisez et inspectez l’index avant de réessayer.",
+        partialFilesProcessed:
+          "Seuls {{completed}} fichiers sur {{total}} ont été traités. Actualisez et inspectez l’index avant de réessayer.",
         refreshBeforeCommit: "Actualisez les données du dépôt avant de commiter.",
         mainlineParent: "Parent principal (mainline, commits de fusion uniquement)",
-        mergeRevertCaution: "Créer un nouveau commit qui annule le commit sélectionné. Pour un commit de fusion, choisissez le parent dont l’historique doit être conservé.",
+        mergeRevertCaution:
+          "Créer un nouveau commit qui annule le commit sélectionné. Pour un commit de fusion, choisissez le parent dont l’historique doit être conservé.",
         branchInOtherWorktree: "Cette branche est extraite dans un autre worktree.",
         gitTools: "Outils Git",
         gitToolsView: "Vue des outils Git",
         httpsOrSshUrl: "URL HTTPS ou SSH",
         hideDescription: "Masquer la description",
-        hunkStagingIsNotAvailableForThis: "L’indexation par bloc n’est pas disponible pour ce fichier ; utilisez Indexer le fichier ou Désindexer le fichier.",
-        iUnderstandTheRebaseAndEditsMade: "Je comprends que le rebase et les modifications faites pendant celui-ci seront abandonnés",
-        iUnderstandTrackedEditsWillBeOverwritten: "Je comprends que les modifications suivies seront écrasées et ne pourront pas être récupérées depuis le reflog",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "Je comprends que des commits non fusionnés peuvent devenir inaccessibles",
+        hunkStagingIsNotAvailableForThis:
+          "L’indexation par bloc n’est pas disponible pour ce fichier ; utilisez Indexer le fichier ou Désindexer le fichier.",
+        iUnderstandTheRebaseAndEditsMade:
+          "Je comprends que le rebase et les modifications faites pendant celui-ci seront abandonnés",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "Je comprends que les modifications suivies seront écrasées et ne pourront pas être récupérées depuis le reflog",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "Je comprends que des commits non fusionnés peuvent devenir inaccessibles",
         includeUntrackedFiles: "Inclure les fichiers non suivis",
         loadingChanges: "Chargement des modifications…",
         loadingDiff: "Chargement du diff…",
@@ -3029,7 +3678,8 @@ export const frRepositoryPorted = {
         markResolved: "Marquer comme résolu",
         mergeIntoCurrentBranch: "Fusionner dans la branche actuelle",
         mergeIntoCurrentBranch2: "Fusionner dans la branche actuelle…",
-        messageOnlyNoStagedChangesIncluded: "Message uniquement — aucune modification indexée incluse.",
+        messageOnlyNoStagedChangesIncluded:
+          "Message uniquement — aucune modification indexée incluse.",
         modified: "Modifié",
         more: "Plus",
         name: "Nom",
@@ -3040,7 +3690,8 @@ export const frRepositoryPorted = {
         noLocalBranches: "Aucune branche locale.",
         noReflogEntries: "Aucune entrée de reflog.",
         noRemotesConfigured: "Aucun dépôt distant configuré.",
-        noStashesStashSavesUncommittedWorkSo: "Aucun stash. Un stash met de côté le travail non commité pour que vous puissiez changer de tâche.",
+        noStashesStashSavesUncommittedWorkSo:
+          "Aucun stash. Un stash met de côté le travail non commité pour que vous puissiez changer de tâche.",
         noTags: "Aucun tag.",
         noUncommittedChanges: "Aucune modification non commitée.",
         offline: "Hors ligne.",
@@ -3061,32 +3712,42 @@ export const frRepositoryPorted = {
         remoteBranches: "Branches distantes (",
         remotes: "Dépôts distants",
         removeRemote: "Supprimer le dépôt distant",
-        removeThisLocalTagRemoteTagsAre: "Supprimer ce tag local. Les tags distants restent inchangés.",
-        removeThisRemoteConfigurationAndItsRemote: "Supprimer cette configuration distante et ses références de suivi distantes. Le dépôt distant lui-même reste inchangé.",
+        removeThisLocalTagRemoteTagsAre:
+          "Supprimer ce tag local. Les tags distants restent inchangés.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "Supprimer cette configuration distante et ses références de suivi distantes. Le dépôt distant lui-même reste inchangé.",
         remove: "Supprimer…",
         renameBranch: "Renommer la branche",
         renamed: "Renommé",
         rename: "Renommer…",
-        replayTheCurrentBranchOntoThisReference: "Rejouer la branche actuelle sur cette référence. Les identifiants des commits changent. Coordonnez-vous avant de réécrire un travail partagé.",
-        repositoryDataCouldNotBeLoadedLast: "Impossible de charger les données du dépôt. Les dernières données chargées peuvent être obsolètes.",
+        replayTheCurrentBranchOntoThisReference:
+          "Rejouer la branche actuelle sur cette référence. Les identifiants des commits changent. Coordonnez-vous avant de réécrire un travail partagé.",
+        repositoryDataCouldNotBeLoadedLast:
+          "Impossible de charger les données du dépôt. Les dernières données chargées peuvent être obsolètes.",
         repositoryOperationsAreUnavailable: "Les opérations sur le dépôt sont indisponibles.",
         resetBranch: "Réinitialiser la branche",
         resetCurrentBranch: "Réinitialiser la branche actuelle",
         resetCurrentBranchToHere: "Réinitialiser la branche actuelle ici…",
         resetMode: "Mode de réinitialisation",
-        resolveAndStageAllConflictsBeforeCommitting: "Résolvez et indexez tous les conflits avant de commiter.",
-        resolveFilesAndStageEveryResolutionBefore: "Résolvez les fichiers et indexez chaque résolution avant de poursuivre.",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "Résolvez et indexez tous les conflits avant de commiter.",
+        resolveFilesAndStageEveryResolutionBefore:
+          "Résolvez les fichiers et indexez chaque résolution avant de poursuivre.",
         retry: "Réessayer",
         revertCommit: "Annuler le commit (revert)",
         revert: "Revert…",
         saveUrl: "Enregistrer l’URL",
         saveStash: "Enregistrer le stash",
-        saveTrackedStagedAndWorkingChangesAnd: "Enregistrer les modifications suivies, indexées et de travail, et les retirer de ce checkout. Les fichiers non suivis restent en place sauf si « Inclure les fichiers non suivis » est sélectionné.",
-        selectAFileToReviewItsWorking: "Sélectionnez un fichier pour examiner ses modifications de travail ou indexées.",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "Enregistrer les modifications suivies, indexées et de travail, et les retirer de ce checkout. Les fichiers non suivis restent en place sauf si « Inclure les fichiers non suivis » est sélectionné.",
+        selectAFileToReviewItsWorking:
+          "Sélectionnez un fichier pour examiner ses modifications de travail ou indexées.",
         selectView: "Sélectionner la vue",
         showingLastLoadedRepositoryData: "Affichage des dernières données chargées du dépôt.",
-        softMovesHeadAndKeepsStagedAnd: "Soft déplace HEAD et conserve les modifications indexées et de travail. Mixed désindexe aussi les modifications. Hard remplace les fichiers suivis indexés et de travail ; ces modifications peuvent être définitivement perdues.",
-        someFilesMayHaveChangedRefreshAnd: "Certains fichiers ont peut-être changé. Actualisez et inspectez l’index avant de réessayer.",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft déplace HEAD et conserve les modifications indexées et de travail. Mixed désindexe aussi les modifications. Hard remplace les fichiers suivis indexés et de travail ; ces modifications peuvent être définitivement perdues.",
+        someFilesMayHaveChangedRefreshAnd:
+          "Certains fichiers ont peut-être changé. Actualisez et inspectez l’index avant de réessayer.",
         stage: "Indexer",
         stageAll: "Tout indexer",
         stageAtLeastOneFileBeforeCommitting: "Indexez au moins un fichier avant de commiter.",
@@ -3099,13 +3760,18 @@ export const frRepositoryPorted = {
         stashes: "Stashes",
         summary: "Résumé",
         tags: "Tags",
-        tagsAreLocalToThisComputerS: "Les tags sont locaux au dépôt de cet ordinateur ; leur push n’est pas disponible ici.",
-        theCommitMessageIsTooLongOr: "Le message de commit est trop long ou contient des caractères nuls.",
+        tagsAreLocalToThisComputerS:
+          "Les tags sont locaux au dépôt de cet ordinateur ; leur push n’est pas disponible ici.",
+        theCommitMessageIsTooLongOr:
+          "Le message de commit est trop long ou contient des caractères nuls.",
         theCurrentBranchCannotBeDeleted: "La branche actuelle ne peut pas être supprimée.",
-        theCurrentBranchReceivesTheSelectedHistory: "La branche actuelle reçoit l’historique sélectionné. Commitez ou mettez de côté (stash) d’abord les modifications en cours. Des conflits peuvent nécessiter votre intervention.",
-        theSummaryMustBeOneLineWithout: "Le résumé doit tenir sur une ligne et ne pas contenir de caractères nuls.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "La branche actuelle reçoit l’historique sélectionné. Commitez ou mettez de côté (stash) d’abord les modifications en cours. Des conflits peuvent nécessiter votre intervention.",
+        theSummaryMustBeOneLineWithout:
+          "Le résumé doit tenir sur une ligne et ne pas contenir de caractères nuls.",
         thereIsNoCommitToAmend: "Il n’y a aucun commit à corriger.",
-        thisComputerSAmbleNeedsAnUpdate: "Amble doit être mis à jour sur cet ordinateur pour utiliser les outils Git natifs. L’historique, les Worktrees et les Pull requests restent disponibles.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "Amble doit être mis à jour sur cet ordinateur pour utiliser les outils Git natifs. L’historique, les Worktrees et les Pull requests restent disponibles.",
         typeChanged: "Type modifié",
         unresolvedConflicts: "Conflits non résolus",
         unstage: "Désindexer",
@@ -3119,14 +3785,18 @@ export const frRepositoryPorted = {
         conflicts2: "conflit(s)",
         stash: "stash@",
         uncommittedChanges: "modification(s) non commitée(s).",
-        ifAlreadyPushedOthersMayHaveIt: "”. S’il a déjà été poussé, d’autres personnes peuvent le posséder et vous devrez forcer le push, ce qui n’est pas disponible ici.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. S’il a déjà été poussé, d’autres personnes peuvent le posséder et vous devrez forcer le push, ce qui n’est pas disponible ici.",
         allFiles: "‹ Tous les fichiers",
         replayAbortReplay: "Abandonner le rejeu…",
         replayAnEmptyCommitNeedsYourChoice: "Un commit vide attend votre choix",
-        replayApplyTheReviewedVersionToPathThrough: "Appliquer la version examinée à {{path}} via la gestion des fichiers. Un côté absent supprime le fichier. Cela n’indexe rien et ne poursuit pas l’opération.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "Appliquer la version examinée à {{path}} via la gestion des fichiers. Un côté absent supprime le fichier. Cela n’indexe rien et ne poursuit pas l’opération.",
         replayBinaryVersion: "Version binaire",
-        replayBinaryVersionsCannotBeAppliedByThis: "Cette vue ne peut pas appliquer de versions binaires.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "Choisissez la limite en amont avant d’examiner les commits.",
+        replayBinaryVersionsCannotBeAppliedByThis:
+          "Cette vue ne peut pas appliquer de versions binaires.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "Choisissez la limite en amont avant d’examiner les commits.",
         replayCommitChanges: "Créer le commit",
         replayCommitChanges2: "Créer le commit…",
         replayCommitReplayEdits: "Valider les modifications du rejeu",
@@ -3135,19 +3805,26 @@ export const frRepositoryPorted = {
         replayDrop: "Retirer",
         replayEdit: "Modifier",
         replayEmptyTextVersion: "Version texte vide",
-        replayEnterANonblankSingleLineSummaryOf: "Saisissez un résumé non vide sur une seule ligne de 500 caractères maximum et une description de 20 000 caractères maximum.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "Saisissez des références Git valides avant d’examiner les commits.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "Chaque commit de l’aperçu doit apparaître exactement une fois, y compris ceux retirés.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "Saisissez un résumé non vide sur une seule ligne de 500 caractères maximum et une description de 20 000 caractères maximum.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "Saisissez des références Git valides avant d’examiner les commits.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "Chaque commit de l’aperçu doit apparaître exactement une fois, y compris ceux retirés.",
         replayFixup: "Fixup",
         replayInspectState: "Inspecter l’état",
-        replayInspectTheReplayStateBeforeChoosingThis: "Inspectez l’état du rejeu avant de choisir cette action.",
-        replayInspectTheReplayStateToObtainFresh: "Inspectez l’état du rejeu pour obtenir de nouvelles protections d’opération.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "Inspectez l’état du rejeu avant de choisir cette action.",
+        replayInspectTheReplayStateToObtainFresh:
+          "Inspectez l’état du rejeu pour obtenir de nouvelles protections d’opération.",
         replayKeepEmptyCommit: "Conserver le commit vide…",
         replayMoveDown: "Déplacer vers le bas",
         replayMoveUp: "Déplacer vers le haut",
         replayNoReplayInProgress: "Aucun rejeu en cours",
-        replayNothingResumesUntilYouChooseInspectThe: "Rien ne reprend avant votre choix. Inspectez l’état actuel avant de continuer.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "Seul l’index actuel est validé. Cela n’indexe aucune autre modification.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "Rien ne reprend avant votre choix. Inspectez l’état actuel avant de continuer.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "Seul l’index actuel est validé. Cela n’indexe aucune autre modification.",
         replayOntoReferenceOptional: "Référence de destination (facultative)",
         replayPausedToEditACommit: "En pause pour modifier un commit",
         replayPick: "Appliquer",
@@ -3157,46 +3834,63 @@ export const frRepositoryPorted = {
         replayReplayAction: "Action de rejeu",
         replayReplayDiscard: "Suppression du plan de rejeu",
         replayReplayKeepEmpty: "Conservation d’un commit vide",
-        replayReplayOrderOldestAtTheTopDropped: "Ordre du rejeu : le plus ancien en haut. Les commits retirés restent visibles. Une branche de récupération conserve le point de départ.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "Ordre du rejeu : le plus ancien en haut. Les commits retirés restent visibles. Une branche de récupération conserve le point de départ.",
         replayReplaySkip: "Ignorer un commit du rejeu",
         replayResolveReplayConflicts: "Résoudre les conflits du rejeu",
         replayReviewStart: "Examiner le démarrage",
-        replayReviewACompleteLinearRangePreviewDoes: "Examinez une plage linéaire complète. L’aperçu ne réécrit ni commits ni fichiers.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "Examinez une plage linéaire complète. L’aperçu ne réécrit ni commits ni fichiers.",
         replayReviewCommitRewrite: "Examiner la réécriture des commits",
         replayReviewCommits: "Examiner les commits",
         replayReviewSavedRewrite: "Examiner la réécriture enregistrée",
-        replayReviewTheActualSavedStepsBeforeConfirming: "Examinez les étapes réellement enregistrées avant de confirmer le démarrage. Commits et fichiers restent inchangés jusqu’au démarrage.",
-        replayReviewThisSavedReplayActionSkippingMay: "Examinez cette action de rejeu enregistrée. Ignorer un commit peut provoquer une nouvelle pause ; l’abandon ne restaure que ce que l’hôte peut vérifier. La branche de récupération est conservée.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "Examinez les étapes réellement enregistrées avant de confirmer le démarrage. Commits et fichiers restent inchangés jusqu’au démarrage.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "Examinez cette action de rejeu enregistrée. Ignorer un commit peut provoquer une nouvelle pause ; l’abandon ne restaure que ce que l’hôte peut vérifier. La branche de récupération est conservée.",
         replayReword: "Reformuler",
         replayRewriteAborted: "Réécriture abandonnée",
         replayRewriteCommitsOnto: "Réécrire les commits sur…",
         replayRewriteFinished: "Réécriture terminée",
         replayRewriteCountCommits: "Réécrire {{count}} commits",
         replayRewritingCommits: "Réécriture des commits…",
-        replaySavePersistsThePlanOnThisComputer: "Enregistrer conserve le plan sur cet ordinateur. Commits et fichiers ne changent qu’au démarrage.",
+        replaySavePersistsThePlanOnThisComputer:
+          "Enregistrer conserve le plan sur cet ordinateur. Commits et fichiers ne changent qu’au démarrage.",
         replaySavePlan: "Enregistrer le plan",
         replaySavedPlanUnavailable: "Plan enregistré indisponible",
         replaySkipCommit: "Ignorer le commit…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash et Fixup nécessitent un commit conservé précédent et ne peuvent pas traverser une pause de modification.",
-        replayStageTheFileToMarkItResolved: "Indexez le fichier pour le marquer résolu. Choisir une version ne l’indexe pas.",
-        replayStartTheReviewedSavedPlanOnBranch: "Démarrer le plan enregistré examiné sur {{branch}} à partir de {{head}}. Les identifiants des commits peuvent changer ; l’hôte conserve une branche de récupération.",
-        replayTheCompletePlanIsTooLargeShorten: "Le plan complet est trop volumineux. Raccourcissez ses messages avant de l’enregistrer.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash et Fixup nécessitent un commit conservé précédent et ne peuvent pas traverser une pause de modification.",
+        replayStageTheFileToMarkItResolved:
+          "Indexez le fichier pour le marquer résolu. Choisir une version ne l’indexe pas.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "Démarrer le plan enregistré examiné sur {{branch}} à partir de {{head}}. Les identifiants des commits peuvent changer ; l’hôte conserve une branche de récupération.",
+        replayTheCompletePlanIsTooLargeShorten:
+          "Le plan complet est trop volumineux. Raccourcissez ses messages avant de l’enregistrer.",
         replayTheLastActionMayOrMayNot: "La dernière action a peut-être abouti, ou pas",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "L’environnement de rejeu validé est indisponible sur cet ordinateur.",
-        replayTheRecoveryBranchIsKeptWhenThe: "La branche de récupération est conservée une fois la réécriture terminée.",
-        replayTheRepositoryChangedOutsideThisRewrite: "Le dépôt a changé en dehors de cette réécriture",
-        replayTheSavedPlanIsUnavailableInspectThe: "Le plan enregistré est indisponible. Inspectez l’état du rejeu.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "Le commit en pause est indisponible. Inspectez l’état du rejeu.",
-        replayThisComputerDoesNotSupportSavedReplay: "Cet ordinateur ne prend pas en charge les plans de rejeu enregistrés.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "L’environnement de rejeu validé est indisponible sur cet ordinateur.",
+        replayTheRecoveryBranchIsKeptWhenThe:
+          "La branche de récupération est conservée une fois la réécriture terminée.",
+        replayTheRepositoryChangedOutsideThisRewrite:
+          "Le dépôt a changé en dehors de cette réécriture",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "Le plan enregistré est indisponible. Inspectez l’état du rejeu.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "Le commit en pause est indisponible. Inspectez l’état du rejeu.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "Cet ordinateur ne prend pas en charge les plans de rejeu enregistrés.",
         replayThisRewriteWasInterrupted: "Cette réécriture a été interrompue",
         replayThisSideDeletesTheFile: "Ce côté supprime le fichier.",
         replayThisVersionIsUnavailable: "Cette version est indisponible.",
         replayUpstreamBoundary: "Limite en amont",
         replayUseLabelVersion: "Utiliser la version {{label}}",
-        replayStartAcknowledgement: "Je comprends que les identifiants des commits ou les modifications peuvent être changés ou abandonnés.",
+        replayStartAcknowledgement:
+          "Je comprends que les identifiants des commits ou les modifications peuvent être changés ou abandonnés.",
         replayStepsRemain: "Il reste {{count}} étapes",
-        replayPlanSummary: "Commits à réécrire : {{rewritten}}. À retirer : {{dropped}}. À modifier : {{edited}}.",
+        replayPlanSummary:
+          "Commits à réécrire : {{rewritten}}. À retirer : {{dropped}}. À modifier : {{edited}}.",
         operationConflictCount_zero: "{{operation}} · {{count}} conflit",
         operationConflictCount_one: "{{operation}} · {{count}} conflit",
         operationConflictCount_two: "{{operation}} · {{count}} conflits",
@@ -3215,12 +3909,18 @@ export const frRepositoryPorted = {
         showingChangedFiles_few: "Affichage de {{count}} fichiers modifiés",
         showingChangedFiles_many: "Affichage de {{count}} de fichiers modifiés",
         showingChangedFiles_other: "Affichage de {{count}} fichiers modifiés",
-        showingLoadedCommits_zero: "Affichage de {{count}} commit. La recherche ne porte que sur les commits chargés.",
-        showingLoadedCommits_one: "Affichage de {{count}} commit. La recherche ne porte que sur les commits chargés.",
-        showingLoadedCommits_two: "Affichage de {{count}} commits. La recherche ne porte que sur les commits chargés.",
-        showingLoadedCommits_few: "Affichage de {{count}} commits. La recherche ne porte que sur les commits chargés.",
-        showingLoadedCommits_many: "Affichage de {{count}} de commits. La recherche ne porte que sur les commits chargés.",
-        showingLoadedCommits_other: "Affichage de {{count}} commits. La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits_zero:
+          "Affichage de {{count}} commit. La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits_one:
+          "Affichage de {{count}} commit. La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits_two:
+          "Affichage de {{count}} commits. La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits_few:
+          "Affichage de {{count}} commits. La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits_many:
+          "Affichage de {{count}} de commits. La recherche ne porte que sur les commits chargés.",
+        showingLoadedCommits_other:
+          "Affichage de {{count}} commits. La recherche ne porte que sur les commits chargés.",
         replayRewriteCountCommits_zero: "Réécrire {{count}} commit",
         replayRewriteCountCommits_one: "Réécrire {{count}} commit",
         replayRewriteCountCommits_two: "Réécrire {{count}} commits",
@@ -3236,7 +3936,8 @@ export const frRepositoryPorted = {
         replaySubjectUnavailable: "Sujet indisponible",
         replaySavedOntoContext: "{{branch}} · {{head}} → sur {{onto}}",
         replaySavedCommitCount: "{{count}} commits dans ce plan enregistré",
-        replayRecoveryStartingTip: "Une branche de récupération conserve le commit initial au début de la réécriture.",
+        replayRecoveryStartingTip:
+          "Une branche de récupération conserve le commit initial au début de la réécriture.",
         replayRecoveryBranchLabel: "Branche de récupération",
         replayCurrentCommit: "Commit actuel : {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "{{count}} commit dans ce plan enregistré",
@@ -3255,34 +3956,50 @@ export const frRepositoryPorted = {
         stashDateUnavailable: "Date indisponible",
         stashListedIndex: "Actuellement listé comme stash {{index}}",
         stashNotListed: "Cet objet ne figure actuellement dans aucun stash.",
-        stashAmbiguousMembership: "Cet objet figure dans plusieurs entrées de stash. Choisissez une entrée précise pour agir.",
+        stashAmbiguousMembership:
+          "Cet objet figure dans plusieurs entrées de stash. Choisissez une entrée précise pour agir.",
         stashAbsentUntracked: "Ce stash ne contient pas de composante de fichiers non suivis.",
         stashComponentEmpty: "Aucune modification de fichier dans cette composante du stash.",
         stashRecoverReference: "Récupérer la référence du stash",
-        stashRecoveryConfirmation: "Enregistrer {{oid}} comme référence de stash. Cela ne l'applique pas, ne restaure pas l'index et ne supprime pas l'objet source.",
-        stashRecoveryIntro: "Rechercher les objets de stash conservés et récupérer une référence. La récupération n'applique pas leurs modifications.",
+        stashRecoveryConfirmation:
+          "Enregistrer {{oid}} comme référence de stash. Cela ne l'applique pas, ne restaure pas l'index et ne supprime pas l'objet source.",
+        stashRecoveryIntro:
+          "Rechercher les objets de stash conservés et récupérer une référence. La récupération n'applique pas leurs modifications.",
         stashScanAgain: "Analyser à nouveau",
         stashCandidatesOnPage: "{{count}} candidats à la récupération sur cette page",
         stashScanComplete: "L'analyse est terminée.",
         stashScanPartial: "Cette analyse est partielle. D'autres objets conservés peuvent exister.",
         stashScanInspectedCount: " {{count}} objets examinés.",
-        stashScanExpired: "Cette analyse de récupération a expiré. Examinez une nouvelle analyse avant de récupérer.",
-        stashScanCandidateMissing: "Ce candidat ne figure pas dans l'analyse de récupération actuelle.",
-        stashRecoveryUnsupported: "Cet ordinateur peut examiner les candidats mais ne prend pas en charge la récupération de stash.",
+        stashScanExpired:
+          "Cette analyse de récupération a expiré. Examinez une nouvelle analyse avant de récupérer.",
+        stashScanCandidateMissing:
+          "Ce candidat ne figure pas dans l'analyse de récupération actuelle.",
+        stashRecoveryUnsupported:
+          "Cet ordinateur peut examiner les candidats mais ne prend pas en charge la récupération de stash.",
         stashRecoveryEmpty: "Aucun objet de stash récupérable trouvé dans cette analyse.",
-        stashRecoveryPartialEmpty: "Aucun candidat sur cette page partielle. L'analyse n'est pas terminée.",
+        stashRecoveryPartialEmpty:
+          "Aucun candidat sur cette page partielle. L'analyse n'est pas terminée.",
         stashPagePrevious: "Page précédente",
         stashPageNext: "Page suivante",
-        stashRecoveryStored: "La référence du stash a été récupérée. Votre index et vos fichiers de travail n'ont pas été modifiés.",
-        stashRecoveryAlreadyListed: "Ce stash est déjà listé. Votre index et vos fichiers de travail n'ont pas été modifiés.",
-        stashObjectUnavailable: "Cet objet de stash n'est plus disponible. Actualisez la liste ou examinez une nouvelle analyse de récupération.",
-        stashInvalidTopology: "Cet objet n'est pas un stash pris en charge. Choisissez un autre objet.",
+        stashRecoveryStored:
+          "La référence du stash a été récupérée. Votre index et vos fichiers de travail n'ont pas été modifiés.",
+        stashRecoveryAlreadyListed:
+          "Ce stash est déjà listé. Votre index et vos fichiers de travail n'ont pas été modifiés.",
+        stashObjectUnavailable:
+          "Cet objet de stash n'est plus disponible. Actualisez la liste ou examinez une nouvelle analyse de récupération.",
+        stashInvalidTopology:
+          "Cet objet n'est pas un stash pris en charge. Choisissez un autre objet.",
         stashComponentUnavailable: "Ce stash ne contient pas cette composante.",
-        stashScanStale: "Cette analyse de récupération a changé ou expiré. Examinez une nouvelle analyse avant de récupérer.",
-        stashCursorInvalid: "Le curseur de cette page n'est plus valide. Lancez une nouvelle analyse.",
-        stashCandidateIneligible: "Ce candidat n'est pas admissible dans l'analyse actuelle. Examinez une nouvelle analyse.",
-        stashRecoveryUnknown: "Le résultat de la récupération est inconnu. Actualisez et examinez les entrées de stash avant de réessayer.",
-        stashProjectionUnavailable: "Les entrées de stash actuelles ne peuvent pas être représentées de manière sûre. Actualisez et examinez les entrées précises avant de continuer.",
+        stashScanStale:
+          "Cette analyse de récupération a changé ou expiré. Examinez une nouvelle analyse avant de récupérer.",
+        stashCursorInvalid:
+          "Le curseur de cette page n'est plus valide. Lancez une nouvelle analyse.",
+        stashCandidateIneligible:
+          "Ce candidat n'est pas admissible dans l'analyse actuelle. Examinez une nouvelle analyse.",
+        stashRecoveryUnknown:
+          "Le résultat de la récupération est inconnu. Actualisez et examinez les entrées de stash avant de réessayer.",
+        stashProjectionUnavailable:
+          "Les entrées de stash actuelles ne peuvent pas être représentées de manière sûre. Actualisez et examinez les entrées précises avant de continuer.",
         stashCandidatesOnPage_zero: "{{count}} candidats à la récupération sur cette page",
         stashCandidatesOnPage_one: "{{count}} candidat à la récupération sur cette page",
         stashCandidatesOnPage_two: "{{count}} candidats à la récupération sur cette page",
@@ -3312,20 +4029,25 @@ export const frRepositoryPorted = {
         refsComparedBase: "Comparaison avec {{ref}} à {{oid}}",
         refsNoTagsOnPage: "Aucun tag sur cette page de références.",
         refsNoBranchesOnPage: "Aucune branche sur cette page de références.",
-        trackingInspectAgain: "Consultez des références actualisées avant de réessayer cette modification du suivi.",
+        trackingInspectAgain:
+          "Consultez des références actualisées avant de réessayer cette modification du suivi.",
         trackingRemove: "Supprimer la branche amont",
         trackingSet: "Définir la branche amont",
         trackingConfigure: "Configurer la branche amont",
         trackingConfigureMenu: "Configurer la branche amont…",
-        trackingEffect: "Modifier la configuration amont de cette branche locale. Cette action ne récupère ni ne publie de commits et ne modifie pas les fichiers de travail.",
+        trackingEffect:
+          "Modifier la configuration amont de cette branche locale. Cette action ne récupère ni ne publie de commits et ne modifie pas les fichiers de travail.",
         trackingUpstream: "Branche amont",
         trackingSelect: "Sélectionnez une branche amont sur cette page",
         trackingNoEligible: "Aucune branche amont admissible sur cette page.",
-        trackingPaging: "Choisissez dans la page de références actuelle. Le changement de page conserve la branche amont sélectionnée.",
-        trackingStale: "Les références ont changé. Actualisez et vérifiez à nouveau cette modification du suivi.",
+        trackingPaging:
+          "Choisissez dans la page de références actuelle. Le changement de page conserve la branche amont sélectionnée.",
+        trackingStale:
+          "Les références ont changé. Actualisez et vérifiez à nouveau cette modification du suivi.",
         trackingLocalRequired: "Choisissez une branche locale pour configurer le suivi.",
         trackingUpstreamRequired: "Choisissez une branche amont dans la liste des références.",
-        trackingInvalidUpstream: "Choisissez une autre branche locale ou distante qui désigne un commit.",
+        trackingInvalidUpstream:
+          "Choisissez une autre branche locale ou distante qui désigne un commit.",
         trackingNoUpstream: "Cette branche n’a aucune branche amont à supprimer.",
         refsInvalidQuery: "Saisissez HEAD ou un nom de référence complet valide.",
         refsBaseLabel: "Base de comparaison",
@@ -3335,28 +4057,40 @@ export const frRepositoryPorted = {
         reflogContext: "Reflog de {{ref}} à {{oid}}",
         refsUnavailable: "Indisponible",
         reflogObservedCount: "{{count}} entrées du reflog observées",
-        reflogBounded: "Cette observation du reflog est limitée. Des entrées plus anciennes peuvent exister.",
+        reflogBounded:
+          "Cette observation du reflog est limitée. Des entrées plus anciennes peuvent exister.",
         reflogNoEntriesPage: "Aucune entrée sur cette page du reflog.",
-        refsPageCount_zero: "{{count}} références sur cette page ; {{total}} dans cette observation",
+        refsPageCount_zero:
+          "{{count}} références sur cette page ; {{total}} dans cette observation",
         refsPageCount_one: "{{count}} référence sur cette page ; {{total}} dans cette observation",
         refsPageCount_two: "{{count}} références sur cette page ; {{total}} dans cette observation",
         refsPageCount_few: "{{count}} références sur cette page ; {{total}} dans cette observation",
-        refsPageCount_many: "{{count}} références sur cette page ; {{total}} dans cette observation",
-        refsPageCount_other: "{{count}} références sur cette page ; {{total}} dans cette observation",
+        refsPageCount_many:
+          "{{count}} références sur cette page ; {{total}} dans cette observation",
+        refsPageCount_other:
+          "{{count}} références sur cette page ; {{total}} dans cette observation",
         reflogObservedCount_zero: "{{count}} entrées du reflog observées",
         reflogObservedCount_one: "{{count}} entrée du reflog observée",
         reflogObservedCount_two: "{{count}} entrées du reflog observées",
         reflogObservedCount_few: "{{count}} entrées du reflog observées",
         reflogObservedCount_many: "{{count}} entrées du reflog observées",
         reflogObservedCount_other: "{{count}} entrées du reflog observées",
-        refsNameUnsupported: "Les actions utilisant le nom ne sont pas disponibles pour ce nom de référence.",
-        worktreesManagedOnly: "Seuls les arbres de travail liés enregistrés permettent de modifier le verrou ici.",
-        worktreesInspectionRequired: "Cet arbre de travail doit être inspecté avant de modifier son verrou.",
-        worktreesStale: "Les informations ont changé. Actualisez et vérifiez à nouveau cette modification du verrou.",
-        worktreesInspectAgain: "Consultez des informations actualisées avant de réessayer cette modification du verrou.",
-        worktreesLockUnsupported: "Cet ordinateur ne prend pas en charge la modification des verrous d’arbres de travail.",
-        worktreesUnlockEffect: "Retirer le verrou Git de {{name}}. Cela autorise un élagage ou une suppression ultérieurs, sans supprimer l’arbre de travail ni modifier ses fichiers.",
-        worktreesLockEffect: "Protéger {{name}} contre l’élagage ou la suppression par Git. Sa branche, son index et ses fichiers de travail restent inchangés.",
+        refsNameUnsupported:
+          "Les actions utilisant le nom ne sont pas disponibles pour ce nom de référence.",
+        worktreesManagedOnly:
+          "Seuls les arbres de travail liés enregistrés permettent de modifier le verrou ici.",
+        worktreesInspectionRequired:
+          "Cet arbre de travail doit être inspecté avant de modifier son verrou.",
+        worktreesStale:
+          "Les informations ont changé. Actualisez et vérifiez à nouveau cette modification du verrou.",
+        worktreesInspectAgain:
+          "Consultez des informations actualisées avant de réessayer cette modification du verrou.",
+        worktreesLockUnsupported:
+          "Cet ordinateur ne prend pas en charge la modification des verrous d’arbres de travail.",
+        worktreesUnlockEffect:
+          "Retirer le verrou Git de {{name}}. Cela autorise un élagage ou une suppression ultérieurs, sans supprimer l’arbre de travail ni modifier ses fichiers.",
+        worktreesLockEffect:
+          "Protéger {{name}} contre l’élagage ou la suppression par Git. Sa branche, son index et ses fichiers de travail restent inchangés.",
         worktreesUnlock: "Déverrouiller l’arbre de travail",
         worktreesLock: "Verrouiller l’arbre de travail",
         worktreesUnlockMenu: "Déverrouiller l’arbre de travail ?",
@@ -3370,31 +4104,46 @@ export const frRepositoryPorted = {
         worktreesLocked: "Verrouillé",
         worktreesUnlocked: "Déverrouillé",
         worktreesMissing: "Cet arbre de travail enregistré est absent du disque.",
-        worktreesPrunable: "Git indique que cet arbre de travail peut être élagué. Inspectez-le dans la gestion des espaces de travail.",
-        worktreesScope: "Seuls les espaces de travail enregistrés et autorisés par cet ordinateur sont affichés.",
-        worktreesOmitted: "D’autres arbres de travail Git ont été omis. Enregistrez-les via le parcours de projet existant avant de les utiliser ici.",
+        worktreesPrunable:
+          "Git indique que cet arbre de travail peut être élagué. Inspectez-le dans la gestion des espaces de travail.",
+        worktreesScope:
+          "Seuls les espaces de travail enregistrés et autorisés par cet ordinateur sont affichés.",
+        worktreesOmitted:
+          "D’autres arbres de travail Git ont été omis. Enregistrez-les via le parcours de projet existant avant de les utiliser ici.",
         worktreesEmpty: "Aucun arbre de travail enregistré sur cette page.",
-        worktreesPageCount: "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesInvalidMetadata: "Les métadonnées d’enregistrement de l’arbre de travail sont indisponibles ou incohérentes. Inspectez-les dans la gestion des espaces de travail.",
-        worktreesPageCount_zero: "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesPageCount_one: "{{count}} espace de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesPageCount_two: "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesPageCount_few: "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesPageCount_many: "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesPageCount_other: "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
-        worktreesAmbiguous: "Cet arbre de travail possède plusieurs enregistrements. Inspectez-les avant de modifier son verrou.",
+        worktreesPageCount:
+          "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesInvalidMetadata:
+          "Les métadonnées d’enregistrement de l’arbre de travail sont indisponibles ou incohérentes. Inspectez-les dans la gestion des espaces de travail.",
+        worktreesPageCount_zero:
+          "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesPageCount_one:
+          "{{count}} espace de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesPageCount_two:
+          "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesPageCount_few:
+          "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesPageCount_many:
+          "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesPageCount_other:
+          "{{count}} espaces de travail sur cette page ; {{total}} autorisés lors de cette observation",
+        worktreesAmbiguous:
+          "Cet arbre de travail possède plusieurs enregistrements. Inspectez-les avant de modifier son verrou.",
         worktreesCommitUnavailable: "Commit indisponible",
         submodules: "Sous-modules",
-        submodulesScope: "Sous-modules enregistrés par ce dépôt parent. L’extraction locale utilise les objets déjà présents sur cet ordinateur.",
+        submodulesScope:
+          "Sous-modules enregistrés par ce dépôt parent. L’extraction locale utilise les objets déjà présents sur cet ordinateur.",
         submodulesEmpty: "Aucun sous-module enregistré par le parent sur cette page.",
-        submodulesPageCount: "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
+        submodulesPageCount:
+          "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
         submoduleNotInitialized: "Non initialisé",
         submoduleCheckoutUnavailable: "Extraction indisponible",
         submoduleDefinitionUnavailable: "Définition du sous-module indisponible",
         submoduleCurrentCommit: "Commit actuel : {{oid}}",
         submoduleRecordedCommit: "Commit enregistré par le parent : {{oid}}",
         submoduleIndexCommit: "Commit gitlink de l’index : {{oid}}",
-        submoduleIndexConflict: "L’index parent contient des étapes non résolues pour ce sous-module.",
+        submoduleIndexConflict:
+          "L’index parent contient des étapes non résolues pour ce sous-module.",
         submoduleConfiguredBranch: "Branche configurée : {{ref}}",
         submoduleReviewRecorded: "Examiner le commit enregistré",
         submoduleReviewIndex: "Examiner le commit de l’index",
@@ -3402,32 +4151,54 @@ export const frRepositoryPorted = {
         submoduleReviewIndexPath: "Examiner le commit de l’index pour {{path}}",
         submoduleCheckoutRecorded: "Extraire le commit enregistré",
         submoduleCheckoutIndex: "Extraire le commit de l’index",
-        submoduleCheckoutEffect: "Extraire {{path}} au commit {{oid}}. Cela modifie les fichiers de travail du sous-module et détache son HEAD. Le HEAD et l’index du dépôt parent sont préservés. Seuls les objets locaux sont utilisés.",
-        submoduleResolveIndex: "Résolvez le conflit de l’index parent avant d’extraire ce sous-module.",
-        submoduleInitializationUnavailable: "Ce sous-module n’est pas initialisé. L’extraction locale ne peut pas l’initialiser.",
+        submoduleCheckoutEffect:
+          "Extraire {{path}} au commit {{oid}}. Cela modifie les fichiers de travail du sous-module et détache son HEAD. Le HEAD et l’index du dépôt parent sont préservés. Seuls les objets locaux sont utilisés.",
+        submoduleResolveIndex:
+          "Résolvez le conflit de l’index parent avant d’extraire ce sous-module.",
+        submoduleInitializationUnavailable:
+          "Ce sous-module n’est pas initialisé. L’extraction locale ne peut pas l’initialiser.",
         submoduleCheckoutDenied: "L’extraction de ce sous-module est indisponible pour ce projet.",
-        submodulePreserveChanges: "Préservez les modifications non validées du sous-module avant d’extraire un commit.",
+        submodulePreserveChanges:
+          "Préservez les modifications non validées du sous-module avant d’extraire un commit.",
         submoduleCurrentUnavailable: "Le commit actuel du sous-module est indisponible.",
-        submoduleNoTarget: "Cette observation ne contient aucun commit admissible pour cette cible.",
-        submoduleStale: "Les détails du sous-module ont changé. Actualisez-les et examinez à nouveau cette extraction.",
-        submoduleInspectAgain: "Consultez les détails actualisés du sous-module avant de réessayer cette extraction.",
-        submoduleUnknown: "Le résultat de l’extraction est inconnu. Inspectez le sous-module avant de réessayer.",
-        submoduleUnsupported: "Cet ordinateur ne prend pas en charge l’extraction locale des sous-modules.",
-        submoduleDirty: "Préservez les modifications non validées du sous-module et résolvez les conflits de l’index avant d’extraire un commit.",
-        submoduleTargetUnavailable: "Le commit sélectionné n’est pas disponible localement dans ce sous-module.",
-        submoduleRecursionUnavailable: "L’extraction récursive des sous-modules est indisponible ici.",
-        submoduleMetadataDenied: "Les métadonnées du sous-module sont indisponibles avec les droits d’accès actuels de ce projet.",
-        submoduleInvalidObservation: "Les détails du sous-module sont incohérents. Actualisez-les avant d’examiner une extraction.",
-        submoduleInvalidConfig: "La configuration du sous-module ne peut pas être lue en toute sécurité. Inspectez-la avant de continuer.",
-        submodulesPageCount_zero: "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
-        submodulesPageCount_one: "{{count}} sous-module sur cette page ; {{total}} enregistrés lors de cette observation",
-        submodulesPageCount_two: "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
-        submodulesPageCount_few: "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
-        submodulesPageCount_many: "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
-        submodulesPageCount_other: "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
+        submoduleNoTarget:
+          "Cette observation ne contient aucun commit admissible pour cette cible.",
+        submoduleStale:
+          "Les détails du sous-module ont changé. Actualisez-les et examinez à nouveau cette extraction.",
+        submoduleInspectAgain:
+          "Consultez les détails actualisés du sous-module avant de réessayer cette extraction.",
+        submoduleUnknown:
+          "Le résultat de l’extraction est inconnu. Inspectez le sous-module avant de réessayer.",
+        submoduleUnsupported:
+          "Cet ordinateur ne prend pas en charge l’extraction locale des sous-modules.",
+        submoduleDirty:
+          "Préservez les modifications non validées du sous-module et résolvez les conflits de l’index avant d’extraire un commit.",
+        submoduleTargetUnavailable:
+          "Le commit sélectionné n’est pas disponible localement dans ce sous-module.",
+        submoduleRecursionUnavailable:
+          "L’extraction récursive des sous-modules est indisponible ici.",
+        submoduleMetadataDenied:
+          "Les métadonnées du sous-module sont indisponibles avec les droits d’accès actuels de ce projet.",
+        submoduleInvalidObservation:
+          "Les détails du sous-module sont incohérents. Actualisez-les avant d’examiner une extraction.",
+        submoduleInvalidConfig:
+          "La configuration du sous-module ne peut pas être lue en toute sécurité. Inspectez-la avant de continuer.",
+        submodulesPageCount_zero:
+          "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
+        submodulesPageCount_one:
+          "{{count}} sous-module sur cette page ; {{total}} enregistrés lors de cette observation",
+        submodulesPageCount_two:
+          "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
+        submodulesPageCount_few:
+          "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
+        submodulesPageCount_many:
+          "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
+        submodulesPageCount_other:
+          "{{count}} sous-modules sur cette page ; {{total}} enregistrés lors de cette observation",
         lfsFileDetails: "Détails du fichier LFS",
         lfsClose: "Fermer",
-        lfsScope: "Le réseau n’a pas été contacté. La disponibilité de l’outil LFS n’a pas été vérifiée.",
+        lfsScope:
+          "Le réseau n’a pas été contacté. La disponibilité de l’outil LFS n’a pas été vérifiée.",
         lfsOrdinary: "Contenu ordinaire",
         lfsPointerLike: "Contenu ressemblant à un pointeur sans attribut LFS dans l’index",
         lfsPointerContent: "Contenu du pointeur LFS",
@@ -3466,44 +4237,61 @@ export const frRepositoryPorted = {
         lfsNonregular: "Ce n’est pas un fichier ordinaire",
         lfsWorkingAbsent: "Fichier de travail absent",
         lfsCompleteHash: "SHA-256 du contenu complet : {{hash}}",
-        lfsBoundedHash: "Le calcul de l’empreinte était limité. L’identité du contenu complet n’est pas vérifiée.",
+        lfsBoundedHash:
+          "Le calcul de l’empreinte était limité. L’identité du contenu complet n’est pas vérifiée.",
         settings: "Paramètres du dépôt",
         settingsAuthorName: "Nom de l’auteur des commits",
         settingsAuthorEmail: "E-mail de l’auteur des commits",
         settingsAutoCrlf: "Conversion des fins de ligne",
         settingsSafeCrlf: "Protection des fins de ligne",
         settingsDefaultBranch: "Branche par défaut des nouveaux dépôts",
-        settingsInspectAgain: "Consultez à nouveau les paramètres du dépôt avant toute autre modification.",
-        settingsStale: "Les paramètres du dépôt ont changé. Actualisez et vérifiez à nouveau cette modification.",
-        settingsExpired: "Cette observation des paramètres a expiré. Actualisez avant de vérifier une modification.",
-        settingsUnavailable: "Cette valeur locale au dépôt est ambiguë ou invalide et ne peut pas être modifiée ici.",
-        settingsWorktreeUnavailable: "Les paramètres de l’arbre de travail n’ont pas pu être vérifiés en toute sécurité. La modification est indisponible.",
-        settingsInvalid: "Saisissez une valeur valide pour ce paramètre ou supprimez explicitement sa valeur locale au dépôt.",
+        settingsInspectAgain:
+          "Consultez à nouveau les paramètres du dépôt avant toute autre modification.",
+        settingsStale:
+          "Les paramètres du dépôt ont changé. Actualisez et vérifiez à nouveau cette modification.",
+        settingsExpired:
+          "Cette observation des paramètres a expiré. Actualisez avant de vérifier une modification.",
+        settingsUnavailable:
+          "Cette valeur locale au dépôt est ambiguë ou invalide et ne peut pas être modifiée ici.",
+        settingsWorktreeUnavailable:
+          "Les paramètres de l’arbre de travail n’ont pas pu être vérifiés en toute sécurité. La modification est indisponible.",
+        settingsInvalid:
+          "Saisissez une valeur valide pour ce paramètre ou supprimez explicitement sa valeur locale au dépôt.",
         settingsUnchanged: "Choisissez une autre valeur ou supprimez le paramètre local au dépôt.",
-        settingsUnsupported: "Cet ordinateur ne prend pas en charge les modifications des paramètres locaux au dépôt.",
+        settingsUnsupported:
+          "Cet ordinateur ne prend pas en charge les modifications des paramètres locaux au dépôt.",
         settingsRemove: "Supprimer la valeur locale au dépôt",
         settingsSave: "Enregistrer la valeur locale au dépôt",
-        settingsRemoveEffect: "Supprimer {{key}} de la configuration locale de ce dépôt. Les valeurs prioritaires de l’arbre de travail et la configuration globale restent inchangées ; les fichiers de travail et l’index sont préservés.",
-        settingsSaveEffect: "Définir {{key}} sur {{value}} dans la configuration locale de ce dépôt. Les valeurs prioritaires de l’arbre de travail et la configuration globale restent inchangées ; les fichiers de travail et l’index sont préservés.",
+        settingsRemoveEffect:
+          "Supprimer {{key}} de la configuration locale de ce dépôt. Les valeurs prioritaires de l’arbre de travail et la configuration globale restent inchangées ; les fichiers de travail et l’index sont préservés.",
+        settingsSaveEffect:
+          "Définir {{key}} sur {{value}} dans la configuration locale de ce dépôt. Les valeurs prioritaires de l’arbre de travail et la configuration globale restent inchangées ; les fichiers de travail et l’index sont préservés.",
         settingsConfiguration: "Configuration locale au dépôt",
         settingsEditor: "Modifier un paramètre local au dépôt",
         settingsReview: "Vérifier la modification du paramètre",
-        settingsEditScope: "Seule la configuration locale de ce dépôt changera. Les valeurs prioritaires de l’arbre de travail, les fichiers inclus et la configuration globale sont préservés.",
+        settingsEditScope:
+          "Seule la configuration locale de ce dépôt changera. Les valeurs prioritaires de l’arbre de travail, les fichiers inclus et la configuration globale sont préservés.",
         settingsLocalValue: "Valeur locale au dépôt",
         settingsChoose: "Choisir une valeur",
-        settingsRemoveScope: "La suppression de cette valeur locale peut rendre une autre valeur configurée applicable. Les valeurs globales et incluses n’ont pas été examinées.",
+        settingsRemoveScope:
+          "La suppression de cette valeur locale peut rendre une autre valeur configurée applicable. Les valeurs globales et incluses n’ont pas été examinées.",
         settingsUnset: "Non défini dans ce fichier",
         settingsDuplicate: "Indisponible : plusieurs valeurs",
         settingsInvalidValue: "Indisponible : valeur invalide",
         settingsWorktreeValue: "Valeur de l’arbre de travail",
         settingsEdit: "Modifier la valeur locale au dépôt",
         settingsWorktreeDisabled: "La configuration propre à l’arbre de travail est désactivée.",
-        settingsWorktreeOverride: "Les valeurs de l’arbre de travail peuvent remplacer les valeurs locales au dépôt. Elles ne sont pas modifiées ici.",
-        settingsObservedScope: "Ces valeurs proviennent des fichiers de configuration du dépôt et de l’arbre de travail applicable ; elles ne représentent pas les paramètres globaux effectifs.",
-        settingsIncludes: "Des fichiers de configuration inclus ont été détectés, mais leurs valeurs n’ont pas été lues.",
+        settingsWorktreeOverride:
+          "Les valeurs de l’arbre de travail peuvent remplacer les valeurs locales au dépôt. Elles ne sont pas modifiées ici.",
+        settingsObservedScope:
+          "Ces valeurs proviennent des fichiers de configuration du dépôt et de l’arbre de travail applicable ; elles ne représentent pas les paramètres globaux effectifs.",
+        settingsIncludes:
+          "Des fichiers de configuration inclus ont été détectés, mais leurs valeurs n’ont pas été lues.",
         settingsPending: "Une opération sur le dépôt est en cours.",
-        settingsDenied: "Les paramètres du dépôt sont indisponibles avec les droits d’accès actuels de ce projet.",
-        settingsUnknown: "Le résultat de la modification du paramètre est inconnu. Consultez à nouveau les paramètres du dépôt avant toute autre modification.",
+        settingsDenied:
+          "Les paramètres du dépôt sont indisponibles avec les droits d’accès actuels de ce projet.",
+        settingsUnknown:
+          "Le résultat de la modification du paramètre est inconnu. Consultez à nouveau les paramètres du dépôt avant toute autre modification.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -3518,7 +4306,8 @@ export const frRepositoryPorted = {
       currentWorktree: "Arbre de travail actuel",
       switchWorktree: "Changer d’arbre de travail : {{name}}",
       openChanges: "Ouvrir les modifications dans l’explorateur",
-      changesNeedUpdate: "Mettez Amble à jour sur cet ordinateur pour examiner et indexer les fichiers ici. Les modifications restent accessibles dans l’explorateur.",
+      changesNeedUpdate:
+        "Mettez Amble à jour sur cet ordinateur pour examiner et indexer les fichiers ici. Les modifications restent accessibles dans l’explorateur.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -3535,11 +4324,13 @@ export const frRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -3577,7 +4368,8 @@ export const frRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "Espaces archivés",
       archivesBack: "Espaces actifs",
-      archivesRecovery: "Ouvrez un espace archivé pour examiner sa récupération. La restauration exige une action explicite ; les modifications non validées supprimées sont irrécupérables.",
+      archivesRecovery:
+        "Ouvrez un espace archivé pour examiner sa récupération. La restauration exige une action explicite ; les modifications non validées supprimées sont irrécupérables.",
       archivesEmpty: "Aucun espace archivé sur cette page.",
       archivesOpen: "Examiner la récupération",
       archivesOpenNamed: "Examiner la récupération de {{name}}",
@@ -3585,7 +4377,8 @@ export const frRepositoryPorted = {
       archivesNext: "Page suivante",
       archivesArchive: "Archiver l’espace…",
       archivesArchiveNamed: "Archiver {{name}}",
-      archivesArchiveUnavailable: "L’archivage nécessite un worktree lié présent, géré, déverrouillé et examiné.",
+      archivesArchiveUnavailable:
+        "L’archivage nécessite un worktree lié présent, géré, déverrouillé et examiné.",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -3606,7 +4399,8 @@ export const jaRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -3622,76 +4416,100 @@ export const jaRepositoryPorted = {
         desktopCommitOptions: "コミットのオプション",
         desktopCommitBranch: "{{branch}} にコミット",
         desktopNoChanges: "ローカルの変更はありません",
-        metadataScanLimit: "Git メタデータが大きすぎて安全にスキャンできません。選択したコンピューターで、このリポジトリ内で `git maintenance run` を実行してから (または大きなツールデータを .git フォルダーの外へ移動してから)、再試行してください。",
+        metadataScanLimit:
+          "Git メタデータが大きすぎて安全にスキャンできません。選択したコンピューターで、このリポジトリ内で `git maintenance run` を実行してから (または大きなツールデータを .git フォルダーの外へ移動してから)、再試行してください。",
         maintenanceOptimize: "リポジトリを最適化",
         maintenanceOrTerminal: "または、選択したコンピューターのターミナルで次を実行してください:",
         maintenanceCopyCommand: "コマンドをコピー",
         maintenanceReviewTitle: "このリポジトリを最適化しますか?",
-        maintenanceReviewBody: "ブランチ、タグ、スタッシュ、履歴、ワークツリーのファイルは削除されません。いつでも停止できます。",
+        maintenanceReviewBody:
+          "ブランチ、タグ、スタッシュ、履歴、ワークツリーのファイルは削除されません。いつでも停止できます。",
         maintenanceConfirm: "メンテナンスを実行",
         maintenanceNotNow: "今はしない",
         maintenancePlanning: "リポジトリを確認しています…",
         maintenanceRunning: "最適化中… ステップ {{current}}/{{total}}",
         maintenanceStop: "停止",
         maintenanceDone: "最適化しました。エントリ {{before}} → {{after}}。再読み込み中…",
-        maintenanceFailed: "メンテナンスは完了しませんでした。何も削除されていません。再試行するか、ターミナルでコマンドを実行してください。",
+        maintenanceFailed:
+          "メンテナンスは完了しませんでした。何も削除されていません。再試行するか、ターミナルでコマンドを実行してください。",
         maintenanceCancelled: "メンテナンスを停止しました。何も削除されていません。",
         maintenanceUnavailable: "このリポジトリまたはコンピューターでは最適化を利用できません。",
-        maintenancePruneNote: "git worktree prune は、フォルダーが見つからないリンク済みワークツリーの登録を削除します。ワークツリーのファイルは削除されず、ブランチも残ります。",
-        maintenancePruneCount: "フォルダーが見つからないリンク済みワークツリー: {{count}}。git worktree prune が削除するのは登録のみで、ワークツリーのファイルは削除されず、ブランチも残ります。",
+        maintenancePruneNote:
+          "git worktree prune は、フォルダーが見つからないリンク済みワークツリーの登録を削除します。ワークツリーのファイルは削除されず、ブランチも残ります。",
+        maintenancePruneCount:
+          "フォルダーが見つからないリンク済みワークツリー: {{count}}。git worktree prune が削除するのは登録のみで、ワークツリーのファイルは削除されず、ブランチも残ります。",
         maintenanceSkippedNote: "このリポジトリに該当しない手順をスキップしました。",
-        localProtectionProtectedReason: "このローカルブランチは保護されています。削除や名前変更の前に、所有者に保護設定の確認を依頼してください。",
-        localProtectionUnknownReason: "このローカルブランチを削除または名前変更するには、所有者による明示的な保護解除が必要です。",
-        localProtectionStale: "ローカルブランチの保護が変更されました。次の変更前に再確認してください。",
-        localProtectionUnavailable: "ローカルブランチの保護を利用できません。選択したコンピューターとプロジェクトを確認してから再確認してください。",
-        localProtectionOwner: "ローカルブランチの保護を管理できるのはコンピューターの所有者だけです。",
-        localProtectionUnknownResult: "保護変更の結果は不明です。次の変更前にローカルの保護を確認してください。",
-        localProtectionBranchUnknownResult: "ブランチ変更の結果は不明です。更新してローカルブランチを確認してから次の変更を行ってください。",
+        localProtectionProtectedReason:
+          "このローカルブランチは保護されています。削除や名前変更の前に、所有者に保護設定の確認を依頼してください。",
+        localProtectionUnknownReason:
+          "このローカルブランチを削除または名前変更するには、所有者による明示的な保護解除が必要です。",
+        localProtectionStale:
+          "ローカルブランチの保護が変更されました。次の変更前に再確認してください。",
+        localProtectionUnavailable:
+          "ローカルブランチの保護を利用できません。選択したコンピューターとプロジェクトを確認してから再確認してください。",
+        localProtectionOwner:
+          "ローカルブランチの保護を管理できるのはコンピューターの所有者だけです。",
+        localProtectionUnknownResult:
+          "保護変更の結果は不明です。次の変更前にローカルの保護を確認してください。",
+        localProtectionBranchUnknownResult:
+          "ブランチ変更の結果は不明です。更新してローカルブランチを確認してから次の変更を行ってください。",
         localProtectionTitle: "ローカルブランチの保護",
-        localProtectionHelp: "所有者の設定は、このプロジェクトのローカルでの削除と名前変更に適用されます。リモートの保護は別に管理します。",
+        localProtectionHelp:
+          "所有者の設定は、このプロジェクトのローカルでの削除と名前変更に適用されます。リモートの保護は別に管理します。",
         localProtectionRef: "ローカルブランチの完全な参照名",
         localProtectionInspect: "ローカルの保護を確認",
         localProtectionRetry: "次の変更前にローカルの保護を再確認してください。",
         localProtectionSave: "ローカルブランチの保護を保存",
-        localProtectionEffect: "プロジェクト {{project}} の {{ref}} を {{status}} に設定します。保護されている場合や保護状態が不明な場合は、ローカルでの削除と名前変更が拒否され、この名前への変更も拒否されます。",
+        localProtectionEffect:
+          "プロジェクト {{project}} の {{ref}} を {{status}} に設定します。保護されている場合や保護状態が不明な場合は、ローカルでの削除と名前変更が拒否され、この名前への変更も拒否されます。",
         remoteCleanupTitle: "マージ済みリモートブランチの整理",
         remoteCleanupDelete: "マージ済みリモートブランチを整理",
-        remoteCleanupHelp: "同じリモート上のブランチとベースを選択してください。整理には、保護なしの明示的な決定と、ベースへのマージを証明するローカルのコミットが必要です。",
+        remoteCleanupHelp:
+          "同じリモート上のブランチとベースを選択してください。整理には、保護なしの明示的な決定と、ベースへのマージを証明するローカルのコミットが必要です。",
         remoteCleanupBase: "リモートベースブランチの完全な参照",
         remoteCleanupExample: "例: refs/heads/main",
         remoteCleanupInspect: "マージ済みリモートブランチを確認",
         remoteCleanupReview: "リモートブランチの整理をレビュー",
         remoteCleanupRetry: "次の整理の前にブランチとベースを再確認してください。",
-        remoteCleanupEffect: "{{baseRef}}（{{baseOid}}）にマージ済みの {{ref}}（{{oid}}）を、リモート {{remote}}、接続先 {{destination}} から保護なしのポリシー {{revision}} に基づいて削除します。ベースブランチ、ローカルブランチ、ファイルは保持されます。",
+        remoteCleanupEffect:
+          "{{baseRef}}（{{baseOid}}）にマージ済みの {{ref}}（{{oid}}）を、リモート {{remote}}、接続先 {{destination}} から保護なしのポリシー {{revision}} に基づいて削除します。ベースブランチ、ローカルブランチ、ファイルは保持されます。",
         remoteCleanupReady: "このブランチは選択したリモートベースにマージ済みです。",
         remoteCleanupNotMerged: "選択したリモートベースへのマージが確認できません。",
-        remoteCleanupObjects: "コミットオブジェクトをローカルで利用できません。既存のフェッチ操作で必要なコミットを取得してから再確認してください。",
+        remoteCleanupObjects:
+          "コミットオブジェクトをローカルで利用できません。既存のフェッチ操作で必要なコミットを取得してから再確認してください。",
         remoteCleanupBaseAbsent: "リモートベースブランチが存在しません。",
         remoteCleanupSameBase: "削除対象のブランチを自身のベースにはできません。",
         remoteDeletionTitle: "リモートブランチの削除",
         remoteDeletionDelete: "リモートブランチを削除",
-        remoteDeletionHelp: "この正確なリモート接続先で、明示的に保護なしと設定されたブランチだけを削除できます。",
+        remoteDeletionHelp:
+          "この正確なリモート接続先で、明示的に保護なしと設定されたブランチだけを削除できます。",
         remoteDeletionInspect: "リモートブランチの削除を確認",
         remoteDeletionReview: "リモートブランチの削除をレビュー",
         remoteDeletionRetry: "再度削除する前に、このリモートブランチをもう一度確認してください。",
         remoteDeletionAbsent: "リモートブランチが存在しません。",
-        remoteDeletionEffect: "保護なしのポリシー {{revision}} に基づき、リモート {{remote}}、接続先 {{destination}} から {{ref}} ({{oid}}) を削除します。削除されるのはリモートブランチだけです。ローカルブランチとファイルは保持されます。",
+        remoteDeletionEffect:
+          "保護なしのポリシー {{revision}} に基づき、リモート {{remote}}、接続先 {{destination}} から {{ref}} ({{oid}}) を削除します。削除されるのはリモートブランチだけです。ローカルブランチとファイルは保持されます。",
         remoteTagProtectionTitle: "リモートタグの保護",
-        remoteTagProtectionHelp: "判断はこのリモート宛先と完全なタグ参照に適用されます。ブランチの判断ではタグを操作する権限は得られません。",
+        remoteTagProtectionHelp:
+          "判断はこのリモート宛先と完全なタグ参照に適用されます。ブランチの判断ではタグを操作する権限は得られません。",
         remoteTagProtectionSave: "リモートタグの保護を保存",
         remoteTagProtectionRetry: "保護を変更する前に、このリモートタグを再確認してください。",
-        remoteTagProtectionEffect: "リモート {{remote}}、宛先 {{destination}} の {{ref}} ({{oid}}) を {{status}} に設定します。この宛先のタグ保護だけを変更し、リモートタグは保持します。",
+        remoteTagProtectionEffect:
+          "リモート {{remote}}、宛先 {{destination}} の {{ref}} ({{oid}}) を {{status}} に設定します。この宛先のタグ保護だけを変更し、リモートタグは保持します。",
         remoteTagDeletionTitle: "リモートタグの削除",
         remoteTagDeletionDelete: "リモートタグを削除",
-        remoteTagDeletionHelp: "この正確なリモート宛先で明示的に保護されていないタグだけを削除できます。",
+        remoteTagDeletionHelp:
+          "この正確なリモート宛先で明示的に保護されていないタグだけを削除できます。",
         remoteTagDeletionInspect: "リモートタグの削除を確認",
         remoteTagDeletionReview: "リモートタグの削除をレビュー",
         remoteTagDeletionRetry: "再び削除する前に、このリモートタグを再確認してください。",
         remoteTagDeletionAbsent: "リモートタグがありません。",
-        remoteTagDeletionEffect: "非保護ポリシー {{revision}} に基づき、リモート {{remote}}、宛先 {{destination}} から {{ref}} ({{oid}}) を削除します。選択したリモートタグだけを削除します。ローカルタグとファイルは保持されます。",
+        remoteTagDeletionEffect:
+          "非保護ポリシー {{revision}} に基づき、リモート {{remote}}、宛先 {{destination}} から {{ref}} ({{oid}}) を削除します。選択したリモートタグだけを削除します。ローカルタグとファイルは保持されます。",
         remoteTagDeletionAcknowledge: "選択したリモートタグが削除されることを理解しています。",
         remoteProtectionTitle: "リモートブランチの保護",
-        remoteProtectionHelp: "設定はこのリモートの接続先と完全なブランチ参照に適用されます。ローカルの設定ではリモートへの操作権限は付与されません。",
+        remoteProtectionHelp:
+          "設定はこのリモートの接続先と完全なブランチ参照に適用されます。ローカルの設定ではリモートへの操作権限は付与されません。",
         remoteProtectionRef: "完全なリモートブランチ参照",
         remoteProtectionExample: "例: refs/heads/topic",
         remoteProtectionDecision: "保護の設定",
@@ -3703,9 +4521,11 @@ export const jaRepositoryPorted = {
         remoteProtectionReview: "保護の変更を確認",
         remoteProtectionRetry: "次の保護変更の前に、このリモートをもう一度確認してください。",
         remoteProtectionSave: "リモートの保護を保存",
-        remoteProtectionEffect: "リモート {{remote}}、接続先 {{destination}} の {{ref}} ({{oid}}) を「{{status}}」に設定します。この接続先の保護だけが変更され、リモートブランチは維持されます。",
+        remoteProtectionEffect:
+          "リモート {{remote}}、接続先 {{destination}} の {{ref}} ({{oid}}) を「{{status}}」に設定します。この接続先の保護だけが変更され、リモートブランチは維持されます。",
         tagPublishTitle: "タグを公開",
-        tagPublishHelp: "公開内容を確認する前に、選択したリモートを調べてください。既存のリモートタグは保持されます。",
+        tagPublishHelp:
+          "公開内容を確認する前に、選択したリモートを調べてください。既存のリモートタグは保持されます。",
         tagPublishRemote: "リモート名",
         tagPublishRef: "タグの完全な参照名",
         tagPublishExample: "例：refs/tags/v1.0.0",
@@ -3713,7 +4533,8 @@ export const jaRepositoryPorted = {
         tagPublishReview: "公開内容を確認",
         tagPublishScope: "リモートへのタグ公開",
         tagPublishRetry: "再び公開する前に、もう一度調べてください。",
-        tagPublishEffect: "{{ref}}（{{oid}}）をリモート {{remote}} に公開します。リモートに接続し、そこにこのタグを作成します。",
+        tagPublishEffect:
+          "{{ref}}（{{oid}}）をリモート {{remote}} に公開します。リモートに接続し、そこにこのタグを作成します。",
         "500": "/500",
         readHistory: "履歴を読み込む",
         showBlame: "blame を表示",
@@ -3729,8 +4550,10 @@ export const jaRepositoryPorted = {
         followRenames: "名前変更を追跡",
         followingRenames: "名前変更を追跡中",
         renamesNotFollowed: "名前変更は追跡されません",
-        compareReadOnlyExplanation: "共通の祖先から Head までの変更を比較します。リポジトリを読み取るだけで、ブランチやファイルは変更されません。",
-        readConnectRequired: "リポジトリの詳細を読み取るには、このワークスペースにアクセスできる対応コンピュータに接続してください。",
+        compareReadOnlyExplanation:
+          "共通の祖先から Head までの変更を比較します。リポジトリを読み取るだけで、ブランチやファイルは変更されません。",
+        readConnectRequired:
+          "リポジトリの詳細を読み取るには、このワークスペースにアクセスできる対応コンピュータに接続してください。",
         readOffline: "オフラインです。以前に読み込んだリポジトリの詳細を表示しています。",
         readDenied: "現在のアクセス権では、これらのリポジトリの詳細は利用できません。",
         readUnsupported: "このコンピュータはこれらのリポジトリの詳細に対応していません。",
@@ -3752,9 +4575,11 @@ export const jaRepositoryPorted = {
         continueOlderResults: "より古い結果に進む",
         loadMore: "さらに読み込む",
         noMoreResults: "これ以上の結果はありません。",
-        retainedWindowFull: "この保持ウィンドウはいっぱいです。次の結果へ明示的に進んでください。選択中の項目は保持されます。",
+        retainedWindowFull:
+          "この保持ウィンドウはいっぱいです。次の結果へ明示的に進んでください。選択中の項目は保持されます。",
         perPathComparison: "パスごとの比較です。名前変更をまとめたパッチは表示されません。",
-        structuredDiffUnavailable: "このファイルの構造化された差分は、このコンピュータからは利用できません。",
+        structuredDiffUnavailable:
+          "このファイルの構造化された差分は、このコンピュータからは利用できません。",
         backToCommit: "コミットに戻る",
         backToBlame: "blame に戻る",
         blameProvenance: "Blame · {{path}} @ {{oid}}",
@@ -3764,10 +4589,12 @@ export const jaRepositoryPorted = {
         searchLoadedCommits: "読み込み済みのコミットを検索",
         searchHistory: "履歴を検索",
         clearSearch: "検索をクリア",
-        showingLoadedCommits: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
         noMatchingLoadedCommits: "一致する読み込み済みのコミットはありません。",
         continueOlderCommits: "より古いコミットに進む",
-        nativeDetailsUpdateRequired: "ネイティブのコミット詳細を表示するには、このコンピュータの更新が必要です。",
+        nativeDetailsUpdateRequired:
+          "ネイティブのコミット詳細を表示するには、このコンピュータの更新が必要です。",
         compareWithCurrentBranch: "現在のブランチと比較…",
         followNeedsPath: "名前変更を追跡する前に、ファイルパスを選択してください。",
         invalidBlameRange: "パスと、整数の行範囲（最大 200 行）を入力してください。",
@@ -3777,7 +4604,8 @@ export const jaRepositoryPorted = {
         continueComparisonWindow: "次の保持済み比較ウィンドウに進む。",
         selectLines: "行を選択",
         lineSelectionLimit: "1 回の操作で選択できる変更行は最大 1,000 行です。",
-        selectedPatchTooLarge: "この選択は大きすぎて適用できません。変更行の選択を減らしてください。",
+        selectedPatchTooLarge:
+          "この選択は大きすぎて適用できません。変更行の選択を減らしてください。",
         finishSelecting: "選択を終了",
         selectChangedLine: "{{line}} 行目を選択（{{kind}}）",
         stageSelectedLines: "選択した行をステージ",
@@ -3787,22 +4615,35 @@ export const jaRepositoryPorted = {
         discardSelectedLines: "選択した行を破棄",
         discardWorkingFileChanges: "作業ファイルの変更を破棄",
         deleteUntrackedFile: "未追跡ファイルを削除",
-        permanentDeleteUntrackedFile: "未追跡ファイル {{path}} を完全に削除します。Git には復元できる保存済みバージョンがありません。ディレクトリは再帰的に削除されません。",
-        restoreWorkingFromIndex: "現在のインデックスから {{path}} を復元します。ステージ済みの変更は保持されますが、このファイルのコミットされていない作業中の編集は失われます。",
-        untrackedDeleteAcknowledgement: "この未追跡ファイルが完全に削除され、Git から復元できないことを理解しました。",
-        untrackedLinesAcknowledgement: "この未追跡ファイルで選択したテキストが完全に削除され、Git から復元できないことを理解しました。",
-        discardSelectedLinesMessage: "ファイル: {{path}}。選択した行: {{count}}。これらの作業中の変更を破棄します。選択していない作業中のテキストとステージ済みの変更は保持されます。ここでは元に戻せません。",
+        permanentDeleteUntrackedFile:
+          "未追跡ファイル {{path}} を完全に削除します。Git には復元できる保存済みバージョンがありません。ディレクトリは再帰的に削除されません。",
+        restoreWorkingFromIndex:
+          "現在のインデックスから {{path}} を復元します。ステージ済みの変更は保持されますが、このファイルのコミットされていない作業中の編集は失われます。",
+        untrackedDeleteAcknowledgement:
+          "この未追跡ファイルが完全に削除され、Git から復元できないことを理解しました。",
+        untrackedLinesAcknowledgement:
+          "この未追跡ファイルで選択したテキストが完全に削除され、Git から復元できないことを理解しました。",
+        discardSelectedLinesMessage:
+          "ファイル: {{path}}。選択した行: {{count}}。これらの作業中の変更を破棄します。選択していない作業中のテキストとステージ済みの変更は保持されます。ここでは元に戻せません。",
         selectedLinesCount: "選択した行: {{count}}",
-        selectChangedLinesHint: "変更行を選択して操作を選びます。コンテキスト行は読み取り専用です。",
+        selectChangedLinesHint:
+          "変更行を選択して操作を選びます。コンテキスト行は読み取り専用です。",
         clearLineSelection: "選択を解除",
         conflictDiscardUnavailable: "競合しているファイルでは破棄を利用できません。",
-        lineSelectionUnavailable: "この差分では行の選択を利用できません。対応しているファイルまたはハンクの操作を使用してください。",
-        nativeOperationUnsupported: "このコンピュータの Amble はこの Git 操作に対応していません。更新してから再読み込みしてください。",
-        staleDiffRecovery: "この差分が変更されました。更新して内容を確認してから、もう一度行を選択してください。",
-        invalidLineRecovery: "選択した行がこの差分と一致しなくなりました。更新してからもう一度選択してください。",
-        unsupportedLineRecovery: "この差分では行単位の操作を利用できません。対応しているファイル単位の操作を使用してください。",
-        unmergedPathRecovery: "競合しているファイルでは行の選択と破棄を利用できません。ファイルを開いて解決してください。",
-        destructiveConfirmationRequired: "この破壊的な操作を確認して承認してから、再試行してください。",
+        lineSelectionUnavailable:
+          "この差分では行の選択を利用できません。対応しているファイルまたはハンクの操作を使用してください。",
+        nativeOperationUnsupported:
+          "このコンピュータの Amble はこの Git 操作に対応していません。更新してから再読み込みしてください。",
+        staleDiffRecovery:
+          "この差分が変更されました。更新して内容を確認してから、もう一度行を選択してください。",
+        invalidLineRecovery:
+          "選択した行がこの差分と一致しなくなりました。更新してからもう一度選択してください。",
+        unsupportedLineRecovery:
+          "この差分では行単位の操作を利用できません。対応しているファイル単位の操作を使用してください。",
+        unmergedPathRecovery:
+          "競合しているファイルでは行の選択と破棄を利用できません。ファイルを開いて解決してください。",
+        destructiveConfirmationRequired:
+          "この破壊的な操作を確認して承認してから、再試行してください。",
         branchActionsAccessibility: "ブランチ {{name}} の操作",
         stashActionsAccessibility: "stash {{index}} の操作",
         remoteActionsAccessibility: "リモート {{name}} の操作",
@@ -3810,25 +4651,40 @@ export const jaRepositoryPorted = {
         operationRebase: "リベース",
         operationCherryPick: "チェリーピック",
         operationRevert: "リバート",
-        networkOwnerRequired: "ネイティブ Git ツールでリモートの管理や fetch を行えるのは、コンピュータのオーナー（Owner）のみです。",
-        accessDenied: "このリポジトリへのアクセスが拒否されました。選択したコンピュータでのプロジェクトへのアクセス権を確認してください。",
-        repositoryChangedRetry: "リポジトリが変更されました。再試行する前に、更新して現在の状態を確認してください。",
-        repositoryReadChanged: "読み取り中にリポジトリが変更されました。更新して整合性のあるスナップショットを読み込んでください。",
-        workspaceChangedRetry: "このワークスペースが変更されました。再試行する前に、更新して選択中のワークスペースを確認してください。",
-        cleanTreeRequired: "この操作を始める前に、作業中の変更をコミットするか stash してください。",
+        networkOwnerRequired:
+          "ネイティブ Git ツールでリモートの管理や fetch を行えるのは、コンピュータのオーナー（Owner）のみです。",
+        accessDenied:
+          "このリポジトリへのアクセスが拒否されました。選択したコンピュータでのプロジェクトへのアクセス権を確認してください。",
+        repositoryChangedRetry:
+          "リポジトリが変更されました。再試行する前に、更新して現在の状態を確認してください。",
+        repositoryReadChanged:
+          "読み取り中にリポジトリが変更されました。更新して整合性のあるスナップショットを読み込んでください。",
+        workspaceChangedRetry:
+          "このワークスペースが変更されました。再試行する前に、更新して選択中のワークスペースを確認してください。",
+        cleanTreeRequired:
+          "この操作を始める前に、作業中の変更をコミットするか stash してください。",
         unresolvedConflictsRecovery: "続行する前に、すべての競合を解決してステージしてください。",
-        continueRequired: "通常のコミットを作成する代わりに、現在の Git 操作では「続行」を使用してください。",
-        repositoryOutputLimit: "リポジトリの出力がこのビューには大きすぎます。選択するファイルを減らすか、既存の「変更」ビューを使用してください。",
-        noMatchingOperation: "Git 操作が変更されたか、すでに完了しています。続行する前に更新してください。",
-        repositoryRootRequired: "ネイティブ Git ツールを実行するには、このワークスペースで承認済みのリポジトリルートを使用する必要があります。",
-        hostUpdateRequired: "ネイティブ Git ツールを使用するには、このコンピュータの Amble の更新が必要です。",
-        mainlineRequired: "このマージコミットを再適用する前に、メインライン（mainline）の親を選択してください。",
+        continueRequired:
+          "通常のコミットを作成する代わりに、現在の Git 操作では「続行」を使用してください。",
+        repositoryOutputLimit:
+          "リポジトリの出力がこのビューには大きすぎます。選択するファイルを減らすか、既存の「変更」ビューを使用してください。",
+        noMatchingOperation:
+          "Git 操作が変更されたか、すでに完了しています。続行する前に更新してください。",
+        repositoryRootRequired:
+          "ネイティブ Git ツールを実行するには、このワークスペースで承認済みのリポジトリルートを使用する必要があります。",
+        hostUpdateRequired:
+          "ネイティブ Git ツールを使用するには、このコンピュータの Amble の更新が必要です。",
+        mainlineRequired:
+          "このマージコミットを再適用する前に、メインライン（mainline）の親を選択してください。",
         invalidMainline: "このマージコミットの実際の親のいずれかを選択してください。",
-        fileAccessDenied: "このプロジェクトの現在のアクセス権では、このファイルを表示またはステージできません。別のファイルを選ぶか、コンピュータでのプロジェクトへのアクセス権を確認してください。",
+        fileAccessDenied:
+          "このプロジェクトの現在のアクセス権では、このファイルを表示またはステージできません。別のファイルを選ぶか、コンピュータでのプロジェクトへのアクセス権を確認してください。",
         commitStagedFiles: "ステージ済みの {{count}} 件のファイルをコミット",
         discardFilesAndReset: "変更された {{count}} 件のファイルを破棄してリセット",
-        amendCommitWarning: "修正すると {{sha}} 「{{subject}}」が置き換えられます。すでにプッシュ済みの場合、他の人がそのコミットを持っている可能性があり、強制プッシュ（force-push）が必要になりますが、ここでは利用できません。",
-        replaceCommitConfirmation: "{{sha}} をステージ済みの内容とこのメッセージで置き換えます。すでに共有済みの場合、他の人が以前のコミットを持ち続けている可能性があります。",
+        amendCommitWarning:
+          "修正すると {{sha}} 「{{subject}}」が置き換えられます。すでにプッシュ済みの場合、他の人がそのコミットを持っている可能性があり、強制プッシュ（force-push）が必要になりますが、ここでは利用できません。",
+        replaceCommitConfirmation:
+          "{{sha}} をステージ済みの内容とこのメッセージで置き換えます。すでに共有済みの場合、他の人が以前のコミットを持ち続けている可能性があります。",
         operationInProgress: "{{operation}} を実行中",
         operationConflictCount: "{{operation}} · 競合 {{count}} 件",
         continueOperation: "{{operation}} を続行",
@@ -3838,8 +4694,10 @@ export const jaRepositoryPorted = {
         conflictFilesCount: "競合（{{count}}）",
         remoteBranchesCount: "リモートブランチ（{{count}}）",
         uncommittedChangesCount: "コミットされていない変更が {{count}} 件あります。",
-        applyStashConfirmation: "stash@{ {{index}} } を適用し、適用に成功したらそのエントリを削除します。競合の解決が必要になる場合があります。",
-        removeStashConfirmation: "stash@{ {{index}} }（{{subject}}）を削除します。保存された編集内容は完全に失われる可能性があります。",
+        applyStashConfirmation:
+          "stash@{ {{index}} } を適用し、適用に成功したらそのエントリを削除します。競合の解決が必要になる場合があります。",
+        removeStashConfirmation:
+          "stash@{ {{index}} }（{{subject}}）を削除します。保存された編集内容は完全に失われる可能性があります。",
         optional: "（任意）",
         inProgress: "を実行中",
         aRepositoryOperationIsRunning: "リポジトリの操作を実行中です。",
@@ -3852,10 +4710,12 @@ export const jaRepositoryPorted = {
         amendingReplaces: "修正すると次が置き換えられます:",
         annotation: "注釈",
         apply: "適用",
-        applyThisCommitAsANewCommit: "このコミットを現在のブランチに新しいコミットとして適用します。競合の解決が必要になる場合があります。",
+        applyThisCommitAsANewCommit:
+          "このコミットを現在のブランチに新しいコミットとして適用します。競合の解決が必要になる場合があります。",
         branches: "ブランチ",
         cancel: "キャンセル",
-        cancelTheCurrentGitOperationAndRestore: "現在の Git 操作をキャンセルし、開始時の状態に戻します。操作中に行ったコミット前の編集は失われる可能性があります。",
+        cancelTheCurrentGitOperationAndRestore:
+          "現在の Git 操作をキャンセルし、開始時の状態に戻します。操作中に行ったコミット前の編集は失われる可能性があります。",
         changed: "変更あり",
         changes: "変更",
         changes2: "変更（",
@@ -3866,14 +4726,19 @@ export const jaRepositoryPorted = {
         commitOrBranch: "コミットまたはブランチ",
         conflict: "競合",
         conflicts: "競合（",
-        conflictsNeedYourInputResolveTheFiles: "競合の解決が必要です。ファイルを解決してステージし、続行または中止してください。",
-        connectAndRefreshTheRepositoryBeforeContinuing: "続行する前に接続してリポジトリを更新してください。",
-        connectToAComputerThatSupportsNative: "ネイティブ Git ツールに対応したコンピュータに接続してください。",
+        conflictsNeedYourInputResolveTheFiles:
+          "競合の解決が必要です。ファイルを解決してステージし、続行または中止してください。",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "続行する前に接続してリポジトリを更新してください。",
+        connectToAComputerThatSupportsNative:
+          "ネイティブ Git ツールに対応したコンピュータに接続してください。",
         connectToLoadRepositoryData: "接続してリポジトリのデータを読み込みます。",
         continue: "続行",
         copied: "コピーしました",
-        createABranchAtThisReflogCommit: "現在のブランチや作業ファイルをリセットせずに、この reflog のコミットにブランチを作成します。",
-        createANewCommitThatReversesThe: "選択したコミットを打ち消す新しいコミットを作成します。メインライン（mainline）の指定が必要なマージコミットはここでは扱えません。",
+        createABranchAtThisReflogCommit:
+          "現在のブランチや作業ファイルをリセットせずに、この reflog のコミットにブランチを作成します。",
+        createANewCommitThatReversesThe:
+          "選択したコミットを打ち消す新しいコミットを作成します。メインライン（mainline）の指定が必要なマージコミットはここでは扱えません。",
         createBranch: "ブランチを作成",
         createBranchFromHere: "ここからブランチを作成…",
         createBranchHere: "ここにブランチを作成…",
@@ -3883,44 +4748,58 @@ export const jaRepositoryPorted = {
         current: "現在 · ",
         deleteBranch: "ブランチを削除",
         deleteTag: "タグを削除",
-        deleteTheLocalBranchReferenceCommitsMay: "ローカルブランチの参照を削除します。コミットに到達できなくなる場合があります。現在のブランチと worktree で使用中のブランチは削除できません。",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "ローカルブランチの参照を削除します。コミットに到達できなくなる場合があります。現在のブランチと worktree で使用中のブランチは削除できません。",
         deleted: "削除",
         delete: "削除…",
         description: "説明",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "マージせずにリモートの履歴をダウンロードします。「リモート」を空にするとホストの既定のリモートを使用します。Prune は古いリモート追跡参照を削除します。",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "マージせずにリモートの履歴をダウンロードします。「リモート」を空にするとホストの既定のリモートを使用します。Prune は古いリモート追跡参照を削除します。",
         dropStash: "stash を破棄",
         drop: "破棄…",
         editUrl: "URL を編集…",
         enterACommitSummary: "コミットの概要を入力してください。",
-        enterValidValuesForEachRequiredField: "必須項目すべてに有効な値を入力してください。名前と参照には空白や Git の特殊文字を含められません。リモート URL は認証情報を含まない HTTPS または SSH にしてください。",
+        enterValidValuesForEachRequiredField:
+          "必須項目すべてに有効な値を入力してください。名前と参照には空白や Git の特殊文字を含められません。リモート URL は認証情報を含まない HTTPS または SSH にしてください。",
         fetch: "Fetch",
         fetchRemote: "リモートを Fetch",
         fetch2: "Fetch：",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "失ったコミットを探して、そこにブランチを作成します。現在のブランチやファイルは変更されません。ホストは最大 100 件のローカル reflog エントリを返します。",
+        findACommitYouLostAndPut:
+          "失ったコミットを探して、そこにブランチを作成します。現在のブランチやファイルは変更されません。ホストは最大 100 件のローカル reflog エントリを返します。",
         finishOrAbortTheCurrentGitOperation: "先に現在の Git 操作を完了するか中止してください。",
         forceDeleteUnmergedBranch: "未マージのブランチを強制削除",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: この差分を読み込めませんでした。更新してからファイルを選択し直してください。",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: 操作が失敗したか、結果が不明です。再試行する前に、更新してリポジトリを確認してください。",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: リポジトリのデータを更新できませんでした。接続後にもう一度お試しください。",
-        gitActionsCommitStagesEverythingAndWrites: "Git の操作 ▸「すべての変更をコミット」は、すべてをステージしてメッセージも自動で作成します。",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: この差分を読み込めませんでした。更新してからファイルを選択し直してください。",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: 操作が失敗したか、結果が不明です。再試行する前に、更新してリポジトリを確認してください。",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: リポジトリのデータを更新できませんでした。接続後にもう一度お試しください。",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Git の操作 ▸「すべての変更をコミット」は、すべてをステージしてメッセージも自動で作成します。",
         stagingFiles: "{{count}} 件のファイルをステージ中…",
         unstagingFiles: "{{count}} 件のファイルのステージを解除中…",
         filesStaged: "{{count}} 件のファイルをステージしました。",
         filesUnstaged: "{{count}} 件のファイルのステージを解除しました。",
-        partialFilesProcessed: "{{total}} 件中 {{completed}} 件のファイルのみ処理されました。再試行する前に、更新してインデックスを確認してください。",
+        partialFilesProcessed:
+          "{{total}} 件中 {{completed}} 件のファイルのみ処理されました。再試行する前に、更新してインデックスを確認してください。",
         refreshBeforeCommit: "コミットする前に、リポジトリのデータを更新してください。",
         mainlineParent: "メインラインの親（マージコミットのみ）",
-        mergeRevertCaution: "選択したコミットを打ち消す新しいコミットを作成します。マージコミットの場合は、履歴を残す親を選択してください。",
+        mergeRevertCaution:
+          "選択したコミットを打ち消す新しいコミットを作成します。マージコミットの場合は、履歴を残す親を選択してください。",
         branchInOtherWorktree: "このブランチは別の worktree でチェックアウトされています。",
         gitTools: "Git ツール",
         gitToolsView: "Git ツールのビュー",
         httpsOrSshUrl: "HTTPS または SSH の URL",
         hideDescription: "説明を隠す",
-        hunkStagingIsNotAvailableForThis: "このファイルではハンク単位のステージは利用できません。「ファイルをステージ」または「ファイルのステージを解除」を使用してください。",
-        iUnderstandTheRebaseAndEditsMade: "リベースと、その間に行った編集が破棄されることを理解しました",
-        iUnderstandTrackedEditsWillBeOverwritten: "追跡対象の編集が上書きされ、reflog から復元できないことを理解しました",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "未マージのコミットに到達できなくなる可能性があることを理解しました",
+        hunkStagingIsNotAvailableForThis:
+          "このファイルではハンク単位のステージは利用できません。「ファイルをステージ」または「ファイルのステージを解除」を使用してください。",
+        iUnderstandTheRebaseAndEditsMade:
+          "リベースと、その間に行った編集が破棄されることを理解しました",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "追跡対象の編集が上書きされ、reflog から復元できないことを理解しました",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "未マージのコミットに到達できなくなる可能性があることを理解しました",
         includeUntrackedFiles: "未追跡ファイルを含める",
         loadingChanges: "変更を読み込み中…",
         loadingDiff: "差分を読み込み中…",
@@ -3939,7 +4818,8 @@ export const jaRepositoryPorted = {
         noLocalBranches: "ローカルブランチはありません。",
         noReflogEntries: "reflog のエントリはありません。",
         noRemotesConfigured: "リモートが設定されていません。",
-        noStashesStashSavesUncommittedWorkSo: "stash はありません。stash はコミット前の作業を退避し、別のタスクに切り替えられるようにします。",
+        noStashesStashSavesUncommittedWorkSo:
+          "stash はありません。stash はコミット前の作業を退避し、別のタスクに切り替えられるようにします。",
         noTags: "タグはありません。",
         noUncommittedChanges: "コミットされていない変更はありません。",
         offline: "オフラインです。",
@@ -3960,35 +4840,46 @@ export const jaRepositoryPorted = {
         remoteBranches: "リモートブランチ（",
         remotes: "リモート",
         removeRemote: "リモートを削除",
-        removeThisLocalTagRemoteTagsAre: "このローカルタグを削除します。リモートのタグは変更されません。",
-        removeThisRemoteConfigurationAndItsRemote: "このリモートの設定とそのリモート追跡参照を削除します。リモートリポジトリ自体は変更されません。",
+        removeThisLocalTagRemoteTagsAre:
+          "このローカルタグを削除します。リモートのタグは変更されません。",
+        removeThisRemoteConfigurationAndItsRemote:
+          "このリモートの設定とそのリモート追跡参照を削除します。リモートリポジトリ自体は変更されません。",
         remove: "削除…",
         renameBranch: "ブランチ名を変更",
         renamed: "名前変更",
         rename: "名前を変更…",
-        replayTheCurrentBranchOntoThisReference: "現在のブランチをこの参照の上に再適用します。コミットの識別子が変わります。共有している作業を書き換える前に関係者と調整してください。",
-        repositoryDataCouldNotBeLoadedLast: "リポジトリのデータを読み込めませんでした。最後に読み込んだデータは古い可能性があります。",
+        replayTheCurrentBranchOntoThisReference:
+          "現在のブランチをこの参照の上に再適用します。コミットの識別子が変わります。共有している作業を書き換える前に関係者と調整してください。",
+        repositoryDataCouldNotBeLoadedLast:
+          "リポジトリのデータを読み込めませんでした。最後に読み込んだデータは古い可能性があります。",
         repositoryOperationsAreUnavailable: "リポジトリの操作は利用できません。",
         resetBranch: "ブランチをリセット",
         resetCurrentBranch: "現在のブランチをリセット",
         resetCurrentBranchToHere: "現在のブランチをここまでリセット…",
         resetMode: "リセットモード",
-        resolveAndStageAllConflictsBeforeCommitting: "コミットする前に、すべての競合を解決してステージしてください。",
-        resolveFilesAndStageEveryResolutionBefore: "続行する前に、ファイルを解決してすべての解決結果をステージしてください。",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "コミットする前に、すべての競合を解決してステージしてください。",
+        resolveFilesAndStageEveryResolutionBefore:
+          "続行する前に、ファイルを解決してすべての解決結果をステージしてください。",
         retry: "再試行",
         revertCommit: "コミットをリバート",
         revert: "リバート…",
         saveUrl: "URL を保存",
         saveStash: "stash を保存",
-        saveTrackedStagedAndWorkingChangesAnd: "追跡対象のステージ済みの変更と作業中の変更を保存し、このチェックアウトから取り除きます。「未追跡ファイルを含める」を選択しない限り、未追跡ファイルはそのまま残ります。",
-        selectAFileToReviewItsWorking: "ファイルを選択して、作業中の変更またはステージ済みの変更を確認します。",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "追跡対象のステージ済みの変更と作業中の変更を保存し、このチェックアウトから取り除きます。「未追跡ファイルを含める」を選択しない限り、未追跡ファイルはそのまま残ります。",
+        selectAFileToReviewItsWorking:
+          "ファイルを選択して、作業中の変更またはステージ済みの変更を確認します。",
         selectView: "ビューを選択",
         showingLastLoadedRepositoryData: "最後に読み込んだリポジトリのデータを表示しています。",
-        softMovesHeadAndKeepsStagedAnd: "Soft は HEAD を移動し、ステージ済みと作業中の編集を保持します。Mixed はさらに編集のステージを解除します。Hard は追跡対象のステージ済みファイルと作業ファイルを置き換えます。これらの編集は完全に失われる可能性があります。",
-        someFilesMayHaveChangedRefreshAnd: "一部のファイルが変更された可能性があります。再試行する前に、更新してインデックスを確認してください。",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft は HEAD を移動し、ステージ済みと作業中の編集を保持します。Mixed はさらに編集のステージを解除します。Hard は追跡対象のステージ済みファイルと作業ファイルを置き換えます。これらの編集は完全に失われる可能性があります。",
+        someFilesMayHaveChangedRefreshAnd:
+          "一部のファイルが変更された可能性があります。再試行する前に、更新してインデックスを確認してください。",
         stage: "ステージ",
         stageAll: "すべてステージ",
-        stageAtLeastOneFileBeforeCommitting: "コミットする前に、少なくとも 1 つのファイルをステージしてください。",
+        stageAtLeastOneFileBeforeCommitting:
+          "コミットする前に、少なくとも 1 つのファイルをステージしてください。",
         stageFile: "ファイルをステージ",
         stageHunk: "ハンクをステージ",
         staged: "ステージ済み",
@@ -3998,13 +4889,16 @@ export const jaRepositoryPorted = {
         stashes: "stash",
         summary: "概要",
         tags: "タグ",
-        tagsAreLocalToThisComputerS: "タグはこのコンピュータのリポジトリ内にのみ存在します。タグのプッシュはここでは利用できません。",
+        tagsAreLocalToThisComputerS:
+          "タグはこのコンピュータのリポジトリ内にのみ存在します。タグのプッシュはここでは利用できません。",
         theCommitMessageIsTooLongOr: "コミットメッセージが長すぎるか、null 文字を含んでいます。",
         theCurrentBranchCannotBeDeleted: "現在のブランチは削除できません。",
-        theCurrentBranchReceivesTheSelectedHistory: "現在のブランチが選択した履歴を受け取ります。先に作業中の変更をコミットするか stash してください。競合の解決が必要になる場合があります。",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "現在のブランチが選択した履歴を受け取ります。先に作業中の変更をコミットするか stash してください。競合の解決が必要になる場合があります。",
         theSummaryMustBeOneLineWithout: "概要は null 文字を含まない 1 行にしてください。",
         thereIsNoCommitToAmend: "修正できるコミットがありません。",
-        thisComputerSAmbleNeedsAnUpdate: "ネイティブ Git ツールを使用するには、このコンピュータの Amble の更新が必要です。履歴、Worktrees、Pull request は引き続き利用できます。",
+        thisComputerSAmbleNeedsAnUpdate:
+          "ネイティブ Git ツールを使用するには、このコンピュータの Amble の更新が必要です。履歴、Worktrees、Pull request は引き続き利用できます。",
         typeChanged: "種類の変更",
         unresolvedConflicts: "未解決の競合",
         unstage: "ステージを解除",
@@ -4018,14 +4912,17 @@ export const jaRepositoryPorted = {
         conflicts2: "件の競合",
         stash: "stash@",
         uncommittedChanges: "件",
-        ifAlreadyPushedOthersMayHaveIt: "”。すでにプッシュ済みの場合、他の人がそのコミットを持っている可能性があり、強制プッシュ（force-push）が必要になりますが、ここでは利用できません。",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”。すでにプッシュ済みの場合、他の人がそのコミットを持っている可能性があり、強制プッシュ（force-push）が必要になりますが、ここでは利用できません。",
         allFiles: "‹ すべてのファイル",
         replayAbortReplay: "再適用を中止…",
         replayAnEmptyCommitNeedsYourChoice: "空のコミットの扱いを選んでください",
-        replayApplyTheReviewedVersionToPathThrough: "確認した版をファイル管理機能で {{path}} に適用します。存在しない側を選ぶとファイルを削除します。ステージや操作の続行は行いません。",
+        replayApplyTheReviewedVersionToPathThrough:
+          "確認した版をファイル管理機能で {{path}} に適用します。存在しない側を選ぶとファイルを削除します。ステージや操作の続行は行いません。",
         replayBinaryVersion: "バイナリ版",
         replayBinaryVersionsCannotBeAppliedByThis: "この画面ではバイナリ版を適用できません。",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "コミットを確認する前に起点の境界を選んでください。",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "コミットを確認する前に起点の境界を選んでください。",
         replayCommitChanges: "変更をコミット",
         replayCommitChanges2: "変更をコミット…",
         replayCommitReplayEdits: "再適用中の編集をコミット",
@@ -4034,19 +4931,26 @@ export const jaRepositoryPorted = {
         replayDrop: "除外",
         replayEdit: "編集",
         replayEmptyTextVersion: "空のテキスト版",
-        replayEnterANonblankSingleLineSummaryOf: "500文字以内の空でない1行の要約と、20,000文字以内の説明を入力してください。",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "コミットを確認する前に有効な Git 参照を入力してください。",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "プレビューしたすべてのコミットを、除外するものも含めて1回ずつ指定してください。",
+        replayEnterANonblankSingleLineSummaryOf:
+          "500文字以内の空でない1行の要約と、20,000文字以内の説明を入力してください。",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "コミットを確認する前に有効な Git 参照を入力してください。",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "プレビューしたすべてのコミットを、除外するものも含めて1回ずつ指定してください。",
         replayFixup: "Fixup",
         replayInspectState: "状態を確認",
-        replayInspectTheReplayStateBeforeChoosingThis: "この操作を選ぶ前に再適用の状態を確認してください。",
-        replayInspectTheReplayStateToObtainFresh: "再適用の状態を確認して、最新の操作保護情報を取得してください。",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "この操作を選ぶ前に再適用の状態を確認してください。",
+        replayInspectTheReplayStateToObtainFresh:
+          "再適用の状態を確認して、最新の操作保護情報を取得してください。",
         replayKeepEmptyCommit: "空のコミットを保持…",
         replayMoveDown: "下へ移動",
         replayMoveUp: "上へ移動",
         replayNoReplayInProgress: "再適用は実行されていません",
-        replayNothingResumesUntilYouChooseInspectThe: "選択するまで何も再開しません。続行前に現在の状態を確認してください。",
-        replayOnlyTheCurrentIndexIsCommittedThis: "現在のインデックスだけをコミットします。他の変更はステージしません。",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "選択するまで何も再開しません。続行前に現在の状態を確認してください。",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "現在のインデックスだけをコミットします。他の変更はステージしません。",
         replayOntoReferenceOptional: "適用先の参照（任意）",
         replayPausedToEditACommit: "コミットの編集のため一時停止中",
         replayPick: "適用",
@@ -4056,46 +4960,62 @@ export const jaRepositoryPorted = {
         replayReplayAction: "再適用の操作",
         replayReplayDiscard: "再適用計画の破棄",
         replayReplayKeepEmpty: "空のコミットの保持",
-        replayReplayOrderOldestAtTheTopDropped: "再適用の順序：古いコミットが上です。除外したコミットも表示されます。復旧用ブランチが開始時点を保持します。",
+        replayReplayOrderOldestAtTheTopDropped:
+          "再適用の順序：古いコミットが上です。除外したコミットも表示されます。復旧用ブランチが開始時点を保持します。",
         replayReplaySkip: "再適用中のコミットをスキップ",
         replayResolveReplayConflicts: "再適用の競合を解決",
         replayReviewStart: "開始前に確認",
-        replayReviewACompleteLinearRangePreviewDoes: "完全な直線状の範囲を確認します。プレビューはコミットやファイルを書き換えません。",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "完全な直線状の範囲を確認します。プレビューはコミットやファイルを書き換えません。",
         replayReviewCommitRewrite: "コミットの書き換えを確認",
         replayReviewCommits: "コミットを確認",
         replayReviewSavedRewrite: "保存した書き換えを確認",
-        replayReviewTheActualSavedStepsBeforeConfirming: "開始を確定する前に実際に保存された手順を確認してください。開始するまでコミットとファイルは変わりません。",
-        replayReviewThisSavedReplayActionSkippingMay: "保存した再適用操作を確認してください。スキップ後に再び停止する場合があります。中止時に復元するのはホストが確認できる内容だけです。復旧用ブランチは保持されます。",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "開始を確定する前に実際に保存された手順を確認してください。開始するまでコミットとファイルは変わりません。",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "保存した再適用操作を確認してください。スキップ後に再び停止する場合があります。中止時に復元するのはホストが確認できる内容だけです。復旧用ブランチは保持されます。",
         replayReword: "メッセージを変更",
         replayRewriteAborted: "書き換えを中止しました",
         replayRewriteCommitsOnto: "コミットの適用先を指定…",
         replayRewriteFinished: "書き換えが完了しました",
         replayRewriteCountCommits: "{{count}} 件のコミットを書き換え",
         replayRewritingCommits: "コミットを書き換え中…",
-        replaySavePersistsThePlanOnThisComputer: "保存すると、このコンピューターに計画を保持します。コミットとファイルは開始したときだけ変わります。",
+        replaySavePersistsThePlanOnThisComputer:
+          "保存すると、このコンピューターに計画を保持します。コミットとファイルは開始したときだけ変わります。",
         replaySavePlan: "計画を保存",
         replaySavedPlanUnavailable: "保存した計画を利用できません",
         replaySkipCommit: "コミットをスキップ…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash と Fixup には直前の保持するコミットが必要で、編集による停止をまたぐことはできません。",
-        replayStageTheFileToMarkItResolved: "解決済みにするにはファイルをステージしてください。版を選んでもステージされません。",
-        replayStartTheReviewedSavedPlanOnBranch: "確認した保存済み計画を {{branch}} の {{head}} から開始します。コミット識別子が変わる場合があります。ホストは復旧用ブランチを保持します。",
-        replayTheCompletePlanIsTooLargeShorten: "計画全体が大きすぎます。保存前にメッセージを短くしてください。",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash と Fixup には直前の保持するコミットが必要で、編集による停止をまたぐことはできません。",
+        replayStageTheFileToMarkItResolved:
+          "解決済みにするにはファイルをステージしてください。版を選んでもステージされません。",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "確認した保存済み計画を {{branch}} の {{head}} から開始します。コミット識別子が変わる場合があります。ホストは復旧用ブランチを保持します。",
+        replayTheCompletePlanIsTooLargeShorten:
+          "計画全体が大きすぎます。保存前にメッセージを短くしてください。",
         replayTheLastActionMayOrMayNot: "最後の操作が完了したかどうか不明です",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "このコンピューターでは検証済みの再適用ランタイムを利用できません。",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "このコンピューターでは検証済みの再適用ランタイムを利用できません。",
         replayTheRecoveryBranchIsKeptWhenThe: "書き換え完了後も復旧用ブランチは保持されます。",
-        replayTheRepositoryChangedOutsideThisRewrite: "この書き換え以外の操作でリポジトリが変更されました",
-        replayTheSavedPlanIsUnavailableInspectThe: "保存した計画を利用できません。再適用の状態を確認してください。",
-        replayTheStoppedCommitIsUnavailableInspectThe: "停止中のコミットを利用できません。再適用の状態を確認してください。",
-        replayThisComputerDoesNotSupportSavedReplay: "このコンピューターは再適用計画の保存に対応していません。",
+        replayTheRepositoryChangedOutsideThisRewrite:
+          "この書き換え以外の操作でリポジトリが変更されました",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "保存した計画を利用できません。再適用の状態を確認してください。",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "停止中のコミットを利用できません。再適用の状態を確認してください。",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "このコンピューターは再適用計画の保存に対応していません。",
         replayThisRewriteWasInterrupted: "この書き換えは中断されました",
         replayThisSideDeletesTheFile: "この側はファイルを削除します。",
         replayThisVersionIsUnavailable: "この版は利用できません。",
         replayUpstreamBoundary: "起点の境界",
         replayUseLabelVersion: "{{label}} の版を使用",
-        replayStartAcknowledgement: "コミット識別子や編集内容が変更または破棄される場合があることを理解しました。",
+        replayStartAcknowledgement:
+          "コミット識別子や編集内容が変更または破棄される場合があることを理解しました。",
         replayStepsRemain: "残り {{count}} 手順",
-        replayPlanSummary: "書き換え対象：{{rewritten}} 件。除外対象：{{dropped}} 件。編集対象：{{edited}} 件。",
+        replayPlanSummary:
+          "書き換え対象：{{rewritten}} 件。除外対象：{{dropped}} 件。編集対象：{{edited}} 件。",
         operationConflictCount_zero: "{{operation}} · 競合 {{count}} 件",
         operationConflictCount_one: "{{operation}} · 競合 {{count}} 件",
         operationConflictCount_two: "{{operation}} · 競合 {{count}} 件",
@@ -4114,12 +5034,18 @@ export const jaRepositoryPorted = {
         showingChangedFiles_few: "変更されたファイル {{count}} 件を表示中",
         showingChangedFiles_many: "変更されたファイル {{count}} 件を表示中",
         showingChangedFiles_other: "変更されたファイル {{count}} 件を表示中",
-        showingLoadedCommits_zero: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
-        showingLoadedCommits_one: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
-        showingLoadedCommits_two: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
-        showingLoadedCommits_few: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
-        showingLoadedCommits_many: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
-        showingLoadedCommits_other: "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits_zero:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits_one:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits_two:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits_few:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits_many:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
+        showingLoadedCommits_other:
+          "{{count}} 件のコミットを表示中。検索対象は読み込み済みのコミットのみです。",
         replayRewriteCountCommits_zero: "{{count}} 件のコミットを書き換え",
         replayRewriteCountCommits_one: "{{count}} 件のコミットを書き換え",
         replayRewriteCountCommits_two: "{{count}} 件のコミットを書き換え",
@@ -4135,7 +5061,8 @@ export const jaRepositoryPorted = {
         replaySubjectUnavailable: "件名を表示できません",
         replaySavedOntoContext: "{{branch}} · {{head}} → 移動先 {{onto}}",
         replaySavedCommitCount: "この保存済みプランには {{count}} 件のコミットがあります",
-        replayRecoveryStartingTip: "書き換えの開始時に、復旧用ブランチが開始時のコミットを保持します。",
+        replayRecoveryStartingTip:
+          "書き換えの開始時に、復旧用ブランチが開始時のコミットを保持します。",
         replayRecoveryBranchLabel: "復旧用ブランチ",
         replayCurrentCommit: "現在のコミット: {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "この保存済みプランには {{count}} 件のコミットがあります",
@@ -4154,34 +5081,49 @@ export const jaRepositoryPorted = {
         stashDateUnavailable: "日付は不明",
         stashListedIndex: "現在 stash {{index}} として表示",
         stashNotListed: "このオブジェクトは現在 stash 一覧にありません。",
-        stashAmbiguousMembership: "このオブジェクトには複数の stash 項目があります。操作するには一覧の項目を明示的に選んでください。",
+        stashAmbiguousMembership:
+          "このオブジェクトには複数の stash 項目があります。操作するには一覧の項目を明示的に選んでください。",
         stashAbsentUntracked: "この stash に未追跡ファイルの構成要素はありません。",
         stashComponentEmpty: "この stash の構成要素にファイルの変更はありません。",
         stashRecoverReference: "stash の参照を復元",
-        stashRecoveryConfirmation: "{{oid}} を stash の参照として保存します。適用、インデックスの復元、元のオブジェクトの削除は行いません。",
-        stashRecoveryIntro: "保持されている stash オブジェクトを検索して参照を復元します。変更は適用されません。",
+        stashRecoveryConfirmation:
+          "{{oid}} を stash の参照として保存します。適用、インデックスの復元、元のオブジェクトの削除は行いません。",
+        stashRecoveryIntro:
+          "保持されている stash オブジェクトを検索して参照を復元します。変更は適用されません。",
         stashScanAgain: "再スキャン",
         stashCandidatesOnPage: "このページの復元候補: {{count}} 件",
         stashScanComplete: "スキャンが完了しました。",
-        stashScanPartial: "このスキャンは一部のみです。ほかにも保持されたオブジェクトが存在する可能性があります。",
+        stashScanPartial:
+          "このスキャンは一部のみです。ほかにも保持されたオブジェクトが存在する可能性があります。",
         stashScanInspectedCount: " {{count}} 件のオブジェクトを確認しました。",
-        stashScanExpired: "この復元スキャンの有効期限が切れました。復元前に新しいスキャンを確認してください。",
+        stashScanExpired:
+          "この復元スキャンの有効期限が切れました。復元前に新しいスキャンを確認してください。",
         stashScanCandidateMissing: "この候補は現在の復元スキャンに含まれていません。",
-        stashRecoveryUnsupported: "このコンピューターでは候補を確認できますが、stash の復元には対応していません。",
+        stashRecoveryUnsupported:
+          "このコンピューターでは候補を確認できますが、stash の復元には対応していません。",
         stashRecoveryEmpty: "このスキャンでは復元できる stash オブジェクトが見つかりませんでした。",
-        stashRecoveryPartialEmpty: "この一部のページに候補はありません。スキャンは完了していません。",
+        stashRecoveryPartialEmpty:
+          "この一部のページに候補はありません。スキャンは完了していません。",
         stashPagePrevious: "前のページ",
         stashPageNext: "次のページ",
-        stashRecoveryStored: "stash の参照を復元しました。インデックスと作業ファイルは変更されていません。",
-        stashRecoveryAlreadyListed: "この stash はすでに一覧にあります。インデックスと作業ファイルは変更されていません。",
-        stashObjectUnavailable: "この stash オブジェクトは利用できなくなりました。一覧を更新するか、新しい復元スキャンを確認してください。",
-        stashInvalidTopology: "このオブジェクトは対応する stash ではありません。別のオブジェクトを選んでください。",
+        stashRecoveryStored:
+          "stash の参照を復元しました。インデックスと作業ファイルは変更されていません。",
+        stashRecoveryAlreadyListed:
+          "この stash はすでに一覧にあります。インデックスと作業ファイルは変更されていません。",
+        stashObjectUnavailable:
+          "この stash オブジェクトは利用できなくなりました。一覧を更新するか、新しい復元スキャンを確認してください。",
+        stashInvalidTopology:
+          "このオブジェクトは対応する stash ではありません。別のオブジェクトを選んでください。",
         stashComponentUnavailable: "この stash にその構成要素はありません。",
-        stashScanStale: "この復元スキャンが変更されたか、有効期限が切れました。復元前に新しいスキャンを確認してください。",
+        stashScanStale:
+          "この復元スキャンが変更されたか、有効期限が切れました。復元前に新しいスキャンを確認してください。",
         stashCursorInvalid: "このページのカーソルは無効です。新しいスキャンを開始してください。",
-        stashCandidateIneligible: "この候補は現在のスキャンでは復元できません。新しいスキャンを確認してください。",
-        stashRecoveryUnknown: "復元結果は不明です。再試行する前に一覧を更新して stash の登録状況を確認してください。",
-        stashProjectionUnavailable: "現在の stash 項目を安全に表示できません。続行前に一覧を更新して項目を明示的に確認してください。",
+        stashCandidateIneligible:
+          "この候補は現在のスキャンでは復元できません。新しいスキャンを確認してください。",
+        stashRecoveryUnknown:
+          "復元結果は不明です。再試行する前に一覧を更新して stash の登録状況を確認してください。",
+        stashProjectionUnavailable:
+          "現在の stash 項目を安全に表示できません。続行前に一覧を更新して項目を明示的に確認してください。",
         stashCandidatesOnPage_zero: "このページの復元候補: {{count}} 件",
         stashCandidatesOnPage_one: "このページの復元候補: {{count}} 件",
         stashCandidatesOnPage_two: "このページの復元候補: {{count}} 件",
@@ -4216,15 +5158,18 @@ export const jaRepositoryPorted = {
         trackingSet: "追跡先を設定",
         trackingConfigure: "追跡先を構成",
         trackingConfigureMenu: "追跡先を構成…",
-        trackingEffect: "このローカルブランチの追跡設定を変更します。コミットの取得や送信、作業ファイルの変更は行いません。",
+        trackingEffect:
+          "このローカルブランチの追跡設定を変更します。コミットの取得や送信、作業ファイルの変更は行いません。",
         trackingUpstream: "追跡先ブランチ",
         trackingSelect: "このページから追跡先を選択",
         trackingNoEligible: "このページに選択可能な追跡先はありません。",
-        trackingPaging: "現在の参照ページから選択してください。ページを切り替えても追跡先の選択は保持されます。",
+        trackingPaging:
+          "現在の参照ページから選択してください。ページを切り替えても追跡先の選択は保持されます。",
         trackingStale: "参照情報が変わりました。更新して追跡設定の変更を再確認してください。",
         trackingLocalRequired: "追跡を設定するローカルブランチを選択してください。",
         trackingUpstreamRequired: "参照一覧から追跡先ブランチを選択してください。",
-        trackingInvalidUpstream: "コミットを指す別のローカルまたはリモートブランチを選択してください。",
+        trackingInvalidUpstream:
+          "コミットを指す別のローカルまたはリモートブランチを選択してください。",
         trackingNoUpstream: "このブランチには解除できる追跡先がありません。",
         refsInvalidQuery: "HEAD または有効な完全参照名を入力してください。",
         refsBaseLabel: "比較元",
@@ -4234,7 +5179,8 @@ export const jaRepositoryPorted = {
         reflogContext: "{{ref}} の {{oid}} における reflog",
         refsUnavailable: "利用不可",
         reflogObservedCount: "確認された reflog エントリ: {{count}} 件",
-        reflogBounded: "今回の reflog の確認範囲は制限されています。さらに古いエントリが存在する可能性があります。",
+        reflogBounded:
+          "今回の reflog の確認範囲は制限されています。さらに古いエントリが存在する可能性があります。",
         reflogNoEntriesPage: "この reflog ページにエントリはありません。",
         refsPageCount_zero: "このページに {{count}} 件の参照、今回の確認では合計 {{total}} 件",
         refsPageCount_one: "このページに {{count}} 件の参照、今回の確認では合計 {{total}} 件",
@@ -4249,13 +5195,18 @@ export const jaRepositoryPorted = {
         reflogObservedCount_many: "確認された reflog エントリ: {{count}} 件",
         reflogObservedCount_other: "確認された reflog エントリ: {{count}} 件",
         refsNameUnsupported: "この参照名では、名前を使う操作を利用できません。",
-        worktreesManagedOnly: "ここでロックを変更できるのは、登録済みのリンクされた作業ツリーのみです。",
+        worktreesManagedOnly:
+          "ここでロックを変更できるのは、登録済みのリンクされた作業ツリーのみです。",
         worktreesInspectionRequired: "ロックを変更する前に、この作業ツリーを確認してください。",
-        worktreesStale: "作業ツリーの詳細が変わりました。更新してロックの変更を再確認してください。",
-        worktreesInspectAgain: "ロックの変更を再試行する前に、最新の作業ツリーの詳細を確認してください。",
+        worktreesStale:
+          "作業ツリーの詳細が変わりました。更新してロックの変更を再確認してください。",
+        worktreesInspectAgain:
+          "ロックの変更を再試行する前に、最新の作業ツリーの詳細を確認してください。",
         worktreesLockUnsupported: "このコンピューターは作業ツリーのロック変更に対応していません。",
-        worktreesUnlockEffect: "{{name}} の Git ロックを解除します。後から整理や削除が可能になりますが、作業ツリーの削除やファイルの変更は行いません。",
-        worktreesLockEffect: "{{name}} を Git による整理や削除から保護します。ブランチ、インデックス、作業ファイルは変更しません。",
+        worktreesUnlockEffect:
+          "{{name}} の Git ロックを解除します。後から整理や削除が可能になりますが、作業ツリーの削除やファイルの変更は行いません。",
+        worktreesLockEffect:
+          "{{name}} を Git による整理や削除から保護します。ブランチ、インデックス、作業ファイルは変更しません。",
         worktreesUnlock: "作業ツリーのロックを解除",
         worktreesLock: "作業ツリーをロック",
         worktreesUnlockMenu: "作業ツリーのロックを解除しますか？",
@@ -4269,31 +5220,45 @@ export const jaRepositoryPorted = {
         worktreesLocked: "ロック済み",
         worktreesUnlocked: "ロック解除済み",
         worktreesMissing: "登録済みのこの作業ツリーがディスク上に見つかりません。",
-        worktreesPrunable: "Git はこの作業ツリーを整理可能と報告しています。ワークスペース管理から確認してください。",
+        worktreesPrunable:
+          "Git はこの作業ツリーを整理可能と報告しています。ワークスペース管理から確認してください。",
         worktreesScope: "このコンピューターで許可された登録済みワークスペースのみを表示します。",
-        worktreesOmitted: "他の Git 作業ツリーは省略されました。ここで使用する前に、既存のプロジェクト操作から登録してください。",
+        worktreesOmitted:
+          "他の Git 作業ツリーは省略されました。ここで使用する前に、既存のプロジェクト操作から登録してください。",
         worktreesEmpty: "このページに登録済みの作業ツリーはありません。",
-        worktreesPageCount: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesInvalidMetadata: "作業ツリーの登録メタデータを取得できないか、整合性がありません。ワークスペース管理から確認してください。",
-        worktreesPageCount_zero: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesPageCount_one: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesPageCount_two: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesPageCount_few: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesPageCount_many: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesPageCount_other: "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
-        worktreesAmbiguous: "この作業ツリーには複数の登録があります。ロックを変更する前に登録内容を確認してください。",
+        worktreesPageCount:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesInvalidMetadata:
+          "作業ツリーの登録メタデータを取得できないか、整合性がありません。ワークスペース管理から確認してください。",
+        worktreesPageCount_zero:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesPageCount_one:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesPageCount_two:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesPageCount_few:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesPageCount_many:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesPageCount_other:
+          "このページのワークスペース: {{count}} 件、この確認で許可された合計: {{total}} 件",
+        worktreesAmbiguous:
+          "この作業ツリーには複数の登録があります。ロックを変更する前に登録内容を確認してください。",
         worktreesCommitUnavailable: "コミットを取得できません",
         submodules: "サブモジュール",
-        submodulesScope: "この親リポジトリに記録されたサブモジュールです。ローカルチェックアウトでは、このコンピューターにすでにあるオブジェクトを使用します。",
+        submodulesScope:
+          "この親リポジトリに記録されたサブモジュールです。ローカルチェックアウトでは、このコンピューターにすでにあるオブジェクトを使用します。",
         submodulesEmpty: "このページには、親に記録されたサブモジュールがありません。",
-        submodulesPageCount: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submodulesPageCount:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
         submoduleNotInitialized: "未初期化",
         submoduleCheckoutUnavailable: "チェックアウトできません",
         submoduleDefinitionUnavailable: "サブモジュールの定義を利用できません",
         submoduleCurrentCommit: "現在のコミット: {{oid}}",
         submoduleRecordedCommit: "親に記録されたコミット: {{oid}}",
         submoduleIndexCommit: "インデックスの gitlink コミット: {{oid}}",
-        submoduleIndexConflict: "親インデックスには、このサブモジュールの未解決ステージがあります。",
+        submoduleIndexConflict:
+          "親インデックスには、このサブモジュールの未解決ステージがあります。",
         submoduleConfiguredBranch: "設定されたブランチ: {{ref}}",
         submoduleReviewRecorded: "記録されたコミットを確認",
         submoduleReviewIndex: "インデックスのコミットを確認",
@@ -4301,29 +5266,49 @@ export const jaRepositoryPorted = {
         submoduleReviewIndexPath: "{{path}} のインデックスのコミットを確認",
         submoduleCheckoutRecorded: "記録されたコミットをチェックアウト",
         submoduleCheckoutIndex: "インデックスのコミットをチェックアウト",
-        submoduleCheckoutEffect: "{{path}} を {{oid}} にチェックアウトします。サブモジュールの作業ファイルが変更され、HEAD がブランチから切り離されます。親リポジトリの HEAD とインデックスは保持されます。ローカルのオブジェクトだけを使用します。",
-        submoduleResolveIndex: "このサブモジュールをチェックアウトする前に、親インデックスの競合を解決してください。",
-        submoduleInitializationUnavailable: "このサブモジュールは未初期化です。ローカルチェックアウトでは初期化できません。",
-        submoduleCheckoutDenied: "このプロジェクトでは、このサブモジュールをチェックアウトできません。",
-        submodulePreserveChanges: "コミットをチェックアウトする前に、サブモジュールの未コミットの変更を保存してください。",
+        submoduleCheckoutEffect:
+          "{{path}} を {{oid}} にチェックアウトします。サブモジュールの作業ファイルが変更され、HEAD がブランチから切り離されます。親リポジトリの HEAD とインデックスは保持されます。ローカルのオブジェクトだけを使用します。",
+        submoduleResolveIndex:
+          "このサブモジュールをチェックアウトする前に、親インデックスの競合を解決してください。",
+        submoduleInitializationUnavailable:
+          "このサブモジュールは未初期化です。ローカルチェックアウトでは初期化できません。",
+        submoduleCheckoutDenied:
+          "このプロジェクトでは、このサブモジュールをチェックアウトできません。",
+        submodulePreserveChanges:
+          "コミットをチェックアウトする前に、サブモジュールの未コミットの変更を保存してください。",
         submoduleCurrentUnavailable: "サブモジュールの現在のコミットを利用できません。",
         submoduleNoTarget: "この確認には、その対象で選択できるコミットがありません。",
-        submoduleStale: "サブモジュールの情報が変わりました。更新して、このチェックアウトを再確認してください。",
-        submoduleInspectAgain: "このチェックアウトを再試行する前に、サブモジュールの最新情報を確認してください。",
-        submoduleUnknown: "チェックアウトの結果は不明です。再試行する前にサブモジュールを確認してください。",
-        submoduleUnsupported: "このコンピューターはサブモジュールのローカルチェックアウトに対応していません。",
-        submoduleDirty: "コミットをチェックアウトする前に、サブモジュールの未コミットの変更を保存し、インデックスの競合を解決してください。",
-        submoduleTargetUnavailable: "選択したコミットは、このサブモジュールのローカルにはありません。",
+        submoduleStale:
+          "サブモジュールの情報が変わりました。更新して、このチェックアウトを再確認してください。",
+        submoduleInspectAgain:
+          "このチェックアウトを再試行する前に、サブモジュールの最新情報を確認してください。",
+        submoduleUnknown:
+          "チェックアウトの結果は不明です。再試行する前にサブモジュールを確認してください。",
+        submoduleUnsupported:
+          "このコンピューターはサブモジュールのローカルチェックアウトに対応していません。",
+        submoduleDirty:
+          "コミットをチェックアウトする前に、サブモジュールの未コミットの変更を保存し、インデックスの競合を解決してください。",
+        submoduleTargetUnavailable:
+          "選択したコミットは、このサブモジュールのローカルにはありません。",
         submoduleRecursionUnavailable: "ここではサブモジュールを再帰的にチェックアウトできません。",
-        submoduleMetadataDenied: "このプロジェクトの現在のアクセス権では、サブモジュールのメタデータを利用できません。",
-        submoduleInvalidObservation: "サブモジュールの情報に矛盾があります。チェックアウトを確認する前に更新してください。",
-        submoduleInvalidConfig: "サブモジュールの設定を安全に読み取れません。続行する前に確認してください。",
-        submodulesPageCount_zero: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
-        submodulesPageCount_one: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
-        submodulesPageCount_two: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
-        submodulesPageCount_few: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
-        submodulesPageCount_many: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
-        submodulesPageCount_other: "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submoduleMetadataDenied:
+          "このプロジェクトの現在のアクセス権では、サブモジュールのメタデータを利用できません。",
+        submoduleInvalidObservation:
+          "サブモジュールの情報に矛盾があります。チェックアウトを確認する前に更新してください。",
+        submoduleInvalidConfig:
+          "サブモジュールの設定を安全に読み取れません。続行する前に確認してください。",
+        submodulesPageCount_zero:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submodulesPageCount_one:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submodulesPageCount_two:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submodulesPageCount_few:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submodulesPageCount_many:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
+        submodulesPageCount_other:
+          "このページに {{count}} 件のサブモジュール、この確認での記録数は {{total}} 件",
         lfsFileDetails: "LFSファイルの詳細",
         lfsClose: "閉じる",
         lfsScope: "ネットワークには接続していません。LFSツールの利用可否は未確認です。",
@@ -4373,36 +5358,48 @@ export const jaRepositoryPorted = {
         settingsSafeCrlf: "改行コードの保護",
         settingsDefaultBranch: "新しいリポジトリの既定ブランチ",
         settingsInspectAgain: "次の変更を行う前に、リポジトリ設定を再取得して確認してください。",
-        settingsStale: "リポジトリ設定が変更されました。更新して、この変更をもう一度確認してください。",
+        settingsStale:
+          "リポジトリ設定が変更されました。更新して、この変更をもう一度確認してください。",
         settingsExpired: "この設定情報の有効期限が切れました。変更を確認する前に更新してください。",
         settingsUnavailable: "このリポジトリ内の値は曖昧または無効なため、ここでは変更できません。",
-        settingsWorktreeUnavailable: "作業ツリーの設定を安全に確認できませんでした。編集は利用できません。",
-        settingsInvalid: "この設定に有効な値を入力するか、リポジトリ内の値を明示的に削除してください。",
+        settingsWorktreeUnavailable:
+          "作業ツリーの設定を安全に確認できませんでした。編集は利用できません。",
+        settingsInvalid:
+          "この設定に有効な値を入力するか、リポジトリ内の値を明示的に削除してください。",
         settingsUnchanged: "別の値を選択するか、リポジトリ内の設定を削除してください。",
         settingsUnsupported: "このコンピューターはリポジトリ内の設定変更に対応していません。",
         settingsRemove: "リポジトリ内の値を削除",
         settingsSave: "リポジトリ内の値を保存",
-        settingsRemoveEffect: "このリポジトリのローカル設定から {{key}} を削除します。作業ツリーの上書き設定とグローバル設定は変更せず、作業ファイルとインデックスを保持します。",
-        settingsSaveEffect: "このリポジトリのローカル設定で {{key}} を {{value}} に設定します。作業ツリーの上書き設定とグローバル設定は変更せず、作業ファイルとインデックスを保持します。",
+        settingsRemoveEffect:
+          "このリポジトリのローカル設定から {{key}} を削除します。作業ツリーの上書き設定とグローバル設定は変更せず、作業ファイルとインデックスを保持します。",
+        settingsSaveEffect:
+          "このリポジトリのローカル設定で {{key}} を {{value}} に設定します。作業ツリーの上書き設定とグローバル設定は変更せず、作業ファイルとインデックスを保持します。",
         settingsConfiguration: "リポジトリ内の設定",
         settingsEditor: "リポジトリ内の設定を編集",
         settingsReview: "設定変更を確認",
-        settingsEditScope: "このリポジトリのローカル設定だけを変更します。作業ツリーの上書き設定、読み込み対象のファイル、グローバル設定は保持します。",
+        settingsEditScope:
+          "このリポジトリのローカル設定だけを変更します。作業ツリーの上書き設定、読み込み対象のファイル、グローバル設定は保持します。",
         settingsLocalValue: "リポジトリ内の値",
         settingsChoose: "設定値を選択",
-        settingsRemoveScope: "このローカル値を削除すると、別の設定値が適用される場合があります。グローバル設定と読み込み対象の値は確認していません。",
+        settingsRemoveScope:
+          "このローカル値を削除すると、別の設定値が適用される場合があります。グローバル設定と読み込み対象の値は確認していません。",
         settingsUnset: "このファイルでは未設定",
         settingsDuplicate: "利用不可：複数の値",
         settingsInvalidValue: "利用不可：無効な値",
         settingsWorktreeValue: "作業ツリーの値",
         settingsEdit: "リポジトリ内の値を編集",
         settingsWorktreeDisabled: "作業ツリーの設定は無効です。",
-        settingsWorktreeOverride: "作業ツリーの値がリポジトリ内の値より優先される場合があります。ここでは編集しません。",
-        settingsObservedScope: "これはリポジトリと該当する作業ツリーの設定ファイル内の値であり、適用後のグローバル設定ではありません。",
-        settingsIncludes: "読み込み対象の設定ファイルが見つかりましたが、その値は読み取っていません。",
+        settingsWorktreeOverride:
+          "作業ツリーの値がリポジトリ内の値より優先される場合があります。ここでは編集しません。",
+        settingsObservedScope:
+          "これはリポジトリと該当する作業ツリーの設定ファイル内の値であり、適用後のグローバル設定ではありません。",
+        settingsIncludes:
+          "読み込み対象の設定ファイルが見つかりましたが、その値は読み取っていません。",
         settingsPending: "リポジトリの操作が進行中です。",
-        settingsDenied: "このプロジェクトへの現在のアクセス権では、リポジトリ設定を利用できません。",
-        settingsUnknown: "設定変更の結果は不明です。次の変更を行う前に、リポジトリ設定を再取得して確認してください。",
+        settingsDenied:
+          "このプロジェクトへの現在のアクセス権では、リポジトリ設定を利用できません。",
+        settingsUnknown:
+          "設定変更の結果は不明です。次の変更を行う前に、リポジトリ設定を再取得して確認してください。",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -4417,7 +5414,8 @@ export const jaRepositoryPorted = {
       currentWorktree: "現在のワークツリー",
       switchWorktree: "ワークツリーを切り替え: {{name}}",
       openChanges: "エクスプローラーで変更を開く",
-      changesNeedUpdate: "このコンピューターのAmbleを更新すると、ここでファイルの確認とステージングができます。変更は引き続きエクスプローラーで確認できます。",
+      changesNeedUpdate:
+        "このコンピューターのAmbleを更新すると、ここでファイルの確認とステージングができます。変更は引き続きエクスプローラーで確認できます。",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -4434,11 +5432,13 @@ export const jaRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -4476,7 +5476,8 @@ export const jaRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "アーカイブ済みワークスペース",
       archivesBack: "有効なワークスペース",
-      archivesRecovery: "アーカイブ済みワークスペースを開いて復元方法を確認します。復元には明示的な操作が必要です。削除された未コミットの変更は復元できません。",
+      archivesRecovery:
+        "アーカイブ済みワークスペースを開いて復元方法を確認します。復元には明示的な操作が必要です。削除された未コミットの変更は復元できません。",
       archivesEmpty: "このページにアーカイブ済みワークスペースはありません。",
       archivesOpen: "復元方法を確認",
       archivesOpenNamed: "{{name}}の復元方法を確認",
@@ -4484,7 +5485,8 @@ export const jaRepositoryPorted = {
       archivesNext: "次のページ",
       archivesArchive: "ワークスペースをアーカイブ…",
       archivesArchiveNamed: "{{name}}をアーカイブ",
-      archivesArchiveUnavailable: "アーカイブするには、存在する管理対象のロックされていないリンク済みworktreeを確認してください。",
+      archivesArchiveUnavailable:
+        "アーカイブするには、存在する管理対象のロックされていないリンク済みworktreeを確認してください。",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -4505,7 +5507,8 @@ export const koRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -4521,76 +5524,98 @@ export const koRepositoryPorted = {
         desktopCommitOptions: "커밋 옵션",
         desktopCommitBranch: "{{branch}}에 커밋",
         desktopNoChanges: "로컬 변경 사항 없음",
-        metadataScanLimit: "Git 메타데이터가 너무 커서 안전하게 검사할 수 없습니다. 선택한 컴퓨터에서 이 저장소 안에서 `git maintenance run`을 실행하거나 큰 도구 데이터를 .git 폴더 밖으로 옮긴 후 다시 시도하세요.",
+        metadataScanLimit:
+          "Git 메타데이터가 너무 커서 안전하게 검사할 수 없습니다. 선택한 컴퓨터에서 이 저장소 안에서 `git maintenance run`을 실행하거나 큰 도구 데이터를 .git 폴더 밖으로 옮긴 후 다시 시도하세요.",
         maintenanceOptimize: "저장소 최적화",
         maintenanceOrTerminal: "또는 선택한 컴퓨터의 터미널에서 다음을 실행하세요:",
         maintenanceCopyCommand: "명령 복사",
         maintenanceReviewTitle: "이 저장소를 최적화할까요?",
-        maintenanceReviewBody: "브랜치, 태그, 스태시, 기록, 워크트리 파일은 삭제되지 않습니다. 언제든지 중지할 수 있습니다.",
+        maintenanceReviewBody:
+          "브랜치, 태그, 스태시, 기록, 워크트리 파일은 삭제되지 않습니다. 언제든지 중지할 수 있습니다.",
         maintenanceConfirm: "유지 관리 실행",
         maintenanceNotNow: "나중에",
         maintenancePlanning: "저장소 확인 중…",
         maintenanceRunning: "최적화 중… {{total}}단계 중 {{current}}단계",
         maintenanceStop: "중지",
         maintenanceDone: "최적화했습니다. 항목 {{before}} → {{after}}. 다시 불러오는 중…",
-        maintenanceFailed: "유지 관리를 끝내지 못했습니다. 삭제된 항목은 없습니다. 다시 시도하거나 터미널에서 명령을 실행하세요.",
+        maintenanceFailed:
+          "유지 관리를 끝내지 못했습니다. 삭제된 항목은 없습니다. 다시 시도하거나 터미널에서 명령을 실행하세요.",
         maintenanceCancelled: "유지 관리를 중지했습니다. 삭제된 항목은 없습니다.",
         maintenanceUnavailable: "이 저장소 또는 컴퓨터에서는 최적화를 사용할 수 없습니다.",
-        maintenancePruneNote: "git worktree prune은 폴더가 없는 연결된 워크트리의 등록을 제거합니다. 워크트리 파일은 삭제되지 않고 브랜치도 유지됩니다.",
-        maintenancePruneCount: "폴더가 없는 연결된 워크트리: {{count}}개. git worktree prune은 등록만 제거하며 워크트리 파일은 삭제되지 않고 브랜치도 유지됩니다.",
+        maintenancePruneNote:
+          "git worktree prune은 폴더가 없는 연결된 워크트리의 등록을 제거합니다. 워크트리 파일은 삭제되지 않고 브랜치도 유지됩니다.",
+        maintenancePruneCount:
+          "폴더가 없는 연결된 워크트리: {{count}}개. git worktree prune은 등록만 제거하며 워크트리 파일은 삭제되지 않고 브랜치도 유지됩니다.",
         maintenanceSkippedNote: "이 저장소에 해당하지 않는 단계를 건너뛰었습니다.",
-        localProtectionProtectedReason: "이 로컬 브랜치는 보호되어 있습니다. 삭제하거나 이름을 바꾸기 전에 소유자에게 보호 설정 검토를 요청하세요.",
-        localProtectionUnknownReason: "이 로컬 브랜치를 삭제하거나 이름을 바꾸려면 소유자가 명시적으로 보호 해제를 결정해야 합니다.",
+        localProtectionProtectedReason:
+          "이 로컬 브랜치는 보호되어 있습니다. 삭제하거나 이름을 바꾸기 전에 소유자에게 보호 설정 검토를 요청하세요.",
+        localProtectionUnknownReason:
+          "이 로컬 브랜치를 삭제하거나 이름을 바꾸려면 소유자가 명시적으로 보호 해제를 결정해야 합니다.",
         localProtectionStale: "로컬 브랜치 보호가 변경되었습니다. 다음 변경 전에 다시 확인하세요.",
-        localProtectionUnavailable: "로컬 브랜치 보호를 사용할 수 없습니다. 선택한 컴퓨터와 프로젝트를 확인한 후 다시 점검하세요.",
+        localProtectionUnavailable:
+          "로컬 브랜치 보호를 사용할 수 없습니다. 선택한 컴퓨터와 프로젝트를 확인한 후 다시 점검하세요.",
         localProtectionOwner: "컴퓨터 소유자만 로컬 브랜치 보호를 관리할 수 있습니다.",
-        localProtectionUnknownResult: "보호 변경 결과를 알 수 없습니다. 다음 변경 전에 로컬 보호를 확인하세요.",
-        localProtectionBranchUnknownResult: "브랜치 변경 결과를 알 수 없습니다. 새로 고침하고 로컬 브랜치를 확인한 후 다음 변경을 진행하세요.",
+        localProtectionUnknownResult:
+          "보호 변경 결과를 알 수 없습니다. 다음 변경 전에 로컬 보호를 확인하세요.",
+        localProtectionBranchUnknownResult:
+          "브랜치 변경 결과를 알 수 없습니다. 새로 고침하고 로컬 브랜치를 확인한 후 다음 변경을 진행하세요.",
         localProtectionTitle: "로컬 브랜치 보호",
-        localProtectionHelp: "소유자의 결정은 이 프로젝트의 로컬 삭제 및 이름 변경에 적용됩니다. 원격 보호는 별도로 관리합니다.",
+        localProtectionHelp:
+          "소유자의 결정은 이 프로젝트의 로컬 삭제 및 이름 변경에 적용됩니다. 원격 보호는 별도로 관리합니다.",
         localProtectionRef: "로컬 브랜치 전체 참조",
         localProtectionInspect: "로컬 보호 확인",
         localProtectionRetry: "다음 변경 전에 로컬 보호를 다시 확인하세요.",
         localProtectionSave: "로컬 브랜치 보호 저장",
-        localProtectionEffect: "프로젝트 {{project}}의 {{ref}}을(를) {{status}} 상태로 설정합니다. 보호 상태이거나 상태를 알 수 없으면 로컬 삭제 및 이름 변경이 차단되며, 이 이름으로 변경하는 것도 차단됩니다.",
+        localProtectionEffect:
+          "프로젝트 {{project}}의 {{ref}}을(를) {{status}} 상태로 설정합니다. 보호 상태이거나 상태를 알 수 없으면 로컬 삭제 및 이름 변경이 차단되며, 이 이름으로 변경하는 것도 차단됩니다.",
         remoteCleanupTitle: "병합된 원격 브랜치 정리",
         remoteCleanupDelete: "병합된 원격 브랜치 정리하기",
-        remoteCleanupHelp: "같은 원격의 브랜치와 기준 브랜치를 선택하세요. 정리하려면 명시적인 보호 해제 결정과 기준 브랜치로의 병합을 증명하는 로컬 커밋이 필요합니다.",
+        remoteCleanupHelp:
+          "같은 원격의 브랜치와 기준 브랜치를 선택하세요. 정리하려면 명시적인 보호 해제 결정과 기준 브랜치로의 병합을 증명하는 로컬 커밋이 필요합니다.",
         remoteCleanupBase: "원격 기준 브랜치의 전체 참조",
         remoteCleanupExample: "예: refs/heads/main",
         remoteCleanupInspect: "병합된 원격 브랜치 검사",
         remoteCleanupReview: "원격 브랜치 정리 검토",
         remoteCleanupRetry: "다시 정리하기 전에 브랜치와 기준 브랜치를 검사하세요.",
-        remoteCleanupEffect: "보호 해제 정책 {{revision}}에 따라 원격 {{remote}}, 대상 {{destination}}에서 {{baseRef}}({{baseOid}})로 병합된 {{ref}}({{oid}})를 삭제합니다. 기준 브랜치, 로컬 브랜치 및 파일은 보존됩니다.",
+        remoteCleanupEffect:
+          "보호 해제 정책 {{revision}}에 따라 원격 {{remote}}, 대상 {{destination}}에서 {{baseRef}}({{baseOid}})로 병합된 {{ref}}({{oid}})를 삭제합니다. 기준 브랜치, 로컬 브랜치 및 파일은 보존됩니다.",
         remoteCleanupReady: "이 브랜치는 선택한 원격 기준 브랜치로 병합되었습니다.",
         remoteCleanupNotMerged: "선택한 원격 기준 브랜치로의 병합이 증명되지 않았습니다.",
-        remoteCleanupObjects: "커밋 객체를 로컬에서 사용할 수 없습니다. 기존 Fetch 작업으로 필요한 커밋을 가져온 뒤 다시 검사하세요.",
+        remoteCleanupObjects:
+          "커밋 객체를 로컬에서 사용할 수 없습니다. 기존 Fetch 작업으로 필요한 커밋을 가져온 뒤 다시 검사하세요.",
         remoteCleanupBaseAbsent: "원격 기준 브랜치가 없습니다.",
         remoteCleanupSameBase: "정리할 브랜치는 자신의 기준 브랜치가 될 수 없습니다.",
         remoteDeletionTitle: "원격 브랜치 삭제",
         remoteDeletionDelete: "원격 브랜치 삭제하기",
-        remoteDeletionHelp: "이 정확한 원격 대상에서 보호되지 않도록 명시적으로 설정된 브랜치만 삭제할 수 있습니다.",
+        remoteDeletionHelp:
+          "이 정확한 원격 대상에서 보호되지 않도록 명시적으로 설정된 브랜치만 삭제할 수 있습니다.",
         remoteDeletionInspect: "원격 브랜치 삭제 확인",
         remoteDeletionReview: "원격 브랜치 삭제 검토",
         remoteDeletionRetry: "다시 삭제하기 전에 이 원격 브랜치를 다시 확인하세요.",
         remoteDeletionAbsent: "원격 브랜치가 없습니다.",
-        remoteDeletionEffect: "보호 해제 정책 {{revision}}에 따라 원격 {{remote}}, 대상 {{destination}}에서 {{ref}} ({{oid}})을 삭제합니다. 원격 브랜치만 제거되며 로컬 브랜치와 파일은 유지됩니다.",
+        remoteDeletionEffect:
+          "보호 해제 정책 {{revision}}에 따라 원격 {{remote}}, 대상 {{destination}}에서 {{ref}} ({{oid}})을 삭제합니다. 원격 브랜치만 제거되며 로컬 브랜치와 파일은 유지됩니다.",
         remoteTagProtectionTitle: "원격 태그 보호",
-        remoteTagProtectionHelp: "결정은 이 원격 대상과 전체 태그 참조에 적용됩니다. 브랜치 결정은 태그에 대한 권한을 부여하지 않습니다.",
+        remoteTagProtectionHelp:
+          "결정은 이 원격 대상과 전체 태그 참조에 적용됩니다. 브랜치 결정은 태그에 대한 권한을 부여하지 않습니다.",
         remoteTagProtectionSave: "원격 태그 보호 저장",
         remoteTagProtectionRetry: "보호를 변경하기 전에 이 원격 태그를 다시 확인하세요.",
-        remoteTagProtectionEffect: "원격 {{remote}}, 대상 {{destination}}의 {{ref}} ({{oid}})를 {{status}}로 설정합니다. 이 대상의 태그 보호만 변경하며 원격 태그는 보존됩니다.",
+        remoteTagProtectionEffect:
+          "원격 {{remote}}, 대상 {{destination}}의 {{ref}} ({{oid}})를 {{status}}로 설정합니다. 이 대상의 태그 보호만 변경하며 원격 태그는 보존됩니다.",
         remoteTagDeletionTitle: "원격 태그 삭제",
         remoteTagDeletionDelete: "원격 태그 삭제하기",
-        remoteTagDeletionHelp: "이 정확한 원격 대상에서 명시적으로 보호되지 않은 태그만 삭제할 수 있습니다.",
+        remoteTagDeletionHelp:
+          "이 정확한 원격 대상에서 명시적으로 보호되지 않은 태그만 삭제할 수 있습니다.",
         remoteTagDeletionInspect: "원격 태그 삭제 확인",
         remoteTagDeletionReview: "원격 태그 삭제 검토",
         remoteTagDeletionRetry: "다시 삭제하기 전에 이 원격 태그를 확인하세요.",
         remoteTagDeletionAbsent: "원격 태그가 없습니다.",
-        remoteTagDeletionEffect: "비보호 정책 {{revision}}에 따라 원격 {{remote}}, 대상 {{destination}}에서 {{ref}} ({{oid}})를 삭제합니다. 선택한 원격 태그만 삭제됩니다. 로컬 태그와 파일은 보존됩니다.",
+        remoteTagDeletionEffect:
+          "비보호 정책 {{revision}}에 따라 원격 {{remote}}, 대상 {{destination}}에서 {{ref}} ({{oid}})를 삭제합니다. 선택한 원격 태그만 삭제됩니다. 로컬 태그와 파일은 보존됩니다.",
         remoteTagDeletionAcknowledge: "선택한 원격 태그가 삭제됨을 이해합니다.",
         remoteProtectionTitle: "원격 브랜치 보호",
-        remoteProtectionHelp: "설정은 이 원격 대상과 전체 브랜치 참조에 적용됩니다. 로컬 설정은 원격 작업 권한을 부여하지 않습니다.",
+        remoteProtectionHelp:
+          "설정은 이 원격 대상과 전체 브랜치 참조에 적용됩니다. 로컬 설정은 원격 작업 권한을 부여하지 않습니다.",
         remoteProtectionRef: "전체 원격 브랜치 참조",
         remoteProtectionExample: "예: refs/heads/topic",
         remoteProtectionDecision: "보호 설정",
@@ -4602,9 +5627,11 @@ export const koRepositoryPorted = {
         remoteProtectionReview: "보호 변경 검토",
         remoteProtectionRetry: "다른 보호 변경 전에 이 원격을 다시 확인하세요.",
         remoteProtectionSave: "원격 보호 저장",
-        remoteProtectionEffect: "원격 {{remote}}, 대상 {{destination}}의 {{ref}} ({{oid}})을 {{status}} 상태로 설정합니다. 이 대상의 보호만 변경되며 원격 브랜치는 유지됩니다.",
+        remoteProtectionEffect:
+          "원격 {{remote}}, 대상 {{destination}}의 {{ref}} ({{oid}})을 {{status}} 상태로 설정합니다. 이 대상의 보호만 변경되며 원격 브랜치는 유지됩니다.",
         tagPublishTitle: "태그 게시",
-        tagPublishHelp: "게시 내용을 검토하기 전에 선택한 원격을 확인하세요. 기존 원격 태그는 보존됩니다.",
+        tagPublishHelp:
+          "게시 내용을 검토하기 전에 선택한 원격을 확인하세요. 기존 원격 태그는 보존됩니다.",
         tagPublishRemote: "원격 이름",
         tagPublishRef: "전체 태그 참조",
         tagPublishExample: "예: refs/tags/v1.0.0",
@@ -4612,7 +5639,8 @@ export const koRepositoryPorted = {
         tagPublishReview: "게시 검토",
         tagPublishScope: "원격 태그 게시",
         tagPublishRetry: "다시 게시하기 전에 새로 확인하세요.",
-        tagPublishEffect: "{{ref}} ({{oid}})를 원격 {{remote}}에 게시합니다. 원격에 연결하여 해당 태그를 생성합니다.",
+        tagPublishEffect:
+          "{{ref}} ({{oid}})를 원격 {{remote}}에 게시합니다. 원격에 연결하여 해당 태그를 생성합니다.",
         "500": "/500",
         readHistory: "기록 읽기",
         showBlame: "blame 표시",
@@ -4628,8 +5656,10 @@ export const koRepositoryPorted = {
         followRenames: "이름 변경 추적",
         followingRenames: "이름 변경 추적 중",
         renamesNotFollowed: "이름 변경은 추적되지 않습니다",
-        compareReadOnlyExplanation: "공통 조상부터 Head까지의 변경 사항을 비교합니다. 저장소를 읽기만 하며 브랜치나 파일은 바뀌지 않습니다.",
-        readConnectRequired: "저장소 세부 정보를 읽으려면 이 워크스페이스에 접근할 수 있는 지원되는 컴퓨터에 연결하세요.",
+        compareReadOnlyExplanation:
+          "공통 조상부터 Head까지의 변경 사항을 비교합니다. 저장소를 읽기만 하며 브랜치나 파일은 바뀌지 않습니다.",
+        readConnectRequired:
+          "저장소 세부 정보를 읽으려면 이 워크스페이스에 접근할 수 있는 지원되는 컴퓨터에 연결하세요.",
         readOffline: "오프라인입니다. 이전에 불러온 저장소 세부 정보를 표시하고 있습니다.",
         readDenied: "현재 권한으로는 이 저장소 세부 정보를 사용할 수 없습니다.",
         readUnsupported: "이 컴퓨터는 이 저장소 세부 정보를 지원하지 않습니다.",
@@ -4651,7 +5681,8 @@ export const koRepositoryPorted = {
         continueOlderResults: "이전 결과로 계속",
         loadMore: "더 불러오기",
         noMoreResults: "더 이상 반환된 결과가 없습니다.",
-        retainedWindowFull: "유지된 이 창이 가득 찼습니다. 다음 결과로 직접 이동하세요. 선택한 항목은 그대로 유지됩니다.",
+        retainedWindowFull:
+          "유지된 이 창이 가득 찼습니다. 다음 결과로 직접 이동하세요. 선택한 항목은 그대로 유지됩니다.",
         perPathComparison: "경로별 비교입니다. 이름 변경을 합친 패치는 표시되지 않습니다.",
         structuredDiffUnavailable: "이 컴퓨터에서는 이 파일의 구조화된 diff를 사용할 수 없습니다.",
         backToCommit: "커밋으로 돌아가기",
@@ -4666,7 +5697,8 @@ export const koRepositoryPorted = {
         showingLoadedCommits: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
         noMatchingLoadedCommits: "일치하는 불러온 커밋이 없습니다.",
         continueOlderCommits: "이전 커밋으로 계속",
-        nativeDetailsUpdateRequired: "기본 커밋 세부 정보를 표시하려면 이 컴퓨터를 업데이트해야 합니다.",
+        nativeDetailsUpdateRequired:
+          "기본 커밋 세부 정보를 표시하려면 이 컴퓨터를 업데이트해야 합니다.",
         compareWithCurrentBranch: "현재 브랜치와 비교…",
         followNeedsPath: "이름 변경을 추적하려면 먼저 파일 경로를 선택하세요.",
         invalidBlameRange: "경로와 정수 줄 범위(최대 200줄)를 입력하세요.",
@@ -4676,7 +5708,8 @@ export const koRepositoryPorted = {
         continueComparisonWindow: "다음 유지된 비교 창으로 계속합니다.",
         selectLines: "줄 선택",
         lineSelectionLimit: "한 번의 작업에서 변경된 줄은 최대 1,000줄까지 선택할 수 있습니다.",
-        selectedPatchTooLarge: "선택 범위가 너무 커서 적용할 수 없습니다. 변경된 줄을 더 적게 선택하세요.",
+        selectedPatchTooLarge:
+          "선택 범위가 너무 커서 적용할 수 없습니다. 변경된 줄을 더 적게 선택하세요.",
         finishSelecting: "선택 완료",
         selectChangedLine: "{{line}}번 줄 선택({{kind}})",
         stageSelectedLines: "선택한 줄 스테이징",
@@ -4686,22 +5719,34 @@ export const koRepositoryPorted = {
         discardSelectedLines: "선택한 줄 버리기",
         discardWorkingFileChanges: "작업 파일 변경 사항 버리기",
         deleteUntrackedFile: "추적하지 않는 파일 삭제",
-        permanentDeleteUntrackedFile: "추적하지 않는 파일 {{path}}을(를) 영구적으로 삭제합니다. Git에는 복구할 수 있는 저장된 버전이 없습니다. 디렉터리는 재귀적으로 삭제되지 않습니다.",
-        restoreWorkingFromIndex: "현재 인덱스에서 {{path}}을(를) 복원합니다. 스테이징된 변경 사항은 유지되며, 이 파일의 커밋하지 않은 작업 중 변경 사항은 사라집니다.",
-        untrackedDeleteAcknowledgement: "이 추적하지 않는 파일이 영구적으로 삭제되며 Git에서 복구할 수 없다는 것을 이해합니다.",
-        untrackedLinesAcknowledgement: "이 추적하지 않는 파일에서 선택한 텍스트가 영구적으로 삭제되며 Git에서 복구할 수 없다는 것을 이해합니다.",
-        discardSelectedLinesMessage: "파일: {{path}}. 선택한 줄: {{count}}. 이 작업 중 변경 사항을 버립니다. 선택하지 않은 작업 중 텍스트와 스테이징된 변경 사항은 유지됩니다. 여기서는 되돌릴 수 없습니다.",
+        permanentDeleteUntrackedFile:
+          "추적하지 않는 파일 {{path}}을(를) 영구적으로 삭제합니다. Git에는 복구할 수 있는 저장된 버전이 없습니다. 디렉터리는 재귀적으로 삭제되지 않습니다.",
+        restoreWorkingFromIndex:
+          "현재 인덱스에서 {{path}}을(를) 복원합니다. 스테이징된 변경 사항은 유지되며, 이 파일의 커밋하지 않은 작업 중 변경 사항은 사라집니다.",
+        untrackedDeleteAcknowledgement:
+          "이 추적하지 않는 파일이 영구적으로 삭제되며 Git에서 복구할 수 없다는 것을 이해합니다.",
+        untrackedLinesAcknowledgement:
+          "이 추적하지 않는 파일에서 선택한 텍스트가 영구적으로 삭제되며 Git에서 복구할 수 없다는 것을 이해합니다.",
+        discardSelectedLinesMessage:
+          "파일: {{path}}. 선택한 줄: {{count}}. 이 작업 중 변경 사항을 버립니다. 선택하지 않은 작업 중 텍스트와 스테이징된 변경 사항은 유지됩니다. 여기서는 되돌릴 수 없습니다.",
         selectedLinesCount: "선택한 줄: {{count}}",
-        selectChangedLinesHint: "변경된 줄을 선택해 작업을 고르세요. 컨텍스트 줄은 읽기 전용입니다.",
+        selectChangedLinesHint:
+          "변경된 줄을 선택해 작업을 고르세요. 컨텍스트 줄은 읽기 전용입니다.",
         clearLineSelection: "선택 해제",
         conflictDiscardUnavailable: "충돌한 파일에서는 버리기를 사용할 수 없습니다.",
-        lineSelectionUnavailable: "이 diff에서는 줄 선택을 사용할 수 없습니다. 지원되는 파일 또는 헝크 작업을 사용하세요.",
-        nativeOperationUnsupported: "이 컴퓨터의 Amble는 이 Git 작업을 지원하지 않습니다. 업데이트한 뒤 새로 고치세요.",
+        lineSelectionUnavailable:
+          "이 diff에서는 줄 선택을 사용할 수 없습니다. 지원되는 파일 또는 헝크 작업을 사용하세요.",
+        nativeOperationUnsupported:
+          "이 컴퓨터의 Amble는 이 Git 작업을 지원하지 않습니다. 업데이트한 뒤 새로 고치세요.",
         staleDiffRecovery: "이 diff가 변경되었습니다. 새로 고쳐 확인한 뒤 줄을 다시 선택하세요.",
-        invalidLineRecovery: "선택한 줄이 더 이상 이 diff와 일치하지 않습니다. 새로 고친 뒤 다시 선택하세요.",
-        unsupportedLineRecovery: "이 diff에서는 줄 단위 작업을 사용할 수 없습니다. 지원되는 파일 단위 작업을 사용하세요.",
-        unmergedPathRecovery: "충돌한 파일에서는 줄 선택과 버리기를 사용할 수 없습니다. 파일을 열어 해결하세요.",
-        destructiveConfirmationRequired: "다시 시도하기 전에 이 되돌릴 수 없는 작업을 검토하고 확인하세요.",
+        invalidLineRecovery:
+          "선택한 줄이 더 이상 이 diff와 일치하지 않습니다. 새로 고친 뒤 다시 선택하세요.",
+        unsupportedLineRecovery:
+          "이 diff에서는 줄 단위 작업을 사용할 수 없습니다. 지원되는 파일 단위 작업을 사용하세요.",
+        unmergedPathRecovery:
+          "충돌한 파일에서는 줄 선택과 버리기를 사용할 수 없습니다. 파일을 열어 해결하세요.",
+        destructiveConfirmationRequired:
+          "다시 시도하기 전에 이 되돌릴 수 없는 작업을 검토하고 확인하세요.",
         branchActionsAccessibility: "브랜치 {{name}} 작업",
         stashActionsAccessibility: "stash {{index}} 작업",
         remoteActionsAccessibility: "원격 {{name}} 작업",
@@ -4709,25 +5754,36 @@ export const koRepositoryPorted = {
         operationRebase: "리베이스",
         operationCherryPick: "체리픽",
         operationRevert: "되돌리기",
-        networkOwnerRequired: "기본 Git 도구로 원격을 관리하거나 fetch할 수 있는 사람은 컴퓨터의 소유자(Owner)뿐입니다.",
-        accessDenied: "이 저장소에 대한 액세스가 거부되었습니다. 선택한 컴퓨터에서 프로젝트 액세스 권한을 확인하세요.",
-        repositoryChangedRetry: "저장소가 변경되었습니다. 다시 시도하기 전에 새로 고치고 현재 상태를 검토하세요.",
-        repositoryReadChanged: "읽는 동안 저장소가 변경되었습니다. 새로 고쳐서 일관된 스냅샷을 불러오세요.",
-        workspaceChangedRetry: "이 워크스페이스가 변경되었습니다. 다시 시도하기 전에 새로 고치고 선택한 워크스페이스를 확인하세요.",
+        networkOwnerRequired:
+          "기본 Git 도구로 원격을 관리하거나 fetch할 수 있는 사람은 컴퓨터의 소유자(Owner)뿐입니다.",
+        accessDenied:
+          "이 저장소에 대한 액세스가 거부되었습니다. 선택한 컴퓨터에서 프로젝트 액세스 권한을 확인하세요.",
+        repositoryChangedRetry:
+          "저장소가 변경되었습니다. 다시 시도하기 전에 새로 고치고 현재 상태를 검토하세요.",
+        repositoryReadChanged:
+          "읽는 동안 저장소가 변경되었습니다. 새로 고쳐서 일관된 스냅샷을 불러오세요.",
+        workspaceChangedRetry:
+          "이 워크스페이스가 변경되었습니다. 다시 시도하기 전에 새로 고치고 선택한 워크스페이스를 확인하세요.",
         cleanTreeRequired: "이 작업을 시작하기 전에 작업 중인 변경 사항을 커밋하거나 stash하세요.",
         unresolvedConflictsRecovery: "계속하기 전에 모든 충돌을 해결하고 스테이징하세요.",
         continueRequired: "일반 커밋을 만드는 대신 현재 Git 작업에는 ‘계속’을 사용하세요.",
-        repositoryOutputLimit: "저장소 출력이 이 보기에 표시하기에는 너무 큽니다. 선택하는 파일을 줄이거나 기존 ‘변경 사항’ 보기를 사용하세요.",
-        noMatchingOperation: "Git 작업이 변경되었거나 이미 끝났습니다. 계속하기 전에 새로 고치세요.",
-        repositoryRootRequired: "기본 Git 도구를 실행하려면 이 워크스페이스가 승인된 저장소 루트를 사용해야 합니다.",
+        repositoryOutputLimit:
+          "저장소 출력이 이 보기에 표시하기에는 너무 큽니다. 선택하는 파일을 줄이거나 기존 ‘변경 사항’ 보기를 사용하세요.",
+        noMatchingOperation:
+          "Git 작업이 변경되었거나 이미 끝났습니다. 계속하기 전에 새로 고치세요.",
+        repositoryRootRequired:
+          "기본 Git 도구를 실행하려면 이 워크스페이스가 승인된 저장소 루트를 사용해야 합니다.",
         hostUpdateRequired: "기본 Git 도구를 사용하려면 이 컴퓨터의 Amble를 업데이트해야 합니다.",
         mainlineRequired: "이 병합 커밋을 다시 적용하기 전에 메인라인(mainline) 부모를 선택하세요.",
         invalidMainline: "이 병합 커밋의 실제 부모 중 하나를 선택하세요.",
-        fileAccessDenied: "이 프로젝트의 현재 액세스 권한으로는 이 파일을 보거나 스테이징할 수 없습니다. 다른 파일을 선택하거나 컴퓨터의 프로젝트 액세스 권한을 확인하세요.",
+        fileAccessDenied:
+          "이 프로젝트의 현재 액세스 권한으로는 이 파일을 보거나 스테이징할 수 없습니다. 다른 파일을 선택하거나 컴퓨터의 프로젝트 액세스 권한을 확인하세요.",
         commitStagedFiles: "스테이징된 파일 {{count}}개 커밋",
         discardFilesAndReset: "변경된 파일 {{count}}개를 버리고 리셋",
-        amendCommitWarning: "수정하면 {{sha}} “{{subject}}”이(가) 대체됩니다. 이미 푸시했다면 다른 사람이 해당 커밋을 가지고 있을 수 있으며 강제 푸시(force-push)가 필요하지만 여기서는 사용할 수 없습니다.",
-        replaceCommitConfirmation: "{{sha}}을(를) 스테이징된 내용과 이 메시지로 대체합니다. 이미 공유했다면 다른 사람에게 이전 커밋이 남아 있을 수 있습니다.",
+        amendCommitWarning:
+          "수정하면 {{sha}} “{{subject}}”이(가) 대체됩니다. 이미 푸시했다면 다른 사람이 해당 커밋을 가지고 있을 수 있으며 강제 푸시(force-push)가 필요하지만 여기서는 사용할 수 없습니다.",
+        replaceCommitConfirmation:
+          "{{sha}}을(를) 스테이징된 내용과 이 메시지로 대체합니다. 이미 공유했다면 다른 사람에게 이전 커밋이 남아 있을 수 있습니다.",
         operationInProgress: "{{operation}} 진행 중",
         operationConflictCount: "{{operation}} · 충돌 {{count}}개",
         continueOperation: "{{operation}} 계속",
@@ -4737,8 +5793,10 @@ export const koRepositoryPorted = {
         conflictFilesCount: "충돌 ({{count}})",
         remoteBranchesCount: "원격 브랜치 ({{count}})",
         uncommittedChangesCount: "커밋하지 않은 변경 사항이 {{count}}개 있습니다.",
-        applyStashConfirmation: "stash@{ {{index}} }을(를) 적용하고 성공하면 해당 항목을 제거합니다. 충돌은 직접 해결해야 할 수 있습니다.",
-        removeStashConfirmation: "stash@{ {{index}} }({{subject}})을(를) 제거합니다. 저장된 변경 사항이 영구적으로 사라질 수 있습니다.",
+        applyStashConfirmation:
+          "stash@{ {{index}} }을(를) 적용하고 성공하면 해당 항목을 제거합니다. 충돌은 직접 해결해야 할 수 있습니다.",
+        removeStashConfirmation:
+          "stash@{ {{index}} }({{subject}})을(를) 제거합니다. 저장된 변경 사항이 영구적으로 사라질 수 있습니다.",
         optional: " (선택 사항)",
         inProgress: " 진행 중",
         aRepositoryOperationIsRunning: "저장소 작업이 실행 중입니다.",
@@ -4751,10 +5809,12 @@ export const koRepositoryPorted = {
         amendingReplaces: "수정하면 다음이 대체됩니다:",
         annotation: "주석",
         apply: "적용",
-        applyThisCommitAsANewCommit: "이 커밋을 현재 브랜치에 새 커밋으로 적용합니다. 충돌은 직접 해결해야 할 수 있습니다.",
+        applyThisCommitAsANewCommit:
+          "이 커밋을 현재 브랜치에 새 커밋으로 적용합니다. 충돌은 직접 해결해야 할 수 있습니다.",
         branches: "브랜치",
         cancel: "취소",
-        cancelTheCurrentGitOperationAndRestore: "현재 Git 작업을 취소하고 시작 상태로 복원합니다. 작업 중에 한 커밋되지 않은 변경 사항은 사라질 수 있습니다.",
+        cancelTheCurrentGitOperationAndRestore:
+          "현재 Git 작업을 취소하고 시작 상태로 복원합니다. 작업 중에 한 커밋되지 않은 변경 사항은 사라질 수 있습니다.",
         changed: "변경됨",
         changes: "변경 사항",
         changes2: "변경 사항 (",
@@ -4765,14 +5825,18 @@ export const koRepositoryPorted = {
         commitOrBranch: "커밋 또는 브랜치",
         conflict: "충돌",
         conflicts: "충돌 (",
-        conflictsNeedYourInputResolveTheFiles: "충돌을 직접 해결해야 합니다. 파일을 해결해 스테이징한 다음 계속하거나 중단하세요.",
-        connectAndRefreshTheRepositoryBeforeContinuing: "계속하기 전에 연결하고 저장소를 새로 고치세요.",
+        conflictsNeedYourInputResolveTheFiles:
+          "충돌을 직접 해결해야 합니다. 파일을 해결해 스테이징한 다음 계속하거나 중단하세요.",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "계속하기 전에 연결하고 저장소를 새로 고치세요.",
         connectToAComputerThatSupportsNative: "기본 Git 도구를 지원하는 컴퓨터에 연결하세요.",
         connectToLoadRepositoryData: "저장소 데이터를 불러오려면 연결하세요.",
         continue: "계속",
         copied: "복사됨",
-        createABranchAtThisReflogCommit: "현재 브랜치나 작업 파일을 리셋하지 않고 이 reflog 커밋에 브랜치를 만듭니다.",
-        createANewCommitThatReversesThe: "선택한 커밋을 되돌리는 새 커밋을 만듭니다. 메인라인(mainline)이 필요한 병합 커밋은 여기서 지원되지 않습니다.",
+        createABranchAtThisReflogCommit:
+          "현재 브랜치나 작업 파일을 리셋하지 않고 이 reflog 커밋에 브랜치를 만듭니다.",
+        createANewCommitThatReversesThe:
+          "선택한 커밋을 되돌리는 새 커밋을 만듭니다. 메인라인(mainline)이 필요한 병합 커밋은 여기서 지원되지 않습니다.",
         createBranch: "브랜치 만들기",
         createBranchFromHere: "여기서 브랜치 만들기…",
         createBranchHere: "여기에 브랜치 만들기…",
@@ -4782,44 +5846,58 @@ export const koRepositoryPorted = {
         current: "현재 · ",
         deleteBranch: "브랜치 삭제",
         deleteTag: "태그 삭제",
-        deleteTheLocalBranchReferenceCommitsMay: "로컬 브랜치 참조를 삭제합니다. 커밋에 접근할 수 없게 될 수 있습니다. 현재 브랜치와 worktree에서 사용 중인 브랜치는 삭제할 수 없습니다.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "로컬 브랜치 참조를 삭제합니다. 커밋에 접근할 수 없게 될 수 있습니다. 현재 브랜치와 worktree에서 사용 중인 브랜치는 삭제할 수 없습니다.",
         deleted: "삭제됨",
         delete: "삭제…",
         description: "설명",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "병합하지 않고 원격 기록을 내려받습니다. 원격을 비워 두면 호스트의 기본 원격을 사용합니다. Prune은 오래된 원격 추적 참조를 제거합니다.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "병합하지 않고 원격 기록을 내려받습니다. 원격을 비워 두면 호스트의 기본 원격을 사용합니다. Prune은 오래된 원격 추적 참조를 제거합니다.",
         dropStash: "stash 버리기",
         drop: "버리기…",
         editUrl: "URL 편집…",
         enterACommitSummary: "커밋 요약을 입력하세요.",
-        enterValidValuesForEachRequiredField: "필수 필드마다 올바른 값을 입력하세요. 이름과 참조에는 공백이나 Git 특수 문자를 쓸 수 없으며, 원격 URL은 자격 증명이 없는 HTTPS 또는 SSH여야 합니다.",
+        enterValidValuesForEachRequiredField:
+          "필수 필드마다 올바른 값을 입력하세요. 이름과 참조에는 공백이나 Git 특수 문자를 쓸 수 없으며, 원격 URL은 자격 증명이 없는 HTTPS 또는 SSH여야 합니다.",
         fetch: "Fetch",
         fetchRemote: "원격 Fetch",
         fetch2: "Fetch:",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "잃어버린 커밋을 찾아 그 위에 브랜치를 만듭니다. 현재 브랜치나 파일은 바뀌지 않습니다. 호스트는 로컬 reflog 항목을 최대 100개까지 반환합니다.",
+        findACommitYouLostAndPut:
+          "잃어버린 커밋을 찾아 그 위에 브랜치를 만듭니다. 현재 브랜치나 파일은 바뀌지 않습니다. 호스트는 로컬 reflog 항목을 최대 100개까지 반환합니다.",
         finishOrAbortTheCurrentGitOperation: "먼저 현재 Git 작업을 마치거나 중단하세요.",
         forceDeleteUnmergedBranch: "병합되지 않은 브랜치 강제 삭제",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: 이 diff를 불러오지 못했습니다. 새로 고친 뒤 파일을 다시 선택하세요.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: 작업이 실패했거나 결과를 알 수 없습니다. 다시 시도하기 전에 새로 고치고 저장소를 확인하세요.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: 저장소 데이터를 새로 고치지 못했습니다. 연결된 후 다시 시도하세요.",
-        gitActionsCommitStagesEverythingAndWrites: "Git 작업 ▸ ‘모든 변경 사항 커밋’은 모든 변경 사항을 스테이징하고 메시지도 자동으로 작성합니다.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: 이 diff를 불러오지 못했습니다. 새로 고친 뒤 파일을 다시 선택하세요.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: 작업이 실패했거나 결과를 알 수 없습니다. 다시 시도하기 전에 새로 고치고 저장소를 확인하세요.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: 저장소 데이터를 새로 고치지 못했습니다. 연결된 후 다시 시도하세요.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Git 작업 ▸ ‘모든 변경 사항 커밋’은 모든 변경 사항을 스테이징하고 메시지도 자동으로 작성합니다.",
         stagingFiles: "파일 {{count}}개 스테이징 중…",
         unstagingFiles: "파일 {{count}}개 스테이징 해제 중…",
         filesStaged: "파일 {{count}}개를 스테이징했습니다.",
         filesUnstaged: "파일 {{count}}개의 스테이징을 해제했습니다.",
-        partialFilesProcessed: "파일 {{total}}개 중 {{completed}}개만 처리되었습니다. 다시 시도하기 전에 새로 고치고 인덱스를 확인하세요.",
+        partialFilesProcessed:
+          "파일 {{total}}개 중 {{completed}}개만 처리되었습니다. 다시 시도하기 전에 새로 고치고 인덱스를 확인하세요.",
         refreshBeforeCommit: "커밋하기 전에 저장소 데이터를 새로 고치세요.",
         mainlineParent: "메인라인 부모(병합 커밋 전용)",
-        mergeRevertCaution: "선택한 커밋을 되돌리는 새 커밋을 만듭니다. 병합 커밋의 경우 기록을 유지할 부모를 선택하세요.",
+        mergeRevertCaution:
+          "선택한 커밋을 되돌리는 새 커밋을 만듭니다. 병합 커밋의 경우 기록을 유지할 부모를 선택하세요.",
         branchInOtherWorktree: "이 브랜치는 다른 worktree에서 체크아웃되어 있습니다.",
         gitTools: "Git 도구",
         gitToolsView: "Git 도구 보기",
         httpsOrSshUrl: "HTTPS 또는 SSH URL",
         hideDescription: "설명 숨기기",
-        hunkStagingIsNotAvailableForThis: "이 파일은 헝크 단위 스테이징을 사용할 수 없습니다. 파일 스테이징 또는 파일 스테이징 해제를 사용하세요.",
-        iUnderstandTheRebaseAndEditsMade: "리베이스와 그 동안의 변경 사항이 버려진다는 것을 이해합니다",
-        iUnderstandTrackedEditsWillBeOverwritten: "추적 중인 파일의 변경 사항이 덮어써지며 reflog에서 복구할 수 없다는 것을 이해합니다",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "병합되지 않은 커밋에 접근할 수 없게 될 수 있다는 것을 이해합니다",
+        hunkStagingIsNotAvailableForThis:
+          "이 파일은 헝크 단위 스테이징을 사용할 수 없습니다. 파일 스테이징 또는 파일 스테이징 해제를 사용하세요.",
+        iUnderstandTheRebaseAndEditsMade:
+          "리베이스와 그 동안의 변경 사항이 버려진다는 것을 이해합니다",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "추적 중인 파일의 변경 사항이 덮어써지며 reflog에서 복구할 수 없다는 것을 이해합니다",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "병합되지 않은 커밋에 접근할 수 없게 될 수 있다는 것을 이해합니다",
         includeUntrackedFiles: "추적하지 않는 파일 포함",
         loadingChanges: "변경 사항을 불러오는 중…",
         loadingDiff: "diff를 불러오는 중…",
@@ -4838,7 +5916,8 @@ export const koRepositoryPorted = {
         noLocalBranches: "로컬 브랜치가 없습니다.",
         noReflogEntries: "reflog 항목이 없습니다.",
         noRemotesConfigured: "구성된 원격이 없습니다.",
-        noStashesStashSavesUncommittedWorkSo: "stash가 없습니다. stash는 커밋하지 않은 작업을 보관해 다른 작업으로 전환할 수 있게 해 줍니다.",
+        noStashesStashSavesUncommittedWorkSo:
+          "stash가 없습니다. stash는 커밋하지 않은 작업을 보관해 다른 작업으로 전환할 수 있게 해 줍니다.",
         noTags: "태그가 없습니다.",
         noUncommittedChanges: "커밋하지 않은 변경 사항이 없습니다.",
         offline: "오프라인입니다.",
@@ -4860,31 +5939,40 @@ export const koRepositoryPorted = {
         remotes: "원격",
         removeRemote: "원격 제거",
         removeThisLocalTagRemoteTagsAre: "이 로컬 태그를 제거합니다. 원격 태그는 바뀌지 않습니다.",
-        removeThisRemoteConfigurationAndItsRemote: "이 원격 구성과 원격 추적 참조를 제거합니다. 원격 저장소 자체는 바뀌지 않습니다.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "이 원격 구성과 원격 추적 참조를 제거합니다. 원격 저장소 자체는 바뀌지 않습니다.",
         remove: "제거…",
         renameBranch: "브랜치 이름 바꾸기",
         renamed: "이름 변경됨",
         rename: "이름 바꾸기…",
-        replayTheCurrentBranchOntoThisReference: "현재 브랜치를 이 참조 위에 다시 적용합니다. 커밋 식별자가 바뀝니다. 공유된 작업을 다시 쓰기 전에 팀과 조율하세요.",
-        repositoryDataCouldNotBeLoadedLast: "저장소 데이터를 불러오지 못했습니다. 마지막으로 불러온 데이터가 오래되었을 수 있습니다.",
+        replayTheCurrentBranchOntoThisReference:
+          "현재 브랜치를 이 참조 위에 다시 적용합니다. 커밋 식별자가 바뀝니다. 공유된 작업을 다시 쓰기 전에 팀과 조율하세요.",
+        repositoryDataCouldNotBeLoadedLast:
+          "저장소 데이터를 불러오지 못했습니다. 마지막으로 불러온 데이터가 오래되었을 수 있습니다.",
         repositoryOperationsAreUnavailable: "저장소 작업을 사용할 수 없습니다.",
         resetBranch: "브랜치 리셋",
         resetCurrentBranch: "현재 브랜치 리셋",
         resetCurrentBranchToHere: "현재 브랜치를 여기로 리셋…",
         resetMode: "리셋 모드",
-        resolveAndStageAllConflictsBeforeCommitting: "커밋하기 전에 모든 충돌을 해결하고 스테이징하세요.",
-        resolveFilesAndStageEveryResolutionBefore: "계속하기 전에 파일을 해결하고 모든 해결 결과를 스테이징하세요.",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "커밋하기 전에 모든 충돌을 해결하고 스테이징하세요.",
+        resolveFilesAndStageEveryResolutionBefore:
+          "계속하기 전에 파일을 해결하고 모든 해결 결과를 스테이징하세요.",
         retry: "다시 시도",
         revertCommit: "커밋 되돌리기(revert)",
         revert: "Revert…",
         saveUrl: "URL 저장",
         saveStash: "stash 저장",
-        saveTrackedStagedAndWorkingChangesAnd: "추적 중인 스테이징된 변경 사항과 작업 중인 변경 사항을 저장하고 이 체크아웃에서 제거합니다. ‘추적하지 않는 파일 포함’을 선택하지 않으면 추적하지 않는 파일은 그대로 남습니다.",
-        selectAFileToReviewItsWorking: "파일을 선택해 작업 중인 변경 사항이나 스테이징된 변경 사항을 검토하세요.",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "추적 중인 스테이징된 변경 사항과 작업 중인 변경 사항을 저장하고 이 체크아웃에서 제거합니다. ‘추적하지 않는 파일 포함’을 선택하지 않으면 추적하지 않는 파일은 그대로 남습니다.",
+        selectAFileToReviewItsWorking:
+          "파일을 선택해 작업 중인 변경 사항이나 스테이징된 변경 사항을 검토하세요.",
         selectView: "보기 선택",
         showingLastLoadedRepositoryData: "마지막으로 불러온 저장소 데이터를 표시하고 있습니다.",
-        softMovesHeadAndKeepsStagedAnd: "Soft는 HEAD를 옮기고 스테이징된 변경 사항과 작업 중인 변경 사항을 유지합니다. Mixed는 변경 사항의 스테이징도 해제합니다. Hard는 추적 중인 스테이징된 파일과 작업 파일을 교체하며, 해당 변경 사항은 영구적으로 사라질 수 있습니다.",
-        someFilesMayHaveChangedRefreshAnd: "일부 파일이 바뀌었을 수 있습니다. 다시 시도하기 전에 새로 고치고 인덱스를 확인하세요.",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft는 HEAD를 옮기고 스테이징된 변경 사항과 작업 중인 변경 사항을 유지합니다. Mixed는 변경 사항의 스테이징도 해제합니다. Hard는 추적 중인 스테이징된 파일과 작업 파일을 교체하며, 해당 변경 사항은 영구적으로 사라질 수 있습니다.",
+        someFilesMayHaveChangedRefreshAnd:
+          "일부 파일이 바뀌었을 수 있습니다. 다시 시도하기 전에 새로 고치고 인덱스를 확인하세요.",
         stage: "스테이징",
         stageAll: "모두 스테이징",
         stageAtLeastOneFileBeforeCommitting: "커밋하기 전에 파일을 하나 이상 스테이징하세요.",
@@ -4897,13 +5985,16 @@ export const koRepositoryPorted = {
         stashes: "Stash",
         summary: "요약",
         tags: "태그",
-        tagsAreLocalToThisComputerS: "태그는 이 컴퓨터의 저장소에만 있으며, 태그 푸시는 여기서 사용할 수 없습니다.",
+        tagsAreLocalToThisComputerS:
+          "태그는 이 컴퓨터의 저장소에만 있으며, 태그 푸시는 여기서 사용할 수 없습니다.",
         theCommitMessageIsTooLongOr: "커밋 메시지가 너무 길거나 null 문자를 포함하고 있습니다.",
         theCurrentBranchCannotBeDeleted: "현재 브랜치는 삭제할 수 없습니다.",
-        theCurrentBranchReceivesTheSelectedHistory: "현재 브랜치가 선택한 기록을 받습니다. 먼저 작업 중인 변경 사항을 커밋하거나 stash하세요. 충돌은 직접 해결해야 할 수 있습니다.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "현재 브랜치가 선택한 기록을 받습니다. 먼저 작업 중인 변경 사항을 커밋하거나 stash하세요. 충돌은 직접 해결해야 할 수 있습니다.",
         theSummaryMustBeOneLineWithout: "요약은 null 문자 없이 한 줄이어야 합니다.",
         thereIsNoCommitToAmend: "수정할 커밋이 없습니다.",
-        thisComputerSAmbleNeedsAnUpdate: "기본 Git 도구를 사용하려면 이 컴퓨터의 Amble를 업데이트해야 합니다. 기록, Worktrees, Pull request는 계속 사용할 수 있습니다.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "기본 Git 도구를 사용하려면 이 컴퓨터의 Amble를 업데이트해야 합니다. 기록, Worktrees, Pull request는 계속 사용할 수 있습니다.",
         typeChanged: "유형 변경됨",
         unresolvedConflicts: "해결되지 않은 충돌",
         unstage: "스테이징 해제",
@@ -4917,14 +6008,18 @@ export const koRepositoryPorted = {
         conflicts2: "개의 충돌",
         stash: "stash@",
         uncommittedChanges: "개",
-        ifAlreadyPushedOthersMayHaveIt: "”. 이미 푸시했다면 다른 사람이 해당 커밋을 가지고 있을 수 있으며 강제 푸시(force-push)가 필요하지만 여기서는 사용할 수 없습니다.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. 이미 푸시했다면 다른 사람이 해당 커밋을 가지고 있을 수 있으며 강제 푸시(force-push)가 필요하지만 여기서는 사용할 수 없습니다.",
         allFiles: "‹ 모든 파일",
         replayAbortReplay: "재적용 중단…",
         replayAnEmptyCommitNeedsYourChoice: "빈 커밋 처리 방법을 선택하세요",
-        replayApplyTheReviewedVersionToPathThrough: "검토한 버전을 파일 관리 기능으로 {{path}}에 적용합니다. 없는 쪽을 선택하면 파일을 삭제합니다. 스테이징하거나 작업을 계속하지 않습니다.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "검토한 버전을 파일 관리 기능으로 {{path}}에 적용합니다. 없는 쪽을 선택하면 파일을 삭제합니다. 스테이징하거나 작업을 계속하지 않습니다.",
         replayBinaryVersion: "바이너리 버전",
-        replayBinaryVersionsCannotBeAppliedByThis: "이 화면에서는 바이너리 버전을 적용할 수 없습니다.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "커밋을 검토하기 전에 시작 경계를 선택하세요.",
+        replayBinaryVersionsCannotBeAppliedByThis:
+          "이 화면에서는 바이너리 버전을 적용할 수 없습니다.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "커밋을 검토하기 전에 시작 경계를 선택하세요.",
         replayCommitChanges: "변경 사항 커밋",
         replayCommitChanges2: "변경 사항 커밋…",
         replayCommitReplayEdits: "재적용 편집 내용 커밋",
@@ -4933,19 +6028,26 @@ export const koRepositoryPorted = {
         replayDrop: "제외",
         replayEdit: "편집",
         replayEmptyTextVersion: "빈 텍스트 버전",
-        replayEnterANonblankSingleLineSummaryOf: "500자 이내의 비어 있지 않은 한 줄 요약과 20,000자 이내의 설명을 입력하세요.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "커밋을 검토하기 전에 올바른 Git 참조를 입력하세요.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "미리 본 모든 커밋은 제외할 커밋을 포함하여 정확히 한 번씩 지정해야 합니다.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "500자 이내의 비어 있지 않은 한 줄 요약과 20,000자 이내의 설명을 입력하세요.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "커밋을 검토하기 전에 올바른 Git 참조를 입력하세요.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "미리 본 모든 커밋은 제외할 커밋을 포함하여 정확히 한 번씩 지정해야 합니다.",
         replayFixup: "Fixup",
         replayInspectState: "상태 확인",
-        replayInspectTheReplayStateBeforeChoosingThis: "이 작업을 선택하기 전에 재적용 상태를 확인하세요.",
-        replayInspectTheReplayStateToObtainFresh: "최신 작업 보호 정보를 얻으려면 재적용 상태를 확인하세요.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "이 작업을 선택하기 전에 재적용 상태를 확인하세요.",
+        replayInspectTheReplayStateToObtainFresh:
+          "최신 작업 보호 정보를 얻으려면 재적용 상태를 확인하세요.",
         replayKeepEmptyCommit: "빈 커밋 유지…",
         replayMoveDown: "아래로 이동",
         replayMoveUp: "위로 이동",
         replayNoReplayInProgress: "진행 중인 재적용 없음",
-        replayNothingResumesUntilYouChooseInspectThe: "선택하기 전에는 아무것도 재개되지 않습니다. 계속하기 전에 현재 상태를 확인하세요.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "현재 인덱스만 커밋합니다. 다른 변경 사항은 스테이징하지 않습니다.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "선택하기 전에는 아무것도 재개되지 않습니다. 계속하기 전에 현재 상태를 확인하세요.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "현재 인덱스만 커밋합니다. 다른 변경 사항은 스테이징하지 않습니다.",
         replayOntoReferenceOptional: "대상 참조(선택 사항)",
         replayPausedToEditACommit: "커밋 편집을 위해 일시 중지됨",
         replayPick: "적용",
@@ -4955,46 +6057,62 @@ export const koRepositoryPorted = {
         replayReplayAction: "재적용 작업",
         replayReplayDiscard: "재적용 계획 삭제",
         replayReplayKeepEmpty: "빈 커밋 유지",
-        replayReplayOrderOldestAtTheTopDropped: "재적용 순서: 가장 오래된 커밋이 위에 있습니다. 제외된 커밋도 표시됩니다. 복구 브랜치가 시작 지점을 유지합니다.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "재적용 순서: 가장 오래된 커밋이 위에 있습니다. 제외된 커밋도 표시됩니다. 복구 브랜치가 시작 지점을 유지합니다.",
         replayReplaySkip: "재적용 커밋 건너뛰기",
         replayResolveReplayConflicts: "재적용 충돌 해결",
         replayReviewStart: "시작 전 검토",
-        replayReviewACompleteLinearRangePreviewDoes: "전체 선형 범위를 검토합니다. 미리보기는 커밋이나 파일을 다시 쓰지 않습니다.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "전체 선형 범위를 검토합니다. 미리보기는 커밋이나 파일을 다시 쓰지 않습니다.",
         replayReviewCommitRewrite: "커밋 다시 쓰기 검토",
         replayReviewCommits: "커밋 검토",
         replayReviewSavedRewrite: "저장된 다시 쓰기 검토",
-        replayReviewTheActualSavedStepsBeforeConfirming: "시작을 확인하기 전에 실제 저장된 단계를 검토하세요. 시작할 때까지 커밋과 파일은 변경되지 않습니다.",
-        replayReviewThisSavedReplayActionSkippingMay: "저장된 재적용 작업을 검토하세요. 건너뛰면 다시 일시 중지될 수 있으며, 중단 시 호스트가 확인할 수 있는 내용만 복원합니다. 복구 브랜치는 유지됩니다.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "시작을 확인하기 전에 실제 저장된 단계를 검토하세요. 시작할 때까지 커밋과 파일은 변경되지 않습니다.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "저장된 재적용 작업을 검토하세요. 건너뛰면 다시 일시 중지될 수 있으며, 중단 시 호스트가 확인할 수 있는 내용만 복원합니다. 복구 브랜치는 유지됩니다.",
         replayReword: "메시지 변경",
         replayRewriteAborted: "다시 쓰기 중단됨",
         replayRewriteCommitsOnto: "커밋을 다음 대상에 다시 쓰기…",
         replayRewriteFinished: "다시 쓰기 완료됨",
         replayRewriteCountCommits: "커밋 {{count}}개 다시 쓰기",
         replayRewritingCommits: "커밋 다시 쓰는 중…",
-        replaySavePersistsThePlanOnThisComputer: "저장하면 이 컴퓨터에 계획을 보관합니다. 커밋과 파일은 시작할 때만 변경됩니다.",
+        replaySavePersistsThePlanOnThisComputer:
+          "저장하면 이 컴퓨터에 계획을 보관합니다. 커밋과 파일은 시작할 때만 변경됩니다.",
         replaySavePlan: "계획 저장",
         replaySavedPlanUnavailable: "저장된 계획을 사용할 수 없음",
         replaySkipCommit: "커밋 건너뛰기…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash와 Fixup에는 앞서 유지할 커밋이 필요하며 편집 일시 중지를 넘어갈 수 없습니다.",
-        replayStageTheFileToMarkItResolved: "해결됨으로 표시하려면 파일을 스테이징하세요. 버전을 선택해도 스테이징되지 않습니다.",
-        replayStartTheReviewedSavedPlanOnBranch: "검토한 저장 계획을 {{branch}}의 {{head}}부터 시작합니다. 커밋 식별자가 변경될 수 있으며 호스트는 복구 브랜치를 유지합니다.",
-        replayTheCompletePlanIsTooLargeShorten: "전체 계획이 너무 큽니다. 저장하기 전에 메시지를 줄이세요.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash와 Fixup에는 앞서 유지할 커밋이 필요하며 편집 일시 중지를 넘어갈 수 없습니다.",
+        replayStageTheFileToMarkItResolved:
+          "해결됨으로 표시하려면 파일을 스테이징하세요. 버전을 선택해도 스테이징되지 않습니다.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "검토한 저장 계획을 {{branch}}의 {{head}}부터 시작합니다. 커밋 식별자가 변경될 수 있으며 호스트는 복구 브랜치를 유지합니다.",
+        replayTheCompletePlanIsTooLargeShorten:
+          "전체 계획이 너무 큽니다. 저장하기 전에 메시지를 줄이세요.",
         replayTheLastActionMayOrMayNot: "마지막 작업의 완료 여부를 알 수 없습니다",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "이 컴퓨터에서는 검증된 재적용 런타임을 사용할 수 없습니다.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "이 컴퓨터에서는 검증된 재적용 런타임을 사용할 수 없습니다.",
         replayTheRecoveryBranchIsKeptWhenThe: "다시 쓰기가 완료되어도 복구 브랜치는 유지됩니다.",
-        replayTheRepositoryChangedOutsideThisRewrite: "이 다시 쓰기 외의 작업으로 저장소가 변경되었습니다",
-        replayTheSavedPlanIsUnavailableInspectThe: "저장된 계획을 사용할 수 없습니다. 재적용 상태를 확인하세요.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "중지된 커밋을 사용할 수 없습니다. 재적용 상태를 확인하세요.",
-        replayThisComputerDoesNotSupportSavedReplay: "이 컴퓨터는 저장된 재적용 계획을 지원하지 않습니다.",
+        replayTheRepositoryChangedOutsideThisRewrite:
+          "이 다시 쓰기 외의 작업으로 저장소가 변경되었습니다",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "저장된 계획을 사용할 수 없습니다. 재적용 상태를 확인하세요.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "중지된 커밋을 사용할 수 없습니다. 재적용 상태를 확인하세요.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "이 컴퓨터는 저장된 재적용 계획을 지원하지 않습니다.",
         replayThisRewriteWasInterrupted: "이 다시 쓰기가 중단되었습니다",
         replayThisSideDeletesTheFile: "이 쪽은 파일을 삭제합니다.",
         replayThisVersionIsUnavailable: "이 버전을 사용할 수 없습니다.",
         replayUpstreamBoundary: "시작 경계",
         replayUseLabelVersion: "{{label}} 버전 사용",
-        replayStartAcknowledgement: "커밋 식별자나 편집 내용이 변경되거나 버려질 수 있음을 이해합니다.",
+        replayStartAcknowledgement:
+          "커밋 식별자나 편집 내용이 변경되거나 버려질 수 있음을 이해합니다.",
         replayStepsRemain: "{{count}}단계 남음",
-        replayPlanSummary: "다시 쓸 커밋: {{rewritten}}개. 제외할 커밋: {{dropped}}개. 편집할 커밋: {{edited}}개.",
+        replayPlanSummary:
+          "다시 쓸 커밋: {{rewritten}}개. 제외할 커밋: {{dropped}}개. 편집할 커밋: {{edited}}개.",
         operationConflictCount_zero: "{{operation}} · 충돌 {{count}}개",
         operationConflictCount_one: "{{operation}} · 충돌 {{count}}개",
         operationConflictCount_two: "{{operation}} · 충돌 {{count}}개",
@@ -5013,12 +6131,15 @@ export const koRepositoryPorted = {
         showingChangedFiles_few: "변경된 파일 {{count}}개 표시 중",
         showingChangedFiles_many: "변경된 파일 {{count}}개 표시 중",
         showingChangedFiles_other: "변경된 파일 {{count}}개 표시 중",
-        showingLoadedCommits_zero: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
+        showingLoadedCommits_zero:
+          "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
         showingLoadedCommits_one: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
         showingLoadedCommits_two: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
         showingLoadedCommits_few: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
-        showingLoadedCommits_many: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
-        showingLoadedCommits_other: "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
+        showingLoadedCommits_many:
+          "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
+        showingLoadedCommits_other:
+          "커밋 {{count}}개 표시 중. 검색은 불러온 커밋만 대상으로 합니다.",
         replayRewriteCountCommits_zero: "커밋 {{count}}개 다시 쓰기",
         replayRewriteCountCommits_one: "커밋 {{count}}개 다시 쓰기",
         replayRewriteCountCommits_two: "커밋 {{count}}개 다시 쓰기",
@@ -5053,12 +6174,15 @@ export const koRepositoryPorted = {
         stashDateUnavailable: "날짜를 알 수 없음",
         stashListedIndex: "현재 stash {{index}}로 표시됨",
         stashNotListed: "이 객체는 현재 stash 목록에 없습니다.",
-        stashAmbiguousMembership: "이 객체에는 여러 stash 항목이 있습니다. 작업하려면 목록에서 특정 항목을 선택하세요.",
+        stashAmbiguousMembership:
+          "이 객체에는 여러 stash 항목이 있습니다. 작업하려면 목록에서 특정 항목을 선택하세요.",
         stashAbsentUntracked: "이 stash에는 추적되지 않는 파일 구성 요소가 없습니다.",
         stashComponentEmpty: "이 stash 구성 요소에 파일 변경 사항이 없습니다.",
         stashRecoverReference: "stash 참조 복구",
-        stashRecoveryConfirmation: "{{oid}}를 stash 참조로 저장합니다. 적용하거나 인덱스를 복원하거나 원본 객체를 삭제하지 않습니다.",
-        stashRecoveryIntro: "보존된 stash 객체를 찾아 참조를 복구합니다. 변경 사항은 적용되지 않습니다.",
+        stashRecoveryConfirmation:
+          "{{oid}}를 stash 참조로 저장합니다. 적용하거나 인덱스를 복원하거나 원본 객체를 삭제하지 않습니다.",
+        stashRecoveryIntro:
+          "보존된 stash 객체를 찾아 참조를 복구합니다. 변경 사항은 적용되지 않습니다.",
         stashScanAgain: "다시 검사",
         stashCandidatesOnPage: "이 페이지의 복구 후보 {{count}}개",
         stashScanComplete: "검사가 완료되었습니다.",
@@ -5066,21 +6190,30 @@ export const koRepositoryPorted = {
         stashScanInspectedCount: " 객체 {{count}}개를 확인했습니다.",
         stashScanExpired: "이 복구 검사가 만료되었습니다. 복구하기 전에 새 검사를 확인하세요.",
         stashScanCandidateMissing: "이 후보는 현재 복구 검사에 없습니다.",
-        stashRecoveryUnsupported: "이 컴퓨터에서는 후보를 확인할 수 있지만 stash 복구는 지원하지 않습니다.",
+        stashRecoveryUnsupported:
+          "이 컴퓨터에서는 후보를 확인할 수 있지만 stash 복구는 지원하지 않습니다.",
         stashRecoveryEmpty: "이 검사에서 복구할 수 있는 stash 객체를 찾지 못했습니다.",
-        stashRecoveryPartialEmpty: "이 일부 페이지에는 후보가 없습니다. 검사는 완료되지 않았습니다.",
+        stashRecoveryPartialEmpty:
+          "이 일부 페이지에는 후보가 없습니다. 검사는 완료되지 않았습니다.",
         stashPagePrevious: "이전 페이지",
         stashPageNext: "다음 페이지",
-        stashRecoveryStored: "stash 참조가 복구되었습니다. 인덱스와 작업 파일은 변경되지 않았습니다.",
-        stashRecoveryAlreadyListed: "이 stash는 이미 목록에 있습니다. 인덱스와 작업 파일은 변경되지 않았습니다.",
-        stashObjectUnavailable: "이 stash 객체는 더 이상 사용할 수 없습니다. 목록을 새로 고치거나 새 복구 검사를 확인하세요.",
+        stashRecoveryStored:
+          "stash 참조가 복구되었습니다. 인덱스와 작업 파일은 변경되지 않았습니다.",
+        stashRecoveryAlreadyListed:
+          "이 stash는 이미 목록에 있습니다. 인덱스와 작업 파일은 변경되지 않았습니다.",
+        stashObjectUnavailable:
+          "이 stash 객체는 더 이상 사용할 수 없습니다. 목록을 새로 고치거나 새 복구 검사를 확인하세요.",
         stashInvalidTopology: "이 객체는 지원되는 stash가 아닙니다. 다른 객체를 선택하세요.",
         stashComponentUnavailable: "이 stash에는 해당 구성 요소가 없습니다.",
-        stashScanStale: "이 복구 검사가 변경되거나 만료되었습니다. 복구하기 전에 새 검사를 확인하세요.",
+        stashScanStale:
+          "이 복구 검사가 변경되거나 만료되었습니다. 복구하기 전에 새 검사를 확인하세요.",
         stashCursorInvalid: "이 페이지의 커서는 더 이상 유효하지 않습니다. 새 검사를 시작하세요.",
-        stashCandidateIneligible: "이 후보는 현재 검사에서 복구 대상이 아닙니다. 새 검사를 확인하세요.",
-        stashRecoveryUnknown: "복구 결과를 알 수 없습니다. 다시 시도하기 전에 목록을 새로 고치고 stash 등록 상태를 확인하세요.",
-        stashProjectionUnavailable: "현재 stash 항목을 안전하게 표시할 수 없습니다. 계속하기 전에 목록을 새로 고치고 특정 항목을 검토하세요.",
+        stashCandidateIneligible:
+          "이 후보는 현재 검사에서 복구 대상이 아닙니다. 새 검사를 확인하세요.",
+        stashRecoveryUnknown:
+          "복구 결과를 알 수 없습니다. 다시 시도하기 전에 목록을 새로 고치고 stash 등록 상태를 확인하세요.",
+        stashProjectionUnavailable:
+          "현재 stash 항목을 안전하게 표시할 수 없습니다. 계속하기 전에 목록을 새로 고치고 특정 항목을 검토하세요.",
         stashCandidatesOnPage_zero: "이 페이지의 복구 후보 {{count}}개",
         stashCandidatesOnPage_one: "이 페이지의 복구 후보 {{count}}개",
         stashCandidatesOnPage_two: "이 페이지의 복구 후보 {{count}}개",
@@ -5115,11 +6248,13 @@ export const koRepositoryPorted = {
         trackingSet: "추적 브랜치 설정",
         trackingConfigure: "추적 구성",
         trackingConfigureMenu: "추적 구성…",
-        trackingEffect: "이 로컬 브랜치의 추적 설정을 변경합니다. 커밋을 가져오거나 푸시하지 않으며 작업 파일을 변경하지 않습니다.",
+        trackingEffect:
+          "이 로컬 브랜치의 추적 설정을 변경합니다. 커밋을 가져오거나 푸시하지 않으며 작업 파일을 변경하지 않습니다.",
         trackingUpstream: "추적 브랜치",
         trackingSelect: "이 페이지에서 추적 브랜치 선택",
         trackingNoEligible: "이 페이지에 선택 가능한 추적 브랜치가 없습니다.",
-        trackingPaging: "현재 참조 페이지에서 선택하세요. 페이지를 바꿔도 선택한 추적 브랜치는 유지됩니다.",
+        trackingPaging:
+          "현재 참조 페이지에서 선택하세요. 페이지를 바꿔도 선택한 추적 브랜치는 유지됩니다.",
         trackingStale: "참조 정보가 변경되었습니다. 새로 고친 후 추적 변경을 다시 검토하세요.",
         trackingLocalRequired: "추적을 구성할 로컬 브랜치를 선택하세요.",
         trackingUpstreamRequired: "참조 목록에서 추적 브랜치를 선택하세요.",
@@ -5133,7 +6268,8 @@ export const koRepositoryPorted = {
         reflogContext: "{{ref}}의 {{oid}}에 대한 reflog",
         refsUnavailable: "사용할 수 없음",
         reflogObservedCount: "확인된 reflog 항목 {{count}}개",
-        reflogBounded: "이번 reflog 확인 범위는 제한되어 있습니다. 더 오래된 항목이 있을 수 있습니다.",
+        reflogBounded:
+          "이번 reflog 확인 범위는 제한되어 있습니다. 더 오래된 항목이 있을 수 있습니다.",
         reflogNoEntriesPage: "이 reflog 페이지에 항목이 없습니다.",
         refsPageCount_zero: "이 페이지의 참조 {{count}}개, 이번 확인에서 총 {{total}}개",
         refsPageCount_one: "이 페이지의 참조 {{count}}개, 이번 확인에서 총 {{total}}개",
@@ -5150,11 +6286,15 @@ export const koRepositoryPorted = {
         refsNameUnsupported: "이 참조 이름에는 이름 기반 작업을 사용할 수 없습니다.",
         worktreesManagedOnly: "여기서는 등록된 연결된 작업 트리의 잠금만 변경할 수 있습니다.",
         worktreesInspectionRequired: "잠금을 변경하기 전에 이 작업 트리를 확인해야 합니다.",
-        worktreesStale: "작업 트리 세부 정보가 변경되었습니다. 새로 고친 뒤 잠금 변경을 다시 검토하세요.",
-        worktreesInspectAgain: "잠금 변경을 다시 시도하기 전에 최신 작업 트리 세부 정보를 확인하세요.",
+        worktreesStale:
+          "작업 트리 세부 정보가 변경되었습니다. 새로 고친 뒤 잠금 변경을 다시 검토하세요.",
+        worktreesInspectAgain:
+          "잠금 변경을 다시 시도하기 전에 최신 작업 트리 세부 정보를 확인하세요.",
         worktreesLockUnsupported: "이 컴퓨터는 작업 트리 잠금 변경을 지원하지 않습니다.",
-        worktreesUnlockEffect: "{{name}}의 Git 잠금을 해제합니다. 이후 정리 또는 제거가 가능해지며, 작업 트리를 제거하거나 파일을 변경하지는 않습니다.",
-        worktreesLockEffect: "{{name}}을 Git의 정리 또는 제거로부터 보호합니다. 브랜치, 인덱스 및 작업 파일은 변경하지 않습니다.",
+        worktreesUnlockEffect:
+          "{{name}}의 Git 잠금을 해제합니다. 이후 정리 또는 제거가 가능해지며, 작업 트리를 제거하거나 파일을 변경하지는 않습니다.",
+        worktreesLockEffect:
+          "{{name}}을 Git의 정리 또는 제거로부터 보호합니다. 브랜치, 인덱스 및 작업 파일은 변경하지 않습니다.",
         worktreesUnlock: "작업 트리 잠금 해제",
         worktreesLock: "작업 트리 잠금",
         worktreesUnlockMenu: "작업 트리 잠금을 해제할까요?",
@@ -5168,24 +6308,37 @@ export const koRepositoryPorted = {
         worktreesLocked: "잠김",
         worktreesUnlocked: "잠금 해제됨",
         worktreesMissing: "등록된 이 작업 트리가 디스크에 없습니다.",
-        worktreesPrunable: "Git이 이 작업 트리를 정리할 수 있다고 보고했습니다. 워크스페이스 관리에서 확인하세요.",
+        worktreesPrunable:
+          "Git이 이 작업 트리를 정리할 수 있다고 보고했습니다. 워크스페이스 관리에서 확인하세요.",
         worktreesScope: "이 컴퓨터가 허용한 등록된 워크스페이스만 표시됩니다.",
-        worktreesOmitted: "다른 Git 작업 트리는 생략되었습니다. 여기서 사용하기 전에 기존 프로젝트 절차를 통해 등록하세요.",
+        worktreesOmitted:
+          "다른 Git 작업 트리는 생략되었습니다. 여기서 사용하기 전에 기존 프로젝트 절차를 통해 등록하세요.",
         worktreesEmpty: "이 페이지에 등록된 작업 트리가 없습니다.",
-        worktreesPageCount: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesInvalidMetadata: "작업 트리 등록 메타데이터를 사용할 수 없거나 일관되지 않습니다. 워크스페이스 관리에서 확인하세요.",
-        worktreesPageCount_zero: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesPageCount_one: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesPageCount_two: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesPageCount_few: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesPageCount_many: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesPageCount_other: "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
-        worktreesAmbiguous: "이 작업 트리가 여러 번 등록되어 있습니다. 잠금을 변경하기 전에 등록 내역을 확인하세요.",
+        worktreesPageCount:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesInvalidMetadata:
+          "작업 트리 등록 메타데이터를 사용할 수 없거나 일관되지 않습니다. 워크스페이스 관리에서 확인하세요.",
+        worktreesPageCount_zero:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesPageCount_one:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesPageCount_two:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesPageCount_few:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesPageCount_many:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesPageCount_other:
+          "이 페이지의 워크스페이스 {{count}}개, 이번 확인에서 허용된 전체 {{total}}개",
+        worktreesAmbiguous:
+          "이 작업 트리가 여러 번 등록되어 있습니다. 잠금을 변경하기 전에 등록 내역을 확인하세요.",
         worktreesCommitUnavailable: "커밋을 확인할 수 없음",
         submodules: "서브모듈",
-        submodulesScope: "이 상위 저장소에 기록된 서브모듈입니다. 로컬 체크아웃은 이 컴퓨터에 이미 있는 객체를 사용합니다.",
+        submodulesScope:
+          "이 상위 저장소에 기록된 서브모듈입니다. 로컬 체크아웃은 이 컴퓨터에 이미 있는 객체를 사용합니다.",
         submodulesEmpty: "이 페이지에는 상위 저장소에 기록된 서브모듈이 없습니다.",
-        submodulesPageCount: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submodulesPageCount:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
         submoduleNotInitialized: "초기화되지 않음",
         submoduleCheckoutUnavailable: "체크아웃할 수 없음",
         submoduleDefinitionUnavailable: "서브모듈 정의를 사용할 수 없음",
@@ -5200,32 +6353,48 @@ export const koRepositoryPorted = {
         submoduleReviewIndexPath: "{{path}}의 인덱스 커밋 검토",
         submoduleCheckoutRecorded: "기록된 커밋 체크아웃",
         submoduleCheckoutIndex: "인덱스 커밋 체크아웃",
-        submoduleCheckoutEffect: "{{path}}을(를) {{oid}}로 체크아웃합니다. 서브모듈의 작업 파일이 바뀌고 HEAD가 브랜치에서 분리됩니다. 상위 저장소의 HEAD와 인덱스는 유지됩니다. 로컬 객체만 사용합니다.",
+        submoduleCheckoutEffect:
+          "{{path}}을(를) {{oid}}로 체크아웃합니다. 서브모듈의 작업 파일이 바뀌고 HEAD가 브랜치에서 분리됩니다. 상위 저장소의 HEAD와 인덱스는 유지됩니다. 로컬 객체만 사용합니다.",
         submoduleResolveIndex: "이 서브모듈을 체크아웃하기 전에 상위 인덱스 충돌을 해결하세요.",
-        submoduleInitializationUnavailable: "이 서브모듈은 초기화되지 않았습니다. 로컬 체크아웃으로 초기화할 수 없습니다.",
+        submoduleInitializationUnavailable:
+          "이 서브모듈은 초기화되지 않았습니다. 로컬 체크아웃으로 초기화할 수 없습니다.",
         submoduleCheckoutDenied: "이 프로젝트에서는 이 서브모듈을 체크아웃할 수 없습니다.",
-        submodulePreserveChanges: "커밋을 체크아웃하기 전에 서브모듈의 커밋하지 않은 변경 사항을 보존하세요.",
+        submodulePreserveChanges:
+          "커밋을 체크아웃하기 전에 서브모듈의 커밋하지 않은 변경 사항을 보존하세요.",
         submoduleCurrentUnavailable: "서브모듈의 현재 커밋을 사용할 수 없습니다.",
         submoduleNoTarget: "이번 확인에는 해당 대상에 적합한 커밋이 없습니다.",
         submoduleStale: "서브모듈 정보가 바뀌었습니다. 새로 고친 뒤 이 체크아웃을 다시 검토하세요.",
-        submoduleInspectAgain: "이 체크아웃을 다시 시도하기 전에 서브모듈의 최신 정보를 확인하세요.",
-        submoduleUnknown: "체크아웃 결과를 알 수 없습니다. 다시 시도하기 전에 서브모듈을 확인하세요.",
+        submoduleInspectAgain:
+          "이 체크아웃을 다시 시도하기 전에 서브모듈의 최신 정보를 확인하세요.",
+        submoduleUnknown:
+          "체크아웃 결과를 알 수 없습니다. 다시 시도하기 전에 서브모듈을 확인하세요.",
         submoduleUnsupported: "이 컴퓨터는 서브모듈 로컬 체크아웃을 지원하지 않습니다.",
-        submoduleDirty: "커밋을 체크아웃하기 전에 서브모듈의 커밋하지 않은 변경 사항을 보존하고 인덱스 충돌을 해결하세요.",
+        submoduleDirty:
+          "커밋을 체크아웃하기 전에 서브모듈의 커밋하지 않은 변경 사항을 보존하고 인덱스 충돌을 해결하세요.",
         submoduleTargetUnavailable: "선택한 커밋이 이 서브모듈의 로컬에 없습니다.",
         submoduleRecursionUnavailable: "여기서는 서브모듈을 재귀적으로 체크아웃할 수 없습니다.",
-        submoduleMetadataDenied: "이 프로젝트의 현재 접근 권한으로는 서브모듈 메타데이터를 사용할 수 없습니다.",
-        submoduleInvalidObservation: "서브모듈 정보가 일치하지 않습니다. 체크아웃을 검토하기 전에 새로 고치세요.",
-        submoduleInvalidConfig: "서브모듈 설정을 안전하게 읽을 수 없습니다. 계속하기 전에 확인하세요.",
-        submodulesPageCount_zero: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
-        submodulesPageCount_one: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
-        submodulesPageCount_two: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
-        submodulesPageCount_few: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
-        submodulesPageCount_many: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
-        submodulesPageCount_other: "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submoduleMetadataDenied:
+          "이 프로젝트의 현재 접근 권한으로는 서브모듈 메타데이터를 사용할 수 없습니다.",
+        submoduleInvalidObservation:
+          "서브모듈 정보가 일치하지 않습니다. 체크아웃을 검토하기 전에 새로 고치세요.",
+        submoduleInvalidConfig:
+          "서브모듈 설정을 안전하게 읽을 수 없습니다. 계속하기 전에 확인하세요.",
+        submodulesPageCount_zero:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submodulesPageCount_one:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submodulesPageCount_two:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submodulesPageCount_few:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submodulesPageCount_many:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
+        submodulesPageCount_other:
+          "이 페이지의 서브모듈 {{count}}개, 이번 확인에 기록된 항목 {{total}}개",
         lfsFileDetails: "LFS 파일 상세 정보",
         lfsClose: "닫기",
-        lfsScope: "네트워크에 연결하지 않았습니다. LFS 도구의 사용 가능 여부는 확인하지 않았습니다.",
+        lfsScope:
+          "네트워크에 연결하지 않았습니다. LFS 도구의 사용 가능 여부는 확인하지 않았습니다.",
         lfsOrdinary: "일반 콘텐츠",
         lfsPointerLike: "인덱스 LFS 속성이 없는 포인터 형식 콘텐츠",
         lfsPointerContent: "LFS 포인터 콘텐츠",
@@ -5274,34 +6443,43 @@ export const koRepositoryPorted = {
         settingsInspectAgain: "다른 변경을 하기 전에 저장소 설정을 새로 조회하세요.",
         settingsStale: "저장소 설정이 변경되었습니다. 새로 고친 후 이 변경을 다시 검토하세요.",
         settingsExpired: "이 설정 조회 결과가 만료되었습니다. 변경을 검토하기 전에 새로 고치세요.",
-        settingsUnavailable: "이 저장소 로컬 값은 모호하거나 유효하지 않아 여기서 변경할 수 없습니다.",
-        settingsWorktreeUnavailable: "작업 트리 설정을 안전하게 확인할 수 없습니다. 편집할 수 없습니다.",
+        settingsUnavailable:
+          "이 저장소 로컬 값은 모호하거나 유효하지 않아 여기서 변경할 수 없습니다.",
+        settingsWorktreeUnavailable:
+          "작업 트리 설정을 안전하게 확인할 수 없습니다. 편집할 수 없습니다.",
         settingsInvalid: "이 설정에 유효한 값을 입력하거나 저장소 로컬 값을 명시적으로 제거하세요.",
         settingsUnchanged: "다른 값을 선택하거나 저장소 로컬 설정을 제거하세요.",
         settingsUnsupported: "이 컴퓨터는 저장소 로컬 설정 변경을 지원하지 않습니다.",
         settingsRemove: "저장소 로컬 값 제거",
         settingsSave: "저장소 로컬 값 저장",
-        settingsRemoveEffect: "이 저장소의 로컬 설정에서 {{key}}을(를) 제거합니다. 작업 트리 재정의와 전역 설정은 변경하지 않으며 작업 파일과 인덱스는 보존합니다.",
-        settingsSaveEffect: "이 저장소의 로컬 설정에서 {{key}}을(를) {{value}}(으)로 설정합니다. 작업 트리 재정의와 전역 설정은 변경하지 않으며 작업 파일과 인덱스는 보존합니다.",
+        settingsRemoveEffect:
+          "이 저장소의 로컬 설정에서 {{key}}을(를) 제거합니다. 작업 트리 재정의와 전역 설정은 변경하지 않으며 작업 파일과 인덱스는 보존합니다.",
+        settingsSaveEffect:
+          "이 저장소의 로컬 설정에서 {{key}}을(를) {{value}}(으)로 설정합니다. 작업 트리 재정의와 전역 설정은 변경하지 않으며 작업 파일과 인덱스는 보존합니다.",
         settingsConfiguration: "저장소 로컬 설정",
         settingsEditor: "저장소 로컬 설정 편집",
         settingsReview: "설정 변경 검토",
-        settingsEditScope: "이 저장소의 로컬 설정만 변경합니다. 작업 트리 재정의, 포함된 파일 및 전역 설정은 보존합니다.",
+        settingsEditScope:
+          "이 저장소의 로컬 설정만 변경합니다. 작업 트리 재정의, 포함된 파일 및 전역 설정은 보존합니다.",
         settingsLocalValue: "저장소 로컬 값",
         settingsChoose: "설정값 선택",
-        settingsRemoveScope: "이 로컬 값을 제거하면 다른 설정값이 적용될 수 있습니다. 전역 및 포함된 값은 조회하지 않았습니다.",
+        settingsRemoveScope:
+          "이 로컬 값을 제거하면 다른 설정값이 적용될 수 있습니다. 전역 및 포함된 값은 조회하지 않았습니다.",
         settingsUnset: "이 파일에 설정되지 않음",
         settingsDuplicate: "사용 불가: 여러 값",
         settingsInvalidValue: "사용 불가: 유효하지 않은 값",
         settingsWorktreeValue: "작업 트리 값",
         settingsEdit: "저장소 로컬 값 편집",
         settingsWorktreeDisabled: "작업 트리 설정이 비활성화되어 있습니다.",
-        settingsWorktreeOverride: "작업 트리 값이 저장소 로컬 값보다 우선할 수 있습니다. 여기서는 편집하지 않습니다.",
-        settingsObservedScope: "이 값은 저장소와 해당 작업 트리 설정 파일에 있는 값이며, 실제 적용되는 전역 설정이 아닙니다.",
+        settingsWorktreeOverride:
+          "작업 트리 값이 저장소 로컬 값보다 우선할 수 있습니다. 여기서는 편집하지 않습니다.",
+        settingsObservedScope:
+          "이 값은 저장소와 해당 작업 트리 설정 파일에 있는 값이며, 실제 적용되는 전역 설정이 아닙니다.",
         settingsIncludes: "포함된 설정 파일을 찾았지만 해당 값은 읽지 않았습니다.",
         settingsPending: "저장소 작업이 진행 중입니다.",
         settingsDenied: "이 프로젝트의 현재 접근 권한으로는 저장소 설정을 사용할 수 없습니다.",
-        settingsUnknown: "설정 변경 결과를 알 수 없습니다. 다른 변경을 하기 전에 저장소 설정을 새로 조회하세요.",
+        settingsUnknown:
+          "설정 변경 결과를 알 수 없습니다. 다른 변경을 하기 전에 저장소 설정을 새로 조회하세요.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -5316,7 +6494,8 @@ export const koRepositoryPorted = {
       currentWorktree: "현재 워크트리",
       switchWorktree: "워크트리 전환: {{name}}",
       openChanges: "탐색기에서 변경 사항 열기",
-      changesNeedUpdate: "이 컴퓨터의 Amble를 업데이트하면 여기에서 파일을 검토하고 스테이징할 수 있습니다. 변경 사항은 탐색기에서 계속 확인할 수 있습니다.",
+      changesNeedUpdate:
+        "이 컴퓨터의 Amble를 업데이트하면 여기에서 파일을 검토하고 스테이징할 수 있습니다. 변경 사항은 탐색기에서 계속 확인할 수 있습니다.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -5333,11 +6512,13 @@ export const koRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -5375,7 +6556,8 @@ export const koRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "보관된 워크스페이스",
       archivesBack: "활성 워크스페이스",
-      archivesRecovery: "보관된 워크스페이스를 열어 복구를 검토하세요. 복원은 별도의 명시적 작업이며 삭제된 미커밋 변경 사항은 복구할 수 없습니다.",
+      archivesRecovery:
+        "보관된 워크스페이스를 열어 복구를 검토하세요. 복원은 별도의 명시적 작업이며 삭제된 미커밋 변경 사항은 복구할 수 없습니다.",
       archivesEmpty: "이 페이지에는 보관된 워크스페이스가 없습니다.",
       archivesOpen: "복구 검토",
       archivesOpenNamed: "{{name}} 복구 검토",
@@ -5383,7 +6565,8 @@ export const koRepositoryPorted = {
       archivesNext: "다음 페이지",
       archivesArchive: "워크스페이스 보관…",
       archivesArchiveNamed: "{{name}} 보관",
-      archivesArchiveUnavailable: "보관하려면 존재하고 관리되며 잠금 해제된 연결 worktree를 검토해야 합니다.",
+      archivesArchiveUnavailable:
+        "보관하려면 존재하고 관리되며 잠금 해제된 연결 worktree를 검토해야 합니다.",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -5404,7 +6587,8 @@ export const ptBRRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -5420,76 +6604,103 @@ export const ptBRRepositoryPorted = {
         desktopCommitOptions: "Opções do commit",
         desktopCommitBranch: "Criar commit em {{branch}}",
         desktopNoChanges: "Sem alterações locais",
-        metadataScanLimit: "Os metadados do Git são grandes demais para serem analisados com segurança. No computador selecionado, execute `git maintenance run` neste repositório (ou mova dados grandes de ferramentas para fora da pasta .git) e tente novamente.",
+        metadataScanLimit:
+          "Os metadados do Git são grandes demais para serem analisados com segurança. No computador selecionado, execute `git maintenance run` neste repositório (ou mova dados grandes de ferramentas para fora da pasta .git) e tente novamente.",
         maintenanceOptimize: "Otimizar repositório",
         maintenanceOrTerminal: "Ou execute isto em um terminal no computador selecionado:",
         maintenanceCopyCommand: "Copiar comando",
         maintenanceReviewTitle: "Otimizar este repositório?",
-        maintenanceReviewBody: "Branches, tags, stashes, histórico e arquivos de worktrees não são excluídos. Você pode parar a qualquer momento.",
+        maintenanceReviewBody:
+          "Branches, tags, stashes, histórico e arquivos de worktrees não são excluídos. Você pode parar a qualquer momento.",
         maintenanceConfirm: "Executar manutenção",
         maintenanceNotNow: "Agora não",
         maintenancePlanning: "Verificando o repositório…",
         maintenanceRunning: "Otimizando… etapa {{current}} de {{total}}",
         maintenanceStop: "Parar",
         maintenanceDone: "Otimizado. Entradas {{before}} → {{after}}. Recarregando…",
-        maintenanceFailed: "A manutenção não terminou. Nada foi excluído. Tente novamente ou execute o comando em um terminal.",
+        maintenanceFailed:
+          "A manutenção não terminou. Nada foi excluído. Tente novamente ou execute o comando em um terminal.",
         maintenanceCancelled: "Manutenção interrompida. Nada foi excluído.",
-        maintenanceUnavailable: "A otimização não está disponível para este repositório ou computador.",
-        maintenancePruneNote: "git worktree prune remove o registro dos worktrees vinculados cuja pasta está ausente. Nenhum arquivo de worktree é excluído e as branches permanecem.",
-        maintenancePruneCount: "Worktrees vinculados com pasta ausente: {{count}}. git worktree prune remove apenas o registro; nenhum arquivo de worktree é excluído e as branches permanecem.",
+        maintenanceUnavailable:
+          "A otimização não está disponível para este repositório ou computador.",
+        maintenancePruneNote:
+          "git worktree prune remove o registro dos worktrees vinculados cuja pasta está ausente. Nenhum arquivo de worktree é excluído e as branches permanecem.",
+        maintenancePruneCount:
+          "Worktrees vinculados com pasta ausente: {{count}}. git worktree prune remove apenas o registro; nenhum arquivo de worktree é excluído e as branches permanecem.",
         maintenanceSkippedNote: "Uma etapa que não se aplicava a este repositório foi ignorada.",
-        localProtectionProtectedReason: "Este branch local está protegido. Peça ao proprietário para revisar a proteção antes de excluí-lo ou renomeá-lo.",
-        localProtectionUnknownReason: "Este branch local precisa de uma decisão explícita de desproteção do proprietário antes da exclusão ou renomeação.",
-        localProtectionStale: "A proteção de branches locais mudou. Inspecione-a antes de outra alteração.",
-        localProtectionUnavailable: "A proteção de branches locais está indisponível. Verifique o computador e o projeto selecionados e inspecione novamente.",
-        localProtectionOwner: "Somente o proprietário do computador pode gerenciar a proteção de branches locais.",
-        localProtectionUnknownResult: "O resultado da alteração de proteção é desconhecido. Inspecione a proteção local antes de outra alteração.",
-        localProtectionBranchUnknownResult: "O resultado da alteração do branch é desconhecido. Atualize e inspecione os branches locais antes de outra alteração.",
+        localProtectionProtectedReason:
+          "Este branch local está protegido. Peça ao proprietário para revisar a proteção antes de excluí-lo ou renomeá-lo.",
+        localProtectionUnknownReason:
+          "Este branch local precisa de uma decisão explícita de desproteção do proprietário antes da exclusão ou renomeação.",
+        localProtectionStale:
+          "A proteção de branches locais mudou. Inspecione-a antes de outra alteração.",
+        localProtectionUnavailable:
+          "A proteção de branches locais está indisponível. Verifique o computador e o projeto selecionados e inspecione novamente.",
+        localProtectionOwner:
+          "Somente o proprietário do computador pode gerenciar a proteção de branches locais.",
+        localProtectionUnknownResult:
+          "O resultado da alteração de proteção é desconhecido. Inspecione a proteção local antes de outra alteração.",
+        localProtectionBranchUnknownResult:
+          "O resultado da alteração do branch é desconhecido. Atualize e inspecione os branches locais antes de outra alteração.",
         localProtectionTitle: "Proteção de branches locais",
-        localProtectionHelp: "As decisões do proprietário regem a exclusão e a renomeação locais neste projeto. A proteção remota é gerenciada separadamente.",
+        localProtectionHelp:
+          "As decisões do proprietário regem a exclusão e a renomeação locais neste projeto. A proteção remota é gerenciada separadamente.",
         localProtectionRef: "Referência completa do branch local",
         localProtectionInspect: "Inspecionar proteção local",
         localProtectionRetry: "Inspecione novamente a proteção local antes de outra alteração.",
         localProtectionSave: "Salvar proteção local",
-        localProtectionEffect: "Marcar {{ref}} no projeto {{project}} como {{status}}. A proteção ativa ou desconhecida bloqueia a exclusão e a renomeação locais, inclusive para este nome.",
+        localProtectionEffect:
+          "Marcar {{ref}} no projeto {{project}} como {{status}}. A proteção ativa ou desconhecida bloqueia a exclusão e a renomeação locais, inclusive para este nome.",
         remoteCleanupTitle: "Limpeza de branches remotas mescladas",
         remoteCleanupDelete: "Limpar branch remota mesclada",
-        remoteCleanupHelp: "Selecione uma branch e uma base no mesmo remoto. A limpeza exige uma decisão explícita de não proteção e commits locais que comprovem a mesclagem nessa base.",
+        remoteCleanupHelp:
+          "Selecione uma branch e uma base no mesmo remoto. A limpeza exige uma decisão explícita de não proteção e commits locais que comprovem a mesclagem nessa base.",
         remoteCleanupBase: "Referência completa da branch remota base",
         remoteCleanupExample: "Por exemplo, refs/heads/main",
         remoteCleanupInspect: "Inspecionar branch remota mesclada",
         remoteCleanupReview: "Revisar limpeza da branch remota",
         remoteCleanupRetry: "Inspecione a branch e a base novamente antes de outra limpeza.",
-        remoteCleanupEffect: "Excluir {{ref}} ({{oid}}), mesclada em {{baseRef}} ({{baseOid}}), do remoto {{remote}}, destino {{destination}}, sob a política sem proteção {{revision}}. A branch base, as branches locais e os arquivos são preservados.",
+        remoteCleanupEffect:
+          "Excluir {{ref}} ({{oid}}), mesclada em {{baseRef}} ({{baseOid}}), do remoto {{remote}}, destino {{destination}}, sob a política sem proteção {{revision}}. A branch base, as branches locais e os arquivos são preservados.",
         remoteCleanupReady: "Esta branch foi mesclada na base remota selecionada.",
-        remoteCleanupNotMerged: "A mesclagem desta branch na base remota selecionada não foi comprovada.",
-        remoteCleanupObjects: "Os objetos de commit não estão disponíveis localmente. Inspecione novamente após obter os commits necessários pela ação Buscar existente.",
+        remoteCleanupNotMerged:
+          "A mesclagem desta branch na base remota selecionada não foi comprovada.",
+        remoteCleanupObjects:
+          "Os objetos de commit não estão disponíveis localmente. Inspecione novamente após obter os commits necessários pela ação Buscar existente.",
         remoteCleanupBaseAbsent: "A branch remota base não existe.",
         remoteCleanupSameBase: "A branch candidata não pode ser sua própria base.",
         remoteDeletionTitle: "Exclusão de branch remoto",
         remoteDeletionDelete: "Excluir branch remoto",
-        remoteDeletionHelp: "Só é possível excluir um branch explicitamente definido como desprotegido neste destino remoto exato.",
+        remoteDeletionHelp:
+          "Só é possível excluir um branch explicitamente definido como desprotegido neste destino remoto exato.",
         remoteDeletionInspect: "Inspecionar exclusão de branch remoto",
         remoteDeletionReview: "Revisar exclusão de branch remoto",
         remoteDeletionRetry: "Inspecione este branch remoto novamente antes de outra exclusão.",
         remoteDeletionAbsent: "O branch remoto não existe.",
-        remoteDeletionEffect: "Excluir {{ref}} ({{oid}}) do remoto {{remote}}, destino {{destination}}, sob a política desprotegida {{revision}}. Isso remove apenas o branch remoto. Branches e arquivos locais são preservados.",
+        remoteDeletionEffect:
+          "Excluir {{ref}} ({{oid}}) do remoto {{remote}}, destino {{destination}}, sob a política desprotegida {{revision}}. Isso remove apenas o branch remoto. Branches e arquivos locais são preservados.",
         remoteTagProtectionTitle: "Proteção de tags remotas",
-        remoteTagProtectionHelp: "As decisões se aplicam a este destino remoto e à referência completa da tag. Decisões sobre branches não concedem autoridade sobre tags.",
+        remoteTagProtectionHelp:
+          "As decisões se aplicam a este destino remoto e à referência completa da tag. Decisões sobre branches não concedem autoridade sobre tags.",
         remoteTagProtectionSave: "Salvar proteção da tag remota",
-        remoteTagProtectionRetry: "Inspecione esta tag remota novamente antes de alterar sua proteção.",
-        remoteTagProtectionEffect: "Marcar {{ref}} ({{oid}}) no remoto {{remote}}, destino {{destination}}, como {{status}}. Apenas a proteção da tag neste destino muda; a tag remota é preservada.",
+        remoteTagProtectionRetry:
+          "Inspecione esta tag remota novamente antes de alterar sua proteção.",
+        remoteTagProtectionEffect:
+          "Marcar {{ref}} ({{oid}}) no remoto {{remote}}, destino {{destination}}, como {{status}}. Apenas a proteção da tag neste destino muda; a tag remota é preservada.",
         remoteTagDeletionTitle: "Exclusão de tag remota",
         remoteTagDeletionDelete: "Excluir tag remota",
-        remoteTagDeletionHelp: "Somente uma tag explicitamente desprotegida neste destino remoto exato pode ser excluída.",
+        remoteTagDeletionHelp:
+          "Somente uma tag explicitamente desprotegida neste destino remoto exato pode ser excluída.",
         remoteTagDeletionInspect: "Inspecionar exclusão da tag remota",
         remoteTagDeletionReview: "Revisar exclusão da tag remota",
         remoteTagDeletionRetry: "Inspecione esta tag remota novamente antes de outra exclusão.",
         remoteTagDeletionAbsent: "A tag remota não existe.",
-        remoteTagDeletionEffect: "Excluir {{ref}} ({{oid}}) do remoto {{remote}}, destino {{destination}}, sob a política desprotegida {{revision}}. Somente a tag remota selecionada é removida. As tags locais e os arquivos são preservados.",
+        remoteTagDeletionEffect:
+          "Excluir {{ref}} ({{oid}}) do remoto {{remote}}, destino {{destination}}, sob a política desprotegida {{revision}}. Somente a tag remota selecionada é removida. As tags locais e os arquivos são preservados.",
         remoteTagDeletionAcknowledge: "Entendo que isso exclui a tag remota selecionada.",
         remoteProtectionTitle: "Proteção de branches remotas",
-        remoteProtectionHelp: "As decisões se aplicam a este destino remoto e à referência completa da branch. Decisões locais não concedem permissão sobre remotos.",
+        remoteProtectionHelp:
+          "As decisões se aplicam a este destino remoto e à referência completa da branch. Decisões locais não concedem permissão sobre remotos.",
         remoteProtectionRef: "Referência completa da branch remota",
         remoteProtectionExample: "Por exemplo, refs/heads/topic",
         remoteProtectionDecision: "Decisão de proteção",
@@ -5499,11 +6710,14 @@ export const ptBRRepositoryPorted = {
         remoteProtectionObserved: "Proteção observada: {{status}}",
         remoteProtectionInspect: "Inspecionar proteção remota",
         remoteProtectionReview: "Revisar alteração de proteção",
-        remoteProtectionRetry: "Inspecione este remoto novamente antes de outra alteração de proteção.",
+        remoteProtectionRetry:
+          "Inspecione este remoto novamente antes de outra alteração de proteção.",
         remoteProtectionSave: "Salvar proteção remota",
-        remoteProtectionEffect: "Marcar {{ref}} ({{oid}}) no remoto {{remote}}, destino {{destination}}, como {{status}}. Apenas a proteção deste destino muda; a branch remota é preservada.",
+        remoteProtectionEffect:
+          "Marcar {{ref}} ({{oid}}) no remoto {{remote}}, destino {{destination}}, como {{status}}. Apenas a proteção deste destino muda; a branch remota é preservada.",
         tagPublishTitle: "Publicar tag",
-        tagPublishHelp: "Inspecione o remoto selecionado antes de revisar a publicação. As tags remotas existentes são preservadas.",
+        tagPublishHelp:
+          "Inspecione o remoto selecionado antes de revisar a publicação. As tags remotas existentes são preservadas.",
         tagPublishRemote: "Nome do remoto",
         tagPublishRef: "Referência completa da tag",
         tagPublishExample: "Por exemplo, refs/tags/v1.0.0",
@@ -5511,7 +6725,8 @@ export const ptBRRepositoryPorted = {
         tagPublishReview: "Revisar publicação",
         tagPublishScope: "Publicação de tag remota",
         tagPublishRetry: "Inspecione novamente antes de outra tentativa de publicação.",
-        tagPublishEffect: "Publicar {{ref}} ({{oid}}) no remoto {{remote}}. Isso contata o remoto e cria essa tag lá.",
+        tagPublishEffect:
+          "Publicar {{ref}} ({{oid}}) no remoto {{remote}}. Isso contata o remoto e cria essa tag lá.",
         "500": "/500",
         readHistory: "Ler histórico",
         showBlame: "Mostrar blame",
@@ -5527,8 +6742,10 @@ export const ptBRRepositoryPorted = {
         followRenames: "Acompanhar renomeações",
         followingRenames: "Acompanhando renomeações",
         renamesNotFollowed: "As renomeações não são acompanhadas",
-        compareReadOnlyExplanation: "Compara as alterações do ancestral comum até o Head. Isso lê o repositório sem alterar seu branch nem seus arquivos.",
-        readConnectRequired: "Conecte-se a um computador compatível com acesso a este workspace para ler os detalhes do repositório.",
+        compareReadOnlyExplanation:
+          "Compara as alterações do ancestral comum até o Head. Isso lê o repositório sem alterar seu branch nem seus arquivos.",
+        readConnectRequired:
+          "Conecte-se a um computador compatível com acesso a este workspace para ler os detalhes do repositório.",
         readOffline: "Offline. Exibindo os detalhes do repositório carregados anteriormente.",
         readDenied: "Estes detalhes do repositório não estão disponíveis com o seu acesso.",
         readUnsupported: "Este computador não oferece suporte a estes detalhes do repositório.",
@@ -5550,9 +6767,12 @@ export const ptBRRepositoryPorted = {
         continueOlderResults: "Continuar para resultados mais antigos",
         loadMore: "Carregar mais",
         noMoreResults: "Não há mais resultados.",
-        retainedWindowFull: "Esta janela retida está cheia. Continue explicitamente para os próximos resultados; sua seleção é mantida.",
-        perPathComparison: "Comparação por caminho; um patch combinado de renomeação não é exibido.",
-        structuredDiffUnavailable: "O diff estruturado deste arquivo não está disponível neste computador.",
+        retainedWindowFull:
+          "Esta janela retida está cheia. Continue explicitamente para os próximos resultados; sua seleção é mantida.",
+        perPathComparison:
+          "Comparação por caminho; um patch combinado de renomeação não é exibido.",
+        structuredDiffUnavailable:
+          "O diff estruturado deste arquivo não está disponível neste computador.",
         backToCommit: "Voltar ao commit",
         backToBlame: "Voltar ao blame",
         blameProvenance: "Blame · {{path}} @ {{oid}}",
@@ -5562,20 +6782,25 @@ export const ptBRRepositoryPorted = {
         searchLoadedCommits: "Pesquisar nos commits carregados",
         searchHistory: "Pesquisar no histórico",
         clearSearch: "Limpar pesquisa",
-        showingLoadedCommits: "Exibindo {{count}} commit(s). A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits:
+          "Exibindo {{count}} commit(s). A pesquisa abrange somente os commits carregados.",
         noMatchingLoadedCommits: "Nenhum commit carregado corresponde.",
         continueOlderCommits: "Continuar para commits mais antigos",
-        nativeDetailsUpdateRequired: "Este computador precisa ser atualizado para exibir os detalhes nativos dos commits.",
+        nativeDetailsUpdateRequired:
+          "Este computador precisa ser atualizado para exibir os detalhes nativos dos commits.",
         compareWithCurrentBranch: "Comparar com o branch atual…",
         followNeedsPath: "Escolha um caminho de arquivo antes de acompanhar renomeações.",
-        invalidBlameRange: "Informe um caminho e um intervalo de linhas em números inteiros (no máximo 200 linhas).",
+        invalidBlameRange:
+          "Informe um caminho e um intervalo de linhas em números inteiros (no máximo 200 linhas).",
         invalidCompareRefs: "Informe duas referências Git válidas.",
-        invalidHistoryRefPath: "Informe uma referência Git válida e um caminho relativo ao repositório.",
+        invalidHistoryRefPath:
+          "Informe uma referência Git válida e um caminho relativo ao repositório.",
         continueHistoryWindow: "Continuar para a próxima janela de histórico retida.",
         continueComparisonWindow: "Continuar para a próxima janela de comparação retida.",
         selectLines: "Selecionar linhas",
         lineSelectionLimit: "Selecione no máximo 1.000 linhas alteradas por operação.",
-        selectedPatchTooLarge: "Esta seleção é grande demais para ser aplicada. Selecione menos linhas alteradas.",
+        selectedPatchTooLarge:
+          "Esta seleção é grande demais para ser aplicada. Selecione menos linhas alteradas.",
         finishSelecting: "Concluir seleção",
         selectChangedLine: "Selecionar a linha {{line}} ({{kind}})",
         stageSelectedLines: "Preparar as linhas selecionadas",
@@ -5585,22 +6810,35 @@ export const ptBRRepositoryPorted = {
         discardSelectedLines: "Descartar as linhas selecionadas",
         discardWorkingFileChanges: "Descartar as alterações do arquivo de trabalho",
         deleteUntrackedFile: "Excluir arquivo não rastreado",
-        permanentDeleteUntrackedFile: "Excluir permanentemente o arquivo não rastreado {{path}}. O Git não tem uma versão salva para recuperar. Nenhum diretório é removido recursivamente.",
-        restoreWorkingFromIndex: "Restaurar {{path}} a partir do índice atual. As alterações preparadas são mantidas; as edições de trabalho sem commit neste arquivo serão perdidas.",
-        untrackedDeleteAcknowledgement: "Entendo que este arquivo não rastreado será excluído permanentemente e não poderá ser recuperado pelo Git.",
-        untrackedLinesAcknowledgement: "Entendo que o texto selecionado neste arquivo não rastreado será removido permanentemente e não poderá ser recuperado pelo Git.",
-        discardSelectedLinesMessage: "Arquivo: {{path}}. Linhas selecionadas: {{count}}. Descartar estas alterações de trabalho. O texto de trabalho não selecionado e as alterações preparadas são mantidos. Isso não pode ser desfeito aqui.",
+        permanentDeleteUntrackedFile:
+          "Excluir permanentemente o arquivo não rastreado {{path}}. O Git não tem uma versão salva para recuperar. Nenhum diretório é removido recursivamente.",
+        restoreWorkingFromIndex:
+          "Restaurar {{path}} a partir do índice atual. As alterações preparadas são mantidas; as edições de trabalho sem commit neste arquivo serão perdidas.",
+        untrackedDeleteAcknowledgement:
+          "Entendo que este arquivo não rastreado será excluído permanentemente e não poderá ser recuperado pelo Git.",
+        untrackedLinesAcknowledgement:
+          "Entendo que o texto selecionado neste arquivo não rastreado será removido permanentemente e não poderá ser recuperado pelo Git.",
+        discardSelectedLinesMessage:
+          "Arquivo: {{path}}. Linhas selecionadas: {{count}}. Descartar estas alterações de trabalho. O texto de trabalho não selecionado e as alterações preparadas são mantidos. Isso não pode ser desfeito aqui.",
         selectedLinesCount: "Linhas selecionadas: {{count}}",
-        selectChangedLinesHint: "Selecione linhas alteradas para escolher uma ação. As linhas de contexto são somente leitura.",
+        selectChangedLinesHint:
+          "Selecione linhas alteradas para escolher uma ação. As linhas de contexto são somente leitura.",
         clearLineSelection: "Limpar seleção",
         conflictDiscardUnavailable: "Descartar não está disponível para arquivos com conflito.",
-        lineSelectionUnavailable: "A seleção de linhas não está disponível para este diff. Use as ações de arquivo ou de trecho compatíveis.",
-        nativeOperationUnsupported: "O Amble deste computador não oferece suporte a esta operação do Git. Atualize-o e recarregue.",
-        staleDiffRecovery: "Este diff mudou. Atualize e revise-o antes de selecionar linhas novamente.",
-        invalidLineRecovery: "As linhas selecionadas não correspondem mais a este diff. Atualize e selecione-as novamente.",
-        unsupportedLineRecovery: "As operações por linha não estão disponíveis para este diff. Use uma ação compatível no nível do arquivo.",
-        unmergedPathRecovery: "A seleção de linhas e o descarte não estão disponíveis para arquivos com conflito. Abra o arquivo para resolvê-lo.",
-        destructiveConfirmationRequired: "Revise e confirme esta operação destrutiva antes de tentar novamente.",
+        lineSelectionUnavailable:
+          "A seleção de linhas não está disponível para este diff. Use as ações de arquivo ou de trecho compatíveis.",
+        nativeOperationUnsupported:
+          "O Amble deste computador não oferece suporte a esta operação do Git. Atualize-o e recarregue.",
+        staleDiffRecovery:
+          "Este diff mudou. Atualize e revise-o antes de selecionar linhas novamente.",
+        invalidLineRecovery:
+          "As linhas selecionadas não correspondem mais a este diff. Atualize e selecione-as novamente.",
+        unsupportedLineRecovery:
+          "As operações por linha não estão disponíveis para este diff. Use uma ação compatível no nível do arquivo.",
+        unmergedPathRecovery:
+          "A seleção de linhas e o descarte não estão disponíveis para arquivos com conflito. Abra o arquivo para resolvê-lo.",
+        destructiveConfirmationRequired:
+          "Revise e confirme esta operação destrutiva antes de tentar novamente.",
         branchActionsAccessibility: "Ações do branch {{name}}",
         stashActionsAccessibility: "Ações do stash {{index}}",
         remoteActionsAccessibility: "Ações do remoto {{name}}",
@@ -5608,25 +6846,39 @@ export const ptBRRepositoryPorted = {
         operationRebase: "Rebase",
         operationCherryPick: "Cherry-pick",
         operationRevert: "Revert",
-        networkOwnerRequired: "Somente o proprietário (Owner) do computador pode gerenciar remotos ou fazer fetch com as ferramentas nativas do Git.",
-        accessDenied: "O acesso a este repositório foi negado. Verifique o acesso ao projeto no computador selecionado.",
-        repositoryChangedRetry: "O repositório mudou. Atualize e revise o estado atual antes de tentar novamente.",
-        repositoryReadChanged: "O repositório mudou durante a leitura. Atualize para carregar um instantâneo consistente.",
-        workspaceChangedRetry: "Este workspace mudou. Atualize e verifique o workspace selecionado antes de tentar novamente.",
-        cleanTreeRequired: "Faça commit ou guarde em stash as alterações inacabadas antes de iniciar esta operação.",
+        networkOwnerRequired:
+          "Somente o proprietário (Owner) do computador pode gerenciar remotos ou fazer fetch com as ferramentas nativas do Git.",
+        accessDenied:
+          "O acesso a este repositório foi negado. Verifique o acesso ao projeto no computador selecionado.",
+        repositoryChangedRetry:
+          "O repositório mudou. Atualize e revise o estado atual antes de tentar novamente.",
+        repositoryReadChanged:
+          "O repositório mudou durante a leitura. Atualize para carregar um instantâneo consistente.",
+        workspaceChangedRetry:
+          "Este workspace mudou. Atualize e verifique o workspace selecionado antes de tentar novamente.",
+        cleanTreeRequired:
+          "Faça commit ou guarde em stash as alterações inacabadas antes de iniciar esta operação.",
         unresolvedConflictsRecovery: "Resolva e prepare todos os conflitos antes de continuar.",
         continueRequired: "Use Continuar na operação atual do Git em vez de criar um commit comum.",
-        repositoryOutputLimit: "A saída do repositório é grande demais para esta visualização. Selecione menos arquivos ou use a visualização Alterações existente.",
-        noMatchingOperation: "A operação do Git mudou ou já foi concluída. Atualize antes de continuar.",
-        repositoryRootRequired: "Este workspace deve usar a raiz de repositório aprovada para executar as ferramentas nativas do Git.",
-        hostUpdateRequired: "O Amble deste computador precisa ser atualizado para usar as ferramentas nativas do Git.",
-        mainlineRequired: "Selecione um pai principal (mainline) antes de reaplicar este commit de merge.",
+        repositoryOutputLimit:
+          "A saída do repositório é grande demais para esta visualização. Selecione menos arquivos ou use a visualização Alterações existente.",
+        noMatchingOperation:
+          "A operação do Git mudou ou já foi concluída. Atualize antes de continuar.",
+        repositoryRootRequired:
+          "Este workspace deve usar a raiz de repositório aprovada para executar as ferramentas nativas do Git.",
+        hostUpdateRequired:
+          "O Amble deste computador precisa ser atualizado para usar as ferramentas nativas do Git.",
+        mainlineRequired:
+          "Selecione um pai principal (mainline) antes de reaplicar este commit de merge.",
         invalidMainline: "Escolha um dos pais reais deste commit de merge.",
-        fileAccessDenied: "Este arquivo não pode ser visualizado nem preparado com o acesso atual deste projeto. Escolha outro arquivo ou verifique o acesso ao projeto no computador.",
+        fileAccessDenied:
+          "Este arquivo não pode ser visualizado nem preparado com o acesso atual deste projeto. Escolha outro arquivo ou verifique o acesso ao projeto no computador.",
         commitStagedFiles: "Fazer commit de {{count}} arquivo(s) preparado(s)",
         discardFilesAndReset: "Descartar {{count}} arquivo(s) alterado(s) e redefinir",
-        amendCommitWarning: "A emenda substitui {{sha}} “{{subject}}”. Se ele já foi enviado com push, outras pessoas podem tê-lo e você precisará forçar o push, o que não está disponível aqui.",
-        replaceCommitConfirmation: "Substituir {{sha}} pelo conteúdo preparado e esta mensagem. Se já foi compartilhado, outras pessoas ainda podem ter o commit anterior.",
+        amendCommitWarning:
+          "A emenda substitui {{sha}} “{{subject}}”. Se ele já foi enviado com push, outras pessoas podem tê-lo e você precisará forçar o push, o que não está disponível aqui.",
+        replaceCommitConfirmation:
+          "Substituir {{sha}} pelo conteúdo preparado e esta mensagem. Se já foi compartilhado, outras pessoas ainda podem ter o commit anterior.",
         operationInProgress: "{{operation}} em andamento",
         operationConflictCount: "{{operation}} · {{count}} conflito(s)",
         continueOperation: "Continuar: {{operation}}",
@@ -5636,8 +6888,10 @@ export const ptBRRepositoryPorted = {
         conflictFilesCount: "Conflitos ({{count}})",
         remoteBranchesCount: "Branches remotos ({{count}})",
         uncommittedChangesCount: "Você tem {{count}} alteração(ões) sem commit.",
-        applyStashConfirmation: "Aplicar stash@{ {{index}} } e remover a entrada após a aplicação bem-sucedida. Conflitos podem exigir sua intervenção.",
-        removeStashConfirmation: "Remover stash@{ {{index}} } ({{subject}}). As edições salvas podem ser perdidas permanentemente.",
+        applyStashConfirmation:
+          "Aplicar stash@{ {{index}} } e remover a entrada após a aplicação bem-sucedida. Conflitos podem exigir sua intervenção.",
+        removeStashConfirmation:
+          "Remover stash@{ {{index}} } ({{subject}}). As edições salvas podem ser perdidas permanentemente.",
         optional: " (opcional)",
         inProgress: " em andamento",
         aRepositoryOperationIsRunning: "Uma operação do repositório está em execução.",
@@ -5650,10 +6904,12 @@ export const ptBRRepositoryPorted = {
         amendingReplaces: "A emenda substitui",
         annotation: "Anotação",
         apply: "Aplicar",
-        applyThisCommitAsANewCommit: "Aplicar este commit como um novo commit no branch atual. Conflitos podem exigir sua intervenção.",
+        applyThisCommitAsANewCommit:
+          "Aplicar este commit como um novo commit no branch atual. Conflitos podem exigir sua intervenção.",
         branches: "Branches",
         cancel: "Cancelar",
-        cancelTheCurrentGitOperationAndRestore: "Cancelar a operação atual do Git e restaurar o estado inicial. Edições sem commit feitas durante a operação podem ser perdidas.",
+        cancelTheCurrentGitOperationAndRestore:
+          "Cancelar a operação atual do Git e restaurar o estado inicial. Edições sem commit feitas durante a operação podem ser perdidas.",
         changed: "Alterado",
         changes: "Alterações",
         changes2: "Alterações (",
@@ -5664,14 +6920,19 @@ export const ptBRRepositoryPorted = {
         commitOrBranch: "Commit ou branch",
         conflict: "Conflito",
         conflicts: "Conflitos (",
-        conflictsNeedYourInputResolveTheFiles: "Os conflitos exigem sua intervenção. Resolva os arquivos, prepare-os e depois continue ou cancele.",
-        connectAndRefreshTheRepositoryBeforeContinuing: "Conecte-se e atualize o repositório antes de continuar.",
-        connectToAComputerThatSupportsNative: "Conecte-se a um computador compatível com as ferramentas nativas do Git.",
+        conflictsNeedYourInputResolveTheFiles:
+          "Os conflitos exigem sua intervenção. Resolva os arquivos, prepare-os e depois continue ou cancele.",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "Conecte-se e atualize o repositório antes de continuar.",
+        connectToAComputerThatSupportsNative:
+          "Conecte-se a um computador compatível com as ferramentas nativas do Git.",
         connectToLoadRepositoryData: "Conecte-se para carregar os dados do repositório.",
         continue: "Continuar",
         copied: "Copiado",
-        createABranchAtThisReflogCommit: "Criar um branch neste commit do reflog sem redefinir o branch atual nem os arquivos de trabalho.",
-        createANewCommitThatReversesThe: "Criar um novo commit que reverte o commit selecionado. Commits de merge que exigem uma linha principal (mainline) não são compatíveis aqui.",
+        createABranchAtThisReflogCommit:
+          "Criar um branch neste commit do reflog sem redefinir o branch atual nem os arquivos de trabalho.",
+        createANewCommitThatReversesThe:
+          "Criar um novo commit que reverte o commit selecionado. Commits de merge que exigem uma linha principal (mainline) não são compatíveis aqui.",
         createBranch: "Criar branch",
         createBranchFromHere: "Criar branch a partir daqui…",
         createBranchHere: "Criar branch aqui…",
@@ -5681,44 +6942,58 @@ export const ptBRRepositoryPorted = {
         current: "Atual · ",
         deleteBranch: "Excluir branch",
         deleteTag: "Excluir tag",
-        deleteTheLocalBranchReferenceCommitsMay: "Excluir a referência do branch local. Os commits podem se tornar inalcançáveis. O branch atual e branches usados por um worktree não podem ser excluídos.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "Excluir a referência do branch local. Os commits podem se tornar inalcançáveis. O branch atual e branches usados por um worktree não podem ser excluídos.",
         deleted: "Excluído",
         delete: "Excluir…",
         description: "Descrição",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "Baixar o histórico remoto sem fazer merge. Deixe Remoto em branco para usar o remoto padrão do host. Prune remove referências de rastreamento remoto obsoletas.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "Baixar o histórico remoto sem fazer merge. Deixe Remoto em branco para usar o remoto padrão do host. Prune remove referências de rastreamento remoto obsoletas.",
         dropStash: "Descartar stash",
         drop: "Descartar…",
         editUrl: "Editar URL…",
         enterACommitSummary: "Digite um resumo do commit.",
-        enterValidValuesForEachRequiredField: "Digite valores válidos em cada campo obrigatório. Nomes e referências não podem conter espaços nem caracteres especiais do Git; URLs remotas devem usar HTTPS ou SSH sem credenciais.",
+        enterValidValuesForEachRequiredField:
+          "Digite valores válidos em cada campo obrigatório. Nomes e referências não podem conter espaços nem caracteres especiais do Git; URLs remotas devem usar HTTPS ou SSH sem credenciais.",
         fetch: "Fetch",
         fetchRemote: "Fetch do remoto",
         fetch2: "Fetch:",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "Encontre um commit perdido e coloque um branch nele. Isso não altera seu branch atual nem seus arquivos. O host retorna até 100 entradas locais do reflog.",
+        findACommitYouLostAndPut:
+          "Encontre um commit perdido e coloque um branch nele. Isso não altera seu branch atual nem seus arquivos. O host retorna até 100 entradas locais do reflog.",
         finishOrAbortTheCurrentGitOperation: "Conclua ou cancele primeiro a operação atual do Git.",
         forceDeleteUnmergedBranch: "Forçar exclusão de branch não mesclado",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: não foi possível carregar este diff. Atualize e selecione o arquivo novamente.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: a operação falhou ou o resultado é desconhecido. Atualize e inspecione o repositório antes de tentar novamente.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: não foi possível atualizar os dados do repositório. Tente novamente quando estiver conectado.",
-        gitActionsCommitStagesEverythingAndWrites: "Ações do Git ▸ Fazer commit de todas as alterações prepara tudo e escreve uma mensagem para você.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: não foi possível carregar este diff. Atualize e selecione o arquivo novamente.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: a operação falhou ou o resultado é desconhecido. Atualize e inspecione o repositório antes de tentar novamente.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: não foi possível atualizar os dados do repositório. Tente novamente quando estiver conectado.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Ações do Git ▸ Fazer commit de todas as alterações prepara tudo e escreve uma mensagem para você.",
         stagingFiles: "Preparando {{count}} arquivo(s)…",
         unstagingFiles: "Removendo {{count}} arquivo(s) dos preparados…",
         filesStaged: "{{count}} arquivo(s) preparado(s).",
         filesUnstaged: "{{count}} arquivo(s) removido(s) dos preparados.",
-        partialFilesProcessed: "Apenas {{completed}} de {{total}} arquivos foram processados. Atualize e inspecione o índice antes de tentar novamente.",
+        partialFilesProcessed:
+          "Apenas {{completed}} de {{total}} arquivos foram processados. Atualize e inspecione o índice antes de tentar novamente.",
         refreshBeforeCommit: "Atualize os dados do repositório antes de fazer commit.",
         mainlineParent: "Pai principal (mainline, somente commits de merge)",
-        mergeRevertCaution: "Criar um novo commit que reverte o commit selecionado. Em um commit de merge, escolha o pai cujo histórico deve permanecer.",
+        mergeRevertCaution:
+          "Criar um novo commit que reverte o commit selecionado. Em um commit de merge, escolha o pai cujo histórico deve permanecer.",
         branchInOtherWorktree: "Este branch está em uso em outro worktree.",
         gitTools: "Ferramentas do Git",
         gitToolsView: "Visualização das ferramentas do Git",
         httpsOrSshUrl: "URL HTTPS ou SSH",
         hideDescription: "Ocultar descrição",
-        hunkStagingIsNotAvailableForThis: "A preparação por trechos não está disponível para este arquivo; use Preparar arquivo ou Remover arquivo dos preparados.",
-        iUnderstandTheRebaseAndEditsMade: "Entendo que o rebase e as edições feitas durante ele serão abandonados",
-        iUnderstandTrackedEditsWillBeOverwritten: "Entendo que as edições em arquivos rastreados serão sobrescritas e não poderão ser recuperadas pelo reflog",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "Entendo que commits não mesclados podem se tornar inalcançáveis",
+        hunkStagingIsNotAvailableForThis:
+          "A preparação por trechos não está disponível para este arquivo; use Preparar arquivo ou Remover arquivo dos preparados.",
+        iUnderstandTheRebaseAndEditsMade:
+          "Entendo que o rebase e as edições feitas durante ele serão abandonados",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "Entendo que as edições em arquivos rastreados serão sobrescritas e não poderão ser recuperadas pelo reflog",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "Entendo que commits não mesclados podem se tornar inalcançáveis",
         includeUntrackedFiles: "Incluir arquivos não rastreados",
         loadingChanges: "Carregando alterações…",
         loadingDiff: "Carregando diff…",
@@ -5726,7 +7001,8 @@ export const ptBRRepositoryPorted = {
         markResolved: "Marcar como resolvido",
         mergeIntoCurrentBranch: "Mesclar no branch atual",
         mergeIntoCurrentBranch2: "Mesclar no branch atual…",
-        messageOnlyNoStagedChangesIncluded: "Somente a mensagem — nenhuma alteração preparada incluída.",
+        messageOnlyNoStagedChangesIncluded:
+          "Somente a mensagem — nenhuma alteração preparada incluída.",
         modified: "Modificado",
         more: "Mais",
         name: "Nome",
@@ -5737,7 +7013,8 @@ export const ptBRRepositoryPorted = {
         noLocalBranches: "Nenhum branch local.",
         noReflogEntries: "Nenhuma entrada no reflog.",
         noRemotesConfigured: "Nenhum remoto configurado.",
-        noStashesStashSavesUncommittedWorkSo: "Nenhum stash. O stash guarda o trabalho sem commit para que você possa trocar de tarefa.",
+        noStashesStashSavesUncommittedWorkSo:
+          "Nenhum stash. O stash guarda o trabalho sem commit para que você possa trocar de tarefa.",
         noTags: "Nenhuma tag.",
         noUncommittedChanges: "Nenhuma alteração sem commit.",
         offline: "Offline.",
@@ -5758,32 +7035,42 @@ export const ptBRRepositoryPorted = {
         remoteBranches: "Branches remotos (",
         remotes: "Remotos",
         removeRemote: "Remover remoto",
-        removeThisLocalTagRemoteTagsAre: "Remover esta tag local. As tags remotas não são alteradas.",
-        removeThisRemoteConfigurationAndItsRemote: "Remover esta configuração de remoto e suas referências de rastreamento remoto. O repositório remoto não é alterado.",
+        removeThisLocalTagRemoteTagsAre:
+          "Remover esta tag local. As tags remotas não são alteradas.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "Remover esta configuração de remoto e suas referências de rastreamento remoto. O repositório remoto não é alterado.",
         remove: "Remover…",
         renameBranch: "Renomear branch",
         renamed: "Renomeado",
         rename: "Renomear…",
-        replayTheCurrentBranchOntoThisReference: "Reaplicar o branch atual sobre esta referência. Os identificadores dos commits mudam. Combine com a equipe antes de reescrever trabalho compartilhado.",
-        repositoryDataCouldNotBeLoadedLast: "Não foi possível carregar os dados do repositório. Os últimos dados carregados podem estar desatualizados.",
+        replayTheCurrentBranchOntoThisReference:
+          "Reaplicar o branch atual sobre esta referência. Os identificadores dos commits mudam. Combine com a equipe antes de reescrever trabalho compartilhado.",
+        repositoryDataCouldNotBeLoadedLast:
+          "Não foi possível carregar os dados do repositório. Os últimos dados carregados podem estar desatualizados.",
         repositoryOperationsAreUnavailable: "As operações do repositório não estão disponíveis.",
         resetBranch: "Redefinir branch",
         resetCurrentBranch: "Redefinir o branch atual",
         resetCurrentBranchToHere: "Redefinir o branch atual até aqui…",
         resetMode: "Modo de redefinição",
-        resolveAndStageAllConflictsBeforeCommitting: "Resolva e prepare todos os conflitos antes de fazer commit.",
-        resolveFilesAndStageEveryResolutionBefore: "Resolva os arquivos e prepare cada resolução antes de continuar.",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "Resolva e prepare todos os conflitos antes de fazer commit.",
+        resolveFilesAndStageEveryResolutionBefore:
+          "Resolva os arquivos e prepare cada resolução antes de continuar.",
         retry: "Tentar novamente",
         revertCommit: "Reverter commit",
         revert: "Reverter…",
         saveUrl: "Salvar URL",
         saveStash: "Salvar stash",
-        saveTrackedStagedAndWorkingChangesAnd: "Salvar as alterações rastreadas, preparadas e de trabalho e removê-las deste checkout. Arquivos não rastreados permanecem, a menos que Incluir arquivos não rastreados esteja selecionado.",
-        selectAFileToReviewItsWorking: "Selecione um arquivo para revisar suas alterações de trabalho ou preparadas.",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "Salvar as alterações rastreadas, preparadas e de trabalho e removê-las deste checkout. Arquivos não rastreados permanecem, a menos que Incluir arquivos não rastreados esteja selecionado.",
+        selectAFileToReviewItsWorking:
+          "Selecione um arquivo para revisar suas alterações de trabalho ou preparadas.",
         selectView: "Selecionar visualização",
         showingLastLoadedRepositoryData: "Exibindo os últimos dados carregados do repositório.",
-        softMovesHeadAndKeepsStagedAnd: "Soft move o HEAD e mantém as edições preparadas e de trabalho. Mixed também remove as edições da preparação. Hard substitui os arquivos rastreados preparados e de trabalho; essas edições podem ser perdidas permanentemente.",
-        someFilesMayHaveChangedRefreshAnd: "Alguns arquivos podem ter mudado. Atualize e inspecione o índice antes de tentar novamente.",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft move o HEAD e mantém as edições preparadas e de trabalho. Mixed também remove as edições da preparação. Hard substitui os arquivos rastreados preparados e de trabalho; essas edições podem ser perdidas permanentemente.",
+        someFilesMayHaveChangedRefreshAnd:
+          "Alguns arquivos podem ter mudado. Atualize e inspecione o índice antes de tentar novamente.",
         stage: "Preparar",
         stageAll: "Preparar tudo",
         stageAtLeastOneFileBeforeCommitting: "Prepare pelo menos um arquivo antes de fazer commit.",
@@ -5796,13 +7083,18 @@ export const ptBRRepositoryPorted = {
         stashes: "Stashes",
         summary: "Resumo",
         tags: "Tags",
-        tagsAreLocalToThisComputerS: "As tags são locais ao repositório deste computador; enviar tags com push não está disponível aqui.",
-        theCommitMessageIsTooLongOr: "A mensagem do commit é longa demais ou contém caracteres nulos.",
+        tagsAreLocalToThisComputerS:
+          "As tags são locais ao repositório deste computador; enviar tags com push não está disponível aqui.",
+        theCommitMessageIsTooLongOr:
+          "A mensagem do commit é longa demais ou contém caracteres nulos.",
         theCurrentBranchCannotBeDeleted: "O branch atual não pode ser excluído.",
-        theCurrentBranchReceivesTheSelectedHistory: "O branch atual recebe o histórico selecionado. Faça commit ou guarde em stash primeiro as alterações inacabadas. Conflitos podem exigir sua intervenção.",
-        theSummaryMustBeOneLineWithout: "O resumo deve ter uma única linha e não conter caracteres nulos.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "O branch atual recebe o histórico selecionado. Faça commit ou guarde em stash primeiro as alterações inacabadas. Conflitos podem exigir sua intervenção.",
+        theSummaryMustBeOneLineWithout:
+          "O resumo deve ter uma única linha e não conter caracteres nulos.",
         thereIsNoCommitToAmend: "Não há commit para emendar.",
-        thisComputerSAmbleNeedsAnUpdate: "O Amble deste computador precisa ser atualizado para usar as ferramentas nativas do Git. Histórico, Worktrees e Pull request continuam disponíveis.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "O Amble deste computador precisa ser atualizado para usar as ferramentas nativas do Git. Histórico, Worktrees e Pull request continuam disponíveis.",
         typeChanged: "Tipo alterado",
         unresolvedConflicts: "Conflitos não resolvidos",
         unstage: "Remover dos preparados",
@@ -5816,14 +7108,18 @@ export const ptBRRepositoryPorted = {
         conflicts2: "conflito(s)",
         stash: "stash@",
         uncommittedChanges: "alteração(ões) sem commit.",
-        ifAlreadyPushedOthersMayHaveIt: "”. Se ele já foi enviado com push, outras pessoas podem tê-lo e você precisará forçar o push, o que não está disponível aqui.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. Se ele já foi enviado com push, outras pessoas podem tê-lo e você precisará forçar o push, o que não está disponível aqui.",
         allFiles: "‹ Todos os arquivos",
         replayAbortReplay: "Abortar reaplicação…",
         replayAnEmptyCommitNeedsYourChoice: "Um commit vazio precisa da sua decisão",
-        replayApplyTheReviewedVersionToPathThrough: "Aplicar a versão revisada a {{path}} pelo gerenciamento de arquivos. Um lado ausente exclui o arquivo. Isso não prepara mudanças nem continua a operação.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "Aplicar a versão revisada a {{path}} pelo gerenciamento de arquivos. Um lado ausente exclui o arquivo. Isso não prepara mudanças nem continua a operação.",
         replayBinaryVersion: "Versão binária",
-        replayBinaryVersionsCannotBeAppliedByThis: "Esta visualização não pode aplicar versões binárias.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "Escolha o limite de origem antes de revisar os commits.",
+        replayBinaryVersionsCannotBeAppliedByThis:
+          "Esta visualização não pode aplicar versões binárias.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "Escolha o limite de origem antes de revisar os commits.",
         replayCommitChanges: "Fazer commit",
         replayCommitChanges2: "Fazer commit…",
         replayCommitReplayEdits: "Fazer commit das edições da reaplicação",
@@ -5832,19 +7128,26 @@ export const ptBRRepositoryPorted = {
         replayDrop: "Remover",
         replayEdit: "Editar",
         replayEmptyTextVersion: "Versão de texto vazia",
-        replayEnterANonblankSingleLineSummaryOf: "Digite um resumo não vazio em uma única linha, com até 500 caracteres, e uma descrição com até 20.000 caracteres.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "Digite referências Git válidas antes de revisar os commits.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "Cada commit da prévia deve aparecer exatamente uma vez, incluindo os removidos.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "Digite um resumo não vazio em uma única linha, com até 500 caracteres, e uma descrição com até 20.000 caracteres.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "Digite referências Git válidas antes de revisar os commits.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "Cada commit da prévia deve aparecer exatamente uma vez, incluindo os removidos.",
         replayFixup: "Fixup",
         replayInspectState: "Inspecionar estado",
-        replayInspectTheReplayStateBeforeChoosingThis: "Inspecione o estado da reaplicação antes de escolher esta ação.",
-        replayInspectTheReplayStateToObtainFresh: "Inspecione o estado da reaplicação para obter novas proteções da operação.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "Inspecione o estado da reaplicação antes de escolher esta ação.",
+        replayInspectTheReplayStateToObtainFresh:
+          "Inspecione o estado da reaplicação para obter novas proteções da operação.",
         replayKeepEmptyCommit: "Manter commit vazio…",
         replayMoveDown: "Mover para baixo",
         replayMoveUp: "Mover para cima",
         replayNoReplayInProgress: "Nenhuma reaplicação em andamento",
-        replayNothingResumesUntilYouChooseInspectThe: "Nada será retomado até você escolher. Inspecione o estado atual antes de continuar.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "Somente o índice atual entra no commit. Isso não prepara outras mudanças.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "Nada será retomado até você escolher. Inspecione o estado atual antes de continuar.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "Somente o índice atual entra no commit. Isso não prepara outras mudanças.",
         replayOntoReferenceOptional: "Referência de destino (opcional)",
         replayPausedToEditACommit: "Pausado para editar um commit",
         replayPick: "Aplicar",
@@ -5854,46 +7157,62 @@ export const ptBRRepositoryPorted = {
         replayReplayAction: "Ação de reaplicação",
         replayReplayDiscard: "Descarte do plano de reaplicação",
         replayReplayKeepEmpty: "Preservação de commit vazio",
-        replayReplayOrderOldestAtTheTopDropped: "Ordem da reaplicação: o mais antigo no topo. Os commits removidos continuam visíveis. Uma branch de recuperação preserva o ponto inicial.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "Ordem da reaplicação: o mais antigo no topo. Os commits removidos continuam visíveis. Uma branch de recuperação preserva o ponto inicial.",
         replayReplaySkip: "Pulo de commit na reaplicação",
         replayResolveReplayConflicts: "Resolver conflitos da reaplicação",
         replayReviewStart: "Revisar início",
-        replayReviewACompleteLinearRangePreviewDoes: "Revise um intervalo linear completo. A prévia não reescreve commits nem arquivos.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "Revise um intervalo linear completo. A prévia não reescreve commits nem arquivos.",
         replayReviewCommitRewrite: "Revisar reescrita de commits",
         replayReviewCommits: "Revisar commits",
         replayReviewSavedRewrite: "Revisar reescrita salva",
-        replayReviewTheActualSavedStepsBeforeConfirming: "Revise as etapas realmente salvas antes de confirmar o início. Commits e arquivos não mudam até iniciar.",
-        replayReviewThisSavedReplayActionSkippingMay: "Revise esta ação de reaplicação salva. Pular pode causar outra pausa; abortar restaura apenas o que o computador pode verificar. A branch de recuperação é mantida.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "Revise as etapas realmente salvas antes de confirmar o início. Commits e arquivos não mudam até iniciar.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "Revise esta ação de reaplicação salva. Pular pode causar outra pausa; abortar restaura apenas o que o computador pode verificar. A branch de recuperação é mantida.",
         replayReword: "Alterar mensagem",
         replayRewriteAborted: "Reescrita abortada",
         replayRewriteCommitsOnto: "Reescrever commits sobre…",
         replayRewriteFinished: "Reescrita concluída",
         replayRewriteCountCommits: "Reescrever {{count}} commits",
         replayRewritingCommits: "Reescrevendo commits…",
-        replaySavePersistsThePlanOnThisComputer: "Salvar mantém o plano neste computador. Commits e arquivos só mudam quando você inicia.",
+        replaySavePersistsThePlanOnThisComputer:
+          "Salvar mantém o plano neste computador. Commits e arquivos só mudam quando você inicia.",
         replaySavePlan: "Salvar plano",
         replaySavedPlanUnavailable: "Plano salvo indisponível",
         replaySkipCommit: "Pular commit…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash e Fixup exigem um commit anterior mantido e não podem atravessar uma pausa de edição.",
-        replayStageTheFileToMarkItResolved: "Prepare o arquivo para marcá-lo como resolvido. Escolher uma versão não o prepara.",
-        replayStartTheReviewedSavedPlanOnBranch: "Iniciar o plano salvo e revisado em {{branch}} a partir de {{head}}. Os identificadores dos commits podem mudar; o computador mantém uma branch de recuperação.",
-        replayTheCompletePlanIsTooLargeShorten: "O plano completo é grande demais. Encurte as mensagens antes de salvar.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash e Fixup exigem um commit anterior mantido e não podem atravessar uma pausa de edição.",
+        replayStageTheFileToMarkItResolved:
+          "Prepare o arquivo para marcá-lo como resolvido. Escolher uma versão não o prepara.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "Iniciar o plano salvo e revisado em {{branch}} a partir de {{head}}. Os identificadores dos commits podem mudar; o computador mantém uma branch de recuperação.",
+        replayTheCompletePlanIsTooLargeShorten:
+          "O plano completo é grande demais. Encurte as mensagens antes de salvar.",
         replayTheLastActionMayOrMayNot: "A última ação pode ter sido concluída ou não",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "O ambiente de reaplicação validado está indisponível neste computador.",
-        replayTheRecoveryBranchIsKeptWhenThe: "A branch de recuperação é mantida quando a reescrita termina.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "O ambiente de reaplicação validado está indisponível neste computador.",
+        replayTheRecoveryBranchIsKeptWhenThe:
+          "A branch de recuperação é mantida quando a reescrita termina.",
         replayTheRepositoryChangedOutsideThisRewrite: "O repositório mudou fora desta reescrita",
-        replayTheSavedPlanIsUnavailableInspectThe: "O plano salvo está indisponível. Inspecione o estado da reaplicação.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "O commit parado está indisponível. Inspecione o estado da reaplicação.",
-        replayThisComputerDoesNotSupportSavedReplay: "Este computador não oferece suporte a planos de reaplicação salvos.",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "O plano salvo está indisponível. Inspecione o estado da reaplicação.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "O commit parado está indisponível. Inspecione o estado da reaplicação.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "Este computador não oferece suporte a planos de reaplicação salvos.",
         replayThisRewriteWasInterrupted: "Esta reescrita foi interrompida",
         replayThisSideDeletesTheFile: "Este lado exclui o arquivo.",
         replayThisVersionIsUnavailable: "Esta versão está indisponível.",
         replayUpstreamBoundary: "Limite de origem",
         replayUseLabelVersion: "Usar versão {{label}}",
-        replayStartAcknowledgement: "Entendo que os identificadores dos commits ou as edições podem ser alterados ou abandonados.",
+        replayStartAcknowledgement:
+          "Entendo que os identificadores dos commits ou as edições podem ser alterados ou abandonados.",
         replayStepsRemain: "Restam {{count}} etapas",
-        replayPlanSummary: "Commits a reescrever: {{rewritten}}. A remover: {{dropped}}. A editar: {{edited}}.",
+        replayPlanSummary:
+          "Commits a reescrever: {{rewritten}}. A remover: {{dropped}}. A editar: {{edited}}.",
         operationConflictCount_zero: "{{operation}} · {{count}} conflito",
         operationConflictCount_one: "{{operation}} · {{count}} conflito",
         operationConflictCount_two: "{{operation}} · {{count}} conflitos",
@@ -5912,12 +7231,18 @@ export const ptBRRepositoryPorted = {
         showingChangedFiles_few: "Exibindo {{count}} arquivos alterados",
         showingChangedFiles_many: "Exibindo {{count}} de arquivos alterados",
         showingChangedFiles_other: "Exibindo {{count}} arquivos alterados",
-        showingLoadedCommits_zero: "Exibindo {{count}} commit. A pesquisa abrange somente os commits carregados.",
-        showingLoadedCommits_one: "Exibindo {{count}} commit. A pesquisa abrange somente os commits carregados.",
-        showingLoadedCommits_two: "Exibindo {{count}} commits. A pesquisa abrange somente os commits carregados.",
-        showingLoadedCommits_few: "Exibindo {{count}} commits. A pesquisa abrange somente os commits carregados.",
-        showingLoadedCommits_many: "Exibindo {{count}} de commits. A pesquisa abrange somente os commits carregados.",
-        showingLoadedCommits_other: "Exibindo {{count}} commits. A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits_zero:
+          "Exibindo {{count}} commit. A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits_one:
+          "Exibindo {{count}} commit. A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits_two:
+          "Exibindo {{count}} commits. A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits_few:
+          "Exibindo {{count}} commits. A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits_many:
+          "Exibindo {{count}} de commits. A pesquisa abrange somente os commits carregados.",
+        showingLoadedCommits_other:
+          "Exibindo {{count}} commits. A pesquisa abrange somente os commits carregados.",
         replayRewriteCountCommits_zero: "Reescrever {{count}} commit",
         replayRewriteCountCommits_one: "Reescrever {{count}} commit",
         replayRewriteCountCommits_two: "Reescrever {{count}} commits",
@@ -5933,7 +7258,8 @@ export const ptBRRepositoryPorted = {
         replaySubjectUnavailable: "Assunto indisponível",
         replaySavedOntoContext: "{{branch}} · {{head}} → sobre {{onto}}",
         replaySavedCommitCount: "{{count}} commits neste plano salvo",
-        replayRecoveryStartingTip: "Uma branch de recuperação preserva o commit inicial quando a reescrita começa.",
+        replayRecoveryStartingTip:
+          "Uma branch de recuperação preserva o commit inicial quando a reescrita começa.",
         replayRecoveryBranchLabel: "Branch de recuperação",
         replayCurrentCommit: "Commit atual: {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "{{count}} commit neste plano salvo",
@@ -5952,34 +7278,47 @@ export const ptBRRepositoryPorted = {
         stashDateUnavailable: "Data indisponível",
         stashListedIndex: "Atualmente listado como stash {{index}}",
         stashNotListed: "Este objeto não está listado como stash no momento.",
-        stashAmbiguousMembership: "Este objeto tem várias entradas de stash. Escolha uma entrada específica para executar ações.",
+        stashAmbiguousMembership:
+          "Este objeto tem várias entradas de stash. Escolha uma entrada específica para executar ações.",
         stashAbsentUntracked: "Este stash não contém um componente de arquivos não rastreados.",
         stashComponentEmpty: "Não há alterações de arquivos neste componente do stash.",
         stashRecoverReference: "Recuperar referência do stash",
-        stashRecoveryConfirmation: "Armazenar {{oid}} como referência de stash. Isso não o aplica, não restaura o índice nem exclui o objeto de origem.",
-        stashRecoveryIntro: "Encontre objetos de stash preservados e recupere uma referência. A recuperação não aplica suas alterações.",
+        stashRecoveryConfirmation:
+          "Armazenar {{oid}} como referência de stash. Isso não o aplica, não restaura o índice nem exclui o objeto de origem.",
+        stashRecoveryIntro:
+          "Encontre objetos de stash preservados e recupere uma referência. A recuperação não aplica suas alterações.",
         stashScanAgain: "Examinar novamente",
         stashCandidatesOnPage: "{{count}} candidatos à recuperação nesta página",
         stashScanComplete: "A análise foi concluída.",
         stashScanPartial: "Esta análise é parcial. Pode haver outros objetos preservados.",
         stashScanInspectedCount: " {{count}} objetos examinados.",
-        stashScanExpired: "Esta análise de recuperação expirou. Revise uma nova análise antes de recuperar.",
+        stashScanExpired:
+          "Esta análise de recuperação expirou. Revise uma nova análise antes de recuperar.",
         stashScanCandidateMissing: "Este candidato não está na análise de recuperação atual.",
-        stashRecoveryUnsupported: "Este computador pode examinar candidatos, mas não oferece recuperação de stash.",
+        stashRecoveryUnsupported:
+          "Este computador pode examinar candidatos, mas não oferece recuperação de stash.",
         stashRecoveryEmpty: "Nenhum objeto de stash recuperável foi encontrado nesta análise.",
-        stashRecoveryPartialEmpty: "Não há candidatos nesta página parcial. A análise não foi concluída.",
+        stashRecoveryPartialEmpty:
+          "Não há candidatos nesta página parcial. A análise não foi concluída.",
         stashPagePrevious: "Página anterior",
         stashPageNext: "Próxima página",
-        stashRecoveryStored: "A referência do stash foi recuperada. Seu índice e seus arquivos de trabalho não foram alterados.",
-        stashRecoveryAlreadyListed: "Este stash já está listado. Seu índice e seus arquivos de trabalho não foram alterados.",
-        stashObjectUnavailable: "Este objeto de stash não está mais disponível. Atualize a lista ou revise uma nova análise de recuperação.",
+        stashRecoveryStored:
+          "A referência do stash foi recuperada. Seu índice e seus arquivos de trabalho não foram alterados.",
+        stashRecoveryAlreadyListed:
+          "Este stash já está listado. Seu índice e seus arquivos de trabalho não foram alterados.",
+        stashObjectUnavailable:
+          "Este objeto de stash não está mais disponível. Atualize a lista ou revise uma nova análise de recuperação.",
         stashInvalidTopology: "Este objeto não é um stash compatível. Escolha outro objeto.",
         stashComponentUnavailable: "Este stash não contém esse componente.",
-        stashScanStale: "Esta análise de recuperação mudou ou expirou. Revise uma nova análise antes de recuperar.",
+        stashScanStale:
+          "Esta análise de recuperação mudou ou expirou. Revise uma nova análise antes de recuperar.",
         stashCursorInvalid: "O cursor desta página não é mais válido. Inicie uma nova análise.",
-        stashCandidateIneligible: "Este candidato não é elegível na análise atual. Revise uma nova análise.",
-        stashRecoveryUnknown: "O resultado da recuperação é desconhecido. Atualize e examine as entradas de stash antes de tentar novamente.",
-        stashProjectionUnavailable: "As entradas de stash atuais não podem ser representadas com segurança. Atualize e revise as entradas específicas antes de continuar.",
+        stashCandidateIneligible:
+          "Este candidato não é elegível na análise atual. Revise uma nova análise.",
+        stashRecoveryUnknown:
+          "O resultado da recuperação é desconhecido. Atualize e examine as entradas de stash antes de tentar novamente.",
+        stashProjectionUnavailable:
+          "As entradas de stash atuais não podem ser representadas com segurança. Atualize e revise as entradas específicas antes de continuar.",
         stashCandidatesOnPage_zero: "{{count}} candidatos à recuperação nesta página",
         stashCandidatesOnPage_one: "{{count}} candidato à recuperação nesta página",
         stashCandidatesOnPage_two: "{{count}} candidatos à recuperação nesta página",
@@ -6009,17 +7348,21 @@ export const ptBRRepositoryPorted = {
         refsComparedBase: "Comparada com {{ref}} em {{oid}}",
         refsNoTagsOnPage: "Nenhuma tag nesta página de referências.",
         refsNoBranchesOnPage: "Nenhuma branch nesta página de referências.",
-        trackingInspectAgain: "Consulte referências atualizadas antes de tentar esta alteração de acompanhamento novamente.",
+        trackingInspectAgain:
+          "Consulte referências atualizadas antes de tentar esta alteração de acompanhamento novamente.",
         trackingRemove: "Remover acompanhamento",
         trackingSet: "Definir acompanhamento",
         trackingConfigure: "Configurar acompanhamento",
         trackingConfigureMenu: "Configurar acompanhamento…",
-        trackingEffect: "Altera a configuração de acompanhamento desta branch local. Isso não busca nem envia commits e não altera os arquivos de trabalho.",
+        trackingEffect:
+          "Altera a configuração de acompanhamento desta branch local. Isso não busca nem envia commits e não altera os arquivos de trabalho.",
         trackingUpstream: "Branch de acompanhamento",
         trackingSelect: "Selecione uma branch de acompanhamento nesta página",
         trackingNoEligible: "Nenhuma branch de acompanhamento elegível nesta página.",
-        trackingPaging: "Escolha na página de referências atual. A seleção da branch de acompanhamento é preservada ao mudar de página.",
-        trackingStale: "Os detalhes das referências mudaram. Atualize e revise esta alteração de acompanhamento novamente.",
+        trackingPaging:
+          "Escolha na página de referências atual. A seleção da branch de acompanhamento é preservada ao mudar de página.",
+        trackingStale:
+          "Os detalhes das referências mudaram. Atualize e revise esta alteração de acompanhamento novamente.",
         trackingLocalRequired: "Escolha uma branch local para configurar o acompanhamento.",
         trackingUpstreamRequired: "Escolha uma branch de acompanhamento na lista de referências.",
         trackingInvalidUpstream: "Escolha outra branch local ou remota que identifique um commit.",
@@ -6046,14 +7389,22 @@ export const ptBRRepositoryPorted = {
         reflogObservedCount_few: "{{count}} entradas do reflog observadas",
         reflogObservedCount_many: "{{count}} entradas do reflog observadas",
         reflogObservedCount_other: "{{count}} entradas do reflog observadas",
-        refsNameUnsupported: "Ações baseadas em nomes não estão disponíveis para este nome de referência.",
-        worktreesManagedOnly: "Aqui só é possível alterar o bloqueio de árvores de trabalho vinculadas e registradas.",
-        worktreesInspectionRequired: "Esta árvore de trabalho precisa ser inspecionada antes de alterar seu bloqueio.",
-        worktreesStale: "Os detalhes mudaram. Atualize e revise novamente esta alteração de bloqueio.",
-        worktreesInspectAgain: "Inspecione os detalhes atualizados antes de tentar esta alteração de bloqueio novamente.",
-        worktreesLockUnsupported: "Este computador não oferece suporte a alterações de bloqueio de árvores de trabalho.",
-        worktreesUnlockEffect: "Remover o bloqueio Git de {{name}}. Isso permite uma limpeza ou remoção posterior; não remove a árvore de trabalho nem altera seus arquivos.",
-        worktreesLockEffect: "Proteger {{name}} contra limpeza ou remoção pelo Git. Isso não altera sua branch, índice ou arquivos de trabalho.",
+        refsNameUnsupported:
+          "Ações baseadas em nomes não estão disponíveis para este nome de referência.",
+        worktreesManagedOnly:
+          "Aqui só é possível alterar o bloqueio de árvores de trabalho vinculadas e registradas.",
+        worktreesInspectionRequired:
+          "Esta árvore de trabalho precisa ser inspecionada antes de alterar seu bloqueio.",
+        worktreesStale:
+          "Os detalhes mudaram. Atualize e revise novamente esta alteração de bloqueio.",
+        worktreesInspectAgain:
+          "Inspecione os detalhes atualizados antes de tentar esta alteração de bloqueio novamente.",
+        worktreesLockUnsupported:
+          "Este computador não oferece suporte a alterações de bloqueio de árvores de trabalho.",
+        worktreesUnlockEffect:
+          "Remover o bloqueio Git de {{name}}. Isso permite uma limpeza ou remoção posterior; não remove a árvore de trabalho nem altera seus arquivos.",
+        worktreesLockEffect:
+          "Proteger {{name}} contra limpeza ou remoção pelo Git. Isso não altera sua branch, índice ou arquivos de trabalho.",
         worktreesUnlock: "Desbloquear árvore de trabalho",
         worktreesLock: "Bloquear árvore de trabalho",
         worktreesUnlockMenu: "Desbloquear árvore de trabalho?",
@@ -6067,24 +7418,38 @@ export const ptBRRepositoryPorted = {
         worktreesLocked: "Bloqueada",
         worktreesUnlocked: "Desbloqueada",
         worktreesMissing: "Esta árvore de trabalho registrada não está no disco.",
-        worktreesPrunable: "O Git informa que esta árvore de trabalho pode ser limpa. Inspecione-a pelo gerenciamento de espaços de trabalho.",
-        worktreesScope: "São exibidos apenas espaços de trabalho registrados e autorizados por este computador.",
-        worktreesOmitted: "Outras árvores de trabalho Git foram omitidas. Registre-as pelo fluxo de projeto existente antes de usá-las aqui.",
+        worktreesPrunable:
+          "O Git informa que esta árvore de trabalho pode ser limpa. Inspecione-a pelo gerenciamento de espaços de trabalho.",
+        worktreesScope:
+          "São exibidos apenas espaços de trabalho registrados e autorizados por este computador.",
+        worktreesOmitted:
+          "Outras árvores de trabalho Git foram omitidas. Registre-as pelo fluxo de projeto existente antes de usá-las aqui.",
         worktreesEmpty: "Nenhuma árvore de trabalho registrada nesta página.",
-        worktreesPageCount: "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesInvalidMetadata: "Os metadados de registro da árvore de trabalho estão indisponíveis ou inconsistentes. Inspecione-os pelo gerenciamento de espaços de trabalho.",
-        worktreesPageCount_zero: "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesPageCount_one: "{{count}} espaço de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesPageCount_two: "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesPageCount_few: "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesPageCount_many: "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesPageCount_other: "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
-        worktreesAmbiguous: "Esta árvore de trabalho tem vários registros. Inspecione-os antes de alterar o bloqueio.",
+        worktreesPageCount:
+          "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesInvalidMetadata:
+          "Os metadados de registro da árvore de trabalho estão indisponíveis ou inconsistentes. Inspecione-os pelo gerenciamento de espaços de trabalho.",
+        worktreesPageCount_zero:
+          "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesPageCount_one:
+          "{{count}} espaço de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesPageCount_two:
+          "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesPageCount_few:
+          "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesPageCount_many:
+          "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesPageCount_other:
+          "{{count}} espaços de trabalho nesta página; {{total}} autorizados nesta observação",
+        worktreesAmbiguous:
+          "Esta árvore de trabalho tem vários registros. Inspecione-os antes de alterar o bloqueio.",
         worktreesCommitUnavailable: "Commit indisponível",
         submodules: "Submódulos",
-        submodulesScope: "Submódulos registrados por este repositório pai. O checkout local usa objetos já disponíveis neste computador.",
+        submodulesScope:
+          "Submódulos registrados por este repositório pai. O checkout local usa objetos já disponíveis neste computador.",
         submodulesEmpty: "Nenhum submódulo registrado pelo repositório pai nesta página.",
-        submodulesPageCount: "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
+        submodulesPageCount:
+          "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
         submoduleNotInitialized: "Não inicializado",
         submoduleCheckoutUnavailable: "Checkout indisponível",
         submoduleDefinitionUnavailable: "Definição do submódulo indisponível",
@@ -6099,32 +7464,51 @@ export const ptBRRepositoryPorted = {
         submoduleReviewIndexPath: "Revisar commit do índice de {{path}}",
         submoduleCheckoutRecorded: "Fazer checkout do commit registrado",
         submoduleCheckoutIndex: "Fazer checkout do commit do índice",
-        submoduleCheckoutEffect: "Fazer checkout de {{path}} em {{oid}}. Isso altera os arquivos de trabalho do submódulo e desanexa seu HEAD. O HEAD e o índice do repositório pai são preservados. Apenas objetos locais são usados.",
-        submoduleResolveIndex: "Resolva o conflito do índice pai antes de fazer checkout deste submódulo.",
-        submoduleInitializationUnavailable: "Este submódulo não está inicializado. O checkout local não pode inicializá-lo.",
+        submoduleCheckoutEffect:
+          "Fazer checkout de {{path}} em {{oid}}. Isso altera os arquivos de trabalho do submódulo e desanexa seu HEAD. O HEAD e o índice do repositório pai são preservados. Apenas objetos locais são usados.",
+        submoduleResolveIndex:
+          "Resolva o conflito do índice pai antes de fazer checkout deste submódulo.",
+        submoduleInitializationUnavailable:
+          "Este submódulo não está inicializado. O checkout local não pode inicializá-lo.",
         submoduleCheckoutDenied: "O checkout deste submódulo está indisponível para este projeto.",
-        submodulePreserveChanges: "Preserve as alterações sem commit do submódulo antes de fazer checkout de um commit.",
+        submodulePreserveChanges:
+          "Preserve as alterações sem commit do submódulo antes de fazer checkout de um commit.",
         submoduleCurrentUnavailable: "O commit atual do submódulo está indisponível.",
         submoduleNoTarget: "Esta observação não contém um commit elegível para esse destino.",
-        submoduleStale: "Os detalhes do submódulo mudaram. Atualize e revise este checkout novamente.",
-        submoduleInspectAgain: "Inspecione os detalhes atualizados do submódulo antes de tentar este checkout novamente.",
-        submoduleUnknown: "O resultado do checkout é desconhecido. Inspecione o submódulo antes de tentar novamente.",
+        submoduleStale:
+          "Os detalhes do submódulo mudaram. Atualize e revise este checkout novamente.",
+        submoduleInspectAgain:
+          "Inspecione os detalhes atualizados do submódulo antes de tentar este checkout novamente.",
+        submoduleUnknown:
+          "O resultado do checkout é desconhecido. Inspecione o submódulo antes de tentar novamente.",
         submoduleUnsupported: "Este computador não oferece suporte a checkout local de submódulos.",
-        submoduleDirty: "Preserve as alterações sem commit do submódulo e resolva os conflitos do índice antes de fazer checkout de um commit.",
-        submoduleTargetUnavailable: "O commit selecionado não está disponível localmente neste submódulo.",
+        submoduleDirty:
+          "Preserve as alterações sem commit do submódulo e resolva os conflitos do índice antes de fazer checkout de um commit.",
+        submoduleTargetUnavailable:
+          "O commit selecionado não está disponível localmente neste submódulo.",
         submoduleRecursionUnavailable: "O checkout recursivo de submódulos está indisponível aqui.",
-        submoduleMetadataDenied: "Os metadados do submódulo estão indisponíveis com o acesso atual deste projeto.",
-        submoduleInvalidObservation: "Os detalhes do submódulo são inconsistentes. Atualize antes de revisar um checkout.",
-        submoduleInvalidConfig: "Não é possível ler a configuração do submódulo com segurança. Inspecione-a antes de continuar.",
-        submodulesPageCount_zero: "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
-        submodulesPageCount_one: "{{count}} submódulo nesta página; {{total}} registrados nesta observação",
-        submodulesPageCount_two: "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
-        submodulesPageCount_few: "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
-        submodulesPageCount_many: "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
-        submodulesPageCount_other: "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
+        submoduleMetadataDenied:
+          "Os metadados do submódulo estão indisponíveis com o acesso atual deste projeto.",
+        submoduleInvalidObservation:
+          "Os detalhes do submódulo são inconsistentes. Atualize antes de revisar um checkout.",
+        submoduleInvalidConfig:
+          "Não é possível ler a configuração do submódulo com segurança. Inspecione-a antes de continuar.",
+        submodulesPageCount_zero:
+          "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
+        submodulesPageCount_one:
+          "{{count}} submódulo nesta página; {{total}} registrados nesta observação",
+        submodulesPageCount_two:
+          "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
+        submodulesPageCount_few:
+          "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
+        submodulesPageCount_many:
+          "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
+        submodulesPageCount_other:
+          "{{count}} submódulos nesta página; {{total}} registrados nesta observação",
         lfsFileDetails: "Detalhes do arquivo LFS",
         lfsClose: "Fechar",
-        lfsScope: "A rede não foi contatada. A disponibilidade da ferramenta LFS não foi verificada.",
+        lfsScope:
+          "A rede não foi contatada. A disponibilidade da ferramenta LFS não foi verificada.",
         lfsOrdinary: "Conteúdo comum",
         lfsPointerLike: "Conteúdo semelhante a ponteiro sem atributo LFS no índice",
         lfsPointerContent: "Conteúdo do ponteiro LFS",
@@ -6163,44 +7547,61 @@ export const ptBRRepositoryPorted = {
         lfsNonregular: "Não é um arquivo comum",
         lfsWorkingAbsent: "Arquivo de trabalho ausente",
         lfsCompleteHash: "SHA-256 do conteúdo completo: {{hash}}",
-        lfsBoundedHash: "O cálculo do hash foi limitado. A identidade do conteúdo completo não foi verificada.",
+        lfsBoundedHash:
+          "O cálculo do hash foi limitado. A identidade do conteúdo completo não foi verificada.",
         settings: "Configurações do repositório",
         settingsAuthorName: "Nome do autor dos commits",
         settingsAuthorEmail: "E-mail do autor dos commits",
         settingsAutoCrlf: "Conversão de finais de linha",
         settingsSafeCrlf: "Proteção dos finais de linha",
         settingsDefaultBranch: "Branch padrão para novos repositórios",
-        settingsInspectAgain: "Consulte novamente as configurações do repositório antes de fazer outra alteração.",
-        settingsStale: "As configurações do repositório mudaram. Atualize e revise esta alteração novamente.",
-        settingsExpired: "Esta consulta de configurações expirou. Atualize antes de revisar uma alteração.",
-        settingsUnavailable: "Este valor local do repositório é ambíguo ou inválido e não pode ser alterado aqui.",
-        settingsWorktreeUnavailable: "Não foi possível consultar com segurança as configurações da árvore de trabalho. A edição está indisponível.",
-        settingsInvalid: "Informe um valor válido para esta configuração ou remova explicitamente o valor local do repositório.",
+        settingsInspectAgain:
+          "Consulte novamente as configurações do repositório antes de fazer outra alteração.",
+        settingsStale:
+          "As configurações do repositório mudaram. Atualize e revise esta alteração novamente.",
+        settingsExpired:
+          "Esta consulta de configurações expirou. Atualize antes de revisar uma alteração.",
+        settingsUnavailable:
+          "Este valor local do repositório é ambíguo ou inválido e não pode ser alterado aqui.",
+        settingsWorktreeUnavailable:
+          "Não foi possível consultar com segurança as configurações da árvore de trabalho. A edição está indisponível.",
+        settingsInvalid:
+          "Informe um valor válido para esta configuração ou remova explicitamente o valor local do repositório.",
         settingsUnchanged: "Escolha outro valor ou remova a configuração local do repositório.",
-        settingsUnsupported: "Este computador não oferece suporte a alterações nas configurações locais do repositório.",
+        settingsUnsupported:
+          "Este computador não oferece suporte a alterações nas configurações locais do repositório.",
         settingsRemove: "Remover valor local do repositório",
         settingsSave: "Salvar valor local do repositório",
-        settingsRemoveEffect: "Remover {{key}} da configuração local deste repositório. As substituições da árvore de trabalho e a configuração global permanecem inalteradas; os arquivos de trabalho e o índice são preservados.",
-        settingsSaveEffect: "Definir {{key}} como {{value}} na configuração local deste repositório. As substituições da árvore de trabalho e a configuração global permanecem inalteradas; os arquivos de trabalho e o índice são preservados.",
+        settingsRemoveEffect:
+          "Remover {{key}} da configuração local deste repositório. As substituições da árvore de trabalho e a configuração global permanecem inalteradas; os arquivos de trabalho e o índice são preservados.",
+        settingsSaveEffect:
+          "Definir {{key}} como {{value}} na configuração local deste repositório. As substituições da árvore de trabalho e a configuração global permanecem inalteradas; os arquivos de trabalho e o índice são preservados.",
         settingsConfiguration: "Configuração local do repositório",
         settingsEditor: "Editar configuração local do repositório",
         settingsReview: "Revisar alteração de configuração",
-        settingsEditScope: "Somente a configuração local deste repositório será alterada. As substituições da árvore de trabalho, os arquivos incluídos e a configuração global são preservados.",
+        settingsEditScope:
+          "Somente a configuração local deste repositório será alterada. As substituições da árvore de trabalho, os arquivos incluídos e a configuração global são preservados.",
         settingsLocalValue: "Valor local do repositório",
         settingsChoose: "Escolher um valor",
-        settingsRemoveScope: "Remover este valor local pode fazer com que outro valor configurado seja aplicado. Os valores globais e incluídos não foram consultados.",
+        settingsRemoveScope:
+          "Remover este valor local pode fazer com que outro valor configurado seja aplicado. Os valores globais e incluídos não foram consultados.",
         settingsUnset: "Não definido neste arquivo",
         settingsDuplicate: "Indisponível: vários valores",
         settingsInvalidValue: "Indisponível: valor inválido",
         settingsWorktreeValue: "Valor da árvore de trabalho",
         settingsEdit: "Editar valor local do repositório",
         settingsWorktreeDisabled: "A configuração da árvore de trabalho está desativada.",
-        settingsWorktreeOverride: "Os valores da árvore de trabalho podem substituir os valores locais do repositório. Eles não são editados aqui.",
-        settingsObservedScope: "Estes são valores dos arquivos de configuração do repositório e da árvore de trabalho aplicável, não as configurações globais efetivas.",
-        settingsIncludes: "Foram detectados arquivos de configuração incluídos, mas seus valores não foram lidos.",
+        settingsWorktreeOverride:
+          "Os valores da árvore de trabalho podem substituir os valores locais do repositório. Eles não são editados aqui.",
+        settingsObservedScope:
+          "Estes são valores dos arquivos de configuração do repositório e da árvore de trabalho aplicável, não as configurações globais efetivas.",
+        settingsIncludes:
+          "Foram detectados arquivos de configuração incluídos, mas seus valores não foram lidos.",
         settingsPending: "Uma operação do repositório está em andamento.",
-        settingsDenied: "As configurações do repositório não estão disponíveis com o acesso atual deste projeto.",
-        settingsUnknown: "O resultado da alteração de configuração é desconhecido. Consulte novamente as configurações do repositório antes de fazer outra alteração.",
+        settingsDenied:
+          "As configurações do repositório não estão disponíveis com o acesso atual deste projeto.",
+        settingsUnknown:
+          "O resultado da alteração de configuração é desconhecido. Consulte novamente as configurações do repositório antes de fazer outra alteração.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -6215,7 +7616,8 @@ export const ptBRRepositoryPorted = {
       currentWorktree: "Árvore de trabalho atual",
       switchWorktree: "Mudar árvore de trabalho: {{name}}",
       openChanges: "Abrir Alterações no explorador",
-      changesNeedUpdate: "Atualize o Amble neste computador para revisar e preparar arquivos aqui. As alterações continuam disponíveis no explorador.",
+      changesNeedUpdate:
+        "Atualize o Amble neste computador para revisar e preparar arquivos aqui. As alterações continuam disponíveis no explorador.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -6232,11 +7634,13 @@ export const ptBRRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -6274,7 +7678,8 @@ export const ptBRRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "Espaços arquivados",
       archivesBack: "Espaços ativos",
-      archivesRecovery: "Abra um espaço arquivado para revisar a recuperação. Restaurar exige uma ação explícita; alterações excluídas sem commit não podem ser recuperadas.",
+      archivesRecovery:
+        "Abra um espaço arquivado para revisar a recuperação. Restaurar exige uma ação explícita; alterações excluídas sem commit não podem ser recuperadas.",
       archivesEmpty: "Nenhum espaço arquivado nesta página.",
       archivesOpen: "Revisar recuperação",
       archivesOpenNamed: "Revisar recuperação de {{name}}",
@@ -6282,7 +7687,8 @@ export const ptBRRepositoryPorted = {
       archivesNext: "Próxima página",
       archivesArchive: "Arquivar espaço…",
       archivesArchiveNamed: "Arquivar {{name}}",
-      archivesArchiveUnavailable: "O arquivamento exige revisar um worktree vinculado presente, gerenciado e desbloqueado.",
+      archivesArchiveUnavailable:
+        "O arquivamento exige revisar um worktree vinculado presente, gerenciado e desbloqueado.",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -6303,7 +7709,8 @@ export const ruRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -6319,76 +7726,99 @@ export const ruRepositoryPorted = {
         desktopCommitOptions: "Параметры коммита",
         desktopCommitBranch: "Коммит в {{branch}}",
         desktopNoChanges: "Нет локальных изменений",
-        metadataScanLimit: "Метаданные Git слишком велики для безопасного сканирования. На выбранном компьютере выполните `git maintenance run` в этом репозитории (или вынесите крупные данные инструментов из папки .git) и повторите попытку.",
+        metadataScanLimit:
+          "Метаданные Git слишком велики для безопасного сканирования. На выбранном компьютере выполните `git maintenance run` в этом репозитории (или вынесите крупные данные инструментов из папки .git) и повторите попытку.",
         maintenanceOptimize: "Оптимизировать репозиторий",
         maintenanceOrTerminal: "Или выполните это в терминале на выбранном компьютере:",
         maintenanceCopyCommand: "Скопировать команду",
         maintenanceReviewTitle: "Оптимизировать этот репозиторий?",
-        maintenanceReviewBody: "Ветки, теги, stash, история и файлы рабочих деревьев не удаляются. Остановить можно в любой момент.",
+        maintenanceReviewBody:
+          "Ветки, теги, stash, история и файлы рабочих деревьев не удаляются. Остановить можно в любой момент.",
         maintenanceConfirm: "Запустить обслуживание",
         maintenanceNotNow: "Не сейчас",
         maintenancePlanning: "Проверка репозитория…",
         maintenanceRunning: "Оптимизация… шаг {{current}} из {{total}}",
         maintenanceStop: "Остановить",
         maintenanceDone: "Оптимизировано. Записей {{before}} → {{after}}. Перезагрузка…",
-        maintenanceFailed: "Обслуживание не завершено. Ничего не удалено. Повторите попытку или выполните команду в терминале.",
+        maintenanceFailed:
+          "Обслуживание не завершено. Ничего не удалено. Повторите попытку или выполните команду в терминале.",
         maintenanceCancelled: "Обслуживание остановлено. Ничего не удалено.",
         maintenanceUnavailable: "Оптимизация недоступна для этого репозитория или компьютера.",
-        maintenancePruneNote: "git worktree prune удаляет регистрацию связанных рабочих деревьев, чья папка отсутствует. Файлы рабочих деревьев не удаляются, ветки остаются.",
-        maintenancePruneCount: "Связанных рабочих деревьев с отсутствующей папкой: {{count}}. git worktree prune удаляет только их регистрацию; файлы рабочих деревьев не удаляются, ветки остаются.",
+        maintenancePruneNote:
+          "git worktree prune удаляет регистрацию связанных рабочих деревьев, чья папка отсутствует. Файлы рабочих деревьев не удаляются, ветки остаются.",
+        maintenancePruneCount:
+          "Связанных рабочих деревьев с отсутствующей папкой: {{count}}. git worktree prune удаляет только их регистрацию; файлы рабочих деревьев не удаляются, ветки остаются.",
         maintenanceSkippedNote: "Шаг, не применимый к этому репозиторию, пропущен.",
-        localProtectionProtectedReason: "Эта локальная ветка защищена. Попросите владельца проверить её защиту перед удалением или переименованием.",
-        localProtectionUnknownReason: "Для удаления или переименования этой локальной ветки владелец должен явно снять защиту.",
-        localProtectionStale: "Защита локальных веток изменилась. Проверьте её перед следующим изменением.",
-        localProtectionUnavailable: "Защита локальных веток недоступна. Проверьте выбранные компьютер и проект, затем повторите проверку.",
+        localProtectionProtectedReason:
+          "Эта локальная ветка защищена. Попросите владельца проверить её защиту перед удалением или переименованием.",
+        localProtectionUnknownReason:
+          "Для удаления или переименования этой локальной ветки владелец должен явно снять защиту.",
+        localProtectionStale:
+          "Защита локальных веток изменилась. Проверьте её перед следующим изменением.",
+        localProtectionUnavailable:
+          "Защита локальных веток недоступна. Проверьте выбранные компьютер и проект, затем повторите проверку.",
         localProtectionOwner: "Только владелец компьютера может управлять защитой локальных веток.",
-        localProtectionUnknownResult: "Результат изменения защиты неизвестен. Проверьте локальную защиту перед следующим изменением.",
-        localProtectionBranchUnknownResult: "Результат изменения ветки неизвестен. Обновите данные и проверьте локальные ветки перед следующим изменением.",
+        localProtectionUnknownResult:
+          "Результат изменения защиты неизвестен. Проверьте локальную защиту перед следующим изменением.",
+        localProtectionBranchUnknownResult:
+          "Результат изменения ветки неизвестен. Обновите данные и проверьте локальные ветки перед следующим изменением.",
         localProtectionTitle: "Защита локальных веток",
-        localProtectionHelp: "Решения владельца действуют для удаления и переименования локальных веток этого проекта. Удалённая защита управляется отдельно.",
+        localProtectionHelp:
+          "Решения владельца действуют для удаления и переименования локальных веток этого проекта. Удалённая защита управляется отдельно.",
         localProtectionRef: "Полная ссылка локальной ветки",
         localProtectionInspect: "Проверить локальную защиту",
         localProtectionRetry: "Перед следующим изменением снова проверьте локальную защиту.",
         localProtectionSave: "Сохранить локальную защиту",
-        localProtectionEffect: "Установить для {{ref}} в проекте {{project}} состояние {{status}}. Защита или неизвестное состояние запрещают локальное удаление и переименование, в том числе переименование в это имя.",
+        localProtectionEffect:
+          "Установить для {{ref}} в проекте {{project}} состояние {{status}}. Защита или неизвестное состояние запрещают локальное удаление и переименование, в том числе переименование в это имя.",
         remoteCleanupTitle: "Очистка слитых удалённых веток",
         remoteCleanupDelete: "Удалить слитую удалённую ветку",
-        remoteCleanupHelp: "Выберите ветку и базовую ветку на одном удалённом сервере. Нужны явное решение об отсутствии защиты и локальные коммиты, доказывающие слияние с этой базой.",
+        remoteCleanupHelp:
+          "Выберите ветку и базовую ветку на одном удалённом сервере. Нужны явное решение об отсутствии защиты и локальные коммиты, доказывающие слияние с этой базой.",
         remoteCleanupBase: "Полная ссылка на удалённую базовую ветку",
         remoteCleanupExample: "Например, refs/heads/main",
         remoteCleanupInspect: "Проверить слитую удалённую ветку",
         remoteCleanupReview: "Проверить очистку удалённой ветки",
         remoteCleanupRetry: "Снова проверьте ветку и базу перед следующей очисткой.",
-        remoteCleanupEffect: "Удалить {{ref}} ({{oid}}), слитую с {{baseRef}} ({{baseOid}}), на сервере {{remote}}, назначение {{destination}}, по политике без защиты {{revision}}. Базовая ветка, локальные ветки и файлы сохраняются.",
+        remoteCleanupEffect:
+          "Удалить {{ref}} ({{oid}}), слитую с {{baseRef}} ({{baseOid}}), на сервере {{remote}}, назначение {{destination}}, по политике без защиты {{revision}}. Базовая ветка, локальные ветки и файлы сохраняются.",
         remoteCleanupReady: "Эта ветка слита с выбранной удалённой базой.",
         remoteCleanupNotMerged: "Слияние этой ветки с выбранной удалённой базой не доказано.",
-        remoteCleanupObjects: "Объекты коммитов недоступны локально. Получите необходимые коммиты через существующую операцию Fetch и повторите проверку.",
+        remoteCleanupObjects:
+          "Объекты коммитов недоступны локально. Получите необходимые коммиты через существующую операцию Fetch и повторите проверку.",
         remoteCleanupBaseAbsent: "Удалённая базовая ветка отсутствует.",
         remoteCleanupSameBase: "Удаляемая ветка не может быть собственной базой.",
         remoteDeletionTitle: "Удаление удалённой ветки",
         remoteDeletionDelete: "Удалить удалённую ветку",
-        remoteDeletionHelp: "Можно удалить только ветку, явно отмеченную как незащищённая для этого конкретного удалённого назначения.",
+        remoteDeletionHelp:
+          "Можно удалить только ветку, явно отмеченную как незащищённая для этого конкретного удалённого назначения.",
         remoteDeletionInspect: "Проверить удаление удалённой ветки",
         remoteDeletionReview: "Рассмотреть удаление удалённой ветки",
         remoteDeletionRetry: "Перед следующим удалением снова проверьте эту удалённую ветку.",
         remoteDeletionAbsent: "Удалённая ветка отсутствует.",
-        remoteDeletionEffect: "Удалить {{ref}} ({{oid}}) из удалённого репозитория {{remote}}, назначение {{destination}}, согласно политике отсутствия защиты {{revision}}. Удаляется только удалённая ветка. Локальные ветки и файлы сохраняются.",
+        remoteDeletionEffect:
+          "Удалить {{ref}} ({{oid}}) из удалённого репозитория {{remote}}, назначение {{destination}}, согласно политике отсутствия защиты {{revision}}. Удаляется только удалённая ветка. Локальные ветки и файлы сохраняются.",
         remoteTagProtectionTitle: "Защита удалённых тегов",
-        remoteTagProtectionHelp: "Решения относятся к этому удалённому адресу и полной ссылке тега. Решения для веток не дают прав на теги.",
+        remoteTagProtectionHelp:
+          "Решения относятся к этому удалённому адресу и полной ссылке тега. Решения для веток не дают прав на теги.",
         remoteTagProtectionSave: "Сохранить защиту удалённого тега",
         remoteTagProtectionRetry: "Повторно проверьте этот удалённый тег перед изменением защиты.",
-        remoteTagProtectionEffect: "Пометить {{ref}} ({{oid}}) на удалённом репозитории {{remote}}, адрес {{destination}}, как {{status}}. Изменяется только защита тега по этому адресу; удалённый тег сохраняется.",
+        remoteTagProtectionEffect:
+          "Пометить {{ref}} ({{oid}}) на удалённом репозитории {{remote}}, адрес {{destination}}, как {{status}}. Изменяется только защита тега по этому адресу; удалённый тег сохраняется.",
         remoteTagDeletionTitle: "Удаление удалённого тега",
         remoteTagDeletionDelete: "Удалить удалённый тег",
-        remoteTagDeletionHelp: "Удалить можно только явно незащищённый тег по этому точному удалённому адресу.",
+        remoteTagDeletionHelp:
+          "Удалить можно только явно незащищённый тег по этому точному удалённому адресу.",
         remoteTagDeletionInspect: "Проверить удаление удалённого тега",
         remoteTagDeletionReview: "Рассмотреть удаление удалённого тега",
         remoteTagDeletionRetry: "Повторно проверьте этот удалённый тег перед следующим удалением.",
         remoteTagDeletionAbsent: "Удалённый тег отсутствует.",
-        remoteTagDeletionEffect: "Удалить {{ref}} ({{oid}}) из удалённого репозитория {{remote}}, адрес {{destination}}, по незащищённой политике {{revision}}. Удаляется только выбранный удалённый тег. Локальные теги и файлы сохраняются.",
+        remoteTagDeletionEffect:
+          "Удалить {{ref}} ({{oid}}) из удалённого репозитория {{remote}}, адрес {{destination}}, по незащищённой политике {{revision}}. Удаляется только выбранный удалённый тег. Локальные теги и файлы сохраняются.",
         remoteTagDeletionAcknowledge: "Я понимаю, что это удалит выбранный удалённый тег.",
         remoteProtectionTitle: "Защита удалённых веток",
-        remoteProtectionHelp: "Решения относятся к этому удалённому адресу и полной ссылке ветки. Локальные решения не дают прав на удалённые репозитории.",
+        remoteProtectionHelp:
+          "Решения относятся к этому удалённому адресу и полной ссылке ветки. Локальные решения не дают прав на удалённые репозитории.",
         remoteProtectionRef: "Полная ссылка удалённой ветки",
         remoteProtectionExample: "Например, refs/heads/topic",
         remoteProtectionDecision: "Решение о защите",
@@ -6398,11 +7828,14 @@ export const ruRepositoryPorted = {
         remoteProtectionObserved: "Наблюдаемая защита: {{status}}",
         remoteProtectionInspect: "Проверить удалённую защиту",
         remoteProtectionReview: "Проверить изменение защиты",
-        remoteProtectionRetry: "Перед следующим изменением защиты снова проверьте этот удалённый репозиторий.",
+        remoteProtectionRetry:
+          "Перед следующим изменением защиты снова проверьте этот удалённый репозиторий.",
         remoteProtectionSave: "Сохранить удалённую защиту",
-        remoteProtectionEffect: "Отметить {{ref}} ({{oid}}) в удалённом репозитории {{remote}}, адрес {{destination}}, как {{status}}. Изменится только защита этого адреса; удалённая ветка сохранится.",
+        remoteProtectionEffect:
+          "Отметить {{ref}} ({{oid}}) в удалённом репозитории {{remote}}, адрес {{destination}}, как {{status}}. Изменится только защита этого адреса; удалённая ветка сохранится.",
         tagPublishTitle: "Опубликовать тег",
-        tagPublishHelp: "Проверьте выбранный удалённый репозиторий перед публикацией. Существующие удалённые теги сохраняются.",
+        tagPublishHelp:
+          "Проверьте выбранный удалённый репозиторий перед публикацией. Существующие удалённые теги сохраняются.",
         tagPublishRemote: "Имя удалённого репозитория",
         tagPublishRef: "Полная ссылка на тег",
         tagPublishExample: "Например, refs/tags/v1.0.0",
@@ -6410,7 +7843,8 @@ export const ruRepositoryPorted = {
         tagPublishReview: "Проверить публикацию",
         tagPublishScope: "Публикация удалённого тега",
         tagPublishRetry: "Перед новой попыткой публикации выполните проверку снова.",
-        tagPublishEffect: "Опубликовать {{ref}} ({{oid}}) в удалённом репозитории {{remote}}. Это подключит удалённый репозиторий и создаст в нём этот тег.",
+        tagPublishEffect:
+          "Опубликовать {{ref}} ({{oid}}) в удалённом репозитории {{remote}}. Это подключит удалённый репозиторий и создаст в нём этот тег.",
         "500": "/500",
         readHistory: "Прочитать историю",
         showBlame: "Показать blame",
@@ -6426,8 +7860,10 @@ export const ruRepositoryPorted = {
         followRenames: "Отслеживать переименования",
         followingRenames: "Переименования отслеживаются",
         renamesNotFollowed: "Переименования не отслеживаются",
-        compareReadOnlyExplanation: "Сравнить изменения от общего предка до Head. Репозиторий только читается; ветка и файлы не меняются.",
-        readConnectRequired: "Подключитесь к поддерживаемому компьютеру с доступом к этому workspace, чтобы читать сведения о репозитории.",
+        compareReadOnlyExplanation:
+          "Сравнить изменения от общего предка до Head. Репозиторий только читается; ветка и файлы не меняются.",
+        readConnectRequired:
+          "Подключитесь к поддерживаемому компьютеру с доступом к этому workspace, чтобы читать сведения о репозитории.",
         readOffline: "Нет подключения. Показаны ранее загруженные сведения о репозитории.",
         readDenied: "Эти сведения о репозитории недоступны с вашим доступом.",
         readUnsupported: "Этот компьютер не поддерживает эти сведения о репозитории.",
@@ -6449,9 +7885,11 @@ export const ruRepositoryPorted = {
         continueOlderResults: "Продолжить к более старым результатам",
         loadMore: "Загрузить ещё",
         noMoreResults: "Других результатов нет.",
-        retainedWindowFull: "Это сохранённое окно заполнено. Явно перейдите к следующим результатам; ваш выбор сохранится.",
+        retainedWindowFull:
+          "Это сохранённое окно заполнено. Явно перейдите к следующим результатам; ваш выбор сохранится.",
         perPathComparison: "Сравнение по путям; общий патч переименования не показывается.",
-        structuredDiffUnavailable: "Структурированное различие (diff) этого файла недоступно с этого компьютера.",
+        structuredDiffUnavailable:
+          "Структурированное различие (diff) этого файла недоступно с этого компьютера.",
         backToCommit: "Назад к коммиту",
         backToBlame: "Назад к blame",
         blameProvenance: "Blame · {{path}} @ {{oid}}",
@@ -6461,10 +7899,12 @@ export const ruRepositoryPorted = {
         searchLoadedCommits: "Искать в загруженных коммитах",
         searchHistory: "Искать в истории",
         clearSearch: "Очистить поиск",
-        showingLoadedCommits: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
         noMatchingLoadedCommits: "Подходящих загруженных коммитов нет.",
         continueOlderCommits: "Продолжить к более старым коммитам",
-        nativeDetailsUpdateRequired: "Чтобы показывать встроенные сведения о коммитах, этот компьютер нужно обновить.",
+        nativeDetailsUpdateRequired:
+          "Чтобы показывать встроенные сведения о коммитах, этот компьютер нужно обновить.",
         compareWithCurrentBranch: "Сравнить с текущей веткой…",
         followNeedsPath: "Выберите путь к файлу, прежде чем отслеживать переименования.",
         invalidBlameRange: "Введите путь и диапазон строк в целых числах (не более 200 строк).",
@@ -6474,7 +7914,8 @@ export const ruRepositoryPorted = {
         continueComparisonWindow: "Перейти к следующему сохранённому окну сравнения.",
         selectLines: "Выбрать строки",
         lineSelectionLimit: "Выбирайте не более 1 000 изменённых строк за одну операцию.",
-        selectedPatchTooLarge: "Это выделение слишком велико для применения. Выберите меньше изменённых строк.",
+        selectedPatchTooLarge:
+          "Это выделение слишком велико для применения. Выберите меньше изменённых строк.",
         finishSelecting: "Завершить выбор",
         selectChangedLine: "Выбрать строку {{line}} ({{kind}})",
         stageSelectedLines: "Добавить выбранные строки в индекс",
@@ -6484,22 +7925,35 @@ export const ruRepositoryPorted = {
         discardSelectedLines: "Отбросить выбранные строки",
         discardWorkingFileChanges: "Отбросить изменения рабочего файла",
         deleteUntrackedFile: "Удалить неотслеживаемый файл",
-        permanentDeleteUntrackedFile: "Безвозвратно удалить неотслеживаемый файл {{path}}. У Git нет сохранённой версии, которую можно восстановить. Каталоги рекурсивно не удаляются.",
-        restoreWorkingFromIndex: "Восстановить {{path}} из текущего индекса. Изменения в индексе сохранятся; незакоммиченные рабочие правки в этом файле будут потеряны.",
-        untrackedDeleteAcknowledgement: "Я понимаю, что этот неотслеживаемый файл будет удалён безвозвратно и его нельзя восстановить из Git.",
-        untrackedLinesAcknowledgement: "Я понимаю, что выбранный текст в этом неотслеживаемом файле будет удалён безвозвратно и его нельзя восстановить из Git.",
-        discardSelectedLinesMessage: "Файл: {{path}}. Выбрано строк: {{count}}. Отбросить эти рабочие изменения. Невыбранный рабочий текст и изменения в индексе сохранятся. Здесь это действие нельзя отменить.",
+        permanentDeleteUntrackedFile:
+          "Безвозвратно удалить неотслеживаемый файл {{path}}. У Git нет сохранённой версии, которую можно восстановить. Каталоги рекурсивно не удаляются.",
+        restoreWorkingFromIndex:
+          "Восстановить {{path}} из текущего индекса. Изменения в индексе сохранятся; незакоммиченные рабочие правки в этом файле будут потеряны.",
+        untrackedDeleteAcknowledgement:
+          "Я понимаю, что этот неотслеживаемый файл будет удалён безвозвратно и его нельзя восстановить из Git.",
+        untrackedLinesAcknowledgement:
+          "Я понимаю, что выбранный текст в этом неотслеживаемом файле будет удалён безвозвратно и его нельзя восстановить из Git.",
+        discardSelectedLinesMessage:
+          "Файл: {{path}}. Выбрано строк: {{count}}. Отбросить эти рабочие изменения. Невыбранный рабочий текст и изменения в индексе сохранятся. Здесь это действие нельзя отменить.",
         selectedLinesCount: "Выбрано строк: {{count}}",
-        selectChangedLinesHint: "Выберите изменённые строки, чтобы выбрать действие. Строки контекста доступны только для чтения.",
+        selectChangedLinesHint:
+          "Выберите изменённые строки, чтобы выбрать действие. Строки контекста доступны только для чтения.",
         clearLineSelection: "Сбросить выбор",
         conflictDiscardUnavailable: "Для файлов с конфликтами отбрасывание недоступно.",
-        lineSelectionUnavailable: "Выбор строк недоступен для этого различия (diff). Используйте поддерживаемые действия для файла или блока.",
-        nativeOperationUnsupported: "Amble на этом компьютере не поддерживает эту операцию Git. Обновите его и обновите вид.",
-        staleDiffRecovery: "Это различие (diff) изменилось. Обновите и проверьте его, прежде чем снова выбирать строки.",
-        invalidLineRecovery: "Выбранные строки больше не соответствуют этому различию (diff). Обновите и выберите их снова.",
-        unsupportedLineRecovery: "Операции со строками недоступны для этого различия (diff). Используйте поддерживаемое действие для файла.",
-        unmergedPathRecovery: "Выбор строк и отбрасывание недоступны для файлов с конфликтами. Откройте файл, чтобы разрешить конфликт.",
-        destructiveConfirmationRequired: "Проверьте и подтвердите эту разрушительную операцию, прежде чем повторять.",
+        lineSelectionUnavailable:
+          "Выбор строк недоступен для этого различия (diff). Используйте поддерживаемые действия для файла или блока.",
+        nativeOperationUnsupported:
+          "Amble на этом компьютере не поддерживает эту операцию Git. Обновите его и обновите вид.",
+        staleDiffRecovery:
+          "Это различие (diff) изменилось. Обновите и проверьте его, прежде чем снова выбирать строки.",
+        invalidLineRecovery:
+          "Выбранные строки больше не соответствуют этому различию (diff). Обновите и выберите их снова.",
+        unsupportedLineRecovery:
+          "Операции со строками недоступны для этого различия (diff). Используйте поддерживаемое действие для файла.",
+        unmergedPathRecovery:
+          "Выбор строк и отбрасывание недоступны для файлов с конфликтами. Откройте файл, чтобы разрешить конфликт.",
+        destructiveConfirmationRequired:
+          "Проверьте и подтвердите эту разрушительную операцию, прежде чем повторять.",
         branchActionsAccessibility: "Действия с веткой {{name}}",
         stashActionsAccessibility: "Действия со stash {{index}}",
         remoteActionsAccessibility: "Действия с удалённым репозиторием {{name}}",
@@ -6507,25 +7961,41 @@ export const ruRepositoryPorted = {
         operationRebase: "Rebase",
         operationCherryPick: "Cherry-pick",
         operationRevert: "Revert",
-        networkOwnerRequired: "Только владелец (Owner) компьютера может управлять удалёнными репозиториями или выполнять fetch во встроенных инструментах Git.",
-        accessDenied: "Доступ к этому репозиторию запрещён. Проверьте доступ к проекту на выбранном компьютере.",
-        repositoryChangedRetry: "Репозиторий изменился. Обновите и проверьте текущее состояние, прежде чем повторять.",
-        repositoryReadChanged: "Репозиторий изменился во время чтения. Обновите, чтобы загрузить согласованный снимок.",
-        workspaceChangedRetry: "Этот workspace изменился. Обновите и проверьте выбранный workspace, прежде чем повторять.",
-        cleanTreeRequired: "Закоммитьте или отложите (stash) незавершённые изменения перед началом этой операции.",
-        unresolvedConflictsRecovery: "Разрешите все конфликты и добавьте файлы в индекс, прежде чем продолжить.",
-        continueRequired: "Для текущей операции Git используйте «Продолжить» вместо обычного коммита.",
-        repositoryOutputLimit: "Вывод репозитория слишком велик для этого вида. Выберите меньше файлов или используйте существующий вид «Изменения».",
-        noMatchingOperation: "Операция Git изменилась или уже завершена. Обновите, прежде чем продолжить.",
-        repositoryRootRequired: "Для запуска встроенных инструментов Git этот workspace должен использовать утверждённый корень репозитория.",
-        hostUpdateRequired: "Amble на этом компьютере нужно обновить, чтобы использовать встроенные инструменты Git.",
-        mainlineRequired: "Выберите основного родителя (mainline), прежде чем воспроизводить этот коммит слияния.",
+        networkOwnerRequired:
+          "Только владелец (Owner) компьютера может управлять удалёнными репозиториями или выполнять fetch во встроенных инструментах Git.",
+        accessDenied:
+          "Доступ к этому репозиторию запрещён. Проверьте доступ к проекту на выбранном компьютере.",
+        repositoryChangedRetry:
+          "Репозиторий изменился. Обновите и проверьте текущее состояние, прежде чем повторять.",
+        repositoryReadChanged:
+          "Репозиторий изменился во время чтения. Обновите, чтобы загрузить согласованный снимок.",
+        workspaceChangedRetry:
+          "Этот workspace изменился. Обновите и проверьте выбранный workspace, прежде чем повторять.",
+        cleanTreeRequired:
+          "Закоммитьте или отложите (stash) незавершённые изменения перед началом этой операции.",
+        unresolvedConflictsRecovery:
+          "Разрешите все конфликты и добавьте файлы в индекс, прежде чем продолжить.",
+        continueRequired:
+          "Для текущей операции Git используйте «Продолжить» вместо обычного коммита.",
+        repositoryOutputLimit:
+          "Вывод репозитория слишком велик для этого вида. Выберите меньше файлов или используйте существующий вид «Изменения».",
+        noMatchingOperation:
+          "Операция Git изменилась или уже завершена. Обновите, прежде чем продолжить.",
+        repositoryRootRequired:
+          "Для запуска встроенных инструментов Git этот workspace должен использовать утверждённый корень репозитория.",
+        hostUpdateRequired:
+          "Amble на этом компьютере нужно обновить, чтобы использовать встроенные инструменты Git.",
+        mainlineRequired:
+          "Выберите основного родителя (mainline), прежде чем воспроизводить этот коммит слияния.",
         invalidMainline: "Выберите одного из реальных родителей этого коммита слияния.",
-        fileAccessDenied: "Этот файл нельзя просмотреть или добавить в индекс с текущим доступом к проекту. Выберите другой файл или проверьте доступ к проекту на компьютере.",
+        fileAccessDenied:
+          "Этот файл нельзя просмотреть или добавить в индекс с текущим доступом к проекту. Выберите другой файл или проверьте доступ к проекту на компьютере.",
         commitStagedFiles: "Закоммитить проиндексированные файлы: {{count}}",
         discardFilesAndReset: "Отбросить изменённые файлы ({{count}}) и выполнить сброс",
-        amendCommitWarning: "Исправление заменит {{sha}} “{{subject}}”. Если коммит уже отправлен, он может быть у других людей, а для замены потребуется принудительная отправка (force-push), которая здесь недоступна.",
-        replaceCommitConfirmation: "Заменить {{sha}} проиндексированным содержимым и этим сообщением. Если коммит уже опубликован, у других людей может остаться прежний коммит.",
+        amendCommitWarning:
+          "Исправление заменит {{sha}} “{{subject}}”. Если коммит уже отправлен, он может быть у других людей, а для замены потребуется принудительная отправка (force-push), которая здесь недоступна.",
+        replaceCommitConfirmation:
+          "Заменить {{sha}} проиндексированным содержимым и этим сообщением. Если коммит уже опубликован, у других людей может остаться прежний коммит.",
         operationInProgress: "{{operation}}: выполняется",
         operationConflictCount: "{{operation}} · конфликтов: {{count}}",
         continueOperation: "Продолжить: {{operation}}",
@@ -6535,8 +8005,10 @@ export const ruRepositoryPorted = {
         conflictFilesCount: "Конфликты ({{count}})",
         remoteBranchesCount: "Удалённые ветки ({{count}})",
         uncommittedChangesCount: "Незакоммиченных изменений: {{count}}.",
-        applyStashConfirmation: "Применить stash@{ {{index}} } и удалить его запись после успешного применения. Конфликты могут потребовать вашего вмешательства.",
-        removeStashConfirmation: "Удалить stash@{ {{index}} } ({{subject}}). Сохранённые правки могут быть безвозвратно потеряны.",
+        applyStashConfirmation:
+          "Применить stash@{ {{index}} } и удалить его запись после успешного применения. Конфликты могут потребовать вашего вмешательства.",
+        removeStashConfirmation:
+          "Удалить stash@{ {{index}} } ({{subject}}). Сохранённые правки могут быть безвозвратно потеряны.",
         optional: " (необязательно)",
         inProgress: ": выполняется",
         aRepositoryOperationIsRunning: "Выполняется операция с репозиторием.",
@@ -6549,10 +8021,12 @@ export const ruRepositoryPorted = {
         amendingReplaces: "Исправление заменит",
         annotation: "Аннотация",
         apply: "Применить",
-        applyThisCommitAsANewCommit: "Применить этот коммит как новый коммит в текущей ветке. Конфликты могут потребовать вашего вмешательства.",
+        applyThisCommitAsANewCommit:
+          "Применить этот коммит как новый коммит в текущей ветке. Конфликты могут потребовать вашего вмешательства.",
         branches: "Ветки",
         cancel: "Отмена",
-        cancelTheCurrentGitOperationAndRestore: "Отменить текущую операцию Git и восстановить исходное состояние. Незакоммиченные правки, сделанные во время операции, могут быть потеряны.",
+        cancelTheCurrentGitOperationAndRestore:
+          "Отменить текущую операцию Git и восстановить исходное состояние. Незакоммиченные правки, сделанные во время операции, могут быть потеряны.",
         changed: "Изменён",
         changes: "Изменения",
         changes2: "Изменения (",
@@ -6563,14 +8037,19 @@ export const ruRepositoryPorted = {
         commitOrBranch: "Коммит или ветка",
         conflict: "Конфликт",
         conflicts: "Конфликты (",
-        conflictsNeedYourInputResolveTheFiles: "Конфликты требуют вашего вмешательства. Разрешите их в файлах, добавьте файлы в индекс, затем продолжите или прервите операцию.",
-        connectAndRefreshTheRepositoryBeforeContinuing: "Подключитесь и обновите репозиторий, прежде чем продолжить.",
-        connectToAComputerThatSupportsNative: "Подключитесь к компьютеру, который поддерживает встроенные инструменты Git.",
+        conflictsNeedYourInputResolveTheFiles:
+          "Конфликты требуют вашего вмешательства. Разрешите их в файлах, добавьте файлы в индекс, затем продолжите или прервите операцию.",
+        connectAndRefreshTheRepositoryBeforeContinuing:
+          "Подключитесь и обновите репозиторий, прежде чем продолжить.",
+        connectToAComputerThatSupportsNative:
+          "Подключитесь к компьютеру, который поддерживает встроенные инструменты Git.",
         connectToLoadRepositoryData: "Подключитесь, чтобы загрузить данные репозитория.",
         continue: "Продолжить",
         copied: "Скопировано",
-        createABranchAtThisReflogCommit: "Создать ветку на этом коммите из reflog без сброса текущей ветки и рабочих файлов.",
-        createANewCommitThatReversesThe: "Создать новый коммит, отменяющий выбранный коммит. Коммиты слияния, для которых нужна основная линия (mainline), здесь не поддерживаются.",
+        createABranchAtThisReflogCommit:
+          "Создать ветку на этом коммите из reflog без сброса текущей ветки и рабочих файлов.",
+        createANewCommitThatReversesThe:
+          "Создать новый коммит, отменяющий выбранный коммит. Коммиты слияния, для которых нужна основная линия (mainline), здесь не поддерживаются.",
         createBranch: "Создать ветку",
         createBranchFromHere: "Создать ветку отсюда…",
         createBranchHere: "Создать ветку здесь…",
@@ -6580,44 +8059,58 @@ export const ruRepositoryPorted = {
         current: "Текущая · ",
         deleteBranch: "Удалить ветку",
         deleteTag: "Удалить тег",
-        deleteTheLocalBranchReferenceCommitsMay: "Удалить ссылку на локальную ветку. Коммиты могут стать недостижимыми. Текущую ветку и ветки, используемые worktree, удалить нельзя.",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "Удалить ссылку на локальную ветку. Коммиты могут стать недостижимыми. Текущую ветку и ветки, используемые worktree, удалить нельзя.",
         deleted: "Удалён",
         delete: "Удалить…",
         description: "Описание",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "Загрузить удалённую историю без слияния. Оставьте поле «Удалённый репозиторий» пустым, чтобы использовать удалённый репозиторий хоста по умолчанию. Prune удаляет устаревшие ссылки отслеживания.",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "Загрузить удалённую историю без слияния. Оставьте поле «Удалённый репозиторий» пустым, чтобы использовать удалённый репозиторий хоста по умолчанию. Prune удаляет устаревшие ссылки отслеживания.",
         dropStash: "Удалить stash",
         drop: "Удалить…",
         editUrl: "Изменить URL…",
         enterACommitSummary: "Введите краткое описание коммита.",
-        enterValidValuesForEachRequiredField: "Введите допустимые значения во все обязательные поля. Имена и ссылки не могут содержать пробелы и специальные символы Git; URL удалённых репозиториев должны использовать HTTPS или SSH без учётных данных.",
+        enterValidValuesForEachRequiredField:
+          "Введите допустимые значения во все обязательные поля. Имена и ссылки не могут содержать пробелы и специальные символы Git; URL удалённых репозиториев должны использовать HTTPS или SSH без учётных данных.",
         fetch: "Fetch",
         fetchRemote: "Fetch удалённого репозитория",
         fetch2: "Fetch:",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "Найдите потерянный коммит и поставьте на него ветку. Текущая ветка и файлы не меняются. Хост возвращает до 100 локальных записей reflog.",
+        findACommitYouLostAndPut:
+          "Найдите потерянный коммит и поставьте на него ветку. Текущая ветка и файлы не меняются. Хост возвращает до 100 локальных записей reflog.",
         finishOrAbortTheCurrentGitOperation: "Сначала завершите или прервите текущую операцию Git.",
         forceDeleteUnmergedBranch: "Принудительно удалить неслитую ветку",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED: не удалось загрузить это различие (diff). Обновите и снова выберите файл.",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED: операция не удалась или её результат неизвестен. Обновите и проверьте репозиторий, прежде чем повторять.",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED: не удалось обновить данные репозитория. Повторите после подключения.",
-        gitActionsCommitStagesEverythingAndWrites: "Действия Git ▸ «Закоммитить все изменения» индексирует всё и сам составляет сообщение.",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED: не удалось загрузить это различие (diff). Обновите и снова выберите файл.",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED: операция не удалась или её результат неизвестен. Обновите и проверьте репозиторий, прежде чем повторять.",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED: не удалось обновить данные репозитория. Повторите после подключения.",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Действия Git ▸ «Закоммитить все изменения» индексирует всё и сам составляет сообщение.",
         stagingFiles: "Добавление в индекс: файлов — {{count}}…",
         unstagingFiles: "Удаление из индекса: файлов — {{count}}…",
         filesStaged: "Добавлено в индекс файлов: {{count}}.",
         filesUnstaged: "Убрано из индекса файлов: {{count}}.",
-        partialFilesProcessed: "Обработано только {{completed}} из {{total}} файлов. Обновите и проверьте индекс, прежде чем повторять.",
+        partialFilesProcessed:
+          "Обработано только {{completed}} из {{total}} файлов. Обновите и проверьте индекс, прежде чем повторять.",
         refreshBeforeCommit: "Обновите данные репозитория перед коммитом.",
         mainlineParent: "Основной родитель (mainline, только для коммитов слияния)",
-        mergeRevertCaution: "Создать новый коммит, отменяющий выбранный коммит. Для коммита слияния выберите родителя, история которого должна остаться.",
+        mergeRevertCaution:
+          "Создать новый коммит, отменяющий выбранный коммит. Для коммита слияния выберите родителя, история которого должна остаться.",
         branchInOtherWorktree: "Эта ветка уже извлечена в другом worktree.",
         gitTools: "Инструменты Git",
         gitToolsView: "Вид инструментов Git",
         httpsOrSshUrl: "URL HTTPS или SSH",
         hideDescription: "Скрыть описание",
-        hunkStagingIsNotAvailableForThis: "Индексирование по блокам для этого файла недоступно; используйте «Добавить файл в индекс» или «Убрать файл из индекса».",
-        iUnderstandTheRebaseAndEditsMade: "Я понимаю, что rebase и правки, сделанные во время него, будут отброшены",
-        iUnderstandTrackedEditsWillBeOverwritten: "Я понимаю, что правки отслеживаемых файлов будут перезаписаны и их нельзя восстановить из reflog",
-        iUnderstandUnmergedCommitsMayBecomeUnreachable: "Я понимаю, что неслитые коммиты могут стать недостижимыми",
+        hunkStagingIsNotAvailableForThis:
+          "Индексирование по блокам для этого файла недоступно; используйте «Добавить файл в индекс» или «Убрать файл из индекса».",
+        iUnderstandTheRebaseAndEditsMade:
+          "Я понимаю, что rebase и правки, сделанные во время него, будут отброшены",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "Я понимаю, что правки отслеживаемых файлов будут перезаписаны и их нельзя восстановить из reflog",
+        iUnderstandUnmergedCommitsMayBecomeUnreachable:
+          "Я понимаю, что неслитые коммиты могут стать недостижимыми",
         includeUntrackedFiles: "Включить неотслеживаемые файлы",
         loadingChanges: "Загрузка изменений…",
         loadingDiff: "Загрузка diff…",
@@ -6625,7 +8118,8 @@ export const ruRepositoryPorted = {
         markResolved: "Отметить как разрешённый",
         mergeIntoCurrentBranch: "Слить в текущую ветку",
         mergeIntoCurrentBranch2: "Слить в текущую ветку…",
-        messageOnlyNoStagedChangesIncluded: "Только сообщение — проиндексированные изменения не включены.",
+        messageOnlyNoStagedChangesIncluded:
+          "Только сообщение — проиндексированные изменения не включены.",
         modified: "Изменён",
         more: "Ещё",
         name: "Имя",
@@ -6636,7 +8130,8 @@ export const ruRepositoryPorted = {
         noLocalBranches: "Нет локальных веток.",
         noReflogEntries: "В reflog нет записей.",
         noRemotesConfigured: "Удалённые репозитории не настроены.",
-        noStashesStashSavesUncommittedWorkSo: "Нет stash. Stash сохраняет незакоммиченную работу, чтобы вы могли переключиться на другую задачу.",
+        noStashesStashSavesUncommittedWorkSo:
+          "Нет stash. Stash сохраняет незакоммиченную работу, чтобы вы могли переключиться на другую задачу.",
         noTags: "Нет тегов.",
         noUncommittedChanges: "Нет незакоммиченных изменений.",
         offline: "Нет подключения.",
@@ -6658,31 +8153,40 @@ export const ruRepositoryPorted = {
         remotes: "Удалённые репозитории",
         removeRemote: "Удалить удалённый репозиторий",
         removeThisLocalTagRemoteTagsAre: "Удалить этот локальный тег. Удалённые теги не меняются.",
-        removeThisRemoteConfigurationAndItsRemote: "Удалить эту конфигурацию удалённого репозитория и его ссылки отслеживания. Сам удалённый репозиторий не меняется.",
+        removeThisRemoteConfigurationAndItsRemote:
+          "Удалить эту конфигурацию удалённого репозитория и его ссылки отслеживания. Сам удалённый репозиторий не меняется.",
         remove: "Удалить…",
         renameBranch: "Переименовать ветку",
         renamed: "Переименован",
         rename: "Переименовать…",
-        replayTheCurrentBranchOntoThisReference: "Воспроизвести текущую ветку поверх этой ссылки. Идентификаторы коммитов изменятся. Согласуйте действия, прежде чем переписывать общую историю.",
-        repositoryDataCouldNotBeLoadedLast: "Не удалось загрузить данные репозитория. Последние загруженные данные могли устареть.",
+        replayTheCurrentBranchOntoThisReference:
+          "Воспроизвести текущую ветку поверх этой ссылки. Идентификаторы коммитов изменятся. Согласуйте действия, прежде чем переписывать общую историю.",
+        repositoryDataCouldNotBeLoadedLast:
+          "Не удалось загрузить данные репозитория. Последние загруженные данные могли устареть.",
         repositoryOperationsAreUnavailable: "Операции с репозиторием недоступны.",
         resetBranch: "Сбросить ветку",
         resetCurrentBranch: "Сбросить текущую ветку",
         resetCurrentBranchToHere: "Сбросить текущую ветку сюда…",
         resetMode: "Режим сброса",
-        resolveAndStageAllConflictsBeforeCommitting: "Разрешите все конфликты и добавьте файлы в индекс перед коммитом.",
-        resolveFilesAndStageEveryResolutionBefore: "Разрешите конфликты в файлах и добавьте каждое решение в индекс, прежде чем продолжить.",
+        resolveAndStageAllConflictsBeforeCommitting:
+          "Разрешите все конфликты и добавьте файлы в индекс перед коммитом.",
+        resolveFilesAndStageEveryResolutionBefore:
+          "Разрешите конфликты в файлах и добавьте каждое решение в индекс, прежде чем продолжить.",
         retry: "Повторить",
         revertCommit: "Откатить коммит (revert)",
         revert: "Revert…",
         saveUrl: "Сохранить URL",
         saveStash: "Сохранить stash",
-        saveTrackedStagedAndWorkingChangesAnd: "Сохранить отслеживаемые изменения в индексе и рабочем каталоге и убрать их из этой рабочей копии. Неотслеживаемые файлы остаются, если не выбрано «Включить неотслеживаемые файлы».",
-        selectAFileToReviewItsWorking: "Выберите файл, чтобы просмотреть его рабочие изменения или изменения в индексе.",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "Сохранить отслеживаемые изменения в индексе и рабочем каталоге и убрать их из этой рабочей копии. Неотслеживаемые файлы остаются, если не выбрано «Включить неотслеживаемые файлы».",
+        selectAFileToReviewItsWorking:
+          "Выберите файл, чтобы просмотреть его рабочие изменения или изменения в индексе.",
         selectView: "Выбрать вид",
         showingLastLoadedRepositoryData: "Показаны последние загруженные данные репозитория.",
-        softMovesHeadAndKeepsStagedAnd: "Soft перемещает HEAD и сохраняет изменения в индексе и рабочем каталоге. Mixed дополнительно убирает изменения из индекса. Hard заменяет отслеживаемые файлы в индексе и рабочем каталоге; эти изменения могут быть безвозвратно потеряны.",
-        someFilesMayHaveChangedRefreshAnd: "Некоторые файлы могли измениться. Обновите и проверьте индекс, прежде чем повторять.",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft перемещает HEAD и сохраняет изменения в индексе и рабочем каталоге. Mixed дополнительно убирает изменения из индекса. Hard заменяет отслеживаемые файлы в индексе и рабочем каталоге; эти изменения могут быть безвозвратно потеряны.",
+        someFilesMayHaveChangedRefreshAnd:
+          "Некоторые файлы могли измениться. Обновите и проверьте индекс, прежде чем повторять.",
         stage: "В индекс",
         stageAll: "Всё в индекс",
         stageAtLeastOneFileBeforeCommitting: "Добавьте в индекс хотя бы один файл перед коммитом.",
@@ -6695,13 +8199,18 @@ export const ruRepositoryPorted = {
         stashes: "Stash",
         summary: "Краткое описание",
         tags: "Теги",
-        tagsAreLocalToThisComputerS: "Теги локальны для репозитория на этом компьютере; их отправка здесь недоступна.",
-        theCommitMessageIsTooLongOr: "Сообщение коммита слишком длинное или содержит нулевые символы.",
+        tagsAreLocalToThisComputerS:
+          "Теги локальны для репозитория на этом компьютере; их отправка здесь недоступна.",
+        theCommitMessageIsTooLongOr:
+          "Сообщение коммита слишком длинное или содержит нулевые символы.",
         theCurrentBranchCannotBeDeleted: "Текущую ветку удалить нельзя.",
-        theCurrentBranchReceivesTheSelectedHistory: "Текущая ветка получит выбранную историю. Сначала закоммитьте или отложите (stash) незавершённые изменения. Конфликты могут потребовать вашего вмешательства.",
-        theSummaryMustBeOneLineWithout: "Краткое описание должно быть одной строкой без нулевых символов.",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "Текущая ветка получит выбранную историю. Сначала закоммитьте или отложите (stash) незавершённые изменения. Конфликты могут потребовать вашего вмешательства.",
+        theSummaryMustBeOneLineWithout:
+          "Краткое описание должно быть одной строкой без нулевых символов.",
         thereIsNoCommitToAmend: "Нет коммита для исправления.",
-        thisComputerSAmbleNeedsAnUpdate: "Amble на этом компьютере нужно обновить, чтобы использовать встроенные инструменты Git. История, Worktrees и Pull request остаются доступны.",
+        thisComputerSAmbleNeedsAnUpdate:
+          "Amble на этом компьютере нужно обновить, чтобы использовать встроенные инструменты Git. История, Worktrees и Pull request остаются доступны.",
         typeChanged: "Тип изменён",
         unresolvedConflicts: "Неразрешённые конфликты",
         unstage: "Убрать из индекса",
@@ -6715,14 +8224,18 @@ export const ruRepositoryPorted = {
         conflicts2: "конфликт(ов)",
         stash: "stash@",
         uncommittedChanges: "шт.",
-        ifAlreadyPushedOthersMayHaveIt: "”. Если коммит уже отправлен, он может быть у других людей, а для замены потребуется принудительная отправка (force-push), которая здесь недоступна.",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”. Если коммит уже отправлен, он может быть у других людей, а для замены потребуется принудительная отправка (force-push), которая здесь недоступна.",
         allFiles: "‹ Все файлы",
         replayAbortReplay: "Прервать переприменение…",
         replayAnEmptyCommitNeedsYourChoice: "Пустой коммит требует вашего решения",
-        replayApplyTheReviewedVersionToPathThrough: "Применить проверенную версию к {{path}} через управление файлами. Отсутствующая сторона удаляет файл. Это не добавляет изменения в индекс и не продолжает операцию.",
+        replayApplyTheReviewedVersionToPathThrough:
+          "Применить проверенную версию к {{path}} через управление файлами. Отсутствующая сторона удаляет файл. Это не добавляет изменения в индекс и не продолжает операцию.",
         replayBinaryVersion: "Двоичная версия",
-        replayBinaryVersionsCannotBeAppliedByThis: "В этом представлении нельзя применить двоичные версии.",
-        replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "Выберите исходную границу перед просмотром коммитов.",
+        replayBinaryVersionsCannotBeAppliedByThis:
+          "В этом представлении нельзя применить двоичные версии.",
+        replayChooseTheUpstreamBoundaryBeforeReviewingCommits:
+          "Выберите исходную границу перед просмотром коммитов.",
         replayCommitChanges: "Создать коммит",
         replayCommitChanges2: "Создать коммит…",
         replayCommitReplayEdits: "Закоммитить правки переприменения",
@@ -6731,19 +8244,26 @@ export const ruRepositoryPorted = {
         replayDrop: "Исключить",
         replayEdit: "Редактировать",
         replayEmptyTextVersion: "Пустая текстовая версия",
-        replayEnterANonblankSingleLineSummaryOf: "Введите непустое краткое описание в одну строку до 500 символов и подробное описание до 20 000 символов.",
-        replayEnterValidGitReferencesBeforeReviewingCommits: "Введите корректные ссылки Git перед просмотром коммитов.",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "Каждый коммит из предпросмотра должен присутствовать ровно один раз, включая исключённые.",
+        replayEnterANonblankSingleLineSummaryOf:
+          "Введите непустое краткое описание в одну строку до 500 символов и подробное описание до 20 000 символов.",
+        replayEnterValidGitReferencesBeforeReviewingCommits:
+          "Введите корректные ссылки Git перед просмотром коммитов.",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "Каждый коммит из предпросмотра должен присутствовать ровно один раз, включая исключённые.",
         replayFixup: "Fixup",
         replayInspectState: "Проверить состояние",
-        replayInspectTheReplayStateBeforeChoosingThis: "Проверьте состояние переприменения перед выбором этого действия.",
-        replayInspectTheReplayStateToObtainFresh: "Проверьте состояние переприменения, чтобы получить свежие защитные данные операции.",
+        replayInspectTheReplayStateBeforeChoosingThis:
+          "Проверьте состояние переприменения перед выбором этого действия.",
+        replayInspectTheReplayStateToObtainFresh:
+          "Проверьте состояние переприменения, чтобы получить свежие защитные данные операции.",
         replayKeepEmptyCommit: "Сохранить пустой коммит…",
         replayMoveDown: "Переместить вниз",
         replayMoveUp: "Переместить вверх",
         replayNoReplayInProgress: "Переприменение не выполняется",
-        replayNothingResumesUntilYouChooseInspectThe: "Ничего не возобновится без вашего выбора. Проверьте текущее состояние перед продолжением.",
-        replayOnlyTheCurrentIndexIsCommittedThis: "Коммит создаётся только из текущего индекса. Другие изменения в индекс не добавляются.",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "Ничего не возобновится без вашего выбора. Проверьте текущее состояние перед продолжением.",
+        replayOnlyTheCurrentIndexIsCommittedThis:
+          "Коммит создаётся только из текущего индекса. Другие изменения в индекс не добавляются.",
         replayOntoReferenceOptional: "Целевая ссылка (необязательно)",
         replayPausedToEditACommit: "Пауза для редактирования коммита",
         replayPick: "Применить",
@@ -6753,46 +8273,63 @@ export const ruRepositoryPorted = {
         replayReplayAction: "Действие переприменения",
         replayReplayDiscard: "Удаление плана переприменения",
         replayReplayKeepEmpty: "Сохранение пустого коммита",
-        replayReplayOrderOldestAtTheTopDropped: "Порядок переприменения: старые коммиты сверху. Исключённые остаются видимыми. Ветка восстановления сохраняет исходную вершину.",
+        replayReplayOrderOldestAtTheTopDropped:
+          "Порядок переприменения: старые коммиты сверху. Исключённые остаются видимыми. Ветка восстановления сохраняет исходную вершину.",
         replayReplaySkip: "Пропуск коммита при переприменении",
         replayResolveReplayConflicts: "Разрешить конфликты переприменения",
         replayReviewStart: "Проверить запуск",
-        replayReviewACompleteLinearRangePreviewDoes: "Просмотрите полный линейный диапазон. Предпросмотр не переписывает коммиты или файлы.",
+        replayReviewACompleteLinearRangePreviewDoes:
+          "Просмотрите полный линейный диапазон. Предпросмотр не переписывает коммиты или файлы.",
         replayReviewCommitRewrite: "Проверить переписывание коммитов",
         replayReviewCommits: "Просмотреть коммиты",
         replayReviewSavedRewrite: "Просмотреть сохранённое переписывание",
-        replayReviewTheActualSavedStepsBeforeConfirming: "Просмотрите реально сохранённые шаги перед подтверждением запуска. Коммиты и файлы не меняются до запуска.",
-        replayReviewThisSavedReplayActionSkippingMay: "Проверьте это сохранённое действие переприменения. Пропуск может вызвать новую паузу; прерывание восстанавливает только то, что хост может проверить. Ветка восстановления сохраняется.",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "Просмотрите реально сохранённые шаги перед подтверждением запуска. Коммиты и файлы не меняются до запуска.",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "Проверьте это сохранённое действие переприменения. Пропуск может вызвать новую паузу; прерывание восстанавливает только то, что хост может проверить. Ветка восстановления сохраняется.",
         replayReword: "Изменить сообщение",
         replayRewriteAborted: "Переписывание прервано",
         replayRewriteCommitsOnto: "Переписать коммиты поверх…",
         replayRewriteFinished: "Переписывание завершено",
         replayRewriteCountCommits: "Переписать {{count}} коммитов",
         replayRewritingCommits: "Переписывание коммитов…",
-        replaySavePersistsThePlanOnThisComputer: "Сохранение записывает план на этом компьютере. Коммиты и файлы меняются только после запуска.",
+        replaySavePersistsThePlanOnThisComputer:
+          "Сохранение записывает план на этом компьютере. Коммиты и файлы меняются только после запуска.",
         replaySavePlan: "Сохранить план",
         replaySavedPlanUnavailable: "Сохранённый план недоступен",
         replaySkipCommit: "Пропустить коммит…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash и Fixup требуют предыдущего сохраняемого коммита и не могут пересекать паузу редактирования.",
-        replayStageTheFileToMarkItResolved: "Добавьте файл в индекс, чтобы отметить конфликт разрешённым. Выбор версии не добавляет его в индекс.",
-        replayStartTheReviewedSavedPlanOnBranch: "Запустить проверенный сохранённый план в {{branch}} от {{head}}. Идентификаторы коммитов могут измениться; хост сохраняет ветку восстановления.",
-        replayTheCompletePlanIsTooLargeShorten: "Полный план слишком велик. Сократите сообщения перед сохранением.",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash и Fixup требуют предыдущего сохраняемого коммита и не могут пересекать паузу редактирования.",
+        replayStageTheFileToMarkItResolved:
+          "Добавьте файл в индекс, чтобы отметить конфликт разрешённым. Выбор версии не добавляет его в индекс.",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "Запустить проверенный сохранённый план в {{branch}} от {{head}}. Идентификаторы коммитов могут измениться; хост сохраняет ветку восстановления.",
+        replayTheCompletePlanIsTooLargeShorten:
+          "Полный план слишком велик. Сократите сообщения перед сохранением.",
         replayTheLastActionMayOrMayNot: "Последнее действие могло завершиться или не завершиться",
-        replayTheQualifiedReplayRuntimeIsUnavailableOn: "Проверенная среда переприменения недоступна на этом компьютере.",
-        replayTheRecoveryBranchIsKeptWhenThe: "Ветка восстановления сохраняется после завершения переписывания.",
-        replayTheRepositoryChangedOutsideThisRewrite: "Репозиторий изменился вне этого переписывания",
-        replayTheSavedPlanIsUnavailableInspectThe: "Сохранённый план недоступен. Проверьте состояние переприменения.",
-        replayTheStoppedCommitIsUnavailableInspectThe: "Остановленный коммит недоступен. Проверьте состояние переприменения.",
-        replayThisComputerDoesNotSupportSavedReplay: "Этот компьютер не поддерживает сохранённые планы переприменения.",
+        replayTheQualifiedReplayRuntimeIsUnavailableOn:
+          "Проверенная среда переприменения недоступна на этом компьютере.",
+        replayTheRecoveryBranchIsKeptWhenThe:
+          "Ветка восстановления сохраняется после завершения переписывания.",
+        replayTheRepositoryChangedOutsideThisRewrite:
+          "Репозиторий изменился вне этого переписывания",
+        replayTheSavedPlanIsUnavailableInspectThe:
+          "Сохранённый план недоступен. Проверьте состояние переприменения.",
+        replayTheStoppedCommitIsUnavailableInspectThe:
+          "Остановленный коммит недоступен. Проверьте состояние переприменения.",
+        replayThisComputerDoesNotSupportSavedReplay:
+          "Этот компьютер не поддерживает сохранённые планы переприменения.",
         replayThisRewriteWasInterrupted: "Это переписывание было прервано",
         replayThisSideDeletesTheFile: "Эта сторона удаляет файл.",
         replayThisVersionIsUnavailable: "Эта версия недоступна.",
         replayUpstreamBoundary: "Исходная граница",
         replayUseLabelVersion: "Использовать версию {{label}}",
-        replayStartAcknowledgement: "Я понимаю, что идентификаторы коммитов или правки могут быть изменены либо отброшены.",
+        replayStartAcknowledgement:
+          "Я понимаю, что идентификаторы коммитов или правки могут быть изменены либо отброшены.",
         replayStepsRemain: "Осталось {{count}} шагов",
-        replayPlanSummary: "Коммитов для переписывания: {{rewritten}}. Для исключения: {{dropped}}. Для редактирования: {{edited}}.",
+        replayPlanSummary:
+          "Коммитов для переписывания: {{rewritten}}. Для исключения: {{dropped}}. Для редактирования: {{edited}}.",
         operationConflictCount_zero: "{{operation}} · {{count}} конфликта",
         operationConflictCount_one: "{{operation}} · {{count}} конфликт",
         operationConflictCount_two: "{{operation}} · {{count}} конфликта",
@@ -6811,12 +8348,18 @@ export const ruRepositoryPorted = {
         showingChangedFiles_few: "Показано изменённых файлов: {{count}}",
         showingChangedFiles_many: "Показано изменённых файлов: {{count}}",
         showingChangedFiles_other: "Показано изменённых файлов: {{count}}",
-        showingLoadedCommits_zero: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
-        showingLoadedCommits_one: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
-        showingLoadedCommits_two: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
-        showingLoadedCommits_few: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
-        showingLoadedCommits_many: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
-        showingLoadedCommits_other: "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits_zero:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits_one:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits_two:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits_few:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits_many:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
+        showingLoadedCommits_other:
+          "Показано коммитов: {{count}}. Поиск охватывает только загруженные коммиты.",
         replayRewriteCountCommits_zero: "Переписать {{count}} коммитов",
         replayRewriteCountCommits_one: "Переписать {{count}} коммит",
         replayRewriteCountCommits_two: "Переписать {{count}} коммита",
@@ -6832,7 +8375,8 @@ export const ruRepositoryPorted = {
         replaySubjectUnavailable: "Тема недоступна",
         replaySavedOntoContext: "{{branch}} · {{head}} → на {{onto}}",
         replaySavedCommitCount: "{{count}} коммитов в этом сохранённом плане",
-        replayRecoveryStartingTip: "Ветка восстановления сохраняет исходный коммит при начале переписывания.",
+        replayRecoveryStartingTip:
+          "Ветка восстановления сохраняет исходный коммит при начале переписывания.",
         replayRecoveryBranchLabel: "Ветка восстановления",
         replayCurrentCommit: "Текущий коммит: {{oid}} · {{subject}}",
         replaySavedCommitCount_one: "{{count}} коммит в этом сохранённом плане",
@@ -6851,34 +8395,49 @@ export const ruRepositoryPorted = {
         stashDateUnavailable: "Дата недоступна",
         stashListedIndex: "Сейчас в списке как stash {{index}}",
         stashNotListed: "Сейчас этого объекта нет в списке stash.",
-        stashAmbiguousMembership: "У этого объекта несколько записей stash. Для действий выберите конкретную запись списка.",
+        stashAmbiguousMembership:
+          "У этого объекта несколько записей stash. Для действий выберите конкретную запись списка.",
         stashAbsentUntracked: "В этом stash нет компонента неотслеживаемых файлов.",
         stashComponentEmpty: "В этом компоненте stash нет изменений файлов.",
         stashRecoverReference: "Восстановить ссылку на stash",
-        stashRecoveryConfirmation: "Сохранить {{oid}} как ссылку на stash. Это не применяет его, не восстанавливает индекс и не удаляет исходный объект.",
-        stashRecoveryIntro: "Найдите сохранённые объекты stash и восстановите ссылку. Восстановление не применяет их изменения.",
+        stashRecoveryConfirmation:
+          "Сохранить {{oid}} как ссылку на stash. Это не применяет его, не восстанавливает индекс и не удаляет исходный объект.",
+        stashRecoveryIntro:
+          "Найдите сохранённые объекты stash и восстановите ссылку. Восстановление не применяет их изменения.",
         stashScanAgain: "Сканировать снова",
         stashCandidatesOnPage: "На этой странице {{count}} кандидатов на восстановление",
         stashScanComplete: "Сканирование завершено.",
-        stashScanPartial: "Это частичное сканирование. Могут существовать другие сохранённые объекты.",
+        stashScanPartial:
+          "Это частичное сканирование. Могут существовать другие сохранённые объекты.",
         stashScanInspectedCount: " Проверено объектов: {{count}}.",
-        stashScanExpired: "Срок действия этого сканирования истёк. Перед восстановлением проверьте новое сканирование.",
+        stashScanExpired:
+          "Срок действия этого сканирования истёк. Перед восстановлением проверьте новое сканирование.",
         stashScanCandidateMissing: "Этого кандидата нет в текущем сканировании восстановления.",
-        stashRecoveryUnsupported: "Этот компьютер может проверять кандидатов, но не поддерживает восстановление stash.",
+        stashRecoveryUnsupported:
+          "Этот компьютер может проверять кандидатов, но не поддерживает восстановление stash.",
         stashRecoveryEmpty: "В этом сканировании не найдено объектов stash для восстановления.",
-        stashRecoveryPartialEmpty: "На этой частичной странице нет кандидатов. Сканирование не завершено.",
+        stashRecoveryPartialEmpty:
+          "На этой частичной странице нет кандидатов. Сканирование не завершено.",
         stashPagePrevious: "Предыдущая страница",
         stashPageNext: "Следующая страница",
         stashRecoveryStored: "Ссылка на stash восстановлена. Индекс и рабочие файлы не изменены.",
-        stashRecoveryAlreadyListed: "Этот stash уже есть в списке. Индекс и рабочие файлы не изменены.",
-        stashObjectUnavailable: "Этот объект stash больше недоступен. Обновите список или проверьте новое сканирование восстановления.",
-        stashInvalidTopology: "Этот объект не является поддерживаемым stash. Выберите другой объект.",
+        stashRecoveryAlreadyListed:
+          "Этот stash уже есть в списке. Индекс и рабочие файлы не изменены.",
+        stashObjectUnavailable:
+          "Этот объект stash больше недоступен. Обновите список или проверьте новое сканирование восстановления.",
+        stashInvalidTopology:
+          "Этот объект не является поддерживаемым stash. Выберите другой объект.",
         stashComponentUnavailable: "В этом stash нет такого компонента.",
-        stashScanStale: "Это сканирование изменилось или его срок истёк. Перед восстановлением проверьте новое сканирование.",
-        stashCursorInvalid: "Курсор этой страницы больше недействителен. Начните новое сканирование.",
-        stashCandidateIneligible: "Этот кандидат не подходит для текущего сканирования. Проверьте новое сканирование.",
-        stashRecoveryUnknown: "Результат восстановления неизвестен. Перед повторной попыткой обновите и проверьте записи stash.",
-        stashProjectionUnavailable: "Текущие записи stash нельзя безопасно отобразить. Перед продолжением обновите и проверьте конкретные записи.",
+        stashScanStale:
+          "Это сканирование изменилось или его срок истёк. Перед восстановлением проверьте новое сканирование.",
+        stashCursorInvalid:
+          "Курсор этой страницы больше недействителен. Начните новое сканирование.",
+        stashCandidateIneligible:
+          "Этот кандидат не подходит для текущего сканирования. Проверьте новое сканирование.",
+        stashRecoveryUnknown:
+          "Результат восстановления неизвестен. Перед повторной попыткой обновите и проверьте записи stash.",
+        stashProjectionUnavailable:
+          "Текущие записи stash нельзя безопасно отобразить. Перед продолжением обновите и проверьте конкретные записи.",
         stashCandidatesOnPage_zero: "На этой странице {{count}} кандидатов на восстановление",
         stashCandidatesOnPage_one: "На этой странице {{count}} кандидат на восстановление",
         stashCandidatesOnPage_two: "На этой странице {{count}} кандидатов на восстановление",
@@ -6908,20 +8467,25 @@ export const ruRepositoryPorted = {
         refsComparedBase: "Сравнение с {{ref}} на {{oid}}",
         refsNoTagsOnPage: "На этой странице ссылок нет тегов.",
         refsNoBranchesOnPage: "На этой странице ссылок нет веток.",
-        trackingInspectAgain: "Перед повторной попыткой изменить отслеживание просмотрите свежие данные ссылок.",
+        trackingInspectAgain:
+          "Перед повторной попыткой изменить отслеживание просмотрите свежие данные ссылок.",
         trackingRemove: "Убрать отслеживаемую ветку",
         trackingSet: "Задать отслеживаемую ветку",
         trackingConfigure: "Настроить отслеживание",
         trackingConfigureMenu: "Настроить отслеживание…",
-        trackingEffect: "Изменить настройку отслеживания этой локальной ветки. Это не загружает и не отправляет коммиты и не изменяет рабочие файлы.",
+        trackingEffect:
+          "Изменить настройку отслеживания этой локальной ветки. Это не загружает и не отправляет коммиты и не изменяет рабочие файлы.",
         trackingUpstream: "Отслеживаемая ветка",
         trackingSelect: "Выберите отслеживаемую ветку на этой странице",
         trackingNoEligible: "На этой странице нет подходящих веток для отслеживания.",
-        trackingPaging: "Выберите ссылку на текущей странице. При смене страницы выбранная отслеживаемая ветка сохраняется.",
-        trackingStale: "Данные ссылок изменились. Обновите их и проверьте изменение отслеживания заново.",
+        trackingPaging:
+          "Выберите ссылку на текущей странице. При смене страницы выбранная отслеживаемая ветка сохраняется.",
+        trackingStale:
+          "Данные ссылок изменились. Обновите их и проверьте изменение отслеживания заново.",
         trackingLocalRequired: "Выберите локальную ветку для настройки отслеживания.",
         trackingUpstreamRequired: "Выберите отслеживаемую ветку из списка ссылок.",
-        trackingInvalidUpstream: "Выберите другую локальную или удалённую ветку, указывающую на коммит.",
+        trackingInvalidUpstream:
+          "Выберите другую локальную или удалённую ветку, указывающую на коммит.",
         trackingNoUpstream: "У этой ветки нет отслеживаемой ветки для удаления.",
         refsInvalidQuery: "Введите HEAD или допустимое полное имя ссылки.",
         refsBaseLabel: "База сравнения",
@@ -6946,13 +8510,20 @@ export const ruRepositoryPorted = {
         reflogObservedCount_many: "Обнаружено {{count}} записей reflog",
         reflogObservedCount_other: "Обнаружено {{count}} записей reflog",
         refsNameUnsupported: "Для этого имени ссылки действия по имени недоступны.",
-        worktreesManagedOnly: "Здесь можно менять блокировку только зарегистрированных связанных рабочих деревьев.",
-        worktreesInspectionRequired: "Перед изменением блокировки это рабочее дерево необходимо проверить.",
-        worktreesStale: "Сведения о рабочем дереве изменились. Обновите их и повторно проверьте изменение блокировки.",
-        worktreesInspectAgain: "Перед повторной попыткой изменения блокировки проверьте свежие сведения о рабочем дереве.",
-        worktreesLockUnsupported: "Этот компьютер не поддерживает изменение блокировок рабочих деревьев.",
-        worktreesUnlockEffect: "Снять блокировку Git с {{name}}. Это разрешит последующую очистку или удаление, но не удалит рабочее дерево и не изменит его файлы.",
-        worktreesLockEffect: "Защитить {{name}} от очистки или удаления средствами Git. Ветка, индекс и рабочие файлы не изменятся.",
+        worktreesManagedOnly:
+          "Здесь можно менять блокировку только зарегистрированных связанных рабочих деревьев.",
+        worktreesInspectionRequired:
+          "Перед изменением блокировки это рабочее дерево необходимо проверить.",
+        worktreesStale:
+          "Сведения о рабочем дереве изменились. Обновите их и повторно проверьте изменение блокировки.",
+        worktreesInspectAgain:
+          "Перед повторной попыткой изменения блокировки проверьте свежие сведения о рабочем дереве.",
+        worktreesLockUnsupported:
+          "Этот компьютер не поддерживает изменение блокировок рабочих деревьев.",
+        worktreesUnlockEffect:
+          "Снять блокировку Git с {{name}}. Это разрешит последующую очистку или удаление, но не удалит рабочее дерево и не изменит его файлы.",
+        worktreesLockEffect:
+          "Защитить {{name}} от очистки или удаления средствами Git. Ветка, индекс и рабочие файлы не изменятся.",
         worktreesUnlock: "Разблокировать рабочее дерево",
         worktreesLock: "Заблокировать рабочее дерево",
         worktreesUnlockMenu: "Разблокировать рабочее дерево?",
@@ -6966,31 +8537,46 @@ export const ruRepositoryPorted = {
         worktreesLocked: "Заблокировано",
         worktreesUnlocked: "Разблокировано",
         worktreesMissing: "Это зарегистрированное рабочее дерево отсутствует на диске.",
-        worktreesPrunable: "Git сообщает, что это рабочее дерево можно очистить. Проверьте его через управление рабочими пространствами.",
-        worktreesScope: "Показаны только зарегистрированные рабочие пространства, разрешённые этим компьютером.",
-        worktreesOmitted: "Другие рабочие деревья Git пропущены. Прежде чем использовать их здесь, зарегистрируйте их через существующий процесс добавления проекта.",
+        worktreesPrunable:
+          "Git сообщает, что это рабочее дерево можно очистить. Проверьте его через управление рабочими пространствами.",
+        worktreesScope:
+          "Показаны только зарегистрированные рабочие пространства, разрешённые этим компьютером.",
+        worktreesOmitted:
+          "Другие рабочие деревья Git пропущены. Прежде чем использовать их здесь, зарегистрируйте их через существующий процесс добавления проекта.",
         worktreesEmpty: "На этой странице нет зарегистрированных рабочих деревьев.",
-        worktreesPageCount: "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
-        worktreesInvalidMetadata: "Метаданные регистрации рабочего дерева недоступны или противоречивы. Проверьте их через управление рабочими пространствами.",
-        worktreesPageCount_zero: "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
-        worktreesPageCount_one: "На этой странице {{count}} рабочее пространство; разрешено при этой проверке — {{total}}",
-        worktreesPageCount_two: "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
-        worktreesPageCount_few: "На этой странице {{count}} рабочих пространства; разрешено при этой проверке — {{total}}",
-        worktreesPageCount_many: "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
-        worktreesPageCount_other: "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
-        worktreesAmbiguous: "Это рабочее дерево зарегистрировано несколько раз. Проверьте регистрации перед изменением блокировки.",
+        worktreesPageCount:
+          "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
+        worktreesInvalidMetadata:
+          "Метаданные регистрации рабочего дерева недоступны или противоречивы. Проверьте их через управление рабочими пространствами.",
+        worktreesPageCount_zero:
+          "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
+        worktreesPageCount_one:
+          "На этой странице {{count}} рабочее пространство; разрешено при этой проверке — {{total}}",
+        worktreesPageCount_two:
+          "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
+        worktreesPageCount_few:
+          "На этой странице {{count}} рабочих пространства; разрешено при этой проверке — {{total}}",
+        worktreesPageCount_many:
+          "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
+        worktreesPageCount_other:
+          "На этой странице {{count}} рабочих пространств; разрешено при этой проверке — {{total}}",
+        worktreesAmbiguous:
+          "Это рабочее дерево зарегистрировано несколько раз. Проверьте регистрации перед изменением блокировки.",
         worktreesCommitUnavailable: "Коммит недоступен",
         submodules: "Подмодули",
-        submodulesScope: "Подмодули, записанные в этом родительском репозитории. Локальное переключение использует объекты, уже доступные на этом компьютере.",
+        submodulesScope:
+          "Подмодули, записанные в этом родительском репозитории. Локальное переключение использует объекты, уже доступные на этом компьютере.",
         submodulesEmpty: "На этой странице нет подмодулей, записанных в родительском репозитории.",
-        submodulesPageCount: "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
+        submodulesPageCount:
+          "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
         submoduleNotInitialized: "Не инициализирован",
         submoduleCheckoutUnavailable: "Переключение недоступно",
         submoduleDefinitionUnavailable: "Определение подмодуля недоступно",
         submoduleCurrentCommit: "Текущий коммит: {{oid}}",
         submoduleRecordedCommit: "Коммит, записанный родителем: {{oid}}",
         submoduleIndexCommit: "Коммит gitlink в индексе: {{oid}}",
-        submoduleIndexConflict: "В родительском индексе есть неразрешённые стадии для этого подмодуля.",
+        submoduleIndexConflict:
+          "В родительском индексе есть неразрешённые стадии для этого подмодуля.",
         submoduleConfiguredBranch: "Настроенная ветка: {{ref}}",
         submoduleReviewRecorded: "Проверить записанный коммит",
         submoduleReviewIndex: "Проверить коммит индекса",
@@ -6998,29 +8584,45 @@ export const ruRepositoryPorted = {
         submoduleReviewIndexPath: "Проверить коммит индекса для {{path}}",
         submoduleCheckoutRecorded: "Переключить на записанный коммит",
         submoduleCheckoutIndex: "Переключить на коммит индекса",
-        submoduleCheckoutEffect: "Переключить {{path}} на {{oid}}. Это изменит рабочие файлы подмодуля и отсоединит его HEAD от ветки. HEAD и индекс родительского репозитория сохранятся. Используются только локальные объекты.",
-        submoduleResolveIndex: "Разрешите конфликт родительского индекса перед переключением этого подмодуля.",
-        submoduleInitializationUnavailable: "Этот подмодуль не инициализирован. Локальное переключение не может его инициализировать.",
+        submoduleCheckoutEffect:
+          "Переключить {{path}} на {{oid}}. Это изменит рабочие файлы подмодуля и отсоединит его HEAD от ветки. HEAD и индекс родительского репозитория сохранятся. Используются только локальные объекты.",
+        submoduleResolveIndex:
+          "Разрешите конфликт родительского индекса перед переключением этого подмодуля.",
+        submoduleInitializationUnavailable:
+          "Этот подмодуль не инициализирован. Локальное переключение не может его инициализировать.",
         submoduleCheckoutDenied: "Переключение этого подмодуля недоступно для данного проекта.",
-        submodulePreserveChanges: "Сохраните незакоммиченные изменения подмодуля перед переключением на коммит.",
+        submodulePreserveChanges:
+          "Сохраните незакоммиченные изменения подмодуля перед переключением на коммит.",
         submoduleCurrentUnavailable: "Текущий коммит подмодуля недоступен.",
         submoduleNoTarget: "В этой проверке нет допустимого коммита для выбранной цели.",
         submoduleStale: "Данные подмодуля изменились. Обновите их и заново проверьте переключение.",
-        submoduleInspectAgain: "Изучите свежие данные подмодуля, прежде чем повторять переключение.",
-        submoduleUnknown: "Результат переключения неизвестен. Проверьте подмодуль перед повторной попыткой.",
+        submoduleInspectAgain:
+          "Изучите свежие данные подмодуля, прежде чем повторять переключение.",
+        submoduleUnknown:
+          "Результат переключения неизвестен. Проверьте подмодуль перед повторной попыткой.",
         submoduleUnsupported: "Этот компьютер не поддерживает локальное переключение подмодулей.",
-        submoduleDirty: "Сохраните незакоммиченные изменения подмодуля и разрешите конфликты индекса перед переключением на коммит.",
+        submoduleDirty:
+          "Сохраните незакоммиченные изменения подмодуля и разрешите конфликты индекса перед переключением на коммит.",
         submoduleTargetUnavailable: "Выбранный коммит недоступен локально в этом подмодуле.",
         submoduleRecursionUnavailable: "Рекурсивное переключение подмодулей здесь недоступно.",
-        submoduleMetadataDenied: "Метаданные подмодуля недоступны с текущими правами доступа к этому проекту.",
-        submoduleInvalidObservation: "Данные подмодуля противоречивы. Обновите их перед проверкой переключения.",
-        submoduleInvalidConfig: "Невозможно безопасно прочитать конфигурацию подмодуля. Проверьте её перед продолжением.",
-        submodulesPageCount_zero: "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
-        submodulesPageCount_one: "На этой странице {{count}} подмодуль; записано при этой проверке — {{total}}",
-        submodulesPageCount_two: "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
-        submodulesPageCount_few: "На этой странице {{count}} подмодуля; записано при этой проверке — {{total}}",
-        submodulesPageCount_many: "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
-        submodulesPageCount_other: "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
+        submoduleMetadataDenied:
+          "Метаданные подмодуля недоступны с текущими правами доступа к этому проекту.",
+        submoduleInvalidObservation:
+          "Данные подмодуля противоречивы. Обновите их перед проверкой переключения.",
+        submoduleInvalidConfig:
+          "Невозможно безопасно прочитать конфигурацию подмодуля. Проверьте её перед продолжением.",
+        submodulesPageCount_zero:
+          "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
+        submodulesPageCount_one:
+          "На этой странице {{count}} подмодуль; записано при этой проверке — {{total}}",
+        submodulesPageCount_two:
+          "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
+        submodulesPageCount_few:
+          "На этой странице {{count}} подмодуля; записано при этой проверке — {{total}}",
+        submodulesPageCount_many:
+          "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
+        submodulesPageCount_other:
+          "На этой странице {{count}} подмодулей; записано при этой проверке — {{total}}",
         lfsFileDetails: "Сведения о файле LFS",
         lfsClose: "Закрыть",
         lfsScope: "Обращений к сети не было. Доступность инструмента LFS не проверялась.",
@@ -7062,7 +8664,8 @@ export const ruRepositoryPorted = {
         lfsNonregular: "Не является обычным файлом",
         lfsWorkingAbsent: "Рабочий файл отсутствует",
         lfsCompleteHash: "SHA-256 полного содержимого: {{hash}}",
-        lfsBoundedHash: "Объём хеширования был ограничен. Идентичность полного содержимого не проверена.",
+        lfsBoundedHash:
+          "Объём хеширования был ограничен. Идентичность полного содержимого не проверена.",
         settings: "Настройки репозитория",
         settingsAuthorName: "Имя автора коммитов",
         settingsAuthorEmail: "Электронная почта автора коммитов",
@@ -7070,36 +8673,50 @@ export const ruRepositoryPorted = {
         settingsSafeCrlf: "Защита окончаний строк",
         settingsDefaultBranch: "Ветка по умолчанию для новых репозиториев",
         settingsInspectAgain: "Перед следующим изменением заново проверьте настройки репозитория.",
-        settingsStale: "Настройки репозитория изменились. Обновите данные и проверьте изменение ещё раз.",
-        settingsExpired: "Срок действия этих данных о настройках истёк. Обновите их перед проверкой изменения.",
-        settingsUnavailable: "Это локальное значение репозитория неоднозначно или недопустимо; изменить его здесь нельзя.",
-        settingsWorktreeUnavailable: "Не удалось безопасно проверить настройки рабочего дерева. Редактирование недоступно.",
-        settingsInvalid: "Введите допустимое значение настройки или явно удалите локальное значение репозитория.",
+        settingsStale:
+          "Настройки репозитория изменились. Обновите данные и проверьте изменение ещё раз.",
+        settingsExpired:
+          "Срок действия этих данных о настройках истёк. Обновите их перед проверкой изменения.",
+        settingsUnavailable:
+          "Это локальное значение репозитория неоднозначно или недопустимо; изменить его здесь нельзя.",
+        settingsWorktreeUnavailable:
+          "Не удалось безопасно проверить настройки рабочего дерева. Редактирование недоступно.",
+        settingsInvalid:
+          "Введите допустимое значение настройки или явно удалите локальное значение репозитория.",
         settingsUnchanged: "Выберите другое значение или удалите локальную настройку репозитория.",
-        settingsUnsupported: "Этот компьютер не поддерживает изменение локальных настроек репозитория.",
+        settingsUnsupported:
+          "Этот компьютер не поддерживает изменение локальных настроек репозитория.",
         settingsRemove: "Удалить локальное значение репозитория",
         settingsSave: "Сохранить локальное значение репозитория",
-        settingsRemoveEffect: "Удалить {{key}} из локальной конфигурации этого репозитория. Переопределения рабочего дерева и глобальная конфигурация не изменятся; рабочие файлы и индекс будут сохранены.",
-        settingsSaveEffect: "Задать {{value}} для {{key}} в локальной конфигурации этого репозитория. Переопределения рабочего дерева и глобальная конфигурация не изменятся; рабочие файлы и индекс будут сохранены.",
+        settingsRemoveEffect:
+          "Удалить {{key}} из локальной конфигурации этого репозитория. Переопределения рабочего дерева и глобальная конфигурация не изменятся; рабочие файлы и индекс будут сохранены.",
+        settingsSaveEffect:
+          "Задать {{value}} для {{key}} в локальной конфигурации этого репозитория. Переопределения рабочего дерева и глобальная конфигурация не изменятся; рабочие файлы и индекс будут сохранены.",
         settingsConfiguration: "Локальная конфигурация репозитория",
         settingsEditor: "Изменить локальную настройку репозитория",
         settingsReview: "Проверить изменение настройки",
-        settingsEditScope: "Изменится только локальная конфигурация этого репозитория. Переопределения рабочего дерева, подключённые файлы и глобальная конфигурация будут сохранены.",
+        settingsEditScope:
+          "Изменится только локальная конфигурация этого репозитория. Переопределения рабочего дерева, подключённые файлы и глобальная конфигурация будут сохранены.",
         settingsLocalValue: "Локальное значение репозитория",
         settingsChoose: "Выбрать значение настройки",
-        settingsRemoveScope: "После удаления этого локального значения может начать применяться другое настроенное значение. Глобальные и подключённые значения не проверялись.",
+        settingsRemoveScope:
+          "После удаления этого локального значения может начать применяться другое настроенное значение. Глобальные и подключённые значения не проверялись.",
         settingsUnset: "Не задано в этом файле",
         settingsDuplicate: "Недоступно: несколько значений",
         settingsInvalidValue: "Недоступно: недопустимое значение",
         settingsWorktreeValue: "Значение рабочего дерева",
         settingsEdit: "Изменить локальное значение репозитория",
         settingsWorktreeDisabled: "Конфигурация рабочего дерева отключена.",
-        settingsWorktreeOverride: "Значения рабочего дерева могут переопределять локальные значения репозитория. Здесь они не изменяются.",
-        settingsObservedScope: "Это значения из файлов конфигурации репозитория и соответствующего рабочего дерева, а не итоговые глобальные настройки.",
+        settingsWorktreeOverride:
+          "Значения рабочего дерева могут переопределять локальные значения репозитория. Здесь они не изменяются.",
+        settingsObservedScope:
+          "Это значения из файлов конфигурации репозитория и соответствующего рабочего дерева, а не итоговые глобальные настройки.",
         settingsIncludes: "Обнаружены подключённые файлы конфигурации, но их значения не читались.",
         settingsPending: "Выполняется операция с репозиторием.",
-        settingsDenied: "Настройки репозитория недоступны при текущих правах доступа к этому проекту.",
-        settingsUnknown: "Результат изменения настройки неизвестен. Перед следующим изменением заново проверьте настройки репозитория.",
+        settingsDenied:
+          "Настройки репозитория недоступны при текущих правах доступа к этому проекту.",
+        settingsUnknown:
+          "Результат изменения настройки неизвестен. Перед следующим изменением заново проверьте настройки репозитория.",
       },
       label: "GitHub",
       subtitle: "Changes, history, branches, worktrees and pull requests",
@@ -7114,7 +8731,8 @@ export const ruRepositoryPorted = {
       currentWorktree: "Текущее рабочее дерево",
       switchWorktree: "Сменить рабочее дерево: {{name}}",
       openChanges: "Открыть изменения в проводнике",
-      changesNeedUpdate: "Обновите Amble на этом компьютере, чтобы просматривать и индексировать файлы здесь. Изменения доступны в проводнике.",
+      changesNeedUpdate:
+        "Обновите Amble на этом компьютере, чтобы просматривать и индексировать файлы здесь. Изменения доступны в проводнике.",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -7131,11 +8749,13 @@ export const ruRepositoryPorted = {
         allTopics: "Все темы",
         search: "Поиск в справке по Git",
         noResults: "Подходящих тем нет. Попробуйте команду Git или более короткую фразу.",
-        language: "Руководства по Git пока доступны на английском. Примеры объясняют команды терминала, но не выполняют их.",
+        language:
+          "Руководства по Git пока доступны на английском. Примеры объясняют команды терминала, но не выполняют их.",
         inAmble: "В Amble",
         howTo: "Как пользоваться",
         examples: "Примеры команд терминала",
-        exampleHint: "Замените пути, ветки и идентификаторы коммитов из примеров своими. Прочитайте шаги перед выполнением команды.",
+        exampleHint:
+          "Замените пути, ветки и идентификаторы коммитов из примеров своими. Прочитайте шаги перед выполнением команды.",
         caution: "Прежде чем продолжить",
         manual: "Открыть руководство Git",
         related: "Связанные темы",
@@ -7173,7 +8793,8 @@ export const ruRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "Архивные рабочие пространства",
       archivesBack: "Активные рабочие пространства",
-      archivesRecovery: "Откройте архивное пространство для проверки восстановления. Восстановление требует отдельного явного действия; удалённые незакоммиченные изменения не восстановить.",
+      archivesRecovery:
+        "Откройте архивное пространство для проверки восстановления. Восстановление требует отдельного явного действия; удалённые незакоммиченные изменения не восстановить.",
       archivesEmpty: "На этой странице нет архивных пространств.",
       archivesOpen: "Проверить восстановление",
       archivesOpenNamed: "Проверить восстановление {{name}}",
@@ -7181,7 +8802,8 @@ export const ruRepositoryPorted = {
       archivesNext: "Следующая страница",
       archivesArchive: "Архивировать пространство…",
       archivesArchiveNamed: "Архивировать {{name}}",
-      archivesArchiveUnavailable: "Для архивации нужно проверить существующее управляемое связанное рабочее дерево без блокировки.",
+      archivesArchiveUnavailable:
+        "Для архивации нужно проверить существующее управляемое связанное рабочее дерево без блокировки.",
       worktreesTitle: "Amble worktrees",
       worktreesScope: "Workspaces for this project registered in Amble on this computer.",
       worktree: "Worktree",
@@ -7202,7 +8824,8 @@ export const zhCNRepositoryPorted = {
       openIn: "Open in {{target}}",
       noLocalChanges: "No local changes",
       selectChangedFile: "Select a changed file",
-      cleanWorktreeHint: "There are no uncommitted changes in this worktree. Choose what to do next.",
+      cleanWorktreeHint:
+        "There are no uncommitted changes in this worktree. Choose what to do next.",
       reviewFilesHint: "Select a file on the left to review its working and staged changes.",
       reviewBranch: "Review this branch",
       viewRepositoryFiles: "View the files in your repository",
@@ -7218,7 +8841,8 @@ export const zhCNRepositoryPorted = {
         desktopCommitOptions: "提交选项",
         desktopCommitBranch: "提交到 {{branch}}",
         desktopNoChanges: "没有本地更改",
-        metadataScanLimit: "Git 元数据过大，无法安全扫描。请在所选计算机上于此仓库中运行 `git maintenance run`（或将大型工具数据移出 .git 文件夹），然后重试。",
+        metadataScanLimit:
+          "Git 元数据过大，无法安全扫描。请在所选计算机上于此仓库中运行 `git maintenance run`（或将大型工具数据移出 .git 文件夹），然后重试。",
         maintenanceOptimize: "优化仓库",
         maintenanceOrTerminal: "或在所选计算机的终端中运行：",
         maintenanceCopyCommand: "复制命令",
@@ -7233,32 +8857,39 @@ export const zhCNRepositoryPorted = {
         maintenanceFailed: "维护未完成。未删除任何内容。请重试，或在终端中运行该命令。",
         maintenanceCancelled: "维护已停止。未删除任何内容。",
         maintenanceUnavailable: "此仓库或计算机无法使用优化。",
-        maintenancePruneNote: "git worktree prune 会移除文件夹缺失的关联工作树的注册信息。不会删除任何工作树文件，分支也会保留。",
-        maintenancePruneCount: "文件夹缺失的关联工作树：{{count}} 个。git worktree prune 只移除其注册信息；不会删除任何工作树文件，分支也会保留。",
+        maintenancePruneNote:
+          "git worktree prune 会移除文件夹缺失的关联工作树的注册信息。不会删除任何工作树文件，分支也会保留。",
+        maintenancePruneCount:
+          "文件夹缺失的关联工作树：{{count}} 个。git worktree prune 只移除其注册信息；不会删除任何工作树文件，分支也会保留。",
         maintenanceSkippedNote: "已跳过不适用于此仓库的步骤。",
-        localProtectionProtectedReason: "此本地分支受保护。删除或重命名前，请让所有者检查其保护设置。",
+        localProtectionProtectedReason:
+          "此本地分支受保护。删除或重命名前，请让所有者检查其保护设置。",
         localProtectionUnknownReason: "删除或重命名此本地分支前，所有者必须明确将其设为不受保护。",
         localProtectionStale: "本地分支保护已更改。再次更改前，请重新检查。",
         localProtectionUnavailable: "本地分支保护不可用。请确认所选电脑和项目，然后重新检查。",
         localProtectionOwner: "只有电脑所有者可以管理本地分支保护。",
         localProtectionUnknownResult: "保护更改的结果未知。再次更改前，请检查本地保护。",
-        localProtectionBranchUnknownResult: "分支更改的结果未知。再次更改前，请刷新并检查本地分支。",
+        localProtectionBranchUnknownResult:
+          "分支更改的结果未知。再次更改前，请刷新并检查本地分支。",
         localProtectionTitle: "本地分支保护",
         localProtectionHelp: "所有者的决策适用于此项目中的本地删除和重命名。远程保护单独管理。",
         localProtectionRef: "完整本地分支引用",
         localProtectionInspect: "检查本地保护",
         localProtectionRetry: "再次更改前，请重新检查本地保护。",
         localProtectionSave: "保存本地分支保护",
-        localProtectionEffect: "将项目 {{project}} 中的 {{ref}} 标记为 {{status}}。受保护或未知状态会阻止本地删除和重命名，包括重命名为此名称。",
+        localProtectionEffect:
+          "将项目 {{project}} 中的 {{ref}} 标记为 {{status}}。受保护或未知状态会阻止本地删除和重命名，包括重命名为此名称。",
         remoteCleanupTitle: "清理已合并的远程分支",
         remoteCleanupDelete: "清理已合并的远程分支",
-        remoteCleanupHelp: "选择同一远程上的一个分支和基准分支。清理需要明确的取消保护决定，以及能够证明该分支已合并到基准分支的本地提交。",
+        remoteCleanupHelp:
+          "选择同一远程上的一个分支和基准分支。清理需要明确的取消保护决定，以及能够证明该分支已合并到基准分支的本地提交。",
         remoteCleanupBase: "远程基准分支的完整引用",
         remoteCleanupExample: "例如 refs/heads/main",
         remoteCleanupInspect: "检查已合并的远程分支",
         remoteCleanupReview: "审查远程分支清理",
         remoteCleanupRetry: "再次清理前，请重新检查分支和基准分支。",
-        remoteCleanupEffect: "按照取消保护策略 {{revision}}，从远程 {{remote}}、目标 {{destination}} 删除已合并到 {{baseRef}}（{{baseOid}}）的 {{ref}}（{{oid}}）。基准分支、本地分支和文件将保留。",
+        remoteCleanupEffect:
+          "按照取消保护策略 {{revision}}，从远程 {{remote}}、目标 {{destination}} 删除已合并到 {{baseRef}}（{{baseOid}}）的 {{ref}}（{{oid}}）。基准分支、本地分支和文件将保留。",
         remoteCleanupReady: "此分支已合并到所选远程基准分支。",
         remoteCleanupNotMerged: "尚未证明此分支已合并到所选远程基准分支。",
         remoteCleanupObjects: "本地提交对象不可用。请通过现有的获取操作取得所需提交后重新检查。",
@@ -7271,12 +8902,14 @@ export const zhCNRepositoryPorted = {
         remoteDeletionReview: "审查远程分支删除",
         remoteDeletionRetry: "再次删除前，请重新检查此远程分支。",
         remoteDeletionAbsent: "远程分支不存在。",
-        remoteDeletionEffect: "根据未受保护策略 {{revision}}，从远程 {{remote}}、目标 {{destination}} 删除 {{ref}}（{{oid}}）。只会删除远程分支，本地分支和文件将保留。",
+        remoteDeletionEffect:
+          "根据未受保护策略 {{revision}}，从远程 {{remote}}、目标 {{destination}} 删除 {{ref}}（{{oid}}）。只会删除远程分支，本地分支和文件将保留。",
         remoteTagProtectionTitle: "远程标签保护",
         remoteTagProtectionHelp: "决定适用于此远程目标和完整标签引用。分支决定不授予标签操作权限。",
         remoteTagProtectionSave: "保存远程标签保护",
         remoteTagProtectionRetry: "再次更改保护前，请重新检查此远程标签。",
-        remoteTagProtectionEffect: "将远程 {{remote}}、目标 {{destination}} 上的 {{ref}} ({{oid}}) 标记为 {{status}}。仅更改此目标的标签保护，并保留远程标签。",
+        remoteTagProtectionEffect:
+          "将远程 {{remote}}、目标 {{destination}} 上的 {{ref}} ({{oid}}) 标记为 {{status}}。仅更改此目标的标签保护，并保留远程标签。",
         remoteTagDeletionTitle: "远程标签删除",
         remoteTagDeletionDelete: "删除远程标签",
         remoteTagDeletionHelp: "只能删除此确切远程目标上明确未受保护的标签。",
@@ -7284,10 +8917,12 @@ export const zhCNRepositoryPorted = {
         remoteTagDeletionReview: "审查远程标签删除",
         remoteTagDeletionRetry: "再次删除前，请重新检查此远程标签。",
         remoteTagDeletionAbsent: "远程标签不存在。",
-        remoteTagDeletionEffect: "依据未保护策略 {{revision}}，从远程 {{remote}}、目标 {{destination}} 删除 {{ref}} ({{oid}})。仅删除选中的远程标签。保留本地标签和文件。",
+        remoteTagDeletionEffect:
+          "依据未保护策略 {{revision}}，从远程 {{remote}}、目标 {{destination}} 删除 {{ref}} ({{oid}})。仅删除选中的远程标签。保留本地标签和文件。",
         remoteTagDeletionAcknowledge: "我理解此操作将删除选中的远程标签。",
         remoteProtectionTitle: "远程分支保护",
-        remoteProtectionHelp: "决定适用于此远程目标和完整分支引用。本地分支决定不授予任何远程操作权限。",
+        remoteProtectionHelp:
+          "决定适用于此远程目标和完整分支引用。本地分支决定不授予任何远程操作权限。",
         remoteProtectionRef: "完整远程分支引用",
         remoteProtectionExample: "例如 refs/heads/topic",
         remoteProtectionDecision: "保护决定",
@@ -7299,7 +8934,8 @@ export const zhCNRepositoryPorted = {
         remoteProtectionReview: "审查保护更改",
         remoteProtectionRetry: "再次更改保护前，请重新检查此远程。",
         remoteProtectionSave: "保存远程保护",
-        remoteProtectionEffect: "将远程 {{remote}}、目标 {{destination}} 上的 {{ref}}（{{oid}}）标记为{{status}}。只更改此目标的保护，远程分支将保留。",
+        remoteProtectionEffect:
+          "将远程 {{remote}}、目标 {{destination}} 上的 {{ref}}（{{oid}}）标记为{{status}}。只更改此目标的保护，远程分支将保留。",
         tagPublishTitle: "发布标签",
         tagPublishHelp: "在审核发布操作前检查所选远程仓库。现有远程标签会被保留。",
         tagPublishRemote: "远程仓库名称",
@@ -7309,7 +8945,8 @@ export const zhCNRepositoryPorted = {
         tagPublishReview: "审核发布",
         tagPublishScope: "远程标签发布",
         tagPublishRetry: "再次尝试发布前请重新检查。",
-        tagPublishEffect: "将 {{ref}}（{{oid}}）发布到远程仓库 {{remote}}。此操作会连接远程仓库并在那里创建该标签。",
+        tagPublishEffect:
+          "将 {{ref}}（{{oid}}）发布到远程仓库 {{remote}}。此操作会连接远程仓库并在那里创建该标签。",
         "500": "/500",
         readHistory: "读取历史",
         showBlame: "显示 blame",
@@ -7325,7 +8962,8 @@ export const zhCNRepositoryPorted = {
         followRenames: "跟踪重命名",
         followingRenames: "正在跟踪重命名",
         renamesNotFollowed: "不会跟踪重命名",
-        compareReadOnlyExplanation: "比较从共同祖先到 Head 的更改。此操作只读取仓库，不会更改你的分支或文件。",
+        compareReadOnlyExplanation:
+          "比较从共同祖先到 Head 的更改。此操作只读取仓库，不会更改你的分支或文件。",
         readConnectRequired: "请连接到可访问此 workspace 的受支持计算机，以读取仓库详情。",
         readOffline: "已离线。正在显示之前加载的仓库详情。",
         readDenied: "以你当前的访问权限无法查看这些仓库详情。",
@@ -7383,11 +9021,15 @@ export const zhCNRepositoryPorted = {
         discardSelectedLines: "丢弃所选行",
         discardWorkingFileChanges: "丢弃工作区文件的更改",
         deleteUntrackedFile: "删除未跟踪文件",
-        permanentDeleteUntrackedFile: "永久删除未跟踪文件 {{path}}。Git 没有可恢复的已保存版本。不会递归删除任何目录。",
-        restoreWorkingFromIndex: "从当前索引还原 {{path}}。已暂存的更改保持不变；此文件中尚未提交的工作区修改将会丢失。",
+        permanentDeleteUntrackedFile:
+          "永久删除未跟踪文件 {{path}}。Git 没有可恢复的已保存版本。不会递归删除任何目录。",
+        restoreWorkingFromIndex:
+          "从当前索引还原 {{path}}。已暂存的更改保持不变；此文件中尚未提交的工作区修改将会丢失。",
         untrackedDeleteAcknowledgement: "我了解此未跟踪文件将被永久删除，且无法通过 Git 恢复。",
-        untrackedLinesAcknowledgement: "我了解此未跟踪文件中所选的文本将被永久删除，且无法通过 Git 恢复。",
-        discardSelectedLinesMessage: "文件：{{path}}。所选行数：{{count}}。丢弃这些工作区更改。未选中的工作区文本和已暂存的更改保持不变。此处无法撤销。",
+        untrackedLinesAcknowledgement:
+          "我了解此未跟踪文件中所选的文本将被永久删除，且无法通过 Git 恢复。",
+        discardSelectedLinesMessage:
+          "文件：{{path}}。所选行数：{{count}}。丢弃这些工作区更改。未选中的工作区文本和已暂存的更改保持不变。此处无法撤销。",
         selectedLinesCount: "所选行数：{{count}}",
         selectChangedLinesHint: "选择已更改的行以选择操作。上下文行为只读。",
         clearLineSelection: "清除选择",
@@ -7406,7 +9048,8 @@ export const zhCNRepositoryPorted = {
         operationRebase: "变基",
         operationCherryPick: "拣选",
         operationRevert: "还原",
-        networkOwnerRequired: "只有这台计算机的所有者（Owner）才能使用原生 Git 工具管理远程或执行 fetch。",
+        networkOwnerRequired:
+          "只有这台计算机的所有者（Owner）才能使用原生 Git 工具管理远程或执行 fetch。",
         accessDenied: "对此仓库的访问被拒绝。请检查所选计算机上的项目访问权限。",
         repositoryChangedRetry: "仓库已更改。请先刷新并查看当前状态，再重试。",
         repositoryReadChanged: "读取期间仓库发生了更改。请刷新以加载一致的快照。",
@@ -7414,17 +9057,21 @@ export const zhCNRepositoryPorted = {
         cleanTreeRequired: "开始此操作之前，请先提交或储藏（stash）未完成的更改。",
         unresolvedConflictsRecovery: "继续之前，请解决并暂存每一处冲突。",
         continueRequired: "对当前的 Git 操作请使用“继续”，而不是创建普通提交。",
-        repositoryOutputLimit: "仓库输出过大，无法在此视图中显示。请选择更少的文件，或使用现有的“更改”视图。",
+        repositoryOutputLimit:
+          "仓库输出过大，无法在此视图中显示。请选择更少的文件，或使用现有的“更改”视图。",
         noMatchingOperation: "Git 操作已更改或已经结束。请先刷新再继续。",
         repositoryRootRequired: "此 workspace 必须使用已批准的仓库根目录才能运行原生 Git 工具。",
         hostUpdateRequired: "这台计算机上的 Amble 需要更新才能使用原生 Git 工具。",
         mainlineRequired: "重放此合并提交之前，请先选择一个主线（mainline）父提交。",
         invalidMainline: "请选择此合并提交的某一个实际父提交。",
-        fileAccessDenied: "以此项目当前的访问权限无法查看或暂存此文件。请选择其他文件，或检查计算机上的项目访问权限。",
+        fileAccessDenied:
+          "以此项目当前的访问权限无法查看或暂存此文件。请选择其他文件，或检查计算机上的项目访问权限。",
         commitStagedFiles: "提交 {{count}} 个已暂存文件",
         discardFilesAndReset: "丢弃 {{count}} 个已更改文件并重置",
-        amendCommitWarning: "修订将替换 {{sha}} “{{subject}}”。如果该提交已推送，其他人可能已拥有它，你需要强制推送（force-push），但此处不支持。",
-        replaceCommitConfirmation: "用已暂存的内容和此消息替换 {{sha}}。如果该提交已共享，其他人可能仍保留之前的提交。",
+        amendCommitWarning:
+          "修订将替换 {{sha}} “{{subject}}”。如果该提交已推送，其他人可能已拥有它，你需要强制推送（force-push），但此处不支持。",
+        replaceCommitConfirmation:
+          "用已暂存的内容和此消息替换 {{sha}}。如果该提交已共享，其他人可能仍保留之前的提交。",
         operationInProgress: "{{operation}} 进行中",
         operationConflictCount: "{{operation}} · {{count}} 个冲突",
         continueOperation: "继续 {{operation}}",
@@ -7434,8 +9081,10 @@ export const zhCNRepositoryPorted = {
         conflictFilesCount: "冲突（{{count}}）",
         remoteBranchesCount: "远程分支（{{count}}）",
         uncommittedChangesCount: "你有 {{count}} 项未提交的更改。",
-        applyStashConfirmation: "应用 stash@{ {{index}} }，并在应用成功后移除其条目。冲突可能需要你来处理。",
-        removeStashConfirmation: "移除 stash@{ {{index}} }（{{subject}}）。已保存的修改可能会永久丢失。",
+        applyStashConfirmation:
+          "应用 stash@{ {{index}} }，并在应用成功后移除其条目。冲突可能需要你来处理。",
+        removeStashConfirmation:
+          "移除 stash@{ {{index}} }（{{subject}}）。已保存的修改可能会永久丢失。",
         optional: "（可选）",
         inProgress: " 进行中",
         aRepositoryOperationIsRunning: "仓库操作正在运行。",
@@ -7451,7 +9100,8 @@ export const zhCNRepositoryPorted = {
         applyThisCommitAsANewCommit: "将此提交作为新提交应用到当前分支。冲突可能需要你来处理。",
         branches: "分支",
         cancel: "取消",
-        cancelTheCurrentGitOperationAndRestore: "取消当前 Git 操作并恢复到其起始状态。操作期间所做的未提交修改可能会丢失。",
+        cancelTheCurrentGitOperationAndRestore:
+          "取消当前 Git 操作并恢复到其起始状态。操作期间所做的未提交修改可能会丢失。",
         changed: "已更改",
         changes: "更改",
         changes2: "更改（",
@@ -7462,14 +9112,16 @@ export const zhCNRepositoryPorted = {
         commitOrBranch: "提交或分支",
         conflict: "冲突",
         conflicts: "冲突（",
-        conflictsNeedYourInputResolveTheFiles: "冲突需要你来处理。请解决文件中的冲突并暂存，然后继续或中止。",
+        conflictsNeedYourInputResolveTheFiles:
+          "冲突需要你来处理。请解决文件中的冲突并暂存，然后继续或中止。",
         connectAndRefreshTheRepositoryBeforeContinuing: "继续之前，请先连接并刷新仓库。",
         connectToAComputerThatSupportsNative: "请连接到支持原生 Git 工具的计算机。",
         connectToLoadRepositoryData: "连接后才能加载仓库数据。",
         continue: "继续",
         copied: "已复制",
         createABranchAtThisReflogCommit: "在此 reflog 提交处创建分支，不会重置当前分支或工作文件。",
-        createANewCommitThatReversesThe: "创建一个新提交，用于撤销所选提交。此处不支持需要指定主线（mainline）的合并提交。",
+        createANewCommitThatReversesThe:
+          "创建一个新提交，用于撤销所选提交。此处不支持需要指定主线（mainline）的合并提交。",
         createBranch: "创建分支",
         createBranchFromHere: "从此处创建分支…",
         createBranchHere: "在此处创建分支…",
@@ -7479,43 +9131,55 @@ export const zhCNRepositoryPorted = {
         current: "当前 · ",
         deleteBranch: "删除分支",
         deleteTag: "删除标签",
-        deleteTheLocalBranchReferenceCommitsMay: "删除本地分支引用。提交可能变得无法访问。当前分支以及被 worktree 使用的分支无法删除。",
+        deleteTheLocalBranchReferenceCommitsMay:
+          "删除本地分支引用。提交可能变得无法访问。当前分支以及被 worktree 使用的分支无法删除。",
         deleted: "已删除",
         delete: "删除…",
         description: "说明",
-        downloadRemoteHistoryWithoutMergingLeaveRemote: "下载远程历史而不合并。将“远程”留空则使用主机的默认远程。Prune 会移除过时的远程跟踪引用。",
+        downloadRemoteHistoryWithoutMergingLeaveRemote:
+          "下载远程历史而不合并。将“远程”留空则使用主机的默认远程。Prune 会移除过时的远程跟踪引用。",
         dropStash: "丢弃 stash",
         drop: "丢弃…",
         editUrl: "编辑 URL…",
         enterACommitSummary: "请输入提交摘要。",
-        enterValidValuesForEachRequiredField: "请为每个必填项输入有效值。名称和引用不能包含空格或 Git 特殊字符；远程 URL 必须使用不含凭据的 HTTPS 或 SSH。",
+        enterValidValuesForEachRequiredField:
+          "请为每个必填项输入有效值。名称和引用不能包含空格或 Git 特殊字符；远程 URL 必须使用不含凭据的 HTTPS 或 SSH。",
         fetch: "Fetch",
         fetchRemote: "Fetch 远程",
         fetch2: "Fetch：",
         fetch3: "Fetch…",
-        findACommitYouLostAndPut: "找回丢失的提交并在其上创建分支。这不会更改当前分支或文件。主机最多返回 100 条本地 reflog 记录。",
+        findACommitYouLostAndPut:
+          "找回丢失的提交并在其上创建分支。这不会更改当前分支或文件。主机最多返回 100 条本地 reflog 记录。",
         finishOrAbortTheCurrentGitOperation: "请先完成或中止当前的 Git 操作。",
         forceDeleteUnmergedBranch: "强制删除未合并的分支",
-        gitToolsDiffFailedThisDiffCould: "GIT_TOOLS_DIFF_FAILED：无法加载此 diff。请刷新后重新选择该文件。",
-        gitToolsOperationFailedTheOperationFailed: "GIT_TOOLS_OPERATION_FAILED：操作失败或结果未知。请先刷新并检查仓库，再重试。",
-        gitToolsReadFailedRepositoryDataCould: "GIT_TOOLS_READ_FAILED：无法刷新仓库数据。请在连接后重试。",
-        gitActionsCommitStagesEverythingAndWrites: "Git 操作 ▸ 提交所有更改会暂存所有内容并为你撰写提交消息。",
+        gitToolsDiffFailedThisDiffCould:
+          "GIT_TOOLS_DIFF_FAILED：无法加载此 diff。请刷新后重新选择该文件。",
+        gitToolsOperationFailedTheOperationFailed:
+          "GIT_TOOLS_OPERATION_FAILED：操作失败或结果未知。请先刷新并检查仓库，再重试。",
+        gitToolsReadFailedRepositoryDataCould:
+          "GIT_TOOLS_READ_FAILED：无法刷新仓库数据。请在连接后重试。",
+        gitActionsCommitStagesEverythingAndWrites:
+          "Git 操作 ▸ 提交所有更改会暂存所有内容并为你撰写提交消息。",
         stagingFiles: "正在暂存 {{count}} 个文件…",
         unstagingFiles: "正在取消暂存 {{count}} 个文件…",
         filesStaged: "已暂存 {{count}} 个文件。",
         filesUnstaged: "已取消暂存 {{count}} 个文件。",
-        partialFilesProcessed: "{{total}} 个文件中只处理了 {{completed}} 个。请先刷新并检查索引，再重试。",
+        partialFilesProcessed:
+          "{{total}} 个文件中只处理了 {{completed}} 个。请先刷新并检查索引，再重试。",
         refreshBeforeCommit: "提交之前，请先刷新仓库数据。",
         mainlineParent: "主线父提交（仅限合并提交）",
-        mergeRevertCaution: "创建一个新提交，用于撤销所选提交。对于合并提交，请选择应保留其历史的父提交。",
+        mergeRevertCaution:
+          "创建一个新提交，用于撤销所选提交。对于合并提交，请选择应保留其历史的父提交。",
         branchInOtherWorktree: "此分支已在另一个 worktree 中检出。",
         gitTools: "Git 工具",
         gitToolsView: "Git 工具视图",
         httpsOrSshUrl: "HTTPS 或 SSH URL",
         hideDescription: "隐藏说明",
-        hunkStagingIsNotAvailableForThis: "此文件不支持按差异块暂存；请使用“暂存文件”或“取消暂存文件”。",
+        hunkStagingIsNotAvailableForThis:
+          "此文件不支持按差异块暂存；请使用“暂存文件”或“取消暂存文件”。",
         iUnderstandTheRebaseAndEditsMade: "我了解变基以及期间所做的修改将被放弃",
-        iUnderstandTrackedEditsWillBeOverwritten: "我了解已跟踪文件的修改将被覆盖，且无法通过 reflog 恢复",
+        iUnderstandTrackedEditsWillBeOverwritten:
+          "我了解已跟踪文件的修改将被覆盖，且无法通过 reflog 恢复",
         iUnderstandUnmergedCommitsMayBecomeUnreachable: "我了解未合并的提交可能变得无法访问",
         includeUntrackedFiles: "包含未跟踪文件",
         loadingChanges: "正在加载更改…",
@@ -7535,7 +9199,8 @@ export const zhCNRepositoryPorted = {
         noLocalBranches: "没有本地分支。",
         noReflogEntries: "没有 reflog 记录。",
         noRemotesConfigured: "尚未配置远程。",
-        noStashesStashSavesUncommittedWorkSo: "没有 stash。Stash 会保存尚未提交的工作，方便你切换任务。",
+        noStashesStashSavesUncommittedWorkSo:
+          "没有 stash。Stash 会保存尚未提交的工作，方便你切换任务。",
         noTags: "没有标签。",
         noUncommittedChanges: "没有未提交的更改。",
         offline: "已离线。",
@@ -7557,12 +9222,14 @@ export const zhCNRepositoryPorted = {
         remotes: "远程",
         removeRemote: "移除远程",
         removeThisLocalTagRemoteTagsAre: "移除此本地标签。远程标签保持不变。",
-        removeThisRemoteConfigurationAndItsRemote: "移除此远程配置及其远程跟踪引用。远程仓库本身保持不变。",
+        removeThisRemoteConfigurationAndItsRemote:
+          "移除此远程配置及其远程跟踪引用。远程仓库本身保持不变。",
         remove: "移除…",
         renameBranch: "重命名分支",
         renamed: "已重命名",
         rename: "重命名…",
-        replayTheCurrentBranchOntoThisReference: "将当前分支重放到此引用之上。提交标识符会改变。重写共享的工作之前请先与他人协调。",
+        replayTheCurrentBranchOntoThisReference:
+          "将当前分支重放到此引用之上。提交标识符会改变。重写共享的工作之前请先与他人协调。",
         repositoryDataCouldNotBeLoadedLast: "无法加载仓库数据。上次加载的数据可能已过时。",
         repositoryOperationsAreUnavailable: "仓库操作不可用。",
         resetBranch: "重置分支",
@@ -7576,11 +9243,13 @@ export const zhCNRepositoryPorted = {
         revert: "还原（revert）…",
         saveUrl: "保存 URL",
         saveStash: "保存 stash",
-        saveTrackedStagedAndWorkingChangesAnd: "保存已跟踪的已暂存更改和工作区更改，并将其从此检出中移除。除非选择“包含未跟踪文件”，否则未跟踪文件会保留。",
+        saveTrackedStagedAndWorkingChangesAnd:
+          "保存已跟踪的已暂存更改和工作区更改，并将其从此检出中移除。除非选择“包含未跟踪文件”，否则未跟踪文件会保留。",
         selectAFileToReviewItsWorking: "选择一个文件，以查看其工作区更改或已暂存的更改。",
         selectView: "选择视图",
         showingLastLoadedRepositoryData: "正在显示上次加载的仓库数据。",
-        softMovesHeadAndKeepsStagedAnd: "Soft 会移动 HEAD，并保留已暂存和工作区的修改。Mixed 还会取消暂存这些修改。Hard 会替换已跟踪的已暂存文件和工作区文件；这些修改可能会永久丢失。",
+        softMovesHeadAndKeepsStagedAnd:
+          "Soft 会移动 HEAD，并保留已暂存和工作区的修改。Mixed 还会取消暂存这些修改。Hard 会替换已跟踪的已暂存文件和工作区文件；这些修改可能会永久丢失。",
         someFilesMayHaveChangedRefreshAnd: "部分文件可能已更改。请先刷新并检查索引，再重试。",
         stage: "暂存",
         stageAll: "全部暂存",
@@ -7597,10 +9266,12 @@ export const zhCNRepositoryPorted = {
         tagsAreLocalToThisComputerS: "标签仅存在于这台计算机的仓库中；此处不支持推送标签。",
         theCommitMessageIsTooLongOr: "提交消息过长或包含空字符。",
         theCurrentBranchCannotBeDeleted: "无法删除当前分支。",
-        theCurrentBranchReceivesTheSelectedHistory: "当前分支将接收所选的历史。请先提交或储藏（stash）未完成的更改。冲突可能需要你来处理。",
+        theCurrentBranchReceivesTheSelectedHistory:
+          "当前分支将接收所选的历史。请先提交或储藏（stash）未完成的更改。冲突可能需要你来处理。",
         theSummaryMustBeOneLineWithout: "摘要必须为单行，且不能包含空字符。",
         thereIsNoCommitToAmend: "没有可修订的提交。",
-        thisComputerSAmbleNeedsAnUpdate: "这台计算机上的 Amble 需要更新才能使用原生 Git 工具。历史、Worktrees 和 Pull request 仍可使用。",
+        thisComputerSAmbleNeedsAnUpdate:
+          "这台计算机上的 Amble 需要更新才能使用原生 Git 工具。历史、Worktrees 和 Pull request 仍可使用。",
         typeChanged: "类型已更改",
         unresolvedConflicts: "未解决的冲突",
         unstage: "取消暂存",
@@ -7614,11 +9285,13 @@ export const zhCNRepositoryPorted = {
         conflicts2: "个冲突",
         stash: "stash@",
         uncommittedChanges: "项",
-        ifAlreadyPushedOthersMayHaveIt: "”。如果该提交已推送，其他人可能已拥有它，你需要强制推送（force-push），但此处不支持。",
+        ifAlreadyPushedOthersMayHaveIt:
+          "”。如果该提交已推送，其他人可能已拥有它，你需要强制推送（force-push），但此处不支持。",
         allFiles: "‹ 所有文件",
         replayAbortReplay: "中止重放…",
         replayAnEmptyCommitNeedsYourChoice: "空提交需要你选择处理方式",
-        replayApplyTheReviewedVersionToPathThrough: "通过文件管理功能将已审阅的版本应用到 {{path}}。选择不存在的一侧会删除文件。这不会暂存文件或继续操作。",
+        replayApplyTheReviewedVersionToPathThrough:
+          "通过文件管理功能将已审阅的版本应用到 {{path}}。选择不存在的一侧会删除文件。这不会暂存文件或继续操作。",
         replayBinaryVersion: "二进制版本",
         replayBinaryVersionsCannotBeAppliedByThis: "此视图无法应用二进制版本。",
         replayChooseTheUpstreamBoundaryBeforeReviewingCommits: "审阅提交前，请选择上游边界。",
@@ -7630,9 +9303,11 @@ export const zhCNRepositoryPorted = {
         replayDrop: "丢弃",
         replayEdit: "编辑",
         replayEmptyTextVersion: "空文本版本",
-        replayEnterANonblankSingleLineSummaryOf: "请输入非空的单行摘要（最多 500 个字符）和说明（最多 20,000 个字符）。",
+        replayEnterANonblankSingleLineSummaryOf:
+          "请输入非空的单行摘要（最多 500 个字符）和说明（最多 20,000 个字符）。",
         replayEnterValidGitReferencesBeforeReviewingCommits: "审阅提交前，请输入有效的 Git 引用。",
-        replayEveryPreviewedCommitMustAppearExactlyOnce: "预览中的每个提交都必须且只能出现一次，包括要丢弃的提交。",
+        replayEveryPreviewedCommitMustAppearExactlyOnce:
+          "预览中的每个提交都必须且只能出现一次，包括要丢弃的提交。",
         replayFixup: "Fixup",
         replayInspectState: "检查状态",
         replayInspectTheReplayStateBeforeChoosingThis: "选择此操作前，请检查重放状态。",
@@ -7641,7 +9316,8 @@ export const zhCNRepositoryPorted = {
         replayMoveDown: "下移",
         replayMoveUp: "上移",
         replayNoReplayInProgress: "没有正在进行的重放",
-        replayNothingResumesUntilYouChooseInspectThe: "只有你作出选择后才会恢复。继续前，请检查当前状态。",
+        replayNothingResumesUntilYouChooseInspectThe:
+          "只有你作出选择后才会恢复。继续前，请检查当前状态。",
         replayOnlyTheCurrentIndexIsCommittedThis: "仅提交当前索引，不会暂存其他更改。",
         replayOntoReferenceOptional: "目标引用（可选）",
         replayPausedToEditACommit: "已暂停，等待编辑提交",
@@ -7652,7 +9328,8 @@ export const zhCNRepositoryPorted = {
         replayReplayAction: "重放操作",
         replayReplayDiscard: "丢弃重放计划",
         replayReplayKeepEmpty: "保留空提交",
-        replayReplayOrderOldestAtTheTopDropped: "重放顺序：最早的提交在上方。被丢弃的提交仍会显示。恢复分支保留起始提交。",
+        replayReplayOrderOldestAtTheTopDropped:
+          "重放顺序：最早的提交在上方。被丢弃的提交仍会显示。恢复分支保留起始提交。",
         replayReplaySkip: "跳过重放提交",
         replayResolveReplayConflicts: "解决重放冲突",
         replayReviewStart: "审阅开始操作",
@@ -7660,22 +9337,27 @@ export const zhCNRepositoryPorted = {
         replayReviewCommitRewrite: "审阅提交重写",
         replayReviewCommits: "审阅提交",
         replayReviewSavedRewrite: "审阅已保存的重写",
-        replayReviewTheActualSavedStepsBeforeConfirming: "确认开始前，请审阅实际保存的步骤。开始之前，提交和文件保持不变。",
-        replayReviewThisSavedReplayActionSkippingMay: "请审阅此已保存的重放操作。跳过后可能再次暂停；中止只恢复主机能够验证的内容。恢复分支会保留。",
+        replayReviewTheActualSavedStepsBeforeConfirming:
+          "确认开始前，请审阅实际保存的步骤。开始之前，提交和文件保持不变。",
+        replayReviewThisSavedReplayActionSkippingMay:
+          "请审阅此已保存的重放操作。跳过后可能再次暂停；中止只恢复主机能够验证的内容。恢复分支会保留。",
         replayReword: "修改消息",
         replayRewriteAborted: "重写已中止",
         replayRewriteCommitsOnto: "将提交重写到…",
         replayRewriteFinished: "重写已完成",
         replayRewriteCountCommits: "重写 {{count}} 个提交",
         replayRewritingCommits: "正在重写提交…",
-        replaySavePersistsThePlanOnThisComputer: "保存会将计划保留在此计算机上。只有开始后，提交和文件才会更改。",
+        replaySavePersistsThePlanOnThisComputer:
+          "保存会将计划保留在此计算机上。只有开始后，提交和文件才会更改。",
         replaySavePlan: "保存计划",
         replaySavedPlanUnavailable: "已保存的计划不可用",
         replaySkipCommit: "跳过提交…",
         replaySquash: "Squash",
-        replaySquashAndFixupNeedAPrecedingKept: "Squash 和 Fixup 需要前面存在保留的提交，且不能跨过编辑暂停点。",
+        replaySquashAndFixupNeedAPrecedingKept:
+          "Squash 和 Fixup 需要前面存在保留的提交，且不能跨过编辑暂停点。",
         replayStageTheFileToMarkItResolved: "暂存文件以将其标记为已解决。选择版本不会暂存文件。",
-        replayStartTheReviewedSavedPlanOnBranch: "从 {{head}} 开始，在 {{branch}} 上执行已审阅的保存计划。提交标识可能更改；主机会保留恢复分支。",
+        replayStartTheReviewedSavedPlanOnBranch:
+          "从 {{head}} 开始，在 {{branch}} 上执行已审阅的保存计划。提交标识可能更改；主机会保留恢复分支。",
         replayTheCompletePlanIsTooLargeShorten: "完整计划过大。保存前，请缩短消息。",
         replayTheLastActionMayOrMayNot: "无法确定上次操作是否已完成",
         replayTheQualifiedReplayRuntimeIsUnavailableOn: "此计算机上的合格重放运行环境不可用。",
@@ -7691,7 +9373,8 @@ export const zhCNRepositoryPorted = {
         replayUseLabelVersion: "使用{{label}}版本",
         replayStartAcknowledgement: "我理解提交标识或编辑内容可能被更改或放弃。",
         replayStepsRemain: "还剩 {{count}} 个步骤",
-        replayPlanSummary: "待重写提交：{{rewritten}} 个。待丢弃：{{dropped}} 个。待编辑：{{edited}} 个。",
+        replayPlanSummary:
+          "待重写提交：{{rewritten}} 个。待丢弃：{{dropped}} 个。待编辑：{{edited}} 个。",
         operationConflictCount_zero: "{{operation}} · {{count}} 个冲突",
         operationConflictCount_one: "{{operation}} · {{count}} 个冲突",
         operationConflictCount_two: "{{operation}} · {{count}} 个冲突",
@@ -7754,7 +9437,8 @@ export const zhCNRepositoryPorted = {
         stashAbsentUntracked: "此 stash 没有未跟踪文件的组成部分。",
         stashComponentEmpty: "此 stash 组成部分没有文件更改。",
         stashRecoverReference: "恢复 stash 引用",
-        stashRecoveryConfirmation: "将 {{oid}} 保存为 stash 引用。这不会应用其内容、恢复索引或删除源对象。",
+        stashRecoveryConfirmation:
+          "将 {{oid}} 保存为 stash 引用。这不会应用其内容、恢复索引或删除源对象。",
         stashRecoveryIntro: "查找保留的 stash 对象并恢复引用。恢复不会应用其更改。",
         stashScanAgain: "重新扫描",
         stashCandidatesOnPage: "此页有 {{count}} 个恢复候选项",
@@ -7850,8 +9534,10 @@ export const zhCNRepositoryPorted = {
         worktreesStale: "工作树详情已更改。请刷新并重新检查此锁定操作。",
         worktreesInspectAgain: "再次尝试更改锁定状态前，请检查最新的工作树详情。",
         worktreesLockUnsupported: "此计算机不支持更改工作树锁定状态。",
-        worktreesUnlockEffect: "解除 {{name}} 的 Git 锁定。这将允许后续清理或移除，但不会移除工作树或更改其文件。",
-        worktreesLockEffect: "保护 {{name}}，防止 Git 清理或移除它。这不会更改其分支、索引或工作文件。",
+        worktreesUnlockEffect:
+          "解除 {{name}} 的 Git 锁定。这将允许后续清理或移除，但不会移除工作树或更改其文件。",
+        worktreesLockEffect:
+          "保护 {{name}}，防止 Git 清理或移除它。这不会更改其分支、索引或工作文件。",
         worktreesUnlock: "解锁工作树",
         worktreesLock: "锁定工作树",
         worktreesUnlockMenu: "解锁工作树？",
@@ -7897,7 +9583,8 @@ export const zhCNRepositoryPorted = {
         submoduleReviewIndexPath: "审查 {{path}} 的索引提交",
         submoduleCheckoutRecorded: "检出已记录的提交",
         submoduleCheckoutIndex: "检出索引提交",
-        submoduleCheckoutEffect: "将 {{path}} 检出到 {{oid}}。这会更改子模块的工作文件，并使其 HEAD 脱离分支。父仓库的 HEAD 和索引将保持不变。仅使用本地对象。",
+        submoduleCheckoutEffect:
+          "将 {{path}} 检出到 {{oid}}。这会更改子模块的工作文件，并使其 HEAD 脱离分支。父仓库的 HEAD 和索引将保持不变。仅使用本地对象。",
         submoduleResolveIndex: "请先解决父索引冲突，再检出此子模块。",
         submoduleInitializationUnavailable: "此子模块尚未初始化。本地检出无法将其初始化。",
         submoduleCheckoutDenied: "此项目无法检出此子模块。",
@@ -7978,15 +9665,18 @@ export const zhCNRepositoryPorted = {
         settingsUnsupported: "此计算机不支持更改仓库本地设置。",
         settingsRemove: "移除仓库本地值",
         settingsSave: "保存仓库本地值",
-        settingsRemoveEffect: "从此仓库的本地配置中移除 {{key}}。工作树覆盖项和全局配置保持不变；工作文件和索引将保留。",
-        settingsSaveEffect: "在此仓库的本地配置中将 {{key}} 设为 {{value}}。工作树覆盖项和全局配置保持不变；工作文件和索引将保留。",
+        settingsRemoveEffect:
+          "从此仓库的本地配置中移除 {{key}}。工作树覆盖项和全局配置保持不变；工作文件和索引将保留。",
+        settingsSaveEffect:
+          "在此仓库的本地配置中将 {{key}} 设为 {{value}}。工作树覆盖项和全局配置保持不变；工作文件和索引将保留。",
         settingsConfiguration: "仓库本地配置",
         settingsEditor: "编辑仓库本地设置",
         settingsReview: "审核设置更改",
         settingsEditScope: "仅更改此仓库的本地配置。工作树覆盖项、包含的文件和全局配置将保留。",
         settingsLocalValue: "仓库本地值",
         settingsChoose: "选择设置值",
-        settingsRemoveScope: "移除此本地值后，可能会应用其他已配置的值。尚未查看全局值及包含文件中的值。",
+        settingsRemoveScope:
+          "移除此本地值后，可能会应用其他已配置的值。尚未查看全局值及包含文件中的值。",
         settingsUnset: "此文件中未设置",
         settingsDuplicate: "不可用：存在多个值",
         settingsInvalidValue: "不可用：值无效",
@@ -8013,7 +9703,8 @@ export const zhCNRepositoryPorted = {
       currentWorktree: "当前工作树",
       switchWorktree: "切换工作树：{{name}}",
       openChanges: "在资源管理器中打开更改",
-      changesNeedUpdate: "更新此计算机上的 Amble，即可在此查看并暂存文件。更改仍可在资源管理器中查看。",
+      changesNeedUpdate:
+        "更新此计算机上的 Amble，即可在此查看并暂存文件。更改仍可在资源管理器中查看。",
       repositoryName: "Repository",
       currentBranch: "Current branch",
       upToDate: "Up to date with {{upstream}}",
@@ -8030,11 +9721,13 @@ export const zhCNRepositoryPorted = {
         allTopics: "All topics",
         search: "Search Git help",
         noResults: "No topics match. Try a Git command or a shorter phrase.",
-        language: "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
+        language:
+          "Git guides are currently in English. Examples explain terminal commands; they do not run them.",
         inAmble: "In Amble",
         howTo: "How to use it",
         examples: "Terminal examples",
-        exampleHint: "Replace example paths, branches and commit names. Read the steps before using a command.",
+        exampleHint:
+          "Replace example paths, branches and commit names. Read the steps before using a command.",
         caution: "Before you continue",
         manual: "Open Git manual",
         related: "Related topics",
@@ -8072,7 +9765,8 @@ export const zhCNRepositoryPorted = {
       branchLimit: "Up to 200 matches. Search to find another branch.",
       archivesShow: "已归档工作区",
       archivesBack: "活动工作区",
-      archivesRecovery: "打开已归档工作区以查看恢复选项。恢复需要单独明确操作；已删除的未提交更改无法恢复。",
+      archivesRecovery:
+        "打开已归档工作区以查看恢复选项。恢复需要单独明确操作；已删除的未提交更改无法恢复。",
       archivesEmpty: "此页没有已归档工作区。",
       archivesOpen: "查看恢复选项",
       archivesOpenNamed: "查看 {{name}} 的恢复选项",

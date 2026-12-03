@@ -153,11 +153,21 @@ describe("pending requests held outside the agent snapshot", () => {
 describe("watchApprovalFor", () => {
   const tool = (extra: object = {}) => ({
     pendingPermissions: [
-      { id: "p1", provider: "claude", name: "Bash", kind: "tool", description: "npm test", ...extra },
+      {
+        id: "p1",
+        provider: "claude",
+        name: "Bash",
+        kind: "tool",
+        description: "npm test",
+        ...extra,
+      },
     ],
   });
   it("offers one plain native tool request only", () => {
-    expect(watchApprovalFor(tool() as never)).toMatchObject({ requestId: "p1", detail: "npm test" });
+    expect(watchApprovalFor(tool() as never)).toMatchObject({
+      requestId: "p1",
+      detail: "npm test",
+    });
     expect(watchApprovalFor({ pendingPermissions: [] } as never)).toBeUndefined();
     expect(watchApprovalFor(tool({ kind: "plan" }) as never)).toBeUndefined();
     expect(watchApprovalFor(tool({ provider: "acp-custom" }) as never)).toBeUndefined();

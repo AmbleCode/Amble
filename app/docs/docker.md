@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Running Amble in Docker
 
 You can run the Amble daemon in a container on a server, VM, NAS or homelab box. Amble does not
@@ -123,10 +124,10 @@ passes them to launched agents.
 
 ## Volumes
 
-| Mount         | Purpose                                                                     |
-| ------------- | --------------------------------------------------------------------------- |
-| `/home/paseo` | Daemon state under `.paseo` plus agent config such as `.codex`, `.claude`   |
-| `/workspace`  | Code that the daemon and launched agents can read and write                 |
+| Mount         | Purpose                                                                   |
+| ------------- | ------------------------------------------------------------------------- |
+| `/home/paseo` | Daemon state under `.paseo` plus agent config such as `.codex`, `.claude` |
+| `/workspace`  | Code that the daemon and launched agents can read and write               |
 
 The image defaults:
 

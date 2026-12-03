@@ -24,7 +24,7 @@ async function isStillPng(file: SelectedFile): Promise<boolean> {
     )
       return false;
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
-    for (let offset = 8; offset + 8 <= bytes.length;) {
+    for (let offset = 8; offset + 8 <= bytes.length; ) {
       const type = String.fromCharCode(...bytes.subarray(offset + 4, offset + 8));
       if (type === "acTL") return false;
       if (type === "IDAT") return true;

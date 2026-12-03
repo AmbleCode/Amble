@@ -8,16 +8,16 @@ expires or is revoked. Their messages may run commands. Decisions and threats:
 
 ## Owners
 
-| File | Owns |
-| --- | --- |
-| `service.ts` | Share lifecycle, guests and every authorization decision |
-| `authority.ts` | What the agent manager asks this feature |
-| `owner-answer.ts` | Which permission answers count in a shared chat |
-| `turn-stop.ts` | Stopping a guest's turn, including one still starting |
-| `store.ts` | `$PASEO_HOME/workspace-share/shares.json` and its backup |
-| `door.ts` | A guest's connection on the existing encrypted LAN and relay door |
-| `collab/` | What a guest is shown, and the wrapper around a guest's message |
-| `host-adapter.ts`, `session.ts` | Joins to the agent manager and the Owner's requests |
+| File                            | Owns                                                              |
+| ------------------------------- | ----------------------------------------------------------------- |
+| `service.ts`                    | Share lifecycle, guests and every authorization decision          |
+| `authority.ts`                  | What the agent manager asks this feature                          |
+| `owner-answer.ts`               | Which permission answers count in a shared chat                   |
+| `turn-stop.ts`                  | Stopping a guest's turn, including one still starting             |
+| `store.ts`                      | `$PASEO_HOME/workspace-share/shares.json` and its backup          |
+| `door.ts`                       | A guest's connection on the existing encrypted LAN and relay door |
+| `collab/`                       | What a guest is shown, and the wrapper around a guest's message   |
+| `host-adapter.ts`, `session.ts` | Joins to the agent manager and the Owner's requests               |
 
 ## Rules that code elsewhere depends on
 

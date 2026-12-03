@@ -5,7 +5,10 @@ import { lstat, open, realpath } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
-import { buildSelfNodeCommand, createExternalCommandProcessEnv } from "../../../server/paseo-env.js";
+import {
+  buildSelfNodeCommand,
+  createExternalCommandProcessEnv,
+} from "../../../server/paseo-env.js";
 import { projectJobHelperPath } from "../../../utils/project-process.js";
 import { resolveExplorerFilePath } from "../../../server/file-explorer/service.js";
 import { quoteReplayEditorArgument, type ReplayEditorMode } from "./replay-editor-data.js";

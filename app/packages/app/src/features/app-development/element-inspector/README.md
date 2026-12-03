@@ -9,12 +9,12 @@ overlay; it does not own or replace the preview transport.
 Element selection needs the preview surface to run a script inside the guest document.
 The current surfaces differ:
 
-| Surface                        | Transport                                                                                | Element selection                  |
-| ------------------------------ | ---------------------------------------------------------------------------------------- | ---------------------------------- |
+| Surface                        | Transport                                                                                                | Element selection                  |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------- | ---------------------------------- |
 | Electron Studio preview        | resident `<webview>` owned by `desktop/browser/pane` (mounted by `features/app-development/app-preview`) | supported via `executeJavaScript`  |
-| Electron private/remote viewer | admitted guest the host does not expose                                                  | not supported (`private-viewer`)   |
-| Web client private preview     | cross-origin private-loopback `<iframe>` (`desktop/browser/pane/index.web.tsx`)          | not supported (`sandboxed-iframe`) |
-| Native phone viewer            | native WebView owned by `modules/amble-client-preview`; no injection API                  | not supported (`native-webview`)   |
+| Electron private/remote viewer | admitted guest the host does not expose                                                                  | not supported (`private-viewer`)   |
+| Web client private preview     | cross-origin private-loopback `<iframe>` (`desktop/browser/pane/index.web.tsx`)                          | not supported (`sandboxed-iframe`) |
+| Native phone viewer            | native WebView owned by `modules/amble-client-preview`; no injection API                                 | not supported (`native-webview`)   |
 
 `resolveElementInspectorSupport` returns this verdict. A surface that cannot cooperate
 gets `{ supported: false, code: "ELEMENT_INSPECTOR_UNSUPPORTED", message: "Not supported by

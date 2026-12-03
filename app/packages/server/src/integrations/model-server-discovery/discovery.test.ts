@@ -8,7 +8,10 @@ import {
   type ModelServerDiscoveryEnvironment,
 } from "./discovery.js";
 
-function connected(address: string, provider: "ollama" | "openai" = "ollama"): LocalModelCatalogResult {
+function connected(
+  address: string,
+  provider: "ollama" | "openai" = "ollama",
+): LocalModelCatalogResult {
   const root = address.replace(/\/v1$/, "");
   return {
     models: [
@@ -63,7 +66,12 @@ describe("model server discovery bounds", () => {
   test("enumerates private hosts within the cap and skips own/network/broadcast", () => {
     const interfaces = privateIpv4Interfaces({
       en0: [
-        { address: "192.168.1.10", netmask: "255.255.255.0", family: "IPv4", internal: false } as never,
+        {
+          address: "192.168.1.10",
+          netmask: "255.255.255.0",
+          family: "IPv4",
+          internal: false,
+        } as never,
       ],
       utun0: [
         { address: "10.0.0.1", netmask: "255.255.255.0", family: "IPv4", internal: true } as never,
@@ -84,7 +92,9 @@ describe("model server discovery bounds", () => {
     );
     const result = await discoverModelServers(
       environment({
-        listPrivateIpv4: () => [{ interfaceName: "en0", address: "192.168.1.10", netmask: "255.255.255.0" }],
+        listPrivateIpv4: () => [
+          { interfaceName: "en0", address: "192.168.1.10", netmask: "255.255.255.0" },
+        ],
         probe,
       }),
       { ports: [11434], maxHosts: 4, concurrency: 2, lan: true },
@@ -114,7 +124,9 @@ describe("model server discovery bounds", () => {
     };
     await discoverModelServers(
       environment({
-        listPrivateIpv4: () => [{ interfaceName: "en0", address: "192.168.1.10", netmask: "255.255.255.0" }],
+        listPrivateIpv4: () => [
+          { interfaceName: "en0", address: "192.168.1.10", netmask: "255.255.255.0" },
+        ],
         probe,
       }),
       { ports: [11434], maxHosts: 8, concurrency: 2 },
@@ -126,7 +138,9 @@ describe("model server discovery bounds", () => {
     const probe = vi.fn(async () => offline);
     const result = await discoverModelServers(
       environment({
-        listPrivateIpv4: () => [{ interfaceName: "en0", address: "192.168.1.10", netmask: "255.255.255.0" }],
+        listPrivateIpv4: () => [
+          { interfaceName: "en0", address: "192.168.1.10", netmask: "255.255.255.0" },
+        ],
         probe,
       }),
       { ports: [11434], maxHosts: 4, deadlineMs: 0 },
@@ -146,7 +160,8 @@ describe("model server discovery bounds", () => {
           return hostname === "workstation.local" ? ["192.168.1.50"] : [];
         },
         probe: async (connection) => {
-          if (connection.address === "http://192.168.1.50:11434") return connected(connection.address);
+          if (connection.address === "http://192.168.1.50:11434")
+            return connected(connection.address);
           return offline;
         },
       }),
@@ -161,7 +176,14 @@ describe("model server discovery bounds", () => {
 
   test("browses mDNS only when opted in and probes the advertised port", async () => {
     const browseMdns = vi.fn(async () => [
-      { type: "_ollama._tcp", instance: "rig", host: "rig.local", port: 11434, addresses: [], txt: {} },
+      {
+        type: "_ollama._tcp",
+        instance: "rig",
+        host: "rig.local",
+        port: 11434,
+        addresses: [],
+        txt: {},
+      },
     ]);
     const probe = vi.fn(async (connection: { address: string }) =>
       connection.address === "http://192.168.1.60:11434" ? connected(connection.address) : offline,

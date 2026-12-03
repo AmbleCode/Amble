@@ -30,9 +30,9 @@ describe("client preview invitations", () => {
 
   it("accepts links from v0.2.0 and from before the rename, and writes the v0.2.0 kind", () => {
     const decode = (link: string) =>
-      JSON.parse(
-        atob(link.split("#invite=")[1]!.replaceAll("-", "+").replaceAll("_", "/")),
-      ) as { kind: string };
+      JSON.parse(atob(link.split("#invite=")[1]!.replaceAll("-", "+").replaceAll("_", "/"))) as {
+        kind: string;
+      };
     // Fixtures: v0.2.0 (f1f5ef9faf) writes `amble-app-viewer-v1`; before the rename it was `lyre-app-viewer-v1`.
     const legacy = `lyre://preview#invite=${encode({ v: 1, kind: "lyre-app-viewer-v1", ...invitation })}`;
     expect(parseClientPreviewInvitation(legacy)).toEqual(invitation);

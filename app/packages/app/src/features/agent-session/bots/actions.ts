@@ -538,7 +538,10 @@ export function createPageActions(ops: {
    * document row. Absent on a host that cannot prove either, so deletion is refused rather than
    * reporting success with schedules left behind.
    */
-  removeBot?(serverId: string, dotId: string): Promise<{ removed: boolean; deletedSchedules: number }>;
+  removeBot?(
+    serverId: string,
+    dotId: string,
+  ): Promise<{ removed: boolean; deletedSchedules: number }>;
 }): BotsPageActions {
   const linkedSpace = (spaceId: string) => {
     const space = ops.getData().spaces.find((item) => item.id === spaceId);

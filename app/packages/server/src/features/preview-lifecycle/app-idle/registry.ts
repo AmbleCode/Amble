@@ -1,7 +1,4 @@
-import {
-  createAppIdleLifecycle,
-  type AppIdleState,
-} from "./idle-lifecycle.js";
+import { createAppIdleLifecycle, type AppIdleState } from "./idle-lifecycle.js";
 import { previewIdleTimeoutMs, type PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
 
 export type AppInactivityRoute = "local" | "relay" | "unknown";
@@ -117,7 +114,10 @@ export class AppIdleRegistry {
   reconcile(target: AppIdleTarget, runtimeId: string): boolean {
     const entry = this.entries.get(this.key(target));
     if (!entry || entry.runtimeId !== runtimeId) return false;
-    const timeoutMs = previewIdleTimeoutMs(this.route(target, runtimeId), this.deps.idleSettings?.());
+    const timeoutMs = previewIdleTimeoutMs(
+      this.route(target, runtimeId),
+      this.deps.idleSettings?.(),
+    );
     return timeoutMs === null
       ? entry.clock.setEnabled(false)
       : entry.clock.setTimeoutMs(timeoutMs) && entry.clock.setEnabled(true);

@@ -1,5 +1,8 @@
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
-import type { ChatShareService, ChatShareSummary } from "../../../features/conversations/chat-share/index.js";
+import type {
+  ChatShareService,
+  ChatShareSummary,
+} from "../../../features/conversations/chat-share/index.js";
 
 const toWire = (share: ChatShareSummary) => ({
   id: share.id,

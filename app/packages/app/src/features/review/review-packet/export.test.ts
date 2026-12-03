@@ -184,11 +184,11 @@ describe("web review export lifecycle", () => {
     }
     vi.stubGlobal("URL", BrowserURL);
     const downloads: { href: string; name: string; connected: boolean }[] = [];
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-      this: HTMLAnchorElement,
-    ) {
-      downloads.push({ href: this.href, name: this.download, connected: this.isConnected });
-    });
+    const click = vi
+      .spyOn(HTMLAnchorElement.prototype, "click")
+      .mockImplementation(function (this: HTMLAnchorElement) {
+        downloads.push({ href: this.href, name: this.download, connected: this.isConnected });
+      });
     return { createObjectURL, revokeObjectURL, click, downloads };
   }
 

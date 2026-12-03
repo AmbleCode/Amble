@@ -5,7 +5,10 @@ import {
   reattachWorkspaceTabs,
   receiveReattachedWorkspaceTabs,
 } from "./detach";
-import { getRemoteDesktopHandoff, setRemoteDesktopHandoff } from "@/features/remote-desktop/whole-desktop/handoff";
+import {
+  getRemoteDesktopHandoff,
+  setRemoteDesktopHandoff,
+} from "@/features/remote-desktop/whole-desktop/handoff";
 
 const fixture = vi.hoisted(() => ({
   browser: null as Record<string, unknown> | null,

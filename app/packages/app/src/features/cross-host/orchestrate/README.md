@@ -14,11 +14,11 @@ One sheet, titled **Orchestrate**, replaces the composer's old "Run across
 devices" form. It answers one question first — _how should this run?_ — and then
 shows only that mode's configuration:
 
-| Mode                               | What actually happens                                                                                      | Owner                                                              |
-| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| `local` — On this computer         | The agent in this chat is the main agent and starts helpers here, using the host's saved sub-agent models. | `local-panel.tsx`; submission stays the composer's Multitask path. |
-| `cross-host` — Across computers    | One computer plans; each chosen computer runs its part with its own models and workspace.                  | `features/cross-host/cross-host-orchestration` (`CrossHostRunPanel`).         |
-| `remote-agent` — Remote agent here | A model on another computer drives an agent that works in this computer's project.                         | `features/models/remote-models` (`RemoteAgentPanel`).                     |
+| Mode                               | What actually happens                                                                                      | Owner                                                                 |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| `local` — On this computer         | The agent in this chat is the main agent and starts helpers here, using the host's saved sub-agent models. | `local-panel.tsx`; submission stays the composer's Multitask path.    |
+| `cross-host` — Across computers    | One computer plans; each chosen computer runs its part with its own models and workspace.                  | `features/cross-host/cross-host-orchestration` (`CrossHostRunPanel`). |
+| `remote-agent` — Remote agent here | A model on another computer drives an agent that works in this computer's project.                         | `features/models/remote-models` (`RemoteAgentPanel`).                 |
 
 The shell owns the mode, the shared task text and the footer layout, so switching
 modes never loses what was typed and every mode ends with the same single primary
@@ -139,7 +139,7 @@ optional prop and the real states are shown inside the panel.
 | Existing capability                                                            | Owner retained                                                                                                       |
 | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
 | The composer's Orchestrate action and slash command                            | `composer/task-modes.tsx`; opening the sheet still never submits the draft.                                          |
-| Cross-host planning, review, consent, preflight, dispatch, results and retries | `features/cross-host/cross-host-orchestration`; the sheet only hosts its panel.                                                 |
+| Cross-host planning, review, consent, preflight, dispatch, results and retries | `features/cross-host/cross-host-orchestration`; the sheet only hosts its panel.                                      |
 | Multitask selection, submission, the outcome pill and the queue record         | The composer and `features/task-modes`; mode 1 reuses them.                                                          |
 | Host `orchestration.subAgents` and its Settings editor                         | `useDaemonConfig` and `screens/settings/orchestration-section.tsx`; unchanged writer.                                |
 | `COMPAT(taskMode)` framing, `parseTaskModePrompt`, ADR-0034                    | `packages/client/src/task-mode.ts`; no wire or protocol change.                                                      |

@@ -37,6 +37,9 @@ export async function backfillLegacyAgentOwners(options: {
     }
   }
   if (stamped > 0)
-    options.logger.info({ stamped, code: "AGENT_OWNER_BACKFILLED" }, "Legacy agent owners recorded");
+    options.logger.info(
+      { stamped, code: "AGENT_OWNER_BACKFILLED" },
+      "Legacy agent owners recorded",
+    );
   return stamped;
 }

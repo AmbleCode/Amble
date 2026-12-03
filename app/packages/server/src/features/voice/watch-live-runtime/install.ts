@@ -41,8 +41,7 @@ export type WatchLiveRuntimeFailure =
 const MESSAGES: Record<WatchLiveRuntimeFailure, string> = {
   WATCH_LIVE_RUNTIME_OWNER_OPT_IN_REQUIRED:
     "The watch voice runtime installs only after an explicit owner opt-in.",
-  WATCH_LIVE_RUNTIME_UNAVAILABLE:
-    "The watch voice runtime is not available for this computer yet.",
+  WATCH_LIVE_RUNTIME_UNAVAILABLE: "The watch voice runtime is not available for this computer yet.",
   WATCH_LIVE_RUNTIME_DOWNLOAD:
     "Amble could not download the watch voice runtime. Check this computer's internet connection and try again.",
   WATCH_LIVE_RUNTIME_CHECKSUM:
@@ -175,9 +174,11 @@ async function runInstall(input: InstallWatchLiveRuntimeInput): Promise<void> {
       maxExpandedBytes: MAX_EXPANDED_BYTES,
       signal,
     });
-    const manifest = JSON.parse(
-      await readFile(path.join(staging, "manifest.json"), "utf8"),
-    ) as { schemaVersion?: number; name?: string; platform?: string };
+    const manifest = JSON.parse(await readFile(path.join(staging, "manifest.json"), "utf8")) as {
+      schemaVersion?: number;
+      name?: string;
+      platform?: string;
+    };
     if (
       manifest.schemaVersion !== 1 ||
       manifest.name !== "amble-watch-live-runtime" ||

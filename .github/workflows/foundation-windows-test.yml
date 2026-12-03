@@ -1,0 +1,419 @@
+name: Foundation Windows private test
+
+on:
+  workflow_call:
+    inputs:
+      operation:
+        type: string
+        default: build-candidate
+      qualification_selection:
+        type: string
+        default: ''
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Build a candidate or qualify an existing immutable candidate
+        type: choice
+        options: [build-candidate, qualify-installed]
+        default: build-candidate
+      qualification_selection:
+        description: Root-reviewed JSON selection; required for qualify-installed
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-windows-test-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  private-test:
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'build-candidate'
+    runs-on: windows-2025
+    timeout-minutes: 70
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      APP_VARIANT: production
+      LYRE_REQUIRE_ACCOUNT_CONFIG: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+
+      - name: Select isolated paths
+        run: |
+          "CONTROL=$env:GITHUB_WORKSPACE" >> $env:GITHUB_ENV
+          "STAGE=$env:RUNNER_TEMP\amble-windows-test-stage" >> $env:GITHUB_ENV
+          "EVIDENCE_ROOT=$env:RUNNER_TEMP\amble-windows-test-evidence" >> $env:GITHUB_ENV
+
+      - name: Capture detached source with real symlinks
+        run: |
+          $ErrorActionPreference = 'Stop'
+          New-Item -ItemType Directory -Path $env:EVIDENCE_ROOT | Out-Null
+          git clone --local --no-hardlinks --no-checkout $env:CONTROL $env:STAGE
+          if ($LASTEXITCODE -ne 0) { throw 'Detached candidate clone failed.' }
+          git -C $env:STAGE config core.symlinks true
+          git -C $env:STAGE config core.autocrlf false
+          git -C $env:STAGE checkout --detach $env:GITHUB_SHA
+          if ($LASTEXITCODE -ne 0) { throw 'Detached candidate checkout failed.' }
+          node --input-type=module -e @'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {execFileSync} from 'node:child_process';
+          import {lstatSync, readFileSync, readlinkSync, writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+          assert.equal(process.platform, 'win32');
+          assert.equal(process.arch, 'x64');
+          const tree = execFileSync('git', ['-C', process.env.STAGE, 'ls-tree', '-rz', '--full-tree', process.env.GITHUB_SHA], {encoding:'utf8', maxBuffer:16 * 1024 * 1024}).split('\0').filter(Boolean);
+          const files = tree.map(entry => {
+            const [header, path] = entry.split('\t');
+            const mode = header.split(' ')[0];
+            assert.ok(['100644','100755','120000'].includes(mode));
+            const type = mode === '120000' ? 'symlink' : 'file';
+            const full = join(process.env.STAGE, path);
+            const stat = lstatSync(full);
+            assert.equal(stat.isSymbolicLink(), type === 'symlink', `Checkout type mismatch: ${path}`);
+            const bytes = type === 'symlink' ? Buffer.from(readlinkSync(full)) : readFileSync(full);
+            return {path, type, sha256:sha(bytes), bytes:bytes.length};
+          });
+          const data = JSON.stringify({schemaVersion:1, commit:process.env.GITHUB_SHA, files}, null, 2);
+          const manifest = join(process.env.EVIDENCE_ROOT, 'source-manifest.json');
+          writeFileSync(manifest, data);
+          writeFileSync(join(process.env.EVIDENCE_ROOT, 'source-manifest.sha256'), sha(data)+'\n');
+          '@
+          git -C $env:STAGE diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Detached candidate changed during capture.' }
+
+      - name: Bind reviewed VDD package and hosted MSVC input
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $locator = Join-Path ${env:ProgramFiles(x86)} 'Microsoft Visual Studio\Installer\vswhere.exe'
+          if (-not (Test-Path -LiteralPath $locator -PathType Leaf)) { throw 'Hosted vswhere is required.' }
+          $env:HOSTED_VSWHERE = $locator
+          $selectionPath = Join-Path $env:EVIDENCE_ROOT 'vdd-vswhere-selection.json'
+          $errorPath = Join-Path $env:EVIDENCE_ROOT 'vdd-vswhere.log'
+          $child = Start-Process -FilePath $locator -ArgumentList @('-latest','-products','*','-requires','Microsoft.VisualStudio.Component.VC.Tools.x86.x64','-format','json','-utf8') -WindowStyle Hidden -PassThru -RedirectStandardOutput $selectionPath -RedirectStandardError $errorPath
+          try {
+            try {
+              @{pid=$child.Id; bornUtc=$child.StartTime.ToUniversalTime().ToString('o'); operation='public MSVC discovery'} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:EVIDENCE_ROOT 'vdd-vswhere-start.json')
+            } finally {
+              $child.WaitForExit()
+            }
+            $exit = $child.ExitCode
+            @{pid=$child.Id; exitCode=$exit; exitedUtc=$child.ExitTime.ToUniversalTime().ToString('o'); closed=$true} | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $env:EVIDENCE_ROOT 'vdd-vswhere-exit.json')
+          } finally {
+            $child.Dispose()
+          }
+          if ($exit -ne 0) { throw 'Hosted MSVC discovery failed.' }
+          Set-Location $env:CONTROL
+          node --input-type=module -e @'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {appendFileSync, lstatSync, readdirSync, readFileSync, writeFileSync} from 'node:fs';
+          import {createRequire} from 'node:module';
+          import {isAbsolute, join, relative, resolve} from 'node:path';
+          const sha = data => createHash('sha256').update(data).digest('hex');
+          const stage = resolve(process.env.STAGE);
+          const evidence = resolve(process.env.EVIDENCE_ROOT);
+          const require = createRequire(join(process.env.CONTROL, 'package.json'));
+          const helper = require(join(process.env.CONTROL, 'app/packages/desktop/scripts/build-windows-vdd.cjs'));
+          const feature = join(stage, 'app/packages/desktop/src/features/remote-desktop/stream-relay/virtual-display');
+          const packageRoot = join(stage, '.github/inputs/windows-vdd-25.7.23');
+          function fileRecord(path, singleLink = false) {
+            const stat = lstatSync(path);
+            assert.ok(stat.isFile() && !stat.isSymbolicLink(), 'Regular input required');
+            if (singleLink) assert.equal(stat.nlink, 1, 'Independent input required');
+            return {path, bytes:stat.size, sha256:sha(readFileSync(path))};
+          }
+          for (const part of ['.github', '.github/inputs', '.github/inputs/windows-vdd-25.7.23']) {
+            const stat = lstatSync(join(stage, part));
+            assert.ok(stat.isDirectory() && !stat.isSymbolicLink(), 'Direct package ancestors required');
+          }
+          assert.deepEqual(readdirSync(packageRoot).sort(), ['LICENSE.txt', ...Object.keys(helper.PINS)].sort());
+          helper.verifyPackage(packageRoot);
+          const driverFiles = Object.keys(helper.PINS).map(name => fileRecord(join(packageRoot, name), true));
+          assert.equal(driverFiles.reduce((sum, file) => sum + file.bytes, 0), 268789);
+          const notice = fileRecord(join(packageRoot, 'LICENSE.txt'), true);
+          assert.equal(notice.sha256, fileRecord(join(feature, 'VirtualDrivers-LICENSE.txt')).sha256);
+          const selection = JSON.parse(readFileSync(join(evidence, 'vdd-vswhere-selection.json'), 'utf8'));
+          assert.ok(Array.isArray(selection) && selection.length === 1, 'Exactly one complete MSVC instance required');
+          const instance = selection[0];
+          assert.equal(instance.isComplete, true);
+          assert.equal(instance.isLaunchable, true);
+          assert.ok(typeof instance.installationVersion === 'string' && /^\d+(\.\d+){2,3}$/.test(instance.installationVersion));
+          assert.ok(typeof instance.instanceId === 'string' && instance.instanceId.length > 0);
+          assert.ok(typeof instance.installationPath === 'string' && isAbsolute(instance.installationPath));
+          const installation = helper.safeBatchPath(instance.installationPath);
+          const vcvars = helper.safeBatchPath(join(installation, 'VC/Auxiliary/Build/vcvars64.bat'));
+          const versionFile = join(installation, 'VC/Auxiliary/Build/Microsoft.VCToolsVersion.default.txt');
+          const toolset = readFileSync(versionFile, 'utf8').trim();
+          assert.match(toolset, /^\d+(\.\d+){2,3}$/);
+          const tools = ['cl.exe', 'link.exe'].map(name => fileRecord(join(installation, 'VC/Tools/MSVC', toolset, 'bin/Hostx64/x64', name)));
+          for (const file of tools) {
+            const inside = relative(installation, file.path);
+            assert.ok(inside && !inside.startsWith('..') && !isAbsolute(inside));
+            assert.ok(helper.peX64(file.path), 'x64 hosted compiler/linker required');
+          }
+          const record = {
+            schemaVersion:1, commit:process.env.GITHUB_SHA,
+            acquisition:'exact private candidate checkout; no driver download or installation',
+            packageVersion:'25.7.23', driverFiles, notice,
+            helper:fileRecord(join(process.env.CONTROL, 'app/packages/desktop/scripts/build-windows-vdd.cjs')),
+            vswhere:fileRecord(process.env.HOSTED_VSWHERE),
+            query:['-latest','-products','*','-requires','Microsoft.VisualStudio.Component.VC.Tools.x86.x64','-format','json','-utf8'],
+            instance:{instanceId:instance.instanceId, installationPath:installation, installationVersion:instance.installationVersion},
+            vcvars:fileRecord(vcvars), defaultToolset:fileRecord(versionFile), toolset, tools,
+            runner:{os:process.env.RUNNER_OS, imageOS:process.env.ImageOS, imageVersion:process.env.ImageVersion},
+            productionQualified:false, installation:'not performed', publication:'never'
+          };
+          writeFileSync(join(evidence, 'vdd-hosted-inputs.json'), JSON.stringify(record, null, 2)+'\n', {flag:'wx'});
+          appendFileSync(process.env.GITHUB_ENV, `LYRE_VDD_PACKAGE_ROOT=${helper.safeBatchPath(packageRoot)}\nLYRE_VDD_VCVARS=${vcvars}\n`);
+          console.log('Exact candidate VDD bytes and discovered hosted MSVC input bound; no driver installed.');
+          '@
+          if ($LASTEXITCODE -ne 0) { throw 'Exact hosted VDD input admission failed.' }
+
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Install locked dependencies and reviewed native preparation
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location "$env:STAGE\app"
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\install.log"
+          if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
+          npm run postinstall 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\patches.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Reviewed native patch preparation failed.' }
+          node node_modules/electron/install.js 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\electron-install.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Electron install failed.' }
+          node node_modules/esbuild/install.js
+          if ($LASTEXITCODE -ne 0) { throw 'Root esbuild install failed.' }
+          node packages/app/node_modules/esbuild/install.js
+          if ($LASTEXITCODE -ne 0) { throw 'App esbuild install failed.' }
+          node packages/server/node_modules/esbuild/install.js
+          if ($LASTEXITCODE -ne 0) { throw 'Server esbuild install failed.' }
+          Remove-Item Env:npm_config_build_from_source -ErrorAction SilentlyContinue
+          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          if ($LASTEXITCODE -ne 0) { throw 'node-pty prebuild selection failed.' }
+          node packages/server/node_modules/node-pty/scripts/post-install.js
+          if ($LASTEXITCODE -ne 0) { throw 'node-pty Windows helper preparation failed.' }
+          node packages/server/scripts/prepare-speech-runtime.mjs --target win32-x64 --download
+          if ($LASTEXITCODE -ne 0) { throw 'Qualified speech acquisition failed.' }
+          $env:ELECTRON_RUN_AS_NODE = '1'
+          & node_modules/electron/dist/electron.exe -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\native-load.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Electron native binding load failed.' }
+          Copy-Item node_modules/.package-lock.json "$env:EVIDENCE_ROOT\installed-lock.json"
+          git diff --exit-code
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency preparation changed tracked source.' }
+
+      - name: Verify candidate tooling
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location $env:CONTROL
+          $env:NODE_PATH = "$env:STAGE\app\node_modules"
+          node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/package-foundation-windows.test.mjs scripts/audit-release-payload.test.mjs scripts/foundation-release-helpers.test.mjs 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\helper-tests.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Candidate helper tests failed.' }
+          npm --prefix "$env:STAGE\app" exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\desktop-packaging-tests.log"
+          if ($LASTEXITCODE -ne 0) { throw 'Desktop packaging tests failed.' }
+
+      - name: Build and audit exact unsigned candidate
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location $env:CONTROL
+          $env:NODE_PATH = "$env:STAGE\app\node_modules"
+          $manifest = "$env:EVIDENCE_ROOT\source-manifest.json"
+          $digest = (Get-Content "$env:EVIDENCE_ROOT\source-manifest.sha256" -Raw).Trim()
+          $env:SOURCE_MANIFEST = $manifest
+          $env:SOURCE_MANIFEST_SHA256 = $digest
+          node --input-type=module -e @'
+          const {main} = await import('./scripts/package-foundation-windows.mjs');
+          delete process.env.NODE_PATH;
+          await main([
+            '--stage', process.env.STAGE,
+            '--manifest', process.env.SOURCE_MANIFEST,
+            '--manifest-sha256', process.env.SOURCE_MANIFEST_SHA256,
+            '--commit', process.env.GITHUB_SHA,
+            '--evidence', `${process.env.EVIDENCE_ROOT}\\candidate`
+          ]);
+          '@
+          if ($LASTEXITCODE -ne 0) { throw 'Windows candidate build or audit failed.' }
+
+      - name: Verify consumed hosted VDD inputs after packaging
+        run: |
+          $ErrorActionPreference = 'Stop'
+          Set-Location $env:CONTROL
+          node --input-type=module -e @'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {lstatSync, readFileSync, writeFileSync} from 'node:fs';
+          import {basename, join, resolve} from 'node:path';
+          const sha = data => createHash('sha256').update(data).digest('hex');
+          const evidence = resolve(process.env.EVIDENCE_ROOT);
+          const input = JSON.parse(readFileSync(join(evidence, 'vdd-hosted-inputs.json'), 'utf8'));
+          assert.equal(input.commit, process.env.GITHUB_SHA);
+          for (const file of [...input.driverFiles, input.notice, input.helper, input.vswhere, input.vcvars, input.defaultToolset, ...input.tools]) {
+            const stat = lstatSync(file.path);
+            assert.ok(stat.isFile() && !stat.isSymbolicLink());
+            assert.equal(stat.size, file.bytes);
+            assert.equal(sha(readFileSync(file.path)), file.sha256, 'Hosted producer input drift');
+          }
+          const buildFile = join(process.env.STAGE, 'app/packages/desktop/dist/native-vdd-x64/vdd-build.json');
+          const build = JSON.parse(readFileSync(buildFile, 'utf8'));
+          assert.equal(build.version, '25.7.23');
+          assert.equal(build.arch, 'x64');
+          assert.equal(build.productionQualified, false);
+          assert.equal(build.vcvarsHash, input.vcvars.sha256);
+          for (const [key, name] of [['compiler','cl.exe'], ['linker','link.exe']]) {
+            const selected = input.tools.find(file => basename(file.path).toLowerCase() === name);
+            assert.ok(selected);
+            assert.equal(resolve(build.tools[key].path).toLowerCase(), resolve(selected.path).toLowerCase());
+            assert.equal(build.tools[key].sha256, selected.sha256);
+          }
+          for (const file of input.driverFiles) {
+            const name = basename(file.path);
+            assert.equal(build.packageHashes[name], file.sha256);
+          }
+          assert.equal(build.sourceHashes['VirtualDrivers-LICENSE.txt'], input.notice.sha256);
+          const output = {schemaVersion:1, commit:process.env.GITHUB_SHA, inputSha256:sha(readFileSync(join(evidence,'vdd-hosted-inputs.json'))),
+            buildReceiptSha256:sha(readFileSync(buildFile)), selectedToolchainMatched:true, driverInputsUnchanged:true,
+            productionQualified:false, installation:'not performed', publication:'never'};
+          writeFileSync(join(evidence, 'vdd-hosted-readback.json'), JSON.stringify(output,null,2)+'\n', {flag:'wx'});
+          console.log('Packaged helper used the exact discovered MSVC tools and unchanged reviewed driver bytes.');
+          '@
+          if ($LASTEXITCODE -ne 0) { throw 'Hosted VDD consumed-input readback failed.' }
+
+      - name: Stage audited private test artifacts
+        run: |
+          $ErrorActionPreference = 'Stop'
+          node --input-type=module -e @'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {copyFileSync, lstatSync, mkdirSync, readFileSync, writeFileSync} from 'node:fs';
+          import {join} from 'node:path';
+          const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+          const record = JSON.parse(readFileSync(join(process.env.EVIDENCE_ROOT, 'candidate', 'candidate.json')));
+          const manifestSha256 = readFileSync(join(process.env.EVIDENCE_ROOT, 'source-manifest.sha256'), 'utf8').trim();
+          assert.equal(record.source.commit, process.env.GITHUB_SHA);
+          assert.equal(record.source.manifestSha256, manifestSha256);
+          assert.equal(record.publication, 'never');
+          assert.equal(record.installation, 'not performed');
+          assert.equal(record.candidate.signing, 'NotSigned');
+          assert.equal(record.candidate.payload.passed, true);
+          const output = join(process.env.EVIDENCE_ROOT, 'test-artifacts');
+          mkdirSync(output);
+          const names = record.candidate.artifacts.filter(item => item.name.startsWith('Amble-Setup-'));
+          assert.equal(names.length, 2);
+          for (const item of names) {
+            const source = join(process.env.STAGE, 'app', 'packages', 'desktop', 'release', item.name);
+            const target = join(output, item.name);
+            copyFileSync(source, target);
+            const stat = lstatSync(target);
+            assert.ok(stat.isFile() && !stat.isSymbolicLink());
+            assert.equal(stat.size, item.bytes);
+            assert.equal(sha(readFileSync(target)), item.sha256);
+          }
+          writeFileSync(join(output, 'SHA256SUMS.txt'), names.map(item => `${item.sha256}  ${item.name}`).join('\n')+'\n');
+          writeFileSync(join(process.env.EVIDENCE_ROOT, 'test-result.json'), JSON.stringify({
+            commit:process.env.GITHUB_SHA,
+            version:record.candidate.version,
+            assets:names,
+            classification:'experimental private test; not release-ready',
+            signing:'NotSigned',
+            installation:'not performed',
+            publication:'none'
+          }, null, 2));
+          '@
+
+      - name: Upload successful private test artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: experimental-windows-x64-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE_ROOT }}\test-artifacts\*
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload per-stage diagnostic and provenance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-test-evidence-x64-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.EVIDENCE_ROOT }}\*.json
+            ${{ env.EVIDENCE_ROOT }}\*.sha256
+            ${{ env.EVIDENCE_ROOT }}\*.log
+            ${{ env.EVIDENCE_ROOT }}\candidate\**
+          if-no-files-found: warn
+          retention-days: 3
+
+  installed-qualification:
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'qualify-installed'
+    runs-on: windows-2025
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      actions: read
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+
+      - name: Admit exact candidate, prerequisites and reviewed fixture driver
+        env:
+          SELECTION_JSON: ${{ inputs.qualification_selection }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ./scripts/qualify-clean-windows-install.ps1 -Mode Admit -SelectionJson $env:SELECTION_JSON
+
+      - name: Consume existing candidate artifact by immutable ID
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ env.WIN_QUAL_ARTIFACT }}
+          run-id: ${{ env.WIN_QUAL_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ env.WIN_QUAL_ROOT }}/artifacts
+          merge-multiple: true
+
+      - name: Consume exact producer and prerequisite evidence
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ env.WIN_QUAL_EVIDENCE }}
+          run-id: ${{ env.WIN_QUAL_RUN }}
+          github-token: ${{ github.token }}
+          path: ${{ env.WIN_QUAL_ROOT }}/producer-evidence
+          merge-multiple: true
+
+      - name: Qualify fresh install, previous-release upgrade and owned uninstall
+        run: |
+          ./scripts/qualify-clean-windows-install.ps1 -Mode Run -Root $env:WIN_QUAL_ROOT
+
+      - name: Preserve bounded installed qualification evidence
+        if: always() && env.WIN_QUAL_ROOT != ''
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-installed-evidence-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.WIN_QUAL_ROOT }}/owner.json
+            ${{ env.WIN_QUAL_ROOT }}/selection.json
+            ${{ env.WIN_QUAL_ROOT }}/admission.json
+            ${{ env.WIN_QUAL_ROOT }}/evidence/*.json
+          if-no-files-found: warn
+          retention-days: 3

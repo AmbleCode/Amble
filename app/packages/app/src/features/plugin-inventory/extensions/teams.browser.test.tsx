@@ -261,7 +261,9 @@ test.each([
     board = { ...board, name: "Unsaved team name", revision: board.revision + 1 };
     finishSave(structuredClone(board));
     await expect
-      .poll(() => cache.getQueryData<Board>(["amble-teams", "board", "test-host", "ws-1"])?.revision)
+      .poll(
+        () => cache.getQueryData<Board>(["amble-teams", "board", "test-host", "ws-1"])?.revision,
+      )
       .toBe(board.revision);
     await expect
       .element(page.getByRole("textbox", { name: "Team name", exact: true }))

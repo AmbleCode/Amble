@@ -21,8 +21,7 @@ import { z } from "zod";
 export const EGRESS_LEVELS = ["none", "limited", "full"] as const;
 export type EgressLevel = (typeof EGRESS_LEVELS)[number];
 
-const HOSTNAME =
-  /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/u;
+const HOSTNAME = /^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/u;
 
 export const EgressDomainSchema = z
   .string()
@@ -159,7 +158,8 @@ export function renderNftRuleset(input: { uid: number; addresses: string[] }): s
   if (!Number.isInteger(input.uid) || input.uid < 1) throw new Error("EGRESS_UID_INVALID");
   const v4 = input.addresses.filter((address) => isIP(address) === 4);
   const v6 = input.addresses.filter((address) => isIP(address) === 6);
-  const element = (list: string[]) => (list.length ? `\n    elements = { ${list.join(", ")} }` : "");
+  const element = (list: string[]) =>
+    list.length ? `\n    elements = { ${list.join(", ")} }` : "";
   return `table inet egress {
   set allowed4 {
     type ipv4_addr

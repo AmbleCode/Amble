@@ -4,7 +4,11 @@ import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeAll, expect, inject, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
-import { buildChangeSet, elementTarget, visualTokensFromTheme } from "@/features/app-development/visual-controls";
+import {
+  buildChangeSet,
+  elementTarget,
+  visualTokensFromTheme,
+} from "@/features/app-development/visual-controls";
 import { lightTheme as tokenTheme } from "@/styles/theme";
 import { SourceEditModel } from "./model";
 import { captureSourceSelection, type SourceGuest } from "./guest";

@@ -3,7 +3,10 @@
  * reader, the connections service, the Bot's browser (computer actions), the live-browser help request,
  * the run audit and the chat notification are all passed in by the Bots composition.
  */
-import type { SongComputerAction, SongComputerActionResult } from "@getpaseo/protocol/song-computer";
+import type {
+  SongComputerAction,
+  SongComputerActionResult,
+} from "@getpaseo/protocol/song-computer";
 import type {
   SongConnectionsRequest,
   SongConnectionsResult,
@@ -13,7 +16,9 @@ import { BotsTrackingService, type TrackingPorts } from "./service.js";
 import { FileTrackingStore } from "./store.js";
 import { createBrowserRoute, createConnectionRoute, createSignInHandoff } from "./routes.js";
 
-export interface BotsTrackingHostPorts<Resolved extends { target: { dotId: string; workspaceId: string } }> {
+export interface BotsTrackingHostPorts<
+  Resolved extends { target: { dotId: string; workspaceId: string } },
+> {
   directory: string;
   authorizeBot: TrackingPorts["authorizeBot"];
   /** The host-owned public page reader (the one `read_bot_public_sources` uses; two concurrent reads). */

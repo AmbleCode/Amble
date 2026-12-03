@@ -7,7 +7,11 @@ import { useHosts, useHostRuntimeClient, useHostRuntimeIsConnected } from "@/run
 import { hostDisplayName } from "@/types/host-connection";
 import type { StreamDesktopAvailability } from "@getpaseo/protocol/whole-desktop";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
-import { RemoteDesktopSection, RemoteAppsSection, RemoteAppViewer } from "@/features/remote-desktop/remote-app";
+import {
+  RemoteDesktopSection,
+  RemoteAppsSection,
+  RemoteAppViewer,
+} from "@/features/remote-desktop/remote-app";
 import { DesktopViewer } from "./viewer";
 import { DesktopSourceChooser, type DesktopSource } from "./source-chooser";
 import { DesktopSettings } from "./settings";

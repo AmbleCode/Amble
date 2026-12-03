@@ -29,10 +29,7 @@ export function linuxArtifactNames(version, prefix = 'Amble-') {
 }
 
 export function linuxArtifactCandidates(version) {
-  return [
-    linuxArtifactNames(version, 'Amble-'),
-    linuxArtifactNames(version, 'Amble-Foundation-'),
-  ];
+  return [linuxArtifactNames(version, 'Amble-'), linuxArtifactNames(version, 'Amble-Foundation-')];
 }
 
 export function expectedDesktopAssets(version) {
@@ -70,10 +67,7 @@ export function publishedDesktopAssetName(version, name) {
     ...Object.values(expectedDesktopAssets(version)).flat(),
     ...linuxArtifactCandidates(version).flat(),
   ];
-  assert.ok(
-    allowed.includes(name),
-    'DESKTOP_RELEASE_INVALID_ASSET: unknown producer artifact.',
-  );
+  assert.ok(allowed.includes(name), 'DESKTOP_RELEASE_INVALID_ASSET: unknown producer artifact.');
   if (name === windowsInstallerAliasSource(version)) return WINDOWS_INSTALLER_ALIAS;
   for (const arch of ['arm64', 'x64']) {
     for (const ext of ['dmg', 'dmg.blockmap']) {
@@ -112,11 +106,23 @@ const macArchitectures = ['arm64', 'x64'];
 
 export function selectedMacArchitectures(archs) {
   const selection = archs ?? macArchitectures;
-  assert.ok(Array.isArray(selection) && selection.length > 0, 'Expected at least one Mac architecture.');
-  assert.equal(new Set(selection).size, selection.length, 'Duplicate Mac architectures are not allowed.');
-  for (const arch of selection) assert.ok(macArchitectures.includes(arch), `Unknown Mac architecture: ${arch}`);
+  assert.ok(
+    Array.isArray(selection) && selection.length > 0,
+    'Expected at least one Mac architecture.',
+  );
+  assert.equal(
+    new Set(selection).size,
+    selection.length,
+    'Duplicate Mac architectures are not allowed.',
+  );
+  for (const arch of selection)
+    assert.ok(macArchitectures.includes(arch), `Unknown Mac architecture: ${arch}`);
   // Keep a stable x64-before-arm64 feed order regardless of the caller's order.
-  return macArchitectures.slice().reverse().filter((arch) => selection.includes(arch)).reverse();
+  return macArchitectures
+    .slice()
+    .reverse()
+    .filter((arch) => selection.includes(arch))
+    .reverse();
 }
 
 function selectedPlatforms(platforms) {
@@ -134,22 +140,26 @@ export function expectedPublicDesktopAssets(version, platforms, options = {}) {
   const groups = expectedDesktopAssets(version);
   if (options.linuxNames) groups.linux = options.linuxNames;
   const archs = selectedMacArchitectures(options.macArchs);
-  return [...selectedPlatforms(platforms).flatMap((platform) => {
-    const binaries = platform === 'macos'
-      ? archs.flatMap((arch) => groups[`macos/${arch}`])
-      : groups[platform];
-    const feed = platform === 'macos' ? 'latest-mac.yml'
-      : platform === 'linux' ? 'latest-linux.yml' : 'latest.yml';
-    return [...binaries.map((name) => publishedDesktopAssetName(version, name)), feed];
-  }), 'SHA256SUMS.txt'];
+  return [
+    ...selectedPlatforms(platforms).flatMap((platform) => {
+      const binaries =
+        platform === 'macos' ? archs.flatMap((arch) => groups[`macos/${arch}`]) : groups[platform];
+      const feed =
+        platform === 'macos'
+          ? 'latest-mac.yml'
+          : platform === 'linux'
+            ? 'latest-linux.yml'
+            : 'latest.yml';
+      return [...binaries.map((name) => publishedDesktopAssetName(version, name)), feed];
+    }),
+    'SHA256SUMS.txt',
+  ];
 }
 
 /** Recheck the actual upload directory immediately before publication. */
 export function assertDesktopUploadDirectory(directory, version, platforms, options = {}) {
   const actual = directoryNames(directory);
-  const linuxStyles = options.linuxNames
-    ? [options.linuxNames]
-    : linuxArtifactCandidates(version);
+  const linuxStyles = options.linuxNames ? [options.linuxNames] : linuxArtifactCandidates(version);
   const expected = linuxStyles
     .map((linuxNames) =>
       expectedPublicDesktopAssets(version, platforms, { ...options, linuxNames }).sort(),
@@ -158,14 +168,22 @@ export function assertDesktopUploadDirectory(directory, version, platforms, opti
   assert.ok(expected, 'Unexpected public desktop asset set.');
   for (const name of expected) {
     const stat = lstatSync(join(directory, name));
-    assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.size > 0,
-      'Expected a nonempty regular public artifact.');
+    assert.ok(
+      stat.isFile() && !stat.isSymbolicLink() && stat.size > 0,
+      'Expected a nonempty regular public artifact.',
+    );
   }
-  const checksums = expected.filter((name) => name !== 'SHA256SUMS.txt')
-    .map((name) => `${digest(readArtifact(join(directory, name)))}  ${name}`)
-    .sort().join('\n') + '\n';
-  assert.equal(readArtifact(join(directory, 'SHA256SUMS.txt')).toString('utf8'), checksums,
-    'Public checksums differ from the exact staged asset set.');
+  const checksums =
+    expected
+      .filter((name) => name !== 'SHA256SUMS.txt')
+      .map((name) => `${digest(readArtifact(join(directory, name)))}  ${name}`)
+      .sort()
+      .join('\n') + '\n';
+  assert.equal(
+    readArtifact(join(directory, 'SHA256SUMS.txt')).toString('utf8'),
+    checksums,
+    'Public checksums differ from the exact staged asset set.',
+  );
   return expected;
 }
 
@@ -173,7 +191,14 @@ export function assertDesktopUploadDirectory(directory, version, platforms, opti
  * Hash validation is not a replacement for the producing jobs' native acceptance.
  * No credentials, network, publishing, app installation or profile access here.
  */
-export function stageDesktopUpdateRelease(input, output, version, now = new Date(), platforms, options = {}) {
+export function stageDesktopUpdateRelease(
+  input,
+  output,
+  version,
+  now = new Date(),
+  platforms,
+  options = {},
+) {
   const selected = selectedPlatforms(platforms);
   const macArchs = selectedMacArchitectures(options.macArchs);
   const groups = expectedDesktopAssets(version);
@@ -188,7 +213,8 @@ export function stageDesktopUpdateRelease(input, output, version, now = new Date
   }
   const assets = [];
   for (const platform of selected) {
-    const platformGroups = platform === 'macos' ? macArchs.map((arch) => `macos/${arch}`) : [platform];
+    const platformGroups =
+      platform === 'macos' ? macArchs.map((arch) => `macos/${arch}`) : [platform];
     for (const group of platformGroups) {
       const names = groups[group];
       const directory = join(input, group);
@@ -231,11 +257,17 @@ export function stageDesktopUpdateRelease(input, output, version, now = new Date
   if (selected.includes('macos')) {
     // Intel first for older readers; modern MacUpdater selects arm64 on Apple Silicon,
     // including Rosetta. Both architectures must be present before this feed exists.
-    const macFiles = macArchs.slice().sort().reverse().map((arch) => {
-      const asset = assets.find((item) => item.name === `Amble-Foundation-${version}-${arch}.zip`);
-      assert.ok(asset);
-      return { url: asset.name, sha512: asset.sha512, size: asset.size };
-    });
+    const macFiles = macArchs
+      .slice()
+      .sort()
+      .reverse()
+      .map((arch) => {
+        const asset = assets.find(
+          (item) => item.name === `Amble-Foundation-${version}-${arch}.zip`,
+        );
+        assert.ok(asset);
+        return { url: asset.name, sha512: asset.sha512, size: asset.size };
+      });
     manifests['latest-mac.yml'] = {
       version,
       files: macFiles,
@@ -288,7 +320,10 @@ export function stageDesktopUpdateRelease(input, output, version, now = new Date
     // Every update target must be an accepted producer artifact under its
     // deterministic public name; arbitrary URLs are never introduced.
     for (const file of manifest.files) {
-      assert.ok(assets.some((asset) => asset.name === file.url), 'Unknown update target.');
+      assert.ok(
+        assets.some((asset) => asset.name === file.url),
+        'Unknown update target.',
+      );
     }
     assert.equal(manifest.path, manifest.files[0].url);
     const metadata = `${JSON.stringify(manifest, null, 2)}\n`;
@@ -297,8 +332,14 @@ export function stageDesktopUpdateRelease(input, output, version, now = new Date
   }
   // Producer receipts remain private; publish only a new checksum manifest of
   // the already accepted public names, copied bytes and generated feeds.
-  writeFileSync(join(output, 'SHA256SUMS.txt'), [...assets, ...stagedManifests]
-    .map((item) => `${item.sha256}  ${item.name}`).sort().join('\n') + '\n', { flag: 'wx' });
+  writeFileSync(
+    join(output, 'SHA256SUMS.txt'),
+    [...assets, ...stagedManifests]
+      .map((item) => `${item.sha256}  ${item.name}`)
+      .sort()
+      .join('\n') + '\n',
+    { flag: 'wx' },
+  );
   return assertDesktopUploadDirectory(output, version, selected, { macArchs });
 }
 
@@ -310,8 +351,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
     'Use INPUT OUTPUT VERSION [--platforms PLATFORM,...].',
   );
   const platforms = extra.length ? extra[1].split(',') : undefined;
-  const assets = input === '--verify-upload'
-    ? assertDesktopUploadDirectory(resolve(output), version, platforms)
-    : stageDesktopUpdateRelease(resolve(input), resolve(output), version, new Date(), platforms);
+  const assets =
+    input === '--verify-upload'
+      ? assertDesktopUploadDirectory(resolve(output), version, platforms)
+      : stageDesktopUpdateRelease(resolve(input), resolve(output), version, new Date(), platforms);
   console.log(JSON.stringify({ version, assets, publication: 'not performed' }));
 }

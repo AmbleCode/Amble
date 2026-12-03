@@ -4,7 +4,10 @@ import { SessionAuthorization } from "./authorization/index.js";
 import { SessionDelivery } from "./session/owned-subscriptions/index.js";
 import { CLIENT_CAPS } from "@getpaseo/protocol/client-capabilities";
 import type { HostRemoteAccess } from "@getpaseo/protocol/messages";
-import type { DesktopCaller, WholeDesktopService } from "../features/remote-desktop/whole-desktop/index.js";
+import type {
+  DesktopCaller,
+  WholeDesktopService,
+} from "../features/remote-desktop/whole-desktop/index.js";
 
 // The Developer access level is not part of Amble: the session below is an Owner, so a
 // control rule that needs the Owner role is satisfied and only the remote OFF switches deny it.

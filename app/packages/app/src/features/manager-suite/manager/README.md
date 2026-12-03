@@ -3,8 +3,8 @@
 The Manager page and the Manager coordinator conversation are product surfaces over the
 same host-authorized state, proposal and execution contracts.
 
-| Public entry                        | Purpose                                                                                 |
-| ----------------------------------- | --------------------------------------------------------------------------------------- |
+| Public entry                                      | Purpose                                                                                 |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `features/manager-suite/manager/project`          | Current-chat Task Mode chrome/disclosure, reviewer return, focused source configuration |
 | `features/manager-suite/manager/project/composer` | Lean role and submission checks; no page/task/artifact imports                          |
 | `features/manager-suite/manager/page`             | Optional lazy full-page presentation and sidebar entry                                  |

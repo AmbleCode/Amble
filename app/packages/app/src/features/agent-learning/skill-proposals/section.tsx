@@ -62,7 +62,10 @@ function ProposalsBody({ serverId }: { serverId: string }) {
   if (state.open.status === "review") {
     const { review, acknowledged } = state.open;
     return (
-      <SettingsSection title={`Review: ${review.proposal.skillName}`} testID="skill-proposal-review">
+      <SettingsSection
+        title={`Review: ${review.proposal.skillName}`}
+        testID="skill-proposal-review"
+      >
         <SettingsCard>
           <SettingsRow
             label={`${ACTION_LABEL[review.proposal.action]} ${review.proposal.scope} skill`}

@@ -4,7 +4,7 @@ import { z } from "zod";
 export const RestartRecoverySchema = z.object({
   turnId: z.string().optional(),
   /** Host-stamped existing dispatch identity; never an authority grant. */
-  clientMessageId:z.string().min(1).max(256).optional(),
+  clientMessageId: z.string().min(1).max(256).optional(),
   principalId: z.string().optional(),
   requiresLiveSession: z.boolean().optional(),
 });
