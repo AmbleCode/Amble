@@ -41,7 +41,7 @@
     "playwright": "1.58.2",
     "typescript": "5.9.3",
     "vitest": "4.1.12",
-    "ws": "8.22.0",
+    "ws": "8.23.0",
     "yauzl": "3.4.0"
   },
   "contributes": {
