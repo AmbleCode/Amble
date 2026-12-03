@@ -1,0 +1,271 @@
+name: Plugin release
+
+# Publishes one of Amble's own plugins so installed apps can update it without a new app release.
+#
+#   1. node scripts/plugin-release.mjs bump <id> <version>, review and merge (the pull request shows
+#      every file the release adds or drops).
+#   2. Tag the merged commit on main `plugins/<id>-v<version>` and run this workflow from that tag.
+#
+# It packages the plugin from its reviewed file list, publishes `<id>-v<version>` on
+# AmbleCode/amble-releases (never marked Latest, so desktop updates are untouched), checks the public
+# download anonymously, then adds the release to the public add-on feed that apps read
+# (AmbleCode/extensions) and opens a pull request on the plugin list (AmbleCode/amble-plugins).
+# Runs only in the public repository, on free standard hosted runners; secrets live in the
+# `plugin-release` environment, which requires approval and accepts only plugins/* tags.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# One release at a time: each takes the next feed revision.
+concurrency:
+  group: plugin-release
+  cancel-in-progress: false
+
+jobs:
+  package:
+    name: Package and inspect
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    outputs:
+      id: ${{ steps.release.outputs.id }}
+      version: ${{ steps.release.outputs.version }}
+      tag: ${{ steps.release.outputs.tag }}
+      name: ${{ steps.pins.outputs.name }}
+      sha256: ${{ steps.stage.outputs.sha256 }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Read the release from its tag
+        id: release
+        run: |
+          set -euo pipefail
+          node --input-type=module -e '
+            import { parseSourceRef, releaseTag } from "./scripts/plugin-release.mjs";
+            const { id, version } = parseSourceRef(process.env.GITHUB_REF);
+            console.log(`id=${id}\nversion=${version}\ntag=${releaseTag(id, version)}`);
+          ' >> "$GITHUB_OUTPUT"
+      - name: Require every pin, the licence and a reviewed tag on main
+        id: pins
+        env:
+          ID: ${{ steps.release.outputs.id }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          node scripts/plugin-release.mjs check "$ID" "$VERSION"
+          git merge-base --is-ancestor HEAD origin/main ||
+            { echo "REFUSED: the plugin tag must point at a commit on main"; exit 1; }
+          name="$(node -p "require('./app/packages/app/src/features/plugin-inventory/extensions/built-catalog.json').find((e) => e.id === process.env.ID).name")"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+      - name: Install the host compiler the packager reads (no install scripts)
+        working-directory: app
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Package from the reviewed file list
+        env:
+          ID: ${{ steps.release.outputs.id }}
+        run: |
+          set -euo pipefail
+          amble_version="$(node -p "require('./app/packages/desktop/package.json').version")"
+          status=0
+          python3 -B scripts/built-extension-delivery/delivery.py prepare --ids "$ID" \
+            --amble-version "$amble_version" --output "$RUNNER_TEMP/delivery" || status=$?
+          # Exit 2 means some other product is held; this plugin must have no blocker and an archive.
+          [[ "$status" == 0 || "$status" == 2 ]] || exit "$status"
+          run="$(find "$RUNNER_TEMP/delivery" -mindepth 1 -maxdepth 1 -type d | sort | tail -n 1)"
+          node -e '
+            const report = require(process.argv[1]);
+            const product = report.products.find((entry) => entry.id === process.env.ID);
+            if (!product) throw new Error(`${process.env.ID} is not in the delivery report`);
+            if (product.blockers.length) {
+              console.error(JSON.stringify(product.blockers, null, 2));
+              throw new Error(`${process.env.ID} is held; run plugin-release.mjs bump and review the file list`);
+            }
+          ' "$run/inventory.json"
+          echo "DELIVERY_RUN=$run" >> "$GITHUB_ENV"
+      - name: Inspect the exact archive
+        env:
+          ID: ${{ steps.release.outputs.id }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          archive="$DELIVERY_RUN/$ID-$VERSION.zip"
+          test -f "$archive"
+          python3 -B scripts/built-extension-delivery/delivery.py inspect \
+            --archive "$archive" --receipt "$archive.receipt.json" --output "$RUNNER_TEMP/inspect"
+      - name: Stage the archive and its checksum file
+        id: stage
+        env:
+          ID: ${{ steps.release.outputs.id }}
+          VERSION: ${{ steps.release.outputs.version }}
+        run: |
+          set -euo pipefail
+          mkdir "$RUNNER_TEMP/upload"
+          name="$ID-$VERSION.zip"
+          cp "$DELIVERY_RUN/$name" "$RUNNER_TEMP/upload/$name"
+          cd "$RUNNER_TEMP/upload"
+          sha256sum "$name" > "SHA256SUMS-$ID.txt"
+          echo "sha256=$(cut -d' ' -f1 "SHA256SUMS-$ID.txt")" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: upload
+        with:
+          name: plugin-${{ steps.release.outputs.tag }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/upload/*
+          if-no-files-found: error
+          retention-days: 7
+
+  publish:
+    name: Publish and update the catalogues
+    needs: package
+    runs-on: ubuntu-24.04
+    environment: plugin-release
+    timeout-minutes: 20
+    env:
+      ID: ${{ needs.package.outputs.id }}
+      VERSION: ${{ needs.package.outputs.version }}
+      TAG: ${{ needs.package.outputs.tag }}
+      NAME: ${{ needs.package.outputs.name }}
+      SHA256: ${{ needs.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.package.outputs.artifact_id }}
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/upload
+      - name: Recheck the staged bytes
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/upload"
+          test "$(find . -maxdepth 1 -type f | wc -l)" -eq 2
+          sha256sum --check "SHA256SUMS-$ID.txt"
+          test "$(cut -d' ' -f1 "SHA256SUMS-$ID.txt")" = "$SHA256"
+      - name: Publish the release on AmbleCode/amble-releases
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
+        run: |
+          set -euo pipefail
+          # Releases are immutable: a published version is never replaced.
+          if gh release view "$TAG" --repo AmbleCode/amble-releases > /dev/null 2>&1; then
+            echo "REFUSED: $TAG already exists on AmbleCode/amble-releases; bump the version"; exit 1
+          fi
+          notes="Amble $NAME $VERSION. Verify $ID-$VERSION.zip against SHA256SUMS-$ID.txt (SHA-256 $SHA256), then install or update it from Settings > Plugins. Source: https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA"
+          gh release create "$TAG" "$RUNNER_TEMP/upload/$ID-$VERSION.zip" "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt" \
+            --repo AmbleCode/amble-releases --target main --latest=false \
+            --title "$NAME $VERSION" --notes "$notes"
+      - name: Verify the public download the way the host does, anonymously
+        run: |
+          set -euo pipefail
+          base="https://github.com/AmbleCode/amble-releases/releases/download/$TAG"
+          curl --fail --silent --show-error --location "$base/$ID-$VERSION.zip" --output "$RUNNER_TEMP/public.zip"
+          echo "$SHA256  $RUNNER_TEMP/public.zip" | sha256sum --check
+          curl --fail --silent --show-error --location "$base/SHA256SUMS-$ID.txt" | cmp - "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt"
+          release="$(curl --fail --silent --show-error "https://api.github.com/repos/AmbleCode/amble-releases/releases/tags/$TAG")"
+          node -e '
+            const release = JSON.parse(process.argv[1]);
+            const name = `${process.env.ID}-${process.env.VERSION}.zip`;
+            const asset = release.assets.find((entry) => entry.name === name);
+            if (release.draft !== false || !asset || asset.digest !== `sha256:${process.env.SHA256}`)
+              throw new Error("The published release does not match what the host verifies");
+          ' "$release"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: AmbleCode/extensions
+          token: ${{ secrets.EXTENSIONS_FEED_TOKEN }}
+          path: feed
+      - name: Add the release to the public add-on feed
+        working-directory: feed
+        run: |
+          set -euo pipefail
+          revision="$(node ../scripts/plugin-release.mjs feed --file addons.json --id "$ID" --version "$VERSION" \
+            --zip "$RUNNER_TEMP/upload/$ID-$VERSION.zip" | sed -n 's/^revision=//p')"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add addons.json
+          git commit --message "Publish $NAME $VERSION (revision $revision)" --message "Release: https://github.com/AmbleCode/amble-releases/releases/tag/$TAG"
+          git push origin HEAD:main
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          repository: AmbleCode/amble-plugins
+          token: ${{ secrets.AMBLE_PLUGINS_TOKEN }}
+          path: plugin-list
+      - name: Propose the plugin list update
+        working-directory: plugin-list
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_PLUGINS_TOKEN }}
+        run: |
+          set -euo pipefail
+          branch="release/$TAG"
+          git switch --create "$branch"
+          node ../scripts/plugin-release.mjs catalogue --file addons.json --id "$ID"
+          node scripts/build.mjs
+          node scripts/build.mjs --check
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          git commit --message "$NAME $VERSION"
+          git push origin "$branch"
+          gh pr create --repo AmbleCode/amble-plugins --base main --head "$branch" \
+            --title "$NAME $VERSION" \
+            --body "Published as https://github.com/AmbleCode/amble-releases/releases/tag/$TAG (SHA-256 $SHA256) and added to the public add-on feed. Generated by the plugin release lane."
+      - name: Find the add-on's standalone repository
+        id: standalone
+        run: node scripts/plugin-release.mjs standalone --id "$ID" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        if: steps.standalone.outputs.repository != ''
+        with:
+          repository: ${{ steps.standalone.outputs.repository }}
+          token: ${{ secrets.STANDALONE_ADDONS_TOKEN }}
+          path: standalone
+          fetch-depth: 0
+      # Amble Design and Video Editor are also published as their own repositories, split from
+      # app/extensions. A sync commit carries a Synced-From trailer; when the repository's latest non-merge
+      # commit has none (someone committed there directly), the update becomes a pull request
+      # instead of overwriting it.
+      - name: Publish the add-on to its standalone repository
+        if: steps.standalone.outputs.repository != ''
+        working-directory: standalone
+        env:
+          GH_TOKEN: ${{ secrets.STANDALONE_ADDONS_TOKEN }}
+          REPOSITORY: ${{ steps.standalone.outputs.repository }}
+        run: |
+          set -euo pipefail
+          if git rev-parse --verify --quiet "refs/tags/v$VERSION" > /dev/null; then
+            echo "REFUSED: $REPOSITORY already has v$VERSION"; exit 1
+          fi
+          last="$(git log -1 --no-merges --format=%B)"
+          node ../scripts/plugin-release.mjs standalone --id "$ID" --dir .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add --all
+          if ! git diff --cached --quiet; then
+            git commit --message "$NAME $VERSION" --message "Synced-From: AmbleCode/Amble@$GITHUB_SHA"
+          fi
+          if grep -q '^Synced-From: AmbleCode/Amble@' <<< "$last"; then
+            git tag "v$VERSION"
+            git push origin HEAD:main "v$VERSION"
+            gh release create "v$VERSION" "$RUNNER_TEMP/upload/$ID-$VERSION.zip" "$RUNNER_TEMP/upload/SHA256SUMS-$ID.txt" \
+              --repo "$REPOSITORY" --verify-tag --title "$NAME $VERSION" \
+              --notes "The same package as https://github.com/AmbleCode/amble-releases/releases/tag/$TAG (SHA-256 $SHA256). Source: https://github.com/AmbleCode/Amble/tree/$GITHUB_SHA/$(node -p "require('./../scripts/built-extension-delivery/inventory.json').products.find((p) => p.id === process.env.ID).directory")"
+          else
+            branch="release/v$VERSION"
+            git switch --create "$branch"
+            git push origin "$branch"
+            gh pr create --repo "$REPOSITORY" --base main --head "$branch" --title "$NAME $VERSION" \
+              --body "$REPOSITORY has commits that did not come from AmbleCode/Amble, so this release was not pushed to main. Review and merge, then tag v$VERSION on the merge commit. Published package: https://github.com/AmbleCode/amble-releases/releases/tag/$TAG (SHA-256 $SHA256)."
+          fi

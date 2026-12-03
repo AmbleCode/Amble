@@ -15,8 +15,10 @@ const OUTPUT = path.resolve(__dirname, "../dist/bundled-addons");
 
 // Keep identical to BUNDLED_ADDON_IDS in
 // server/src/server/plugins/builtin/addons.ts (build-bundled-addons.node-test.cjs compares them).
-// Every other Amble extension is installed from the Plugins list, not shipped.
-const SHIPPED_ADDON_IDS = ["amble-design", "video-editor"];
+// Empty: no add-on ships inside the installer (owner decision 2026-12-02). Amble Design and Video
+// Editor are downloaded on demand like every other Amble extension, so packaging no longer calls
+// this; it stays so a future shipped add-on keeps one reviewed build path.
+const SHIPPED_ADDON_IDS = [];
 
 const SKIP_DIRECTORIES = new Set([
   "node_modules",
@@ -132,7 +134,7 @@ function buildBundledAddons() {
     }
     ids.push(entry.name);
   }
-  if (ids.length === 0) throw new Error("BUNDLED_ADDONS_EMPTY");
+  if (ids.length === 0 && SHIPPED_ADDON_IDS.length > 0) throw new Error("BUNDLED_ADDONS_EMPTY");
   for (const id of ids) {
     const dir = path.join(OUTPUT, id);
     const hasEntry = ["index.client.js", "index.server.js"].some((name) =>

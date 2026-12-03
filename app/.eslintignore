@@ -1,0 +1,4 @@
+# Amble-only: third-party bundles shipped unmodified with their licences and
+# PROVENANCE.json. Kept out of .oxlintrc.json so that Paseo file stays at its
+# divergence baseline. oxlint reads this file by default.
+extensions/**/vendor/**

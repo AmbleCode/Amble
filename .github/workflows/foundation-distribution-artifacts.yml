@@ -1,0 +1,231 @@
+name: Foundation package distribution producer
+
+# Callers own shared qualification. The desktop caller additionally requires
+# successful all-platform publication; the manual caller retains release-checks.
+on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+      npm:
+        type: boolean
+        default: true
+      vscode:
+        type: boolean
+        default: true
+    secrets:
+      NPM_TOKEN:
+        required: false
+      VSCE_PAT:
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    # The package lane has not moved yet (phase 5); it stays off until AMBLE_PACKAGE_LANE_READY is set.
+    if: inputs.npm && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && vars.AMBLE_PACKAGE_LANE_READY == 'true'
+    # Preserve the initial CLI producer's Windows process/image helpers. A Linux
+    # build omits them; npm libraries are shared across installation platforms.
+    runs-on: windows-2025
+    # Private branch candidates do not enter the tag-restricted publication owner.
+    environment: ${{ inputs.publish && 'npm-release' || '' }}
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    concurrency:
+      # Serialize all writers, including desktop and manual recovery callers.
+      group: foundation-npm-publication
+      cancel-in-progress: false
+    env:
+      NODE_OPTIONS: '--max-old-space-size=6144'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+          registry-url: https://registry.npmjs.org
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare locked producer dependencies without publication credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          pnpm install --frozen-lockfile
+          npm --prefix app ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm --prefix app run postinstall
+          cd app
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Compile the existing CLI and runtime graph
+        run: npm --prefix app run build:server:clean
+      - name: Prepare or reuse the strictly qualified daemon web UI before npm staging
+        run: node scripts/prepare-foundation-cli-web-ui.mjs --foundation app --output "$RUNNER_TEMP/npm-cli-web-ui"
+      - name: Prepare the eight Amble npm archives without publishing upstream packages
+        run: node scripts/package-foundation-cli.mjs --foundation app --output "$RUNNER_TEMP/npm-cli" --source-commit "$GITHUB_SHA"
+      - name: Verify an isolated installation and dependency audit of the exact candidate archives
+        run: node scripts/smoke-foundation-cli.mjs --manifest "$RUNNER_TEMP/npm-cli/npm-cli-manifest.json" --output "$RUNNER_TEMP/npm-cli/acceptance"
+      - name: Refuse changed contents under any existing npm version
+        run: node scripts/foundation-distribution.mjs npm --manifest "$RUNNER_TEMP/npm-cli/npm-cli-manifest.json" --source-commit "$GITHUB_SHA" --acceptance "$RUNNER_TEMP/npm-cli/acceptance"
+      - name: Publish the Amble npm archives in dependency order and verify registry integrity
+        if: inputs.publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: node scripts/foundation-distribution.mjs npm --manifest "$RUNNER_TEMP/npm-cli/npm-cli-manifest.json" --source-commit "$GITHUB_SHA" --acceptance "$RUNNER_TEMP/npm-cli/acceptance" --publish
+      - name: Verify public registry installation and dependency audit without publication credentials
+        if: inputs.publish
+        run: node scripts/smoke-foundation-cli.mjs --manifest "$RUNNER_TEMP/npm-cli/npm-cli-manifest.json" --output "$RUNNER_TEMP/npm-cli/acceptance-published" --registry https://registry.npmjs.org/ --cache "$RUNNER_TEMP/npm-cli/acceptance/npm-cache"
+      - name: Report deferred Microsoft extension distribution
+        if: inputs.publish && inputs.vscode && vars.AMBLE_VSCODE_RELEASE_READY != 'true'
+        run: echo 'Microsoft extension distribution is withheld until its owner establishes readiness.' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: npm-cli-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/npm-cli-web-ui/*.json
+            ${{ runner.temp }}/npm-cli/npm-cli-manifest.json
+            ${{ runner.temp }}/npm-cli/input-inventory.json
+            ${{ runner.temp }}/npm-cli/npm-publication.json
+            ${{ runner.temp }}/npm-cli/*.tgz
+            ${{ runner.temp }}/npm-cli/acceptance/*.json
+            ${{ runner.temp }}/npm-cli/acceptance-published/*.json
+          if-no-files-found: warn
+          retention-days: 7
+
+  vscode:
+    if: inputs.vscode && (!inputs.publish || vars.AMBLE_VSCODE_RELEASE_READY == 'true') && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && vars.AMBLE_PACKAGE_LANE_READY == 'true'
+    runs-on: ubuntu-24.04
+    environment: ${{ inputs.publish && 'vscode-release' || '' }}
+    timeout-minutes: 20
+    concurrency:
+      group: foundation-vscode-publication
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: |
+            app/package-lock.json
+            app/packages/vscode/package-lock.json
+            app/packages/vscode-agents/package-lock.json
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare the checkout dependencies used by the bundled client and protocol
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix app ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm --prefix app run postinstall
+          node app/node_modules/esbuild/install.js
+          node app/packages/app/node_modules/esbuild/install.js
+          node app/packages/server/node_modules/esbuild/install.js
+      - name: Prepare existing protocol and relay declarations for extension type checks
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm --prefix app run build:protocol:clean
+          npm --prefix app run build:relay:clean
+      - name: Prepare the extension's locked toolchain without Marketplace credentials
+        run: npm --prefix app/packages/vscode ci --ignore-scripts --workspaces=false --no-audit --no-fund
+      - name: Prepare the Agents extension's locked toolchain without Marketplace credentials
+        run: npm --prefix app/packages/vscode-agents ci --ignore-scripts --workspaces=false --no-audit --no-fund
+      - name: Prepare Chromium and Linux display dependencies for the owned browser and Extension Host tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node app/packages/vscode/node_modules/playwright/cli.js install --with-deps chromium
+          sudo apt-get install -y xauth libgtk-3-0t64
+      - name: Check the extension through its source owner
+        run: npm --prefix app/packages/vscode run check
+      - name: Build the extension
+        run: npm --prefix app/packages/vscode run build
+      - name: Verify activation in a real isolated VS Code Extension Host
+        run: xvfb-run -a npm --prefix app/packages/vscode run test:extension
+      - name: Package the exact Microsoft extension candidate
+        run: npm --prefix app/packages/vscode run package
+      - name: Validate the extension identity and expected VSIX
+        id: extension
+        run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode >> "$GITHUB_OUTPUT"
+      - name: Verify the exact packaged VSIX in an isolated VS Code installation
+        env:
+          AMBLE_VSCODE_CANDIDATE: ${{ steps.extension.outputs.vsix }}
+        run: xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vscode-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.extension.outputs.vsix }}
+            ${{ steps.extension.outputs.audit }}
+          if-no-files-found: error
+          retention-days: 7
+      # Amble Agents declares lyrestudio.amble-studio as an extension dependency and has no Extension
+      # Host test of its own. Its source-owned units, browser tests and VSIX audit run here, and
+      # the installed-pair run below is its Extension Host acceptance: both exact VSIX files are
+      # installed (Studio first) and Agents is activated, which writes the pair receipt.
+      - name: Check the Agents extension through its source owner
+        run: npm --prefix app/packages/vscode-agents run check
+      - name: Package and audit the exact Agents extension candidate
+        run: npm --prefix app/packages/vscode-agents run package
+      - name: Validate the Agents extension identity and expected VSIX
+        id: agents
+        run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents >> "$GITHUB_OUTPUT"
+      - name: Verify both exact VSIX files together in an isolated VS Code installation
+        env:
+          AMBLE_VSCODE_CANDIDATE: ${{ steps.extension.outputs.vsix }}
+          AMBLE_AGENTS_CANDIDATE: ${{ steps.agents.outputs.vsix }}
+        run: xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE" --agents-vsix "$AMBLE_AGENTS_CANDIDATE"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: vscode-agents-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ steps.agents.outputs.vsix }}
+            ${{ steps.agents.outputs.audit }}
+            app/packages/vscode-agents/artifacts/*.installed.json
+          if-no-files-found: error
+          retention-days: 7
+      - name: Report the remaining host-backed shared-connection acceptance
+        if: ${{ !inputs.publish }}
+        run: echo 'Private candidate only. Amble Studio and Amble Agents were checked, packaged, audited and installed together in an isolated VS Code. Shared-connection behavior with a real scratch host was not run here and remains an owner gate. Nothing was published.' >> "$GITHUB_STEP_SUMMARY"
+      - name: Require cross-extension installed acceptance before any extension is published
+        if: inputs.publish
+        run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode
+      - name: Publish the checked Amble Studio VSIX without rebuilding or changing its version
+        if: inputs.publish
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
+        run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode --publish
+      - name: Publish the checked Amble Agents VSIX after its dependency, without rebuilding or changing its version
+        if: inputs.publish
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
+        run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish
+      # An attempt that stays "attempting" is an uncertain result: reconcile it, do not rerun.
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always() && inputs.publish
+        with:
+          name: vscode-publication-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            app/packages/vscode/artifacts/*.publication.json
+            app/packages/vscode-agents/artifacts/*.publication.json
+          if-no-files-found: ignore
+          retention-days: 7

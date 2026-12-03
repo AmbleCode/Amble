@@ -338,6 +338,20 @@ export abstract class AmbleClientRpc extends AmbleClientChatExtrasRpc {
   }
 
   /**
+   * Formerly shipped add-ons (Amble Design, Video Editor) the host offers a one-click reinstall
+   * for: they were turned on when the installer stopped carrying them. Old hosts report none.
+   */
+  async listPluginReinstallOffers(): Promise<string[]> {
+    const requestId = this.createRequestId();
+    const payload = await this.sendCorrelatedSessionRequest({
+      requestId,
+      message: { type: "plugin.list.request", requestId },
+      responseType: "plugin.list.response",
+    });
+    return payload.reinstallOffers ?? [];
+  }
+
+  /**
    * Ask the host to download, verify, install and enable one official add-on release.
    * The host revalidates the URLs and checksum; the client only names the exact asset.
    */

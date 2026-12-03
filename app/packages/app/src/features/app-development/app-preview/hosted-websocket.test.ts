@@ -1,7 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile } from "node:fs/promises";
 import { MessageChannel } from "node:worker_threads";
-import { chromium } from "playwright";
 import { describe, expect, it, vi } from "vitest";
 import { hostedWebSocketAllowedByCsp, serveHostedWebSocket } from "./hosted-websocket";
 import type { HostedByteChannel } from "./hosted-http";

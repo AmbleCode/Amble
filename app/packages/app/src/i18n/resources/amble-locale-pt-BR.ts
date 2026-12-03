@@ -2248,13 +2248,21 @@ export const ptBRLocalePorted = {
         },
         plugins: {
           label: "Plugins",
-          title: "Plugins gratuitos",
-          description:
-            "O Amble Design e o Video Editor vêm com o Amble sem custo. Escolha quais manter ativados. Você pode desativar ou excluir qualquer um deles a qualquer momento na aba Plugins.",
           designHint: "Projete e crie protótipos de interfaces junto com seus agentes.",
           videoHint: "Edite vídeo no painel principal com a ajuda dos agentes do Amble.",
-          none: "Esses plugins não estão instalados neste computador. Você pode encontrá-los na aba Plugins.",
-          failed: "Não foi possível atualizar esses plugins. Você pode alterá-los na aba Plugins.",
+          title: "Complementos",
+          description:
+            "Escolha os complementos para baixar. Você pode adicioná-los ou removê-los depois em Configurações > Plugins.",
+          none: "Nenhum complemento está disponível para download agora. Você pode encontrá-los depois em Configurações > Plugins.",
+          failed:
+            "Alguns complementos não foram instalados. Tente de novo ou desative-os para pular.",
+          installed: "Já está neste computador",
+          installing: "Baixando e instalando…",
+          done: "Instalado",
+          skipped: "Pulado. Você pode instalá-lo depois em Configurações > Plugins.",
+          retry: "Tentar de novo",
+          later:
+            "Este computador não pode baixar complementos daqui. Instale-os depois em Configurações > Plugins.",
         },
         phone: {
           title: "Leve seus agentes com você",

@@ -1,0 +1,110 @@
+{
+  "schemaVersion": 1,
+  "addons": {
+    "amble-design": {
+      "repository": "AmbleCode/amble-design",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE",
+        "docs/FEATURES.md",
+        "docs/open-codesign-ui-port.md"
+      ]
+    },
+    "video-editor": {
+      "repository": "AmbleCode/amble-video-editor",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE",
+        "THIRD-PARTY-NOTICES.md",
+        "docs/FEATURES.md",
+        "vendor/LICENSE-eigen-MPL-2.0.txt"
+      ]
+    },
+    "amble-teams": {
+      "repository": "AmbleCode/amble-teams",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "terminal-appearance": {
+      "repository": "AmbleCode/amble-terminal-appearance",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "github-panel": {
+      "repository": "AmbleCode/amble-github-panel",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "vscodium-ide": {
+      "repository": "AmbleCode/amble-vscodium-ide",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "amble-notebooks": {
+      "repository": "AmbleCode/amble-notebooks",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "craft-anything": {
+      "repository": "AmbleCode/amble-craft-anything",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "amble-organization": {
+      "repository": "AmbleCode/amble-organization",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    },
+    "research-marimo": {
+      "repository": "AmbleCode/amble-research-marimo",
+      "keep": [
+        ".github/**",
+        ".gitignore",
+        "CONTRIBUTING.md",
+        "SECURITY.md",
+        "NOTICE"
+      ]
+    }
+  }
+}

@@ -1,6 +1,6 @@
 # Notice
 
-Amble Design is an Amble add-on bundled with the Amble desktop app. It can be
+Amble Design is an Amble add-on downloaded on demand from Settings > Plugins. It can be
 disabled or removed, and Amble works unchanged without it.
 
 ## Original code

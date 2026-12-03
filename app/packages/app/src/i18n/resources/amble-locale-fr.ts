@@ -2632,15 +2632,22 @@ export const frLocalePorted = {
             "Laissez vos agents créer des espaces de travail et parler à d'autres agents",
         },
         plugins: {
-          description:
-            "Amble Design et Video Editor sont fournis avec Amble sans frais. Choisissez ceux à garder activés. Vous pouvez désactiver ou supprimer l'un ou l'autre à tout moment depuis l'onglet Plugins.",
           designHint: "Concevez et maquettez des interfaces aux côtés de vos agents.",
-          failed:
-            "Impossible de mettre à jour ces plugins. Vous pouvez les modifier depuis l'onglet Plugins.",
           label: "Plugins",
-          none: "Ces plugins ne sont pas installés sur cet ordinateur. Vous les trouverez dans l'onglet Plugins.",
-          title: "Plugins offerts",
           videoHint: "Montez des vidéos dans le panneau principal avec l'aide des agents Amble.",
+          title: "Modules complémentaires",
+          description:
+            "Choisissez les modules à télécharger. Vous pourrez les ajouter ou les retirer plus tard dans Réglages > Plugins.",
+          none: "Aucun module n'est disponible au téléchargement pour le moment. Vous les trouverez plus tard dans Réglages > Plugins.",
+          failed:
+            "Certains modules ne se sont pas installés. Réessayez, ou désactivez-les pour les ignorer.",
+          installed: "Déjà sur cet ordinateur",
+          installing: "Téléchargement et installation…",
+          done: "Installé",
+          skipped: "Ignoré. Vous pourrez l'installer plus tard dans Réglages > Plugins.",
+          retry: "Réessayer",
+          later:
+            "Cet ordinateur ne peut pas télécharger de modules d'ici. Installez-les plus tard depuis Réglages > Plugins.",
         },
         phone: {
           description:

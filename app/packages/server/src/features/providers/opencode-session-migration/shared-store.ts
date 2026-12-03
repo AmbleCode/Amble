@@ -229,6 +229,7 @@ function upgradeRevert(value: Record<string, unknown> | undefined): unknown {
 }
 
 // Copied from OpenCode 2.4.1 packages/schema/src/session-legacy.ts. The shared store keeps
+// Copyright (c) 2025 opencode. MIT License: legal/licenses/opencode-MIT.txt
 // whichever shape a row was written with, so a migration has to upgrade it before import.
 function rename(value: Record<string, unknown>, from: string, to: string) {
   if (!(from in value)) return value;

@@ -15,6 +15,8 @@ import { BuiltExtensionDetail } from "./entry-detail";
 import { hasBuiltExtensionIcon } from "./built-icon";
 import { openExternalUrl } from "@/utils/open-external-url";
 
+// The reinstall prompt asks the host for its offers; these suites have no host.
+vi.mock("./reinstall-prompt", () => ({ ReinstallPrompt: () => null }));
 vi.mock("./use-installed-extensions", () => ({
   useInstalledExtensions: () => ({ state: { kind: "no-host" }, refresh: () => undefined }),
 }));

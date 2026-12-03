@@ -44,6 +44,8 @@ const hostPlugins = vi.hoisted(() => ({
   state: { kind: "no-host" } as import("./installed-state").HostPluginsState,
   refresh: vi.fn(),
 }));
+// The reinstall prompt asks the host for its offers; these suites have no host.
+vi.mock("./reinstall-prompt", () => ({ ReinstallPrompt: () => null }));
 vi.mock("./use-installed-extensions", () => ({ useInstalledExtensions: () => hostPlugins }));
 const addon = vi.hoisted(() => ({
   value: {

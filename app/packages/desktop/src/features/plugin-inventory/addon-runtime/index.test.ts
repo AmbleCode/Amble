@@ -8,6 +8,7 @@ import {
   ADDON_RUNTIME_FILE_MISSING,
   bundledAddonsDirectory,
   createAddonRuntimeServer,
+  newestAddonDownload,
 } from "./index";
 
 const roots: string[] = [];
@@ -149,5 +150,66 @@ describe("add-on runtime files on the app origin", () => {
       );
     }
     expect(warnings).toEqual([]);
+  });
+});
+
+describe("add-on runtime files from an add-on download", () => {
+  /** `<home>/addons` holding Video Editor downloads named as the add-on installer names them. */
+  async function downloads(versions: Record<string, string>) {
+    const root = await mkdtemp(path.join(os.tmpdir(), "addon-downloads-"));
+    roots.push(root);
+    for (const [version, contents] of Object.entries(versions)) {
+      const vendor = path.join(root, `video-editor-${version}-0a1b2c3d`, "vendor");
+      await mkdir(vendor, { recursive: true });
+      const bytes = Buffer.from(contents);
+      await writeFile(path.join(vendor, "transformers-lyre.js"), bytes);
+      await writeFile(
+        path.join(vendor, "PROVENANCE.json"),
+        JSON.stringify({
+          files: { "transformers-lyre.js": { bytes: bytes.length, sha256: sha(bytes) } },
+        }),
+      );
+    }
+    return root;
+  }
+
+  test("picks the newest download by version, ignoring other folders", async () => {
+    const root = await downloads({ "0.1.0": "a", "0.2.0-preview.3": "b", "0.10.0": "c" });
+    await mkdir(path.join(root, "video-editor-latest-0a1b2c3d"));
+    await mkdir(path.join(root, "video-editor-9.9.9"));
+    expect(await newestAddonDownload(root, "video-editor")).toBe(
+      path.join(root, "video-editor-0.10.0-0a1b2c3d"),
+    );
+    expect(await newestAddonDownload(root, "amble-design")).toBeNull();
+    expect(await newestAddonDownload(path.join(root, "missing"), "video-editor")).toBeNull();
+  });
+
+  test("serves a downloaded add-on's runtime when nothing ships beside the app", async () => {
+    const root = await downloads({ "0.2.0": "downloaded runtime" });
+    const runtime = createAddonRuntimeServer({
+      addonsDirectory: path.join(root, "no-installer-copy"),
+      downloadsDirectory: root,
+      warn: () => {},
+    });
+    const response = await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!;
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe("downloaded runtime");
+  });
+
+  test("a damaged download is refused, not swapped for another copy", async () => {
+    const root = await downloads({ "0.2.0": "downloaded runtime" });
+    await writeFile(
+      path.join(root, "video-editor-0.2.0-0a1b2c3d", "vendor", "transformers-lyre.js"),
+      "tampered",
+    );
+    const warnings: string[] = [];
+    const runtime = createAddonRuntimeServer({
+      addonsDirectory: await addons(),
+      downloadsDirectory: root,
+      warn: (line) => warnings.push(line),
+    });
+    const response = await runtime.respond("/addon-runtime/video-editor/transformers-lyre.js")!;
+    expect(response.status).toBe(404);
+    expect(warnings).toEqual([expect.stringContaining(ADDON_RUNTIME_FILE_DAMAGED)]);
   });
 });

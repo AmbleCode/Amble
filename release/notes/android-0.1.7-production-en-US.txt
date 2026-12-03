@@ -1,0 +1,13 @@
+0.1.7 (9025) - First production release
+
+<en-US>
+First production release of Amble for Android.
+
+- Preview supported web apps running on your computer.
+- Work with AI coding agents in connected projects.
+- Review files, Git changes and terminal output.
+- Share a selected app with teammates or testers using app-only access.
+- Reconnect to your saved computers and workspaces.
+
+Requires Amble running on your computer. AI provider setup may be required.
+</en-US>

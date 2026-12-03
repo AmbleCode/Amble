@@ -1,4 +1,12 @@
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import pino from "pino";
@@ -111,6 +119,65 @@ describe("projectPool", () => {
       refresh_token: "",
       account_id: "acct",
     });
+  });
+
+  // Codex reloads its whole app server when auth.json changes, which fails the turn in flight
+  // ("application network permission was revoked"). Every 60 s pass must not count as a change.
+  it("leaves a Codex login home untouched while its token is unchanged", () => {
+    const pool = new CredentialPool({ home: path.join(dir, "pool") });
+    const { entry } = pool.addEntry({
+      provider: "openai-codex",
+      label: "codex",
+      authType: "oauth",
+      source: "device_code",
+      accessToken: "codex-access",
+      idToken: "codex-id",
+      accountId: "acct",
+    });
+    const store = fakeStore();
+    const home = poolAccountHome(dir, "codex", entry.id);
+    projectPool({ pool, store, paseoHome: dir, now: () => 1_000 });
+    const first = readFileSync(path.join(home, "auth.json"), "utf8");
+    const firstMtime = statSync(path.join(home, "auth.json")).mtimeMs;
+    const firstConfigMtime = statSync(path.join(home, "config.toml")).mtimeMs;
+
+    projectPool({ pool, store, paseoHome: dir, now: () => 61_000 });
+    expect(readFileSync(path.join(home, "auth.json"), "utf8")).toBe(first);
+    expect(statSync(path.join(home, "auth.json")).mtimeMs).toBe(firstMtime);
+    expect(statSync(path.join(home, "config.toml")).mtimeMs).toBe(firstConfigMtime);
+
+    pool.setTokens("openai-codex", entry.id, { accessToken: "codex-access-2" });
+    projectPool({ pool, store, paseoHome: dir, now: () => 121_000 });
+    const auth = JSON.parse(readFileSync(path.join(home, "auth.json"), "utf8"));
+    expect(auth.tokens.access_token).toBe("codex-access-2");
+    expect(auth.last_refresh).toBe(new Date(121_000).toISOString());
+  });
+
+  it("leaves a Claude login home untouched while its token is unchanged", () => {
+    const pool = new CredentialPool({ home: path.join(dir, "pool") });
+    const { entry } = pool.addEntry({
+      provider: "anthropic",
+      label: "claude",
+      authType: "oauth",
+      source: "device_code",
+      accessToken: "claude-access",
+    });
+    const store = fakeStore();
+    const home = poolAccountHome(dir, "claude", entry.id);
+    const file = path.join(home, ".credentials.json");
+    projectPool({ pool, store, paseoHome: dir, now: () => 1_000 });
+    const first = readFileSync(file, "utf8");
+    const firstMtime = statSync(file).mtimeMs;
+
+    projectPool({ pool, store, paseoHome: dir, now: () => 61_000 });
+    expect(readFileSync(file, "utf8")).toBe(first);
+    expect(statSync(file).mtimeMs).toBe(firstMtime);
+
+    pool.setTokens("anthropic", entry.id, { accessToken: "claude-access-2" });
+    projectPool({ pool, store, paseoHome: dir, now: () => 121_000 });
+    expect(JSON.parse(readFileSync(file, "utf8")).claudeAiOauth.accessToken).toBe(
+      "claude-access-2",
+    );
   });
 
   it("switches a dead login off", () => {

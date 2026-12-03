@@ -35,8 +35,10 @@ import {
 } from "./entry-detail";
 import type { DownloadStatus } from "./built-extension";
 import { useReleaseDownloads } from "./use-release-downloads";
+import { ReinstallPrompt } from "./reinstall-prompt";
 import {
   hostPluginsNotice,
+  resolveAddonUpdate,
   resolveInstalledStatus,
   type HostPluginsState,
   type InstalledStatus,
@@ -367,6 +369,7 @@ function BuiltRow({
   const { t } = useTranslation();
   const selection = useMemo<Selection>(() => ({ kind: "built", id: entry.id }), [entry.id]);
   const installed = resolveInstalledStatus(hostPlugins, entry.id);
+  const update = resolveAddonUpdate(installed, entry.id, entry.version);
   // The Add-ons page hands over the management controls of every add-on installed here.
   const plugin = managed?.plugins.find((candidate) => candidate.id === entry.id);
   const synthesized = entry.synthesized === true;
@@ -375,6 +378,7 @@ function BuiltRow({
     <>
       {managed && plugin ? <StatusBadge size="xs" label={managed.kindLabel(plugin)} /> : null}
       <InstalledBadge installed={installed} />
+      {update ? <StatusBadge size="xs" label={t("Update available")} variant="warning" /> : null}
     </>
   );
   let meta = t(
@@ -463,7 +467,8 @@ export function ExtensionsCatalog({
     [publicAddons.catalog, managedPlugins],
   );
   const addonDownloads = useMemo(
-    () => mergeAddonDownloads(publicAddons.catalog?.addons ?? [], releases.downloads),
+    () =>
+      mergeAddonDownloads(publicAddons.catalog?.addons ?? [], releases.downloads, builtExtensions),
     [publicAddons.catalog, releases.downloads],
   );
   const { state: hostPlugins, refresh: refreshInstalled } = useInstalledExtensions(serverId);
@@ -597,6 +602,13 @@ export function ExtensionsCatalog({
             "Optional tools you choose to add. Browsing installs nothing, and Amble works without them. Pick one to see how it works before you download it.",
           )}
         </Text>
+        <ReinstallPrompt
+          enabled={categories.includes("addon")}
+          serverId={serverId}
+          catalog={addonCatalog}
+          downloads={addonDownloads}
+          onInstalled={refreshInstalled}
+        />
         <SearchInput
           key={searchGeneration}
           accessibilityLabel={t("Search extensions")}

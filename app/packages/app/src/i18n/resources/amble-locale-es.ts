@@ -2210,14 +2210,21 @@ export const esLocalePorted = {
         },
         plugins: {
           label: "Complementos",
-          title: "Complementos gratuitos",
-          description:
-            "Amble Design y Video Editor vienen con Amble sin coste. Elige cuáles dejar activados. Puedes desactivar o eliminar cualquiera en cualquier momento desde la pestaña Complementos.",
           designHint: "Diseña y maqueta interfaces junto a tus agentes.",
           videoHint: "Edita vídeo en el panel principal con la ayuda de los agentes de Amble.",
-          none: "Estos complementos no están instalados en este equipo. Puedes encontrarlos en la pestaña Complementos.",
+          title: "Complementos",
+          description:
+            "Elige los complementos que quieres descargar. Puedes añadirlos o quitarlos más tarde en Ajustes > Complementos.",
+          none: "Ahora mismo no hay complementos para descargar. Puedes encontrarlos más tarde en Ajustes > Complementos.",
           failed:
-            "No se pudieron actualizar estos complementos. Puedes cambiarlos desde la pestaña Complementos.",
+            "Algunos complementos no se instalaron. Inténtalo de nuevo o desactívalos para omitirlos.",
+          installed: "Ya está en este equipo",
+          installing: "Descargando e instalando…",
+          done: "Instalado",
+          skipped: "Omitido. Puedes instalarlo más tarde en Ajustes > Complementos.",
+          retry: "Reintentar",
+          later:
+            "Este equipo no puede descargar complementos desde aquí. Instálalos más tarde en Ajustes > Complementos.",
         },
         phone: {
           label: "Móvil",

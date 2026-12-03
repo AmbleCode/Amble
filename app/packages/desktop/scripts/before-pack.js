@@ -69,7 +69,7 @@ function verifyGeneratedAssets() {
 // repository `.env` immediately before packaging, so invoking electron-builder
 // directly cannot ship a build that silently skipped the npm build:main step.
 exports.default = async function beforePack(context) {
-  require("./build-bundled-addons.cjs").buildBundledAddons();
+  // No add-on ships inside the installer (owner decision 2026-12-02), so none is built here.
   verifyImageDecoderRuntime();
   verifyNativePreviewAssets(resolveDist([]));
   const arch = { 0: "ia32", 1: "x64", 2: "arm", 3: "arm64", 4: "universal" }[context.arch];

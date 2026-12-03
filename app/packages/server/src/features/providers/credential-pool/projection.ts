@@ -107,8 +107,29 @@ export function deleteProjectedLogin(paseoHome: string, entryId: string): void {
   for (const [native, file] of [
     ["claude", ".credentials.json"],
     ["codex", "auth.json"],
-  ] as const)
-    rmSync(path.join(poolAccountHome(paseoHome, native, entryId), file), { force: true });
+  ] as const) {
+    const home = poolAccountHome(paseoHome, native, entryId);
+    writtenLogins.delete(home);
+    rmSync(path.join(home, file), { force: true });
+  }
+}
+
+/**
+ * The login each projected home last received, by home. Projection runs every pass, and Codex
+ * reloads its app server whenever auth.json changes, failing the turn in flight ("application
+ * network permission was revoked"). So a home is written only when its login changes or its
+ * file is gone; `last_refresh` then marks a real change.
+ */
+const writtenLogins = new Map<string, string>();
+
+function loginFingerprint(native: "claude" | "codex", credential: ResolvedCredential): string {
+  return JSON.stringify([
+    native,
+    credential.accessToken,
+    credential.expiresAtMs ?? null,
+    credential.idToken ?? null,
+    credential.accountId ?? null,
+  ]);
 }
 
 /**
@@ -122,6 +143,19 @@ function isUnreadableLogin(deps: ProjectionDeps, entry: PooledCredential): boole
 }
 
 function writeNativeLogin(
+  native: "claude" | "codex",
+  home: string,
+  credential: ResolvedCredential,
+  now: number,
+): void {
+  const fingerprint = loginFingerprint(native, credential);
+  const loginFile = path.join(home, native === "claude" ? ".credentials.json" : "auth.json");
+  if (writtenLogins.get(home) === fingerprint && existsSync(loginFile)) return;
+  writeLoginFiles(native, home, credential, now);
+  writtenLogins.set(home, fingerprint);
+}
+
+function writeLoginFiles(
   native: "claude" | "codex",
   home: string,
   credential: ResolvedCredential,
