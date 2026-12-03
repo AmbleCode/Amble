@@ -49,7 +49,7 @@ jobs:
           echo "ANDROID_UNSIGNED=$RUNNER_TEMP/amble-android-unsigned" >> "$GITHUB_ENV"
           echo "BUNDLETOOL=$RUNNER_TEMP/bundletool-all-1.18.3.jar" >> "$GITHUB_ENV"
           echo "name=android-unsigned-${{ github.sha }}-${{ github.run_attempt }}" >> "$GITHUB_OUTPUT"
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
