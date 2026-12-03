@@ -7,10 +7,18 @@ const secondId = "00000000-0000-4000-8000-000000000002";
 
 test("an explicitly advertised native policy denial never retries a legacy shape", async () => {
   const connect = vi.fn().mockRejectedValue(new Error("PREVIEW_ACCESS_DENIED"));
-  const owner = createNativeSimulatorViewerOwner({ connections: async () => [{ ...record, previewIdleSettings: true }], connect, background: () => () => {} });
-  await expect(owner.bridge.simulatorOpen({ viewerId: id, connectionId: "saved" })).rejects.toThrow();
+  const owner = createNativeSimulatorViewerOwner({
+    connections: async () => [{ ...record, previewIdleSettings: true }],
+    connect,
+    background: () => () => {},
+  });
+  await expect(
+    owner.bridge.simulatorOpen({ viewerId: id, connectionId: "saved" }),
+  ).rejects.toThrow();
   expect(connect).toHaveBeenCalledOnce();
-  expect(connect).toHaveBeenCalledWith(expect.objectContaining({ includeIdleSettings: true, frameFlow: "v4" }));
+  expect(connect).toHaveBeenCalledWith(
+    expect.objectContaining({ includeIdleSettings: true, frameFlow: "v4" }),
+  );
   owner.close();
 });
 const record = {

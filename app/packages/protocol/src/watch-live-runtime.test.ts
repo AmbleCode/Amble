@@ -57,8 +57,6 @@ describe("watch live runtime protocol", () => {
       },
     };
     expect(WatchLiveRuntimeResponseSchema.parse(response)).toEqual(response);
-    expect(() =>
-      WatchLiveRuntimeResponseSchema.parse({ ...response, extra: true }),
-    ).toThrow();
+    expect(() => WatchLiveRuntimeResponseSchema.parse({ ...response, extra: true })).toThrow();
   });
 });

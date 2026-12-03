@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Terminal worker
 
 Every terminal's PTY lives in the terminal worker, a process separate from the daemon. The worker outlives the daemon, so restarts, crashes and upgrades keep terminals running. This doc covers what the code can't tell you: why the process model is shaped this way, the rules nothing enforces, and the known limits.

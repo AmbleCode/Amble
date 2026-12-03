@@ -123,7 +123,10 @@ test("an aborted old request cannot suppress a new eligible capture", async () =
   const f = fixture();
   let reject!: (error: Error) => void;
   f.keyboard.lock.mockImplementationOnce(
-    () => new Promise<void>((_resolve, fail) => { reject = fail; }),
+    () =>
+      new Promise<void>((_resolve, fail) => {
+        reject = fail;
+      }),
   );
   f.video.focus();
   f.fullscreen(f.element);

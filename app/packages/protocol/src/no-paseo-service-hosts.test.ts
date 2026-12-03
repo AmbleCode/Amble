@@ -5,7 +5,15 @@ import { expect, it } from "vitest";
 // Amble runs its own relay, app, plugin registry and Hub. Product source must not default to a
 // service operated by another project, so a fresh install never adds load to, or depends on, their network.
 const PACKAGES = path.resolve(__dirname, "../..");
-const ROOTS = ["protocol/src", "server/src", "cli/src", "client/src", "relay/src", "desktop/src", "app/src"];
+const ROOTS = [
+  "protocol/src",
+  "server/src",
+  "cli/src",
+  "client/src",
+  "relay/src",
+  "desktop/src",
+  "app/src",
+];
 const SKIP_DIRS = new Set(["node_modules", "dist", ".artifacts", "fixtures"]);
 // Third-party notices name an upstream registry as attribution for a bundled component; that is
 // text shown to people, not a network default.
@@ -25,7 +33,8 @@ function* sourceFiles(dir: string): Generator<string> {
     if (SKIP_DIRS.has(entry)) continue;
     const full = path.join(dir, entry);
     if (statSync(full).isDirectory()) yield* sourceFiles(full);
-    else if (/\.(?:ts|tsx|mjs|cjs|js)$/u.test(entry) && !/\.(?:test|spec)\./u.test(entry)) yield full;
+    else if (/\.(?:ts|tsx|mjs|cjs|js)$/u.test(entry) && !/\.(?:test|spec)\./u.test(entry))
+      yield full;
   }
 }
 

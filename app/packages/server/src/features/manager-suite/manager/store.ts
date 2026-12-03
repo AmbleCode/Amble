@@ -804,7 +804,12 @@ export class ManagerStore {
         requestId,
         assertCurrent,
       },
-      { action: "source-terminal", taskId: previous.task.id, revision: previous.task.revision, state },
+      {
+        action: "source-terminal",
+        taskId: previous.task.id,
+        revision: previous.task.revision,
+        state,
+      },
       ManagerTaskSchema,
       () => {
         const current = this.getTask(previous.task.id, previous.principalKey);

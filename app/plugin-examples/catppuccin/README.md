@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Catppuccin plugin example
 
 This example adds **Catppuccin Mocha** to Settings → Appearance. Amble ships Catppuccin as a

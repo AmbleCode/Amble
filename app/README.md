@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Amble application workspace
 
 This npm workspace holds the Amble desktop, mobile and web clients, the host daemon, the

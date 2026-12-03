@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Contributing
 
 Follow the repository [contributing guide](../CONTRIBUTING.md). It covers setup, development

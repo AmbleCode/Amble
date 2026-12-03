@@ -192,50 +192,56 @@ async function mount(
       <QueryClientProvider client={queryClient}>
         <AddHostProvider>
           <CommandCenterProvider>
-          <KeyboardActionDispatcherProvider>
-            <KeyboardShiftProvider>
-              <ToastProvider>
-                <ChordsExtensionEnvironment access={access} visible registry={registry}>
-                  <ChordsTheme
-                    scope={{ access, visible: true, serverId: "computer", registry, selection: {} }}
-                  >
-                    <ReducedMotionConfig mode={ReduceMotion.Always} />
-                    {standalone === "settings" && (
-                      <BotsSettingsContent data={snapshot.data} actions={actions} active />
-                    )}
-                    {standalone === "page" && (
-                      <PageDocument
-                        page={snapshot.data.pages[0]}
-                        data={snapshot.data}
-                        actions={actions}
-                        compact={width === 390}
-                      />
-                    )}
-                    {standalone === "space" && (
-                      <SpaceLibrary
-                        space={snapshot.data.spaces[0]}
-                        data={snapshot.data}
-                        actions={actions}
-                        settings={noop}
-                      />
-                    )}
-                    {standalone === true && (
-                      <Specialists data={snapshot.data} actions={actions} edit={edit} />
-                    )}
-                    {standalone === false && (
-                      <DotsWorkspace
-                        snapshot={snapshot}
-                        actions={actions}
-                        retry={noop}
-                        copyBackup={noop}
-                        reloadSaved={noop}
-                      />
-                    )}
-                  </ChordsTheme>
-                </ChordsExtensionEnvironment>
-              </ToastProvider>
-            </KeyboardShiftProvider>
-          </KeyboardActionDispatcherProvider>
+            <KeyboardActionDispatcherProvider>
+              <KeyboardShiftProvider>
+                <ToastProvider>
+                  <ChordsExtensionEnvironment access={access} visible registry={registry}>
+                    <ChordsTheme
+                      scope={{
+                        access,
+                        visible: true,
+                        serverId: "computer",
+                        registry,
+                        selection: {},
+                      }}
+                    >
+                      <ReducedMotionConfig mode={ReduceMotion.Always} />
+                      {standalone === "settings" && (
+                        <BotsSettingsContent data={snapshot.data} actions={actions} active />
+                      )}
+                      {standalone === "page" && (
+                        <PageDocument
+                          page={snapshot.data.pages[0]}
+                          data={snapshot.data}
+                          actions={actions}
+                          compact={width === 390}
+                        />
+                      )}
+                      {standalone === "space" && (
+                        <SpaceLibrary
+                          space={snapshot.data.spaces[0]}
+                          data={snapshot.data}
+                          actions={actions}
+                          settings={noop}
+                        />
+                      )}
+                      {standalone === true && (
+                        <Specialists data={snapshot.data} actions={actions} edit={edit} />
+                      )}
+                      {standalone === false && (
+                        <DotsWorkspace
+                          snapshot={snapshot}
+                          actions={actions}
+                          retry={noop}
+                          copyBackup={noop}
+                          reloadSaved={noop}
+                        />
+                      )}
+                    </ChordsTheme>
+                  </ChordsExtensionEnvironment>
+                </ToastProvider>
+              </KeyboardShiftProvider>
+            </KeyboardActionDispatcherProvider>
           </CommandCenterProvider>
         </AddHostProvider>
       </QueryClientProvider>

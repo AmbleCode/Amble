@@ -6,12 +6,12 @@ captured desktop. It composes existing viewer and navigation owners.
 
 ## Public entry and inventory
 
-| File | Responsibility |
-| --- | --- |
-| `index.ts` | `registerDesktopFocusView`, `listDesktopFocusViews`, `focusDesktopView`; exports `frameDesktopRegion` |
-| `frame.ts` | Maps normalized captured-image regions to bounded zoom/pan using source dimensions, viewport and Fit/Fill |
-| `index.test.ts` | Registry scope, availability, disposal and late-result cases |
-| `frame.test.ts` | Center/edge framing, zoom bounds, letterboxing, DPI, Fill and missing dimensions |
+| File            | Responsibility                                                                                            |
+| --------------- | --------------------------------------------------------------------------------------------------------- |
+| `index.ts`      | `registerDesktopFocusView`, `listDesktopFocusViews`, `focusDesktopView`; exports `frameDesktopRegion`     |
+| `frame.ts`      | Maps normalized captured-image regions to bounded zoom/pan using source dimensions, viewport and Fit/Fill |
+| `index.test.ts` | Registry scope, availability, disposal and late-result cases                                              |
+| `frame.test.ts` | Center/edge framing, zoom bounds, letterboxing, DPI, Fill and missing dimensions                          |
 
 Registry IDs identify one client instance and registration. Eligibility requires
 the exact host, an optional matching workspace, and the viewer's current
@@ -51,6 +51,7 @@ The runtime advertises focus-only commands on clients without Electron browser
 automation. Existing browser operations retain their capable-client selection.
 See the [implementation record](../../../../../../docs/implementation/agent-view-focus-20261016.md)
 for the retention map and source/installed acceptance boundary.
+
 ## Host compatibility
 
 The first connection advertises only the existing Electron browser commands.

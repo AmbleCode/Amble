@@ -40,12 +40,18 @@ describe("verified host tier", () => {
     ).toBe("ai");
   });
 
-  test.each(["pro", "premium", "business", "enterprise"])("accepts additive tier %s", (hostTier) => {
-    expect(
-      ServerInfoStatusPayloadSchema.parse({ status: "server_info", serverId: "new-host", hostTier })
-        .hostTier,
-    ).toBe(hostTier);
-  });
+  test.each(["pro", "premium", "business", "enterprise"])(
+    "accepts additive tier %s",
+    (hostTier) => {
+      expect(
+        ServerInfoStatusPayloadSchema.parse({
+          status: "server_info",
+          serverId: "new-host",
+          hostTier,
+        }).hostTier,
+      ).toBe(hostTier);
+    },
+  );
 
   test("rejects a tier outside the known set", () => {
     expect(

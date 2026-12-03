@@ -43,10 +43,16 @@ export async function connectSimulatorBridge(
   const relayed = true;
   try {
     const result = await open(
-      typeof connectionId === "string" ? { viewerId, connectionId } : {
-        viewerId, ...connectionId,
-        ...(useSessionStore.getState().sessions[connectionId.serverId]?.serverInfo?.features?.previewIdleSettings ? { includeIdleSettings: true as const } : {}),
-      },
+      typeof connectionId === "string"
+        ? { viewerId, connectionId }
+        : {
+            viewerId,
+            ...connectionId,
+            ...(useSessionStore.getState().sessions[connectionId.serverId]?.serverInfo?.features
+              ?.previewIdleSettings
+              ? { includeIdleSettings: true as const }
+              : {}),
+          },
     );
     if (closed || signal.aborted) throw new Error("PREVIEW_DISCONNECTED");
     const binding = Object.freeze(NativePreviewBindingSchema.parse(result.binding));
@@ -70,15 +76,21 @@ export async function connectSimulatorBridge(
       get idleDeadlineAt() {
         return idleDeadlineAt;
       },
-      get idleSettings() { return idleSettings; },
-      ...(idleSettings && bridge.simulatorIdleStatus ? { async idleStatus() {
-        if (closed || signal.aborted) throw new Error("PREVIEW_DISCONNECTED");
-        const policy = await bridge.simulatorIdleStatus!({ viewerId });
-        if (closed || signal.aborted) throw new Error("PREVIEW_DISCONNECTED");
-        idleDeadlineAt = policy.idleDeadlineAt;
-        idleSettings = policy.idleSettings;
-        return policy;
-      } } : {}),
+      get idleSettings() {
+        return idleSettings;
+      },
+      ...(idleSettings && bridge.simulatorIdleStatus
+        ? {
+            async idleStatus() {
+              if (closed || signal.aborted) throw new Error("PREVIEW_DISCONNECTED");
+              const policy = await bridge.simulatorIdleStatus!({ viewerId });
+              if (closed || signal.aborted) throw new Error("PREVIEW_DISCONNECTED");
+              idleDeadlineAt = policy.idleDeadlineAt;
+              idleSettings = policy.idleSettings;
+              return policy;
+            },
+          }
+        : {}),
       async keepRunning() {
         if (closed || !bridge.simulatorKeepRunning) throw new Error("PREVIEW_HOST_UNAVAILABLE");
         const next = await bridge.simulatorKeepRunning({ viewerId });

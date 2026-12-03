@@ -23,7 +23,10 @@ function command(id = "run-tests"): Record<string, unknown> {
   };
 }
 
-function build(changes: Record<string, unknown>[] = [change()], commands: unknown[] = []): AgentPlan {
+function build(
+  changes: Record<string, unknown>[] = [change()],
+  commands: unknown[] = [],
+): AgentPlan {
   return createAgentPlan(
     {
       projectId: PROJECT_ID,
@@ -81,9 +84,8 @@ test("denies an empty, duplicate, or unknown change selection", () => {
     approvalError(() => assertPlanApproval(plan, approved(plan, { changeIds: [] }))).code,
   ).toBe(AGENT_PLAN_CODES.approvalRequired);
   expect(
-    approvalError(() =>
-      assertPlanApproval(plan, approved(plan, { changeIds: ["title", "title"] })),
-    ).code,
+    approvalError(() => assertPlanApproval(plan, approved(plan, { changeIds: ["title", "title"] })))
+      .code,
   ).toBe(AGENT_PLAN_CODES.approvalRequired);
   expect(
     approvalError(() => assertPlanApproval(plan, approved(plan, { changeIds: ["missing"] }))).code,

@@ -55,7 +55,11 @@ describe("watch command preparation", () => {
 
   it("prefers a command-shaped input field", () => {
     expect(
-      watchCommandText({ name: "Bash", description: "Run a command", input: { command: "ls -la" } }),
+      watchCommandText({
+        name: "Bash",
+        description: "Run a command",
+        input: { command: "ls -la" },
+      }),
     ).toBe("ls -la");
     expect(
       watchCommandText({ name: "Bash", input: { command: ["git", "status", "--short"] } }),
