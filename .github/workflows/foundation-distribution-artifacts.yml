@@ -89,7 +89,7 @@ jobs:
       - name: Report deferred Microsoft extension distribution
         if: inputs.publish && inputs.vscode && vars.AMBLE_VSCODE_RELEASE_READY != 'true'
         run: echo 'Microsoft extension distribution is withheld until its owner establishes readiness.' >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: npm-cli-${{ github.sha }}-${{ github.run_attempt }}
@@ -168,7 +168,7 @@ jobs:
         env:
           AMBLE_VSCODE_CANDIDATE: ${{ steps.extension.outputs.vsix }}
         run: xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vscode-${{ github.sha }}-${{ github.run_attempt }}
           path: |
@@ -192,7 +192,7 @@ jobs:
           AMBLE_VSCODE_CANDIDATE: ${{ steps.extension.outputs.vsix }}
           AMBLE_AGENTS_CANDIDATE: ${{ steps.agents.outputs.vsix }}
         run: xvfb-run -a npm --prefix app/packages/vscode run test:extension -- --vsix "$AMBLE_VSCODE_CANDIDATE" --agents-vsix "$AMBLE_AGENTS_CANDIDATE"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: vscode-agents-${{ github.sha }}-${{ github.run_attempt }}
           path: |
@@ -220,7 +220,7 @@ jobs:
           AMBLE_VSCODE_RELEASE_READY: ${{ vars.AMBLE_VSCODE_RELEASE_READY }}
         run: node scripts/foundation-distribution.mjs vscode --extension app/packages/vscode-agents --dependency app/packages/vscode --publish
       # An attempt that stays "attempting" is an uncertain result: reconcile it, do not rerun.
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always() && inputs.publish
         with:
           name: vscode-publication-${{ github.sha }}-${{ github.run_attempt }}
