@@ -68,11 +68,8 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 
-const {
-  ThirdPartyAiConsentSection,
-  thirdPartyAiProvider,
-  useThirdPartyAiConsent,
-} = await import("./index");
+const { ThirdPartyAiConsentSection, thirdPartyAiProvider, useThirdPartyAiConsent } =
+  await import("./index");
 const { StoreRecipientConsentSection } = await import("./store-recipients");
 const { PanelVisibilityProvider } = await import("@/components/settings/panel-visibility");
 

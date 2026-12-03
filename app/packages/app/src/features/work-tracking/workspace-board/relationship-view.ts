@@ -75,8 +75,20 @@ export function projectRelationships(
       add(edge.toWorkspaceId, label, edge.fromWorkspaceId, edge.kind, "sym");
       continue;
     }
-    add(edge.fromWorkspaceId, OUTGOING[edge.kind] ?? edge.kind, edge.toWorkspaceId, edge.kind, "out");
-    add(edge.toWorkspaceId, INCOMING[edge.kind] ?? edge.kind, edge.fromWorkspaceId, edge.kind, "in");
+    add(
+      edge.fromWorkspaceId,
+      OUTGOING[edge.kind] ?? edge.kind,
+      edge.toWorkspaceId,
+      edge.kind,
+      "out",
+    );
+    add(
+      edge.toWorkspaceId,
+      INCOMING[edge.kind] ?? edge.kind,
+      edge.fromWorkspaceId,
+      edge.kind,
+      "in",
+    );
     if (edge.kind === "blocks") summary.blocked += 1;
   }
   return { byWorkspace, summary };

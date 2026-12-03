@@ -6,10 +6,17 @@ describe("isPermissiveLicense", () => {
     "allows %s",
     (license) => expect(isPermissiveLicense(license)).toBe(true),
   );
-  it.each([undefined, null, "", "GPL-3.0", "AGPL-3.0-only", "MIT AND GPL-3.0", "MIT OR GPL-3.0", "UNLICENSED", "SEE LICENSE IN x"])(
-    "refuses %s",
-    (license) => expect(isPermissiveLicense(license)).toBe(false),
-  );
+  it.each([
+    undefined,
+    null,
+    "",
+    "GPL-3.0",
+    "AGPL-3.0-only",
+    "MIT AND GPL-3.0",
+    "MIT OR GPL-3.0",
+    "UNLICENSED",
+    "SEE LICENSE IN x",
+  ])("refuses %s", (license) => expect(isPermissiveLicense(license)).toBe(false));
 });
 
 describe("isListableLicense", () => {

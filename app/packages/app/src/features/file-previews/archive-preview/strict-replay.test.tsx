@@ -245,11 +245,11 @@ it("ordinary Save file after StrictMode replay hands the original bytes to the r
     },
   );
   const downloads: string[] = [];
-  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
-    this: HTMLAnchorElement,
-  ) {
-    downloads.push(this.download);
-  });
+  const click = vi
+    .spyOn(HTMLAnchorElement.prototype, "click")
+    .mockImplementation(function (this: HTMLAnchorElement) {
+      downloads.push(this.download);
+    });
   render(
     <StrictMode>
       <SaveMember bytes={bytes} path="folder/member.txt" isActive={active} text={text} />

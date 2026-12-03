@@ -87,7 +87,11 @@ function readResult(value: unknown): SongBotDesktopResult | null {
       if (url.protocol !== "https:") return null;
       return { kind: "open", ok: true, url: v.url, expiresAtMs: v.expiresAtMs as number };
     }
-    if (v.ok === false && typeof v.reason === "string" && (REASONS.has(v.reason) || v.reason === "NOT_RUNNING")) {
+    if (
+      v.ok === false &&
+      typeof v.reason === "string" &&
+      (REASONS.has(v.reason) || v.reason === "NOT_RUNNING")
+    ) {
       return { kind: "open", ok: false, reason: v.reason as never };
     }
     return null;
@@ -116,27 +120,39 @@ const READ_TIMEOUT_MS = 20_000;
 
 type Outcome =
   | { kind: "result"; result: SongBotDesktopResult }
-  | { kind: "unavailable"; reason: "NO_ENTITLEMENT" | "NO_RUNTIME" | "BACKEND_ERROR"; detail: string };
+  | {
+      kind: "unavailable";
+      reason: "NO_ENTITLEMENT" | "NO_RUNTIME" | "BACKEND_ERROR";
+      detail: string;
+    };
 
 /**
  * Host side of ADR-0169: the same `BotDesktopSessionPort` a host's own Fly adapter offers, backed by
  * the Cloud control service. The host holds no provider credential; the control service scopes the
  * desktop to the account on the bearer. Failures become unavailable results, never thrown errors.
  */
-export function createBrokerBotDesktopSession(deps: BrokerBotDesktopClientDeps): BotDesktopSessionPort {
+export function createBrokerBotDesktopSession(
+  deps: BrokerBotDesktopClientDeps,
+): BotDesktopSessionPort {
   const fetcher = deps.fetcher ?? fetch;
 
   async function call(request: SongBotDesktopRequest): Promise<Outcome> {
     const token = deps.accessToken();
     if (!token) {
-      return { kind: "unavailable", reason: "NO_ENTITLEMENT", detail: "Sign in to use Amble Cloud" };
+      return {
+        kind: "unavailable",
+        reason: "NO_ENTITLEMENT",
+        detail: "Sign in to use Amble Cloud",
+      };
     }
     try {
       const response = await fetcher(`${deps.origin}/v1/bot-desktops`, {
         method: "POST",
         redirect: "error",
         credentials: "omit",
-        signal: AbortSignal.timeout(request.action === "ensure" ? START_TIMEOUT_MS : READ_TIMEOUT_MS),
+        signal: AbortSignal.timeout(
+          request.action === "ensure" ? START_TIMEOUT_MS : READ_TIMEOUT_MS,
+        ),
         headers: {
           authorization: `Bearer ${token}`,
           "content-type": "application/json",
@@ -145,10 +161,18 @@ export function createBrokerBotDesktopSession(deps: BrokerBotDesktopClientDeps):
         body: JSON.stringify(request),
       });
       if (response.status === 404) {
-        return { kind: "unavailable", reason: "NO_RUNTIME", detail: "Cloud desktops are not offered yet" };
+        return {
+          kind: "unavailable",
+          reason: "NO_RUNTIME",
+          detail: "Cloud desktops are not offered yet",
+        };
       }
       if (response.status === 401 || response.status === 403) {
-        return { kind: "unavailable", reason: "NO_ENTITLEMENT", detail: "Amble Cloud is not available to this account" };
+        return {
+          kind: "unavailable",
+          reason: "NO_ENTITLEMENT",
+          detail: "Amble Cloud is not available to this account",
+        };
       }
       if (!response.ok) throw new Error("status");
       const text = await response.text();
@@ -157,7 +181,11 @@ export function createBrokerBotDesktopSession(deps: BrokerBotDesktopClientDeps):
       if (!parsed) throw new Error("shape");
       return { kind: "result", result: parsed };
     } catch {
-      return { kind: "unavailable", reason: "BACKEND_ERROR", detail: "Amble Cloud could not be reached" };
+      return {
+        kind: "unavailable",
+        reason: "BACKEND_ERROR",
+        detail: "Amble Cloud could not be reached",
+      };
     }
   }
 

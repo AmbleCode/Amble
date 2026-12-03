@@ -91,11 +91,13 @@ describe("app size form lifetime", () => {
 
   it("submits current raw edits only, then displays the host's clamped size", async () => {
     const model = openAppSizeForm(portrait);
-    const apply = vi.fn(async (): Promise<AppSizeResult> => ({
-      status: "applied",
-      width: 480,
-      height: 746,
-    }));
+    const apply = vi.fn(
+      async (): Promise<AppSizeResult> => ({
+        status: "applied",
+        width: 480,
+        height: 746,
+      }),
+    );
     model.select("custom");
     model.setDimension("width", "420");
     model.setDimension("width", "420.");
@@ -172,11 +174,13 @@ describe("app size form lifetime", () => {
     const model = openAppSizeForm(portrait);
     model.select("custom");
     model.setDimension("width", "");
-    const apply = vi.fn(async (): Promise<AppSizeResult> => ({
-      status: "applied",
-      width: 1280,
-      height: 900,
-    }));
+    const apply = vi.fn(
+      async (): Promise<AppSizeResult> => ({
+        status: "applied",
+        width: 1280,
+        height: 900,
+      }),
+    );
     await model.submit("restore", apply);
     expect(apply).toHaveBeenCalledWith({ kind: "restore" });
     expect(model.getState().confirmedKind).toBe("restore");

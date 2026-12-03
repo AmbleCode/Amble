@@ -257,7 +257,11 @@ export function Setting({
       </View>
       {failed && onRetry ? (
         <View style={[settingsStyles.row, settingsStyles.rowBorder]}>
-          <Text selectable style={settingsStyles.diagnosticCode} testID="dangerous-command-failure-code">
+          <Text
+            selectable
+            style={settingsStyles.diagnosticCode}
+            testID="dangerous-command-failure-code"
+          >
             {diagnostic}
           </Text>
           <Button variant="outline" size="sm" onPress={onRetry} disabled={pending}>

@@ -223,12 +223,17 @@ describe("session service", () => {
     await s.service.input(owner(), "sess-1", { botId: "bot1" }, { type: "text", text: "hi" });
     expect(s.stream.input).toHaveBeenCalledWith({ type: "text", text: "hi" });
     // Editing and navigation keys use the same holder and grant checks as text.
-    const key = { type: "key" as const, action: "down" as const, key: "Backspace", code: "Backspace" };
+    const key = {
+      type: "key" as const,
+      action: "down" as const,
+      key: "Backspace",
+      code: "Backspace",
+    };
     await s.service.input(owner(), "sess-1", { botId: "bot1" }, key);
     expect(s.stream.input).toHaveBeenCalledWith(key);
-    expect(
-      await codeOf(s.service.input(owner(), "sess-2", { botId: "bot1" }, key)),
-    ).toBe("SONG_LIVE_NOT_HOLDER");
+    expect(await codeOf(s.service.input(owner(), "sess-2", { botId: "bot1" }, key))).toBe(
+      "SONG_LIVE_NOT_HOLDER",
+    );
     expect(
       await codeOf(
         s.service.input(owner(), "sess-1", { botId: "bot1" }, { type: "mouse", action: "x" }),

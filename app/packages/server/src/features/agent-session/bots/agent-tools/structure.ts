@@ -185,7 +185,9 @@ export function applyChordsSpaceChange(
             ...rest,
             ...(bot.spaceId === input.spaceId ? { spaceId: null } : {}),
             ...(authorizedSpaceIds
-              ? { authorizedSpaceIds: authorizedSpaceIds.filter((value) => value !== input.spaceId) }
+              ? {
+                  authorizedSpaceIds: authorizedSpaceIds.filter((value) => value !== input.spaceId),
+                }
               : {}),
           };
         }),

@@ -571,9 +571,7 @@ export function ExtensionsCatalog({
         key={selectedBuilt.id}
         entry={selectedBuilt}
         download={addonDownloads[selectedBuilt.id]}
-        downloadStatus={
-          releases.missing.includes(selectedBuilt.id) ? "missing" : downloadStatus
-        }
+        downloadStatus={releases.missing.includes(selectedBuilt.id) ? "missing" : downloadStatus}
         installed={resolveInstalledStatus(hostPlugins, selectedBuilt.id)}
         serverId={serverId}
         onBack={back}

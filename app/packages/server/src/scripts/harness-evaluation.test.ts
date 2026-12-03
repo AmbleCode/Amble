@@ -21,7 +21,9 @@ vi.mock("../server/agent/providers/opencode-agent.js", () => ({
   },
 }));
 vi.mock("../features/providers/harness-experiments/evaluation/index.js", async (original) => ({
-  ...(await original<typeof import("../features/providers/harness-experiments/evaluation/index.js")>()),
+  ...(await original<
+    typeof import("../features/providers/harness-experiments/evaluation/index.js")
+  >()),
   runEvaluationCli,
 }));
 import { runConfiguredHarnessEvaluation } from "./harness-evaluation.js";

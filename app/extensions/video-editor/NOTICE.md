@@ -1,7 +1,7 @@
 # Notice
 
-Video editor is an optional, separately installed Amble extension. It is not part
-of the Amble desktop installer, mobile app or any built-in plugin set.
+Video editor is an Amble extension bundled with the Amble desktop app. It is not part
+of the mobile app, and it can be disabled or removed.
 
 ## Original code and the OpenReel UI port
 

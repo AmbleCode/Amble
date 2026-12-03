@@ -74,15 +74,11 @@ class HostDiscovery {
     const role = await this.guards.authorizeRequest?.(this.request.requestId);
     // The Developer level is retired (2026-11-16): a peer that is not an Owner is a Viewer and
     // never reaches the agent bridge. A stale "developer" role is denied, never widened.
-    if (role !== "owner")
-      throw new DiscoveryFailure("denied", "CROSS_HOST_GRANT_REVOKED");
+    if (role !== "owner") throw new DiscoveryFailure("denied", "CROSS_HOST_GRANT_REVOKED");
     this.assertCurrent();
     const permissions = this.client!.getLastServerInfoMessage()?.permissions;
     // Discovery is agent/development access, never an app-only viewer catalog.
-    if (
-      !permissions?.includes("workspace.read") ||
-      !permissions.includes("workspace.write")
-    )
+    if (!permissions?.includes("workspace.read") || !permissions.includes("workspace.write"))
       throw new DiscoveryFailure("denied", "CROSS_HOST_TARGET_DENIED");
   }
   private failed(error: unknown): CrossHostAgentDiscoveryHost {

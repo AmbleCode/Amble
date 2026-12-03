@@ -29,7 +29,10 @@ const projects = base.test?.projects as Array<{
 // Keep the normal Babel/Worklets, shared controls and browser fixture boundaries.
 export default defineConfig({
   ...base,
-  cacheDir: path.resolve(__dirname, "../../../../../../../output/song-discovery-20261022/vite-cache"),
+  cacheDir: path.resolve(
+    __dirname,
+    "../../../../../../../output/song-discovery-20261022/vite-cache",
+  ),
   optimizeDeps: {
     ...base.optimizeDeps,
     entries: browserFiles.map((file) => path.resolve(__dirname, file)),

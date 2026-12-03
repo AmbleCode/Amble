@@ -79,6 +79,8 @@ test("the list names each account's state in words with an accessible name", () 
   expect(view.getByTestId("amble-routing-picker-row-a").textContent).toContain(
     "session limit reached",
   );
-  expect(view.getByTestId("amble-routing-picker-row-d").textContent).toContain("rate limit reached");
+  expect(view.getByTestId("amble-routing-picker-row-d").textContent).toContain(
+    "rate limit reached",
+  );
   expect(view.getByTestId("amble-routing-picker-row-c").textContent).toContain("Off");
 });

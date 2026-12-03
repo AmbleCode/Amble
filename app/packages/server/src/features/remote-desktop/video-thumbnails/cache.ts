@@ -1,7 +1,10 @@
 import { createHash } from "node:crypto";
 import { link, mkdir, mkdtemp, open, readdir, rename, rm, stat, writeFile } from "node:fs/promises";
 import { extname, join } from "node:path";
-import { getDownloadableFileInfo, openDownloadFile } from "../../../server/file-explorer/service.js";
+import {
+  getDownloadableFileInfo,
+  openDownloadFile,
+} from "../../../server/file-explorer/service.js";
 import { extractVideoThumbnail, MAX_THUMBNAIL_BYTES } from "./native.js";
 
 type FileInfo = Awaited<ReturnType<typeof getDownloadableFileInfo>>;

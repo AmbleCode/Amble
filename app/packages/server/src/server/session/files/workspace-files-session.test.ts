@@ -1200,5 +1200,4 @@ describe("WorkspaceFilesSession", () => {
     expect(tokenStore.revokeForPrincipal("device-a")).toBe(0);
     expect(tokenStore.consumeToken(message.payload.token ?? "")?.path).toBe("notes.txt");
   });
-
 });

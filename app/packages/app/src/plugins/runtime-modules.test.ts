@@ -47,9 +47,7 @@ describe("plugin runtime modules", () => {
       "@getpaseo/plugin/client/terminal-appearance",
       "@lyre/plugin/client/terminal-appearance",
     ]) {
-      expect(() =>
-        evaluate.runPluginClientBundle("a", bundle(specifier), runtime),
-      ).not.toThrow();
+      expect(() => evaluate.runPluginClientBundle("a", bundle(specifier), runtime)).not.toThrow();
     }
     expect(() =>
       evaluate.runPluginClientBundle("a", bundle("@getpaseo/plugin/client/nope"), runtime),

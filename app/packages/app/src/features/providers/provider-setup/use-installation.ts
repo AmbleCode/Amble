@@ -4,7 +4,10 @@ import { getDesktopHost, type ProviderInstallSnapshot } from "@/desktop/host";
 import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import { useHostFeature } from "@/runtime/host-features";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
-import { allowsHostInstallers, isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
+import {
+  allowsHostInstallers,
+  isMacAppStoreDesktop,
+} from "@/features/host-presence/host-distribution";
 import { installRequestFailure } from "./install-request-failure";
 import {
   deriveInstallSteps,

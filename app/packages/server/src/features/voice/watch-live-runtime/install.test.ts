@@ -16,8 +16,7 @@ import {
 } from "./index.js";
 
 const PLATFORM = "test-x64";
-const BASE =
-  "https://github.com/AmbleCode/amble-watch-live-runtime/releases/download/v1.0.0/";
+const BASE = "https://github.com/AmbleCode/amble-watch-live-runtime/releases/download/v1.0.0/";
 let modelsDir: string;
 
 const sha = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");

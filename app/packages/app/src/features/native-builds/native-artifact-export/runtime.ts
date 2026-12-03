@@ -1,4 +1,7 @@
-import { prepareDesktopDownload, getPlatformDownloadSavePort } from "@/features/file-previews/file-downloads";
+import {
+  prepareDesktopDownload,
+  getPlatformDownloadSavePort,
+} from "@/features/file-previews/file-downloads";
 import {
   downloadNativeArtifact,
   type NativeArtifactSaveDestination,

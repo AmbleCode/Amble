@@ -58,7 +58,15 @@ vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({ children }: { children: React.ReactNode }) => <section>{children}</section>,
 }));
 vi.mock("@/components/ui/button", () => ({
-  Button: ({ children, onPress, disabled }: { children: React.ReactNode; onPress?: () => void; disabled?: boolean }) => (
+  Button: ({
+    children,
+    onPress,
+    disabled,
+  }: {
+    children: React.ReactNode;
+    onPress?: () => void;
+    disabled?: boolean;
+  }) => (
     <button type="button" disabled={disabled} onClick={onPress}>
       {children}
     </button>
@@ -211,9 +219,9 @@ describe("dangerous command policy setting", () => {
     const readsAfterFailure = fixture.get.mock.calls.length;
     fixture.get.mockResolvedValue({ policy: snapshot() });
     await act(async () => {
-      container!.querySelector("button:not([role=switch])")?.dispatchEvent(
-        new MouseEvent("click", { bubbles: true }),
-      );
+      container!
+        .querySelector("button:not([role=switch])")
+        ?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
     });
     expect(fixture.get.mock.calls.length).toBeGreaterThan(readsAfterFailure);
     expect(text("dangerous-command-failure-code")).toBeNull();

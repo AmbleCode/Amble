@@ -30,7 +30,8 @@ export interface AgentRemoteDesktopToolBinding {
 
 const MESSAGES: Record<AgentRemoteDesktopCode, string> = {
   ARD_NOT_AVAILABLE: "Screen viewing is not available on this computer right now. Tell the person.",
-  ARD_CALLER_REFUSED: "This conversation is not allowed to view the screen. Do not try another way.",
+  ARD_CALLER_REFUSED:
+    "This conversation is not allowed to view the screen. Do not try another way.",
   ARD_BOT_REFUSED: "Bots cannot view the screen. Do not try another way.",
   ARD_PLAN_REQUIRED: "Viewing this screen needs a paid plan. Tell the person.",
   ARD_DESKTOP_ACCESS_OFF: "Remote desktop access is off on this computer. Tell the person.",
@@ -75,7 +76,9 @@ const SERVER_ID = z
   .min(1)
   .max(200)
   .optional()
-  .describe("Another connected computer to view (see list_hosts). Omit for the computer you run on.");
+  .describe(
+    "Another connected computer to view (see list_hosts). Omit for the computer you run on.",
+  );
 const SESSION = z.object({ sessionId: z.string().min(1).max(200), serverId: SERVER_ID });
 
 /** What a paired computer's client must offer for forwarding (the real client satisfies this structurally). */
@@ -94,7 +97,11 @@ export interface AgentDesktopPeerClient {
 /** Reaches another paired computer over the host-to-host Owner route. Absent means forwarding is off. */
 export interface AgentRemoteDesktopPeers {
   ownServerId: string;
-  use<T>(serverId: string, action: (client: AgentDesktopPeerClient) => Promise<T>, signal?: AbortSignal): Promise<T>;
+  use<T>(
+    serverId: string,
+    action: (client: AgentDesktopPeerClient) => Promise<T>,
+    signal?: AbortSignal,
+  ): Promise<T>;
 }
 
 type PeerAction = Parameters<AgentDesktopPeerClient["agentDesktopAgentCall"]>[0]["action"];
@@ -131,12 +138,16 @@ async function viaPeer(
   const result = payload.result;
   if (!result) return refused({ ok: false, code: "ARD_NOT_AVAILABLE" });
   if (!result.ok) {
-    const code = (result.code in MESSAGES ? result.code : "ARD_NOT_AVAILABLE") as AgentRemoteDesktopCode;
+    const code = (
+      result.code in MESSAGES ? result.code : "ARD_NOT_AVAILABLE"
+    ) as AgentRemoteDesktopCode;
     return refused({
       ok: false,
       code,
       ...(result.retryAfterMs !== undefined ? { retryAfterMs: result.retryAfterMs } : {}),
-      ...(result.reason ? { reason: result.reason as NonNullable<AgentRemoteDesktopFailure["reason"]> } : {}),
+      ...(result.reason
+        ? { reason: result.reason as NonNullable<AgentRemoteDesktopFailure["reason"]> }
+        : {}),
     });
   }
   if (result.image) {
@@ -193,7 +204,11 @@ export function createAgentRemoteDesktopToolBindings(params: {
   const withCaller =
     <T>(
       schema: z.ZodType<T>,
-      run: (caller: AgentCaller, input: T, context: PaseoToolExecutionContext) => Promise<PaseoToolResult> | PaseoToolResult,
+      run: (
+        caller: AgentCaller,
+        input: T,
+        context: PaseoToolExecutionContext,
+      ) => Promise<PaseoToolResult> | PaseoToolResult,
     ) =>
     async (input: unknown, context: PaseoToolExecutionContext): Promise<PaseoToolResult> => {
       if (!callerAgentId) return refused({ ok: false, code: "ARD_CALLER_REFUSED" });
@@ -207,7 +222,9 @@ export function createAgentRemoteDesktopToolBindings(params: {
     };
 
   const listSchema = z.object({ serverId: SERVER_ID }).passthrough();
-  const requestSchema = z.object({ screenId: z.string().min(1).max(200), serverId: SERVER_ID }).passthrough();
+  const requestSchema = z
+    .object({ screenId: z.string().min(1).max(200), serverId: SERVER_ID })
+    .passthrough();
   const sessionSchema = SESSION.passthrough();
   const shotSchema = SESSION.extend({
     maxWidth: z.number().int().min(64).max(4096).optional(),
@@ -240,7 +257,14 @@ export function createAgentRemoteDesktopToolBindings(params: {
       },
       handler: withCaller(requestSchema, (caller, input, context) => {
         const target = remoteTarget(input.serverId);
-        if (target) return forward(target, caller, "agent-request", { screenId: input.screenId }, context.signal);
+        if (target)
+          return forward(
+            target,
+            caller,
+            "agent-request",
+            { screenId: input.screenId },
+            context.signal,
+          );
         const result = service.requestSession(caller, { screenId: input.screenId });
         return result.ok
           ? plain({
@@ -261,7 +285,14 @@ export function createAgentRemoteDesktopToolBindings(params: {
       },
       handler: withCaller(sessionSchema, (caller, input, context) => {
         const target = remoteTarget(input.serverId);
-        if (target) return forward(target, caller, "agent-status", { sessionId: input.sessionId }, context.signal);
+        if (target)
+          return forward(
+            target,
+            caller,
+            "agent-status",
+            { sessionId: input.sessionId },
+            context.signal,
+          );
         const result = service.status(caller, input.sessionId);
         return result.ok
           ? plain({
@@ -321,7 +352,14 @@ export function createAgentRemoteDesktopToolBindings(params: {
       },
       handler: withCaller(sessionSchema, (caller, input, context) => {
         const target = remoteTarget(input.serverId);
-        if (target) return forward(target, caller, "agent-end", { sessionId: input.sessionId }, context.signal);
+        if (target)
+          return forward(
+            target,
+            caller,
+            "agent-end",
+            { sessionId: input.sessionId },
+            context.signal,
+          );
         const result = service.endByAgent(caller, input.sessionId);
         return result.ok ? plain({ ok: true }) : refused(result);
       }),

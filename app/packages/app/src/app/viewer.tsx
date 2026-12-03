@@ -2,7 +2,11 @@ import { useCallback } from "react";
 import { Platform } from "react-native";
 import { Redirect, useLocalSearchParams, useRouter } from "expo-router";
 import { useHosts, useHostRegistryLoaded } from "@/runtime/host-runtime";
-import { getClientPreviewBridge, ViewerHome, ReceivedAppsScreen } from "@/features/mobile-viewer/client-preview";
+import {
+  getClientPreviewBridge,
+  ViewerHome,
+  ReceivedAppsScreen,
+} from "@/features/mobile-viewer/client-preview";
 import { readRemoteAppTarget } from "@/features/remote-desktop/remote-app/target";
 import { RemoteAppViewer } from "@/features/remote-desktop/remote-app/viewer";
 

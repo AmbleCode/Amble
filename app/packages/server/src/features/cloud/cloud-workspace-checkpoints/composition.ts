@@ -1,6 +1,13 @@
 import path from "node:path";
-import type { FileBackedProjectRegistry, FileBackedWorkspaceRegistry } from "../../../server/workspace-registry.js";
-import { createCloudCheckpointHostPort, type CloudCheckpointHostOptions, type CloudCheckpointHostPort } from "./host-port.js";
+import type {
+  FileBackedProjectRegistry,
+  FileBackedWorkspaceRegistry,
+} from "../../../server/workspace-registry.js";
+import {
+  createCloudCheckpointHostPort,
+  type CloudCheckpointHostOptions,
+  type CloudCheckpointHostPort,
+} from "./host-port.js";
 import { createConfiguredCloudCheckpointBindingResolver } from "./configured-transport.js";
 import { CloudProjectSync, createRegistryRestoreAuthority } from "./project-sync.js";
 import { createFileSyncConsentStore } from "./sync-consent.js";
@@ -22,7 +29,10 @@ export interface CloudCheckpointCompositionOptions {
   watch(root: string, onChange: () => void): Promise<() => Promise<void> | void>;
 }
 
-interface AutomaticSyncOptions extends Omit<CloudCheckpointCompositionOptions, "controlUrl" | "workspaces"> {
+interface AutomaticSyncOptions extends Omit<
+  CloudCheckpointCompositionOptions,
+  "controlUrl" | "workspaces"
+> {
   controlUrl: string;
   store: CheckpointStore;
   resolveBinding: CloudCheckpointHostOptions["resolveBinding"];

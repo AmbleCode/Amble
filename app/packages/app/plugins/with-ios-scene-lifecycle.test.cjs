@@ -45,15 +45,19 @@ test("moves the existing React startup to the connecting scene, retaining factor
 
 // The branch runs Expo SDK 57, whose own scene delegate replaces this plugin's wiring; the earlier
 // paste-input plugin requires it
-test("paste-input composes with the legacy scene plugin", { todo: "superseded by Expo SDK 57 scene support" }, () => {
-  const pasteFirst = configureSceneAppDelegate(configurePasteInputAppDelegate(template));
-  const sceneFirst = configurePasteInputAppDelegate(configureSceneAppDelegate(template));
-  assert.equal(pasteFirst, sceneFirst);
-  assert.equal(pasteFirst.match(/PasteInputModule.setup/g).length, 1);
-  assert.ok(
-    pasteFirst.indexOf("PasteInputModule.setup") > pasteFirst.indexOf("factory.startReactNative"),
-  );
-});
+test(
+  "paste-input composes with the legacy scene plugin",
+  { todo: "superseded by Expo SDK 57 scene support" },
+  () => {
+    const pasteFirst = configureSceneAppDelegate(configurePasteInputAppDelegate(template));
+    const sceneFirst = configurePasteInputAppDelegate(configureSceneAppDelegate(template));
+    assert.equal(pasteFirst, sceneFirst);
+    assert.equal(pasteFirst.match(/PasteInputModule.setup/g).length, 1);
+    assert.ok(
+      pasteFirst.indexOf("PasteInputModule.setup") > pasteFirst.indexOf("factory.startReactNative"),
+    );
+  },
+);
 
 test("declares a single concrete window scene without altering login or other plist keys", () => {
   const original = { CFBundleURLTypes: [{ CFBundleURLSchemes: ["lyre"] }], unrelated: true };

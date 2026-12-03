@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { createHostedStudioBridge } from './hosted-bridge';
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createHostedStudioBridge } from "./hosted-bridge";
 
 const fixture = vi.hoisted(() => ({
   connect: vi.fn(),
@@ -8,19 +8,19 @@ const fixture = vi.hoisted(() => ({
   cleanup: undefined as undefined | ((serverId: string) => Promise<void>),
 }));
 
-vi.mock('@/features/remote-routes/remote-access/client', () => ({
+vi.mock("@/features/remote-routes/remote-access/client", () => ({
   registerRemotePreviewCleanup: vi.fn((callback: (serverId: string) => Promise<void>) => {
     fixture.cleanup = callback;
   }),
-  resolveNativeRemotePreview: vi.fn(async () => ({ offer: {}, credential: 'trusted' })),
+  resolveNativeRemotePreview: vi.fn(async () => ({ offer: {}, credential: "trusted" })),
 }));
-vi.mock('@/runtime/host-runtime', () => ({
+vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({ getClient: () => null }),
 }));
-vi.mock('@/stores/session-store', () => ({
+vi.mock("@/stores/session-store", () => ({
   useSessionStore: { getState: () => ({ sessions: {} }) },
 }));
-vi.mock('./hosted-transport', () => ({
+vi.mock("./hosted-transport", () => ({
   createHostedPreviewTransport: () => ({ open: fixture.open }),
 }));
 
@@ -32,25 +32,25 @@ afterEach(() => {
   fixture.cleanup = undefined;
 });
 
-describe('hosted Studio parent boundary', () => {
-  it('binds only the registered frame and denies forged cross-origin service requests', async () => {
+describe("hosted Studio parent boundary", () => {
+  it("binds only the registered frame and denies forged cross-origin service requests", async () => {
     fixture.open.mockResolvedValue({
       connect: fixture.connect,
       close: fixture.close,
-      state: vi.fn(async () => ({ state: 'ready' })),
+      state: vi.fn(async () => ({ state: "ready" })),
       keepRunning: vi.fn(async () => ({ idleDeadlineAt: Date.now() + 1000 })),
     });
     let onMessage: ((event: MessageEvent) => void) | undefined;
-    vi.stubGlobal('window', {
+    vi.stubGlobal("window", {
       addEventListener(type: string, callback: (event: MessageEvent) => void) {
-        if (type === 'message') onMessage = callback;
+        if (type === "message") onMessage = callback;
       },
     });
     const bridge = createHostedStudioBridge();
     const viewer = await bridge.open({
-      serverId: 'host',
-      target: { workspaceId: 'workspace', scriptName: 'dev' },
-      browserId: 'pane',
+      serverId: "host",
+      target: { workspaceId: "workspace", scriptName: "dev" },
+      browserId: "pane",
     });
     expect(viewer.url).toMatch(
       /^https:\/\/[a-f0-9]{32}\.preview\.lyrestudio\.net\/__lyre\/broker$/,
@@ -66,19 +66,19 @@ describe('hosted Studio parent boundary', () => {
       frame: { src: viewer.url, contentWindow: source } as unknown as HTMLIFrameElement,
     });
     onMessage?.({
-      data: { type: 'lyre.preview.ready' },
-      origin: 'https://wrong.invalid',
+      data: { type: "lyre.preview.ready" },
+      origin: "https://wrong.invalid",
       source,
     } as unknown as MessageEvent);
     expect(source.postMessage).not.toHaveBeenCalled();
     onMessage?.({
-      data: { type: 'lyre.preview.ready' },
+      data: { type: "lyre.preview.ready" },
       origin: new URL(viewer.url).origin,
       source: {},
     } as MessageEvent);
     expect(source.postMessage).not.toHaveBeenCalled();
     onMessage?.({
-      data: { type: 'lyre.preview.ready' },
+      data: { type: "lyre.preview.ready" },
       origin: new URL(viewer.url).origin,
       source,
     } as unknown as MessageEvent);
@@ -90,17 +90,17 @@ describe('hosted Studio parent boundary', () => {
     });
     brokerPort!.postMessage(
       {
-        type: 'lyre.preview.request',
-        method: 'GET',
-        url: 'https://app.lyrestudio.net/private',
-        credentials: 'include',
-        destination: 'document',
+        type: "lyre.preview.request",
+        method: "GET",
+        url: "https://app.lyrestudio.net/private",
+        credentials: "include",
+        destination: "document",
         headers: [],
         body: null,
       },
       [channel.port1],
     );
-    await expect(denied).resolves.toEqual({ type: 'error' });
+    await expect(denied).resolves.toEqual({ type: "error" });
     expect(fixture.connect).not.toHaveBeenCalled();
     await bridge.close({ viewerId: viewer.viewerId });
     expect(fixture.close).toHaveBeenCalledOnce();
@@ -108,7 +108,7 @@ describe('hosted Studio parent boundary', () => {
     channel.port2.close();
   });
 
-  it('closes an admitted late session after host cleanup instead of publishing a viewer', async () => {
+  it("closes an admitted late session after host cleanup instead of publishing a viewer", async () => {
     let finishOpen!: (session: unknown) => void;
     fixture.open.mockImplementation(
       () =>
@@ -116,27 +116,27 @@ describe('hosted Studio parent boundary', () => {
           finishOpen = resolve;
         }),
     );
-    vi.stubGlobal('window', { addEventListener: vi.fn() });
+    vi.stubGlobal("window", { addEventListener: vi.fn() });
     const bridge = createHostedStudioBridge();
     const pending = bridge.open({
-      serverId: 'host',
-      target: { workspaceId: 'workspace', scriptName: 'dev' },
-      browserId: 'pane',
+      serverId: "host",
+      target: { workspaceId: "workspace", scriptName: "dev" },
+      browserId: "pane",
     });
     await vi.waitFor(() => expect(fixture.open).toHaveBeenCalledOnce());
-    const cleanup = fixture.cleanup?.('host');
+    const cleanup = fixture.cleanup?.("host");
     finishOpen({
       connect: fixture.connect,
       close: fixture.close,
       state: vi.fn(),
       keepRunning: vi.fn(),
     });
-    await expect(pending).rejects.toThrow('PREVIEW_ACCESS_REVOKED');
+    await expect(pending).rejects.toThrow("PREVIEW_ACCESS_REVOKED");
     await cleanup;
     expect(fixture.close).toHaveBeenCalledOnce();
   });
 
-  it('closes the previous viewer before opening a different project', async () => {
+  it("closes the previous viewer before opening a different project", async () => {
     let finishFirstClose!: () => void;
     const firstClose = vi.fn(
       () =>
@@ -148,17 +148,17 @@ describe('hosted Studio parent boundary', () => {
     fixture.open
       .mockResolvedValueOnce({ connect: fixture.connect, close: firstClose })
       .mockResolvedValueOnce({ connect: fixture.connect, close: secondClose });
-    vi.stubGlobal('window', { addEventListener: vi.fn() });
+    vi.stubGlobal("window", { addEventListener: vi.fn() });
     const bridge = createHostedStudioBridge();
     const first = await bridge.open({
-      serverId: 'host',
-      target: { workspaceId: 'first', scriptName: 'dev' },
-      browserId: 'pane',
+      serverId: "host",
+      target: { workspaceId: "first", scriptName: "dev" },
+      browserId: "pane",
     });
     const next = bridge.open({
-      serverId: 'host',
-      target: { workspaceId: 'second', scriptName: 'dev' },
-      browserId: 'pane',
+      serverId: "host",
+      target: { workspaceId: "second", scriptName: "dev" },
+      browserId: "pane",
     });
     await vi.waitFor(() => expect(firstClose).toHaveBeenCalledOnce());
     expect(fixture.open).toHaveBeenCalledTimes(1);
@@ -167,13 +167,13 @@ describe('hosted Studio parent boundary', () => {
     expect(fixture.open).toHaveBeenCalledTimes(2);
     expect(first.viewerId).not.toBe(second.viewerId);
     await expect(bridge.state({ viewerId: first.viewerId })).rejects.toThrow(
-      'PREVIEW_ACCESS_REVOKED',
+      "PREVIEW_ACCESS_REVOKED",
     );
     await bridge.close({ viewerId: second.viewerId });
     expect(secondClose).toHaveBeenCalledOnce();
   });
 
-  it('discards an older open that settles after a newer selection', async () => {
+  it("discards an older open that settles after a newer selection", async () => {
     let finishFirst!: (session: unknown) => void;
     const lateClose = vi.fn(async () => {});
     const activeClose = vi.fn(async () => {});
@@ -185,22 +185,22 @@ describe('hosted Studio parent boundary', () => {
           }),
       )
       .mockResolvedValueOnce({ connect: fixture.connect, close: activeClose });
-    vi.stubGlobal('window', { addEventListener: vi.fn() });
+    vi.stubGlobal("window", { addEventListener: vi.fn() });
     const bridge = createHostedStudioBridge();
     const earlier = bridge.open({
-      serverId: 'host',
-      target: { workspaceId: 'first', scriptName: 'dev' },
-      browserId: 'pane',
+      serverId: "host",
+      target: { workspaceId: "first", scriptName: "dev" },
+      browserId: "pane",
     });
     await vi.waitFor(() => expect(fixture.open).toHaveBeenCalledOnce());
     const current = bridge.open({
-      serverId: 'host',
-      target: { workspaceId: 'second', scriptName: 'dev' },
-      browserId: 'pane',
+      serverId: "host",
+      target: { workspaceId: "second", scriptName: "dev" },
+      browserId: "pane",
     });
     expect(fixture.open).toHaveBeenCalledOnce();
     finishFirst({ connect: fixture.connect, close: lateClose });
-    await expect(earlier).rejects.toThrow('PREVIEW_ACCESS_REVOKED');
+    await expect(earlier).rejects.toThrow("PREVIEW_ACCESS_REVOKED");
     expect(lateClose).toHaveBeenCalledOnce();
     const active = await current;
     await bridge.close({ viewerId: active.viewerId });

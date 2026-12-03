@@ -119,7 +119,12 @@ function installed() {
     sdkRoot: root,
     architecture: "x64",
     filesystem,
-    directories: vi.fn(async () => ["android-35", "android-36", "../../outside", "android-36;evil"]),
+    directories: vi.fn(async () => [
+      "android-35",
+      "android-36",
+      "../../outside",
+      "android-36;evil",
+    ]),
     signal: new AbortController().signal,
     authorize: () => true,
   };

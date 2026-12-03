@@ -100,7 +100,6 @@ describe("remote gateway new-file creation", () => {
     expect(await exists("denied.ts")).toBe(false);
   });
 
-
   it("denies paths the other remote gateway tools would refuse", async () => {
     for (const relativePath of [
       "../../escape.ts",

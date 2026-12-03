@@ -19,11 +19,15 @@ function memory(initial: Record<string, string> = {}) {
 // Fixtures are the keys v0.1.11 wrote (`lyre-*`); v0.2.0 wrote the `amble-*` spelling.
 describe("pre-rename storage keys", () => {
   it("maps current keys to the spelling v0.1.11 wrote, including id-suffixed families", () => {
-    expect(legacyStorageKey("amble-third-party-ai-consent-v1")).toBe("lyre-third-party-ai-consent-v1");
+    expect(legacyStorageKey("amble-third-party-ai-consent-v1")).toBe(
+      "lyre-third-party-ai-consent-v1",
+    );
     expect(legacyStorageKey("amble-song-draft-policy-v1:draft%201")).toBe(
       "lyre-song-draft-policy-v1:draft%201",
     );
-    expect(legacyStorageKey("amble-music-host-sync-v1:srv_1")).toBe("lyre-music-host-sync-v1:srv_1");
+    expect(legacyStorageKey("amble-music-host-sync-v1:srv_1")).toBe(
+      "lyre-music-host-sync-v1:srv_1",
+    );
     expect(legacyStorageKey("amble-bot-pets-synced-v1:srv_1")).toBeNull();
     expect(legacyStorageKey("lyre-notifications-v1")).toBeNull();
   });

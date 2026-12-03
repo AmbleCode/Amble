@@ -1163,7 +1163,8 @@ describe("agent MCP end-to-end (offline)", () => {
       await daemon.stop();
       await rm(paseoHome, { recursive: true, force: true });
       await rm(staticDir, { recursive: true, force: true });
-      await rm(repoRoot, { recursive: true, force: true });
+      // On Windows a just-stopped process can hold the folder for a moment.
+      await rm(repoRoot, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
     }
   }, 60_000);
 });

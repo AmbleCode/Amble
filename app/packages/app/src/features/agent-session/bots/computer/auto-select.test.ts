@@ -86,12 +86,21 @@ test("chat start: takes the chat's workspace and the host browser", () => {
 
 test("chat start: keeps the workspace even when no browser is offered", () => {
   expect(
-    autoBindOnChatStart({ saved: null, serverId: "host", chatWorkspaceId: "hidden", browsers: none }),
+    autoBindOnChatStart({
+      saved: null,
+      serverId: "host",
+      chatWorkspaceId: "hidden",
+      browsers: none,
+    }),
   ).toEqual({ serverId: "host", workspaceId: "hidden", source: null });
 });
 
 test("chat start: never replaces a saved destination on this computer", () => {
-  const saved = { serverId: "host", workspaceId: "mine", source: { kind: "host-browser" as const } };
+  const saved = {
+    serverId: "host",
+    workspaceId: "mine",
+    source: { kind: "host-browser" as const },
+  };
   expect(
     autoBindOnChatStart({
       saved,

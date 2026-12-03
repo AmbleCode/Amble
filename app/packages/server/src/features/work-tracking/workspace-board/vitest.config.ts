@@ -7,7 +7,11 @@ const denialMutant =
         {
           name: "workspace-board-denial-differential",
           transform(code: string, id: string) {
-            if (!id.replaceAll("\\", "/").endsWith("features/work-tracking/workspace-board/service.ts")) {
+            if (
+              !id
+                .replaceAll("\\", "/")
+                .endsWith("features/work-tracking/workspace-board/service.ts")
+            ) {
               return undefined;
             }
             // Expected-red differential: removes only the denial assertions at load

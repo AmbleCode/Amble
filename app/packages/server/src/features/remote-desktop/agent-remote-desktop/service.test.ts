@@ -9,7 +9,12 @@ import {
   type SnapshotRequest,
 } from "./index.js";
 
-const agent: AgentCaller = { agentId: "agent-1", ownerLevel: true, hostRun: true, botManaged: false };
+const agent: AgentCaller = {
+  agentId: "agent-1",
+  ownerLevel: true,
+  hostRun: true,
+  botManaged: false,
+};
 const owner: DecidingPrincipal = { ownerLevel: true, deviceId: "phone-1" };
 const image: NativeSnapshotResult = {
   status: "image",
@@ -71,7 +76,10 @@ function approved(options?: Parameters<typeof build>[0]) {
   const ctx = build(options);
   const request = ctx.service.requestSession(agent, { screenId: "screen:0" });
   if (!request.ok) throw new Error("request refused");
-  expect(ctx.service.decide(owner, request.sessionId, "approve")).toEqual({ ok: true, state: "active" });
+  expect(ctx.service.decide(owner, request.sessionId, "approve")).toEqual({
+    ok: true,
+    state: "active",
+  });
   return { ...ctx, sessionId: request.sessionId };
 }
 
@@ -81,14 +89,21 @@ describe("agent remote desktop: requesting a session", () => {
     const request = service.requestSession(agent, { screenId: "screen:0" });
     expect(request).toMatchObject({ ok: true, state: "pending" });
     if (!request.ok) return;
-    expect(await service.snapshot(agent, request.sessionId)).toEqual({ ok: false, code: "ARD_APPROVAL_PENDING" });
+    expect(await service.snapshot(agent, request.sessionId)).toEqual({
+      ok: false,
+      code: "ARD_APPROVAL_PENDING",
+    });
     expect(captures).toHaveLength(0);
   });
 
   it.each([
     ["a Bots-managed agent", { ...agent, botManaged: true }, "ARD_BOT_REFUSED"],
     ["a caller without Owner authority", { ...agent, ownerLevel: false }, "ARD_CALLER_REFUSED"],
-    ["a caller that is not a host-run project agent", { ...agent, hostRun: false }, "ARD_CALLER_REFUSED"],
+    [
+      "a caller that is not a host-run project agent",
+      { ...agent, hostRun: false },
+      "ARD_CALLER_REFUSED",
+    ],
   ] as const)("refuses %s before any session exists", (_label, caller, code) => {
     const { service } = setup();
     expect(service.requestSession(caller, { screenId: "screen:0" })).toEqual({ ok: false, code });
@@ -96,11 +111,15 @@ describe("agent remote desktop: requesting a session", () => {
   });
 
   it("refuses when the host or engine lacks the capability or desktop access", () => {
-    expect(setup({ available: false }).service.requestSession(agent, { screenId: "screen:0" })).toEqual({
+    expect(
+      setup({ available: false }).service.requestSession(agent, { screenId: "screen:0" }),
+    ).toEqual({
       ok: false,
       code: "ARD_NOT_AVAILABLE",
     });
-    expect(setup({ access: false }).service.requestSession(agent, { screenId: "screen:0" })).toEqual({
+    expect(
+      setup({ access: false }).service.requestSession(agent, { screenId: "screen:0" }),
+    ).toEqual({
       ok: false,
       code: "ARD_DESKTOP_ACCESS_OFF",
     });
@@ -128,7 +147,10 @@ describe("agent remote desktop: approval", () => {
     const request = service.requestSession(agent, { screenId: "screen:0" });
     if (!request.ok) throw new Error("unexpected");
     const viewer: DecidingPrincipal = { ownerLevel: false, deviceId: "viewer" };
-    expect(service.decide(viewer, request.sessionId, "approve")).toEqual({ ok: false, code: "ARD_NOT_OWNER" });
+    expect(service.decide(viewer, request.sessionId, "approve")).toEqual({
+      ok: false,
+      code: "ARD_NOT_OWNER",
+    });
     expect(service.status(agent, request.sessionId)).toMatchObject({ ok: true, state: "pending" });
   });
 
@@ -137,7 +159,10 @@ describe("agent remote desktop: approval", () => {
     const request = service.requestSession(agent, { screenId: "screen:0" });
     if (!request.ok) throw new Error("unexpected");
     expect(service.decide(owner, request.sessionId, "deny")).toEqual({ ok: true, state: "ended" });
-    expect(await service.snapshot(agent, request.sessionId)).toEqual({ ok: false, code: "ARD_APPROVAL_DENIED" });
+    expect(await service.snapshot(agent, request.sessionId)).toEqual({
+      ok: false,
+      code: "ARD_APPROVAL_DENIED",
+    });
   });
 
   it("an unanswered request expires and cannot be approved late", async () => {
@@ -145,8 +170,14 @@ describe("agent remote desktop: approval", () => {
     const request = service.requestSession(agent, { screenId: "screen:0" });
     if (!request.ok) throw new Error("unexpected");
     state.now += 120_000;
-    expect(service.decide(owner, request.sessionId, "approve")).toEqual({ ok: false, code: "ARD_APPROVAL_EXPIRED" });
-    expect(await service.snapshot(agent, request.sessionId)).toEqual({ ok: false, code: "ARD_APPROVAL_EXPIRED" });
+    expect(service.decide(owner, request.sessionId, "approve")).toEqual({
+      ok: false,
+      code: "ARD_APPROVAL_EXPIRED",
+    });
+    expect(await service.snapshot(agent, request.sessionId)).toEqual({
+      ok: false,
+      code: "ARD_APPROVAL_EXPIRED",
+    });
   });
 
   it("will not approve when a live host condition has since been lost", () => {
@@ -154,7 +185,10 @@ describe("agent remote desktop: approval", () => {
     const request = service.requestSession(agent, { screenId: "screen:0" });
     if (!request.ok) throw new Error("unexpected");
     state.access = false;
-    expect(service.decide(owner, request.sessionId, "approve")).toEqual({ ok: false, code: "ARD_DESKTOP_ACCESS_OFF" });
+    expect(service.decide(owner, request.sessionId, "approve")).toEqual({
+      ok: false,
+      code: "ARD_DESKTOP_ACCESS_OFF",
+    });
   });
 
   describe("plan (Free keeps local use; relayed use needs a paid plan)", () => {
@@ -164,7 +198,10 @@ describe("agent remote desktop: approval", () => {
       const { service, captures } = setup({ plan: false });
       const request = service.requestSession(agent, { screenId: "screen:0" });
       if (!request.ok) throw new Error("request refused on Free");
-      expect(service.decide({ ...owner, remote: false }, request.sessionId, "approve")).toEqual({ ok: true, state: "active" });
+      expect(service.decide({ ...owner, remote: false }, request.sessionId, "approve")).toEqual({
+        ok: true,
+        state: "active",
+      });
       expect(await service.snapshot(agent, request.sessionId)).toMatchObject({ ok: true });
       expect(captures).toHaveLength(1);
     });
@@ -173,7 +210,10 @@ describe("agent remote desktop: approval", () => {
       const { service } = setup({ plan: false });
       const request = service.requestSession(agent, { screenId: "screen:0" });
       if (!request.ok) throw new Error("unexpected");
-      expect(service.decide(remoteOwner, request.sessionId, "approve")).toEqual({ ok: false, code: "ARD_PLAN_REQUIRED" });
+      expect(service.decide(remoteOwner, request.sessionId, "approve")).toEqual({
+        ok: false,
+        code: "ARD_PLAN_REQUIRED",
+      });
       expect(service.listActive()[0]?.state).toBe("pending");
     });
 
@@ -181,11 +221,17 @@ describe("agent remote desktop: approval", () => {
       const { service, state, captures } = setup();
       const request = service.requestSession(agent, { screenId: "screen:0" });
       if (!request.ok) throw new Error("unexpected");
-      expect(service.decide(remoteOwner, request.sessionId, "approve")).toEqual({ ok: true, state: "active" });
+      expect(service.decide(remoteOwner, request.sessionId, "approve")).toEqual({
+        ok: true,
+        state: "active",
+      });
       expect(await service.snapshot(agent, request.sessionId)).toMatchObject({ ok: true });
       state.plan = false;
       state.now += 5_000;
-      expect(await service.snapshot(agent, request.sessionId)).toEqual({ ok: false, code: "ARD_SESSION_REVOKED" });
+      expect(await service.snapshot(agent, request.sessionId)).toEqual({
+        ok: false,
+        code: "ARD_SESSION_REVOKED",
+      });
       expect(captures).toHaveLength(1);
       expect(service.listActive()).toEqual([]);
     });
@@ -204,7 +250,10 @@ describe("agent remote desktop: approval", () => {
   it("an approved session belongs to one agent; another agent cannot use, read or end it", async () => {
     const { service, sessionId } = approved();
     const other: AgentCaller = { ...agent, agentId: "agent-2" };
-    expect(await service.snapshot(other, sessionId)).toEqual({ ok: false, code: "ARD_WRONG_AGENT" });
+    expect(await service.snapshot(other, sessionId)).toEqual({
+      ok: false,
+      code: "ARD_WRONG_AGENT",
+    });
     expect(service.status(other, sessionId)).toEqual({ ok: false, code: "ARD_WRONG_AGENT" });
     expect(service.endByAgent(other, sessionId)).toEqual({ ok: false, code: "ARD_WRONG_AGENT" });
     expect(service.status(agent, sessionId)).toMatchObject({ ok: true, state: "active" });
@@ -212,7 +261,10 @@ describe("agent remote desktop: approval", () => {
 
   it("an unknown session id is refused", async () => {
     const { service } = setup();
-    expect(await service.snapshot(agent, "nope")).toEqual({ ok: false, code: "ARD_NO_SUCH_SESSION" });
+    expect(await service.snapshot(agent, "nope")).toEqual({
+      ok: false,
+      code: "ARD_NO_SUCH_SESSION",
+    });
   });
 });
 
@@ -225,7 +277,12 @@ describe("agent remote desktop: taking a snapshot", () => {
       image: { format: "jpeg", width: 1568, height: 980 },
       notice: UNTRUSTED_SCREEN_NOTICE,
     });
-    expect(captures[0]).toEqual({ sourceId: "screen:0", maxWidth: 1568, maxHeight: 160, quality: 70 });
+    expect(captures[0]).toEqual({
+      sourceId: "screen:0",
+      maxWidth: 1568,
+      maxHeight: 160,
+      quality: 70,
+    });
   });
 
   it("rate limits a second snapshot inside the interval and allows it afterwards", async () => {
@@ -293,7 +350,10 @@ describe("agent remote desktop: taking a snapshot", () => {
     const { service, sessionId } = approved({
       capture: async () => ({ status: "denied", code: "STREAM_REVOKED" }),
     });
-    expect(await service.snapshot(agent, sessionId)).toEqual({ ok: false, code: "ARD_SESSION_REVOKED" });
+    expect(await service.snapshot(agent, sessionId)).toEqual({
+      ok: false,
+      code: "ARD_SESSION_REVOKED",
+    });
   });
 });
 
@@ -302,16 +362,25 @@ describe("agent remote desktop: losing authority mid-session", () => {
     for (const lose of ["access", "available"] as const) {
       const { service, sessionId, state } = approved();
       state[lose] = false;
-      expect(await service.snapshot(agent, sessionId)).toEqual({ ok: false, code: "ARD_SESSION_REVOKED" });
+      expect(await service.snapshot(agent, sessionId)).toEqual({
+        ok: false,
+        code: "ARD_SESSION_REVOKED",
+      });
       state[lose] = true;
-      expect(await service.snapshot(agent, sessionId)).toEqual({ ok: false, code: "ARD_SESSION_REVOKED" });
+      expect(await service.snapshot(agent, sessionId)).toEqual({
+        ok: false,
+        code: "ARD_SESSION_REVOKED",
+      });
     }
   });
 
   it("ends the session when the screen disappears", async () => {
     const { service, sessionId, state } = approved();
     state.screens = [];
-    expect(await service.snapshot(agent, sessionId)).toEqual({ ok: false, code: "ARD_SESSION_REVOKED" });
+    expect(await service.snapshot(agent, sessionId)).toEqual({
+      ok: false,
+      code: "ARD_SESSION_REVOKED",
+    });
   });
 
   it("drops a capture that finishes after the session was revoked, never delivering the image", async () => {
@@ -339,7 +408,10 @@ describe("agent remote desktop: losing authority mid-session", () => {
   it("ends an approved session at its maximum duration", async () => {
     const { service, sessionId, state } = approved();
     state.now += 30 * 60_000;
-    expect(await service.snapshot(agent, sessionId)).toEqual({ ok: false, code: "ARD_SESSION_ENDED" });
+    expect(await service.snapshot(agent, sessionId)).toEqual({
+      ok: false,
+      code: "ARD_SESSION_ENDED",
+    });
   });
 
   it("revokeAll ends pending and active sessions and clears the banner list", () => {
@@ -352,14 +424,19 @@ describe("agent remote desktop: losing authority mid-session", () => {
 
   it("lets the owner end any session and the agent end its own", () => {
     const first = approved();
-    expect(first.service.endByOwner({ ownerLevel: false, deviceId: "x" }, first.sessionId)).toEqual({
-      ok: false,
-      code: "ARD_NOT_OWNER",
-    });
+    expect(first.service.endByOwner({ ownerLevel: false, deviceId: "x" }, first.sessionId)).toEqual(
+      {
+        ok: false,
+        code: "ARD_NOT_OWNER",
+      },
+    );
     expect(first.service.endByOwner(owner, first.sessionId)).toEqual({ ok: true });
     const second = approved();
     expect(second.service.endByAgent(agent, second.sessionId)).toEqual({ ok: true });
-    expect(second.service.status(agent, second.sessionId)).toEqual({ ok: false, code: "ARD_SESSION_ENDED" });
+    expect(second.service.status(agent, second.sessionId)).toEqual({
+      ok: false,
+      code: "ARD_SESSION_ENDED",
+    });
   });
 
   it("re-checks the caller on every call, not only when the session was created", async () => {
@@ -376,9 +453,16 @@ describe("agent remote desktop: audit and banner", () => {
     const { service, sessionId, audit } = approved();
     await service.snapshot(agent, sessionId);
     service.endByAgent(agent, sessionId);
-    expect(audit.map((entry) => entry.event)).toEqual(["requested", "approved", "snapshot", "ended"]);
+    expect(audit.map((entry) => entry.event)).toEqual([
+      "requested",
+      "approved",
+      "snapshot",
+      "ended",
+    ]);
     expect(JSON.stringify(audit)).not.toContain("SECRET-IMAGE-BYTES");
-    expect(audit.find((entry) => entry.event === "approved")).toMatchObject({ byDevice: "phone-1" });
+    expect(audit.find((entry) => entry.event === "approved")).toMatchObject({
+      byDevice: "phone-1",
+    });
   });
 
   it("tells clients when the set of sessions changes so the banner can update", () => {

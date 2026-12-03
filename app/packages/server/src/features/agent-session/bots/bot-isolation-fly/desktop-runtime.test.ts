@@ -13,7 +13,9 @@ const config: FlyBotsConfig = {
   tokenSecret: "s".repeat(40),
   maxMachines: 1,
 };
-function openGates(over: Partial<Record<keyof CloudBotGatePorts, boolean>> = {}): CloudBotGatePorts {
+function openGates(
+  over: Partial<Record<keyof CloudBotGatePorts, boolean>> = {},
+): CloudBotGatePorts {
   return {
     hasCloudEntitlement: async () => over.hasCloudEntitlement ?? true,
     isWebAccessOn: async () => over.isWebAccessOn ?? true,
@@ -243,7 +245,10 @@ describe("Fly bot desktop session: missing-app handling", () => {
     };
     const gates = openGates();
     const fetcher = (async () => new Response("ok")) as unknown as typeof fetch;
-    return { api, desktop: createFlyBotDesktopSession({ api, config, gates, fetcher, now: () => 1 }) };
+    return {
+      api,
+      desktop: createFlyBotDesktopSession({ api, config, gates, fetcher, now: () => 1 }),
+    };
   }
 
   it("creates the app when Fly answers 401 with an app-not-found body", async () => {
@@ -259,7 +264,9 @@ describe("Fly bot desktop session: missing-app handling", () => {
   });
 
   it("continues when creation loses a race and the app is then readable", async () => {
-    const { api, desktop } = withAppRead((n) => (n === 1 ? { status: 404, body: undefined } : { status: 200, body: {} }));
+    const { api, desktop } = withAppRead((n) =>
+      n === 1 ? { status: 404, body: undefined } : { status: 200, body: {} },
+    );
     const inner = api.request.bind(api);
     api.request = async (req) => {
       if (req.method !== "POST" || req.path !== "/v1/apps") return inner(req);

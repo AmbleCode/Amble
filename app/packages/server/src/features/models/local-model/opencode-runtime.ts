@@ -24,11 +24,9 @@ export class OpenCodeLocalModelRuntime {
   }
 
   async inspectReachability(inference: boolean): Promise<void> {
-    const result = await this.inspect(
-      this.localModel.connection,
-      this.localModel.model.modelId,
-      { inference },
-    );
+    const result = await this.inspect(this.localModel.connection, this.localModel.model.modelId, {
+      inference,
+    });
     if (result.status !== "ready" && result.status !== "available") {
       throw new Error(
         result.diagnostic?.message ??
@@ -40,10 +38,7 @@ export class OpenCodeLocalModelRuntime {
   acquireServer<T>(
     serverManager: {
       acquireCurrent: () => Promise<T>;
-      acquireDedicated: (launch: {
-        env: Record<string, string>;
-        wrap?: LaunchWrap;
-      }) => Promise<T>;
+      acquireDedicated: (launch: { env: Record<string, string>; wrap?: LaunchWrap }) => Promise<T>;
     },
     options: {
       hasBridge: boolean;

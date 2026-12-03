@@ -5,6 +5,7 @@ import { validBotsSource } from "./composer-source";
 import { BotsStartComposer } from "./start-composer";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { AddHostProvider } from "@/hosts/add-host";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useDraftStore } from "@/stores/draft-store";
@@ -190,6 +191,7 @@ async function mount(
     return (
       <QueryClientProvider client={queryClient}>
         <AddHostProvider>
+          <CommandCenterProvider>
           <KeyboardActionDispatcherProvider>
             <KeyboardShiftProvider>
               <ToastProvider>
@@ -234,6 +236,7 @@ async function mount(
               </ToastProvider>
             </KeyboardShiftProvider>
           </KeyboardActionDispatcherProvider>
+          </CommandCenterProvider>
         </AddHostProvider>
       </QueryClientProvider>
     );
@@ -722,6 +725,10 @@ test("wired web slash block inserts Markdown with undo and disappears on plugin 
   }
 });
 
+vi.mock("expo-router/react-navigation", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  useIsFocused: () => true,
+}));
 const saving = vi.hoisted(() => ({ save: vi.fn(async () => "browser") }));
 vi.mock("@/features/file-previews/device-file-save", async (importOriginal) => ({
   ...(await importOriginal<object>()),

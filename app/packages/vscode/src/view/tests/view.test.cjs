@@ -316,7 +316,9 @@ test("mock bridge exercises real DOM actions, per-agent drafts, failures, older 
     assert.equal(await page.locator("#draft").inputValue(), "new conversation draft");
     await update(state);
     assert.equal(await page.locator("#draft").inputValue(), "new edit while sending");
-    const results = (process.env.AMBLE_VSCODE_SCREENSHOTS ?? process.env.LYRE_VSCODE_SCREENSHOTS) || path.join(__dirname, "results");
+    const results =
+      (process.env.AMBLE_VSCODE_SCREENSHOTS ?? process.env.LYRE_VSCODE_SCREENSHOTS) ||
+      path.join(__dirname, "results");
     fs.mkdirSync(results, { recursive: true });
     await page.screenshot({ path: path.join(results, "sidebar-280.png"), fullPage: true });
     assert.equal(

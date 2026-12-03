@@ -9,7 +9,10 @@ import {
   SharedAppAboutSheet,
   BlockedSendersSection,
 } from "@/features/mobile-viewer/client-preview/hosted/index";
-import type { AppStreamClient, StreamSafetyClient } from "@/features/mobile-viewer/client-preview/hosted/index";
+import type {
+  AppStreamClient,
+  StreamSafetyClient,
+} from "@/features/mobile-viewer/client-preview/hosted/index";
 import { isLocalPreviewHost } from "@/utils/local-preview-origin";
 
 /**

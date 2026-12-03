@@ -14,7 +14,10 @@ import { createCatalogSkillWriter } from "./writer.js";
 export interface SkillAuthoringHostDeps {
   /** Host home. State lives in `<home>/skill-authoring/state.json`. */
   home: string;
-  skills: Pick<OrchestrationSkills, "listCatalog" | "readCatalog" | "saveCatalog" | "removeCatalog">;
+  skills: Pick<
+    OrchestrationSkills,
+    "listCatalog" | "readCatalog" | "saveCatalog" | "removeCatalog"
+  >;
   /** Registered, non-archived project or undefined. Never throws for an unknown id. */
   resolveProject(projectId: string): Promise<SkillCatalogProject | undefined>;
   /** True only when the agent belongs to that project. Fail closed. */
@@ -39,7 +42,11 @@ export function createSkillAuthoringHost(deps: SkillAuthoringHostDeps) {
     skills: deps.skills,
     resolveProject: deps.resolveProject,
     resolveCreateRoot: async (scope: SkillScope, project?: SkillCatalogProject) =>
-      scope === "user" ? userRoot : project ? path.join(project.rootPath, ".agents", "skills") : null,
+      scope === "user"
+        ? userRoot
+        : project
+          ? path.join(project.rootPath, ".agents", "skills")
+          : null,
   });
   const service = new SkillAuthoringService({
     store,
@@ -51,9 +58,9 @@ export function createSkillAuthoringHost(deps: SkillAuthoringHostDeps) {
       // ADR-0319: the host's deterministic curator is a reserved principal. Agent tools stamp the
       // caller's own id, so an agent cannot claim it.
       (proposedBy.agentId === "curator" ||
-        (await deps.agentBelongsToProject(proposedBy.agentId, proposedBy.projectId).catch(
-          () => false,
-        ))),
+        (await deps
+          .agentBelongsToProject(proposedBy.agentId, proposedBy.projectId)
+          .catch(() => false))),
   });
   const trust = createProjectSkillTrust({ store, scanner });
   return { service, store, trust, scanner };

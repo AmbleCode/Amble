@@ -60,33 +60,33 @@ export function VoicePreviewRow({ serverId, visible, selection }: VoicePreviewRo
 
   return (
     <>
-    <SettingsRow
-      label={t("voicePreview.label")}
-      hint={hint}
-      error={state.status === "failed" ? t(`voicePreview.failed.${state.failure}`) : null}
-    >
-      {active ? (
-        <Button
-          variant="outline"
-          leftIcon={Square}
-          onPress={controller.stop}
-          testID="voice-preview-stop"
-        >
-          {t("voicePreview.stop")}
-        </Button>
-      ) : (
-        <Button
-          variant="outline"
-          leftIcon={Play}
-          onPress={play}
-          disabled={plan.kind !== "ready" || !visible}
-          testID="voice-preview-play"
-        >
-          {t("voicePreview.play")}
-        </Button>
-      )}
-    </SettingsRow>
-    <ChangeTestMessageRow />
+      <SettingsRow
+        label={t("voicePreview.label")}
+        hint={hint}
+        error={state.status === "failed" ? t(`voicePreview.failed.${state.failure}`) : null}
+      >
+        {active ? (
+          <Button
+            variant="outline"
+            leftIcon={Square}
+            onPress={controller.stop}
+            testID="voice-preview-stop"
+          >
+            {t("voicePreview.stop")}
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            leftIcon={Play}
+            onPress={play}
+            disabled={plan.kind !== "ready" || !visible}
+            testID="voice-preview-play"
+          >
+            {t("voicePreview.play")}
+          </Button>
+        )}
+      </SettingsRow>
+      <ChangeTestMessageRow />
     </>
   );
 }

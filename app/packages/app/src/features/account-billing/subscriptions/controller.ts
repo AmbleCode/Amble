@@ -1,7 +1,7 @@
-import { readSubscriptionStatus, statusFailureCode } from './status-read';
-import { purchaseTiming } from './purchase-timing';
+import { readSubscriptionStatus, statusFailureCode } from "./status-read";
+import { purchaseTiming } from "./purchase-timing";
 
-export type Store = 'apple' | 'google';
+export type Store = "apple" | "google";
 export interface Purchase {
   id: string;
   productId: string;
@@ -10,17 +10,17 @@ export interface Purchase {
   isAcknowledgedAndroid?: boolean | null;
 }
 export type SubscriptionState =
-  | 'ready'
-  | 'checking'
-  | 'status-unavailable'
-  | 'processing'
-  | 'pending'
-  | 'verifying'
-  | 'active'
-  | 'ending'
-  | 'expired'
-  | 'cancelled'
-  | 'failed';
+  | "ready"
+  | "checking"
+  | "status-unavailable"
+  | "processing"
+  | "pending"
+  | "verifying"
+  | "active"
+  | "ending"
+  | "expired"
+  | "cancelled"
+  | "failed";
 export interface PurchaseStore {
   start(success: (purchase: Purchase) => void, error: (code: string) => void): Promise<void>;
   product(id: string, basePlan?: string): Promise<{ price: string }>;
@@ -31,19 +31,19 @@ export interface PurchaseStore {
 }
 export interface PurchaseBackend {
   prepare(): Promise<{ bindingId: string; productId: string }>;
-  verify(proof: string): Promise<{ verified?: boolean; status: string; scope: 'account' }>;
-  status(): Promise<{ verified?: boolean; status: string; scope: 'account' }>;
+  verify(proof: string): Promise<{ verified?: boolean; status: string; scope: "account" }>;
+  status(): Promise<{ verified?: boolean; status: string; scope: "account" }>;
 }
 
 /** Receipts Apple cannot match in this store environment can never be delivered here. */
 const TERMINAL_STORE_REFUSALS = new Set([
-  'STORE_PURCHASE_MISMATCH',
-  'STORE_APPLE_TRANSACTION_LOOKUP_UNAUTHORIZED',
-  'STORE_APPLE_TRANSACTION_LOOKUP_NOT_FOUND',
+  "STORE_PURCHASE_MISMATCH",
+  "STORE_APPLE_TRANSACTION_LOOKUP_UNAUTHORIZED",
+  "STORE_APPLE_TRANSACTION_LOOKUP_NOT_FOUND",
 ]);
 
 /** The server's 60 s verification lease refused a concurrent read; retry, don't fail. */
-const STORE_LEASE_CONFLICT = 'STORE_BUSY';
+const STORE_LEASE_CONFLICT = "STORE_BUSY";
 const LEASE_RETRY_LIMIT = 5;
 
 export class SubscriptionController {
@@ -53,7 +53,7 @@ export class SubscriptionController {
   private finished = new Set<string>();
   private busy = false;
   private revision = 0;
-  private phase: SubscriptionState = 'ready';
+  private phase: SubscriptionState = "ready";
   private lastCode: string | null = null;
   private statusRead: AbortController | null = null;
   constructor(
@@ -66,7 +66,7 @@ export class SubscriptionController {
       catalogProducts?: readonly { id: string; basePlan?: string }[];
       productLoaded?: (id: string, price: string | null) => void;
       verifiedStatus?: () => void;
-      statusReceived?: (reply: Awaited<ReturnType<PurchaseBackend['status']>>) => void;
+      statusReceived?: (reply: Awaited<ReturnType<PurchaseBackend["status"]>>) => void;
       statusUnavailable?: (code: string) => void;
       basePlan?: string;
       native: PurchaseStore;
@@ -88,8 +88,8 @@ export class SubscriptionController {
   }
   private errorCode(error: unknown, fallback: string): string {
     const supplied = (error as { code?: unknown } | null)?.code;
-    let code = '';
-    if (typeof supplied === 'string') code = supplied;
+    let code = "";
+    if (typeof supplied === "string") code = supplied;
     else if (error instanceof Error) code = error.message;
     return /^(?:[A-Z][A-Z0-9_]{2,63}|user-cancelled|payment-pending)$/.test(code) ? code : fallback;
   }
@@ -99,9 +99,9 @@ export class SubscriptionController {
   private failure(code: string) {
     this.lastCode = code;
     this.busy = false;
-    if (code === 'user-cancelled' || code === 'E_USER_CANCELLED') this.set('cancelled');
-    else if (code === 'payment-pending') this.set('pending');
-    else this.set('failed');
+    if (code === "user-cancelled" || code === "E_USER_CANCELLED") this.set("cancelled");
+    else if (code === "payment-pending") this.set("pending");
+    else this.set("failed");
   }
   private reportProduct(id: string, price: string | null) {
     if (!this.disposed && this.options.isActive()) this.options.productLoaded?.(id, price);
@@ -165,7 +165,7 @@ export class SubscriptionController {
       await Promise.race([
         request,
         new Promise<never>((_, reject) => {
-          timer = setTimeout(() => reject(new Error('STORE_REQUEST_TIMEOUT')), 45000);
+          timer = setTimeout(() => reject(new Error("STORE_REQUEST_TIMEOUT")), 45000);
         }),
       ]);
     } finally {
@@ -177,17 +177,17 @@ export class SubscriptionController {
     if (this.busy || this.disposed || !this.options.isActive()) return;
     this.busy = true;
     this.lastCode = null;
-    this.set('processing');
+    this.set("processing");
     const timing = purchaseTiming();
     try {
       const binding = await this.options.backend.prepare();
       if (this.disposed || !this.options.isActive()) return;
-      if (binding.productId !== this.options.productId) throw new Error('STORE_PRODUCT_CHANGED');
-      timing('store-requested');
+      if (binding.productId !== this.options.productId) throw new Error("STORE_PRODUCT_CHANGED");
+      timing("store-requested");
       await this.requestNativePurchase(binding.productId, binding.bindingId);
       // The request's resolution is NOT purchase success. Wait for the transaction event.
     } catch (error) {
-      this.failure(this.errorCode(error, 'STORE_REQUEST_FAILED'));
+      this.failure(this.errorCode(error, "STORE_REQUEST_FAILED"));
     }
   }
   async receive(purchase: Purchase) {
@@ -199,36 +199,36 @@ export class SubscriptionController {
       this.finished.has(purchase.id)
     )
       return;
-    if (purchase.purchaseState === 'pending') {
-      this.set('pending');
+    if (purchase.purchaseState === "pending") {
+      this.set("pending");
       return;
     }
-    if (purchase.purchaseState !== 'purchased') return;
+    if (purchase.purchaseState !== "purchased") return;
     // Only a purchase the person started from this screen may fail the section. A
     // leftover store transaction replayed at launch is cleared without disabling checkout.
-    const requested = this.phase === 'processing' || this.phase === 'pending';
+    const requested = this.phase === "processing" || this.phase === "pending";
     const previous = this.phase;
     this.processing.add(purchase.id);
     this.busy = true;
     this.lastCode = null;
-    this.set('verifying');
+    this.set("verifying");
     try {
-      const proof = this.options.store === 'apple' ? purchase.id : purchase.purchaseToken;
-      if (!proof) throw new Error('STORE_PROOF_MISSING');
+      const proof = this.options.store === "apple" ? purchase.id : purchase.purchaseToken;
+      if (!proof) throw new Error("STORE_PROOF_MISSING");
       const status = await this.options.backend.verify(proof);
       if (this.disposed || !this.options.isActive()) return;
       if (
         status.verified !== true ||
-        status.scope !== 'account' ||
-        !['active', 'ending', 'expired'].includes(status.status)
+        status.scope !== "account" ||
+        !["active", "ending", "expired"].includes(status.status)
       )
-        throw new Error('STORE_UNVERIFIED');
+        throw new Error("STORE_UNVERIFIED");
       await this.options.native.finish(purchase);
       this.finished.add(purchase.id);
       this.set(status.status as SubscriptionState);
       this.reportVerifiedStatus();
     } catch (error) {
-      const code = this.errorCode(error, 'STORE_UNVERIFIED');
+      const code = this.errorCode(error, "STORE_UNVERIFIED");
       // A transaction that provably belongs to another bundle, product, account or
       // store environment can never be delivered by this build. Leaving it unfinished
       // makes StoreKit keep delivering it instead of presenting a new purchase sheet.
@@ -247,12 +247,12 @@ export class SubscriptionController {
         );
         return;
       }
-      console.info('[Amble subscriptions] purchase failure', code);
+      console.info("[Amble subscriptions] purchase failure", code);
       const resolved = TERMINAL_STORE_REFUSALS.has(code) || code === STORE_LEASE_CONFLICT;
       if (requested || !resolved) this.failure(code);
       else {
         this.lastCode = code;
-        this.set(previous === 'checking' ? 'ready' : previous);
+        this.set(previous === "checking" ? "ready" : previous);
       }
     } finally {
       this.processing.delete(purchase.id);
@@ -263,7 +263,7 @@ export class SubscriptionController {
     if (this.busy || this.disposed || !this.options.isActive()) return;
     this.busy = true;
     this.lastCode = null;
-    this.set('verifying');
+    this.set("verifying");
     try {
       const purchases = await this.options.native.restore();
       this.finished.clear();
@@ -271,25 +271,25 @@ export class SubscriptionController {
       for (const purchase of purchases) await this.receive(purchase);
       if (!purchases.some((purchase) => this.accepts(purchase))) {
         this.busy = false;
-        this.set('ready');
+        this.set("ready");
         await this.refresh();
       }
     } catch (error) {
-      this.failure(this.errorCode(error, 'STORE_UNVERIFIED'));
+      this.failure(this.errorCode(error, "STORE_UNVERIFIED"));
     } finally {
       this.busy = false;
     }
   }
   async refresh() {
-    if (!this.isCurrent() || ['processing', 'verifying'].includes(this.phase)) return;
+    if (!this.isCurrent() || ["processing", "verifying"].includes(this.phase)) return;
     this.statusRead?.abort();
     const read = new AbortController();
     this.statusRead = read;
     // Starting a newer read also fences an older read, even before either resolves.
     const revision = ++this.revision;
-    if (this.phase !== 'pending') {
-      this.phase = 'checking';
-      this.options.changed('checking');
+    if (this.phase !== "pending") {
+      this.phase = "checking";
+      this.options.changed("checking");
     }
     try {
       const result = await readSubscriptionStatus(
@@ -298,26 +298,26 @@ export class SubscriptionController {
         () => this.isCurrent(revision),
       );
       if (!this.isCurrent(revision)) return;
-      if (!result || typeof result !== 'object') throw new Error('STORE_RESPONSE_INVALID');
-      if (result.scope !== 'account') throw new Error('STORE_SCOPE_MISMATCH');
-      if (!['free', 'active', 'ending', 'expired'].includes(result.status))
-        throw new Error('STORE_RESPONSE_INVALID');
-      if (result.status !== 'free' && result.verified !== true) throw new Error('STORE_UNVERIFIED');
-      if (this.phase === 'pending' && result.status === 'free') return;
+      if (!result || typeof result !== "object") throw new Error("STORE_RESPONSE_INVALID");
+      if (result.scope !== "account") throw new Error("STORE_SCOPE_MISMATCH");
+      if (!["free", "active", "ending", "expired"].includes(result.status))
+        throw new Error("STORE_RESPONSE_INVALID");
+      if (result.status !== "free" && result.verified !== true) throw new Error("STORE_UNVERIFIED");
+      if (this.phase === "pending" && result.status === "free") return;
       this.options.statusReceived?.(result);
       this.busy = false;
       this.lastCode = null;
       this.set(
-        ['active', 'ending', 'expired'].includes(result.status)
+        ["active", "ending", "expired"].includes(result.status)
           ? (result.status as SubscriptionState)
-          : 'ready',
+          : "ready",
       );
       this.reportVerifiedStatus();
     } catch (error) {
       if (!this.isCurrent(revision)) return;
       this.lastCode = statusFailureCode(error);
       this.options.statusUnavailable?.(this.lastCode);
-      if (this.phase !== 'pending') this.set('status-unavailable');
+      if (this.phase !== "pending") this.set("status-unavailable");
     }
   }
   dispose() {

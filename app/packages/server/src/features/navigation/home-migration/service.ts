@@ -19,7 +19,10 @@ import {
   type PersistedProjectRecord,
   type PersistedWorkspaceRecord,
 } from "../../../server/workspace-registry.js";
-import { generateProjectId, generateWorkspaceId } from "../../../server/workspace-registry-model.js";
+import {
+  generateProjectId,
+  generateWorkspaceId,
+} from "../../../server/workspace-registry-model.js";
 import { areEquivalentPaths } from "../../../utils/path.js";
 
 export class HomeMigrationError extends Error {

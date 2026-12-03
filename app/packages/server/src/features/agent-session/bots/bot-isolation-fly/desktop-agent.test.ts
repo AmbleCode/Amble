@@ -13,7 +13,11 @@ interface AgentModule {
   launchUrl(value: unknown): string | null;
   startAgent(
     env: Record<string, string>,
-    deps: { now(): number; run(file: string, args: string[]): Promise<Buffer>; launch?(url: string): void },
+    deps: {
+      now(): number;
+      run(file: string, args: string[]): Promise<Buffer>;
+      launch?(url: string): void;
+    },
   ): Server;
 }
 const load = async () => (await import(/* @vite-ignore */ agentUrl)) as AgentModule;
@@ -92,7 +96,9 @@ describe("desktop agent http", () => {
     });
     expect(shot.status).toBe(200);
     expect(shot.headers.get("content-type")).toBe("image/png");
-    expect((await fetch(`${base}/v1/screenshot`, { headers: { authorization: "Bearer x" } })).status).toBe(401);
+    expect(
+      (await fetch(`${base}/v1/screenshot`, { headers: { authorization: "Bearer x" } })).status,
+    ).toBe(401);
 
     const input = (headers: Record<string, string>) =>
       fetch(`${base}/v1/input`, {

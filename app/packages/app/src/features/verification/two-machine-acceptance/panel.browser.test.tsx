@@ -234,7 +234,9 @@ test.each([
   await expect.element(page.getByTestId("two-machine-live-runner")).not.toBeInTheDocument();
   expect(state.readinessReads).toHaveBeenCalledTimes(2);
   expect(state.fixtureReads).not.toHaveBeenCalled();
-  await page.screenshot({ path: `../../../../.vitest-screenshots/two-machine-runner-${width}.png` });
+  await page.screenshot({
+    path: `../../../../.vitest-screenshots/two-machine-runner-${width}.png`,
+  });
   await page.getByTestId("two-machine-advanced-toggle").click();
   await page.getByTestId("two-machine-technical-toggle").click();
   await expect.element(page.getByText(/dispatch-A-to-B: not-run/)).toBeVisible();

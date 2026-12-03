@@ -69,7 +69,9 @@ for (const [name, def] of Object.entries(fixtures)) {
       // Headless Edge CLI enforces a ~500px minimum window width, so exact narrow widths use Edge via Playwright.
       const page = await browser.newPage({ viewport: { width: w, height: h } });
       await page.goto(pathToFileURL(file).href);
-      await page.waitForFunction(() => document.title === "done", null, { timeout: 15000 }).catch(() => {});
+      await page
+        .waitForFunction(() => document.title === "done", null, { timeout: 15000 })
+        .catch(() => {});
       await page.evaluate(() => document.fonts && document.fonts.ready);
       await page.screenshot({ path: png });
       await page.close();

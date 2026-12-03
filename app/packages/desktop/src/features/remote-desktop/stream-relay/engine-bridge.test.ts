@@ -285,7 +285,9 @@ test("snapshot bridge suppresses an old-generation frame after restart and survi
   f.bridge.start(registration);
   finish({ status: "unavailable", reason: "failed" });
   await flush();
-  expect(f.sent.filter((message) => message.type === "stream.engine.snapshot.response")).toHaveLength(0);
+  expect(
+    f.sent.filter((message) => message.type === "stream.engine.snapshot.response"),
+  ).toHaveLength(0);
 
   f.sink.snapshot = vi.fn(async () => Promise.reject(new Error("engine crashed")));
   f.emit({ ...request, requestId: "snap-2" });
@@ -293,7 +295,11 @@ test("snapshot bridge suppresses an old-generation frame after restart and survi
   expect(f.sent.filter((message) => message.type === "stream.engine.snapshot.response")).toEqual([
     {
       type: "stream.engine.snapshot.response",
-      payload: { requestId: "snap-2", sourceId: "screen:0", result: { status: "unavailable", reason: "failed" } },
+      payload: {
+        requestId: "snap-2",
+        sourceId: "screen:0",
+        result: { status: "unavailable", reason: "failed" },
+      },
     },
   ]);
   f.bridge.stop();
@@ -315,7 +321,11 @@ test("a bridge whose engine has no snapshot support replies unavailable instead 
   expect(f.sent.filter((message) => message.type === "stream.engine.snapshot.response")).toEqual([
     {
       type: "stream.engine.snapshot.response",
-      payload: { requestId: "snap-3", sourceId: "screen:0", result: { status: "denied", code: "STREAM_UNAVAILABLE" } },
+      payload: {
+        requestId: "snap-3",
+        sourceId: "screen:0",
+        result: { status: "denied", code: "STREAM_UNAVAILABLE" },
+      },
     },
   ]);
   f.bridge.stop();

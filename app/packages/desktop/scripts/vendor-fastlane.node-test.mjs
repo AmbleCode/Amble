@@ -259,17 +259,21 @@ function notificationFixture(t, version = "3.1.0") {
   return { root, gemsDir, gemRoot, targets };
 }
 
-test("notification artwork refuses unknown original image bytes without changing the file", { todo: "assets/icon.png keeps the inherited size until the Amble icon asset is ported (rename worker)" }, (t) => {
-  const { gemsDir, targets, gemRoot } = notificationFixture(t);
-  const before = targets.map((target) => readFileSync(target));
-  assert.throws(
-    () => rebrandTerminalNotifierIcons(gemsDir, new URL("../assets/icon.icns", import.meta.url)),
-    /image bytes are not reviewed/,
-  );
-  for (let index = 0; index < targets.length; index++)
-    assert.deepEqual(readFileSync(targets[index]), before[index]);
-  assert.equal(existsSync(path.join(gemRoot, "NOTICE-LYRE-ICON.txt")), false);
-});
+test(
+  "notification artwork refuses unknown original image bytes without changing the file",
+  { todo: "assets/icon.png keeps the inherited size until the Amble icon asset is ported (rename worker)" },
+  (t) => {
+    const { gemsDir, targets, gemRoot } = notificationFixture(t);
+    const before = targets.map((target) => readFileSync(target));
+    assert.throws(
+      () => rebrandTerminalNotifierIcons(gemsDir, new URL("../assets/icon.icns", import.meta.url)),
+      /image bytes are not reviewed/,
+    );
+    for (let index = 0; index < targets.length; index++)
+      assert.deepEqual(readFileSync(targets[index]), before[index]);
+    assert.equal(existsSync(path.join(gemRoot, "NOTICE-LYRE-ICON.txt")), false);
+  },
+);
 
 test("notification artwork refuses an unreviewed gem version before changing images", (t) => {
   const { gemsDir, targets } = notificationFixture(t, "2.0.0");

@@ -74,8 +74,8 @@ export function NativeSetupGuidance({
             <>
               <Text style={styles.text}>
                 On the computer hosting this project, install Android Studio&apos;s SDK tools and a
-                Wear OS system image matching the computer&apos;s CPU. Amble uses the installed image
-                and its own watch emulator.
+                Wear OS system image matching the computer&apos;s CPU. Amble uses the installed
+                image and its own watch emulator.
               </Text>
               <Text style={styles.text}>
                 The app module must declare android.hardware.type.watch in its main manifest. Choose

@@ -105,7 +105,10 @@ await sample('roadmap.odp', zip(openDocument(true)), {
   pages: 3,
   provenance: generated,
 });
-const fixtures = path.join(repo, 'app/packages/app/src/features/file-previews/apple-preview/fixtures');
+const fixtures = path.join(
+  repo,
+  'app/packages/app/src/features/file-previews/apple-preview/fixtures',
+);
 const fixtureProvenance =
   'MIT alfredchiesa/nim-iwork fixture; unmodified bytes, renamed. See NOTICES/nim-iwork-LICENSE.txt.';
 const pages = new Uint8Array(await readFile(path.join(fixtures, 'simple.pages')));

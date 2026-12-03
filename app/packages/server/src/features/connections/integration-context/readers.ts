@@ -1,8 +1,14 @@
-import { fetchDiscordContext, parseDiscordMessageLink } from "../../../integrations/discord/index.js";
+import {
+  fetchDiscordContext,
+  parseDiscordMessageLink,
+} from "../../../integrations/discord/index.js";
 import { fetchLinearContext, parseLinearIssueLink } from "../../../integrations/linear/index.js";
 import { fetchGitHubContext, parseGitHubContextLink } from "../../../integrations/github/index.js";
 import { fetchNotionContext, parseNotionPageLink } from "../../../integrations/notion/index.js";
-import { fetchGitLabContext, parseGitLabDiscussionLink } from "../../../integrations/gitlab/index.js";
+import {
+  fetchGitLabContext,
+  parseGitLabDiscussionLink,
+} from "../../../integrations/gitlab/index.js";
 import { fetchJiraContext, parseJiraIssueLink } from "../../../integrations/jira/index.js";
 import { fetchAsanaContext, parseAsanaTaskLink } from "../../../integrations/asana/index.js";
 import { fetchTrelloContext, parseTrelloCardLink } from "../../../integrations/trello/index.js";

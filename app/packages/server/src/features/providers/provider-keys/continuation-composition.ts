@@ -3,11 +3,20 @@ import {
   botFolderPlaces,
   noOtherBotFolders,
 } from "../../agent-session/bots/folder-move/other-places/index.js";
-import { claudeConfigDir, createClaudeContinuationResolver } from "../../../server/agent/providers/claude/index.js";
+import {
+  claudeConfigDir,
+  createClaudeContinuationResolver,
+} from "../../../server/agent/providers/claude/index.js";
 import type { ClaudeContinuationResolver } from "../../../server/agent/providers/claude/index.js";
-import { codexHome, createCodexContinuationResolver } from "../../../server/agent/providers/codex/index.js";
+import {
+  codexHome,
+  createCodexContinuationResolver,
+} from "../../../server/agent/providers/codex/index.js";
 import type { CodexContinuationResolver } from "../../../server/agent/providers/codex/index.js";
-import { copilotHome, createCopilotContinuationResolver } from "../../../server/agent/providers/copilot/index.js";
+import {
+  copilotHome,
+  createCopilotContinuationResolver,
+} from "../../../server/agent/providers/copilot/index.js";
 import type { CopilotContinuationResolver } from "../../../server/agent/providers/copilot/index.js";
 import {
   createOpenCodeContinuationResolver,
@@ -16,9 +25,15 @@ import {
   type OpenCodeKnownHome,
   type OpenCodeSnapshotLinker,
 } from "../../../server/agent/providers/opencode/index.js";
-import { createOmpContinuationResolver, ompAgentDir } from "../../../server/agent/providers/omp/index.js";
+import {
+  createOmpContinuationResolver,
+  ompAgentDir,
+} from "../../../server/agent/providers/omp/index.js";
 import type { OmpContinuationResolver } from "../../../server/agent/providers/omp/index.js";
-import { createPiContinuationResolver, piAgentDir } from "../../../server/agent/providers/pi/index.js";
+import {
+  createPiContinuationResolver,
+  piAgentDir,
+} from "../../../server/agent/providers/pi/index.js";
 import type { PiContinuationResolver } from "../../../server/agent/providers/pi/index.js";
 
 /**

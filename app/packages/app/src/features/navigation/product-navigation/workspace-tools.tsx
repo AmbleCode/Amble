@@ -35,7 +35,10 @@ import {
   requestPreviewScreenshot,
 } from "@/features/app-development/app-preview";
 import { WorkspaceProjectTools } from "@/features/app-development/app-preview/project-tools/index";
-import { canCapturePreviewViewport, capturePreviewViewport } from "@/features/mobile-viewer/client-preview";
+import {
+  canCapturePreviewViewport,
+  capturePreviewViewport,
+} from "@/features/mobile-viewer/client-preview";
 import { useToast } from "@/contexts/toast-context";
 import { useMobileToolsState } from "./tools-state";
 

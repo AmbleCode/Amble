@@ -47,7 +47,7 @@ Rejected with an explicit reason:
 | Input                                                              | Reason             |
 | ------------------------------------------------------------------ | ------------------ |
 | `/etc/passwd`, `C:\Windows\win.ini`, `\\server\share`              | `unsafe_path`      |
-| `../../secret`, `a/../../b`, empty or `.` segments                    | `unsafe_path`      |
+| `../../secret`, `a/../../b`, empty or `.` segments                 | `unsafe_path`      |
 | any `.git` segment, including nested ones discovered while walking | `unsafe_path`      |
 | `*`, `?`, `[...]`, `{...}`, leading `!`                            | `unsupported_glob` |
 

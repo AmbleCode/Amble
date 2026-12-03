@@ -141,7 +141,10 @@ describe.skipIf(!chromiumAvailable)("headless browser host (real Chromium)", () 
       );
       const leftover = await run({
         command: "evaluate",
-        args: { browserId, function: "() => document.querySelectorAll('[data-amble-eval]').length" },
+        args: {
+          browserId,
+          function: "() => document.querySelectorAll('[data-amble-eval]').length",
+        },
       });
       expect(
         leftover.ok && leftover.result.command === "evaluate" && leftover.result.resultJson,

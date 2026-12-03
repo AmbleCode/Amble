@@ -4,7 +4,10 @@ import { StyleSheet } from "react-native-unistyles";
 import { RefreshCw } from "lucide-react-native";
 import { Button } from "@/components/ui/button";
 import { updateOwnerSavedPairings } from "@/features/remote-routes/remote-access/client";
-import { getClientPreviewBridge, type PreviewAccountGrantSync } from "@/features/mobile-viewer/client-preview";
+import {
+  getClientPreviewBridge,
+  type PreviewAccountGrantSync,
+} from "@/features/mobile-viewer/client-preview";
 /** Explicit user refresh only. Each credential family keeps its own admission checks. */
 export async function updateSavedPairings(): Promise<string | null> {
   const failures: unknown[] = [];

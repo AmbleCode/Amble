@@ -51,9 +51,15 @@ import {
 } from "../features/native-builds/native-development-workflows/index.js";
 import { createConnectedBuildService } from "../features/native-builds/connected-build/index.js";
 import { createFileObserver } from "./file-observer/index.js";
-import { ClientAdmission, type PairingSnapshot } from "../features/pairing/client-identity/index.js";
+import {
+  ClientAdmission,
+  type PairingSnapshot,
+} from "../features/pairing/client-identity/index.js";
 import { TIER_LIMITS, clientLimitError } from "../features/account-billing/entitlements/index.js";
-import type { OwnerLanSettings, RemoteOwnerAdmission } from "../features/remote-routes/remote-access/index.js";
+import type {
+  OwnerLanSettings,
+  RemoteOwnerAdmission,
+} from "../features/remote-routes/remote-access/index.js";
 import type { TerminalManager } from "../terminal/terminal-manager.js";
 import type { DaemonConfigStore } from "./daemon-config-store.js";
 import type { ServiceProxySubsystem } from "./service-proxy.js";

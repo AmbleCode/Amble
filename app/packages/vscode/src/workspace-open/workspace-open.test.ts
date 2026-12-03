@@ -123,9 +123,7 @@ describe("routes and errors", () => {
     const text = describeRegisterFailure(new Error("a\nb".padEnd(2000, "x")), "/p", "H");
     expect(text).not.toContain("\n");
     expect(text.length).toBeLessThan(700);
-    expect(describeRegisterFailure({ code: "AMBLE_HOST_UNTRUSTED" }, "/p", "H")).toContain(
-      "Trust",
-    );
+    expect(describeRegisterFailure({ code: "AMBLE_HOST_UNTRUSTED" }, "/p", "H")).toContain("Trust");
   });
 });
 

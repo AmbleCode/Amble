@@ -9,7 +9,8 @@ vi.mock("expo-router", () => ({ router: { push: vi.fn(), replace: vi.fn() } }));
 // exercises orchestration selection without mounting that feature's runtime graph.
 vi.mock(
   "@/features/connections/direct-provider-connections",
-  async () => import("@/features/connections/direct-provider-connections/automatic/use-create-connection"),
+  async () =>
+    import("@/features/connections/direct-provider-connections/automatic/use-create-connection"),
 );
 
 const fixture = vi.hoisted(() => ({

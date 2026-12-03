@@ -187,8 +187,7 @@ export function createLocalPublishModel(workspaceId: string) {
       const result = await current.localPublish({ operation: "inspect", workspaceId });
       if (epoch === generation) accept(result.snapshot);
     } catch {
-      if (epoch === generation)
-        update(say({ key: "checkFailed" }));
+      if (epoch === generation) update(say({ key: "checkFailed" }));
     } finally {
       if (epoch === generation) refreshing = false;
     }
@@ -211,9 +210,7 @@ export function createLocalPublishModel(workspaceId: string) {
       else if (error instanceof Error) errorCode = error.message;
       const code = LocalPublishCodeSchema.safeParse(errorCode);
       update({
-        ...(code.success
-          ? say({ key: "code", code: code.data })
-          : say({ key: "unknownResult" })),
+        ...(code.success ? say({ key: "code", code: code.data }) : say({ key: "unknownResult" })),
         unknown: !code.success,
         conflict: code.success && code.data === "LOCAL_PUBLISH_STALE_CONFIG",
       });
@@ -238,9 +235,7 @@ export function createLocalPublishModel(workspaceId: string) {
         connected: !!next,
         busy: false,
         unknown: state.unknown || state.busy,
-        ...(state.busy
-          ? say({ key: "connectionChanged" })
-          : {}),
+        ...(state.busy ? say({ key: "connectionChanged" }) : {}),
       });
     },
     inspect,

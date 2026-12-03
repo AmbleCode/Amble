@@ -1055,7 +1055,8 @@ export const esLocalePorted = {
     snapshotHint: "Copia de solo lectura que envías como código",
     inviteTitle: "Invitar a este chat",
     inviteHint: "En vivo: se unen en Amble y participan",
-    chooserUnavailable: "No disponible aquí: este chat no se puede compartir así, o este equipo necesita una actualización.",
+    chooserUnavailable:
+      "No disponible aquí: este chat no se puede compartir así, o este equipo necesita una actualización.",
     title: "Compartir este chat",
     intro:
       "Permite que otro chat de este equipo lea este. Solo ve los mensajes y las respuestas, no la salida de herramientas, archivos ni adjuntos. Es de solo lectura y termina solo.",

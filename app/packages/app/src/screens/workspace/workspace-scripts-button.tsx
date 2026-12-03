@@ -36,7 +36,10 @@ import {
 } from "@/features/diagnostics/script-diagnostics";
 import { EventResponsibilityDisclosure } from "@/features/events-and-schedules/event-responsibilities";
 import { useAppDiagnosis } from "@/features/app-development/app-preview";
-import { useScriptPreviewLaunch, type ScriptPreviewLaunch } from "@/features/app-development/app-preview/launch";
+import {
+  useScriptPreviewLaunch,
+  type ScriptPreviewLaunch,
+} from "@/features/app-development/app-preview/launch";
 import {
   isPerClientPreview,
   PREVIEW_INSTANCE_UNSUPPORTED_MESSAGE,

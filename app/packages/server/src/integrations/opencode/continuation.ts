@@ -44,9 +44,7 @@ export class OpenCodeContinuationRuntime {
 
   /** The configured resolver, or one that reads the known native home. */
   resolver(env: NodeJS.ProcessEnv): OpenCodeContinuationResolver {
-    return (
-      this.deps.continuationResolver ?? createOpenCodeContinuationResolver(() => [{ env }])
-    );
+    return this.deps.continuationResolver ?? createOpenCodeContinuationResolver(() => [{ env }]);
   }
 
   async resolveOrigin(
@@ -111,11 +109,7 @@ export class OpenCodeContinuationRuntime {
         wrap,
       );
       const connection = this.toConnection(target, cwd);
-      const selectedIdentity = await this.nativeSnapshotIdentity(
-        connection.client,
-        sessionId,
-        cwd,
-      );
+      const selectedIdentity = await this.nativeSnapshotIdentity(connection.client, sessionId, cwd);
       await this.deps.snapshotLinker!({
         originKey: openCodeHomeKey(openCodeDataHome(origin.env)),
         selectedKey: openCodeHomeKey(openCodeDataHome(selectedEnv)),

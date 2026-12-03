@@ -1,4 +1,8 @@
-import { deviceFileName, DeviceFileSaveError, saveFileToDevice } from "@/features/file-previews/device-file-save";
+import {
+  deviceFileName,
+  DeviceFileSaveError,
+  saveFileToDevice,
+} from "@/features/file-previews/device-file-save";
 import { SPREADSHEET_MAX_BYTES } from "./formats";
 
 export function spreadsheetDownloadName(filename: string): string {

@@ -7,6 +7,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { expect, test, vi, type Mock } from "vitest";
 import { cdp, page, userEvent } from "vitest/browser";
+import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { i18n } from "@/i18n/i18next";
 import { BotPanel } from "./index";
 import type {
@@ -666,6 +667,7 @@ async function mount(
       <SafeAreaInsetsContext.Provider value={SAFE_INSETS}>
         <SafeAreaFrameContext.Provider value={{ x: 0, y: 0, width, height }}>
           <GestureHandlerRootView style={FILL}>
+            <KeyboardActionDispatcherProvider>
             <BottomSheetModalProvider>
               <ReducedMotionConfig
                 mode={scenario.motion === "full" ? ReduceMotion.Never : ReduceMotion.Always}
@@ -673,6 +675,7 @@ async function mount(
               {compact ? null : <ChatStandIn dark={mode === "dark"} />}
               <BotPanel {...props} />
             </BottomSheetModalProvider>
+            </KeyboardActionDispatcherProvider>
           </GestureHandlerRootView>
         </SafeAreaFrameContext.Provider>
       </SafeAreaInsetsContext.Provider>

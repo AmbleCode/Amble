@@ -21,7 +21,11 @@ export function readFlyDesktopConfig(
     return { ok: false, reason: "NO_RUNTIME", detail: `Not configured: ${FLY_DESKTOP_ENV.image}` };
   }
   if (!PINNED_IMAGE.test(image)) {
-    return { ok: false, reason: "NO_RUNTIME", detail: `Invalid value for ${FLY_DESKTOP_ENV.image}` };
+    return {
+      ok: false,
+      reason: "NO_RUNTIME",
+      detail: `Invalid value for ${FLY_DESKTOP_ENV.image}`,
+    };
   }
   // Reuse the bot validation by substituting the chat-bot image variable (not otherwise needed).
   const base = readFlyBotsConfig({ ...env, [FLY_BOTS_ENV.image]: image });

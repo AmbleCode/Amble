@@ -25,7 +25,11 @@ export function registerAgentMessageScroller(
   };
 }
 
-export function scrollAgentToMessage(serverId: string, agentId: string, messageId: string): boolean {
+export function scrollAgentToMessage(
+  serverId: string,
+  agentId: string,
+  messageId: string,
+): boolean {
   const scroller = scrollers.get(key(serverId, agentId));
   if (!scroller) return false;
   scroller(messageId);

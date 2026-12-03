@@ -49,7 +49,10 @@ interface TrackedPlacement {
 }
 
 /** Availability reasons that mean the owner's authority to run there has ended. */
-const AUTHORITY_ENDED: ReadonlySet<PlacementFallbackReason> = new Set(["REVOKED", "NO_ENTITLEMENT"]);
+const AUTHORITY_ENDED: ReadonlySet<PlacementFallbackReason> = new Set([
+  "REVOKED",
+  "NO_ENTITLEMENT",
+]);
 
 export interface BotPlacementService {
   ensure(request: PlacementRequest): Promise<PlacementResult>;

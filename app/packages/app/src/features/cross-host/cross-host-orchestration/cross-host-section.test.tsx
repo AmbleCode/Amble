@@ -129,7 +129,9 @@ vi.mock("./cross-host-task-sheet", () => ({
     <div data-testid="task-eligible">{eligibleServerIds.join(",")}</div>
   ),
 }));
-vi.mock("@/features/verification/two-machine-acceptance", () => ({ TwoMachineAcceptancePanel: () => null }));
+vi.mock("@/features/verification/two-machine-acceptance", () => ({
+  TwoMachineAcceptancePanel: () => null,
+}));
 
 import { CrossHostOrchestrationSubsection } from "./cross-host-section";
 import { useCrossHostOrchestrationStore } from "./store";

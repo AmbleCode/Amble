@@ -39,12 +39,15 @@ vi.mock("@/desktop/host", async (importOriginal) => ({
   isElectronRuntimeMac: () => true,
 }));
 vi.mock("@/features/mobile-viewer/client-preview", async () => ({
-  createRemotePreviewSharing: (await import("@/features/mobile-viewer/client-preview/owner-sharing"))
-    .createRemotePreviewSharing,
+  createRemotePreviewSharing: (
+    await import("@/features/mobile-viewer/client-preview/owner-sharing")
+  ).createRemotePreviewSharing,
   getClientPreviewBridge: () => fixture,
   clientPreviewInvitationLink: () => "",
 }));
-vi.mock("@/features/app-development/app-preview/viewing/index", () => ({ openStudioPreview: fixture.openPreview }));
+vi.mock("@/features/app-development/app-preview/viewing/index", () => ({
+  openStudioPreview: fixture.openPreview,
+}));
 vi.mock("@/hooks/use-is-local-daemon", () => ({ useLocalDaemonServerId: () => "local" }));
 vi.mock("@/runtime/host-runtime", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/runtime/host-runtime")>()),
@@ -69,7 +72,9 @@ vi.mock("@/stores/session-store", () => ({
       },
     }),
 }));
-vi.mock("@/features/pairing/invitation-link/relay-link", () => ({ shareableInvitationLink: () => "" }));
+vi.mock("@/features/pairing/invitation-link/relay-link", () => ({
+  shareableInvitationLink: () => "",
+}));
 vi.mock("expo-router", () => ({ router: { push: () => undefined } }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: async () => undefined }));
 vi.mock("./invitation-qr", () => ({ PairingLinkQr: () => null }));

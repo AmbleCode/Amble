@@ -103,7 +103,7 @@ admission and VM stopping remain with the cloud runtime owner.
 
 1. `prepareCheckpoint(scope,{paths,parentRevision?,continuation?})` reads only
    explicitly selected project paths. It returns `{reviewId,revision,manifest,
-   expiresAt}` without source bytes or continuation text. Selection includes
+expiresAt}` without source bytes or continuation text. Selection includes
    explicitly absent paths for deletion tracking. The private bundle retains
    byte-exact content, including uncommitted edits and supported binary assets.
 2. `commitCheckpoint(scope,{reviewId})` rereads selected content, Git metadata,
@@ -124,7 +124,7 @@ admission and VM stopping remain with the cloud runtime owner.
    Equal content or a cloud file unchanged from departure requires no write.
    Local branch or HEAD changes block automatic application. The response has
    `{reviewId,departureRevision,returnRevision,localGit,cloudGit,gitConflict,
-   files:[{path,departureHash,localHash,cloudHash,action}],expiresAt}`.
+files:[{path,departureHash,localHash,cloudHash,action}],expiresAt}`.
 6. `applyReturn(scope,{reviewId})` consumes that exact review and applies only
    nonconflicting files through the gateway's revision fence. It preserves
    unrelated work, Git branches, the index and conflicts. Mid-operation failure

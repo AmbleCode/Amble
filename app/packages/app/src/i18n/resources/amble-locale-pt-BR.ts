@@ -1054,7 +1054,8 @@ export const ptBRLocalePorted = {
     snapshotHint: "Cópia somente leitura que você envia como código",
     inviteTitle: "Convidar para este chat",
     inviteHint: "Ao vivo: entram pelo Amble e participam",
-    chooserUnavailable: "Indisponível aqui: este chat não pode ser compartilhado assim, ou este computador precisa de atualização.",
+    chooserUnavailable:
+      "Indisponível aqui: este chat não pode ser compartilhado assim, ou este computador precisa de atualização.",
     title: "Compartilhar este chat",
     intro:
       "Permita que outro chat neste computador leia este. Ele vê apenas as mensagens e as respostas, não a saída de ferramentas, arquivos nem anexos. Somente leitura e termina sozinho.",

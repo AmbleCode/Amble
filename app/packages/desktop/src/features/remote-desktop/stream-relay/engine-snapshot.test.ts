@@ -13,7 +13,12 @@ const IMAGE: NativeSnapshotResult = {
 };
 
 function engineWith(options: {
-  capture?: (input: { sourceId: string; maxWidth: number; maxHeight: number; quality: number }) => Promise<NativeSnapshotResult>;
+  capture?: (input: {
+    sourceId: string;
+    maxWidth: number;
+    maxHeight: number;
+    quality: number;
+  }) => Promise<NativeSnapshotResult>;
   withStills?: boolean;
   allowed?: (sourceId: string) => boolean;
   has?: (sourceId: string) => boolean;
@@ -34,18 +39,31 @@ function engineWith(options: {
   return { engine, capture };
 }
 
-const request = { sourceId: "screen:0", authorized: true, maxWidth: 1568, maxHeight: 980, quality: 70 };
+const request = {
+  sourceId: "screen:0",
+  authorized: true,
+  maxWidth: 1568,
+  maxHeight: 980,
+  quality: 70,
+};
 
 describe("engine still frames for agent sessions (ADR-0158)", () => {
   test("advertises nativeSnapshot only when a still capture is wired", () => {
     expect(engineWith({}).engine.getCapabilities().nativeSnapshot).toBe(true);
-    expect(engineWith({ withStills: false }).engine.getCapabilities().nativeSnapshot).toBeUndefined();
+    expect(
+      engineWith({ withStills: false }).engine.getCapabilities().nativeSnapshot,
+    ).toBeUndefined();
   });
 
   test("returns the still for a listed screen without opening a capture session", async () => {
     const { engine, capture } = engineWith({});
     expect(await engine.snapshot(request)).toEqual(IMAGE);
-    expect(capture).toHaveBeenCalledWith({ sourceId: "screen:0", maxWidth: 1568, maxHeight: 980, quality: 70 });
+    expect(capture).toHaveBeenCalledWith({
+      sourceId: "screen:0",
+      maxWidth: 1568,
+      maxHeight: 980,
+      quality: 70,
+    });
   });
 
   test("requires explicit authority and a wired capture", async () => {
@@ -77,14 +95,19 @@ describe("engine still frames for agent sessions (ADR-0158)", () => {
   test("clamps the size to the host capture ceiling", async () => {
     const { engine, capture } = engineWith({ capabilities: { maxWidth: 1280, maxHeight: 720 } });
     await engine.snapshot(request);
-    expect(capture).toHaveBeenCalledWith(expect.objectContaining({ maxWidth: 1280, maxHeight: 720 }));
+    expect(capture).toHaveBeenCalledWith(
+      expect.objectContaining({ maxWidth: 1280, maxHeight: 720 }),
+    );
   });
 
   test("allows one capture at a time and frees the slot afterwards", async () => {
     let release: (value: NativeSnapshotResult) => void = () => undefined;
     const { engine } = engineWith({ capture: () => new Promise((resolve) => (release = resolve)) });
     const first = engine.snapshot(request);
-    expect(await engine.snapshot(request)).toEqual({ status: "denied", code: "STREAM_UNAVAILABLE" });
+    expect(await engine.snapshot(request)).toEqual({
+      status: "denied",
+      code: "STREAM_UNAVAILABLE",
+    });
     release(IMAGE);
     expect(await first).toEqual(IMAGE);
     const second = engine.snapshot(request);

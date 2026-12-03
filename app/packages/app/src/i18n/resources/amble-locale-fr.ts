@@ -1056,7 +1056,8 @@ export const frLocalePorted = {
     snapshotHint: "Copie en lecture seule que vous envoyez sous forme de code",
     inviteTitle: "Inviter dans cette discussion",
     inviteHint: "En direct : on la rejoint dans Amble et on y participe",
-    chooserUnavailable: "Indisponible ici : cette discussion ne peut pas être partagée ainsi, ou cet ordinateur doit être mis à jour.",
+    chooserUnavailable:
+      "Indisponible ici : cette discussion ne peut pas être partagée ainsi, ou cet ordinateur doit être mis à jour.",
     title: "Partager cette discussion",
     intro:
       "Laissez une autre discussion sur cet ordinateur lire celle-ci. Elle voit uniquement les messages et les réponses, pas la sortie des outils, les fichiers ni les pièces jointes. Lecture seule, avec fin automatique.",

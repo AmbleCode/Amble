@@ -7,7 +7,9 @@
  * writes both. Header names are case-insensitive on the wire; Node lower-cases incoming names.
  */
 export function legacyHeaderName(name: string): string {
-  return name.replace(/^x-amble-/i, (prefix) => (prefix === prefix.toLowerCase() ? "x-lyre-" : "X-Lyre-"));
+  return name.replace(/^x-amble-/i, (prefix) =>
+    prefix === prefix.toLowerCase() ? "x-lyre-" : "X-Lyre-",
+  );
 }
 
 type HeaderBag = Record<string, string | string[] | undefined>;
@@ -19,6 +21,9 @@ export function readEitherHeader(headers: HeaderBag, name: string): string | str
 }
 
 /** Read from a `Headers` object (case-insensitive), falling back to the pre-rename spelling. */
-export function getEitherHeader(headers: { get(name: string): string | null }, name: string): string | null {
+export function getEitherHeader(
+  headers: { get(name: string): string | null },
+  name: string,
+): string | null {
   return headers.get(name) ?? headers.get(legacyHeaderName(name));
 }

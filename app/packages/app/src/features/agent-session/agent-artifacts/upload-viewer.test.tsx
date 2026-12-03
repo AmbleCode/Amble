@@ -4,7 +4,10 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DownloadableArtifact } from "./download";
 import { AgentArtifactUploadSheet } from "./upload-viewer";
-import { PREVIEW_IDLE_TIMEOUT_MS, PREVIEW_RELAY_IDLE_TIMEOUT_MS } from "@/features/preview-lifecycle/preview-idle";
+import {
+  PREVIEW_IDLE_TIMEOUT_MS,
+  PREVIEW_RELAY_IDLE_TIMEOUT_MS,
+} from "@/features/preview-lifecycle/preview-idle";
 
 const mocks = vi.hoisted(() => ({
   preview: vi.fn(),

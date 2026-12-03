@@ -10,7 +10,7 @@ workspace). It places; it does not create agents, schedules or workspaces itself
   bot: every isolated failure falls through to the host, which is always available.
 - Result is typed: `{ ok: true, placement }` with `fallbacks[]` carrying reason codes
   `SWITCH_OFF | NO_ENTITLEMENT | WEB_ACCESS_OFF | NO_CAPACITY | NO_RUNTIME | REVOKED |
-  BACKEND_ERROR`. Only a host provisioning failure returns `HOST_PROVISION_FAILED`.
+BACKEND_ERROR`. Only a host provisioning failure returns `HOST_PROVISION_FAILED`.
 - Cloud is gated by injected owners (entitlement, per-computer Web Access, capacity,
   revocation). No entitlement => no provisioning; Free users never get implicit paid compute.
 - A tracked placement is never moved by a setting change. `ensure` on a placed bot returns it

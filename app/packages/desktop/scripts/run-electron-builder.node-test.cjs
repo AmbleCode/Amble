@@ -1,6 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { isUnpackedRenameFailure, resolveOutputDir, runWithRetry } = require("./run-electron-builder.cjs");
+const {
+  isUnpackedRenameFailure,
+  resolveOutputDir,
+  runWithRetry,
+} = require("./run-electron-builder.cjs");
 
 const EPERM =
   "Error: EPERM: operation not permitted, rename 'C:\\x\\release\\win-unpacked.tmp' -> 'C:\\x\\release\\win-unpacked'";

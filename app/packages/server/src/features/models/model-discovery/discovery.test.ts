@@ -24,27 +24,29 @@ const environment: ModelServerDiscoveryEnvironment = {
 };
 
 test("maps only bounded evidence to the wire contract", async () => {
-  const discover = vi.fn(async (): Promise<ModelServerDiscoveryResult> => ({
-    candidates: [
-      {
-        id: "http://192.168.1.20:11434",
-        address: "http://192.168.1.20:11434",
-        baseUrl: "http://192.168.1.20:11434/v1",
-        host: "192.168.1.20",
-        port: 11434,
-        provider: "ollama",
-        location: "network",
-        source: "lan",
-        status: "reachable",
-        models: Array.from({ length: 25 }, (_value, index) => model(index)),
-        modelCount: 25,
-      },
-    ],
-    diagnostics: [],
-    truncated: false,
-    deadlineReached: false,
-    scannedHosts: 4,
-  }));
+  const discover = vi.fn(
+    async (): Promise<ModelServerDiscoveryResult> => ({
+      candidates: [
+        {
+          id: "http://192.168.1.20:11434",
+          address: "http://192.168.1.20:11434",
+          baseUrl: "http://192.168.1.20:11434/v1",
+          host: "192.168.1.20",
+          port: 11434,
+          provider: "ollama",
+          location: "network",
+          source: "lan",
+          status: "reachable",
+          models: Array.from({ length: 25 }, (_value, index) => model(index)),
+          modelCount: 25,
+        },
+      ],
+      diagnostics: [],
+      truncated: false,
+      deadlineReached: false,
+      scannedHosts: 4,
+    }),
+  );
   const discovery = new ModelServerDiscovery({ environment, discover });
   const result = await discovery.discover({ lan: true, ports: [11434] });
   expect(discover).toHaveBeenCalledWith(environment, { lan: true, ports: [11434] });

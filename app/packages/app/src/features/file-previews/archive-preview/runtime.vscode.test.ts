@@ -28,7 +28,10 @@ function setup() {
     }
   }
   vi.stubGlobal("Worker", WorkerDouble);
-  vi.stubGlobal("__AMBLE_STUDIO_RESOURCE_ROOT__", "https://resources.example/extension/dist/studio");
+  vi.stubGlobal(
+    "__AMBLE_STUDIO_RESOURCE_ROOT__",
+    "https://resources.example/extension/dist/studio",
+  );
   const create = vi
     .spyOn(URL, "createObjectURL")
     .mockReturnValue("blob:https://webview.example/owned");

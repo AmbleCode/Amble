@@ -566,7 +566,6 @@ describe("indexBulkFailures", () => {
   });
 });
 
-
 describe("resolveImportingSessionKey", () => {
   it("prefers the active entry of a running batch", () => {
     expect(

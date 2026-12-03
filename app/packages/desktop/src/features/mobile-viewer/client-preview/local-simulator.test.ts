@@ -6,7 +6,9 @@ const fixture = vi.hoisted(() => ({
   socket: vi.fn(),
   open: vi.fn(),
 }));
-vi.mock("../../../daemon/daemon-manager.js", () => ({ resolveDesktopDaemonStatus: fixture.status }));
+vi.mock("../../../daemon/daemon-manager.js", () => ({
+  resolveDesktopDaemonStatus: fixture.status,
+}));
 vi.mock("@getpaseo/server/daemon-control", () => ({
   resolveDaemonInstancePath: () => "/selected/home/lyre.pid",
 }));

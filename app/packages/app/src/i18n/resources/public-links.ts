@@ -86,8 +86,7 @@ export const publicLinkResources = {
     notMountedTitle: "此计算机上无法使用公共链接",
     notMountedListener:
       "添加专用的 serviceProxy.listen 监听器，然后让守护进程监听器仅限 loopback 或受密码保护。",
-    notMountedPassword:
-      "设置守护进程密码或让监听器仅限 loopback，然后重新打开此面板。",
+    notMountedPassword: "设置守护进程密码或让监听器仅限 loopback，然后重新打开此面板。",
     notMountedCode: "PUBLIC_LINK_NOT_MOUNTED",
   },
 } as const;

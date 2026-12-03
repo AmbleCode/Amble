@@ -188,9 +188,9 @@ describe("Chords structure tools", () => {
     await expect(
       assign.handler({ agentId: "bot-a", authorizeSpaceIds: ["space-1"] }, {} as never),
     ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
-    await expect(
-      assign.handler({ agentId: "bot-a", spaceId }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    await expect(assign.handler({ agentId: "bot-a", spaceId }, {} as never)).rejects.toThrow(
+      "SONG_AGENT_SETUP_DENIED",
+    );
   });
 
   it("caps how many Spaces one Bot may create", async () => {

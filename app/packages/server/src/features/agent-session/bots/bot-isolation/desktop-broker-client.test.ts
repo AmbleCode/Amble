@@ -4,7 +4,10 @@ import {
   resolveBotDesktopBrokerOrigin,
 } from "./desktop-broker-client.js";
 
-function client(reply: (url: string, init: RequestInit) => Response | Promise<Response>, token: string | null = "t".repeat(30)) {
+function client(
+  reply: (url: string, init: RequestInit) => Response | Promise<Response>,
+  token: string | null = "t".repeat(30),
+) {
   const calls: Array<{ url: string; auth: string | null; body: unknown }> = [];
   const fetcher = (async (url: string, init: RequestInit) => {
     calls.push({
@@ -42,9 +45,16 @@ describe("broker bot desktop client", () => {
 
   it("maps gate reasons from the control service", async () => {
     const { session } = client(() =>
-      json({ kind: "status", status: { state: "unavailable", reason: "NO_CAPACITY", detail: "used" } }),
+      json({
+        kind: "status",
+        status: { state: "unavailable", reason: "NO_CAPACITY", detail: "used" },
+      }),
     );
-    expect(await session.ensure("bot-a")).toEqual({ ok: false, reason: "NO_CAPACITY", detail: "used" });
+    expect(await session.ensure("bot-a")).toEqual({
+      ok: false,
+      reason: "NO_CAPACITY",
+      detail: "used",
+    });
   });
 
   it("makes no request without a signed-in account", async () => {
@@ -65,12 +75,18 @@ describe("broker bot desktop client", () => {
 
   it("treats a malformed or hostile reply as unavailable, never as running", async () => {
     const { session } = client(() => json({ kind: "status", status: { state: "running" } }));
-    expect(await session.status("bot-a")).toMatchObject({ state: "unavailable", reason: "BACKEND_ERROR" });
+    expect(await session.status("bot-a")).toMatchObject({
+      state: "unavailable",
+      reason: "BACKEND_ERROR",
+    });
     const network = client(() => {
       throw new Error("down");
     });
     expect(await network.session.preview("bot-a")).toBeNull();
-    expect(await network.session.open("bot-a")).toMatchObject({ ok: false, reason: "BACKEND_ERROR" });
+    expect(await network.session.open("bot-a")).toMatchObject({
+      ok: false,
+      reason: "BACKEND_ERROR",
+    });
   });
 
   it("returns the takeover url and a preview frame", async () => {
@@ -83,33 +99,51 @@ describe("broker bot desktop client", () => {
       url: "https://amble-desk-x.fly.dev/?t=abc",
       expiresAtMs: 5,
     });
-    const frame = client(() => json({ kind: "preview", frame: { dataBase64: "AAAA", mimeType: "image/png" } }));
-    expect(await frame.session.preview("bot-a")).toEqual({ dataBase64: "AAAA", mimeType: "image/png" });
+    const frame = client(() =>
+      json({ kind: "preview", frame: { dataBase64: "AAAA", mimeType: "image/png" } }),
+    );
+    expect(await frame.session.preview("bot-a")).toEqual({
+      dataBase64: "AAAA",
+      mimeType: "image/png",
+    });
   });
 });
 
 describe("resolveBotDesktopBrokerOrigin", () => {
   it("defaults, overrides, and refuses unsafe or empty values", () => {
     expect(resolveBotDesktopBrokerOrigin({})).toBe("https://amble-cloud-control.fly.dev");
-    expect(resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "https://staging.example/" })).toBe(
-      "https://staging.example",
-    );
+    expect(
+      resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "https://staging.example/" }),
+    ).toBe("https://staging.example");
     expect(resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "" })).toBeNull();
-    expect(resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "http://x.example/" })).toBeNull();
-    expect(resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "https://u:p@x.example/" })).toBeNull();
+    expect(
+      resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "http://x.example/" }),
+    ).toBeNull();
+    expect(
+      resolveBotDesktopBrokerOrigin({ AMBLE_CLOUD_CONTROL_URL: "https://u:p@x.example/" }),
+    ).toBeNull();
   });
 });
 
 describe("broker bot desktop client: hostile replies", () => {
   it("refuses a takeover url that is not https", async () => {
-    const { session } = client(() => json({ kind: "open", ok: true, url: "javascript:alert(1)", expiresAtMs: 5 }));
+    const { session } = client(() =>
+      json({ kind: "open", ok: true, url: "javascript:alert(1)", expiresAtMs: 5 }),
+    );
     expect(await session.open("bot-a")).toMatchObject({ ok: false, reason: "BACKEND_ERROR" });
-    const http = client(() => json({ kind: "open", ok: true, url: "http://x.example/", expiresAtMs: 5 }));
+    const http = client(() =>
+      json({ kind: "open", ok: true, url: "http://x.example/", expiresAtMs: 5 }),
+    );
     expect(await http.session.open("bot-a")).toMatchObject({ ok: false, reason: "BACKEND_ERROR" });
   });
 
   it("refuses an unknown reason", async () => {
-    const { session } = client(() => json({ kind: "status", status: { state: "unavailable", reason: "WHATEVER" } }));
-    expect(await session.status("bot-a")).toMatchObject({ state: "unavailable", reason: "BACKEND_ERROR" });
+    const { session } = client(() =>
+      json({ kind: "status", status: { state: "unavailable", reason: "WHATEVER" } }),
+    );
+    expect(await session.status("bot-a")).toMatchObject({
+      state: "unavailable",
+      reason: "BACKEND_ERROR",
+    });
   });
 });

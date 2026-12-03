@@ -5,7 +5,11 @@ import { createHmac, timingSafeEqual } from "node:crypto";
  * derived token (as an env value) and verifies requests with it; the host holds the secret.
  * Domain-separated from the chat bot token so one cannot stand in for the other.
  */
-export function desktopAccessToken(secret: string, organizationSlug: string, botId: string): string {
+export function desktopAccessToken(
+  secret: string,
+  organizationSlug: string,
+  botId: string,
+): string {
   return createHmac("sha256", secret)
     .update(`desktop-token\u0000${organizationSlug}\u0000${botId}`)
     .digest("base64url");

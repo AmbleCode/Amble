@@ -56,7 +56,11 @@ const diagnostics: string[] = [];
 const factory: ChannelTransportFactory = (options) => {
   receive = options.onMessage;
   pairing = options.pairing;
-  return { start: async () => undefined, stop: async () => undefined, status: () => ({ state: "online" }) };
+  return {
+    start: async () => undefined,
+    stop: async () => undefined,
+    status: () => ({ state: "online" }),
+  };
 };
 beforeEach(() => {
   directory = mkdtempSync(path.join(os.tmpdir(), "amble-access-"));
@@ -91,7 +95,9 @@ describe("pairing through the host", () => {
     expect(code).toBeDefined();
     expect(diagnostics).toContain("CHANNEL_PAIRING_CODE_ISSUED");
     // Asking again right away is silent (rate limit).
-    expect(await pairing!.request({ userId: "@bob:x.org", channelId: "!dm:x.org" })).toBeUndefined();
+    expect(
+      await pairing!.request({ userId: "@bob:x.org", channelId: "!dm:x.org" }),
+    ).toBeUndefined();
     expect((await service.list())[0]!.pendingPairingCount).toBe(1);
     expect(service.pairingList("bot-1", admission).pending.map((p) => p.userId)).toEqual([
       "@bob:x.org",
@@ -123,7 +129,9 @@ describe("pairing through the host", () => {
 
   it("offers nothing under allowlist and never writes the code to disk in clear", async () => {
     await open({});
-    expect(await pairing!.request({ userId: "@bob:x.org", channelId: "!dm:x.org" })).toBeUndefined();
+    expect(
+      await pairing!.request({ userId: "@bob:x.org", channelId: "!dm:x.org" }),
+    ).toBeUndefined();
     await service.configure({ ...base, dmPolicy: "pairing" }, admission);
     const reply = await pairing!.request({ userId: "@bob:x.org", channelId: "!dm:x.org" });
     const code = /code is ([A-Z2-9]{8})\./u.exec(reply ?? "")![1]!;
@@ -136,7 +144,9 @@ describe("pairing through the host", () => {
     const reply = await pairing!.request({ userId: "@bob:x.org", channelId: "!dm:x.org" });
     const code = /code is ([A-Z2-9]{8})\./u.exec(reply ?? "")![1]!;
     for (let i = 0; i < 4; i++)
-      expect((await service.pairingApprove("bot-1", "AAAAAAAA", admission)).outcome).toBe("invalid");
+      expect((await service.pairingApprove("bot-1", "AAAAAAAA", admission)).outcome).toBe(
+        "invalid",
+      );
     expect((await service.pairingApprove("bot-1", "AAAAAAAA", admission)).outcome).toBe("locked");
     expect((await service.pairingApprove("bot-1", code, admission)).outcome).toBe("locked");
     expect((await service.list())[0]!.allowedUserIds).not.toContain("@bob:x.org");

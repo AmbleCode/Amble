@@ -1,9 +1,7 @@
 # Amble (formerly Amble) video editor extension
 
-An **optional, separately installed** extension. It is not shipped with, bundled into
-or downloaded by Amble: the desktop installer, app builds and default plugin set carry
-none of its code, dependencies or startup work. You choose to install it, and Amble
-works normally without it. Everything below lives in this package only; Amble core
+An extension **bundled with the Amble desktop app**. It can be disabled or removed,
+and Amble works normally without it. The mobile app does not carry it. Everything below lives in this package only; Amble core
 keeps just the generic mechanism that advertises an installed, enabled extension's
 declared operations to agents (see
 [`agent-extension-tools`](../../packages/server/src/features/agent-tools/agent-extension-tools/README.md)).

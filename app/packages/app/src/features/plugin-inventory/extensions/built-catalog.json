@@ -145,7 +145,9 @@
     "dataAccess": [
       "The IDE runs on the selected computer through the existing desktop bridge. This plugin adds no separate access, credential or permission; plugins must be enabled on that computer and reviewed in Settings > Plugins."
     ],
-    "credits": ["Built by Amble. VSCodium is a third-party MIT project with its own upstream license and notices."],
+    "credits": [
+      "Built by Amble. VSCodium is a third-party MIT project with its own upstream license and notices."
+    ],
     "status": "source",
     "manualSteps": 2,
     "reason": "Activation plugin. The package is prepared as vscodium-ide-0.1.0-preview.1 with release tag vscodium-ide-v0.1.0-preview.1; the tag and download are not published yet, so the existing installed-IDE detection keeps showing the surface until they are.",
@@ -217,7 +219,7 @@
       "The engine, project model, history and agent tools are original Amble code. Optional local auto-captions use a vendored browser build of Transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (Microsoft, MIT), running the Whisper tiny English model (OpenAI Whisper, converted by Xenova, Apache-2.0). The package's NOTICE.md carries every licence."
     ],
     "status": "source",
-    "reason": "Optional and not bundled with Amble. The package download is published; installed-build, editing and export acceptance on current Amble releases are pending.",
+    "reason": "Bundled with the Amble desktop app. The package download is published; installed-build, editing and export acceptance on current Amble releases are pending.",
     "requirements": [
       "Requires foundation >=0.11.2 and Amble >=0.1.9 <0.3.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected host is required to install, enable and use it. The canvas editor and export run in Amble desktop or a browser; phones show an availability state instead."

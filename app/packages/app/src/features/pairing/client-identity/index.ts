@@ -21,7 +21,10 @@ async function legacyInstallationSeed(): Promise<string | undefined> {
     try {
       if (!database.objectStoreNames.contains("identity")) return undefined;
       return await new Promise<string | undefined>((resolve) => {
-        const get = database.transaction("identity", "readonly").objectStore("identity").get("installation");
+        const get = database
+          .transaction("identity", "readonly")
+          .objectStore("identity")
+          .get("installation");
         get.addEventListener("success", () =>
           resolve(typeof get.result === "string" ? get.result : undefined),
         );

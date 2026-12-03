@@ -3,7 +3,10 @@ import { Keyboard, Platform } from "react-native";
 import { useRouter } from "expo-router";
 import { presentWorkspacePreview } from "@/features/mobile-viewer/client-preview";
 import { resumeNativeDesktopSession } from "@/features/remote-desktop/whole-desktop/viewing/index";
-import { useAppTargetPreferences, useAppTargetPreferencesReady } from "@/features/mobile-viewer/app-launcher";
+import {
+  useAppTargetPreferences,
+  useAppTargetPreferencesReady,
+} from "@/features/mobile-viewer/app-launcher";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { useWorkspaceLayoutStore } from "@/stores/workspace-layout-store";
 import { usePanelStore } from "@/stores/panel-store";

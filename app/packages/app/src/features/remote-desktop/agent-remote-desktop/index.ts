@@ -12,4 +12,8 @@ export {
   nextAgentDesktopPollDelay,
   pendingApprovals,
 } from "./model";
-export type { AgentDesktopApprovalCopy, AgentDesktopCalloutText, AgentDesktopSessionRow } from "./model";
+export type {
+  AgentDesktopApprovalCopy,
+  AgentDesktopCalloutText,
+  AgentDesktopSessionRow,
+} from "./model";

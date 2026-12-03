@@ -136,7 +136,6 @@ it("does not show a prepared code after shutdown", async () => {
   expect(fixture.show).not.toHaveBeenCalled();
 });
 
-
 it("backs off unreachable IPC without overlapping requests", async () => {
   fixture.read.mockRejectedValueOnce(new Error("offline"));
   stop = startDirectPairingNotifications();

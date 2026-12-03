@@ -11,7 +11,9 @@ import {
 import { requestManagerLifecycleStop } from "./native.js";
 
 const fixture = vi.hoisted(() => ({ homePipe: "", status: vi.fn() }));
-vi.mock("../../../daemon/daemon-manager.js", () => ({ resolveDesktopDaemonStatus: fixture.status }));
+vi.mock("../../../daemon/daemon-manager.js", () => ({
+  resolveDesktopDaemonStatus: fixture.status,
+}));
 vi.mock("@getpaseo/server/desktop-daemon-listen", () => ({
   desktopDaemonListen: () => fixture.homePipe,
 }));

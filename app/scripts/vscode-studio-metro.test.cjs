@@ -13,7 +13,10 @@ test("VS Code linking delegates the real original without resolving itself recur
   const wrapped = resolveVSCodeRouterOverlay(context, resolved, "web", "vscode", sourceRoot);
   assert.equal(
     wrapped.filePath,
-    path.join(sourceRoot, "features/app-development/vscode-studio/composition/router-linking.vscode.ts"),
+    path.join(
+      sourceRoot,
+      "features/app-development/vscode-studio/composition/router-linking.vscode.ts",
+    ),
   );
   assert.equal(
     resolveVSCodeRouterOverlay(

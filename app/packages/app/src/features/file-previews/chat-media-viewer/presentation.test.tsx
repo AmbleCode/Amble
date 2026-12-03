@@ -8,7 +8,9 @@ const fixture = vi.hoisted(() => ({
   modalSequence: 0,
   attempts: [] as string[],
 }));
-vi.mock("@/features/agent-session/agent-artifacts", () => ({ AgentArtifactUploadSheet: () => null }));
+vi.mock("@/features/agent-session/agent-artifacts", () => ({
+  AgentArtifactUploadSheet: () => null,
+}));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/constants/platform", () => ({ isWeb: false, isNative: true }));
 vi.mock("@/assistant-image/use-assistant-image", () => ({
@@ -61,7 +63,9 @@ vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {
     withUnistyles: (component: unknown) => component,
-    StyleSheet: { create: (factory: unknown) => (typeof factory === "function" ? factory(lightTheme) : factory) },
+    StyleSheet: {
+      create: (factory: unknown) => (typeof factory === "function" ? factory(lightTheme) : factory),
+    },
   };
 });
 vi.mock("react-i18next", () => ({

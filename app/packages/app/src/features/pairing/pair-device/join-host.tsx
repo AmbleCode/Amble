@@ -7,7 +7,10 @@ import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "ex
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { useHostMutations } from "@/runtime/host-runtime";
-import { getOwnerEnrollmentClient, verifyNearbyOwner } from "@/features/remote-routes/remote-access/client";
+import {
+  getOwnerEnrollmentClient,
+  verifyNearbyOwner,
+} from "@/features/remote-routes/remote-access/client";
 import {
   discoverNearbyHosts,
   stopNearbyDiscovery,

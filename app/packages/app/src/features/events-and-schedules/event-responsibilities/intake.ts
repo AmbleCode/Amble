@@ -1,5 +1,8 @@
 import type { AgentSessionConfig } from "@getpaseo/protocol/agent-types";
-import { createAgentTaskFromIntake, type AgentIntakeCreateClient } from "@/features/agent-session/agent-intake";
+import {
+  createAgentTaskFromIntake,
+  type AgentIntakeCreateClient,
+} from "@/features/agent-session/agent-intake";
 
 export interface ResponsibilityClient {
   setEnabled(enabled: boolean): Promise<void>;

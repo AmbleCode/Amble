@@ -2,9 +2,9 @@ import {
   pullPinnedOllamaModel,
   type OllamaPullProgress,
   type PinnedOllamaModel,
-} from '../../../integrations/local-models/index.js';
+} from "../../../integrations/local-models/index.js";
 
-export type ManagedModelPhase = 'checking' | 'downloading' | 'verified' | 'cancelled' | 'failed';
+export type ManagedModelPhase = "checking" | "downloading" | "verified" | "cancelled" | "failed";
 export interface ManagedModelJob {
   modelId: string;
   phase: ManagedModelPhase;
@@ -43,19 +43,19 @@ export class ManagedLocalModelAcquisition {
     confirmedLicense: string;
     confirmedDownloadBytes: number;
   }): ManagedModelJob {
-    if (this.closed) throw new Error('LOCAL_MODEL_CLOSED');
-    if (this.active) throw new Error('LOCAL_MODEL_BUSY');
+    if (this.closed) throw new Error("LOCAL_MODEL_CLOSED");
+    if (this.active) throw new Error("LOCAL_MODEL_BUSY");
     const model = this.deps.models.find((entry) => entry.id === input.modelId);
-    if (!model) throw new Error('LOCAL_MODEL_UNAPPROVED');
+    if (!model) throw new Error("LOCAL_MODEL_UNAPPROVED");
     if (
       input.confirmedLicense !== model.license ||
       input.confirmedDownloadBytes !== model.downloadBytes
     )
-      throw new Error('LOCAL_MODEL_CONFIRMATION_CHANGED');
+      throw new Error("LOCAL_MODEL_CONFIRMATION_CHANGED");
     const job: ManagedModelJob = {
       modelId: model.id,
-      phase: 'checking',
-      message: 'Checking this computer…',
+      phase: "checking",
+      message: "Checking this computer…",
       completedBytes: 0,
       totalBytes: model.downloadBytes,
       code: null,
@@ -96,16 +96,16 @@ export class ManagedLocalModelAcquisition {
   private async run(model: PinnedOllamaModel, job: ManagedModelJob, signal: AbortSignal) {
     try {
       const endpoint = await this.deps.runnerEndpoint();
-      if (!endpoint) throw new Error('LOCAL_MODEL_RUNNER_UNAVAILABLE');
+      if (!endpoint) throw new Error("LOCAL_MODEL_RUNNER_UNAVAILABLE");
       signal.throwIfAborted();
       // Pull may create temporary blobs and Ollama needs working room. Check a full
       // additional artifact plus 1 GiB instead of promising exact disk consumption.
       const required = model.downloadBytes * 2 + 1024 ** 3;
       const free = await this.deps.availableBytes();
-      if (free !== null && free < required) throw new Error('LOCAL_MODEL_DISK_SPACE');
+      if (free !== null && free < required) throw new Error("LOCAL_MODEL_DISK_SPACE");
       signal.throwIfAborted();
-      job.phase = 'downloading';
-      job.message = 'Downloading and verifying model…';
+      job.phase = "downloading";
+      job.message = "Downloading and verifying model…";
       await (this.deps.pull ?? pullPinnedOllamaModel)(model, {
         endpoint,
         signal,
@@ -117,18 +117,18 @@ export class ManagedLocalModelAcquisition {
         },
       });
       signal.throwIfAborted();
-      job.phase = 'verified';
-      job.message = 'Model verified on this computer.';
+      job.phase = "verified";
+      job.message = "Model verified on this computer.";
     } catch (error) {
-      job.phase = signal.aborted ? 'cancelled' : 'failed';
+      job.phase = signal.aborted ? "cancelled" : "failed";
       job.code = signal.aborted
-        ? 'LOCAL_MODEL_CANCELLED'
+        ? "LOCAL_MODEL_CANCELLED"
         : error instanceof Error && /^LOCAL_MODEL_[A-Z_]+$/.test(error.message)
-        ? error.message
-        : 'LOCAL_MODEL_FAILED';
+          ? error.message
+          : "LOCAL_MODEL_FAILED";
       job.message = signal.aborted
-        ? 'Download cancelled. Partial Ollama data may remain until Ollama cleans it up.'
-        : 'Model setup could not finish. Check this computer and try again.';
+        ? "Download cancelled. Partial Ollama data may remain until Ollama cleans it up."
+        : "Model setup could not finish. Check this computer and try again.";
     }
   }
 }

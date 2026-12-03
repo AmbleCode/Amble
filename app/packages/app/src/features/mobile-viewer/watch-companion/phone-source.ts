@@ -85,7 +85,9 @@ export function watchApprovalFor(
 }
 
 /** The full command, redacted and capped. Absent when the request has no command-shaped text. */
-function watchCommand(request: PendingRequest): Pick<
+function watchCommand(
+  request: PendingRequest,
+): Pick<
   NonNullable<WatchTarget["approval"]>,
   "command" | "commandTruncated" | "commandRedacted"
 > | null {

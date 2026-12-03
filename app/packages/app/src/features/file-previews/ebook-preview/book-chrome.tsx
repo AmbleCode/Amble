@@ -4,7 +4,11 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Combobox } from "@/components/ui/combobox";
-import { ReaderHeader, ReaderFindBar, type useReaderFind } from "@/features/file-previews/reader-chrome";
+import {
+  ReaderHeader,
+  ReaderFindBar,
+  type useReaderFind,
+} from "@/features/file-previews/reader-chrome";
 import type { EbookModel } from "./model";
 import type { BookPresentation } from "./layout/presentation-toggle";
 import { ebookText } from "./strings";

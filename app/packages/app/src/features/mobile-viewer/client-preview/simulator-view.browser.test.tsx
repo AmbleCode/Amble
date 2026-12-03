@@ -62,17 +62,29 @@ function frame(): Uint8Array {
 }
 
 test("policy observation stops with a hidden viewer and ignores its late result", async () => {
-  let finish: ((value: { idleSettings: { localMinutes: 0; relayMinutes: 30 } }) => void) | undefined;
-  const idleStatus = vi.fn(() => new Promise<{ idleSettings: { localMinutes: 0; relayMinutes: 30 } }>((resolve) => { finish = resolve; }));
+  let finish:
+    | ((value: { idleSettings: { localMinutes: 0; relayMinutes: 30 } }) => void)
+    | undefined;
+  const idleStatus = vi.fn(
+    () =>
+      new Promise<{ idleSettings: { localMinutes: 0; relayMinutes: 30 } }>((resolve) => {
+        finish = resolve;
+      }),
+  );
   const channel = { ...channelFixture(), idleStatus };
   const changed = vi.fn();
   const connect = vi.fn(async () => channel);
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
-  const render = (active: boolean) => act(async () => root.render(
-    <RetainedPanel active={active}><SimulatorView connect={connect} onIdleSettingsChange={changed} /></RetainedPanel>,
-  ));
+  const render = (active: boolean) =>
+    act(async () =>
+      root.render(
+        <RetainedPanel active={active}>
+          <SimulatorView connect={connect} onIdleSettingsChange={changed} />
+        </RetainedPanel>,
+      ),
+    );
   try {
     await render(true);
     await expect.poll(() => idleStatus.mock.calls.length).toBe(1);

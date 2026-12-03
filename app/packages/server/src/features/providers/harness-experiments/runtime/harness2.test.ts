@@ -7,12 +7,14 @@ const profile = (bytesPerSource: number, excerpt = "head") => ({
   text: JSON.stringify({ version: 1, bytesPerSource, excerpt }),
 });
 const sources = () =>
-  Array.from({ length: 6 }, (_, index) =>
-    sourceFromRead(
-      `${index}`,
-      `src/${index}.ts`,
-      "x".repeat(2000) + "retainKey" + "y".repeat(3000) + "retainKey",
-    )!,
+  Array.from(
+    { length: 6 },
+    (_, index) =>
+      sourceFromRead(
+        `${index}`,
+        `src/${index}.ts`,
+        "x".repeat(2000) + "retainKey" + "y".repeat(3000) + "retainKey",
+      )!,
   );
 
 describe("separate Harness² layout experiment", () => {

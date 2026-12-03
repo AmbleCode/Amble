@@ -1,5 +1,8 @@
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { mountRemoteModelBridge, useRemoteModelFailures } from "@/features/models/remote-models/runtime";
+import {
+  mountRemoteModelBridge,
+  useRemoteModelFailures,
+} from "@/features/models/remote-models/runtime";
 import { mountHostWakeSync } from "@/features/host-presence/host-wake/runtime/index";
 import { mountSharedQueue } from "@/features/queueing/shared-queue/sync";
 import { createQueueDeviceLabelSource } from "@/features/queueing/shared-queue/device-label";

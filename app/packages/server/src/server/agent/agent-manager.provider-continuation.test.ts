@@ -4,7 +4,10 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
 import { createTestLogger } from "../../test-utils/test-logger.js";
-import { createAmbleRouting, type AmbleRouting } from "../../features/routing/amble-routing/index.js";
+import {
+  createAmbleRouting,
+  type AmbleRouting,
+} from "../../features/routing/amble-routing/index.js";
 import { AgentManager } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import type {

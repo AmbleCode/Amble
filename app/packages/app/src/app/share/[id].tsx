@@ -1,6 +1,9 @@
 import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
-import { SessionLinkViewer, readSessionLinkFragment } from "@/features/conversations/session-bundles";
+import {
+  SessionLinkViewer,
+  readSessionLinkFragment,
+} from "@/features/conversations/session-bundles";
 import { createSessionLinkViewerClient } from "@/features/conversations/hosted-conversation-shares/viewer/index";
 
 function Snapshot({ id }: { id: string }) {

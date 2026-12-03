@@ -1,5 +1,14 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { mkdtemp, mkdir, readFile, readdir, rename, rm, symlink, writeFile } from "node:fs/promises";
+import {
+  mkdtemp,
+  mkdir,
+  readFile,
+  readdir,
+  rename,
+  rm,
+  symlink,
+  writeFile,
+} from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createHash } from "node:crypto";
@@ -77,7 +86,9 @@ describe("clean Kokoro model installation", () => {
     // Pre-rename layout: the same clean model under the old directory and nothing at the new one.
     const preRename = path.join(legacy, "lyre-runtime-v1");
     await rename(clean, preRename);
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("unexpected network"));
+    const fetchSpy = vi
+      .spyOn(globalThis, "fetch")
+      .mockRejectedValue(new Error("unexpected network"));
     expect(await ensureCleanKokoroModel({ modelsDir, source })).toBe(clean);
     expect(await readdir(legacy)).not.toContain("lyre-runtime-v1");
     expect(fetchSpy).not.toHaveBeenCalled();

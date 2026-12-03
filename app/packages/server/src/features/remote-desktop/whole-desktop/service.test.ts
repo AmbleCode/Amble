@@ -430,9 +430,10 @@ describe("whole desktop authority and lifecycle", () => {
     const mode = { width: 1280, height: 720, refreshHz: 60 };
     expect((await service.status("owner", () => true, true)).virtualDisplay?.state).toBe("ready");
     expect((await service.status("viewer", () => true, false)).virtualDisplay).toBeUndefined();
-    expect(await service.createVirtualDisplay({ ...owner, kind: "viewer" }, mode)).toMatchObject(
-      { status: "denied", code: "STREAM_ACCESS_DENIED" },
-    );
+    expect(await service.createVirtualDisplay({ ...owner, kind: "viewer" }, mode)).toMatchObject({
+      status: "denied",
+      code: "STREAM_ACCESS_DENIED",
+    });
     expect(
       await service.createVirtualDisplay(
         { ...owner, kind: "viewer" },

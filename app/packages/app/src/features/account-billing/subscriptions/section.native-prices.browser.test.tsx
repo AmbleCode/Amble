@@ -194,7 +194,9 @@ test.each([
     element: container,
     path: `../../../../../../../output/ios-subscription-latency-20261101/cards-${scenario.width}-${scenario.mode}.png`,
   });
-  await act(async () => page.getByRole("button", { name: "Choose Amble Pro", exact: true }).click());
+  await act(async () =>
+    page.getByRole("button", { name: "Choose Amble Pro", exact: true }).click(),
+  );
   await expect
     .element(page.getByRole("button", { name: "Subscribe — 99,99 € / month", exact: true }))
     .toBeEnabled();

@@ -1,4 +1,7 @@
-import type { AgentImageInputFiles, AgentPromptInput } from "../../../server/agent/agent-sdk-types.js";
+import type {
+  AgentImageInputFiles,
+  AgentPromptInput,
+} from "../../../server/agent/agent-sdk-types.js";
 import { ImageInputError } from "./errors.js";
 import { preflightImages } from "./preflight.js";
 import { DarwinImageStagingFiles } from "./darwin-staging-files.js";

@@ -78,12 +78,7 @@ test("a project's Coordinator has no bot row and its chat is the project's lates
       },
     ],
   });
-  expect(boardEntryKeys(entries)).toEqual([
-    "project:launch",
-    "bot:beta",
-    "bot:gamma",
-    "bot:alpha",
-  ]);
+  expect(boardEntryKeys(entries)).toEqual(["project:launch", "bot:beta", "bot:gamma", "bot:alpha"]);
   expect(entries[0]).toMatchObject({ kind: "project", latest: { draftId: "coord-1" } });
 });
 

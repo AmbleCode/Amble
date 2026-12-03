@@ -74,7 +74,8 @@ const HOST_PATTERNS: readonly HostPattern[] = [
     params: (m) => ({ doc: m[1] }),
   },
   {
-    pattern: /^Saved to \.(?:amble|lyre)\/store\/(.+) on this computer\. It is never uploaded to (?:Amble|Lyre)\.$/,
+    pattern:
+      /^Saved to \.(?:amble|lyre)\/store\/(.+) on this computer\. It is never uploaded to (?:Amble|Lyre)\.$/,
     key: `${HOST}.savedCredential`,
     params: (m) => ({ file: m[1] }),
   },

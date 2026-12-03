@@ -11,7 +11,11 @@ import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useTranslation } from "react-i18next";
-import { ReaderHeader, ReaderCopyButton, useReaderKeyProps } from "@/features/file-previews/reader-chrome";
+import {
+  ReaderHeader,
+  ReaderCopyButton,
+  useReaderKeyProps,
+} from "@/features/file-previews/reader-chrome";
 import { Alert } from "@/components/ui/alert";
 import { SegmentedControl } from "@/components/ui/segmented-control";
 import { ArchiveTree } from "./tree";

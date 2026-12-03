@@ -18,7 +18,11 @@ export function mountRtcPreview(
   sessions: PreviewRtcSessions,
   identity: { serverId: string; daemonPublicKeyB64: string },
 ): () => void {
-  const sockets = new WebSocketServer({ noServer: true, maxPayload: 65536, perMessageDeflate: false });
+  const sockets = new WebSocketServer({
+    noServer: true,
+    maxPayload: 65536,
+    perMessageDeflate: false,
+  });
   const onUpgrade = (
     req: import("node:http").IncomingMessage,
     socket: import("node:stream").Duplex,
@@ -39,22 +43,25 @@ export function mountRtcPreview(
       return;
     }
     socket.pause();
-    void sessions.bindChannel({ sessionId, secret, close: () => socket.destroy() }).then((binding) => {
-      if (!binding || socket.destroyed) {
-        socket.destroy();
-        return;
-      }
-      try {
-        sockets.handleUpgrade(req, socket, head, (ws) => {
-          ws.once("close", binding.release);
-          host.attachRtcBound(previewSocket(ws), binding);
-          socket.resume();
-        });
-      } catch {
-        binding.release();
-        socket.destroy();
-      }
-    }).catch(() => socket.destroy());
+    void sessions
+      .bindChannel({ sessionId, secret, close: () => socket.destroy() })
+      .then((binding) => {
+        if (!binding || socket.destroyed) {
+          socket.destroy();
+          return;
+        }
+        try {
+          sockets.handleUpgrade(req, socket, head, (ws) => {
+            ws.once("close", binding.release);
+            host.attachRtcBound(previewSocket(ws), binding);
+            socket.resume();
+          });
+        } catch {
+          binding.release();
+          socket.destroy();
+        }
+      })
+      .catch(() => socket.destroy());
   };
   server.on("upgrade", onUpgrade);
   return () => {
@@ -66,8 +73,12 @@ export function mountRtcPreview(
 
 function previewSocket(ws: WebSocket) {
   return {
-    get readyState() { return ws.readyState; },
-    get bufferedAmount() { return ws.bufferedAmount; },
+    get readyState() {
+      return ws.readyState;
+    },
+    get bufferedAmount() {
+      return ws.bufferedAmount;
+    },
     send: (data: string | Uint8Array | ArrayBuffer) =>
       new Promise<void>((resolve, reject) => {
         if (ws.bufferedAmount > 1048576) {
@@ -75,7 +86,7 @@ function previewSocket(ws: WebSocket) {
           reject(new Error("PREVIEW_BUFFER_LIMIT"));
           return;
         }
-        ws.send(data, (error) => error ? reject(error) : resolve());
+        ws.send(data, (error) => (error ? reject(error) : resolve()));
       }),
     close: (code?: number, reason?: string) => ws.close(code, reason),
     on: (event: "message" | "close" | "error", listener: (...args: unknown[]) => void) => {

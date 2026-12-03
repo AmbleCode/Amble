@@ -1,7 +1,11 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import pino from "pino";
 import type { FileGitStatusSnapshot } from "@getpaseo/protocol/file-git-status";
-import { SessionInboundMessageSchema, type SessionInboundMessage, type SessionOutboundMessage } from "../../messages.js";
+import {
+  SessionInboundMessageSchema,
+  type SessionInboundMessage,
+  type SessionOutboundMessage,
+} from "../../messages.js";
 import { createGitHubService } from "../../../services/github-service.js";
 import { expandTilde } from "../../../utils/path.js";
 import { createNoopWorkspaceGitService } from "../../test-utils/workspace-git-service-stub.js";
@@ -9,7 +13,10 @@ import { SessionDelivery } from "../owned-subscriptions/index.js";
 import { CheckoutSession, type CheckoutSessionHost } from "./checkout-session.js";
 
 type Subscribe = Extract<SessionInboundMessage, { type: "checkout.file_status.subscribe.request" }>;
-type Bootstrap = Extract<SessionOutboundMessage, { type: "checkout.file_status.subscribe.response" }>;
+type Bootstrap = Extract<
+  SessionOutboundMessage,
+  { type: "checkout.file_status.subscribe.response" }
+>;
 const disposals: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
   for (const dispose of disposals.splice(0).reverse()) await dispose();
@@ -17,30 +24,47 @@ afterEach(async () => {
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
-  const promise = new Promise<T>((accept) => { resolve = accept; });
+  const promise = new Promise<T>((accept) => {
+    resolve = accept;
+  });
   return { promise, resolve };
 }
 
 function metadata(cwd = "/repo", revision = "one"): FileGitStatusSnapshot {
-  return { cwd, revision, state: "ready", pathStyle: "posix", omitted: 0,
-    generatedAt: "2026-10-16T00:00:00Z", files: [
-      { path: "a.ts", indexStatus: "M", workingStatus: " ", conflicted: false },
-    ] };
+  return {
+    cwd,
+    revision,
+    state: "ready",
+    pathStyle: "posix",
+    omitted: 0,
+    generatedAt: "2026-10-16T00:00:00Z",
+    files: [{ path: "a.ts", indexStatus: "M", workingStatus: " ", conflicted: false }],
+  };
 }
 
-function fixture(options: {
-  allowed?: CheckoutSessionHost["canReadFileGitStatus"];
-  bootstrap?: Promise<FileGitStatusSnapshot>;
-  initialUpdate?: FileGitStatusSnapshot;
-  unavailable?: boolean;
-} = {}) {
+function fixture(
+  options: {
+    allowed?: CheckoutSessionHost["canReadFileGitStatus"];
+    bootstrap?: Promise<FileGitStatusSnapshot>;
+    initialUpdate?: FileGitStatusSnapshot;
+    unavailable?: boolean;
+  } = {},
+) {
   const foreignSource = {};
-  const emitted: Array<{ source: object; message: SessionOutboundMessage;
-    owningSourcePermitted: boolean; foreignSourcePermitted: boolean }> = [];
+  const emitted: Array<{
+    source: object;
+    message: SessionOutboundMessage;
+    owningSourcePermitted: boolean;
+    foreignSourcePermitted: boolean;
+  }> = [];
   const arrivals = new Map<string, Array<(message: SessionOutboundMessage) => void>>();
   const delivery: SessionDelivery = new SessionDelivery((source, message) => {
-    emitted.push({ source, message, owningSourcePermitted: delivery.permits(source, message),
-      foreignSourcePermitted: delivery.permits(foreignSource, message) });
+    emitted.push({
+      source,
+      message,
+      owningSourcePermitted: delivery.permits(source, message),
+      foreignSourcePermitted: delivery.permits(foreignSource, message),
+    });
     arrivals.get(message.type)?.shift()?.(message);
   });
   disposals.push(() => delivery.close());
@@ -50,13 +74,15 @@ function fixture(options: {
     unsubscribe: ReturnType<typeof vi.fn>;
   }> = [];
   const started = deferred<void>();
-  const subscribe = vi.fn(async (cwd: string, listener: (snapshot: FileGitStatusSnapshot) => void) => {
-    const unsubscribe = vi.fn(() => {});
-    producer.push({ cwd, emit: listener, unsubscribe });
-    if (options.initialUpdate) listener(options.initialUpdate);
-    started.resolve();
-    return { snapshot: options.bootstrap ? await options.bootstrap : metadata(cwd), unsubscribe };
-  });
+  const subscribe = vi.fn(
+    async (cwd: string, listener: (snapshot: FileGitStatusSnapshot) => void) => {
+      const unsubscribe = vi.fn(() => {});
+      producer.push({ cwd, emit: listener, unsubscribe });
+      if (options.initialUpdate) listener(options.initialUpdate);
+      started.resolve();
+      return { snapshot: options.bootstrap ? await options.bootstrap : metadata(cwd), unsubscribe };
+    },
+  );
   const allowed = vi.fn(options.allowed ?? (async () => true));
   const checkout = new CheckoutSession({
     host: {
@@ -66,45 +92,77 @@ function fixture(options: {
       canReadFileGitStatus: allowed,
       emitWorkspaceUpdateForCwd: async () => {},
       handleWorkspaceGitBranchSnapshot: () => {},
-      renameCurrentBranch: async (_cwd, branch) => ({ previousBranch: null, currentBranch: branch }),
+      renameCurrentBranch: async (_cwd, branch) => ({
+        previousBranch: null,
+        currentBranch: branch,
+      }),
     },
-    gitMutation: { checkoutExistingBranch: async () => ({ source: "local" }), notifyGitMutation: async () => {} },
+    gitMutation: {
+      checkoutExistingBranch: async () => ({ source: "local" }),
+      notifyGitMutation: async () => {},
+    },
     workspaceGitService: createNoopWorkspaceGitService({
       subscribeCheckoutFileStatus: options.unavailable ? undefined : subscribe,
     }),
     github: createGitHubService(),
     checkoutDiffManager: {
       read: async ({ cwd }) => ({ cwd, files: [], error: null }),
-      subscribe: async ({ cwd }) => ({ initial: { cwd, files: [], error: null }, unsubscribe: () => {} }),
+      subscribe: async ({ cwd }) => ({
+        initial: { cwd, files: [], error: null },
+        unsubscribe: () => {},
+      }),
       scheduleRefreshForCwd: () => {},
     },
     gitMetadataGenerator: {
       generateCommitMessage: async () => "",
       generatePullRequestText: async () => ({ title: "", body: "" }),
     },
-    paseoHome: "/fixture/amble-home", worktreesRoot: undefined, logger: pino({ level: "silent" }),
+    paseoHome: "/fixture/amble-home",
+    worktreesRoot: undefined,
+    logger: pino({ level: "silent" }),
   });
   const open = (source: object, input: Partial<Subscribe> = {}) => {
     delivery.attach(source, true);
-    const request: Subscribe = { type: "checkout.file_status.subscribe.request", cwd: "/repo",
-      requestId: crypto.randomUUID(), ...input };
-    return delivery.request(source, request, () => checkout.handleSubscribeFileStatusRequest(request, delivery));
+    const request: Subscribe = {
+      type: "checkout.file_status.subscribe.request",
+      cwd: "/repo",
+      requestId: crypto.randomUUID(),
+      ...input,
+    };
+    return delivery.request(source, request, () =>
+      checkout.handleSubscribeFileStatusRequest(request, delivery),
+    );
   };
   const openLegacy = (source: object) => {
     delivery.attach(source, false);
-    const request: Subscribe = { type: "checkout.file_status.subscribe.request", cwd: "/repo", requestId: "legacy" };
-    return delivery.request(source, request, () => checkout.handleSubscribeFileStatusRequest(request, delivery));
+    const request: Subscribe = {
+      type: "checkout.file_status.subscribe.request",
+      cwd: "/repo",
+      requestId: "legacy",
+    };
+    return delivery.request(source, request, () =>
+      checkout.handleSubscribeFileStatusRequest(request, delivery),
+    );
   };
   const unsubscribe = (source: object, subscriptionId: string) => {
-    const request: Extract<SessionInboundMessage, { type: "checkout.file_status.unsubscribe.request" }> = {
-      type: "checkout.file_status.unsubscribe.request", subscriptionId,
+    const request: Extract<
+      SessionInboundMessage,
+      { type: "checkout.file_status.unsubscribe.request" }
+    > = {
+      type: "checkout.file_status.unsubscribe.request",
+      subscriptionId,
     };
-    return delivery.request(source, request, () => checkout.handleUnsubscribeFileStatusRequest(request, delivery));
+    return delivery.request(source, request, () =>
+      checkout.handleUnsubscribeFileStatusRequest(request, delivery),
+    );
   };
   function bootstrap(source: object): Bootstrap {
-    const message = emitted.find((entry) => entry.source === source &&
-      entry.message.type === "checkout.file_status.subscribe.response")?.message;
-    if (!message || message.type !== "checkout.file_status.subscribe.response") throw new Error("Bootstrap missing");
+    const message = emitted.find(
+      (entry) =>
+        entry.source === source && entry.message.type === "checkout.file_status.subscribe.response",
+    )?.message;
+    if (!message || message.type !== "checkout.file_status.subscribe.response")
+      throw new Error("Bootstrap missing");
     return message;
   }
   function next(type: SessionOutboundMessage["type"]) {
@@ -114,7 +172,20 @@ function fixture(options: {
     arrivals.set(type, queue);
     return arrival.promise;
   }
-  return { emitted, foreignSource, producer, started, subscribe, allowed, delivery, open, openLegacy, unsubscribe, bootstrap, next };
+  return {
+    emitted,
+    foreignSource,
+    producer,
+    started,
+    subscribe,
+    allowed,
+    delivery,
+    open,
+    openLegacy,
+    unsubscribe,
+    bootstrap,
+    next,
+  };
 }
 
 describe("CheckoutSession Files metadata ownership", () => {
@@ -125,12 +196,18 @@ describe("CheckoutSession Files metadata ownership", () => {
     await owner.open(source, { cwd: "~/repo", requestId: "formatted" });
     expect(owner.producer[0]?.cwd).toBe(expandTilde("~/repo"));
     expect(owner.allowed.mock.calls).toEqual([["~/repo"], ["~/repo"]]);
-    expect(owner.bootstrap(source)).toMatchObject({ type: "checkout.file_status.subscribe.response", payload: {
-      cwd: "~/repo", requestId: "formatted", files: metadata().files,
-    } });
+    expect(owner.bootstrap(source)).toMatchObject({
+      type: "checkout.file_status.subscribe.response",
+      payload: {
+        cwd: "~/repo",
+        requestId: "formatted",
+        files: metadata().files,
+      },
+    });
     expect(owner.bootstrap(source).payload.subscriptionId).toBeTruthy();
     expect(owner.emitted.find((entry) => entry.message === owner.bootstrap(source))).toMatchObject({
-      owningSourcePermitted: true, foreignSourcePermitted: false,
+      owningSourcePermitted: true,
+      foreignSourcePermitted: false,
     });
     expect(owner.delivery.permits(source, owner.bootstrap(source))).toBe(false);
     expect(owner.delivery.permits(owner.foreignSource, owner.bootstrap(source))).toBe(false);
@@ -138,16 +215,22 @@ describe("CheckoutSession Files metadata ownership", () => {
 
   test("streams only to the owner and foreign unsubscribe cannot stop its producer", async () => {
     const owner = fixture();
-    const source = {}, foreign = {};
+    const source = {},
+      foreign = {};
     await owner.open(source);
     const id = owner.bootstrap(source).payload.subscriptionId;
     await owner.unsubscribe(foreign, id);
     expect(owner.producer[0]?.unsubscribe).not.toHaveBeenCalled();
     const update = owner.next("checkout.file_status.update");
     owner.producer[0]!.emit(metadata("/repo", "two"));
-    expect(await update).toMatchObject({ type: "checkout.file_status.update", payload: {
-      cwd: "/repo", revision: "two", subscriptionId: id,
-    } });
+    expect(await update).toMatchObject({
+      type: "checkout.file_status.update",
+      payload: {
+        cwd: "/repo",
+        revision: "two",
+        subscriptionId: id,
+      },
+    });
     expect(owner.emitted.at(-1)?.source).toBe(source);
     await owner.unsubscribe(source, id);
     expect(owner.producer[0]?.unsubscribe).toHaveBeenCalledTimes(1);
@@ -163,7 +246,8 @@ describe("CheckoutSession Files metadata ownership", () => {
     await owner.open(source);
     await update;
     expect(owner.emitted.map((entry) => entry.message.type)).toEqual([
-      "checkout.file_status.subscribe.response", "checkout.file_status.update",
+      "checkout.file_status.subscribe.response",
+      "checkout.file_status.update",
     ]);
     expect(owner.emitted.at(-1)?.message).toMatchObject({ payload: { revision: "newer" } });
   });
@@ -201,9 +285,13 @@ describe("CheckoutSession Files metadata ownership", () => {
     permitted = false;
     const ended = owner.next("checkout.file_status.ended");
     owner.producer[0]!.emit(metadata("/repo", "private-after-revoke"));
-    expect(await ended).toEqual({ type: "checkout.file_status.ended", payload: {
-      subscriptionId: id, code: "PERMISSION_DENIED",
-    } });
+    expect(await ended).toEqual({
+      type: "checkout.file_status.ended",
+      payload: {
+        subscriptionId: id,
+        code: "PERMISSION_DENIED",
+      },
+    });
     await owner.delivery.releaseFromSource(source, id);
     expect(owner.producer[0]?.unsubscribe).toHaveBeenCalledTimes(1);
     const previous = owner.emitted.length;
@@ -229,7 +317,8 @@ describe("CheckoutSession Files metadata ownership", () => {
 
   test("host source cleanup cannot retire another source with the same cwd", async () => {
     const owner = fixture();
-    const source = {}, sibling = {};
+    const source = {},
+      sibling = {};
     await owner.open(source);
     await owner.open(sibling);
     const id = owner.bootstrap(source).payload.subscriptionId;
@@ -261,7 +350,13 @@ describe("CheckoutSession Files metadata ownership", () => {
   });
 
   test("the request schema rejects caller-supplied IDs for the owned-only family", () => {
-    expect(SessionInboundMessageSchema.safeParse({ type: "checkout.file_status.subscribe.request",
-      cwd: "/repo", requestId: "chosen", subscriptionId: "caller-controlled" }).success).toBe(false);
+    expect(
+      SessionInboundMessageSchema.safeParse({
+        type: "checkout.file_status.subscribe.request",
+        cwd: "/repo",
+        requestId: "chosen",
+        subscriptionId: "caller-controlled",
+      }).success,
+    ).toBe(false);
   });
 });

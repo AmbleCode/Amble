@@ -14,16 +14,24 @@ const ThemedSpinner = withUnistyles(LoadingSpinner);
 const spinnerColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
 
 const OfficePreview = lazy(() =>
-  import("@/features/file-previews/office-preview").then((module) => ({ default: module.OfficePreview })),
+  import("@/features/file-previews/office-preview").then((module) => ({
+    default: module.OfficePreview,
+  })),
 );
 const ApplePreview = lazy(() =>
-  import("@/features/file-previews/apple-preview").then((module) => ({ default: module.ApplePreview })),
+  import("@/features/file-previews/apple-preview").then((module) => ({
+    default: module.ApplePreview,
+  })),
 );
 const EbookPreview = lazy(() =>
-  import("@/features/file-previews/ebook-preview").then((module) => ({ default: module.EbookPreview })),
+  import("@/features/file-previews/ebook-preview").then((module) => ({
+    default: module.EbookPreview,
+  })),
 );
 const ArchivePreview = lazy(() =>
-  import("@/features/file-previews/archive-preview").then((module) => ({ default: module.ArchivePreview })),
+  import("@/features/file-previews/archive-preview").then((module) => ({
+    default: module.ArchivePreview,
+  })),
 );
 const readers = {
   office: OfficePreview,

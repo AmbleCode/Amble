@@ -47,7 +47,9 @@ vi.mock("@/features/store-publishing/store-publish/saved-source", () => ({
 vi.mock("@/features/pairing/pair-device", () => ({
   useShareAppSheet: () => ({ canShare: true, openSheet: fixture.share, sheet: null }),
 }));
-vi.mock("@/features/app-development/app-preview/viewing/index", () => ({ openStudioPreview: fixture.opened }));
+vi.mock("@/features/app-development/app-preview/viewing/index", () => ({
+  openStudioPreview: fixture.opened,
+}));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: async () => true }));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

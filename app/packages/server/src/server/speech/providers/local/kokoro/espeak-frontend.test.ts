@@ -37,12 +37,10 @@ describe("espeak frontend", () => {
 
   it("maps the Hindi danda and French guillemets to marks the model has", async () => {
     const run: EspeakRunner = async () => "x";
-    expect((await createEspeakFrontend({ files, voice: "hi", run })("नमस्ते।")).join("")).toBe(
-      "x.",
+    expect((await createEspeakFrontend({ files, voice: "hi", run })("नमस्ते।")).join("")).toBe("x.");
+    expect((await createEspeakFrontend({ files, voice: "fr-fr", run })("«Salut»")).join("")).toBe(
+      "“x”",
     );
-    expect(
-      (await createEspeakFrontend({ files, voice: "fr-fr", run })("«Salut»")).join(""),
-    ).toBe("“x”");
   });
 
   it("refuses text that is too long before starting anything", async () => {

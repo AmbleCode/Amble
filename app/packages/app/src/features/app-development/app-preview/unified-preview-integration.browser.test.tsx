@@ -196,8 +196,9 @@ async function mountScreen(width: number, height = 640) {
  * container itself, whose text is both labels joined.
  */
 function segments(container: HTMLElement): HTMLElement[] {
-  return (["script", "native"] as const).map((mode) =>
-    container.querySelector<HTMLElement>(`[data-testid="unified-preview-layout-${mode}"]`)!,
+  return (["script", "native"] as const).map(
+    (mode) =>
+      container.querySelector<HTMLElement>(`[data-testid="unified-preview-layout-${mode}"]`)!,
   );
 }
 

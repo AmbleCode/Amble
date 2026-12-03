@@ -44,7 +44,9 @@ test("unknown hooks inventory differs from empty and malformed schemas fail clos
     {
       status: "reported",
       observedAt,
-      entries: [{ event: "stop", enabled: true, source: { scope: "project", label: "../../secret" } }],
+      entries: [
+        { event: "stop", enabled: true, source: { scope: "project", label: "../../secret" } },
+      ],
     },
   ])
     expect(readRuntimeComponents({ skillInvocations: [], hookEvents: [], hooks })).toBeNull();

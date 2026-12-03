@@ -128,11 +128,21 @@ export function createEspeakFrontend(options: {
         if (mark) words.push(mark);
         continue;
       }
-      const ipa = await run({ files: options.files, voice: options.voice, text: part.trim(), signal });
+      const ipa = await run({
+        files: options.files,
+        voice: options.voice,
+        text: part.trim(),
+        signal,
+      });
       const clause = espeakIpaToKokoro(ipa);
       if (clause) words.push(clause);
     }
     // Words are joined by spaces; a closing mark hugs the word before it and an opening one the word after.
-    return [...words.join(" ").replace(/ ([;:,.!?…”)])/gu, "$1").replace(/([“(]) /gu, "$1")];
+    return [
+      ...words
+        .join(" ")
+        .replace(/ ([;:,.!?…”)])/gu, "$1")
+        .replace(/([“(]) /gu, "$1"),
+    ];
   };
 }

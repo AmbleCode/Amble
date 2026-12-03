@@ -25,16 +25,33 @@ export function SharedSimulator({
   const icon = useCachedAppIcons()[connectionId];
   const owner = useRef(connectionId);
   owner.current = connectionId;
-  const [route, setRoute] = useState<{ owner: string; value?: "local" | "relay"; idleSettings?: PreviewIdleSettings } | null>(null);
-  const policyChanged = useCallback((idleSettings: PreviewIdleSettings) => {
-    if (owner.current !== connectionId) return;
-    setRoute((current) => current?.owner !== connectionId || (current.idleSettings?.localMinutes === idleSettings.localMinutes && current.idleSettings?.relayMinutes === idleSettings.relayMinutes) ? current : { ...current, idleSettings });
-  }, [connectionId]);
+  const [route, setRoute] = useState<{
+    owner: string;
+    value?: "local" | "relay";
+    idleSettings?: PreviewIdleSettings;
+  } | null>(null);
+  const policyChanged = useCallback(
+    (idleSettings: PreviewIdleSettings) => {
+      if (owner.current !== connectionId) return;
+      setRoute((current) =>
+        current?.owner !== connectionId ||
+        (current.idleSettings?.localMinutes === idleSettings.localMinutes &&
+          current.idleSettings?.relayMinutes === idleSettings.relayMinutes)
+          ? current
+          : { ...current, idleSettings },
+      );
+    },
+    [connectionId],
+  );
   const connect = useCallback(
     async (signal: AbortSignal) => {
       const channel = await connectSimulatorBridge(bridge, connectionId, signal);
       if (!signal.aborted && owner.current === connectionId)
-        setRoute({ owner: connectionId, value: channel.inactivityRoute, idleSettings: channel.idleSettings });
+        setRoute({
+          owner: connectionId,
+          value: channel.inactivityRoute,
+          idleSettings: channel.idleSettings,
+        });
       return channel;
     },
     [bridge, connectionId],

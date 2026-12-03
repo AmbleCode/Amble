@@ -760,7 +760,12 @@ test("Curated lists catalogue entries and installed add-ons once, each with its 
   try {
     await act(async () =>
       view.root.render(
-        <ExtensionsCatalog client={client} serverId="h1" categories={["addon"]} managed={managed} />,
+        <ExtensionsCatalog
+          client={client}
+          serverId="h1"
+          categories={["addon"]}
+          managed={managed}
+        />,
       ),
     );
     const text = () => view.container.textContent ?? "";
@@ -770,15 +775,19 @@ test("Curated lists catalogue entries and installed add-ons once, each with its 
     expect(text()).toContain("Notes that ship with the app");
     expect(text()).toContain("worker exited");
     expect(count("View details: Bundled Notes")).toBe(0);
-    expect(view.container.querySelector('[aria-label="View details: Bundled Notes"]')).not.toBeNull();
+    expect(
+      view.container.querySelector('[aria-label="View details: Bundled Notes"]'),
+    ).not.toBeNull();
     expect(view.container.querySelector('[aria-label="Enable bundled-notes"]')).not.toBeNull();
     expect(view.container.querySelectorAll('[aria-label="Enable video-editor"]').length).toBe(1);
-    expect(view.container.querySelectorAll('[aria-label="View details: Video editor"]').length).toBe(
-      1,
-    );
+    expect(
+      view.container.querySelectorAll('[aria-label="View details: Video editor"]').length,
+    ).toBe(1);
     expect(text()).toContain("Installed · Enabled");
     // A catalogue add-on that is not installed keeps View details and has no controls.
-    expect(view.container.querySelector('[aria-label="View details: Amble Design"]')).not.toBeNull();
+    expect(
+      view.container.querySelector('[aria-label="View details: Amble Design"]'),
+    ).not.toBeNull();
     expect(view.container.querySelector('[aria-label="Enable amble-design"]')).toBeNull();
     // Search reaches the synthesized row by name.
     await view.search("bundled notes");

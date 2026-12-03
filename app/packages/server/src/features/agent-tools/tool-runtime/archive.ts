@@ -112,19 +112,27 @@ export async function extractVerifiedArchive(input: VerifiedArchiveInput): Promi
     if (input.format === "zip") {
       await extractZip(input, inspect);
     } else {
-      // tar's Unpack is a Minipass consumer, not a Node Writable (no destroy()).
-      // Own error/cancellation wiring; throwing from its filter inside Node's
-      // pipeline can otherwise escape as an unhandled dest.destroy error.
-      await new Promise<void>((resolve, reject) => {
-        const source = createReadStream(archivePath);
-        let failed = false;
-        const unpack = tar.x({
+      // tar 8 reads the archive itself and extract() settles once. The first refusal (from the
+      // filter, the read stream or cancellation) is kept; ending the read stream stops the reader,
+      // and the kept refusal is reported instead of the reader's own error.
+      const source = createReadStream(archivePath);
+      let failure: unknown;
+      const fail = (error: unknown) => {
+        failure ??= error;
+        source.destroy();
+      };
+      const abort = () => fail(new InstallError("TOOL_RUNTIME_CANCELLED"));
+      signal.addEventListener("abort", abort, { once: true });
+      try {
+        if (signal.aborted) abort();
+        await tar.extract({
+          input: source,
           cwd: destination,
           strip,
           strict: true,
           preservePaths: false,
           filter: (name, entry) => {
-            if (failed) return false;
+            if (failure) return false;
             try {
               signal.throwIfAborted();
               if (!("type" in entry) || (entry.type !== "File" && entry.type !== "Directory")) {
@@ -138,38 +146,18 @@ export async function extractVerifiedArchive(input: VerifiedArchiveInput): Promi
                 ),
               );
             } catch (error) {
-              // Do not throw through Unpack.write() into ReadStream.pipe().
-              failed = true;
-              queueMicrotask(() => fail(error));
+              fail(error);
               return false;
             }
           },
         });
-        let settled = false;
-        const cleanup = () => signal.removeEventListener("abort", abort);
-        const fail = (error: unknown) => {
-          if (settled) return;
-          settled = true;
-          failed = true;
-          cleanup();
-          source.unpipe(unpack);
-          source.destroy();
-          unpack.abort(error instanceof Error ? error : new InstallError("TOOL_RUNTIME_ARCHIVE"));
-          reject(error);
-        };
-        const abort = () => fail(new InstallError("TOOL_RUNTIME_CANCELLED"));
-        source.on("error", fail);
-        unpack.on("error", fail);
-        unpack.on("close", () => {
-          if (settled) return;
-          settled = true;
-          cleanup();
-          resolve();
-        });
-        signal.addEventListener("abort", abort, { once: true });
-        if (signal.aborted) abort();
-        else source.pipe(unpack);
-      });
+      } catch (error) {
+        failure ??= error;
+      } finally {
+        signal.removeEventListener("abort", abort);
+        source.destroy();
+      }
+      if (failure !== undefined) throw failure;
     }
     complete = true;
   } catch (error) {

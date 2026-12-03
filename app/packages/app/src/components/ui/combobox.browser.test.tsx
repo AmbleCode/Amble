@@ -16,7 +16,9 @@ vi.mock("react-native-unistyles", async () => {
     useUnistyles: () => ({ theme, rt: { breakpoint: "md" } }),
     withUnistyles: (Component: React.ElementType) => (props: Record<string, unknown>) =>
       React.createElement(Component, {
-        ...(typeof props.uniProps === "function" ? props.uniProps(theme, { breakpoint: "md" }) : {}),
+        ...(typeof props.uniProps === "function"
+          ? props.uniProps(theme, { breakpoint: "md" })
+          : {}),
         ...props,
       }),
   };

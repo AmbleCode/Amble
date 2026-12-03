@@ -132,10 +132,7 @@ export function BotSettingsSwipeSurface({
         const shouldOpen = event.translationX < -windowWidth / 3 || event.velocityX < -500;
         const canCommit = Boolean(success && !reservedOrigin.value && shouldOpen);
         if (motionState && finishGesture) {
-          const ownsGesture = isMobilePanelGestureCurrent(
-            motionState.value,
-            startedRevision.value,
-          );
+          const ownsGesture = isMobilePanelGestureCurrent(motionState.value, startedRevision.value);
           finishGesture({
             startedRevision: startedRevision.value,
             target: "agent",

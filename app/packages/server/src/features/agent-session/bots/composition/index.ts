@@ -63,6 +63,7 @@ import {
   watchTurnEnds,
   createResumeRuntimeApplier,
   applyChatRunSchedule,
+  ensureAlwaysOnForAgent,
   createBotsAgentSetups,
   type ChordsComputerControl,
   type ChordsRuntimeControl,

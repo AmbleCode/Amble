@@ -10,7 +10,10 @@ import type {
 } from "@getpaseo/protocol/local-model-catalog";
 import { LocalModelsSheet } from "./sheet";
 import { OllamaDownload } from "./ollama-download";
-import type { ManagedLocalModelInput, ManagedLocalModelResult } from "@getpaseo/protocol/local-model-managed";
+import type {
+  ManagedLocalModelInput,
+  ManagedLocalModelResult,
+} from "@getpaseo/protocol/local-model-managed";
 
 vi.mock("@/runtime/host-runtime", () => ({ useHostRuntimeClient: () => null }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => true }));
@@ -92,27 +95,40 @@ test("Ollama download requires size and license review before the pull request",
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   const modelPin = {
-    id: "granite-4.2-3b-q4-k-m", name: "granite4.2:3b-q4_K_M",
-    digest: `sha256:${"a".repeat(64)}`, downloadBytes: 2_244_023_965,
+    id: "granite-4.2-3b-q4-k-m",
+    name: "granite4.2:3b-q4_K_M",
+    digest: `sha256:${"a".repeat(64)}`,
+    downloadBytes: 2_244_023_965,
     license: "Apache-2.0",
   };
-  const managedLocalModel = vi.fn(async (_input: ManagedLocalModelInput): Promise<ManagedLocalModelResult> => ({
-    ollama: "running", installed: false, models: [modelPin], job: null,
-  }));
+  const managedLocalModel = vi.fn(
+    async (_input: ManagedLocalModelInput): Promise<ManagedLocalModelResult> => ({
+      ollama: "running",
+      installed: false,
+      models: [modelPin],
+      job: null,
+    }),
+  );
   const client = { localModels: vi.fn(async () => response([])), managedLocalModel };
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   try {
-    await act(async () => root.render(<OllamaDownload serverId="host" client={client} onScan={vi.fn()} />));
+    await act(async () =>
+      root.render(<OllamaDownload serverId="host" client={client} onScan={vi.fn()} />),
+    );
     await expect.element(page.getByRole("button", { name: "Review model download" })).toBeVisible();
-    expect(managedLocalModel.mock.calls.every(([input]) => input.operation === "status")).toBe(true);
+    expect(managedLocalModel.mock.calls.every(([input]) => input.operation === "status")).toBe(
+      true,
+    );
     await page.getByRole("button", { name: "Review model download" }).click();
     await expect.element(page.getByText(/Apache-2.0/)).toBeVisible();
     await page.getByRole("button", { name: "Download model" }).click();
     expect(managedLocalModel).toHaveBeenCalledWith({
-      operation: "pull", modelId: modelPin.id,
-      confirmedLicense: modelPin.license, confirmedModelBytes: modelPin.downloadBytes,
+      operation: "pull",
+      modelId: modelPin.id,
+      confirmedLicense: modelPin.license,
+      confirmedModelBytes: modelPin.downloadBytes,
     });
   } finally {
     act(() => root.unmount());
@@ -124,16 +140,36 @@ test("Ollama download requires size and license review before the pull request",
 test("a previously verified Ollama model is offered for Scan without another download", async () => {
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
-  const managedLocalModel = vi.fn(async (): Promise<ManagedLocalModelResult> => ({
-    ollama: "running", installed: true, job: null,
-    models: [{ id: "granite", name: "granite4.2:3b-q4_K_M", digest: `sha256:${"a".repeat(64)}`, downloadBytes: 2_244_023_965, license: "Apache-2.0" }],
-  }));
+  const managedLocalModel = vi.fn(
+    async (): Promise<ManagedLocalModelResult> => ({
+      ollama: "running",
+      installed: true,
+      job: null,
+      models: [
+        {
+          id: "granite",
+          name: "granite4.2:3b-q4_K_M",
+          digest: `sha256:${"a".repeat(64)}`,
+          downloadBytes: 2_244_023_965,
+          license: "Apache-2.0",
+        },
+      ],
+    }),
+  );
   const onScan = vi.fn();
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
   try {
-    await act(async () => root.render(<OllamaDownload serverId="host" client={{ localModels: vi.fn(async () => response([])), managedLocalModel }} onScan={onScan} />));
+    await act(async () =>
+      root.render(
+        <OllamaDownload
+          serverId="host"
+          client={{ localModels: vi.fn(async () => response([])), managedLocalModel }}
+          onScan={onScan}
+        />,
+      ),
+    );
     await expect.element(page.getByRole("button", { name: "Scan and add model" })).toBeVisible();
     expect(container.textContent).not.toContain("Download model");
     await page.getByRole("button", { name: "Scan and add model" }).click();

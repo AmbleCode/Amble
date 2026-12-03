@@ -88,7 +88,9 @@ vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
 vi.mock("@/features/agent-session/agent-artifacts/upload-audio-player", () => ({
   UploadAudioPlayer: () => null,
 }));
-vi.mock("@/features/agent-session/agent-artifacts/upload-video", () => ({ UploadVideo: () => null }));
+vi.mock("@/features/agent-session/agent-artifacts/upload-video", () => ({
+  UploadVideo: () => null,
+}));
 vi.mock("expo-file-system", () => ({ File: vi.fn(), Directory: vi.fn(), Paths: {} }));
 vi.mock("expo-file-system/legacy", () => ({}));
 vi.mock("expo-sharing", () => ({ isAvailableAsync: vi.fn(), shareAsync: vi.fn() }));

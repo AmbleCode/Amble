@@ -185,7 +185,6 @@ export class WorkspaceFilesSession {
     }
   }
 
-
   async handleFileSubscribeRequest(
     request: FileSubscribeRequest,
     ownership: SessionDelivery,
@@ -677,8 +676,7 @@ export class WorkspaceFilesSession {
       entry.source !== source ||
       entry.fileName !== request.fileName ||
       entry.size !== request.size ||
-      resolve(entry.path) !==
-        resolve(join(this.uploadsRoot, request.uploadId, request.fileName))
+      resolve(entry.path) !== resolve(join(this.uploadsRoot, request.uploadId, request.fileName))
     ) {
       if (entry?.source === source)
         await discardReceivedFile({

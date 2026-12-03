@@ -210,7 +210,9 @@ export function createHostedPreviewTransport(ports: HostedPreviewPorts) {
       signal?.throwIfAborted();
     };
     return {
-      get expiresAt() { return lease.expiresAt; },
+      get expiresAt() {
+        return lease.expiresAt;
+      },
       async authentication(input: PreviewAuthControl, renderId: string, callSignal?: AbortSignal) {
         const current = () => {
           active();

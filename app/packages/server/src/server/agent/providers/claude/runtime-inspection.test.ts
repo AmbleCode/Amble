@@ -63,7 +63,12 @@ test("ordinary root init/hook/skill frames update authorized runtime info withou
         skillInvocations: [{ name: "review:code" }],
       },
     });
-    await consume({ ...init, session_id: "child", parent_tool_use_id: "parent", skills: ["private"] });
+    await consume({
+      ...init,
+      session_id: "child",
+      parent_tool_use_id: "parent",
+      skills: ["private"],
+    });
     expect(JSON.stringify((await session.getRuntimeInfo()).extra)).not.toMatch(
       /secret|private|child/,
     );

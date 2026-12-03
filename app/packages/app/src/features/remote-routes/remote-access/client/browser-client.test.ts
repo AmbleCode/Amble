@@ -680,14 +680,12 @@ it("retains relay when optional LAN route storage fails", async () => {
   const api = await import("./index");
   await api.getOwnerEnrollmentClient()!.enroll(invitation);
   const save = Storage.prototype.setItem;
-  const cacheWrite = vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
-    this: Storage,
-    key,
-    value,
-  ) {
-    if (key === "lyre.owner.browser-lan-routes.v1") throw new Error("blocked");
-    save.call(this, key, value);
-  });
+  const cacheWrite = vi
+    .spyOn(Storage.prototype, "setItem")
+    .mockImplementation(function (this: Storage, key, value) {
+      if (key === "lyre.owner.browser-lan-routes.v1") throw new Error("blocked");
+      save.call(this, key, value);
+    });
   const relay = channel();
   mocks.open.mockResolvedValueOnce(relay);
   mocks.exchange.mockResolvedValue({ type: "lyre.owner.ready" });

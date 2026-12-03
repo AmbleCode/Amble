@@ -1,4 +1,8 @@
-import { isAudioFilePath, isImageFilePath, isVideoFilePath } from "@/features/file-previews/local-video-preview";
+import {
+  isAudioFilePath,
+  isImageFilePath,
+  isVideoFilePath,
+} from "@/features/file-previews/local-video-preview";
 import { normalizeWorkspaceFileLocation, type WorkspaceFileLocation } from "@/workspace/file-open";
 import type { ChatMediaKind } from "@/features/file-previews/chat-media-viewer/store";
 import { normalizeInlinePathTarget, type InlinePathTarget } from "./parse";

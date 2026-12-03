@@ -12,15 +12,18 @@ import type { PrivatePreviewHost } from "./host.js";
 
 test("RTC data sockets require OS IPC, engine identity, and an exact live binding", async () => {
   const directory = await mkdtemp(path.join(tmpdir(), "preview-rtc-ipc-"));
-  const socketPath = process.platform === "win32"
-    ? `\\\\.\\pipe\\amble-preview-rtc-${randomUUID()}`
-    : path.join(directory, "test.sock");
+  const socketPath =
+    process.platform === "win32"
+      ? `\\\\.\\pipe\\amble-preview-rtc-${randomUUID()}`
+      : path.join(directory, "test.sock");
   const identity = { serverId: "host", daemonPublicKeyB64: "host-key" };
   const sessions = new PreviewRtcSessions(identity);
   const commands: Array<{ sessionId: string; bindingSecret: string }> = [];
-  sessions.registerEngine({ send: (message) => {
-    if (message.type === "preview.rtc.engine.open.request") commands.push(message);
-  } });
+  sessions.registerEngine({
+    send: (message) => {
+      if (message.type === "preview.rtc.engine.open.request") commands.push(message);
+    },
+  });
   const opened = sessions.open({
     principalId: "owner",
     ownerSource: {},
@@ -63,9 +66,13 @@ test("RTC data sockets require OS IPC, engine identity, and an exact live bindin
   };
   try {
     await expect(open({ tcp: true })).rejects.toThrow();
-    await expect(open({ headers: { ...headers, Origin: "https://app.lyrestudio.net" } })).rejects.toThrow();
+    await expect(
+      open({ headers: { ...headers, Origin: "https://app.lyrestudio.net" } }),
+    ).rejects.toThrow();
     await expect(open({ headers: { ...headers, "x-amble-host-key": "other" } })).rejects.toThrow();
-    await expect(open({ headers: { ...headers, "x-amble-rtc-secret": "wrong" } })).rejects.toThrow();
+    await expect(
+      open({ headers: { ...headers, "x-amble-rtc-secret": "wrong" } }),
+    ).rejects.toThrow();
     // Previous release (v0.1.11) desktop: only the x-lyre-* spellings are sent.
     const legacy = await open({
       headers: {
@@ -92,8 +99,11 @@ test("RTC data sockets require OS IPC, engine identity, and an exact live bindin
     stop();
     stopTcp();
     sessions.closeAll();
-    await Promise.all([server, tcp].map((listener) =>
-      new Promise<void>((resolve) => listener.close(() => resolve()))));
+    await Promise.all(
+      [server, tcp].map(
+        (listener) => new Promise<void>((resolve) => listener.close(() => resolve())),
+      ),
+    );
     await rm(directory, { recursive: true, force: true });
   }
 });
