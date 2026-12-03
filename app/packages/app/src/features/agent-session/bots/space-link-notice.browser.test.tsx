@@ -157,3 +157,39 @@ vi.mock("react-i18next", () => ({
       ),
   }),
 }));
+
+test("links an unlinked Space to the Bot's computer in one press", async () => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(1100, 900);
+  const base = buildProps();
+  const linkSpace = vi.fn(async () => {});
+  const props = {
+    ...base,
+    dot: {
+      ...base.dot,
+      computerBinding: { serverId: "host", workspaceId: null, source: null },
+    },
+    actions: { ...base.actions, linkSpace } as unknown as DotsWorkspaceActions,
+  };
+  const container = document.createElement("div");
+  Object.assign(container.style, { width: "1100px", padding: "0" });
+  document.body.append(container);
+  const root = createRoot(container);
+  await act(async () => root.render(<DotSettings {...props} />));
+  try {
+    await act(async () => {
+      await page.getByTestId("song-settings-spaces-toggle").click();
+    });
+    // Only the ticked, unlinked Space offers the action.
+    await expect.element(page.getByTestId("link-space-marketing")).toBeVisible();
+    expect(container.querySelector('[data-testid="link-space-other"]')).toBeNull();
+    await act(async () => {
+      await page.getByTestId("link-space-marketing").click();
+    });
+    expect(linkSpace).toHaveBeenCalledWith("marketing", "host");
+  } finally {
+    await act(async () => root.unmount());
+    container.remove();
+    vi.unstubAllGlobals();
+  }
+}, 60_000);
