@@ -668,13 +668,13 @@ async function mount(
         <SafeAreaFrameContext.Provider value={{ x: 0, y: 0, width, height }}>
           <GestureHandlerRootView style={FILL}>
             <KeyboardActionDispatcherProvider>
-            <BottomSheetModalProvider>
-              <ReducedMotionConfig
-                mode={scenario.motion === "full" ? ReduceMotion.Never : ReduceMotion.Always}
-              />
-              {compact ? null : <ChatStandIn dark={mode === "dark"} />}
-              <BotPanel {...props} />
-            </BottomSheetModalProvider>
+              <BottomSheetModalProvider>
+                <ReducedMotionConfig
+                  mode={scenario.motion === "full" ? ReduceMotion.Never : ReduceMotion.Always}
+                />
+                {compact ? null : <ChatStandIn dark={mode === "dark"} />}
+                <BotPanel {...props} />
+              </BottomSheetModalProvider>
             </KeyboardActionDispatcherProvider>
           </GestureHandlerRootView>
         </SafeAreaFrameContext.Provider>

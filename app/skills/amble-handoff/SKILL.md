@@ -3,6 +3,7 @@ name: amble-handoff
 description: Hand off the current task to another agent with full context. Use when the user says "handoff", "hand off", "hand this to", or wants to pass work to another agent.
 user-invocable: true
 ---
+
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.

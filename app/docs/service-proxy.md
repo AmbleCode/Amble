@@ -56,10 +56,10 @@ Add a `serviceProxy` block under `daemon` in `~/.paseo/config.json`:
 }
 ```
 
-| Field           | Required | Description                                                                                                                                   |
-| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Field           | Required | Description                                                                                                                                                                                                                                                                                   |
+| --------------- | -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `listen`        | No       | Starts the separate, public-only service listener. **Required for public links.** It never serves daemon routes and every `.localhost` alias needs a grant there. Without `publicBaseUrl` no grant can exist, so this listener refuses local aliases; local previews use the daemon listener. |
-| `publicBaseUrl` | No       | Adds public service host aliases and public service links. Public links stay unmounted unless `listen` is set and the daemon listener is loopback-only or password-gated. |
+| `publicBaseUrl` | No       | Adds public service host aliases and public service links. Public links stay unmounted unless `listen` is set and the daemon listener is loopback-only or password-gated.                                                                                                                     |
 
 `enabled` is accepted for old configs but no longer enables a mode. `enabled: false` suppresses optional `listen`/`publicBaseUrl` layers only; localhost service proxying remains always enabled.
 

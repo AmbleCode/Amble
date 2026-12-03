@@ -22,7 +22,10 @@ import { toStoredAgentRecord } from "./agent-projections.js";
 import type { ManagedAgent } from "./agent-manager.js";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import { RestartRecoverySchema } from "./restart-recovery/index.js";
-import { ManagedGoalSchema, GoalHistoryProofSchema } from "../../features/agent-session/agent-goals/index.js";
+import {
+  ManagedGoalSchema,
+  GoalHistoryProofSchema,
+} from "../../features/agent-session/agent-goals/index.js";
 import { AgentOwnerSchema, daemonExecutionKey, type DaemonAgentOwner } from "./agent-owner.js";
 import { controlsFromFeatures } from "@getpaseo/protocol/option-controls";
 import { foldFeatureValues } from "./option-controls.js";

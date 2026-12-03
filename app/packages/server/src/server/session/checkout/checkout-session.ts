@@ -621,7 +621,9 @@ export class CheckoutSession {
     const { cwd, branch, requestId } = msg;
 
     try {
-      const checkoutResult = await this.withGitMutation(cwd, () => this.gitMutation.checkoutExistingBranch(cwd, branch));
+      const checkoutResult = await this.withGitMutation(cwd, () =>
+        this.gitMutation.checkoutExistingBranch(cwd, branch),
+      );
       await this.scheduleDiffRefresh(cwd);
 
       // Push a workspace_update immediately so the sidebar/header reflect
@@ -672,7 +674,9 @@ export class CheckoutSession {
     }
 
     try {
-      const result = await this.withGitMutation(cwd, () => this.host.renameCurrentBranch(cwd, branch));
+      const result = await this.withGitMutation(cwd, () =>
+        this.host.renameCurrentBranch(cwd, branch),
+      );
       await this.gitMutation.notifyGitMutation(cwd, "rename-branch", { invalidateForge: true });
       await this.scheduleDiffRefresh(cwd);
       this.host.handleWorkspaceGitBranchSnapshot(cwd, result.currentBranch);
@@ -738,10 +742,12 @@ export class CheckoutSession {
       const message = branchLabel
         ? `${CheckoutSession.PASEO_STASH_PREFIX} ${branchLabel}`
         : `${CheckoutSession.PASEO_STASH_PREFIX} unnamed`;
-      await this.withGitMutation(cwd, () => runGitCommand(["stash", "push", "--include-untracked", "-m", message], {
-        cwd,
-        timeout: 120_000,
-      }));
+      await this.withGitMutation(cwd, () =>
+        runGitCommand(["stash", "push", "--include-untracked", "-m", message], {
+          cwd,
+          timeout: 120_000,
+        }),
+      );
       await this.gitMutation.notifyGitMutation(cwd, "stash-push");
       await this.scheduleDiffRefresh(cwd);
       this.host.emit({
@@ -761,10 +767,12 @@ export class CheckoutSession {
   ): Promise<void> {
     const { cwd, stashIndex, requestId } = msg;
     try {
-      await this.withGitMutation(cwd, () => runGitCommand(["stash", "pop", `stash@{${stashIndex}}`], {
-        cwd,
-        timeout: 120_000,
-      }));
+      await this.withGitMutation(cwd, () =>
+        runGitCommand(["stash", "pop", `stash@{${stashIndex}}`], {
+          cwd,
+          timeout: 120_000,
+        }),
+      );
       await this.gitMutation.notifyGitMutation(cwd, "stash-pop");
       await this.scheduleDiffRefresh(cwd);
       this.host.emit({
@@ -813,10 +821,12 @@ export class CheckoutSession {
         throw new Error("Commit message is required");
       }
 
-      await this.withGitMutation(cwd, () => commitChanges(cwd, {
-        message,
-        addAll: msg.addAll ?? true,
-      }));
+      await this.withGitMutation(cwd, () =>
+        commitChanges(cwd, {
+          message,
+          addAll: msg.addAll ?? true,
+        }),
+      );
       await this.gitMutation.notifyGitMutation(cwd, "commit-changes");
       await this.scheduleDiffRefresh(cwd);
 
@@ -867,14 +877,16 @@ export class CheckoutSession {
         baseRef = baseRef.slice("origin/".length);
       }
 
-      const mutatedCwd = await this.withGitMutation(cwd, () => mergeToBase(
-        cwd,
-        {
-          baseRef,
-          mode: msg.strategy === "squash" ? "squash" : "merge",
-        },
-        { paseoHome: this.paseoHome, worktreesRoot: this.worktreesRoot },
-      ));
+      const mutatedCwd = await this.withGitMutation(cwd, () =>
+        mergeToBase(
+          cwd,
+          {
+            baseRef,
+            mode: msg.strategy === "squash" ? "squash" : "merge",
+          },
+          { paseoHome: this.paseoHome, worktreesRoot: this.worktreesRoot },
+        ),
+      );
       await Promise.all([
         this.gitMutation.notifyGitMutation(mutatedCwd, "merge-to-base", { invalidateForge: true }),
         ...(mutatedCwd !== cwd ? [this.gitMutation.notifyGitMutation(cwd, "merge-to-base")] : []),
@@ -916,14 +928,16 @@ export class CheckoutSession {
         }
       }
 
-      await this.withGitMutation(cwd, () => mergeFromBase(
-        cwd,
-        {
-          baseRef: msg.baseRef,
-          requireCleanTarget: msg.requireCleanTarget ?? true,
-        },
-        { paseoHome: this.paseoHome, worktreesRoot: this.worktreesRoot },
-      ));
+      await this.withGitMutation(cwd, () =>
+        mergeFromBase(
+          cwd,
+          {
+            baseRef: msg.baseRef,
+            requireCleanTarget: msg.requireCleanTarget ?? true,
+          },
+          { paseoHome: this.paseoHome, worktreesRoot: this.worktreesRoot },
+        ),
+      );
       await this.gitMutation.notifyGitMutation(cwd, "merge-from-base", { invalidateForge: true });
       await this.scheduleDiffRefresh(cwd);
 
