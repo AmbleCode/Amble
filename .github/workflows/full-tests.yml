@@ -124,7 +124,7 @@ jobs:
             app-browser-*)
               n=${SUITE##*-}
               # Name each finished file, so a timeout still shows where the run stopped.
-              export VITEST_REPORTER=basic
+              export VITEST_REPORTER=verbose
               run "$SUITE" packages/app --project browser --shard="$n/$APP_BROWSER_SHARDS" --maxWorkers=1 ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
