@@ -2187,3 +2187,132 @@ test("Edit Bot > Projects adds the Bot to a project, makes a new one, and remove
     await cleanup();
   }
 });
+
+test("Bot settings save as you type, Done keeps them, and Delete asks first and runs once", async () => {
+  let answer = false;
+  const confirm = vi.fn(async () => answer);
+  let finish: () => void = () => undefined;
+  const deleteSpecialist = vi.fn(
+    (_dot: Dot) =>
+      new Promise<void>((resolve) => {
+        finish = resolve;
+      }),
+  );
+  const { repository, cleanup } = await mountWorkspace(
+    {
+      dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+      selectedDotId: "writer",
+      tasks: { writer: "An unsent task" },
+    },
+    { actions: { confirm, deleteSpecialist } },
+  );
+  try {
+    await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    for (const group of ["Context", "Voice", "Permissions"])
+      await expect.element(page.getByRole("heading", { name: group, exact: true })).toBeVisible();
+    // Every edit is saved straight away; there is no Save button.
+    await page.getByRole("textbox", { name: "Specialist name", exact: true }).fill("Editor");
+    await vi.waitFor(() => expect(repository.getSnapshot().data.dots[0]!.name).toBe("Editor"));
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    await expect.element(page.getByTestId("song-bot-settings-pane")).not.toBeInTheDocument();
+    expect(repository.getSnapshot().data.dots[0]!.name).toBe("Editor");
+    expect(repository.getSnapshot().data.tasks).toEqual({ writer: "An unsent task" });
+
+    // Declining the confirmation deletes nothing.
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    const remove = page.getByRole("button", { name: "Delete bot", exact: true });
+    await remove.click();
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    expect(deleteSpecialist).not.toHaveBeenCalled();
+
+    // Confirmed: the host removal runs once, and the button stays off while it runs.
+    answer = true;
+    await remove.click();
+    await vi.waitFor(() => expect(deleteSpecialist).toHaveBeenCalledTimes(1));
+    await expect.element(remove).toBeDisabled();
+    await act(async () => finish());
+    expect(deleteSpecialist).toHaveBeenCalledTimes(1);
+    expect(deleteSpecialist.mock.calls[0]![0]).toMatchObject({ id: "writer" });
+    await expect.element(page.getByTestId("song-bot-settings-pane")).not.toBeInTheDocument();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Delete without a reachable computer keeps the Bot and says why", async () => {
+  const { repository, cleanup } = await mountWorkspace({
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    selectedDotId: "writer",
+  });
+  try {
+    await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    await page.getByRole("button", { name: "Delete bot", exact: true }).click();
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("botsActions.deleteSpecialistFailed");
+    expect(repository.getSnapshot().data.dots.map((dot) => dot.id)).toEqual(["writer"]);
+    await expect.element(page.getByTestId("song-bot-settings-pane")).toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Bots settings > Advanced clears chat links after asking and imports computer Spaces", async () => {
+  let answer = false;
+  const confirm = vi.fn(async () => answer);
+  const importHostSpaces = vi.fn(async (serverId: string) => {
+    if (serverId !== "host") throw new Error("unreachable");
+  });
+  const { repository, cleanup } = await mountWorkspace(
+    {
+      dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+      tasks: { writer: "An unsent task" },
+      chats: [
+        {
+          draftId: "saved",
+          dotId: "writer",
+          pageId: null,
+          title: "Saved",
+          createdAt: 1,
+          serverId: "host",
+          workspaceId: "workspace",
+          agentId: "agent",
+        },
+      ],
+    },
+    {
+      actions: {
+        confirm,
+        importHostSpaces,
+        hosts: [{ serverId: "host", label: "Studio PC", available: true }],
+      } as Partial<DotsWorkspaceActions>,
+    },
+  );
+  try {
+    await page.getByRole("button", { name: "Bots settings", exact: true }).click();
+    await page.getByTestId("chords-settings-advanced-toggle").click();
+    await page.getByTestId("song-settings-clear-links").click();
+    await vi.waitFor(() => expect(confirm).toHaveBeenCalledTimes(1));
+    // Declined: every link stays.
+    expect(repository.getSnapshot().data.chats).toHaveLength(1);
+    answer = true;
+    await page.getByTestId("song-settings-clear-links").click();
+    await vi.waitFor(() => expect(repository.getSnapshot().data.chats).toEqual([]));
+    // The links go; the Bot and its unsent draft stay.
+    expect(repository.getSnapshot().data.dots.map((dot) => dot.id)).toEqual(["writer"]);
+    expect(repository.getSnapshot().data.tasks).toEqual({ writer: "An unsent task" });
+    await expect.element(page.getByTestId("song-settings-clear-links")).not.toBeInTheDocument();
+
+    const importButton = page.getByRole("button", { name: "Import computer Spaces", exact: true });
+    await expect.element(importButton).toBeDisabled();
+    await page.getByText("Choose a computer", { exact: true }).click();
+    await page.getByText("Studio PC", { exact: true }).last().click();
+    await importButton.click();
+    expect(importHostSpaces).toHaveBeenCalledWith("host");
+    await expect.element(page.getByText(/Computer Space links imported/)).toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});

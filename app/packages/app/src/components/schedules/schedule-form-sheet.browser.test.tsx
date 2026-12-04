@@ -8,6 +8,7 @@ import { buildProjectOptionId } from "@/schedules/schedule-project-targets";
 
 const fixture = vi.hoisted(() => ({
   form: null as ScheduleFormModel | null,
+  createSchedule: null as null | ((input: unknown) => Promise<void>),
   empty: [],
   preferences: {},
 }));
@@ -49,7 +50,8 @@ vi.mock("react-native-unistyles", async () => {
       },
   };
 });
-vi.mock("@/hooks/use-settings", () => ({
+vi.mock("@/hooks/use-settings", async (original) => ({
+  ...(await original<typeof import("@/hooks/use-settings")>()),
   useAppSettings: () => ({
     settings: { managerViewEnabled: true },
     updateSettings: vi.fn(),
@@ -78,7 +80,8 @@ vi.mock("@/components/provider-icons", () => ({
   useProviderIcon: () => () => null,
   getProviderIcon: () => () => null,
 }));
-vi.mock("@/features/connections/direct-provider-connections", () => ({
+vi.mock("@/features/connections/direct-provider-connections", async (original) => ({
+  ...(await original<typeof import("@/features/connections/direct-provider-connections")>()),
   useCreateProviderConnection: () => undefined,
 }));
 vi.mock("expo-router", () => ({
@@ -93,7 +96,7 @@ vi.mock("@/hooks/use-form-preferences", async (original) => ({
 }));
 vi.mock("@/hooks/use-schedule-mutations", () => ({
   useScheduleMutations: () => ({
-    createSchedule: vi.fn(),
+    createSchedule: async (input: unknown) => fixture.createSchedule?.(input),
     updateSchedule: vi.fn(),
     isCreating: false,
     isUpdating: false,
@@ -196,3 +199,126 @@ for (const width of [1280, 320]) {
     }
   });
 }
+
+function openRunOnForm(supportsBotRunTarget: boolean) {
+  const optionId = buildProjectOptionId("host", "project");
+  const form = openScheduleForm({
+    mode: "create",
+    hosts: [
+      {
+        serverId: "host",
+        label: "This computer",
+        supportsWorkspaceMultiplicity: false,
+        supportsBotRunTarget,
+      },
+    ],
+    defaults: {
+      serverId: "host",
+      preferences: {},
+      projectTargets: [
+        {
+          optionId,
+          serverId: "host",
+          serverName: "This computer",
+          projectViewKey: "project",
+          projectName: "Project",
+          cwd: "/project",
+          isGit: false,
+          workspaces: [],
+        },
+      ],
+    },
+  });
+  form.setPrompt("Check the inbox");
+  form.setProject(optionId, { label: "Project" });
+  form.applyProviderSnapshot("host", {
+    entries: [
+      {
+        provider: "mock",
+        label: "Mock",
+        enabled: true,
+        status: "ready",
+        models: [{ provider: "mock", id: "model", label: "Model" }],
+        modes: [],
+      },
+    ],
+  });
+  form.setModel("mock", "model");
+  return form;
+}
+
+for (const [supported, allowed, shown] of [
+  [true, true, true],
+  [false, true, false],
+  [true, false, false],
+] as const) {
+  test(`a Bot schedule offers Run on only when the host runs Bots in Cloud (host ${supported}, Bot form ${allowed})`, async () => {
+    await page.viewport(1280, 900);
+    await i18n.changeLanguage("en");
+    fixture.form = openRunOnForm(supported);
+    const container = document.createElement("div");
+    document.body.append(container);
+    const root = createRoot(container);
+    try {
+      await act(async () =>
+        root.render(
+          <ScheduleFormSheet
+            visible
+            mode="create"
+            serverId="host"
+            onClose={vi.fn()}
+            allowBotRunOn={allowed}
+          />,
+        ),
+      );
+      await expect.element(page.getByTestId("schedule-form-submit")).toBeEnabled();
+      const trigger = page.getByTestId("schedule-run-on-trigger");
+      if (shown) await expect.element(trigger).toBeVisible();
+      else expect(trigger.query()).toBeNull();
+    } finally {
+      await act(async () => root.unmount());
+      fixture.form.close();
+      container.remove();
+    }
+  });
+}
+
+test("a schedule set to Run on Amble Cloud is created for Cloud, and a local one says nothing", async () => {
+  await page.viewport(1280, 900);
+  await i18n.changeLanguage("en");
+  const created: unknown[] = [];
+  fixture.createSchedule = async (input) => void created.push(input);
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    for (const runOn of ["cloud", "local"] as const) {
+      fixture.form = openRunOnForm(true);
+      await act(async () =>
+        root.render(
+          <ScheduleFormSheet
+            key={runOn}
+            visible
+            mode="create"
+            serverId="host"
+            onClose={vi.fn()}
+            allowBotRunOn
+          />,
+        ),
+      );
+      await act(async () => fixture.form!.setRunOn({ type: runOn }));
+      if (runOn === "cloud")
+        await expect.element(page.getByText("Amble Cloud", { exact: true })).toBeVisible();
+      await page.getByTestId("schedule-form-submit").click();
+      await vi.waitFor(() => expect(created).toHaveLength(runOn === "cloud" ? 1 : 2));
+      fixture.form.close();
+    }
+    expect(created[0]).toMatchObject({ runOn: { type: "cloud" } });
+    // A local run leaves placement to the host default: it never names Cloud.
+    expect(created[1]).not.toHaveProperty("runOn");
+  } finally {
+    fixture.createSchedule = null;
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
