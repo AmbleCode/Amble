@@ -13,6 +13,7 @@ import { emptyDotsData } from "../model";
 import { BotsSpecialistSharing } from "./settings";
 import { BotsSharedSpecialists } from "./library";
 import { addSharedBotsCopy, type BotsSharingPorts } from "./model";
+import { CommandCenterProvider } from "@/command-center/provider";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { SelectFieldProps } from "@/components/ui/select-field";
 
@@ -212,14 +213,17 @@ test.each([
         [configuredPorts, configuredHosts],
       );
       return (
-        <DotsWorkspace
-          active={active}
-          snapshot={snapshot}
-          actions={actions}
-          retry={noop}
-          copyBackup={noop}
-          reloadSaved={noop}
-        />
+        // The workspace's shortcuts and menus come from the app's command center.
+        <CommandCenterProvider>
+          <DotsWorkspace
+            active={active}
+            snapshot={snapshot}
+            actions={actions}
+            retry={noop}
+            copyBackup={noop}
+            reloadSaved={noop}
+          />
+        </CommandCenterProvider>
       );
     }
     const container = document.createElement("div");
@@ -238,7 +242,11 @@ test.each([
       await act(async () => root.render(<Fixture active={false} />));
       expect(request).not.toHaveBeenCalled();
       await act(async () => root.render(<Fixture />));
-      await click("More actions for Amble Community Researcher");
+      // The Bots overview's row menu holds Edit settings; the sidebar's roster menu does not.
+      await page
+        .getByTestId("song-bots-overview")
+        .getByRole("button", { name: "More actions for Amble Community Researcher", exact: true })
+        .click();
       await page
         .getByRole("menuitem", { name: "Edit Amble Community Researcher settings", exact: true })
         .click();

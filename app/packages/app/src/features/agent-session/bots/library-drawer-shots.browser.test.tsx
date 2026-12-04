@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { DotsWorkspace } from "./workspace";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { createDotsRepository } from "./repository";
 import { emptyDotsData } from "./model";
 import { BotsSharedSpecialists } from "./sharing/library";
@@ -106,15 +107,18 @@ async function mount(width: number, drawer: boolean) {
       ),
     );
     return (
-      <DotsWorkspace
-        snapshot={snapshot}
-        actions={actions}
-        retry={noop}
-        copyBackup={noop}
-        reloadSaved={noop}
-        navigationDrawer={drawer}
-        conversation={conversationFixture}
-      />
+      // The workspace's shortcuts and menus come from the app's command center.
+      <CommandCenterProvider>
+        <DotsWorkspace
+          snapshot={snapshot}
+          actions={actions}
+          retry={noop}
+          copyBackup={noop}
+          reloadSaved={noop}
+          navigationDrawer={drawer}
+          conversation={conversationFixture}
+        />
+      </CommandCenterProvider>
     );
   }
   const container = document.createElement("div");
@@ -159,7 +163,8 @@ test("shots: current compact 390 closed/open (existing sheet)", async () => {
   try {
     await page.screenshot({ path: `${OUT}/4-current-compact-390-closed.png` });
     await toggle().click();
-    await expect.element(page.getByTestId("song-navigation")).toBeVisible();
+    // A phone has no navigation sheet: the menu button shows the Bots overview instead.
+    await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
     await page.screenshot({ path: `${OUT}/5-current-compact-390-open.png` });
   } finally {
     await cleanup();

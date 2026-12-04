@@ -314,14 +314,24 @@ test("Project settings keep assignments, Spaces, drafts and removal after the ro
     expect(board.data.projects).toEqual([]);
     expect(board.data.tasks).toEqual(initial.tasks);
     expect(board.data.chats).toEqual(initial.chats);
+    // A new project makes its own Space, so it asks first; this person says yes.
+    confirm.mockResolvedValueOnce(true);
     await click("New project");
+    expect(confirm).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: "Create project?", destructive: false }),
+    );
     expect(board.data.projects?.[0]).toMatchObject({
       id: "created-project",
       dotIds: [],
-      spaceId: null,
+      spaceId: "created-project",
+    });
+    expect(board.data.spaces.find((space) => space.id === "created-project")).toMatchObject({
+      name: "New project",
     });
     expect(board.data.selectedProjectId).toBe("created-project");
-    await expect.element(page.getByText("Choose a project Space", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open project Space", exact: true }))
+      .toBeVisible();
   } finally {
     await act(async () => board.root.unmount());
     board.container.remove();
