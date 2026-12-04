@@ -151,6 +151,36 @@ function buildConfiguredPlainScriptPayload(
   };
 }
 
+type ScriptProxyProjection = ReturnType<typeof projectServiceProxy>;
+
+/** The address fields every script payload shares, with the proxy winning over the config. */
+function scriptAddressFields(input: {
+  scriptName: string;
+  proxy: ScriptProxyProjection;
+  port: number | null;
+  tunnelUrl: string | null;
+}): Pick<
+  WorkspaceScriptPayload,
+  "hostname" | "port" | "localProxyUrl" | "publicProxyUrl" | "proxyUrl"
+> {
+  const { scriptName, proxy, port, tunnelUrl } = input;
+  return {
+    hostname: proxy?.hostname ?? scriptName,
+    port: proxy?.port ?? port,
+    localProxyUrl: proxy?.localProxyUrl ?? null,
+    publicProxyUrl: proxy?.publicProxyUrl ?? tunnelUrl,
+    proxyUrl: proxy?.proxyUrl ?? tunnelUrl,
+  };
+}
+
+/** Diagnostics that are present only when the runtime entry recorded them. */
+function runtimeEntryExtras(runtimeEntry: RuntimeEntry | null): Partial<WorkspaceScriptPayload> {
+  return {
+    ...(runtimeEntry?.outputTail !== undefined ? { outputTail: runtimeEntry.outputTail } : {}),
+    ...(runtimeEntry?.executionId ? { executionId: runtimeEntry.executionId } : {}),
+  };
+}
+
 function buildConfiguredScriptPayload(
   scriptName: string,
   config: ReturnType<typeof getScriptConfigs> extends Map<string, infer V> ? V : never,
@@ -175,18 +205,13 @@ function buildConfiguredScriptPayload(
   return {
     scriptName,
     type: "service",
-    hostname: proxy?.hostname ?? scriptName,
-    port: proxy?.port ?? port,
-    localProxyUrl: proxy?.localProxyUrl ?? null,
-    publicProxyUrl: proxy?.publicProxyUrl ?? activeReadyTunnelUrl,
-    proxyUrl: proxy?.proxyUrl ?? activeReadyTunnelUrl,
+    ...scriptAddressFields({ scriptName, proxy, port, tunnelUrl: activeReadyTunnelUrl }),
     tunnel,
     lifecycle,
     health: isRunning ? toWireHealth(ctx.resolveHealth?.(scriptName) ?? null) : null,
     exitCode: runtimeEntry?.exitCode ?? null,
     terminalId: runtimeEntry?.terminalId ?? null,
-    ...(runtimeEntry?.outputTail !== undefined ? { outputTail: runtimeEntry.outputTail } : {}),
-    ...(runtimeEntry?.executionId ? { executionId: runtimeEntry.executionId } : {}),
+    ...runtimeEntryExtras(runtimeEntry),
     // Omitted for shared projects so the existing payload shape is unchanged.
     ...(ctx.previewBackendMode === "per-client" ? { backendMode: "per-client" as const } : {}),
   };
@@ -206,11 +231,12 @@ function buildOrphanRuntimePayload(
   return {
     scriptName: runtimeEntry.scriptName,
     type: runtimeEntry.type,
-    hostname: proxy?.hostname ?? runtimeEntry.scriptName,
-    port: proxy?.port ?? port,
-    localProxyUrl: proxy?.localProxyUrl ?? null,
-    publicProxyUrl: proxy?.publicProxyUrl ?? (isService ? activeReadyTunnelUrl : null),
-    proxyUrl: proxy?.proxyUrl ?? (isService ? activeReadyTunnelUrl : null),
+    ...scriptAddressFields({
+      scriptName: runtimeEntry.scriptName,
+      proxy,
+      port,
+      tunnelUrl: isService ? activeReadyTunnelUrl : null,
+    }),
     tunnel: isService ? tunnel : null,
     lifecycle: runtimeEntry.lifecycle,
     health:
@@ -219,8 +245,7 @@ function buildOrphanRuntimePayload(
         : null,
     exitCode: runtimeEntry.exitCode,
     terminalId: runtimeEntry.terminalId,
-    ...(runtimeEntry.outputTail !== undefined ? { outputTail: runtimeEntry.outputTail } : {}),
-    ...(runtimeEntry.executionId ? { executionId: runtimeEntry.executionId } : {}),
+    ...runtimeEntryExtras(runtimeEntry),
   };
 }
 

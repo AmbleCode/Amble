@@ -8,7 +8,6 @@ import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { ensureAgentLoaded, loadAgentHistory } from "../agent-loading.js";
 import { AgentManager, type AgentManagerEvent } from "../agent-manager.js";
 import {
-  RewindNotAppliedError,
   type AgentClient,
   type AgentPersistenceHandle,
   type AgentSession,

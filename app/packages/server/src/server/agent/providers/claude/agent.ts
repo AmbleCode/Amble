@@ -4869,6 +4869,27 @@ class ClaudeAgentSession implements AgentSession {
       env: sdkEnv,
     };
 
+    const configured = await this.applyRuntimeOptions(base, claudeBinary, sdkEnv);
+    const restricted = applyBotsSlackToolProfile(
+      isolateBotsClaudeMcp(
+        this.applyManagerOptions(configured, appendedSystemPrompt),
+        this.mcpIsolation === "amble-only",
+      ),
+      this.songSlackTools === true && this.mcpIsolation === "amble-only",
+    );
+    // Restricted profiles intentionally discard ambient rules and hooks. Apply
+    // aliases only to ordinary sessions with a proven built-in server.
+    return this.shouldApplyMcpAliases()
+      ? applyClaudeMcpToolAliases(restricted, claudeConfigDir(sdkEnv))
+      : restricted;
+  }
+
+  /** Applies launch-time options that depend on the resolved binary and session. */
+  private async applyRuntimeOptions(
+    base: ClaudeOptions,
+    claudeBinary: string,
+    sdkEnv: Record<string, string>,
+  ): Promise<ClaudeOptions> {
     if (this.config.mcpServers) {
       base.mcpServers = this.normalizeMcpServers(this.config.mcpServers);
       if (Object.keys(base.mcpServers).length > 0) {
@@ -4910,22 +4931,18 @@ class ClaudeAgentSession implements AgentSession {
       base.permissionMode = "default";
       base.allowDangerouslySkipPermissions = false;
     }
-    const restricted = applyBotsSlackToolProfile(
-      isolateBotsClaudeMcp(
-        this.applyManagerOptions(base, appendedSystemPrompt),
-        this.mcpIsolation === "amble-only",
-      ),
-      this.songSlackTools === true && this.mcpIsolation === "amble-only",
-    );
-    // Restricted profiles intentionally discard ambient rules and hooks. Apply
-    // aliases only to ordinary sessions with a proven built-in server.
-    return !this.config.managerCoordinator &&
+    return base;
+  }
+
+  /** Ordinary sessions with a proven built-in server get the Amble MCP aliases. */
+  private shouldApplyMcpAliases(): boolean {
+    return (
+      !this.config.managerCoordinator &&
       !this.config.remoteInference &&
       this.mcpIsolation !== "amble-only" &&
       !this.config.internal &&
       hasRuntimeAmbleMcp(this.config)
-      ? applyClaudeMcpToolAliases(restricted, claudeConfigDir(sdkEnv))
-      : restricted;
+    );
   }
 
   private async buildSettingsOptions(
@@ -6080,34 +6097,41 @@ class ClaudeAgentSession implements AgentSession {
     }
   }
 
+  private appendSystemInitEvents(
+    message: Extract<SDKMessage, { type: "system" }>,
+    events: AgentStreamEvent[],
+  ): void {
+    const sessionUpdate = this.handleSystemMessage(message);
+    if (this.claudeSessionId) {
+      this.runtimeInspection.observeClaudeInit(
+        message,
+        this.claudeSessionId,
+        this.inspectionLaunch,
+      );
+      events.push(this.runtimeInspectionEvent());
+    }
+    if (sessionUpdate.notice) {
+      events.push({
+        type: "timeline",
+        provider: "claude",
+        item: sessionUpdate.notice,
+      });
+    }
+    if (sessionUpdate.threadStartedSessionId) {
+      events.push({
+        type: "thread_started",
+        provider: "claude",
+        sessionId: sessionUpdate.threadStartedSessionId,
+      });
+    }
+  }
+
   private appendSystemMessageEvents(
     message: Extract<SDKMessage, { type: "system" }>,
     events: AgentStreamEvent[],
   ): void {
     if (message.subtype === "init") {
-      const sessionUpdate = this.handleSystemMessage(message);
-      if (this.claudeSessionId) {
-        this.runtimeInspection.observeClaudeInit(
-          message,
-          this.claudeSessionId,
-          this.inspectionLaunch,
-        );
-        events.push(this.runtimeInspectionEvent());
-      }
-      if (sessionUpdate.notice) {
-        events.push({
-          type: "timeline",
-          provider: "claude",
-          item: sessionUpdate.notice,
-        });
-      }
-      if (sessionUpdate.threadStartedSessionId) {
-        events.push({
-          type: "thread_started",
-          provider: "claude",
-          sessionId: sessionUpdate.threadStartedSessionId,
-        });
-      }
+      this.appendSystemInitEvents(message, events);
       return;
     }
     if (this.runtimeInspection.observeClaudeHook(message, this.claudeSessionId)) {

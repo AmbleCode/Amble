@@ -115,6 +115,7 @@ export class EngineeringWorkbench {
       this.dispatchAgentEngineering(msg);
     return handled?.then(async () => {
       await Promise.allSettled([...this.pendingReplies]);
+      return undefined;
     });
   }
 
@@ -166,6 +167,7 @@ export class EngineeringWorkbench {
     if (!check) {
       void this.consumeReply(message).then((consumed) => {
         if (consumed && !this.ctx.isCleanedUp()) this.ctx.emit(message);
+        return undefined;
       });
       return;
     }
@@ -173,6 +175,7 @@ export class EngineeringWorkbench {
       async (allowed) => {
         if (allowed && !this.ctx.isCleanedUp() && (await this.consumeReply(message)))
           this.ctx.emit(message);
+        return undefined;
       },
       () => undefined,
     );
