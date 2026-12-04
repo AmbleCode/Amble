@@ -63,7 +63,7 @@ export default function Index() {
       workspaceExists: workspaceSelectionExists,
     }),
     isWorkspaceSelectionLoaded,
-    hasGivenUpWaitingForHost: bootstrapState.hasGivenUpWaitingForHost,
+    isWaitingForHost: bootstrapState.isWaitingForHost,
     isWaitingForSetup: bootstrapState.isWaitingForSetup,
   });
 

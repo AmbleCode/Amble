@@ -3,7 +3,7 @@ import type {
   KnownStatusPayload,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "../../messages.js";
+} from "@getpaseo/protocol/messages";
 import { SHARED_QUEUE_SNAPSHOT_REQUESTS } from "../../../features/queueing/shared-queue/index.js";
 
 type Request = Extract<SessionInboundMessage, { requestId?: string }>;

@@ -771,7 +771,6 @@ export const koLocalePorted = {
     label: "모델을 사용할 수 없음",
     reason:
       "Amble은 더 이상 호스팅 모델을 제공하지 않습니다. 계속하려면 다른 제공자나 모델을 선택하세요.",
-    notice: "저장된 Amble 호스팅 모델은 더 이상 제공되지 않습니다. 대신 기본 제공자를 사용합니다.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

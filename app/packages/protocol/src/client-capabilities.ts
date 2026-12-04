@@ -86,6 +86,9 @@ export const CLIENT_CAPS = {
   // COMPAT(timelineReplacementInvalidation): added in v0.5.0, remove legacy
   // reconstructed timeline replay after 2027-02-21 once the client floor supports invalidation.
   timelineReplacementInvalidation: "timeline_replacement_invalidation",
+  // COMPAT(timelineRewindOperations): added in v0.18.0, remove after 2027-05-25 once the client
+  // floor applies rewinds. Clients without it see a rewound history under a derived epoch.
+  timelineRewindOperations: "timeline_rewind_operations",
   // COMPAT(timelineNotifications): added in v0.7.2. The daemon omits notification
   // timeline items for older clients whose strict timeline union rejects them.
   // Remove after 2027-03-03 once the supported client floor is >= v0.7.2.
@@ -108,6 +111,9 @@ export const CLIENT_CAPS = {
   pluginTerminalAppearance: "plugin_terminal_appearance_v1",
   // Explicit bridge opt-in; same-version clients without it receive no Chords plugins.
   pluginChords: "plugin_chords_v1",
+  // COMPAT(timelineProviderSwitches): added in v0.18.0, remove after 2027-05-25 once client floor >= v0.18.0.
+  // The daemon omits provider_switch timeline items for older clients whose strict union rejects them.
+  timelineProviderSwitches: "timeline_provider_switches",
   workspaceSetupObservation: "workspace_setup_observation",
   // COMPAT(workspaceCleanupOriginReasons): added 2026-11-26, remove after 2027-05-26
   // once the supported client floor accepts `bot-run` and `automation-run` reasons.

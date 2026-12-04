@@ -2,6 +2,7 @@
 import { z } from "zod";
 import type { Logger } from "pino";
 import { SongComputerActionSchema } from "@getpaseo/protocol/song-computer";
+import type { DaemonPermission } from "@getpaseo/protocol/messages";
 import {
   COMPUTER_REQUEST_APP_ACCESS_TOOL,
   COMPUTER_USE_TOOL_NAMES,
@@ -25,17 +26,32 @@ export function isReservedBuiltinToolName(name: string): boolean {
   return RESERVED_BUILTIN_TOOL_NAMES.has(name);
 }
 
+const PLUGIN_TOOL_PERMISSION: DaemonPermission = "workspace.write";
+
 export function registerPluginTools(options: {
   agentManager: AgentManager;
   callerAgentId?: string;
   scope: "agent" | "top-level";
+  toolsEnabled?: boolean;
+  allowedPermissions?: ReadonlySet<DaemonPermission>;
   tools: Map<string, PaseoToolDefinition>;
   builtinNames: Set<string>;
   policy?: ProviderPaseoToolsPolicy;
   logger?: Pick<Logger, "error">;
 }): void {
-  const { agentManager, callerAgentId, scope, tools, builtinNames, policy, logger } = options;
-  if (scope !== "agent" || !callerAgentId) return;
+  const {
+    agentManager,
+    callerAgentId,
+    scope,
+    toolsEnabled = true,
+    allowedPermissions,
+    tools,
+    builtinNames,
+    policy,
+    logger,
+  } = options;
+  if (scope !== "agent" || !callerAgentId || !toolsEnabled) return;
+  if (allowedPermissions && !allowedPermissions.has(PLUGIN_TOOL_PERMISSION)) return;
   for (const tool of agentManager.getPluginTools(callerAgentId)) {
     if (isReservedBuiltinToolName(tool.name)) {
       logger?.error(
@@ -54,6 +70,9 @@ export function registerPluginTools(options: {
       name: tool.name,
       title: tool.title,
       description: tool.description,
+      group: "plugin",
+      scope: "agent",
+      permission: PLUGIN_TOOL_PERMISSION,
       inputSchema: z.fromJSONSchema(tool.inputSchema),
       async handler(input, { signal }) {
         const result = await agentManager.executePluginTool({

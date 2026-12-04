@@ -194,11 +194,11 @@ function readNativeBinding(
   };
 }
 /** One bounded existing timeline page; no hydration, history-wide reads or runtime wake. */
-export function readNativeRuntimeTarget(
+export async function readNativeRuntimeTarget(
   ports: EngineeringRuntimePorts,
   agent: ManagedAgent,
-): NativeRuntimeTarget | null {
-  const page = ports.manager.fetchTimeline(agent.id, { direction: "tail", limit: 64 });
+): Promise<NativeRuntimeTarget | null> {
+  const page = await ports.manager.fetchTimeline(agent.id, { direction: "tail", limit: 64 });
   if (page.rows.length > 64) throw new Error("AGENT_ENGINEERING_TIMELINE_LIMIT");
   const foreground = ports.manager.getCurrentForegroundRun(agent.id);
   const nativeRun = ports.manager.getSongRunIdentity(agent.id);

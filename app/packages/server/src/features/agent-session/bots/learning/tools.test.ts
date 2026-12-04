@@ -29,7 +29,7 @@ function fixture() {
   };
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler">,
+    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
     handler: PaseoToolDefinition["handler"],
   ) => {
     tools.set(name, { name, ...config, handler });

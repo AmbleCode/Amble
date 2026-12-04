@@ -92,6 +92,13 @@ function fakePorts(interactive: boolean) {
         heldByYou: true,
       };
     }),
+    cancel: vi.fn(async () => {
+      current = {
+        ...current,
+        state: botState(),
+        heldByYou: false,
+      };
+    }),
     release: vi.fn(async () => {
       current = {
         ...current,
@@ -286,6 +293,154 @@ test("a browser help request opens the live view by itself", async () => {
   }
 });
 
+test("a waiting help card shows the reason and offers take-over and cancel", async () => {
+  const { ports } = fakePorts(true);
+  const waiting: SongLiveBrowserResult = {
+    state: botState({
+      request: {
+        status: "waiting",
+        reason: "Sign in to continue",
+        requestedAt: 1,
+        expiresAt: 2,
+      },
+    }),
+    heldByYou: false,
+    interactive: true,
+    frame: null,
+  };
+  // Stable objects: a fresh result on every poll would re-render forever in this harness.
+  const cancelled: SongLiveBrowserResult = {
+    state: botState(),
+    heldByYou: false,
+    interactive: true,
+    frame: null,
+  };
+  let current = waiting;
+  ports.state.mockImplementation(async () => current);
+  ports.cancel.mockImplementation(async () => {
+    current = cancelled;
+  });
+  const unmount = await mount(
+    <BotsComputerActionCard
+      toolName="mcp__lyre__request_browser_help"
+      status="running"
+      detail={{ type: "unknown", input: { reason: "Sign in to continue" }, output: null }}
+      live={ports}
+    />,
+  );
+  try {
+    await expect.element(page.getByText("Sign in to continue", { exact: true })).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Take control" })).toBeVisible();
+    await page.getByRole("button", { name: "Cancel request" }).click();
+    await expect.poll(() => ports.cancel.mock.calls.length).toBe(1);
+    await expect.element(page.getByText("Watching", { exact: true })).toBeVisible();
+  } finally {
+    await unmount();
+  }
+});
+
+test("without a live view the card keeps the reason and says the view is unavailable", async () => {
+  const unmount = await mount(
+    <BotsComputerActionCard
+      toolName="mcp__lyre__request_browser_help"
+      status="running"
+      detail={{ type: "unknown", input: { reason: "Solve the CAPTCHA" }, output: null }}
+      onOpenComputer={() => undefined}
+    />,
+  );
+  try {
+    await expect.element(page.getByText("Solve the CAPTCHA", { exact: true })).toBeVisible();
+    await expect.element(page.getByTestId("song-browser-help-unavailable")).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open computer", exact: true }))
+      .toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open browser", exact: true }))
+      .not.toBeInTheDocument();
+  } finally {
+    await unmount();
+  }
+});
+
+test("a waiting help card opens the Bot's browser, not its settings page", async () => {
+  const { ports } = fakePorts(false);
+  let openedBrowser = 0;
+  let openedComputer = 0;
+  const unmount = await mount(
+    <BotsComputerActionCard
+      toolName="mcp__lyre__request_browser_help"
+      status="running"
+      detail={{ type: "unknown", input: { reason: "Sign in" }, output: null }}
+      live={ports}
+      onOpenBrowser={() => {
+        openedBrowser += 1;
+      }}
+      onOpenComputer={() => {
+        openedComputer += 1;
+      }}
+    />,
+  );
+  try {
+    await page.getByRole("button", { name: "Open browser", exact: true }).click();
+    expect(openedBrowser).toBe(1);
+    expect(openedComputer).toBe(0);
+  } finally {
+    await unmount();
+  }
+});
+
+test("finished help cards say how the request ended", async () => {
+  const output = (status: string) => ({
+    type: "unknown" as const,
+    input: { reason: "Sign in" },
+    output: { content: [], structuredContent: { status, instruction: "stop" } },
+  });
+  for (const [status, label] of [
+    ["handed_back", "Browser help finished"],
+    ["expired", "Browser help expired"],
+    ["cancelled", "Browser help cancelled"],
+    ["interrupted", "Browser help interrupted"],
+  ] as const) {
+    const { ports } = fakePorts(false);
+    const unmount = await mount(
+      <BotsComputerActionCard
+        toolName="mcp__lyre__request_browser_help"
+        status="completed"
+        detail={output(status)}
+        live={ports}
+      />,
+    );
+    try {
+      await expect.element(page.getByText(label, { exact: true })).toBeVisible();
+      // History never polls the host.
+      expect(ports.state).not.toHaveBeenCalled();
+    } finally {
+      await unmount();
+    }
+  }
+});
+
+test("a failed help call names the unavailable outcome and never polls", async () => {
+  const { ports } = fakePorts(false);
+  const unmount = await mount(
+    <BotsComputerActionCard
+      toolName="mcp__lyre__request_browser_help"
+      status="failed"
+      detail={{ type: "unknown", input: { reason: "Sign in" }, output: null }}
+      live={ports}
+    />,
+  );
+  try {
+    await expect
+      .element(page.getByText("Browser help needs attention", { exact: true }))
+      .toBeVisible();
+    await expect.element(page.getByTestId("song-browser-help-unavailable")).toBeVisible();
+    expect(ports.state).not.toHaveBeenCalled();
+  } finally {
+    await unmount();
+  }
+});
+
 test("a secret field pauses the view and withholds the page", async () => {
   const { ports } = fakePorts(true);
   let paused = true;
@@ -337,6 +492,25 @@ test("reusing the view for another bot clears the previous bot's state", async (
   } finally {
     await act(async () => root.unmount());
     container.remove();
+  }
+});
+
+test("says plainly when the Bot is in a browser this view cannot show", async () => {
+  const { ports } = fakePorts(false);
+  // The host follows the Bot's tab; a target outside the granted workspace is refused with this code.
+  ports.screenshot.mockRejectedValue(new Error("SONG_LIVE_OTHER_WORKSPACE"));
+  const unmount = await mount(<BotsLiveBrowserView ports={ports} />);
+  try {
+    await expect.element(page.getByText("A different browser", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByText("The Bot is using a browser this view cannot show.", { exact: true }))
+      .toBeVisible();
+    // No take-over control for a page the person cannot see.
+    await expect
+      .element(page.getByRole("button", { name: "Take control" }))
+      .not.toBeInTheDocument();
+  } finally {
+    await unmount();
   }
 });
 

@@ -150,6 +150,7 @@ export function extractTimestamps(record: StoredAgentRecord): {
   workspaceId?: string;
   owner?: StoredAgentRecord["owner"];
   background?: boolean;
+  internal?: boolean;
 } {
   return {
     createdAt: new Date(record.createdAt),
@@ -160,6 +161,7 @@ export function extractTimestamps(record: StoredAgentRecord): {
     workspaceId: record.workspaceId,
     owner: record.owner,
     background: record.background,
+    internal: record.internal,
   };
 }
 

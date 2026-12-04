@@ -40,6 +40,9 @@ export type LiveBrowserErrorCode =
   | "SONG_LIVE_HELD_BY_OTHER"
   | "SONG_LIVE_AUDIT_UNAVAILABLE"
   | "SONG_LIVE_UNAVAILABLE"
+  // The Bot's last action was in a workspace this tab grant does not cover; show nothing rather
+  // than a different page.
+  | "SONG_LIVE_OTHER_WORKSPACE"
   | "SONG_LIVE_REVOKED"
   // A secret field has focus: no pixels are produced until it loses focus.
   | "SONG_LIVE_PAUSED"

@@ -245,6 +245,7 @@ interface NewWorkspaceScreenProps extends NewWorkspaceEmbeddingProps {
 const NO_TERMINAL_ATTACHMENTS: UserComposerAttachment[] = [];
 function noopChangeAttachments() {}
 function noopClearDraft() {}
+const getTerminalDraftRevision = () => 0;
 
 // Stable reference so the keyboard-action handler doesn't re-register each render.
 const PROJECT_PICK_ACTIONS: readonly KeyboardActionId[] = [
@@ -1523,7 +1524,12 @@ export function NewWorkspaceScreen({
         if (beforeSubmit) {
           if (!isStillOnCreateScreen()) return;
           await beforeSubmit(payload);
-          if (!isStillOnCreateScreen()) return;
+          // Never create after the person left this composer, but never drop the message
+          // without saying so either.
+          if (!isStillOnCreateScreen())
+            throw new Error(
+              "This message was not sent because its composer closed while it was being prepared. Send it again. NEW_WORKSPACE_SUBMIT_INTERRUPTED",
+            );
         }
         await composerState?.persistFormPreferences();
         await updateFormPreferences({ launchTarget });
@@ -1843,6 +1849,7 @@ export function NewWorkspaceScreen({
       attachments={NO_TERMINAL_ATTACHMENTS}
       onChangeAttachments={noopChangeAttachments}
       cwd={workingDirectory ?? ""}
+      getDraftRevision={getTerminalDraftRevision}
       clearDraft={noopClearDraft}
       autoFocus={terminalTakesPrompt}
       autoFocusKey={launchFocusKey}
@@ -1877,6 +1884,7 @@ export function NewWorkspaceScreen({
       onForgeChangeRequestDetected={handleForgeChangeRequestDetected}
       onForgeChangeRequestAutoAttach={handleForgeChangeRequestAutoAttach}
       cwd={workingDirectory ?? ""}
+      getDraftRevision={chatDraft.getRevision}
       clearDraft={handleClearDraft}
       autoFocus={presentation !== "library-chat"}
       autoFocusKey={launchFocusKey}

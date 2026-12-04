@@ -1,10 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useIsLocalDaemon } from "@/hooks/use-is-local-daemon";
-import {
-  shouldOpenWorkspaceFileInIde,
-  useVscodiumIdeInstalled,
-} from "@/features/plugin-inventory/extensions";
+import { shouldOpenWorkspaceFileInIde, useVscodiumIdeInstalled } from "@/features/plugin-inventory/extensions";
 import { openWorkspaceFileFromExplorer } from "@/screens/workspace/workspace-file-open-command";
 import { useActiveWorkspaceSelection } from "@/stores/navigation-active-workspace-store";
 import { revealWorkspaceTab } from "@/workspace-tabs/navigation";

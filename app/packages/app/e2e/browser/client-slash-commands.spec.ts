@@ -1,6 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { expect, test, type Page } from "../support/fixtures";
-import { composerLocator, expectComposerVisible, submitMessage } from "../support/helpers/composer";
+import { withDirectoryPlugin } from "../support/helpers/plugin-timeline";
+import {
+  attachImageFromMenu,
+  composerLocator,
+  expectComposerVisible,
+  submitMessage,
+} from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
 import {
   expectSessionRowArchived,

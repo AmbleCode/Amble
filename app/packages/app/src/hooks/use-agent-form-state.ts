@@ -21,7 +21,6 @@ import { filterSelectableModels, findModelByReference } from "@/provider-selecti
 import { OptimisticFormPreferences } from "@/create-agent-preferences/optimistic-preferences";
 import { applyAgentProfilePreferences } from "@/create-agent-preferences/preferences";
 import { useProvidersSnapshot } from "./use-providers-snapshot";
-import { useRetiredHostedModelNotice } from "@/features/models/retired-hosted-models";
 import { useDraftKeyOrder } from "@/features/connections/direct-provider-connections/computer-order/index";
 import { useHostFeature } from "@/runtime/host-features";
 import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
@@ -43,7 +42,6 @@ import {
   type FormInitialValues,
   type FormState,
   type ProviderModelsByProvider,
-  hasRetiredHostedReference,
 } from "@/provider-selection/resolve-agent-form";
 import { openAgentForm, type AgentFormCatalog } from "@/provider-selection/agent-form-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
@@ -148,7 +146,7 @@ function buildProviderModelsByProvider(
   for (const entry of snapshotEntries ?? []) {
     map.set(
       entry.provider,
-      entry.status === "ready" ? filterSelectableModels(entry.models ?? null) : null,
+      entry.status === "ready" ? filterSelectableModels(entry.models ?? []) : null,
     );
   }
   return map;
@@ -185,11 +183,6 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
 
   const { preferences, isLoading: isPreferencesLoading, updatePreferences } = useFormPreferences();
   const [autoKeyFailoverOverride, setAutoKeyFailoverOverride] = useState<boolean | null>(null);
-  useRetiredHostedModelNotice(
-    isCreateFlow &&
-      !isPreferencesLoading &&
-      hasRetiredHostedReference({ initialValues, preferences }),
-  );
   const autoKeyFailover = autoKeyFailoverOverride ?? preferences.autoKeyFailover === true;
   const keyOrderSupported = useHostFeature(serverId, "providerKeyOrder");
   const keySelectionSupported = useHostFeature(serverId, "providerKeySelection");
@@ -373,8 +366,11 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
   const modelSelectorProviders = snapshotModelSelectorProviders;
   const availableModels = snapshotSelectedProviderModels;
   const modeOptions = snapshotSelectedProviderModes;
+  const selectedProviderHasError =
+    snapshotSelectedEntry?.status === "error" || snapshotSelectedEntry?.status === "unavailable";
   const isModelSelectionLoading =
     isConnected &&
+    !selectedProviderHasError &&
     (resolution.status === "pending" || snapshotIsLoading || selectedProviderIsLoading);
   const isAllModelsLoading = isModelSelectionLoading;
 

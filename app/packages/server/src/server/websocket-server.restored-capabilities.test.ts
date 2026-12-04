@@ -174,3 +174,34 @@ test("workspace cleanup is advertised with workspace management", () => {
   expect(features?.workspaceCleanup).toBe(true);
   expect(serverInfo(session()).features?.workspaceCleanup).toBeUndefined();
 });
+
+test("server_info advertises manager and managerPeer when their hosts are composed", () => {
+  const support = {
+    coordinatorSupported: true,
+    backgroundSupported: true,
+    remoteSupported: false,
+    supportedProviders: ["codex"],
+    reasons: [],
+  };
+  const host = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
+  host.serverId = "server-test";
+  host.daemonVersion = "0.0.0-test";
+  host.daemonConfigStore = { get: () => ({}) };
+  host.serverCapabilities = {};
+  host.sharedQueueStaging = { available: false, imagesAvailable: false };
+  host.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
+  host.managerHost = { support: () => support };
+  host.managerPeerHost = {};
+
+  const composed = (
+    VoiceAssistantWebSocketServer.prototype as unknown as {
+      buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
+    }
+  ).buildServerInfoStatusPayload.call(host, session()).features;
+  expect(composed?.manager).toEqual({ version: 1, ...support });
+  expect(composed?.managerPeer).toEqual({ version: 1 });
+
+  const bare = serverInfo(session()).features;
+  expect(bare?.manager).toBeUndefined();
+  expect(bare?.managerPeer).toBeUndefined();
+});

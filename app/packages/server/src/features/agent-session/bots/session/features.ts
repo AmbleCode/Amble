@@ -31,6 +31,8 @@ export function botsSessionFeatureFlags(session: {
     songComputerActions: session.allowsSongCapability("computer"),
     // COMPAT(songLiveBrowser): true only when the host built a live view service (a real channel).
     songLiveBrowser: session.allowsSongCapability("liveBrowserChannel"),
+    // COMPAT(songLiveBrowserHelpCancel): the host can end a waiting help request without take-over.
+    songLiveBrowserHelpCancel: session.allowsSongCapability("liveBrowserChannel"),
     // COMPAT(agentBrowserPreview): owner sessions only. Stated whether or not a desktop browser is
     // connected yet; without one the preview is simply empty (ADR-0362).
     agentBrowserPreview: session.allowsSongCapability("liveBrowser"),

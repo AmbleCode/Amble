@@ -1,4 +1,3 @@
-// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -360,7 +359,7 @@ describe("archiveByScope", () => {
         requestId: "slug-archive",
       },
     );
-    expect(result).toEqual({ ok: true, removedAgents: [] });
+    expect(result).toMatchObject({ ok: true, removedAgents: [], removedDirectory: true });
     expect(existsSync(worktreePath)).toBe(false);
   });
 
@@ -1189,11 +1188,13 @@ describe("archiveByScope", () => {
     expect(deps.emitWorkspaceUpdatesForWorkspaceIds).not.toHaveBeenCalled();
   });
 
-  // A worktree whose Git administration is gone cannot be inspected for edits, so Amble refuses it
-  // (see "status inspection failure refuses") instead of deleting the directory.
-  test.each(["intact"] as const)(
-    "worktree scope removes an owned directory with zero matching records and %s Git administration",
-    async (gitAdministration) => {
+  test.each([
+    { gitAdministration: "intact", force: false, removed: true },
+    { gitAdministration: "missing", force: false, removed: false },
+    { gitAdministration: "missing", force: true, removed: true },
+  ])(
+    "worktree scope with $gitAdministration Git administration and force=$force",
+    async ({ gitAdministration, force, removed }) => {
       const { tempDir, repoDir } = createGitRepo();
       const paseoHome = path.join(tempDir, ".paseo");
       const worktree = await createPaseoOwnedWorktree(repoDir, paseoHome, "zero-records");
@@ -1212,14 +1213,18 @@ describe("archiveByScope", () => {
       const result = await archiveByScope(dependencies, {
         scope: { kind: "worktree", targetPath: worktree.worktreePath },
         requestId: "req-zero-records",
+        force,
       });
 
-      assertArchiveResult(result, {
-        archivedWorkspaceIds: [],
-        removedDirectory: true,
-      });
-      expect(existsSync(worktree.worktreePath)).toBe(false);
-      expect(invalidateWorktrees).toHaveBeenCalledTimes(1);
+      expect(result).toMatchObject({ archivedWorkspaceIds: [], removedDirectory: removed });
+      if (!removed) {
+        expect(result.directoryLeftBehind).toEqual({
+          path: worktree.worktreePath,
+          reason: "Git could not check the worktree for uncommitted changes.",
+        });
+      }
+      expect(existsSync(worktree.worktreePath)).toBe(!removed);
+      expect(invalidateWorktrees).toHaveBeenCalledTimes(Number(removed));
     },
   );
 

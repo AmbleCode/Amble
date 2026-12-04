@@ -776,8 +776,6 @@ export const frLocalePorted = {
     label: "Modèle indisponible",
     reason:
       "Amble ne propose plus de modèles hébergés. Choisissez un autre fournisseur ou modèle pour continuer.",
-    notice:
-      "Votre modèle hébergé Amble enregistré n’est plus proposé. Votre fournisseur par défaut est utilisé à la place.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

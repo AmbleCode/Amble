@@ -8,6 +8,7 @@ import { cadenceLabel, timeLabel } from "../utility-pages/activity-model";
 import type { BotRunFrequency } from "./use-bot-run-frequency";
 import { formatCountdown, useNowEverySecond } from "./next-run-countdown";
 import { runFrequencyLabel, type RunFrequencyValue } from "./run-frequency";
+import { usePaneCardStyle } from "../settings/pane-rows";
 
 const OPTION_ORDER: readonly RunFrequencyValue[] = [
   "off",
@@ -82,8 +83,9 @@ export function RunFrequencySection({
   );
   const select = model.select;
 
+  const cardStyle = usePaneCardStyle(styles.card, styles.plain);
   return (
-    <View style={styles.card} testID="song-settings-run-frequency">
+    <View style={cardStyle} testID="song-settings-run-frequency">
       {model.multiple ? (
         <View style={styles.multiple}>
           <Text style={styles.title}>{t("Run frequency")}</Text>
@@ -133,6 +135,12 @@ export function RunFrequencySection({
 }
 
 const styles = StyleSheet.create((theme) => ({
+  // On the settings pane background: the card's spacing without its border and fill.
+  plain: {
+    gap: theme.spacing[3],
+    paddingHorizontal: theme.spacing[1],
+    paddingVertical: theme.spacing[2],
+  },
   card: {
     gap: theme.spacing[2],
     padding: theme.spacing[3],

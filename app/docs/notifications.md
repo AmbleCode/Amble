@@ -1,3 +1,5 @@
+<!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Notifications
 
 Use `notification-open` for OS notification taps. It owns delivery, parsing,
@@ -56,6 +58,11 @@ read by Expo arrives under `userInfo.body`; simulator payloads must match:
   }
 }
 ```
+
+A push from a Bot also carries `"profile"` (the Bot id) and `"botName"` in `body`, and
+`"mutable-content": 1` in `aps`, so the iOS Notification Service Extension can draw the Bot's
+picture. Add both when testing that path in the simulator. See
+[Bot pictures on notifications](../../docs/implementation/bot-notification-avatars.md).
 
 An Android FCM launch intent needs `google.message_id` and a JSON `body` extra.
 An arbitrary Activity launch with data extras does not exercise Expo's FCM path.

@@ -4,7 +4,6 @@ description: Spin up a single agent as an advisor — second opinion on the curr
 user-invocable: true
 argument-hint: "[--profile <name>] <question or topic>"
 ---
-
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.

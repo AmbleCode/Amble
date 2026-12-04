@@ -8,7 +8,7 @@ import {
 } from "@getpaseo/protocol/song-responsibilities";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../../server/agent/agent-storage.js";
-import { AgentDurableTimelineStore } from "../../../../server/agent/agent-durable-timeline-store.js";
+import { AgentTimeline } from "../../../../server/agent/timeline/index.js";
 import type { PaseoToolDefinition, PaseoToolResult } from "../../../../server/agent/tools/types.js";
 import { createPaseoToolCatalog } from "../../../../server/agent/tools/paseo-tools.js";
 import { ScheduleService } from "../../../../server/schedule/service.js";
@@ -42,7 +42,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
   const logger = createTestLogger();
   const cwd = join(home, "workspace");
   await mkdir(cwd);
-  const timeline = new AgentDurableTimelineStore(join(home, "timeline.sqlite"));
+  const timeline = new AgentTimeline();
   let host: Awaited<ReturnType<typeof createBotsResponsibilitiesHost>> | undefined;
   let schedules: ScheduleService | undefined;
   let delivery: ReturnType<typeof createBotsResponsibilityDelivery> | undefined;
@@ -96,7 +96,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
       }),
     },
     registry: storage,
-    durableTimelineStore: timeline,
+    timeline,
     logger,
     onAgentAttention: (event) => attention.push(event.reason),
   });
@@ -147,7 +147,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     }
     await manager.flushForShutdown();
     await storage.flush();
-    timeline.close();
+    await timeline.close();
     if (
       dirname(home) !== resolve(tmpdir()) ||
       !basename(home).startsWith("amble-song-host-integration-")
@@ -585,7 +585,7 @@ test.each(["quiet", "final"] as const)(
     });
     const notifications = () =>
       f.timeline
-        .getCommittedRows(f.agent.id)
+        .readRows({ agentId: f.agent.id })
         .then((rows) => rows.filter((row) => row.item.type === "notification"));
     const rows = await notifications();
     expect(rows).toHaveLength(1);
@@ -706,7 +706,7 @@ test("a real canonical rule wake commits quiet baselines and one changed reactio
   expect(current).toMatchObject({ status: "complete", wakesUsed: 3, nextWakeAt: null });
   expect(f.attention).toEqual(["finished"]);
   expect(
-    (await f.timeline.getCommittedRows(f.agent.id)).filter(
+    (await f.timeline.readRows({ agentId: f.agent.id })).filter(
       (row) => row.item.type === "notification",
     ),
   ).toHaveLength(3);
@@ -908,7 +908,7 @@ test("qualified local owner self-creates once during its guarded active turn and
     outbox: [{ phase: "delivered", report: { summary: "Local owner task completed" } }],
   });
   expect(
-    (await f.timeline.getCommittedRows(f.agent.id)).filter(
+    (await f.timeline.readRows({ agentId: f.agent.id })).filter(
       (row) => row.item.type === "notification",
     ),
   ).toHaveLength(1);

@@ -633,6 +633,16 @@ export class PluginService {
     return output;
   }
 
+  private assertPluginIdNotReserved(pluginId: string): void {
+    // "paseo/<panel>" names Amble's own panels to plugins.
+    if (pluginId === "paseo") {
+      throw new Error(`Plugin ID "${pluginId}" is reserved for Paseo`);
+    }
+    if (this.builtinPluginIds.has(pluginId)) {
+      throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);
+    }
+  }
+
   async installDirectory(input: { path: string; id?: string }): Promise<PluginListItem> {
     assertHostOperation(resolveHostDistribution(), "external-plugin");
     return this.enqueue(async () => {
@@ -646,9 +656,7 @@ export class PluginService {
         capabilities: this.extensionCapabilities(),
       });
       const pluginId = PluginIdSchema.parse(input.id ?? manifest.id);
-      if (this.builtinPluginIds.has(pluginId)) {
-        throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);
-      }
+      this.assertPluginIdNotReserved(pluginId);
       if (this.configStore.get().plugins?.[pluginId]) {
         throw new Error(
           `Plugin ID "${pluginId}" is already configured; choose another ID with --id`,
@@ -763,9 +771,7 @@ export class PluginService {
     ref?: string;
   }): Promise<PluginListItem> {
     assertHostOperation(resolveHostDistribution(), "external-plugin");
-    if (input.id && this.builtinPluginIds.has(input.id)) {
-      throw new Error(`Plugin ID "${input.id}" is reserved for a built-in plugin`);
-    }
+    if (input.id) this.assertPluginIdNotReserved(input.id);
     const reference = parsePluginSourceReference(input.source);
     if (reference.kind === "directory") {
       const directory = path.resolve(expandTilde(reference.source));
@@ -786,9 +792,7 @@ export class PluginService {
       try {
         await this.checkRequirements(candidate.directory);
         pluginId = PluginIdSchema.parse(input.id ?? candidate.defaultId);
-        if (this.builtinPluginIds.has(pluginId)) {
-          throw new Error(`Plugin ID "${pluginId}" is reserved for a built-in plugin`);
-        }
+        this.assertPluginIdNotReserved(pluginId);
         if (this.configStore.get().plugins?.[pluginId]) {
           throw new Error(
             `Plugin ID "${pluginId}" is already configured; choose another ID with --id`,
@@ -1160,6 +1164,7 @@ export class PluginService {
               : undefined,
           label: source.label,
           icon: source.icon,
+          refresh: source.refresh,
           providers: source.providers ?? (source.provider ? [source.provider] : undefined),
           discover: async (scope) => {
             const launch =

@@ -39,7 +39,7 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
-import { createBotsKnowledgeHost } from "../knowledge-host/index.js";
+import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -152,7 +152,6 @@ import {
 } from "../computer-actions-host/index.js";
 import { FileBotsLearningPersistence, BotsLearningService } from "../learning/index.js";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "../turn-admission/index.js";
-import { createAgentDurableTimelineStore } from "../../../../server/agent/agent-durable-timeline-store.js";
 import { RemoteOwnerAdmission } from "../../../remote-routes/remote-access/index.js";
 import { WebAccessService } from "../../../browser-access/web-access/index.js";
 import { AccountAccessStore } from "../../../pairing/account-access/index.js";
@@ -309,10 +308,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { epoch: snapshot.epoch, sequence: snapshot.sequence, rows: snapshot.rows };
     },
   });
-  // Canonical timeline store for reads that must never launch or resume a provider.
-  const committedAgentTimeline = createAgentDurableTimelineStore(
-    path.join(config.agentStoragePath, ".timeline", "canonical.v1.sqlite"),
-  );
   const readMessageAgent = async (agentId: string) =>
     agentManager.getAgent(agentId) ?? (await agentStorage.get(agentId));
   const botsPageMembership = async (agentId: string) => {
@@ -612,14 +607,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     skills: orchestrationSkills,
-    readThreadStamp: async (agentId) => {
-      if (agentManager.getAgent(agentId)) {
-        const stamp = await agentManager.readCommittedTimeline(agentId);
-        return { epoch: stamp.epoch, sequence: stamp.sequence };
-      }
-      const snapshot = await committedAgentTimeline.getCommittedSnapshot(agentId);
-      return { epoch: snapshot.epoch, sequence: snapshot.nextSeq - 1 };
-    },
+    readThreadStamp: createBotsThreadStampReader({ agents: agentManager }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);
       const workspace = agent?.workspaceId ? await workspaceRegistry.get(agent.workspaceId) : null;
@@ -1716,7 +1704,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     // "unavailable", never an empty conversation.
     readTail: async (agentId, limit) => {
       const live = agentManager.getAgent(agentId)
-        ? agentManager.fetchTimeline(agentId, { direction: "tail", limit })
+        ? await agentManager.fetchTimeline(agentId, { direction: "tail", limit })
         : null;
       let page = live;
       let unavailable = false;
@@ -1732,7 +1720,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         if (cached?.isCurrent()) page = cached.snapshot;
       }
       if (!page) {
-        page = await committedAgentTimeline.fetchCommitted(agentId, { direction: "tail", limit });
+        page = await agentManager.fetchTimeline(agentId, { direction: "tail", limit });
         unavailable = page.rows.length === 0;
       }
       const rows = page.rows.slice(-limit);
@@ -1932,7 +1920,6 @@ export async function createBotsComposition(input: BotsCompositionInput) {
   return {
     isBotChat,
     botsPagesHost,
-    committedAgentTimeline,
     botsRuntime,
     botsRunSchedules,
     slackAgentService,

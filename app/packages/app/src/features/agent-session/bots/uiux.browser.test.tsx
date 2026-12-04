@@ -9,6 +9,7 @@ import { CommandCenterProvider } from "@/command-center/provider";
 import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dispatcher-context";
 import { KeyboardShiftProvider } from "@/keyboard/shift";
 import { useDraftStore } from "@/stores/draft-store";
+import { createAgentPreferencesService } from "@/create-agent-preferences/service";
 import { buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
 /* eslint-disable react-perf/jsx-no-new-object-as-prop, react-perf/jsx-no-new-function-as-prop -- Synthetic integration fixtures exercise selection and contribution changes. */
 import {
@@ -27,13 +28,16 @@ import { page, userEvent } from "vitest/browser";
 import { DotsWorkspace } from "./workspace";
 import { Specialists, type DotsWorkspaceActions } from "./dot-home";
 import { createDotsRepository } from "./repository";
-import { emptyDotsData, type DotsData } from "./model";
+import { emptyDotsData, type DotChat, type DotsData } from "./model";
+import { botsRestoreKey } from "./startup-view";
+import { useBotsRestoring } from "./use-song-restoring";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 const OUT = "../../../../../../../output/chords-uiux-20261105";
 const longName =
   "Research and planning for the international launch and all future product updates";
 function noop() {}
+const noConversations: Readonly<Record<string, unknown>> = {};
 
 async function expectCompactFooter() {
   const boxes: DOMRect[] = [];
@@ -53,7 +57,8 @@ async function expectCompactFooter() {
 async function mount(
   width: number,
   mode: string,
-  state: "populated" | "empty" | "unnamed",
+  /** "fresh": one Bot with no chats yet, with the screen's restore placeholder wired. */
+  state: "populated" | "empty" | "unnamed" | "fresh",
   standalone: boolean | "settings" | "page" | "space" = false,
   registry?: ChordsContributionRegistry,
   access: DotsAccess = "allowed",
@@ -116,7 +121,7 @@ async function mount(
             },
           ],
     chats:
-      state === "empty"
+      state === "empty" || state === "fresh"
         ? []
         : [
             {
@@ -147,6 +152,20 @@ async function mount(
       (key: string) => setTextRequest((current) => (current?.key === key ? null : current)),
       [],
     );
+    // As the Bots screen decides whether a saved conversation is still opening.
+    const [settled, setSettled] = useState<ReadonlySet<string>>(() => new Set());
+    const settle = useCallback(
+      (chat: DotChat) => setSettled((current) => new Set(current).add(botsRestoreKey(chat))),
+      [],
+    );
+    const restoring = useBotsRestoring({
+      ready: snapshot.ready,
+      data: snapshot.data,
+      conversations: noConversations,
+      settled,
+      hostStatus: () => "online",
+      settle,
+    });
     const [actionsBase] = useState<Omit<DotsWorkspaceActions, "renderComposer">>(() => ({
       change: repository.change,
       createId: () => "created",
@@ -231,6 +250,7 @@ async function mount(
                       {standalone === false && (
                         <DotsWorkspace
                           snapshot={snapshot}
+                          restoring={state === "fresh" && restoring}
                           actions={actions}
                           retry={noop}
                           copyBackup={noop}
@@ -869,3 +889,49 @@ function expectOnlyComposerInitialization(
   }
   expect(composerHostEdges.dispatch).not.toHaveBeenCalled();
 }
+
+test("the first Send from a Bot with no chats creates its chat and keeps the composer", async () => {
+  const hosts = composerHostEdges.hosts;
+  composerHostEdges.hosts = [
+    {
+      serverId: "computer",
+      label: "Studio PC",
+      appearance: {},
+      lifecycle: {},
+      connections: [],
+      preferredConnectionId: null,
+      createdAt: "2026-11-29T00:00:00.000Z",
+      updatedAt: "2026-11-29T00:00:00.000Z",
+    },
+  ];
+  // The model this person chose last, without which the screen sends nothing.
+  const preferences = await createAgentPreferencesService.load();
+  await createAgentPreferencesService.update({
+    provider: "codex",
+    providerPreferences: { codex: { model: "gpt-6.1-sol" } },
+  });
+  const fixture = await mount(1440, "light", "fresh");
+  // The neutral "Opening conversation…" state replaces the composer; it must never appear.
+  let restoringShown = false;
+  const watch = new MutationObserver(() => {
+    if (fixture.container.querySelector('[data-testid="song-restoring"]')) restoringShown = true;
+  });
+  watch.observe(fixture.container, { childList: true, subtree: true });
+  try {
+    await page.getByRole("button", { name: `Open bot: ${longName}`, exact: true }).click();
+    await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Plan launch");
+    await page.getByRole("button", { name: "Send message", exact: true }).click();
+    await vi.waitFor(() => expect(composerHostEdges.dispatch).toHaveBeenCalledTimes(1));
+    expect(fixture.repository.getSnapshot().data.chats).toMatchObject([
+      { dotId: "researcher", draftId: "researcher-landing-draft", agentId: null },
+    ]);
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    expect(composerHostEdges.dispatch).toHaveBeenCalledTimes(1);
+    expect(restoringShown).toBe(false);
+  } finally {
+    watch.disconnect();
+    composerHostEdges.hosts = hosts;
+    await createAgentPreferencesService.update(() => preferences);
+    await fixture.cleanup();
+  }
+});

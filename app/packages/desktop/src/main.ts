@@ -19,6 +19,7 @@ import {
   registerRecipientConsentIpc,
 } from "./features/host-presence/mac-app-store/index.js";
 
+import { createBrowserProfileCatalog } from "./features/browser-profile-catalog.js";
 import path from "node:path";
 import { randomBytes, randomUUID } from "node:crypto";
 import { hostname } from "node:os";
@@ -172,10 +173,15 @@ import {
 } from "./features/plugin-inventory/addon-runtime/index.js";
 import {
   clearPaseoBrowserProfile,
+  deleteBrowserProfilePartitionDirectory,
+  getBrowserProfilePartition,
   getLegacyPaseoBrowserProfileSession,
   PASEO_BROWSER_PROFILE_PARTITION,
   getPaseoBrowserProfileSession,
   getPaseoBrowserProfileSessions,
+  isNamedBrowserProfileSlug,
+  isPaseoBrowserProfilePartition,
+  listBrowserPartitionDirectories,
   listDiskHostBrowserProxyPartitions,
   listPaseoBrowserProfileGuests,
   readHostBrowserProxyPartitions,
@@ -184,6 +190,7 @@ import {
 import {
   applyProxiedWebContentsPolicy,
   createElectronBrowserProxyController,
+  isHostBrowserProxyPartition,
 } from "./features/browser-proxy/index.js";
 import { parseOpenProjectPathFromArgv } from "./open-project-routing.js";
 import {
@@ -299,6 +306,7 @@ log.info("[desktop] app startup", {
 });
 
 interface AttachedBrowserInput {
+  partition: string;
   browserId: string;
   workspaceId: string;
   webContentsId: number;
@@ -309,6 +317,13 @@ function readAttachedBrowserInput(input: unknown): AttachedBrowserInput | null {
     return null;
   }
   const record = input as Record<string, unknown>;
+  const partition = record.partition;
+  if (
+    typeof partition !== "string" ||
+    (!isPaseoBrowserProfilePartition(partition) && !isHostBrowserProxyPartition(partition))
+  ) {
+    return null;
+  }
   if (typeof record.browserId !== "string" || record.browserId.trim().length === 0) {
     return null;
   }
@@ -323,6 +338,7 @@ function readAttachedBrowserInput(input: unknown): AttachedBrowserInput | null {
     return null;
   }
   return {
+    partition,
     browserId: record.browserId.trim(),
     workspaceId: record.workspaceId.trim(),
     webContentsId: record.webContentsId,
@@ -395,7 +411,6 @@ function getBrowserPopupWindowOptions(
     webPreferences: buildBrowserPopupWebPreferences(openerSession),
   };
 }
-
 function installBrowserWindowOpenHandler(input: {
   contents: Electron.WebContents;
   sourceContents: Electron.WebContents;
@@ -597,6 +612,80 @@ ipcMain.handle("paseo:agent-navigation:ready", (event) => {
   return agentNavigationInbox.windowReady(event.sender.id);
 });
 
+// Amble's browser-profile catalog (chain step 103). Amble's profiles runtime still owns the
+// browser sessions; replacing it with this catalog is the browser-profiles follow-up.
+const profileCatalog = createBrowserProfileCatalog(app.getPath("userData"));
+ipcMain.handle("paseo:browser:list-profiles", () => profileCatalog.list());
+ipcMain.handle("paseo:browser:create-profile", (_event, input: unknown) =>
+  profileCatalog.create(input),
+);
+ipcMain.handle("paseo:browser:rename-profile", (_event, input: unknown) =>
+  profileCatalog.rename(input),
+);
+ipcMain.handle("paseo:browser:remove-profile", async (_event, input: unknown) => {
+  const slug =
+    typeof input === "object" && input !== null && !Array.isArray(input)
+      ? (input as { slug?: unknown }).slug
+      : undefined;
+  if (typeof slug !== "string") {
+    return { ok: false, code: "invalid" } as const;
+  }
+  if (slug === "default") {
+    return { ok: false, code: "reserved" } as const;
+  }
+  if (!isNamedBrowserProfileSlug(slug)) {
+    return { ok: false, code: "invalid" } as const;
+  }
+  const removed = await profileCatalog.remove({ slug });
+  if (!removed.ok) {
+    return removed;
+  }
+  const partition = getBrowserProfilePartition(slug);
+  const profileSession = session.fromPartition(partition);
+  const openGuests = webContents
+    .getAllWebContents()
+    .filter(
+      (contents) =>
+        !contents.isDestroyed() &&
+        (contents.getType() === "webview" || contents.getType() === "window") &&
+        contents.session === profileSession,
+    );
+  for (const guest of openGuests) {
+    getPaseoBrowserWebviewRegistry().unregisterWebContents(guest.id);
+    try {
+      guest.close({ waitForBeforeUnload: false });
+    } catch (error) {
+      log.warn("[browser-profile] failed to close guest on profile removal", {
+        slug,
+        webContentsId: guest.id,
+        error,
+      });
+    }
+  }
+  try {
+    await clearPaseoBrowserProfile({
+      profileSessions: [profileSession],
+      listGuests: () => [],
+      logReloadError: () => {},
+    });
+    profileSession.flushStorageData();
+  } catch (error) {
+    log.warn("[browser-profile] failed to clear session before deleting partition", {
+      slug,
+      error,
+    });
+  }
+  try {
+    await deleteBrowserProfilePartitionDirectory(app.getPath("userData"), slug);
+  } catch (error) {
+    log.warn("[browser-profile] failed to delete profile partition directory", {
+      slug,
+      error,
+    });
+  }
+  return { ok: true } as const;
+});
+
 // Cold-start relay links and any link that arrived while every window was
 // closing. The renderer pulls this on mount so the event is never dropped.
 ipcMain.handle("paseo:invitation-link:ready", (event) => {
@@ -730,7 +819,11 @@ ipcMain.handle("paseo:browser:unregister-workspace-browser", async (event, brows
     // COMPAT(browserProfile): added in v0.1.108; remove after 2027-01-15.
     const legacyProfile = hasOtherHost
       ? null
-      : getLegacyPaseoBrowserProfileSession(session, normalizedBrowserId);
+      : getLegacyPaseoBrowserProfileSession(
+          session,
+          normalizedBrowserId,
+          await listBrowserPartitionDirectories(app.getPath("userData")),
+        );
     if (legacyProfile) {
       try {
         await clearPaseoBrowserProfile({
@@ -820,10 +913,14 @@ ipcMain.handle(
       ...readHostBrowserProxyPartitions(rawHostServerIds),
       ...listDiskHostBrowserProxyPartitions(app.getPath("userData")),
     ];
+    // Amble's Clear sweeps the shared profile, legacy per-tab partitions and host proxies; its
+    // named profiles are cleared through its own profiles runtime.
     const profileSessions = getPaseoBrowserProfileSessions(
       session,
-      readLegacyPaseoBrowserIds(rawLegacyBrowserIds),
-      hostPartitions,
+      readLegacyPaseoBrowserIds(rawLegacyBrowserIds).map(
+        (browserId) => `paseo-browser-${browserId}`,
+      ),
+      { hostPartitions, slug: "default" },
     );
     await clearPaseoBrowserProfile({
       profileSessions,

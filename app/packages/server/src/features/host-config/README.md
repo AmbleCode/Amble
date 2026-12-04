@@ -15,3 +15,4 @@ Amble's published JSON Schema for the persisted daemon configuration file (`conf
 ## Why Amble keeps its own copy
 
 Amble publishes the schema from its own path, so the generated file and its test live in this feature.
+

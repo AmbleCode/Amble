@@ -111,6 +111,7 @@ export class OpenCodeBridge {
   private baseUrl: string | null = null;
   private pluginUrl: string | null = null;
   private v2PluginUrl: string | null = null;
+  private manifestCatalogFactory: (() => Pick<PaseoToolCatalog, "tools">) | null = null;
   private manifestCatalog: Pick<PaseoToolCatalog, "tools"> | null = null;
 
   constructor(options: OpenCodeBridgeOptions) {
@@ -141,8 +142,11 @@ export class OpenCodeBridge {
     this.baseUrl = `http://127.0.0.1:${address.port}`;
   }
 
-  setManifestCatalog(catalog: Pick<PaseoToolCatalog, "tools"> | null): void {
-    this.manifestCatalog = catalog;
+  // Building the catalog is synchronous schema work. Config changes only replace the
+  // factory; the catalog is built when OpenCode asks for the unbound manifest.
+  setManifestCatalogFactory(factory: (() => Pick<PaseoToolCatalog, "tools">) | null): void {
+    this.manifestCatalogFactory = factory;
+    this.manifestCatalog = null;
   }
 
   bindSession(input: BindOpenCodeSessionInput): () => void {
@@ -312,15 +316,24 @@ export class OpenCodeBridge {
     };
   }
 
-  private serializeManifest(sessionId: string | null): Array<Record<string, unknown>> {
-    let catalog: Pick<PaseoToolCatalog, "tools"> | null | undefined = this.manifestCatalog;
-    if (sessionId != null) {
-      const binding = this.sessions.get(sessionId);
-      if (!binding) {
-        throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to an Amble agent");
-      }
-      catalog = binding.tools;
+  private readManifestCatalog(): Pick<PaseoToolCatalog, "tools"> | null {
+    if (!this.manifestCatalog && this.manifestCatalogFactory) {
+      this.manifestCatalog = this.manifestCatalogFactory();
     }
+    return this.manifestCatalog;
+  }
+
+  private readSessionCatalog(sessionId: string): Pick<PaseoToolCatalog, "tools"> | undefined {
+    const binding = this.sessions.get(sessionId);
+    if (!binding) {
+      throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to a Paseo agent");
+    }
+    return binding.tools;
+  }
+
+  private serializeManifest(sessionId: string | null): Array<Record<string, unknown>> {
+    const catalog =
+      sessionId === null ? this.readManifestCatalog() : this.readSessionCatalog(sessionId);
     if (!catalog) return [];
     return [...catalog.tools.values()].map((tool) => {
       const definition: Record<string, unknown> = {

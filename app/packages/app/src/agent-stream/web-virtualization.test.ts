@@ -67,6 +67,19 @@ function thought(id: string, seed: number): StreamItem {
   };
 }
 
+function pluginItem(id: string, seed: number): StreamItem {
+  return {
+    kind: "plugin",
+    id,
+    timestamp: createTimestamp(seed),
+    pluginId: "test-plugin",
+    pluginItemId: id,
+    itemKind: "compact",
+    version: 1,
+    data: {},
+  };
+}
+
 function indexEntries(items: StreamItem[]): IndexedStreamItem[] {
   return items.map((item, index) => ({ item, index }));
 }
@@ -209,6 +222,12 @@ describe("estimateStreamItemHeight", () => {
     expect(
       estimateStreamItemHeight({
         item: thought("thought", 2),
+        contentMaxWidth: DEFAULT_CONTENT_MAX_WIDTH,
+      }),
+    ).toBe(40);
+    expect(
+      estimateStreamItemHeight({
+        item: pluginItem("plugin", 3),
         contentMaxWidth: DEFAULT_CONTENT_MAX_WIDTH,
       }),
     ).toBe(40);

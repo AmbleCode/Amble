@@ -143,15 +143,16 @@ export class EngineeringWorkbench {
   }
 
   /** Final one-shot check immediately before delivery of a workbench reply. */
-  consumeReply(message: SessionOutboundMessage): boolean {
+  /** A reply is consumed once; a session whose check reads the timeline answers asynchronously. */
+  async consumeReply(message: SessionOutboundMessage): Promise<boolean> {
     if (message.type === "tool.diagnostics.native.response")
       return this.toolDiagnosticsSession?.consumeNativeReply(message) ?? false;
     if (message.type === "workspace.dependency_alerts.response")
       return this.dependencyAlertsSession?.consumeReply(message) ?? false;
     if (message.type === "workspace.engineering.response")
-      return this.agentEngineeringSession?.consumeReply(message) ?? false;
+      return (await this.agentEngineeringSession?.consumeReply(message)) ?? false;
     if (message.type === "project.skill_effectiveness.response")
-      return this.skillEffectivenessSession?.consumeReply(message) ?? false;
+      return (await this.skillEffectivenessSession?.consumeReply(message)) ?? false;
     return true;
   }
 
@@ -163,12 +164,14 @@ export class EngineeringWorkbench {
     if (!this.allowsOutput(message)) return;
     const check = authorize?.();
     if (!check) {
-      if (!this.ctx.isCleanedUp() && this.consumeReply(message)) this.ctx.emit(message);
+      void this.consumeReply(message).then((consumed) => {
+        if (consumed && !this.ctx.isCleanedUp()) this.ctx.emit(message);
+      });
       return;
     }
     const delivery = check.then(
-      (allowed) => {
-        if (allowed && !this.ctx.isCleanedUp() && this.consumeReply(message))
+      async (allowed) => {
+        if (allowed && !this.ctx.isCleanedUp() && (await this.consumeReply(message)))
           this.ctx.emit(message);
       },
       () => undefined,

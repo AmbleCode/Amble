@@ -301,7 +301,7 @@ export class ContextHandoffService {
         this.cancel(attempt);
       if (!attempt) {
         this.recover(event.agent);
-        this.reconcileSuggestion(event.agent);
+        void this.reconcileSuggestion(event.agent);
       }
       return;
     }
@@ -346,14 +346,14 @@ export class ContextHandoffService {
     if (stream.type !== "usage_updated" && stream.type !== "turn_completed") return;
     if (handoffDue(agent.lastUsage)) {
       if (stream.type === "usage_updated") this.clearSuggestion(agent);
-      this.startAutomatic(agent, stream.type === "turn_completed");
+      void this.startAutomatic(agent, stream.type === "turn_completed");
       return;
     }
-    if (stream.type === "turn_completed") this.considerBoundary(agent, stream.turnId);
+    if (stream.type === "turn_completed") void this.considerBoundary(agent, stream.turnId);
   }
 
-  private startAutomatic(agent: ManagedAgent, completed: boolean): void {
-    const history = this.dependencies.manager.getTimeline(agent.id);
+  private async startAutomatic(agent: ManagedAgent, completed: boolean): Promise<void> {
+    const history = await this.dependencies.manager.getTimeline(agent.id);
     const lastUser = history.findLast((item) => item.type === "user_message");
     const next: Attempt = {
       source: agent,
@@ -381,7 +381,7 @@ export class ContextHandoffService {
    * Records an explicit task-boundary suggestion. It never dispatches, authorizes
    * or renews; acceptance re-enters the ordinary request path.
    */
-  private considerBoundary(agent: ManagedAgent, turnId: string | undefined): void {
+  private async considerBoundary(agent: ManagedAgent, turnId: string | undefined): Promise<void> {
     if (
       this.closed ||
       !this.dependencies.enabled() ||
@@ -391,7 +391,7 @@ export class ContextHandoffService {
       this.clearSuggestion(agent);
       return;
     }
-    const history = this.dependencies.manager.getTimeline(agent.id);
+    const history = await this.dependencies.manager.getTimeline(agent.id);
     const lastUser = history.findLast((item) => item.type === "user_message");
     const lastAssistant = history.findLast((item) => item.type === "assistant_message");
     const lastTodo = history.findLast((item) => item.type === "todo");
@@ -462,7 +462,7 @@ export class ContextHandoffService {
   }
 
   /** Accepts a suggestion only by re-entering the existing authorized request path. */
-  private reconcileSuggestion(agent: ManagedAgent): void {
+  private async reconcileSuggestion(agent: ManagedAgent): Promise<void> {
     const accepted = agent.labels[HANDOFF_ACCEPT];
     if (!accepted || this.closed || this.attempts.has(agent.id)) return;
     const suggestion = readHandoffSuggestion(agent.labels);
@@ -481,7 +481,7 @@ export class ContextHandoffService {
       );
       return;
     }
-    const history = this.dependencies.manager.getTimeline(agent.id);
+    const history = await this.dependencies.manager.getTimeline(agent.id);
     const lastUser = history.findLast((item) => item.type === "user_message");
     const next: Attempt = {
       source: agent,

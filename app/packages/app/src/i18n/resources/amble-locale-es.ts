@@ -776,8 +776,6 @@ export const esLocalePorted = {
   retiredHostedModel: {
     label: "Modelo no disponible",
     reason: "Amble ya no ofrece modelos alojados. Elige otro proveedor o modelo para continuar.",
-    notice:
-      "Tu modelo alojado de Amble guardado ya no se ofrece. Se usa tu proveedor predeterminado.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

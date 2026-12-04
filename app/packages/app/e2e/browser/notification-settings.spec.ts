@@ -109,7 +109,7 @@ test.describe("Settings → Notifications and OS notification filtering", () => 
 
       await test.step("enabling Agent finished persists across page reload and allows finished notifications", async () => {
         await setNotificationSwitch(page, "Agent finished", true);
-        await page.reload();
+        await reloadAndWaitForDevicePresence(page);
         await expectNotificationSwitchState(page, "Agent finished", {
           checked: true,
           disabled: false,

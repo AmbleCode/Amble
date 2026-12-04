@@ -12,6 +12,7 @@ import type { Theme } from "@/styles/theme";
 import { openDesktopTarget, useDesktopOpenTargets } from "@/workspace/desktop-open-targets";
 
 interface OpenInFileManagerMenuItemProps {
+  serverId: string | null | undefined;
   path?: string | null;
   /**
    * The host that owns `path`. When given, revealing only makes sense if that host is the local
@@ -32,6 +33,7 @@ const foregroundMutedColorMapping = (theme: Theme) => ({
 const leadingIcon = <ThemedFolderOpen size={14} uniProps={foregroundMutedColorMapping} />;
 
 export function OpenInFileManagerMenuItem({
+  serverId,
   path,
   serverId,
   testID,

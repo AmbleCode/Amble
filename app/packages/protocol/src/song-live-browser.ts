@@ -56,6 +56,9 @@ export const SongLiveBrowserRequestSchema = z.discriminatedUnion("action", [
   // features.agentBrowserPreview. Remove the gate no earlier than 2027-11-28.
   z.strictObject({ action: z.literal("preview"), ...Bot }),
   z.strictObject({ action: z.literal("take"), ...Bot }),
+  // COMPAT(songLiveBrowserHelpCancel): an Owner ends a waiting help request without taking
+  // control, so the Bot stops waiting now. Older hosts reject the unknown action.
+  z.strictObject({ action: z.literal("cancel"), ...Bot }),
   z.strictObject({
     action: z.literal("release"),
     ...Bot,

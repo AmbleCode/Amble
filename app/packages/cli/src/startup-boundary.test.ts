@@ -112,6 +112,23 @@ describe("CLI startup import boundary", () => {
   const distEntry = path.join(packageRoot, "dist/index.js");
 
   it.skipIf(!existsSync(distEntry))(
+    "bundled CLI exposes a programmatic entry for desktop passthrough",
+    () => {
+      const runnerUrl = pathToFileURL(path.join(packageRoot, "dist/run.js")).href;
+      const script = `
+        import { runCli } from ${JSON.stringify(runnerUrl)};
+        process.exitCode = await runCli(["--help"]);
+      `;
+      const run = spawnSync(process.execPath, ["--input-type=module", "-e", script], {
+        encoding: "utf8",
+      });
+
+      expect(run.status, run.stderr).toBe(0);
+      expect(run.stdout).toContain("Usage: paseo");
+    },
+  );
+
+  it.skipIf(!existsSync(distEntry))(
     "bundled dist/index.js serves --version without loading heavy modules at runtime",
     () => {
       const script = `

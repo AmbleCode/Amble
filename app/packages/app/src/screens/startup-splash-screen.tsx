@@ -17,6 +17,7 @@ import {
 } from "@/features/diagnostics/startup-repair";
 import { TitlebarDragRegion } from "@/components/desktop/titlebar-drag-region";
 import { getIsElectron, isWeb } from "@/constants/platform";
+import { useNativeSplashHold } from "@/native-splash";
 import { CODE_SURFACE_DATASET } from "@/styles/code-surface";
 
 interface StartupSplashScreenProps {
@@ -206,6 +207,7 @@ export function StartupSplashScreen({ bootstrapState }: StartupSplashScreenProps
   const repairInFlight = useRef(false);
 
   const isError = bootstrapState !== undefined && bootstrapState.splashError !== null;
+  useNativeSplashHold(!isError);
 
   useEffect(() => {
     if (!isError) {

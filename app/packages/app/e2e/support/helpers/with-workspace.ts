@@ -113,9 +113,7 @@ export function createWithWorkspace(
           try {
             await client.removeProject(projectId);
           } catch (error) {
-            errors.push(
-              new Error(`Workspace fixture project removal failed: ${projectId}`, { cause: error }),
-            );
+            errors.push(new Error(`Workspace fixture project removal failed: ${projectId}`, { cause: error }));
           }
         }
         try {

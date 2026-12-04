@@ -22,7 +22,7 @@ export interface BotsResearchTopicSearchPort {
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 

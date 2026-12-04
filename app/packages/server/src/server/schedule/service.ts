@@ -49,8 +49,10 @@ import { type BoundCreateAgentCommand, formatProviderModel } from "../agent/crea
 import type { PersistedWorkspaceRecord } from "../workspace-registry.js";
 import type { CreatePaseoWorktreeWorkflowResult } from "../worktree-session.js";
 import { heartbeatTiming } from "../../features/events-and-schedules/heartbeat-timing/index.js";
-import { ScheduleStore } from "./store.js";
+import { InvalidScheduleIdError, ScheduleStore } from "./store.js";
 import type * as ChordsGuard from "../../features/agent-session/bots/schedule-guard/index.js";
+
+export { InvalidScheduleIdError };
 import { computeNextRunAt, validateScheduleCadence } from "./cron.js";
 import {
   scheduleRunReceipt,
@@ -422,7 +424,6 @@ type ScheduleAgentManager = Pick<
     | "createAgent"
     | "createAgentFromRecord"
     | "getRegisteredProviderIds"
-    | "hydrateTimelineFromProvider"
     | "resumeAgentFromPersistence"
     | "runAgent"
     | "waitForAgentEvent"

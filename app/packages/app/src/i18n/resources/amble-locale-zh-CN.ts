@@ -759,7 +759,6 @@ export const zhCNLocalePorted = {
   retiredHostedModel: {
     label: "模型不可用",
     reason: "Amble 不再提供托管模型。请选择其他提供商或模型以继续。",
-    notice: "您保存的 Amble 托管模型已不再提供。将改用您的默认提供商。",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

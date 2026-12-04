@@ -85,8 +85,8 @@ describe("agent engineering session", () => {
     const response = f.responses[0]!;
     expect(response.payload.result.action).toBe("context.prepare");
     expect(await f.session.authorizeReply(response)).toBe(true);
-    expect(f.session.consumeReply(response)).toBe(true);
-    expect(f.session.consumeReply(response)).toBe(false);
+    expect(await f.session.consumeReply(response)).toBe(true);
+    expect(await f.session.consumeReply(response)).toBe(false);
     f.session.dispose();
   });
   it("denies before reading a catalog after revocation", async () => {
@@ -102,7 +102,7 @@ describe("agent engineering session", () => {
     await f.session.handle(request);
     f.edit();
     expect(await f.session.authorizeReply(f.responses[0]!)).toBe(false);
-    expect(f.session.consumeReply(f.responses[0]!)).toBe(false);
+    expect(await f.session.consumeReply(f.responses[0]!)).toBe(false);
     f.session.dispose();
   });
   it("withholds a previously admitted reply after revocation", async () => {
@@ -110,7 +110,7 @@ describe("agent engineering session", () => {
     await f.session.handle(request);
     expect(await f.session.authorizeReply(f.responses[0]!)).toBe(true);
     f.revoke();
-    expect(f.session.consumeReply(f.responses[0]!)).toBe(false);
+    expect(await f.session.consumeReply(f.responses[0]!)).toBe(false);
     f.session.dispose();
   });
   it("disposal prevents further reads and old response delivery", async () => {
@@ -125,13 +125,13 @@ describe("agent engineering session", () => {
     await before.session.handle(request);
     before.responses[0]!.payload.agentId = "other-agent";
     expect(await before.session.authorizeReply(before.responses[0]!)).toBe(false);
-    expect(before.session.consumeReply(before.responses[0]!)).toBe(false);
+    expect(await before.session.consumeReply(before.responses[0]!)).toBe(false);
     before.session.dispose();
     const after = fixture();
     await after.session.handle(request);
     expect(await after.session.authorizeReply(after.responses[0]!)).toBe(true);
     after.responses[0]!.payload.cwd = "/another-project";
-    expect(after.session.consumeReply(after.responses[0]!)).toBe(false);
+    expect(await after.session.consumeReply(after.responses[0]!)).toBe(false);
     after.session.dispose();
   });
   it("allows one source-validation admission and rejects tampering during the await", async () => {
@@ -144,7 +144,7 @@ describe("agent engineering session", () => {
     response.payload.requestId = "altered-during-validation";
     release();
     expect(await first).toBe(false);
-    expect(f.session.consumeReply(response)).toBe(false);
+    expect(await f.session.consumeReply(response)).toBe(false);
     f.session.dispose();
   });
   it("does not reuse an old group to bypass fresh admission denial", async () => {
@@ -194,7 +194,7 @@ describe("agent engineering session", () => {
       assertResponseCurrent: vi.fn(async (value: EngineeringRuntimeResult) => {
         expect(value).toBe(ownerResult);
       }),
-      responseCurrent: vi.fn((value: EngineeringRuntimeResult) => value === ownerResult && current),
+      responseCurrent: vi.fn(async (value: EngineeringRuntimeResult) => value === ownerResult && current),
       dispose: vi.fn(),
     };
     const factory = vi.fn(() => runtime);
@@ -217,12 +217,12 @@ describe("agent engineering session", () => {
     await session.handle({ ...request, input: { action: "run.inspect" } });
     expect(await session.authorizeReply(responses[0]!)).toBe(true);
     current = false;
-    expect(session.consumeReply(responses[0]!)).toBe(false);
+    expect(await session.consumeReply(responses[0]!)).toBe(false);
     current = true;
     await session.handle({ ...request, requestId: "again", input: { action: "run.inspect" } });
     expect(factory).toHaveBeenCalledTimes(1);
     expect(await session.authorizeReply(responses[1]!)).toBe(true);
-    expect(session.consumeReply(responses[1]!)).toBe(true);
+    expect(await session.consumeReply(responses[1]!)).toBe(true);
     session.dispose();
     expect(runtime.dispose).toHaveBeenCalledTimes(1);
   });
@@ -266,7 +266,7 @@ describe("agent engineering session", () => {
     await checked.handle(lessonRequest);
     current = false;
     expect(await checked.authorizeReply(responses[0]!)).toBe(false);
-    expect(checked.consumeReply(responses[0]!)).toBe(false);
+    expect(await checked.consumeReply(responses[0]!)).toBe(false);
     checked.dispose();
   });
   it("re-resolves exact selected host evidence and refuses source edits before egress", async () => {
@@ -318,7 +318,7 @@ describe("agent engineering session", () => {
     });
     revision = "r2";
     expect(await session.authorizeReply(responses[0]!)).toBe(false);
-    expect(session.consumeReply(responses[0]!)).toBe(false);
+    expect(await session.consumeReply(responses[0]!)).toBe(false);
     session.dispose();
   });
 });

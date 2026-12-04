@@ -6,6 +6,8 @@ import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
+// The web build of the sheet; the native-only module draws nothing in a browser test.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 const OUT = "../../../../../../../output/bots-talk-back-20261116";
 function noop() {}
 
@@ -51,6 +53,9 @@ for (const mode of ["light", "dark"] as const) {
     test(`read-aloud switch ${mode} ${width}`, async () => {
       const cleanup = await mount(mode, width);
       try {
+        // An older test stopped at the switch alone; the pane now keeps the three voice controls
+        // behind one closed row, so the same switch is one press away.
+        await act(async () => page.getByTestId("song-settings-voice-toggle").click());
         const row = page.getByTestId("song-settings-read-aloud");
         await expect.element(row).toBeVisible();
         await expect.element(page.getByText("Read answers aloud")).toBeVisible();

@@ -18,6 +18,7 @@ runStartup(
         return runtime;
       },
     },
+    { name: "native-splash", run: () => require("./src/native-splash").keepNativeSplash() },
     { name: "styles", run: () => require("./src/styles/unistyles") },
     {
       name: "metro-runtime",
@@ -50,9 +51,7 @@ runStartup(
     {
       name: "device-identity",
       run: () => {
-        const {
-          setErrorHistoryDeviceIdentity,
-        } = require("./src/features/diagnostics/error-history/record");
+        const { setErrorHistoryDeviceIdentity } = require("./src/features/diagnostics/error-history/record");
         const { getOrCreateClientId } = require("./src/utils/client-id");
         void getOrCreateClientId().then((clientId: string) =>
           setErrorHistoryDeviceIdentity({ clientId }),

@@ -1,0 +1,133 @@
+name: Full test suites
+
+# Runs every package's whole test suite on one commit, by hand. Uses no secrets and publishes
+# nothing; results are the job logs and the JSON reports uploaded as run artifacts.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: full-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NPM_VERSION: '11.18.0'
+
+jobs:
+  suite:
+    name: ${{ matrix.suite }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - packages
+          - server-unit-1
+          - server-unit-2
+          - server-unit-3
+          - server-unit-4
+          - server-integration
+          - app-unit-1
+          - app-unit-2
+          - app-unit-3
+          - app-browser
+          - cli
+          - desktop
+          - vscode
+    defaults:
+      run:
+        working-directory: app
+    env:
+      SUITE: ${{ matrix.suite }}
+      REPORTS: ${{ github.workspace }}/reports
+      CI: '1'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Pin npm
+        run: npm install --global npm@${{ env.NPM_VERSION }} --ignore-scripts --no-audit --no-fund
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Apply patches and prepare esbuild
+        run: |
+          set -euo pipefail
+          npm run postinstall
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+      - name: Build
+        env:
+          NODE_OPTIONS: '--max-old-space-size=6144'
+        run: |
+          set -euo pipefail
+          npm run build:server
+          npm run build:app-deps
+      - name: Git identity for tests that commit
+        run: |
+          git config --global user.name 'Amble CI'
+          git config --global user.email 'ci@example.invalid'
+          git config --global init.defaultBranch main
+      - name: Browser for browser-mode tests
+        if: matrix.suite == 'app-browser' || matrix.suite == 'vscode'
+        working-directory: app/packages/app
+        run: npx --no-install playwright install --with-deps chromium
+      - name: Run suite
+        shell: bash
+        run: |
+          set -uo pipefail
+          mkdir -p "$REPORTS"
+          failed=0
+          # run <name> <dir> <vitest args...>
+          run() {
+            local name=$1 dir=$2
+            shift 2
+            echo "::group::$name"
+            (cd "$dir" && npx --no-install vitest run "$@" --reporter=default \
+              --reporter=json --outputFile="$REPORTS/$name.json") || failed=1
+            echo "::endgroup::"
+          }
+          case "$SUITE" in
+            packages)
+              for p in protocol client highlight plugin workflows relay; do
+                run "$p" "packages/$p" --maxWorkers=2
+              done ;;
+            server-unit-*)
+              n=${SUITE##*-}
+              run "$SUITE" packages/server --exclude '**/*.e2e.test.ts' --shard="$n/4" --maxWorkers=2 ;;
+            server-integration)
+              (cd packages/server && npm run test:integration) || failed=1 ;;
+            app-unit-*)
+              n=${SUITE##*-}
+              run "$SUITE" packages/app --project unit --shard="$n/3" --maxWorkers=2 ;;
+            app-browser)
+              run "$SUITE" packages/app --project browser --maxWorkers=1 ;;
+            cli)
+              run cli-unit packages/cli src --maxWorkers=2
+              (cd packages/cli && npm run test:local) || failed=1 ;;
+            desktop)
+              (cd packages/desktop && npx --no-install install-electron) || true
+              run desktop packages/desktop src --exclude 'e2e/**' --maxWorkers=2 ;;
+            vscode)
+              for p in vscode vscode-agents; do
+                (cd "packages/$p" && npm ci --ignore-scripts --no-audit --no-fund) || failed=1
+                run "$p" "packages/$p" --maxWorkers=2
+              done ;;
+          esac
+          exit "$failed"
+      - name: Upload reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: test-reports-${{ matrix.suite }}
+          path: ${{ github.workspace }}/reports/*.json
+          if-no-files-found: warn
+          retention-days: 7

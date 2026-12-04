@@ -25,14 +25,6 @@ function releaseDate(release: ChangelogRelease): string {
   return release.date;
 }
 
-function authoredLines(release: ChangelogRelease): string[] {
-  return [...release.highlights.split("\n"), ...release.sections.flatMap(sectionLines)];
-}
-
-function sectionLines(section: ChangelogSection): string[] {
-  return [`### ${section.title}`, ...section.body.split("\n")];
-}
-
 function isNotBlank(line: string): boolean {
   return line.trim().length > 0;
 }

@@ -261,6 +261,11 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
   const heldByYou = live.result?.heldByYou === true;
+  const otherBrowser = live.frameErrorCode === "SONG_LIVE_OTHER_WORKSPACE";
+  const { t } = useTranslation();
+  let viewError: string | null = null;
+  if (otherBrowser) viewError = t("The Bot is using a browser this view cannot show.");
+  else if (live.result) viewError = live.error;
   const recorder = props.ports.recorder;
   const recorderControls = useMemo(
     () => (
@@ -283,18 +288,18 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
       dotId={props.dotId}
       botName={props.botName}
       model={model}
-      onAction={handler}
+      onAction={otherBrowser ? noop : handler}
       onRetry={live.refresh}
       onOpenSettings={props.onOpenSettings}
       hostName={props.hostName}
       reconnecting={live.reconnecting}
-      error={live.result ? live.error : null}
+      error={viewError}
       footerExtra={recorderControls}
     >
       <ScreenSurface
         model={model}
         compact={props.compact}
-        deviceBrowser={props.deviceBrowser}
+        deviceBrowser={otherBrowser ? undefined : props.deviceBrowser}
         focused={props.focused}
         frame={live.frame}
         paused={live.paused}

@@ -62,7 +62,7 @@ import {
   type AgentTimelineItem,
 } from "../../../server/agent/agent-sdk-types.js";
 import type { AgentStorage } from "../../../server/agent/agent-storage.js";
-import type { InMemoryAgentTimelineStore } from "../../../server/agent/agent-timeline-store.js";
+import type { AgentTimeline } from "../../../server/agent/timeline/index.js";
 import type { AgentTimelineRow } from "../../../server/agent/agent-timeline-store-types.js";
 import type {
   AgentRunState,
@@ -125,7 +125,7 @@ export interface AccountSwitchHost {
   readonly registry: AgentStorage | undefined;
   readonly runs: AgentRunState;
   readonly startupCleanup: StartupCleanupOwner;
-  readonly timelineStore: InMemoryAgentTimelineStore;
+  readonly timeline: AgentTimeline;
   appendTimelineItem(
     agentId: string,
     item: AgentTimelineItem,
@@ -152,7 +152,7 @@ export interface AccountSwitchHost {
     agentId: string,
     item: AgentTimelineItem,
     options?: { timestamp?: string; providerMessageId?: string; turnId?: string },
-  ): AgentTimelineRow;
+  ): Promise<{ row: AgentTimelineRow; epoch: string }>;
   reloadAgentSession(
     agentId: string,
     overrides?: Partial<AgentSessionConfig>,
@@ -923,9 +923,9 @@ export class AccountSwitchCoordinator {
     // progress. Declining here left a chat stuck on the dead key forever (the children never
     // clear on their own). The reload that performs the switch closes the old session and marks
     // them canceled, so they are not a reason to refuse.
-    const strandedChildren = this.host.providerSubagents
-      .list(agent.id)
-      .filter((child) => child.status === "running").length;
+    const strandedChildren = (await this.host.providerSubagents.list(agent.id)).filter(
+      (child) => child.status === "running",
+    ).length;
     if (strandedChildren > 0)
       this.host.logger.info(
         { agentId: agent.id, strandedChildren },
@@ -1282,16 +1282,16 @@ export class AccountSwitchCoordinator {
       saved.provider !== original.provider ||
       saved.cwd !== original.cwd ||
       saved.persistence?.sessionId !== original.persistence?.sessionId ||
-      !this.host.timelineStore.has(original.id)
+      !(await this.host.timeline.describe({ agentId: original.id }))
     )
       return;
-    const row = this.host.recordTimeline(original.id, item);
+    const { row, epoch } = await this.host.recordTimeline(original.id, item);
     this.host.dispatchStream(
       original.id,
       { type: "timeline", provider: original.provider, item },
       {
         seq: row.seq,
-        epoch: this.host.timelineStore.getEpoch(original.id),
+        epoch,
         timestamp: row.timestamp,
       },
     );
@@ -1415,7 +1415,7 @@ export class AccountSwitchCoordinator {
     existing: ActiveManagedAgent,
     options?: AgentReloadOptions,
   ): Promise<void> {
-    if (options?.accountFork && !existing.historyPrimed)
+    if (options?.accountFork && !(await this.host.timeline.describe({ agentId: existing.id })))
       await this.host.hydrateTimelineFromProvider(existing.id);
   }
 
@@ -1577,7 +1577,9 @@ export class AccountSwitchCoordinator {
     if (
       agent.pendingPermissions.size ||
       agent.inFlightPermissionResponses.size ||
-      this.host.providerSubagents.list(agentId).some((child) => child.status === "running")
+      (await this.host.providerSubagents.list(agentId)).some(
+        (child) => child.status === "running",
+      )
     )
       return;
     const chat = this.routingChatState(agent);

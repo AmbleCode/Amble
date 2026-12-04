@@ -30,6 +30,31 @@ export interface BotsKnowledgeHostPorts {
   ): Promise<boolean>;
 }
 
+export interface BotsThreadStampSources {
+  agents: {
+    getAgent(agentId: string): unknown;
+    readCommittedTimeline(agentId: string): Promise<{ epoch: string; sequence: number }>;
+    getTimelineHead(agentId: string): Promise<{ epoch: string; seq: number } | null>;
+  };
+}
+
+/**
+ * Reads where a conversation's history stands when it is first connected to a Bot. A loaded agent
+ * answers from the quiesced snapshot of its one timeline (ADR-0413); an agent that is not loaded is
+ * read straight from the timeline head, which never launches or resumes a provider. A conversation
+ * with no history yet starts at sequence 0.
+ */
+export function createBotsThreadStampReader(sources: BotsThreadStampSources) {
+  return async (agentId: string): Promise<{ epoch: string; sequence: number }> => {
+    if (sources.agents.getAgent(agentId)) {
+      const stamp = await sources.agents.readCommittedTimeline(agentId);
+      return { epoch: stamp.epoch, sequence: stamp.sequence };
+    }
+    const head = await sources.agents.getTimelineHead(agentId);
+    return head ? { epoch: head.epoch, sequence: head.seq } : { epoch: "", sequence: 0 };
+  };
+}
+
 /** Narrow composition of host-owned page grants, canonical history and the existing skill catalog. */
 export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
   const check = async (access: BotsKnowledgeAccess, agentId: string) => {

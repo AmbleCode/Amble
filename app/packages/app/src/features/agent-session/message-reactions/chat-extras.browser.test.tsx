@@ -1,10 +1,9 @@
-// The reply's React menu and chips, and the computer-control line with Stop, in a real browser.
+// The reply's React menu and chips, in a real browser.
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { ComputerControlLine } from "@/features/safety/computer-use/control-line";
 import { i18n } from "@/i18n/i18next";
 import { darkTheme } from "@/styles/theme";
 import { ChatReactionsProvider } from "./provider";
@@ -42,8 +41,6 @@ const fixture = vi.hoisted(() => {
     on: vi.fn(() => () => undefined),
     getMessageReactions: vi.fn(),
     setMessageReaction: vi.fn(),
-    getComputerControl: vi.fn(),
-    stopComputerControl: vi.fn(),
   };
   return { state, client };
 });
@@ -78,11 +75,7 @@ beforeEach(async () => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await i18n.changeLanguage("en");
   fixture.state.status = "running";
-  fixture.state.features = {
-    messageReactions: true,
-    computerControlStop: true,
-    computerUse: { enabled: true },
-  };
+  fixture.state.features = { messageReactions: true };
   for (const mock of Object.values(fixture.client)) mock.mockClear();
   container = document.createElement("div");
   container.style.cssText = `padding:240px 16px 16px;background:${darkTheme.colors.surface0}`;
@@ -143,38 +136,4 @@ test("a read-only chat and an older host offer no reaction", async () => {
   await show(chat());
   expect(container.querySelector('[data-testid="reply-react-trigger"]')).toBeNull();
   expect(fixture.client.getMessageReactions).not.toHaveBeenCalled();
-});
-
-test.each([390, 1100])("Stop takes the control line away at %ipx", async (width) => {
-  await page.viewport(width, 700);
-  fixture.client.getComputerControl.mockResolvedValue({ app: "TextEdit", error: null });
-  fixture.client.stopComputerControl.mockImplementation(async () => {
-    fixture.client.getComputerControl.mockResolvedValue({ app: null, error: null });
-    return { stopped: true, error: null };
-  });
-  await show(<ComputerControlLine serverId="host" agentId="a1" />);
-  await expect
-    .element(page.getByText("This agent is controlling TextEdit on Studio PC"))
-    .toBeVisible();
-  expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
-  await page.getByTestId("computer-control-stop").click();
-  await expect.element(page.getByTestId("computer-control-line")).not.toBeInTheDocument();
-  expect(fixture.client.stopComputerControl).toHaveBeenCalledWith("a1");
-});
-
-test("a Stop that did not arrive brings the line back saying so", async () => {
-  fixture.client.getComputerControl.mockResolvedValue({ app: "TextEdit", error: null });
-  fixture.client.stopComputerControl.mockRejectedValue(new Error("offline"));
-  await show(<ComputerControlLine serverId="host" agentId="a1" />);
-  await page.getByTestId("computer-control-stop").click();
-  await expect.element(page.getByText("Couldn’t stop it. Try again.")).toBeVisible();
-});
-
-test("nothing is asked between turns or while computer use is off", async () => {
-  fixture.state.status = "idle";
-  await show(<ComputerControlLine serverId="host" agentId="a1" />);
-  fixture.state.status = "running";
-  fixture.state.features = { computerControlStop: true, computerUse: { enabled: false } };
-  await show(<ComputerControlLine serverId="host" agentId="a1" />);
-  expect(fixture.client.getComputerControl).not.toHaveBeenCalled();
 });

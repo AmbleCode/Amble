@@ -40,6 +40,7 @@ import {
 } from "../../../../server/test-utils/session-stubs.js";
 import { createWorkspaceRuntimeStore } from "../../../../server/workspace-runtime-store/index.js";
 import type { BotsSessionServices } from "../session/index.js";
+import { createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsCreationStep } from "./index.js";
 
 const CAPABILITIES = {
@@ -71,6 +72,7 @@ async function fixture(
   options: {
     creation?: boolean;
     failAt?: "reserve" | "admit";
+    readStamp?: boolean;
   } = {},
 ) {
   const root = mkdtempSync(path.join(tmpdir(), "amble-bot-creation-"));
@@ -170,9 +172,12 @@ async function fixture(
       if (options.failAt === "reserve") throw new Error("SONG_CONNECTIONS_DENIED");
     },
   );
+  const readThreadStamp = createBotsThreadStampReader({ agents: agentManager });
+  const stamps: { epoch: string; sequence: number }[] = [];
   const admit = vi.fn(
-    async (..._args: Parameters<NonNullable<BotsSessionServices["creation"]>["admit"]>) => {
+    async (...args: Parameters<NonNullable<BotsSessionServices["creation"]>["admit"]>) => {
       events.push("admit");
+      if (options.readStamp) stamps.push(await readThreadStamp(args[1].agentId));
       if (options.failAt === "admit") throw new Error("SONG_CREATION_DENIED");
     },
   );
@@ -242,7 +247,7 @@ async function fixture(
     const message = emitted.find((entry) => entry.type === "status");
     return message?.type === "status" ? message.payload : undefined;
   };
-  return { events, reserve, admit, create, status, agentManager, agentStorage };
+  return { events, reserve, admit, create, status, agentManager, agentStorage, stamps };
 }
 
 describe("a Bot chat started in the app", () => {
@@ -262,6 +267,14 @@ describe("a Bot chat started in the app", () => {
     await expect(access.authorizePreparedWorkspace({ ...target, dotId: "another" })).resolves.toBe(
       false,
     );
+  });
+
+  test("reads a fresh history when connected on a host that does not save timelines", async () => {
+    const f = await fixture({ readStamp: true });
+    await f.create({ song: intent });
+    await vi.waitFor(() => expect(f.events).toContain("first-prompt"));
+    expect(f.status()).toMatchObject({ status: "agent_created" });
+    expect(f.stamps).toEqual([{ epoch: expect.any(String), sequence: 0 }]);
   });
 
   test("without Bot connections is admitted but never reserved for them", async () => {

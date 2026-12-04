@@ -100,6 +100,7 @@ import {
   shouldUseTlsForDefaultHostedRelay,
 } from "@/utils/daemon-endpoints";
 import { resolveAppVersion } from "@/utils/app-version";
+import { resolveAppClientIdentity } from "@/devices/client-info";
 import {
   ConnectionOfferSchema,
   ownerInvitationFromConnectionOffer,
@@ -164,8 +165,18 @@ import {
 } from "@/desktop/browser/automation/handler";
 import { schedulesQueryBaseKey } from "@/schedules/aggregated-schedules";
 import { dispatchComposerAgentMessage, sendQueuedComposerMessageNow } from "@/composer/actions";
+import {
+  applyFailedStartupSettings,
+  beginStagedProviderSwitch,
+  discardFailedStartupSettings,
+  endStagedProviderSwitch,
+  getFailedStartupSettings,
+  getStagedProviderSwitch,
+  settleCommittedProviderSwitch,
+} from "@/composer/provider-switch";
 import { createMessageSubmissionWriter } from "@/composer/submission/writer";
 import { resolveComposerAttachmentSubmitFormat } from "@/composer/attachments/submit";
+import { normalizeAgentSnapshot } from "@/utils/agent-snapshots";
 import { DirectorySync, type RefreshAgentDirectoryResult } from "@/runtime/directory-sync";
 import { ReplicaCache } from "@/runtime/replica-cache";
 import type { ReplicaRowStore } from "@/runtime/replica-cache/row-store";
@@ -349,6 +360,7 @@ const PROBE_INACTIVE_WHILE_ONLINE_MAX_MS = 30 * 60_000;
 const ACTIVE_RTT_WINDOW_MS = 60_000;
 const ADAPTIVE_SWITCH_THRESHOLD_MS = 40;
 const ADAPTIVE_SWITCH_MIN_IMPROVEMENT_RATIO = 0.35;
+const MAX_STALE_TIMELINE_PAGE_ATTEMPTS = 3;
 const ADAPTIVE_SWITCH_CONSECUTIVE_PROBES = 3;
 const CONFIGURED_OVERRIDE_BOOTSTRAP_RETRY_MS = 1_000;
 
@@ -706,10 +718,12 @@ function createDefaultDeps(
     createClient: ({ host, connection, clientId, runtimeGeneration }) => {
       const desktopTransportFactory = createDesktopDaemonTransportFactory();
       const webSocketConfig = { webSocketFactory: createAppWebSocketFactory() };
+      const appIdentity = resolveAppClientIdentity();
       const base = {
         suppressSendErrors: true,
         clientId,
-        clientType: "mobile",
+        clientType: appIdentity.clientType,
+        clientInfo: appIdentity.clientInfo,
         appVersion: resolveAppVersion() ?? undefined,
         runtimeGeneration,
         capabilities: appCapabilities,
@@ -718,7 +732,8 @@ function createDefaultDeps(
         providerSnapshots: "wire",
         createPluginClientBundleStore: createHostPluginClientBundleStore,
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () => readDesktopManagedLocalCredential(connection),
+        localCredential: () =>
+          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
       } satisfies Omit<DaemonClientConfig, "url">;
       if (connection.type === "routed") {
         const origin = resolveOrigin(connection.originServerId);
@@ -829,7 +844,8 @@ function createDefaultDeps(
       return connectToDaemon(connection, {
         ...(host.serverId ? { serverId: host.serverId } : {}),
         ...(host.password ? { password: host.password } : {}),
-        localCredential: () => readDesktopManagedLocalCredential(connection),
+        localCredential: () =>
+          readDesktopManagedLocalCredential({ serverId: host.serverId, connection }),
         ...(timeoutMs !== undefined ? { timeoutMs } : {}),
         capabilities: appCapabilities,
         trace: createPerformanceTrace({ host: host.serverId, connection: connection.id }),
@@ -2520,12 +2536,6 @@ export class HostRuntimeStore {
       projectIconCache.setHosts(profiles.map((profile) => profile.serverId));
       await projectIconCache.restore();
       this.setHostsAndSync(profiles);
-      for (const profile of profiles) {
-        void this.directorySyncByServer
-          .get(profile.serverId)
-          ?.restoreCachedDirectory()
-          .catch(() => undefined);
-      }
     } catch (error) {
       // A read or parse failure must never erase the only copy of saved connections.
       this.hostRegistryStorageUnreadable = true;
@@ -2738,6 +2748,35 @@ export class HostRuntimeStore {
     }
   }
 
+  /**
+   * Creates the host's directory and timeline replicas and restores its cached directory, so a
+   * route waiting on the cache always gets an answer.
+   */
+  private startDirectory(serverId: string, controller: HostRuntimeController): DirectorySync {
+    const directory = new DirectorySync(
+      serverId,
+      {
+        onAgentStoppedRunning: (agentId) => this.drainQueuedAgentMessage(serverId, agentId),
+        onAgentDirectorySynced: () => this.resumeQueuedAgentMessages(serverId),
+        markAgentLoading: () => controller.markAgentDirectorySyncLoading(),
+        markAgentReady: () => controller.markAgentDirectorySyncReady(),
+        markAgentError: (error) => controller.markAgentDirectorySyncError(error),
+      },
+      this.replicaCache,
+    );
+    this.directorySyncByServer.set(serverId, directory);
+    this.timelineReplicaByServer.set(
+      serverId,
+      createTimelineReplica({
+        serverId,
+        storage: this.timelineStorage(serverId, directory),
+        prepareAgent: (agentId) => directory.prepareAgentRoute(agentId),
+      }),
+    );
+    void directory.restoreCachedDirectory().catch(() => undefined);
+    return directory;
+  }
+
   reconcileServerId(oldServerId: string, newServerId: string): void {
     if (oldServerId === newServerId) {
       return;
@@ -2759,26 +2798,7 @@ export class HostRuntimeStore {
     this.directorySyncByServer.get(oldServerId)?.dispose();
     this.directorySyncByServer.delete(oldServerId);
     this.timelineReplicaByServer.delete(oldServerId);
-    const directory = new DirectorySync(
-      newServerId,
-      {
-        onAgentStoppedRunning: (agentId) => this.drainQueuedAgentMessage(newServerId, agentId),
-        onAgentDirectorySynced: () => this.resumeQueuedAgentMessages(newServerId),
-        markAgentLoading: () => controller.markAgentDirectorySyncLoading(),
-        markAgentReady: () => controller.markAgentDirectorySyncReady(),
-        markAgentError: (error) => controller.markAgentDirectorySyncError(error),
-      },
-      this.replicaCache,
-    );
-    this.directorySyncByServer.set(newServerId, directory);
-    this.timelineReplicaByServer.set(
-      newServerId,
-      createTimelineReplica({
-        serverId: newServerId,
-        storage: this.timelineStorage(newServerId, directory),
-        prepareAgent: (agentId) => directory.prepareAgentRoute(agentId),
-      }),
-    );
+    const directory = this.startDirectory(newServerId, controller);
     controller.adoptReconciledServerId(newServerId);
     const snapshot = controller.getSnapshot();
     this.clearHostReplica(oldServerId);
@@ -3781,26 +3801,7 @@ export class HostRuntimeStore {
       });
       this.controllers.set(host.serverId, controller);
       useSessionStore.getState().initializeSession(host.serverId, null);
-      const directory = new DirectorySync(
-        host.serverId,
-        {
-          onAgentStoppedRunning: (agentId) => this.drainQueuedAgentMessage(host.serverId, agentId),
-          onAgentDirectorySynced: () => this.resumeQueuedAgentMessages(host.serverId),
-          markAgentLoading: () => controller.markAgentDirectorySyncLoading(),
-          markAgentReady: () => controller.markAgentDirectorySyncReady(),
-          markAgentError: (error) => controller.markAgentDirectorySyncError(error),
-        },
-        this.replicaCache,
-      );
-      this.directorySyncByServer.set(host.serverId, directory);
-      this.timelineReplicaByServer.set(
-        host.serverId,
-        createTimelineReplica({
-          serverId: host.serverId,
-          storage: this.timelineStorage(host.serverId, directory),
-          prepareAgent: (agentId) => directory.prepareAgentRoute(agentId),
-        }),
-      );
+      this.startDirectory(host.serverId, controller);
       const initialSnapshot = controller.getSnapshot();
       this.lastConnectionStatusByServer.set(host.serverId, initialSnapshot.connectionStatus);
       if (initialSnapshot.connectionStatus === "online") {
@@ -4004,7 +4005,53 @@ export class HostRuntimeStore {
     if (this.hasQueuedAgentMessages()) this.armQueueReconcile();
   }
 
+  private resumeIdleQueueIfReady(serverId: string, agentId: string): void {
+    const latestSession = useSessionStore.getState().sessions[serverId];
+    const latestAgent = latestSession?.agents.get(agentId);
+    const remainingQueue = latestSession?.queuedMessages.get(agentId);
+    if (
+      latestAgent?.status === "idle" &&
+      remainingQueue &&
+      remainingQueue.length > 0 &&
+      latestSession?.initializingAgents.get(agentId) !== true
+    ) {
+      this.drainQueuedAgentMessage(serverId, agentId);
+    }
+  }
+
+  /**
+   * Explicitly retries or discards startup settings that failed after a provider switch,
+   * then resumes automatic draining if the chat is idle with queued messages.
+   */
+  async recoverFailedStartupSettings(
+    serverId: string,
+    agentId: string,
+    action: "retry" | "discard",
+  ): Promise<boolean> {
+    if (action === "discard") {
+      discardFailedStartupSettings(serverId, agentId);
+      useSessionStore.getState().setQueuedSendError(serverId, agentId, null);
+      this.resumeIdleQueueIfReady(serverId, agentId);
+      return true;
+    }
+    const client = useSessionStore.getState().sessions[serverId]?.client;
+    if (!client) {
+      return false;
+    }
+    const result = await applyFailedStartupSettings({ serverId, agentId, client });
+    if (!result.applied) {
+      useSessionStore.getState().setQueuedSendError(serverId, agentId, result.errorMessage);
+      return false;
+    }
+    useSessionStore.getState().setQueuedSendError(serverId, agentId, null);
+    this.resumeIdleQueueIfReady(serverId, agentId);
+    return true;
+  }
+
   drainQueuedAgentMessage(serverId: string, agentId: string): void {
+    if (getFailedStartupSettings(serverId, agentId)) {
+      return;
+    }
     if (this.queueDispatches.deferDrain(serverId, agentId)) return;
     const store = useSessionStore.getState();
     const session = store.sessions[serverId];
@@ -4018,6 +4065,7 @@ export class HostRuntimeStore {
     const blockedBy = this.queueBlockReason(session, agentId);
     this.logQueueBlock(serverId, agentId, blockedBy);
     if (!client || !queue?.length || blockedBy) return;
+    useSessionStore.getState().setQueuedSendError(serverId, agentId, null);
     const next = queue[0];
     if (this.queueDispatches.isAutomaticBlocked(serverId, agentId, client, next)) return;
     const delivery = resolveQueueDelivery(serverId, agentId, client, next);
@@ -4027,6 +4075,7 @@ export class HostRuntimeStore {
       setQueueDeliveryStatus(serverId, agentId, next.id, { reason: "waiting_sync", attempts });
       return;
     }
+    let drainBlockedBySettingsError: string | null = null;
     void this.sendQueuedAgentMessage(serverId, agentId, async () => {
       return sendQueuedComposerMessageNow({
         agentId,
@@ -4047,25 +4096,79 @@ export class HostRuntimeStore {
               });
               return;
             }
+            const currentSession = useSessionStore.getState().sessions[serverId];
             const supportsForgeAttachments =
-              useSessionStore.getState().sessions[serverId]?.serverInfo?.features?.forgeSearch ===
-              true;
-            await dispatchComposerAgentMessage({
-              client,
-              agentId,
-              text,
-              attachments,
-              taskMode,
-              messageId,
-              attachmentSubmitFormat: resolveComposerAttachmentSubmitFormat({
-                supportsForgeAttachments,
-              }),
-              submission: createMessageSubmissionWriter(serverId),
-              activeTurnBehavior: "steer",
-            });
+              currentSession?.serverInfo?.features?.forgeSearch === true;
+            const supportsProviderSwitching =
+              currentSession?.serverInfo?.features?.providerSwitching === true;
+            const liveProvider = currentSession?.agents.get(agentId)?.provider;
+            const rawStagedSwitch = supportsProviderSwitching
+              ? getStagedProviderSwitch(serverId, agentId)
+              : null;
+            const stagedProviderSwitch =
+              rawStagedSwitch && rawStagedSwitch.provider !== liveProvider ? rawStagedSwitch : null;
+            if (stagedProviderSwitch) {
+              beginStagedProviderSwitch(serverId, agentId);
+            }
+            try {
+              await dispatchComposerAgentMessage({
+                client,
+                agentId,
+                text,
+                attachments,
+                taskMode,
+                messageId,
+                attachmentSubmitFormat: resolveComposerAttachmentSubmitFormat({
+                  supportsForgeAttachments,
+                }),
+                submission: createMessageSubmissionWriter(serverId),
+                currentProvider: liveProvider ?? null,
+                currentModel: currentSession?.agents.get(agentId)?.model ?? null,
+                stagedProviderSwitch,
+                onProviderSwitchCommitted: async (agent) => {
+                  if (agent) {
+                    this.tryAcceptAgentSnapshot(serverId, normalizeAgentSnapshot(agent, serverId));
+                  }
+                  if (stagedProviderSwitch) {
+                    const settled = await settleCommittedProviderSwitch({
+                      serverId,
+                      agentId,
+                      sentDraft: stagedProviderSwitch,
+                      committedProvider: agent?.provider ?? null,
+                      client,
+                    });
+                    if (!settled.applied) {
+                      drainBlockedBySettingsError = settled.errorMessage;
+                    }
+                  }
+                },
+                // The queue drains when the agent goes idle, but the agent can start a turn of its
+                // own in that same moment (a wake-up after background work). Steering folds the
+                // message into that turn instead of interrupting it; with no turn running, the
+                // daemon starts a normal one.
+                activeTurnBehavior: "steer",
+              });
+            } finally {
+              if (stagedProviderSwitch) {
+                endStagedProviderSwitch(serverId, agentId);
+              }
+            }
           }),
       }).then((result) => {
-        if (result.status === "submitted") clearQueueDeliveryStatus(serverId, agentId, next.id);
+        if (result.status === "submitted") {
+          useSessionStore
+            .getState()
+            .setQueuedSendError(serverId, agentId, drainBlockedBySettingsError);
+          if (drainBlockedBySettingsError) {
+            setQueueDeliveryStatus(serverId, agentId, next.id, {
+              reason: "failed",
+              detail: drainBlockedBySettingsError,
+              attempts,
+            });
+          } else {
+            clearQueueDeliveryStatus(serverId, agentId, next.id);
+          }
+        }
         if (result.status === "failed") {
           setQueueDeliveryStatus(serverId, agentId, next.id, {
             reason: result.errorMessage.includes("agent_request_outcome_unknown")
@@ -4080,7 +4183,7 @@ export class HostRuntimeStore {
             error: result.errorMessage,
           });
         }
-        return result.status === "submitted";
+        return result.status === "submitted" && drainBlockedBySettingsError === null;
       });
     });
   }
@@ -4139,6 +4242,10 @@ export class HostRuntimeStore {
 
   acceptAgentSnapshot(serverId: string, agent: Agent): Agent {
     return this.requireDirectory(serverId).acceptAgent(agent);
+  }
+
+  tryAcceptAgentSnapshot(serverId: string, agent: Agent): Agent | null {
+    return this.directorySyncByServer.get(serverId)?.acceptAgent(agent) ?? null;
   }
 
   archiveAgentSnapshot(serverId: string, agentId: string, archivedAt: string): void {
@@ -4439,15 +4546,22 @@ export class HostRuntimeStore {
     const directory = this.directorySyncByServer.get(serverId);
     if (!directory) throw new Error(`Unknown host runtime for serverId ${serverId}`);
     const owner = useSessionStore.getState().sessions[serverId]?.viewedTimelineSync;
-    const page = await directory.fetchTimeline(agentId, request);
-    if (this.directorySyncByServer.get(serverId) !== directory) {
-      throw new Error("Timeline response belongs to a removed host");
-    }
-    if (owner && useSessionStore.getState().sessions[serverId]?.viewedTimelineSync === owner) {
+    // A page served before a rewind this client applied is asked for again. Seqs only grow within
+    // an epoch, so the next page includes the rewind unless another one landed meanwhile.
+    for (let attempt = 1; ; attempt += 1) {
+      const page = await directory.fetchTimeline(agentId, request);
+      if (this.directorySyncByServer.get(serverId) !== directory) {
+        throw new Error("Timeline response belongs to a removed host");
+      }
+      if (!owner || useSessionStore.getState().sessions[serverId]?.viewedTimelineSync !== owner) {
+        return page;
+      }
       owner.flushStreamAgent(agentId);
-      owner.applyTimelineResponse(page);
+      if (owner.applyTimelineResponse(page) !== "stale") return page;
+      if (attempt === MAX_STALE_TIMELINE_PAGE_ATTEMPTS) {
+        throw new Error(`Timeline page for ${agentId} stayed behind a rewind`);
+      }
     }
-    return page;
   }
 
   createViewedTimelineOwner(

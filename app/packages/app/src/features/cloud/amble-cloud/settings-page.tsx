@@ -1,7 +1,8 @@
 import { useTranslation } from "react-i18next";
+import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { View } from "react-native";
 import { useRouter } from "expo-router";
-import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import {
   useAccountSignedInState,
@@ -36,13 +37,13 @@ function HostedCloudLocked() {
   const { t } = useTranslation();
   return (
     <SettingsSection title={t("ambleCloud.title")}>
-      <SettingsCard>
+      <SettingsPlainRows>
         <SettingsRow
           label={t("ambleCloud.upgradeRequired")}
           hint={t("ambleCloud.upgradeRequiredHint")}
           testID="amble-cloud-upgrade-required"
         />
-      </SettingsCard>
+      </SettingsPlainRows>
     </SettingsSection>
   );
 }
@@ -53,7 +54,7 @@ function HostedCloudSignedOut() {
   const router = useRouter();
   return (
     <SettingsSection title={t("ambleCloud.title")}>
-      <SettingsCard>
+      <SettingsPlainRows>
         <SettingsRow
           label={t("ambleCloud.signedOutTitle", {
             defaultValue: "Sign in to use hosted Amble Cloud",
@@ -74,7 +75,7 @@ function HostedCloudSignedOut() {
             {t("ambleCloud.signedOutAction", { defaultValue: "Open Account settings" })}
           </Button>
         </SettingsRow>
-      </SettingsCard>
+      </SettingsPlainRows>
     </SettingsSection>
   );
 }

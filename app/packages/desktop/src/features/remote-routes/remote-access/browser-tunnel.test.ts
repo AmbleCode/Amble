@@ -14,7 +14,11 @@ import {
   encodeNetworkTunnelFrame,
   NetworkTunnelCloseReason,
 } from "@getpaseo/protocol/network-tunnel";
-import { browserTunnelCloseCode, createBrowserTunnelOpener } from "./browser-tunnel.js";
+import {
+  browserTunnelCloseCode,
+  classifyBrowserTunnelTarget,
+  createBrowserTunnelOpener,
+} from "./browser-tunnel.js";
 
 const READY = {
   type: "tunnel_ready",
@@ -65,12 +69,7 @@ function ownerSocket(reply: (frame: { type: string; ticket?: string }) => unknow
   return socket;
 }
 
-const relayTarget = {
-  type: "relay" as const,
-  serverId: "laptop",
-  relayEndpoint: "relay.example.test:443",
-  daemonPublicKeyB64: "A".repeat(43) + "=",
-};
+const relayTarget = "relay://relay.example.test:443/laptop?key=public-key";
 
 describe("browser tunnel to a paired computer", () => {
   test("a relay target opens through owner admission and gets tunnel_ready", async () => {
@@ -110,7 +109,7 @@ describe("browser tunnel to a paired computer", () => {
     const open = createBrowserTunnelOpener({ ownerSocket: factory });
     await open({
       serverId: "laptop",
-      target: { type: "directTcp", endpoint: "192.168.1.20:6792" },
+      target: "192.168.1.20:6792",
       ticket: "t-2",
     });
     expect(factory).toHaveBeenCalledWith("laptop", "192.168.1.20:6792");
@@ -127,7 +126,7 @@ describe("browser tunnel to a paired computer", () => {
     };
     const openPaseoWire = vi.fn(async () => wire as never);
     const open = createBrowserTunnelOpener({ ownerSocket: factory, openPaseoWire });
-    const target = { type: "remoteSsh" as const, host: "laptop.local" };
+    const target = "ssh://laptop.local";
     const opened = await open({ serverId: "laptop", target, ticket: "t-3" });
     // The diagnostic wrapper delegates to the default wire.
     expect(opened.ready).toBe(READY);
@@ -294,5 +293,28 @@ describe("browser tunnel to a paired computer", () => {
     [NetworkTunnelCloseReason.ConnectRefused, "BROWSER_TUNNEL_CONNECT_REFUSED"],
   ])("close reason %i is named %s", (reason, code) => {
     expect(browserTunnelCloseCode(reason)).toBe(code);
+  });
+});
+
+describe("which door a browser tunnel takes", () => {
+  test.each([
+    ["a LAN address pins its endpoint", "192.168.1.20:6792", { kind: "direct", endpoint: "192.168.1.20:6792" }],
+    ["an overlay (Tailscale) address pins its endpoint", "tcp://100.101.102.103:6792", { kind: "direct", endpoint: "100.101.102.103:6792" }],
+    ["a hostname pins its endpoint", "laptop.tailnet.ts.net:6792", { kind: "direct", endpoint: "laptop.tailnet.ts.net:6792" }],
+    ["a relay pairing goes through owner admission, unpinned", relayTarget, { kind: "relay" }],
+    ["SSH keeps Paseo's opener", "ssh://devbox:2222", { kind: "ssh" }],
+    ["a host routed through another daemon keeps Paseo's opener", { via: "192.168.1.20:6792", serverId: "srv_b" }, { kind: "routed" }],
+  ])("%s", (_name, target, expected) => {
+    expect(classifyBrowserTunnelTarget(target as never)).toEqual(expected);
+  });
+
+  test("an overlay target opens through owner admission, pinned to the overlay endpoint", async () => {
+    const socket = ownerSocket(() => READY);
+    const factory = vi.fn(() => socket);
+    const openPaseoWire = vi.fn();
+    const open = createBrowserTunnelOpener({ ownerSocket: factory, openPaseoWire });
+    await open({ serverId: "laptop", target: "tcp://100.101.102.103:6792", ticket: "t-o" });
+    expect(factory).toHaveBeenCalledWith("laptop", "100.101.102.103:6792");
+    expect(openPaseoWire).not.toHaveBeenCalled();
   });
 });

@@ -13,6 +13,7 @@ import { normalizeAgentModelCatalog, type ProviderOptions } from "@getpaseo/prot
 import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
 import { createHash } from "node:crypto";
 import { EventEmitter } from "node:events";
+import { stat } from "node:fs/promises";
 import { homedir } from "node:os";
 import { resolve } from "node:path";
 import { isDeepStrictEqual } from "node:util";
@@ -124,6 +125,11 @@ function localEndpointKey(params: Record<string, unknown> | undefined): string |
     return undefined;
   }
 }
+/**
+ * How long a refresh waits on one workspace directory check. A stalled network or FUSE mount
+ * keeps its target rather than holding up every other workspace's refresh.
+ */
+const WORKSPACE_DIRECTORY_CHECK_TIMEOUT_MS = 1_000;
 export const GLOBAL_PROVIDER_SNAPSHOT_KEY = "paseo:global";
 
 function validRefreshDeadline(value: unknown): number | undefined {
@@ -200,6 +206,7 @@ export interface ProviderSnapshotManagerOptions {
   extraClients?: Partial<Record<AgentProvider, AgentClient>>;
   refreshTimeoutMs?: number;
   diagnosticTimeoutMs?: number;
+  statWorkspaceDirectory?: (cwd: string) => Promise<unknown>;
   openCodeBridge?: OpenCodeBridge;
   /** Defaults to the host table of features handed to plugins. */
   migratedFeatures?: readonly MigratedFeature[];
@@ -314,12 +321,14 @@ interface ProviderLoadOptions {
   providers: AgentProvider[];
   catalogScope: ProviderCatalogScope;
   refresh?: RefreshReason;
+  retryError?: boolean;
 }
 interface CatalogBinding {
   key?: string;
   failure?: ProviderSnapshotRecord;
   /** Refresh intent survives reads that supersede an unfinished key lookup. */
   refresh?: RefreshReason;
+  retryError?: boolean;
   promise: Promise<void>;
 }
 
@@ -346,6 +355,8 @@ interface RegistryGeneration {
 interface Target {
   bindings: Map<AgentProvider, CatalogBinding>;
   snapshot: ProviderSnapshot;
+  /** Reads waiting on this target's probes; refreshes never forget a target while one waits. */
+  readers: number;
 }
 
 type ProviderCatalogScope = { scope: "global" } | { scope: "workspace"; cwd: string };
@@ -359,6 +370,9 @@ export class ProviderSnapshotManager {
   readonly remoteModels = new RemoteModelBroker<RemoteModelInput, RemoteModelOutput>();
   private readonly catalogs = new Map<string, Map<AgentProvider, ProviderCatalog>>();
   private readonly targets = new Map<string, Target>();
+  private readonly statWorkspaceDirectory: (cwd: string) => Promise<unknown>;
+  /** One directory check per cwd at a time, so a stalled mount can't pile up blocked stats. */
+  private readonly directoryChecks = new Map<string, Promise<boolean>>();
   private readonly usageActivityCache = new Map<AgentProvider, { at: number; active: boolean }>();
   private readonly events = new EventEmitter();
   private destroyed = false;
@@ -415,6 +429,7 @@ export class ProviderSnapshotManager {
     this.remoteTerminalHost = options.remoteTerminalHost;
     this.remoteContextStore = options.remoteContextStore;
     this.remoteContextAuthority = options.remoteContextAuthority;
+    this.statWorkspaceDirectory = options.statWorkspaceDirectory ?? stat;
     this.catalogCache = options.catalogCachePath
       ? new ProviderCatalogCache(options.catalogCachePath, this.logger)
       : null;
@@ -519,12 +534,60 @@ export class ProviderSnapshotManager {
     }
     // Refresh each known workspace target: provider keys hit the freshly populated global
     // catalogue above, while target-scoped providers discover again in their own context.
-    // Amble does not hold the caller on those workspace reads.
-    void Promise.allSettled(
-      [...this.targets.keys()]
-        .filter((cwd) => cwd !== homeCwd)
-        .map((cwd) => this.warmUp(createWorkspaceSnapshotTarget(cwd), providers)),
+    // Amble does not hold the caller on those workspace reads, including the missing-directory
+    // prune that comes first.
+    void this.pruneMissingWorkspaceTargets().then((cwds) =>
+      Promise.allSettled(
+        cwds
+          .filter((cwd) => cwd !== homeCwd)
+          .map((cwd) => this.warmUp(createWorkspaceSnapshotTarget(cwd), providers)),
+      ),
     );
+  }
+
+  /**
+   * Forgets workspace targets whose directory is gone (archived or deleted worktrees) and returns
+   * the rest. Probing a missing cwd can only run into the provider's ready timeout, and those
+   * probes share each provider's discovery limiter with the agents being created. A client that
+   * asks about the cwd again registers it again. A missing target that a read is still waiting on
+   * is left alone, neither forgotten nor probed again, so the read gets its own probe's result.
+   */
+  private async pruneMissingWorkspaceTargets(): Promise<string[]> {
+    const cwds = [...this.targets.keys()].filter((cwd) => !isGlobalProviderSnapshotKey(cwd));
+    const isMissing = await Promise.all(cwds.map((cwd) => this.directoryIsMissing(cwd)));
+    const live: string[] = [];
+    cwds.forEach((cwd, index) => {
+      const target = this.targets.get(cwd);
+      if (!target) return;
+      if (!isMissing[index]) {
+        live.push(cwd);
+        return;
+      }
+      if (target.readers > 0) return;
+      this.targets.delete(cwd);
+      this.catalogs.delete(targetCatalogKey(cwd));
+    });
+    return live;
+  }
+
+  private directoryIsMissing(cwd: string): Promise<boolean> {
+    let check = this.directoryChecks.get(cwd);
+    if (!check) {
+      check = this.statWorkspaceDirectory(cwd).then(
+        () => false,
+        (error: NodeJS.ErrnoException) =>
+          // Anything else (permissions, I/O) leaves the decision to the provider's own probe.
+          error.code === "ENOENT" || error.code === "ENOTDIR",
+      );
+      this.directoryChecks.set(cwd, check);
+      void check.finally(() => this.directoryChecks.delete(cwd));
+    }
+    // A check that doesn't answer in time counts as present, like other uncertain errors.
+    return withTimeout(
+      check,
+      WORKSPACE_DIRECTORY_CHECK_TIMEOUT_MS,
+      `Timed out checking workspace directory ${cwd}`,
+    ).catch(() => false);
   }
 
   async warmUpSnapshotForCwd(options: ProviderSnapshotWarmUpOptions): Promise<void> {
@@ -861,26 +924,44 @@ export class ProviderSnapshotManager {
   }
 
   async listProviders(input: ProviderSnapshotReadOptions = {}): Promise<ProviderSnapshotEntry[]> {
-    const target = resolveProviderSnapshotTarget(input.cwd);
-    if (input.wait) {
-      await this.warmUpSnapshotForCwd({ cwd: input.cwd, providers: input.providers });
-    }
-    const providerFilter = input.providers ? new Set(input.providers) : null;
-    const snapshot = input.wait
-      ? this.getOrCreateTarget(target.snapshotCwd).snapshot
-      : this.getSnapshotForTarget(target, input.providers);
-    const entries = snapshot.records.map(({ entry }) => entry);
-    return providerFilter ? entries.filter((entry) => providerFilter.has(entry.provider)) : entries;
+    return this.readProviders(input);
   }
 
   async getProvider(input: ProviderSnapshotProviderOptions): Promise<ProviderSnapshotEntry> {
-    const entry = (await this.listProviders({ ...input, providers: [input.provider] })).find(
-      (candidate) => candidate.provider === input.provider,
+    const [entry] = await this.readProviders(
+      { ...input, providers: [input.provider] },
+      { retryError: true },
     );
     if (!entry) {
       throw new Error(`Provider ${input.provider} is not configured`);
     }
     return entry;
+  }
+
+  private async readProviders(
+    input: ProviderSnapshotReadOptions,
+    { retryError = false }: { retryError?: boolean } = {},
+  ): Promise<ProviderSnapshotEntry[]> {
+    const target = resolveProviderSnapshotTarget(input.cwd);
+    const providerFilter = input.providers ? new Set(input.providers) : null;
+    let snapshot: ProviderSnapshot;
+    if (input.wait) {
+      const waited = this.getOrCreateTarget(target.snapshotCwd);
+      waited.readers++;
+      try {
+        const providers = this.resolveRefreshProviders(input.providers);
+        await this.warmUp(target, providers, {
+          retryError: retryError && target.catalogScope.scope === "workspace",
+        });
+      } finally {
+        waited.readers--;
+      }
+      snapshot = this.getOrCreateTarget(target.snapshotCwd).snapshot;
+    } else {
+      snapshot = this.getSnapshotForTarget(target, input.providers);
+    }
+    const entries = snapshot.records.map(({ entry }) => entry);
+    return providerFilter ? entries.filter((entry) => providerFilter.has(entry.provider)) : entries;
   }
 
   async validateAgentConfiguration(
@@ -1536,13 +1617,18 @@ export class ProviderSnapshotManager {
     return published;
   }
 
-  private async warmUp(target: ProviderSnapshotTarget, providers?: AgentProvider[]): Promise<void> {
+  private async warmUp(
+    target: ProviderSnapshotTarget,
+    providers?: AgentProvider[],
+    options: { retryError?: boolean } = {},
+  ): Promise<void> {
     const providersToRefresh = providers ?? this.getProviderIds();
 
     await this.loadProviders({
       snapshotCwd: target.snapshotCwd,
       catalogScope: target.catalogScope,
       providers: providersToRefresh,
+      retryError: options.retryError,
     });
   }
 
@@ -1575,14 +1661,19 @@ export class ProviderSnapshotManager {
   private loadProvider(options: ProviderLoadOptions & { provider: AgentProvider }): Promise<void> {
     if (this.destroyed || !this.generation.definitions[options.provider]) return Promise.resolve();
     const { bindings } = this.getOrCreateTarget(options.snapshotCwd);
+    const previous = bindings.get(options.provider);
     const binding: CatalogBinding = {
-      key: bindings.get(options.provider)?.key,
-      failure: bindings.get(options.provider)?.failure,
-      refresh: strongerRefresh(options.refresh, bindings.get(options.provider)?.refresh),
+      key: previous?.key,
+      failure: previous?.failure,
+      refresh: strongerRefresh(options.refresh, previous?.refresh),
+      retryError: options.retryError || previous?.retryError,
       promise: Promise.resolve(),
     };
     bindings.set(options.provider, binding);
-    binding.promise = this.resolveCatalog({ ...options, refresh: binding.refresh }, binding);
+    binding.promise = this.resolveCatalog(
+      { ...options, refresh: binding.refresh, retryError: binding.retryError },
+      binding,
+    );
     return binding.promise;
   }
 
@@ -1842,6 +1933,7 @@ export class ProviderSnapshotManager {
     } catch (error) {
       if (currentBinding() !== binding) return currentBinding()?.promise;
       binding.refresh = undefined;
+      binding.retryError = undefined;
       binding.key = undefined;
       binding.failure = identifyEntry({
         ...this.generation.providerStates.get(provider)!.initial.entry,
@@ -1855,6 +1947,7 @@ export class ProviderSnapshotManager {
     // Only the latest key resolution for this target may bind it to a catalogue.
     if (currentBinding() !== binding) return currentBinding()?.promise;
     binding.refresh = undefined;
+    binding.retryError = undefined;
     binding.key = key;
     binding.failure = undefined;
     const catalog = this.bindCatalog(key, provider, saved);
@@ -1862,7 +1955,8 @@ export class ProviderSnapshotManager {
     // A read that asked for no refresh is answered by a ready catalogue while it reloads.
     const servesLastGood = !refresh && catalog.result?.entry.status === "ready";
     if (refresh !== "manual" && catalog.load) return servesLastGood ? undefined : catalog.load;
-    if (!refresh && catalog.result && !catalog.stale) return;
+    const retryError = options.retryError && catalog.result?.entry.status === "error";
+    if (!refresh && catalog.result && !catalog.stale && !retryError) return;
     const effectiveRefresh = strongerRefresh(refresh, catalog.stale);
     const background = effectiveRefresh === "background";
     catalog.stale = undefined;
@@ -2288,6 +2382,7 @@ export class ProviderSnapshotManager {
     if (!target) {
       target = {
         bindings: new Map(),
+        readers: 0,
         snapshot: {
           cwd,
           records: this.generation.order.map((provider) =>
@@ -2336,6 +2431,11 @@ export function resolveSnapshotCwd(cwd?: string | null): string {
     resolved = `${resolved}\\`;
   }
   return resolved;
+}
+
+/** Catalogue key for a provider without a shared cache key; pruning evicts by the same key. */
+function targetCatalogKey(cwd: string): string {
+  return JSON.stringify(["target", cwd]);
 }
 
 function resolveProviderSnapshotTarget(cwd?: string | null): ProviderSnapshotTarget {

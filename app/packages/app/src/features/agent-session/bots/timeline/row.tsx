@@ -20,6 +20,7 @@ import {
   type BotsComputerCardStatus,
 } from "../computer/timeline";
 import { useDotsAccess } from "../access";
+import { useBotsBrowserPanel } from "../browser-panel";
 import { dotsRepository } from "../device-store";
 import { requestBotsPages } from "../host-pages";
 import { requestBotsLiveBrowser } from "../host-capabilities";
@@ -169,16 +170,26 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
   const hostId = props.serverId!;
   // Reactive: the flag can appear or disappear when the host reconnects.
   const liveSupported = useHostFeature(hostId, "songLiveBrowser");
+  // COMPAT(songLiveBrowserHelpCancel): older hosts cannot end a waiting request without take-over.
+  const helpCancelSupported = useHostFeature(hostId, "songLiveBrowserHelpCancel");
+  const browserPanel = useBotsBrowserPanel();
   const pageLink = useBotsChatPageLink(snapshot, hostId, props.agentId, page);
   const live = useMemo(
     () =>
       liveSupported
-        ? createLiveBrowserPorts(props.agentId, (request) =>
-            requestBotsLiveBrowser(hostId, request),
+        ? createLiveBrowserPorts(
+            props.agentId,
+            (request) => requestBotsLiveBrowser(hostId, request),
+            false,
+            helpCancelSupported,
           )
         : undefined,
-    [liveSupported, hostId, props.agentId],
+    [liveSupported, helpCancelSupported, hostId, props.agentId],
   );
+  const openBrowser = useCallback(() => {
+    if (!current.current.active || current.current.identity !== identity) return;
+    browserPanel?.show();
+  }, [identity, browserPanel]);
   const openComputer = useCallback(() => {
     if (!current.current.active || current.current.identity !== identity) return;
     const route = botsTimelineComputerRoute(dotsRepository.getSnapshot().data, context);
@@ -258,6 +269,7 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
           status={props.status}
           detail={props.detail}
           onOpenComputer={computerRoute ? openComputer : undefined}
+          onOpenBrowser={browserPanel ? openBrowser : undefined}
           onHandoffAnswer={answerCredentialHandoff}
           live={live}
         />

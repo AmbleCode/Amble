@@ -11,6 +11,27 @@ import {
 import { writeJsonFileAtomic } from "../atomic-file.js";
 import { quarantineIfCorrupt } from "../corrupt-file-quarantine.js";
 
+export class InvalidScheduleIdError extends Error {
+  constructor(id: string) {
+    super(`Invalid schedule id: ${JSON.stringify(id)}`);
+    this.name = "InvalidScheduleIdError";
+  }
+}
+
+/**
+ * Modified by Amble: Paseo accepts only `[a-zA-Z0-9_-]`. Saved schedules with older names (spaces,
+ * dots, other scripts) must stay readable, so any opaque name is valid except dot segments,
+ * separators, drive/stream syntax and control characters.
+ */
+export function isValidScheduleId(id: string): boolean {
+  if (typeof id !== "string" || !id || id === "." || id === "..") return false;
+  if (/[\\/:]/.test(id)) return false;
+  for (const character of id) {
+    if (character.charCodeAt(0) < 32) return false;
+  }
+  return true;
+}
+
 function generateScheduleId(): string {
   return randomBytes(4).toString("hex");
 }
@@ -107,7 +128,14 @@ function parseStoredSchedule(
   } catch (error) {
     return { success: false, error };
   }
-  return StoredScheduleSchema.safeParse(json);
+  const parsed = StoredScheduleSchema.safeParse(json);
+  if (!parsed.success) {
+    return parsed;
+  }
+  if (!isValidScheduleId(parsed.data.id)) {
+    return { success: false, error: new InvalidScheduleIdError(parsed.data.id) };
+  }
+  return parsed;
 }
 
 async function readScheduleFile(filePath: string): Promise<string | null> {
@@ -143,6 +171,7 @@ export class ScheduleStore {
       this.scheduleMutations.size === 0 &&
       this.identityMutations.size === 0;
   }
+  private readonly resolvedDir: string;
   private readonly scheduleMutations = new Map<string, Promise<unknown>>();
   private readonly identityMutations = new Map<string, Promise<unknown>>();
   private reportedInvalidFiles = new Set<string>();
@@ -153,17 +182,19 @@ export class ScheduleStore {
     private readonly dir: string,
     private readonly logger: Logger,
     private readonly onChange?: (schedule: StoredSchedule, change: "write" | "delete") => void,
-  ) {}
+  ) {
+    this.resolvedDir = resolve(dir);
+  }
 
   private filePath(id: string): string {
     // IDs are opaque saved names, not paths. Retain legacy names instead of
     // requiring today's generated hex format; reject both separator styles and
     // Windows drive/alternate-stream syntax before touching a caller's target.
-    if (!id || /[\\/:]/.test(id)) throw new Error("Invalid schedule id");
+    if (!isValidScheduleId(id)) throw new InvalidScheduleIdError(id);
     for (const character of id) {
       if (character.charCodeAt(0) < 32) throw new Error("Invalid schedule id");
     }
-    const directory = resolve(this.dir);
+    const directory = this.resolvedDir;
     const target = resolve(directory, `${id}.json`);
     if (dirname(target) !== directory) throw new Error("Invalid schedule id");
     return target;
@@ -222,9 +253,17 @@ export class ScheduleStore {
   }
 
   async get(id: string): Promise<StoredSchedule | null> {
+    const filePath = this.filePath(id);
     await this.ensureDir();
-    const content = await readScheduleFile(this.filePath(id));
-    return content === null ? null : StoredScheduleSchema.parse(JSON.parse(content));
+    const content = await readScheduleFile(filePath);
+    if (content === null) {
+      return null;
+    }
+    const schedule = StoredScheduleSchema.parse(JSON.parse(content));
+    if (!isValidScheduleId(schedule.id)) {
+      throw new InvalidScheduleIdError(schedule.id);
+    }
+    return schedule;
   }
 
   async create(
@@ -307,6 +346,7 @@ export class ScheduleStore {
   }
 
   async update(id: string, updater: ScheduleUpdater): Promise<StoredSchedule | null> {
+    this.filePath(id);
     return this.serializeScheduleMutation(id, async () => {
       const current = await this.get(id);
       if (!current) {
@@ -387,12 +427,13 @@ export class ScheduleStore {
     id: string,
     assertDeletable?: (schedule: StoredSchedule | null) => void,
   ): Promise<void> {
+    const filePath = this.filePath(id);
     await this.serializeScheduleMutation(id, async () => {
-      const content = await readScheduleFile(this.filePath(id));
+      const content = await readScheduleFile(filePath);
       const parsed = content === null ? null : parseStoredSchedule(content);
       const schedule = parsed?.success ? parsed.data : null;
       assertDeletable?.(schedule);
-      await rm(this.filePath(id), { force: true });
+      await rm(filePath, { force: true });
       if (schedule) {
         this.onChange?.(schedule, "delete");
       }

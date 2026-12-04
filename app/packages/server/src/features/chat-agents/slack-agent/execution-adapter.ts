@@ -344,7 +344,7 @@ export function createSlackAgentExecutionAdapter(
     },
     async cancel(conversation, expectedJobId) {
       if (expectedJobId) {
-        const timeline = deps.agentManager.getTimeline?.(conversation.agentId);
+        const timeline = await deps.agentManager.getTimeline?.(conversation.agentId);
         const latest = timeline?.findLast((item) => item.type === "user_message");
         if (
           !latest ||

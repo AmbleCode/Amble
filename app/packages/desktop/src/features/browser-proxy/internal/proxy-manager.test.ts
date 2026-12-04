@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import net from "node:net";
 import { afterEach, describe, expect, test } from "vitest";
 import {
@@ -13,7 +14,7 @@ import {
   type BrowserProxySessionLike,
   type BrowserProxyStatusSnapshot,
 } from "./proxy-manager.js";
-import type { BrowserProxyTarget, TunnelWireConnection } from "./tunnel-transport.js";
+import type { TunnelWireConnection } from "./tunnel-transport.js";
 
 function createFakeSession(resolveProxyResult?: (url: string, proxyRules: string) => string) {
   const sessionObj: BrowserProxySessionLike & {
@@ -202,7 +203,7 @@ describe("BrowserProxyManager", () => {
     });
     managers.push(manager);
 
-    const target: BrowserProxyTarget = { type: "directTcp", endpoint: "10.0.0.5:6767" };
+    const target = "tcp://10.0.0.5:6767";
     const ready = await manager.ensureHostProxy({ serverId: "remote-1", target });
     const expectedPartition = getHostBrowserProxyPartition("remote-1");
 
@@ -261,7 +262,7 @@ describe("BrowserProxyManager", () => {
 
     const ready = await manager.ensureHostProxy({
       serverId: "remote-owner-check",
-      target: { type: "directTcp", endpoint: "10.0.0.9:6767" },
+      target: "tcp://10.0.0.9:6767",
     });
 
     const outcome = await new Promise<"closed_without_data" | "received_data">((resolve) => {
@@ -298,7 +299,7 @@ describe("BrowserProxyManager", () => {
 
     const result = await manager.ensureHostProxy({
       serverId: "remote-broken-proxy",
-      target: { type: "directTcp", endpoint: "10.0.0.10:6767" },
+      target: "tcp://10.0.0.10:6767",
     });
 
     expect(result.status).toBe("error");
@@ -331,7 +332,7 @@ describe("BrowserProxyManager", () => {
     });
     managers.push(manager);
 
-    const target: BrowserProxyTarget = { type: "directTcp", endpoint: "10.0.0.11:6767" };
+    const target = "tcp://10.0.0.11:6767";
     const initialFail = await manager.ensureHostProxy({ serverId: "remote-flaky", target });
     expect(initialFail.status).toBe("error");
     expect(initialFail.socksPort).toBeNull();

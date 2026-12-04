@@ -173,6 +173,11 @@ export interface SeedDaemonClient extends Pick<
     timeout?: number,
   ): Promise<{ status: string }>;
   cancelAgent(agentId: string): Promise<void>;
+  respondToPermission(
+    agentId: string,
+    requestId: string,
+    response: { behavior: "allow" },
+  ): Promise<void>;
   sendAgentMessage(
     agentId: string,
     text: string,
@@ -187,9 +192,9 @@ export interface SeedDaemonClient extends Pick<
   ): Promise<{ status: string; final?: { lastError?: string | null } | null }>;
   archiveAgent(agentId: string): Promise<{ archivedAt: string }>;
   refreshAgent(agentId: string): Promise<unknown>;
-  fetchAgent(options: {
-    agentId: string;
-  }): Promise<{ agent: { id: string; archivedAt?: string | null } } | null>;
+  fetchAgent(options: { agentId: string }): Promise<{
+    agent: { id: string; archivedAt?: string | null; pendingPermissions: Array<{ id: string }> };
+  } | null>;
   getLastServerInfoMessage(): {
     features?: {
       projectAdd?: boolean;

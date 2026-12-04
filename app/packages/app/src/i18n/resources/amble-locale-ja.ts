@@ -772,8 +772,6 @@ export const jaLocalePorted = {
     label: "モデルを利用できません",
     reason:
       "Amble はホスト型モデルの提供を終了しました。続行するには別のプロバイダまたはモデルを選択してください。",
-    notice:
-      "保存されている Amble のホスト型モデルは提供終了しました。代わりに既定のプロバイダを使用します。",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

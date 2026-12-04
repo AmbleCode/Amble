@@ -2,7 +2,6 @@
 name: amble-plugin
 description: Build and manage trusted Amble plugins. Use when the user asks to create, edit, install, reload, enable, disable, remove, publish, or troubleshoot an Amble plugin, or to add a plugin contribution such as a screen, sidebar item, sidebar view, workspace row badge, workspace, agent, or file panel, Command Center item, slash command, header button, composer pill, composer control, attachment source, New workspace field, settings screen, theme, timeline item, lifecycle hook, system prompt instructions, agent tools, MCP servers, agent provider, usage source, worktree manager, plugin RPC or subscription, or Amble SDK calls from plugin code.
 ---
-
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.
@@ -68,7 +67,7 @@ Register these on `client` in `index.client.tsx`. Each returns a remover. `addHe
 
 Examples live in `plugin-examples/`.
 
-The client context also has `paseo`, `rpc`, `subscribe`, `openScreen`, `openPanel`, `openSettings`, `composers`, `playAudio`, and `i18n`. Import hooks such as `usePaseo`, `useRpc`, `useSubscription`, `useSettings`, `useWorkspace`, `useAgent`, and `useTabState` from `@getpaseo/plugin/client`.
+The client context also has `paseo`, `rpc`, `subscribe`, `openScreen`, `workspaceLayout`, `openSettings`, `composers`, `playAudio`, and `i18n`. Import hooks such as `usePaseo`, `useRpc`, `useSubscription`, `useSettings`, `useWorkspace`, `useAgent`, and `useTabState` from `@getpaseo/plugin/client`.
 
 ### Server contributions
 
@@ -240,15 +239,15 @@ export default function contribute(client: PluginClientContext) {
     title: "Open workspace overview",
     icon: "PanelsTopLeft",
     context: "workspace",
-    onSelect({ openPanel }) {
-      openPanel("overview");
+    onSelect({ workspaceLayout }) {
+      workspaceLayout.open({ panelId: "overview" });
     },
   });
   return () => {};
 }
 ```
 
-Register a panel that belongs to one agent with `addAgentPanel`, and read `params.agentId` in it. Command Center callbacks receive `paseo`, `rpc`, `openScreen`, and, in workspace and agent context, `openPanel`.
+Register a panel that belongs to one agent with `addAgentPanel`, and read `params.agentId` in it. Command Center callbacks receive `paseo`, `rpc`, `openScreen`, and, in workspace and agent context, `workspaceLayout`, which opens and arranges panes and tabs (Reference > Workspace layout, Amble 0.18.3 or later).
 
 ### Add a screen and a sidebar item
 

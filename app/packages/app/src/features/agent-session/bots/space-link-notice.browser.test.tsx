@@ -7,6 +7,8 @@ import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
+// The web build of the sheet; the native-only module draws nothing in a browser test.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 function noop() {}
 
 function buildProps() {

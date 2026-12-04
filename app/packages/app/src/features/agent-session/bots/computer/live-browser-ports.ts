@@ -22,6 +22,8 @@ export function createLiveBrowserPorts(
   rawRequest: (request: SongLiveBrowserRequest) => Promise<SongLiveBrowserResult>,
   /** COMPAT(songTeachRecorder): true only for a host that advertises it; otherwise the actions are never sent. */
   recorderSupported = false,
+  /** COMPAT(songLiveBrowserHelpCancel): true only for a host that can end a waiting request. */
+  cancelSupported = false,
 ): LiveBrowserPorts {
   // ADR-0167: the generation of the state this view last showed, sent with hand-back so a stale view
   // cannot end a newer hold. Hosts without the feature never send one, so nothing is sent.
@@ -40,6 +42,13 @@ export function createLiveBrowserPorts(
     async take() {
       await request({ action: "take", botId });
     },
+    ...(cancelSupported
+      ? {
+          async cancel() {
+            await request({ action: "cancel", botId });
+          },
+        }
+      : {}),
     async release() {
       await request({
         action: "release",

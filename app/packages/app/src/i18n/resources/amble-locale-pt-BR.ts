@@ -777,7 +777,6 @@ export const ptBRLocalePorted = {
     label: "Modelo indisponível",
     reason:
       "A Amble não oferece mais modelos hospedados. Escolha outro provedor ou modelo para continuar.",
-    notice: "Seu modelo hospedado da Amble salvo não é mais oferecido. Usando seu provedor padrão.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

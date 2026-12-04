@@ -22,6 +22,8 @@ function fixture() {
     admitLockedHostPrompt: vi.fn(),
     assertRemoteMessageAllowed: async () => {},
     remoteTurnRunOptions: () => ({}),
+    // No Manager host is composed here, so ordinary sends need no Manager admission.
+    managerHostContext: () => ({ delivery: { requestSignal: signal } }),
     remoteProviderInitializationAdmission: () => undefined,
     prepareAgentMessage: vi.fn(async () => {}),
     authorization: { allowsPermission: () => true },

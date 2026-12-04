@@ -26,7 +26,6 @@ import type {
 } from "@getpaseo/protocol/manager-peer-management";
 import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../server/agent/agent-storage.js";
-import { createAgentDurableTimelineStore } from "../../../server/agent/agent-durable-timeline-store.js";
 import type {
   AgentClient,
   AgentPromptInput,
@@ -840,7 +839,6 @@ export async function createReceivingHost(
     background: false,
   });
   const storage = new AgentStorage(paths.agents, logger);
-  const durable = createAgentDurableTimelineStore(paths.timeline);
   const calls: ReceivingCall[] = [];
   const client = deterministicClient(
     hostId,
@@ -859,7 +857,6 @@ export async function createReceivingHost(
     clients: { [providerId]: client },
     providerDefinitions: { [providerId]: configuredProvider },
     registry: storage,
-    durableTimelineStore: durable,
     logger,
   });
   agents.setMcpBaseUrl("http://127.0.0.1:1/internal");
@@ -887,7 +884,6 @@ export async function createReceivingHost(
     orchestration: () => ({ maxConcurrentWorkers: 2 }),
   });
   if (!queue) {
-    durable.close();
     throw new Error("RECEIVING_PREREQUISITE: actual task queue is unavailable");
   }
   let assembly: ReturnType<typeof createManagerPeerAssembly> | undefined;
@@ -920,7 +916,6 @@ export async function createReceivingHost(
         );
       },
       () => agents.flushForShutdown(),
-      () => durable.close(),
       () => snapshot?.close(),
     ]));
   register(close);
@@ -1114,7 +1109,6 @@ export async function createReceivingHost(
     storage,
     projects,
     workspaces,
-    durable,
     queue,
     authority,
     principals,

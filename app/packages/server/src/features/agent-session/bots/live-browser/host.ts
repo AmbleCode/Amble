@@ -78,6 +78,11 @@ export class BotsLiveBrowserHost {
       case "take":
         await session.take(access, sessionId, ref);
         break;
+      case "cancel":
+        // The Owner declines a waiting request: the Bot stops waiting now. Taking control and
+        // handing back remain the path for a person who does the step.
+        control.cancel(req.botId);
+        break;
       case "release":
         await this.endRecordingForRelease(req.botId, access.principalId);
         await session.release(access, ref, req.expectedGeneration);

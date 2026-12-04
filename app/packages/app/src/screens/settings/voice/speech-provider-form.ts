@@ -12,10 +12,7 @@ import {
   type SpeechSiteId,
   type SpeechSitePatch,
 } from "./voice-settings";
-import {
-  KOKORO_DEFAULT_MODEL_ID,
-  isSpeakerValidForModel,
-} from "@/features/voice/local-voice-options";
+import { KOKORO_DEFAULT_MODEL_ID, isSpeakerValidForModel } from "@/features/voice/local-voice-options";
 
 // The provider sheet's form: one speech site, its provider and that provider's fields.
 // Plain TypeScript so the save rules are testable without rendering (docs/forms.md).
@@ -243,8 +240,7 @@ export function openSpeechProviderForm(
     },
     setLocalModel: (localModel) => {
       if (state.fields.model.readOnly) return;
-      const keepVoice =
-        state.speakerId !== null && isSpeakerValidForModel(localModel, state.speakerId);
+      const keepVoice = state.speakerId !== null && isSpeakerValidForModel(localModel, state.speakerId);
       edit({ localModel, speakerId: keepVoice ? state.speakerId : null });
     },
     setSpeakerId: (speakerId) => {

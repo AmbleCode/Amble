@@ -60,5 +60,9 @@ export function ownerNearbyContext(
   /** The challenge `kind` the peer sent; the SRP context binds that exact spelling. */
   label: (typeof OWNER_NEARBY_KINDS)[number] = OWNER_NEARBY_EMIT,
 ) {
-  return JSON.stringify([label, OwnerLanOfferSchema.parse(offer), [...permissions].sort()]);
+  return JSON.stringify([
+    label,
+    OwnerLanOfferSchema.parse(offer),
+    [...permissions].sort(),
+  ]);
 }

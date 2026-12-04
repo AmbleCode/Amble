@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { createRealpathAwarePathMatcher } from "../utils/path.js";
 import { createAgUiHost } from "../integrations/ag-ui/index.js";
 import { eventTriggerCapability } from "../features/events-and-schedules/event-triggers/index.js";
 import { createCrossHostAgentComposition } from "../features/cross-host/cross-host-agent-bridge/index.js";
@@ -250,13 +251,20 @@ import {
   createFinishObservation,
   createJsonFinishSubscriptionStore,
 } from "./agent/finish-subscriptions/index.js";
+import {
+  agentMessageQueueSchema,
+  createSqliteAgentMessageQueueStore,
+  type AgentMessageDelivery,
+  type AgentMessageQueueStore,
+} from "./agent/agent-messages/index.js";
+import type { AgentQueueBackend } from "./session/agent-queue-source.js";
 import { createWorkspaceRuntimeStore } from "./workspace-runtime-store/index.js";
 import type { PluginRegistries } from "@getpaseo/protocol/plugin-registry";
 import { describeHookWorkspace } from "./plugins/lifecycle/index.js";
 import express from "express";
 import { createServer as createHTTPServer, type IncomingMessage, type ServerResponse } from "http";
 import { constants, existsSync, unlinkSync } from "fs";
-import { open, rm, stat } from "fs/promises";
+import { mkdir, open, rm, stat } from "fs/promises";
 import { openDownloadFile, downloadFileRevision } from "./file-explorer/service.js";
 import { HttpResourceBudget } from "./http-resource-budget.js";
 import { createFileDownloadHandler } from "../features/file-previews/file-download-redemption/index.js";
@@ -265,7 +273,11 @@ import {
   resolveMcpCaller,
 } from "../features/agent-tools/agent-mcp-auth/index.js";
 import { randomUUID } from "node:crypto";
-import { getCachedHostMachineKind, primeHostMachineKind } from "./host-machine-kind.js";
+import {
+  getCachedHostMachineKind,
+  primeHostMachineKind,
+  type HostMachineKind,
+} from "./host-machine-kind.js";
 import { getHostName } from "./host-name.js";
 import path from "node:path";
 import { authorizeManagedGoal } from "../features/agent-session/agent-goals/index.js";
@@ -284,7 +296,6 @@ import {
 import { createHostMessageReactions } from "../features/agent-session/message-reactions/index.js";
 import { composeChannelBotTarget } from "../features/chat-agents/bot-target/index.js";
 import { z } from "zod";
-import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
 
 import {
   createDaemonListeners,
@@ -363,11 +374,17 @@ import { formatAttachmentContentDisposition } from "./file-download/content-disp
 import type { OpenAiSpeechProviderConfig } from "./speech/providers/openai/config.js";
 import type { LocalSpeechProviderConfig } from "./speech/providers/local/config.js";
 import type { RequestedSpeechProviders } from "./speech/speech-types.js";
-import { createSpeechService } from "./speech/speech-runtime.js";
+import { createSpeechService, type SpeechService } from "./speech/speech-runtime.js";
 import { createSpeechSettingsOwner } from "./speech/speech-settings.js";
 import { ConnectedCliAgentService } from "../features/providers/connected-cli-agents/index.js";
 import { createSpeechSettingsService } from "./speech/speech-settings-service.js";
 import { AgentManager } from "./agent/agent-manager.js";
+import {
+  createStoredAgentTimeline,
+  timelineSchema,
+  type AgentTimeline,
+} from "./agent/timeline/index.js";
+import { openDaemonDatabase, type DaemonDatabase } from "./database/index.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer } from "./agent/mcp-server.js";
@@ -394,6 +411,12 @@ import {
 import { CheckoutDiffManager } from "./checkout-diff-manager.js";
 import { ScheduleService } from "./schedule/service.js";
 import { DaemonConfigStore, type MutableDaemonConfig } from "./daemon-config-store.js";
+import {
+  resolveDaemonToolsFromConfigOptions,
+  resolveDaemonToolsFromMutableConfig,
+  type ResolvedDaemonToolsConfig,
+} from "./tools-config.js";
+import { createBranchChangeRouteHandler } from "./script-route-branch-handler.js";
 import { createOrchestrationSkills, resolveCatalogProject } from "./orchestration-skills/index.js";
 import { createPeerRuntime } from "./peer/runtime.js";
 import { createAgentEngineeringSources } from "../features/agent-learning/agent-engineering-sources/index.js";
@@ -409,7 +432,7 @@ import {
   type ResolvedDaemonSettings,
   type CliConfigOverrides,
 } from "./config.js";
-import { resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
+import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
 import { BrowserToolsBroker } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
@@ -447,11 +470,7 @@ import type {
   ProviderOverride,
 } from "./agent/provider-launch-config.js";
 import { type PersistedConfig } from "./persisted-config.js";
-import {
-  createServiceProxySubsystem,
-  isLoopbackListenHost,
-  type ServiceProxySubsystem,
-} from "./service-proxy.js";
+import { createServiceProxySubsystem, isLoopbackListenHost } from "./service-proxy.js";
 import {
   createPublicLinkOwnerRoutes,
   PublicLinkStore,
@@ -503,7 +522,11 @@ import {
 } from "./hub/relationship-remote.js";
 import { DaemonExecutions } from "./hub/daemon-executions.js";
 import { PluginService } from "./plugins/index.js";
-import { TunnelManager } from "./tunnels/index.js";
+import {
+  closeWorkspaceServiceTunnels,
+  parseServiceTunnelExposureId,
+  TunnelManager,
+} from "./tunnels/index.js";
 import { BuiltinPluginLoader } from "./plugins/builtin/index.js";
 import { BundledAddonLoader } from "./plugins/builtin/addons.js";
 import { ManagedPluginSources } from "./plugins/managed-source.js";
@@ -646,6 +669,7 @@ export interface PaseoDaemonConfig {
   allowedHosts?: HostnamesConfig;
   hostnames?: HostnamesConfig;
   trustedProxies?: true | string[];
+  tools?: ResolvedDaemonToolsConfig;
   mcpEnabled?: boolean;
   mcpInjectIntoAgents?: boolean;
   usageEnabled?: boolean;
@@ -682,6 +706,7 @@ export interface PaseoDaemonConfig {
   relayPublicEndpoint?: string;
   relayUseTls?: boolean;
   relayPublicUseTls?: boolean;
+  deprecatedConfigWarnings?: string[];
   serviceProxy?: {
     publicBaseUrl: string | null;
     standaloneListen: string | null;
@@ -753,7 +778,6 @@ export interface PaseoDaemon {
   agentManager: AgentManager;
   agentStorage: AgentStorage;
   terminalManager: TerminalManager;
-  serviceProxy: ServiceProxySubsystem;
   tunnelManager: TunnelManager;
   scriptRuntimeStore: WorkspaceScriptRuntimeStore;
   browserToolsBroker: BrowserToolsBroker;
@@ -773,6 +797,7 @@ export interface PaseoDaemonDependencies {
   builtinPlugins?: BuiltinPluginLoader;
   bundledAddons?: BundledAddonLoader;
   lazyTerminalWorker?: boolean;
+  speechService?: SpeechService;
   getTailscaleNetwork?: () => TailscaleNetwork;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
@@ -869,13 +894,24 @@ function isListenOverridden(config: PaseoDaemonConfig): boolean {
 
 function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): MutableDaemonConfig {
   const providers = config.providerOverrides ?? {};
+  const tools = resolveDaemonToolsFromConfigOptions({
+    tools: config.tools,
+    mcpEnabled: config.mcpEnabled,
+    mcpInjectIntoAgents: config.mcpInjectIntoAgents,
+    browserToolsEnabled: config.browserToolsEnabled,
+  });
 
   const initialConfig: MutableDaemonConfig = {
     ...(config.hostDisplayName !== undefined ? { displayName: config.hostDisplayName } : {}),
     relay: createInitialRelayConfig(config),
+    tools: {
+      enabled: tools.enabled,
+      groups: { ...tools.groups },
+    },
+    // COMPAT(legacyToolsConfig): added in v0.18.2, keep legacy fields synced for older clients.
     mcp: {
       enabled: config.mcpEnabled ?? true,
-      injectIntoAgents: config.mcpInjectIntoAgents ?? true,
+      injectIntoAgents: tools.enabled,
     },
     ...(config.hostnames !== undefined ? { hostnames: config.hostnames } : {}),
     cors: { allowedOrigins: config.corsAllowedOrigins },
@@ -886,7 +922,8 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
       ? { catalogRefreshTimeoutMs: config.providerCatalogRefreshTimeoutMs }
       : {}),
     usage: { enabled: config.usageEnabled !== false },
-    browserTools: { enabled: config.browserToolsEnabled ?? false },
+    // COMPAT(legacyToolsConfig): added in v0.18.2, keep legacy field synced for older clients.
+    browserTools: { enabled: tools.groups.browser },
     providers,
     metadataGeneration: createInitialMetadataGenerationConfig(config),
     autoArchiveAfterMerge: config.autoArchiveAfterMerge ?? false,
@@ -925,6 +962,9 @@ export async function createPaseoDaemon(
   const hostMachineKindReady = primeHostMachineKind();
   configureGitProcessPolicy(config.git ?? resolveGitProcessPolicy({ env: process.env }));
   const logger = rootLogger.child({ module: "bootstrap" });
+  for (const warning of config.deprecatedConfigWarnings ?? []) {
+    logger.warn(warning);
+  }
   const obsoleteTimelineDirectory = path.join(config.paseoHome, "agent-timelines");
   await rm(obsoleteTimelineDirectory, { recursive: true, force: true }).catch((error) => {
     logger.warn(
@@ -932,6 +972,51 @@ export async function createPaseoDaemon(
       "Failed to remove obsolete agent timeline data",
     );
   });
+  await mkdir(config.paseoHome, { recursive: true });
+  const database = openDaemonDatabase({
+    path: path.join(config.paseoHome, "paseo.db"),
+    modules: [timelineSchema, agentMessageQueueSchema],
+    logger: rootLogger.child({ module: "database" }),
+  });
+  const timeline = createStoredAgentTimeline(database);
+  const agentMessageQueueStore = createSqliteAgentMessageQueueStore(database);
+  try {
+    return await assemblePaseoDaemon({
+      config,
+      logger,
+      dependencies,
+      hostMachineKindReady,
+      database,
+      timeline,
+      agentMessageQueueStore,
+    });
+  } catch (error) {
+    await timeline.close();
+    database.close();
+    throw error;
+  }
+}
+
+/** What `createPaseoDaemon` opens before assembling the daemon around it. */
+interface PaseoDaemonAssembly {
+  config: PaseoDaemonConfig;
+  logger: Logger;
+  dependencies: PaseoDaemonDependencies;
+  hostMachineKindReady: Promise<HostMachineKind | null>;
+  database: DaemonDatabase;
+  timeline: AgentTimeline;
+  agentMessageQueueStore: AgentMessageQueueStore;
+}
+
+async function assemblePaseoDaemon({
+  config,
+  logger,
+  dependencies,
+  hostMachineKindReady,
+  database,
+  timeline,
+  agentMessageQueueStore,
+}: PaseoDaemonAssembly): Promise<PaseoDaemon> {
   const bootstrapStart = performance.now();
   const elapsed = () => `${(performance.now() - bootstrapStart).toFixed(0)}ms`;
   const daemonVersion = config.daemonVersion ?? resolveDaemonVersion(import.meta.url);
@@ -944,26 +1029,30 @@ export async function createPaseoDaemon(
     local: createLocalVoiceInput(() => localSpeech?.resolveLocalDictationStt?.() ?? null, logger),
     logger,
   });
-  const speechService = createSpeechService({
-    logger,
-    openaiConfig: config.openai,
-    speechConfig: config.speech,
-    retainLocalInput: true,
-    inputOverride: new OpenAISTT(
-      {
-        apiKey: "managed",
-        managed: {
-          maximumAudioMs: () => {
-            const usage = managedVoice.status().usage;
-            return usage?.allowed ? Math.min(usage.remainingMs ?? 120_000, 120_000) : 0;
-          },
-          transcribe: managedVoice.transcribe,
-        },
-      },
+  const createManagedSpeechService = () => {
+    const service = createSpeechService({
       logger,
-    ),
-  });
-  localSpeech = speechService;
+      openaiConfig: config.openai,
+      speechConfig: config.speech,
+      retainLocalInput: true,
+      inputOverride: new OpenAISTT(
+        {
+          apiKey: "managed",
+          managed: {
+            maximumAudioMs: () => {
+              const usage = managedVoice.status().usage;
+              return usage?.allowed ? Math.min(usage.remainingMs ?? 120_000, 120_000) : 0;
+            },
+            transcribe: managedVoice.transcribe,
+          },
+        },
+        logger,
+      ),
+    });
+    localSpeech = service;
+    return service;
+  };
+  const speechService = dependencies.speechService ?? createManagedSpeechService();
   logger.info({ elapsed: elapsed() }, "Speech service created");
   const daemonConfigStore = new DaemonConfigStore(config.paseoHome, initialMutableConfig, logger, {
     relayEnabledMutable: config.relayEnabledMutable ?? true,
@@ -1211,21 +1300,22 @@ export async function createPaseoDaemon(
     },
   });
   let serviceProxyListenTarget: ListenTarget | null = null;
-  const scriptHealthMonitor = new ScriptHealthMonitor({
+  let scriptHealthMonitor!: ScriptHealthMonitor;
+  const emitScriptStatus = createScriptStatusEmitter({
+    sessions: () =>
+      wsServer?.listSessions().map((session) => ({
+        emit: (message) => session.emitServerMessage(message),
+      })) ?? [],
     serviceProxy,
-    onChange: createScriptStatusEmitter({
-      sessions: () =>
-        wsServer?.listSessions().map((session) => ({
-          emit: (message) => session.emitServerMessage(message),
-        })) ?? [],
-      serviceProxy,
-      runtimeStore: scriptRuntimeStore,
-      daemonPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
-      resolveWorkspaceDirectory: async (workspaceId) =>
-        (await workspaceRegistry?.get(workspaceId))?.cwd ?? null,
-      logger,
-      serviceProxyPublicBaseUrl,
-    }),
+    runtimeStore: scriptRuntimeStore,
+    tunnelManager,
+    daemonPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
+    resolveWorkspaceDirectory: async (workspaceId) =>
+      (await workspaceRegistry?.get(workspaceId))?.cwd ?? null,
+    serviceProxyPublicBaseUrl,
+    resolveHealth: (workspaceId, scriptName) =>
+      scriptHealthMonitor.getHealthForScript(workspaceId, scriptName),
+    logger,
   });
   const handleBranchChange = createBranchChangeRouteHandler({
     serviceProxy,
@@ -1234,11 +1324,17 @@ export async function createPaseoDaemon(
     },
     logger,
   });
-
-  // Service proxy classifies service hosts before daemon auth/route fallthrough.
-  // Registered service hosts proxy directly; known service namespaces without a
-  // route return 404 and never reach daemon APIs.
-  app.use(serviceProxy.middleware());
+  scriptHealthMonitor = new ScriptHealthMonitor({
+    runtimeStore: scriptRuntimeStore,
+    onChange: emitScriptStatus,
+  });
+  const unsubscribeServiceTunnelStatus = tunnelManager.subscribe((event) => {
+    if (event.type !== "exposure.changed") return;
+    const parsed = parseServiceTunnelExposureId(event.exposure.id);
+    if (parsed) {
+      void emitScriptStatus(parsed.workspaceId);
+    }
+  });
 
   // Host allowlist / DNS rebinding protection (vite-like semantics).
   // Validate the accepted connection so extra TCP listeners also enforce the allowlist.
@@ -1294,10 +1390,9 @@ export async function createPaseoDaemon(
   // Local, harmless, and token-gated; deliberately skips daemon auth.
   app.post("/api/terminal-activity", express.json(), handleTerminalActivityRequest);
 
-  // Serve the bundled browser web UI when enabled. Mounted after service-proxy
-  // classification and host/CORS handling, but before daemon bearer auth, so
-  // static app files load without the daemon password while API/WebSocket calls
-  // remain protected.
+  // Serve the bundled browser web UI when enabled. Mounted after host/CORS
+  // handling, but before daemon bearer auth, so static app files load without
+  // the daemon password while API/WebSocket calls remain protected.
   mountWebUi(app, config, logger);
 
   // ---- Owner pairing (Owner / App-Only role model; no Developer role) ----
@@ -1523,6 +1618,14 @@ export async function createPaseoDaemon(
   // The internal loopback agent endpoint applies this same check before it parses a body.
   const authorizeAgentMcpRequest = createAgentMcpAuthMiddleware({
     enabled: () => mcpEnabled,
+    reachableWhenDisabled: (req) => {
+      const callerAgentId = resolveMcpCaller(req.query.callerAgentId);
+      return Boolean(
+        callerAgentId &&
+        hasActiveVoiceTools(callerAgentId) &&
+        isLoopbackRemoteAddress(req.socket.remoteAddress),
+      );
+    },
     password: config.auth?.password,
     capabilityRoot: agentMcpAuthToken,
     agentExists: (agentId) =>
@@ -1682,16 +1785,6 @@ export async function createPaseoDaemon(
   });
   daemonConfigStore.attachListeners(listeners);
 
-  // Script proxy WebSocket upgrade handler — must be registered before the
-  // VoiceAssistantWebSocketServer attaches its own "upgrade" listener so that
-  // script-bound upgrades are forwarded first. The handler is a no-op for
-  // requests that don't match a registered script route.
-  httpServer.on("upgrade", serviceProxy.upgradeHandler({ passthroughUnknown: true }));
-
-  if (config.serviceProxy?.standaloneListen) {
-    serviceProxyListenTarget = parseListenString(config.serviceProxy.standaloneListen);
-  }
-
   const agentStorage = new AgentStorage(config.agentStoragePath, logger);
   const projectRegistry = new FileBackedProjectRegistry(
     path.join(config.paseoHome, "projects", "projects.json"),
@@ -1816,6 +1909,8 @@ export async function createPaseoDaemon(
     const git = daemonConfigStore.get().git;
     if (git) configureGitProcessPolicy(git);
   });
+  const hasActiveVoiceTools = (agentId: string): boolean =>
+    wsServer?.resolveVoiceCallerContext(agentId)?.enableVoiceTools === true;
   const initialAgentManagerState = providerSnapshotManager.getAgentManagerProviderState();
   const agentHistoryCache = createAgentHistoryCache({
     directory: path.join(config.paseoHome, "agent-history-cache"),
@@ -1849,11 +1944,13 @@ export async function createPaseoDaemon(
     registry: agentStorage,
     ambleRouting: ambleRouting.coordinator.withAccounts(credentialPool.runtime),
     credentialPoolBridge: credentialPool.runtime,
+    timeline,
     appendSystemPrompt: config.appendSystemPrompt,
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
       workspaceGitService.onWorkspaceStateMayHaveChanged(cwd);
     },
     mcpAuthToken: agentMcpAuthToken,
+    hasActiveVoiceTools,
     resolvePaseoToolPolicy: (provider) =>
       resolvePaseoToolPolicy(provider, daemonConfigStore.get().providers),
     agentAssists: {
@@ -1891,6 +1988,15 @@ export async function createPaseoDaemon(
         },
         () => agentManager.getAgent(agent.id),
       ),
+    resolveWorkspaceProjectResourceApproval: async (workspaceId, cwd) => {
+      const workspace = await workspaceRegistry.get(workspaceId);
+      return (
+        workspace !== null &&
+        workspace.archivedAt === null &&
+        workspace.untrustedSource === undefined &&
+        createRealpathAwarePathMatcher(workspace.cwd)(cwd)
+      );
+    },
     logger,
   });
   const agUiHost = createAgUiHost({
@@ -1938,6 +2044,7 @@ export async function createPaseoDaemon(
         agentStorage,
         logger,
         unarchive: false,
+        resumesTurn: true,
       });
     },
     report: (agentId, err) => logger.error({ agentId, err }, "Agent restart recovery failed"),
@@ -1969,6 +2076,7 @@ export async function createPaseoDaemon(
   await workspaceLabelService.initialize();
   logger.info({ elapsed: elapsed() }, "Workspace registries bootstrapped");
   const teardownArchivedWorkspaceRuntime = (workspaceId: string): void => {
+    void closeWorkspaceServiceTunnels(tunnelManager, workspaceId);
     scriptRuntimeStore.removeForWorkspace(workspaceId);
     releaseWorkspaceServicePortPlan(workspaceId);
   };
@@ -2312,7 +2420,7 @@ export async function createPaseoDaemon(
       resolveFirstAgentPromptTitle(input.firstAgentContext),
       undefined,
       // A schedule/automation run created this directory, not a person.
-      { origin: "automation-run" },
+      { origin: "automation-run", inheritWorktreeProject: true },
     );
     workspaceAutoName.scheduleForDirectory({
       workspaceId: workspace.workspaceId,
@@ -2487,6 +2595,10 @@ export async function createPaseoDaemon(
   });
 
   agentManager.setAgentArchivedCallback(async (agentId) => {
+    await wsServer?.agentMessages
+      .clearRecipient(agentId)
+      .catch((err) => logger.warn({ err, agentId }, "Could not clear archived agent's queue"));
+    wsServer?.agentQueue.evict({ agentId });
     await changeRequestWatches
       .archive(agentId)
       .catch((err) =>
@@ -2542,6 +2654,26 @@ export async function createPaseoDaemon(
     }),
   });
 
+  /** A deleted agent's queue goes with it, and a withdrawn message has no completion to report. */
+  function connectAgentMessageLifecycle(
+    agentMessages: AgentMessageDelivery,
+    agentQueue: AgentQueueBackend,
+  ): void {
+    agentManager.subscribe(
+      (event) => {
+        if (event.type !== "agent_removed") return;
+        void agentMessages
+          .clearRecipient(event.agentId)
+          .catch((err) =>
+            logger.warn({ err, agentId: event.agentId }, "Could not clear deleted agent's queue"),
+          );
+        agentQueue.evict({ agentId: event.agentId });
+      },
+      { replayState: false, includeInternal: true },
+    );
+    agentMessages.onWithdrawn(({ id }) => finishSubscriptions.withdraw(id));
+  }
+
   const idleRuntimeCleanup = createIdleRuntimeCleanup({
     enabled: daemonConfigStore.get().idleRuntimeCleanup !== false,
     runtimes: () => agentManager.getRuntimeCleanupCandidates(),
@@ -2571,7 +2703,7 @@ export async function createPaseoDaemon(
           purpose: "history",
           logger,
         });
-        const { rows } = agentManager.fetchTimeline(agentId, { direction: "tail", limit: 0 });
+        const { rows } = await agentManager.fetchTimeline(agentId, { direction: "tail", limit: 0 });
         return { title: record?.title ?? agent.config.title ?? null, rows };
       } catch {
         return null;
@@ -2652,7 +2784,6 @@ export async function createPaseoDaemon(
   });
   const {
     botsPagesHost,
-    committedAgentTimeline,
     botsRuntime,
     botsRunSchedules,
     slackAgentService,
@@ -3096,7 +3227,8 @@ export async function createPaseoDaemon(
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
     serviceProxyPublicBaseUrl,
-    resolveScriptHealth: (hostname) => scriptHealthMonitor.getHealthForHostname(hostname),
+    resolveScriptHealth: (workspaceId, scriptName) =>
+      scriptHealthMonitor.getHealthForScript(workspaceId, scriptName),
     logger,
     emit: (message) => wsServer?.broadcast(wrapSessionMessage(message)),
     publishStatusUpdate: (message) => wsServer?.publishScriptStatusUpdate(message),
@@ -3531,13 +3663,15 @@ export async function createPaseoDaemon(
       serviceProxy,
       scriptRuntimeStore,
       terminalManager,
+      tunnelManager,
       workspaceRegistry,
       projectRegistry,
-      workspaceRuntimeStore,
       getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
-      getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
       serviceProxyPublicBaseUrl,
-      resolveScriptHealth: (hostname) => scriptHealthMonitor.getHealthForHostname(hostname),
+      workspaceRuntimeStore,
+      getDaemonTcpHost: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
+      resolveScriptHealth: (workspaceId, scriptName) =>
+        scriptHealthMonitor.getHealthForScript(workspaceId, scriptName),
       logger,
       emit: (message) => wsServer?.broadcast(wrapSessionMessage(message)),
       publishStatusUpdate: (message) => wsServer?.publishScriptStatusUpdate(message),
@@ -3550,6 +3684,7 @@ export async function createPaseoDaemon(
     clearWorkspaceArchiving,
     ensureWorkspaceForCreate: createAgentCommandDependencies.ensureWorkspaceForCreate,
     createPaseoWorktree: createAgentCommandDependencies.createPaseoWorktree,
+    toolsConfig: getCurrentToolsConfig(),
     browserToolsEnabled: browserToolsPolicy.isEnabled(),
     browserToolsBroker,
     paseoToolPolicy:
@@ -3587,13 +3722,16 @@ export async function createPaseoDaemon(
   });
   const createAgentToolCatalog = (runtime: PaseoToolRuntimeContext) =>
     createPaseoToolCatalog(createAgentToolHostDependencies(runtime));
+  const getCurrentToolsConfig = () => resolveDaemonToolsFromMutableConfig(daemonConfigStore.get());
+  let mcpEnabled = config.mcpEnabled ?? true;
   const setAgentProviderToolsEnabled = (enabled: boolean) => {
-    agentProviderRuntime.setPaseoToolCatalog(
-      enabled ? createPaseoAgentToolManifest(createAgentToolHostDependencies({})) : null,
+    agentProviderRuntime.setPaseoToolCatalogFactory(
+      enabled ? () => createPaseoAgentToolManifest(createAgentToolHostDependencies({})) : null,
     );
   };
   agentManager.setPaseoToolCatalogFactory(createAgentToolCatalog);
-  agentManager.setPaseoToolsEnabled(config.mcpInjectIntoAgents !== false);
+  const initialInject = mcpEnabled && getCurrentToolsConfig().enabled;
+  agentManager.setPaseoToolsEnabled(initialInject);
   // Remote MCP sign-in (ADR-0150). Tokens stay in a host-private file; agents receive a launch
   // copy of the registry with a Bearer header, never the saved registry itself.
   const mcpOauth = new McpOauthService({
@@ -3617,7 +3755,7 @@ export async function createPaseoDaemon(
   // launched with; the next launch or reload gets the new one.
   const mcpOauthTimer = setInterval(() => void applyHostMcpServers(5 * 60_000), 60_000);
   mcpOauthTimer.unref();
-  setAgentProviderToolsEnabled(config.mcpEnabled !== false && config.mcpInjectIntoAgents !== false);
+  setAgentProviderToolsEnabled(initialInject);
 
   // Owner-only connector catalogue (ADR-0161). Definitions are static; account secrets stay in
   // host-private files and registry entries are ordinary MCP servers reached through the
@@ -3640,8 +3778,6 @@ export async function createPaseoDaemon(
     },
   });
 
-  let mcpEnabled = config.mcpEnabled ?? true;
-  let agentMcpBaseUrl: string | null = null;
   {
     const agentMcpRoute = "/mcp/agents";
 
@@ -3650,8 +3786,11 @@ export async function createPaseoDaemon(
     // 2025-era clients through its stateless legacy fallback. No per-session
     // state is retained between requests, matching the previous
     // `sessionIdGenerator: undefined` transport.
-    const createAgentMcpSession = async (callerAgentId?: string) => {
-      if (callerAgentId && agentManager.getAgent(callerAgentId))
+    const createAgentMcpSession = async (
+      callerAgentId?: string,
+      options?: { voiceOnly?: boolean },
+    ) => {
+      if (callerAgentId && !options?.voiceOnly && agentManager.getAgent(callerAgentId))
         await agentManager.refreshPluginTools(callerAgentId);
       const agentMcpServer = await createAgentMcpServer(
         createAgentToolHostDependencies({
@@ -3659,6 +3798,7 @@ export async function createPaseoDaemon(
           paseoToolPolicy: callerAgentId
             ? agentManager.getPaseoToolPolicy(callerAgentId)
             : undefined,
+          voiceOnly: options?.voiceOnly,
         }),
       );
 
@@ -3676,6 +3816,8 @@ export async function createPaseoDaemon(
       res: express.Response,
     ): Promise<void> => {
       // The disabled state and authentication ran before body parsing (createAgentMcpAuthMiddleware).
+      const callerAgentId = resolveMcpCaller(req.query.callerAgentId);
+      const voiceActive = Boolean(callerAgentId && hasActiveVoiceTools(callerAgentId));
       if (config.mcpDebug) {
         logger.debug(
           {
@@ -3703,7 +3845,6 @@ export async function createPaseoDaemon(
           });
           return;
         }
-        const callerAgentId = resolveMcpCaller(req.query.callerAgentId);
         // An agent that is still opening may only discover its tools.
         if (
           callerAgentId &&
@@ -3713,7 +3854,11 @@ export async function createPaseoDaemon(
           res.status(401).json({ error: "Unauthorized" });
           return;
         }
-        const { handler } = await createAgentMcpSession(callerAgentId);
+        const policy = callerAgentId ? agentManager.getPaseoToolPolicy(callerAgentId) : undefined;
+        const generalPaseoToolsEnabled =
+          mcpEnabled && agentManager.isPaseoToolsEnabled() && isPaseoToolPolicyEnabled(policy);
+        const voiceOnly = voiceActive && !generalPaseoToolsEnabled;
+        const { handler } = await createAgentMcpSession(callerAgentId, { voiceOnly });
         try {
           // express.json() already consumed the stream, so hand the parsed body over.
           await toNodeHandler(handler)(
@@ -3871,30 +4016,39 @@ export async function createPaseoDaemon(
             // Socket and pipe daemons inject their local channel instead of a TCP URL.
             const mcpBaseUrl =
               boundListenTarget.type === "tcp" ? loopbackAgentEndpoint.getMcpBaseUrl() : null;
-            agentMcpBaseUrl =
-              !mcpEnabled || config.mcpInjectIntoAgents === false ? null : mcpBaseUrl;
-            agentManager.setMcpBaseUrl(agentMcpBaseUrl);
+            agentManager.setMcpBaseUrl(
+              !mcpEnabled || config.mcpInjectIntoAgents === false ? null : mcpBaseUrl,
+            );
             const mcpSocketPath = boundListenTarget.type === "tcp" ? null : boundListenTarget.path;
             agentManager.setMcpSocketPath(
               mcpEnabled && config.mcpInjectIntoAgents !== false ? mcpSocketPath : null,
             );
-            agentManager.setPaseoToolsEnabled(mcpEnabled && config.mcpInjectIntoAgents !== false);
+            const syncAgentToolsState = () => {
+              const currentTools = getCurrentToolsConfig();
+              const inject = mcpEnabled && currentTools.enabled;
+              agentManager.setPaseoToolsEnabled(inject);
+              setAgentProviderToolsEnabled(inject);
+            };
+            syncAgentToolsState();
             daemonConfigStore.onFieldChange("mcp.servers", () => {
               void applyHostMcpServers();
             });
             daemonConfigStore.onFieldChange("mcp.enabled", (value) => {
               mcpEnabled = value !== false;
               const inject = daemonConfigStore.get().mcp.injectIntoAgents !== false;
-              agentManager.setMcpBaseUrl(mcpEnabled && inject ? mcpBaseUrl : null);
               agentManager.setMcpSocketPath(mcpEnabled && inject ? mcpSocketPath : null);
-              agentManager.setPaseoToolsEnabled(mcpEnabled && inject);
-              setAgentProviderToolsEnabled(mcpEnabled && inject);
+              syncAgentToolsState();
+            });
+            daemonConfigStore.onFieldChange("tools", () => {
+              syncAgentToolsState();
             });
             daemonConfigStore.onFieldChange("mcp.injectIntoAgents", (value) => {
               agentManager.setMcpBaseUrl(mcpEnabled && value ? mcpBaseUrl : null);
               agentManager.setMcpSocketPath(mcpEnabled && value ? mcpSocketPath : null);
-              agentManager.setPaseoToolsEnabled(mcpEnabled && value !== false);
-              setAgentProviderToolsEnabled(mcpEnabled && value !== false);
+              syncAgentToolsState();
+            });
+            daemonConfigStore.onFieldChange("browserTools.enabled", () => {
+              syncAgentToolsState();
             });
             daemonConfigStore.onFieldChange("appendSystemPrompt", (value) => {
               agentManager.setAppendSystemPrompt(typeof value === "string" ? value : "");
@@ -3983,7 +4137,8 @@ export async function createPaseoDaemon(
               handleBranchChange,
               () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
               () => (boundListenTarget?.type === "tcp" ? boundListenTarget.host : null),
-              (hostname) => scriptHealthMonitor.getHealthForHostname(hostname),
+              (workspaceId, scriptName) =>
+                scriptHealthMonitor.getHealthForScript(workspaceId, scriptName),
               workspaceGitService,
               github,
               config.pushNotificationSender,
@@ -3991,6 +4146,7 @@ export async function createPaseoDaemon(
               {
                 listen: formatListenTarget(boundListenTarget ?? listenTarget),
                 getListenStatus: listeners.refreshStatus,
+                isTailscaleEndpoint: listeners.isTailscaleEndpoint,
                 setTailscaleEnabled: (enabled, localEndpoint, confirmed) =>
                   daemonConfigStore.setTailscaleEnabled(enabled, localEndpoint, confirmed),
                 worktreesRoot: config.worktreesRoot,
@@ -4029,6 +4185,7 @@ export async function createPaseoDaemon(
               workspaceArchiveOperations,
               config.pushNotifications,
               tunnelManager,
+              agentMessageQueueStore,
             );
             if (previewTestSecretFile)
               closePreviewTestSession = await mountPreviewTestSession({
@@ -4210,6 +4367,12 @@ export async function createPaseoDaemon(
               remoteOwner.access.requirePrincipal(principalId),
             );
             pluginRuntime.bindPaseoSessionHost(wsServer);
+            connectAgentMessageLifecycle(wsServer.agentMessages, wsServer.agentQueue);
+            // Queues are restored before anything can prompt an agent or observe it as finished.
+            await wsServer.agentMessages.start({
+              waitForResume: (agentId) =>
+                restartRecovery.waitForResume(agentId, new AbortController().signal),
+            });
             void startPluginsInBackground({
               start: () => pluginRuntime.start(),
               afterLoad: () => {
@@ -4467,6 +4630,7 @@ export async function createPaseoDaemon(
       localCredential = null;
       await deleteLocalCredential(config.paseoHome);
       unsubscribePluginProviders();
+      unsubscribeServiceTunnelStatus();
       await tunnelManager.closeAll().catch(() => undefined);
       unsubscribeObservedUsage();
       await pluginRuntime.stopAllPlugins().catch(() => undefined);
@@ -4479,186 +4643,205 @@ export async function createPaseoDaemon(
         httpServer.closeAllConnections();
         await new Promise<void>((resolve) => httpServer.close(() => resolve()));
       }
+      await wsServer?.agentMessages.close().catch(() => undefined);
+      await timeline.close();
+      database.close();
       throw error;
     }
   };
 
   const stop = async (options?: { keepTerminals?: boolean; chatDrainTimeoutMs?: number }) => {
-    clearInterval(mcpOauthTimer);
-    if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
-    mcpOauth.dispose();
-    autoRestart.dispose();
-    credentialPool.runtime.dispose();
-    const keepTerminals = options?.keepTerminals === true;
-    let terminalShutdownError: unknown = null;
-    localCredential = null;
-    await deleteLocalCredential(config.paseoHome);
-    // Stop tracking plugin provider registrations before anything tears plugins
-    // down, so plugin shutdown cannot withdraw a provider from under an agent
-    // that is still open. Plugins themselves are stopped once every session
-    // they serve has been closed, further down.
-    unsubscribePluginProviders();
-    unsubscribeObservedUsage();
-    await hubRelationships.stop();
-    workspaceReconciliation.dispose();
-    managerShutdownRequested = true;
-    multitaskTaskQueue?.stop();
-    agentRestartRecovery.stop();
-    hostAccountRefresher?.close();
-    scriptHealthMonitor.stop();
-    unsubscribeIdleRuntimeCleanup();
-    await idleRuntimeCleanup.close();
-    // Freeze both ingress and registration before taking the agent closure snapshot.
-    closePreviewTestSession?.();
-    closeLocalNativePreview?.();
-    closeOwnerLocalNativePreview?.();
-    streamRelayHost?.close();
-    remoteAccessTime.close();
-    wholeDesktop?.agentDesktop?.revokeAll();
-    wholeDesktop?.close();
-    wsServer?.prepareForShutdown();
-    // Refuse new bot messages (with a notice), wait a bounded time for admitted turns, then
-    // cut the rest short with an "interrupted, send again" notice; /stop stays honored.
-    await drainChatAgents(
-      { "channel-agent": channelAgentService, "slack-agent": slackAgentService },
-      {
-        timeoutMs: options?.chatDrainTimeoutMs ?? chatDrainTimeoutMs(),
-        graceMs: chatDrainGraceMs(),
-        log: logger,
-      },
-    );
-    await cloudRuntime?.close();
-    await cloudProjectSync?.close();
-    await cloudCheckpoints?.close();
-    releaseCloudTerminalGuard();
-    await changeRequestWatches.close();
-    await finishSubscriptions.close();
-    await wsServer?.agentMessages.close();
-    agentManager.prepareForShutdown();
-    await restartRecovery.captureRunningAgents();
-    await closeAllAgents(logger, agentManager);
-    await managerPeer?.close();
-    await managerHost?.dispose();
-    multitaskTaskQueue?.dispose();
-    await withTimeout({
-      promise: pluginRuntime.drainEvents(),
-      timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
-      label: "drain plugin lifecycle events",
-    }).catch((error) => logger.warn({ err: error }, "Plugin lifecycle events did not finish"));
-    let shutdownFlushTimedOut = false;
-    await withTimeout({
-      promise: agentManager.flushForShutdown(),
-      timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
-      label: "flush agent shutdown tasks",
-    }).catch((error) => {
-      shutdownFlushTimedOut = true;
-      logger.warn({ err: error }, "Agent shutdown tasks did not finish before provider shutdown");
-    });
-    detachAgentStoragePersistence();
-    await agentStorage.flush().catch(() => undefined);
-    await agentHistoryCacheRuntime
-      .dispose()
-      .catch(() =>
-        logger.warn(
-          { code: "AGENT_HISTORY_CACHE_UNAVAILABLE" },
-          "Temporary chat snapshot could not finish saving",
-        ),
+    try {
+      clearInterval(mcpOauthTimer);
+      if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
+      mcpOauth.dispose();
+      autoRestart.dispose();
+      credentialPool.runtime.dispose();
+      const keepTerminals = options?.keepTerminals === true;
+      let terminalShutdownError: unknown = null;
+      localCredential = null;
+      await deleteLocalCredential(config.paseoHome);
+      // Stop tracking plugin provider registrations before anything tears plugins
+      // down, so plugin shutdown cannot withdraw a provider from under an agent
+      // that is still open. Plugins themselves are stopped once every session
+      // they serve has been closed, further down.
+      unsubscribePluginProviders();
+      unsubscribeObservedUsage();
+      unsubscribeServiceTunnelStatus();
+      await hubRelationships.stop();
+      workspaceReconciliation.dispose();
+      managerShutdownRequested = true;
+      multitaskTaskQueue?.stop();
+      agentRestartRecovery.stop();
+      hostAccountRefresher?.close();
+      scriptHealthMonitor.stop();
+      unsubscribeIdleRuntimeCleanup();
+      await idleRuntimeCleanup.close();
+      // Freeze both ingress and registration before taking the agent closure snapshot.
+      closePreviewTestSession?.();
+      closeLocalNativePreview?.();
+      closeOwnerLocalNativePreview?.();
+      streamRelayHost?.close();
+      remoteAccessTime.close();
+      wholeDesktop?.agentDesktop?.revokeAll();
+      wholeDesktop?.close();
+      wsServer?.prepareForShutdown();
+      // Refuse new bot messages (with a notice), wait a bounded time for admitted turns, then
+      // cut the rest short with an "interrupted, send again" notice; /stop stays honored.
+      await drainChatAgents(
+        { "channel-agent": channelAgentService, "slack-agent": slackAgentService },
+        {
+          timeoutMs: options?.chatDrainTimeoutMs ?? chatDrainTimeoutMs(),
+          graceMs: chatDrainGraceMs(),
+          log: logger,
+        },
       );
-    await agentProviderRuntime.shutdown();
-    if (shutdownFlushTimedOut) {
+      await cloudRuntime?.close();
+      await cloudProjectSync?.close();
+      await cloudCheckpoints?.close();
+      releaseCloudTerminalGuard();
+      await changeRequestWatches.close();
+      await finishSubscriptions.close();
+      // Queued messages stay saved. Only a dispatch already in flight is given time to commit.
+      await withTimeout({
+        promise: wsServer?.agentMessages.close() ?? Promise.resolve(),
+        timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
+        label: "finish agent message dispatches",
+      }).catch((error) =>
+        logger.warn({ err: error }, "Agent message dispatches did not finish before shutdown"),
+      );
+      agentManager.prepareForShutdown();
+      await restartRecovery.captureRunningAgents();
+      await closeAllAgents(logger, agentManager);
+      await managerPeer?.close();
+      await managerHost?.dispose();
+      multitaskTaskQueue?.dispose();
+      await withTimeout({
+        promise: pluginRuntime.drainEvents(),
+        timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
+        label: "drain plugin lifecycle events",
+      }).catch((error) => logger.warn({ err: error }, "Plugin lifecycle events did not finish"));
+      let shutdownFlushTimedOut = false;
       await withTimeout({
         promise: agentManager.flushForShutdown(),
         timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
-        label: "flush agent shutdown tasks after provider shutdown",
-      }).catch((error) =>
-        logger.warn({ err: error }, "Agent shutdown tasks did not finish after provider shutdown"),
-      );
+        label: "flush agent shutdown tasks",
+      }).catch((error) => {
+        shutdownFlushTimedOut = true;
+        logger.warn({ err: error }, "Agent shutdown tasks did not finish before provider shutdown");
+      });
+      detachAgentStoragePersistence();
       await agentStorage.flush().catch(() => undefined);
-    }
-    await withTimeout({
-      promise: tunnelManager.closeAll(),
-      timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
-      label: "close active tunnels",
-    }).catch((error) => logger.warn({ err: error }, "Failed to close active tunnels"));
-    await pluginRuntime.stopAllPlugins();
-    try {
-      if (keepTerminals) {
-        await terminalManager.detach();
-        logger.info("Terminals left running for the next daemon");
-      } else {
-        await terminalManager.closeTerminals();
+      await agentHistoryCacheRuntime
+        .dispose()
+        .catch(() =>
+          logger.warn(
+            { code: "AGENT_HISTORY_CACHE_UNAVAILABLE" },
+            "Temporary chat snapshot could not finish saving",
+          ),
+        );
+      await agentProviderRuntime.shutdown();
+      if (shutdownFlushTimedOut) {
+        await withTimeout({
+          promise: agentManager.flushForShutdown(),
+          timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
+          label: "flush agent shutdown tasks after provider shutdown",
+        }).catch((error) =>
+          logger.warn(
+            { err: error },
+            "Agent shutdown tasks did not finish after provider shutdown",
+          ),
+        );
+        await agentStorage.flush().catch(() => undefined);
       }
-    } catch (error) {
-      // Finish the rest of the shutdown, then report it: the supervisor and `daemon stop`
-      // retry the cleanup from the record the reaper kept.
-      terminalShutdownError = error;
-      logger.error({ err: error }, "Terminal shutdown failed");
-    }
-    appIdle.dispose();
-    scriptRuntimeStore.dispose();
-    chatShare.dispose();
-    workspaceShare.close();
-    disposeBotsParity();
-    await headlessBrowserHost.dispose().catch(() => undefined);
-    botsRuntime.dispose();
-    committedAgentTimeline.close();
-    await localPublish.dispose().catch(() => undefined);
-    await mediaRelay.close(null).catch(() => undefined);
-    unsubscribeHarnessProjects();
-    scheduleWebhooks?.close();
-    await channelAgentService?.dispose();
-    await a2aService?.dispose();
-    await slackAgentService?.dispose();
-    await workspaceManagement?.dispose();
-    await harnessExperiments.dispose();
-    await semanticSearch.service.dispose();
-    await engineeringSourceFiles.close();
-    await providerInstallation.close();
-    managedVoice.close();
-    await speechService.stop();
-    await scheduleService.stop().catch(() => undefined);
-    await relayRuntime?.stop().catch(() => undefined);
-    ownerLanRearm.dispose();
-    stopLanDiscovery();
-    stopLanDiscovery = () => {};
-    await ownerLan?.close().catch(() => undefined);
-    ownerLan = undefined;
-    await ownerOverlay.close();
-    await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
-    ownerIpcListener = null;
-    remoteOwner.close();
-    previewRtcSessions?.closeAll();
-    lanPreviewEndpoint = undefined;
-    lanPreviewAvailable = false;
-    await lanPreviewDirect?.close().catch(() => undefined);
-    lanPreviewDirect = undefined;
-    await previewComposition.dispose().catch(() => undefined);
-    await listeners.stop();
-    if (wsServer) {
-      await wsServer.close();
-    }
-    pairings.close();
-    forgeResolver.dispose();
-    publicLinks.dispose();
-    await serviceProxy.stopStandalone();
-    await loopbackAgentEndpoint?.stop();
-    // Force-drop remaining sockets so httpServer.close() resolves promptly.
-    // We've already closed wsServer (which sent ws-layer close frames) and
-    // stopped every other service, so anything still attached is a TCP
-    // socket whose higher-level shutdown hasn't fully released it (e.g.
-    // upgraded WS sockets in the closing handshake, or HTTP keep-alive
-    // sockets in CLOSE_WAIT). closeIdleConnections() does not catch
-    // upgraded sockets, so we use closeAllConnections() here.
-    httpServer.closeAllConnections();
-    await new Promise<void>((resolve) => {
-      httpServer.close(() => resolve());
-    });
-    // Clean up socket files
-    if (listenTarget.type === "socket" && existsSync(listenTarget.path)) {
-      unlinkSync(listenTarget.path);
-    }
-    if (terminalShutdownError) {
-      throw terminalShutdownError;
+      await withTimeout({
+        promise: tunnelManager.closeAll(),
+        timeoutMs: AGENT_CLOSE_TIMEOUT_MS,
+        label: "close active tunnels",
+      }).catch((error) => logger.warn({ err: error }, "Failed to close active tunnels"));
+      await pluginRuntime.stopAllPlugins();
+      try {
+        if (keepTerminals) {
+          await terminalManager.detach();
+          logger.info("Terminals left running for the next daemon");
+        } else {
+          await terminalManager.closeTerminals();
+        }
+      } catch (error) {
+        // Finish the rest of the shutdown, then report it: the supervisor and `daemon stop`
+        // retry the cleanup from the record the reaper kept.
+        terminalShutdownError = error;
+        logger.error({ err: error }, "Terminal shutdown failed");
+      }
+      appIdle.dispose();
+      scriptRuntimeStore.dispose();
+      chatShare.dispose();
+      workspaceShare.close();
+      disposeBotsParity();
+      await headlessBrowserHost.dispose().catch(() => undefined);
+      botsRuntime.dispose();
+      await localPublish.dispose().catch(() => undefined);
+      await mediaRelay.close(null).catch(() => undefined);
+      unsubscribeHarnessProjects();
+      scheduleWebhooks?.close();
+      await channelAgentService?.dispose();
+      await a2aService?.dispose();
+      await slackAgentService?.dispose();
+      await workspaceManagement?.dispose();
+      await harnessExperiments.dispose();
+      await semanticSearch.service.dispose();
+      await engineeringSourceFiles.close();
+      await providerInstallation.close();
+      managedVoice.close();
+      await speechService.stop();
+      await scheduleService.stop().catch(() => undefined);
+      await relayRuntime?.stop().catch(() => undefined);
+      ownerLanRearm.dispose();
+      stopLanDiscovery();
+      stopLanDiscovery = () => {};
+      await ownerLan?.close().catch(() => undefined);
+      ownerLan = undefined;
+      await ownerOverlay.close();
+      await stopDesktopOwnerIpcListener(ownerIpcListener).catch(() => undefined);
+      ownerIpcListener = null;
+      remoteOwner.close();
+      previewRtcSessions?.closeAll();
+      lanPreviewEndpoint = undefined;
+      lanPreviewAvailable = false;
+      await lanPreviewDirect?.close().catch(() => undefined);
+      lanPreviewDirect = undefined;
+      await previewComposition.dispose().catch(() => undefined);
+      await listeners.stop();
+      if (wsServer) {
+        await wsServer.close();
+      }
+      pairings.close();
+      forgeResolver.dispose();
+      publicLinks.dispose();
+      await serviceProxy.stopStandalone();
+      await loopbackAgentEndpoint?.stop();
+      // Force-drop remaining sockets so httpServer.close() resolves promptly.
+      // We've already closed wsServer (which sent ws-layer close frames) and
+      // stopped every other service, so anything still attached is a TCP
+      // socket whose higher-level shutdown hasn't fully released it (e.g.
+      // upgraded WS sockets in the closing handshake, or HTTP keep-alive
+      // sockets in CLOSE_WAIT). closeIdleConnections() does not catch
+      // upgraded sockets, so we use closeAllConnections() here.
+      httpServer.closeAllConnections();
+      await new Promise<void>((resolve) => {
+        httpServer.close(() => resolve());
+      });
+      // Clean up socket files
+      if (listenTarget.type === "socket" && existsSync(listenTarget.path)) {
+        unlinkSync(listenTarget.path);
+      }
+      if (terminalShutdownError) {
+        throw terminalShutdownError;
+      }
+    } finally {
+      // A failed shutdown step must not leave paseo.db open for the next daemon.
+      await timeline.close();
+      database.close();
     }
   };
 
@@ -4667,7 +4850,6 @@ export async function createPaseoDaemon(
     agentManager,
     agentStorage,
     terminalManager,
-    serviceProxy,
     tunnelManager,
     scriptRuntimeStore,
     browserToolsBroker,

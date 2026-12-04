@@ -270,7 +270,7 @@ export async function engineeringHostFixture(
       throw new Error("Unused fixture runtime");
     },
     assertResponseCurrent: async () => {},
-    responseCurrent: () => true,
+    responseCurrent: async () => true,
     dispose() {},
   };
   const host: Session = Object.assign(Object.create(Session.prototype) as Session, {
@@ -362,6 +362,9 @@ export async function engineeringHostFixture(
           staleCursor: false,
           gap: false,
           window: { minSeq: 1, maxSeq: 1, nextSeq: 2 },
+          retirements: [],
+          retirementCount: 0,
+          activeSegmentStartSeq: 0,
           startSeq: 1,
           endSeq: 1,
           hasOlder: false,

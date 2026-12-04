@@ -68,7 +68,19 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     store: new FileHoldStore(path.join(deps.paseoHome, "song", "live-browser", "holds.json")),
     grantActive: (botId) => grantActive(botId).catch(() => false),
   });
-  const channel = createElectronTabChannel({ broker: deps.broker, grant: deps.grant });
+  // Watches the one broker both `browser_*` tools and Bot computer actions use, so the view can
+  // follow the exact tab the Bot's last action targeted (a new tab, a popup, or a switch).
+  const activity = deps.turnId
+    ? new AgentBrowserActivity({ broker: deps.broker, turnId: deps.turnId })
+    : undefined;
+  const channel = createElectronTabChannel({
+    broker: deps.broker,
+    grant: deps.grant,
+    target: async (botId) => {
+      const current = activity?.current(botId);
+      return current ? { browserId: current.browserId, workspaceId: current.workspaceId } : null;
+    },
+  });
   const frames = new FileLiveFrameStore(
     path.join(deps.paseoHome, "song", "live-browser", "frames"),
   );
@@ -107,9 +119,6 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
       return result.result.resultJson;
     },
   });
-  const activity = deps.turnId
-    ? new AgentBrowserActivity({ broker: deps.broker, turnId: deps.turnId })
-    : undefined;
   const host = new BotsLiveBrowserHost({
     session,
     control,
@@ -143,8 +152,17 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     channel,
     frames,
     recorder,
-    /** The Electron tab channel is available only while a desktop browser host is connected. */
-    channelAvailable: () => deps.broker.getRegisteredClientCount() > 0,
+    /**
+     * The live view can open only while a connected host can produce pixels. A view-only host
+     * (one that lists and focuses targets but cannot screenshot) is not a live view.
+     */
+    channelAvailable: () =>
+      deps.broker.supportsCommand("live_frame") || deps.broker.supportsCommand("screenshot"),
+    /**
+     * A person can take over only on the desktop tab channel: frames plus trusted input. A
+     * headless or view-only host has no page the person can work in.
+     */
+    helpAvailable: () => channel.interactive,
     /** Ends holds whose grant or Owner role is gone; removes frames of removed bots. */
     sweep: async () => {
       for (const botId of control.heldBotIds()) {
@@ -178,8 +196,12 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
       };
     },
     init: () => control.init(),
-    requestHelp: (botId: string, reason: string, signal?: AbortSignal) =>
-      help.request(botId, deps.initiator(botId), reason, signal),
+    requestHelp: (botId: string, reason: string, signal?: AbortSignal) => {
+      // No interactive channel: refuse now rather than leave the Bot waiting ten minutes for a
+      // person whose view cannot open. The tool reports SONG_LIVE_UNAVAILABLE and stops this step.
+      if (!api.helpAvailable()) throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+      return help.request(botId, deps.initiator(botId), reason, signal);
+    },
     /** Grant revoked or bot paused. */
     revoke: async (botId: string) => {
       await recorder.end(botId);

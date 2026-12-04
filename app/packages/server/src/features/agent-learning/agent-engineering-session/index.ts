@@ -26,7 +26,7 @@ import type { LessonEvidence } from "../../knowledge-and-memory/project-lessons/
 export interface AgentEngineeringRuntimePort {
   execute(input: EngineeringRuntimeInput): Promise<EngineeringRuntimeResult>;
   assertResponseCurrent(result: EngineeringRuntimeResult): Promise<void>;
-  responseCurrent(result: EngineeringRuntimeResult): boolean;
+  responseCurrent(result: EngineeringRuntimeResult): Promise<boolean>;
   dispose(): void;
 }
 const isRuntimeResult = (
@@ -143,7 +143,7 @@ export function createAgentEngineeringSession(ports: AgentEngineeringSessionPort
       admitted: boolean;
       checking: boolean;
       fingerprint: string;
-      responseCurrent(): boolean;
+      responseCurrent(): Promise<boolean>;
     }
   >();
   const fingerprint = (response: AgentEngineeringResponse) => {
@@ -314,9 +314,9 @@ export function createAgentEngineeringSession(ports: AgentEngineeringSessionPort
           admitted: false,
           checking: false,
           fingerprint: JSON.stringify(response),
-          responseCurrent: () => {
+          responseCurrent: async () => {
             try {
-              return !runtimeResult || bound.runtime?.responseCurrent(runtimeResult) === true;
+              return !runtimeResult || (await bound.runtime?.responseCurrent(runtimeResult)) === true;
             } catch {
               return false;
             }
@@ -348,7 +348,7 @@ export function createAgentEngineeringSession(ports: AgentEngineeringSessionPort
           proofs.get(response) !== proof ||
           proof.signal.aborted ||
           !proof.group.access.current() ||
-          !proof.responseCurrent() ||
+          !(await proof.responseCurrent()) ||
           fingerprint(response) !== proof.fingerprint
         ) {
           proofs.delete(response);
@@ -363,25 +363,25 @@ export function createAgentEngineeringSession(ports: AgentEngineeringSessionPort
         proof.checking = false;
       }
     },
-    consumeReply(response: AgentEngineeringResponse) {
+    async consumeReply(response: AgentEngineeringResponse) {
       const proof = proofs.get(response);
       proofs.delete(response);
       return (
         !!proof?.admitted &&
         !proof.signal.aborted &&
         proof.group.access.current() &&
-        proof.responseCurrent() &&
+        (await proof.responseCurrent()) &&
         fingerprint(response) === proof.fingerprint
       );
     },
     /** Native tool output guards may check the same exact result more than once. */
-    responseCurrent(response: AgentEngineeringResponse) {
+    async responseCurrent(response: AgentEngineeringResponse) {
       const proof = proofs.get(response);
       return (
         !!proof?.admitted &&
         !proof.signal.aborted &&
         proof.group.access.current() &&
-        proof.responseCurrent() &&
+        (await proof.responseCurrent()) &&
         fingerprint(response) === proof.fingerprint
       );
     },

@@ -266,16 +266,56 @@ describe("wiring", () => {
     announce: async () => undefined,
   });
 
-  it("advertises the channel only while a desktop browser host is connected", () => {
-    let clients = 0;
+  it("advertises the live view only while a host can produce pixels", () => {
+    let commands = new Set<string>();
     const wiring = createBotsLiveBrowserWiring({
       ...base(),
-      broker: { execute: vi.fn(), getRegisteredClientCount: () => clients } as never,
+      broker: {
+        execute: vi.fn(),
+        supportsCommand: (command: string) => commands.has(command),
+      } as never,
       grant: async () => null,
     });
     expect(wiring.channelAvailable()).toBe(false);
-    clients = 1;
+    // A view-only host (lists and focuses targets) is not a live view.
+    commands = new Set(["list_view_targets", "focus_view"]);
+    expect(wiring.channelAvailable()).toBe(false);
+    commands = new Set(["screenshot"]);
     expect(wiring.channelAvailable()).toBe(true);
+    commands = new Set(["live_frame", "live_input"]);
+    expect(wiring.channelAvailable()).toBe(true);
+  });
+
+  it("fails a help request at once when no interactive channel exists", async () => {
+    const wiring = createBotsLiveBrowserWiring({
+      ...base(),
+      broker: {
+        execute: vi.fn(),
+        supportsCommand: (command: string) => command === "screenshot",
+      } as never,
+      grant: async () => null,
+    });
+    // No live_frame/live_input: a person could look but not act, so the Bot must not wait.
+    expect(wiring.helpAvailable()).toBe(false);
+    expect(() => wiring.requestHelp("bot1", "Sign in")).toThrow("SONG_LIVE_UNAVAILABLE");
+    // Nothing was left waiting for a person whose view cannot open.
+    expect(wiring.control.get("bot1").request).toBeNull();
+  });
+
+  it("accepts the help request when the desktop tab channel is interactive", async () => {
+    const wiring = createBotsLiveBrowserWiring({
+      ...base(),
+      broker: {
+        execute: vi.fn(),
+        supportsCommand: (command: string) => command === "live_frame" || command === "live_input",
+      } as never,
+      grant: async () => null,
+    });
+    expect(wiring.helpAvailable()).toBe(true);
+    const waiting = wiring.requestHelp("bot1", "Sign in");
+    await vi.waitFor(() => expect(wiring.control.get("bot1").request?.status).toBe("waiting"));
+    wiring.control.cancel("bot1");
+    await expect(waiting).resolves.toMatchObject({ status: "cancelled" });
   });
 
   it("the passive channel fails closed without an active grant", async () => {

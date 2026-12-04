@@ -8,13 +8,18 @@ import type {
 import type { PaseoConfig } from "@getpaseo/protocol/paseo-config-schema";
 import { readLastKnownWorkspaceScriptConfig } from "../features/knowledge-and-memory/project-scripts/index.js";
 import { getScriptConfigs, isServiceScript } from "../utils/worktree.js";
-import { deriveProjectSlug } from "./workspace-git-metadata.js";
 import type { ScriptHealthEntry, ScriptHealthState } from "./script-health-monitor.js";
+import {
+  buildServiceTunnelExposureId,
+  toWorkspaceScriptTunnel,
+  type TunnelManager,
+} from "./tunnels/index.js";
+import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
+import { deriveProjectSlug } from "./workspace-git-metadata.js";
 import type {
   ServiceProxySubsystem,
   ServiceProxyWorkspaceScriptProjection,
 } from "./service-proxy.js";
-import type { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js";
 
 interface SessionEmitter {
   emit(message: SessionOutboundMessage): void;
@@ -22,17 +27,19 @@ interface SessionEmitter {
 
 interface BuildWorkspaceScriptPayloadsOptions {
   workspaceId: string;
-  workspaceDirectory: string;
   paseoConfig: PaseoConfig | null;
-  serviceProxy: ServiceProxySubsystem;
   runtimeStore: WorkspaceScriptRuntimeStore;
-  daemonPort: number | null;
+  tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
+  resolveHealth?: (scriptName: string) => ScriptHealthState | null;
+  /** Amble's public links: the workspace directory, proxy subsystem and proxy base stay optional. */
+  workspaceDirectory?: string | null;
+  daemonPort?: number | null;
   serviceProxyPublicBaseUrl?: string | null;
+  serviceProxy?: ServiceProxySubsystem | null;
   gitMetadata?: {
     projectSlug: string;
     currentBranch: string | null;
   };
-  resolveHealth?: (hostname: string) => ScriptHealthState | null;
 }
 
 export async function readPaseoConfigForProjection(
@@ -48,13 +55,6 @@ export async function readPaseoConfigForProjection(
     "Failed to parse paseo.json; treating workspace as having no scripts",
   );
   return null;
-}
-
-function resolveDaemonPort(daemonPort: number | null | (() => number | null)): number | null {
-  if (typeof daemonPort === "function") {
-    return daemonPort();
-  }
-  return daemonPort;
 }
 
 function toWireHealth(health: ScriptHealthState | null): WorkspaceScriptPayload["health"] {
@@ -74,31 +74,58 @@ function sortPayloads(payloads: WorkspaceScriptPayload[]): WorkspaceScriptPayloa
 }
 
 type RuntimeEntry = ReturnType<WorkspaceScriptRuntimeStore["listForWorkspace"]>[number];
+
 interface BuildPayloadContext {
-  projectSlug: string;
-  branchName: string | null;
-  daemonPort: number | null;
-  serviceProxyPublicBaseUrl?: string | null;
-  serviceProxy: ServiceProxySubsystem;
-  resolveHealth?: (hostname: string) => ScriptHealthState | null;
+  workspaceId: string;
+  tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
+  resolveHealth?: (scriptName: string) => ScriptHealthState | null;
   // Modified by Amble: project-declared preview backend sharing mode. Only a
   // `per-client` service carries it, so clients can gate without a second read.
   previewBackendMode: WorkspaceScriptPayload["backendMode"];
+  /** Amble's public links; absent when the daemon runs without the proxy subsystem. */
+  projectSlug?: string;
+  branchName?: string | null;
+  daemonPort?: number | null;
+  serviceProxyPublicBaseUrl?: string | null;
+  serviceProxy?: ServiceProxySubsystem | null;
 }
 
-function projectWorkspaceServiceState(params: {
-  workspaceId: string;
-  scriptName: string;
-  ctx: BuildPayloadContext;
-}): ServiceProxyWorkspaceScriptProjection {
-  return params.ctx.serviceProxy.projectWorkspaceServiceState({
-    workspaceId: params.workspaceId,
-    projectSlug: params.ctx.projectSlug,
-    branchName: params.ctx.branchName,
-    scriptName: params.scriptName,
-    daemonPort: params.ctx.daemonPort,
-    publicBaseUrl: params.ctx.serviceProxyPublicBaseUrl,
+/**
+ * Amble's proxy projection for one service: its proxy hostname, registered port and URLs.
+ * Null when this daemon serves no proxy; the payload then falls back to Amble's tunnel URL.
+ */
+function projectServiceProxy(
+  ctx: BuildPayloadContext,
+  scriptName: string,
+): ServiceProxyWorkspaceScriptProjection | null {
+  if (!ctx.serviceProxy) return null;
+  return ctx.serviceProxy.projectWorkspaceServiceState({
+    workspaceId: ctx.workspaceId,
+    projectSlug: ctx.projectSlug ?? scriptName,
+    branchName: ctx.branchName ?? null,
+    scriptName,
+    daemonPort: ctx.daemonPort ?? null,
+    publicBaseUrl: ctx.serviceProxyPublicBaseUrl ?? null,
   });
+}
+
+function projectServiceTunnel(
+  ctx: BuildPayloadContext,
+  scriptName: string,
+): {
+  tunnel: NonNullable<WorkspaceScriptPayload["tunnel"]> | null;
+  activeReadyTunnelUrl: string | null;
+} {
+  const exposure =
+    ctx.tunnelManager?.getExposure(buildServiceTunnelExposureId(ctx.workspaceId, scriptName)) ??
+    null;
+  if (!exposure) {
+    return { tunnel: null, activeReadyTunnelUrl: null };
+  }
+  return {
+    tunnel: toWorkspaceScriptTunnel(exposure),
+    activeReadyTunnelUrl: exposure.state === "ready" ? exposure.url : null,
+  };
 }
 
 function buildConfiguredPlainScriptPayload(
@@ -110,7 +137,10 @@ function buildConfiguredPlainScriptPayload(
     type: "script",
     hostname: scriptName,
     port: null,
+    localProxyUrl: null,
+    publicProxyUrl: null,
     proxyUrl: null,
+    tunnel: null,
     lifecycle: runtimeEntry?.lifecycle ?? "stopped",
     health: null,
     exitCode: runtimeEntry?.exitCode ?? null,
@@ -125,47 +155,34 @@ function buildConfiguredScriptPayload(
   scriptName: string,
   config: ReturnType<typeof getScriptConfigs> extends Map<string, infer V> ? V : never,
   runtimeEntry: RuntimeEntry | null,
-  serviceState: ServiceProxyWorkspaceScriptProjection | null,
   ctx: BuildPayloadContext,
 ): WorkspaceScriptPayload {
-  const configIsService = isServiceScript(config);
-  if (!configIsService) {
+  if (!isServiceScript(config)) {
     return buildConfiguredPlainScriptPayload(scriptName, runtimeEntry);
   }
 
-  const type = "service";
+  const lifecycle = runtimeEntry?.lifecycle ?? "stopped";
+  const isRunning = lifecycle === "running";
   const configuredPort = config.port ?? null;
-  const hostname = (
-    serviceState ??
-    ctx.serviceProxy.projectWorkspaceService({
-      projectSlug: ctx.projectSlug,
-      branchName: ctx.branchName,
-      scriptName,
-      daemonPort: ctx.daemonPort,
-      publicBaseUrl: ctx.serviceProxyPublicBaseUrl,
-    })
-  ).hostname;
-
-  const urls =
-    serviceState ??
-    ctx.serviceProxy.projectUrls({
-      projectSlug: ctx.projectSlug,
-      branchName: ctx.branchName,
-      scriptName,
-      daemonPort: ctx.daemonPort,
-      publicBaseUrl: ctx.serviceProxyPublicBaseUrl,
-    });
+  const port = isRunning ? (runtimeEntry?.port ?? configuredPort) : configuredPort;
+  const { tunnel, activeReadyTunnelUrl } = isRunning
+    ? projectServiceTunnel(ctx, scriptName)
+    : { tunnel: null, activeReadyTunnelUrl: null };
+  // Amble's public links: proxy hostname and URLs when the daemon serves the proxy, Amble's
+  // tunnel URL otherwise.
+  const proxy = projectServiceProxy(ctx, scriptName);
 
   return {
     scriptName,
-    type,
-    hostname,
-    port: serviceState?.port ?? configuredPort,
-    localProxyUrl: urls.localProxyUrl,
-    publicProxyUrl: urls.publicProxyUrl,
-    proxyUrl: urls.proxyUrl,
-    lifecycle: runtimeEntry?.lifecycle ?? "stopped",
-    health: toWireHealth(ctx.resolveHealth?.(hostname) ?? null),
+    type: "service",
+    hostname: proxy?.hostname ?? scriptName,
+    port: proxy?.port ?? port,
+    localProxyUrl: proxy?.localProxyUrl ?? null,
+    publicProxyUrl: proxy?.publicProxyUrl ?? activeReadyTunnelUrl,
+    proxyUrl: proxy?.proxyUrl ?? activeReadyTunnelUrl,
+    tunnel,
+    lifecycle,
+    health: isRunning ? toWireHealth(ctx.resolveHealth?.(scriptName) ?? null) : null,
     exitCode: runtimeEntry?.exitCode ?? null,
     terminalId: runtimeEntry?.terminalId ?? null,
     ...(runtimeEntry?.outputTail !== undefined ? { outputTail: runtimeEntry.outputTail } : {}),
@@ -177,46 +194,28 @@ function buildConfiguredScriptPayload(
 
 function buildOrphanRuntimePayload(
   runtimeEntry: RuntimeEntry,
-  serviceState: ServiceProxyWorkspaceScriptProjection | null,
   ctx: BuildPayloadContext,
 ): WorkspaceScriptPayload {
-  const type = runtimeEntry.type;
-  const hostname =
-    type === "service"
-      ? (
-          serviceState ??
-          ctx.serviceProxy.projectWorkspaceService({
-            projectSlug: ctx.projectSlug,
-            branchName: ctx.branchName,
-            scriptName: runtimeEntry.scriptName,
-            daemonPort: ctx.daemonPort,
-            publicBaseUrl: ctx.serviceProxyPublicBaseUrl,
-          })
-        ).hostname
-      : runtimeEntry.scriptName;
-  const urls =
-    serviceState ??
-    ctx.serviceProxy.projectUrls({
-      projectSlug: ctx.projectSlug,
-      branchName: ctx.branchName,
-      scriptName: runtimeEntry.scriptName,
-      daemonPort: ctx.daemonPort,
-      publicBaseUrl: ctx.serviceProxyPublicBaseUrl,
-    });
+  const isService = runtimeEntry.type === "service";
+  const port = isService ? (runtimeEntry.port ?? null) : null;
+  const { tunnel, activeReadyTunnelUrl } = isService
+    ? projectServiceTunnel(ctx, runtimeEntry.scriptName)
+    : { tunnel: null, activeReadyTunnelUrl: null };
+  const proxy = isService ? projectServiceProxy(ctx, runtimeEntry.scriptName) : null;
 
   return {
     scriptName: runtimeEntry.scriptName,
-    type,
-    hostname,
-    port: type === "service" ? (serviceState?.port ?? null) : null,
-    ...(type === "service"
-      ? { localProxyUrl: urls.localProxyUrl, publicProxyUrl: urls.publicProxyUrl }
-      : {}),
-    proxyUrl: type === "service" ? urls.proxyUrl : null,
+    type: runtimeEntry.type,
+    hostname: proxy?.hostname ?? runtimeEntry.scriptName,
+    port: proxy?.port ?? port,
+    localProxyUrl: proxy?.localProxyUrl ?? null,
+    publicProxyUrl: proxy?.publicProxyUrl ?? (isService ? activeReadyTunnelUrl : null),
+    proxyUrl: proxy?.proxyUrl ?? (isService ? activeReadyTunnelUrl : null),
+    tunnel: isService ? tunnel : null,
     lifecycle: runtimeEntry.lifecycle,
     health:
-      type === "service" && serviceState?.port !== null
-        ? toWireHealth(ctx.resolveHealth?.(hostname) ?? null)
+      isService && port !== null
+        ? toWireHealth(ctx.resolveHealth?.(runtimeEntry.scriptName) ?? null)
         : null,
     exitCode: runtimeEntry.exitCode,
     terminalId: runtimeEntry.terminalId,
@@ -229,9 +228,10 @@ export function buildWorkspaceScriptPayloads(
   options: BuildWorkspaceScriptPayloadsOptions,
 ): WorkspaceScriptPayload[] {
   const workspaceId = options.workspaceId;
-  const workspaceDirectory = options.workspaceDirectory;
-  const projectSlug = options.gitMetadata?.projectSlug ?? deriveProjectSlug(workspaceDirectory);
-  const branchName = options.gitMetadata?.currentBranch ?? null;
+  const workspaceDirectory = options.workspaceDirectory ?? null;
+  const projectSlug =
+    options.gitMetadata?.projectSlug ??
+    (workspaceDirectory ? deriveProjectSlug(workspaceDirectory) : undefined);
   const scriptConfigs = getScriptConfigs(options.paseoConfig);
   const runtimeEntries = new Map(
     options.runtimeStore
@@ -239,36 +239,29 @@ export function buildWorkspaceScriptPayloads(
       .map((entry) => [entry.scriptName, entry] as const),
   );
   const ctx: BuildPayloadContext = {
-    projectSlug,
-    branchName,
-    daemonPort: options.daemonPort,
-    serviceProxyPublicBaseUrl: options.serviceProxyPublicBaseUrl,
-    serviceProxy: options.serviceProxy,
+    workspaceId,
+    tunnelManager: options.tunnelManager,
     resolveHealth: options.resolveHealth,
     previewBackendMode: options.paseoConfig?.preview?.backendMode ?? "shared",
+    ...(projectSlug ? { projectSlug } : {}),
+    branchName: options.gitMetadata?.currentBranch ?? null,
+    daemonPort: options.daemonPort ?? null,
+    serviceProxyPublicBaseUrl: options.serviceProxyPublicBaseUrl ?? null,
+    serviceProxy: options.serviceProxy ?? null,
   };
 
   const payloads: WorkspaceScriptPayload[] = [];
 
   for (const [scriptName, config] of scriptConfigs.entries()) {
     const runtimeEntry = runtimeEntries.get(scriptName) ?? null;
-    const serviceState = isServiceScript(config)
-      ? projectWorkspaceServiceState({ workspaceId, scriptName, ctx })
-      : null;
-    payloads.push(
-      buildConfiguredScriptPayload(scriptName, config, runtimeEntry, serviceState, ctx),
-    );
+    payloads.push(buildConfiguredScriptPayload(scriptName, config, runtimeEntry, ctx));
   }
 
   for (const runtimeEntry of runtimeEntries.values()) {
     if (scriptConfigs.has(runtimeEntry.scriptName) || runtimeEntry.lifecycle !== "running") {
       continue;
     }
-    const serviceState =
-      runtimeEntry.type === "service"
-        ? projectWorkspaceServiceState({ workspaceId, scriptName: runtimeEntry.scriptName, ctx })
-        : null;
-    payloads.push(buildOrphanRuntimePayload(runtimeEntry, serviceState, ctx));
+    payloads.push(buildOrphanRuntimePayload(runtimeEntry, ctx));
   }
 
   return sortPayloads(payloads);
@@ -289,23 +282,29 @@ function buildScriptStatusUpdateMessage(params: {
 
 export function createScriptStatusEmitter({
   sessions,
-  serviceProxy,
   runtimeStore,
-  daemonPort,
-  serviceProxyPublicBaseUrl,
+  tunnelManager,
   resolveWorkspaceDirectory,
+  resolveHealth,
   logger,
   onProjected,
+  serviceProxy,
+  daemonPort,
+  serviceProxyPublicBaseUrl,
 }: {
   sessions: () => SessionEmitter[];
-  serviceProxy: ServiceProxySubsystem;
   runtimeStore: WorkspaceScriptRuntimeStore;
-  daemonPort: number | null | (() => number | null);
-  serviceProxyPublicBaseUrl?: string | null;
+  tunnelManager?: Pick<TunnelManager, "getExposure"> | null;
   resolveWorkspaceDirectory: (workspaceId: string) => string | null | Promise<string | null>;
+  resolveHealth?: (workspaceId: string, scriptName: string) => ScriptHealthState | null;
   logger: Logger;
   onProjected?: (workspaceId: string, scripts: WorkspaceScriptPayload[]) => void;
-}): (workspaceId: string, scripts: ScriptHealthEntry[]) => Promise<void> {
+  /** Amble's public links, when this daemon serves the proxy. */
+  serviceProxy?: ServiceProxySubsystem | null;
+  /** Read per emission: the daemon's listen port is bound after startup. */
+  daemonPort?: () => number | null;
+  serviceProxyPublicBaseUrl?: string | null;
+}): (workspaceId: string, scripts?: ScriptHealthEntry[]) => Promise<void> {
   return async (workspaceId, scripts) => {
     try {
       const workspaceDirectory = await resolveWorkspaceDirectory(workspaceId);
@@ -313,20 +312,23 @@ export function createScriptStatusEmitter({
         return;
       }
 
-      const resolvedDaemonPort = resolveDaemonPort(daemonPort);
-      const scriptHealthByHostname = new Map(
-        scripts.map((script) => [script.hostname, script.health] as const),
-      );
+      const scriptHealthByName = scripts
+        ? new Map(scripts.map((script) => [script.scriptName, script.health] as const))
+        : null;
 
       const projected = buildWorkspaceScriptPayloads({
         workspaceId,
         workspaceDirectory,
-        paseoConfig: await readPaseoConfigForProjection(workspaceDirectory, logger),
-        serviceProxy,
-        runtimeStore,
-        daemonPort: resolvedDaemonPort,
+        daemonPort: daemonPort?.() ?? null,
         serviceProxyPublicBaseUrl,
-        resolveHealth: (hostname) => scriptHealthByHostname.get(hostname) ?? null,
+        serviceProxy,
+        paseoConfig: await readPaseoConfigForProjection(workspaceDirectory, logger),
+        runtimeStore,
+        tunnelManager,
+        resolveHealth: (scriptName) =>
+          scriptHealthByName
+            ? (scriptHealthByName.get(scriptName) ?? null)
+            : (resolveHealth?.(workspaceId, scriptName) ?? null),
       });
 
       onProjected?.(workspaceId, projected);

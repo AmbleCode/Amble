@@ -3,6 +3,9 @@ export const computerControlResources = {
   en: {
     line: "This agent is controlling {{app}} on {{computer}}",
     lineNoComputer: "This agent is controlling {{app}}",
+    pill: "Controlling {{app}}",
+    stopAction: "Stop controlling {{app}} on {{computer}}",
+    stopActionNoComputer: "Stop controlling {{app}}",
     stop: "Stop",
     hint: "Stops this agent controlling your computer. Its next desktop action asks you again.",
     failed: "Couldn’t stop it. Try again.",
@@ -10,6 +13,9 @@ export const computerControlResources = {
   ar: {
     line: "يتحكم هذا الوكيل في {{app}} على {{computer}}",
     lineNoComputer: "يتحكم هذا الوكيل في {{app}}",
+    pill: "جارٍ التحكم في {{app}}",
+    stopAction: "إيقاف التحكم في {{app}} على {{computer}}",
+    stopActionNoComputer: "إيقاف التحكم في {{app}}",
     stop: "إيقاف",
     hint: "يوقف تحكم هذا الوكيل في حاسوبك. وسيطلب إذنك مجددًا عند إجرائه التالي على سطح المكتب.",
     failed: "تعذّر الإيقاف. حاول مرة أخرى.",
@@ -17,6 +23,9 @@ export const computerControlResources = {
   es: {
     line: "Este agente está controlando {{app}} en {{computer}}",
     lineNoComputer: "Este agente está controlando {{app}}",
+    pill: "Controlando {{app}}",
+    stopAction: "Dejar de controlar {{app}} en {{computer}}",
+    stopActionNoComputer: "Dejar de controlar {{app}}",
     stop: "Detener",
     hint: "Impide que este agente siga controlando tu ordenador. Su próxima acción en el escritorio volverá a pedirte permiso.",
     failed: "No se pudo detener. Inténtalo de nuevo.",
@@ -24,6 +33,9 @@ export const computerControlResources = {
   fr: {
     line: "Cet agent contrôle {{app}} sur {{computer}}",
     lineNoComputer: "Cet agent contrôle {{app}}",
+    pill: "Contrôle de {{app}}",
+    stopAction: "Arrêter le contrôle de {{app}} sur {{computer}}",
+    stopActionNoComputer: "Arrêter le contrôle de {{app}}",
     stop: "Arrêter",
     hint: "Empêche cet agent de contrôler votre ordinateur. Sa prochaine action sur le bureau vous redemandera votre accord.",
     failed: "Impossible de l’arrêter. Réessayez.",
@@ -31,6 +43,9 @@ export const computerControlResources = {
   ja: {
     line: "このエージェントは{{computer}}の{{app}}を操作中です",
     lineNoComputer: "このエージェントは{{app}}を操作中です",
+    pill: "{{app}}を操作中",
+    stopAction: "{{computer}}の{{app}}の操作を停止",
+    stopActionNoComputer: "{{app}}の操作を停止",
     stop: "停止",
     hint: "このエージェントによるコンピューターの操作を停止します。次のデスクトップ操作の前に、もう一度確認します。",
     failed: "停止できませんでした。もう一度お試しください。",
@@ -38,6 +53,9 @@ export const computerControlResources = {
   ko: {
     line: "이 에이전트가 {{computer}}에서 {{app}}을(를) 제어하는 중입니다",
     lineNoComputer: "이 에이전트가 {{app}}을(를) 제어하는 중입니다",
+    pill: "{{app}} 제어 중",
+    stopAction: "{{computer}}에서 {{app}} 제어 중지",
+    stopActionNoComputer: "{{app}} 제어 중지",
     stop: "중지",
     hint: "이 에이전트의 컴퓨터 제어를 중지합니다. 다음 데스크톱 작업 전에 다시 확인합니다.",
     failed: "중지하지 못했습니다. 다시 시도하세요.",
@@ -45,6 +63,9 @@ export const computerControlResources = {
   "pt-BR": {
     line: "Este agente está controlando {{app}} em {{computer}}",
     lineNoComputer: "Este agente está controlando {{app}}",
+    pill: "Controlando {{app}}",
+    stopAction: "Parar de controlar {{app}} em {{computer}}",
+    stopActionNoComputer: "Parar de controlar {{app}}",
     stop: "Parar",
     hint: "Impede que este agente continue controlando seu computador. A próxima ação dele na área de trabalho pedirá sua permissão novamente.",
     failed: "Não foi possível parar. Tente novamente.",
@@ -52,6 +73,9 @@ export const computerControlResources = {
   ru: {
     line: "Этот агент управляет приложением {{app}} на компьютере {{computer}}",
     lineNoComputer: "Этот агент управляет приложением {{app}}",
+    pill: "Управление {{app}}",
+    stopAction: "Остановить управление {{app}} на {{computer}}",
+    stopActionNoComputer: "Остановить управление {{app}}",
     stop: "Остановить",
     hint: "Прекращает управление компьютером этим агентом. Перед следующим действием на рабочем столе он снова спросит разрешение.",
     failed: "Не удалось остановить. Повторите попытку.",
@@ -59,6 +83,9 @@ export const computerControlResources = {
   uk: {
     line: "Цей агент керує застосунком {{app}} на комп’ютері {{computer}}",
     lineNoComputer: "Цей агент керує застосунком {{app}}",
+    pill: "Керування {{app}}",
+    stopAction: "Зупинити керування {{app}} на {{computer}}",
+    stopActionNoComputer: "Зупинити керування {{app}}",
     stop: "Зупинити",
     hint: "Припиняє керування комп’ютером цим агентом. Перед наступною дією на робочому столі він знову запитає дозвіл.",
     failed: "Не вдалося зупинити. Спробуйте ще раз.",
@@ -66,6 +93,9 @@ export const computerControlResources = {
   "zh-CN": {
     line: "此智能体正在 {{computer}} 上控制 {{app}}",
     lineNoComputer: "此智能体正在控制 {{app}}",
+    pill: "正在控制 {{app}}",
+    stopAction: "停止在 {{computer}} 上控制 {{app}}",
+    stopActionNoComputer: "停止控制 {{app}}",
     stop: "停止",
     hint: "阻止此智能体继续控制你的电脑。它下一次执行桌面操作前会再次征求你的同意。",
     failed: "无法停止。请重试。",

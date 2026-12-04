@@ -1546,6 +1546,7 @@ export interface DeletePaseoWorktreeOptions {
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   worktreeManagerPluginId?: string | null;
   removeReason?: "archive" | "rollback";
+  force?: boolean;
   untrusted?: boolean;
 }
 
@@ -1613,6 +1614,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   worktreeManagers,
   worktreeManagerPluginId,
   removeReason = "archive",
+  force = true,
   untrusted = false,
 }: DeletePaseoWorktreeOptions): Promise<void> {
   const assertLive = () => {
@@ -1669,6 +1671,7 @@ async function deletePaseoWorktreeAtRepositoryRoot({
       worktreeManagers,
       worktreeManagerPluginId,
       removeReason,
+      force,
       untrusted,
       signal,
       assertCurrent: assertLive,
@@ -1678,6 +1681,10 @@ async function deletePaseoWorktreeAtRepositoryRoot({
       return;
     }
   }
+
+  // Upstream asks for a clean-only removal with `force: false`; Amble's callers ask for the same
+  // thing with `preserveUncommittedChanges`. One meaning: either refuses a dirty worktree.
+  if (!force) return removeCleanWorktree(cwd, resolvedWorktree);
 
   if (
     await removeRegisteredWorktree({
@@ -1704,6 +1711,44 @@ async function deletePaseoWorktreeAtRepositoryRoot({
     } catch {
       // not critical; git will prune lazily
     }
+  }
+}
+
+async function assertCleanWorktree(worktreePath: string): Promise<void> {
+  if (!(await pathExists(join(worktreePath, ".git")))) {
+    throw new Error("Git could not check the worktree for uncommitted changes.");
+  }
+  const status = await runGitCommand(
+    ["status", "--porcelain", "--untracked-files=all", "--ignore-submodules=none"],
+    { cwd: worktreePath, envOverlay: READ_ONLY_GIT_ENV },
+  ).catch(() => {
+    throw new Error("Git could not check the worktree for uncommitted changes.");
+  });
+  if (status.stdout.length > 0) {
+    throw new Error("The worktree has uncommitted changes.");
+  }
+}
+
+async function removeCleanWorktree(cwd: string | null, worktreePath: string): Promise<void> {
+  if (!(await pathExists(worktreePath))) return;
+  if (!cwd) throw new Error("The worktree repository could not be located.");
+  const options = { cwd, timeout: 120_000, envOverlay: { LC_ALL: "C" } };
+  try {
+    await runGitCommand(["worktree", "remove", worktreePath], options);
+  } catch (error) {
+    if (
+      !(error instanceof Error) ||
+      !error.message.endsWith(
+        "\nfatal: working trees containing submodules cannot be moved or removed",
+      )
+    ) {
+      throw error;
+    }
+    // Git refuses even a clean initialized submodule. Recheck the contents
+    // before using Git's submodule removal path, without a recursive fallback.
+    await assertNoNestedLinkedWorktrees(worktreePath);
+    await assertCleanWorktree(worktreePath);
+    await runGitCommand(["worktree", "remove", "--force", worktreePath], options);
   }
 }
 
@@ -1788,6 +1833,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
   worktreeManagers?: Pick<PluginWorktreeManagerRuntime, "removeWorktree">;
   worktreeManagerPluginId?: string | null;
   removeReason: "archive" | "rollback";
+  force: boolean;
   untrusted: boolean;
   signal?: AbortSignal;
   assertCurrent: () => void;
@@ -1799,6 +1845,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
     worktreeManagers,
     worktreeManagerPluginId,
     removeReason,
+    force,
     untrusted,
     signal,
     assertCurrent,
@@ -1811,6 +1858,8 @@ async function prepareAndTryPluginWorktreeRemove(options: {
       signal,
     });
   }
+  if (!force) await assertCleanWorktree(resolvedWorktree);
+
   const effectiveManagerPluginId =
     worktreeManagerPluginId !== undefined
       ? worktreeManagerPluginId
@@ -1837,7 +1886,7 @@ async function prepareAndTryPluginWorktreeRemove(options: {
       path: resolvedWorktree,
       branch,
       reason: removeReason,
-      force: true,
+      force,
       untrusted,
     },
     { preferredPluginId: effectiveManagerPluginId, signal },

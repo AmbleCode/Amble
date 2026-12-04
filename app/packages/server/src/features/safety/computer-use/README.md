@@ -92,9 +92,9 @@ an app-access prompt; the switch and hand-edited list stay local-owner only, and
 
 [ADR-0401](../../../../../../../docs/adr/0401-computer-control-line-and-stop.md). An agent is
 controlling an application while an app-scoped action
-runs and for 60 seconds after one (`control.ts`). The chat shows that line with Stop
-(`app/src/features/safety/computer-use/control-line.tsx`), through `computer.control.get` and
-`computer.control.stop` (`session.ts`).
+runs and for 60 seconds after one (`control.ts`). The chat shows a pill in the composer track
+bar, with Stop inside it (`app/src/features/safety/computer-use/control-line.tsx`), through
+`computer.control.get` and `computer.control.stop` (`session.ts`).
 
 Stop answers the action in flight `COMPUTER_USE_STOPPED`, closes the helper session, withdraws any
 waiting card and leaves the turn running. The next app-scoped action asks the person again, even for

@@ -767,7 +767,6 @@ export const arLocalePorted = {
   retiredHostedModel: {
     label: "النموذج غير متاح",
     reason: "لم تعد Amble تقدّم نماذج مستضافة. اختر مزوّدًا أو نموذجًا آخر للمتابعة.",
-    notice: "لم يعد نموذج Amble المستضاف المحفوظ لديك متاحًا. يتم استخدام المزوّد الافتراضي بدلًا منه.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:

@@ -36,13 +36,13 @@ Paths are relative to `app/`. Keep this list current with
 - `docs/i18n.md`
 - `docs/markdown-renderer.md`
 - `docs/mobile-testing.md`
+- `docs/notifications.md`
 - `docs/permissions.md`
 - `docs/plugins.md`
 - `docs/product.md`
 - `docs/providers.md`
 - `docs/qa.md`
 - `docs/relay-endpoint-security.md`
-- `docs/service-proxy.md`
 - `docs/terminal-activity.md`
 - `docs/terminal-worker.md`
 - `docs/timeline-sync.md`
@@ -352,8 +352,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/sidebar/sidebar-workspace-menu.tsx`
 - `packages/app/src/components/split-container.tsx`
 - `packages/app/src/components/split-drop-zone.tsx`
-- `packages/app/src/components/status-ring/clock.ts`
-- `packages/app/src/components/status-ring/clock.web.ts`
 - `packages/app/src/components/terminal-pane.tsx`
 - `packages/app/src/components/terminal-profile-icon.tsx`
 - `packages/app/src/components/ui/button.tsx`
@@ -427,6 +425,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/constants/build-profile.ts`
 - `packages/app/src/constants/layout.ts`
 - `packages/app/src/contexts/session-context.tsx`
+- `packages/app/src/contexts/session-notifications.test.ts`
+- `packages/app/src/contexts/session-notifications.ts`
 - `packages/app/src/contexts/toast-api-context.tsx`
 - `packages/app/src/contexts/voice-context.tsx`
 - `packages/app/src/create-agent-preferences/preferences.ts`
@@ -449,6 +449,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/pane/index.tsx`
 - `packages/app/src/desktop/browser/pane/index.web.tsx`
 - `packages/app/src/desktop/browser/panel.tsx`
+- `packages/app/src/desktop/browser/resident-webviews.browser.test.ts`
 - `packages/app/src/desktop/browser/resident-webviews.ts`
 - `packages/app/src/desktop/browser/settings/browser-data-section.tsx`
 - `packages/app/src/desktop/browser/store/index.ts`
@@ -592,6 +593,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/hosts/add-host/internal/add-host-method-modal.tsx`
 - `packages/app/src/hosts/add-host/internal/add-host-modal.tsx`
 - `packages/app/src/hosts/add-host/internal/add-remote-ssh-host-modal.tsx`
+- `packages/app/src/hosts/add-host/internal/direct-connection.test.ts`
+- `packages/app/src/hosts/add-host/internal/direct-connection.ts`
 - `packages/app/src/hosts/add-host/internal/model.test.ts`
 - `packages/app/src/hosts/add-host/internal/model.ts`
 - `packages/app/src/hosts/add-host/internal/pair-link-modal.tsx`
@@ -612,6 +615,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/i18n/resources/fr.ts`
 - `packages/app/src/i18n/resources/ja.ts`
 - `packages/app/src/i18n/resources/ko.ts`
+- `packages/app/src/i18n/resources/plugin-gallery.ts`
 - `packages/app/src/i18n/resources/pt-BR.ts`
 - `packages/app/src/i18n/resources/ru.ts`
 - `packages/app/src/i18n/resources/zh-CN.ts`
@@ -694,6 +698,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/timeline/view.test.tsx`
 - `packages/app/src/plugins/timeline/view.tsx`
 - `packages/app/src/plugins/types.ts`
+- `packages/app/src/plugins/uncaught-errors.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`
@@ -702,6 +707,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/projects/workspace-structure.ts`
 - `packages/app/src/provider-selection/provider-selection.test.ts`
 - `packages/app/src/provider-selection/provider-selection.ts`
+- `packages/app/src/provider-selection/resolve-agent-form.test.ts`
 - `packages/app/src/provider-selection/resolve-agent-form.ts`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-usage/copy.ts`
@@ -717,6 +723,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/root-app.tsx`
 - `packages/app/src/runtime/daemon-start-service.test.ts`
 - `packages/app/src/runtime/daemon-start-service.ts`
+- `packages/app/src/runtime/directory-sync/agent-replica.ts`
+- `packages/app/src/runtime/directory-sync/index.test.ts`
 - `packages/app/src/runtime/directory-sync/index.ts`
 - `packages/app/src/runtime/directory-sync/workspace-replica.ts`
 - `packages/app/src/runtime/host-confirmation.ts`
@@ -759,7 +767,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/metadata-generation-page.tsx`
 - `packages/app/src/screens/settings/open-location/open-location-section.tsx`
 - `packages/app/src/screens/settings/orchestration-agent-settings.tsx`
-- `packages/app/src/screens/settings/paseo-tools-card.tsx`
 - `packages/app/src/screens/settings/providers-section.test.tsx`
 - `packages/app/src/screens/settings/sidebar/sidebar-nav-section.tsx`
 - `packages/app/src/screens/settings/voice/speech-provider-form.ts`
@@ -886,6 +893,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/notification-routing.test.ts`
 - `packages/app/src/utils/notification-routing.ts`
 - `packages/app/src/utils/open-external-url.test.ts`
+- `packages/app/src/utils/os-notifications.test.ts`
+- `packages/app/src/utils/os-notifications.ts`
 - `packages/app/src/utils/path.test.ts`
 - `packages/app/src/utils/path.ts`
 - `packages/app/src/utils/project-config-form.test.ts`
@@ -898,6 +907,8 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/utils/split-markdown-blocks.ts`
 - `packages/app/src/utils/test-daemon-connection.test.ts`
 - `packages/app/src/utils/test-daemon-connection.ts`
+- `packages/app/src/utils/tool-call-icon-name.test.ts`
+- `packages/app/src/utils/tool-call-icon-name.ts`
 - `packages/app/src/utils/tool-call-icon.ts`
 - `packages/app/src/utils/workspace-agent-activity.test.ts`
 - `packages/app/src/utils/workspace-agent-activity.ts`
@@ -905,6 +916,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/voice/voice-runtime.ts`
 - `packages/app/src/workspace-recovery/use-workspace-recovery.ts`
 - `packages/app/src/workspace-tabs/agent-visibility.ts`
+- `packages/app/src/workspace-tabs/close/internal/bulk.ts`
 - `packages/app/src/workspace-tabs/explorer-sidebar.ts`
 - `packages/app/src/workspace-tabs/identity.ts`
 - `packages/app/src/workspace-tabs/launcher/index.tsx`
@@ -1125,13 +1137,19 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/desktop/src/features/auto-updater.ts`
 - `packages/desktop/src/features/browser-capture.test.ts`
 - `packages/desktop/src/features/browser-capture.ts`
+- `packages/desktop/src/features/browser-partition.ts`
+- `packages/desktop/src/features/browser-profile-catalog.ts`
+- `packages/desktop/src/features/browser-profile.test.ts`
 - `packages/desktop/src/features/browser-profile.ts`
 - `packages/desktop/src/features/browser-proxy/index.ts`
+- `packages/desktop/src/features/browser-proxy/internal/proxy-manager.test.ts`
 - `packages/desktop/src/features/browser-proxy/internal/proxy-manager.ts`
+- `packages/desktop/src/features/browser-proxy/internal/tunnel-transport.test.ts`
 - `packages/desktop/src/features/dialogs.ts`
 - `packages/desktop/src/features/menu.test.ts`
 - `packages/desktop/src/features/menu.ts`
 - `packages/desktop/src/features/notifications.ts`
+- `packages/desktop/src/features/session-permissions.ts`
 - `packages/desktop/src/features/stamped-icon.ts`
 - `packages/desktop/src/integrations/cli-install/install.ts`
 - `packages/desktop/src/integrations/cli-install/path.ts`
@@ -1166,6 +1184,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/plugin/src/client/new-workspace.tsx`
 - `packages/plugin/src/client/react-native.ts`
 - `packages/plugin/src/client/ui.ts`
+- `packages/plugin/src/client/workspace-layout.tsx`
 - `packages/plugin/src/icons.ts`
 - `packages/plugin/src/rpc.ts`
 - `packages/plugin/src/server/acp-internal/connection.ts`
@@ -1204,6 +1223,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/connection-offer.ts`
 - `packages/protocol/src/daemon-endpoints.test.ts`
 - `packages/protocol/src/daemon-endpoints.ts`
+- `packages/protocol/src/daemon-permissions.ts`
 - `packages/protocol/src/diff-contract.ts`
 - `packages/protocol/src/forge-manifest.ts`
 - `packages/protocol/src/generated/validation/README.md`
@@ -1246,6 +1266,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/tool-name-normalization.ts`
 - `packages/protocol/src/validation/ws-outbound-envelope.ts`
 - `packages/protocol/src/validation/ws-outbound.ts`
+- `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
 - `packages/relay/package.json`
@@ -1268,7 +1289,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/features/agent-session/agent-account-switch/types.ts`
 - `packages/server/src/features/agent-session/bots/composition/index.ts`
 - `packages/server/src/features/agent-session/bots/schedule-guard/index.ts`
-- `packages/server/src/features/agent-tools/agent-history/durable-timeline-writer.ts`
 - `packages/server/src/features/mcp/mcp-servers/index.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry-service.test.ts`
 - `packages/server/src/features/mcp/mcp-servers/registry-service.ts`
@@ -1296,7 +1316,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-storage.test.ts`
 - `packages/server/src/server/agent/agent-storage.ts`
 - `packages/server/src/server/agent/agent-timeline-store-types.ts`
-- `packages/server/src/server/agent/agent-timeline-store.ts`
 - `packages/server/src/server/agent/background-work/index.ts`
 - `packages/server/src/server/agent/change-request-watches/index.ts`
 - `packages/server/src/server/agent/change-request-watches/watches.test.ts`
@@ -1336,6 +1355,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/provider-snapshot-manager.test.ts`
 - `packages/server/src/server/agent/provider-snapshot-manager.ts`
 - `packages/server/src/server/agent/provider-subagents/store.ts`
+- `packages/server/src/server/agent/provider-switch-turn.ts`
 - `packages/server/src/server/agent/providers/acp-agent.test.ts`
 - `packages/server/src/server/agent/providers/acp-agent.ts`
 - `packages/server/src/server/agent/providers/claude/agent.env.test.ts`
@@ -1444,9 +1464,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/runtime-mcp-config.ts`
 - `packages/server/src/server/agent/stt-manager.ts`
 - `packages/server/src/server/agent/timeline-projection.ts`
+- `packages/server/src/server/agent/timeline/internal/agent-timeline.ts`
+- `packages/server/src/server/agent/timeline/internal/backend.ts`
+- `packages/server/src/server/agent/timeline/internal/provider-history.ts`
 - `packages/server/src/server/agent/tools/paseo-tool-serialization.ts`
 - `packages/server/src/server/agent/tools/paseo-tools.ts`
 - `packages/server/src/server/agent/tools/plugin-tools.ts`
+- `packages/server/src/server/agent/tools/tool-registry.test.ts`
 - `packages/server/src/server/agent/tools/types.ts`
 - `packages/server/src/server/atomic-file.ts`
 - `packages/server/src/server/auth.ts`
@@ -1465,6 +1489,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/checkout-diff-manager.test.ts`
 - `packages/server/src/server/checkout-diff-manager.ts`
 - `packages/server/src/server/checkout-git-utils.ts`
+- `packages/server/src/server/cli-agent-logs.test.ts`
 - `packages/server/src/server/config-environment.ts`
 - `packages/server/src/server/config.test.ts`
 - `packages/server/src/server/config.ts`
@@ -1544,6 +1569,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/pid-lock.ts`
 - `packages/server/src/server/plugins/agent-tools.e2e.test.ts`
 - `packages/server/src/server/plugins/agent-tools.ts`
+- `packages/server/src/server/plugins/builtin/index.test.ts`
 - `packages/server/src/server/plugins/builtin/index.ts`
 - `packages/server/src/server/plugins/bundle-evaluator.ts`
 - `packages/server/src/server/plugins/compiler-build.ts`
@@ -1595,7 +1621,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/script-status-projection.ts`
 - `packages/server/src/server/selective-timeline-delivery.e2e.test.ts`
 - `packages/server/src/server/server-id.ts`
-- `packages/server/src/server/service-proxy.test.ts`
 - `packages/server/src/server/service-proxy.ts`
 - `packages/server/src/server/session.test.ts`
 - `packages/server/src/server/session.ts`
@@ -1628,8 +1653,10 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/session/voice/index.ts`
 - `packages/server/src/server/session/voice/voice-session.ts`
 - `packages/server/src/server/session/workspace-base-branch/service.ts`
+- `packages/server/src/server/session/workspace-git-observer/workspace-git-observer-service.ts`
 - `packages/server/src/server/session/workspace-provisioning/workspace-provisioning-service.test.ts`
 - `packages/server/src/server/session/workspace-provisioning/workspace-provisioning-service.ts`
+- `packages/server/src/server/session/workspace-scripts/workspace-scripts-service.test.ts`
 - `packages/server/src/server/session/workspace-scripts/workspace-scripts-service.ts`
 - `packages/server/src/server/snapshot-mutation-ownership.test.ts`
 - `packages/server/src/server/speech/providers/local/config.ts`
@@ -1655,6 +1682,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/speech/speech-runtime.test.ts`
 - `packages/server/src/server/speech/speech-runtime.ts`
 - `packages/server/src/server/test-utils/agent-messages.ts`
+- `packages/server/src/server/test-utils/fake-agent-client.ts`
 - `packages/server/src/server/test-utils/paseo-daemon.ts`
 - `packages/server/src/server/test-utils/session-stubs.ts`
 - `packages/server/src/server/test-utils/temp-github-repo.ts`
@@ -1669,7 +1697,6 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/websocket/secure-relay-ingress.ts`
 - `packages/server/src/server/wire-compat.test.ts`
 - `packages/server/src/server/workspace-archive-record-scoped.e2e.test.ts`
-- `packages/server/src/server/workspace-archive-service.test.ts`
 - `packages/server/src/server/workspace-archive-service.ts`
 - `packages/server/src/server/workspace-auto-name.ts`
 - `packages/server/src/server/workspace-directory.ts`
@@ -1692,6 +1719,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/worktree-bootstrap.ts`
 - `packages/server/src/server/worktree-core.ts`
 - `packages/server/src/server/worktree-session.test.ts`
+- `packages/server/src/server/worktree-session.ts`
 - `packages/server/src/server/worktree/commands.ts`
 - `packages/server/src/services/forge-resolver.test.ts`
 - `packages/server/src/services/forge-resolver.ts`
@@ -1753,6 +1781,7 @@ Paths are relative to `app/`. Keep this list current with
 - `plugin-examples/translations/OVERVIEW.md`
 - `plugin-examples/translations/OVERVIEW.zh-CN.md`
 - `plugin-examples/translations/package.json`
+- `plugin-examples/workspace-layout/client/aside.ts`
 - `plugin-examples/worktree-placement/README.md`
 - `plugin-examples/worktrunk/README.md`
 - `plugin-examples/worktrunk/server/wt.ts`

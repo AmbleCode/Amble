@@ -1,6 +1,6 @@
 {
   "name": "@getpaseo/desktop",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "Amble desktop app",
   "homepage": "https://www.amblecode.com",
@@ -42,6 +42,7 @@
     "@electron/fuses": "1.8.0",
     "@getpaseo/cli": "*",
     "@getpaseo/relay": "*",
+    "@getpaseo/client": "*",
     "@getpaseo/server": "*",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.6.2",

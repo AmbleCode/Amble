@@ -5,7 +5,7 @@ import type {
   FetchAgentsEntry,
   FetchAgentsOptions,
 } from "@getpaseo/client/internal/daemon-client";
-import type { AgentSnapshotPayload } from "@getpaseo/protocol/messages";
+import type { AgentSnapshotPayload, SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import { fetchAgentTimelineOnce } from "@/timeline/fetch-agent-timeline-once";
 import {
   normalizeProjectDescriptor,
@@ -50,6 +50,17 @@ const WORKSPACE_DELTA_BATCH_FALLBACK_MS = 16;
 
 interface WorkspaceDeltaFlushHandle {
   cancel: () => void;
+}
+
+function isReply(message: SessionOutboundMessage): boolean {
+  if (!("payload" in message)) return false;
+  const payload: unknown = message.payload;
+  return (
+    typeof payload === "object" &&
+    payload !== null &&
+    "requestId" in payload &&
+    typeof payload.requestId === "string"
+  );
 }
 
 function scheduleWorkspaceDeltaFlush(callback: () => void): WorkspaceDeltaFlushHandle {
@@ -203,12 +214,19 @@ export class DirectorySync {
   private subscriptionGeneration = 0;
   private satisfiedDemandSource: DirectorySourceToken | null = null;
   private cursors: DirectoryCheckpoint = {};
+  /**
+   * The device cache never stores an agent's pending requests, because they carry tool inputs.
+   * A changes read from the cached cursor would leave out an agent that was already waiting, so
+   * the first agent read after the cache loads asks for the whole directory.
+   */
+  private agentCursorFromCache = false;
   private agentSnapshotSource: DirectorySourceToken | null = null;
   private pendingWorkspaceDeltas: Array<{
     source: DirectorySourceToken;
     delta: WorkspaceDirectoryDelta;
   }> = [];
   private workspaceDeltaFlush: WorkspaceDeltaFlushHandle | null = null;
+  private stopObservingReplies: (() => void) | null = null;
 
   constructor(
     private readonly serverId: string,
@@ -223,7 +241,7 @@ export class DirectorySync {
   ) {
     const persist = (mutations: readonly DirectoryReplicaMutation[]) =>
       this.checkpoints?.commitDirectoryMutations(this.serverId, mutations);
-    this.agents = new AgentDirectoryReplica(serverId, callbacks.onAgentStoppedRunning, persist);
+    this.agents = new AgentDirectoryReplica(serverId, persist, callbacks.onAgentStoppedRunning);
     this.workspaces = new WorkspaceDirectoryReplica(serverId);
   }
 
@@ -253,10 +271,13 @@ export class DirectorySync {
     this.flushAbortedTransactions();
     this.releaseSubscriptions();
     this.releaseScriptStatusEvents();
+    this.stopObservingReplies?.();
+    this.stopObservingReplies = null;
     workspaceLabels.disconnect(this.serverId);
     this.connection = connection;
     this.abortPendingSessionWaits();
     if (!connection.client || connection.status !== "online") return true;
+    this.stopObservingReplies = this.applyWorkspaceUpdatesBeforeReplies(connection.client);
     if (this.scriptStatusDemand.size > 0) this.observeScriptStatusEvents();
     // Reattach labels here because route-only demand can satisfy the epoch before full demand requests them.
     void this.connectWorkspaceLabels().catch(() => undefined);
@@ -312,6 +333,8 @@ export class DirectorySync {
   }
 
   dispose(): void {
+    this.stopObservingReplies?.();
+    this.stopObservingReplies = null;
     this.cancelPendingWorkspaceDeltas();
     this.flushAbortedTransactions();
     this.abortPendingSessionWaits();
@@ -380,6 +403,16 @@ export class DirectorySync {
     }
     this.flushPendingWorkspaceDeltas();
     this.applyWorkspaceDeltas([{ source, delta }]);
+  }
+
+  /**
+   * The host sends a workspace update before the reply to the request that caused it, so a
+   * caller reading the store after its reply must see the update. Buffered updates end at a reply.
+   */
+  private applyWorkspaceUpdatesBeforeReplies(client: DaemonClient): () => void {
+    return client.subscribeRawMessages((message) => {
+      if (isReply(message)) this.flushPendingWorkspaceDeltas();
+    });
   }
 
   private flushPendingWorkspaceDeltas(): void {
@@ -613,7 +646,10 @@ export class DirectorySync {
 
   private loadCachedDirectory(): Promise<void> {
     const checkpoints = this.checkpoints;
-    if (!checkpoints) return Promise.resolve();
+    if (!checkpoints) {
+      useSessionStore.getState().markCachedDirectoryRestored(this.serverId);
+      return Promise.resolve();
+    }
     this.cacheLoad ??= (async () => {
       const revision = this.revision;
       const cached = await checkpoints.readDirectory(this.serverId);
@@ -623,8 +659,9 @@ export class DirectorySync {
       this.agents.commitCached(cached.agents);
       this.workspaces.commitCached(cached);
       if (this.revision === revision) this.cursors = trustedDirectoryCheckpoint(cached) ?? {};
+      this.agentCursorFromCache = true;
       this.cacheAccepted = true;
-    })();
+    })().finally(() => useSessionStore.getState().markCachedDirectoryRestored(this.serverId));
     return this.cacheLoad;
   }
 
@@ -732,6 +769,7 @@ export class DirectorySync {
       }
       this.revision += 1;
       const agents = this.commitAgentSnapshot(completion.snapshot, completion.deltas);
+      if (completion.snapshot.syncMode === "snapshot") this.agentCursorFromCache = false;
       this.persistAgentCursors(completion.snapshot, completion.deltas);
       this.persistCheckpoint();
       this.agentSnapshotSource = source;
@@ -921,7 +959,7 @@ export class DirectorySync {
         sort: AGENT_SORT,
         page: cursor ? { limit, cursor } : { limit },
         ...(!input.filter && cursor === null && this.supportsDirectorySync()
-          ? { sync: this.readCursors().agents ?? {} }
+          ? { sync: this.agentRequestCursor() }
           : {}),
       };
       let payload: FetchAgentsPayload;
@@ -1173,6 +1211,11 @@ export class DirectorySync {
 
   private readCursors(): DirectoryCheckpoint {
     return this.cursors;
+  }
+
+  private agentRequestCursor(): NonNullable<DirectoryCheckpoint["agents"]> | Record<string, never> {
+    if (this.agentCursorFromCache) return {};
+    return this.readCursors().agents ?? {};
   }
 
   private writeCursor(

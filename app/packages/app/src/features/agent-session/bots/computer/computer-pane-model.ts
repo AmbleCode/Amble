@@ -47,7 +47,7 @@ export interface ComputerScreenInput {
   errorCode: string | null;
   /** A refresh or request failed (the code may be unknown). */
   failed: boolean;
-  busyAction: "take" | "release" | "check" | null;
+  busyAction: "take" | "cancel" | "release" | "check" | null;
   paused: boolean;
   /** The Bot's tab is the real workspace Browser tab on this computer. */
   localWebview: boolean;

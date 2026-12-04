@@ -3,11 +3,15 @@ import type { SelectedFile } from "@/attachments/selected-file";
 import type { FileUploadInput, FileUploadSource } from "@getpaseo/client";
 import { MAX_FILE_UPLOAD_BYTES } from "@getpaseo/protocol/file-upload";
 import { prepareImageAttachmentsForSend } from "@/attachments/service";
+import type { AgentProvider, ProviderOptions } from "@getpaseo/protocol/agent-types";
 import type {
   ActiveTurnBehavior,
+  AgentSnapshotPayload,
   ForgeSearchItem,
   UploadedFileAttachment,
 } from "@getpaseo/protocol/messages";
+import { AgentProviderSwitchError } from "@getpaseo/client/internal/daemon-client";
+import type { StagedProviderSwitch } from "@/composer/provider-switch";
 import type {
   AttachmentMetadata,
   ComposerAttachment,
@@ -21,7 +25,13 @@ import {
   splitComposerAttachmentsForSubmit,
   type ComposerAttachmentSubmitFormat,
 } from "@/composer/attachments/submit";
-import { createUserMessage, generateMessageId, type UserMessageItem } from "@/types/stream";
+import {
+  createPendingProviderSwitchItem,
+  createUserMessage,
+  generateMessageId,
+  type ProviderSwitchItem,
+  type UserMessageItem,
+} from "@/types/stream";
 import type { MessageSubmissionRejectionOutcome } from "@/composer/submission/model";
 import type { PickedImageAttachmentInput } from "@/hooks/image-attachment-picker";
 import { i18n } from "@/i18n/i18next";
@@ -73,6 +83,20 @@ export interface ComposerSendClient {
       attachments: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
     },
   ) => Promise<unknown>;
+  switchAgentProvider?: (
+    agentId: string,
+    options: {
+      provider: AgentProvider;
+      model?: string | null;
+      modeId?: string | null;
+      thinkingOptionId?: string | null;
+      providerOptions?: ProviderOptions;
+      text: string;
+      messageId: string;
+      images?: Array<{ data: string; mimeType: string }>;
+      attachments?: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
+    },
+  ) => Promise<{ agent?: AgentSnapshotPayload }>;
   uploadFile: (input: FileUploadInput) => Promise<{
     requestId: string;
     file: UploadedFileAttachment | null;
@@ -86,7 +110,11 @@ export interface ComposerCancelClient {
 }
 
 export interface MessageSubmissionWriter {
-  begin: (agentId: string, message: UserMessageItem) => void;
+  begin: (
+    agentId: string,
+    message: UserMessageItem,
+    options?: { providerSwitch?: ProviderSwitchItem },
+  ) => void;
   accept: (agentId: string, clientMessageId: string) => void;
   reject: (agentId: string, clientMessageId: string) => MessageSubmissionRejectionOutcome;
 }
@@ -225,6 +253,43 @@ export interface DispatchComposerAgentMessageInput {
   submission: MessageSubmissionWriter;
   activeTurnBehavior?: ActiveTurnBehavior;
   activeTurnId?: string;
+  currentProvider?: AgentProvider | null;
+  currentModel?: string | null;
+  stagedProviderSwitch?: StagedProviderSwitch | null;
+  onProviderSwitchCommitted?: (agent: AgentSnapshotPayload | undefined) => void | Promise<void>;
+  onProviderSwitchQueued?: () => void;
+}
+
+function buildPendingProviderSwitch(
+  input: DispatchComposerAgentMessageInput,
+  clientMessageId: string,
+  timestamp: Date,
+): ProviderSwitchItem | undefined {
+  if (
+    !input.stagedProviderSwitch ||
+    !input.client.switchAgentProvider ||
+    !input.currentProvider ||
+    input.stagedProviderSwitch.provider === input.currentProvider
+  ) {
+    return undefined;
+  }
+  return createPendingProviderSwitchItem({
+    clientMessageId,
+    fromProvider: input.currentProvider,
+    toProvider: input.stagedProviderSwitch.provider,
+    fromModel: input.currentModel ?? null,
+    toModel: input.stagedProviderSwitch.model,
+    timestamp,
+  });
+}
+
+function isQueuedDeliveryResult(result: unknown): boolean {
+  return (
+    typeof result === "object" &&
+    result !== null &&
+    "deliveryStatus" in result &&
+    result.deliveryStatus === "queued"
+  );
 }
 
 export async function dispatchComposerAgentMessage(
@@ -253,17 +318,25 @@ export async function dispatchComposerAgentMessage(
     activeTurnBehavior: input.activeTurnBehavior,
     activeTurnId: input.activeTurnId,
   };
+  const timestamp = new Date();
   const userMessage = createUserMessage({
     clientMessageId,
     text,
-    timestamp: new Date(),
+    timestamp,
     images: wirePayload.images,
     attachments,
-    ...(activeTurnBehavior === "steer" && activeTurnId ? { turnId: activeTurnId } : {}),
+    ...(activeTurnBehavior === "steer" && activeTurnId && !input.stagedProviderSwitch
+      ? { turnId: activeTurnId }
+      : {}),
   });
+  const pendingProviderSwitch = buildPendingProviderSwitch(input, clientMessageId, timestamp);
   let began = false;
   try {
-    input.submission.begin(input.agentId, userMessage);
+    input.submission.begin(
+      input.agentId,
+      userMessage,
+      pendingProviderSwitch ? { providerSwitch: pendingProviderSwitch } : undefined,
+    );
     began = true;
     const imagePayload = input.uploadImages
       ? { attachments: await input.uploadImages(wirePayload.images) }
@@ -271,6 +344,27 @@ export async function dispatchComposerAgentMessage(
           client: input.client,
           images: wirePayload.images,
         });
+    if (input.stagedProviderSwitch && input.client.switchAgentProvider) {
+      const result = await input.client.switchAgentProvider(input.agentId, {
+        provider: input.stagedProviderSwitch.provider,
+        model: input.stagedProviderSwitch.model,
+        modeId: input.stagedProviderSwitch.modeId,
+        thinkingOptionId: input.stagedProviderSwitch.thinkingOptionId,
+        providerOptions: input.stagedProviderSwitch.providerOptions,
+        text: input.text,
+        messageId: clientMessageId,
+        ...(imagePayload.images ? { images: imagePayload.images } : {}),
+        attachments: [...wirePayload.attachments, ...(imagePayload.attachments ?? [])],
+      });
+      if (isQueuedDeliveryResult(result)) {
+        input.submission.reject(input.agentId, clientMessageId);
+        input.onProviderSwitchQueued?.();
+        return;
+      }
+      input.submission.accept(input.agentId, clientMessageId);
+      await input.onProviderSwitchCommitted?.(result.agent);
+      return;
+    }
     await input.client.sendAgentMessage(input.agentId, text, {
       ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
       messageId: clientMessageId,
@@ -281,9 +375,16 @@ export async function dispatchComposerAgentMessage(
       ...(imagePayload.images ? { images: imagePayload.images } : {}),
       attachments: [...attachments, ...(imagePayload.attachments ?? [])],
     });
+    if (isQueuedDeliveryResult(result)) {
+      input.submission.reject(input.agentId, clientMessageId);
+      return;
+    }
     input.submission.accept(input.agentId, clientMessageId);
   } catch (error) {
     if (began) input.submission.reject(input.agentId, clientMessageId);
+    if (error instanceof AgentProviderSwitchError && error.agent) {
+      await input.onProviderSwitchCommitted?.(error.agent);
+    }
     throw error;
   }
 }

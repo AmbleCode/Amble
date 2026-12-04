@@ -13,10 +13,7 @@ import { tmpdir } from "node:os";
 
 test("explicit selectors win over both environment selectors", () => {
   const env = { PASEO_HOME: "/tmp/a", PASEO_HOST: "unused:12345" };
-  expect(selectDaemonTarget({ home: "/tmp/b" }, env)).toEqual({
-    kind: "instance",
-    home: resolve("/tmp/b"),
-  });
+  expect(selectDaemonTarget({ home: "/tmp/b" }, env)).toEqual({ kind: "instance", home: resolve("/tmp/b") });
   expect(selectDaemonTarget({ host: "chosen:23456" }, env)).toEqual({
     kind: "endpoint",
     host: "chosen:23456",
@@ -76,6 +73,14 @@ test("malformed endpoint diagnostics never expose the supplied credential", () =
     const diagnostic = buildDaemonConnectionCommandError({ target, error: new Error(message) });
     expect(JSON.stringify(diagnostic)).not.toContain("example-secret");
   }
+});
+
+test("TLS guidance keeps port 80 from the bare endpoint", () => {
+  const result = buildDaemonConnectionCommandError({
+    target: { kind: "endpoint", host: "example.test:80" },
+    error: new Error("Unexpected server response: 400"),
+  });
+  expect(result.details).toContain("wss://example.test:80/ws");
 });
 
 test("CLI selects an explicit password before a matching local credential and never sends the latter remotely", async () => {

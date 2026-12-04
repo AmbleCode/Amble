@@ -5,10 +5,13 @@ import { Plus } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { controlIconSize } from "@/components/ui/control-geometry";
 import type { Theme } from "@/styles/theme";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { DotsData } from "../model";
+import { orderRosterBots } from "../settings/model";
+import { useBotsRosterPreferences } from "../settings/roster-preferences";
 import { useMascotStates } from "../mascot-status";
 import { standaloneBots } from "../project-board/model";
 import { useChordsStyles } from "../styles";
@@ -99,7 +102,26 @@ export function BotsOverview({
   }, [data.projects]);
   const atLimit = data.dots.length >= 64;
   const latestChats = useMemo(() => latestChatsByDot(data.chats), [data.chats]);
-  const bots = useMemo(() => standaloneBots(data), [data]);
+  const preferences = useBotsRosterPreferences();
+  const [showHidden, setShowHidden] = useState(false);
+  const bots = useMemo(() => {
+    const standalone = standaloneBots(data);
+    const listed = showHidden
+      ? standalone
+      : standalone.filter((dot) => !preferences.hidden[dot.id]);
+    return orderRosterBots(listed, preferences.pinned);
+  }, [data, preferences.hidden, preferences.pinned, showHidden]);
+  const hiddenCount = useMemo(
+    () => standaloneBots(data).filter((dot) => preferences.hidden[dot.id]).length,
+    [data, preferences.hidden],
+  );
+  const rosterData = useMemo<DotsData>(
+    () =>
+      showHidden ? data : { ...data, dots: data.dots.filter((dot) => !preferences.hidden[dot.id]) },
+    [data, preferences.hidden, showHidden],
+  );
+  const toggleHidden = useCallback(() => setShowHidden((shown) => !shown), []);
+  const hiddenState = useMemo(() => ({ expanded: showHidden }), [showHidden]);
   const hub = useMemo(
     () => buildHub(bots, states, data.tasks, latestChats),
     [bots, states, data.tasks, latestChats],
@@ -176,7 +198,7 @@ export function BotsOverview({
       />
       {bots.length ? (
         <PetsRoster
-          data={data}
+          data={rosterData}
           hub={hub}
           facts={facts}
           selectedDotId={selectedDotId}
@@ -199,6 +221,19 @@ export function BotsOverview({
         </View>
       )}
       {openProject && <TeamChats teams={teams} open={openProject} />}
+      {hiddenCount ? (
+        <PressHighlight
+          accessibilityRole="button"
+          accessibilityState={hiddenState}
+          onPress={toggleHidden}
+          style={rosterStyles.hiddenRow}
+          testID="song-roster-hidden"
+        >
+          <Text style={styles.muted}>
+            {showHidden ? t("Hide hidden bots") : t("Hidden ({{count}})", { count: hiddenCount })}
+          </Text>
+        </PressHighlight>
+      ) : null}
       {boardHidden && tools && <BotsNavigationFooter tools={tools} />}
     </View>
   );

@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { setImmediate as nextTurn } from "node:timers/promises";
 import type { AgentClient, AgentSession, AgentStreamEvent } from "../agent-sdk-types.js";
-import type { InMemoryAgentTimelineStore } from "../agent-timeline-store.js";
 
 const mode = process.argv[2];
 assert(
@@ -55,21 +54,30 @@ if (mode === "calibration") {
   const root = await mkdtemp(join(tmpdir(), "amble-host-memory-probe-"));
   process.env.PASEO_HOME = root;
   process.env.PASEO_SUPERVISED = "0";
-  const [{ AgentManager }, { AgentStorage }, { ensureAgentLoaded }, { createTestLogger }] =
+  const [{ AgentManager }, { AgentStorage }, { ensureAgentLoaded }, { createTestLogger }, timelineModule, databaseModule] =
     await Promise.all([
       import("../agent-manager.js"),
       import("../agent-storage.js"),
       import("../agent-loading.js"),
       import("../../../test-utils/test-logger.js"),
+      import("../timeline/index.js"),
+      import("../database/index.js"),
     ]);
+  const { AgentTimeline, timelineSchema } = timelineModule;
+  const { SqliteTimelineBackend } = await import("../timeline/internal/sqlite-backend.js");
   const logger = createTestLogger();
   const storage = new AgentStorage(join(root, "agents"), logger);
-  const durable =
-    mode === "idle-durable" || mode === "close-durable"
-      ? new (await import("../agent-durable-timeline-store.js")).AgentDurableTimelineStore(
-          join(root, "timeline.sqlite"),
-        )
-      : undefined;
+  const durable = mode === "idle-durable" || mode === "close-durable";
+  const database = durable
+    ? databaseModule.openDaemonDatabase({
+        path: join(root, "timeline.sqlite"),
+        modules: [timelineSchema],
+        logger,
+      })
+    : undefined;
+  const timeline = database
+    ? new AgentTimeline(new SqliteTimelineBackend(database))
+    : new AgentTimeline();
   let clock = 0;
   const sessionRefs: WeakRef<AgentSession>[] = [];
   const itemRefs: WeakRef<object>[] = [];
@@ -128,17 +136,13 @@ if (mode === "calibration") {
     clients: { codex: client },
     registry: storage,
     logger,
-    durableTimelineStore: durable,
+    timeline,
     idleRuntimeClock: () => clock,
     // This synthetic fixture has no task queue or schedule; absence is positively known.
     idleRuntimeHasExternalWork: () => false,
     idleRuntimeScheduleGuard: async () => () => true,
     idleRuntimeMemory: () => ({ availableBytes: 50, totalBytes: 100 }),
   });
-  // A closed agent is absent from public runtime reads. This diagnostic inspects
-  // the owning store without reopening it or changing measured lifetimes.
-  const retainedStore = (manager as unknown as { timelineStore: InMemoryAgentTimelineStore })
-    .timelineStore;
   const ids: string[] = [];
 
   async function createHistory() {
@@ -163,15 +167,19 @@ if (mode === "calibration") {
     } else await manager.closeAgent(agent.id);
   }
 
-  function retainedHistory() {
+  // Rows the daemon still holds in process memory after the agent closed. With a durable
+  // timeline the rows live in SQLite and nothing per agent is resident, so only a memory-backed
+  // timeline can report any.
+  async function retainedHistory() {
+    if (durable) return { rows: 0, textBytes: 0 };
     let rows = 0;
     let textBytes = 0;
     for (const id of ids) {
-      if (!retainedStore.has(id)) continue;
-      for (const item of retainedStore.getItems(id)) {
+      if (!(await timeline.describe({ agentId: id }))) continue;
+      for (const row of await timeline.readRows({ agentId: id })) {
         rows++;
-        if (item.type === "user_message" || item.type === "assistant_message")
-          textBytes += item.text.length;
+        if (row.item.type === "user_message" || row.item.type === "assistant_message")
+          textBytes += row.item.text.length;
       }
     }
     return { rows, textBytes };
@@ -187,7 +195,7 @@ if (mode === "calibration") {
       reachableSessions: sessionRefs.filter((ref) => ref.deref()).length,
       reachableHistorySamples: itemRefs.filter((ref) => ref.deref()).length,
       reportedTimelineItems: manager.getMetricsSnapshot().timelineStats.totalItems,
-      ...retainedHistory(),
+      ...(await retainedHistory()),
     };
   }
 
@@ -225,7 +233,7 @@ if (mode === "calibration") {
     assert.equal(records.filter((record) => record.archivedAt).length, ids.length + 1);
     let savedTimelineRows = 0;
     if (durable) {
-      for (const id of ids) savedTimelineRows += (await durable.getCommittedRows(id)).length;
+      for (const id of ids) savedTimelineRows += (await timeline.readRows({ agentId: id })).length;
       assert.equal(savedTimelineRows, ids.length * rowsPerAgent);
     }
     process.stdout.write(
@@ -248,7 +256,8 @@ if (mode === "calibration") {
     manager.prepareForShutdown();
     for (const agent of manager.listAgents()) await manager.closeAgent(agent.id);
     await manager.flushForShutdown();
-    durable?.close();
+    await timeline.close();
+    database?.close();
     assert.equal(dirname(root), resolve(tmpdir()));
     assert(basename(root).startsWith("amble-host-memory-probe-"));
     await rm(root, { recursive: true, force: true });

@@ -93,13 +93,61 @@ export function botsCredentialHandoff(
   return { ...(host ? { host } : {}) };
 }
 
+/** The Bot's worded reason from the tool call it made; bounded by the tool schema. */
+export function botsBrowserHelpReason(toolName: string, detail?: ToolCallDetail): string | null {
+  if (!isBotsBrowserHelpTool(toolName) || detail?.type !== "unknown") return null;
+  const raw =
+    typeof detail.input === "string"
+      ? (() => {
+          try {
+            return JSON.parse(detail.input) as unknown;
+          } catch {
+            return null;
+          }
+        })()
+      : detail.input;
+  if (!raw || typeof raw !== "object") return null;
+  const reason = (raw as { reason?: unknown }).reason;
+  return typeof reason === "string" && reason.trim() ? reason.trim() : null;
+}
+
+export type BotsBrowserHelpOutcome =
+  | "handed_back"
+  | "expired"
+  | "cancelled"
+  | "interrupted"
+  | "unavailable";
+
+/** The host's answer to a finished help request, or null while the call is still open. */
+export function botsBrowserHelpOutcome(
+  toolName: string,
+  status: BotsComputerCardStatus,
+  detail?: ToolCallDetail,
+): BotsBrowserHelpOutcome | null {
+  if (!isBotsBrowserHelpTool(toolName) || status === "running" || status === "executing")
+    return null;
+  if (status === "canceled") return "interrupted";
+  if (status === "failed") return "unavailable";
+  const output = detail?.type === "unknown" ? unwrap(detail.output) : null;
+  if (!output || typeof output !== "object") return null;
+  const value = (output as { status?: unknown }).status;
+  return value === "handed_back" ||
+    value === "expired" ||
+    value === "cancelled" ||
+    value === "interrupted"
+    ? value
+    : null;
+}
+
 /** Canonical timeline status and original tool details remain their existing owners. */
+// oxlint-disable-next-line complexity -- one Owner-facing card: computer actions, credential hand-off, browser help states and the live view.
 export function BotsComputerActionCard({
   toolName,
   status,
   detail,
   errorText,
   onOpenComputer,
+  onOpenBrowser,
   onHandoffAnswer,
   live,
 }: {
@@ -108,6 +156,8 @@ export function BotsComputerActionCard({
   detail?: ToolCallDetail;
   errorText?: string;
   onOpenComputer?(): void;
+  /** Opens the Bot's live browser beside its conversation. Absent: fall back to the computer page. */
+  onOpenBrowser?(): void;
   /** Tells the Bot the Owner's answer to a credential hand-off. */
   onHandoffAnswer?(answer: BotsCredentialHandoffAnswer): Promise<void>;
   /**
@@ -120,6 +170,8 @@ export function BotsComputerActionCard({
   const model = botsComputerCardModel(toolName, status, detail);
   const handoff = botsCredentialHandoff(toolName, status, detail);
   const help = isBotsBrowserHelpTool(toolName);
+  const reason = help ? botsBrowserHelpReason(toolName, detail) : null;
+  const outcome = help ? botsBrowserHelpOutcome(toolName, status, detail) : null;
   // A help request opens the live view itself; other actions open it on request.
   const [watching, setWatching] = useState(false);
   const [handoffBusy, setHandoffBusy] = useState(false);
@@ -149,6 +201,9 @@ export function BotsComputerActionCard({
   // never polls the host.
   const helpOpen = help && (status === "running" || status === "executing");
   const showLive = !!live && (helpOpen || (!help && watching));
+  // A waiting help request opens the Bot's own browser, not its settings page, when that exists.
+  const openBrowser = help && !!live && onOpenBrowser ? onOpenBrowser : undefined;
+  const openComputer = openBrowser ? undefined : onOpenComputer;
   if (handoff)
     return (
       <View style={styles.section} testID="song-credential-handoff-card">
@@ -194,34 +249,50 @@ export function BotsComputerActionCard({
     <View style={styles.section} testID="song-computer-action-card">
       <Text style={styles.text}>
         {help
-          ? t(helpLabel(status))
+          ? t(helpLabel(status, outcome))
           : `${t("Computer")} · ${t(botsComputerActionLabel(model!.action))} · ${t(model!.state)}`}
       </Text>
+      {help && !!reason && (
+        <Text style={styles.muted} testID="song-browser-help-reason">
+          {reason}
+        </Text>
+      )}
+      {help && ((helpOpen && !live) || status === "failed") && (
+        <Text style={styles.muted} testID="song-browser-help-unavailable">
+          {t(
+            "Live browser control is unavailable on this device. Open the Bot's computer to check it.",
+          )}
+        </Text>
+      )}
       <CardResult result={model?.result?.result} />
       {!!errorText && (
         <Text style={styles.error} accessibilityRole="alert">
           {errorText}
         </Text>
       )}
-      {showLive && !!live && <BotsLiveBrowserView ports={live} compact />}
+      {showLive && !!live && <BotsLiveBrowserView ports={live} compact showReason={!reason} />}
       {!!live && !help && (
         <Button variant="outline" onPress={toggleWatching}>
           {watching ? t("Stop watching") : t("Watch live")}
         </Button>
       )}
-      {onOpenComputer && (
-        <Button variant="outline" onPress={onOpenComputer}>
-          {t("Open computer")}
+      {(openBrowser || openComputer) && (
+        <Button variant="outline" onPress={openBrowser ?? openComputer}>
+          {openBrowser ? t("Open browser") : t("Open computer")}
         </Button>
       )}
     </View>
   );
 }
 type CardResultData = NonNullable<ReturnType<typeof botsComputerCardModel>>["result"];
-function helpLabel(status: BotsComputerCardStatus): string {
+function helpLabel(status: BotsComputerCardStatus, outcome: BotsBrowserHelpOutcome | null): string {
   if (status === "running" || status === "executing") return "Needs you in the browser";
-  if (status === "completed") return "Browser help finished";
+  if (outcome === "handed_back") return "Browser help finished";
+  if (outcome === "expired") return "Browser help expired";
+  if (outcome === "cancelled") return "Browser help cancelled";
+  if (outcome === "interrupted") return "Browser help interrupted";
   if (status === "canceled") return "Browser help interrupted";
+  if (status === "completed") return "Browser help finished";
   return "Browser help needs attention";
 }
 function CardResult({ result }: { result: NonNullable<CardResultData>["result"] | undefined }) {

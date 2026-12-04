@@ -71,6 +71,7 @@ import { prepareBotsCreationDraft } from "./creation-receipts";
 import { BotsKnowledgePanel } from "./knowledge";
 import { BotsPageFrame } from "./page-frame";
 import { BotsConnectionsPanel } from "./connections";
+import { BotsBrowserPanelContext } from "./browser-panel";
 
 import { BotsResponsibilityManagement } from "./responsibility-composition";
 import {
@@ -246,7 +247,8 @@ function useBotsBrowserView(selection: { dotId: string; draftId: string } | null
     setBrowserDotId((current) => (current === dotId ? null : dotId));
   }, []);
   const close = useCallback(() => setBrowserDotId(null), []);
-  return { open: browserDotId === selection?.dotId, toggle, close };
+  const show = useCallback((dotId: string) => setBrowserDotId(dotId), []);
+  return { open: browserDotId === selection?.dotId, toggle, show, close };
 }
 
 export function DotsScreen() {
@@ -1557,6 +1559,17 @@ function DotsScreenContent() {
     [conversation, conversationIsCurrent, saveBots, say],
   );
   const botsBrowser = useBotsBrowserView(botsSelection(conversation));
+  // A transcript card that needs the person in the Bot's browser opens the side pane in place.
+  const showBotsBrowser = botsBrowser.show;
+  const browserPanel = useMemo(
+    () => ({
+      show: () => {
+        const dotId = conversation?.selection.dotId;
+        if (dotId) showBotsBrowser(dotId);
+      },
+    }),
+    [showBotsBrowser, conversation?.selection.dotId],
+  );
   const openExportLibrary = useCallback(() => {
     void leaveToRoute(buildOpenProjectRoute());
   }, [leaveToRoute]);
@@ -1748,28 +1761,30 @@ function DotsScreenContent() {
         botDot && target?.kind === "agent" && coordinatedProject(snapshot.data, botDot.id),
       );
       return (
-        <BotsConversationPanel
-          key={conversation.selection.draftId}
-          selection={conversation.selection}
-          active={controls.active && mainActive}
-          isCurrent={conversationIsCurrent}
-          onDestination={receiveConversationDestination}
-          onClose={closeSelectedConversation}
-          openWorkspace={openConversationWorkspace}
-          openSupportingWorkspace={openConversationSupportingWorkspace}
-          coordinated={coordinated}
-          readAloud={botDot?.readAloud === true}
-          voice={botDot?.voice}
-          botName={botDot?.name}
-          botSettings={controls.botSettings}
-          browserOpen={browserOpen}
-          deviceBrowser={deviceBrowserFor(botDot)}
-          hasBrowser={hasBrowser || agentBrowserFound}
-          onCloseBrowser={botsBrowser.close}
-          onOpenComputerSettings={() => controls.editDot(selection.dotId, "computer")}
-          headerActions={renderConversationActions()}
-          headerNotice={exportControl("notice")}
-        />
+        <BotsBrowserPanelContext.Provider value={browserPanel}>
+          <BotsConversationPanel
+            key={conversation.selection.draftId}
+            selection={conversation.selection}
+            active={controls.active && mainActive}
+            isCurrent={conversationIsCurrent}
+            onDestination={receiveConversationDestination}
+            onClose={closeSelectedConversation}
+            openWorkspace={openConversationWorkspace}
+            openSupportingWorkspace={openConversationSupportingWorkspace}
+            coordinated={coordinated}
+            readAloud={botDot?.readAloud === true}
+            voice={botDot?.voice}
+            botName={botDot?.name}
+            botSettings={controls.botSettings}
+            browserOpen={browserOpen}
+            deviceBrowser={deviceBrowserFor(botDot)}
+            hasBrowser={hasBrowser || agentBrowserFound}
+            onCloseBrowser={botsBrowser.close}
+            onOpenComputerSettings={() => controls.editDot(selection.dotId, "computer")}
+            headerActions={renderConversationActions()}
+            headerNotice={exportControl("notice")}
+          />
+        </BotsBrowserPanelContext.Provider>
       );
     },
     [
@@ -1791,6 +1806,7 @@ function DotsScreenContent() {
       botsBrowser.open,
       botsBrowser.toggle,
       botsBrowser.close,
+      browserPanel,
     ],
   );
 

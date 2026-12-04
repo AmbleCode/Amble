@@ -61,6 +61,8 @@ export interface LiveBrowserPorts {
   state(): Promise<SongLiveBrowserResult>;
   screenshot(signal: AbortSignal): Promise<LiveFrameUpdate>;
   take(): Promise<void>;
+  /** COMPAT(songLiveBrowserHelpCancel): the host can end a waiting request without take-over. */
+  cancel?(): Promise<void>;
   release(): Promise<void>;
   acknowledgeRecovery(): Promise<void>;
   /** Resolves with the next frame while the person holds control; rejects when the stream ends. */
@@ -96,7 +98,7 @@ export function liveErrorCode(error: unknown): string | null {
   return error instanceof Error && HOST_CODE.test(error.message) ? error.message : null;
 }
 
-type LiveBusyAction = "take" | "release" | "check";
+type LiveBusyAction = "take" | "cancel" | "release" | "check";
 
 /**
  * The one controller behind every live view (the transcript card and the Computer pane): control
@@ -124,6 +126,7 @@ export function useLiveBrowser({
   const [frame, setFrame] = useState<SongLiveFrame | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [errorCode, setErrorCode] = useState<string | null>(null);
+  const [frameErrorCode, setFrameErrorCode] = useState<string | null>(null);
   const [reconnecting, setReconnecting] = useState(false);
   const [busyAction, setBusyAction] = useState<LiveBusyAction | null>(null);
   const [paused, setPaused] = useState(false);
@@ -176,6 +179,7 @@ export function useLiveBrowser({
     setFrame(null);
     setError(null);
     setErrorCode(null);
+    setFrameErrorCode(null);
     setReconnecting(false);
     setFrameFailures(0);
   }, [ports]);
@@ -197,12 +201,18 @@ export function useLiveBrowser({
         const next = await portsRef.current.screenshot(controller.signal);
         if (cancelled) return;
         setPaused(next.paused);
+        setFrameErrorCode(null);
         if (next.frame) setFrame(next.frame);
         setFrameFailures((count) => nextFrameFailureCount(count, true));
-      } catch {
+      } catch (reason) {
         // The next tick retries; the last frame stays visible. Repeated failures with no frame
-        // at all are shown instead of waiting forever.
-        if (!cancelled) setFrameFailures((count) => nextFrameFailureCount(count, false));
+        // at all are shown instead of waiting forever. A host code is kept so the view can say
+        // why (for example, the Bot is acting in a workspace this grant does not cover).
+        if (!cancelled) {
+          const code = liveErrorCode(reason);
+          if (code) setFrameErrorCode(code);
+          setFrameFailures((count) => nextFrameFailureCount(count, false));
+        }
       }
     };
     void tick();
@@ -268,6 +278,9 @@ export function useLiveBrowser({
   );
 
   const onTake = useCallback(() => void run("take", ports.take), [run, ports.take]);
+  const onCancel = useCallback(() => {
+    if (ports.cancel) void run("cancel", ports.cancel);
+  }, [run, ports.cancel]);
   const onRelease = useCallback(() => void run("release", ports.release), [run, ports.release]);
   const onCheck = useCallback(
     () => void run("check", ports.acknowledgeRecovery),
@@ -285,10 +298,12 @@ export function useLiveBrowser({
     unavailable: frameUnavailable(frameFailures, frame !== null),
     error,
     errorCode,
+    frameErrorCode,
     reconnecting,
     busy,
     busyAction,
     onTake,
+    onCancel,
     onRelease,
     onCheck,
     send,
@@ -297,23 +312,27 @@ export function useLiveBrowser({
 }
 
 /** One view for the inline transcript card. */
+// oxlint-disable-next-line complexity -- one live view: watching, help, driving, recovery, cancel and other-browser states.
 export function BotsLiveBrowserView({
   ports,
   onscreen = true,
   focused = true,
   compact = false,
   stateRefreshMs = 5000,
+  showReason = true,
 }: {
   ports: LiveBrowserPorts;
   onscreen?: boolean;
   focused?: boolean;
   compact?: boolean;
   stateRefreshMs?: number;
+  /** The transcript card prints the Bot's worded reason itself; the pane keeps it here. */
+  showReason?: boolean;
 }) {
   const { t } = useTranslation();
   const live = useLiveBrowser({ ports, onscreen, focused, stateRefreshMs });
   const { result, model, frame, paused, unavailable, error, reconnecting, busy, send } = live;
-  const { onTake, onRelease, onCheck } = live;
+  const { onTake, onCancel, onRelease, onCheck } = live;
   const state = result?.state ?? null;
   if (!state || !model) {
     return (
@@ -323,22 +342,38 @@ export function BotsLiveBrowserView({
     );
   }
   const reason = state.request?.status === "waiting" ? state.request.reason : "";
+  const canCancel = !!ports.cancel && state.request?.status === "waiting";
+  // The Bot switched to a browser in a workspace this grant does not cover. Showing the granted
+  // tab would be a different page, so the view says what it cannot show and offers no take-over.
+  const otherBrowser = (live.errorCode ?? live.frameErrorCode) === "SONG_LIVE_OTHER_WORKSPACE";
   return (
     <View style={styles.section} testID="song-live-browser">
       <View style={styles.between}>
         <Text style={styles.text} accessibilityRole="header">
-          {t(STATUS[model.kind])}
+          {t(otherBrowser ? "A different browser" : STATUS[model.kind])}
           {reconnecting ? ` · ${t("Reconnecting")}` : ""}
         </Text>
-        <LiveAction
-          action={model.action}
-          busy={busy}
-          onTake={onTake}
-          onRelease={onRelease}
-          onCheck={onCheck}
-        />
+        <View style={styles.row}>
+          {canCancel && (
+            <Button variant="outline" disabled={busy} onPress={onCancel}>
+              {t("Cancel request")}
+            </Button>
+          )}
+          <LiveAction
+            action={otherBrowser ? null : model.action}
+            busy={busy}
+            onTake={onTake}
+            onRelease={onRelease}
+            onCheck={onCheck}
+          />
+        </View>
       </View>
-      <LiveNotes result={result} reason={reason} />
+      <LiveNotes result={result} reason={showReason ? reason : ""} />
+      {otherBrowser && (
+        <Text style={styles.muted} testID="song-live-browser-other">
+          {t("The Bot is using a browser this view cannot show.")}
+        </Text>
+      )}
       <LivePage
         frame={paused ? null : frame}
         paused={paused}
@@ -347,7 +382,7 @@ export function BotsLiveBrowserView({
         compact={compact}
         send={send}
       />
-      {!!error && (
+      {!!error && !otherBrowser && (
         <Text style={styles.error} accessibilityRole="alert">
           {error}
         </Text>

@@ -93,7 +93,14 @@ async function learningDraft(draftId: string) {
   });
 }
 
-async function show(draftId: string, presentation: "screen" | "library-chat") {
+async function show(
+  draftId: string,
+  presentation: "screen" | "library-chat",
+  embedding: Pick<
+    React.ComponentProps<typeof NewWorkspaceScreen>,
+    "activePathname" | "beforeSubmit" | "isPresentationCurrent"
+  > = {},
+) {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   await act(async () =>
     root.render(
@@ -114,6 +121,7 @@ async function show(draftId: string, presentation: "screen" | "library-chat") {
                           presentation={presentation}
                           serverId="computer"
                           draftId={draftId}
+                          {...embedding}
                         />
                       </ComposerEditingScope>
                     </WorkspaceComposerEditingSessionsProvider>
@@ -327,4 +335,23 @@ test("changing the Bot's settings unticks an unsent draft and sends the new sett
   expect(composerHostEdges.dispatch.mock.calls[0]?.[0]).toMatchObject({
     agent: { song: { draftId: "composer-draft", policy: { learning: true, memory: false } } },
   });
+});
+
+test("a composer closed while its message is prepared creates nothing and says so", async () => {
+  await page.viewport(390, 900);
+  composerHostEdges.features.add("songChatCreation");
+  let current = true;
+  // Embedded as a Bot's composer is, on the Bots route.
+  await show("closing-draft", "library-chat", {
+    activePathname: "/dots",
+    isPresentationCurrent: () => current,
+    // The person leaves the composer while it is still preparing the message.
+    beforeSubmit: async () => {
+      current = false;
+    },
+  });
+  await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Hello");
+  await page.getByRole("button", { name: "Send message", exact: true }).click();
+  await expect.element(page.getByText(/NEW_WORKSPACE_SUBMIT_INTERRUPTED/).first()).toBeVisible();
+  expect(composerHostEdges.dispatch).not.toHaveBeenCalled();
 });

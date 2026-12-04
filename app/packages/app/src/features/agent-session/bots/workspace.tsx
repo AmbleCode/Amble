@@ -29,6 +29,7 @@ import {
 import { useBotSettingsPane } from "./use-bot-settings-pane";
 import { BotSettingsSwipeSurface } from "./settings-swipe";
 import { MascotChoiceProvider } from "./mascot-choice";
+import { NotificationAvatarCopies } from "./notification-avatar-copies";
 import { MascotStatusProvider } from "./mascot-status";
 import {
   LookPreferenceProvider,
@@ -900,6 +901,7 @@ export function DotsWorkspace({
     <MascotChoiceProvider dots={data.dots}>
       <MascotStatusProvider dots={data.dots} chats={data.chats}>
         <PetLibraryHosts />
+        <NotificationAvatarCopies dots={data.dots} ready={ready} />
         <BotsHostLinks repository={dotsRepository} />
         <BotPetHost
           dots={data.dots}

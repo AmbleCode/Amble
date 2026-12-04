@@ -102,6 +102,28 @@ injected Open computer action. It creates no polling stream or viewer authority.
 The October 19 [implementation record](../../../../../../../docs/implementation/song-parity-computer-20261019.md)
 records source tests, shared integration and remaining native/live boundaries.
 
+**Browser help card (2026-12-03).** A Bot's `request_browser_help` card prints the
+Bot's own worded reason and opens the live view in place while the request waits.
+The view offers Take control, Hand back and Cancel request; Open browser opens the
+Bot's browser side pane (`browser-panel.tsx`), never its settings page. A finished
+request names how it ended (finished, expired, cancelled, interrupted). The host
+answering the tool is the same host that serves the view: `request_browser_help`
+refuses at once with `SONG_LIVE_UNAVAILABLE` unless an interactive desktop tab
+channel exists (`live_frame` plus `live_input`), so a headless or view-only host
+never makes the Bot wait ten minutes for a person who cannot act. `songLiveBrowser`
+is advertised only when a connected host can produce pixels (`screenshot` or
+`live_frame`), not merely when any browser host is registered.
+
+**Following the Bot's tab (2026-12-03).** The view reads the tab from the Bot's
+latest successful browser action (`AgentBrowserActivity` over the same broker both
+`browser_*` tools and `music_browser_*` actions use), not only from the saved
+computer grant. A tab the Bot opened (`new_tab`), a popup it then acted in, or a
+switch through the general browser tools is shown as soon as the Bot acts there.
+The grant still owns the workspace: a target outside the granted workspace is
+refused with `SONG_LIVE_OTHER_WORKSPACE`, and the view says it cannot show that
+browser instead of displaying a different page. A closed granted tab therefore
+reports unavailable, never a stale or substituted page.
+
 **Computer pane (`computer-pane.tsx`, 2026-11-20).** The side or stacked slot beside a Bot's chat
 shows `BotsComputerPane`: Screen and Terminal tabs, a chip naming the Bot, one status line (the states are
 `computer-pane-model.ts`, pure and tested), one emphasized Take control / Hand back / I checked the page
