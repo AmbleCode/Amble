@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3596,
+  "total": 3563,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -1103,7 +1103,6 @@
     "packages/app/src/components/import-session-sheet.tsx": {
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 2,
-      "eslint(no-unused-vars)": 2,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/components/left-sidebar.tsx": {
@@ -1179,17 +1178,13 @@
     "packages/app/src/composer/agent-controls/utils.ts": {
       "eslint(no-unused-vars)": 1
     },
-    "packages/app/src/composer/dock/index.native.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/composer/dock/index.tsx": {
       "eslint(no-nested-ternary)": 1
     },
     "packages/app/src/composer/index.tsx": {
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 1,
-      "eslint(no-unused-vars)": 3,
+      "eslint(no-unused-vars)": 1,
       "eslint-plugin-react(jsx-no-useless-fragment)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 6,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3
@@ -1333,7 +1328,6 @@
       "oxc(no-map-spread)": 2
     },
     "packages/app/src/features/agent-session/bots/computer/timeline-card.tsx": {
-      "eslint(complexity)": 1,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
       "eslint-plugin-unicorn(no-useless-spread)": 1
     },
@@ -1365,9 +1359,6 @@
     },
     "packages/app/src/features/agent-session/bots/discovery.config.mts": {
       "oxc(no-map-spread)": 1
-    },
-    "packages/app/src/features/agent-session/bots/dot-home.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/agent-session/bots/file-modal/index.tsx": {
       "eslint(no-useless-escape)": 2,
@@ -1488,10 +1479,8 @@
       "eslint-plugin-unicorn(prefer-add-event-listener)": 5
     },
     "packages/app/src/features/app-development/app-preview/hosted-websocket.test.ts": {
-      "eslint(max-nested-callbacks)": 2,
       "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-unicorn(prefer-add-event-listener)": 7,
-      "eslint-plugin-unicorn(require-post-message-target-origin)": 6
+      "eslint-plugin-unicorn(require-post-message-target-origin)": 3
     },
     "packages/app/src/features/app-development/app-preview/hosted-websocket.ts": {
       "eslint(complexity)": 4,
@@ -1564,9 +1553,6 @@
     },
     "packages/app/src/features/cloud/cloud-workspaces/model.ts": {
       "eslint-plugin-promise(no-multiple-resolved)": 1
-    },
-    "packages/app/src/features/cloud/cloud-workspaces/settings.tsx": {
-      "eslint(complexity)": 1
     },
     "packages/app/src/features/cloud/cloud-workspaces/transfer.browser.test.tsx": {
       "eslint(no-nested-ternary)": 1
@@ -2249,9 +2235,6 @@
     "packages/app/src/onboarding/internal/onboarding-modal.tsx": {
       "eslint(no-unused-vars)": 1
     },
-    "packages/app/src/panels/agent-panel.tsx": {
-      "eslint(complexity)": 1
-    },
     "packages/app/src/plugins/dictation-capture/index.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
@@ -2304,8 +2287,7 @@
     },
     "packages/app/src/screens/workspace/workspace-screen.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react(jsx-no-useless-fragment)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 4
+      "eslint-plugin-react(jsx-no-useless-fragment)": 1
     },
     "packages/app/src/screens/workspace/workspace-scripts-button.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -3156,10 +3138,10 @@
       "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 1
     },
     "packages/server/src/server/agent/agent-manager.image-input.test.ts": {
-      "eslint(no-unused-vars)": 62
+      "eslint(no-unused-vars)": 61
     },
     "packages/server/src/server/agent/agent-manager.ts": {
-      "eslint(complexity)": 9
+      "eslint(complexity)": 7
     },
     "packages/server/src/server/agent/agent-prompt.ts": {
       "eslint(complexity)": 1
@@ -3180,18 +3162,12 @@
     "packages/server/src/server/agent/multitask-team/task-queue-store.ts": {
       "paseo(no-sync-io)": 4
     },
-    "packages/server/src/server/agent/provider-snapshot-manager.ts": {
-      "eslint(complexity)": 1
-    },
     "packages/server/src/server/agent/providers/account-switching/classification.ts": {
       "typescript-eslint(consistent-type-definitions)": 1
     },
     "packages/server/src/server/agent/providers/account-switching/reset-hint.ts": {
       "eslint(complexity)": 1,
       "eslint(no-new)": 1
-    },
-    "packages/server/src/server/agent/providers/claude/agent.ts": {
-      "eslint(complexity)": 1
     },
     "packages/server/src/server/agent/providers/claude/continuation.ts": {
       "paseo(no-sync-io)": 5
@@ -3365,7 +3341,6 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/server/session/engineering-workbench.ts": {
-      "eslint-plugin-promise(always-return)": 2,
       "eslint-plugin-unicorn(no-useless-spread)": 1,
       "typescript-eslint(consistent-type-definitions)": 1
     },
