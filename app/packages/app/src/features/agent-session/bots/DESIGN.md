@@ -73,6 +73,7 @@ for, and never contains a hex, `rgb()` or palette value.
 | Role                                                   | What it is                                            | Theme token                                               |
 | ------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------- |
 | `frame`                                                | The app sidebar and Bots column ground                | `surfaceSidebar`                                          |
+| `frame-hover` / `frame-selected`                       | A hovered / the selected row on the frame             | `surfaceSidebarHover` / `surfaceSidebarSelected`          |
 | `background`                                           | The panel a screen sits on                            | `surface0`                                                |
 | `card`                                                 | A group on the panel: a form, one Bot's card          | `surface1`                                                |
 | `popover`                                              | Menus, popovers, sheets, dialogs                      | `popover` (via the sheet and menu primitives)             |
@@ -80,10 +81,12 @@ for, and never contains a hex, `rgb()` or palette value.
 | `muted`                                                | Tracks, wells, a Bot's chat bubble ground             | `surface2`                                                |
 | `fill-hover`                                           | Hover and pressed on rows and tabs                    | `interactionHighlight`                                    |
 | `foreground` / `muted-foreground` / `faint-foreground` | Ink, strongest to quietest                            | `foreground` / `foregroundMuted` / `foregroundExtraMuted` |
-| `primary`                                              | The one action per surface, and selection             | `accent` / `accentTint`                                   |
+| `primary` / `primary-tint`                             | The one action per surface / selection                | `accent` / `accentTint`                                   |
+| `primary-foreground`                                   | Ink on `primary`                                      | `accentForeground`                                        |
 | `ring`                                                 | Focus, and the message box while typing               | `ring`                                                    |
 | `border` / `input`                                     | Every line and field edge                             | `border`                                                  |
 | `destructive` / `success` / `warning`                  | Failed or deleting / worked or working / waits on you | `statusDanger` / `statusSuccess` / `statusWarning`        |
+| `status-foreground`                                    | Ink on a status fill                                  | `surface0`                                                |
 | `dot-*`                                                | Status dots                                           | `getStatusDotColor` only                                  |
 | `identity`                                             | A Bot's own mark                                      | its pet or look; `styles/identity-colors.ts` for letters  |
 
@@ -92,8 +95,14 @@ for, and never contains a hex, `rgb()` or palette value.
 - **No token for a component or a state.** Hover is `fill-hover`, disabled is `opacity[50]`, focus
   is `ring`.
 - **Both modes, every theme.** A role resolves in Light, Dark, every variant theme including Pure
-  Black, and plugin themes. The kit's token test checks contrast for every role pair in every theme.
-  A new role needs a value in all of them, agreed first.
+  Black, and plugin themes. The kit's token test holds every theme to its floors: 4.5:1 for text,
+  3:1 for quiet text, the focus ring and filled controls, and a visible step between neighbouring
+  surfaces and for lines. A theme that falls short today is listed in the test by name; a new
+  shortfall fails it, and so does a fixed one still on the list. A new role needs a value in every
+  theme, agreed first.
+- **Shared screens' color names** keep their own spelling and map onto these roles through
+  `SHARED_SOURCE_COLORS` in the same file. Two of them mean something else there: `accent` is the
+  main action (`primary`) and `muted` is a text color (`muted-foreground`); the quiet fill is `fill`.
 - **Scoped add-on themes** (`bots/extensions/theme.tsx`) override theme keys the roles read; a role
   never bypasses them.
 
