@@ -30,13 +30,13 @@ import { CreateBotSheet, type CreateBotHost, type CreateBotValues } from "../cre
 import { dotsRepository as repository } from "../device-store";
 import { rememberBotRunSchedule } from "../run-schedule";
 import { KINDS } from "../seams/live";
+import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { BotsHome, HomeMessage } from "./home";
 import { handHomeMessage } from "./home-handoff";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
-import { useWaitingCount } from "../upstream/base/mobile/src/waiting-count";
 import {
   BOTS_COLUMN_WIDTH,
   FRAME_TABS,
@@ -190,7 +190,7 @@ function BotsColumn({
 /** Home at the column's foot, with how many things wait on the person there. */
 function HomeButton({ hostId, open }: { hostId: string | null; open(): void }) {
   const { t } = useTranslation();
-  const waiting = useWaitingCount(Boolean(hostId));
+  const waiting = useNeedsYouCount(Boolean(hostId));
   const label =
     waiting > 0
       ? t("Home · {{count}} need you", { count: waiting > 99 ? "99+" : waiting })
@@ -205,6 +205,8 @@ function HomeButton({ hostId, open }: { hostId: string | null; open(): void }) {
 /**
  * What waits on the person, or, with no computer that keeps Bots connected, that there is none to
  * ask: the shared screen goes back to the start when nobody is signed in, which here means no host.
+ * What is answered in its chat is listed above the shared screen; when that is all there is, the
+ * shared screen, which would say nothing needs the person, is left out.
  */
 function NeedsYouScreen({
   hostId,
@@ -223,10 +225,29 @@ function NeedsYouScreen({
     />
   );
   if (!hostId) return empty;
+  return <HostNeedsYou params={params}>{empty}</HostNeedsYou>;
+}
+
+/** Needs you on a host; `children` is what the shared screen shows when it cannot read. */
+function HostNeedsYou({
+  params,
+  children,
+}: {
+  params?: Readonly<Record<string, string>>;
+  children: ReactNode;
+}) {
+  const shared = useSharedNeedsYou(true);
   return (
-    <Place view="notifications" params={params}>
-      {empty}
-    </Place>
+    <View style={styles.fill}>
+      <AnswerInChat enabled />
+      {shared.only ? null : (
+        <View style={styles.fill}>
+          <Place view="notifications" params={params}>
+            {children}
+          </Place>
+        </View>
+      )}
+    </View>
   );
 }
 
@@ -280,7 +301,7 @@ function RightPane() {
 /** The phone's tab bar: Bots, Chats and Needs you, with how many things wait on the person. */
 function FrameTabs({ hostId }: { hostId: string | null }) {
   const { t } = useTranslation();
-  const waiting = useWaitingCount(Boolean(hostId));
+  const waiting = useNeedsYouCount(Boolean(hostId));
   return (
     <NativeTabs>
       {FRAME_TABS.map((tab) => {

@@ -17,7 +17,7 @@ import { DotMascot } from "../mascot";
 import { BotMentionProvider } from "../mentions";
 import type { BotMentionRouter } from "../mentions/context";
 import type { DotsData } from "../model";
-import { waitingByBot } from "../seams/api/attention";
+import { inboxByBot } from "../seams/api/attention";
 import { queries } from "../seams/queries";
 import { useLoad } from "../upstream/base/mobile/src/use-load";
 
@@ -78,7 +78,7 @@ export function WaitingBots({
   const rows = useMemo(() => {
     if (!inbox.data) return [];
     const names = new Map(data.dots.map((dot) => [dot.id, dot.name.trim() || t("Unnamed bot")]));
-    return waitingByBot(inbox.data.requests, inbox.data.questions).flatMap((group) => {
+    return inboxByBot(inbox.data).flatMap((group) => {
       const name = names.get(group.botId);
       const count = group.approvals.length + group.questions.length;
       return name && count > 0 ? [{ botId: group.botId, name, count }] : [];

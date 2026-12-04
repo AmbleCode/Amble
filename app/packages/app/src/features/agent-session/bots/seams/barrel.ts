@@ -13,8 +13,10 @@ import { getApprovalSettings, listApprovalRules } from "./api/approval-rules";
 import {
   getApprovalPreferences,
   listApprovals,
+  listApprovalsInChat,
   listPersonApprovalRules,
   listQuestions,
+  listQuestionsInChat,
 } from "./api/approvals";
 import { listBots } from "./api/bots";
 import { PERSONAL_DEPLOYMENT } from "./api/organization-settings";
@@ -65,12 +67,15 @@ export function everyBot(): Promise<Bot[]> {
 }
 
 export interface ApprovalInbox {
+  /** What shared screens draw and answer. */
   requests: Approval[];
   questions: Question[];
+  /** What also waits on the person but is answered in its chat: Amble lists it beside them. */
+  inChat: { requests: Approval[]; questions: Question[] };
 }
 
 export async function loadApprovalInbox(): Promise<ApprovalInbox> {
-  const [requests, questions] = await Promise.all([
+  const [requests, questions, chatQuestions] = await Promise.all([
     everyPage(
       (page) => listApprovals(ORGANIZATION_ID, ME, page),
       (page) => page.approvals,
@@ -79,8 +84,13 @@ export async function loadApprovalInbox(): Promise<ApprovalInbox> {
       (page) => listQuestions(ORGANIZATION_ID, ME, page),
       (page) => page.questions,
     ),
+    listQuestionsInChat(),
   ]);
-  return { requests, questions };
+  return {
+    requests,
+    questions,
+    inChat: { requests: listApprovalsInChat(), questions: chatQuestions },
+  };
 }
 
 export type RuleBehaviour = ApprovalRuleBehaviour;

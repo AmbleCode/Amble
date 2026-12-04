@@ -4,8 +4,8 @@ import { getServerId } from "../support/helpers/server-id";
 
 // Needs you in the new Bots layout, against a real computer: a Bot's question is listed under its
 // Bot, nothing answers it by itself, a request that asks several questions with choices is
-// answered in its chat, never from a typed answer here, and the question is still listed after a
-// full page reload.
+// answered in its chat, with no answer box here, and the question is still listed after a full
+// page reload.
 
 interface PendingClient {
   fetchAgent(options: {
@@ -134,10 +134,9 @@ test("Needs you in the new layout lists a Bot's question, answers nothing by its
   await page.waitForTimeout(2_000);
   expect(await pending(client, agentId)).toHaveLength(1);
 
-  // Several questions with choices are answered in the chat: a typed answer sends nothing.
-  await needsYou.getByRole("textbox", { name: "Your answer" }).fill("App");
-  await needsYou.getByRole("button", { name: "Send answer" }).click();
-  await expect(needsYou.getByText("Answer this question in its chat.")).toBeVisible();
+  // Several questions with choices are answered in the chat: no answer box is offered here.
+  await expect(needsYou.getByRole("textbox", { name: "Your answer" })).toHaveCount(0);
+  await expect(needsYou.getByRole("button", { name: "Open Planner", exact: true })).toBeVisible();
   expect(await pending(client, agentId)).toHaveLength(1);
 
   // Full reloads: the question was asked before the page, so no live event brings it back. After

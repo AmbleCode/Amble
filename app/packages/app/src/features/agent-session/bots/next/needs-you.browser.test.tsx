@@ -222,13 +222,17 @@ function device(): DotsData {
   };
 }
 
-/** Mounts the layout opened at Needs you, as a notification's link opens it: nothing is pressed. */
-async function mountAtNeedsYou(width = 1440, requestId?: string) {
+/**
+ * Mounts the layout opened at Needs you, as a notification's link opens it: nothing is pressed. A
+ * link carries a request id, or any params a crafted link could carry.
+ */
+async function mountAtNeedsYou(width = 1440, link?: string | Record<string, string>) {
+  const params = typeof link === "string" ? { requestId: link } : (link ?? {});
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = "light";
   await page.viewport(width, 900);
   await expect.poll(() => Dimensions.get("window").width).toBe(width);
-  sharedNavigation.reset({ view: "approvals", params: requestId ? { requestId } : {} });
+  sharedNavigation.reset({ view: "approvals", params });
   const container = document.createElement("div");
   container.style.height = "900px";
   container.style.display = "flex";
@@ -258,6 +262,24 @@ async function mountAtNeedsYou(width = 1440, requestId?: string) {
     await act(async () => root.unmount());
     container.remove();
   };
+}
+
+/** The text of each row Needs you draws ringed, as the row a notification opened is. */
+function ringed(): string[] {
+  const needsYou = document.querySelector('[data-testid="bots-next-needs-you"]');
+  return [...(needsYou?.querySelectorAll<HTMLElement>("div") ?? [])]
+    .filter((node) => getComputedStyle(node).borderTopWidth === "2px")
+    .map((node) => node.textContent ?? "");
+}
+
+/** Whether the person's focus sits on a control inside Needs you. */
+function focusInNeedsYou(): boolean {
+  const needsYou = document.querySelector('[data-testid="bots-next-needs-you"]');
+  return Boolean(
+    needsYou &&
+    document.activeElement !== document.body &&
+    needsYou.contains(document.activeElement),
+  );
 }
 
 function buttonsNamed(name: string): HTMLElement[] {
@@ -303,10 +325,24 @@ describe("Needs you in the new layout", () => {
   }
 
   it("rings the request a notification opened, on Home", async () => {
+    approvals.push({
+      id: "a2",
+      kind: "grant_space",
+      targetBotId: "scout",
+      summary: "Read the Launch Space",
+      createdAt: 6_000,
+      expiresAt: 9_000_000_000_000,
+    });
     await mountAtNeedsYou(1440, "owner:a1");
     await expect.element(page.getByTestId("bots-next-home")).toBeVisible();
     await expect.element(page.getByTestId("bots-next-needs-you")).toBeVisible();
     await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+    await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
+    // Only the request the link named is ringed; the ring moves nothing and answers nothing.
+    expect(ringed()).toHaveLength(1);
+    expect(ringed()[0]).toContain("Use the browser on example.com");
+    expect(ringed()[0]).not.toContain("Read the Launch Space");
+    expect(focusInNeedsYou()).toBe(false);
     // A waiting Bot opens beside its chat; Home at the column's foot comes back to Needs you.
     await page.getByTestId("bots-next-home-waiting-writer").click();
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
@@ -438,6 +474,106 @@ describe("Needs you in the new layout", () => {
         { answeredBy: "person" },
       ],
     ]);
+  });
+
+  for (const [name, link] of [
+    ["an unknown request", { requestId: "owner:zzz" }],
+    // Another computer's approval: this host never listed it.
+    ["another computer's request", { requestId: "owner:other-host-a1" }],
+    ["a crafted answer", { requestId: "q1", decision: "allow_always", response: "Corner shop" }],
+  ] as const) {
+    it(`a link to ${name} rings nothing else, answers nothing and moves no focus`, async () => {
+      questions = [
+        {
+          id: "q1",
+          agentId: SCOUT_AGENT,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+        },
+      ];
+      await mountAtNeedsYou(1440, link);
+      await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+      await expect.element(page.getByText("Which store?")).toBeVisible();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      // Only a row this host listed under the link's id is ringed, and nothing else.
+      const rings = ringed();
+      expect(rings).toHaveLength(link.requestId === "q1" ? 1 : 0);
+      expect(rings.filter((text) => !text.includes("Which store?"))).toEqual([]);
+      expect(focusInNeedsYou()).toBe(false);
+      expect(page.getByRole("textbox", { name: "Your answer" }).element()).toHaveValue("");
+      expect(answered()).toEqual([]);
+    });
+  }
+
+  it("a press on another control can't answer later: it ends with its own event", async () => {
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+    // Pin a Bot from its menu, then open another one: presses that answer nothing.
+    await page.getByRole("button", { name: "More actions for Scout" }).click();
+    await page.getByTestId("song-roster-pin-scout").click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(
+      answers.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
+    ).rejects.toMatchObject({ code: PERSON_PRESS_REQUIRED });
+    await page.getByRole("button", { name: "Writer", exact: true }).click();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await expect(
+      answers.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
+    ).rejects.toMatchObject({ code: PERSON_PRESS_REQUIRED });
+    expect(answered()).toEqual([]);
+  });
+
+  it("a question answered in its chat has no answer box here, and still counts", async () => {
+    questions = [{ id: "q3", agentId: SCOUT_AGENT, question: "Pick a colour", createdAt: 7_000 }];
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Pick a colour")).toBeVisible();
+    await expect.element(page.getByText("Answer this in its chat.")).toBeVisible();
+    expect(page.getByRole("textbox", { name: "Your answer" }).query()).toBeNull();
+    expect(buttonsNamed("Send answer")).toHaveLength(0);
+    await expect
+      .element(page.getByTestId("bots-next-open-home"))
+      .toHaveTextContent("Home · 2 need you");
+    const waiting = [
+      ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
+    ];
+    expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Writer · 1", "Scout · 1"]);
+    // Its row opens the Bot whose chat asked.
+    await page.getByRole("button", { name: "Open Scout", exact: true }).click();
+    await expect.element(page.getByRole("heading", { name: "Scout" })).toBeVisible();
+    expect(answered()).toEqual([]);
+  });
+
+  it("with only questions answered in chat, Needs you does not say nothing needs you", async () => {
+    approvals = [];
+    questions = [{ id: "q3", agentId: SCOUT_AGENT, question: "Pick a colour", createdAt: 7_000 }];
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Pick a colour")).toBeVisible();
+    await new Promise((resolve) => setTimeout(resolve, 300));
+    expect(page.getByText("Nothing needs you").query()).toBeNull();
+  });
+
+  it("draws no Allow once for an approval the host gave no Allow once", async () => {
+    approvals.push({
+      id: "a4",
+      kind: "grant_space",
+      targetBotId: "scout",
+      summary: "Always read the Launch Space",
+      createdAt: 6_000,
+      expiresAt: 9_000_000_000_000,
+      answers: ["always"],
+    });
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+    await expect.element(page.getByText("Always read the Launch Space")).toBeVisible();
+    // Only the writer's approval has answer buttons; the scout's is answered in its chat.
+    expect(buttonsNamed("Allow once")).toHaveLength(1);
+    expect(buttonsNamed("Deny")).toHaveLength(1);
+    expect(buttonsNamed("Always allow here")).toHaveLength(0);
+    await expect
+      .element(page.getByTestId("bots-next-open-home"))
+      .toHaveTextContent("Home · 2 need you");
+    expect(answered()).toEqual([]);
   });
 
   it("never answers a tool permission as a question, even when it is listed as one", async () => {

@@ -19,8 +19,10 @@ import {
   listApprovals,
   listPersonApprovalRules,
   listQuestions,
+  listQuestionsInChat,
   offeredDecisions,
 } from "./api/approvals";
+import { loadApprovalInbox } from "./barrel";
 import { approvalChoices } from "../upstream/base/mobile/src/approval-words";
 import { loadAttention } from "./api/attention";
 import {
@@ -482,6 +484,37 @@ describe("Needs you", () => {
     });
   });
 
+  it("keeps an approval without Allow once off the shared screens, still waiting", async () => {
+    fakeHost({
+      moreApprovals: [
+        {
+          id: "a4",
+          kind: "grant_computer",
+          targetBotId: "writer",
+          summary: "Always use the terminal",
+          createdAt: 8_000,
+          expiresAt: 9_000,
+          answers: ["always"],
+        },
+      ],
+    });
+    // A shared screen always draws Allow once, so it never gets a row the host gave none for.
+    const { approvals } = await listApprovals("", "me");
+    expect(approvals.map((row) => row.id)).toEqual(["owner:a1", "owner:a2"]);
+    expect(offeredDecisions("owner:a4")).toEqual([]);
+    const inbox = await loadApprovalInbox();
+    expect(inbox.requests.map((row) => row.id)).toEqual(["owner:a1", "owner:a2"]);
+    expect(inbox.inChat.requests.map((row) => [row.id, row.action.botId])).toEqual([
+      ["owner:a4", "writer"],
+    ]);
+    // It still waits on the person, under its Bot.
+    const attention = await loadAttention();
+    expect(attention.map((entry) => [entry.botId, entry.approvals.length])).toEqual([
+      ["writer", 2],
+      ["scout", 1],
+    ]);
+  });
+
   it("asks nothing of a host without owner approvals", async () => {
     const { calls } = fakeHost({ features: {} });
     expect(await listApprovals("", "me")).toEqual({ approvals: [], nextCursor: null });
@@ -503,6 +536,7 @@ describe("Needs you", () => {
       ],
     });
     const { questions } = await listQuestions("", "me");
+    // Shared screens get only what a typed answer can answer: they draw an answer box for each.
     expect(questions).toEqual([
       expect.objectContaining({
         id: "q1",
@@ -510,10 +544,15 @@ describe("Needs you", () => {
         channelId: AGENT_B,
         question: "Which store?",
       }),
-      // One with choices, or several questions, says it is answered in its chat.
-      expect.objectContaining({ id: "q3", why: "Answer this in its chat." }),
     ]);
     expect(questions[0]!.why).toBeUndefined();
+    // One with choices, or several questions, is answered in its chat, and says so.
+    expect(await listQuestionsInChat()).toEqual([
+      expect.objectContaining({ id: "q3", botId: "scout", why: "Answer this in its chat." }),
+    ]);
+    const inbox = await loadApprovalInbox();
+    expect(inbox.questions.map((row) => row.id)).toEqual(["q1"]);
+    expect(inbox.inChat.questions.map((row) => row.id)).toEqual(["q3"]);
     const attention = await loadAttention();
     expect(
       attention.map((entry) => [entry.botId, entry.approvals.length, entry.questions.length]),

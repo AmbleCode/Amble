@@ -1,7 +1,7 @@
 // Needs you: everything waiting on the person, per Bot, from the host's owner approvals and the
-// questions loaded agents ask. Reading it answers nothing.
-import { listApprovals, listQuestions } from "./approvals";
+// questions loaded agents ask, including what is answered in its chat. Reading it answers nothing.
 import type { Approval, Question } from "../../upstream/base/mobile/src/api/generated/model";
+import { type ApprovalInbox, loadApprovalInbox } from "../barrel";
 
 export interface BotAttention {
   botId: string;
@@ -36,11 +36,15 @@ export function waitingByBot(
   );
 }
 
+/** Everything in the inbox, grouped by Bot: what shared screens answer and what its chat does. */
+export function inboxByBot(inbox: ApprovalInbox): BotAttention[] {
+  return waitingByBot(
+    [...inbox.requests, ...inbox.inChat.requests],
+    [...inbox.questions, ...inbox.inChat.questions],
+  );
+}
+
 /** What waits on the person, grouped by Bot, Bots with the most waiting first. */
 export async function loadAttention(): Promise<BotAttention[]> {
-  const [{ approvals }, { questions }] = await Promise.all([
-    listApprovals("", "me", { limit: 100 }),
-    listQuestions("", "me", { limit: 100 }),
-  ]);
-  return waitingByBot(approvals, questions);
+  return inboxByBot(await loadApprovalInbox());
 }

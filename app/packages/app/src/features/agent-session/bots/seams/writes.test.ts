@@ -219,6 +219,8 @@ interface FakeOptions {
   /** More chats in the host's Bots document. */
   chats?: SongChat[];
   serverId?: string;
+  /** The owner approvals the host lists, in place of the usual two. */
+  approvals?: unknown[];
 }
 
 /** A fake host call whose answer a test replaces. */
@@ -275,7 +277,7 @@ function fakeHost(options: FakeOptions = {}) {
     ),
     songOwnerApprovals: vi.fn(
       record("songOwnerApprovals", async (request: { action: string; decision?: string }) => ({
-        approvals: request.action === "list" ? APPROVAL_ROWS : [],
+        approvals: request.action === "list" ? (options.approvals ?? APPROVAL_ROWS) : [],
         outcome: outcomeOf(request),
       })),
     ),
@@ -524,6 +526,44 @@ describe("approvals", () => {
       approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, press()),
     ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
     expect(approvals.offeredDecisions("owner:a1")).toEqual([]);
+    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+  });
+
+  it("never sends Allow once for an approval the host gave no Allow once", async () => {
+    const { sent } = fakeHost({
+      approvals: [
+        {
+          id: "a4",
+          kind: "grant_computer",
+          targetBotId: "writer",
+          summary: "Always use the terminal",
+          createdAt: 8_000,
+          expiresAt: 9_000,
+          answers: ["always"],
+        },
+      ],
+    });
+    await approvals.listApprovals("", "me");
+    await expect(
+      approvals.decideApproval("", "me", "owner:a4", { decision: "allow_once" }, press()),
+    ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
+    expect(changes(sent)).toEqual([]);
+  });
+
+  it("let a press answer only from its own event: a stray press is gone once its handler ran", async () => {
+    const { sent } = fakeHost();
+    await approvals.listApprovals("", "me");
+    // A pin, a menu row or a switch was pressed and spent nothing.
+    notePersonPress();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    // Later, code with no press of its own asks to answer.
+    await expect(
+      approvalBindings.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
+    ).rejects.toMatchObject({ code: "PERSON_PRESS_REQUIRED" });
+    expect(takePersonPress()).toBeNull();
+    // Inside its own handler, the press still answers.
+    notePersonPress();
+    await approvalBindings.decideApproval("", "me", "owner:a1", { decision: "deny" });
     expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
   });
 
@@ -1342,7 +1382,13 @@ describe("declined writes", () => {
       teams,
     };
     // Helpers that are plain functions, not calls a shared screen awaits.
-    const plain = new Set(["toBot", "stripAuthority", "offeredDecisions", "cadenceSentence"]);
+    const plain = new Set([
+      "toBot",
+      "stripAuthority",
+      "offeredDecisions",
+      "listApprovalsInChat",
+      "cadenceSentence",
+    ]);
     const untyped: string[] = [];
     for (const bound of [false, true]) {
       if (bound) fakeHost();

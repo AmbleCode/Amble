@@ -19,7 +19,10 @@ export const BOT_DELETE_NOT_CONFIRMED = "BOT_DELETE_NOT_CONFIRMED";
 declare const PRESS: unique symbol;
 declare const DELETE_YES: unique symbol;
 
-/** A press the kit noted. It answers one thing, once, within `PRESS_WINDOW_MS`. */
+/**
+ * A press the kit noted. It answers one thing, once, within `PRESS_WINDOW_MS`, and only from the
+ * press's own event handler: a press nothing spent there is gone once that handler has run.
+ */
 export interface PersonPress {
   readonly [PRESS]: true;
 }
@@ -41,12 +44,19 @@ function madeByScript(event: unknown): boolean {
   return (native as { isTrusted?: unknown } | null)?.isTrusted === false;
 }
 
-/** Notes that the person pressed a control just now. Only the Bots kit calls this. */
+/**
+ * Notes that the person pressed a control just now. Only the Bots kit calls this, right before the
+ * control's own handler, which takes the press if it answers something. A press it did not take,
+ * from a pin, a menu row or a switch, ends with that event, so nothing later can borrow it.
+ */
 export function notePersonPress(event?: unknown): void {
   if (madeByScript(event)) return;
   const press = Object.freeze({}) as PersonPress;
   pressedAt.set(press, Date.now());
   latest = press;
+  setTimeout(() => {
+    if (latest === press) latest = null;
+  }, 0);
 }
 
 /**

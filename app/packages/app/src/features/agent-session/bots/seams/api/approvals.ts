@@ -44,12 +44,15 @@ export const OWNER_APPROVAL = "owner:";
 
 const offered = new Map<string, readonly ApprovalDecision[]>();
 const listed = new Map<string, SongOwnerApprovalRow>();
+/** Approvals a shared screen cannot draw, from the last read: they are answered in their chat. */
+let inChat: Approval[] = [];
 /** The host the approvals were listed from: another host's ids offer nothing. */
 let listedOn: SeamHost | null = null;
 
 /**
- * The decisions an approval offers: Allow once and Deny always, and the wider answers only when
- * the host listed them for that row. Unknown approvals offer nothing.
+ * The decisions an approval offers: Deny always, Allow once unless the host listed answers without
+ * it, and the wider answers only when the host listed them for that row. Unknown approvals, and
+ * approvals answered in their chat, offer nothing.
  */
 export function offeredDecisions(approvalId: string): readonly ApprovalDecision[] {
   if (!listedOn || currentSeamHost() !== listedOn) return [];
@@ -57,10 +60,15 @@ export function offeredDecisions(approvalId: string): readonly ApprovalDecision[
 }
 
 function decisionsOf(row: SongOwnerApprovalRow): ApprovalDecision[] {
-  const decisions: ApprovalDecision[] = ["allow_once", "deny"];
+  const decisions: ApprovalDecision[] = offersOnce(row) ? ["allow_once", "deny"] : ["deny"];
   if (row.answers?.includes("conversation")) decisions.push("allow_conversation");
   if (row.answers?.includes("always")) decisions.push("allow_always");
   return decisions;
+}
+
+/** A host that lists no answers offers Approve and Decline, which is Allow once and Deny. */
+function offersOnce(row: SongOwnerApprovalRow): boolean {
+  return !row.answers || row.answers.includes("once");
 }
 
 /**
@@ -106,7 +114,11 @@ function approvalOf(row: SongOwnerApprovalRow): Approval {
   };
 }
 
-/** The approvals waiting on the person. A host without owner approvals has none. */
+/**
+ * The approvals waiting on the person that a shared screen answers. A shared screen always draws
+ * Allow once, so an approval the host gave no Allow once is left to its chat
+ * (`listApprovalsInChat`). A host without owner approvals has none.
+ */
 export async function listApprovals(
   _organizationId: string,
   _personId: string,
@@ -121,24 +133,50 @@ export async function listApprovals(
   offered.clear();
   listed.clear();
   listedOn = host;
-  for (const row of approvals) {
+  const drawn = approvals.filter(offersOnce);
+  inChat = approvals.filter((row) => !offersOnce(row)).map(approvalOf);
+  for (const row of drawn) {
     offered.set(`${OWNER_APPROVAL}${row.id}`, decisionsOf(row));
     listed.set(`${OWNER_APPROVAL}${row.id}`, row);
   }
-  const { items, nextCursor } = page(approvals.map(approvalOf), params);
+  const { items, nextCursor } = page(drawn.map(approvalOf), params);
   return { approvals: items, nextCursor };
 }
 
-/** Questions loaded agents are waiting on, each with the Bot whose chat asked it. */
+/**
+ * The approvals from the last `listApprovals` read that are answered in their chat: still waiting
+ * on the person, never answered from a shared screen. Another host's offer nothing.
+ */
+export function listApprovalsInChat(): Approval[] {
+  if (!listedOn || currentSeamHost() !== listedOn) return [];
+  return [...inChat];
+}
+
+/**
+ * Questions loaded agents are waiting on that a typed answer can answer, each with the Bot whose
+ * chat asked it. A shared screen draws an answer box for each, so a question with choices, or
+ * several at once, is left to its chat (`listQuestionsInChat`).
+ */
 export async function listQuestions(
   _organizationId: string,
   _personId: string,
   params?: ListQuestionsParams,
 ): Promise<QuestionPage> {
+  const rows = (await questionRows()).filter((row) => !row.why);
+  const { items, nextCursor } = page(rows, params);
+  return { questions: items, nextCursor };
+}
+
+/** Questions answered in their chat, each saying so: still waiting on the person. */
+export async function listQuestionsInChat(): Promise<Question[]> {
+  return (await questionRows()).filter((row) => Boolean(row.why));
+}
+
+async function questionRows(): Promise<Question[]> {
   const questions = currentSeamHost()?.questions?.() ?? [];
-  if (questions.length === 0) return { questions: [], nextCursor: null };
+  if (questions.length === 0) return [];
   const bots = botByAgent((await readBotsDocument()).document);
-  const rows: Question[] = questions.flatMap((question) => {
+  return questions.flatMap((question) => {
     const botId = bots.get(question.agentId);
     if (!botId) return [];
     return [
@@ -155,8 +193,6 @@ export async function listQuestions(
       },
     ];
   });
-  const { items, nextCursor } = page(rows, params);
-  return { questions: items, nextCursor };
 }
 
 /** Amble asks before acting unless a standing answer says otherwise; there is no global switch. */
