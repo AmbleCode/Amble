@@ -177,7 +177,17 @@ export function generateSamples(schema: z.ZodType): GeneratedSample[] {
     const values = top.flatMap((branch) => generator.variants(branch, mode, 0));
     for (const value of values) {
       if (value === undefined) continue;
-      if (!schema.safeParse(value).success) continue;
+      // A sample must be one the originating peer would accept. An older release can carry a
+      // schema that throws instead of returning a verdict (song.bot-desktop.response declared two
+      // `open` results in one discriminated union), so that one message cannot be replayed; the
+      // structural comparison still covers it.
+      let accepted = false;
+      try {
+        accepted = schema.safeParse(value).success;
+      } catch {
+        accepted = false;
+      }
+      if (!accepted) continue;
       const key = JSON.stringify(value);
       if (seen.has(key)) continue;
       seen.add(key);
