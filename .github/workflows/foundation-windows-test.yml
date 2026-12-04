@@ -208,14 +208,14 @@ jobs:
           node packages/server/node_modules/esbuild/install.js
           if ($LASTEXITCODE -ne 0) { throw 'Server esbuild install failed.' }
           Remove-Item Env:npm_config_build_from_source -ErrorAction SilentlyContinue
-          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node node_modules/node-pty/scripts/prebuild.js
           if ($LASTEXITCODE -ne 0) { throw 'node-pty prebuild selection failed.' }
-          node packages/server/node_modules/node-pty/scripts/post-install.js
+          node node_modules/node-pty/scripts/post-install.js
           if ($LASTEXITCODE -ne 0) { throw 'node-pty Windows helper preparation failed.' }
           node packages/server/scripts/prepare-speech-runtime.mjs --target win32-x64 --download
           if ($LASTEXITCODE -ne 0) { throw 'Qualified speech acquisition failed.' }
           $env:ELECTRON_RUN_AS_NODE = '1'
-          & node_modules/electron/dist/electron.exe -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\native-load.log"
+          & node_modules/electron/dist/electron.exe -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\native-load.log"
           if ($LASTEXITCODE -ne 0) { throw 'Electron native binding load failed.' }
           Copy-Item node_modules/.package-lock.json "$env:EVIDENCE_ROOT\installed-lock.json"
           git diff --exit-code

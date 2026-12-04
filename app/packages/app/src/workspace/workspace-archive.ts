@@ -30,7 +30,6 @@ export interface WorkspaceArchiveRefusal {
   statusCheckFailed: boolean;
 }
 
-const pendingArchiveAttempts = new Set<string>();
 export interface WorkspaceArchiveConfirmContext {
   /** Call before opening a confirmation dialog so waiting-on-host spinners stop. */
   onAwaitingConfirmation: () => void;

@@ -255,10 +255,10 @@ jobs:
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js
           unset npm_config_build_from_source
-          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node node_modules/node-pty/scripts/prebuild.js
           node --test packages/server/scripts/acquire-speech-runtime.node-test.mjs
           node packages/server/scripts/prepare-speech-runtime.mjs --target linux-x64 --download
-          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/electron -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node')"
+          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/electron -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node')"
           git diff --exit-code
       - name: Build and smoke Linux x64 packages
         working-directory: app

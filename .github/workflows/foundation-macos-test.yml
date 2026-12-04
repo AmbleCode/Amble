@@ -161,9 +161,9 @@ jobs:
           node packages/server/node_modules/esbuild/install.js
           # Require the shipped N-API prebuild; do not silently compile a different native payload.
           unset npm_config_build_from_source
-          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node node_modules/node-pty/scripts/prebuild.js
           node packages/server/scripts/prepare-speech-runtime.mjs --target "$(node -p 'process.platform+"-"+process.arch')" --download
-          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | tee "$EVIDENCE/native-load.log"
+          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | tee "$EVIDENCE/native-load.log"
           cp node_modules/.package-lock.json "$EVIDENCE/installed-lock.json"
           git diff --exit-code
 
