@@ -36,6 +36,10 @@ const files = [
   "tasks-reveal.browser.test.tsx",
   "starter-tour/starter-tour.browser.test.tsx",
   "generative-results/cards.browser.test.tsx",
+  "hermes/panels.browser.test.tsx",
+  "knowledge/cleanup.browser.test.tsx",
+  "document-editor.browser.test.tsx",
+  "pets/pet-gallery.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,
