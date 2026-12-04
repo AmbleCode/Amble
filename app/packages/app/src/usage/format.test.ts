@@ -149,6 +149,9 @@ describe("exact quota times", () => {
   });
 
   it("counts calendar days across the spring daylight-saving transition", () => {
+    // Removing TZ again does not return Node's dates to the machine's zone, so later cases
+    // would build dates in New York and format them in the machine's zone. Put the zone back.
+    const machineZone = process.env.TZ ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
     vi.stubEnv("TZ", "America/New_York");
     try {
       const before = new Date(2026, 2, 7, 12);
@@ -157,6 +160,7 @@ describe("exact quota times", () => {
       expect(formatResetTime(after.toISOString(), before.getTime())).toMatch(/^Sat, Mar 14, /);
     } finally {
       vi.unstubAllEnvs();
+      process.env.TZ = machineZone;
     }
   });
 
