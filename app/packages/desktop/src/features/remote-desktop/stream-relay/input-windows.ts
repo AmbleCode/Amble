@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import {
   normalizeStreamText,
   type StreamInputEvent,
+  type StreamInputNotice,
   type StreamInputOutcome,
 } from "@getpaseo/protocol/remote-desktop";
 import type { CaptureInputSink } from "./capture-window.js";
@@ -51,7 +52,9 @@ export type WindowsInputCommand =
   | { kind: "bind-screen"; sessionId: string; x: number; y: number; width: number; height: number }
   | { kind: "unbind"; sessionId: string }
   | { kind: "release"; sessionId: string }
-  | { kind: "release-all" };
+  | { kind: "release-all" }
+  /** Read-only: report the input desktop and foreground integrity again. */
+  | { kind: "probe" };
 
 /** A physical virtual key plus whether SendInput needs the extended-key flag. */
 export interface WindowsPhysicalKey {
@@ -207,6 +210,9 @@ export function canonicalWindowsKey(event: { key: string; code?: string }): stri
  */
 export const INPUT_SHUTDOWN_GRACE_MS = 250;
 
+/** How often a paused sink asks the helper whether the desktop is usable again. */
+export const WINDOWS_INPUT_NOTICE_PROBE_MS = 500;
+
 /** Plan entry that means "press and release Return" rather than a code unit. */
 export const WINDOWS_TEXT_RETURN = -1;
 
@@ -326,7 +332,18 @@ public static class AmbleInput {
   [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr hWnd);
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr hWnd, out RECT rect);
   [DllImport("user32.dll")] public static extern bool ClientToScreen(IntPtr hWnd, ref POINT point);
-  /** An event is accepted only when SendInput filled every slot; zero means UIPI blocked it. */
+  [DllImport("user32.dll", SetLastError = true)] public static extern IntPtr OpenInputDesktop(uint flags, bool inherit, uint access);
+  [DllImport("user32.dll", SetLastError = true)] public static extern bool CloseDesktop(IntPtr desktop);
+  [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint processId);
+  [DllImport("kernel32.dll", SetLastError = true)] public static extern IntPtr OpenProcess(uint access, bool inherit, uint processId);
+  [DllImport("kernel32.dll", SetLastError = true)] public static extern bool CloseHandle(IntPtr handle);
+  [DllImport("advapi32.dll", SetLastError = true)] public static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+  [DllImport("advapi32.dll", SetLastError = true)] public static extern bool GetTokenInformation(IntPtr token, int kind, out int value, int length, out int needed);
+  /**
+   * Zero when SendInput has accepted at least one event. The count is all
+   * Windows reports: UIPI drops input into a higher-integrity window without an
+   * error, so a successful count does not prove the event reached that window.
+   */
   static void Send1(INPUT input) {
     if (SendInput(1, new[] { input }, Marshal.SizeOf(typeof(INPUT))) != 1) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
   }
@@ -334,6 +351,46 @@ public static class AmbleInput {
   static void SendAll(INPUT[] inputs) {
     if (inputs.Length == 0 || inputs.Length > 2048) throw new ArgumentException("input batch out of bounds");
     if (SendInput((uint)inputs.Length, inputs, Marshal.SizeOf(typeof(INPUT))) != (uint)inputs.Length) throw new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error());
+  }
+  /**
+   * The desktop the host is actually taking input on, and whether the
+   * foreground window is elevated. Returns 0 for the ordinary desktop with a
+   * normal-integrity foreground, 1 when the input desktop cannot be opened
+   * (the UAC secure desktop), and 2 when the foreground process runs with an
+   * elevated token. Read-only: it changes no desktop and sends no input.
+   */
+  public static int Probe() {
+    const uint DESKTOP_READOBJECTS = 0x0001;
+    const uint DESKTOP_SWITCHDESKTOP = 0x0100;
+    const int TokenElevation = 20;
+    var desktop = OpenInputDesktop(0, false, DESKTOP_READOBJECTS | DESKTOP_SWITCHDESKTOP);
+    if (desktop == IntPtr.Zero) return 1;
+    CloseDesktop(desktop);
+    var hwnd = GetForegroundWindow();
+    if (hwnd == IntPtr.Zero) return 0;
+    uint processId;
+    GetWindowThreadProcessId(hwnd, out processId);
+    if (processId == 0) return 0;
+    // PROCESS_QUERY_LIMITED_INFORMATION is the one access a medium process can
+    // usually hold on a higher-integrity same-user process. A refusal is itself
+    // the elevated case, so only "access denied" is classified.
+    var process = OpenProcess(0x1000, false, processId);
+    if (process == IntPtr.Zero) return Marshal.GetLastWin32Error() == 5 ? 2 : 0;
+    try {
+      IntPtr token;
+      if (!OpenProcessToken(process, 0x0008, out token))
+        return Marshal.GetLastWin32Error() == 5 ? 2 : 0;
+      try {
+        int elevated;
+        int needed;
+        if (GetTokenInformation(token, TokenElevation, out elevated, 4, out needed) && elevated != 0) return 2;
+      } finally {
+        CloseHandle(token);
+      }
+    } finally {
+      CloseHandle(process);
+    }
+    return 0;
   }
   public static void Key(int vk, bool down, bool extended) {
     var input = new INPUT { type = 1 };
@@ -438,6 +495,25 @@ $script:buttons = @{}
 # Last point each session drove the pointer to, so a release lifts the remote
 # button where the pointer actually is instead of jumping to the origin.
 $script:points = @{}
+# Only a change is written, so ordinary input produces no extra stdout.
+$script:lastState = -1
+$script:lastProbe = 0
+function Emit-State([int]$state) {
+  if ($state -eq $script:lastState) { return }
+  $script:lastState = $state
+  try { [Console]::Out.WriteLine("state:$state") } catch { }
+}
+function Probe-State {
+  try { $state = [AmbleInput]::Probe(); Emit-State $state; return $state } catch { return -1 }
+}
+# A silent UIPI drop costs a probe on button/text input, not on every pointer
+# move. Commands the user can feel (keys, clicks, wheel) are checked promptly.
+function Probe-Throttled {
+  $now = [Environment]::TickCount
+  if (($now - $script:lastProbe) -lt 250) { return }
+  $script:lastProbe = $now
+  Probe-State | Out-Null
+}
 function Button-Flags($button, $action) {
   if ($action -eq 'move') { return 0x0001 }
   if ($button -eq 'right') { if ($action -eq 'down') { return 0x0008 } else { return 0x0010 } }
@@ -498,6 +574,7 @@ while ($true) {
   if ($null -eq $line) { try { Release-All } catch { }; break }
   try {
     $command = $line | ConvertFrom-Json
+    $injected = $false
     $target = if ($command.sessionId) { $script:targets[[string]$command.sessionId] } else { $null }
     # Input needs a live binding, and an app window needs to be the foreground
     # window. An unbound or retired session reaches nothing, which is the same
@@ -507,6 +584,7 @@ while ($true) {
       else { $true }
     if ($command.kind -eq 'key') {
       if (-not $appInputAllowed) { continue }
+      $injected = $true
       if ($command.code -and $script:codes.ContainsKey([string]$command.code)) {
         $physical = $script:codes[[string]$command.code]
         if ($command.down -ne $false) { Key-Held $command.sessionId $physical[0] $physical[1] }
@@ -528,10 +606,13 @@ while ($true) {
       # into UTF-16 units, with -1 marking a Return.
       $units = @()
       foreach ($unit in @($command.units)) { $units += [int]$unit }
-      if ($units.Count -gt 0) { [AmbleInput]::Text([int[]]$units) }
+      if ($units.Count -gt 0) { $injected = $true; [AmbleInput]::Text([int[]]$units) }
     } elseif ($command.kind -eq 'wheel') {
       if (-not $appInputAllowed) { continue }
+      $injected = $true
       [AmbleInput]::Wheel([int]$command.dx, [int]$command.dy)
+    } elseif ($command.kind -eq 'probe') {
+      Probe-State | Out-Null
     } elseif ($command.kind -eq 'bind') {
       $script:targets[[string]$command.sessionId] = [string]$command.windowId
     } elseif ($command.kind -eq 'bind-screen') {
@@ -565,20 +646,28 @@ while ($true) {
       }
       if ($command.normalized) {
         if ($target -is [array]) {
+          if ($action -ne 'move') { $injected = $true }
           [AmbleInput]::ScreenMouse($flags, $target[0], $target[1], $target[2], $target[3], [int]$command.x, [int]$command.y) | Out-Null
         } elseif ($null -ne $target) {
+          if ($action -ne 'move') { $injected = $true }
           [AmbleInput]::NormalizedMouse($flags, [string]$target, [int]$command.x, [int]$command.y) | Out-Null
         }
       } else {
         if ($target -is [string]) { continue }
+        if ($action -ne 'move') { $injected = $true }
         [AmbleInput]::Mouse($flags, [int]$command.x, [int]$command.y)
       }
     }
+    # A successful SendInput does not prove UIPI delivered the event. Probe
+    # after input the person can feel, so an elevated foreground is reported
+    # instead of being silently inert.
+    if ($injected) { Probe-Throttled }
   } catch {
-    # A refused or partial SendInput is reported once with a fixed marker. The
-    # host retires control instead of pretending the input reached the desktop,
-    # and nothing is retried here.
+    # A refused or partial SendInput is reported once, then the desktop is
+    # probed so the host can explain the secure desktop instead of freezing.
+    # Nothing is retried here and the helper stays alive.
     try { [Console]::Out.WriteLine('failed') } catch { }
+    Probe-State | Out-Null
   }
 }
 `;
@@ -632,27 +721,76 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
   // Binds are fenced by generation: an older pending start cannot overwrite a
   // newer target or recreate a session that already ended.
   const generations = new BindingGenerations();
+  const noticeSinks = new Map<string, (notice: StreamInputNotice | null) => void>();
+  /**
+   * The current desktop-wide input notice, or null when input is being
+   * accepted. It is shared by every bound session because the input desktop and
+   * foreground window are global OS state.
+   */
+  let desktopNotice: StreamInputNotice | null = null;
+  let probeTimer: ReturnType<typeof setInterval> | undefined;
+  let closed = false;
+  const stopProbe = () => {
+    if (probeTimer !== undefined) {
+      clearInterval(probeTimer);
+      probeTimer = undefined;
+    }
+  };
+  const startProbe = () => {
+    if (probeTimer !== undefined || closed) return;
+    // While paused, ask the helper to re-check the desktop. A return to the
+    // ordinary desktop resumes input without rebinding or reopening anything.
+    probeTimer = setInterval(() => {
+      if (closed || desktopNotice === null) {
+        stopProbe();
+        return;
+      }
+      teardown({ kind: "probe" });
+    }, WINDOWS_INPUT_NOTICE_PROBE_MS);
+    probeTimer.unref?.();
+  };
+  /** A partial or refused injection leaves held input unknown; release it once. */
+  let releasedForNotice = false;
+  const releaseForNotice = () => {
+    if (releasedForNotice) return;
+    releasedForNotice = true;
+    teardown({ kind: "release-all" });
+    ownership.reset();
+  };
+  /** Registers a session's pause/resume listener and replays the live state. */
+  const bindNotice = (
+    sessionId: string,
+    notify: ((notice: StreamInputNotice | null) => void) | undefined,
+  ) => {
+    if (!notify) return;
+    noticeSinks.set(sessionId, notify);
+    if (desktopNotice !== null) notify(desktopNotice);
+  };
+  const setNotice = (next: StreamInputNotice | null) => {
+    if (desktopNotice === next) return;
+    desktopNotice = next;
+    if (next !== null) {
+      // Pause, never retire: the binding and the helper stay for the return.
+      releaseForNotice();
+      startProbe();
+    } else {
+      releasedForNotice = false;
+      stopProbe();
+    }
+    for (const notify of noticeSinks.values()) notify(next);
+  };
   const helperEnded = () => {
     helper = null;
     bound.clear();
     screenSessions.clear();
     ownership.reset();
+    desktopNotice = null;
+    releasedForNotice = false;
+    stopProbe();
     for (const notify of unavailable.values()) notify();
     unavailable.clear();
   };
-  /**
-   * Set when the helper reports that an injection was refused or only partly
-   * accepted. Input is then denied outright and every bound session is told the
-   * control is unavailable. Nothing is retried: a partial SendInput means the
-   * desktop state is unknown, and guessing would be worse than stopping.
-   */
-  let injectionFailed = false;
-  let closed = false;
-  /**
-   * Queues a teardown command on the live helper. A closing or failed sink must
-   * never spawn a new helper, and must not retry text that the OS may already
-   * have accepted in part.
-   */
+  /** Queues a teardown command on the live helper, never spawning a new one. */
   const teardown = (command: WindowsInputCommand): boolean => {
     try {
       if (!helper) return false;
@@ -662,20 +800,8 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
       return false;
     }
   };
-  const injectionRefused = (child: WindowsInputHelper) => {
-    if (helper !== child || injectionFailed) return;
-    injectionFailed = true;
-    // A partial SendInput leaves the desktop state unknown, so anything the
-    // helper still holds is released on a best-effort basis and input stops.
-    teardown({ kind: "release-all" });
-    bound.clear();
-    screenSessions.clear();
-    ownership.reset();
-    for (const notify of unavailable.values()) notify();
-    unavailable.clear();
-  };
   const write = (command: WindowsInputCommand): boolean => {
-    if (injectionFailed || closed) return false;
+    if (closed) return false;
     try {
       if (!helper) {
         const child = spawnHelper();
@@ -688,15 +814,20 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
           if (helper !== child) return;
           pendingOutput += String(chunk);
           if (pendingOutput.length > 1024) {
+            // The helper is not speaking its bounded line protocol; a stale or
+            // corrupted helper is retired rather than trusted.
             pendingOutput = "";
-            injectionRefused(child);
+            helperEnded();
             return;
           }
           let newline = pendingOutput.indexOf("\n");
           while (newline >= 0) {
             const line = pendingOutput.slice(0, newline).trim();
             pendingOutput = pendingOutput.slice(newline + 1);
-            if (line === "failed") injectionRefused(child);
+            if (line === "failed") releaseForNotice();
+            else if (line === "state:0") setNotice(null);
+            else if (line === "state:1") setNotice("secure-desktop");
+            else if (line === "state:2") setNotice("administrator-window");
             newline = pendingOutput.indexOf("\n");
           }
         });
@@ -733,6 +864,7 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
         }
         bound.add(sessionId);
         if (target.onUnavailable) unavailable.set(sessionId, target.onUnavailable);
+        bindNotice(sessionId, target.onNotice);
         return true;
       }
       // Electron's window source ID contains the native HWND on Windows.
@@ -755,11 +887,13 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
       screenSessions.delete(sessionId);
       bound.add(sessionId);
       if (target.onUnavailable) unavailable.set(sessionId, target.onUnavailable);
+      bindNotice(sessionId, target.onNotice);
       return true;
     },
     endSession: (sessionId) => {
       screenSessions.delete(sessionId);
       unavailable.delete(sessionId);
+      noticeSinks.delete(sessionId);
       generations.retire(sessionId);
       if (!bound.delete(sessionId)) return;
       // Release this session's own holds first, each one a concrete event at the
@@ -773,6 +907,10 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
     applyInput: (sessionId: string, event: StreamInputEvent): StreamInputOutcome => {
       if (platform !== "win32") return { status: "denied", code: "STREAM_UNAVAILABLE" };
       if (!bound.has(sessionId)) return { status: "denied", code: "STREAM_UNAVAILABLE" };
+      // A secure desktop or an elevated foreground window cannot receive this
+      // input. Refuse it and let the probe interval report when input may
+      // resume, instead of writing a click Windows will silently drop.
+      if (desktopNotice !== null) return { status: "denied", code: "STREAM_INPUT_DENIED" };
       // Win/Meta is a desktop action even when the captured app has focus.
       // Resolve the physical code first, as the native helper does, so a
       // misleading key label cannot smuggle a Windows key into an app session.
@@ -803,7 +941,9 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
     close: () => {
       closed = true;
       unavailable.clear();
+      noticeSinks.clear();
       screenSessions.clear();
+      stopProbe();
       // Every pending start is stale once the sink is gone, so none can rebind.
       generations.clear();
       teardown({ kind: "release-all" });

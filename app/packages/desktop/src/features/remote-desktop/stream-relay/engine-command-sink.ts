@@ -80,6 +80,24 @@ export class EngineCommandSinkAdapter implements EngineCommandSink {
     return null;
   }
 
+  /**
+   * Maps a local input pause/resume back to the daemon session. Returns null
+   * when the daemon already stopped the session, so no notice is sent for it.
+   */
+  sessionNotice(
+    localSessionId: string,
+    notice: import("@getpaseo/protocol/remote-desktop").StreamInputNotice | null,
+  ): {
+    sessionId: string;
+    notice: import("@getpaseo/protocol/remote-desktop").StreamInputNotice | null;
+  } | null {
+    for (const [daemonSessionId, mapped] of this.localSessionIds) {
+      if (mapped !== localSessionId) continue;
+      return { sessionId: daemonSessionId, notice };
+    }
+    return null;
+  }
+
   snapshot(
     input: import("@getpaseo/protocol/stream-engine").StreamEngineSnapshotRequest,
   ): Promise<import("@getpaseo/protocol/whole-desktop").NativeSnapshotResult> {

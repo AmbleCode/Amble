@@ -11,6 +11,7 @@ import {
   StreamDesktopGrantSchema,
   StreamDesktopOpenRequestSchema,
   StreamDesktopOpenResponseSchema,
+  StreamDesktopNoticeSchema,
   StreamDesktopProtocolSchema,
   StreamDesktopStatusResponseSchema,
   StreamDesktopStopResponseSchema,
@@ -410,5 +411,28 @@ describe("whole-desktop control plane", () => {
         payload: { requestId: "r3", result: { status: "stopped" } },
       }),
     ).toMatchObject({ payload: { result: { status: "stopped" } } });
+  });
+
+  test("input notices are bounded and accept only the two Windows states or resume", () => {
+    for (const notice of ["secure-desktop", "administrator-window", null] as const) {
+      expect(
+        StreamDesktopNoticeSchema.parse({
+          type: "stream.desktop.notice",
+          payload: { sessionId: "desktop-1", notice },
+        }).payload.notice,
+      ).toBe(notice);
+    }
+    expect(
+      StreamDesktopNoticeSchema.safeParse({
+        type: "stream.desktop.notice",
+        payload: { sessionId: "desktop-1", notice: "uac" },
+      }).success,
+    ).toBe(false);
+    expect(
+      SessionOutboundMessageSchema.safeParse({
+        type: "stream.desktop.notice",
+        payload: { sessionId: "desktop-1", notice: "secure-desktop" },
+      }).success,
+    ).toBe(true);
   });
 });

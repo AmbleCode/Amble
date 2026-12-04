@@ -145,6 +145,23 @@ export const StreamDenialCodeSchema = z.enum([
 ]);
 export type StreamDenialCode = z.infer<typeof StreamDenialCodeSchema>;
 
+/**
+ * Why a Windows host stopped accepting remote input on the desktop it is
+ * showing. Both cases are ordinary-Windows security, not an Amble failure:
+ *
+ * - `secure-desktop` — a UAC consent or credential prompt switched the input
+ *   desktop to `Winlogon`. Medium-integrity capture and injection cannot reach
+ *   it; the last frame stays visible.
+ * - `administrator-window` — an elevated (higher-integrity) window has the
+ *   foreground on the ordinary desktop. It is visible, but Windows UIPI drops
+ *   injected input, often without reporting an error.
+ *
+ * `null` in a notice message means the host found the ordinary desktop and a
+ * normal-integrity foreground again, and resumed accepting input.
+ */
+export const StreamInputNoticeSchema = z.enum(["secure-desktop", "administrator-window"]);
+export type StreamInputNotice = z.infer<typeof StreamInputNoticeSchema>;
+
 /** null restores the route-owned Automatic ceiling, without disabling congestion control. */
 export const StreamBitrateKbpsSchema = z.number().int().min(1_000).max(50_000).nullable();
 export const StreamBitrateResultSchema = z.discriminatedUnion("status", [

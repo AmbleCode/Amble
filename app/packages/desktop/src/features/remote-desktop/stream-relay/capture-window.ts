@@ -1,6 +1,7 @@
 import type {
   StreamIceServer,
   StreamInputEvent,
+  StreamInputNotice,
   StreamInputOutcome,
   StreamSignal,
   StreamWindowSizeRequest,
@@ -111,6 +112,8 @@ export interface CaptureInputSink {
       portalLeaseId?: string;
       screenBounds?: { x: number; y: number; width: number; height: number };
       onUnavailable?: () => void;
+      /** The host paused or resumed input because of a Windows desktop state. */
+      onNotice?: (notice: StreamInputNotice | null) => void;
     },
   ): void | boolean | Promise<void | boolean>;
   /** Releases the binding; safe to call for a session that never bound. */
@@ -136,6 +139,8 @@ export interface WindowCapturePipelineOptions {
   screenTopology?: ScreenTopologySource;
   /** Only a portal pipeline may admit its exact currently-owned lease. */
   authorizePortalLease?: (leaseId: string) => boolean;
+  /** Host input-pause notice for one capture session; never authority. */
+  onNotice?: (sessionId: string, notice: StreamInputNotice | null) => void;
   readyTimeoutMs?: number;
 }
 
@@ -253,6 +258,7 @@ function createHeldInputLedger(input: CaptureInputSink, sessionId: string): Held
 function initialBinding(
   target: CaptureTarget,
   onUnavailable: () => void,
+  onNotice?: (notice: StreamInputNotice | null) => void,
 ): Parameters<NonNullable<CaptureInputSink["startSession"]>>[1] {
   return {
     rawSourceId: target.rawSourceId,
@@ -260,6 +266,7 @@ function initialBinding(
     ...(target.label !== undefined ? { label: target.label } : {}),
     ...(target.screenBounds !== undefined ? { screenBounds: target.screenBounds } : {}),
     onUnavailable,
+    ...(onNotice ? { onNotice } : {}),
   };
 }
 
@@ -464,7 +471,11 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
       if (input.grant !== "view") {
         const ready = await this.options.input.startSession?.(
           input.sessionId,
-          initialBinding(target, () => endOnce("capture-error")),
+          initialBinding(
+            target,
+            () => endOnce("capture-error"),
+            (notice) => this.options.onNotice?.(input.sessionId, notice),
+          ),
         );
         if (ready === false) throw new Error("STREAM_INPUT_DENIED");
       }
@@ -626,6 +637,7 @@ export class WindowCapturePipeline implements StreamCapturePipeline {
         onUnavailable: () => {
           if (!deps.isEnded()) deny();
         },
+        onNotice: (notice) => this.options.onNotice?.(deps.sessionId, notice),
       });
       bound = true;
       try {

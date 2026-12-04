@@ -22,6 +22,7 @@ import type {
   StreamHostCapabilities,
   StreamIceServer,
   StreamInputEvent,
+  StreamInputNotice,
   StreamInputOutcome,
   StreamOpenOptions,
   StreamOpenOutcome,
@@ -143,6 +144,11 @@ export interface DesktopStreamEngineOptions {
    * maps the local id back to the daemon session and relays it to the viewer.
    */
   onSessionSignal?: (sessionId: string, signal: StreamSignal) => void;
+  /**
+   * Fires when the OS stops accepting input for a session, or accepts it again.
+   * It carries no authority: the same authority checks run for every event.
+   */
+  onSessionNotice?: (sessionId: string, notice: StreamInputNotice | null) => void;
 }
 
 interface EngineSession {
@@ -412,6 +418,16 @@ export class DesktopStreamEngine implements StreamEngineHost {
       return session.handle.applyInput({ kind: "text", text });
     }
     return session.handle.applyInput(event);
+  }
+
+  /**
+   * Reports an OS input pause/resume for one live session. It is advisory and
+   * never changes a grant; an unknown or retired session is dropped.
+   */
+  notice(sessionId: string, notice: StreamInputNotice | null): void {
+    const session = this.sessions.get(sessionId);
+    if (!session || session.closing || this.closed) return;
+    this.options.onSessionNotice?.(sessionId, notice);
   }
 
   private clipboardRequestDenial(

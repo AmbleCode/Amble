@@ -367,6 +367,22 @@ describe("authored Windows helper script", () => {
     expect(script).toContain("Marshal.GetLastWin32Error()");
   });
 
+  test("the helper classifies a secure desktop and an elevated foreground window", () => {
+    expect(script).toContain("public static int Probe()");
+    expect(script).toContain(
+      '[DllImport("user32.dll", SetLastError = true)] public static extern IntPtr OpenInputDesktop',
+    );
+    expect(script).toContain("DESKTOP_SWITCHDESKTOP");
+    expect(script).toContain("TokenElevation");
+    expect(script).toContain('[Console]::Out.WriteLine("state:$state")');
+    // Commands are followed by a probe, so a silent UIPI drop is still noticed.
+    expect(script).toContain("Probe-State");
+    expect(script).toContain("$command.kind -eq 'probe'");
+    // Capturing and injecting stay in the same helper; this only observes state.
+    expect(script).not.toContain("SendSAS");
+    expect(script).not.toContain("SetThreadDesktop");
+  });
+
   test("releases never move the pointer to the origin", () => {
     expect(script).not.toContain("Mouse($flags, 0, 0)");
     expect(script).not.toContain("::Mouse($flags, 0, 0)");
@@ -919,35 +935,136 @@ describe("createWindowsInputSink", () => {
     }
   });
 
-  test.each([["failed\n"], ["fa", "il", "ed\r", "\n"], ["ignored\nfailed\n"]])(
-    "a refused injection retires control across stdout chunks %j",
-    (...chunks: string[]) => {
+  test("a refused injection suspends control instead of retiring the session", () => {
+    vi.useFakeTimers();
+    try {
       const lines: string[] = [];
       const child = new EventEmitter() as EventEmitter & WindowsInputHelper;
       let onData: ((chunk: unknown) => void) | undefined;
       child.stdin = { write: (line: string) => lines.push(line) };
       child.stdout = { on: (_event, listener) => (onData = listener) };
       const onUnavailable = vi.fn();
+      const onNotice = vi.fn();
       const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
       sink.startSession?.("s1", {
         screenBounds: { x: 0, y: 0, width: 800, height: 600 },
         onUnavailable,
+        onNotice,
       });
       lines.length = 0;
 
-      // The helper reports a short SendInput count.
-      for (const chunk of chunks) onData?.(chunk);
-      // A best-effort release is queued, no text is retried, and control retires.
+      // SendInput was refused, and the helper probed the input desktop.
+      onData?.("failed\nstate:1\n");
+      // A best-effort release is queued and control is suspended, but the
+      // session, its binding and the helper all stay alive.
       expect(lines).toEqual(['{"kind":"release-all"}\n']);
-      expect(onUnavailable).toHaveBeenCalledOnce();
+      expect(onNotice).toHaveBeenCalledWith("secure-desktop");
+      expect(onUnavailable).not.toHaveBeenCalled();
       expect(sink.applyInput("s1", { kind: "key", key: "a", code: "KeyA" })).toEqual({
         status: "denied",
-        code: "STREAM_UNAVAILABLE",
+        code: "STREAM_INPUT_DENIED",
       });
-      expect(lines).toHaveLength(1);
       sink.close?.();
-    },
-  );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  test("the helper's chunks are joined before a state is acted on", () => {
+    const lines: string[] = [];
+    const child = new EventEmitter() as EventEmitter & WindowsInputHelper;
+    let onData: ((chunk: unknown) => void) | undefined;
+    child.stdin = { write: (line: string) => lines.push(line) };
+    child.stdout = { on: (_event, listener) => (onData = listener) };
+    const onNotice = vi.fn();
+    const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+    sink.startSession?.("s1", {
+      screenBounds: { x: 0, y: 0, width: 800, height: 600 },
+      onNotice,
+    });
+    onData?.("sta");
+    onData?.("te:2\r");
+    onData?.("\n");
+    expect(onNotice).toHaveBeenCalledOnce();
+    expect(onNotice).toHaveBeenCalledWith("administrator-window");
+    sink.close?.();
+  });
+
+  test("an elevated foreground window suspends before the next silent UIPI drop", () => {
+    const lines: string[] = [];
+    const child = new EventEmitter() as EventEmitter & WindowsInputHelper;
+    let onData: ((chunk: unknown) => void) | undefined;
+    child.stdin = { write: (line: string) => lines.push(line) };
+    child.stdout = { on: (_event, listener) => (onData = listener) };
+    const onNotice = vi.fn();
+    const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+    sink.startSession?.("s1", {
+      screenBounds: { x: 0, y: 0, width: 800, height: 600 },
+      onNotice,
+    });
+    onData?.("failed\nstate:2\n");
+    expect(onNotice).toHaveBeenCalledWith("administrator-window");
+    expect(sink.applyInput("s1", { kind: "pointer", x: 1, y: 2, space: "normalized" })).toEqual({
+      status: "denied",
+      code: "STREAM_INPUT_DENIED",
+    });
+    sink.close?.();
+  });
+
+  test("returning to the ordinary desktop resumes input without a rebind", () => {
+    const lines: string[] = [];
+    const child = new EventEmitter() as EventEmitter & WindowsInputHelper;
+    let onData: ((chunk: unknown) => void) | undefined;
+    child.stdin = { write: (line: string) => lines.push(line) };
+    child.stdout = { on: (_event, listener) => (onData = listener) };
+    const onNotice = vi.fn();
+    const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+    sink.startSession?.("s1", {
+      screenBounds: { x: 0, y: 0, width: 800, height: 600 },
+      onNotice,
+    });
+    onData?.("state:1\n");
+    onData?.("state:0\n");
+    expect(onNotice).toHaveBeenNthCalledWith(1, "secure-desktop");
+    expect(onNotice).toHaveBeenNthCalledWith(2, null);
+    lines.length = 0;
+    expect(sink.applyInput("s1", { kind: "key", key: "a", code: "KeyA" })).toEqual({
+      status: "accepted",
+    });
+    // The same binding is reused; no bind or unbind is written on resume.
+    expect(lines).toEqual([
+      '{"kind":"key","key":"a","code":"KeyA","down":true,"vk":65,"sessionId":"s1"}\n',
+    ]);
+    sink.close?.();
+  });
+
+  test("a suspended session probes the desktop and does not write input", () => {
+    vi.useFakeTimers();
+    try {
+      const lines: string[] = [];
+      const child = new EventEmitter() as EventEmitter & WindowsInputHelper;
+      let onData: ((chunk: unknown) => void) | undefined;
+      child.stdin = { write: (line: string) => lines.push(line) };
+      child.stdout = { on: (_event, listener) => (onData = listener) };
+      const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+      sink.startSession?.("s1", { screenBounds: { x: 0, y: 0, width: 800, height: 600 } });
+      onData?.("state:1\n");
+      lines.length = 0;
+      vi.advanceTimersByTime(500);
+      expect(lines).toContain('{"kind":"probe"}\n');
+      expect(lines.every((line) => line === '{"kind":"probe"}\n')).toBe(true);
+      onData?.("state:0\n");
+      lines.length = 0;
+      expect(sink.applyInput("s1", { kind: "key", key: "b", code: "KeyB" })).toEqual({
+        status: "accepted",
+      });
+      vi.advanceTimersByTime(500);
+      expect(lines.some((line) => line.includes('"kind":"key"'))).toBe(true);
+      sink.close?.();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   test("invalid text is denied without inserting anything", () => {
     const lines: string[] = [];

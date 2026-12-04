@@ -19,6 +19,7 @@ import type {
   StreamHostCapabilities,
   StreamIceServer,
   StreamInputEvent,
+  StreamInputNotice,
   StreamInputOutcome,
   StreamOpenOptions,
   StreamOpenOutcome,
@@ -40,6 +41,7 @@ import type {
   StreamEngineLaunchRequest,
   StreamEngineLaunchResponse,
   StreamEngineEndedMessage,
+  StreamEngineNoticeMessage,
   StreamEngineInputLease,
   StreamEngineInputRequest,
   StreamEngineResizeRequest,
@@ -721,6 +723,18 @@ export class RemoteStreamEngine implements StreamEngineHost {
     this.sessions.delete(message.payload.sessionId);
   }
 
+  /** Set by the registry so a host notice reaches the viewer that opened it. */
+  private noticeSink?: (sessionId: string, notice: StreamInputNotice | null) => void;
+  setNoticeSink(sink: (sessionId: string, notice: StreamInputNotice | null) => void): void {
+    this.noticeSink = sink;
+  }
+
+  /** Advisories only: an unknown session drops the message and nothing else. */
+  handleNotice(message: StreamEngineNoticeMessage): void {
+    if (!this.sessions.has(message.payload.sessionId)) return;
+    this.noticeSink?.(message.payload.sessionId, message.payload.notice);
+  }
+
   closeSession(sessionId: string): void {
     this.stopSession(sessionId);
   }
@@ -858,6 +872,7 @@ export class StreamEngineRegistry implements StreamEngineHost {
    * nowhere else. Sinks are released on stop and on viewer teardown.
    */
   private readonly viewerSinks = new Map<string, (signal: StreamSignal) => void>();
+  private readonly noticeSinks = new Map<string, (notice: StreamInputNotice | null) => void>();
   private readonly pendingSignals = new Map<string, StreamSignal[]>();
 
   private readonly listeners = new Set<() => void>();
@@ -888,6 +903,7 @@ export class StreamEngineRegistry implements StreamEngineHost {
     const hadEngine = this.engine !== null;
     if (this.engine && this.engine !== engine) this.engine.dispose();
     this.engine = engine;
+    engine.setNoticeSink((sessionId, notice) => this.deliverNotice(sessionId, notice));
     if (!hadEngine) this.notifyChange();
   }
 
@@ -958,6 +974,19 @@ export class StreamEngineRegistry implements StreamEngineHost {
     return () => {
       if (this.viewerSinks.get(sessionId) === sink) this.viewerSinks.delete(sessionId);
     };
+  }
+
+  /** Binds the viewer's explanation sink for host input pauses. */
+  bindNotice(sessionId: string, sink: (notice: StreamInputNotice | null) => void): () => void {
+    this.noticeSinks.set(sessionId, sink);
+    return () => {
+      if (this.noticeSinks.get(sessionId) === sink) this.noticeSinks.delete(sessionId);
+    };
+  }
+
+  /** Routes one host notice to the bound viewer; no sink means no delivery. */
+  deliverNotice(sessionId: string, notice: StreamInputNotice | null): void {
+    this.noticeSinks.get(sessionId)?.(notice);
   }
 
   /** Routes one host signal to the bound viewer. No sink means no delivery. */

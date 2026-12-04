@@ -30,6 +30,7 @@ import type {
   StreamVideoPreference,
   StreamIceServer,
   StreamInputEvent,
+  StreamInputNotice,
   StreamSignal,
   StreamSessionDescriptor,
 } from "@getpaseo/protocol/remote-desktop";
@@ -61,6 +62,7 @@ export interface DesktopCaller {
   signal: AbortSignal;
   data(sessionId: string, instructions: DesktopInstructions): void;
   signalNative?(sessionId: string, signal: StreamSignal): void;
+  notice?(sessionId: string, notice: StreamInputNotice | null): void;
   ended(sessionId: string, code: StreamDenialCode): void;
 }
 interface LiveSession {
@@ -70,7 +72,11 @@ interface LiveSession {
   caller: DesktopCaller;
   grant: StreamDesktopGrant;
   abort: AbortController;
-  native?: { session: StreamSessionDescriptor; unbind: () => void };
+  native?: {
+    session: StreamSessionDescriptor;
+    unbind: () => void;
+    unbindNotice?: () => void;
+  };
   screenId?: string;
   attached: boolean;
   nativeClipboard?: boolean;
@@ -204,6 +210,7 @@ export class WholeDesktopService {
           | { status: "opened"; session: StreamSessionDescriptor }
           | { status: "denied"; code: StreamDenialCode };
         bindViewer(id: string, sink: (signal: StreamSignal) => void): () => void;
+        bindNotice?(id: string, sink: (notice: StreamInputNotice | null) => void): () => void;
         signalSession(id: string, signal: StreamSignal): boolean;
         sendInput(
           id: string,
@@ -775,6 +782,10 @@ export class WholeDesktopService {
         return { status: "denied", code: "STREAM_UNAVAILABLE" };
       }
       session.native.unbind = unbind;
+      session.native.unbindNotice = engine.bindNotice?.(id, (notice) => {
+        if (!this.sessions.has(id) || !caller.allowed() || !allowsNative(caller)) return;
+        caller.notice?.(id, notice);
+      });
     } catch {
       this.retire(id, "STREAM_UNAVAILABLE");
       return { status: "denied", code: "STREAM_UNAVAILABLE" };
@@ -1061,6 +1072,7 @@ export class WholeDesktopService {
     session.detach();
     session.abort.abort();
     session.native?.unbind();
+    session.native?.unbindNotice?.();
     if (session.native) this.dependencies.native?.closeSession(id);
     this.pendingSignals.delete(id);
     session.pending = [];

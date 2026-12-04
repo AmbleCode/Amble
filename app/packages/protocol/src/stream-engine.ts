@@ -10,6 +10,7 @@ import {
   StreamHostCapabilitiesSchema,
   StreamIceServerSchema,
   StreamInputEventSchema,
+  StreamInputNoticeSchema,
   StreamSessionOpenResultSchema,
   StreamSignalSchema,
   StreamVideoPreferenceSchema,
@@ -198,6 +199,21 @@ export const StreamEngineEndedMessageSchema = z.object({
 export type StreamEngineEndedMessage = z.infer<typeof StreamEngineEndedMessageSchema>;
 
 /**
+ * Engine -> daemon: the host's input state for one desktop session changed.
+ * `null` resumes; the daemon forwards the same bounded reason to the viewer so
+ * it can explain a frozen or inert desktop instead of failing silently. This
+ * message never grants, widens or retires a session.
+ */
+export const StreamEngineNoticeMessageSchema = z.object({
+  type: z.literal("stream.engine.notice"),
+  payload: z.object({
+    sessionId: z.string().min(1).max(200),
+    notice: StreamInputNoticeSchema.nullable(),
+  }),
+});
+export type StreamEngineNoticeMessage = z.infer<typeof StreamEngineNoticeMessageSchema>;
+
+/**
  * Daemon <-> engine: one WebRTC signal for a session. The same shape travels
  * both directions; each side knows its own role. Signals for unknown sessions
  * are dropped by the receiver.
@@ -326,6 +342,7 @@ export const StreamEngineHostMessageSchema = z.union([
   StreamEngineInputResponseSchema,
   StreamEngineResizeResponseSchema,
   StreamEngineEndedMessageSchema,
+  StreamEngineNoticeMessageSchema,
   StreamEngineSignalMessageSchema,
   StreamEngineVirtualCreateResponseSchema,
   StreamEngineVirtualRemoveResponseSchema,

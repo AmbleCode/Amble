@@ -107,6 +107,9 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
   const iceServers = options.iceServers ?? [];
   let bridge: StreamEngineBridge | null = null;
   let sink: EngineCommandSinkAdapter | null = null;
+  // The capture pipeline can report an OS input pause before the engine exists
+  // in this composition; the holder is set immediately after construction.
+  let engineRef: DesktopStreamEngine | null = null;
   const input = nativeInputAllowed ? createHostInputSink(process.platform) : unavailableInputSink();
   const ownerDesktops = new Map<string, WindowsSecureDesktopSession>();
   const routedInput: CaptureInputSink = {
@@ -130,6 +133,7 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
     windowSizes,
     resolveSource: (sourceId) => options.registry.resolveTarget(sourceId),
     screenTopology: options.registry,
+    onNotice: (sessionId, notice) => engineRef?.notice(sessionId, notice),
   });
   const pipeline: StreamCapturePipeline = {
     supportsLiveBitrate: (sourceId) => electronPipeline.supportsLiveBitrate(sourceId),
@@ -208,7 +212,12 @@ export function createDesktopStreamHost(options: DesktopStreamHostOptions): Desk
       const mapped = sink?.sessionSignal(sessionId, signal) ?? null;
       if (mapped) bridge?.reportSignal(mapped.sessionId, mapped.signal);
     },
+    onSessionNotice: (sessionId, notice) => {
+      const mapped = sink?.sessionNotice(sessionId, notice) ?? null;
+      if (mapped) bridge?.reportNotice(mapped.sessionId, mapped.notice);
+    },
   });
+  engineRef = engine;
   sink = new EngineCommandSinkAdapter(engine);
   bridge = options.session
     ? new StreamEngineBridge(

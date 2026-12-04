@@ -304,6 +304,8 @@ export class DesktopSessionController {
           operation.emit({ type: "stream.desktop.data", payload: { sessionId, instructions } }),
         signalNative: (sessionId, signal) =>
           operation.emit({ type: "stream.desktop.signal", payload: { sessionId, signal } }),
+        notice: (sessionId, notice) =>
+          operation.emit({ type: "stream.desktop.notice", payload: { sessionId, notice } }),
         ended: (sessionId, code) => {
           operation.emit({ type: "stream.desktop.ended", payload: { sessionId, code } });
           this.sessions.delete(sessionId);

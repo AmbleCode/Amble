@@ -37,8 +37,9 @@ import {
 } from "@/features/remote-desktop/remote-app";
 import type { StreamDesktopScreen } from "@getpaseo/protocol/whole-desktop";
 import { StreamDenialCodeSchema } from "@getpaseo/protocol/remote-desktop";
-import type { StreamVideoPreference } from "@getpaseo/protocol/remote-desktop";
+import type { StreamVideoPreference, StreamInputNotice } from "@getpaseo/protocol/remote-desktop";
 import { styles } from "./styles";
+import { DesktopInputNotice } from "./desktop-input-notice-banner";
 import { FullscreenExitEdges } from "./fullscreen-exit-edges";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import type { DesktopSource } from "./source-chooser";
@@ -744,6 +745,7 @@ function DesktopViewerForHost({
   // New viewers take control; a host that only allows viewing drops this to View only.
   const [control, setControl] = useState(true);
   const [controlAllowed, setControlAllowed] = useState(true);
+  const [inputNotice, setInputNotice] = useState<StreamInputNotice | null>(null);
   const {
     preference: qualityPreference,
     requestPreference: requestedQuality,
@@ -988,6 +990,7 @@ function DesktopViewerForHost({
     let activeProtocol: "native" | "rdp" | "vnc" | null = null;
     let offData = () => {};
     let offEnd = () => {};
+    let offNotice = () => {};
     let cleanupDisplay = () => {};
     let stopQuality = () => {};
     let calibration: DesktopQualityCalibration | null = null;
@@ -1016,10 +1019,12 @@ function DesktopViewerForHost({
       if (qualityOwner.current === effectOwner) qualityOwner.current = null;
       offData();
       offEnd();
+      offNotice();
       cleanupDisplay();
       stopQuality();
       calibration?.dispose();
       setQualityUpdate(null);
+      setInputNotice(null);
       setNativeSessionId(null);
       setNativeClipboardAvailable(false);
       setHasRemoteAudio(false);
@@ -1070,8 +1075,10 @@ function DesktopViewerForHost({
       }
       offData();
       offEnd();
+      offNotice();
       offData = () => {};
       offEnd = () => {};
+      offNotice = () => {};
       cleanupDisplay();
       cleanupDisplay = () => {};
       useRemoteViewingStatus.getState().stop(viewingKey);
@@ -1447,6 +1454,10 @@ function DesktopViewerForHost({
             });
             fail(message.payload.code);
           }
+        });
+        offNotice = client.on("stream.desktop.notice", (message) => {
+          if (disposed || terminal || message.payload.sessionId !== session.sessionId) return;
+          setInputNotice(message.payload.notice);
         });
         peer.setIceCandidateHandler(({ candidate }) => {
           if (candidate && !disposed && !terminal)
@@ -2214,6 +2225,7 @@ function DesktopViewerForHost({
           onBack={disconnect}
         />
       )}
+      <DesktopInputNotice notice={inputNotice} />
       {!fullscreenActive && clipboardMessage ? (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {clipboardMessage}

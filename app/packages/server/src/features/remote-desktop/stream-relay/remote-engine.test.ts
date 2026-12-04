@@ -702,3 +702,41 @@ test("only desktop engine sessions receive host consent, freshly evaluated per e
     engine.dispose();
   }
 });
+
+test("a host input notice reaches its session's sink and is dropped once the session is gone", () => {
+  const sent: unknown[] = [];
+  const engine = new RemoteStreamEngine(
+    {
+      sources: [SOURCE],
+      desktopScreens: [{ id: "screen", label: "Display", width: 1280, height: 720 }],
+      capabilities: { encoders: ["software"], softwareFallback: true },
+    },
+    { send: (message) => sent.push(message) },
+  );
+  const notices: Array<{ sessionId: string; notice: unknown }> = [];
+  engine.setNoticeSink((sessionId, notice) => notices.push({ sessionId, notice }));
+  const desktop = engine.openDesktopSession({
+    deviceId: "owner",
+    paired: true,
+    screenId: "screen",
+    grant: "control",
+  });
+  if (desktop.status !== "opened") throw new Error("expected screen");
+  const { sessionId } = desktop.session;
+  engine.handleNotice({
+    type: "stream.engine.notice",
+    payload: { sessionId, notice: "secure-desktop" },
+  });
+  engine.handleNotice({ type: "stream.engine.notice", payload: { sessionId, notice: null } });
+  expect(notices).toEqual([
+    { sessionId, notice: "secure-desktop" },
+    { sessionId, notice: null },
+  ]);
+  engine.closeSession(sessionId);
+  engine.handleNotice({
+    type: "stream.engine.notice",
+    payload: { sessionId, notice: "administrator-window" },
+  });
+  expect(notices).toHaveLength(2);
+  engine.dispose();
+});

@@ -72,6 +72,10 @@ export class StreamSession {
       this.engine?.handleEnded(msg);
       return Promise.resolve();
     }
+    if (msg.type === "stream.engine.notice") {
+      this.engine?.handleNotice(msg);
+      return Promise.resolve();
+    }
     if (msg.type === "stream.engine.input.response") return Promise.resolve();
     if (msg.type === "stream.engine.launch.response") {
       this.engine?.handleLaunchResponse(msg);

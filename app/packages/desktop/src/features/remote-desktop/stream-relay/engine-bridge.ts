@@ -1,5 +1,6 @@
 import type {
   StreamIceServer,
+  StreamInputNotice,
   StreamResolvedAppLaunchDocument,
   StreamSignal,
 } from "@getpaseo/protocol/remote-desktop";
@@ -172,6 +173,11 @@ export class StreamEngineBridge {
   /** Reports one host WebRTC signal (offer, ICE candidate) for a session. */
   reportSignal(sessionId: string, signal: StreamSignal): void {
     this.session.send({ type: "stream.engine.signal", payload: { sessionId, signal } });
+  }
+
+  /** Reports an OS input pause/resume for the viewer's explanation only. */
+  reportNotice(sessionId: string, notice: StreamInputNotice | null): void {
+    this.session.send({ type: "stream.engine.notice", payload: { sessionId, notice } });
   }
 
   stop(): void {

@@ -3,6 +3,7 @@ import {
   StreamDenialCodeSchema,
   StreamIceServerSchema,
   StreamInputEventSchema,
+  StreamInputNoticeSchema,
   StreamSignalSchema,
   StreamVideoPreferenceSchema,
   StreamBitrateKbpsSchema,
@@ -495,6 +496,19 @@ export const StreamDesktopDataSchema = z.object({
 export const StreamDesktopEndedSchema = z.object({
   type: z.literal("stream.desktop.ended"),
   payload: z.object({ sessionId: z.string(), code: StreamDenialCodeSchema }),
+});
+
+/**
+ * Daemon -> viewer: why the host paused remote input, or `null` once it resumed.
+ * Additive push; a viewer that does not know it ignores it and keeps the
+ * previous behavior. It never changes a grant or ends a session.
+ */
+export const StreamDesktopNoticeSchema = z.object({
+  type: z.literal("stream.desktop.notice"),
+  payload: z.object({
+    sessionId: z.string().min(1).max(200),
+    notice: StreamInputNoticeSchema.nullable(),
+  }),
 });
 
 /** Native desktop media and input use the same bounded WebRTC shapes as app streaming. */
