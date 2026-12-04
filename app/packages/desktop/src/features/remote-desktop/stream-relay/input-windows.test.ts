@@ -1038,6 +1038,24 @@ describe("createWindowsInputSink", () => {
     sink.close?.();
   });
 
+  test("a transient refusal on the ordinary desktop does not hide the next real notice", () => {
+    const lines: string[] = [];
+    const child = new EventEmitter() as EventEmitter & WindowsInputHelper;
+    let onData: ((chunk: unknown) => void) | undefined;
+    child.stdin = { write: (line: string) => lines.push(line) };
+    child.stdout = { on: (_event, listener) => (onData = listener) };
+    const sink = createWindowsInputSink({ platform: "win32", spawnHelper: () => child });
+    sink.startSession?.("s1", { screenBounds: { x: 0, y: 0, width: 800, height: 600 } });
+    sink.applyInput("s1", { kind: "key", key: "Shift", code: "ShiftLeft" });
+    // One refused event, then a probe that says the desktop is normal again.
+    onData?.("failed\nstate:0\n");
+    lines.length = 0;
+    // The key is still held; entering the secure desktop must release it once.
+    onData?.("state:1\n");
+    expect(lines).toEqual(['{"kind":"release-all"}\n']);
+    sink.close?.();
+  });
+
   test("a suspended session probes the desktop and does not write input", () => {
     vi.useFakeTimers();
     try {

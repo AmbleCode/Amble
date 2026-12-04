@@ -767,7 +767,12 @@ export function createWindowsInputSink(options?: WindowsInputSinkOptions): Captu
     if (desktopNotice !== null) notify(desktopNotice);
   };
   const setNotice = (next: StreamInputNotice | null) => {
-    if (desktopNotice === next) return;
+    if (desktopNotice === next) {
+      // A refused event on the ordinary desktop must not leave the next real
+      // notice thinking it already released held input.
+      if (next === null) releasedForNotice = false;
+      return;
+    }
     desktopNotice = next;
     if (next !== null) {
       // Pause, never retire: the binding and the helper stay for the return.
