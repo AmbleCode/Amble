@@ -32,7 +32,8 @@ const OWN_FOLDERS = [BASE, path.join(BOTS, "kit"), path.join(BOTS, "seams")];
 
 const SPECIFIER_PATTERNS = [
   /\b(?:import|export)\s+(?:type\s+)?[^;'"]*?\bfrom\s*["']([^"']+)["']/g,
-  /\bimport\s*["']([^"']+)["']/g,
+  // A side-effect import starts its statement; `import: "import"` inside an object is not one.
+  /(?:^|[;{}])\s*import\s*["']([^"']+)["']/gm,
   /\bimport\(\s*["']([^"']+)["']\s*\)/g,
   /\brequire\(\s*["']([^"']+)["']\s*\)/g,
 ];
@@ -89,6 +90,25 @@ describe("shared Bots sources", () => {
     expect(outside).toEqual([]);
   });
 
+  it("open no network channel of their own and hold no never-copied file", () => {
+    const channel = /\bfetch\s*\(|\bnew\s+WebSocket\b|\bXMLHttpRequest\b|\bEventSource\b/;
+    const neverCopied = [
+      /^shared[\\/]marks[\\/]/,
+      /^mobile[\\/]src[\\/]brand-logo\.tsx$/,
+      /^mobile[\\/]assets[\\/]/,
+      /^mobile[\\/]app[\\/]computer\.tsx$/,
+    ];
+    const files = listFiles(BASE).filter((file) => !GUARDS.has(path.basename(file)));
+    const opening = files
+      .filter((file) => SOURCE_EXTENSIONS.test(file) && !TEST_FILE.test(file))
+      .filter((file) => channel.test(readFileSync(file, "utf8")))
+      .map((file) => path.relative(BASE, file));
+    expect(opening).toEqual([]);
+    const isNeverCopied = (file: string) => neverCopied.some((pattern) => pattern.test(file));
+    const forbidden = files.map((file) => path.relative(BASE, file)).filter(isNeverCopied);
+    expect(forbidden).toEqual([]);
+  });
+
   it("allow only packages the app already ships", () => {
     const manifest = JSON.parse(readFileSync(APP_PACKAGE, "utf8")) as {
       dependencies: Record<string, string>;
@@ -124,6 +144,7 @@ describe("shared Bots sources", () => {
       'import "react-native";',
       'const c = import("expo-router");',
       'const d = require("uniwind");',
+      'export const Kind = { import: "import", bot: "bot" } as const;',
     ].join("\n");
     const file = path.join(BASE, "mobile/src/sample.ts");
     const specifiers = importSpecifiers(sample);

@@ -1,0 +1,616 @@
+// The read seams against a fake host: shared screens get their own shapes from Amble's data, the
+// person's standing follows the host's permissions, declined places read as empty and never throw,
+// and reading never answers or changes anything.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/data/query-client", () => ({ queryClient: { invalidateQueries: vi.fn() } }));
+vi.mock("@/storage/legacy-key-storage", () => ({
+  default: { getItem: async () => null, setItem: async () => undefined },
+}));
+
+import * as generatedBots from "../upstream/base/mobile/src/api/generated/bots/bots";
+import { apiRequest } from "../upstream/base/mobile/src/api/request";
+import { getApprovalSettings, listApprovalRules } from "./api/approval-rules";
+import {
+  getApprovalPreferences,
+  listApprovals,
+  listPersonApprovalRules,
+  listQuestions,
+  offeredDecisions,
+} from "./api/approvals";
+import { loadAttention } from "./api/attention";
+import {
+  getBot,
+  getBotActivity,
+  getBotHandoff,
+  getBotLifecycle,
+  listBotAttention,
+  listBots,
+} from "./api/bots";
+import { listBotApps, listBotGrants } from "./api/bot-grants";
+import { listCheckInItems } from "./api/check-ins";
+import { listConnections } from "./api/connections";
+import { getConversation, listConversations } from "./api/conversations";
+import { listDestinations } from "./api/destinations";
+import { listDevices } from "./api/devices";
+import { listMemories } from "./api/memory";
+import { getModelCatalogue } from "./api/models";
+import { getBotNotificationSettings } from "./api/notification-settings";
+import { listOrganizations } from "./api/organizations";
+import { getAppsSetting, getDeployment } from "./api/organization-settings";
+import { getCompanySignIn, getPerson, listPeople } from "./api/people";
+import { getRoutine, listRoutineRuns, listRoutines } from "./api/routines";
+import { getBotSharedUse } from "./api/shared-use";
+import { listApps, listAppDirectory } from "./api/apps";
+import { listSkills } from "./api/skills";
+import { listTasks } from "./api/tasks";
+import { listTeamBots } from "./api/team-bots";
+import { listTeams } from "./api/teams";
+import { authClient } from "./auth";
+import { ApiError } from "./errors";
+import { bindSeamHost, type SeamAgent, type SeamClient, type SeamQuestion } from "./host";
+import { kindsForPush, liveOptions, POLL_MS } from "./live";
+import { principal } from "./principal";
+import { queries } from "./queries";
+import { parseRoster, setKeyStoreForTests, writeRoster } from "./storage";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const AGENT_A = "11111111-1111-4111-8111-111111111111";
+const AGENT_B = "22222222-2222-4222-8222-222222222222";
+const ORPHAN = "33333333-3333-4333-8333-333333333333";
+
+function document() {
+  return {
+    version: 1 as const,
+    bots: [
+      {
+        id: "writer",
+        name: "Writer",
+        instructions: "Drafts and edits.",
+        spaceId: "space",
+        authorizedSpaceIds: ["space"],
+        identity: "Writes for you",
+        computerBinding: { serverId: "host", workspaceId: null, source: null },
+        profileBinding: { serverId: "host", profileId: "profile" },
+        modelBinding: { serverId: "host", provider: "claude", model: "opus" },
+      },
+      { id: "scout", name: "Scout", instructions: "Finds things.", spaceId: null },
+    ],
+    spaces: [{ id: "space", name: "Space", description: "" }],
+    projects: [],
+    chats: [
+      {
+        draftId: "chat-1",
+        dotId: "writer",
+        pageId: null,
+        title: "Launch notes",
+        createdAt: 1_000,
+        serverId: "host",
+        workspaceId: "w",
+        agentId: AGENT_A,
+      },
+      {
+        draftId: "chat-2",
+        dotId: "scout",
+        pageId: null,
+        title: "Prices",
+        createdAt: 2_000,
+        serverId: "host",
+        workspaceId: "w",
+        agentId: AGENT_B,
+      },
+    ],
+  };
+}
+
+function schedule(id: string, agentId: string, patch: Record<string, unknown> = {}) {
+  return {
+    id,
+    name: `Routine ${id}`,
+    prompt: "Sum up the week",
+    cadence: { type: "cron" as const, expression: "0 9 * * 1", timezone: "Europe/London" },
+    target: { type: "agent" as const, agentId },
+    status: "active" as const,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+    nextRunAt: "2026-12-07T09:00:00.000Z",
+    lastRunAt: null,
+    pausedAt: null,
+    expiresAt: null,
+    maxRuns: null,
+    ...patch,
+  };
+}
+
+interface FakeOptions {
+  permissions?: string[];
+  features?: Record<string, boolean>;
+  agents?: SeamAgent[];
+  questions?: SeamQuestion[];
+}
+
+function fakeHost(options: FakeOptions = {}) {
+  const calls: string[] = [];
+  const client = {
+    getLastServerInfoMessage: () => ({
+      permissions: options.permissions ?? ["daemon.manage", "automation.manage", "workspace.write"],
+      features: options.features ?? { songOwnerApprovals: true, songKnowledge: true },
+    }),
+    songBots: vi.fn(async (request: { action: string }) => {
+      calls.push(`songBots:${request.action}`);
+      return { type: "document", generation: 4, document: document() };
+    }),
+    songOwnerApprovals: vi.fn(async (request: { action: string }) => {
+      calls.push(`songOwnerApprovals:${request.action}`);
+      return {
+        approvals: [
+          {
+            id: "a1",
+            kind: "grant_computer",
+            targetBotId: "writer",
+            summary: "Use the browser on example.com",
+            createdAt: 5_000,
+            expiresAt: 9_000,
+            actionKind: "send",
+            target: { host: "example.com", detail: "Send a form" },
+          },
+          {
+            id: "a2",
+            kind: "grant_space",
+            targetBotId: "scout",
+            summary: "Read the Space",
+            createdAt: 6_000,
+            expiresAt: 9_000,
+            answers: ["once", "always"],
+          },
+        ],
+        outcome: null,
+      };
+    }),
+    songRuntime: vi.fn(),
+    songKnowledge: vi.fn(async (request: { action: string; agentId: string }) => {
+      calls.push(`songKnowledge:${request.action}:${request.agentId}`);
+      return {
+        type: "snapshot",
+        snapshot: {
+          generation: 1,
+          binding: null,
+          latestCapture: null,
+          archive: [],
+          proposals: [],
+          memories: [
+            {
+              id: `m-${request.agentId.slice(0, 1)}`,
+              title: "Tone",
+              text: "Keep it plain.",
+              revision: 1,
+              enabled: true,
+              deleted: false,
+              origin: { method: "explicit-save", agentId: request.agentId, createdAt: 10 },
+              updatedAt: 20,
+            },
+            {
+              id: "gone",
+              title: "Old",
+              text: "Removed.",
+              revision: 1,
+              enabled: true,
+              deleted: true,
+              origin: { method: "agent-reported", agentId: request.agentId, createdAt: 10 },
+              updatedAt: 20,
+            },
+          ],
+        },
+      };
+    }),
+    scheduleList: vi.fn(async () => {
+      calls.push("scheduleList");
+      return {
+        requestId: "r",
+        error: null,
+        schedules: [
+          schedule("s1", AGENT_A),
+          schedule("s2", AGENT_B, { status: "paused" }),
+          schedule("s3", ORPHAN),
+        ],
+      };
+    }),
+    scheduleInspect: vi.fn(async (request: { id: string }) => {
+      calls.push(`scheduleInspect:${request.id}`);
+      return {
+        requestId: "r",
+        error: null,
+        schedule:
+          request.id === "s1"
+            ? {
+                ...schedule("s1", AGENT_A),
+                runs: [
+                  {
+                    id: "run-1",
+                    scheduledFor: "x",
+                    startedAt: "2026-12-01T09:00:00.000Z",
+                    endedAt: "2026-12-01T09:01:00.000Z",
+                    status: "succeeded",
+                    agentId: AGENT_A,
+                    output: null,
+                    error: null,
+                  },
+                  {
+                    id: "run-2",
+                    scheduledFor: "x",
+                    startedAt: "2026-12-02T09:00:00.000Z",
+                    endedAt: null,
+                    status: "failed",
+                    agentId: AGENT_A,
+                    output: null,
+                    error: "Timed out",
+                  },
+                ],
+              }
+            : null,
+      };
+    }),
+  };
+  bindSeamHost({
+    serverId: "host",
+    client: client as unknown as SeamClient,
+    agents: () => options.agents ?? [],
+    questions: () => options.questions ?? [],
+  });
+  return { client, calls };
+}
+
+let roster: string | null = null;
+beforeEach(() => {
+  roster = null;
+  setKeyStoreForTests({
+    getItem: async () => roster,
+    setItem: async (_key, value) => {
+      roster = value;
+    },
+  });
+});
+afterEach(() => bindSeamHost(null));
+
+describe("the person", () => {
+  it("may do what the host's permissions say, and nothing without a host", () => {
+    expect(principal()).toEqual({
+      canManage: false,
+      canAutomate: false,
+      canWrite: false,
+      mine: true,
+    });
+    fakeHost({ permissions: ["workspace.write"] });
+    expect(principal()).toMatchObject({ canManage: false, canAutomate: false, canWrite: true });
+    fakeHost();
+    expect(principal()).toMatchObject({ canManage: true, canAutomate: true, canWrite: true });
+  });
+
+  it("never has a bearer token", async () => {
+    fakeHost();
+    expect(await authClient.getAccessToken()).toBeNull();
+  });
+
+  it("is the one Owner, in no organization", async () => {
+    expect((await getPerson("", "me")).person).toMatchObject({ id: "me", configuredAdmin: true });
+    expect((await listPeople("")).people).toHaveLength(1);
+    expect(await getCompanySignIn("", "me")).toEqual({ required: false, met: true, providers: [] });
+  });
+});
+
+describe("Bots", () => {
+  it("list the host's Bots with the device's pins and hidden list", async () => {
+    fakeHost({ permissions: ["workspace.write"] });
+    await writeRoster({ version: 1, pinned: ["writer"], hidden: ["scout"] });
+    const { bots, nextCursor } = await listBots("");
+    expect(nextCursor).toBeNull();
+    expect(bots.map((bot) => [bot.id, bot.pinned, bot.hidden, bot.canManage, bot.mine])).toEqual([
+      ["writer", true, false, false, true],
+    ]);
+    expect(bots[0]).toMatchObject({
+      name: "Writer",
+      title: "Writes for you",
+      roleDescription: "Drafts and edits.",
+      defaultModel: { model: "opus" },
+      lastConversationAt: new Date(1_000).toISOString(),
+    });
+    expect((await listBots("", { hidden: true })).bots.map((bot) => bot.id)).toEqual(["scout"]);
+  });
+
+  it("never carry the host's authority fields", async () => {
+    fakeHost();
+    const { bot } = await getBot("", "writer");
+    const keys = JSON.stringify(bot);
+    for (const field of [
+      "authorizedSpaceIds",
+      "spaceId",
+      "computerBinding",
+      "profileBinding",
+      "policy",
+    ]) {
+      expect(keys).not.toContain(field);
+    }
+  });
+
+  it("refuse a Bot that is not there, in the shared screens' shape", async () => {
+    fakeHost();
+    await expect(getBot("", "nobody")).rejects.toMatchObject({
+      status: 404,
+      code: "BOT_NOT_FOUND",
+    });
+    await expect(getBotLifecycle("", "nobody")).rejects.toBeInstanceOf(ApiError);
+  });
+
+  it("read as not paused and telling everything until hosts offer per-Bot settings", async () => {
+    fakeHost();
+    expect(await getBotLifecycle("", "writer")).toEqual({
+      botId: "writer",
+      paused: false,
+      pausedAt: null,
+      notify: "all",
+    });
+    expect(await getBotNotificationSettings("", "me", "writer")).toEqual({
+      botId: "writer",
+      notify: "all",
+    });
+  });
+
+  it("show what a Bot is doing from the agents the app has loaded", async () => {
+    fakeHost({
+      agents: [
+        { id: AGENT_A, title: "Notes", running: true, updatedAt: 3_000, lastMessage: "Drafting" },
+        { id: AGENT_B, title: "Prices", running: true, updatedAt: 3_000, lastMessage: null },
+      ],
+    });
+    const activity = await getBotActivity("", "writer");
+    expect(activity.inProgress).toEqual([
+      expect.objectContaining({
+        id: "chat-1",
+        title: "Launch notes",
+        detail: "Drafting",
+        channelId: AGENT_A,
+      }),
+    ]);
+    expect(activity.scheduled).toEqual([]);
+  });
+
+  it("answer the same through the shared client's names", () => {
+    expect(generatedBots.listBots).toBe(listBots);
+    expect(generatedBots.getBot).toBe(getBot);
+  });
+});
+
+describe("conversations", () => {
+  it("list chat links newest first, per Bot and by name", async () => {
+    fakeHost({
+      agents: [{ id: AGENT_A, title: null, running: true, updatedAt: 9_000, lastMessage: "Done" }],
+    });
+    const all = await listConversations("");
+    expect(all.conversations.map((row) => row.id)).toEqual(["chat-1", "chat-2"]);
+    expect(all.conversations[0]).toMatchObject({
+      busy: true,
+      lastMessage: "Done",
+      botIds: ["writer"],
+    });
+    expect(
+      (await listConversations("", { botId: "scout" })).conversations.map((row) => row.id),
+    ).toEqual(["chat-2"]);
+    expect((await listConversations("", { q: "launch" })).conversations).toHaveLength(1);
+    expect((await getConversation("", "chat-2")).conversation).toMatchObject({ name: "Prices" });
+    await expect(getConversation("", "missing")).rejects.toMatchObject({ status: 404 });
+  });
+
+  it("page with cursors", async () => {
+    fakeHost();
+    const first = await listConversations("", { limit: 1 });
+    expect(first.conversations.map((row) => row.id)).toEqual(["chat-2"]);
+    expect(first.nextCursor).toBe("1");
+    const second = await listConversations("", { limit: 1, cursor: first.nextCursor! });
+    expect(second.conversations.map((row) => row.id)).toEqual(["chat-1"]);
+    expect(second.nextCursor).toBeNull();
+  });
+});
+
+describe("Needs you", () => {
+  it("lists owner approvals and offers only the answers the host listed", async () => {
+    const { calls } = fakeHost();
+    const { approvals } = await listApprovals("", "me");
+    expect(approvals.map((row) => [row.id, row.action.botId, row.status])).toEqual([
+      ["owner:a1", "writer", "pending"],
+      ["owner:a2", "scout", "pending"],
+    ]);
+    expect(offeredDecisions("owner:a1")).toEqual(["allow_once", "deny"]);
+    expect(offeredDecisions("owner:a2")).toEqual(["allow_once", "deny", "allow_always"]);
+    expect(offeredDecisions("owner:unknown")).toEqual([]);
+    // Reading never decides anything.
+    expect(calls).toEqual(["songOwnerApprovals:list"]);
+  });
+
+  it("asks nothing of a host without owner approvals", async () => {
+    const { calls } = fakeHost({ features: {} });
+    expect(await listApprovals("", "me")).toEqual({ approvals: [], nextCursor: null });
+    expect(calls).toEqual([]);
+  });
+
+  it("lists questions from loaded agents under the Bot whose chat asked", async () => {
+    fakeHost({
+      questions: [
+        { id: "q1", agentId: AGENT_B, question: "Which store?", createdAt: 7_000 },
+        { id: "q2", agentId: ORPHAN, question: "Not a Bot's", createdAt: 7_000 },
+      ],
+    });
+    const { questions } = await listQuestions("", "me");
+    expect(questions).toEqual([
+      expect.objectContaining({
+        id: "q1",
+        botId: "scout",
+        channelId: AGENT_B,
+        question: "Which store?",
+      }),
+    ]);
+    const attention = await loadAttention();
+    expect(
+      attention.map((entry) => [entry.botId, entry.approvals.length, entry.questions.length]),
+    ).toEqual([
+      ["scout", 1, 1],
+      ["writer", 1, 0],
+    ]);
+  });
+
+  it("have no plain-language rules or organization rules", async () => {
+    expect(await getApprovalPreferences("", "me")).toMatchObject({
+      enabled: true,
+      autoReview: false,
+    });
+    expect(await listPersonApprovalRules("", "me")).toEqual({
+      approvalRules: [],
+      nextCursor: null,
+    });
+    expect(await listApprovalRules("")).toEqual({ approvalRules: [], nextCursor: null });
+    expect(await getApprovalSettings("")).toMatchObject({ customRulesEnabled: false });
+  });
+});
+
+describe("routines", () => {
+  it("are the schedules that run in a Bot's chats", async () => {
+    fakeHost();
+    const { routines } = await listRoutines("");
+    expect(routines.map((row) => [row.id, row.botId, row.enabled])).toEqual([
+      ["s1", "writer", true],
+      ["s2", "scout", false],
+    ]);
+    expect(routines[0]).toMatchObject({
+      cron: "0 9 * * 1",
+      timezone: "Europe/London",
+      instruction: "Sum up the week",
+      conversation: { id: "chat-1", gone: false },
+    });
+    expect((await listRoutines("", { botId: "scout" })).routines.map((row) => row.id)).toEqual([
+      "s2",
+    ]);
+    expect((await getRoutine("", "s1")).routine.id).toBe("s1");
+    await expect(getRoutine("", "s3")).rejects.toMatchObject({
+      status: 404,
+      code: "ROUTINE_NOT_FOUND",
+    });
+    expect(await queries.routine("s3").queryFn()).toBeNull();
+  });
+
+  it("list runs newest first", async () => {
+    fakeHost();
+    const { runs } = await listRoutineRuns("", "s1");
+    expect(runs.map((run) => [run.id, run.status, run.error])).toEqual([
+      ["run-2", "failed", "Timed out"],
+      ["run-1", "succeeded", null],
+    ]);
+  });
+});
+
+describe("memories", () => {
+  it("list each Bot's live memories from its bound agent", async () => {
+    const { calls } = fakeHost();
+    const { memories } = await listMemories("", "me");
+    expect(memories.map((memory) => [memory.id, memory.formedBy, memory.content])).toEqual([
+      ["m-1", "person", "Keep it plain."],
+      ["m-2", "person", "Keep it plain."],
+    ]);
+    expect(calls).toContain(`songKnowledge:snapshot:${AGENT_A}`);
+  });
+
+  it("are empty on a host without Bot knowledge", async () => {
+    fakeHost({ features: {} });
+    expect(await listMemories("", "me")).toEqual({ memories: [], nextCursor: null });
+  });
+});
+
+describe("declined and not-yet-shown places", () => {
+  it("read as empty, Owner-shaped data and never throw, even with no host", async () => {
+    const reads: [string, () => Promise<unknown>][] = [
+      ["teams", () => listTeams("")],
+      ["team-bots", () => listTeamBots("")],
+      ["destinations", () => listDestinations("", "me")],
+      ["organizations", () => listOrganizations()],
+      ["devices", () => listDevices("", "me")],
+      ["shared-use", () => getBotSharedUse("", "writer")],
+      ["deployment", () => getDeployment("")],
+      ["apps-setting", () => getAppsSetting("")],
+      ["handoff", () => getBotHandoff("", "writer")],
+      ["attention", () => listBotAttention("", "me")],
+      ["skills", () => listSkills("")],
+      ["apps", () => listApps("")],
+      ["directory", () => listAppDirectory("")],
+      ["connections", () => listConnections("", "me")],
+      ["grants", () => listBotGrants("", "writer")],
+      ["bot-apps", () => listBotApps("", "writer")],
+      ["tasks", () => listTasks("")],
+      ["check-ins", () => listCheckInItems("")],
+    ];
+    for (const [name, read] of reads) {
+      await expect(read(), name).resolves.toBeDefined();
+    }
+    expect(await getDeployment("")).toMatchObject({ edition: "personal", ssoRequired: false });
+  });
+
+  it("refuse what Amble does not offer with the refusal shape", async () => {
+    await expect(getModelCatalogue("")).rejects.toMatchObject({
+      status: 501,
+      code: "NOT_AVAILABLE_IN_AMBLE",
+    });
+    await expect(apiRequest("/api/v2/organizations/x/bots")).rejects.toMatchObject({ status: 501 });
+  });
+});
+
+describe("host refusals", () => {
+  it("say a computer is needed when none is connected", async () => {
+    await expect(listBots("")).rejects.toMatchObject({ status: 503, code: "HOST_UNAVAILABLE" });
+  });
+
+  it("carry the host's code", async () => {
+    const { client } = fakeHost();
+    client.songBots.mockRejectedValueOnce(new Error("SONG_BOTS_DENIED"));
+    await expect(listBots("")).rejects.toMatchObject({ status: 403, code: "SONG_BOTS_DENIED" });
+  });
+});
+
+describe("freshness", () => {
+  it("polls a visible screen every 10 seconds and a hidden one never", () => {
+    expect(POLL_MS).toBe(10_000);
+    expect(liveOptions(true)).toMatchObject({
+      refetchInterval: 10_000,
+      refetchIntervalInBackground: false,
+    });
+    expect(liveOptions(false).refetchInterval).toBe(false);
+    expect(kindsForPush("agent_permission_request")).toEqual(["approvals", "needsYou"]);
+    expect(kindsForPush("something_else")).toEqual([]);
+  });
+
+  it("keeps only Bot ids on the device", async () => {
+    expect(parseRoster("not json")).toEqual({ version: 1, pinned: [], hidden: [] });
+    expect(
+      parseRoster(JSON.stringify({ version: 1, pinned: ["a"], hidden: [], token: "x" })),
+    ).toEqual({
+      version: 1,
+      pinned: ["a"],
+      hidden: [],
+    });
+    await expect(writeRoster({ version: 1, pinned: [""], hidden: [] })).rejects.toThrow();
+  });
+});
+
+describe("the seams", () => {
+  it("open no network channel of their own", () => {
+    const list = (folder: string): string[] =>
+      readdirSync(folder).flatMap((entry) => {
+        const full = path.join(folder, entry);
+        return statSync(full).isDirectory() ? list(full) : [full];
+      });
+    const channel = /\bfetch\s*\(|\bnew\s+WebSocket\b|\bXMLHttpRequest\b|\bEventSource\b/;
+    const opening = list(HERE)
+      .filter((file) => /\.(ts|tsx)$/.test(file) && !file.endsWith(".test.ts"))
+      .filter((file) => channel.test(readFileSync(file, "utf8")));
+    expect(opening).toEqual([]);
+  });
+});

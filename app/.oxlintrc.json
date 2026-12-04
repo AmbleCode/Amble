@@ -8,6 +8,7 @@
     "packages/app/public/archive-preview/decoder.js",
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "**/*.gen.ts",
+    "packages/app/src/features/agent-session/bots/upstream/base/{app,mobile,shared}/**",
     "packages/react-native-enriched-markdown/**"
   ],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
