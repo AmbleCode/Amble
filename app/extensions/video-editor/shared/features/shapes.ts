@@ -199,7 +199,7 @@ function cleanSvg(svg: string): { svg: string; aspect: number } {
   return { svg: result.svg, aspect: result.viewBox.width / result.viewBox.height };
 }
 
-const LINE_TYPES: readonly ShapeType[] = new Set(["line", "arrow"]);
+const LINE_TYPES = new Set<ShapeType>(["line", "arrow"]);
 
 /** Fills in per-type defaults. `aspect` is canvas width / height (a square box needs h = w * aspect). */
 export function buildShape(input: ShapeInput, canvasAspect: number): ShapeStyle {
