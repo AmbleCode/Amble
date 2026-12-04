@@ -1,9 +1,12 @@
 name: Full test suites
 
-# Runs every package's whole test suite on one commit, by hand. Uses no secrets and publishes
-# nothing; results are the job logs and the JSON reports uploaded as run artifacts.
+# Runs every package's whole test suite on one commit: by hand, and on every push to a release
+# branch. Uses no secrets and publishes nothing; results are the job logs and the JSON reports
+# uploaded as run artifacts.
 on:
   workflow_dispatch:
+  push:
+    branches: ['release/**']
 
 concurrency:
   group: full-tests-${{ github.ref }}
