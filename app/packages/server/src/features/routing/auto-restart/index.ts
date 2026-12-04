@@ -10,7 +10,10 @@ export {
   AUTO_RESTART_BACKGROUND_KIND,
   AUTO_RESTART_NAME_PREFIX,
   AUTO_RESTART_PROMPT,
+  INTERRUPTED_SCHEDULE_RUN_ERROR,
   isAutoRestartSchedule,
+  isInterruptedScheduleRun,
+  isNotSentAutoRestart,
   isSpentAutoRestart,
   scheduleBackgroundKind,
 } from "./schedule.js";

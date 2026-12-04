@@ -4,6 +4,7 @@ import {
   assertScheduleWithinCeiling,
 } from "../../features/agent-session/agent-mode-guard/index.js";
 import {
+  INTERRUPTED_SCHEDULE_RUN_ERROR,
   isSpentAutoRestart,
   scheduleBackgroundKind,
 } from "../../features/routing/auto-restart/index.js";
@@ -1395,7 +1396,7 @@ export class ScheduleService {
           ...runningRun,
           status: "failed",
           endedAt: now.toISOString(),
-          error: "Daemon restarted before the scheduled run completed",
+          error: INTERRUPTED_SCHEDULE_RUN_ERROR,
         };
         updated = { ...updated, runs };
         dirty = true;
