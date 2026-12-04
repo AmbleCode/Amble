@@ -52,6 +52,7 @@ import {
 } from "./idle-runtime/index.js";
 import {
   isRoutingSwitchableFailure,
+  parseLimitInfo,
   stripRoutingLabels,
   type AmbleRoutingCoordinator,
   type RoutingConnection,
@@ -4901,6 +4902,23 @@ export class AgentManager {
 
   resolveRoutingStart(strategy?: AmbleRoutingStrategy): RoutingStart | null {
     return this.accountSwitch.resolveRoutingStart(strategy);
+  }
+
+  /**
+   * When the connection an agent is on has usage again: the failure's own time, else the live
+   * usage window its provider last reported, else the usage registry's cached report. Null when
+   * none is known. Read-only; no provider is contacted.
+   */
+  async resolveUsageReset(agentId: string, message: string): Promise<number | null> {
+    const agent = this.agents.get(agentId);
+    if (!agent) return null;
+    const hint = parseLimitInfo({ message, now: Date.now() }).resetsAt;
+    const resolved = await this.usageResets.resolve({
+      connectionId: agent.provider,
+      agentId,
+      failure: { message, ...(hint !== undefined ? { resetsAt: hint } : {}) },
+    });
+    return resolved?.resetsAt ?? null;
   }
 
   /** Composed after the schedule service, which holds the pending continuations. */
