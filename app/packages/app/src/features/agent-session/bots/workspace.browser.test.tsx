@@ -8,20 +8,21 @@ import { DotsWorkspace, type BotsConversationControls } from "./workspace";
 import { createDotsRepository } from "./repository";
 import { addDot, addPage, addSpace, editPage, removeDot } from "./actions";
 import { MASCOT_CHOICES } from "./mascot-characters";
-import { emptyDotsData, type Dot, type Page } from "./model";
+import { emptyDotsData, type Dot, type DotsData, type Page } from "./model";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import { FormTextInput } from "@/components/ui/form-field";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import type { DotsWorkspaceActions } from "./dot-home";
 import { BotSettingsToggle } from "./bot-settings-pane";
+import { CommandCenterProvider } from "@/command-center/provider";
 
 /** Reanimated web teardown races overlay animations; the repo menu tests use the same reduced-motion config. */
 function MotionlessWorkspace(props: React.ComponentProps<typeof DotsWorkspace>) {
   return (
-    <>
+    <CommandCenterProvider>
       <ReducedMotionConfig mode={ReduceMotion.Always} />
       <DotsWorkspace {...props} />
-    </>
+    </CommandCenterProvider>
   );
 }
 const appearance = vi.hoisted(() => ({ mode: "light" }));
@@ -986,7 +987,11 @@ test.each([
 // The shared Vitest alias stubs every icon to null, which leaves icon-only controls (the chat
 // search clear button, the specialist/refresh buttons) empty and 0x0, so a user-level click on
 // them is rejected as not visible. Render the real icons, as the other appearance fixtures do.
-vi.mock("lucide-react-native", async () => await import("lucide-react"));
+// lucide-react has no `Summary` icon, which the chat stream imports from the native package.
+vi.mock("lucide-react-native", async () => ({
+  ...(await import("lucide-react")),
+  Summary: () => null,
+}));
 vi.mock("react-native-svg", async () => {
   const react = await import("react");
   const entries = [
@@ -1012,9 +1017,23 @@ vi.mock("react-native-svg", async () => {
     return [name, Component];
   });
   const components = Object.fromEntries(entries);
-  // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../test-stubs/react-native-svg");
-  return { ...stub, ...components, default: components.Svg };
+  // Importing the shared stand-in from inside this factory resolves back to this mock and never
+  // settles, so the file never loaded. Supply the elements the hand-made ones leave out instead.
+  const XmlSvg = () => null;
+  return {
+    ...components,
+    Stop: components.G,
+    LinearGradient: components.Defs,
+    RadialGradient: components.Defs,
+    Mask: components.G,
+    Use: components.G,
+    Pattern: components.G,
+    Text: components.G,
+    TSpan: components.G,
+    SvgXml: XmlSvg,
+    SvgCss: XmlSvg,
+    default: components.Svg,
+  };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -2030,5 +2049,141 @@ test("template suggestions fill the live composer owner when one is available", 
     await act(async () => root.unmount());
     container.remove();
     vi.unstubAllGlobals();
+  }
+});
+
+async function mountWorkspace(
+  data: Partial<DotsData>,
+  options: {
+    width?: number;
+    footerActions?: Record<string, unknown>;
+    actions?: Partial<DotsWorkspaceActions>;
+  } = {},
+) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  await page.viewport(options.width ?? 1440, 900);
+  let stored: string | null = null;
+  const repository = createDotsRepository({
+    getItem: async () => stored,
+    setItem: async (_key, value) => {
+      stored = value;
+    },
+    removeItem: async () => {
+      stored = null;
+    },
+  });
+  await repository.load();
+  repository.change(() => ({ ...emptyDotsData(), ...data }));
+  let nextId = 0;
+  function Fixture() {
+    const snapshot = useSyncExternalStore(repository.subscribe, repository.getSnapshot);
+    const [actions] = useState<DotsWorkspaceActions>(() =>
+      withComposerTestDouble(
+        {
+          change: repository.change,
+          createId: () => `created-${++nextId}`,
+          confirm: async () => true,
+          prepareChat: noWorkspaceAction,
+          ...options.actions,
+        },
+        () => repository.getSnapshot().data,
+      ),
+    );
+    const [footerActions] = useState(() => options.footerActions ?? {});
+    return (
+      <MotionlessWorkspace
+        snapshot={snapshot}
+        actions={actions}
+        retry={noWorkspaceAction}
+        copyBackup={noWorkspaceAction}
+        reloadSaved={noWorkspaceAction}
+        renderConversation={renderToggleOnly}
+        footerActions={footerActions}
+      />
+    );
+  }
+  const container = document.createElement("div");
+  document.body.append(container);
+  Object.assign(container.style, { height: "100vh", display: "flex" });
+  const root = createRoot(container);
+  await act(async () => root.render(<Fixture />));
+  return {
+    repository,
+    cleanup: async () => {
+      await act(async () => root.unmount());
+      container.remove();
+      vi.unstubAllGlobals();
+    },
+  };
+}
+
+test("a removed Bot is listed in Memories & research and Restore brings it back", async () => {
+  const removed = (id: string, name: string, removedAt: number) => ({
+    dot: { id, name, instructions: "Kept instructions.", spaceId: null },
+    removedAt,
+  });
+  const { repository, cleanup } = await mountWorkspace({
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    removedDots: [removed("helper", "Old helper", 2), removed("scout", "Scout", 1)],
+  });
+  try {
+    await page.getByRole("button", { name: "Memories & research", exact: true }).click();
+    await expect.element(page.getByTestId("song-removed-bot-helper")).toBeVisible();
+    await expect.element(page.getByTestId("song-removed-bot-scout")).toBeVisible();
+    await page.getByRole("button", { name: "Restore Old helper", exact: true }).click();
+    await vi.waitFor(() =>
+      expect(repository.getSnapshot().data.dots.map((dot) => dot.id)).toEqual(["writer", "helper"]),
+    );
+    const data = repository.getSnapshot().data;
+    expect(data.dots[1]).toMatchObject({ name: "Old helper", instructions: "Kept instructions." });
+    expect(data.removedDots?.map((entry) => entry.dot.id)).toEqual(["scout"]);
+    // A restored Bot is kept: automatic cleanup leaves it alone from now on.
+    expect(data.keptDotIds).toEqual(["helper"]);
+    await expect.element(page.getByTestId("song-removed-bot-helper")).not.toBeInTheDocument();
+    await expect.element(page.getByTestId("song-removed-bot-scout")).toBeVisible();
+  } finally {
+    await cleanup();
+  }
+});
+
+test("Edit Bot > Projects adds the Bot to a project, makes a new one, and removes it again", async () => {
+  const { repository, cleanup } = await mountWorkspace({
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    selectedDotId: "writer",
+    projects: [{ id: "launch", name: "Launch", spaceId: null, dotIds: [] }],
+  });
+  const projects = () =>
+    (repository.getSnapshot().data.projects ?? []).map((project) => [project.name, project.dotIds]);
+  try {
+    await page.getByRole("button", { name: "Open bot Writer", exact: true }).click();
+    await page.getByRole("button", { name: "Open bot settings", exact: true }).click();
+    await expect
+      .element(page.getByTestId("song-settings-projects"))
+      .toHaveTextContent(/botsHeadings\.none/);
+    await page.getByTestId("song-settings-projects-toggle").click();
+    await page.getByRole("switch", { name: "botsHeadings.inProject", exact: true }).first().click();
+    await vi.waitFor(() => expect(projects()).toEqual([["Launch", ["writer"]]]));
+    await page
+      .getByRole("textbox", { name: "botsHeadings.newProject", exact: true })
+      .fill("Research");
+    await page.getByTestId("bots-new-project-add").click();
+    await vi.waitFor(() =>
+      expect(projects()).toEqual([
+        ["Launch", ["writer"]],
+        ["Research", ["writer"]],
+      ]),
+    );
+    await expect
+      .element(page.getByTestId("song-settings-projects"))
+      .toHaveTextContent(/Launch, Research/);
+    await page.getByRole("switch", { name: "botsHeadings.inProject", exact: true }).first().click();
+    await vi.waitFor(() =>
+      expect(projects()).toEqual([
+        ["Launch", []],
+        ["Research", ["writer"]],
+      ]),
+    );
+  } finally {
+    await cleanup();
   }
 });

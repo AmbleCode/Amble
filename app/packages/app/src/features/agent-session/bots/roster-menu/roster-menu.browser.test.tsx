@@ -117,7 +117,9 @@ vi.mock("react-native-svg", async () => {
     return [name, Component];
   });
   const components = Object.fromEntries(entries);
-  return { ...components, default: components.Svg };
+  // Keep every other export of the shared stub, so new imports do not break this suite.
+  const stub = await vi.importActual<Record<string, unknown>>("react-native-svg");
+  return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
@@ -163,4 +165,5 @@ vi.mock("react-i18next", () => ({
         ? "Close"
         : key.replace(/\{\{(\w+)\}\}/gu, (_match, name: string) => values[name]),
   }),
+  initReactI18next: { type: "3rdParty", init: () => undefined },
 }));
