@@ -320,6 +320,14 @@ export const ja: TranslationResources = {
       clearSearch: "検索をクリア",
     },
   },
+  waiting: {
+    title: "待機中",
+    subtitle: "時間または利用枠の回復を待っているチャット",
+    connecting: "コンピューターに接続中",
+    emptyTitle: "待機中のものはありません",
+    emptyDescription: "時間または利用枠の回復を待っているチャットがここに表示されます。",
+    loadFailed: "待機中のチャットを読み込めませんでした",
+  },
   agentList: {
     fallbackTitle: "新しいセッション",
     dateSections: {
@@ -1369,6 +1377,7 @@ export const ja: TranslationResources = {
       sessions: "履歴",
       search: "検索",
       schedules: "スケジュール",
+      waiting: "待機中",
     },
     worktreeSetup: {
       title: "ワークツリースクリプトを設定",

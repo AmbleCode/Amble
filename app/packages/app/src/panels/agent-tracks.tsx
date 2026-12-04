@@ -166,7 +166,9 @@ export const AgentTracks = memo(function AgentTracks({
 
   return (
     <ComposerTrackBar queue={pinnedPills}>
-      {backgroundWorkCount > 0 ? <AutoRestartNotice model={backgroundModel} /> : null}
+      {backgroundWorkCount > 0 ? (
+        <AutoRestartNotice model={backgroundModel} serverId={serverId} />
+      ) : null}
       {parentAgentId ? <ParentAgentPill serverId={serverId} parentAgentId={parentAgentId} /> : null}
       <AgentTaskList tasks={tasks} />
       <SubagentsTrack

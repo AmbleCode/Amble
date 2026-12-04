@@ -316,6 +316,14 @@ export const ko: TranslationResources = {
       clearSearch: "검색 지우기",
     },
   },
+  waiting: {
+    title: "대기 중",
+    subtitle: "시간이나 사용량 회복을 기다리는 채팅",
+    connecting: "컴퓨터에 연결 중",
+    emptyTitle: "대기 중인 항목이 없습니다",
+    emptyDescription: "시간이나 사용량 회복을 기다리는 채팅이 여기에 표시됩니다.",
+    loadFailed: "대기 중인 채팅을 불러오지 못했습니다",
+  },
   agentList: {
     fallbackTitle: "새 세션",
     dateSections: {
@@ -1361,6 +1369,7 @@ export const ko: TranslationResources = {
       sessions: "기록",
       search: "검색",
       schedules: "일정",
+      waiting: "대기 중",
     },
     worktreeSetup: {
       title: "워크트리 스크립트 설정",

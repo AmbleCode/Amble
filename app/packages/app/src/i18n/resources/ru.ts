@@ -319,6 +319,14 @@ export const ru: TranslationResources = {
       clearSearch: "Очистить поиск",
     },
   },
+  waiting: {
+    title: "Ожидание",
+    subtitle: "Чаты, ожидающие времени или возврата лимита",
+    connecting: "Подключение к вашим компьютерам",
+    emptyTitle: "Ничего не ожидает",
+    emptyDescription: "Здесь появляются чаты, ожидающие времени или возврата лимита.",
+    loadFailed: "Не удалось загрузить ожидающие чаты",
+  },
   agentList: {
     fallbackTitle: "Новая сессия",
     dateSections: {
@@ -1374,6 +1382,7 @@ export const ru: TranslationResources = {
       sessions: "История",
       search: "Поиск",
       schedules: "Расписания",
+      waiting: "Ожидание",
     },
     worktreeSetup: {
       title: "Настроить скрипты worktree",

@@ -314,6 +314,14 @@ export const en = {
       clearSearch: "Clear search",
     },
   },
+  waiting: {
+    title: "Waiting",
+    subtitle: "Chats waiting for a time or for usage to return",
+    connecting: "Connecting to your computers",
+    emptyTitle: "Nothing is waiting",
+    emptyDescription: "Chats waiting for a time or for usage to return appear here.",
+    loadFailed: "Could not load waiting chats",
+  },
   agentList: {
     fallbackTitle: "New session",
     dateSections: {
@@ -1365,6 +1373,7 @@ export const en = {
       sessions: "History",
       search: "Search",
       schedules: "Schedules",
+      waiting: "Waiting",
     },
     worktreeSetup: {
       title: "Set up worktree scripts",

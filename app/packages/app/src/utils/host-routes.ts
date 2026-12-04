@@ -442,6 +442,10 @@ export function buildSchedulesRoute() {
   return "/schedules" as const;
 }
 
+export function buildWaitingRoute() {
+  return "/waiting" as const;
+}
+
 export function buildActivityRoute(
   options: {
     serverId?: string;

@@ -319,6 +319,14 @@ export const ptBR: TranslationResources = {
       clearSearch: "Limpar busca",
     },
   },
+  waiting: {
+    title: "Em espera",
+    subtitle: "Conversas esperando um horário ou o retorno do uso",
+    connecting: "Conectando aos seus computadores",
+    emptyTitle: "Nada em espera",
+    emptyDescription: "Conversas esperando um horário ou o retorno do uso aparecem aqui.",
+    loadFailed: "Não foi possível carregar as conversas em espera",
+  },
   agentList: {
     fallbackTitle: "Nova sessão",
     dateSections: {
@@ -1381,6 +1389,7 @@ export const ptBR: TranslationResources = {
       sessions: "Histórico",
       search: "Buscar",
       schedules: "Agendamentos",
+      waiting: "Em espera",
     },
     worktreeSetup: {
       title: "Configurar scripts de worktree",
