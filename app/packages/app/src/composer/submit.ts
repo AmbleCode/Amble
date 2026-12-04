@@ -49,6 +49,18 @@ function finishLegacyAcceptedInput<TAttachment>(
   input.clearDraft("sent");
 }
 
+function tryQueueRunningSubmission<TAttachment>(
+  input: AgentInputSubmitActionInput<TAttachment>,
+  message: string,
+  attachments: TAttachment[],
+  shouldClearOnSubmit: boolean,
+): AgentInputSubmitResult | null {
+  if (!input.isAgentRunning || input.forceSend) return null;
+  if (input.queueMessage({ message, attachments }) === false) return "noop";
+  if (shouldClearOnSubmit) consumeQueuedInput(input);
+  return "queued";
+}
+
 export async function submitAgentInput<TAttachment>(
   input: AgentInputSubmitActionInput<TAttachment>,
 ): Promise<AgentInputSubmitResult> {
@@ -66,20 +78,14 @@ export async function submitAgentInput<TAttachment>(
     return "noop";
   }
 
-  if (input.isAgentRunning && !input.forceSend) {
-    if (input.queueMessage({ message: trimmedMessage, attachments }) === false) return "noop";
-    if (shouldClearOnSubmit) {
-      consumeQueuedInput(input);
-    }
-    return "queued";
-  }
+  const queued = tryQueueRunningSubmission(input, trimmedMessage, attachments, shouldClearOnSubmit);
+  if (queued) return queued;
 
   // Clear immediately so the submitted timeline row and composer state stay in sync.
   if (clearBeforeAcceptance) {
     input.setUserInput("");
     input.setAttachments([]);
   }
-  const submittedRevision = shouldClearOnSubmit ? input.getDraftRevision() : null;
   input.setSendError(null);
   input.setIsProcessing(true);
 

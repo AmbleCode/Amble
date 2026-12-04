@@ -1612,7 +1612,7 @@ function WorkspaceScreenContent({
       }
       closeWorkspaceTab(persistenceKey, normalizedTabId);
     },
-    [closeWorkspaceTab, hideWorkspaceAgent, persistenceKey, unpinWorkspaceAgent],
+    [hideWorkspaceAgent, persistenceKey, unpinWorkspaceAgent],
   );
 
   const focusedPaneTabState = useMemo(
@@ -2420,7 +2420,6 @@ function WorkspaceScreenContent({
       }
     },
     [
-      closeWorkspaceTab,
       hideWorkspaceAgent,
       normalizedServerId,
       normalizedWorkspaceId,
@@ -2491,7 +2490,6 @@ function WorkspaceScreenContent({
     normalizedServerId,
     normalizedWorkspaceId,
     hideWorkspaceAgent,
-    closeWorkspaceTab,
     restoreMovedTab,
     toast,
     t,
@@ -2556,7 +2554,6 @@ function WorkspaceScreenContent({
     [
       allTabDescriptorsById,
       normalizedServerId,
-      closeWorkspaceTab,
       confirmDiscardModifiedTab,
       handleCloseAgentTab,
       handleClosePassiveTab,
@@ -3021,8 +3018,6 @@ function WorkspaceScreenContent({
       handleCopyResumeCommand,
       handleCopyTerminalId,
       handleReloadAgent,
-      handleCloseFinishedAgents,
-      finishedAgentCount,
       handleRenameTab,
     ],
   );
@@ -3601,6 +3596,7 @@ function WorkspaceScreenContent({
       explorerSidebarPaneId,
       isLocalWorkspaceHost,
       lastMainPaneId,
+      openWorkspaceTabFocused,
     ],
   );
   const focusedPaneId = useMemo(
@@ -4256,6 +4252,7 @@ function WorkspaceScreenContent({
     handleCloseFinishedAgents,
     finishedAgentCount,
     handleRenameTab,
+    handleDetachTab,
     handleCloseTabsToLeftInPane,
     handleCloseTabsToRightInPane,
     handleCloseOtherTabsInPane,

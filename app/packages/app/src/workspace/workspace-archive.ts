@@ -273,14 +273,19 @@ async function archiveWorkspaceOrThrow(input: {
   confirmFingerprint?: string;
   force?: boolean;
 }): Promise<WorkspaceArchiveOutcome> {
-  const payload = input.force
-    ? await input.client.archiveWorkspace(input.workspaceId, undefined, { force: true })
-    : input.confirmFingerprint
-      ? await input.client.archiveWorkspace(input.workspaceId, undefined, {
-          confirmDiscardUncommittedChanges: true,
-          uncommittedChangesFingerprint: input.confirmFingerprint,
-        })
-      : await input.client.archiveWorkspace(input.workspaceId);
+  let options:
+    | { force: true }
+    | { confirmDiscardUncommittedChanges: true; uncommittedChangesFingerprint: string }
+    | undefined;
+  if (input.force) {
+    options = { force: true };
+  } else if (input.confirmFingerprint) {
+    options = {
+      confirmDiscardUncommittedChanges: true,
+      uncommittedChangesFingerprint: input.confirmFingerprint,
+    };
+  }
+  const payload = await input.client.archiveWorkspace(input.workspaceId, undefined, options);
   if (payload.canceled) {
     return "canceled";
   }

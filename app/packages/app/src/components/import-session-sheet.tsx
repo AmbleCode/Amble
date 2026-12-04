@@ -3,7 +3,6 @@ import { useHostFeatureAvailability } from "@/runtime/host-features";
 import React, { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Pressable, type PressableStateCallbackType, Text, View } from "react-native";
 import {
-  keepPreviousData,
   queryOptions,
   useIsFetching,
   useMutation,
@@ -19,11 +18,7 @@ import type {
 import type { AgentProvider } from "@getpaseo/protocol/agent-types";
 import { Check, ChevronDown, Inbox, Layers, RotateCw } from "lucide-react-native";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import {
-  AdaptiveModalSheet,
-  SheetHeaderIconButton,
-  type SheetHeader,
-} from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet, type SheetHeader } from "@/components/adaptive-modal-sheet";
 import { Button } from "@/components/ui/button";
 import { ImportSessionList } from "@/components/import-session-list";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
@@ -129,10 +124,6 @@ interface ImportSessionSheetProps {
 
 /** `apps` is the automatic app history; `provider` lists individual sessions; `conversation` is file handoff. */
 type ImportSheetSource = ConversationImportSource;
-
-type RecentSessionsResponse = Awaited<
-  ReturnType<RecentProviderSessionsClient["fetchRecentProviderSessions"]>
->;
 
 type SessionsQueryKey = ReadonlyArray<string | number | null>;
 

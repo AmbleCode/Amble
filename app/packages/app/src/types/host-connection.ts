@@ -794,30 +794,33 @@ export const StoredHostProfileSchema = z.strictObject({
 export const StoredHostRegistrySchema = z.array(StoredHostProfileSchema);
 type StoredHostConnection = z.infer<typeof StoredHostConnectionSchema>;
 
+function normalizeDirectTcpConnection(connection: StoredHostConnection): HostConnection | null {
+  if (connection.type !== "directTcp") return null;
+  try {
+    const endpoint = normalizeLoopbackToLocalhost(normalizeHostPort(connection.endpoint));
+    const parsed = DirectTcpHostConnectionSchema.parse({
+      id: `direct:${endpoint}`,
+      type: "directTcp",
+      endpoint,
+      useTls: connection.useTls,
+      ...(connection.password !== undefined ? { password: connection.password } : {}),
+      ...(connection.ownerLan ? { ownerLan: true } : {}),
+    });
+    return {
+      id: parsed.id,
+      type: parsed.type,
+      endpoint: parsed.endpoint,
+      useTls: parsed.useTls,
+      ...(parsed.ownerLan ? { ownerLan: true } : {}),
+    };
+  } catch {
+    return null;
+  }
+}
+
 function normalizeStoredConnection(connection: StoredHostConnection): HostConnection | null {
   if (connection.type === "routed") return connection;
-  if (connection.type === "directTcp") {
-    try {
-      const endpoint = normalizeLoopbackToLocalhost(normalizeHostPort(connection.endpoint));
-      const parsed = DirectTcpHostConnectionSchema.parse({
-        id: `direct:${endpoint}`,
-        type: "directTcp",
-        endpoint,
-        useTls: connection.useTls,
-        ...(connection.password !== undefined ? { password: connection.password } : {}),
-        ...(connection.ownerLan ? { ownerLan: true } : {}),
-      });
-      return {
-        id: parsed.id,
-        type: parsed.type,
-        endpoint: parsed.endpoint,
-        useTls: parsed.useTls,
-        ...(parsed.ownerLan ? { ownerLan: true } : {}),
-      };
-    } catch {
-      return null;
-    }
-  }
+  if (connection.type === "directTcp") return normalizeDirectTcpConnection(connection);
   if (connection.type === "directSocket") {
     const path = connection.path.trim();
     return path ? { id: `socket:${path}`, type: "directSocket", path } : null;

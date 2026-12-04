@@ -68,9 +68,7 @@ import { usePointerCapabilities } from "@/hooks/pointer-capabilities";
 import { useShallow } from "zustand/shallow";
 import {
   ArrowRightLeft,
-  ArrowUp,
   Square,
-  Pencil,
   AudioLines,
   CircleDot,
   FileText,
@@ -157,7 +155,6 @@ import { resolveAgentControlsMode } from "@/composer/agent-controls/mode";
 import {
   assertManagerCreationSubmission,
   assertManagerSubmission,
-  managerUnavailableReason,
   useManagerConversationRole,
 } from "@/features/manager-suite/manager/project/composer/index";
 import { captureAcceptedComposerDraft } from "./draft/accepted-submission";
@@ -217,7 +214,7 @@ import type {
   WorkspaceFileComposerAttachment,
   WorkspaceComposerAttachment,
 } from "@/attachments/types";
-import { selectedFileFromWebFile, type SelectedFile } from "@/attachments/selected-file";
+import { type SelectedFile } from "@/attachments/selected-file";
 import { resolveComposerAttachmentSubmitFormat } from "@/composer/attachments/submit";
 import { ComposerInputProvider, type ComposerInput } from "@/composer/session";
 import type { ComposerFocusOptions } from "@/composer/model";
@@ -808,54 +805,6 @@ function resolveMessageInputPassthroughAction(
     default:
       return null;
   }
-}
-
-interface QueuedMessageRowProps {
-  item: QueuedMessage;
-  onEdit: (id: string) => void;
-  onSendNow: (id: string) => void;
-  editLabel: string;
-  sendNowLabel: string;
-}
-
-function QueuedMessageRow({
-  item,
-  onEdit,
-  onSendNow,
-  editLabel,
-  sendNowLabel,
-}: QueuedMessageRowProps) {
-  const handleEdit = useCallback(() => {
-    onEdit(item.id);
-  }, [onEdit, item.id]);
-  const handleSendNow = useCallback(() => {
-    onSendNow(item.id);
-  }, [onSendNow, item.id]);
-  return (
-    <View style={styles.queueItem}>
-      <Text style={styles.queueText} numberOfLines={2} ellipsizeMode="tail">
-        {item.text}
-      </Text>
-      <View style={styles.queueActions}>
-        <Pressable
-          onPress={handleEdit}
-          style={styles.queueActionButton}
-          accessibilityLabel={editLabel}
-          accessibilityRole="button"
-        >
-          <ThemedPencil size={ICON_SIZE.sm} uniProps={iconForegroundMapping} />
-        </Pressable>
-        <Pressable
-          onPress={handleSendNow}
-          style={[styles.queueActionButton, styles.queueSendButton]}
-          accessibilityLabel={sendNowLabel}
-          accessibilityRole="button"
-        >
-          <ThemedArrowUp size={ICON_SIZE.sm} uniProps={iconAccentForegroundMapping} />
-        </Pressable>
-      </View>
-    </View>
-  );
 }
 
 interface ImageAttachmentPillProps {
@@ -1494,40 +1443,6 @@ function ComposerContentImpl({
       )?.provider,
   );
   const managerProvider = agentControls?.selectedProvider ?? liveAgentProvider;
-  const managerReason = useSessionStore((state) =>
-    managerUnavailableReason({
-      support: state.sessions[serverId]?.serverInfo?.features?.manager,
-      provider: managerProvider,
-      allowed:
-        state.sessions[serverId]?.serverInfo?.permissions?.includes("workspace.write") === true,
-      online: isConnected,
-      hasAgent: Boolean(
-        onSubmitMessage ||
-        (state.sessions[serverId]?.agents.get(agentId) ??
-          state.sessions[serverId]?.agentDetails.get(agentId)),
-      ),
-    }),
-  );
-  const managerProviderFeedback = useSessionStore((state) =>
-    state.sessions[serverId]?.serverInfo?.features?.manager?.reasons.find((reason) =>
-      reason.startsWith(`${managerProvider}: `),
-    ),
-  );
-  let managerDisabledReason: string | undefined;
-  if (managerReason) {
-    let message = t(
-      managerReason === "MANAGER_PROVIDER_UNSUPPORTED"
-        ? "manager.unsupported"
-        : "manager.unavailable",
-    );
-    if (
-      (managerReason === "MANAGER_PROVIDER_UNSUPPORTED" ||
-        managerReason === "MANAGER_UNAVAILABLE") &&
-      managerProviderFeedback
-    )
-      message = managerProviderFeedback;
-    managerDisabledReason = `${message} (${managerReason})`;
-  }
   const supportsProviderSwitching = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.providerSwitching === true,
   );
@@ -1592,11 +1507,6 @@ function ComposerContentImpl({
   const { finePointer: hasFinePointer } = usePointerCapabilities();
   const isDesktopLayout = resolveIsDesktopWebBreakpoint(isCompactLayout);
   const messagePlaceholder = resolveMessagePlaceholder(inputMode, isDesktopLayout, t, placeholder);
-  const hasText = useSyncExternalStore(
-    textSource.subscribe,
-    () => textSource.getSnapshot().trim().length > 0,
-    () => textSource.getSnapshot().trim().length > 0,
-  );
   const { commands: providerCommands } = useAgentCommandsQuery({
     serverId,
     agentId,
@@ -2546,13 +2456,6 @@ function ComposerContentImpl({
       }
     },
     [addFiles, client, t],
-  );
-
-  const handlePasteFiles = useCallback(
-    (files: File[]) => {
-      void uploadSelectedFiles(files.map(selectedFileFromWebFile));
-    },
-    [uploadSelectedFiles],
   );
 
   const handlePickFile = useCallback(async () => {
@@ -3756,8 +3659,6 @@ const styles = StyleSheet.create((theme: Theme) => ({
 
 const ThemedAttachmentSpinner = withUnistyles(LoadingSpinner);
 const ThemedArrowRightLeft = withUnistyles(ArrowRightLeft);
-const ThemedPencil = withUnistyles(Pencil);
-const ThemedArrowUp = withUnistyles(ArrowUp);
 const ThemedGitPullRequest = withUnistyles(GitPullRequest);
 const ThemedCircleDot = withUnistyles(CircleDot);
 const ThemedAudioLines = withUnistyles(AudioLines);
@@ -3768,7 +3669,6 @@ const ThemedHistory = withUnistyles(History);
 const ThemedFileText = withUnistyles(FileText);
 const iconForegroundMapping = (theme: Theme) => ({ color: theme.colors.foreground });
 const iconForegroundMutedMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
-const iconAccentForegroundMapping = (theme: Theme) => ({ color: theme.colors.accentForeground });
 
 function renderForgeAttachmentIcon(icon: string): ReactElement {
   return (

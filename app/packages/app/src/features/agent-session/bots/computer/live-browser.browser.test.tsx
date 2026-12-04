@@ -74,6 +74,38 @@ const botState = (patch: Partial<SongLiveControlState> = {}): SongLiveControlSta
   ...patch,
 });
 
+const noop = () => undefined;
+const SIGN_IN_CONTINUE_DETAIL = {
+  type: "unknown" as const,
+  input: { reason: "Sign in to continue" },
+  output: null,
+};
+const CAPTCHA_DETAIL = {
+  type: "unknown" as const,
+  input: { reason: "Solve the CAPTCHA" },
+  output: null,
+};
+const SIGN_IN_DETAIL = { type: "unknown" as const, input: { reason: "Sign in" }, output: null };
+const completedDetail = (status: string) => ({
+  type: "unknown" as const,
+  input: { reason: "Sign in" },
+  output: { content: [], structuredContent: { status, instruction: "stop" } },
+});
+const COMPLETED_DETAILS = {
+  handed_back: completedDetail("handed_back"),
+  expired: completedDetail("expired"),
+  cancelled: completedDetail("cancelled"),
+  interrupted: completedDetail("interrupted"),
+};
+let openedBrowser = 0;
+let openedComputer = 0;
+const handleOpenBrowser = () => {
+  openedBrowser += 1;
+};
+const handleOpenComputer = () => {
+  openedComputer += 1;
+};
+
 function fakePorts(interactive: boolean) {
   let current: SongLiveBrowserResult = {
     state: botState(),
@@ -324,7 +356,7 @@ test("a waiting help card shows the reason and offers take-over and cancel", asy
     <BotsComputerActionCard
       toolName="mcp__lyre__request_browser_help"
       status="running"
-      detail={{ type: "unknown", input: { reason: "Sign in to continue" }, output: null }}
+      detail={SIGN_IN_CONTINUE_DETAIL}
       live={ports}
     />,
   );
@@ -344,8 +376,8 @@ test("without a live view the card keeps the reason and says the view is unavail
     <BotsComputerActionCard
       toolName="mcp__lyre__request_browser_help"
       status="running"
-      detail={{ type: "unknown", input: { reason: "Solve the CAPTCHA" }, output: null }}
-      onOpenComputer={() => undefined}
+      detail={CAPTCHA_DETAIL}
+      onOpenComputer={noop}
     />,
   );
   try {
@@ -364,20 +396,16 @@ test("without a live view the card keeps the reason and says the view is unavail
 
 test("a waiting help card opens the Bot's browser, not its settings page", async () => {
   const { ports } = fakePorts(false);
-  let openedBrowser = 0;
-  let openedComputer = 0;
+  openedBrowser = 0;
+  openedComputer = 0;
   const unmount = await mount(
     <BotsComputerActionCard
       toolName="mcp__lyre__request_browser_help"
       status="running"
-      detail={{ type: "unknown", input: { reason: "Sign in" }, output: null }}
+      detail={SIGN_IN_DETAIL}
       live={ports}
-      onOpenBrowser={() => {
-        openedBrowser += 1;
-      }}
-      onOpenComputer={() => {
-        openedComputer += 1;
-      }}
+      onOpenBrowser={handleOpenBrowser}
+      onOpenComputer={handleOpenComputer}
     />,
   );
   try {
@@ -390,11 +418,6 @@ test("a waiting help card opens the Bot's browser, not its settings page", async
 });
 
 test("finished help cards say how the request ended", async () => {
-  const output = (status: string) => ({
-    type: "unknown" as const,
-    input: { reason: "Sign in" },
-    output: { content: [], structuredContent: { status, instruction: "stop" } },
-  });
   for (const [status, label] of [
     ["handed_back", "Browser help finished"],
     ["expired", "Browser help expired"],
@@ -406,7 +429,7 @@ test("finished help cards say how the request ended", async () => {
       <BotsComputerActionCard
         toolName="mcp__lyre__request_browser_help"
         status="completed"
-        detail={output(status)}
+        detail={COMPLETED_DETAILS[status]}
         live={ports}
       />,
     );
@@ -426,7 +449,7 @@ test("a failed help call names the unavailable outcome and never polls", async (
     <BotsComputerActionCard
       toolName="mcp__lyre__request_browser_help"
       status="failed"
-      detail={{ type: "unknown", input: { reason: "Sign in" }, output: null }}
+      detail={SIGN_IN_DETAIL}
       live={ports}
     />,
   );

@@ -81,6 +81,13 @@ const frame: SongLiveFrame = {
   height: 100,
 };
 
+const noop = () => undefined;
+const HELP_DETAIL = {
+  type: "unknown" as const,
+  input: { reason: "The checkout page asks for a one-time code." },
+  output: null,
+};
+
 function ports(): LiveBrowserPorts {
   const result: SongLiveBrowserResult = {
     state: waitingState(),
@@ -118,14 +125,10 @@ test("the browser help card keeps its reason and hand-back at wide and compact w
     <BotsComputerActionCard
       toolName="mcp__amble__request_browser_help"
       status="running"
-      detail={{
-        type: "unknown",
-        input: { reason: "The checkout page asks for a one-time code." },
-        output: null,
-      }}
+      detail={HELP_DETAIL}
       live={ports()}
-      onOpenBrowser={() => undefined}
-      onOpenComputer={() => undefined}
+      onOpenBrowser={noop}
+      onOpenComputer={noop}
     />,
   );
   try {
