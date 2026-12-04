@@ -372,7 +372,7 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
       .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
       .toHaveValue("Writer");
     await vi.waitFor(() => expect(settingsDot).toHaveBeenLastCalledWith("writer"));
-    for (const group of ["Context", "Permissions"])
+    for (const group of ["What it works on", "Permissions"])
       await expect.element(page.getByRole("heading", { name: group, exact: true })).toBeVisible();
     // Memories & research is one row that opens the combined panel.
     await page.getByTestId("song-settings-memories-open").click();
@@ -1284,10 +1284,20 @@ test.each([
     document.body.append(container);
     const root = createRoot(container);
     const click = async (label: string) => {
-      const button = [
+      const candidates = [
         ...document.querySelectorAll<HTMLElement>('[role="button"], [role="menuitem"], button'),
-      ].find((node) => node.textContent === label || node.getAttribute("aria-label") === label);
-      expect(button, `${label}: ${container.textContent?.slice(0, 350)}`).toBeDefined();
+      ];
+      const button = candidates.find(
+        (node) => node.textContent === label || node.getAttribute("aria-label") === label,
+      );
+      const labels = candidates
+        .map((node) => node.getAttribute("aria-label") ?? node.textContent?.trim())
+        .filter(Boolean)
+        .slice(0, 40);
+      expect(
+        button,
+        `${label}: ${container.textContent?.slice(0, 350)} | buttons: ${labels.join(" / ")}`,
+      ).toBeDefined();
       await act(async () => button!.click());
     };
     const openNavigation = async () => {
@@ -1302,12 +1312,15 @@ test.each([
         expect(rect.height).toBeGreaterThanOrEqual(44);
         expect(rect.right).toBeLessThanOrEqual(width);
       }
-      expect(document.querySelector('[data-testid="song-navigation"]')?.textContent).toContain(
-        "Messages",
-      );
-      expect(document.querySelector('[data-testid="song-navigation"]')?.textContent).not.toContain(
-        "SPACES",
-      );
+      expect(
+        document.querySelector(
+          width < 900 ? '[data-testid="song-bots-overview"]' : '[data-testid="song-navigation"]',
+        )?.textContent,
+      ).toContain("Messages");
+      if (width >= 900)
+        expect(
+          document.querySelector('[data-testid="song-navigation"]')?.textContent,
+        ).not.toContain("SPACES");
     };
     // The footer icons open their destinations directly; there is no group sheet.
     const openGroup = async (_label: string) => openNavigation();
@@ -1473,7 +1486,7 @@ test.each([
       await click("Bots settings");
       await click("Choose what Bots can use");
       expect(connections).toHaveBeenCalledOnce();
-      await click("Close");
+      // Choosing a computer's connections closes the popup before the page opens under it.
       await openGroup("More");
       await click("Bots settings");
       expect(computer).not.toHaveBeenCalled();
@@ -1798,7 +1811,11 @@ test.each([
       await act(async () => root.render(<Fixture />));
       await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
       await expect.element(page.getByTestId("song-conversation-landing")).not.toBeInTheDocument();
-      const rows = [...container.querySelectorAll<HTMLElement>('[data-testid^="song-bot-"]')];
+      const rows = [
+        ...container.querySelectorAll<HTMLElement>(
+          '[data-testid^="song-bot-"]:not([data-testid^="song-bot-facts-"]):not([data-testid^="song-bot-settings-"])',
+        ),
+      ];
       expect(rows).toHaveLength(3);
       expect(rows[0].textContent).toContain("Market researcher");
       expect(rows[0].textContent).toContain("Draft: Keep this unsent request");
@@ -1955,7 +1972,10 @@ test("overview retains conversation drafts, pauses its owner and yields to exter
     expect(mounts).toBe(1);
     await page.getByRole("button", { name: "Add bot or project", exact: true }).click();
     await page.getByRole("menuitem", { name: "New project", exact: true }).click();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    // Choosing closes the plus menu; the declined confirmation opens nothing.
+    await expect
+      .element(page.getByRole("menuitem", { name: "New project", exact: true }))
+      .not.toBeInTheDocument();
     expect(mounts).toBe(1);
     await act(async () => root.render(<Fixture identity="external-selection" />));
     await expect

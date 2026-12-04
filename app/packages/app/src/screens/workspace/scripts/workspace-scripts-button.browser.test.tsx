@@ -8,6 +8,7 @@ import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
 import type { TunnelProviderInfo } from "@getpaseo/protocol/tunnels";
 import type { WorkspaceScriptActions } from "./use-workspace-script-actions";
 import { WorkspaceScriptsButton } from "./workspace-scripts-button";
+import { ToastProvider } from "@/contexts/toast-context";
 
 // Initializes translations, so rows render their English labels.
 void i18n;
@@ -108,9 +109,11 @@ async function openScriptsMenu(script: WorkspaceScriptPayload): Promise<void> {
   root = createRoot(container);
   act(() =>
     root?.render(
-      <View style={AT_HEADER_RIGHT}>
-        <WorkspaceScriptsButton actions={ACTIONS} scripts={[script]} />
-      </View>,
+      <ToastProvider>
+        <View style={AT_HEADER_RIGHT}>
+          <WorkspaceScriptsButton actions={ACTIONS} scripts={[script]} />
+        </View>
+      </ToastProvider>,
     ),
   );
   act(() => element("workspace-scripts-button").click());

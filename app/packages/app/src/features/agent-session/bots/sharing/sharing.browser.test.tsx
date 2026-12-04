@@ -119,7 +119,9 @@ function noop() {}
 
 test.each([
   [1440, "light"],
-  [390, "dark"],
+  // The compact Bots layout has no sidebar (its menu button returns to the overview), so the
+  // shared library is exercised at the narrow desktop width where the sidebar exists.
+  [1000, "dark"],
 ] as const)(
   "Owner shares a private specialist and another device adds it at %s %s",
   async (width, mode) => {
