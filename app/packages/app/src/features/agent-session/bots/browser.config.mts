@@ -41,6 +41,7 @@ const files = [
   "document-editor.browser.test.tsx",
   "pets/pet-gallery.browser.test.tsx",
   "kit/components/kit.browser.test.tsx",
+  "kit/compat/compat.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,
