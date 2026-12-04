@@ -1,6 +1,6 @@
 // The new Bots layout, as the Bots route shows it when the preview is on. It binds the one host
 // shared screens work with (and binds again whenever that host or its connection changes), keeps
-// their reads fresh while the layout is on screen, and gives them Amble's theme.
+// their reads fresh while the layout is on screen, and gives them Amble's theme and the Bots' look.
 import type { QueryKey } from "@tanstack/react-query";
 import { router as appRouter, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
@@ -17,9 +17,12 @@ import {
   useHosts,
 } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
+import { resolveBotsSurfaceServerId } from "../computer";
 import { dotsRepository as repository } from "../device-store";
 import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { PetLibraryHosts } from "../pets";
+import { HostBotLookProvider } from "../pets/look-store";
 import { reportSessionChanged } from "../seams/auth";
 import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
@@ -112,6 +115,8 @@ export function NextBotsScreen() {
   );
   useFrameHost(serverId);
   useFreshReads(visible);
+  // The look the current layout draws Bots with: the computer the shown Bot names, else the last.
+  const lookHost = useMemo(() => resolveBotsSurfaceServerId(snapshot.data), [snapshot.data]);
 
   // `/dots?specialist=` opens that Bot; `/dots?view=` opens a shared screen in its place.
   const params = useLocalSearchParams<Record<string, string>>();
@@ -140,15 +145,18 @@ export function NextBotsScreen() {
     appRouter.setParams({ ui: undefined, ...(botId ? { specialist: botId } : {}) });
   }, []);
   return (
-    <SharedScreenTheme>
-      <BotsFrame
-        data={snapshot.data}
-        hostId={serverId}
-        hosts={createHosts}
-        linkedBotId={linkedBot}
-        turnOff={turnOff}
-        openInCurrent={openInCurrent}
-      />
-    </SharedScreenTheme>
+    <HostBotLookProvider host={lookHost} active={visible}>
+      <PetLibraryHosts />
+      <SharedScreenTheme>
+        <BotsFrame
+          data={snapshot.data}
+          hostId={serverId}
+          hosts={createHosts}
+          linkedBotId={linkedBot}
+          turnOff={turnOff}
+          openInCurrent={openInCurrent}
+        />
+      </SharedScreenTheme>
+    </HostBotLookProvider>
   );
 }

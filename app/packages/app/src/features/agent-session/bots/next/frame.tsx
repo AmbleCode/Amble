@@ -28,6 +28,8 @@ import { NativeTabs } from "../kit/compat/expo-router/native-tabs";
 import { addDot } from "../actions";
 import { CreateBotSheet, type CreateBotHost, type CreateBotValues } from "../create-bot";
 import { dotsRepository as repository } from "../device-store";
+import { MascotChoiceProvider } from "../mascot-choice";
+import { MascotStatusProvider } from "../mascot-status";
 import { rememberBotRunSchedule } from "../run-schedule";
 import { KINDS } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
@@ -554,16 +556,22 @@ export function BotsFrame(props: BotsFrameProps) {
     (id: string) => router.push({ pathname: "/bot", params: { botId: id } }),
     [],
   );
+  // Each Bot's face is its chosen pet, moving as its agent works or waits, as in the current
+  // layout.
   return (
-    <BotTilesProvider
-      data={props.data}
-      hostId={props.hostId}
-      onOpen={open}
-      onEdit={edit}
-      notify={setNotice}
-    >
-      <FrameBody {...props} rosterNotice={notice} />
-    </BotTilesProvider>
+    <MascotChoiceProvider dots={props.data.dots}>
+      <MascotStatusProvider dots={props.data.dots} chats={props.data.chats}>
+        <BotTilesProvider
+          data={props.data}
+          hostId={props.hostId}
+          onOpen={open}
+          onEdit={edit}
+          notify={setNotice}
+        >
+          <FrameBody {...props} rosterNotice={notice} />
+        </BotTilesProvider>
+      </MascotStatusProvider>
+    </MascotChoiceProvider>
   );
 }
 

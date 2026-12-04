@@ -75,10 +75,18 @@ vi.mock("react-i18next", () => {
     initReactI18next: { type: "3rdParty", init: () => undefined },
   };
 });
-vi.mock("../mascot", () => ({
-  DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
-    React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
-}));
+// Each face says which pet it draws: the Bot's chosen one, or the automatic pick.
+vi.mock("../mascot", async () => {
+  const { useMascotChoice } = await import("../mascot-choice");
+  return {
+    DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
+      React.createElement("div", {
+        "data-testid": `pet-${identity}`,
+        "data-pet": useMascotChoice(identity) ?? "automatic",
+        style: { width: size },
+      }),
+  };
+});
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("../bot-look-picker", () => ({ BotLookPicker: () => null }));
 
@@ -217,7 +225,7 @@ function device(): DotsData {
     ...emptyDotsData(),
     dots: [
       { id: "writer", name: "Writer", instructions: "", spaceId: null },
-      { id: "scout", name: "Scout", instructions: "", spaceId: null },
+      { id: "scout", name: "Scout", instructions: "", spaceId: null, mascot: "creature-penguin" },
     ],
   };
 }
@@ -633,5 +641,28 @@ describe("Needs you in the new layout", () => {
     await expect.element(page.getByTestId("bot-tile-dot-scout")).toBeVisible();
     expect(page.getByTestId("bot-tile-dot-writer").query()).toBeNull();
     expect(answered()).toEqual([]);
+  });
+
+  it("draws each Bot's chosen pet in its tile, its Home chip and its approval row", async () => {
+    approvals.push({
+      id: "a2",
+      kind: "grant_space",
+      targetBotId: "scout",
+      summary: "Read the Launch Space",
+      createdAt: 6_000,
+      expiresAt: 9_000_000_000_000,
+    });
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Read the Launch Space")).toBeVisible();
+    await expect.element(page.getByTestId("bots-next-home-waiting-scout")).toBeVisible();
+    // Scout chose the penguin; Writer chose nothing, so it keeps the automatic pick.
+    await expect
+      .poll(() => petsIn("bots-next-column"))
+      .toEqual({ writer: "automatic", scout: "creature-penguin" });
+    expect(petsIn("bots-next-home-waiting-scout")).toEqual({ scout: "creature-penguin" });
+    expect(petsIn("bots-next-needs-you")).toEqual({
+      writer: "automatic",
+      scout: "creature-penguin",
+    });
   });
 });
