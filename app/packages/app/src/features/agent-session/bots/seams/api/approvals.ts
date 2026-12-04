@@ -63,6 +63,18 @@ function decisionsOf(row: SongOwnerApprovalRow): ApprovalDecision[] {
   return decisions;
 }
 
+/**
+ * Why the approval asks, as the shared screens read it to pick which answers to draw. They draw
+ * Allow once and Deny, and both standing answers unless the policy is `closed`. So it is closed
+ * unless the host listed both standing answers for this row: a screen never draws an answer the
+ * host did not offer, though with only one listed it draws neither (the chat's card offers it).
+ */
+function policyOf(row: SongOwnerApprovalRow): NonNullable<Approval["action"]["policy"]> {
+  const offers = decisionsOf(row);
+  const both = offers.includes("allow_conversation") && offers.includes("allow_always");
+  return { behaviour: "ask", source: "default", reason: "", closed: !both };
+}
+
 function approvalOf(row: SongOwnerApprovalRow): Approval {
   return {
     id: `${OWNER_APPROVAL}${row.id}`,
@@ -79,6 +91,12 @@ function approvalOf(row: SongOwnerApprovalRow): Approval {
       effect: row.actionKind ?? "other",
       scope: row.target?.host ?? "",
       threadId: "",
+      // What the host says will happen, in its own words, shown before the answers.
+      args: {
+        summary: row.summary,
+        ...(row.target?.detail ? { detail: row.target.detail } : {}),
+      },
+      policy: policyOf(row),
       target: {
         summary: row.summary,
         detail: row.target?.detail ?? null,
@@ -131,6 +149,8 @@ export async function listQuestions(
         threadId: question.agentId,
         channelId: question.agentId,
         question: question.question,
+        // A question with choices, or several at once, is answered in its chat (`respondToQuestion`).
+        ...(question.answerKey ? {} : { why: "Answer this in its chat." }),
         createdAt: iso(question.createdAt) ?? new Date(0).toISOString(),
       },
     ];

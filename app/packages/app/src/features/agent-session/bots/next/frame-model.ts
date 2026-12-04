@@ -38,20 +38,27 @@ export type FrameRoute =
   | { kind: "tab"; view: SharedView }
   | { kind: "open-bot"; botId: string }
   | { kind: "new-bot" }
+  | { kind: "needs-you"; requestId: string | null }
   | { kind: "not-here"; view: SharedView };
 
 const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
+/** The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`. */
+const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
 
 /**
  * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
- * tabs; a Bot's page opens that Bot beside its chat; New Bot opens Amble's New Bot; anything the
- * layout does not show yet says so instead of drawing a dead screen.
+ * tabs; a Bot's page opens that Bot beside its chat; New Bot opens Amble's New Bot; Needs you
+ * (under any of its names) opens at the request it was asked for; anything the layout does not
+ * show yet says so instead of drawing a dead screen.
  */
 export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   const top = stack.at(-1);
   if (!top) return { kind: "stay" };
   if (TAB_VIEWS.has(top.view)) {
     return stack.length > 1 ? { kind: "tab", view: top.view } : { kind: "stay" };
+  }
+  if (NEEDS_YOU_VIEWS.has(top.view)) {
+    return { kind: "needs-you", requestId: top.params.requestId ?? null };
   }
   if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
   if (top.view === "new-bot") return { kind: "new-bot" };

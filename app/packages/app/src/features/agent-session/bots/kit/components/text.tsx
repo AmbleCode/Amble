@@ -1,5 +1,6 @@
 import { Text as NativeText, type TextProps } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import { classStyleOf } from "../compat/class-style";
 import { botsColor } from "../tokens";
 
 /**
@@ -14,6 +15,8 @@ export type TextTone = "default" | "muted" | "danger" | "success" | "warning";
 export interface TextVariant {
   variant?: TextVariantName;
   tone?: TextTone;
+  /** The class names a shared screen gives it, drawn through the class table. */
+  className?: string;
 }
 
 /**
@@ -23,6 +26,7 @@ export interface TextVariant {
 export function Text({
   variant = "body",
   tone = "default",
+  className,
   style,
   ...props
 }: TextProps & TextVariant) {
@@ -30,7 +34,13 @@ export function Text({
     <NativeText
       accessibilityRole={variant === "title" || variant === "heading" ? "header" : undefined}
       {...props}
-      style={[styles.base, styles[variant], tone === "default" ? null : styles[tone], style]}
+      style={[
+        styles.base,
+        styles[variant],
+        tone === "default" ? null : styles[tone],
+        classStyleOf(className),
+        style,
+      ]}
     />
   );
 }

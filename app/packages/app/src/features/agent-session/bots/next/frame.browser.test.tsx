@@ -186,6 +186,7 @@ describe("the new Bots layout", () => {
       await page.getByRole("tab", { name: "Chats" }).click();
       await expect.element(page.getByTestId("bots-next-chats-empty")).toBeVisible();
       await page.getByRole("tab", { name: "Needs you" }).click();
+      // With no computer that keeps Bots, Needs you says so rather than asking one.
       await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
       await page.getByRole("tab", { name: "Bots" }).click();
       await expect.element(page.getByTestId("bots-next-column")).toBeVisible();

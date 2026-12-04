@@ -24,18 +24,21 @@ export function Screen({ children, style }: { children: ReactNode; style?: Style
 
 /**
  * A screen that scrolls: a short page of sections or a form, in the reading column, with pull to
- * refresh when it can load again. A long list is `ScreenList` instead.
+ * refresh when it can load again. A long list is `ScreenList` instead. The class names a shared
+ * screen gives it shape the column its sections sit in.
  */
 export function ScrollScreen({
   children,
   refreshing,
   onRefresh,
+  className,
   style,
   testID,
 }: {
   children: ReactNode;
   refreshing?: boolean;
   onRefresh?: () => void;
+  className?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }) {
@@ -52,7 +55,7 @@ export function ScrollScreen({
         keyboardShouldPersistTaps="handled"
         refreshControl={refresh}
       >
-        <View style={[styles.column, style]}>{children}</View>
+        <View style={[styles.column, classStyleOf(className), style]}>{children}</View>
       </ScrollView>
     </View>
   );

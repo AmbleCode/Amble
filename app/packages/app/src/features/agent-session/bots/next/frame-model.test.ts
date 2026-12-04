@@ -41,4 +41,21 @@ describe("the new Bots layout", () => {
     });
     expect(frameRoute([at("bots"), at("bot")])).toEqual({ kind: "not-here", view: "bot" });
   });
+
+  it("opens Needs you under each of its names, at the request a notification names", () => {
+    expect(frameRoute([at("approvals", { requestId: "owner:a1" })])).toEqual({
+      kind: "needs-you",
+      requestId: "owner:a1",
+    });
+    expect(frameRoute([at("bots"), at("needs-you")])).toEqual({
+      kind: "needs-you",
+      requestId: null,
+    });
+    // The tab itself stays a tab, and Custom rules are not offered.
+    expect(frameRoute([at("bots"), at("notifications")])).toEqual({
+      kind: "tab",
+      view: "notifications",
+    });
+    expect(frameRoute([at("bots"), at("rules")])).toEqual({ kind: "not-here", view: "rules" });
+  });
 });

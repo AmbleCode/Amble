@@ -21,6 +21,7 @@ import {
   listQuestions,
   offeredDecisions,
 } from "./api/approvals";
+import { approvalChoices } from "../upstream/base/mobile/src/approval-words";
 import { loadAttention } from "./api/attention";
 import {
   getBot,
@@ -131,6 +132,8 @@ interface FakeOptions {
   features?: Record<string, boolean>;
   agents?: SeamAgent[];
   questions?: SeamQuestion[];
+  /** Approvals the host lists after the usual two. */
+  moreApprovals?: Record<string, unknown>[];
 }
 
 function fakeHost(options: FakeOptions = {}) {
@@ -167,6 +170,7 @@ function fakeHost(options: FakeOptions = {}) {
             expiresAt: 9_000,
             answers: ["once", "always"],
           },
+          ...(options.moreApprovals ?? []),
         ],
         outcome: null,
       };
@@ -447,6 +451,37 @@ describe("Needs you", () => {
     expect(calls).toEqual(["songOwnerApprovals:list"]);
   });
 
+  it("gives shared screens only the answers the host listed to draw, with the host's own words", async () => {
+    fakeHost({
+      moreApprovals: [
+        {
+          id: "a3",
+          kind: "grant_computer",
+          targetBotId: "writer",
+          summary: "Use the terminal",
+          createdAt: 7_000,
+          expiresAt: 9_000,
+          answers: ["once", "conversation", "always"],
+        },
+      ],
+    });
+    const { approvals } = await listApprovals("", "me");
+    const drawn = approvals.map((row) => [row.id, approvalChoices(row.action)]);
+    expect(drawn).toEqual([
+      ["owner:a1", ["allow_once", "deny"]],
+      // Only one standing answer listed: the screen draws neither, so nothing unlisted is drawn.
+      ["owner:a2", ["allow_once", "deny"]],
+      ["owner:a3", ["allow_once", "allow_conversation", "allow_always", "deny"]],
+    ]);
+    for (const [id, choices] of drawn as [string, string[]][]) {
+      for (const choice of choices) expect(offeredDecisions(id)).toContain(choice);
+    }
+    expect(approvals[0]!.action.args).toEqual({
+      summary: "Use the browser on example.com",
+      detail: "Send a form",
+    });
+  });
+
   it("asks nothing of a host without owner approvals", async () => {
     const { calls } = fakeHost({ features: {} });
     expect(await listApprovals("", "me")).toEqual({ approvals: [], nextCursor: null });
@@ -456,7 +491,14 @@ describe("Needs you", () => {
   it("lists questions from loaded agents under the Bot whose chat asked", async () => {
     fakeHost({
       questions: [
-        { id: "q1", agentId: AGENT_B, question: "Which store?", createdAt: 7_000 },
+        {
+          id: "q1",
+          agentId: AGENT_B,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+        },
+        { id: "q3", agentId: AGENT_B, question: "Pick a colour", createdAt: 7_000 },
         { id: "q2", agentId: ORPHAN, question: "Not a Bot's", createdAt: 7_000 },
       ],
     });
@@ -468,12 +510,15 @@ describe("Needs you", () => {
         channelId: AGENT_B,
         question: "Which store?",
       }),
+      // One with choices, or several questions, says it is answered in its chat.
+      expect.objectContaining({ id: "q3", why: "Answer this in its chat." }),
     ]);
+    expect(questions[0]!.why).toBeUndefined();
     const attention = await loadAttention();
     expect(
       attention.map((entry) => [entry.botId, entry.approvals.length, entry.questions.length]),
     ).toEqual([
-      ["scout", 1, 1],
+      ["scout", 1, 2],
       ["writer", 1, 0],
     ]);
   });
