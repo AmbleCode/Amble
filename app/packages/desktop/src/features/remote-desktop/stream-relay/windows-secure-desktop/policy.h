@@ -40,13 +40,22 @@ inline bool validCommand(const Command& c, bool control, bool unlocked, bool sec
   }
 }
 
-// --- Owner secure-desktop enrollment policy (ADR draft, section 4) ----------
-// Pure checks shared by the elevated writer, the worker and its native test.
-// The writer maps the real registry DACL to AclEntry before calling.
-enum class EnrollmentPresence { None, Biometric, WindowsHello };
+// --- Owner secure-desktop enrollment policy (ADR, section 4) ----------------
+// Pure checks shared by the elevated enroller, the worker and its native test.
+// The enroller maps the real registry security descriptor to AclEntry before
+// calling; unknown ACE kinds must never be accepted by a loose mapping.
+enum class EnrollmentPresence { None, PerUseBiometric, WindowsHelloBiometric };
+enum class EnrollmentAlgorithm { P256, RsaPss2048 };
 
-inline bool enrollmentControlAllowed(bool hardwareBacked, EnrollmentPresence presence) {
-  return hardwareBacked && presence != EnrollmentPresence::None;
+inline bool enrollmentControlAllowed(bool platformKeystore, EnrollmentPresence presence) {
+  return platformKeystore &&
+    (presence == EnrollmentPresence::PerUseBiometric ||
+     presence == EnrollmentPresence::WindowsHelloBiometric);
+}
+
+inline bool validEnrollmentAlgorithm(EnrollmentAlgorithm algorithm, size_t publicKeyLength) {
+  return algorithm == EnrollmentAlgorithm::P256 ? publicKeyLength == 88
+                                                : publicKeyLength >= 300 && publicKeyLength <= 1400;
 }
 
 // A key id is the registry subkey name: lowercase UUID, nothing else.
@@ -63,10 +72,13 @@ inline bool validEnrollmentKeyId(const char* id, size_t length) {
   return true;
 }
 
-// 32 bytes of Ed25519 public key as standard base64: 43 data characters + '='.
-inline bool validEnrollmentPublicKey(const char* key, size_t length) {
-  if (!key || length != 44 || key[43] != '=') return false;
-  for (size_t i = 0; i < 43; ++i) {
+// 65-byte uncompressed P-256 point (0x04 || X || Y) as standard base64.
+inline bool validEnrollmentP256PublicKey(const char* key, size_t length) {
+  if (!key || length != 88 || key[87] != '=') return false;
+  // Base64 of the 0x04 uncompressed-point tag is "B" followed by A..P; decode
+  // the point in the worker and reject an off-curve or identity value there.
+  if (key[0] != 'B' || key[1] < 'A' || key[1] > 'P') return false;
+  for (size_t i = 0; i < 87; ++i) {
     const char c = key[i];
     if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
           (c >= '0' && c <= '9') || c == '+' || c == '/')) return false;
@@ -74,23 +86,35 @@ inline bool validEnrollmentPublicKey(const char* key, size_t length) {
   return true;
 }
 
+enum class AclAceType { Allow, Deny, Callback, Object, Conditional, Unknown };
+
 struct AclEntry {
-  bool allow;
+  AclAceType type;
   bool system;
   bool administrators;
+  bool fullControl;
+  bool inheritOnly;
 };
 
-// The enrollment key may grant only SYSTEM and Administrators, and both must be
-// present. Any other identity, or any deny ACE, makes the store unusable.
-inline bool validEnrollmentAcl(const AclEntry* entries, size_t count) {
-  if (!entries || count == 0) return false;
+// The enrollment store is usable only when the owner is SYSTEM or
+// Administrators, the DACL is protected, the parent chain is protected, and
+// every ACE is a non-inherited full-control allow for SYSTEM or Administrators.
+inline bool validEnrollmentAcl(const char* ownerSid, bool daclProtected,
+    bool parentChainProtected, const AclEntry* entries, size_t count) {
+  if (!ownerSid || !daclProtected || !parentChainProtected || !entries || count == 0)
+    return false;
+  const bool systemOwner = !strcmp(ownerSid, "S-1-5-18");
+  const bool administratorsOwner = !strcmp(ownerSid, "S-1-5-32-544");
+  if (!systemOwner && !administratorsOwner) return false;
   bool system = false;
   bool administrators = false;
   for (size_t i = 0; i < count; ++i) {
-    if (!entries[i].allow) return false;
-    if (entries[i].system) system = true;
-    if (entries[i].administrators) administrators = true;
-    if (!entries[i].system && !entries[i].administrators) return false;
+    const AclEntry& entry = entries[i];
+    if (entry.type != AclAceType::Allow || entry.inheritOnly || !entry.fullControl)
+      return false;
+    if (!entry.system && !entry.administrators) return false;
+    if (entry.system) system = true;
+    if (entry.administrators) administrators = true;
   }
   return system && administrators;
 }

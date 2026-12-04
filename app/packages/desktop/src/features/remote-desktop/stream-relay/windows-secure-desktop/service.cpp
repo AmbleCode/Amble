@@ -609,7 +609,7 @@ static int install(bool remove) {
   } else {
     if (remove) return GetLastError() == ERROR_SERVICE_DOES_NOT_EXIST ? 0 : 35;
     service.value = CreateServiceW(scm.value, serviceName, L"Amble owner desktop prompts",
-      SERVICE_START | SERVICE_QUERY_CONFIG, SERVICE_WIN32_OWN_PROCESS, SERVICE_AUTO_START,
+      SERVICE_START | SERVICE_QUERY_CONFIG, SERVICE_WIN32_OWN_PROCESS, SERVICE_DEMAND_START,
       SERVICE_ERROR_NORMAL, command.c_str(), nullptr, nullptr, nullptr, nullptr, nullptr);
     if (!service.value) return 36;
   }

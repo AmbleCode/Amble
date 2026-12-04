@@ -1,42 +1,49 @@
 import {
   resolveSecureDesktopEnrollmentMode,
   SecureDesktopKeyDescriptorSchema,
+  type SecureDesktopAlgorithm,
+  type SecureDesktopAttestation,
   type SecureDesktopEnrollmentMode,
   type SecureDesktopKeyDescriptor,
+  type SecureDesktopKeyProtection,
   type SecureDesktopPresence,
 } from "@getpaseo/protocol/secure-desktop";
 
 /**
- * Enrollment policy for an owner secure-desktop key (ADR draft, section 4).
+ * Enrollment policy for an owner secure-desktop key (ADR, section 4).
  *
- * The policy is deliberately pessimistic: a key that is exportable is refused,
- * and a key that is not both hardware-backed and presence-gated can only be
- * enrolled for view. Control always requires a fresh human gesture, so a
- * software key that happens to be stored safely is still not enough.
+ * The policy is deliberately pessimistic: an exportable key is refused, and a
+ * key that is not a platform keystore with a per-use biometric gesture can only
+ * be view-only. v1 refuses view-only enrollment, so a downgrade is a refusal.
+ * Hardware and presence are claims here; attestation is verified in slice 4.
  */
 
 export const SECURE_DESKTOP_KEY_EXPORTABLE = "SECURE_DESKTOP_KEY_EXPORTABLE";
 export const SECURE_DESKTOP_KEY_INVALID = "SECURE_DESKTOP_KEY_INVALID";
 export const SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE = "SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE";
 export const SECURE_DESKTOP_KEY_CREATION_FAILED = "SECURE_DESKTOP_KEY_CREATION_FAILED";
+export const SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE = "SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE";
 
 export type SecureDesktopKeyRefusal =
   | typeof SECURE_DESKTOP_KEY_EXPORTABLE
   | typeof SECURE_DESKTOP_KEY_INVALID
   | typeof SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE
-  | typeof SECURE_DESKTOP_KEY_CREATION_FAILED;
+  | typeof SECURE_DESKTOP_KEY_CREATION_FAILED
+  | typeof SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE;
 
-/** Why a requested control enrollment became view-only. */
+/** Why a requested control enrollment could not be control. */
 export type SecureDesktopEnrollmentDowngrade = "no-presence" | "software-key";
 
 export interface SecureDesktopKeyCandidate {
-  /** Stable UUID for this enrollment record. */
+  /** Host-generated in the real ceremony; a provider may supply it in tests. */
   keyId: string;
-  /** Standard base64 of a 32-byte Ed25519 public key. */
+  algorithm: SecureDesktopAlgorithm;
+  /** P-256 uncompressed point (65 bytes) or a bounded RSA-PSS SPKI. */
   publicKey: string;
   presence: SecureDesktopPresence;
-  /** True only when the private half cannot be read from the platform keystore. */
-  hardwareBacked: boolean;
+  keyProtection: SecureDesktopKeyProtection;
+  attestation: SecureDesktopAttestation;
+  attestationChain?: string[];
   /** Must be false; an exportable key is never enrolled. */
   exportable: boolean;
 }
@@ -46,7 +53,6 @@ export type SecureDesktopEnrollmentPlan =
       status: "enrolled";
       mode: SecureDesktopEnrollmentMode;
       descriptor: SecureDesktopKeyDescriptor;
-      downgraded?: SecureDesktopEnrollmentDowngrade;
     }
   | { status: "refused"; code: SecureDesktopKeyRefusal };
 
@@ -65,19 +71,18 @@ export function planSecureDesktopEnrollment(
   const descriptor = SecureDesktopKeyDescriptorSchema.safeParse({
     version: 1,
     keyId: candidate.keyId,
-    algorithm: "ed25519",
+    algorithm: candidate.algorithm,
     publicKey: candidate.publicKey,
     presence: candidate.presence,
-    hardwareBacked: candidate.hardwareBacked,
+    keyProtection: candidate.keyProtection,
+    attestation: candidate.attestation,
+    ...(candidate.attestationChain ? { attestationChain: candidate.attestationChain } : {}),
   });
   if (!descriptor.success) return { status: "refused", code: SECURE_DESKTOP_KEY_INVALID };
   const resolved = resolveSecureDesktopEnrollmentMode(requested, descriptor.data);
-  return {
-    status: "enrolled",
-    mode: resolved.mode,
-    descriptor: descriptor.data,
-    ...(resolved.downgraded ? { downgraded: resolved.downgraded } : {}),
-  };
+  if (resolved.mode !== "control")
+    return { status: "refused", code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE };
+  return { status: "enrolled", mode: "control", descriptor: descriptor.data };
 }
 
 export type SecureDesktopKeyCreation =

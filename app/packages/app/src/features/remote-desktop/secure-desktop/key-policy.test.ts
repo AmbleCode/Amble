@@ -6,28 +6,41 @@ import {
   SECURE_DESKTOP_KEY_EXPORTABLE,
   SECURE_DESKTOP_KEY_INVALID,
   SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE,
+  SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE,
   type SecureDesktopKeyCandidate,
 } from "./key-policy";
 
-const PUBLIC_KEY = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+const PUBLIC_KEY = Buffer.from([4, ...Array<number>(64).fill(7)]).toString("base64");
 const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
 const candidate = (
   overrides: Partial<SecureDesktopKeyCandidate> = {},
 ): SecureDesktopKeyCandidate => ({
   keyId: KEY_ID,
+  algorithm: "p256",
   publicKey: PUBLIC_KEY,
-  presence: "biometric",
-  hardwareBacked: true,
+  presence: "per-use-biometric",
+  keyProtection: "platform-keystore",
+  attestation: "none",
   exportable: false,
   ...overrides,
 });
 
 describe("planSecureDesktopEnrollment", () => {
-  test("control needs a hardware-backed key with a presence gesture", () => {
+  test("control needs a platform key with a per-use biometric gesture", () => {
     expect(planSecureDesktopEnrollment("control", candidate())).toMatchObject({
       status: "enrolled",
       mode: "control",
     });
+    expect(
+      planSecureDesktopEnrollment(
+        "control",
+        candidate({
+          presence: "windows-hello-biometric",
+          algorithm: "rsa-pss-2048",
+          publicKey: "a".repeat(900),
+        }),
+      ),
+    ).toMatchObject({ status: "enrolled", mode: "control" });
   });
 
   test("an exportable key is refused even when it claims presence", () => {
@@ -35,36 +48,52 @@ describe("planSecureDesktopEnrollment", () => {
       status: "refused",
       code: SECURE_DESKTOP_KEY_EXPORTABLE,
     });
-    expect(planSecureDesktopEnrollment("view", candidate({ exportable: true }))).toEqual({
+  });
+
+  test("a key without a presence gesture is refused, not silently downgraded", () => {
+    expect(planSecureDesktopEnrollment("control", candidate({ presence: "none" }))).toEqual({
       status: "refused",
-      code: SECURE_DESKTOP_KEY_EXPORTABLE,
+      code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE,
+    });
+    // v1 has no view-only enrollment at all.
+    expect(planSecureDesktopEnrollment("view", candidate())).toEqual({
+      status: "refused",
+      code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE,
     });
   });
 
-  test("a key without a presence gesture may enroll view-only, never control", () => {
-    expect(planSecureDesktopEnrollment("control", candidate({ presence: "none" }))).toMatchObject({
-      status: "enrolled",
-      mode: "view",
-      downgraded: "no-presence",
-    });
-    expect(planSecureDesktopEnrollment("view", candidate({ presence: "none" }))).toMatchObject({
-      status: "enrolled",
-      mode: "view",
-    });
-  });
-
-  test("a software key may enroll view-only even when the platform can ask for presence", () => {
+  test("a software key is refused even when the platform can ask for presence", () => {
     expect(
-      planSecureDesktopEnrollment("control", candidate({ hardwareBacked: false })),
-    ).toMatchObject({ status: "enrolled", mode: "view", downgraded: "software-key" });
+      planSecureDesktopEnrollment("control", candidate({ keyProtection: "software" })),
+    ).toEqual({ status: "refused", code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE });
   });
 
   test("a malformed public key is refused instead of stored", () => {
-    for (const publicKey of ["", "not-base64", `${PUBLIC_KEY}A`, "A".repeat(44)])
-      expect(planSecureDesktopEnrollment("view", candidate({ publicKey }))).toEqual({
+    for (const publicKey of [
+      "",
+      "not-base64",
+      `${PUBLIC_KEY}A`,
+      Buffer.from([5, 6, 7]).toString("base64"),
+    ])
+      expect(planSecureDesktopEnrollment("control", candidate({ publicKey }))).toEqual({
         status: "refused",
         code: SECURE_DESKTOP_KEY_INVALID,
       });
+  });
+
+  test("an RSA descriptor must carry a bounded key", () => {
+    expect(
+      planSecureDesktopEnrollment(
+        "control",
+        candidate({ algorithm: "rsa-pss-2048", publicKey: "a".repeat(900) }),
+      ),
+    ).toMatchObject({ status: "enrolled", mode: "control" });
+    expect(
+      planSecureDesktopEnrollment(
+        "control",
+        candidate({ algorithm: "rsa-pss-2048", publicKey: "a".repeat(10) }),
+      ),
+    ).toEqual({ status: "refused", code: SECURE_DESKTOP_KEY_INVALID });
   });
 });
 
@@ -92,7 +121,7 @@ describe("createSecureDesktopKey", () => {
     });
   });
 
-  test("a presence-gated hardware key can control", async () => {
+  test("a presence-gated platform key can control", async () => {
     const provider = { create: vi.fn().mockResolvedValue(candidate()) };
     expect(await createSecureDesktopKey(provider, "control")).toMatchObject({
       status: "created",

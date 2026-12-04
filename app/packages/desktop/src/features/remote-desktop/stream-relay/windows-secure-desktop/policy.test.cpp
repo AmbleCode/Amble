@@ -38,10 +38,13 @@ int main(int argc, char** argv) {
   assert(!hardenedCallerBytes(image.data(), image.size()));
   assert(!hardenedCallerBytes(nullptr, 0));
   // Owner secure-desktop enrollment policy.
-  assert(enrollmentControlAllowed(true, EnrollmentPresence::Biometric));
-  assert(enrollmentControlAllowed(true, EnrollmentPresence::WindowsHello));
+  assert(enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric));
+  assert(enrollmentControlAllowed(true, EnrollmentPresence::WindowsHelloBiometric));
   assert(!enrollmentControlAllowed(true, EnrollmentPresence::None));
-  assert(!enrollmentControlAllowed(false, EnrollmentPresence::Biometric));
+  assert(!enrollmentControlAllowed(false, EnrollmentPresence::PerUseBiometric));
+  assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 88));
+  assert(!validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 44));
+  assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::RsaPss2048, 400));
   const char keyId[] = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
   assert(validEnrollmentKeyId(keyId, sizeof(keyId) - 1));
   const char upperId[] = "0F7C8D3A-5B2E-4C19-9A83-2E6F1D4B7C50";
@@ -49,18 +52,32 @@ int main(int argc, char** argv) {
   const char shortId[] = "0f7c8d3a-5b2e-4c19-9a83";
   assert(!validEnrollmentKeyId(shortId, sizeof(shortId) - 1));
   assert(!validEnrollmentKeyId("0f7c8d3a/5b2e-4c19-9a83-2e6f1d4b7c50", 36));
-  const char publicKey[] = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
-  assert(validEnrollmentPublicKey(publicKey, sizeof(publicKey) - 1));
-  assert(!validEnrollmentPublicKey(publicKey, sizeof(publicKey) - 2));
-  const AclEntry protectedAcl[] = {{true, true, false}, {true, false, true}};
-  assert(validEnrollmentAcl(protectedAcl, 2));
-  const AclEntry userAcl[] = {{true, true, false}, {true, false, true}, {true, false, false}};
-  assert(!validEnrollmentAcl(userAcl, 3));
-  const AclEntry denyAcl[] = {{true, true, false}, {false, false, true}};
-  assert(!validEnrollmentAcl(denyAcl, 2));
-  const AclEntry systemOnly[] = {{true, true, false}};
-  assert(!validEnrollmentAcl(systemOnly, 1));
-  assert(!validEnrollmentAcl(nullptr, 0));
+  // 65-byte uncompressed P-256 point: 0x04 followed by 64 bytes of 0x07.
+  const char p256Key[] =
+    "BAcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+  assert(validEnrollmentP256PublicKey(p256Key, sizeof(p256Key) - 1));
+  assert(!validEnrollmentP256PublicKey(p256Key, sizeof(p256Key) - 2));
+  const AclEntry protectedAcl[] = {
+    {AclAceType::Allow, true, false, true, false},
+    {AclAceType::Allow, false, true, true, false}};
+  assert(validEnrollmentAcl("S-1-5-18", true, true, protectedAcl, 2));
+  assert(!validEnrollmentAcl("S-1-5-21-1", true, true, protectedAcl, 2));
+  assert(!validEnrollmentAcl("S-1-5-18", false, true, protectedAcl, 2));
+  assert(!validEnrollmentAcl("S-1-5-18", true, false, protectedAcl, 2));
+  const AclEntry denyAcl[] = {
+    {AclAceType::Allow, true, false, true, false},
+    {AclAceType::Deny, false, true, true, false}};
+  assert(!validEnrollmentAcl("S-1-5-32-544", true, true, denyAcl, 2));
+  const AclEntry userAcl[] = {
+    {AclAceType::Allow, true, false, true, false},
+    {AclAceType::Allow, false, true, true, false},
+    {AclAceType::Allow, false, false, true, false}};
+  assert(!validEnrollmentAcl("S-1-5-18", true, true, userAcl, 3));
+  const AclEntry inheritOnly[] = {
+    {AclAceType::Allow, true, false, true, true},
+    {AclAceType::Allow, false, true, true, false}};
+  assert(!validEnrollmentAcl("S-1-5-18", true, true, inheritOnly, 2));
+  assert(!validEnrollmentAcl("S-1-5-18", true, true, nullptr, 0));
   if (argc == 2) {
     std::ifstream runtime(argv[1], std::ios::binary);
     assert(runtime.good());

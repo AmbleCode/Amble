@@ -1,83 +1,105 @@
 import { describe, expect, test } from "vitest";
-import { IdentityChallengeRequestSchema } from "./client-identity.js";
 import {
   allowsSecureDesktopControl,
+  isAttestedKey,
   resolveSecureDesktopEnrollmentMode,
   SecureDesktopEnrollmentSchema,
   SecureDesktopKeyDescriptorSchema,
 } from "./secure-desktop.js";
 
 const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
-const PUBLIC_KEY = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+const PUBLIC_KEY = Buffer.from([4, ...Array<number>(64).fill(7)]).toString("base64");
 const key = {
   version: 1 as const,
   keyId: KEY_ID,
-  algorithm: "ed25519" as const,
+  algorithm: "p256" as const,
   publicKey: PUBLIC_KEY,
-  presence: "windows-hello" as const,
-  hardwareBacked: true,
+  presence: "per-use-biometric" as const,
+  keyProtection: "platform-keystore" as const,
+  attestation: "none" as const,
 };
 
 describe("owner secure-desktop key schema", () => {
-  test("accepts one bounded Ed25519 descriptor", () => {
+  test("accepts one bounded P-256 descriptor", () => {
     expect(SecureDesktopKeyDescriptorSchema.parse(key)).toEqual(key);
   });
 
+  test("accepts an RSA-PSS descriptor for Windows Hello", () => {
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({
+        ...key,
+        algorithm: "rsa-pss-2048",
+        publicKey: "a".repeat(900),
+      }).success,
+    ).toBe(true);
+  });
+
   test("refuses another algorithm, a short key or an unknown presence class", () => {
-    expect(SecureDesktopKeyDescriptorSchema.safeParse({ ...key, algorithm: "rsa" }).success).toBe(
-      false,
-    );
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({ ...key, algorithm: "ed25519" }).success,
+    ).toBe(false);
     expect(SecureDesktopKeyDescriptorSchema.safeParse({ ...key, publicKey: "short" }).success).toBe(
       false,
     );
     expect(
-      SecureDesktopKeyDescriptorSchema.safeParse({ ...key, presence: "none-of-these" }).success,
+      SecureDesktopKeyDescriptorSchema.safeParse({ ...key, presence: "windows-hello-pin" }).success,
     ).toBe(false);
-    expect(SecureDesktopKeyDescriptorSchema.safeParse({ ...key, keyId: "../escape" }).success).toBe(
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({ ...key, keyId: KEY_ID.toUpperCase() }).success,
+    ).toBe(false);
+  });
+
+  test("an attestation kind carries a bounded chain and none carries none", () => {
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({
+        ...key,
+        attestation: "android-key",
+        attestationChain: ["MIIB"],
+      }).success,
+    ).toBe(true);
+    expect(SecureDesktopKeyDescriptorSchema.safeParse({ ...key, attestation: "tpm" }).success).toBe(
       false,
     );
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({
+        ...key,
+        attestation: "none",
+        attestationChain: ["MIIB"],
+      }).success,
+    ).toBe(false);
+    expect(isAttestedKey({ ...key })).toBe(false);
+    expect(
+      isAttestedKey({
+        ...key,
+        attestation: "tpm",
+        attestationChain: ["MIIB"],
+      }),
+    ).toBe(true);
   });
 
-  test("a control enrollment carries control authority; view-only never does", () => {
-    const enrollment = {
-      deviceId: "owner-phone",
-      label: "Owner's iPhone",
-      mode: "control" as const,
-      key,
-    };
-    expect(SecureDesktopEnrollmentSchema.safeParse(enrollment).success).toBe(true);
-    expect(allowsSecureDesktopControl("control")).toBe(true);
-    expect(allowsSecureDesktopControl("view")).toBe(false);
-  });
-
-  test("control descends to view when the key cannot prove presence or hardware", () => {
+  test("control descends to view when the key cannot prove presence or a platform keystore", () => {
     expect(resolveSecureDesktopEnrollmentMode("control", key)).toEqual({ mode: "control" });
     expect(resolveSecureDesktopEnrollmentMode("control", { ...key, presence: "none" })).toEqual({
       mode: "view",
       downgraded: "no-presence",
     });
     expect(
-      resolveSecureDesktopEnrollmentMode("control", { ...key, hardwareBacked: false }),
+      resolveSecureDesktopEnrollmentMode("control", { ...key, keyProtection: "software" }),
     ).toEqual({ mode: "view", downgraded: "software-key" });
     expect(resolveSecureDesktopEnrollmentMode("view", key)).toEqual({ mode: "view" });
+    expect(allowsSecureDesktopControl("control")).toBe(true);
+    expect(allowsSecureDesktopControl("view")).toBe(false);
   });
 });
 
-describe("pairing identity carries the key additively", () => {
-  test("an old identity challenge without a secure key still parses", () => {
-    const base = {
-      type: "lyre.identity.challenge" as const,
-      operation: "owner.enroll" as const,
-      authorityDigest: `${"A".repeat(86)}==`,
-      publicKey: PUBLIC_KEY,
+describe("owner enrollment record", () => {
+  test("carries control only when the key does", () => {
+    const enrollment = {
+      deviceId: "owner-phone",
+      label: "Owner iPhone",
+      mode: "control" as const,
+      key,
     };
-    expect(IdentityChallengeRequestSchema.safeParse(base).success).toBe(true);
-    expect(
-      IdentityChallengeRequestSchema.safeParse({ ...base, secureDesktopKey: key }).success,
-    ).toBe(true);
-    expect(
-      IdentityChallengeRequestSchema.safeParse({ ...base, secureDesktopKey: { version: 2 } })
-        .success,
-    ).toBe(false);
+    expect(SecureDesktopEnrollmentSchema.safeParse(enrollment).success).toBe(true);
   });
 });

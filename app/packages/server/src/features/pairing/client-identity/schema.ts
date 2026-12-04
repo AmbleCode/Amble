@@ -59,9 +59,9 @@ export const PrincipalSchema = z.object({
    */
   nativePreviewGrants: NativePreviewOwnerGrantsSchema.optional(),
   /**
-   * Owner secure-desktop enrollment metadata, when this device enrolled one.
-   * The authority lives in the host's protected key store; this record is for
-   * listing and revocation. Absent means no ability to answer a prompt.
+   * Display-only copy of an owner secure-desktop enrollment. HKLM is the
+   * authoritative store and only the SYSTEM worker reads it. This record is for
+   * listing and revocation in the daemon UI and must never widen access.
    */
   secureDesktop: SecureDesktopEnrollmentSchema.optional(),
 });

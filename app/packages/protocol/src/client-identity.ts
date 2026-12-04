@@ -1,5 +1,4 @@
 import { z } from "zod";
-import { SecureDesktopKeyDescriptorSchema } from "./secure-desktop.js";
 const key = z.string().regex(/^[A-Za-z0-9+/]{43}=$/);
 const signature = z.string().regex(/^[A-Za-z0-9+/]{86}==$/);
 export const IdentityOperationSchema = z.enum([
@@ -15,12 +14,6 @@ export const IdentityChallengeRequestSchema = z
     operation: IdentityOperationSchema,
     authorityDigest: signature,
     publicKey: key,
-    /**
-     * COMPAT(secureDesktopKey): added 2026-12-04: optional public metadata for
-     * an owner secure-desktop key. An older host drops it and simply does not
-     * offer the capability; it is never required for pairing.
-     */
-    secureDesktopKey: SecureDesktopKeyDescriptorSchema.optional(),
   })
   .strict();
 export const IdentityChallengeSchema = IdentityChallengeRequestSchema.omit({ type: true })

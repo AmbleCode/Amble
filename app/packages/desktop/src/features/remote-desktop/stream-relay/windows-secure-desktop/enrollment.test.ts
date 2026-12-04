@@ -1,71 +1,83 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, test, vi } from "vitest";
 import type { SecureDesktopEnrollment } from "@getpaseo/protocol/secure-desktop";
 import {
+  protectedEnrollerPath,
+  SECURE_DESKTOP_ENROLLMENT_ENROLLER_MISSING,
+  SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED,
   SECURE_DESKTOP_ENROLLMENT_INVALID_KEY,
   SECURE_DESKTOP_ENROLLMENT_REQUIRES_ADMIN,
   SECURE_DESKTOP_ENROLLMENT_UNSUPPORTED,
   SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED,
   secureDesktopEnrollmentPath,
-  windowsSecureDesktopEnrollmentScript,
+  secureDesktopEnrollmentRequest,
   writeWindowsSecureDesktopEnrollment,
 } from "./enrollment.js";
 
 const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
-const PUBLIC_KEY = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+const PUBLIC_KEY = Buffer.from([4, ...Array<number>(64).fill(7)]).toString("base64");
+const INSTALL_ROOT = "C:\\Program Files\\Amble";
 const enrollment = (overrides: Partial<SecureDesktopEnrollment> = {}): SecureDesktopEnrollment => ({
   deviceId: "owner-phone",
-  label: "Owner's iPhone",
+  label: "Owner iPhone",
   mode: "control",
   key: {
     version: 1,
     keyId: KEY_ID,
-    algorithm: "ed25519",
+    algorithm: "p256",
     publicKey: PUBLIC_KEY,
-    presence: "biometric",
-    hardwareBacked: true,
+    presence: "per-use-biometric",
+    keyProtection: "platform-keystore",
+    attestation: "none",
   },
   ...overrides,
 });
 
 describe("secureDesktopEnrollmentPath", () => {
-  test("builds a protected per-key HKLM path and rejects a path escape", () => {
-    expect(secureDesktopEnrollmentPath(KEY_ID.toUpperCase())).toBe(
+  test("accepts a lowercase UUID and rejects path escapes or uppercase ids", () => {
+    expect(secureDesktopEnrollmentPath(KEY_ID)).toBe(
       `HKLM:\\SOFTWARE\\AmbleCode\\OwnerDesktop\\Keys\\${KEY_ID}`,
     );
-    for (const id of ["", "..\\evil", "0f7c8d3a-5b2e-4c19-9a83", `${KEY_ID}\\x`])
+    for (const id of [
+      "",
+      "..\\evil",
+      KEY_ID.toUpperCase(),
+      "0f7c8d3a-5b2e-4c19-9a83",
+      `${KEY_ID}\\x`,
+    ])
       expect(secureDesktopEnrollmentPath(id)).toBeNull();
   });
 });
 
-describe("windowsSecureDesktopEnrollmentScript", () => {
-  const script = windowsSecureDesktopEnrollmentScript(enrollment());
+describe("protectedEnrollerPath", () => {
+  test("only a fixed helper under Program Files is eligible", () => {
+    expect(protectedEnrollerPath(INSTALL_ROOT, "C:\\Program Files")).toBe(
+      `${INSTALL_ROOT}\\resources\\native-owner-desktop\\amble-owner-desktop.exe`,
+    );
+    expect(
+      protectedEnrollerPath("C:\\Users\\Jon\\AppData\\Local\\Amble", "C:\\Program Files"),
+    ).toBeNull();
+    expect(protectedEnrollerPath("C:\\Program FilesEvil\\Amble", "C:\\Program Files")).toBeNull();
+  });
+});
 
-  test("the elevated writer protects the key with SYSTEM and Administrators only", () => {
-    expect(script).toContain("SetAccessRuleProtection($true, $false)");
-    expect(script).toContain(
-      "Security.AccessControl.RegistryAccessRule('SYSTEM', 'FullControl', 'Allow')",
-    );
-    expect(script).toContain(
-      "Security.AccessControl.RegistryAccessRule('BUILTIN\\Administrators', 'FullControl', 'Allow')",
-    );
-    expect(script).not.toContain("Everyone");
-    expect(script).not.toContain("Authenticated Users");
-    expect(script).not.toContain("BUILTIN\\Users");
+describe("the enrollment client", () => {
+  test("contains no PowerShell or shell-composed command", () => {
+    const source = readFileSync(fileURLToPath(new URL("./enrollment.ts", import.meta.url)), "utf8");
+    expect(source).not.toMatch(/powershell\.exe/i);
+    expect(source).not.toMatch(/EncodedCommand/);
+    expect(source).not.toMatch(/\bshell:\s*true/);
   });
 
-  test("it refuses to run unless the caller is elevated", () => {
-    expect(script).toContain("IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)");
-    expect(script).toContain("exit 2");
-  });
-
-  test("it writes public metadata only and never a private key", () => {
-    expect(script).toContain("Name PublicKey");
-    expect(script).toContain("Name Presence");
-    expect(script).toContain("Name HardwareBacked");
-    expect(script).toContain("Name Mode");
-    expect(script).not.toContain("PrivateKey");
-    expect(script).not.toContain("pfx");
-    expect(script).not.toContain("Export");
+  test("sends only bounded public metadata to the native enroller", () => {
+    const request = JSON.parse(secureDesktopEnrollmentRequest(enrollment()));
+    expect(request).toMatchObject({
+      version: 1,
+      operation: "enroll",
+      enrollment: { mode: "control", key: { keyId: KEY_ID, algorithm: "p256" } },
+    });
+    expect(request).not.toHaveProperty("privateKey");
   });
 });
 
@@ -75,17 +87,19 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
       await writeWindowsSecureDesktopEnrollment({
         enrollment: enrollment(),
         elevated: true,
+        installRoot: INSTALL_ROOT,
         platform: "darwin",
       }),
     ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_UNSUPPORTED });
   });
 
-  test("a non-elevated caller cannot write the key", async () => {
+  test("a non-elevated caller never reaches the enroller", async () => {
     const run = vi.fn();
     expect(
       await writeWindowsSecureDesktopEnrollment({
         enrollment: enrollment(),
         elevated: false,
+        installRoot: INSTALL_ROOT,
         platform: "win32",
         run,
       }),
@@ -93,47 +107,59 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
     expect(run).not.toHaveBeenCalled();
   });
 
-  test("an unsafe label or key id is refused before PowerShell runs", async () => {
+  test("a user-writable install or missing enroller is refused, never replaced by a script", async () => {
     const run = vi.fn();
-    for (const bad of [
-      enrollment({ label: "Owner'; Remove-Item -Recurse C:\\ '" }),
-      enrollment({ key: { ...enrollment().key, keyId: "not-a-uuid" } }),
-    ]) {
-      expect(
-        await writeWindowsSecureDesktopEnrollment({
-          enrollment: bad,
-          elevated: true,
-          platform: "win32",
-          run,
-        }),
-      ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY });
-    }
+    expect(
+      await writeWindowsSecureDesktopEnrollment({
+        enrollment: enrollment(),
+        elevated: true,
+        installRoot: "C:\\Users\\Jon\\AppData\\Local\\Amble",
+        programFiles: "C:\\Program Files",
+        platform: "win32",
+        run,
+      }),
+    ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED });
+    expect(
+      await writeWindowsSecureDesktopEnrollment({
+        enrollment: enrollment(),
+        elevated: true,
+        installRoot: INSTALL_ROOT,
+        programFiles: "C:\\Program Files",
+        platform: "win32",
+        exists: () => false,
+        run,
+      }),
+    ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_MISSING });
     expect(run).not.toHaveBeenCalled();
   });
 
-  test("a control enrollment without presence is written view-only, never as control", async () => {
-    const run = vi.fn().mockResolvedValue(undefined);
-    const result = await writeWindowsSecureDesktopEnrollment({
-      enrollment: enrollment({
-        key: { ...enrollment().key, presence: "none" },
+  test("an uppercase key id is refused before any write", async () => {
+    const run = vi.fn();
+    expect(
+      await writeWindowsSecureDesktopEnrollment({
+        enrollment: enrollment({
+          key: { ...enrollment().key, keyId: KEY_ID.toUpperCase() },
+        }),
+        elevated: true,
+        installRoot: INSTALL_ROOT,
+        programFiles: "C:\\Program Files",
+        platform: "win32",
+        run,
       }),
-      elevated: true,
-      platform: "win32",
-      run,
-    });
-    expect(result).toMatchObject({ status: "written", mode: "view" });
-    const encoded = run.mock.calls[0]?.[1]?.at(-1) as string;
-    const script = Buffer.from(encoded, "base64").toString("utf16le");
-    expect(script).toContain("'view'");
+    ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY });
+    expect(run).not.toHaveBeenCalled();
   });
 
-  test("a valid control enrollment runs one fixed PowerShell command and reports its path", async () => {
+  test("a valid control enrollment runs the fixed enroller with --enroll", async () => {
     const run = vi.fn().mockResolvedValue(undefined);
     expect(
       await writeWindowsSecureDesktopEnrollment({
         enrollment: enrollment(),
         elevated: true,
+        installRoot: INSTALL_ROOT,
+        programFiles: "C:\\Program Files",
         platform: "win32",
+        exists: () => true,
         run,
       }),
     ).toEqual({
@@ -142,21 +168,42 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
       mode: "control",
     });
     expect(run).toHaveBeenCalledOnce();
-    const [file, args] = run.mock.calls[0]!;
-    expect(file).toBe("powershell.exe");
-    expect(args.slice(0, 3)).toEqual(["-NoProfile", "-NonInteractive", "-EncodedCommand"]);
-    const script = Buffer.from(args[3]!, "base64").toString("utf16le");
-    expect(script).toContain("SetAccessRuleProtection");
-    expect(script).toContain(PUBLIC_KEY);
+    const [file, args, input] = run.mock.calls[0]!;
+    expect(file).toBe(`${INSTALL_ROOT}\\resources\\native-owner-desktop\\amble-owner-desktop.exe`);
+    expect(args).toEqual(["--enroll"]);
+    expect(JSON.parse(input as string).enrollment.key.keyId).toBe(KEY_ID);
   });
 
-  test("a failing elevated step is reported, not retried", async () => {
+  test("a control enrollment without presence is refused, not written as view", async () => {
+    const run = vi.fn();
+    expect(
+      await writeWindowsSecureDesktopEnrollment({
+        enrollment: enrollment({
+          key: { ...enrollment().key, presence: "none" },
+        }),
+        elevated: true,
+        installRoot: INSTALL_ROOT,
+        programFiles: "C:\\Program Files",
+        platform: "win32",
+        run,
+      }),
+    ).toEqual({
+      status: "denied",
+      code: "SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE",
+    });
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  test("a failing enroller is reported, not retried", async () => {
     const run = vi.fn().mockRejectedValue(new Error("cancelled"));
     expect(
       await writeWindowsSecureDesktopEnrollment({
         enrollment: enrollment(),
         elevated: true,
+        installRoot: INSTALL_ROOT,
+        programFiles: "C:\\Program Files",
         platform: "win32",
+        exists: () => true,
         run,
       }),
     ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED });
