@@ -47,6 +47,7 @@ description = "Reviewed test fixtures: sample identifiers and deliberately fake 
 targetRules = ["generic-api-key"]
 paths = [
   '''^app/extensions/video-editor/vendor/transformers-lyre\.js$''',
+  '''^app/plugins/copilot-usage-source/server/usage\.test\.ts$''',
   '''^app/packages/server/src/server/plugins/usage-sources\.e2e\.test\.ts$''',
   '''^app/packages/app/e2e/browser/verification-run-history\.spec\.ts$''',
   '''^app/packages/app/src/features/agent-session/bots/check-ins/model\.test\.ts$''',
