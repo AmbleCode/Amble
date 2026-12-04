@@ -380,13 +380,11 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
     // The removed Activity and Backups sections leave no drawer behind without a chat.
     expect(page.getByTestId("song-settings-schedules").query()).toBeNull();
     expect(page.getByTestId("song-settings-backups").query()).toBeNull();
-    // The composer owns model choice, so the bar has no Model section or model row.
+    // The bar keeps a models row; the composer offers model choice beside it.
     await expect
       .element(page.getByRole("heading", { name: "Model", exact: true }))
       .not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Models & profiles", { exact: true }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Models & profiles", { exact: true })).toBeVisible();
     // The palette button opens a scrollable menu attached to it with every icon; picking saves.
     await page.getByRole("button", { name: "Change icon", exact: true }).click();
     await expect.element(page.getByTestId("song-icon-automatic")).toBeVisible();
@@ -623,9 +621,12 @@ test.each([
       path: `../../../../../../../output/song-parity-team-20261019/page-source-${width}-${mode}.png`,
     });
   } catch (error) {
-    await page.screenshot({
-      path: `../../../../../../../output/song-parity-team-20261019/conflict-consumer-${width}-${mode}-failure.png`,
-    });
+    // Evidence, not the verdict: a page already out of time cannot hide the real failure.
+    await page
+      .screenshot({
+        path: `../../../../../../../output/song-parity-team-20261019/conflict-consumer-${width}-${mode}-failure.png`,
+      })
+      .catch(() => undefined);
     throw error;
   } finally {
     await act(async () => root.unmount());
@@ -1316,7 +1317,7 @@ test.each([
         document.querySelector(
           width < 900 ? '[data-testid="song-bots-overview"]' : '[data-testid="song-navigation"]',
         )?.textContent,
-      ).toContain("Messages");
+      ).toContain(width < 900 ? "Your Bots" : "Messages");
       if (width >= 900)
         expect(
           document.querySelector('[data-testid="song-navigation"]')?.textContent,
@@ -1586,11 +1587,17 @@ test.each([
         element: container,
       });
       await click("New bot");
+      // New bot asks for a name first and makes nothing until Create.
       await expect
-        .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
+        .element(page.getByRole("textbox", { name: "Bot name", exact: true }))
         .toHaveValue("");
-      expect(repository.getSnapshot().data.dots[0]).toMatchObject({ name: "", instructions: "" });
-      await click("Done");
+      await page.getByRole("textbox", { name: "Bot name" }).fill("New Bot");
+      await page.getByTestId("song-create-bot-submit").click();
+      await vi.waitFor(() => expect(repository.getSnapshot().data.dots).toHaveLength(1));
+      expect(repository.getSnapshot().data.dots[0]).toMatchObject({
+        name: "New Bot",
+        instructions: "",
+      });
       await openNavigation();
       // Spaces are no longer listed in the sidebar; the Spaces landing owns creation.
       await act(async () => repository.change((data) => ({ ...data, tab: "spaces" as const })));
@@ -1803,8 +1810,11 @@ test.each([
     document.body.append(container);
     const root = createRoot(container);
     const navigate = async (label: string) => {
-      if (width < 900)
-        await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+      if (width < 900) {
+        if (!page.getByTestId("song-bots-overview").query())
+          await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+        if (label === "Messages overview") return;
+      }
       await page.getByRole("button", { name: label, exact: true }).click();
     };
     try {
@@ -1813,7 +1823,7 @@ test.each([
       await expect.element(page.getByTestId("song-conversation-landing")).not.toBeInTheDocument();
       const rows = [
         ...container.querySelectorAll<HTMLElement>(
-          '[data-testid^="song-bot-"]:not([data-testid^="song-bot-facts-"]):not([data-testid^="song-bot-settings-"])',
+          '[data-testid^="song-bot-"]:not([data-testid^="song-bot-facts-"]):not([data-testid^="song-bot-settings-"]):not([data-testid^="song-bot-selector"])',
         ),
       ];
       expect(rows).toHaveLength(3);
@@ -1829,10 +1839,19 @@ test.each([
         expect(rect.left).toBeGreaterThanOrEqual(0);
         expect(rect.right).toBeLessThanOrEqual(width);
       });
-      for (const index of [1, 2])
-        expect(rows[index].getBoundingClientRect().top).toBeGreaterThanOrEqual(
-          rows[index - 1].getBoundingClientRect().bottom,
-        );
+      // The grid lays rows out side by side when they fit; no two may overlap.
+      const rects = rows.map((row) => row.getBoundingClientRect());
+      for (let a = 0; a < rects.length; a += 1)
+        for (let b = a + 1; b < rects.length; b += 1) {
+          const first = rects[a]!;
+          const second = rects[b]!;
+          const overlaps =
+            first.left < second.right &&
+            second.left < first.right &&
+            first.top < second.bottom &&
+            second.top < first.bottom;
+          expect(overlaps).toBe(false);
+        }
       await page.screenshot({
         path: `../../../../../../../output/music-bots-20261031/bots-${width}-${mode}.png`,
       });
