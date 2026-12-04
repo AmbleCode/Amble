@@ -107,6 +107,17 @@ export const SecureDesktopEnrollmentSchema = z
   .strict();
 export type SecureDesktopEnrollment = z.infer<typeof SecureDesktopEnrollmentSchema>;
 
+/** Detached proof of possession by the device key over the enrollment context. */
+export const SecureDesktopPossessionSignatureSchema = z
+  .string()
+  .min(64)
+  .max(1024)
+  .regex(/^[A-Za-z0-9+/]+={0,2}$/);
+export const SecureDesktopPossessionSchema = z
+  .object({ signature: SecureDesktopPossessionSignatureSchema })
+  .strict();
+export type SecureDesktopPossession = z.infer<typeof SecureDesktopPossessionSchema>;
+
 /** `control` is the only mode that may drive a prompt; view-only may not. */
 export function allowsSecureDesktopControl(mode: SecureDesktopEnrollmentMode): boolean {
   return mode === "control";

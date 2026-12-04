@@ -7,7 +7,7 @@ export async function identityRequest<C extends { close(): unknown }>(
   input: Record<string, unknown>,
   open: () => Promise<C>,
   exchange: (channel: C, input: unknown) => Promise<unknown>,
-  options?: { expectLinked?: boolean },
+  options?: Parameters<typeof performIdentityOperation>[6],
 ) {
   const identity = await installationIdentity();
   const channel = await open();

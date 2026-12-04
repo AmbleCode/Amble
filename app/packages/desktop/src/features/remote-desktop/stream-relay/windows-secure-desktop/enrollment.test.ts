@@ -18,6 +18,7 @@ import {
 const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
 const PUBLIC_KEY = Buffer.from([4, ...Array<number>(64).fill(7)]).toString("base64");
 const INSTALL_ROOT = "C:\\Program Files\\Amble";
+const POSSESSION = { signature: Buffer.from(Array<number>(64).fill(1)).toString("base64") };
 const enrollment = (overrides: Partial<SecureDesktopEnrollment> = {}): SecureDesktopEnrollment => ({
   deviceId: "owner-phone",
   label: "Owner iPhone",
@@ -33,6 +34,16 @@ const enrollment = (overrides: Partial<SecureDesktopEnrollment> = {}): SecureDes
   },
   ...overrides,
 });
+type WriteOptions = Omit<
+  Parameters<typeof writeWindowsSecureDesktopEnrollment>[0],
+  "enrollment"
+> & { enrollment?: SecureDesktopEnrollment };
+const write = (options: WriteOptions) =>
+  writeWindowsSecureDesktopEnrollment({
+    enrollment: enrollment(),
+    possession: POSSESSION,
+    ...options,
+  });
 
 describe("secureDesktopEnrollmentPath", () => {
   test("accepts a lowercase UUID and rejects path escapes or uppercase ids", () => {
@@ -71,11 +82,12 @@ describe("the enrollment client", () => {
   });
 
   test("sends only bounded public metadata to the native enroller", () => {
-    const request = JSON.parse(secureDesktopEnrollmentRequest(enrollment()));
+    const request = JSON.parse(secureDesktopEnrollmentRequest(enrollment(), POSSESSION));
     expect(request).toMatchObject({
       version: 1,
       operation: "enroll",
       enrollment: { mode: "control", key: { keyId: KEY_ID, algorithm: "p256" } },
+      possession: POSSESSION,
     });
     expect(request).not.toHaveProperty("privateKey");
   });
@@ -84,7 +96,7 @@ describe("the enrollment client", () => {
 describe("writeWindowsSecureDesktopEnrollment", () => {
   test("other platforms are unsupported", async () => {
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment(),
         elevated: true,
         installRoot: INSTALL_ROOT,
@@ -96,7 +108,7 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
   test("a non-elevated caller never reaches the enroller", async () => {
     const run = vi.fn();
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment(),
         elevated: false,
         installRoot: INSTALL_ROOT,
@@ -110,7 +122,7 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
   test("a user-writable install or missing enroller is refused, never replaced by a script", async () => {
     const run = vi.fn();
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment(),
         elevated: true,
         installRoot: "C:\\Users\\Jon\\AppData\\Local\\Amble",
@@ -120,7 +132,7 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
       }),
     ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED });
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment(),
         elevated: true,
         installRoot: INSTALL_ROOT,
@@ -136,7 +148,7 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
   test("an uppercase key id is refused before any write", async () => {
     const run = vi.fn();
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment({
           key: { ...enrollment().key, keyId: KEY_ID.toUpperCase() },
         }),
@@ -153,7 +165,7 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
   test("a valid control enrollment runs the fixed enroller with --enroll", async () => {
     const run = vi.fn().mockResolvedValue(undefined);
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment(),
         elevated: true,
         installRoot: INSTALL_ROOT,
@@ -177,7 +189,7 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
   test("a control enrollment without presence is refused, not written as view", async () => {
     const run = vi.fn();
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment({
           key: { ...enrollment().key, presence: "none" },
         }),
@@ -194,10 +206,26 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
     expect(run).not.toHaveBeenCalled();
   });
 
+  test("a control enrollment without a possession proof is refused", async () => {
+    const run = vi.fn();
+    expect(
+      await write({
+        enrollment: enrollment(),
+        possession: { signature: "" },
+        elevated: true,
+        installRoot: INSTALL_ROOT,
+        programFiles: "C:\\Program Files",
+        platform: "win32",
+        run,
+      }),
+    ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY });
+    expect(run).not.toHaveBeenCalled();
+  });
+
   test("a failing enroller is reported, not retried", async () => {
     const run = vi.fn().mockRejectedValue(new Error("cancelled"));
     expect(
-      await writeWindowsSecureDesktopEnrollment({
+      await write({
         enrollment: enrollment(),
         elevated: true,
         installRoot: INSTALL_ROOT,

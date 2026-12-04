@@ -1,8 +1,10 @@
-import { expect, test } from "vitest";
+import { expect, test, vi } from "vitest";
 import {
   createSigningIdentity,
   identityAuthorityDigest,
   performIdentityOperation,
+  verifyClientIdentity,
+  secureDesktopPossessionMessage,
 } from "./client-identity.js";
 
 const CHALLENGE = "A".repeat(43) + "=";
@@ -86,4 +88,81 @@ test("a link operation accepts a non-linked result only when told to expect it",
     );
   await expect(link(true)).rejects.toThrow("PAIRING_IDENTITY_DENIED");
   await expect(link(false)).resolves.toEqual({ type: "lyre.preview.associated", appId: "app" });
+});
+
+test("an owner enrollment signs the secure key descriptor and proves possession", async () => {
+  const identity = createSigningIdentity();
+  const authority = "123456";
+  const nonce = Buffer.from(Array<number>(32).fill(2)).toString("base64");
+  const key = {
+    version: 1,
+    keyId: "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50",
+    algorithm: "p256",
+    publicKey: Buffer.from([4, ...Array<number>(64).fill(7)]).toString("base64"),
+    presence: "per-use-biometric",
+    keyProtection: "platform-keystore",
+    attestation: "none",
+  };
+  const possessionSignature = Buffer.from(Array<number>(64).fill(2)).toString("base64");
+  const signPossession = vi.fn(() => possessionSignature);
+  let posted: unknown;
+  let calls = 0;
+  const exchange = async (input: unknown) => {
+    calls += 1;
+    if (calls === 1)
+      return {
+        ...challengeFor(identity.publicKey, authority),
+        secureDesktopKey: key,
+        secureDesktopNonce: nonce,
+      };
+    posted = input;
+    return { principalId: "p", label: "Owner", permissions: [], credential: "c" };
+  };
+
+  await performIdentityOperation(
+    exchange,
+    identity,
+    "host",
+    "owner.enroll",
+    authority,
+    {
+      type: "lyre.owner.enroll",
+      code: authority,
+    },
+    { secureDesktop: { key, signPossession } },
+  );
+
+  const expectedMessage = secureDesktopPossessionMessage({
+    host: "host",
+    operation: "owner.enroll",
+    authorityDigest: identityAuthorityDigest(authority),
+    nonce,
+    key,
+  });
+  expect(signPossession).toHaveBeenCalledWith(expectedMessage);
+  expect(posted).toMatchObject({
+    secureDesktopPossession: { signature: possessionSignature },
+  });
+  const signed = (posted as { identity: { signature: string } }).identity.signature;
+  expect(
+    verifyClientIdentity(
+      {
+        ...challengeFor(identity.publicKey, authority),
+        secureDesktopKey: key,
+        secureDesktopNonce: nonce,
+      },
+      signed,
+    ),
+  ).toBe(true);
+  // Swapping the descriptor after signing invalidates the identity proof.
+  expect(
+    verifyClientIdentity(
+      {
+        ...challengeFor(identity.publicKey, authority),
+        secureDesktopKey: { ...key, publicKey: "A".repeat(43) + "=" },
+        secureDesktopNonce: nonce,
+      },
+      signed,
+    ),
+  ).toBe(false);
 });

@@ -44,6 +44,8 @@ export type SecureDesktopEnrollmentResult =
 
 export interface WindowsSecureDesktopEnrollmentOptions {
   enrollment: SecureDesktopEnrollment;
+  /** Detached proof of possession by the device key over the enrollment nonce. */
+  possession: { signature: string };
   /** Result of the caller's own elevation check; the enroller checks again. */
   elevated: boolean;
   /** Program Files root of the all-users install. */
@@ -76,12 +78,16 @@ export function protectedEnrollerPath(
   return join(root, SECURE_DESKTOP_ENROLLER_RELATIVE_PATH);
 }
 
-/** What the native enroller receives. Public metadata only, always bounded. */
-export function secureDesktopEnrollmentRequest(enrollment: SecureDesktopEnrollment): string {
+/** What the native enroller receives. Public metadata and one proof, bounded. */
+export function secureDesktopEnrollmentRequest(
+  enrollment: SecureDesktopEnrollment,
+  possession: { signature: string },
+): string {
   return JSON.stringify({
     version: 1,
     operation: "enroll",
     enrollment,
+    possession,
   });
 }
 
@@ -119,6 +125,8 @@ export async function writeWindowsSecureDesktopEnrollment(
       status: "denied",
       code: SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE,
     };
+  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(options.possession.signature))
+    return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY };
   const enroller = protectedEnrollerPath(options.installRoot, options.programFiles);
   if (!enroller) return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED };
   if (!(options.exists ?? existsSync)(enroller))
@@ -127,7 +135,7 @@ export async function writeWindowsSecureDesktopEnrollment(
     await (options.run ?? defaultRun)(
       enroller,
       ["--enroll"],
-      secureDesktopEnrollmentRequest(enrollment),
+      secureDesktopEnrollmentRequest(enrollment, options.possession),
     );
     return { status: "written", path, mode };
   } catch {

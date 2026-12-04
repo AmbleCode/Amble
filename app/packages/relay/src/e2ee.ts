@@ -38,7 +38,8 @@ export {
   signClientIdentity,
   verifyClientIdentity,
   performIdentityOperation,
+  secureDesktopPossessionMessage,
 } from "./client-identity.js";
-export type { IdentityContext } from "./client-identity.js";
+export type { IdentityContext, SecureDesktopKeyContext } from "./client-identity.js";
 
 export { e2eeDiagnosticReason } from "./e2ee-diagnostics.js";
