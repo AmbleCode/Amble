@@ -22,7 +22,7 @@ it("opens the Add a device sheet for the host and reports when it closes", () =>
   const view = render(<PairDeviceModal serverId="local" visible onClose={onClose} />);
   expect(view.getByTestId("add-device-section")).toBeTruthy();
   expect(fixture.props).toMatchObject({ serverId: "local", openAddOnMount: true });
-  fixture.props.onAddClosed?.();
+  (fixture.props?.onAddClosed as (() => void) | undefined)?.();
   expect(onClose).toHaveBeenCalledOnce();
 });
 
