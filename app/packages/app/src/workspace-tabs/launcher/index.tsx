@@ -117,7 +117,7 @@ export function useWorkspaceTabLaunchCatalog(input: {
     host,
     surface,
     panePanelKinds = EMPTY_PANE_PANEL_KINDS,
-    active = true,
+    active: _active = true,
   } = input;
   const { t } = useTranslation();
   const router = useRouter();

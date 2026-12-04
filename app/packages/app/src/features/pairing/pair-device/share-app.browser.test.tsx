@@ -136,7 +136,7 @@ const projects = [
   { projectId: "ws-1", title: "Storefront" },
   { projectId: "other", title: "Ledger" },
 ];
-const readyProjects = { status: "ready", projects } as const;
+const _readyProjects = { status: "ready", projects } as const;
 const buttonHarnessStyle = { alignItems: "flex-start" } as const;
 
 function ShareButtonHarness({ serverId = "local" }: { serverId?: string }) {
@@ -314,7 +314,7 @@ test.each([1440, 360])(
           }
           const action = page.getByTestId("viewer-app-invite");
           await expect.element(action).toBeVisible();
-          await expect.element(action).toHaveTextContent("Share app…");
+          await expect.element(action).toHaveTextContent("Share appâ€¦");
           await expect.element(action).toHaveTextContent("Create an invitation for someone.");
           expect(action.element().querySelector("svg")).not.toBeNull();
           expect(fixture.approve).not.toHaveBeenCalled();
@@ -513,7 +513,7 @@ test.each([1440, 320])(
           .toHaveTextContent("Choose a script");
         expect(fixture.selectViewerApp).not.toHaveBeenCalled();
         await page.getByTestId("viewer-app-script-picker").click();
-        const search = page.getByPlaceholder("Search scripts…");
+        const search = page.getByPlaceholder("Search scriptsâ€¦");
         await search.fill("web-20");
         await expect
           .element(page.getByRole("button", { name: "web-20", exact: true }))

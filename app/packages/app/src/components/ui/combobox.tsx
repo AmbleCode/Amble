@@ -1696,17 +1696,6 @@ function DesktopComboboxBody(props: DesktopBodyProps): ReactElement | null {
   );
 }
 
-function resolveComboboxCopy(
-  copy: Pick<ComboboxProps, "placeholder" | "emptyText" | "title">,
-  defaults: { placeholder: string; emptyText: string; title: string },
-) {
-  return {
-    resolvedPlaceholder: copy.placeholder ?? defaults.placeholder,
-    resolvedEmptyText: copy.emptyText ?? defaults.emptyText,
-    resolvedTitle: copy.title ?? defaults.title,
-  };
-}
-
 function filtersLocally(input: { searchable: boolean; remoteSearch?: boolean }): boolean {
   return input.searchable && !input.remoteSearch;
 }

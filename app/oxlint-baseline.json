@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3343,
+  "total": 3297,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -422,7 +422,6 @@
       "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/client/audio/graph.test.ts": {
-      "eslint(no-unused-vars)": 2,
       "eslint-plugin-unicorn(prefer-array-find)": 1,
       "oxc(no-map-spread)": 6
     },
@@ -688,9 +687,6 @@
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7
     },
-    "extensions/video-editor/client/projects/use-project-actions.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "extensions/video-editor/client/render/pipeline.test.ts": {
       "eslint-plugin-unicorn(prefer-array-find)": 1
     },
@@ -709,7 +705,6 @@
       "eslint(no-nested-ternary)": 3
     },
     "extensions/video-editor/client/render/visual.test.ts": {
-      "eslint(no-unused-vars)": 1,
       "eslint-plugin-unicorn(prefer-array-find)": 1,
       "oxc(erasing-op)": 1
     },
@@ -983,8 +978,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/agent-stream/history-row-revision.test.tsx": {
-      "eslint(no-shadow)": 1,
-      "eslint(no-unused-vars)": 1
+      "eslint(no-shadow)": 1
     },
     "packages/app/src/agent-stream/stream-row.test.tsx": {
       "eslint(no-shadow)": 1
@@ -1046,8 +1040,7 @@
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/components/model-browser.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-unused-vars)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/components/question-form-card.tsx": {
       "eslint(complexity)": 1
@@ -1090,8 +1083,7 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/components/ui/combobox.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-unused-vars)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/components/ui/menu/menu-surface.tsx": {
       "eslint(no-nested-ternary)": 1
@@ -1279,9 +1271,6 @@
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
     },
-    "packages/app/src/features/agent-session/bots/hermes/section.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/features/agent-session/bots/host-sync/controller.test.ts": {
       "eslint(no-shadow)": 1
     },
@@ -1308,9 +1297,6 @@
     },
     "packages/app/src/features/agent-session/bots/pets/host-pets-store.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/features/agent-session/bots/pets/look-store/look-sync.test.ts": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/agent-session/bots/project-room/room.tsx": {
       "eslint(no-nested-ternary)": 1
@@ -1402,9 +1388,6 @@
     "packages/app/src/features/app-development/app-preview/native-preview-toolbar.tsx": {
       "eslint(complexity)": 1,
       "eslint-plugin-react(jsx-no-useless-fragment)": 4
-    },
-    "packages/app/src/features/app-development/app-preview/open-preview.browser.test.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/app-development/app-preview/rtc-host-bridge.ts": {
       "eslint(complexity)": 1
@@ -1671,14 +1654,8 @@
     "packages/app/src/features/navigation/branding/amble-name.test.ts": {
       "eslint(no-nested-ternary)": 1
     },
-    "packages/app/src/features/navigation/library/library-content.browser.test.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/features/navigation/library/library-content.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/navigation/library/library-screen.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/navigation/notifications/settings.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1744,7 +1721,6 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/pairing/pair-device/share-app.browser.test.tsx": {
-      "eslint(no-unused-vars)": 1,
       "eslint-plugin-import(no-unassigned-import)": 1
     },
     "packages/app/src/features/pairing/pair-device/share-app.test.tsx": {
@@ -1888,7 +1864,6 @@
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
     },
     "packages/app/src/features/remote-desktop/whole-desktop/viewer.web.tsx": {
-      "eslint(no-unused-vars)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/remote-routes/host-remote-access-policy/section.tsx": {
@@ -1929,9 +1904,6 @@
     },
     "packages/app/src/features/routing/amble-routing/amble-routing-panel.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/features/routing/amble-routing/plugin-routing-tabs.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/routing/amble-routing/routing-health.test.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
@@ -2115,8 +2087,7 @@
     "packages/app/src/screens/settings-screen.tsx": {
       "eslint(complexity)": 2,
       "eslint(max-nested-callbacks)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint(no-unused-vars)": 1
+      "eslint(no-nested-ternary)": 1
     },
     "packages/app/src/screens/settings/appearance/appearance-section.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
@@ -2125,9 +2096,6 @@
     },
     "packages/app/src/screens/settings/provider-add-request.test.ts": {
       "eslint-plugin-promise(no-promise-in-callback)": 1
-    },
-    "packages/app/src/screens/settings/providers-section.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/screens/settings/stream-app-projects.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -2155,9 +2123,6 @@
     "packages/app/src/screens/workspace/workspace-tab-menu.ts": {
       "eslint(complexity)": 2
     },
-    "packages/app/src/stores/download-store.ts": {
-      "eslint(no-unused-vars)": 3
-    },
     "packages/app/src/stores/model-visibility-store.ts": {
       "eslint(max-nested-callbacks)": 1
     },
@@ -2178,9 +2143,6 @@
     },
     "packages/app/src/workspace-tabs/identity.ts": {
       "eslint(complexity)": 4
-    },
-    "packages/app/src/workspace-tabs/launcher/index.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/workspace/use-open-hidden-running-chats.ts": {
       "eslint(no-shadow)": 1
@@ -2537,9 +2499,6 @@
     "packages/server/src/features/cloud/cloud-runtime/workspace.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/features/cloud/cloud-workspace-checkpoints/session-authorization.test.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/server/src/features/cloud/cloud-workspace-checkpoints/sync-grants.ts": {
       "paseo(no-sync-io)": 7
     },
@@ -2577,7 +2536,6 @@
       "eslint(complexity)": 1,
       "eslint(max-depth)": 5,
       "eslint(no-shadow)": 1,
-      "eslint(no-unused-vars)": 1,
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/server/src/features/cross-host/cross-host-agent-bridge/owner-routes.ts": {
@@ -2832,9 +2790,6 @@
     "packages/server/src/features/store-publishing/store-submission/credential-files.ts": {
       "paseo(no-sync-io)": 12
     },
-    "packages/server/src/features/store-publishing/store-submission/project-code-consent.test.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/server/src/features/store-publishing/store-submission/publish-cwd.ts": {
       "paseo(no-sync-io)": 1
     },
@@ -2847,9 +2802,6 @@
     },
     "packages/server/src/features/voice/managed-voice/guest-ledger.ts": {
       "paseo(no-sync-io)": 3
-    },
-    "packages/server/src/features/voice/managed-voice/headless-sync.test.ts": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/server/src/features/work-tracking/workspace-board/store.ts": {
       "paseo(no-sync-io)": 2
@@ -2921,9 +2873,6 @@
     },
     "packages/server/src/scripts/harness-evaluation.ts": {
       "paseo(no-sync-io)": 8
-    },
-    "packages/server/src/server/agent/agent-manager.image-input.test.ts": {
-      "eslint(no-unused-vars)": 16
     },
     "packages/server/src/server/agent/agent-manager.ts": {
       "eslint(complexity)": 7
@@ -3080,7 +3029,6 @@
     },
     "packages/server/src/server/schedule/service.test.ts": {
       "eslint(max-nested-callbacks)": 8,
-      "eslint(no-unused-vars)": 1,
       "typescript-eslint(no-non-null-asserted-optional-chain)": 1
     },
     "packages/server/src/server/schedule/service.ts": {
@@ -3115,13 +3063,11 @@
       "eslint(no-shadow)": 1
     },
     "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/language.mjs": {
-      "eslint(no-dupe-keys)": 1,
-      "eslint(no-unused-vars)": 3
+      "eslint(no-dupe-keys)": 1
     },
     "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/utils.mjs": {
       "eslint(no-shadow)": 1,
       "eslint(no-unsafe-finally)": 1,
-      "eslint(no-unused-vars)": 1,
       "typescript-eslint(no-extraneous-class)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {

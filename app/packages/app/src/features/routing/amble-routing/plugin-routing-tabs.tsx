@@ -5,7 +5,7 @@ import type { InstalledPlugin } from "@/plugins/types";
 import { useHostFeature } from "@/runtime/host-features";
 import type { RoutingTabContribution } from "./routing-section";
 
-const noop = () => undefined;
+const _noop = () => undefined;
 
 /** The optional placement fields of a plugin settings screen (see `PluginSettingsScreenContribution`). */
 interface RoutingTabMarks {

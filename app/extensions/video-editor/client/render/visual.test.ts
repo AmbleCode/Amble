@@ -683,7 +683,7 @@ describe("grain, sharpen and vignette", () => {
   });
 
   it("vignette draws a source-atop radial gradient", () => {
-    const { ctx, calls, props } = fakeContext();
+    const { ctx, calls, props: _props } = fakeContext();
     vignetteEffect(0.6).apply(ctx, 200, 100);
     expect(calls.find((call) => call.name === "createRadialGradient")).toBeDefined();
     const stops = calls.filter((call) => call.name === "stop").map((call) => call.args[0]);

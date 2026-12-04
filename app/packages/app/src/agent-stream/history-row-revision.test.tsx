@@ -34,7 +34,7 @@ function renderHistoryStreamItem(input: {
     viewportRef: { current: null },
   });
 }
-const renderLiveHeadStreamItem = renderHistoryStreamItem;
+const _renderLiveHeadStreamItem = renderHistoryStreamItem;
 
 afterEach(cleanup);
 

@@ -316,7 +316,7 @@ export function createConversationSearch<R extends RecordWithVisibility>(
             );
           };
         }
-      } catch (error) {
+      } catch {
         abortIfNeeded();
         // Cache errors are availability, never a successful complete search.
         // No arbitrary filesystem/provider error text crosses this boundary.

@@ -34,7 +34,7 @@ import { useProviderIcon } from "@/components/provider-icons";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { SkeletonPulse, useSkeletonPulse } from "@/components/ui/skeleton";
-import { type StatusBadgeVariant } from "@/components/ui/status-badge";
+
 import { Switch } from "@/components/ui/switch";
 import {
   DropdownMenu,
@@ -125,19 +125,6 @@ function getProviderStatus(
  */
 function providerNeedsSetup(status: ProviderStatus, enabled: boolean): boolean {
   return enabled && (status.tone === "warning" || status.tone === "danger");
-}
-
-function statusBadgeVariant(tone: StatusTone): StatusBadgeVariant {
-  switch (tone) {
-    case "success":
-      return "success";
-    case "warning":
-      return "warning";
-    case "danger":
-      return "error";
-    default:
-      return "muted";
-  }
 }
 
 function isCodexDirectKey(entry: ProviderEntry, config: MutableDaemonConfig | null): boolean {

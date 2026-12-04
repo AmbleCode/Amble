@@ -82,7 +82,7 @@ class LanguageBase {
   * @param {string} s Word
   * @return {string[]} Array of phonemes
   */
-  phonemizeWord(s) {
+  phonemizeWord(_s) {
     throw new Error("The method phonemizeWord not implemented.");
   }
 
@@ -236,7 +236,7 @@ class LanguageBase {
   * @param {number} i Index
   * @param {Object[]} arr All the parts.
   */
-  partSetText(part,i,arr) {
+  partSetText(part,_i,_arr) {
 
     switch( part.type ) {
       case "text":

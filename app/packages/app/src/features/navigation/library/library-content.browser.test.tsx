@@ -1010,12 +1010,6 @@ describe("compact status localization audit", () => {
 
 const RETAINED_EDITOR_STYLE = { flex: 1, minHeight: 0 };
 
-function waitForDockLayout() {
-  return new Promise<void>((resolve) => {
-    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
-  });
-}
-
 describe("retained Library fullscreen composer", () => {
   for (const [mode, width] of [
     ["light", 390],

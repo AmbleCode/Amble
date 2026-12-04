@@ -203,8 +203,8 @@ function documentWith(ops: unknown[] = []): EditorDocument {
 }
 const media = (document: EditorDocument, assetId: string) =>
   document.clips.find((clip) => clip.kind === "media" && clip.assetId === assetId) as MediaClip;
-const musicId = (document: EditorDocument) => media(document, "music").id;
-const voiceId = (document: EditorDocument) => media(document, "voice").id;
+const _musicId = (document: EditorDocument) => media(document, "music").id;
+const _voiceId = (document: EditorDocument) => media(document, "voice").id;
 
 // ---- Tests --------------------------------------------------------------------------------
 
