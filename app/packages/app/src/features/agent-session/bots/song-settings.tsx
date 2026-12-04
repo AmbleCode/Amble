@@ -11,6 +11,7 @@ import { BotLookChooser } from "./bot-look-chooser";
 import { resolveBotsSettingsServerId } from "./computer/resolve-computer";
 import { BotsHermesSection } from "./hermes";
 import type { DotsData } from "./model";
+import { BotsLayoutPreviewRow } from "./next/preview-setting";
 import { useChordsStyles } from "./styles";
 
 export function BotsSettingsContent({
@@ -131,6 +132,7 @@ export function BotsSettingsContent({
           testID="chords-settings-advanced"
         >
           <View style={styles.section}>
+            <BotsLayoutPreviewRow />
             {actions.renderRestoreControls && (
               <SettingsDisclosureRow title={t("Backup & restore")} testID="chords-settings-backup">
                 {actions.renderRestoreControls(active)}

@@ -1,6 +1,6 @@
-// Device-only Bots data the shared screens need: which Bots are pinned and which are hidden from the
-// list. It lives under its own key, never inside the strict `amble-dots-v1` document, so older
-// releases keep reading that one. It holds Bot ids only: no secret is ever written here.
+// Device-only Bots data: which Bots are pinned and which are hidden from the list, and which Bots
+// layout this device shows. Each lives under its own key, never inside the strict `amble-dots-v1`
+// document, so older releases keep reading that one. Nothing here is a secret: Bot ids and a choice.
 import { z } from "zod";
 import AsyncStorage from "@/storage/legacy-key-storage";
 
@@ -47,4 +47,33 @@ export async function readRoster(): Promise<Roster> {
 /** Writes the roster after validating it, so the key only ever holds ids. */
 export async function writeRoster(roster: Roster): Promise<void> {
   await store.setItem(ROSTER_KEY, JSON.stringify(RosterSchema.parse(roster)));
+}
+
+const UiSchema = z.object({
+  version: z.literal(1),
+  layout: z.enum(["current", "next"]),
+});
+/** This device's Bots layout choice. It holds no Bot data and no secret. */
+export type BotsUi = z.infer<typeof UiSchema>;
+
+export const DEFAULT_UI: BotsUi = { version: 1, layout: "current" };
+
+/** The layout choice as saved, or the current layout when nothing (or nothing valid) is saved. */
+export function parseUi(raw: string | null): BotsUi {
+  if (!raw) return DEFAULT_UI;
+  try {
+    const parsed = UiSchema.safeParse(JSON.parse(raw));
+    return parsed.success ? parsed.data : DEFAULT_UI;
+  } catch {
+    return DEFAULT_UI;
+  }
+}
+
+export async function readUi(): Promise<BotsUi> {
+  return parseUi(await store.getItem(UI_KEY));
+}
+
+/** Saves the layout choice under its own key, never inside the Bots document. */
+export async function writeUi(ui: BotsUi): Promise<void> {
+  await store.setItem(UI_KEY, JSON.stringify(UiSchema.parse(ui)));
 }

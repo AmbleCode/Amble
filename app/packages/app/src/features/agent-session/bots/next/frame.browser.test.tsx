@@ -1,0 +1,238 @@
+// The new Bots layout at its three widths, light and dark: the Bots column, the chat and the right
+// pane on a wide window, the column and the chat in between, and the tabs on a phone.
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { Dimensions } from "react-native";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
+import { router, sharedNavigation } from "../kit/compat/expo-router";
+import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { botsColor } from "../kit/tokens";
+import { emptyDotsData, type DotsData } from "../model";
+import { BotsFrame } from "./frame";
+
+const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
+
+vi.mock("react-native-unistyles", async (importOriginal) => {
+  const original = await importOriginal<typeof import("react-native-unistyles")>();
+  const palettes = await import("@/styles/theme");
+  const theme = () => (appearance.mode === "dark" ? palettes.darkTheme : palettes.lightTheme);
+  return {
+    ...original,
+    // The test runner keeps the runtime at one breakpoint: read it from the window, as a phone would.
+    useUnistyles: () => ({
+      theme: theme(),
+      rt: { ...original.useUnistyles().rt, breakpoint: window.innerWidth < 600 ? "xs" : "md" },
+    }),
+    UnistylesRuntime: { ...original.UnistylesRuntime, getTheme: () => theme() },
+    StyleSheet: {
+      ...original.StyleSheet,
+      create: (styles: Record<string, unknown> | ((palette: Theme) => Record<string, unknown>)) => {
+        if (typeof styles !== "function") return styles;
+        return new Proxy(
+          {},
+          {
+            get: (_target, key) => Reflect.get(styles(theme()), key),
+            ownKeys: () => Reflect.ownKeys(styles(theme())),
+            getOwnPropertyDescriptor: (_target, key) => {
+              const descriptor = Object.getOwnPropertyDescriptor(styles(theme()), key);
+              return descriptor ? { ...descriptor, configurable: true } : undefined;
+            },
+          },
+        );
+      },
+    },
+    withUnistyles: (Component: React.ElementType, mapping?: (palette: Theme) => object) =>
+      function Themed({
+        uniProps,
+        ...props
+      }: { uniProps?: (palette: Theme) => object } & Record<string, unknown>) {
+        return React.createElement(Component, {
+          ...props,
+          ...mapping?.(theme()),
+          ...uniProps?.(theme()),
+        });
+      },
+  };
+});
+vi.mock("react-i18next", () => {
+  const translation = {
+    t: (key: string, values?: Record<string, unknown>) =>
+      key.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values?.[name] ?? "")),
+  };
+  return {
+    useTranslation: () => translation,
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+  };
+});
+vi.mock("../mascot", () => ({
+  DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
+    React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
+}));
+
+let cleanup: (() => Promise<void>) | null = null;
+afterEach(async () => {
+  await cleanup?.();
+  cleanup = null;
+  sharedNavigation.reset();
+  vi.unstubAllGlobals();
+});
+
+function saved(patch: Partial<DotsData> = {}): DotsData {
+  return {
+    ...emptyDotsData(),
+    dots: [{ id: "writer", name: "Writer", instructions: "", spaceId: null }],
+    ...patch,
+  };
+}
+
+async function mount(
+  props: Partial<React.ComponentProps<typeof BotsFrame>>,
+  width: number,
+  mode: "light" | "dark" = "light",
+) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  appearance.mode = mode;
+  await page.viewport(width, 900);
+  // The window's size reaches the layout on its resize event; start once it has.
+  await expect.poll(() => Dimensions.get("window").width).toBe(width);
+  const container = document.createElement("div");
+  container.style.height = "900px";
+  container.style.display = "flex";
+  container.style.flexDirection = "column";
+  document.body.append(container);
+  const root = createRoot(container);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  const turnOff = vi.fn();
+  const openInCurrent = vi.fn();
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={client}>
+        <ReducedMotionConfig mode={ReduceMotion.Always} />
+        <SharedScreenTheme>
+          <BotsFrame
+            data={saved()}
+            hostId={null}
+            linkedBotId={null}
+            turnOff={turnOff}
+            openInCurrent={openInCurrent}
+            {...props}
+          />
+        </SharedScreenTheme>
+      </QueryClientProvider>,
+    ),
+  );
+  cleanup = async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  };
+  return { turnOff, openInCurrent };
+}
+
+function testId(id: string): HTMLElement | null {
+  return document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+}
+
+function role(theme: Theme, name: Parameters<typeof botsColor>[1]): string {
+  const probe = document.createElement("div");
+  probe.style.color = botsColor(theme, name);
+  document.body.append(probe);
+  const value = getComputedStyle(probe).color;
+  probe.remove();
+  return value;
+}
+
+describe("the new Bots layout", () => {
+  for (const mode of ["light", "dark"] as const) {
+    const theme = mode === "dark" ? darkTheme : lightTheme;
+
+    it(`${mode} 1440px: the Bots column, the chat and the right pane side by side`, async () => {
+      await mount({ data: saved({ selectedDotId: "writer" }) }, 1440, mode);
+      expect(testId("bots-next-frame-wide")).not.toBeNull();
+      const column = testId("bots-next-column")!;
+      const chat = testId("bots-next-chat")!;
+      const right = testId("bots-next-right")!;
+      expect(getComputedStyle(column).backgroundColor).toBe(role(theme, "frame"));
+      expect(getComputedStyle(chat).backgroundColor).toBe(role(theme, "background"));
+      const [a, b, c] = [column, chat, right].map((node) => node.getBoundingClientRect());
+      expect(a!.right).toBeLessThanOrEqual(b!.left + 1);
+      expect(b!.right).toBeLessThanOrEqual(c!.left + 1);
+      // The Bot last open on this device is shown beside its column until another is chosen.
+      await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+      expect(document.querySelector('[role="tablist"]')).toBeNull();
+    });
+
+    it(`${mode} 800px: the Bots column and the chat, no right pane`, async () => {
+      await mount({}, 800, mode);
+      expect(testId("bots-next-frame-medium")).not.toBeNull();
+      expect(testId("bots-next-column")).not.toBeNull();
+      expect(testId("bots-next-chat-empty")).not.toBeNull();
+      expect(testId("bots-next-right")).toBeNull();
+    });
+
+    it(`${mode} 390px: the tabs Bots, Chats and Needs you`, async () => {
+      await mount({ data: saved({ selectedDotId: "writer" }) }, 390, mode);
+      expect(testId("bots-next-frame-compact")).not.toBeNull();
+      const tabs = [...document.querySelectorAll('[role="tab"]')].map((tab) =>
+        tab.getAttribute("aria-label"),
+      );
+      expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
+      // A phone opens on the list, not on a chat it was not asked for.
+      expect(testId("bots-next-column")).not.toBeNull();
+      expect(testId("bots-next-chat")).toBeNull();
+      await page.getByRole("tab", { name: "Chats" }).click();
+      await expect.element(page.getByTestId("bots-next-chats-empty")).toBeVisible();
+      await page.getByRole("tab", { name: "Needs you" }).click();
+      await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+      await page.getByRole("tab", { name: "Bots" }).click();
+      await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
+    });
+  }
+
+  it("says when no computer that keeps Bots is connected", async () => {
+    await mount({}, 1440);
+    await expect
+      .element(page.getByText("Connect a computer that keeps Bots to see them here."))
+      .toBeVisible();
+  });
+
+  it("goes back to the current layout from the column's foot or a Bot's chat", async () => {
+    const { turnOff, openInCurrent } = await mount(
+      { data: saved({ selectedDotId: "writer" }), hostId: "desk" },
+      1440,
+    );
+    expect(
+      page.getByText("Connect a computer that keeps Bots to see them here.").query(),
+    ).toBeNull();
+    await page.getByTestId("bots-next-turn-off").click();
+    expect(turnOff).toHaveBeenCalledTimes(1);
+    await page.getByTestId("bots-next-open-chat").click();
+    expect(openInCurrent).toHaveBeenCalledWith("writer");
+  });
+
+  it("opens a Bot a shared screen asks for, pushed over the tabs on a phone", async () => {
+    await mount({}, 390);
+    await act(async () => router.push({ pathname: "/bot", params: { botId: "writer" } }));
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+    expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
+    await page.getByRole("button", { name: "Back" }).click();
+    await expect.element(page.getByTestId("bots-next-column")).toBeVisible();
+  });
+
+  it("says so when a shared screen asks for a place the layout does not show yet", async () => {
+    await mount({}, 1440);
+    await act(async () => router.push("/routines"));
+    await expect
+      .element(page.getByText("This part is not in the new layout yet.").first())
+      .toBeVisible();
+    expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
+  });
+
+  it("opens the Bot a link names, pushed on a phone", async () => {
+    await mount({ linkedBotId: "writer" }, 390);
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+  });
+});

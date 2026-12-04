@@ -85,6 +85,8 @@ export interface SeamHost {
   questions?: () => readonly SeamQuestion[];
   /** Amble's Delete bot with its question; without it a shared screen cannot delete a Bot. */
   removeBot?: SeamBotRemoval;
+  /** This device's Bots order, first to last (the order a person dragged them into). */
+  botOrder?: () => readonly string[];
 }
 
 let bound: SeamHost | null = null;
@@ -111,6 +113,7 @@ export function bindSeamHost(host: SeamHost | null): void {
         client: narrowClient(host.client),
         ...(host.agents ? { agents: host.agents } : {}),
         ...(host.questions ? { questions: host.questions } : {}),
+        ...(host.botOrder ? { botOrder: host.botOrder } : {}),
         ...(host.removeBot
           ? {
               removeBot: Object.freeze({

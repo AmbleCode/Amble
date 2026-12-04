@@ -1,0 +1,113 @@
+// What the new Bots layout hands the seams about the host it works with: which host, the agents
+// and questions the app has loaded for it, the device's Bots order, and Amble's own Delete bot.
+// The seams only read these; every answer and change still goes to the host, which checks it.
+import type { Agent } from "@/stores/session-store";
+import type { PendingPermission } from "@/types/shared";
+import { boardEntries } from "../board-list-model";
+import { resolveBotsSettingsServerId } from "../computer/resolve-computer";
+import type { DotsData } from "../model";
+import type { SeamAgent, SeamQuestion } from "../seams/host";
+
+export interface FrameHostCandidate {
+  serverId: string;
+  online: boolean;
+  /** The host keeps a Bots document (`songBotSync`), which the new layout reads. */
+  botsDocument: boolean;
+}
+
+/**
+ * The host the new layout reads from: the selected Bot's computer when it is reachable, else the
+ * computer Bots settings would use, else the first reachable one that keeps a Bots document.
+ * Null when none is reachable.
+ */
+export function chooseFrameHost(
+  data: Pick<DotsData, "selectedDotId" | "dots" | "chats" | "runsOn">,
+  hosts: readonly FrameHostCandidate[],
+): string | null {
+  const usable = hosts.filter((host) => host.online && host.botsDocument);
+  if (!usable.length) return null;
+  const preferred = resolveBotsSettingsServerId(
+    data,
+    null,
+    usable.map((host) => ({ serverId: host.serverId, available: true })),
+  );
+  return usable.some((host) => host.serverId === preferred)
+    ? preferred
+    : (usable[0]?.serverId ?? null);
+}
+
+/** The loaded agents in the seams' shape. Background agents are not a Bot's chats. */
+export function seamAgentsOf(agents: ReadonlyMap<string, Agent>): SeamAgent[] {
+  return [...agents.values()]
+    .filter((agent) => !agent.background)
+    .map((agent) => ({
+      id: agent.id,
+      title: agent.title,
+      running: agent.status === "running",
+      updatedAt: agent.updatedAt.getTime(),
+      lastMessage: null,
+    }));
+}
+
+interface QuestionInput {
+  header?: unknown;
+  question?: unknown;
+  options?: unknown;
+}
+
+function questionsIn(input: Readonly<Record<string, unknown>> | undefined): QuestionInput[] {
+  const questions = input?.questions;
+  return Array.isArray(questions)
+    ? questions.filter((entry): entry is QuestionInput => typeof entry === "object" && !!entry)
+    : [];
+}
+
+/**
+ * Where a typed answer goes: the header of the one question a request asks, when it offers no
+ * choices. Several questions, or a question with choices, are answered in the chat.
+ */
+export function answerKeyOf(input: Readonly<Record<string, unknown>> | undefined): string | null {
+  const questions = questionsIn(input);
+  if (questions.length !== 1) return null;
+  const [only] = questions;
+  if (Array.isArray(only!.options) && only!.options.length > 0) return null;
+  return typeof only!.header === "string" && only!.header ? only!.header : null;
+}
+
+/** The questions loaded agents wait on, from the host's own pending requests of kind `question`. */
+export function seamQuestionsOf(
+  pending: ReadonlyMap<string, PendingPermission>,
+  agents: ReadonlyMap<string, Agent>,
+): SeamQuestion[] {
+  const found: SeamQuestion[] = [];
+  for (const { agentId, request } of pending.values()) {
+    if (request.kind !== "question") continue;
+    const agent = agents.get(agentId);
+    const first = questionsIn(request.input)[0];
+    const text =
+      (typeof first?.question === "string" && first.question) ||
+      request.title ||
+      request.description ||
+      "";
+    const answerKey = answerKeyOf(request.input);
+    found.push({
+      id: request.id,
+      agentId,
+      question: text,
+      createdAt: (agent?.attentionTimestamp ?? agent?.updatedAt)?.getTime() ?? 0,
+      ...(answerKey ? { answerKey } : {}),
+      ...(request.input ? { input: request.input } : {}),
+    });
+  }
+  return found;
+}
+
+/**
+ * The device's Bots order, first to last: the order a person dragged them into on this device,
+ * then the Bots that sit in a project, in their saved order.
+ */
+export function deviceBotOrder(data: DotsData): string[] {
+  const listed = boardEntries(data).flatMap((entry) => (entry.kind === "bot" ? [entry.id] : []));
+  const seen = new Set(listed);
+  return [...listed, ...data.dots.map((dot) => dot.id).filter((id) => !seen.has(id))];
+}

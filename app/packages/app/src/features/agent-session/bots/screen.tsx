@@ -103,6 +103,9 @@ import {
   buildSettingsHostSectionRoute,
 } from "@/utils/host-routes";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { DeferredContent } from "@/components/deferred-content";
+import { useChosenBotsLayout } from "./next/switch";
+import { loadNextBotsScreen } from "./screen-loader";
 import { useDotsAccess } from "./access";
 import { dotsRepository as repository } from "./device-store";
 import { prepareDotChat } from "./handoff";
@@ -268,6 +271,17 @@ export function DotsScreen() {
         {access === "unavailable" && <Button onPress={retry}>Retry</Button>}
       </View>
     );
+  return <BotsLayoutChoice />;
+}
+
+/**
+ * The current Bots layout, or the new one when this device previews it (`next/switch.ts`). Access
+ * is decided first, so neither layout loads device data for a device that may not see Bots.
+ */
+function BotsLayoutChoice() {
+  const { ui } = useLocalSearchParams<{ ui?: string }>();
+  if (useChosenBotsLayout(ui) === "next")
+    return <DeferredContent load={loadNextBotsScreen} testID="bots-next-screen" />;
   return <DotsScreenContent />;
 }
 

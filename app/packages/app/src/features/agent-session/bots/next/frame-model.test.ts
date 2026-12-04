@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import type { SharedLocation } from "../kit/compat/expo-router/locations";
+import { FRAME_TABS, frameRoute, frameWidth } from "./frame-model";
+
+const at = (view: SharedLocation["view"], params: Record<string, string> = {}): SharedLocation => ({
+  view,
+  params,
+});
+
+describe("the new Bots layout", () => {
+  it("lays out for three widths", () => {
+    expect(frameWidth(390, true)).toBe("compact");
+    expect(frameWidth(1440, true)).toBe("compact");
+    expect(frameWidth(800, false)).toBe("medium");
+    expect(frameWidth(1099, false)).toBe("medium");
+    expect(frameWidth(1100, false)).toBe("wide");
+  });
+
+  it("has the tabs Bots, Chats and Needs you, and no Account tab", () => {
+    expect(FRAME_TABS.map((tab) => [tab.label, tab.view])).toEqual([
+      ["Bots", "bots"],
+      ["Chats", "conversations"],
+      ["Needs you", "notifications"],
+    ]);
+  });
+
+  it("opens what a shared screen asks for in its place", () => {
+    expect(frameRoute([at("bots")])).toEqual({ kind: "stay" });
+    expect(frameRoute([at("bots"), at("conversations")])).toEqual({
+      kind: "tab",
+      view: "conversations",
+    });
+    expect(frameRoute([at("bots"), at("bot", { botId: "writer" })])).toEqual({
+      kind: "open-bot",
+      botId: "writer",
+    });
+    expect(frameRoute([at("bots"), at("new-bot")])).toEqual({ kind: "new-bot" });
+    expect(frameRoute([at("bots"), at("routines")])).toEqual({
+      kind: "not-here",
+      view: "routines",
+    });
+    expect(frameRoute([at("bots"), at("bot")])).toEqual({ kind: "not-here", view: "bot" });
+  });
+});

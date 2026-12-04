@@ -1,0 +1,59 @@
+// The new Bots layout's rules: its widths, its compact tabs, and what happens when a shared screen
+// asks to go somewhere. Kept apart from the frame so each is a plain function.
+import type { SharedLocation, SharedView } from "../kit/compat/expo-router/locations";
+
+/** The three widths the frame lays out for (`DESIGN.md` §2). */
+export type FrameWidth = "wide" | "medium" | "compact";
+
+/** At least this wide, the right pane sits beside the chat. */
+export const WIDE_MIN_WIDTH = 1100;
+/** The Bots column's width beside the chat. */
+export const BOTS_COLUMN_WIDTH = 320;
+/** The right pane's width beside the chat. */
+export const RIGHT_PANE_WIDTH = 360;
+
+export function frameWidth(width: number, compact: boolean): FrameWidth {
+  if (compact) return "compact";
+  return width >= WIDE_MIN_WIDTH ? "wide" : "medium";
+}
+
+/** A compact tab: what it is called and the shared screen at its root. */
+export interface FrameTab {
+  /** The route group the shared tab layout names, e.g. `(bots)`. */
+  name: string;
+  label: string;
+  view: SharedView;
+}
+
+/** Bots, Chats and Needs you. Account is declined: Bots settings stays in the list's footer. */
+export const FRAME_TABS: readonly FrameTab[] = [
+  { name: "(bots)", label: "Bots", view: "bots" },
+  { name: "(conversations)", label: "Chats", view: "conversations" },
+  { name: "(notifications)", label: "Needs you", view: "notifications" },
+];
+
+/** What the frame does when a shared screen goes somewhere. */
+export type FrameRoute =
+  | { kind: "stay" }
+  | { kind: "tab"; view: SharedView }
+  | { kind: "open-bot"; botId: string }
+  | { kind: "new-bot" }
+  | { kind: "not-here"; view: SharedView };
+
+const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
+
+/**
+ * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
+ * tabs; a Bot's page opens that Bot beside its chat; New Bot opens Amble's New Bot; anything the
+ * layout does not show yet says so instead of drawing a dead screen.
+ */
+export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
+  const top = stack.at(-1);
+  if (!top) return { kind: "stay" };
+  if (TAB_VIEWS.has(top.view)) {
+    return stack.length > 1 ? { kind: "tab", view: top.view } : { kind: "stay" };
+  }
+  if (top.view === "bot" && top.params.botId) return { kind: "open-bot", botId: top.params.botId };
+  if (top.view === "new-bot") return { kind: "new-bot" };
+  return { kind: "not-here", view: top.view };
+}

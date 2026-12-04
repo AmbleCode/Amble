@@ -25,6 +25,7 @@ import { ApiError, declined, fromHostError, notAvailable, outcomeUnknown } from 
 import { currentSeamHost, hostChanged, requireHost, sendToHost } from "../host";
 import { spendBotDeleteConfirmation, type BotDeleteConfirmation } from "../person";
 import { principal } from "../principal";
+import { orderBots } from "../order";
 import { readRoster, writeRoster, type Roster } from "../storage";
 import {
   botNotFound,
@@ -91,10 +92,13 @@ export function toBot(bot: SongBot, document: BotsDocument, roster: Roster): Bot
 }
 
 export async function listBots(_organizationId: string, params?: ListBotsParams): Promise<BotPage> {
-  const [{ document }, roster] = await Promise.all([readBotsDocument(), readRoster()]);
-  const bots = document.bots
-    .map((bot) => toBot(bot, document, roster))
-    .filter((bot) => (params?.hidden ? bot.hidden : !bot.hidden));
+  const host = requireHost();
+  const [{ document }, roster] = await Promise.all([readBotsDocument(host), readRoster()]);
+  const bots = orderBots(
+    document.bots.map((bot) => toBot(bot, document, roster)),
+    roster.pinned,
+    host.botOrder?.() ?? [],
+  ).filter((bot) => (params?.hidden ? bot.hidden : !bot.hidden));
   const { items, nextCursor } = page(bots, params);
   return { bots: items, nextCursor };
 }

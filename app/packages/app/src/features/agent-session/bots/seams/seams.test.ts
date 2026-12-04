@@ -53,9 +53,10 @@ import { authClient } from "./auth";
 import { ApiError } from "./errors";
 import { bindSeamHost, type SeamAgent, type SeamClient, type SeamQuestion } from "./host";
 import { kindsForPush, liveOptions, POLL_MS } from "./live";
+import { orderBots } from "./order";
 import { principal } from "./principal";
 import { queries } from "./queries";
-import { parseRoster, setKeyStoreForTests, writeRoster } from "./storage";
+import { parseRoster, parseUi, setKeyStoreForTests, UI_KEY, writeRoster, writeUi } from "./storage";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const AGENT_A = "11111111-1111-4111-8111-111111111111";
@@ -318,6 +319,23 @@ describe("Bots", () => {
       lastConversationAt: new Date(1_000).toISOString(),
     });
     expect((await listBots("", { hidden: true })).bots.map((bot) => bot.id)).toEqual(["scout"]);
+  });
+
+  it("list pinned Bots first, then in this device's order, then the host's", async () => {
+    expect(
+      orderBots([{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }], ["d"], ["c", "a"]).map(
+        (bot) => bot.id,
+      ),
+    ).toEqual(["d", "c", "a", "b"]);
+    const { client } = fakeHost();
+    bindSeamHost({
+      serverId: "host",
+      client: client as unknown as SeamClient,
+      botOrder: () => ["scout", "writer"],
+    });
+    expect((await listBots("")).bots.map((bot) => bot.id)).toEqual(["scout", "writer"]);
+    await writeRoster({ version: 1, pinned: ["writer"], hidden: [] });
+    expect((await listBots("")).bots.map((bot) => bot.id)).toEqual(["writer", "scout"]);
   });
 
   it("never carry the host's authority fields", async () => {
@@ -597,6 +615,25 @@ describe("freshness", () => {
       hidden: [],
     });
     await expect(writeRoster({ version: 1, pinned: [""], hidden: [] })).rejects.toThrow();
+  });
+
+  it("keep the layout choice under its own key, the current layout unless one is saved", async () => {
+    expect(parseUi(null)).toEqual({ version: 1, layout: "current" });
+    expect(parseUi("not json")).toEqual({ version: 1, layout: "current" });
+    expect(parseUi(JSON.stringify({ version: 1, layout: "sideways" }))).toEqual({
+      version: 1,
+      layout: "current",
+    });
+    const written: [string, string][] = [];
+    setKeyStoreForTests({
+      getItem: async () => null,
+      setItem: async (key, value) => {
+        written.push([key, value]);
+      },
+    });
+    await writeUi({ version: 1, layout: "next" });
+    expect(written).toEqual([[UI_KEY, JSON.stringify({ version: 1, layout: "next" })]]);
+    expect(UI_KEY).toBe("amble-bots-ui-v1");
   });
 });
 

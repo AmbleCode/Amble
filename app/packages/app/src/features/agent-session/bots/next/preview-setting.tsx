@@ -1,0 +1,61 @@
+// Bots settings > Advanced: "Preview the new Bots layout", saved on this device only.
+import { router } from "expo-router";
+import { useCallback, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { Text } from "../kit/components/text";
+import { Toggle } from "../kit/components/toggle";
+import { setDeviceBotsLayout, useBotsLayoutPreference } from "./switch";
+
+export function BotsLayoutPreviewRow() {
+  const { t } = useTranslation();
+  const { on, loaded } = useBotsLayoutPreference();
+  const [saving, setSaving] = useState(false);
+  const [problem, setProblem] = useState("");
+  const label = t("Preview the new Bots layout");
+  const change = useCallback(
+    (value: boolean) => {
+      setSaving(true);
+      setProblem("");
+      void setDeviceBotsLayout(value ? "next" : "current")
+        // A `ui` link parameter would keep the layout it named; the saved choice now decides.
+        .then(() => router.setParams({ ui: undefined }))
+        .catch(() =>
+          setProblem(t("Could not save this on this device. Try again. DOTS_LAYOUT_UNSAVED")),
+        )
+        .finally(() => setSaving(false));
+    },
+    [t],
+  );
+  return (
+    <View style={styles.root}>
+      <View style={styles.row}>
+        <View style={styles.words}>
+          <Text>{label}</Text>
+          <Text variant="caption" tone="muted">
+            {t("Only on this device. Turn it off to go back to the current layout.")}
+          </Text>
+        </View>
+        <Toggle
+          value={on}
+          onValueChange={change}
+          disabled={!loaded || saving}
+          label={label}
+          testID="bots-layout-preview"
+        />
+      </View>
+      {problem ? (
+        <Text accessibilityRole="alert" variant="caption" tone="danger">
+          {problem}
+        </Text>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  root: { gap: theme.spacing[1] },
+  row: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
+  words: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
+}));

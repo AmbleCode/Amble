@@ -1,0 +1,143 @@
+// The new Bots layout, as the Bots route shows it when the preview is on. It binds the one host
+// shared screens work with (and binds again whenever that host or its connection changes), keeps
+// their reads fresh while the layout is on screen, and gives them Amble's theme.
+import type { QueryKey } from "@tanstack/react-query";
+import { router as appRouter, useLocalSearchParams } from "expo-router";
+import { useIsFocused } from "expo-router/react-navigation";
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
+import { useTranslation } from "react-i18next";
+import { useOptionalToast } from "@/contexts/toast-api-context";
+import { queryClient } from "@/data/query-client";
+import { useAppVisible } from "@/hooks/use-app-visible";
+import { useHostFeatureMap } from "@/runtime/host-features";
+import {
+  useHostRuntimeClient,
+  useHostRuntimeConnectionStatuses,
+  useHosts,
+} from "@/runtime/host-runtime";
+import { useSessionStore } from "@/stores/session-store";
+import { dotsRepository as repository } from "../device-store";
+import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
+import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { reportSessionChanged } from "../seams/auth";
+import { bindSeamHost } from "../seams/host";
+import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
+import { frameBotRemoval } from "./bot-removal";
+import { BotsFrame } from "./frame";
+import { chooseFrameHost, deviceBotOrder, seamAgentsOf, seamQuestionsOf } from "./host-binding";
+import { leavePreviewForSession, setDeviceBotsLayout } from "./switch";
+
+const ALL_KINDS = Object.keys(KINDS) as Kind[];
+
+/** Binds `serverId` for the shared screens while this layout is mounted. */
+function useFrameHost(serverId: string | null) {
+  const { t } = useTranslation();
+  const toast = useOptionalToast();
+  const client = useHostRuntimeClient(serverId ?? "");
+  useEffect(() => {
+    if (!serverId || !client) {
+      bindSeamHost(null);
+      reportSessionChanged();
+      return;
+    }
+    const session = () => useSessionStore.getState().sessions[serverId];
+    bindSeamHost({
+      serverId,
+      client,
+      agents: () => seamAgentsOf(session()?.agents ?? new Map()),
+      questions: () =>
+        seamQuestionsOf(session()?.pendingPermissions ?? new Map(), session()?.agents ?? new Map()),
+      botOrder: () => deviceBotOrder(repository.getSnapshot().data),
+      removeBot: frameBotRemoval(t, (message) => toast?.error(message)),
+    });
+    reportSessionChanged();
+    // What was read belongs to the host bound before: read it again from this one.
+    readKindsAgain(queryClient, ALL_KINDS);
+    return () => {
+      bindSeamHost(null);
+      reportSessionChanged();
+    };
+  }, [client, serverId, t, toast]);
+}
+
+/** Visible shared screens re-read every 10 seconds, as the approval card does; hidden ones do not. */
+function useFreshReads(visible: boolean) {
+  useEffect(() => {
+    for (const kind of ALL_KINDS)
+      queryClient.setQueryDefaults(KINDS[kind] as QueryKey, liveOptions(visible));
+    return () => {
+      for (const kind of ALL_KINDS)
+        queryClient.setQueryDefaults(KINDS[kind] as QueryKey, liveOptions(false));
+    };
+  }, [visible]);
+}
+
+export function NextBotsScreen() {
+  const snapshot = useSyncExternalStore(
+    repository.subscribe,
+    repository.getSnapshot,
+    repository.getSnapshot,
+  );
+  useEffect(() => {
+    void repository.load();
+  }, []);
+  const routeFocused = useIsFocused();
+  const appVisible = useAppVisible();
+  const visible = routeFocused && appVisible;
+  const hosts = useHosts();
+  const hostIds = useMemo(() => hosts.map((host) => host.serverId), [hosts]);
+  const connections = useHostRuntimeConnectionStatuses(hostIds);
+  const botsDocument = useHostFeatureMap(hostIds, "songBotSync");
+  const serverId = useMemo(
+    () =>
+      chooseFrameHost(
+        snapshot.data,
+        hostIds.map((id) => ({
+          serverId: id,
+          online: connections.get(id) === "online",
+          botsDocument: botsDocument.get(id) === true,
+        })),
+      ),
+    [botsDocument, connections, hostIds, snapshot.data],
+  );
+  useFrameHost(serverId);
+  useFreshReads(visible);
+
+  // `/dots?specialist=` opens that Bot; `/dots?view=` opens a shared screen in its place.
+  const params = useLocalSearchParams<Record<string, string>>();
+  const linkKey = JSON.stringify(
+    Object.entries(params).filter(
+      (entry): entry is [string, string] => typeof entry[1] === "string",
+    ),
+  );
+  const link = useMemo(() => {
+    const search = new URLSearchParams(JSON.parse(linkKey) as [string, string][]);
+    return readSharedLocation(`/dots?${search}`);
+  }, [linkKey]);
+  useEffect(() => {
+    if (link?.kind === "shared") sharedNavigation.reset(link.location);
+    else sharedNavigation.reset();
+  }, [link]);
+  const linkedBot = link?.kind === "bots" && "dotId" in link.location ? link.location.dotId : null;
+
+  const turnOff = useCallback(() => {
+    void setDeviceBotsLayout("current")
+      .catch(() => leavePreviewForSession())
+      .finally(() => appRouter.setParams({ ui: undefined }));
+  }, []);
+  const openInCurrent = useCallback((botId?: string) => {
+    leavePreviewForSession();
+    appRouter.setParams({ ui: undefined, ...(botId ? { specialist: botId } : {}) });
+  }, []);
+  return (
+    <SharedScreenTheme>
+      <BotsFrame
+        data={snapshot.data}
+        hostId={serverId}
+        linkedBotId={linkedBot}
+        turnOff={turnOff}
+        openInCurrent={openInCurrent}
+      />
+    </SharedScreenTheme>
+  );
+}
