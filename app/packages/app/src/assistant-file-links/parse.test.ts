@@ -672,9 +672,11 @@ describe("slash-prefixed drive links in Windows workspaces", () => {
     });
     expect(target).toMatchObject({ raw: href, path });
     expect(target?.lineStart).toBe(lineStart);
+    // A file inside the workspace is read relative to the workspace, as the preview target does
+    // for every absolute path inside it.
     expect(resolveFilePreviewReadTarget({ path: target!.path, workspaceRoot })).toEqual({
       cwd: workspaceRoot,
-      path,
+      path: path.slice("E:/demo/repo/".length),
     });
     expect(resolveWorkspaceFilePaths({ path: target!.path, workspaceRoot })).toEqual({
       absolutePath: path,
