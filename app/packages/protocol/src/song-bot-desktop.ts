@@ -40,7 +40,12 @@ export const SongBotDesktopStatusSchema = z.discriminatedUnion("state", [
 ]);
 export type SongBotDesktopStatus = z.infer<typeof SongBotDesktopStatusSchema>;
 
-export const SongBotDesktopResultSchema = z.discriminatedUnion("kind", [
+// The `open` result has two outcomes (a URL when it succeeded, a reason when it did not) that
+// share `kind: "open"`. A discriminated union cannot hold two branches with the same discriminator
+// and threw "Duplicate discriminator value" inside parse, so a valid response was neither accepted
+// nor rejected. A plain union keeps each outcome's own strict shape, which is also what 0.2.3
+// validates against.
+export const SongBotDesktopResultSchema = z.union([
   z.strictObject({ kind: z.literal("status"), status: SongBotDesktopStatusSchema }),
   z.strictObject({
     kind: z.literal("open"),
