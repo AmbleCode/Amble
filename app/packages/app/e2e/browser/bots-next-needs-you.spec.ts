@@ -3,8 +3,9 @@ import type { SeedDaemonClient } from "../support/helpers/seed-client";
 import { getServerId } from "../support/helpers/server-id";
 
 // Needs you in the new Bots layout, against a real computer: a Bot's question is listed under its
-// Bot, nothing answers it by itself, and a request that asks several questions with choices is
-// answered in its chat, never from a typed answer here.
+// Bot, nothing answers it by itself, a request that asks several questions with choices is
+// answered in its chat, never from a typed answer here, and the question is still listed after a
+// full page reload.
 
 interface PendingClient {
   fetchAgent(options: {
@@ -64,7 +65,7 @@ async function pending(client: PendingClient, agentId: string) {
   return (await client.fetchAgent({ agentId }))?.agent.pendingPermissions ?? [];
 }
 
-test("Needs you in the new layout lists a Bot's question and answers nothing by itself", async ({
+test("Needs you in the new layout lists a Bot's question, answers nothing by itself and keeps it after a reload", async ({
   page,
   e2eWorkerClient,
 }) => {
@@ -137,6 +138,21 @@ test("Needs you in the new layout lists a Bot's question and answers nothing by 
   await needsYou.getByRole("textbox", { name: "Your answer" }).fill("App");
   await needsYou.getByRole("button", { name: "Send answer" }).click();
   await expect(needsYou.getByText("Answer this question in its chat.")).toBeVisible();
+  expect(await pending(client, agentId)).toHaveLength(1);
+
+  // Full reloads: the question was asked before the page, so no live event brings it back. After
+  // the first reload's directory read the device cache holds a cursor past the waiting agent's
+  // last change, so the second reload is the one a person makes later in the day.
+  for (const reload of [1, 2]) {
+    await page.waitForTimeout(3_000);
+    await page.reload();
+    await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
+    await page.getByTestId("bots-next-open-home").click();
+    await expect(
+      needsYou.getByText("Which surface should this apply to?"),
+      `listed after reload ${reload}`,
+    ).toBeVisible({ timeout: 45_000 });
+  }
   expect(await pending(client, agentId)).toHaveLength(1);
 
   const seed = e2eWorkerClient as unknown as SeedDaemonClient;
