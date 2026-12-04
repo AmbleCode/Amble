@@ -102,8 +102,9 @@ jobs:
           run() {
             local name=$1 dir=$2
             shift 2
+            local reporter=${VITEST_REPORTER:-default}
             echo "::group::$name"
-            (cd "$dir" && npx --no-install vitest run "$@" --reporter=default \
+            (cd "$dir" && npx --no-install vitest run "$@" --reporter="$reporter" \
               --reporter=json --outputFile="$REPORTS/$name.json") || failed=1
             echo "::endgroup::"
           }
@@ -122,6 +123,8 @@ jobs:
               run "$SUITE" packages/app --project unit --shard="$n/3" --maxWorkers=2 ;;
             app-browser-*)
               n=${SUITE##*-}
+              # Name each finished file, so a timeout still shows where the run stopped.
+              export VITEST_REPORTER=basic
               run "$SUITE" packages/app --project browser --shard="$n/$APP_BROWSER_SHARDS" --maxWorkers=1 ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
