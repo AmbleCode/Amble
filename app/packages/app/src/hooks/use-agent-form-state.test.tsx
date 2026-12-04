@@ -30,6 +30,10 @@ vi.mock("./use-form-preferences", () => ({
   mergeProviderPreferences: vi.fn(),
 }));
 vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => false }));
+// Host-hidden models sync from the host's config; these cases have no host config to read.
+vi.mock("@/hooks/use-daemon-config", () => ({
+  useDaemonConfig: () => ({ config: null, patchConfig: vi.fn() }),
+}));
 
 const profile: MaterializedAgentProfile = {
   provider: "claude",

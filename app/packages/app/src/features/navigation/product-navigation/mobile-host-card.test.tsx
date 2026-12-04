@@ -45,7 +45,12 @@ vi.mock("@/runtime/host-runtime", () => ({
     getSnapshot: fixture.getSnapshot,
   }),
 }));
-vi.mock("@/constants/platform", () => ({ isNative: true, getIsElectron: () => false }));
+vi.mock("@/constants/platform", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/constants/platform")>()),
+  isNative: true,
+  isWeb: false,
+  getIsElectron: () => false,
+}));
 vi.mock("@/features/pairing/pair-device", () => ({ discoverNearbyHosts: fixture.discover }));
 vi.mock("@/stores/mobile-host-selection-store", () => ({
   useMobileHostSelection: Object.assign(
