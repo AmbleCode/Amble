@@ -10,6 +10,28 @@ The idea follows the MIT-licensed [Usage Auto Resume](https://github.com/babo-je
 plugin. No code, text or tests were taken from it; this is Amble's own implementation on
 the existing owners.
 
+## When a limit is hit
+
+Each chat has a policy for a usage limit (`@getpaseo/protocol/limit-policy`):
+
+| Policy             | What happens                                                                                                                                                         |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `wait`             | The chat stays on its account and continues when that account's usage resets.                                                                                        |
+| `switch-then-wait` | The chat moves through its switching list; once every account is limited, it continues at the soonest reset. A chat with no switching list waits on its own account. |
+| `switch`           | The chat moves through its switching list and never continues on its own.                                                                                            |
+| `ask`              | The chat stops and says when usage returns; the person decides.                                                                                                      |
+
+The policy comes from the chat's `lyre.limits.policy` label, then the workspace's choice, then the
+label of the Bot that started the chat, then the host default (the `limitPolicy` setting: a
+`default` and per-`workspaces` choices). With none chosen, a chat with a switching list keeps the
+original behaviour (`switch-then-wait`) and any other chat is not continued. Nothing applies until
+the owner turns Auto Restart on. Request throttling, billing and sign-in failures are left to the
+ordinary retry and switching paths.
+
+A chat that waits on its own account is recorded with the source `same-account`. The reset time
+comes from `features/providers/usage-resets`: the failure's own time, else the live usage window
+the provider last reported for that connection, else the usage registry's cached report.
+
 ## How it works
 
 1. `features/agent-session/agent-account-switch` reaches the end of a list: no routing entry can run, or no

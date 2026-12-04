@@ -1,5 +1,6 @@
 import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { Logger } from "pino";
+import type { LimitPolicy } from "@getpaseo/protocol/limit-policy";
 import { formatResetTime } from "../amble-routing/index.js";
 import { chooseRestart, type LimitedAccount } from "./plan.js";
 import {
@@ -34,9 +35,23 @@ export interface AutoRestartRequest {
   isCurrent: () => boolean;
 }
 
+/** The facts about a chat its "When a limit is hit" policy is looked up from. */
+export interface LimitPolicyChat {
+  labels: Readonly<Record<string, string>>;
+  workspaceId?: string | null;
+  /** Whether the chat has a switching list (Amble Routing or Automatic switching). */
+  switching: boolean;
+}
+
 /** What the account-switching coordinator needs from Auto Restart. */
 export interface AutoRestartPort {
   plan(request: AutoRestartRequest): Promise<void>;
+  /**
+   * The chat's "When a limit is hit" policy. Null while the owner has not turned Auto Restart on,
+   * and for a chat without a switching list that no one chose a policy for. A port without it
+   * keeps the original behaviour: switching chats switch, then wait.
+   */
+  limitPolicy?(chat: LimitPolicyChat): LimitPolicy | null;
   /** The chat moved on: a message, an account switch or a completed turn. */
   cancel(agentId: string): Promise<void>;
 }
@@ -46,6 +61,8 @@ export interface AutoRestartServiceOptions {
   schedules: AutoRestartSchedules;
   /** The host setting; off until the owner turns it on. */
   enabled: () => boolean;
+  /** See `AutoRestartPort.limitPolicy`; consulted only while `enabled`. */
+  limitPolicy?: (chat: LimitPolicyChat) => LimitPolicy | null;
   /** Whether the chat still exists on the connection and switching list it was waiting on. */
   stillApplies(agentId: string, pending: PendingRestart): Promise<boolean>;
   notify(agentId: string, level: "info" | "warning", message: string): Promise<unknown>;
@@ -68,6 +85,11 @@ export class AutoRestartService implements AutoRestartPort {
 
   constructor(private readonly options: AutoRestartServiceOptions) {
     this.now = options.now ?? Date.now;
+  }
+
+  limitPolicy(chat: LimitPolicyChat): LimitPolicy | null {
+    if (!this.options.enabled()) return null;
+    return this.options.limitPolicy?.(chat) ?? (chat.switching ? "switch-then-wait" : null);
   }
 
   /** Never rejects: a failure to schedule is reported in the chat. */
@@ -179,7 +201,19 @@ export class AutoRestartService implements AutoRestartPort {
     if (!current()) return;
     const now = this.now();
     const restart = chooseRestart(request.accounts, now);
-    if (!restart) return;
+    if (!restart) {
+      // A chat waiting on its own account has no other way to continue: say so.
+      if (
+        source === "same-account" &&
+        request.accounts.some((account) => account.reason === "usage")
+      )
+        await this.options.notify(
+          agentId,
+          "info",
+          `${AUTO_RESTART_NAME_PREFIX}the provider did not say when usage returns, so this chat will not continue on its own. Send a message after the limit resets.`,
+        );
+      return;
+    }
     const attempts = this.options.store.get(agentId)?.attempts ?? 0;
     this.options.store.set(agentId, { attempts });
     await this.removeSchedules(agentId);

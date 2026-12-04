@@ -6,6 +6,7 @@ import { DEFAULT_DAEMON_PORT } from "@getpaseo/protocol/daemon-endpoints";
 import { OwnerLanConfigSchema } from "@getpaseo/protocol/host-config";
 import { RemoteDesktopConfigSchema } from "@getpaseo/protocol/host-settings";
 import { PreviewIdleSettingsSchema } from "@getpaseo/protocol/preview-idle";
+import { HostLimitPolicySchema } from "@getpaseo/protocol/limit-policy";
 import { PluginRegistriesSchema } from "@getpaseo/protocol/plugin-registry";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
@@ -572,6 +573,8 @@ export const PersistedConfigSchema = z
         idleChatUnloadAfterMinutes: z.number().int().min(0).max(1440).optional(),
         // Absent means off: Auto Restart is opt-in (ADR-0372).
         autoRestart: z.boolean().optional(),
+        // Absent means no choice: only chats with a switching list wait, after it is spent.
+        limitPolicy: HostLimitPolicySchema.optional(),
         auth: DaemonAuthSchema.optional(),
       }),
     )
