@@ -341,6 +341,14 @@ export const zhCN: TranslationResources = {
       clearSearch: "清除搜索",
     },
   },
+  waiting: {
+    title: "等待中",
+    subtitle: "等待时间或用量恢复的聊天",
+    connecting: "正在连接你的电脑",
+    emptyTitle: "没有等待中的内容",
+    emptyDescription: "等待时间或用量恢复的聊天会显示在这里。",
+    loadFailed: "无法加载等待中的聊天",
+  },
   agentList: {
     fallbackTitle: "新会话",
     dateSections: {
@@ -1408,6 +1416,7 @@ export const zhCN: TranslationResources = {
       sessions: "历史",
       search: "搜索",
       schedules: "计划",
+      waiting: "等待中",
     },
     worktreeSetup: {
       title: "设置 worktree scripts",

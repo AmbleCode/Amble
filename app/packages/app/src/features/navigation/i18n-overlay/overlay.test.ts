@@ -114,6 +114,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "storePublish.messages.consentFailed",
   "projectRemovalSchedules",
   "sharedChat",
+  "waiting",
+  "sidebar.sections.waiting",
   "productHelp.developerNoteTitle",
   "productHelp.developerNote",
   "productHelp.sendComments",

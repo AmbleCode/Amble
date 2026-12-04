@@ -341,6 +341,14 @@ export const ar: TranslationResources = {
       clearSearch: "مسح البحث",
     },
   },
+  waiting: {
+    title: "قيد الانتظار",
+    subtitle: "محادثات تنتظر وقتًا أو عودة الاستخدام",
+    connecting: "جارٍ الاتصال بأجهزتك",
+    emptyTitle: "لا شيء في الانتظار",
+    emptyDescription: "تظهر هنا المحادثات التي تنتظر وقتًا أو عودة الاستخدام.",
+    loadFailed: "تعذّر تحميل المحادثات المنتظرة",
+  },
   agentList: {
     fallbackTitle: "جلسة جديدة",
     dateSections: {
@@ -1416,6 +1424,7 @@ export const ar: TranslationResources = {
       sessions: "السجل",
       search: "بحث",
       schedules: "الجداول",
+      waiting: "قيد الانتظار",
     },
     worktreeSetup: {
       title: "إعداد البرامج النصية لشجرة العمل",

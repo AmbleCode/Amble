@@ -1039,6 +1039,7 @@ function RootStack() {
         <Stack.Screen name="sessions" />
         <Stack.Screen name="activity" />
         <Stack.Screen name="schedules" />
+        <Stack.Screen name="waiting" />
         <Stack.Screen name="dots" />
         <Stack.Screen name="artifacts" />
         <Stack.Screen name="customize" />
