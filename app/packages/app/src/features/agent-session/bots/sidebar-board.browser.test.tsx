@@ -458,11 +458,16 @@ test("a settings button closes the popup before opening what lies under it", asy
 });
 
 test("plus menu adds a bot or a project", async () => {
-  const cleanup = await mount(1440);
+  // A new project makes its own Space, so it asks first; this person says yes.
+  const confirm = vi.fn(async () => true);
+  const cleanup = await mount(1440, null, undefined, { confirm });
   try {
     await page.getByTestId("song-board-add").click();
     await shot("6-add-menu");
     await page.getByTestId("song-board-new-project").click();
+    expect(confirm).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ title: "Create project?", destructive: false }),
+    );
     await expect.element(page.getByText("Project settings")).toBeVisible();
     await shot("7-new-project");
   } finally {
