@@ -234,7 +234,11 @@ function device(): DotsData {
  * Mounts the layout opened at Needs you, as a notification's link opens it: nothing is pressed. A
  * link carries a request id, or any params a crafted link could carry.
  */
-async function mountAtNeedsYou(width = 1440, link?: string | Record<string, string>) {
+async function mountAtNeedsYou(
+  width = 1440,
+  link?: string | Record<string, string>,
+  options: { loading?: boolean } = {},
+) {
   const params = typeof link === "string" ? { requestId: link } : (link ?? {});
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   appearance.mode = "light";
@@ -248,28 +252,34 @@ async function mountAtNeedsYou(width = 1440, link?: string | Record<string, stri
   document.body.append(container);
   const root = createRoot(container);
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  await act(async () =>
-    root.render(
-      <QueryClientProvider client={client}>
-        <ReducedMotionConfig mode={ReduceMotion.Always} />
-        <BottomSheetModalProvider>
-          <SharedScreenTheme>
-            <BotsFrame
-              data={device()}
-              hostId="host"
-              linkedBotId={null}
-              turnOff={NOTHING}
-              openInCurrent={NOTHING}
-            />
-          </SharedScreenTheme>
-        </BottomSheetModalProvider>
-      </QueryClientProvider>,
-    ),
-  );
+  const data = device();
+  const render = (loading: boolean) =>
+    act(async () =>
+      root.render(
+        <QueryClientProvider client={client}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          <BottomSheetModalProvider>
+            <SharedScreenTheme>
+              <BotsFrame
+                data={data}
+                hostId="host"
+                loading={loading}
+                linkedBotId={null}
+                turnOff={NOTHING}
+                openInCurrent={NOTHING}
+              />
+            </SharedScreenTheme>
+          </BottomSheetModalProvider>
+        </QueryClientProvider>,
+      ),
+    );
+  await render(options.loading ?? false);
   cleanup = async () => {
     await act(async () => root.unmount());
     container.remove();
   };
+  /** The host's first list of agents arrives. */
+  return { listsRead: () => render(false) };
 }
 
 /** The pet each face inside `testId` draws, by Bot. */
@@ -665,4 +675,48 @@ describe("Needs you in the new layout", () => {
       scout: "creature-penguin",
     });
   });
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: says it is loading until the host's first list arrives`, async () => {
+      questions = [
+        {
+          id: "q1",
+          agentId: SCOUT_AGENT,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+        },
+      ];
+      const mounted = await mountAtNeedsYou(width, undefined, { loading: true });
+      await expect.element(page.getByTestId("bots-next-needs-you-loading")).toBeVisible();
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      // Nothing claims that nothing waits, nor counts what waits, before the host has said.
+      expect(page.getByText("Nothing needs you").query()).toBeNull();
+      expect(buttonsNamed("Allow once")).toHaveLength(0);
+      expect(page.getByText("Which store?").query()).toBeNull();
+      if (width === 390) {
+        expect(page.getByRole("tab", { name: /waiting for you/ }).query()).toBeNull();
+      } else {
+        await expect.element(page.getByTestId("bots-next-open-home")).toHaveTextContent(/^Home$/);
+        expect(page.getByTestId("bots-next-home-waiting").query()).toBeNull();
+        // No Bot reads as ready, working or waiting yet.
+        await expect.element(page.getByText("Loading…").first()).toBeVisible();
+        expect(document.querySelector('[data-testid^="bot-tile-dot-"]')).toBeNull();
+      }
+      await mounted.listsRead();
+      await expect.element(page.getByText("Which store?")).toBeVisible();
+      await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+      expect(page.getByTestId("bots-next-needs-you-loading").query()).toBeNull();
+      if (width === 390) {
+        await expect
+          .element(page.getByRole("tab", { name: "Needs you, 2 waiting for you" }))
+          .toBeVisible();
+      } else {
+        await expect
+          .element(page.getByTestId("bots-next-open-home"))
+          .toHaveTextContent("Home · 2 need you");
+      }
+      expect(answered()).toEqual([]);
+    });
+  }
 });

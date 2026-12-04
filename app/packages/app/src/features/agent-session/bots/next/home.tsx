@@ -67,14 +67,17 @@ export function HomeMessage({
 export function WaitingBots({
   data,
   hostId,
+  loading = false,
   showBot,
 }: {
   data: DotsData;
   hostId: string | null;
+  /** The host's first list of agents has not arrived yet: who waits is not known. */
+  loading?: boolean;
   showBot(botId: string): void;
 }) {
   const { t } = useTranslation();
-  const inbox = useLoad(queries.approvalInbox(), Boolean(hostId));
+  const inbox = useLoad(queries.approvalInbox(), Boolean(hostId) && !loading);
   const rows = useMemo(() => {
     if (!inbox.data) return [];
     const names = new Map(data.dots.map((dot) => [dot.id, dot.name.trim() || t("Unnamed bot")]));
@@ -125,6 +128,8 @@ function WaitingBot({
 export interface BotsHomeProps {
   data: DotsData;
   hostId: string | null;
+  /** The host's first list of agents has not arrived yet. */
+  loading?: boolean;
   /** Opens a Bot beside its chat. */
   showBot(botId: string): void;
   continueTo(botId: string, text: string): void;
@@ -139,6 +144,7 @@ export interface BotsHomeProps {
 export function BotsHome({
   data,
   hostId,
+  loading,
   showBot,
   continueTo,
   newBot,
@@ -161,7 +167,7 @@ export function BotsHome({
           <Text variant="heading" accessibilityRole="header">
             {t("Needs you")}
           </Text>
-          <WaitingBots data={data} hostId={hostId} showBot={showBot} />
+          <WaitingBots data={data} hostId={hostId} loading={loading} showBot={showBot} />
         </View>
         <View style={styles.fill} testID="bots-next-needs-you">
           {needsYou}

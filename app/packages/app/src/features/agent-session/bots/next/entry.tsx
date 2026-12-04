@@ -115,6 +115,11 @@ export function NextBotsScreen() {
   );
   useFrameHost(serverId);
   useFreshReads(visible);
+  // After a reload the host's agents come from the device's copy until the host's own list
+  // arrives; until then the layout says it is loading rather than what that copy says.
+  const loading = useSessionStore((state) =>
+    serverId ? state.sessions[serverId]?.hasHydratedAgents !== true : false,
+  );
   // The look the current layout draws Bots with: the computer the shown Bot names, else the last.
   const lookHost = useMemo(() => resolveBotsSurfaceServerId(snapshot.data), [snapshot.data]);
 
@@ -151,6 +156,7 @@ export function NextBotsScreen() {
         <BotsFrame
           data={snapshot.data}
           hostId={serverId}
+          loading={loading}
           hosts={createHosts}
           linkedBotId={linkedBot}
           turnOff={turnOff}

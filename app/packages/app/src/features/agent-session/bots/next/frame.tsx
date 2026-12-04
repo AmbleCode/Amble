@@ -10,9 +10,11 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWindowDimensions, View } from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import type { Theme } from "@/styles/theme";
 import { generateDraftId } from "@/stores/draft-keys";
 import { BotFace, EmptyState, Notice, Text } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
@@ -31,7 +33,7 @@ import { dotsRepository as repository } from "../device-store";
 import { MascotChoiceProvider } from "../mascot-choice";
 import { MascotStatusProvider } from "../mascot-status";
 import { rememberBotRunSchedule } from "../run-schedule";
-import { KINDS } from "../seams/live";
+import { KINDS, readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
@@ -50,6 +52,9 @@ import {
 import { SHARED_SCREENS } from "./screens";
 
 const BACK = buttonGlyph(ArrowLeft);
+const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
+  color: botsColor(theme, "muted-foreground"),
+}));
 /** As many Bots as one device holds. */
 const BOT_LIMIT = 64;
 
@@ -57,6 +62,11 @@ export interface BotsFrameProps {
   data: DotsData;
   /** The host the shared screens read from, or null when none that keeps Bots is connected. */
   hostId: string | null;
+  /**
+   * The host's first list of agents has not arrived yet (after a reload, say): what waits on the
+   * person and which Bots are working are not known, so nothing claims either until it does.
+   */
+  loading?: boolean;
   /** A Bot a link opened (`/dots?specialist=`); on a phone its chat is pushed over the tabs. */
   linkedBotId: string | null;
   /** The computers New Bot can put a Bot on. */
@@ -124,6 +134,8 @@ function NotInPreview({
 
 interface ColumnProps {
   hostId: string | null;
+  /** The host's first list of agents has not arrived yet. */
+  loading: boolean;
   /** The device holds as many Bots as it can (64). */
   atLimit: boolean;
   turnOff(): void;
@@ -138,6 +150,7 @@ interface ColumnProps {
 /** The Bots column: the list of Bots, with the way back to the current layout at its foot. */
 function BotsColumn({
   hostId,
+  loading,
   full,
   atLimit,
   turnOff,
@@ -179,7 +192,9 @@ function BotsColumn({
         </Place>
       </View>
       <View style={styles.footer}>
-        {openHome && !full ? <HomeButton hostId={hostId} open={openHome} /> : null}
+        {openHome && !full ? (
+          <HomeButton hostId={hostId} loading={loading} open={openHome} />
+        ) : null}
         <HiddenBots enabled={Boolean(hostId)} notify={notify} />
         <Button variant="ghost" size="sm" onPress={turnOff} testID="bots-next-turn-off">
           {t("Turn off the new layout")}
@@ -189,10 +204,18 @@ function BotsColumn({
   );
 }
 
-/** Home at the column's foot, with how many things wait on the person there. */
-function HomeButton({ hostId, open }: { hostId: string | null; open(): void }) {
+/** Home at the column's foot, with how many things wait on the person there once that is known. */
+function HomeButton({
+  hostId,
+  loading,
+  open,
+}: {
+  hostId: string | null;
+  loading: boolean;
+  open(): void;
+}) {
   const { t } = useTranslation();
-  const waiting = useNeedsYouCount(Boolean(hostId));
+  const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
   const label =
     waiting > 0
       ? t("Home · {{count}} need you", { count: waiting > 99 ? "99+" : waiting })
@@ -212,12 +235,15 @@ function HomeButton({ hostId, open }: { hostId: string | null; open(): void }) {
  */
 function NeedsYouScreen({
   hostId,
+  loading,
   params,
 }: {
   hostId: string | null;
+  loading: boolean;
   params?: Readonly<Record<string, string>>;
 }) {
   const { t } = useTranslation();
+  const spinner = useMemo(() => <QuietSpinner accessibilityLabel={t("Loading")} />, [t]);
   const empty = (
     <EmptyState
       icon={Bell}
@@ -227,6 +253,17 @@ function NeedsYouScreen({
     />
   );
   if (!hostId) return empty;
+  // Until the host's list arrives its questions are not known: say so, never "nothing needs you".
+  if (loading) {
+    return (
+      <EmptyState
+        title={t("Checking what needs you…")}
+        description={t("This fills in once the computer sends its list.")}
+        action={spinner}
+        testID="bots-next-needs-you-loading"
+      />
+    );
+  }
   return <HostNeedsYou params={params}>{empty}</HostNeedsYou>;
 }
 
@@ -301,9 +338,9 @@ function RightPane() {
 }
 
 /** The phone's tab bar: Bots, Chats and Needs you, with how many things wait on the person. */
-function FrameTabs({ hostId }: { hostId: string | null }) {
+function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolean }) {
   const { t } = useTranslation();
-  const waiting = useNeedsYouCount(Boolean(hostId));
+  const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
   return (
     <NativeTabs>
       {FRAME_TABS.map((tab) => {
@@ -349,13 +386,16 @@ function TabBody({
       </Place>
     );
   }
-  if (tab === "notifications") return <NeedsYouScreen hostId={column.hostId} params={params} />;
+  if (tab === "notifications") {
+    return <NeedsYouScreen hostId={column.hostId} loading={column.loading} params={params} />;
+  }
   return <BotsColumn {...column} full />;
 }
 
 function FrameBody({
   data,
   hostId,
+  loading = false,
   hosts,
   linkedBotId,
   turnOff,
@@ -460,8 +500,8 @@ function FrameBody({
     [continueTo, data, newBot],
   );
   const homeNeedsYou = useMemo(
-    () => <NeedsYouScreen hostId={hostId} params={homeParams} />,
-    [homeParams, hostId],
+    () => <NeedsYouScreen hostId={hostId} loading={loading} params={homeParams} />,
+    [homeParams, hostId, loading],
   );
   const closeCreate = useCallback(() => setCreating(false), []);
   // New Bot as the current layout makes one: a device Bot with no access, then its chat.
@@ -478,6 +518,7 @@ function FrameBody({
   );
   const column: ColumnProps = {
     hostId,
+    loading,
     atLimit: data.dots.length >= BOT_LIMIT,
     turnOff,
     openInCurrent: toCurrent,
@@ -517,7 +558,7 @@ function FrameBody({
         <View style={styles.fill}>
           <TabBody tab={tab} params={stack[0]?.params} {...column} message={homeMessage} />
         </View>
-        <FrameTabs hostId={hostId} />
+        <FrameTabs hostId={hostId} loading={loading} />
         {sheet}
       </View>
     );
@@ -532,6 +573,7 @@ function FrameBody({
           <BotsHome
             data={data}
             hostId={hostId}
+            loading={loading}
             showBot={showBot}
             continueTo={continueTo}
             newBot={newBot}
@@ -548,8 +590,20 @@ function FrameBody({
   );
 }
 
+/** Once the host's first list arrives, what waits is read again from it, not kept from before. */
+function useReadAgainWhenListed(loading: boolean) {
+  const queries = useQueryClient();
+  const wasLoading = useRef(loading);
+  useEffect(() => {
+    if (wasLoading.current && !loading) readKindsAgain(queries, ["approvals", "needsYou"]);
+    wasLoading.current = loading;
+  }, [loading, queries]);
+}
+
 export function BotsFrame(props: BotsFrameProps) {
   const [notice, setNotice] = useState("");
+  const loading = props.loading ?? false;
+  useReadAgainWhenListed(loading);
   const edit = useCallback((id: string) => props.openInCurrent(id), [props]);
   // The menu's Open goes where a tile's own press goes: through the shared router.
   const open = useCallback(
@@ -564,6 +618,7 @@ export function BotsFrame(props: BotsFrameProps) {
         <BotTilesProvider
           data={props.data}
           hostId={props.hostId}
+          loading={loading}
           onOpen={open}
           onEdit={edit}
           notify={setNotice}

@@ -4,6 +4,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
 import { useCallback, useMemo, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
 import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -57,6 +58,7 @@ function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
 export function BotTilesProvider({
   data,
   hostId,
+  loading = false,
   onOpen,
   onEdit,
   notify,
@@ -64,6 +66,11 @@ export function BotTilesProvider({
 }: {
   data: DotsData;
   hostId: string | null;
+  /**
+   * The host's first list of agents has not arrived yet: no Bot reads as waiting, working or ready,
+   * as what it holds from before may be out of date.
+   */
+  loading?: boolean;
   /** Opens the Bot beside its chat. */
   onOpen(botId: string): void;
   /** Opens where the Bot's settings are edited. */
@@ -71,9 +78,10 @@ export function BotTilesProvider({
   notify(message: string): void;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   const client = useQueryClient();
   const running = useRunningAgents();
-  const waiting = useWaiting(Boolean(hostId));
+  const waiting = useWaiting(Boolean(hostId) && !loading);
   const listed = useFetchQuery({
     dataShape: "list",
     staleTimeMs: 0,
@@ -131,13 +139,15 @@ export function BotTilesProvider({
       const dot = data.dots.find((row) => row.id === botId);
       const isRunning = (chat: DotChat) =>
         Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
-      const status = botStatusOf({
-        botId,
-        name: dot?.name ?? "",
-        waiting: waiting.get(botId),
-        chats: data.chats,
-        running: isRunning,
-      });
+      const status = loading
+        ? { line: t("Loading…"), bucket: null }
+        : botStatusOf({
+            botId,
+            name: dot?.name ?? "",
+            waiting: waiting.get(botId),
+            chats: data.chats,
+            running: isRunning,
+          });
       return {
         status: status.line,
         bucket: status.bucket,
@@ -151,7 +161,7 @@ export function BotTilesProvider({
           : undefined,
       };
     },
-    [actions, data.chats, data.dots, running, waiting],
+    [actions, data.chats, data.dots, loading, running, t, waiting],
   );
   return <BotTileDetails.Provider value={detailOf}>{children}</BotTileDetails.Provider>;
 }
