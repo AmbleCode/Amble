@@ -484,7 +484,7 @@ it("blocks a second invitation after a lost response and links to management", a
   await waitFor(() => expect(view.getByTestId("workspace-share-app-create")).toBeTruthy());
   expect((view.getByTestId("workspace-share-app-create") as HTMLButtonElement).disabled).toBe(true);
   fireEvent.click(view.getByTestId("workspace-share-app-manage"));
-  expect(fixture.push).toHaveBeenCalledWith("/settings/local/host");
+  expect(fixture.push).toHaveBeenCalledWith("/settings/local/daemon");
   expect(fixture.preview.approve).toHaveBeenCalledTimes(1);
 });
 
@@ -553,7 +553,7 @@ it("treats closing an in-flight invitation as unknown on reopen", async () => {
   await act(async () => pending.resolve({ code: "lost-link" }));
   expect(view.getByTestId("workspace-share-app-status").textContent).toContain("result is unknown");
   fireEvent.click(view.getByTestId("workspace-share-app-manage"));
-  expect(fixture.push).toHaveBeenCalledWith("/settings/local/host");
+  expect(fixture.push).toHaveBeenCalledWith("/settings/local/daemon");
   expect(fixture.preview.approve).toHaveBeenCalledTimes(1);
 });
 

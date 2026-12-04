@@ -287,8 +287,9 @@ describe("project context owner composition", () => {
       expect(screen.getByTestId("apply-reference").hasAttribute("disabled")).toBe(false);
     },
   );
+  // Agent software lives under the host's Tools section ("agents" is its older slug).
   it.each([
-    ["agents", "agents"],
+    ["agents", "tools"],
     ["skills", "skills"],
     ["tools", "mcp"],
     ["plugins", "plugins"],

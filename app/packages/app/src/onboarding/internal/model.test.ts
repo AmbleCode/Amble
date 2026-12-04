@@ -166,13 +166,14 @@ describe("onboarding model", () => {
     const storage = new MemoryCompletionStorage();
     const model = await openModel(storage);
     model.applySetupHost(FRESH_HOST, { includePhoneStep: false });
-    model.goTo("orchestration");
+    // The plugins step is the last one without a phone.
+    model.goTo("plugins");
 
-    // Finish is applying choices when the user goes back to Projects.
+    // Finish is applying choices when the user goes back to Orchestration.
     const finishingFrom = currentVisit(model);
     model.back();
     model.next(finishingFrom);
-    expect(model.getState()).toMatchObject({ status: "open", stepIndex: 2 });
+    expect(model.getState()).toMatchObject({ status: "open", stepIndex: 3 });
     expect(storage.completed).toBe(false);
 
     advance(model);

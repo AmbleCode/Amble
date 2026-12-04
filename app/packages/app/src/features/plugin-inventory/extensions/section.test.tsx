@@ -531,7 +531,8 @@ test("the video editor lists only the agent operations its package declares", as
     for (const operation of builtExtensions.find((entry) => entry.id === "video-editor")!
       .agentOperations!)
       expect(text).toContain(operation.title);
-    expect(text).toContain("Optional and not bundled with Amble");
+    // Not bundled: the add-on is downloaded when someone asks for it.
+    expect(text).toContain("Downloaded on demand from Settings > Plugins");
     // The catalogue ships a validated recording of the real extension, labelled as such.
     expect(text).toContain("Demo");
     expect(text).toContain("Recorded from Video editor");
@@ -680,7 +681,8 @@ describe("one-click add-on install", () => {
   });
 
   test("an installed add-on offers Deactivate then Remove, with no install or download", async () => {
-    const plugin = { id: "video-editor", enabled: true, status: "running" } as never;
+    // A host always reports where a plugin is installed.
+    const plugin = installedPlugin("video-editor");
     manager.value = { ...manager.value, supported: true, setEnabled: vi.fn(), remove: vi.fn() };
     const { view } = await renderPanel(
       { kind: "idle" },
@@ -700,7 +702,7 @@ describe("one-click add-on install", () => {
   });
 
   test("a turned-off add-on offers Activate", async () => {
-    const plugin = { id: "video-editor", enabled: false, status: "disabled" } as never;
+    const plugin = installedPlugin("video-editor", { enabled: false, status: "disabled" });
     manager.value = { ...manager.value, supported: true, setEnabled: vi.fn(), remove: vi.fn() };
     const { view } = await renderPanel(
       { kind: "idle" },
