@@ -10,6 +10,7 @@ import {
 import { tmpdir } from "node:os";
 import { join, dirname, resolve, basename } from "node:path";
 import { spawnSync } from "node:child_process";
+import { createRequire } from "node:module";
 import { TEST_EVIDENCE_SCRIPT } from "./evidence-script";
 import {
   parseTestEvidence,
@@ -334,7 +335,8 @@ describe("selected Playwright receipts", () => {
 
 it("consumes the installed Vitest structured reporter from a real npm child", () => {
   const cwd = mkdtempSync(join(tmpdir(), "amble-vitest-evidence-"));
-  const vitestRoot = join(process.cwd(), "../../../node_modules/vitest");
+  // The installed Vitest, wherever the workspace keeps its node_modules.
+  const vitestRoot = dirname(createRequire(import.meta.url).resolve("vitest/package.json"));
   writeFileSync(
     join(cwd, "package.json"),
     JSON.stringify({
