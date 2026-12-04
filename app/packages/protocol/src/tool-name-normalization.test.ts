@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   getPaseoToolLeafName,
+  isLikelyExternalToolName,
   isPaseoToolName,
   isAmbleMcpServerName,
   AMBLE_MCP_SERVER_NAME,
@@ -43,5 +44,19 @@ describe("Amble tool namespace and retained history", () => {
       expect(isPaseoToolName(name)).toBe(false);
       expect(getPaseoToolLeafName(name)).toBeNull();
     }
+  });
+});
+
+describe("an external server whose name contains an underscore", () => {
+  test.each(["mcp__claude_ai_Gmail__send_message", "mcp__my_team_tools__create_agent"])(
+    "reads %s as another server's tool, never as Amble's",
+    (name) => {
+      expect(isPaseoToolName(name)).toBe(false);
+      expect(getPaseoToolLeafName(name)).toBeNull();
+      expect(isLikelyExternalToolName(name)).toBe(true);
+    },
+  );
+  test("an Amble server variant with an underscore keeps the whole tool name", () => {
+    expect(getPaseoToolLeafName("mcp__amble_remote__create_schedule")).toBe("create_schedule");
   });
 });
