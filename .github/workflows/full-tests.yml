@@ -17,6 +17,9 @@ permissions:
 
 env:
   NPM_VERSION: '11.18.0'
+  # The browser project runs one file at a time, so one job cannot finish the suite inside the
+  # 90-minute limit. Split it across jobs by file; every file still runs exactly once.
+  APP_BROWSER_SHARDS: '6'
 
 jobs:
   suite:
@@ -37,7 +40,12 @@ jobs:
           - app-unit-1
           - app-unit-2
           - app-unit-3
-          - app-browser
+          - app-browser-1
+          - app-browser-2
+          - app-browser-3
+          - app-browser-4
+          - app-browser-5
+          - app-browser-6
           - cli
           - desktop
           - vscode
@@ -81,7 +89,7 @@ jobs:
           git config --global user.email 'ci@example.invalid'
           git config --global init.defaultBranch main
       - name: Browser for browser-mode tests
-        if: matrix.suite == 'app-browser' || matrix.suite == 'vscode'
+        if: startsWith(matrix.suite, 'app-browser') || matrix.suite == 'vscode'
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Run suite
@@ -112,8 +120,9 @@ jobs:
             app-unit-*)
               n=${SUITE##*-}
               run "$SUITE" packages/app --project unit --shard="$n/3" --maxWorkers=2 ;;
-            app-browser)
-              run "$SUITE" packages/app --project browser --maxWorkers=1 ;;
+            app-browser-*)
+              n=${SUITE##*-}
+              run "$SUITE" packages/app --project browser --shard="$n/$APP_BROWSER_SHARDS" --maxWorkers=1 ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
               (cd packages/cli && npm run test:local) || failed=1 ;;
