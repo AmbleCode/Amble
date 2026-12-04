@@ -1,0 +1,235 @@
+# Bots design
+
+How Bots looks, reads and behaves. Read this before you change anything under
+`features/agent-session/bots/`. It sits on top of the app's [design guide](../../../../../../docs/design.md)
+(`app/docs/design.md`). Where the two disagree, the app guide wins for primitives and tokens, and this
+file wins for how Bots arranges them. Fix the file that is wrong in the same change.
+
+Every Bots change is checked against this file. A review can point at a section number. Where a
+screen does not match it yet, the screen moves toward this file; the file does not bend to the screen.
+
+## 1. Principles
+
+1. **Calm by default.** A resting Bots screen is the Bot, its conversation and nothing that blinks.
+   Something gets color or a count only when the person can act on it.
+2. **One Bot, one place.** Everything about one Bot (its setup, routines, memory, skills, apps,
+   computer, approvals and activity) is reached from that Bot. Nothing about a Bot has a second home.
+3. **The host decides.** A screen shows what the host says a Bot may do. It never decides a
+   permission, a grant or an approval itself, and it never offers a control the host did not
+   advertise. A missing feature on an older host is an absent row, not a dead button.
+4. **The person answers.** Anything that widens what a Bot may do waits for the Owner. Asking is a
+   card in the conversation and a row in Needs you; it never blocks the person from chatting.
+5. **Name it, don't explain it.** A good label beats a paragraph. A section says what it is for in
+   one short line; more goes behind an info tip.
+6. **Every state is drawn.** Empty, loading, saving, uncertain, refused, offline, long names, narrow
+   windows, light and dark, large text and right-to-left.
+
+## 2. Where things go
+
+Bots has three places. Put new things where they belong instead of adding a fourth.
+
+| Place         | What it holds                                   | Wide window                            | Compact                                   |
+| ------------- | ----------------------------------------------- | -------------------------------------- | ----------------------------------------- |
+| **List**      | Bots, their chats, search, New bot              | The Bots column beside the app sidebar | The Bots tab                              |
+| **Chat**      | One conversation with one Bot or a room of Bots | The main pane                          | Pushed full screen                        |
+| **Bot panel** | Everything about one Bot                        | The right pane beside the chat         | A sheet, or swipe right-to-left in a chat |
+
+- **Home** is the list's landing state: a message box with a Bot selector, then **Needs you**, then
+  the Bots as equal cards. It is not a fourth place.
+- **The app sidebar stays the app's.** Bots never replaces the projects list.
+- **The chat header holds the Bot, its status line and three actions:** New chat, the Bot's computer
+  and the Bot panel. Anything else goes in the panel, the More menu or the command center. On phones
+  the extra actions live under More, with their names.
+- **Settings for one Bot live in its panel.** Defaults for every Bot live in Bots settings. The same
+  setting never has two homes.
+- **The right pane shows one thing at a time:** the computer, the Bot panel or a detail. It follows
+  the workspace pane width rule and keeps the chat readable.
+
+### The eight things a Bot has
+
+Wherever they are listed (a Bot panel, Bots settings, docs), they keep this order. A list shows one
+only when there is something to set.
+
+| #   | Name          | Holds                                                                                    | This Bot                  | Every Bot                  |
+| --- | ------------- | ---------------------------------------------------------------------------------------- | ------------------------- | -------------------------- |
+| 1   | Conversations | Chats, rooms, voice, files, results                                                      | The list                  | The list                   |
+| 2   | Routines      | Schedules, check-ins, responsibilities, tracked pages. Each says what, when, does, until | Bot panel                 | Scheduled & activity       |
+| 3   | Memory        | Facts about you, what a Bot learned, sources it learns from                              | Bot panel                 | Memories & research        |
+| 4   | Skills        | Skills you wrote, taught or approved                                                     | Bot panel                 | Skills & learning          |
+| 5   | Apps          | Connections and their tools (Enabled or Ask first)                                       | Bot panel                 | Bots settings, Connections |
+| 6   | Computer      | Browser, terminal, files, rules                                                          | Chat header and Bot panel | Bots settings              |
+| 7   | Approvals     | What always asks, standing allows, auto-review                                           | Bot panel                 | Bots settings              |
+| 8   | Activity      | Everything allowed, refused and failed                                                   | Bot panel                 | Bots settings              |
+
+"Goal", "check-in" and "responsibility" stay as words in a routine's row and in a Bot's replies.
+They are not separate places.
+
+## 3. Tokens
+
+Bots draws only with the app's theme (`styles/theme.ts`) through one role table,
+`bots/kit/tokens.ts`. A Bots file never reads `theme.colors.*` for a color the table has a role
+for, and never contains a hex, `rgb()` or palette value.
+
+| Role                                                   | What it is                                            | Theme token                                               |
+| ------------------------------------------------------ | ----------------------------------------------------- | --------------------------------------------------------- |
+| `frame`                                                | The app sidebar and Bots column ground                | `surfaceSidebar`                                          |
+| `background`                                           | The panel a screen sits on                            | `surface0`                                                |
+| `card`                                                 | A group on the panel: a form, one Bot's card          | `surface1`                                                |
+| `popover`                                              | Menus, popovers, sheets, dialogs                      | `popover` (via the sheet and menu primitives)             |
+| `secondary`                                            | Quiet button fill, chosen segment                     | `surface3`                                                |
+| `muted`                                                | Tracks, wells, a Bot's chat bubble ground             | `surface2`                                                |
+| `fill-hover`                                           | Hover and pressed on rows and tabs                    | `interactionHighlight`                                    |
+| `foreground` / `muted-foreground` / `faint-foreground` | Ink, strongest to quietest                            | `foreground` / `foregroundMuted` / `foregroundExtraMuted` |
+| `primary`                                              | The one action per surface, and selection             | `accent` / `accentTint`                                   |
+| `ring`                                                 | Focus, and the message box while typing               | `ring`                                                    |
+| `border` / `input`                                     | Every line and field edge                             | `border`                                                  |
+| `destructive` / `success` / `warning`                  | Failed or deleting / worked or working / waits on you | `statusDanger` / `statusSuccess` / `statusWarning`        |
+| `dot-*`                                                | Status dots                                           | `getStatusDotColor` only                                  |
+| `identity`                                             | A Bot's own mark                                      | its pet or look; `styles/identity-colors.ts` for letters  |
+
+- **A color means one thing.** `warning` means the person is waited on. `success` means it worked or
+  is working. `destructive` means it failed or deletes. Otherwise, no color.
+- **No token for a component or a state.** Hover is `fill-hover`, disabled is `opacity[50]`, focus
+  is `ring`.
+- **Both modes, every theme.** A role resolves in Light, Dark, every variant theme including Pure
+  Black, and plugin themes. The kit's token test checks contrast for every role pair in every theme.
+  A new role needs a value in all of them, agreed first.
+- **Scoped add-on themes** (`bots/extensions/theme.tsx`) override theme keys the roles read; a role
+  never bypasses them.
+
+### Scales
+
+- **Type.** Interface text is `fontSize.base`; labels, times and counts `fontSize.sm`; message bodies
+  and the message box `fontSize.content`; the one Home greeting `fontSize["2xl"]`. Screen titles are
+  `<ScreenTitle>`. Weight follows the app guide: names of surfaces and groups are `medium`,
+  everything inside is `normal`.
+- **Space.** The app's `spacing` scale only. Lists of rows: 8 to 12px vertical padding. Cards and
+  forms: the settings rhythm (`settingsStyles`, `<SettingsSection>`).
+- **Corners.** Controls take their primitive's shape (`<Button>`, `<SegmentedControl>`, fields).
+  Cards, a Bot's card and the computer frame are `borderRadius.lg`. The message box and chat bubbles
+  are `borderRadius.xl`. Pets, avatars and status dots are `borderRadius.full`.
+- **Depth.** Nothing in the page has a shadow. Menus and popovers use the menu primitive's shadow,
+  sheets and dialogs the sheet's. The chat header and the message box may float over a scrolling
+  transcript with the composer's own elevation.
+- **Icons.** Lucide (`lucide-react-native`) at `iconSize.sm` or `iconSize.md`, stroke
+  `ICON_STROKE_WIDTH`. Shared screens take their icons through the kit's icon table, never from
+  another icon set.
+- **Widths.** Reading surfaces (Home, Bot panel pages, routine forms) sit in the 720 column
+  (`page-frame.tsx`). The chat is a working surface and uses the composer's `theme.contentMaxWidth`.
+  A compact single-Bot chat and the Home column may use the 760 column when nothing is open beside it.
+
+## 4. Components
+
+Bots screens are built from `bots/kit/`, which is built from `components/ui/`. Use one before you
+add one; add one to the kit before you build one in a screen. Kit components arrive with the kit;
+until one exists, use the app primitive it wraps.
+
+| You need                                               | Use                                                                                   |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| A screen with a scrolling body and keyboard-aware form | `Screen`, `ScreenScrollView`                                                          |
+| A titled group of rows                                 | `Section` (wraps `<SettingsSection>`: title, optional count, optional info tip)       |
+| Flat rows split by hairlines                           | `Rows` and `Row` (title, description, trailing control or chevron)                    |
+| One thing on its own, such as a Bot's card             | `Card` (the `settingsStyles.card` shape)                                              |
+| A page-level notice                                    | `Notice` (wraps `<Alert>`)                                                            |
+| An empty list                                          | `EmptyState` (muted noun phrase, at most one ghost button)                            |
+| A choice among two to four                             | `Segmented` (wraps `<SegmentedControl>`)                                              |
+| An on/off row                                          | `Toggle` (wraps `<Switch>`) inside a `Row`                                            |
+| A text field, text area, label, description            | The kit's form controls (wrap the app's form primitives)                              |
+| A button                                               | `<Button>`; `PrimaryButton` is `variant="default"`, once per surface                  |
+| An icon action                                         | `IconButton` (wraps `<ToolbarButton>`)                                                |
+| A Bot's face                                           | `BotFace` (the pet, or the chosen look; never a generated orb)                        |
+| A Bot's tile on Home                                   | `BotTile` (face, name, status line, roster menu)                                      |
+| A choice list or picker                                | `<DropdownMenu>` under ten, `<Combobox>` to search, `<AdaptiveModalSheet>` for a task |
+| A destructive confirm                                  | `confirmDialog`                                                                       |
+| Loading                                                | `<LoadingSpinner>`, never `ActivityIndicator`                                         |
+
+The kit also provides the small compatibility layer shared screens need (`bots/kit/compat/`: the
+`react-native` wrappers, the class table and the router). Screens written for Amble use the kit
+components directly, not the class table.
+
+## 5. Patterns
+
+### Home
+
+Greeting, one message box with a **Bot selector** (nothing is chosen for you; `@Name` also chooses),
+then **Needs you** grouped by Bot, then the Bots as equal cards with their status lines and roster
+menus. Continue opens the chosen Bot's chat with the text ready; nothing is sent from Home.
+
+### A Bot's status line
+
+One line under the Bot's name, the same everywhere (card, chat header, panel), from one function:
+waiting on you outranks working, which outranks paused, which outranks idle.
+"Ready to review · 2 approvals", "Needs your input · 1 question", "Working on <chat>...",
+"Running a routine...", "Paused", "Ready when you are".
+
+### Conversation
+
+- The message box is Amble's composer. While a reply runs, send becomes stop in the same place;
+  stopping keeps the draft. Follow-ups queue visibly and run in order.
+- Reading older messages never jumps to the newest; a "latest" control returns.
+- Tool results that are content (a page, an email, a file, a table) draw as result cards in the
+  transcript. A Bot's computer use is a card that opens the computer.
+- A new Bot's empty chat shows its identity and starter requests that fill the unsent draft.
+
+### Approvals
+
+An approval is a card in the conversation, a row in Needs you and a row in the Bot's Approvals.
+It shows exactly what will happen (recipient, action, target) before the answers. **Allow once**
+and **Deny** are visible; **Allow for this conversation** and **Always allow here** sit under
+More choices. Only answers the host offers are drawn. An expired, consumed or uncertain approval
+says so and offers nothing.
+
+### Routines
+
+One list, grouped by Bot. Each row says what it does, when it runs next, and its last result in one
+line. Creating one is a form with four parts: **What** (the instruction), **Starts** (schedule,
+event or page change), **Does** (where the result goes) and **Until** (an end date or run count).
+Pause, Resume, Run now, Edit and Delete sit on the row. A change whose result is unknown disables
+the row's changes until its runs are read back.
+
+### The computer
+
+Watch-only until **Take control**. One control for screen and terminal. Hand back returns control.
+Hidden panes stop polling. Phones show the computer's activity, not its screen.
+
+### Settings for one Bot
+
+The Bot panel lists the eight things in order, each a row with a one-line summary opening its
+page or section. Edits save as you make them; there is no Save button. Delete bot is the last
+row, confirmed, and names the running work it stops.
+
+## 6. Words
+
+- Product wording is **Amble**; the feature is **Bots**, one is a **Bot**. Identifiers keep their
+  names (`/dots`, `chords-v1`, `song.*`, `amble-dots-v1`).
+- Sentence case, no trailing periods on labels, imperative buttons, "Saving..." in flight.
+- Say what a person knows: "computer", not "sandbox"; "AI", not "engine"; "routine", not "cron".
+- Errors state what happened and the next step: "Unable to pause this routine. Check runs, then try
+  again."
+
+## 7. States
+
+Loading is inline and leads its line. A screen never shifts when data arrives: reserve the space.
+Uncertain outcomes (the request may have reached the host) are their own state, with a
+**Check again** action, never a retry. Refusals from the host show the host's reason.
+
+## 8. Accessibility
+
+Every control has an accessible name; icon-only controls have tooltips on desktop. Lists are
+keyboard-reachable with arrow keys, Enter and Escape. Touch targets follow the app's control
+sizing gate (`resolveControlSizing`). Motion stops when reduced motion is asked for. Text scales
+with Interface size.
+
+## 9. Checks
+
+| Check                                 | Holds                                                                            |
+| ------------------------------------- | -------------------------------------------------------------------------------- |
+| `bots/kit/tokens.test.ts`             | Every role resolves in every theme; contrast pairs pass                          |
+| `bots/kit/compat/class-table.test.ts` | Every class and icon used under `bots/upstream/` resolves                        |
+| `bots/upstream/base/layout.test.ts`   | No file under `bots/upstream/base/` imports a module outside the kit and seams   |
+| `bots/upstream/base/names.test.ts`    | Shared sources carry no source project's product name outside their licence file |
+| `bots/uiux.browser.test.tsx`          | Wide, 600–899px and phone layouts, light and dark                                |
+| Lint (`npm run lint` in `app/`)       | No raw pressable outside `components/ui/` (`paseo/no-raw-pressable`)             |
+
+Before a Bots pull request, look at the change at wide, 600–899px and phone widths, in light and
+dark, with long names and large text, and say which you looked at.
