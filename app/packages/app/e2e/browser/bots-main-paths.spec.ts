@@ -172,6 +172,13 @@ async function savedAgentId(page: Page): Promise<string> {
   return agentId as string;
 }
 
+/** The first Send makes the Bot's chat in a new project on the computer; the journey removes it. */
+async function removeBotChatProject(page: Page, client: SeedDaemonClient): Promise<void> {
+  const workspaceId = (await savedBots(page)).chats[0]?.workspaceId;
+  const entry = (await client.fetchWorkspaces()).entries.find((row) => row.id === workspaceId);
+  if (entry) await client.removeProject(entry.projectId);
+}
+
 function composer(page: Page) {
   return page.getByRole("textbox", { name: "Message agent...", exact: true }).filter({
     visible: true,
@@ -182,10 +189,6 @@ async function savedBots(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
 }
 
-// FIXME(e2e): the first Send now reaches the computer, but in the e2e worker its create request
-// fails at the agent stage with SONG_KNOWLEDGE_UNAVAILABLE from the Bots knowledge store, and the
-// screen shows CHAT_WORKSPACE_CREATE_FAILED. The journeys below that need a first Send stay off
-// until that is fixed; the browser and unit tests cover the Send itself meanwhile.
 for (const [width, theme] of SIZES) {
   test(`New bot asks for a name, creates the Bot and opens it (${width}px, ${theme})`, async ({
     page,
@@ -238,7 +241,7 @@ for (const [width, theme] of SIZES) {
     await page.screenshot({ path: testInfo.outputPath(`new-bot-named-${width}.png`) });
   });
 
-  test.fixme(`a new Bot is named and sends its first message (${width}px, ${theme})`, async ({
+  test(`a new Bot is named and sends its first message (${width}px, ${theme})`, async ({
     page,
     e2eWorkerClient,
   }, testInfo) => {
@@ -321,9 +324,10 @@ for (const [width, theme] of SIZES) {
     expect(sent.chats).toHaveLength(1);
     expect(sent.chats[0]).toMatchObject({ dotId: bot.id, serverId });
     await page.screenshot({ path: testInfo.outputPath(`new-bot-sent-${width}.png`) });
+    await removeBotChatProject(page, e2eWorkerClient);
   });
 
-  test.fixme(`a Bot waiting for approval is answered in place from Needs you (${width}px, ${theme})`, async ({
+  test(`a Bot waiting for approval is answered in place from Needs you (${width}px, ${theme})`, async ({
     page,
     e2eWorkerClient,
   }, testInfo) => {
@@ -373,9 +377,10 @@ for (const [width, theme] of SIZES) {
         timeout: 30_000,
       })
       .toHaveLength(0);
+    await removeBotChatProject(page, e2eWorkerClient);
   });
 
-  test.fixme(`a Bot's schedule pauses and runs now from Scheduled & activity (${width}px, ${theme})`, async ({
+  test(`a Bot's schedule pauses and runs now from Scheduled & activity (${width}px, ${theme})`, async ({
     page,
     e2eWorkerClient,
   }) => {
@@ -406,6 +411,8 @@ for (const [width, theme] of SIZES) {
     await expect(send).toBeEnabled({ timeout: 45_000 });
     await send.click();
     const agentId = await savedAgentId(page);
+    // A schedule cannot run while the Bot is still answering (SCHEDULE_TARGET_BUSY).
+    expect((await e2eWorkerClient.waitForFinish(agentId, 60_000)).status).toBe("idle");
     const created = await client.scheduleCreate({
       prompt: "Write today's digest.",
       name: "Daily digest",
@@ -431,9 +438,14 @@ for (const [width, theme] of SIZES) {
         .toBe("paused");
       await controls.getByRole("button", { name: "Resume", exact: true }).click();
       await expect(controls.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
-      // Run now asks first, then starts one run.
+      // Run now asks first (the browser's own confirmation on the web), then starts one run.
+      let asked = "";
+      page.once("dialog", async (dialog) => {
+        asked = dialog.message();
+        await dialog.accept();
+      });
       await controls.getByRole("button", { name: "Run now", exact: true }).click();
-      await page.getByRole("button", { name: "Run task", exact: true }).click();
+      await expect.poll(() => asked).toContain("Run this task now?");
       await expect
         .poll(async () => (await client.scheduleLogs({ id: scheduleId })).runs.length, {
           timeout: 45_000,
@@ -441,6 +453,7 @@ for (const [width, theme] of SIZES) {
         .toBeGreaterThan(0);
     } finally {
       await client.scheduleDelete({ id: scheduleId });
+      await removeBotChatProject(page, e2eWorkerClient);
     }
   });
 }
