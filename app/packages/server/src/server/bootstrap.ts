@@ -234,6 +234,7 @@ import {
   routingEntryVisibleToCaller,
 } from "../features/routing/amble-routing/index.js";
 import { createAutoRestart } from "../features/routing/auto-restart/index.js";
+import { UsageResetResolver } from "../features/providers/usage-resets/index.js";
 import {
   AgentRestartRecovery,
   createRestartRecovery,
@@ -1963,6 +1964,9 @@ async function assemblePaseoDaemon({
     providerDefinitions: initialAgentManagerState.providerDefinitions,
     registry: agentStorage,
     ambleRouting: ambleRouting.coordinator.withAccounts(credentialPool.runtime),
+    usageResets: new UsageResetResolver({
+      usageSource: ({ agentId }) => pluginRuntime.cachedAgentUsageWindows(agentId),
+    }),
     credentialPoolBridge: credentialPool.runtime,
     timeline,
     appendSystemPrompt: config.appendSystemPrompt,

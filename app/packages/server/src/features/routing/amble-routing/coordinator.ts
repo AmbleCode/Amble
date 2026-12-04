@@ -451,7 +451,12 @@ export class AmbleRoutingCoordinator {
     attempted: Set<string>;
     /** Entries that hit a rate or usage limit in this request; updated here. */
     limited?: Set<string>;
-    failure: { message: string; headers?: Record<string, string | number | undefined> };
+    failure: {
+      message: string;
+      headers?: Record<string, string | number | undefined>;
+      /** A usage reset Amble learned elsewhere (the account's live usage), for text without one. */
+      resetsAt?: number;
+    };
   }): FailoverPlan {
     if (!isRoutingSwitchableFailure(input.failure.message)) return { kind: "ignore" };
     const list = this.list();
@@ -463,7 +468,7 @@ export class AmbleRoutingCoordinator {
     });
     // An aggregator throttling its own upstream hits every key behind it; do not rotate.
     if (recovery.action === "defer-fallback") return { kind: "ignore" };
-    const info = this.parse(input.failure);
+    const info = withLearnedReset(this.parse(input.failure), input.failure.resetsAt);
     const limited = input.limited ?? new Set<string>();
     if (current) {
       input.attempted.add(current.id);
@@ -778,4 +783,11 @@ export class AmbleRoutingCoordinator {
       connection: this.options.catalog.describe(entry.providerId),
     };
   }
+}
+
+/** A usage limit whose text named no time takes the reset Amble learned elsewhere. */
+function withLearnedReset(info: LimitInfo, learned: number | undefined): LimitInfo {
+  return info.reason === "usage" && info.resetsAt === undefined && learned !== undefined
+    ? { ...info, resetsAt: learned }
+    : info;
 }

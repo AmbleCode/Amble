@@ -2497,3 +2497,21 @@ test("a manual result survives agents joining and leaving the account", async ()
   expect((await registry.listReports())[0]?.report.status).toBe("available");
   expect(fetches).toBe(1);
 });
+
+test("an agent's cached windows are read without discovering or fetching", async () => {
+  const { registry, fetched } = observedUsageRegistry(() => 1_000);
+  expect(await registry.cachedAgentWindows("working")).toEqual([]);
+  expect(await registry.cachedAgentWindows("gone")).toEqual([]);
+  expect(fetched).toEqual([]);
+
+  await registry.listReports({ agentId: "working" });
+  expect(fetched).toEqual(["work"]);
+  expect((await registry.cachedAgentWindows("working")).map((window) => window.id)).toEqual([
+    "five_hour",
+    "weekly",
+    "weekly_model_fable",
+  ]);
+  // Another agent's account is not borrowed.
+  expect(await registry.cachedAgentWindows("codex-agent")).toEqual([]);
+  expect(fetched).toEqual(["work"]);
+});

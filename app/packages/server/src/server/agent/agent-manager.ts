@@ -59,6 +59,7 @@ import {
   type RoutingStart,
 } from "../../features/routing/amble-routing/index.js";
 import type { AutoRestartPort } from "../../features/routing/auto-restart/index.js";
+import { UsageResetResolver } from "../../features/providers/usage-resets/index.js";
 import { classifyProviderAccountFailure } from "./providers/account-switching/index.js";
 import { ProviderKeyHealth } from "./providers/account-switching/key-health.js";
 import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
@@ -811,6 +812,11 @@ export interface AgentManagerOptions {
   // COMPAT(amble-routing): added in v0.1.10, remove after 2027-05-01.
   /** Host routing decisions for chats labeled lyre.routing.enabled. Absent disables routing. */
   ambleRouting?: AmbleRoutingCoordinator;
+  /**
+   * When a connection has usage again. Fed with the usage each agent's provider reports while
+   * working; absent, a resolver without the usage registry is used.
+   */
+  usageResets?: UsageResetResolver;
   /** Credential pool bridge (ADR-0208): pooled logins refresh on a 401 and persist benches. */
   credentialPoolBridge?: import("../../features/providers/credential-pool/index.js").PoolConnectionBridge;
   /** Host-owned side-question and Goal judge ports. Absent leaves side questions unavailable. */
@@ -1607,6 +1613,7 @@ export class AgentManager {
   private readonly providerKeyHealth = new ProviderKeyHealth();
   private ambleRouting: AmbleRoutingCoordinator | undefined;
   private autoRestart: AutoRestartPort | undefined;
+  private usageResets = new UsageResetResolver();
   private credentialPoolBridge: AgentManagerOptions["credentialPoolBridge"];
   private readonly accountContinuations = new Map<string, AccountContinuation>();
   readonly agentAssists: AgentAssists;
@@ -1895,6 +1902,7 @@ export class AgentManager {
   private configureHostIntegrations(options: AgentManagerOptions): void {
     this.runEvidenceAdmission = options.runEvidenceAdmission ?? null;
     this.ambleRouting = options.ambleRouting;
+    if (options.usageResets) this.usageResets = options.usageResets;
     this.credentialPoolBridge = options.credentialPoolBridge;
   }
 
@@ -4939,6 +4947,9 @@ export class AgentManager {
       },
       get autoRestart() {
         return manager.autoRestart;
+      },
+      get usageResets() {
+        return manager.usageResets;
       },
       get credentialPoolBridge() {
         return manager.credentialPoolBridge;
@@ -10334,6 +10345,7 @@ export class AgentManager {
       return;
     }
     if (event.type === "usage_observed") {
+      this.usageResets.observe(agent.provider, event.windows);
       for (const listener of this.usageListeners) listener(agent.id, event);
       return;
     }

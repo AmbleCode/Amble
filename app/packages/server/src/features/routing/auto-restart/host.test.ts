@@ -15,6 +15,7 @@ import type {
   AgentStreamEvent,
 } from "../../../server/agent/agent-sdk-types.js";
 import { ScheduleService } from "../../../server/schedule/service.js";
+import type { UsageWindow } from "@getpaseo/plugin/server/usage";
 import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js";
 import {
   AUTO_RESTART_PROMPT,
@@ -57,6 +58,8 @@ async function fixture(
     ["p0", usageLimit("2h")],
     ["p1", usageLimit("1h")],
   ]);
+  /** Provider id to the usage windows its turns report while working, as Claude and Codex do. */
+  const observed = new Map<string, UsageWindow[]>();
 
   class Session implements AgentSession {
     readonly capabilities = capabilities;
@@ -79,6 +82,14 @@ async function fixture(
       const error = failures.get(this.provider);
       setTimeout(() => {
         this.emit({ type: "turn_started", provider: this.provider, turnId });
+        const windows = observed.get(this.provider);
+        if (windows)
+          this.emit({
+            type: "usage_observed",
+            provider: this.provider,
+            sourceId: "claude",
+            windows,
+          });
         this.emit(
           error
             ? { type: "turn_failed", provider: this.provider, turnId, error }
@@ -247,6 +258,7 @@ async function fixture(
     agentId: agent.id,
     starts,
     failures,
+    observed,
     pending,
     now: () => clock,
     moveTo(at: number) {
@@ -496,3 +508,36 @@ test("it stops after repeated continuations that each hit a limit again", async 
     true,
   );
 });
+
+test.each(["routing", "automatic"] as const)(
+  "%s: a limit without a time in the text waits for the live usage window the account reported",
+  async (kind) => {
+    const f = await fixture(kind);
+    f.failures.set("p0", "You've hit your usage limit.");
+    f.failures.set("p1", "You've hit your usage limit.");
+    const window = (resetsAt: number): UsageWindow[] => [
+      {
+        id: "five_hour",
+        label: "Session",
+        usedPct: 100,
+        resetsAt: new Date(resetsAt).toISOString(),
+      },
+      {
+        id: "weekly",
+        label: "Weekly",
+        usedPct: 40,
+        resetsAt: new Date(START + 90 * HOUR).toISOString(),
+      },
+    ];
+    f.observed.set("p0", window(START + 3 * HOUR));
+    f.observed.set("p1", window(START + 2 * HOUR));
+    await expect(f.send()).rejects.toThrow("usage limit");
+
+    const [schedule, ...others] = await f.pending();
+    expect(others).toEqual([]);
+    expect(schedule).toMatchObject({
+      name: "Auto Restart: will continue at 4:00 PM on Gemini Key",
+      cadence: { type: "at", at: new Date(START + 2 * HOUR + RESET_GRACE_MS).toISOString() },
+    });
+  },
+);
