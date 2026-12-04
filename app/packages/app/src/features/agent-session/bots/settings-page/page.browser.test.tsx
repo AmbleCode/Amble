@@ -90,7 +90,10 @@ vi.mock("@/runtime/host-runtime", () => ({
   }),
   isHostRuntimeConnected: () => false,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  // Keep later helpers (such as hostSupportsFeature) real; this page's hosts support everything.
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  hostSupportsFeature: () => true,
   useHostFeatureMap: () => new Map([["host", true]]),
   useHostFeature: () => true,
   useHostFeatureAvailabilityMap: () => new Map(),
