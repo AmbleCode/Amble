@@ -76,6 +76,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
   const scriptFailures: unknown[] = [];
   const starts = vi.fn();
   const attention: string[] = [];
+  const announced = new Map<string, number | null>();
   const storage = new AgentStorage(join(home, "agents"), logger);
   const manager = new AgentManager({
     clients: {
@@ -98,7 +99,15 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     registry: storage,
     durableTimelineStore: timeline,
     logger,
-    onAgentAttention: (event) => attention.push(event.reason),
+    onAgentAttention: (event) => {
+      // The manager announces an unread finish again each time the agent finishes while it is
+      // still unread; the notifier tells the person once per unread finish (its timestamp).
+      // Count what the person is told: a repeat of the same unread finish is not a new one.
+      const at = event.attentionTimestamp?.getTime() ?? null;
+      if (event.reason === "finished" && at !== null && announced.get(event.agentId) === at) return;
+      announced.set(event.agentId, at);
+      attention.push(event.reason);
+    },
   });
   onTestFailed(() => {
     console.error("SONG_HOST_INTEGRATION_STAGE", {
