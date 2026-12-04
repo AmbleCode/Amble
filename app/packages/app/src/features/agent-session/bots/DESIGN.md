@@ -231,17 +231,18 @@ with Interface size.
 
 ## 9. Checks
 
-| Check                                      | Holds                                                                                 |
-| ------------------------------------------ | ------------------------------------------------------------------------------------- |
-| `bots/kit/tokens.test.ts`                  | Every role resolves in every theme; contrast pairs pass                               |
-| `bots/kit/components/kit.browser.test.tsx` | Every kit part draws with the roles, light and dark, wide and phone                   |
-| `bots/kit/compat/class-table.test.ts`      | Every class and icon used under `bots/upstream/` resolves                             |
-| `bots/seams/seams.test.ts`                 | Shared screens read the host only through seams; declined places read empty; no token |
-| `bots/seams/writes.test.ts`                | Writes use host messages only; only listed approval answers; no Bot access written    |
-| `bots/upstream/base/layout.test.ts`        | No file under `bots/upstream/base/` imports a module outside the kit and seams        |
-| `bots/upstream/base/names.test.ts`         | Shared sources carry no source project's product name outside their licence file      |
-| `bots/uiux.browser.test.tsx`               | Wide, 600–899px and phone layouts, light and dark                                     |
-| Lint (`npm run lint` in `app/`)            | No raw pressable outside `components/ui/` (`paseo/no-raw-pressable`)                  |
+| Check                                      | Holds                                                                                                                                                                                                                                |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bots/kit/tokens.test.ts`                  | Every role resolves in every theme; contrast pairs pass                                                                                                                                                                              |
+| `bots/kit/components/kit.browser.test.tsx` | Every kit part draws with the roles, light and dark, wide and phone                                                                                                                                                                  |
+| `bots/kit/compat/class-table.test.ts`      | Every class and icon used under `bots/upstream/` resolves                                                                                                                                                                            |
+| `bots/seams/seams.test.ts`                 | Shared screens read the host only through seams; declined places read empty; no token                                                                                                                                                |
+| `bots/seams/writes.test.ts`                | Writes use host messages only; only listed approval answers; no Bot access written; answers need the person's press; typed answers go only to what the host lists as a question; Delete needs the person's yes; one change, one host |
+| `bots/seams/bindings.test.ts`              | What shared sources may import from the seams hands out no host, client, press or raw answer or Delete                                                                                                                               |
+| `bots/upstream/base/layout.test.ts`        | No file under `bots/upstream/base/` imports a module outside the kit and the seams made for it, or names a host-side call; a bad screen fixture proves it                                                                            |
+| `bots/upstream/base/names.test.ts`         | Shared sources carry no source project's product name outside their licence file                                                                                                                                                     |
+| `bots/uiux.browser.test.tsx`               | Wide, 600–899px and phone layouts, light and dark                                                                                                                                                                                    |
+| Lint (`npm run lint` in `app/`)            | No raw pressable outside `components/ui/` (`paseo/no-raw-pressable`)                                                                                                                                                                 |
 
 Before a Bots pull request, look at the change at wide, 600–899px and phone widths, in light and
 dark, with long names and large text, and say which you looked at.

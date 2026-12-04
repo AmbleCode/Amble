@@ -1,5 +1,6 @@
 import type { ReactElement } from "react";
 import { Button } from "@/components/ui/button";
+import { pressedByPerson } from "../../seams/person";
 
 /** The one main action a surface goes on with: the app's filled button (`DESIGN.md` §4). */
 export function PrimaryButton({
@@ -24,7 +25,7 @@ export function PrimaryButton({
       leftIcon={leading ?? null}
       disabled={disabled}
       loading={loading}
-      onPress={onPress}
+      onPress={pressedByPerson(onPress)}
       testID={testID}
     >
       {children}

@@ -5,6 +5,7 @@ import {
   ContextMenuItem,
   ContextMenuTrigger,
 } from "@/components/ui/context-menu";
+import { pressedByPerson } from "../../seams/person";
 import type { KitIcon } from "./icon";
 
 /** What a row offers besides opening: `danger` for what deletes. */
@@ -37,7 +38,10 @@ export function SwipeRow({
         {children}
       </ContextMenuTrigger>
       <ContextMenuContent>
-        <ContextMenuItem destructive={action.tone === "danger"} onSelect={action.onPress}>
+        <ContextMenuItem
+          destructive={action.tone === "danger"}
+          onSelect={pressedByPerson(action.onPress)}
+        >
           {action.label}
         </ContextMenuItem>
       </ContextMenuContent>

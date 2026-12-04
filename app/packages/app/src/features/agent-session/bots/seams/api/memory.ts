@@ -9,7 +9,7 @@ import type {
   UpdateMemoryRequest,
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { ApiError, declined, notAvailable } from "../errors";
-import { askHost, sendToHost } from "../host";
+import { askHost, requireHost, sendToHost, type SeamHost } from "../host";
 import { hostFeature } from "../principal";
 import { boundAgentOf, iso, page, readBotsDocument } from "./shared";
 
@@ -58,14 +58,16 @@ export async function listMemories(
 /** A live memory with the Bot and agent it is kept with. */
 async function findMemory(
   memoryId: string,
+  host: SeamHost,
 ): Promise<{ memory: SongSpecialistMemory; agentId: string; botId: string }> {
   if (hostFeature("songKnowledge")) {
-    const { document } = await readBotsDocument();
+    const { document } = await readBotsDocument(host);
     for (const bot of document.bots) {
       const agentId = boundAgentOf(document, bot.id);
       if (!agentId) continue;
-      const result = await askHost((client) =>
-        client.songKnowledge({ action: "snapshot", agentId }),
+      const result = await askHost(
+        (client) => client.songKnowledge({ action: "snapshot", agentId }),
+        host,
       );
       if (result.type !== "snapshot") continue;
       const memory = result.snapshot.memories.find((row) => row.id === memoryId && !row.deleted);
@@ -83,17 +85,21 @@ export async function updateMemory(
   request: UpdateMemoryRequest,
 ): Promise<Memory> {
   if (request.reviewState !== undefined) throw notAvailable("Reviewing a memory");
-  const { memory, agentId, botId } = await findMemory(memoryId);
-  const result = await sendToHost("SONG_KNOWLEDGE_OUTCOME_UNKNOWN", (client) =>
-    client.songKnowledge({
-      action: "save_memory",
-      agentId,
-      memoryId,
-      expectedRevision: memory.revision,
-      title: memory.title,
-      text: request.content?.trim() || memory.text,
-      enabled: request.enabled ?? memory.enabled,
-    }),
+  const host = requireHost();
+  const { memory, agentId, botId } = await findMemory(memoryId, host);
+  const result = await sendToHost(
+    "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+    (client) =>
+      client.songKnowledge({
+        action: "save_memory",
+        agentId,
+        memoryId,
+        expectedRevision: memory.revision,
+        title: memory.title,
+        text: request.content?.trim() || memory.text,
+        enabled: request.enabled ?? memory.enabled,
+      }),
+    host,
   );
   if (result.type !== "memory") {
     throw new ApiError("The memory could not be saved.", 409, "SONG_KNOWLEDGE_CONFLICT");
@@ -107,14 +113,18 @@ export async function deleteMemory(
   _personId: string,
   memoryId: string,
 ): Promise<void> {
-  const { memory, agentId } = await findMemory(memoryId);
-  await sendToHost("SONG_KNOWLEDGE_OUTCOME_UNKNOWN", (client) =>
-    client.songKnowledge({
-      action: "delete_memory",
-      agentId,
-      memoryId,
-      expectedRevision: memory.revision,
-    }),
+  const host = requireHost();
+  const { memory, agentId } = await findMemory(memoryId, host);
+  await sendToHost(
+    "SONG_KNOWLEDGE_OUTCOME_UNKNOWN",
+    (client) =>
+      client.songKnowledge({
+        action: "delete_memory",
+        agentId,
+        memoryId,
+        expectedRevision: memory.revision,
+      }),
+    host,
   );
 }
 

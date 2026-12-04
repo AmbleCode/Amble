@@ -1,6 +1,9 @@
 // The one host the shared Bots screens read from and write to, and the narrow part of the daemon
 // client the seams may use. The new Bots frame binds the host; seams never open a channel of their
 // own and never pick a host themselves.
+//
+// Shared sources never import this module (`upstream/base/layout.test.ts`). What is bound here is a
+// frozen copy that holds only the calls below, never the frame's live daemon client.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { ApiError, fromHostError, hostUnavailable, outcomeUnknown } from "./errors";
 
@@ -8,26 +11,27 @@ import { ApiError, fromHostError, hostUnavailable, outcomeUnknown } from "./erro
  * The daemon client calls the seams use: existing host messages only. Each write here is checked
  * by the host against the person's permissions; the seams never decide what is allowed.
  */
-export type SeamClient = Pick<
-  DaemonClient,
-  | "getLastServerInfoMessage"
-  | "fetchAgent"
-  | "songBots"
-  | "songOwnerApprovals"
-  | "songRuntime"
-  | "songKnowledge"
-  | "scheduleList"
-  | "scheduleInspect"
-  | "scheduleCreate"
-  | "scheduleUpdate"
-  | "schedulePause"
-  | "scheduleResume"
-  | "scheduleDelete"
-  | "scheduleRunOnce"
-  | "cancelAgent"
-  | "sendAgentMessage"
-  | "respondToPermission"
->;
+export const SEAM_CLIENT_METHODS = [
+  "getLastServerInfoMessage",
+  "fetchAgent",
+  "songBots",
+  "songOwnerApprovals",
+  "songRuntime",
+  "songKnowledge",
+  "scheduleList",
+  "scheduleInspect",
+  "scheduleCreate",
+  "scheduleUpdate",
+  "schedulePause",
+  "scheduleResume",
+  "scheduleDelete",
+  "scheduleRunOnce",
+  "cancelAgent",
+  "sendAgentMessage",
+  "respondToPermission",
+] as const satisfies readonly (keyof DaemonClient)[];
+
+export type SeamClient = Pick<DaemonClient, (typeof SEAM_CLIENT_METHODS)[number]>;
 
 /** A question an agent asked the person, as the app's session store holds it. */
 export interface SeamQuestion {
@@ -41,7 +45,7 @@ export interface SeamQuestion {
    * absent when it asks several or offers choices, which are answered in the chat instead.
    */
   answerKey?: string;
-  /** The request's own input, sent back with the answer as the chat's question card does. */
+  /** The request's own input, as the app last saw it. Answers send the host's copy, read again. */
   input?: Readonly<Record<string, unknown>>;
 }
 
@@ -54,6 +58,23 @@ export interface SeamAgent {
   lastMessage: string | null;
 }
 
+/**
+ * Amble's own Delete bot, as the frame binds it. Both halves are bound together, so a frame that
+ * lets a shared screen delete a Bot also asks the person first, with Amble's own words.
+ */
+export interface SeamBotRemoval {
+  /**
+   * Asks the person whether to delete the Bot, as Bot settings' Delete bot does
+   * (`actions.confirm` with the `botsActions.deleteSpecialist*` words, destructive). True on yes.
+   */
+  confirm: (bot: { id: string; name: string }) => Promise<boolean>;
+  /**
+   * Deletes the Bot the way Delete bot does (`actions.deleteSpecialist`): Space grants are revoked
+   * on every computer first and each computer's schedules for it go with it.
+   */
+  remove: (botId: string) => Promise<void>;
+}
+
 /** The host the shared screens work with. */
 export interface SeamHost {
   serverId: string;
@@ -62,19 +83,44 @@ export interface SeamHost {
   agents?: () => readonly SeamAgent[];
   /** Questions agents are waiting on, from loaded agents only. */
   questions?: () => readonly SeamQuestion[];
-  /**
-   * Deletes a Bot the way Amble's own Delete bot does: Space grants are revoked on every computer
-   * first and each computer's schedules for it go with it. The frame binds it to that path; without
-   * it a shared screen cannot delete a Bot.
-   */
-  removeBot?: (botId: string) => Promise<void>;
+  /** Amble's Delete bot with its question; without it a shared screen cannot delete a Bot. */
+  removeBot?: SeamBotRemoval;
 }
 
 let bound: SeamHost | null = null;
 
-/** Bind the host the shared screens use; `null` when none is connected. */
+/** Only the client calls the seams use, bound to the client given, in a frozen object. */
+function narrowClient(client: SeamClient): SeamClient {
+  const calls: Record<string, unknown> = {};
+  for (const name of SEAM_CLIENT_METHODS) {
+    const call: unknown = client[name];
+    if (typeof call === "function") calls[name] = call.bind(client);
+  }
+  return Object.freeze(calls) as unknown as SeamClient;
+}
+
+/**
+ * Binds the host the shared screens use; `null` when none is connected. The frame binds again on
+ * every host change: offers, reads in flight and pinned operations belong to the host object bound
+ * when they started, and anything that outlives it is refused or reported uncertain.
+ */
 export function bindSeamHost(host: SeamHost | null): void {
-  bound = host;
+  bound = host
+    ? Object.freeze({
+        serverId: host.serverId,
+        client: narrowClient(host.client),
+        ...(host.agents ? { agents: host.agents } : {}),
+        ...(host.questions ? { questions: host.questions } : {}),
+        ...(host.removeBot
+          ? {
+              removeBot: Object.freeze({
+                confirm: host.removeBot.confirm,
+                remove: host.removeBot.remove,
+              }),
+            }
+          : {}),
+      })
+    : null;
 }
 
 export function currentSeamHost(): SeamHost | null {
@@ -87,17 +133,24 @@ export function requireHost(): SeamHost {
   return bound;
 }
 
+/** A host swapped before a change left: nothing was sent. */
+export function hostChanged(): ApiError {
+  return new ApiError("The computer changed. Check, then try again.", 409, "HOST_CHANGED");
+}
+
 /**
- * Asks the bound host and turns its refusal into the shared screens' refusal. A host swapped while
- * the request was out is an uncertain answer, never a silent success.
+ * Asks a host and turns its refusal into the shared screens' refusal. One operation passes the
+ * host it pinned, so every read and save in it goes to that host. A host swapped while the request
+ * was out is an uncertain answer, never a silent success.
  */
 export async function askHost<Result>(
   ask: (client: SeamClient) => Promise<Result>,
+  host: SeamHost = requireHost(),
 ): Promise<Result> {
-  const host = requireHost();
+  if (bound !== host) throw hostChanged();
   try {
     const result = await ask(host.client);
-    if (bound?.client !== host.client) {
+    if (bound !== host) {
       throw new ApiError("The computer changed while this was loading.", 409, "HOST_CHANGED");
     }
     return result;
@@ -107,7 +160,8 @@ export async function askHost<Result>(
 }
 
 /**
- * Sends one change to the bound host. A refusal the host names (`SONG_BOTS_DENIED`) is certain and
+ * Sends one change to a host: the one the operation pinned, which must still be bound, else
+ * nothing is sent (`HOST_CHANGED`). A refusal the host names (`SONG_BOTS_DENIED`) is certain and
  * keeps its code. Anything else once the request may have left, a dropped connection or a host
  * swapped while it was out, is an uncertain outcome (`unknownCode`, 409): the screen checks before
  * trying again and never repeats the change by itself.
@@ -115,8 +169,9 @@ export async function askHost<Result>(
 export async function sendToHost<Result>(
   unknownCode: string,
   send: (client: SeamClient) => Promise<Result>,
+  host: SeamHost = requireHost(),
 ): Promise<Result> {
-  const host = requireHost();
+  if (bound !== host) throw hostChanged();
   let result: Result;
   try {
     result = await send(host.client);
@@ -125,6 +180,6 @@ export async function sendToHost<Result>(
     if (refusal.code) throw refusal;
     throw outcomeUnknown(unknownCode);
   }
-  if (bound?.client !== host.client) throw outcomeUnknown(unknownCode);
+  if (bound !== host) throw outcomeUnknown(unknownCode);
   return result;
 }

@@ -5,6 +5,7 @@ import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { botsColor } from "../tokens";
 import { buttonGlyph } from "./icon";
+import { notePersonPress } from "../../seams/person";
 import type { SwipeAction } from "./swipe-row";
 
 export type { SwipeAction } from "./swipe-row";
@@ -41,6 +42,7 @@ export function SwipeRow({
   );
   const act = useCallback(() => {
     self.close();
+    notePersonPress();
     action?.onPress();
   }, [action, self]);
   const willOpen = useCallback(() => {

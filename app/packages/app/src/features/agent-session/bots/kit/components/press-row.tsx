@@ -3,13 +3,15 @@ import type { PressableStateCallbackType, StyleProp, View, ViewStyle } from "rea
 import { StyleSheet } from "react-native-unistyles";
 import { PressHighlight } from "@/components/ui/press-highlight";
 import type { PressHighlightProps } from "@/components/ui/press-highlight.types";
+import { pressedByPerson } from "../../seams/person";
 import { botsColor } from "../tokens";
 
 type PressState = PressableStateCallbackType & { hovered?: boolean; focused?: boolean };
 
 /**
  * The kit's one pressable surface (`DESIGN.md` §3): hover and press fill with `fill-hover`, focus
- * draws the `ring`, disabled dims to half. Every pressable kit row and tile is one of these.
+ * draws the `ring`, disabled dims to half. Every pressable kit row and tile is one of these, and
+ * each press is noted as the person's own.
  */
 export const PressRow = forwardRef<
   View,
@@ -17,7 +19,7 @@ export const PressRow = forwardRef<
     style?: StyleProp<ViewStyle>;
     children: ReactNode;
   }
->(function PressRow({ style, disabled, children, ...props }, ref) {
+>(function PressRow({ style, disabled, children, onPress, ...props }, ref) {
   const stateStyle = useCallback(
     (state: PressableStateCallbackType) => {
       const { hovered, focused } = state as PressState;
@@ -34,6 +36,7 @@ export const PressRow = forwardRef<
     <PressHighlight
       ref={ref}
       {...props}
+      onPress={pressedByPerson(onPress ?? undefined)}
       disabled={disabled}
       highlightStyle={styles.fill}
       style={stateStyle}

@@ -36,6 +36,7 @@ import { FlatList as AppFlatList, ScrollView as AppScrollView } from "@/componen
 import { isNative } from "@/constants/platform";
 import type { Theme } from "@/styles/theme";
 import { confirmDialog } from "@/utils/confirm-dialog";
+import { notePersonPress, pressedByPerson } from "../../seams/person";
 import { botsColor } from "../tokens";
 import { classStyleOf } from "./class-style";
 import { useShownText } from "./heroui/input";
@@ -173,10 +174,10 @@ export const FlatList = forwardRef(ClassedFlatList) as <Item>(
 
 /**
  * A press target. Amble's PressHighlight owns the feedback; `active:` classes apply while it is
- * pressed and `disabled:` classes while it is disabled.
+ * pressed and `disabled:` classes while it is disabled. A press is noted as the person's own.
  */
 export const Pressable = forwardRef<NativeView, Classed<PressableProps>>(function Pressable(
-  { className, style, disabled, ...props },
+  { className, style, disabled, onPress, ...props },
   ref,
 ) {
   const stateStyle = useCallback(
@@ -188,7 +189,15 @@ export const Pressable = forwardRef<NativeView, Classed<PressableProps>>(functio
     ],
     [className, disabled, style],
   );
-  return <PressHighlight ref={ref} {...props} disabled={disabled} style={stateStyle} />;
+  return (
+    <PressHighlight
+      ref={ref}
+      {...props}
+      onPress={pressedByPerson(onPress ?? undefined)}
+      disabled={disabled}
+      style={stateStyle}
+    />
+  );
 });
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
@@ -218,12 +227,24 @@ export function ActivityIndicator({
 /**
  * Alerts. Phones use the system's own. On web and desktop, where React Native draws none, the
  * app's confirm dialog asks with the first action button and the cancel button; a lone button is
- * an acknowledgement.
+ * an acknowledgement. The person's answer is noted as their press.
  */
 export const Alert = {
   alert(title: string, message?: string, buttons?: AlertButton[]) {
     if (isNative) {
-      NativeAlert.alert(title, message, buttons);
+      NativeAlert.alert(
+        title,
+        message,
+        buttons?.map((button) => {
+          const onPress = button.onPress;
+          if (!onPress) return button;
+          const pressed = (value?: never) => {
+            notePersonPress();
+            onPress(value);
+          };
+          return { ...button, onPress: pressed as typeof onPress };
+        }),
+      );
       return;
     }
     const cancel = buttons?.find((button) => button.style === "cancel");
@@ -236,6 +257,7 @@ export const Alert = {
       destructive: action?.style === "destructive",
     }).then((confirmed) => {
       const chosen = confirmed ? action : cancel;
+      notePersonPress();
       return chosen?.onPress?.();
     });
   },

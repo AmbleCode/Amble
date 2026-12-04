@@ -1,6 +1,7 @@
 import { Children, isValidElement, type ReactElement, type ReactNode } from "react";
 import type { GestureResponderEvent } from "react-native";
 import { Button as AppButton } from "@/components/ui/button";
+import { pressedByPerson } from "../../../seams/person";
 import { classStyleOf } from "../class-style";
 
 type Variant =
@@ -70,7 +71,7 @@ function ButtonRoot({
       variant={VARIANT[variant]}
       size={size === "sm" ? "sm" : "md"}
       disabled={isDisabled}
-      onPress={onPress}
+      onPress={pressedByPerson(onPress)}
       leftIcon={leading}
       accessibilityLabel={accessibilityLabel}
       style={classStyleOf(className)}

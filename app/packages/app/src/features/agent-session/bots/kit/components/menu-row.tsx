@@ -10,6 +10,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import type { MenuTriggerState } from "@/components/ui/menu";
+import { notePersonPress } from "../../seams/person";
 import { botsColor } from "../tokens";
 import { Icon, type KitIcon } from "./icon";
 import { Row } from "./rows";
@@ -43,7 +44,10 @@ function ChoiceItem({
   onPick: (id: string) => void;
   testID?: string;
 }) {
-  const pick = useCallback(() => onPick(choice.id), [choice.id, onPick]);
+  const pick = useCallback(() => {
+    notePersonPress();
+    onPick(choice.id);
+  }, [choice.id, onPick]);
   return (
     <DropdownMenuItem
       selected={Boolean(choice.on)}

@@ -2,9 +2,11 @@
 // questions loaded agents are waiting on. Reading never answers anything. The answers each approval
 // offers are kept exactly as the host listed them, for the write side to offer and nothing more.
 //
-// Answers are sent only from the person's own press on a shared screen: nothing here answers by
-// itself, from a rule or from a remembered preference. A decision goes back to the host that asked,
-// as one of the choices that host listed for that approval; the host checks it again.
+// Answers are sent only from the person's own press on a shared screen: each answer spends a press
+// the Bots kit noted (`../person`), and nothing here answers by itself, from a rule or from a
+// remembered preference. A decision goes back to the host that asked, as one of the choices that
+// host listed for that approval; the host checks it again. A typed answer goes only to a request
+// the host itself still lists as a question, never to a tool, plan or other permission.
 import type {
   SongOwnerApprovalAnswer,
   SongOwnerApprovalRow,
@@ -33,6 +35,7 @@ import {
   type SeamHost,
   type SeamQuestion,
 } from "../host";
+import { spendPersonPress, type PersonPress } from "../person";
 import { hostFeature } from "../principal";
 import { botByAgent, iso, page, readBotsDocument } from "./shared";
 
@@ -93,7 +96,10 @@ export async function listApprovals(
 ): Promise<ApprovalPage> {
   if (!hostFeature("songOwnerApprovals")) return { approvals: [], nextCursor: null };
   const host = requireHost();
-  const { approvals } = await askHost((client) => client.songOwnerApprovals({ action: "list" }));
+  const { approvals } = await askHost(
+    (client) => client.songOwnerApprovals({ action: "list" }),
+    host,
+  );
   offered.clear();
   listed.clear();
   listedOn = host;
@@ -168,14 +174,18 @@ function ownerDecision(decision: ApprovalDecision): {
  * Sends the person's decision on one approval to the host that asked for it. Only a decision the
  * host listed for that approval at the last read is sent (`offeredDecisions`); anything else, an
  * approval that was never listed, or `handled`, is refused without reaching the host. A wider
- * answer is sent as that answer only: it never becomes a rule or a grant of its own.
+ * answer is sent as that answer only: it never becomes a rule or a grant of its own. `press` is the
+ * person's press that sent it (`seams/bindings/approvals` takes it); without one nothing is sent.
  */
 export async function decideApproval(
   _organizationId: string,
   _personId: string,
   approvalId: string,
   request: DecideApprovalRequest,
+  press: PersonPress | null,
 ): Promise<Approval> {
+  spendPersonPress(press);
+  const host = requireHost();
   const row = offeredDecisions(approvalId).includes(request.decision)
     ? listed.get(approvalId)
     : undefined;
@@ -183,13 +193,16 @@ export async function decideApproval(
     throw new ApiError("This approval does not offer that answer.", 400, NOT_OFFERED);
   }
   const { decision, answer } = ownerDecision(request.decision);
-  const result = await sendToHost("SONG_OWNER_APPROVAL_OUTCOME_UNKNOWN", (client) =>
-    client.songOwnerApprovals({
-      action: "decide",
-      approvalId: row.id,
-      decision,
-      ...(answer ? { answer } : {}),
-    }),
+  const result = await sendToHost(
+    "SONG_OWNER_APPROVAL_OUTCOME_UNKNOWN",
+    (client) =>
+      client.songOwnerApprovals({
+        action: "decide",
+        approvalId: row.id,
+        decision,
+        ...(answer ? { answer } : {}),
+      }),
+    host,
   );
   offered.delete(approvalId);
   listed.delete(approvalId);
@@ -202,54 +215,106 @@ export async function decideApproval(
   };
 }
 
-function waitingQuestion(questionId: string): SeamQuestion {
-  const question = (requireHost().questions?.() ?? []).find((row) => row.id === questionId);
+function waitingQuestion(host: SeamHost, questionId: string): SeamQuestion {
+  const question = (host.questions?.() ?? []).find((row) => row.id === questionId);
   if (!question) {
     throw new ApiError("This question has already been answered.", 404, "QUESTION_NOT_FOUND");
   }
   return question;
 }
 
+/** The code for a request the host does not list as a question: a tool, plan or other permission. */
+export const NOT_A_QUESTION = "QUESTION_NOT_A_QUESTION";
+
+/**
+ * The request as the host lists it now, read again from the agent on that host. Only a request the
+ * host still has pending, of the host's own kind `question`, is answered here: a tool permission,
+ * plan or anything else gets `QUESTION_NOT_A_QUESTION` and nothing is sent.
+ */
+async function pendingQuestion(
+  host: SeamHost,
+  question: SeamQuestion,
+): Promise<{ input: Readonly<Record<string, unknown>> }> {
+  const fetched = await askHost((client) => client.fetchAgent({ agentId: question.agentId }), host);
+  const request = fetched?.agent.pendingPermissions?.find((row) => row.id === question.id);
+  if (!request) {
+    throw new ApiError("This question has already been answered.", 404, "QUESTION_NOT_FOUND");
+  }
+  if (request.kind !== "question") {
+    throw new ApiError("This is not a question. Answer it in its chat.", 409, NOT_A_QUESTION);
+  }
+  return { input: request.input ?? {} };
+}
+
+/** The one question a request asks, by its header; several, or none, are answered in the chat. */
+function onlyQuestionHeader(input: Readonly<Record<string, unknown>>): string | null {
+  const questions = input.questions;
+  if (!Array.isArray(questions) || questions.length !== 1) return null;
+  const header = (questions[0] as { header?: unknown } | null)?.header;
+  return typeof header === "string" ? header : null;
+}
+
 /**
  * Sends the person's typed answer to a question an agent is waiting on, as the chat's question card
- * does. A question with choices, or several questions at once, is answered in its chat.
+ * does: with the request's input as the host has it. A question with choices, or several questions
+ * at once, is answered in its chat. `press` is the person's press that sent it.
  */
 export async function respondToQuestion(
   _organizationId: string,
   _personId: string,
   questionId: string,
   request: RespondToQuestionRequest,
+  press: PersonPress | null,
 ): Promise<QuestionAnswer> {
-  const question = waitingQuestion(questionId);
+  spendPersonPress(press);
+  const host = requireHost();
+  const question = waitingQuestion(host, questionId);
   if (!question.answerKey) {
     throw new ApiError("Answer this question in its chat.", 409, "QUESTION_ANSWER_IN_CHAT");
   }
+  const { input } = await pendingQuestion(host, question);
+  if (onlyQuestionHeader(input) !== question.answerKey) {
+    throw new ApiError("Answer this question in its chat.", 409, "QUESTION_ANSWER_IN_CHAT");
+  }
   const answers = { [question.answerKey]: request.response };
-  await sendToHost("QUESTION_ANSWER_OUTCOME_UNKNOWN", (client) =>
-    client.respondToPermission(
-      question.agentId,
-      question.id,
-      { behavior: "allow", updatedInput: { ...question.input, answers } },
-      { answeredBy: "person" },
-    ),
+  await sendToHost(
+    "QUESTION_ANSWER_OUTCOME_UNKNOWN",
+    (client) =>
+      client.respondToPermission(
+        question.agentId,
+        question.id,
+        { behavior: "allow", updatedInput: { ...input, answers } },
+        { answeredBy: "person" },
+      ),
+    host,
   );
   return { id: question.id, continueHere: false };
 }
 
-/** Dismisses a question the person will not answer, as the question card's Dismiss does. */
+/**
+ * Dismisses a question the person will not answer, as the question card's Dismiss does. Only a
+ * request the host lists as a question is dismissed here. `press` is the person's press.
+ */
 export async function dismissQuestion(
   _organizationId: string,
   _personId: string,
   questionId: string,
+  press: PersonPress | null,
 ): Promise<void> {
-  const question = waitingQuestion(questionId);
-  await sendToHost("QUESTION_ANSWER_OUTCOME_UNKNOWN", (client) =>
-    client.respondToPermission(
-      question.agentId,
-      question.id,
-      { behavior: "deny", message: "Dismissed by user" },
-      { answeredBy: "person" },
-    ),
+  spendPersonPress(press);
+  const host = requireHost();
+  const question = waitingQuestion(host, questionId);
+  await pendingQuestion(host, question);
+  await sendToHost(
+    "QUESTION_ANSWER_OUTCOME_UNKNOWN",
+    (client) =>
+      client.respondToPermission(
+        question.agentId,
+        question.id,
+        { behavior: "deny", message: "Dismissed by user" },
+        { answeredBy: "person" },
+      ),
+    host,
   );
 }
 

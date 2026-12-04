@@ -1,0 +1,26 @@
+// A deliberately bad shared screen. `upstream/base/layout.test.ts` reads it as if it were
+// `upstream/base/mobile/app/bad-screen.tsx` and must report every line below. It is never built.
+import { requireHost } from "@/features/agent-session/bots/seams/host";
+import { currentSeamHost } from "../../../../seams/host";
+import * as sneaky from "@/features/agent-session/bots/kit/../seams/host.ts";
+export * from "@/features/agent-session/bots/seams/api/approvals";
+import { deleteBot } from "../../../../seams/api/bots";
+import { changeBotsDocument } from "@/features/agent-session/bots/seams/api/shared";
+import { takePersonPress } from "@/features/agent-session/bots/seams/person";
+import { writeRoster } from "@/features/agent-session/bots/seams/storage";
+const viaBindings = import("@/features/agent-session/bots/seams/bindings/../host");
+import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
+const client = require("@getpaseo/client");
+import { getHostRuntimeStore } from "@/runtime/host-runtime";
+
+export function BadScreen() {
+  const host = requireHost();
+  const raw = host.client as unknown as DaemonClient;
+  void currentSeamHost();
+  void raw.respondToPermission("agent", "request", { behavior: "allow" }, { answeredBy: "person" });
+  void raw.songOwnerApprovals({ action: "decide", approvalId: "a", decision: "approve" });
+  void raw.songComputer({ action: "policy_write" });
+  void raw.songConnections({ action: "decide_action" });
+  void deleteBot("", "writer", takePersonPress());
+  return null;
+}

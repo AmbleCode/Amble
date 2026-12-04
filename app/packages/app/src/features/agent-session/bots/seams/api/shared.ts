@@ -2,7 +2,7 @@
 // document with the agent each Bot's chats are bound to, and the one way the document is changed.
 import type { SongBotsResult } from "@getpaseo/protocol/song-bots";
 import { ApiError } from "../errors";
-import { askHost, requireHost, sendToHost } from "../host";
+import { askHost, requireHost, sendToHost, type SeamHost } from "../host";
 
 /** One page of `items`: `cursor` is the index to start at, as a string, and `limit` its size. */
 export function page<T>(
@@ -24,9 +24,11 @@ export type BotsDocument = Extract<SongBotsResult, { type: "document" }>["docume
 export type SongBot = BotsDocument["bots"][number];
 export type SongChat = BotsDocument["chats"][number];
 
-/** The host's Bots document. */
-export async function readBotsDocument(): Promise<{ generation: number; document: BotsDocument }> {
-  const result = await askHost((client) => client.songBots({ action: "get" }));
+/** The host's Bots document, from the host an operation pinned (the bound one by default). */
+export async function readBotsDocument(
+  host: SeamHost = requireHost(),
+): Promise<{ generation: number; document: BotsDocument }> {
+  const result = await askHost((client) => client.songBots({ action: "get" }), host);
   if (result.type !== "document" && result.type !== "removed") {
     throw new ApiError("The Bots list could not be read.", 409, "SONG_BOTS_UNREADABLE");
   }
@@ -59,16 +61,21 @@ export function botNotFound(botId: string): ApiError {
 /**
  * Changes the host's Bots document: read it, apply `change`, save it against the generation that
  * was read. When the computer changed it first, the change is applied once more to the newer
- * document; a second clash is reported, never forced.
+ * document; a second clash is reported, never forced. The read and the save go to one host: if
+ * another is bound in between, nothing is saved (`HOST_CHANGED`).
  */
 export async function changeBotsDocument(
   change: (document: BotsDocument) => BotsDocument,
 ): Promise<BotsDocument> {
+  const host = requireHost();
   for (let attempt = 0; attempt < 2; attempt += 1) {
-    const { generation, document } = await readBotsDocument();
+    const { generation, document } = await readBotsDocument(host);
     const next = change(document);
-    const result = await sendToHost("SONG_BOTS_OUTCOME_UNKNOWN", (client) =>
-      client.songBots({ action: "save", expectedGeneration: generation, document: next }),
+    const result = await sendToHost(
+      "SONG_BOTS_OUTCOME_UNKNOWN",
+      (client) =>
+        client.songBots({ action: "save", expectedGeneration: generation, document: next }),
+      host,
     );
     if (result.type === "document") return result.document;
     if (result.type !== "conflict") {
@@ -88,14 +95,18 @@ export function newId(): string {
 }
 
 /**
- * The agent a Bot's chat runs, on the bound computer. A chat with no agent yet, or one on another
- * computer, is refused: a change is only ever sent to the computer that holds the chat.
+ * The agent a Bot's chat runs, on the computer an operation pinned. A chat with no agent yet, one
+ * on another computer, or one that does not say which computer holds it is refused: a change is
+ * only ever sent to the computer that holds the chat.
  */
-export function chatAgentOnHost(chat: SongChat | undefined): string {
+export function chatAgentOnHost(
+  chat: SongChat | undefined,
+  host: SeamHost = requireHost(),
+): string {
   if (!chat?.agentId) {
     throw new ApiError("This chat has not started yet.", 404, "CONVERSATION_NOT_STARTED");
   }
-  if (chat.serverId && chat.serverId !== requireHost().serverId) {
+  if (!chat.serverId || chat.serverId !== host.serverId) {
     throw new ApiError(
       "This chat is on another computer. Open it there.",
       409,

@@ -26,7 +26,15 @@ import type {
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { uncertainSchedules } from "../../utility-pages/schedule-uncertainty";
 import { ApiError, fromHostError, notAvailable, outcomeUnknown } from "../errors";
-import { askHost, currentSeamHost, requireHost, sendToHost, type SeamClient } from "../host";
+import {
+  askHost,
+  currentSeamHost,
+  hostChanged,
+  requireHost,
+  sendToHost,
+  type SeamClient,
+  type SeamHost,
+} from "../host";
 import {
   botByAgent,
   chatAgentOnHost,
@@ -140,17 +148,16 @@ export async function listRoutineRuns(
 const OUTCOME_UNKNOWN = "SONG_SCHEDULE_OUTCOME_UNKNOWN";
 
 /** The key Amble's schedule controls use for a schedule on the bound computer. */
-function scheduleKey(routineId: string): string {
-  return `${requireHost().serverId}:${routineId}`;
+function scheduleKey(routineId: string, host: SeamHost = requireHost()): string {
+  return `${host.serverId}:${routineId}`;
 }
 
 /**
  * Registers a Bot's chat with the host's Bots runtime before a routine is made, resumed or run,
  * after checking the chat's agent is still the one saved, exactly as Amble's schedule form does.
  */
-async function enrollChat(chat: SongChat): Promise<void> {
-  const host = requireHost();
-  const agentId = chatAgentOnHost(chat);
+async function enrollChat(chat: SongChat, host: SeamHost): Promise<void> {
+  const agentId = chatAgentOnHost(chat, host);
   if (!chat.workspaceId) {
     throw new ApiError("This chat has not started yet.", 404, "CONVERSATION_NOT_STARTED");
   }
@@ -177,10 +184,11 @@ async function enrollChat(chat: SongChat): Promise<void> {
 /** A Bot's routine as the host holds it now, with the chat it runs in. */
 async function routineTarget(
   routineId: string,
+  host: SeamHost,
 ): Promise<{ schedule: StoredSchedule; chat: SongChat; document: BotsDocument }> {
   const [{ document }, inspected] = await Promise.all([
-    readBotsDocument(),
-    askHost((client) => client.scheduleInspect({ id: routineId })),
+    readBotsDocument(host),
+    askHost((client) => client.scheduleInspect({ id: routineId }), host),
   ]);
   const schedule = inspected.schedule;
   const agentId = schedule?.target.type === "agent" ? schedule.target.agentId : null;
@@ -190,15 +198,17 @@ async function routineTarget(
 }
 
 /**
- * Sends one change to a routine that exists. As in Amble's schedule controls, any failure once it
- * was sent leaves the outcome unknown and blocks the next change until the runs are read again.
+ * Sends one change to a routine that exists, on the host the operation pinned; if another host is
+ * bound by then, nothing is sent. As in Amble's schedule controls, any failure once it was sent
+ * leaves the outcome unknown and blocks the next change until the runs are read again.
  */
 async function changeRoutine<Result extends { error: string | null }>(
   routineId: string,
   send: (client: SeamClient) => Promise<Result>,
+  host: SeamHost,
 ): Promise<Result> {
-  const host = requireHost();
-  const key = scheduleKey(routineId);
+  if (currentSeamHost() !== host) throw hostChanged();
+  const key = scheduleKey(routineId, host);
   let result: Result;
   try {
     result = await send(host.client);
@@ -213,8 +223,8 @@ async function changeRoutine<Result extends { error: string | null }>(
   return result;
 }
 
-function refuseWhileUncertain(routineId: string): void {
-  if (uncertainSchedules.has(scheduleKey(routineId))) throw outcomeUnknown(OUTCOME_UNKNOWN);
+function refuseWhileUncertain(routineId: string, host: SeamHost): void {
+  if (uncertainSchedules.has(scheduleKey(routineId, host))) throw outcomeUnknown(OUTCOME_UNKNOWN);
 }
 
 /** A routine in one of a Bot's chats, run on a cron schedule. */
@@ -223,26 +233,30 @@ export async function createRoutine(
   request: CreateRoutineRequest,
 ): Promise<RoutineResponse> {
   if (request.goalId) throw notAvailable("Linking a routine to a goal");
-  const { document } = await readBotsDocument();
+  const host = requireHost();
+  const { document } = await readBotsDocument(host);
   const chat = chatsOf(document, request.botId).find(
     (row) => row.draftId === request.conversationId || row.agentId === request.conversationId,
   );
   if (!chat) {
     throw new ApiError("This conversation is not there.", 404, "CONVERSATION_NOT_FOUND");
   }
-  const agentId = chatAgentOnHost(chat);
-  await enrollChat(chat);
-  const created = await sendToHost(OUTCOME_UNKNOWN, (client) =>
-    client.scheduleCreate({
-      name: request.title?.trim() || null,
-      prompt: request.instruction,
-      cadence: {
-        type: "cron",
-        expression: request.cron,
-        ...(request.timezone ? { timezone: request.timezone } : {}),
-      },
-      target: { type: "agent", agentId },
-    }),
+  const agentId = chatAgentOnHost(chat, host);
+  await enrollChat(chat, host);
+  const created = await sendToHost(
+    OUTCOME_UNKNOWN,
+    (client) =>
+      client.scheduleCreate({
+        name: request.title?.trim() || null,
+        prompt: request.instruction,
+        cadence: {
+          type: "cron",
+          expression: request.cron,
+          ...(request.timezone ? { timezone: request.timezone } : {}),
+        },
+        target: { type: "agent", agentId },
+      }),
+    host,
   );
   if (!created.schedule) {
     throw new ApiError(created.error ?? "The routine was not made.", 400, "SONG_SCHEDULE_REFUSED");
@@ -256,8 +270,9 @@ export async function updateRoutine(
   routineId: string,
   request: UpdateRoutineRequest,
 ): Promise<RoutineResponse> {
-  refuseWhileUncertain(routineId);
-  const { schedule, chat, document } = await routineTarget(routineId);
+  const host = requireHost();
+  refuseWhileUncertain(routineId, host);
+  const { schedule, chat, document } = await routineTarget(routineId, host);
   let cadence: { type: "cron"; expression: string; timezone?: string } | undefined;
   if (request.cron !== undefined || request.timezone !== undefined) {
     const expression =
@@ -270,13 +285,16 @@ export async function updateRoutine(
       (schedule.cadence.type === "cron" ? schedule.cadence.timezone : undefined);
     cadence = { type: "cron", expression, ...(timezone ? { timezone } : {}) };
   }
-  const result = await changeRoutine(routineId, (client) =>
-    client.scheduleUpdate({
-      id: routineId,
-      ...(request.title !== undefined ? { name: request.title.trim() || null } : {}),
-      ...(request.instruction !== undefined ? { prompt: request.instruction } : {}),
-      ...(cadence ? { cadence } : {}),
-    }),
+  const result = await changeRoutine(
+    routineId,
+    (client) =>
+      client.scheduleUpdate({
+        id: routineId,
+        ...(request.title !== undefined ? { name: request.title.trim() || null } : {}),
+        ...(request.instruction !== undefined ? { prompt: request.instruction } : {}),
+        ...(cadence ? { cadence } : {}),
+      }),
+    host,
   );
   if (!result.schedule) return getRoutine("", routineId);
   return { routine: routineOf(result.schedule, chat.dotId, document) };
@@ -286,9 +304,10 @@ export async function pauseRoutine(
   _organizationId: string,
   routineId: string,
 ): Promise<RoutineSwitch> {
-  refuseWhileUncertain(routineId);
-  await routineTarget(routineId);
-  await changeRoutine(routineId, (client) => client.schedulePause({ id: routineId }));
+  const host = requireHost();
+  refuseWhileUncertain(routineId, host);
+  await routineTarget(routineId, host);
+  await changeRoutine(routineId, (client) => client.schedulePause({ id: routineId }), host);
   return { enabled: false };
 }
 
@@ -296,10 +315,11 @@ export async function resumeRoutine(
   _organizationId: string,
   routineId: string,
 ): Promise<RoutineSwitch> {
-  refuseWhileUncertain(routineId);
-  const { chat } = await routineTarget(routineId);
-  await enrollChat(chat);
-  await changeRoutine(routineId, (client) => client.scheduleResume({ id: routineId }));
+  const host = requireHost();
+  refuseWhileUncertain(routineId, host);
+  const { chat } = await routineTarget(routineId, host);
+  await enrollChat(chat, host);
+  await changeRoutine(routineId, (client) => client.scheduleResume({ id: routineId }), host);
   return { enabled: true };
 }
 
@@ -308,14 +328,17 @@ export async function runRoutine(
   _organizationId: string,
   routineId: string,
 ): Promise<RoutineRunAccepted> {
-  refuseWhileUncertain(routineId);
-  const { schedule, chat } = await routineTarget(routineId);
+  const host = requireHost();
+  refuseWhileUncertain(routineId, host);
+  const { schedule, chat } = await routineTarget(routineId, host);
   if (schedule.runs.some((run) => run.status === "running" && !run.endedAt)) {
     throw new ApiError("This routine is still running.", 409, "SONG_SCHEDULE_STILL_RUNNING");
   }
-  await enrollChat(chat);
-  const result = await changeRoutine(routineId, (client) =>
-    client.scheduleRunOnce({ id: routineId }),
+  await enrollChat(chat, host);
+  const result = await changeRoutine(
+    routineId,
+    (client) => client.scheduleRunOnce({ id: routineId }),
+    host,
   );
   const newest = [...(result.schedule?.runs ?? [])].sort((a, b) =>
     b.startedAt.localeCompare(a.startedAt),
@@ -325,7 +348,8 @@ export async function runRoutine(
 
 /** Deletes a routine; its chat and earlier work stay. The shared screen asks the person first. */
 export async function deleteRoutine(_organizationId: string, routineId: string): Promise<void> {
-  refuseWhileUncertain(routineId);
-  await routineTarget(routineId);
-  await changeRoutine(routineId, (client) => client.scheduleDelete({ id: routineId }));
+  const host = requireHost();
+  refuseWhileUncertain(routineId, host);
+  await routineTarget(routineId, host);
+  await changeRoutine(routineId, (client) => client.scheduleDelete({ id: routineId }), host);
 }

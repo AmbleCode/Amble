@@ -1,7 +1,9 @@
 // The write seams against a fake host. Every change goes to the host through a message Amble
 // already sends, and the host stays the judge: the seams never decide what the person may do, never
 // answer an approval by themselves, never offer an answer the host did not list, never write what
-// gives a Bot access, and refuse what Amble does not offer with the refusal shape.
+// gives a Bot access, and refuse what Amble does not offer with the refusal shape. Answers need the
+// person's own press, typed answers go only to what the host lists as a question, Delete needs the
+// person's yes, and one operation never reads from one host and saves to another.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -44,7 +46,24 @@ import * as teams from "./api/teams";
 import { authClient } from "./auth";
 import { loadApprovalInbox, loadApprovalSettings } from "./barrel";
 import { ApiError } from "./errors";
-import { bindSeamHost, type SeamClient, type SeamHost, type SeamQuestion } from "./host";
+import { changeBotsDocument, type SongChat } from "./api/shared";
+import * as approvalBindings from "./bindings/approvals";
+import * as botBindings from "./bindings/bots";
+import {
+  bindSeamHost,
+  sendToHost,
+  type SeamClient,
+  type SeamHost,
+  type SeamQuestion,
+} from "./host";
+import {
+  askToDeleteBot,
+  notePersonPress,
+  PRESS_WINDOW_MS,
+  pressedByPerson,
+  takePersonPress,
+  type PersonPress,
+} from "./person";
 import { setKeyStoreForTests } from "./storage";
 import * as generatedFollowUps from "../upstream/base/mobile/src/api/generated/follow-ups/follow-ups";
 import * as generatedComputers from "../upstream/base/mobile/src/api/generated/computers/computers";
@@ -54,6 +73,7 @@ const BASE = path.resolve(HERE, "../upstream/base");
 const AGENT_A = "11111111-1111-4111-8111-111111111111";
 const AGENT_B = "22222222-2222-4222-8222-222222222222";
 const ORPHAN = "33333333-3333-4333-8333-333333333333";
+const AGENT_C = "44444444-4444-4444-8444-444444444444";
 const AUTHORITY = [
   "authorizedSpaceIds",
   "spaceId",
@@ -183,10 +203,22 @@ function inspected(id: string) {
   return storedSchedule(id, AGENT_A);
 }
 
+/** A request the fake host lists as pending on an agent. */
+interface PendingRequest {
+  id: string;
+  kind: "tool" | "plan" | "question" | "mode" | "other";
+  input?: Record<string, unknown>;
+}
+
 interface FakeOptions {
   permissions?: string[];
   questions?: SeamQuestion[];
+  /** What the host lists as pending; by default each question above, as a question. */
+  pending?: PendingRequest[];
   removeBot?: SeamHost["removeBot"];
+  /** More chats in the host's Bots document. */
+  chats?: SongChat[];
+  serverId?: string;
 }
 
 /** A fake host call whose answer a test replaces. */
@@ -199,6 +231,14 @@ function fakeHost(options: FakeOptions = {}) {
   const sent: Sent = [];
   let generation = 4;
   let current = document();
+  current.chats.push(...((options.chats ?? []) as typeof current.chats));
+  const pending =
+    options.pending ??
+    (options.questions ?? []).map((question) => ({
+      id: question.id,
+      kind: "question" as const,
+      input: { ...question.input },
+    }));
   const record =
     <A extends unknown[], R>(method: string, answer: (...args: A) => R | Promise<R>) =>
     (...args: A) => {
@@ -212,7 +252,12 @@ function fakeHost(options: FakeOptions = {}) {
     }),
     fetchAgent: vi.fn(
       record("fetchAgent", async (input: { agentId: string }) => ({
-        agent: { id: input.agentId, workspaceId: "w", archivedAt: null },
+        agent: {
+          id: input.agentId,
+          workspaceId: "w",
+          archivedAt: null,
+          pendingPermissions: pending,
+        },
       })),
     ),
     songBots: vi.fn(
@@ -341,16 +386,17 @@ function fakeHost(options: FakeOptions = {}) {
     sendAgentMessage: vi.fn(record("sendAgentMessage", async () => ({}))),
     respondToPermission: vi.fn(record("respondToPermission", async () => undefined)),
   };
-  bindSeamHost({
-    serverId: "host",
+  const host: SeamHost = {
+    serverId: options.serverId ?? "host",
     client: client as unknown as SeamClient,
     agents: () => [],
     questions: () => options.questions ?? [],
     ...(options.removeBot ? { removeBot: options.removeBot } : {}),
-  });
+  };
+  bindSeamHost(host);
   const saved = () =>
     sent.filter(([method, request]) => method === "songBots" && hasAction(request, "save"));
-  return { client, sent, saved, current: () => current };
+  return { client, sent, saved, current: () => current, host };
 }
 
 function hasAction(request: unknown, action: string): boolean {
@@ -382,7 +428,25 @@ beforeEach(() => {
     },
   });
 });
-afterEach(() => bindSeamHost(null));
+afterEach(() => {
+  bindSeamHost(null);
+  takePersonPress();
+  vi.useRealTimers();
+});
+
+/** The person presses a kit control: a fresh press, taken as the binding layer takes it. */
+function press(): PersonPress | null {
+  notePersonPress();
+  return takePersonPress();
+}
+
+/** Amble's Delete bot as a frame binds it: the person's answer, and the removal. */
+function deleteBotPort(answer: boolean) {
+  return {
+    confirm: vi.fn(async (_bot: { id: string; name: string }) => answer),
+    remove: vi.fn(async (_botId: string) => undefined),
+  };
+}
 
 function list(folder: string): string[] {
   return readdirSync(folder).flatMap((entry) => {
@@ -399,16 +463,20 @@ describe("approvals", () => {
     const { sent } = fakeHost();
     await approvals.listApprovals("", "me");
     await expect(
-      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_always" }),
+      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_always" }, press()),
     ).rejects.toMatchObject({ status: 400, code: "APPROVAL_DECISION_NOT_OFFERED" });
     await expect(
-      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_conversation" }),
+      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_conversation" }, press()),
     ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
     expect(changes(sent)).toEqual([]);
 
-    const decided = await approvals.decideApproval("", "me", "owner:a2", {
-      decision: "allow_always",
-    });
+    const decided = await approvals.decideApproval(
+      "",
+      "me",
+      "owner:a2",
+      { decision: "allow_always" },
+      press(),
+    );
     expect(decided).toMatchObject({ id: "owner:a2", status: "approved", decision: "allow_always" });
     // The wider answer goes to the owner that asked, as that answer: no rule, grant or policy.
     expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
@@ -423,9 +491,15 @@ describe("approvals", () => {
   it("send Allow once as a plain approval and Deny as a decline", async () => {
     const { sent } = fakeHost();
     await approvals.listApprovals("", "me");
-    await approvals.decideApproval("", "me", "owner:a1", { decision: "allow_once" });
+    await approvals.decideApproval("", "me", "owner:a1", { decision: "allow_once" }, press());
     await approvals.listApprovals("", "me");
-    const denied = await approvals.decideApproval("", "me", "owner:a2", { decision: "deny" });
+    const denied = await approvals.decideApproval(
+      "",
+      "me",
+      "owner:a2",
+      { decision: "deny" },
+      press(),
+    );
     expect(denied).toMatchObject({ status: "denied", decision: "deny" });
     const decides = sent.filter(([, request]) => hasAction(request, "decide"));
     expect(decides.map(([, request]) => request)).toEqual([
@@ -437,17 +511,17 @@ describe("approvals", () => {
   it("never send handled, an approval never listed, or one already decided", async () => {
     const { sent } = fakeHost();
     await expect(
-      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
+      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_once" }, press()),
     ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
     await approvals.listApprovals("", "me");
     for (const id of ["owner:a1", "owner:a2", "owner:unknown", "a1"]) {
       await expect(
-        approvals.decideApproval("", "me", id, { decision: "handled" }),
+        approvals.decideApproval("", "me", id, { decision: "handled" }, press()),
       ).rejects.toBeInstanceOf(ApiError);
     }
-    await approvals.decideApproval("", "me", "owner:a1", { decision: "deny" });
+    await approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, press());
     await expect(
-      approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }),
+      approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, press()),
     ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
     expect(approvals.offeredDecisions("owner:a1")).toEqual([]);
     expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
@@ -486,7 +560,7 @@ describe("approvals", () => {
       ],
     });
     expect(
-      await approvals.respondToQuestion("", "me", "q1", { response: "The corner one" }),
+      await approvals.respondToQuestion("", "me", "q1", { response: "The corner one" }, press()),
     ).toEqual({ id: "q1", continueHere: false });
     expect(sent.at(-1)).toEqual([
       "respondToPermission",
@@ -498,7 +572,7 @@ describe("approvals", () => {
       },
       { answeredBy: "person" },
     ]);
-    await approvals.dismissQuestion("", "me", "q1");
+    await approvals.dismissQuestion("", "me", "q1", press());
     expect(sent.at(-1)).toEqual([
       "respondToPermission",
       AGENT_A,
@@ -507,12 +581,161 @@ describe("approvals", () => {
       { answeredBy: "person" },
     ]);
     await expect(
-      approvals.respondToQuestion("", "me", "q2", { response: "x" }),
+      approvals.respondToQuestion("", "me", "q2", { response: "x" }, press()),
     ).rejects.toMatchObject({ status: 409, code: "QUESTION_ANSWER_IN_CHAT" });
     await expect(
-      approvals.respondToQuestion("", "me", "gone", { response: "x" }),
+      approvals.respondToQuestion("", "me", "gone", { response: "x" }, press()),
     ).rejects.toMatchObject({ status: 404 });
     expect(changes(sent)).toEqual(["respondToPermission", "respondToPermission"]);
+  });
+
+  it("answer only what the host lists as a question, never a tool permission or a plan", async () => {
+    const asked = {
+      agentId: AGENT_A,
+      question: "Which store?",
+      createdAt: 7_000,
+      answerKey: "Store",
+      input: { questions: [{ header: "Store" }] },
+    };
+    const { sent } = fakeHost({
+      // The app's list calls each one a question; the host says what each really is.
+      questions: [
+        { ...asked, id: "p-tool" },
+        { ...asked, id: "p-plan" },
+        { ...asked, id: "p-gone" },
+      ],
+      pending: [
+        {
+          id: "p-tool",
+          kind: "tool",
+          input: { command: "rm -rf ~", questions: [{ header: "Store" }] },
+        },
+        { id: "p-plan", kind: "plan", input: { plan: "Ship it" } },
+      ],
+    });
+    for (const id of ["p-tool", "p-plan"]) {
+      await expect(
+        approvals.respondToQuestion("", "me", id, { response: "yes" }, press()),
+      ).rejects.toMatchObject({ name: "ApiError", status: 409, code: "QUESTION_NOT_A_QUESTION" });
+      await expect(approvals.dismissQuestion("", "me", id, press())).rejects.toMatchObject({
+        code: "QUESTION_NOT_A_QUESTION",
+      });
+    }
+    await expect(
+      approvals.respondToQuestion("", "me", "p-gone", { response: "yes" }, press()),
+    ).rejects.toMatchObject({ status: 404, code: "QUESTION_NOT_FOUND" });
+    // Each was checked against the host, and nothing was answered.
+    expect(sent.filter(([method]) => method === "fetchAgent")).toHaveLength(5);
+    expect(sent.filter(([method]) => method === "respondToPermission")).toEqual([]);
+  });
+
+  it("send a typed answer with the host's own input, and only to a one-question request", async () => {
+    const { sent } = fakeHost({
+      questions: [
+        {
+          id: "q1",
+          agentId: AGENT_A,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+          input: { questions: [{ header: "Store" }], extra: "from the app" },
+        },
+        {
+          id: "q3",
+          agentId: AGENT_A,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+        },
+      ],
+      pending: [
+        { id: "q1", kind: "question", input: { questions: [{ header: "Store" }] } },
+        {
+          id: "q3",
+          kind: "question",
+          input: { questions: [{ header: "Store" }, { header: "When" }] },
+        },
+      ],
+    });
+    await approvals.respondToQuestion("", "me", "q1", { response: "Corner" }, press());
+    expect(sent.at(-1)?.[3]).toEqual({
+      behavior: "allow",
+      updatedInput: { questions: [{ header: "Store" }], answers: { Store: "Corner" } },
+    });
+    await expect(
+      approvals.respondToQuestion("", "me", "q3", { response: "Corner" }, press()),
+    ).rejects.toMatchObject({ code: "QUESTION_ANSWER_IN_CHAT" });
+    expect(changes(sent)).toEqual(["respondToPermission"]);
+  });
+
+  it("refuse an answer with no press, a spent press, a stale one or a forged one", async () => {
+    const { sent } = fakeHost({
+      questions: [
+        {
+          id: "q1",
+          agentId: AGENT_A,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+          input: { questions: [{ header: "Store" }] },
+        },
+      ],
+    });
+    const refused = { name: "ApiError", status: 403, code: "PERSON_PRESS_REQUIRED" };
+    await approvals.listApprovals("", "me");
+    // The shared screens' calls, from an effect: nothing was pressed.
+    await expect(
+      approvalBindings.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      approvalBindings.respondToQuestion("", "me", "q1", { response: "x" }),
+    ).rejects.toMatchObject(refused);
+    await expect(approvalBindings.dismissQuestion("", "me", "q1")).rejects.toMatchObject(refused);
+    await expect(
+      approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, null),
+    ).rejects.toMatchObject(refused);
+    await expect(
+      approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, {} as PersonPress),
+    ).rejects.toMatchObject(refused);
+    // A press answers once.
+    const once = press();
+    await approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }, once);
+    await approvals.listApprovals("", "me");
+    await expect(
+      approvals.decideApproval("", "me", "owner:a2", { decision: "deny" }, once),
+    ).rejects.toMatchObject(refused);
+    // A press from long ago answers nothing.
+    vi.useFakeTimers();
+    const stale = press();
+    vi.advanceTimersByTime(PRESS_WINDOW_MS + 1);
+    await expect(
+      approvals.decideApproval("", "me", "owner:a2", { decision: "deny" }, stale),
+    ).rejects.toMatchObject(refused);
+    vi.useRealTimers();
+    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+  });
+
+  it("send what the person pressed for on a kit control, and nothing a script pressed", async () => {
+    const { sent } = fakeHost();
+    await approvals.listApprovals("", "me");
+    const onPress = pressedByPerson(() =>
+      approvalBindings.decideApproval("", "me", "owner:a2", { decision: "deny" }),
+    );
+    await onPress?.();
+    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    // The same press does not answer a second approval.
+    await approvals.listApprovals("", "me");
+    await expect(
+      approvalBindings.decideApproval("", "me", "owner:a1", { decision: "deny" }),
+    ).rejects.toMatchObject({ code: "PERSON_PRESS_REQUIRED" });
+    // A web press a script made is passed on, but answers nothing.
+    const scripted = pressedByPerson((_event: unknown) =>
+      approvalBindings.decideApproval("", "me", "owner:a1", { decision: "deny" }),
+    );
+    await expect(scripted?.({ nativeEvent: { isTrusted: false } })).rejects.toMatchObject({
+      code: "PERSON_PRESS_REQUIRED",
+    });
+    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
   });
 
   it("are decided only from the seam's own decision calls, which only screens import", () => {
@@ -526,7 +749,8 @@ describe("approvals", () => {
       .map((file) => path.relative(HERE, file).replaceAll("\\", "/"));
     expect(deciding).toEqual(["api/approvals.ts"]);
     // Shared sources reach those calls only from a screen a person presses on (`mobile/app/`),
-    // never from shared rules, preferences or helpers.
+    // never from shared rules, preferences or helpers; and only through the binding layer, which
+    // spends the person's press (`upstream/base/layout.test.ts` keeps them off the raw seams).
     const decisionNames = /\b(decideApproval|respondToQuestion|dismissQuestion)\b/;
     const outsideScreens = sources(BASE)
       .map((file) => path.relative(BASE, file).replaceAll("\\", "/"))
@@ -714,18 +938,46 @@ describe("Bot changes", () => {
   });
 
   it("delete through Amble's own Delete bot, and only that way", async () => {
-    const removeBot = vi.fn(async () => undefined);
-    const { sent } = fakeHost({ removeBot });
-    await bots.deleteBot("", "writer");
-    expect(removeBot).toHaveBeenCalledWith("writer");
+    const port = deleteBotPort(true);
+    const { sent } = fakeHost({ removeBot: port });
+    await botBindings.deleteBot("", "writer");
+    expect(port.confirm).toHaveBeenCalledWith({ id: "writer", name: "Writer" });
+    expect(port.remove).toHaveBeenCalledWith("writer");
     expect(changes(sent)).toEqual([]);
-    await expect(bots.deleteBot("", "nobody")).rejects.toMatchObject({ status: 404 });
-    removeBot.mockRejectedValueOnce(new Error("DOTS_HOST_UNAVAILABLE"));
-    await expect(bots.deleteBot("", "writer")).rejects.toMatchObject({
+    await expect(botBindings.deleteBot("", "nobody")).rejects.toMatchObject({ status: 404 });
+    port.remove.mockRejectedValueOnce(new Error("DOTS_HOST_UNAVAILABLE"));
+    await expect(botBindings.deleteBot("", "writer")).rejects.toMatchObject({
       code: "DOTS_HOST_UNAVAILABLE",
     });
     fakeHost();
-    await expect(bots.deleteBot("", "writer")).rejects.toMatchObject({ status: 501 });
+    await expect(botBindings.deleteBot("", "writer")).rejects.toMatchObject({ status: 501 });
+  });
+
+  it("delete nothing without the person's yes to Amble's own Delete bot question", async () => {
+    const no = deleteBotPort(false);
+    fakeHost({ removeBot: no });
+    await expect(botBindings.deleteBot("", "writer")).rejects.toMatchObject({
+      status: 409,
+      code: "BOT_DELETE_CANCELLED",
+    });
+    expect(no.confirm).toHaveBeenCalledOnce();
+    expect(no.remove).not.toHaveBeenCalled();
+
+    const yes = deleteBotPort(true);
+    fakeHost({ removeBot: yes });
+    const refused = { name: "ApiError", status: 403, code: "BOT_DELETE_NOT_CONFIRMED" };
+    // The seam itself needs a yes: none, a yes for another Bot, or a yes already spent is refused.
+    await expect(bots.deleteBot("", "writer", null)).rejects.toMatchObject(refused);
+    const forScout = await askToDeleteBot({ id: "scout", name: "Scout" });
+    await expect(bots.deleteBot("", "writer", forScout)).rejects.toMatchObject(refused);
+    const forWriter = await askToDeleteBot({ id: "writer", name: "Writer" });
+    await bots.deleteBot("", "writer", forWriter);
+    await expect(bots.deleteBot("", "writer", forWriter)).rejects.toMatchObject(refused);
+    // A yes given while one computer was bound deletes nothing once another is.
+    const before = await askToDeleteBot({ id: "writer", name: "Writer" });
+    fakeHost({ removeBot: yes });
+    await expect(bots.deleteBot("", "writer", before)).rejects.toMatchObject(refused);
+    expect(yes.remove).toHaveBeenCalledTimes(1);
   });
 
   it("pin and hide on this device only", async () => {
@@ -757,6 +1009,65 @@ describe("Bot changes", () => {
       status: 404,
     });
     expect(changes(sent)).toEqual(["cancelAgent"]);
+  });
+});
+
+describe("one operation, one computer", () => {
+  it("never saves one computer's Bots document to another bound in between", async () => {
+    const first = fakeHost();
+    const second = fakeHost({ serverId: "host-b" });
+    bindSeamHost(first.host);
+    await expect(
+      changeBotsDocument((current) => {
+        bindSeamHost(second.host);
+        return { ...current, bots: [] };
+      }),
+    ).rejects.toMatchObject({ status: 409, code: "HOST_CHANGED" });
+    expect(first.saved()).toEqual([]);
+    expect(second.sent).toEqual([]);
+  });
+
+  it("send nothing when the computer an operation pinned is no longer bound", async () => {
+    const first = fakeHost();
+    fakeHost({ serverId: "host-b" });
+    const pinned = vi.fn(async () => "sent");
+    await expect(sendToHost("X_OUTCOME_UNKNOWN", pinned, first.host)).rejects.toMatchObject({
+      code: "HOST_CHANGED",
+    });
+    expect(pinned).not.toHaveBeenCalled();
+  });
+
+  it("refuse a chat that does not say which computer holds it", async () => {
+    const { sent } = fakeHost({
+      chats: [
+        {
+          draftId: "chat-4",
+          dotId: "writer",
+          pageId: null,
+          title: "Unplaced",
+          createdAt: 3_000,
+          serverId: null,
+          workspaceId: "w",
+          agentId: AGENT_C,
+        },
+      ],
+    });
+    const elsewhere = { code: "CONVERSATION_ON_OTHER_COMPUTER" };
+    await expect(
+      conversations.sendConversationMessage("", "chat-4", { id: "m", text: "Hello" }),
+    ).rejects.toMatchObject(elsewhere);
+    await expect(bots.stopBotHandoff("", "writer", { handoffId: "chat-4" })).rejects.toMatchObject(
+      elsewhere,
+    );
+    await expect(
+      routines.createRoutine("", {
+        botId: "writer",
+        conversationId: "chat-4",
+        instruction: "x",
+        cron: "0 8 * * *",
+      }),
+    ).rejects.toMatchObject(elsewhere);
+    expect(changes(sent)).toEqual([]);
   });
 });
 
@@ -1065,7 +1376,7 @@ describe("declined writes", () => {
 describe("the write seams", () => {
   it("use only the daemon client calls the seam host names, so every write is a host message", () => {
     const host = readFileSync(path.join(HERE, "host.ts"), "utf8");
-    const pick = /export type SeamClient = Pick<\s*DaemonClient,([\s\S]*?)>;/.exec(host)?.[1] ?? "";
+    const pick = /export const SEAM_CLIENT_METHODS = \[([\s\S]*?)\] as const/.exec(host)?.[1] ?? "";
     const allowed = new Set([...pick.matchAll(/"(\w+)"/g)].map((match) => match[1]!));
     expect(allowed.size).toBeGreaterThan(10);
     const used = new Set<string>();

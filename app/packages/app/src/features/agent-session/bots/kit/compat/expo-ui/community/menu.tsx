@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { notePersonPress } from "../../../../seams/person";
 
 export interface MenuAction {
   id: string;
@@ -24,7 +25,10 @@ export interface MenuPressEvent {
 }
 
 function Item({ action, onPick }: { action: MenuAction; onPick: (id: string) => void }) {
-  const pick = useCallback(() => onPick(action.id), [action.id, onPick]);
+  const pick = useCallback(() => {
+    notePersonPress();
+    onPick(action.id);
+  }, [action.id, onPick]);
   return (
     <DropdownMenuItem
       selected={action.state === "on"}

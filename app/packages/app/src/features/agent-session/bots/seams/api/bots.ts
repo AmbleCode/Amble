@@ -22,7 +22,8 @@ import type {
   UpdateBotResponse,
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { ApiError, declined, fromHostError, notAvailable, outcomeUnknown } from "../errors";
-import { currentSeamHost, requireHost, sendToHost } from "../host";
+import { currentSeamHost, hostChanged, requireHost, sendToHost } from "../host";
+import { spendBotDeleteConfirmation, type BotDeleteConfirmation } from "../person";
 import { principal } from "../principal";
 import { readRoster, writeRoster, type Roster } from "../storage";
 import {
@@ -241,15 +242,23 @@ export async function duplicateBot(_organizationId: string, botId: string): Prom
 
 /**
  * Deletes a Bot through Amble's own Delete bot, which revokes its Space grants and removes its
- * schedules on every computer first. The shared screen asks the person before calling this.
+ * schedules on every computer first. `confirmation` is the person's yes to Amble's own Delete bot
+ * question for this Bot on this computer (`seams/bindings/bots` asks it); without it nothing is
+ * deleted.
  */
-export async function deleteBot(_organizationId: string, botId: string): Promise<void> {
+export async function deleteBot(
+  _organizationId: string,
+  botId: string,
+  confirmation: BotDeleteConfirmation | null,
+): Promise<void> {
   const host = requireHost();
   if (!host.removeBot) throw notAvailable("Deleting a Bot from this screen");
-  const { document } = await readBotsDocument();
+  spendBotDeleteConfirmation(confirmation, host, botId);
+  const { document } = await readBotsDocument(host);
   if (!document.bots.some((row) => row.id === botId)) throw botNotFound(botId);
+  if (currentSeamHost() !== host) throw hostChanged();
   try {
-    await host.removeBot(botId);
+    await host.removeBot.remove(botId);
   } catch (error) {
     const refusal = fromHostError(error);
     if (refusal.code) throw refusal;
@@ -296,11 +305,12 @@ export async function stopBotHandoff(
   botId: string,
   request: StopBotHandoffRequest,
 ): Promise<void> {
-  const { document } = await readBotsDocument();
+  const host = requireHost();
+  const { document } = await readBotsDocument(host);
   const chat = chatsOf(document, botId).find((row) => row.draftId === request.handoffId);
   if (!chat) throw new ApiError("This work is not in the Bot's chats.", 404, "BOT_WORK_NOT_FOUND");
-  const agentId = chatAgentOnHost(chat);
-  await sendToHost("AGENT_STOP_OUTCOME_UNKNOWN", (client) => client.cancelAgent(agentId));
+  const agentId = chatAgentOnHost(chat, host);
+  await sendToHost("AGENT_STOP_OUTCOME_UNKNOWN", (client) => client.cancelAgent(agentId), host);
 }
 
 // Pausing one Bot waits for hosts to offer it. It is never the computer-wide pause, which would

@@ -11,7 +11,7 @@ import type {
   SentConversationMessage,
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { ApiError, declined } from "../errors";
-import { currentSeamHost, sendToHost, type SeamAgent } from "../host";
+import { currentSeamHost, requireHost, sendToHost, type SeamAgent } from "../host";
 import { principal } from "../principal";
 import { chatAgentOnHost, page, readBotsDocument, type SongChat } from "./shared";
 
@@ -87,16 +87,19 @@ export async function sendConversationMessage(
   conversationId: string,
   request: SendConversationMessageRequest,
 ): Promise<SentConversationMessage> {
-  const { document } = await readBotsDocument();
+  const host = requireHost();
+  const { document } = await readBotsDocument(host);
   const chat = document.chats.find(
     (row) => row.draftId === conversationId || row.agentId === conversationId,
   );
   if (!chat || (request.botId && chat.dotId !== request.botId)) {
     throw new ApiError("This conversation is not there.", 404, "CONVERSATION_NOT_FOUND");
   }
-  const agentId = chatAgentOnHost(chat);
-  const receipt = await sendToHost("AGENT_MESSAGE_OUTCOME_UNKNOWN", (client) =>
-    client.sendAgentMessage(agentId, request.text, { messageId: request.id }),
+  const agentId = chatAgentOnHost(chat, host);
+  const receipt = await sendToHost(
+    "AGENT_MESSAGE_OUTCOME_UNKNOWN",
+    (client) => client.sendAgentMessage(agentId, request.text, { messageId: request.id }),
+    host,
   );
   return { id: request.id, queued: receipt.deliveryStatus === "queued" };
 }

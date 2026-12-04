@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
+import { pressedByPerson } from "../../seams/person";
 import { buttonGlyph, Icon, type KitIcon } from "./icon";
 
 const NOTHING = () => undefined;
@@ -28,7 +29,12 @@ export function IconButton({
 }) {
   if (variant === "ghost") {
     return (
-      <ToolbarButton label={label} onPress={onPress ?? NOTHING} disabled={disabled} testID={testID}>
+      <ToolbarButton
+        label={label}
+        onPress={pressedByPerson(onPress) ?? NOTHING}
+        disabled={disabled}
+        testID={testID}
+      >
         <Icon icon={icon} size={16} color="foreground" />
       </ToolbarButton>
     );
@@ -39,7 +45,7 @@ export function IconButton({
       shape="round"
       leftIcon={buttonGlyph(icon)}
       accessibilityLabel={label}
-      onPress={onPress}
+      onPress={pressedByPerson(onPress)}
       disabled={disabled}
       testID={testID}
     />
