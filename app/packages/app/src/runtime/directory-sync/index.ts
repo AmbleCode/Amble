@@ -203,6 +203,12 @@ export class DirectorySync {
   private subscriptionGeneration = 0;
   private satisfiedDemandSource: DirectorySourceToken | null = null;
   private cursors: DirectoryCheckpoint = {};
+  /**
+   * The device cache never stores an agent's pending requests, because they carry tool inputs.
+   * A changes read from the cached cursor would leave out an agent that was already waiting, so
+   * the first agent read after the cache loads asks for the whole directory.
+   */
+  private agentCursorFromCache = false;
   private agentSnapshotSource: DirectorySourceToken | null = null;
   private pendingWorkspaceDeltas: Array<{
     source: DirectorySourceToken;
@@ -623,6 +629,7 @@ export class DirectorySync {
       this.agents.commitCached(cached.agents);
       this.workspaces.commitCached(cached);
       if (this.revision === revision) this.cursors = trustedDirectoryCheckpoint(cached) ?? {};
+      this.agentCursorFromCache = true;
       this.cacheAccepted = true;
     })();
     return this.cacheLoad;
@@ -732,6 +739,7 @@ export class DirectorySync {
       }
       this.revision += 1;
       const agents = this.commitAgentSnapshot(completion.snapshot, completion.deltas);
+      if (completion.snapshot.syncMode === "snapshot") this.agentCursorFromCache = false;
       this.persistAgentCursors(completion.snapshot, completion.deltas);
       this.persistCheckpoint();
       this.agentSnapshotSource = source;
@@ -921,7 +929,7 @@ export class DirectorySync {
         sort: AGENT_SORT,
         page: cursor ? { limit, cursor } : { limit },
         ...(!input.filter && cursor === null && this.supportsDirectorySync()
-          ? { sync: this.readCursors().agents ?? {} }
+          ? { sync: this.agentRequestCursor() }
           : {}),
       };
       let payload: FetchAgentsPayload;
@@ -1173,6 +1181,11 @@ export class DirectorySync {
 
   private readCursors(): DirectoryCheckpoint {
     return this.cursors;
+  }
+
+  private agentRequestCursor(): NonNullable<DirectoryCheckpoint["agents"]> | Record<string, never> {
+    if (this.agentCursorFromCache) return {};
+    return this.readCursors().agents ?? {};
   }
 
   private writeCursor(

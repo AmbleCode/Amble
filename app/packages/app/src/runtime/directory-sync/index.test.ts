@@ -847,7 +847,7 @@ describe("DirectorySync session readiness", () => {
     directory.dispose();
   });
 
-  it("reconciles agent changes on top of the accepted cached baseline", async () => {
+  it("reads the whole agent list once after the cache loads, then reconciles changes", async () => {
     const serverId = "cached-agent-changes";
     serverIds.add(serverId);
     const client = new FakeDirectoryClient();
@@ -889,13 +889,31 @@ describe("DirectorySync session readiness", () => {
 
     const refresh = directory.refreshAgents();
     await expect.poll(() => client.fetchAgentsCalls).toBe(1);
+    expect(useSessionStore.getState().sessions[serverId]?.agents.has(cachedAgent.id)).toBe(true);
     releaseNetwork({
+      requestId: "agents",
+      entries: [
+        {
+          agent: projectAgentSnapshot(cachedAgent),
+          project: deriveProjectPlacementFromCwd("/repo"),
+        },
+      ],
+      pageInfo: { hasMore: false, nextCursor: null, prevCursor: null },
+      sync: { generation: "g", headSeq: 7, mode: "snapshot", removals: [] },
+    });
+    await refresh;
+    expect((client.lastAgentOptions as { sync?: unknown }).sync).toEqual({});
+
+    const changes = client.holdAgentFetch();
+    const later = directory.refreshAgents();
+    await expect.poll(() => client.fetchAgentsCalls).toBe(2);
+    changes({
       requestId: "agents",
       entries: [],
       pageInfo: { hasMore: false, nextCursor: null, prevCursor: null },
-      sync: { generation: "g", headSeq: 7, mode: "changes", removals: [] },
+      sync: { generation: "g", headSeq: 8, mode: "changes", removals: [] },
     });
-    await refresh;
+    await later;
 
     expect(client.lastAgentOptions).toMatchObject({
       sync: { generation: "g", afterSeq: 7 },
@@ -1133,6 +1151,20 @@ describe("DirectorySync session readiness", () => {
       version: "test",
       features: { directorySync: true, workspaceMultiplicity: true },
     });
+
+    const firstRead = client.holdAgentFetch();
+    const first = directory.refreshAgents({ subscribe: {}, page: { limit: 200 } });
+    await expect.poll(() => client.fetchAgentsCalls).toBe(1);
+    firstRead({
+      requestId: "agents",
+      entries: [],
+      pageInfo: { hasMore: false, nextCursor: null, prevCursor: null },
+      sync: { generation: "generation", headSeq: 12, mode: "snapshot", removals: [] },
+    });
+    await first;
+    // The device cache holds no pending requests, so the first read after it loads is whole.
+    expect(client.lastAgentOptions).toMatchObject({ page: { limit: 200 } });
+    expect((client.lastAgentOptions as { sync?: unknown }).sync).toEqual({});
 
     await directory.refreshAgents({
       subscribe: {},
@@ -2347,4 +2379,146 @@ it("coalesces duplicate upserts and removals within a single workspace_update ba
   } finally {
     directory.dispose();
   }
+});
+
+describe("DirectorySync after a page reload", () => {
+  const waiting = {
+    id: "question-1",
+    provider: "codex",
+    name: "AskUserQuestion",
+    kind: "question" as const,
+    input: { questions: [{ header: "Store", question: "Which store?" }] },
+  };
+
+  /** Answers agent reads like a host: a saved cursor gets only what changed after it. */
+  class ReloadHostClient extends FakeDirectoryClient {
+    agentRequests: unknown[] = [];
+    pending: (typeof waiting)[] = [waiting];
+    changed: AgentFetchResult["entries"] = [];
+
+    override async fetchAgents(options?: unknown): Promise<AgentFetchResult> {
+      this.fetchAgentsCalls += 1;
+      this.lastAgentOptions = options;
+      const sync = (options as { sync?: { afterSeq?: number } } | undefined)?.sync;
+      this.agentRequests.push(sync);
+      const page = { hasMore: false, nextCursor: null, prevCursor: null };
+      if (sync?.afterSeq !== undefined) {
+        return {
+          requestId: "agents",
+          entries: this.changed,
+          pageInfo: page,
+          sync: { generation: "g", headSeq: 9, mode: "changes", removals: [] },
+        };
+      }
+      return {
+        requestId: "agents",
+        entries: [
+          {
+            agent: projectAgentSnapshot({
+              ...createAgent(this.serverId, "waiting-agent"),
+              pendingPermissions: this.pending,
+            }),
+            project: deriveProjectPlacementFromCwd("/repo"),
+          },
+        ],
+        pageInfo: page,
+        sync: { generation: "g", headSeq: 7, mode: "snapshot", removals: [] },
+      };
+    }
+
+    constructor(private readonly serverId: string) {
+      super();
+    }
+  }
+
+  function openPage(serverId: string, cache: ReplicaCache, client: ReloadHostClient) {
+    const directory = new DirectorySync(
+      serverId,
+      {
+        onAgentStoppedRunning: () => {},
+        markAgentLoading: () => {},
+        markAgentReady: () => {},
+        markAgentError: () => {},
+      },
+      cache,
+    );
+    const store = useSessionStore.getState();
+    store.initializeSession(serverId, client as unknown as DaemonClient, 1);
+    store.updateSessionServerInfo(serverId, {
+      serverId,
+      hostname: null,
+      version: "test",
+      features: { workspaceMultiplicity: true, directorySync: true },
+    });
+    directory.connectionChanged({
+      client: client as unknown as DaemonClient,
+      status: "online",
+      source: { clientGeneration: 1, connectionEpoch: 1 },
+    });
+    return directory;
+  }
+
+  function waitingRequests(serverId: string) {
+    const session = useSessionStore.getState().sessions[serverId];
+    return {
+      store: [...(session?.pendingPermissions.values() ?? [])].map((entry) => entry.request.id),
+      agent: session?.agents.get("waiting-agent")?.pendingPermissions.map((request) => request.id),
+    };
+  }
+
+  /** Loads the page once, saves its directory and cursor, then reloads it over the same cache. */
+  async function reloadPage(serverId: string) {
+    serverIds.add(serverId);
+    const { cache, database, reopen } = createSqliteCache();
+    cache.setHosts([serverId]);
+    const first = new ReloadHostClient(serverId);
+    const before = openPage(serverId, cache, first);
+    await before.refreshAgents();
+    expect(waitingRequests(serverId).store).toEqual(["question-1"]);
+    before.dispose();
+    await cache.flush();
+    useSessionStore.getState().clearSession(serverId);
+
+    const reopened = reopen();
+    reopened.setHosts([serverId]);
+    const client = new ReloadHostClient(serverId);
+    const directory = openPage(serverId, reopened, client);
+    await directory.restoreCachedDirectory();
+    return { client, directory, close: () => database.close(), cache: reopened };
+  }
+
+  it("asks for the whole directory once, so a question asked before the reload comes back", async () => {
+    const serverId = "reload-waiting-question";
+    const { client, directory, close, cache } = await reloadPage(serverId);
+    expect(useSessionStore.getState().sessions[serverId]?.agents.has("waiting-agent")).toBe(true);
+
+    await directory.refreshAgents();
+
+    expect(client.agentRequests).toEqual([{}]);
+    expect(waitingRequests(serverId)).toEqual({ store: ["question-1"], agent: ["question-1"] });
+    directory.dispose();
+    await cache.flush();
+    close();
+  });
+
+  it("keeps using the saved cursor after that first read, and clears an answered question", async () => {
+    const serverId = "reload-answered-question";
+    const { client, directory, close, cache } = await reloadPage(serverId);
+    await directory.refreshAgents();
+    expect(waitingRequests(serverId).store).toEqual(["question-1"]);
+
+    client.changed = [
+      {
+        agent: projectAgentSnapshot(createAgent(serverId, "waiting-agent")),
+        project: deriveProjectPlacementFromCwd("/repo"),
+      },
+    ];
+    await directory.refreshAgents();
+
+    expect(client.agentRequests).toEqual([{}, { generation: "g", afterSeq: 7 }]);
+    expect(waitingRequests(serverId)).toEqual({ store: [], agent: [] });
+    directory.dispose();
+    await cache.flush();
+    close();
+  });
 });
