@@ -396,6 +396,8 @@ test("unmapped Slack execution retains its ordinary owner", async () => {
     signal,
     expect.any(Function),
     undefined,
+    // The run's optional interaction (Slack's reply/approval hooks) passes through unchanged.
+    undefined,
   );
 });
 
