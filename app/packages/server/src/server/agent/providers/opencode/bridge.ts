@@ -326,7 +326,7 @@ export class OpenCodeBridge {
   private readSessionCatalog(sessionId: string): Pick<PaseoToolCatalog, "tools"> | undefined {
     const binding = this.sessions.get(sessionId);
     if (!binding) {
-      throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to a Paseo agent");
+      throw new OpenCodeBridgeClientError(404, "OpenCode session is not bound to an Amble agent");
     }
     return binding.tools;
   }

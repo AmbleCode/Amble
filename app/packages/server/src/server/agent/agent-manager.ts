@@ -6766,6 +6766,7 @@ export class AgentManager {
     this.touchUpdatedAt(agent);
     if (options?.clientMessageId) {
       await this.recordSubmittedPrompt(agent, prompt, options.clientMessageId, "accepted", {
+        taskMode: options.taskMode,
         uploadedImages: options.uploadedImages,
       });
       this.emitState(agent);
@@ -6988,6 +6989,7 @@ export class AgentManager {
               "rejected",
               {
                 messageId: options.clientMessageId,
+                taskMode: options.taskMode,
                 uploadedImages: options.uploadedImages,
               },
             );
@@ -7618,6 +7620,7 @@ export class AgentManager {
           {
             messageId: clientMessageId,
             turnId,
+            taskMode: options.taskMode,
             uploadedImages: options.uploadedImages,
             providerMessageId:
               stagedSubmittedPromptEcho?.item.type === "user_message"

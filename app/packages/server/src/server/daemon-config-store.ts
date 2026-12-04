@@ -736,7 +736,7 @@ export class DaemonConfigStore {
   private readonly speechOwner: SpeechSettingsOwner | undefined;
   private listeners?: ReturnType<typeof createDaemonListeners>;
   private lastKnownPersisted: PersistedConfig;
-  private persistedRead: { signature: string; config: PersistedConfig } | undefined;
+  private persistedRead: { signature: string | null; config: PersistedConfig } | undefined;
 
   constructor(
     paseoHome: string,
@@ -795,11 +795,11 @@ export class DaemonConfigStore {
    */
   private readPersisted(): PersistedConfig {
     const signature = persistedFileSignature(this.paseoHome);
-    if (signature !== null && this.persistedRead?.signature === signature) {
+    if (this.persistedRead && this.persistedRead.signature === signature) {
       return this.persistedRead.config;
     }
     const config = loadPersistedConfig(this.paseoHome, this.logger);
-    this.persistedRead = signature === null ? undefined : { signature, config };
+    this.persistedRead = { signature, config };
     return config;
   }
 

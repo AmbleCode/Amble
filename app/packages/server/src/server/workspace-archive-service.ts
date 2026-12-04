@@ -36,6 +36,7 @@ import {
   assertArchiveEffect,
   assertWorktreeArchiveSafe,
   createWorktreeIdentityGuard,
+  DirtyWorktreeArchiveError,
   restorableAgentIds,
 } from "../features/workspaces/workspace-management/index.js";
 import type { PluginWorktreeManagerRuntime } from "./plugins/runtime.js";
@@ -222,9 +223,32 @@ async function archiveByScopeWithPriority(
     const targetWorkspaceIds = target.workspaceIds;
     const retainBackingDirectory = request.retainBackingDirectory === true;
 
-    const validatedGitDir = retainBackingDirectory
-      ? null
-      : await assertWorktreeArchiveSafe(target.backing, request);
+    let validatedGitDir: string | null;
+    try {
+      validatedGitDir = retainBackingDirectory
+        ? null
+        : await assertWorktreeArchiveSafe(target.backing, request);
+    } catch (error) {
+      // A worktree whose Git administration cannot be read still archives its records; only
+      // the directory decision changes. Without force, leave it in place and say why.
+      if (!(error instanceof DirtyWorktreeArchiveError) || !error.statusCheckFailed) throw error;
+      if (request.force !== true) {
+        return {
+          archivedAgentIds: [],
+          archivedWorkspaceIds: [],
+          removedDirectory: false,
+          ...(target.backing
+            ? {
+                directoryLeftBehind: {
+                  path: target.backing.path,
+                  reason: "Git could not check the worktree for uncommitted changes.",
+                },
+              }
+            : {}),
+        };
+      }
+      validatedGitDir = null;
+    }
 
     await assertArchiveEffect(dependencies);
 
@@ -383,9 +407,19 @@ async function resolveArchiveTarget(
         ...activeOnCheckout.map((workspace) => workspace.workspaceId),
       ]),
     );
+    // Archiving this workspace leaves its nested active workspaces in place; their files are
+    // not the outer archive's to discard.
+    const nestedWorkspacePaths = activeWorkspaces
+      .map((workspace) => workspace.worktreeRoot ?? workspace.cwd)
+      .filter(
+        (candidate) =>
+          resolve(candidate) !== resolve(backing.path) &&
+          isRealpathInsideRoot(backing.path, candidate),
+      );
     return {
       backing: {
         ...backing,
+        nestedWorkspacePaths,
         untrustedSource: firstUntrustedSource(
           isArchived ? null : backing.untrustedSource,
           activeOnCheckout,
@@ -616,7 +650,7 @@ async function maybeRemoveDirectory(
       "Worktree identity changed during archive; workspace archived and directory retained",
     ),
   );
-  if (!(await identityIsCurrent())) return { removedDirectory: false };
+  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
 
   const archivedWorkspaceIdSet = new Set(archivedWorkspaceIds);
   const teardownTargets = target.teardownTargets.filter((teardownTarget) =>

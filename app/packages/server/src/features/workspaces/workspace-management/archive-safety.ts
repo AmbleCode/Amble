@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { lstat, open, realpath } from "node:fs/promises";
-import { dirname, isAbsolute, join, resolve } from "node:path";
+import { dirname, isAbsolute, join, resolve, sep } from "node:path";
 
 import { WORKSPACE_ARCHIVE_DIAGNOSTIC_CODES } from "@getpaseo/protocol/errors";
 
@@ -13,10 +13,14 @@ export interface WorktreeArchiveBacking {
   path: string;
   isPaseoOwnedWorktree: boolean;
   mainRepoRoot: string | null;
+  /** Active workspaces nested inside this one; their files are not this archive's to discard. */
+  nestedWorkspacePaths?: readonly string[];
 }
 
 /** The owner's confirmation to discard uncommitted changes, bound to a status fingerprint. */
 export interface WorktreeArchiveConfirmation {
+  /** Legacy explicit discard: keep the directory out of the check regardless of fingerprint. */
+  force?: boolean;
   confirmDiscardUncommittedChanges?: true;
   uncommittedChangesFingerprint?: string;
 }
@@ -66,25 +70,38 @@ export async function assertWorktreeArchiveSafe(
     output = result.stdout;
     await inspectOwnedWorktreeIdentity(backing, gitDir);
   } catch {
+    // An explicit force already accepted discarding whatever Git found; an unreadable
+    // worktree must not turn that into a refusal.
+    if (request.force === true) return null;
     throw new DirtyWorktreeArchiveError(0, [], null, true);
   }
 
   const entries = output.toString("utf8").split("\0");
+  const excluded = (backing.nestedWorkspacePaths ?? []).map((root) => resolve(root));
+  const isExcluded = (relativePath: string) => {
+    if (excluded.length === 0) return false;
+    const absolutePath = resolve(backing.path, relativePath);
+    return excluded.some(
+      (root) => absolutePath === root || absolutePath.startsWith(`${root}${sep}`),
+    );
+  };
   const paths: string[] = [];
   for (let index = 0; index < entries.length; index++) {
     const entry = entries[index];
     if (!entry) continue;
-    paths.push(entry.slice(3));
-    if (entry[0] === "R" || entry[1] === "R" || entry[0] === "C" || entry[1] === "C") {
-      index++; // porcelain -z includes the old path after a rename/copy
-    }
+    const entryPath = entry.slice(3);
+    const renamed = entry[0] === "R" || entry[1] === "R" || entry[0] === "C" || entry[1] === "C";
+    if (renamed) index++; // porcelain -z includes the old path after a rename/copy
+    if (isExcluded(entryPath)) continue;
+    paths.push(entryPath);
   }
   if (paths.length === 0) return gitDir;
 
   const fingerprint = createHash("sha256").update(output).digest("hex");
   if (
-    request.confirmDiscardUncommittedChanges === true &&
-    request.uncommittedChangesFingerprint === fingerprint
+    request.force === true ||
+    (request.confirmDiscardUncommittedChanges === true &&
+      request.uncommittedChangesFingerprint === fingerprint)
   )
     return gitDir;
   throw new DirtyWorktreeArchiveError(paths.length, paths.slice(0, 10), fingerprint);
