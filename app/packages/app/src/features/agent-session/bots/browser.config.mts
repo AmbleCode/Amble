@@ -26,7 +26,10 @@ const files = [
   "timeline/offer-row.browser.test.tsx",
   "project-room/room-items.browser.test.tsx",
   "project-room/room-transcript.browser.test.tsx",
-  "lyre-workflows/panel.browser.test.tsx",
+  // The workflows page was retired: its Slack association moved to Connections and its
+  // schedule rows to the Schedules panel, whose tests replace the old panel suite.
+  "connections/slack-association.browser.test.tsx",
+  "utility-pages/schedule-controls.browser.test.tsx",
   "sidebar-board.browser.test.tsx",
   "roster-menu/roster-menu.browser.test.tsx",
   "owner-approvals/approvals-panel.browser.test.tsx",
