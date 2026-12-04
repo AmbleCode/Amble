@@ -2202,7 +2202,6 @@ f8499c7611bd14b1556c2db07dc3f74f3ac7361b243f40e4c917dc8736760f72  app/packages/a
 906f592e370d403671a6255ce2438c9596834a28a758343fae8b5129b05660fd  app/packages/app/src/runtime/activity/types.ts
 7822bffaa94f2a4f1bdfd6ca4d72196658aebf1cf465863ed3758fcacdd91826  app/packages/app/src/runtime/directory-sync/agent-replica.test.ts
 b60637c91535dbbb416873499da5781b85d24fee26097350daeddd1d85794e71  app/packages/app/src/runtime/directory-sync/agent-replica.ts
-1776c2411b8765f94b8de9bc40a95d4e269a7ef1e18e97f6971babab57943466  app/packages/app/src/runtime/directory-sync/index.test.ts
 acbfe8bd93b63417b09dfd1ab9ab2a7bca8cd893d8162f6a39313e796abac943  app/packages/app/src/runtime/directory-sync/internal/agent-store.ts
 292f4f5e9999749d7acd103f34adb1637b0f8debe16741bc2953e6cfb93890bc  app/packages/app/src/runtime/directory-sync/transaction.test.ts
 c30e8604ab5bedad60bf1d5bb97daec06d11ee204e402af94f073ca586a1d980  app/packages/app/src/runtime/directory-sync/transaction.ts
@@ -2524,7 +2523,6 @@ fc9e3c924f84a6fd110d44f1dabcc0f4ce395dc82d5253af31c1661170cd8c8f  app/packages/a
 df7cbd1514f8ba537bd7e92c27f99633908641cef2f5a18221a7deb2a1a217b7  app/packages/app/src/usage/copy.test.ts
 3070904a691d3745fcbeb48c86e1c928c960b1ec0162269833248f405c227bb6  app/packages/app/src/usage/datapoint-line.tsx
 e9e300f8dc8281378004a8d0a1670b63272f3b2119c1e26b850d28d693374549  app/packages/app/src/usage/display.ts
-4195c38669d9405e9ea925eea6d2cf2fb0244d70c282e15436777aa2edf1464f  app/packages/app/src/usage/format.test.ts
 d35ccfa2c5e49ee6b845b51b48510e55b9de034c51da878395a2f7c3bcecade4  app/packages/app/src/usage/format.ts
 d4d2eb686b3a197bc4310a9a0738312b8ecc81a787fad7402a345b3a2ffe3221  app/packages/app/src/usage/hosts.ts
 33b094ef179fef5c8879779a8ebc96d3ca43576ab49209b1cd2d079a486c2c90  app/packages/app/src/usage/in-sidebar.ts

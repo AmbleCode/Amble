@@ -717,6 +717,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/root-app.tsx`
 - `packages/app/src/runtime/daemon-start-service.test.ts`
 - `packages/app/src/runtime/daemon-start-service.ts`
+- `packages/app/src/runtime/directory-sync/index.test.ts`
 - `packages/app/src/runtime/directory-sync/index.ts`
 - `packages/app/src/runtime/directory-sync/workspace-replica.ts`
 - `packages/app/src/runtime/host-confirmation.ts`
@@ -855,6 +856,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/agent-usage.tsx`
 - `packages/app/src/usage/card.tsx`
 - `packages/app/src/usage/copy.ts`
+- `packages/app/src/usage/format.test.ts`
 - `packages/app/src/usage/host-usage-section.tsx`
 - `packages/app/src/usage/index.ts`
 - `packages/app/src/usage/list.tsx`
