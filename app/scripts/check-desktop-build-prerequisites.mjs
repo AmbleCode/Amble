@@ -61,7 +61,7 @@ export function checkDesktopBuildPrerequisites({
     );
   if (platform === "win32") {
     const first = tarPath()[0] ?? "";
-    if (!first || /[\/]usr[\/]bin[\/]tar(?:\.exe)?$/i.test(first))
+    if (!first || /[/]usr[/]bin[/]tar(?:\.exe)?$/i.test(first))
       problems.push(
         "tar resolves to Git's tar (or is missing); it fails on C: paths. Put C:WindowsSystem32 ahead of Git's usr\bin on PATH so Windows tar.exe is used.",
       );

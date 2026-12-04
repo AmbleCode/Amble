@@ -111,7 +111,7 @@ export async function applyClaudeMcpToolAliases(
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT")
         throw new Error(
-          "INVALID_CONFIG: Claude settings could not be checked for legacy Amble tool rules.",
+          "INVALID_CONFIG: Claude settings could not be checked for legacy Amble tool rules.", { cause: error },
         );
     }
   }

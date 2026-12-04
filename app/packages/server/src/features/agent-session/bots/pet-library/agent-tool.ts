@@ -105,7 +105,7 @@ export function registerAddPetToolInScope(
         );
         return { content: [], structuredContent: ensureValidJson(result) };
       } catch (error) {
-        if (error instanceof BotsPetsError) throw new Error(error.code);
+        if (error instanceof BotsPetsError) throw new Error(error.code, { cause: error });
         throw error;
       }
     },

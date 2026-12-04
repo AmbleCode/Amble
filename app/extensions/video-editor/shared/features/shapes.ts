@@ -199,12 +199,12 @@ function cleanSvg(svg: string): { svg: string; aspect: number } {
   return { svg: result.svg, aspect: result.viewBox.width / result.viewBox.height };
 }
 
-const LINE_TYPES: readonly ShapeType[] = ["line", "arrow"];
+const LINE_TYPES: readonly ShapeType[] = new Set(["line", "arrow"]);
 
 /** Fills in per-type defaults. `aspect` is canvas width / height (a square box needs h = w * aspect). */
 export function buildShape(input: ShapeInput, canvasAspect: number): ShapeStyle {
   const type = input.type;
-  const isLine = LINE_TYPES.includes(type);
+  const isLine = LINE_TYPES.has(type);
   const wide = type === "rectangle" || type === "speech-bubble";
   const width = input.width ?? (isLine ? 0.4 : wide ? 0.4 : 0.25);
   const squareHeight = Math.min(2, width * canvasAspect);

@@ -116,7 +116,7 @@ async function publishOnLockedWindowsDist(stagedDist, backupDist) {
     } catch (rollbackError) {
       throw new AggregateError(
         [error, rollbackError],
-        "Protocol output promotion and rollback failed",
+        "Protocol output promotion and rollback failed", { cause: rollbackError },
       );
     }
     throw error;

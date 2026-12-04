@@ -303,7 +303,7 @@ export const CHANNEL_AGENT_DIRECT_ONLY_PLATFORMS: readonly ChannelAgentPlatform[
   "synology-chat",
 ];
 /** Platforms whose home channel is a person (the chat is the business number or the mailbox). */
-const HOME_IS_PERSON: readonly ChannelAgentPlatform[] = ["whatsapp-cloud", "sms", "synology-chat"];
+const HOME_IS_PERSON: readonly ChannelAgentPlatform[] = new Set(["whatsapp-cloud", "sms", "synology-chat"]);
 
 /**
  * Narrows who may talk in one chat, or in one topic of that chat (Telegram only). A rule never
@@ -421,7 +421,7 @@ export const ChannelAgentConnectionConfigSchema = Config.superRefine((value, ctx
   for (const id of value.homeChannelIds ?? [])
     if (
       !(
-        HOME_IS_PERSON.includes(value.platform) || value.platform === "email"
+        HOME_IS_PERSON.has(value.platform) || value.platform === "email"
           ? value.allowedUserIds
           : value.allowedChannelIds
       ).includes(id)

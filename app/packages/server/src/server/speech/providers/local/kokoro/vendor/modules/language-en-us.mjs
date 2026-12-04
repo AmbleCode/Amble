@@ -334,7 +334,7 @@ class Language extends LanguageBase {
       '$': 'DOLLARS'
     };
 
-    this.symbolsReg = /[%€&\+\$]/g;
+    this.symbolsReg = /[%€&+$]/g;
 
     if ( this.settings.trace ) {
       utils.trace( 'Language module "en-us" initiated.' );

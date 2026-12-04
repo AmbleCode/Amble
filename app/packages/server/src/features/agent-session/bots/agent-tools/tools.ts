@@ -726,7 +726,7 @@ export function registerBotsAgentToolsInScope(
             if (!entry) throw new ChordsBotAssignmentError("CHORDS_BOT_ASSIGNMENT_INVALID");
             petName = entry.name;
           } catch (error) {
-            if (error instanceof BotsPetsError) throw new Error(error.code);
+            if (error instanceof BotsPetsError) throw new Error(error.code, { cause: error });
             throw error;
           }
         }

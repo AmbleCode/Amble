@@ -111,7 +111,7 @@ export function resolveCaptionStyle(
   documentStyle: CaptionStyle | undefined,
   cueStyle: CaptionStyle | undefined,
 ): ResolvedCaptionStyle {
-  const merged = { ...(documentStyle ?? {}), ...(cueStyle ?? {}) };
+  const merged = { ...documentStyle, ...cueStyle };
   return {
     fontSize: merged.fontSize ?? DEFAULT_CAPTION.fontSize,
     color: merged.color ?? DEFAULT_CAPTION.color,
@@ -200,7 +200,7 @@ export function applyCaptionPatch(
   style: CaptionStyle | undefined,
   patch: CaptionStylePatch,
 ): CaptionStyle | undefined {
-  const next: Record<string, unknown> = { ...(style ?? {}) };
+  const next: Record<string, unknown> = { ...style };
   for (const key of CAPTION_KEYS) {
     const value = patch[key];
     if (value === undefined) continue;

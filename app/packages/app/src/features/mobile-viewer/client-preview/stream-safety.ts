@@ -14,7 +14,7 @@ export function protectAppStreamClient(
   client: AppStreamClient,
   blocks: ReturnType<typeof createBlockedAppSenders>,
 ): StreamSafetyClient {
-  type Identity = { serverId: string; daemonPublicKeyB64?: string };
+  interface Identity { serverId: string; daemonPublicKeyB64?: string }
   const identity = (id: string): Identity => {
     const saved = client.connections().find((entry) => entry.connectionId === id);
     if (!saved?.serverId) throw new Error("PREVIEW_ACCESS_DENIED");

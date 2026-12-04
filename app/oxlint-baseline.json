@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3563,
+  "total": 3428,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -94,9 +94,6 @@
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 16,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
     },
-    "extensions/amble-design/client/export/export-model.test.ts": {
-      "eslint-plugin-unicorn(no-useless-spread)": 1
-    },
     "extensions/amble-design/client/export/print.ts": {
       "eslint-plugin-react(iframe-missing-sandbox)": 1
     },
@@ -156,9 +153,6 @@
       "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/amble-design/client/preview/viewport.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
     },
     "extensions/amble-design/client/revisions/card-actions.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3
@@ -268,8 +262,7 @@
       "eslint(no-nested-ternary)": 11,
       "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 13,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 8,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 11,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 11
     },
     "extensions/amble-design/client/variants/compare-stage.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
@@ -285,9 +278,6 @@
     "extensions/amble-design/index.client.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
     },
-    "extensions/amble-design/scripts/presets-import-lib.mjs": {
-      "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 1
-    },
     "extensions/amble-design/server/actions/direct-edit.test.ts": {
       "typescript-eslint(no-explicit-any)": 1
     },
@@ -300,23 +290,14 @@
     "extensions/amble-design/server/actions/stream-c.test.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
-    "extensions/amble-design/server/actions/stream-c.ts": {
-      "eslint(preserve-caught-error)": 1
-    },
     "extensions/amble-design/server/actions/token-export.test.ts": {
       "typescript-eslint(no-explicit-any)": 1
     },
     "extensions/amble-design/server/actions/variants.test.ts": {
       "typescript-eslint(no-explicit-any)": 2
     },
-    "extensions/amble-design/server/design-service.ts": {
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 1
-    },
     "extensions/amble-design/server/export/render.ts": {
       "eslint-plugin-unicorn(prefer-array-find)": 1
-    },
-    "extensions/amble-design/server/presets/catalogue.test.ts": {
-      "eslint-plugin-unicorn(prefer-set-has)": 1
     },
     "extensions/amble-design/server/presets/store.ts": {
       "eslint(no-shadow)": 1,
@@ -326,25 +307,21 @@
       "eslint(complexity)": 2,
       "eslint(max-depth)": 1,
       "eslint(no-nested-ternary)": 2,
-      "eslint(no-shadow)": 4,
-      "eslint-plugin-unicorn(prefer-set-has)": 1
+      "eslint(no-shadow)": 4
     },
     "extensions/amble-design/shared/deck.ts": {
-      "eslint(complexity)": 2,
-      "eslint-plugin-unicorn(no-array-reverse)": 1
+      "eslint(complexity)": 2
     },
     "extensions/amble-design/shared/design-md.ts": {
       "eslint(complexity)": 3,
       "eslint(max-depth)": 4,
-      "eslint(no-nested-ternary)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint(no-nested-ternary)": 1
     },
     "extensions/amble-design/shared/design-tokens.ts": {
       "eslint(complexity)": 3,
       "eslint(max-depth)": 7,
       "eslint(no-nested-ternary)": 3,
-      "eslint(no-shadow)": 8,
-      "eslint-plugin-unicorn(no-array-reverse)": 1
+      "eslint(no-shadow)": 8
     },
     "extensions/amble-design/shared/direct-edit.ts": {
       "eslint(complexity)": 2,
@@ -352,8 +329,7 @@
     },
     "extensions/amble-design/shared/html-to-markdown.ts": {
       "eslint(complexity)": 3,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 1
+      "eslint(no-nested-ternary)": 1
     },
     "extensions/amble-design/shared/html-tree.ts": {
       "eslint(complexity)": 2,
@@ -361,7 +337,6 @@
     },
     "extensions/amble-design/shared/line-diff.ts": {
       "eslint(complexity)": 1,
-      "eslint-plugin-unicorn(no-array-reverse)": 1,
       "eslint-plugin-unicorn(no-new-array)": 1
     },
     "extensions/amble-design/shared/pptx.test.ts": {
@@ -393,8 +368,7 @@
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
     },
     "extensions/amble-notebooks/client/model.ts": {
-      "eslint(no-nested-ternary)": 2,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint(no-nested-ternary)": 2
     },
     "extensions/amble-notebooks/client/ui.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
@@ -411,15 +385,9 @@
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 31,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
     },
-    "extensions/amble-notebooks/index.client.tsx": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
-    },
     "extensions/amble-notebooks/server/service.ts": {
       "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(always-return)": 1
-    },
-    "extensions/amble-notebooks/shared/notes.ts": {
-      "eslint(no-useless-escape)": 1
     },
     "extensions/amble-notebooks/tests/browser-fixture.tsx": {
       "eslint(no-shadow)": 3
@@ -461,9 +429,6 @@
     "extensions/video-editor/client/audio/offline.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/client/audio/peaks.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
-    },
     "extensions/video-editor/client/audio/waveform.tsx": {
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-react(no-array-index-key)": 1,
@@ -486,14 +451,8 @@
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 10,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
     },
-    "extensions/video-editor/client/captions/cues.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
     "extensions/video-editor/client/captions/engine.test.ts": {
       "typescript-eslint(no-extraneous-class)": 1
-    },
-    "extensions/video-editor/client/captions/engine.ts": {
-      "eslint(preserve-caught-error)": 1
     },
     "extensions/video-editor/client/composition.ts": {
       "eslint(complexity)": 1,
@@ -562,8 +521,7 @@
       "eslint(no-nested-ternary)": 1,
       "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 15,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10,
-      "eslint-plugin-unicorn(no-array-reverse)": 1
+      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
     },
     "extensions/video-editor/client/inspector/audio.tsx": {
       "eslint(complexity)": 1,
@@ -694,7 +652,6 @@
     "extensions/video-editor/client/media/recorder.ts": {
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 1,
-      "eslint(preserve-caught-error)": 3,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 1
     },
     "extensions/video-editor/client/media/thumbnails.ts": {
@@ -702,8 +659,7 @@
     },
     "extensions/video-editor/client/media/use-media-actions.ts": {
       "eslint(max-depth)": 1,
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-unicorn(no-array-reverse)": 1
+      "eslint(no-nested-ternary)": 2
     },
     "extensions/video-editor/client/media/webm-duration.test.ts": {
       "eslint(no-nested-ternary)": 2
@@ -727,14 +683,12 @@
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
     },
     "extensions/video-editor/client/preview/use-preview.ts": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/video-editor/client/projects/panel.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7,
-      "eslint-plugin-unicorn(no-useless-spread)": 1
+      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7
     },
     "extensions/video-editor/client/projects/use-project-actions.ts": {
       "eslint(no-unused-vars)": 1
@@ -870,33 +824,16 @@
     "extensions/video-editor/server/captions-store.ts": {
       "eslint(no-nested-ternary)": 1
     },
-    "extensions/video-editor/server/editor-service.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
     "extensions/video-editor/server/project-store.ts": {
       "eslint(no-nested-ternary)": 1,
       "eslint(no-unused-vars)": 1,
-      "eslint(preserve-caught-error)": 1,
-      "eslint-plugin-unicorn(no-array-reverse)": 2,
-      "oxc(no-map-spread)": 2
+      "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/server/stream-f.test.ts": {
       "eslint-plugin-unicorn(no-new-array)": 1
     },
     "extensions/video-editor/shared/actions.test.ts": {
       "eslint(no-shadow)": 2
-    },
-    "extensions/video-editor/shared/actions/animation.ts": {
-      "eslint-plugin-unicorn(require-module-specifiers)": 1
-    },
-    "extensions/video-editor/shared/actions/audio.ts": {
-      "eslint-plugin-unicorn(require-module-specifiers)": 1
-    },
-    "extensions/video-editor/shared/actions/timeline.ts": {
-      "eslint-plugin-unicorn(require-module-specifiers)": 1
-    },
-    "extensions/video-editor/shared/actions/visual.ts": {
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 1
     },
     "extensions/video-editor/shared/color-math.ts": {
       "eslint(complexity)": 1,
@@ -916,15 +853,10 @@
       "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/shared/features/audio.ts": {
-      "eslint(complexity)": 2,
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 9,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint(complexity)": 2
     },
     "extensions/video-editor/shared/features/clip-ops.ts": {
       "oxc(no-map-spread)": 1
-    },
-    "extensions/video-editor/shared/features/color.ts": {
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 1
     },
     "extensions/video-editor/shared/features/easing.ts": {
       "eslint(no-nested-ternary)": 2
@@ -934,7 +866,6 @@
     },
     "extensions/video-editor/shared/features/keyframes.ts": {
       "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 3,
       "oxc(no-map-spread)": 2
     },
     "extensions/video-editor/shared/features/master-audio.ts": {
@@ -950,8 +881,7 @@
     "extensions/video-editor/shared/features/shapes.ts": {
       "eslint(complexity)": 1,
       "eslint(no-control-regex)": 1,
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-unicorn(prefer-set-has)": 1
+      "eslint(no-nested-ternary)": 2
     },
     "extensions/video-editor/shared/features/silence.test.ts": {
       "eslint(max-nested-callbacks)": 10
@@ -964,7 +894,6 @@
       "eslint(no-control-regex)": 1
     },
     "extensions/video-editor/shared/features/subtitles.ts": {
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 3,
       "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/shared/features/svg.ts": {
@@ -983,7 +912,6 @@
       "eslint(max-nested-callbacks)": 1,
       "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(no-array-reverse)": 1,
-      "eslint-plugin-unicorn(no-useless-spread)": 1,
       "oxc(no-map-spread)": 5
     },
     "extensions/video-editor/shared/features/tracks.ts": {
@@ -1000,8 +928,7 @@
       "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/shared/package.ts": {
-      "eslint(complexity)": 1,
-      "eslint(preserve-caught-error)": 1
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/zip.ts": {
       "eslint(complexity)": 1,
@@ -1236,8 +1163,7 @@
     },
     "packages/app/src/features/account-billing/account/oauth-redirect.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 3,
-      "eslint(preserve-caught-error)": 1
+      "eslint(no-nested-ternary)": 3
     },
     "packages/app/src/features/account-billing/account/runtime.native.ts": {
       "eslint(no-shadow)": 1,
@@ -1286,12 +1212,8 @@
     "packages/app/src/features/agent-session/bots/agent-discovery/host-directory.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/agent-session/bots/bot-dock/data.ts": {
-      "oxc(no-map-spread)": 1
-    },
     "packages/app/src/features/agent-session/bots/bot-dock/one-chat.browser.test.tsx": {
-      "eslint(no-shadow)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint(no-shadow)": 1
     },
     "packages/app/src/features/agent-session/bots/bot-panel/bot-panel.browser.test.tsx": {
       "eslint(no-shadow)": 1,
@@ -1328,8 +1250,7 @@
       "oxc(no-map-spread)": 2
     },
     "packages/app/src/features/agent-session/bots/computer/timeline-card.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-unicorn(no-useless-spread)": 1
+      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
     },
     "packages/app/src/features/agent-session/bots/connections/panel.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
@@ -1361,7 +1282,6 @@
       "oxc(no-map-spread)": 1
     },
     "packages/app/src/features/agent-session/bots/file-modal/index.tsx": {
-      "eslint(no-useless-escape)": 2,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/hermes/checkpoints-panel.tsx": {
@@ -1424,8 +1344,7 @@
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 8,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-unicorn(no-array-reverse)": 1
+      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
     },
     "packages/app/src/features/agent-session/bots/space-workspace.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1721,8 +1640,7 @@
     "packages/app/src/features/mobile-viewer/client-preview/app-stream-viewer.tsx": {
       "eslint(max-nested-callbacks)": 4,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8,
-      "eslint-plugin-unicorn(no-array-reverse)": 1
+      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
     },
     "packages/app/src/features/mobile-viewer/client-preview/blocked-senders-section.tsx": {
       "eslint-plugin-promise(always-return)": 1,
@@ -1731,9 +1649,7 @@
     },
     "packages/app/src/features/mobile-viewer/client-preview/safety-bridge.ts": {
       "eslint(no-shadow)": 1,
-      "eslint(preserve-caught-error)": 1,
-      "oxc(no-map-spread)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "oxc(no-map-spread)": 1
     },
     "packages/app/src/features/mobile-viewer/client-preview/section.tsx": {
       "eslint(complexity)": 1
@@ -1751,9 +1667,6 @@
       "eslint-plugin-promise(always-return)": 1,
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/mobile-viewer/client-preview/stream-safety.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
     "packages/app/src/features/mobile-viewer/client-preview/viewer-recovery.tsx": {
       "eslint(no-nested-ternary)": 1
     },
@@ -1766,9 +1679,6 @@
     "packages/app/src/features/mobile-viewer/watch-companion/controller.ts": {
       "eslint(complexity)": 3,
       "eslint-plugin-promise(always-return)": 1
-    },
-    "packages/app/src/features/mobile-viewer/watch-companion/phone-source.ts": {
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 1
     },
     "packages/app/src/features/mobile-viewer/watch-companion/settings-section.tsx": {
       "eslint(complexity)": 1,
@@ -1877,7 +1787,7 @@
     "packages/app/src/features/plugin-inventory/extensions/design-screenshots.browser.test.tsx": {
       "eslint(no-nested-ternary)": 1,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
-      "oxc(no-map-spread)": 2
+      "oxc(no-map-spread)": 1
     },
     "packages/app/src/features/plugin-inventory/extensions/design-stream-a.browser.test.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -1889,7 +1799,7 @@
     },
     "packages/app/src/features/plugin-inventory/extensions/design-stream-c.browser.test.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
-      "oxc(no-map-spread)": 2
+      "oxc(no-map-spread)": 1
     },
     "packages/app/src/features/plugin-inventory/extensions/design-stream-d.browser.test.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -1912,8 +1822,7 @@
     },
     "packages/app/src/features/plugin-inventory/extensions/section.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2
     },
     "packages/app/src/features/plugin-inventory/extensions/video-stream-a.browser.test.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
@@ -1954,9 +1863,6 @@
       "eslint(complexity)": 1,
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/providers/credential-pool/credential-pool-section.browser.test.tsx": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
-    },
     "packages/app/src/features/providers/provider-setup/content.tsx": {
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 1,
@@ -1970,8 +1876,7 @@
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/providers/provider-setup/install-steps.ts": {
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 5
+      "eslint(no-nested-ternary)": 2
     },
     "packages/app/src/features/providers/provider-setup/use-installation.ts": {
       "eslint(complexity)": 1
@@ -2298,9 +2203,6 @@
     "packages/app/src/stores/download-store.ts": {
       "eslint(no-unused-vars)": 3
     },
-    "packages/app/src/stores/draft-store/window-persistence.ts": {
-      "eslint-plugin-unicorn(no-useless-fallback-in-spread)": 1
-    },
     "packages/app/src/stores/model-visibility-store.ts": {
       "eslint(max-nested-callbacks)": 1
     },
@@ -2338,7 +2240,6 @@
       "eslint(no-irregular-whitespace)": 1
     },
     "packages/app/vitest.config.mts": {
-      "eslint(no-useless-escape)": 5,
       "typescript-eslint(no-explicit-any)": 2
     },
     "packages/cli/src/commands/cloud/index.test.ts": {
@@ -2379,15 +2280,6 @@
     "packages/desktop/scripts/build-account-public-config.cjs": {
       "eslint(complexity)": 1
     },
-    "packages/desktop/scripts/nsis/identity-migration.test.mjs": {
-      "eslint-plugin-unicorn(prefer-set-has)": 1
-    },
-    "packages/desktop/scripts/nsis/upgrade-preflight.test.mjs": {
-      "eslint(no-useless-escape)": 1
-    },
-    "packages/desktop/scripts/packaging-file-filters.node-test.cjs": {
-      "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 1
-    },
     "packages/desktop/scripts/vendor-fastlane.mjs": {
       "eslint(complexity)": 1
     },
@@ -2396,9 +2288,6 @@
     },
     "packages/desktop/src/daemon/runtime-paths.test.ts": {
       "eslint(no-unused-vars)": 1
-    },
-    "packages/desktop/src/features/account-billing/account/conversation-shares-handler.ts": {
-      "eslint(preserve-caught-error)": 1
     },
     "packages/desktop/src/features/account-billing/account/handlers.ts": {
       "eslint(complexity)": 1
@@ -2453,12 +2342,10 @@
     },
     "packages/protocol/scripts/build-atomic.mjs": {
       "eslint(no-nested-ternary)": 1,
-      "eslint(preserve-caught-error)": 1,
       "eslint-plugin-promise(no-multiple-resolved)": 1
     },
     "packages/protocol/src/channel-agent.ts": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-unicorn(prefer-set-has)": 1
+      "eslint(complexity)": 1
     },
     "packages/protocol/src/compat/cross-version.test.ts": {
       "eslint(max-nested-callbacks)": 1
@@ -2475,9 +2362,6 @@
     },
     "packages/protocol/src/preview-navigation.ts": {
       "eslint(no-control-regex)": 1
-    },
-    "packages/protocol/src/rendered-preview.test.ts": {
-      "eslint(no-useless-escape)": 3
     },
     "packages/protocol/src/song-computer.test.ts": {
       "eslint(no-shadow)": 1
@@ -2519,15 +2403,11 @@
       "oxc(no-map-spread)": 1
     },
     "packages/server/src/features/agent-session/bots/agent-tools/tools.ts": {
-      "eslint(complexity)": 1,
-      "eslint(preserve-caught-error)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/autoreview-act/rpc.ts": {
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 2
-    },
-    "packages/server/src/features/agent-session/bots/autoreview-act/store.ts": {
-      "eslint(preserve-caught-error)": 1
     },
     "packages/server/src/features/agent-session/bots/bot-escalation/handoff.test.ts": {
       "eslint(max-nested-callbacks)": 3
@@ -2580,21 +2460,11 @@
     "packages/server/src/features/agent-session/bots/live-browser/interactive.test.ts": {
       "eslint(max-nested-callbacks)": 2
     },
-    "packages/server/src/features/agent-session/bots/memory-mount/index.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
     "packages/server/src/features/agent-session/bots/memory-mount/snapshot.ts": {
       "eslint(no-nested-ternary)": 1
     },
-    "packages/server/src/features/agent-session/bots/page-tracking/upstream/page-diff.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
     "packages/server/src/features/agent-session/bots/pet-library/agent-tool.ts": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint(preserve-caught-error)": 1
-    },
-    "packages/server/src/features/agent-session/bots/responsibilities-host/authority.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint(no-nested-ternary)": 1
     },
     "packages/server/src/features/agent-session/bots/responsibilities/persistence.ts": {
       "paseo(no-sync-io)": 9
@@ -2603,8 +2473,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/run-reflection/decision.ts": {
-      "eslint(no-control-regex)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint(no-control-regex)": 1
     },
     "packages/server/src/features/agent-session/bots/run-reflection/ledger-file.ts": {
       "paseo(no-sync-io)": 9
@@ -2707,8 +2576,7 @@
       "oxc(no-map-spread)": 1
     },
     "packages/server/src/features/chat-agents/a2a-channel/service.ts": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-unicorn(no-useless-spread)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/chat-agents/channel-agent-http/index.ts": {
       "eslint(no-nested-ternary)": 1
@@ -2719,9 +2587,6 @@
     "packages/server/src/features/chat-agents/channel-prompts/broker.ts": {
       "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(no-useless-spread)": 1
-    },
-    "packages/server/src/features/cloud/cloud-runtime/additional-repositories.ts": {
-      "eslint-plugin-unicorn(prefer-set-has)": 1
     },
     "packages/server/src/features/cloud/cloud-runtime/egress-cli.ts": {
       "paseo(no-sync-io)": 3
@@ -2780,7 +2645,6 @@
       "eslint-plugin-unicorn(no-useless-spread)": 2
     },
     "packages/server/src/features/diagnostics/workspace-script-diagnostics/history.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1,
       "oxc(no-map-spread)": 1
     },
     "packages/server/src/features/events-and-schedules/event-responsibilities/persistence.ts": {
@@ -2788,9 +2652,6 @@
     },
     "packages/server/src/features/events-and-schedules/event-workflows/persistence.ts": {
       "paseo(no-sync-io)": 5
-    },
-    "packages/server/src/features/events-and-schedules/schedule-webhooks/service.ts": {
-      "oxc(no-map-spread)": 1
     },
     "packages/server/src/features/events-and-schedules/schedule-webhooks/store.ts": {
       "paseo(no-sync-io)": 2
@@ -2877,20 +2738,11 @@
     "packages/server/src/features/models/model-lending/daily-counter.ts": {
       "paseo(no-sync-io)": 1
     },
-    "packages/server/src/features/models/model-lending/eligibility.ts": {
-      "oxc(no-map-spread)": 1
-    },
     "packages/server/src/features/models/model-lending/history.ts": {
       "paseo(no-sync-io)": 1
     },
     "packages/server/src/features/models/model-lending/store.ts": {
       "paseo(no-sync-io)": 1
-    },
-    "packages/server/src/features/models/remote-models/gateway-create-file.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
-    },
-    "packages/server/src/features/models/remote-models/terminal-tools.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
     },
     "packages/server/src/features/pairing/account-access/store.ts": {
       "paseo(no-sync-io)": 7
@@ -2924,7 +2776,6 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/credential-pool/file-lock.ts": {
-      "eslint(preserve-caught-error)": 1,
       "paseo(no-sync-io)": 6
     },
     "packages/server/src/features/providers/credential-pool/hermes-import.ts": {
@@ -2953,14 +2804,10 @@
     },
     "packages/server/src/features/providers/provider-install/installer.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "typescript-eslint(consistent-type-definitions)": 2
+      "eslint(no-nested-ternary)": 1
     },
     "packages/server/src/features/providers/provider-install/prepare.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/features/providers/provider-install/system-node.test.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
     },
     "packages/server/src/features/providers/provider-install/system-node.ts": {
       "eslint(complexity)": 1,
@@ -2986,8 +2833,7 @@
       "eslint(no-nested-ternary)": 1
     },
     "packages/server/src/features/remote-desktop/agent-remote-desktop/service.ts": {
-      "eslint-plugin-promise(always-return)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint-plugin-promise(always-return)": 1
     },
     "packages/server/src/features/remote-desktop/stream-relay/host.ts": {
       "eslint-plugin-unicorn(no-useless-spread)": 1
@@ -3012,8 +2858,7 @@
       "eslint(max-nested-callbacks)": 1
     },
     "packages/server/src/features/remote-routes/remote-access/owner-lan-transport.interop.test.ts": {
-      "eslint-plugin-promise(always-return)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "eslint-plugin-promise(always-return)": 1
     },
     "packages/server/src/features/remote-routes/remote-access/owner-overlay-store.ts": {
       "paseo(no-sync-io)": 1
@@ -3134,9 +2979,6 @@
     "packages/server/src/scripts/harness-evaluation.ts": {
       "paseo(no-sync-io)": 8
     },
-    "packages/server/src/server/agent-mcp-token-source.test.ts": {
-      "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 1
-    },
     "packages/server/src/server/agent/agent-manager.image-input.test.ts": {
       "eslint(no-unused-vars)": 61
     },
@@ -3147,8 +2989,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/server/agent/create-agent/create.ts": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-unicorn(no-useless-spread)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/server/agent/diagnostics/lifecycle-trace.ts": {
       "eslint(no-nested-ternary)": 3
@@ -3156,14 +2997,8 @@
     "packages/server/src/server/agent/key-switch-diagnostics.ts": {
       "eslint(no-unmodified-loop-condition)": 1
     },
-    "packages/server/src/server/agent/mcp-parity.e2e.test.ts": {
-      "eslint-plugin-unicorn(no-useless-spread)": 1
-    },
     "packages/server/src/server/agent/multitask-team/task-queue-store.ts": {
       "paseo(no-sync-io)": 4
-    },
-    "packages/server/src/server/agent/providers/account-switching/classification.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
     },
     "packages/server/src/server/agent/providers/account-switching/reset-hint.ts": {
       "eslint(complexity)": 1,
@@ -3176,8 +3011,7 @@
       "paseo(no-sync-io)": 4
     },
     "packages/server/src/server/agent/providers/claude/mcp-tool-aliases.ts": {
-      "eslint(no-new)": 1,
-      "eslint(preserve-caught-error)": 1
+      "eslint(no-new)": 1
     },
     "packages/server/src/server/agent/providers/codex-app-server-agent.ts": {
       "eslint(complexity)": 6
@@ -3193,9 +3027,6 @@
     },
     "packages/server/src/server/agent/providers/opencode-agent.ts": {
       "eslint(complexity)": 3
-    },
-    "packages/server/src/server/agent/providers/opencode/exit-diagnostic.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
     },
     "packages/server/src/server/agent/providers/opencode/native-manifest-conditional-tools.test.ts": {
       "eslint(max-nested-callbacks)": 1
@@ -3234,26 +3065,19 @@
     "packages/server/src/server/agent/providers/store-in-process/index.test.ts": {
       "eslint(no-shadow)": 1
     },
-    "packages/server/src/server/agent/providers/store-in-process/index.ts": {
-      "oxc(no-map-spread)": 1
-    },
     "packages/server/src/server/agent/restart-recovery/placement.ts": {
       "paseo(no-sync-io)": 2
     },
     "packages/server/src/server/agent/sent-attachment-archive.ts": {
       "eslint(complexity)": 1,
       "eslint(max-depth)": 2,
-      "paseo(no-sync-io)": 7,
-      "typescript-eslint(consistent-type-definitions)": 1
+      "paseo(no-sync-io)": 7
     },
     "packages/server/src/server/agent/startup-cleanup/index.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/server/src/server/agent/tools/paseo-tools.ts": {
       "eslint(complexity)": 2
-    },
-    "packages/server/src/server/ai-gateway/session.ts": {
-      "oxc(no-map-spread)": 1
     },
     "packages/server/src/server/atomic-file.ts": {
       "paseo(no-sync-io)": 1
@@ -3278,15 +3102,11 @@
       "paseo(no-sync-io)": 2
     },
     "packages/server/src/server/file-explorer/host-metadata-policy.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1,
       "oxc(no-map-spread)": 1
     },
     "packages/server/src/server/file-explorer/service.ts": {
       "eslint(complexity)": 1,
       "paseo(no-sync-io)": 7
-    },
-    "packages/server/src/server/orchestration-skills/setup-import.ts": {
-      "oxc(no-map-spread)": 1
     },
     "packages/server/src/server/peer/claims-persistence.ts": {
       "paseo(no-sync-io)": 6
@@ -3326,29 +3146,13 @@
     "packages/server/src/server/service-proxy.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/server/session.plugin-dictation.test.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
     "packages/server/src/server/session.ts": {
       "eslint(complexity)": 5,
       "eslint(no-nested-ternary)": 1,
       "eslint(no-shadow)": 1
     },
-    "packages/server/src/server/session/checkout/file-git-status.test.ts": {
-      "eslint-plugin-unicorn(no-array-reverse)": 1
-    },
     "packages/server/src/server/session/daemon/daemon-session.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/server/session/engineering-workbench.ts": {
-      "eslint-plugin-unicorn(no-useless-spread)": 1,
-      "typescript-eslint(consistent-type-definitions)": 1
-    },
-    "packages/server/src/server/session/harness-experiment-session.ts": {
-      "eslint-plugin-unicorn(prefer-set-has)": 1
-    },
-    "packages/server/src/server/session/skill-proposals/index.ts": {
-      "oxc(no-map-spread)": 1
     },
     "packages/server/src/server/session/usage/usage-session.ts": {
       "eslint(no-nested-ternary)": 1
@@ -3365,8 +3169,7 @@
     "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/language-en-us.mjs": {
       "eslint(max-depth)": 3,
       "eslint(no-irregular-whitespace)": 1,
-      "eslint(no-shadow)": 1,
-      "eslint(no-useless-escape)": 2
+      "eslint(no-shadow)": 1
     },
     "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/language.mjs": {
       "eslint(no-dupe-keys)": 1,
@@ -3377,9 +3180,6 @@
       "eslint(no-unsafe-finally)": 1,
       "eslint(no-unused-vars)": 1,
       "typescript-eslint(no-extraneous-class)": 1
-    },
-    "packages/server/src/server/speech/providers/local/sherpa/model-catalog.ts": {
-      "oxc(no-map-spread)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {
       "eslint(complexity)": 1
@@ -3401,9 +3201,6 @@
     },
     "packages/server/src/server/store-submission/session.ts": {
       "paseo(no-sync-io)": 9
-    },
-    "packages/server/src/server/websocket-server.browser-host-announce.test.ts": {
-      "typescript-eslint(consistent-type-definitions)": 1
     },
     "packages/server/src/server/websocket-server.ts": {
       "eslint(complexity)": 4
@@ -3471,8 +3268,7 @@
       "eslint(complexity)": 1
     },
     "scripts/check-desktop-build-prerequisites.mjs": {
-      "eslint(no-unused-vars)": 1,
-      "eslint(no-useless-escape)": 3
+      "eslint(no-unused-vars)": 1
     }
   }
 }

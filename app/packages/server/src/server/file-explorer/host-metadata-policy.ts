@@ -68,7 +68,7 @@ async function resolveReal(absolute: string): Promise<string> {
   for (;;) {
     try {
       const real = await fs.realpath(current);
-      return tail.length > 0 ? path.join(real, ...tail.reverse()) : real;
+      return tail.length > 0 ? path.join(real, ...tail.toReversed()) : real;
     } catch (error) {
       const code = (error as NodeJS.ErrnoException).code;
       if (code !== "ENOENT" && code !== "ENOTDIR") throw error;

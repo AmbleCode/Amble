@@ -376,7 +376,7 @@ export function createA2AService(deps: {
       await service.drain();
     },
     async drain() {
-      await Promise.allSettled([...pending]);
+      await Promise.allSettled(pending);
     },
     status() {
       return {

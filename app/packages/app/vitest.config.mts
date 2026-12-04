@@ -164,7 +164,7 @@ export default defineConfig({
         // leaves these helpers undefined. Import the real RN Web implementations
         // so browser tests exercise animations instead of silently disabling them.
         if (
-          !/react-native-reanimated[\/]lib[\/]module[\/]ReanimatedModule[\/]js-reanimated[\/]webUtils(?:\.web)?\.js$/.test(
+          !/react-native-reanimated[/]lib[/]module[/]ReanimatedModule[/]js-reanimated[/]webUtils(?:\.web)?\.js$/.test(
             id.split("?")[0],
           )
         )

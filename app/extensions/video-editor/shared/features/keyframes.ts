@@ -382,13 +382,13 @@ const setKeyframe = defineFeatureOperation(
     const property = propertyFor(clip, operation.property);
     const t = checkTime(clip, operation.t);
     const value = checkValue(property, operation.value);
-    const tracks: ClipKeyframes = { ...(clip.keyframes ?? {}) };
+    const tracks: ClipKeyframes = { ...clip.keyframes };
     const frames = sortedKeyframes(tracks[operation.property] ?? []);
     const existing = keyframeIndexAt(frames, t);
     const fields = easingFields(operation);
     if (existing >= 0) {
       const current = frames[existing]!;
-      const next: Keyframe = { ...current, t: current.t, value, ...(fields ?? {}) };
+      const next: Keyframe = { ...current, t: current.t, value, ...fields };
       if (fields) {
         if (fields.easing !== "bezier") delete next.bezier;
         if (fields.easing !== "steps") delete next.steps;
@@ -405,7 +405,7 @@ const setKeyframe = defineFeatureOperation(
       if (frames.length >= MAX_KEYFRAMES_PER_PROPERTY) fail("VIDEO_EDITOR_KEYFRAME_LIMIT");
       if (!tracks[operation.property] && Object.keys(tracks).length >= MAX_KEYFRAME_PROPERTIES)
         fail("VIDEO_EDITOR_KEYFRAME_LIMIT");
-      frames.push({ t, value, easing: "linear", ...(fields ?? {}) });
+      frames.push({ t, value, easing: "linear", ...fields });
     }
     tracks[operation.property] = sortedKeyframes(frames);
     return {

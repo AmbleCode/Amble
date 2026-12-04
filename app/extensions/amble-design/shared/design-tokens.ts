@@ -311,7 +311,7 @@ function scanCss(css: string): { declarations: Declaration[]; ignored: number } 
 
   function themeFor(chain: readonly string[]): string | null {
     const selector = [...chain]
-      .reverse()
+      .toReversed()
       .find(
         (entry) =>
           !entry.startsWith("@media") &&

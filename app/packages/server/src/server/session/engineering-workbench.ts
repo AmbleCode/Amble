@@ -78,7 +78,7 @@ export interface EngineeringWorkbenchContext {
   emit(message: SessionOutboundMessage): void;
 }
 
-type EngineeringError = { type: string; requestId: string };
+interface EngineeringError { type: string; requestId: string }
 
 /** Engineering, dependency alerts, skill effectiveness and tool diagnostics for one session. */
 export class EngineeringWorkbench {
@@ -114,7 +114,7 @@ export class EngineeringWorkbench {
       this.dispatchSkillEffectiveness(msg) ??
       this.dispatchAgentEngineering(msg);
     return handled?.then(async () => {
-      await Promise.allSettled([...this.pendingReplies]);
+      await Promise.allSettled(this.pendingReplies);
       return undefined;
     });
   }

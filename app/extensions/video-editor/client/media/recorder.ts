@@ -130,7 +130,7 @@ export async function startRecording(
       );
     }
   } catch (error) {
-    throw new Error(recordErrorCode(error));
+    throw new Error(recordErrorCode(error), { cause: error });
   }
   const stopTracks = () => stream.getTracks().forEach((track) => track.stop());
   const chunks: DomBlob[] = [];
@@ -142,7 +142,7 @@ export async function startRecording(
     });
   } catch (error) {
     stopTracks();
-    throw new Error(recordErrorCode(error));
+    throw new Error(recordErrorCode(error), { cause: error });
   }
   recorder.ondataavailable = (event) => {
     if (event.data.size > 0) chunks.push(event.data);
@@ -188,7 +188,7 @@ export async function startRecording(
   } catch (error) {
     stopTracks();
     closeAudio();
-    throw new Error(recordErrorCode(error));
+    throw new Error(recordErrorCode(error), { cause: error });
   }
   const elapsed = () => (browser.performance.now() - begin) / 1000;
 

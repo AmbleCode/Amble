@@ -509,14 +509,14 @@ function checkContrast(
   const rulesFor = (element: HtmlElement): Rule[] => {
     let found = matching.get(element);
     if (!found) {
-      const classes = (value(element, "class") ?? "").split(/\s+/u).filter(Boolean);
+      const classes = new Set((value(element, "class") ?? "").split(/\s+/u).filter(Boolean));
       const id = value(element, "id");
       found = rules
         .filter(
           (rule) =>
             (!rule.tag || rule.tag === element.tag) &&
             (!rule.id || rule.id === id) &&
-            rule.classes.every((name) => classes.includes(name)),
+            rule.classes.every((name) => classes.has(name)),
         )
         .sort((a, b) => a.specificity - b.specificity || a.order - b.order);
       matching.set(element, found);

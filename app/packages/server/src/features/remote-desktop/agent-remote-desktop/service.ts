@@ -33,14 +33,14 @@ export type AgentRemoteDesktopCode =
   | "ARD_SNAPSHOT_UNAVAILABLE"
   | "ARD_TOO_LARGE";
 
-export type AgentRemoteDesktopFailure = {
+export interface AgentRemoteDesktopFailure {
   ok: false;
   code: AgentRemoteDesktopCode;
   /** Present for `ARD_RATE_LIMITED`. */
   retryAfterMs?: number;
   /** Present for `ARD_SNAPSHOT_UNAVAILABLE`. */
   reason?: NativeSnapshotUnavailableReason;
-};
+}
 
 /** The calling agent as proven by the host's MCP catalog, never by tool arguments. */
 export interface AgentCaller {

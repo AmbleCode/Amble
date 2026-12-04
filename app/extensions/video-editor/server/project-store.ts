@@ -240,7 +240,7 @@ export class ProjectStore {
       if (recovered) return this.withAssetStatus(recovered);
       // Only the first project is created on first read. A listed project whose file is gone
       // is reported, never silently replaced by an empty one.
-      if (videoId !== DEFAULT_VIDEO_PROJECT_ID) throw new Error("VIDEO_EDITOR_PROJECT_NOT_FOUND");
+      if (videoId !== DEFAULT_VIDEO_PROJECT_ID) throw new Error("VIDEO_EDITOR_PROJECT_NOT_FOUND", { cause: error });
       const project = this.blankProject(scope);
       await this.write(scope, videoId, project);
       return project;
@@ -341,7 +341,7 @@ export class ProjectStore {
       redoLabel: future?.label ?? null,
       jobs: project.jobs
         .slice(-8)
-        .reverse()
+        .toReversed()
         .map((job) => ({
           ...job,
           status: effectiveExportStatus(job, Number.isFinite(now) ? now : Date.now()),
@@ -459,12 +459,12 @@ export class ProjectStore {
     const project = await this.read(scope, videoId);
     const entries = [
       ...project.past.map((entry) => ({ label: entry.label, actor: entry.actor, at: entry.at })),
-      ...[...project.future].reverse().map((entry) => ({
+      ...[...project.future].toReversed().map((entry) => ({
         label: entry.label,
         actor: entry.actor,
         at: entry.at,
       })),
-    ].map((entry, index) => ({ index, ...entry }));
+    ].map((entry, index) => (Object.assign({index}, entry)));
     return { revision: project.document.revision, current: project.past.length, entries };
   }
 

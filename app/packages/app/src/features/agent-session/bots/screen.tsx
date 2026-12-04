@@ -353,7 +353,7 @@ function DotsScreenContent() {
     for (const dot of dots) {
       const serverId = resolveDotComputerServerId(dot, chats);
       const chat = [...chats]
-        .reverse()
+        .toReversed()
         .find((row) => row.dotId === dot.id && row.serverId === serverId && row.workspaceId);
       const next = autoBindOnChatStart({
         saved: dot.computerBinding ?? null,

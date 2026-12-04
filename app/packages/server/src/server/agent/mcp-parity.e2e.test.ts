@@ -85,9 +85,7 @@ function getStructuredContent(result: McpToolResult): StructuredContent | null {
 }
 
 async function createMcpClient(url: string, authorization?: string): Promise<McpClient> {
-  const transport = new StreamableHTTPClientTransport(new URL(url), {
-    ...(authorization ? { requestInit: { headers: { Authorization: authorization } } } : {}),
-  });
+  const transport = new StreamableHTTPClientTransport(new URL(url), (authorization ? { requestInit: { headers: { Authorization: authorization } } } : {}));
   const rawClient = await experimental_createMCPClient({ transport });
   const boundCallTool: McpClient["callTool"] = Reflect.get(rawClient, "callTool").bind(rawClient);
   const boundListTools: McpClient["listTools"] = Reflect.get(rawClient, "listTools").bind(

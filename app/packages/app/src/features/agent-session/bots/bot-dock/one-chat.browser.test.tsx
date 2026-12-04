@@ -31,7 +31,7 @@ const DAY = 24 * HOUR;
 // ---------------------------------------------------------------------------------------------
 // Fake host
 
-type ClientCall = { agentId: string; provider: string; model?: string };
+interface ClientCall { agentId: string; provider: string; model?: string }
 
 interface HarnessOptions {
   continueSupported?: boolean;

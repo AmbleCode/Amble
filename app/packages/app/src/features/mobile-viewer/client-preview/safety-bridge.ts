@@ -3,7 +3,7 @@ import { sharedAppBlocks } from "./safety-store";
 import { matchesAppSender, observeAppSender } from "./blocked-senders";
 
 const protectedBridges = new WeakMap<ClientPreviewBridge, ClientPreviewBridge>();
-type Sender = { serverId: string; daemonPublicKeyB64?: string; connectionId: string };
+interface Sender { serverId: string; daemonPublicKeyB64?: string; connectionId: string }
 const identityKey = (sender: Pick<Sender, "serverId" | "daemonPublicKeyB64">) =>
   sender.daemonPublicKeyB64 ? "key:" + sender.daemonPublicKeyB64 : "id:" + sender.serverId;
 
@@ -219,7 +219,7 @@ export function createSafetyPreviewBridge(
               await requireSender(sender.serverId, sender.daemonPublicKeyB64);
             } catch (error) {
               await bridge.close({ viewerId: result.viewerId }).catch(() => {
-                throw new Error("PREVIEW_STOP_FAILED");
+                throw new Error("PREVIEW_STOP_FAILED", { cause: error });
               });
               opened.delete(result.viewerId);
               watchSessions();

@@ -454,7 +454,7 @@ export type SherpaOnnxModelSpec = SherpaOnnxCatalogEntry & {
 export function listSherpaOnnxModels(): SherpaOnnxModelSpec[] {
   return ALL_MODEL_IDS.map((id) => {
     const entry: SherpaOnnxCatalogEntry = SHERPA_ONNX_MODEL_CATALOG[id];
-    return { id, ...entry, requiredFiles: requiredModelFiles(entry) };
+    return Object.assign({id}, entry, {requiredFiles:requiredModelFiles(entry)});
   });
 }
 

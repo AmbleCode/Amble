@@ -9,7 +9,7 @@ export function pageLines(text: string, limit = 2000): string[] {
   return [...lines];
 }
 
-export type PageDiff = { added: string[]; updated: string[]; removed: string[] };
+export interface PageDiff { added: string[]; updated: string[]; removed: string[] }
 
 // Relative times ("posted 1 day ago" → "posted 2 days ago", "58 minutes ago" → "1 hour ago")
 // tick on their own, so a change in them alone is not news.

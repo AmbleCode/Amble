@@ -228,13 +228,7 @@ export function buildProviderCatalog(
       }),
     );
     const open = keys.find((key) => key.available);
-    return {
-      id,
-      label: group.label,
-      available: open !== undefined,
-      ...(open ? {} : { unavailableReason: keys[0]?.unavailableReason }),
-      keys,
-    };
+    return Object.assign({id,label:group.label,available:open!==undefined}, open?{}:{unavailableReason:keys[0]?.unavailableReason}, {keys});
   });
   return { providers, providerOfKey };
 }

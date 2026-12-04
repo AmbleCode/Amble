@@ -121,7 +121,7 @@ function myers(
       }
     }
   }
-  return edits.reverse();
+  return edits.toReversed();
 }
 
 export function diffLines(

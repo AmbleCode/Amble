@@ -54,10 +54,7 @@ export class AiGatewaySession {
         payload: {
           ...result,
           // The wire contract carries identity only; gateway metadata is provider-internal.
-          models: result.models.map((model) => ({
-            id: model.id,
-            ...(model.ownedBy ? { ownedBy: model.ownedBy } : {}),
-          })),
+          models: result.models.map((model) => (Object.assign({id:model.id}, model.ownedBy?{ownedBy:model.ownedBy}:{}))),
           requestId: msg.requestId,
         },
       });

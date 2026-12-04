@@ -320,7 +320,7 @@ test("closes a running Amble.exe desktop and stops its host (current executable 
         pid: 101,
         gui: true,
         name: "Amble.exe",
-        command: '"Amble.exe" --open-project "C:\workspace"',
+        command: '"Amble.exe" --open-project "C:workspace"',
       },
       { name: "Amble.exe" },
     ],

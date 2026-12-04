@@ -144,7 +144,7 @@ export function useMediaActions(input: {
       const skippedCount = skipped.current;
       skipped.current = 0;
       const state = store.get();
-      const lastFailure = [...state.importQueue].reverse().find((item) => item.state === "failed");
+      const lastFailure = [...state.importQueue].toReversed().find((item) => item.state === "failed");
       store.set({
         busy: null,
         notice:

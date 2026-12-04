@@ -395,13 +395,7 @@ export class ScheduleWebhookService {
         ...state,
         receipts: state.receipts.map((entry) =>
           entry.bindingId === id && entry.deliveryId === deliveryId
-            ? {
-                bindingId: entry.bindingId,
-                deliveryId: entry.deliveryId,
-                payloadHash: entry.payloadHash,
-                state: result,
-                ...(result === "settled" ? {} : { code }),
-              }
+            ? Object.assign({bindingId:entry.bindingId,deliveryId:entry.deliveryId,payloadHash:entry.payloadHash,state:result}, result===`settled`?{}:{code})
             : entry,
         ),
       });

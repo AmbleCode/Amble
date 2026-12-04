@@ -10,7 +10,7 @@ import type { HarnessToolDefinition } from "../../../server/agent/providers/remo
 import type { HarnessWorkspaceToolResult } from "../../../server/agent/providers/remote/harness/workspace-tools.js";
 
 /** The execution daemon owns this service. The lending daemon never receives it. */
-export type RemoteTerminalRunActor = { kind: "owner" };
+export interface RemoteTerminalRunActor { kind: "owner" }
 
 export interface RemoteTerminalHost {
   manager: Pick<

@@ -32,12 +32,12 @@ export function resolveConfig(raw: Partial<RunReflectionConfig>): RunReflectionC
   };
 }
 
-export type RunMetrics = {
+export interface RunMetrics {
   toolCalls: number | null;
   distinctTools: number | null;
   durationMs: number | null;
   toolSummary: string | null;
-};
+}
 
 /** Evidence reader wins over host-reported event metrics. Unknown stays null. */
 export function mergeMetrics(event: RunCompletedEvent, evidence: RunEvidenceView): RunMetrics {
