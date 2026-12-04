@@ -90,10 +90,12 @@ test("a link operation accepts a non-linked result only when told to expect it",
   await expect(link(false)).resolves.toEqual({ type: "lyre.preview.associated", appId: "app" });
 });
 
-test("an owner enrollment signs the secure key descriptor and proves possession", async () => {
+test("an owner enrollment signs the full transcript and proves possession", async () => {
   const identity = createSigningIdentity();
   const authority = "123456";
   const nonce = Buffer.from(Array<number>(32).fill(2)).toString("base64");
+  const workerIdentity = Buffer.from([4, ...Array<number>(64).fill(8)]).toString("base64");
+  const ownerSid = "S-1-5-21-100-200-300-1001";
   const key = {
     version: 1,
     keyId: "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50",
@@ -102,6 +104,12 @@ test("an owner enrollment signs the secure key descriptor and proves possession"
     presence: "per-use-biometric",
     keyProtection: "platform-keystore",
     attestation: "none",
+  };
+  const enrollment = {
+    deviceId: "owner-phone",
+    label: "Owner iPhone",
+    mode: "control" as const,
+    key,
   };
   const possessionSignature = Buffer.from(Array<number>(64).fill(2)).toString("base64");
   const signPossession = vi.fn(() => possessionSignature);
@@ -112,8 +120,10 @@ test("an owner enrollment signs the secure key descriptor and proves possession"
     if (calls === 1)
       return {
         ...challengeFor(identity.publicKey, authority),
-        secureDesktopKey: key,
+        secureDesktopEnrollment: enrollment,
         secureDesktopNonce: nonce,
+        secureDesktopWorkerIdentity: workerIdentity,
+        secureDesktopOwnerSid: ownerSid,
       };
     posted = input;
     return { principalId: "p", label: "Owner", permissions: [], credential: "c" };
@@ -125,43 +135,36 @@ test("an owner enrollment signs the secure key descriptor and proves possession"
     "host",
     "owner.enroll",
     authority,
-    {
-      type: "lyre.owner.enroll",
-      code: authority,
-    },
-    { secureDesktop: { key, signPossession } },
+    { type: "lyre.owner.enroll", code: authority },
+    { secureDesktop: { enrollment, workerIdentity, ownerSid, signPossession } },
   );
 
   const expectedMessage = secureDesktopPossessionMessage({
-    host: "host",
-    operation: "owner.enroll",
-    authorityDigest: identityAuthorityDigest(authority),
-    nonce,
-    key,
+    enrollNonce: nonce,
+    workerIdentityPub: workerIdentity,
+    keyId: key.keyId,
+    algorithm: key.algorithm,
+    publicKey: key.publicKey,
+    mode: enrollment.mode,
+    ownerSid,
+    label: enrollment.label,
+    deviceId: enrollment.deviceId,
   });
   expect(signPossession).toHaveBeenCalledWith(expectedMessage);
-  expect(posted).toMatchObject({
-    secureDesktopPossession: { signature: possessionSignature },
-  });
+  expect(posted).toMatchObject({ secureDesktopPossession: { signature: possessionSignature } });
   const signed = (posted as { identity: { signature: string } }).identity.signature;
+  const context = {
+    ...challengeFor(identity.publicKey, authority),
+    secureDesktopEnrollment: enrollment,
+    secureDesktopNonce: nonce,
+    secureDesktopWorkerIdentity: workerIdentity,
+    secureDesktopOwnerSid: ownerSid,
+  };
+  expect(verifyClientIdentity(context, signed)).toBe(true);
+  // Flipping mode after signing invalidates the identity proof.
   expect(
     verifyClientIdentity(
-      {
-        ...challengeFor(identity.publicKey, authority),
-        secureDesktopKey: key,
-        secureDesktopNonce: nonce,
-      },
-      signed,
-    ),
-  ).toBe(true);
-  // Swapping the descriptor after signing invalidates the identity proof.
-  expect(
-    verifyClientIdentity(
-      {
-        ...challengeFor(identity.publicKey, authority),
-        secureDesktopKey: { ...key, publicKey: "A".repeat(43) + "=" },
-        secureDesktopNonce: nonce,
-      },
+      { ...context, secureDesktopEnrollment: { ...enrollment, mode: "view" } },
       signed,
     ),
   ).toBe(false);

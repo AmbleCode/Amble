@@ -386,6 +386,9 @@ static int worker(HANDLE pipe, DWORD sessionId, DWORD parentPid) {
   bool leaseHeld = false;
   uint32_t sequence = 0;
   ULONGLONG lastFrame = 0;
+  // The sealed, proof-bearing open is slice 4. Until it exists, no secure
+  // desktop frame may leave this process; default deny, not clientAdmission.
+  const bool proofVerified = false;
   auto releaseLease = [&]() { if (leaseHeld) ReleaseMutex(inputLease.value); leaseHeld = false; };
   auto release = [&]() {
     if (!held.empty()) SendInput(static_cast<UINT>(held.size()), held.data(), sizeof(INPUT));
@@ -398,6 +401,8 @@ static int worker(HANDLE pipe, DWORD sessionId, DWORD parentPid) {
     const auto name = desktop.handle ? desktopName(desktop.handle) : L"";
     if (name != L"Default" && name != L"Winlogon") break;
     const bool secure = name == L"Winlogon";
+    // Never capture or announce a secure desktop before the per-use proof.
+    if (!ambleOwnerDesktop::framesAllowed(proofVerified, secure)) return 25;
     if (name != previousName) {
       release();
       if (!SetThreadDesktop(desktop.handle)) break;

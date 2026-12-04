@@ -202,7 +202,8 @@ export type StreamEngineEndedMessage = z.infer<typeof StreamEngineEndedMessageSc
  * Engine -> daemon: the host's input state for one desktop session changed.
  * `null` resumes; the daemon forwards the same bounded reason to the viewer so
  * it can explain a frozen or inert desktop instead of failing silently. This
- * message never grants, widens or retires a session.
+ * message never grants, widens or retires a session. The viewer treats it as
+ * advisory copy only and never as a reason to stop trying input.
  */
 export const StreamEngineNoticeMessageSchema = z.object({
   type: z.literal("stream.engine.notice"),

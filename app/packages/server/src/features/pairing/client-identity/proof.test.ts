@@ -55,22 +55,37 @@ test("owner enrollment verifies the device key's possession proof over the signe
     keyProtection: "platform-keystore" as const,
     attestation: "none" as const,
   };
+  const secureDesktopEnrollment = {
+    deviceId: "owner-phone",
+    label: "Owner iPhone",
+    mode: "control" as const,
+    key: secureDesktopKey,
+  };
+  const workerIdentityPub = point.toString("base64");
+  const ownerSid = "S-1-5-21-100-200-300-1001";
   const request = {
     type: "lyre.identity.challenge",
     operation: "owner.enroll",
     authorityDigest: identityAuthorityDigest(authority),
     publicKey: identity.publicKey,
-    secureDesktopKey,
+    secureDesktopEnrollment,
   };
-  const session = new IdentityProofSession("host");
+  const session = new IdentityProofSession("host", Date.now, {
+    workerIdentityPub,
+    ownerSid,
+  });
   const challenge = session.issue(request, "owner");
   expect(challenge.secureDesktopNonce).toMatch(/^[A-Za-z0-9+/]{43}=$/);
   const data = secureDesktopPossessionMessage({
-    host: challenge.host,
-    operation: challenge.operation,
-    authorityDigest: challenge.authorityDigest,
-    nonce: challenge.secureDesktopNonce!,
-    key: secureDesktopKey,
+    enrollNonce: challenge.secureDesktopNonce!,
+    workerIdentityPub,
+    keyId: secureDesktopKey.keyId,
+    algorithm: secureDesktopKey.algorithm,
+    publicKey: secureDesktopKey.publicKey,
+    mode: "control",
+    ownerSid,
+    label: secureDesktopEnrollment.label,
+    deviceId: secureDesktopEnrollment.deviceId,
   });
   const possession = sign("sha256", data, { key: privateKey, dsaEncoding: "ieee-p1363" });
   const proof = {

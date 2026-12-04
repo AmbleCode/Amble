@@ -25,6 +25,8 @@ export const SECURE_DESKTOP_ENROLLMENT_ENROLLER_MISSING =
   "SECURE_DESKTOP_ENROLLMENT_ENROLLER_MISSING";
 export const SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED =
   "SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED";
+export const SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED =
+  "SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED";
 export const SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE =
   "SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE";
 export const SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED = "SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED";
@@ -44,13 +46,21 @@ export type SecureDesktopEnrollmentResult =
 
 export interface WindowsSecureDesktopEnrollmentOptions {
   enrollment: SecureDesktopEnrollment;
-  /** Detached proof of possession by the device key over the enrollment nonce. */
+  /** Host-generated 32-byte enrollment nonce. */
+  enrollNonce: string;
+  /** Pinned worker identity public key (P-256 uncompressed point). */
+  workerIdentityPub: string;
+  /** Interactive session SID, resolved by the host, never the elevated token. */
+  ownerSid: string;
+  /** Detached proof over the canonical enrollment transcript. */
   possession: { signature: string };
   /** Result of the caller's own elevation check; the enroller checks again. */
   elevated: boolean;
-  /** Program Files root of the all-users install. */
+  /** Program Files root of the all-users install. Required; never from env. */
   installRoot: string;
   programFiles?: string;
+  /** Result of the caller's Authenticode check; the enroller checks again. */
+  verifiedSignature?: boolean;
   platform?: NodeJS.Platform;
   /** Test seams; neither is allowed to reach a shell. */
   exists?: (path: string) => boolean;
@@ -69,24 +79,28 @@ export function secureDesktopEnrollmentPath(keyId: string): string | null {
  */
 export function protectedEnrollerPath(
   installRoot: string,
-  programFiles = process.env.ProgramFiles ?? "C:\\Program Files",
+  programFiles: string | undefined,
 ): string | null {
-  if (!installRoot) return null;
+  if (!installRoot || !programFiles) return null;
   const root = resolve(installRoot);
   const protectedRoot = resolve(programFiles);
   if (!root.toLowerCase().startsWith(`${protectedRoot.toLowerCase()}${sep}`)) return null;
   return join(root, SECURE_DESKTOP_ENROLLER_RELATIVE_PATH);
 }
 
-/** What the native enroller receives. Public metadata and one proof, bounded. */
+/** What the native enroller receives. Public metadata, nonce and one proof. */
 export function secureDesktopEnrollmentRequest(
   enrollment: SecureDesktopEnrollment,
+  fields: { enrollNonce: string; workerIdentityPub: string; ownerSid: string },
   possession: { signature: string },
 ): string {
   return JSON.stringify({
     version: 1,
     operation: "enroll",
     enrollment,
+    enrollNonce: fields.enrollNonce,
+    workerIdentityPub: fields.workerIdentityPub,
+    ownerSid: fields.ownerSid,
     possession,
   });
 }
@@ -125,17 +139,29 @@ export async function writeWindowsSecureDesktopEnrollment(
       status: "denied",
       code: SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE,
     };
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(options.possession.signature))
+  if (!options.possession.signature)
+    return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY };
+  if (!options.enrollNonce || !options.workerIdentityPub || !options.ownerSid)
     return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY };
   const enroller = protectedEnrollerPath(options.installRoot, options.programFiles);
   if (!enroller) return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED };
   if (!(options.exists ?? existsSync)(enroller))
     return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_MISSING };
+  if (options.verifiedSignature !== true)
+    return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED };
   try {
     await (options.run ?? defaultRun)(
       enroller,
       ["--enroll"],
-      secureDesktopEnrollmentRequest(enrollment, options.possession),
+      secureDesktopEnrollmentRequest(
+        enrollment,
+        {
+          enrollNonce: options.enrollNonce,
+          workerIdentityPub: options.workerIdentityPub,
+          ownerSid: options.ownerSid,
+        },
+        options.possession,
+      ),
     );
     return { status: "written", path, mode };
   } catch {

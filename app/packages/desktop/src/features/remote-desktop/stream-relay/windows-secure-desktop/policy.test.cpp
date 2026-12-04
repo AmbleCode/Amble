@@ -37,9 +37,18 @@ int main(int argc, char** argv) {
   image.insert(image.end(), sentinel, sentinel + sizeof(sentinel) - 1);
   assert(!hardenedCallerBytes(image.data(), image.size()));
   assert(!hardenedCallerBytes(nullptr, 0));
+  // Frames need the proof before the secure desktop; default deny.
+  assert(framesAllowed(false, false));
+  assert(!framesAllowed(false, true));
+  assert(framesAllowed(true, true));
+  // The bridge is admitted by its own identity, not the fuse sentinel.
+  assert(validBridgeAdmission(true, true, true, true));
+  assert(!validBridgeAdmission(false, true, true, true));
+  assert(!validBridgeAdmission(true, false, true, true));
+  assert(!validBridgeAdmission(true, true, false, true));
+  assert(!validBridgeAdmission(true, true, true, false));
   // Owner secure-desktop enrollment policy.
   assert(enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric));
-  assert(enrollmentControlAllowed(true, EnrollmentPresence::WindowsHelloBiometric));
   assert(!enrollmentControlAllowed(true, EnrollmentPresence::None));
   assert(!enrollmentControlAllowed(false, EnrollmentPresence::PerUseBiometric));
   assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 88));

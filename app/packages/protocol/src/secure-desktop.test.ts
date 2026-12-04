@@ -5,6 +5,7 @@ import {
   resolveSecureDesktopEnrollmentMode,
   SecureDesktopEnrollmentSchema,
   SecureDesktopKeyDescriptorSchema,
+  secureDesktopEnrollmentTranscript,
 } from "./secure-desktop.js";
 
 const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
@@ -101,5 +102,27 @@ describe("owner enrollment record", () => {
       key,
     };
     expect(SecureDesktopEnrollmentSchema.safeParse(enrollment).success).toBe(true);
+  });
+});
+
+describe("canonical enrollment transcript", () => {
+  test("field boundaries cannot shift across a delimiter in a label or path", () => {
+    const base = {
+      enrollNonce: Buffer.from(Array<number>(32).fill(1)).toString("base64"),
+      workerIdentityPub: PUBLIC_KEY,
+      keyId: KEY_ID,
+      algorithm: "p256" as const,
+      publicKey: PUBLIC_KEY,
+      mode: "control" as const,
+      ownerSid: "S-1-5-21-1-2-3-1001",
+    };
+    const first = Buffer.from(
+      secureDesktopEnrollmentTranscript({ ...base, label: 'A","B', deviceId: "C" }),
+    ).toString("utf8");
+    const second = Buffer.from(
+      secureDesktopEnrollmentTranscript({ ...base, label: "A", deviceId: 'B","C' }),
+    ).toString("utf8");
+    expect(first).not.toBe(second);
+    expect(first).toContain('A\\",\\"B');
   });
 });

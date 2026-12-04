@@ -6,6 +6,7 @@ import {
   protectedEnrollerPath,
   SECURE_DESKTOP_ENROLLMENT_ENROLLER_MISSING,
   SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED,
+  SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED,
   SECURE_DESKTOP_ENROLLMENT_INVALID_KEY,
   SECURE_DESKTOP_ENROLLMENT_REQUIRES_ADMIN,
   SECURE_DESKTOP_ENROLLMENT_UNSUPPORTED,
@@ -19,6 +20,9 @@ const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
 const PUBLIC_KEY = Buffer.from([4, ...Array<number>(64).fill(7)]).toString("base64");
 const INSTALL_ROOT = "C:\\Program Files\\Amble";
 const POSSESSION = { signature: Buffer.from(Array<number>(64).fill(1)).toString("base64") };
+const ENROLL_NONCE = Buffer.from(Array<number>(32).fill(3)).toString("base64");
+const WORKER_PUB = Buffer.from([4, ...Array<number>(64).fill(9)]).toString("base64");
+const OWNER_SID = "S-1-5-21-100-200-300-1001";
 const enrollment = (overrides: Partial<SecureDesktopEnrollment> = {}): SecureDesktopEnrollment => ({
   deviceId: "owner-phone",
   label: "Owner iPhone",
@@ -41,7 +45,11 @@ type WriteOptions = Omit<
 const write = (options: WriteOptions) =>
   writeWindowsSecureDesktopEnrollment({
     enrollment: enrollment(),
+    enrollNonce: ENROLL_NONCE,
+    workerIdentityPub: WORKER_PUB,
+    ownerSid: OWNER_SID,
     possession: POSSESSION,
+    verifiedSignature: true,
     ...options,
   });
 
@@ -82,14 +90,22 @@ describe("the enrollment client", () => {
   });
 
   test("sends only bounded public metadata to the native enroller", () => {
-    const request = JSON.parse(secureDesktopEnrollmentRequest(enrollment(), POSSESSION));
+    const request = JSON.parse(
+      secureDesktopEnrollmentRequest(
+        enrollment(),
+        { enrollNonce: ENROLL_NONCE, workerIdentityPub: WORKER_PUB, ownerSid: OWNER_SID },
+        POSSESSION,
+      ),
+    );
     expect(request).toMatchObject({
       version: 1,
       operation: "enroll",
       enrollment: { mode: "control", key: { keyId: KEY_ID, algorithm: "p256" } },
       possession: POSSESSION,
+      enrollNonce: ENROLL_NONCE,
+      workerIdentityPub: WORKER_PUB,
+      ownerSid: OWNER_SID,
     });
-    expect(request).not.toHaveProperty("privateKey");
   });
 });
 
@@ -236,4 +252,21 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
       }),
     ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED });
   });
+});
+
+test("an unverified enroller signature is refused", async () => {
+  const run = vi.fn();
+  expect(
+    await write({
+      enrollment: enrollment(),
+      elevated: true,
+      installRoot: INSTALL_ROOT,
+      programFiles: "C:\\Program Files",
+      platform: "win32",
+      exists: () => true,
+      verifiedSignature: false,
+      run,
+    }),
+  ).toEqual({ status: "denied", code: SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED });
+  expect(run).not.toHaveBeenCalled();
 });

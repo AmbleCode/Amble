@@ -42,6 +42,10 @@ export class IdentityProofSession {
   constructor(
     private readonly host: string,
     private readonly now: () => number = Date.now,
+    private readonly secureDesktop?: {
+      workerIdentityPub: string;
+      ownerSid: string;
+    },
   ) {}
   issue(raw: unknown, allowed: "owner" | "preview") {
     if (this.used || this.challenge) throw new Error("PAIRING_IDENTITY_DENIED");
@@ -51,7 +55,17 @@ export class IdentityProofSession {
       ...input,
       host: this.host,
       challenge: randomBytes(32).toString("base64"),
-      ...(input.secureDesktopKey ? { secureDesktopNonce: randomBytes(32).toString("base64") } : {}),
+      ...(input.secureDesktopEnrollment
+        ? {
+            secureDesktopNonce: randomBytes(32).toString("base64"),
+            ...(this.secureDesktop
+              ? {
+                  secureDesktopWorkerIdentity: this.secureDesktop.workerIdentityPub,
+                  secureDesktopOwnerSid: this.secureDesktop.ownerSid,
+                }
+              : {}),
+          }
+        : {}),
     };
     this.expires = this.now() + 5000;
     return this.challenge;
@@ -79,23 +93,34 @@ export class IdentityProofSession {
     };
   }
 
-  /** The device key must sign the same descriptor and nonce the identity signed. */
+  /** The device key must sign the same enrollment transcript the identity signed. */
   private verifySecureDesktopPossession(
     challenge: IdentityChallenge,
     proof: SecureDesktopPossession | undefined,
   ): boolean {
-    if (!challenge.secureDesktopKey) return proof === undefined;
-    if (!challenge.secureDesktopNonce || !proof) return false;
+    if (!challenge.secureDesktopEnrollment) return proof === undefined;
+    if (
+      !challenge.secureDesktopNonce ||
+      !challenge.secureDesktopWorkerIdentity ||
+      !challenge.secureDesktopOwnerSid ||
+      !proof
+    )
+      return false;
+    const enrollment = challenge.secureDesktopEnrollment;
     const data = secureDesktopPossessionMessage({
-      host: challenge.host,
-      operation: challenge.operation,
-      authorityDigest: challenge.authorityDigest,
-      nonce: challenge.secureDesktopNonce,
-      key: challenge.secureDesktopKey,
+      enrollNonce: challenge.secureDesktopNonce,
+      workerIdentityPub: challenge.secureDesktopWorkerIdentity,
+      keyId: enrollment.key.keyId,
+      algorithm: enrollment.key.algorithm,
+      publicKey: enrollment.key.publicKey,
+      mode: enrollment.mode,
+      ownerSid: challenge.secureDesktopOwnerSid,
+      label: enrollment.label,
+      deviceId: enrollment.deviceId,
     });
     const signature = Buffer.from(proof.signature, "base64");
     try {
-      return verifySecureDesktopSignature(challenge.secureDesktopKey, data, signature);
+      return verifySecureDesktopSignature(enrollment.key, data, signature);
     } catch {
       return false;
     }

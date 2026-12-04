@@ -419,7 +419,7 @@ const INBOUND_PERMISSION = {
   "stream.engine.clipboard.response": "access.manage",
   "stream.engine.snapshot.response": "access.manage",
   "stream.engine.ended": "workspace.read",
-  "stream.engine.notice": "workspace.read",
+  "stream.engine.notice": "access.manage",
   "stream.engine.signal": "workspace.read",
   "stream.engine.virtual.create.response": "access.manage",
   "stream.engine.virtual.remove.response": "access.manage",

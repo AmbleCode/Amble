@@ -10,7 +10,7 @@ describe("createWebSecureDesktopKeyProvider", () => {
       expect(provider).toBeUndefined();
       return;
     }
-    const candidate = await provider.create();
+    const candidate = await provider.create("0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50");
     expect(candidate.publicKey).toMatch(/^B[A-P][A-Za-z0-9+/]{85}=$/);
     expect(candidate.presence).toBe("none");
     expect(candidate.keyProtection).toBe("software");

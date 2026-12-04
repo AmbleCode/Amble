@@ -58,7 +58,8 @@ export type SecureDesktopEnrollmentPlan =
 
 /** A platform provider creates one non-exportable, presence-gated key. */
 export interface SecureDesktopKeyProvider {
-  create(): Promise<SecureDesktopKeyCandidate>;
+  /** The host chooses the registry key name; the provider must not invent one. */
+  create(keyId: string): Promise<SecureDesktopKeyCandidate>;
 }
 
 export function planSecureDesktopEnrollment(
@@ -99,12 +100,13 @@ export type SecureDesktopKeyCreation =
 export async function createSecureDesktopKey(
   provider: SecureDesktopKeyProvider | undefined,
   requested: SecureDesktopEnrollmentMode,
+  keyId: string,
 ): Promise<SecureDesktopKeyCreation> {
   if (!provider) return { status: "unavailable", code: SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE };
   try {
     return {
       status: "created",
-      plan: planSecureDesktopEnrollment(requested, await provider.create()),
+      plan: planSecureDesktopEnrollment(requested, await provider.create(keyId)),
     };
   } catch {
     return { status: "unavailable", code: SECURE_DESKTOP_KEY_CREATION_FAILED };

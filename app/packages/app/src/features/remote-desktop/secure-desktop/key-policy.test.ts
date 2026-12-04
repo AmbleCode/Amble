@@ -31,16 +31,6 @@ describe("planSecureDesktopEnrollment", () => {
       status: "enrolled",
       mode: "control",
     });
-    expect(
-      planSecureDesktopEnrollment(
-        "control",
-        candidate({
-          presence: "windows-hello-biometric",
-          algorithm: "rsa-pss-2048",
-          publicKey: "a".repeat(900),
-        }),
-      ),
-    ).toMatchObject({ status: "enrolled", mode: "control" });
   });
 
   test("an exportable key is refused even when it claims presence", () => {
@@ -99,7 +89,7 @@ describe("planSecureDesktopEnrollment", () => {
 
 describe("createSecureDesktopKey", () => {
   test("an absent platform provider is reported, never replaced by a software key", async () => {
-    expect(await createSecureDesktopKey(undefined, "control")).toEqual({
+    expect(await createSecureDesktopKey(undefined, "control", KEY_ID)).toEqual({
       status: "unavailable",
       code: SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE,
     });
@@ -107,7 +97,7 @@ describe("createSecureDesktopKey", () => {
 
   test("a provider failure is reported as unavailable", async () => {
     const provider = { create: vi.fn().mockRejectedValue(new Error("keystore locked")) };
-    expect(await createSecureDesktopKey(provider, "control")).toEqual({
+    expect(await createSecureDesktopKey(provider, "control", KEY_ID)).toEqual({
       status: "unavailable",
       code: SECURE_DESKTOP_KEY_CREATION_FAILED,
     });
@@ -115,7 +105,7 @@ describe("createSecureDesktopKey", () => {
 
   test("a provider's exportable key is refused", async () => {
     const provider = { create: vi.fn().mockResolvedValue(candidate({ exportable: true })) };
-    expect(await createSecureDesktopKey(provider, "control")).toEqual({
+    expect(await createSecureDesktopKey(provider, "control", KEY_ID)).toEqual({
       status: "created",
       plan: { status: "refused", code: SECURE_DESKTOP_KEY_EXPORTABLE },
     });
@@ -123,7 +113,7 @@ describe("createSecureDesktopKey", () => {
 
   test("a presence-gated platform key can control", async () => {
     const provider = { create: vi.fn().mockResolvedValue(candidate()) };
-    expect(await createSecureDesktopKey(provider, "control")).toMatchObject({
+    expect(await createSecureDesktopKey(provider, "control", KEY_ID)).toMatchObject({
       status: "created",
       plan: { status: "enrolled", mode: "control" },
     });

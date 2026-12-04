@@ -10,12 +10,12 @@ import type { SecureDesktopKeyCandidate, SecureDesktopKeyProvider } from "./key-
  * Windows Hello biometrics replaces it on devices that have one.
  */
 export function createWebSecureDesktopKeyProvider(
-  implementation: Pick<Crypto, "subtle" | "randomUUID"> | undefined = globalThis.crypto,
+  implementation: Pick<Crypto, "subtle"> | undefined = globalThis.crypto,
 ): SecureDesktopKeyProvider | undefined {
   if (!implementation?.subtle) return undefined;
   const subtle = implementation.subtle;
   return {
-    async create(): Promise<SecureDesktopKeyCandidate> {
+    async create(keyId: string): Promise<SecureDesktopKeyCandidate> {
       const pair = (await subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, [
         "sign",
         "verify",
@@ -26,7 +26,7 @@ export function createWebSecureDesktopKeyProvider(
       let binary = "";
       for (const byte of bytes) binary += String.fromCharCode(byte);
       return {
-        keyId: implementation.randomUUID(),
+        keyId,
         algorithm: "p256",
         publicKey: btoa(binary),
         presence: "none",

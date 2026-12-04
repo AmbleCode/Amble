@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  SecureDesktopKeyDescriptorSchema,
-  SecureDesktopPossessionSchema,
-} from "./secure-desktop.js";
+import { SecureDesktopEnrollmentSchema, SecureDesktopPossessionSchema } from "./secure-desktop.js";
 const key = z.string().regex(/^[A-Za-z0-9+/]{43}=$/);
 const signature = z.string().regex(/^[A-Za-z0-9+/]{86}==$/);
 export const IdentityOperationSchema = z.enum([
@@ -19,11 +16,11 @@ export const IdentityChallengeRequestSchema = z
     authorityDigest: signature,
     publicKey: key,
     /**
-     * COMPAT(secureDesktopKey): optional secure-desktop key descriptor. It is
-     * echoed in the host challenge and covered by the identity signature, so a
-     * forwarder cannot substitute it; the device also proves possession.
+     * COMPAT(secureDesktopEnrollment): optional descriptor and the fields the
+     * possession transcript covers. Echoed in the host challenge and covered by
+     * the identity signature, so a forwarder cannot substitute it.
      */
-    secureDesktopKey: SecureDesktopKeyDescriptorSchema.optional(),
+    secureDesktopEnrollment: SecureDesktopEnrollmentSchema.optional(),
   })
   .strict();
 export const IdentityChallengeSchema = IdentityChallengeRequestSchema.omit({ type: true })
@@ -33,6 +30,16 @@ export const IdentityChallengeSchema = IdentityChallengeRequestSchema.omit({ typ
     challenge: key,
     /** Host-generated 32-byte nonce for the device's possession proof. */
     secureDesktopNonce: key.optional(),
+    /** Worker identity pinned by the enrollment (P-256 uncompressed point). */
+    secureDesktopWorkerIdentity: z
+      .string()
+      .regex(/^B[A-P][A-Za-z0-9+/]{85}=$/)
+      .optional(),
+    /** Interactive session SID resolved by the host, never the elevated token. */
+    secureDesktopOwnerSid: z
+      .string()
+      .regex(/^S-1-[0-9-]{1,64}$/)
+      .optional(),
   })
   .strict();
 export const IdentityProofSchema = z

@@ -32,11 +32,7 @@ export type SecureDesktopAlgorithm = z.infer<typeof SecureDesktopAlgorithmSchema
  * A Windows Hello PIN is not a presence gesture an agent cannot type; it is
  * classified as `none`.
  */
-export const SecureDesktopPresenceSchema = z.enum([
-  "per-use-biometric",
-  "windows-hello-biometric",
-  "none",
-]);
+export const SecureDesktopPresenceSchema = z.enum(["per-use-biometric", "none"]);
 export type SecureDesktopPresence = z.infer<typeof SecureDesktopPresenceSchema>;
 
 export const SecureDesktopKeyProtectionSchema = z.enum(["platform-keystore", "software"]);
@@ -107,7 +103,11 @@ export const SecureDesktopEnrollmentSchema = z
   .strict();
 export type SecureDesktopEnrollment = z.infer<typeof SecureDesktopEnrollmentSchema>;
 
-/** Detached proof of possession by the device key over the enrollment context. */
+/**
+ * Detached proof of possession by the device key over the enrollment context.
+ * P-256 signatures travel as IEEE P1363 raw `r || s` (64 bytes); native
+ * providers that emit DER must convert before sending.
+ */
 export const SecureDesktopPossessionSignatureSchema = z
   .string()
   .min(64)
@@ -117,6 +117,40 @@ export const SecureDesktopPossessionSchema = z
   .object({ signature: SecureDesktopPossessionSignatureSchema })
   .strict();
 export type SecureDesktopPossession = z.infer<typeof SecureDesktopPossessionSchema>;
+
+/**
+ * The one canonical possession transcript. It is a JSON array of fixed
+ * positions, so a label or path containing a delimiter cannot shift a field
+ * boundary. Every producer and verifier must use this function.
+ */
+export function secureDesktopEnrollmentTranscript(input: {
+  enrollNonce: string;
+  workerIdentityPub: string;
+  keyId: string;
+  algorithm: SecureDesktopAlgorithm;
+  publicKey: string;
+  mode: SecureDesktopEnrollmentMode;
+  ownerSid: string;
+  label: string;
+  deviceId: string;
+}): Uint8Array {
+  return Uint8Array.from(
+    new TextEncoder().encode(
+      JSON.stringify([
+        "amble.secure-desktop.enrollment.v2",
+        input.enrollNonce,
+        input.workerIdentityPub,
+        input.keyId,
+        input.algorithm,
+        input.publicKey,
+        input.mode,
+        input.ownerSid,
+        input.label,
+        input.deviceId,
+      ]),
+    ),
+  );
+}
 
 /** `control` is the only mode that may drive a prompt; view-only may not. */
 export function allowsSecureDesktopControl(mode: SecureDesktopEnrollmentMode): boolean {

@@ -24,8 +24,10 @@ export interface IdentityContext {
   publicKey: string;
   challenge: string;
   /** Present only for an owner secure-desktop enrollment. */
-  secureDesktopKey?: SecureDesktopKeyContext;
+  secureDesktopEnrollment?: SecureDesktopEnrollmentContext;
   secureDesktopNonce?: string;
+  secureDesktopWorkerIdentity?: string;
+  secureDesktopOwnerSid?: string;
 }
 
 export interface SecureDesktopKeyContext {
@@ -39,30 +41,41 @@ export interface SecureDesktopKeyContext {
   attestationChain?: string[];
 }
 
-/** Canonical bytes the device key signs to prove possession at enrollment. */
-export function secureDesktopPossessionMessage(input: {
-  host: string;
-  operation: string;
-  authorityDigest: string;
-  nonce: string;
+export interface SecureDesktopEnrollmentContext {
+  deviceId: string;
+  label: string;
+  mode: "control" | "view";
   key: SecureDesktopKeyContext;
+}
+
+/**
+ * The one canonical possession transcript, byte-for-byte the same array as the
+ * protocol helper. JSON array positions are length-safe; never concatenate.
+ */
+export function secureDesktopPossessionMessage(input: {
+  enrollNonce: string;
+  workerIdentityPub: string;
+  keyId: string;
+  algorithm: string;
+  publicKey: string;
+  mode: "control" | "view";
+  ownerSid: string;
+  label: string;
+  deviceId: string;
 }): Uint8Array {
   return Uint8Array.from(
     new TextEncoder().encode(
       JSON.stringify([
-        "amble.secure-desktop.possession.v1",
-        input.host,
-        input.operation,
-        input.authorityDigest,
-        input.nonce,
-        input.key.version,
-        input.key.keyId,
-        input.key.algorithm,
-        input.key.publicKey,
-        input.key.presence,
-        input.key.keyProtection,
-        input.key.attestation,
-        input.key.attestationChain ?? [],
+        "amble.secure-desktop.enrollment.v2",
+        input.enrollNonce,
+        input.workerIdentityPub,
+        input.keyId,
+        input.algorithm,
+        input.publicKey,
+        input.mode,
+        input.ownerSid,
+        input.label,
+        input.deviceId,
       ]),
     ),
   );
@@ -77,20 +90,25 @@ function message(context: IdentityContext) {
     context.publicKey,
     context.challenge,
   ];
-  // Only extend a signature when both fields are present, so an older proof
-  // keeps its exact bytes. The host adds the same two values to its challenge.
-  if (context.secureDesktopKey && context.secureDesktopNonce)
+  // Only extend a signature when the host supplied the enrollment transcript
+  // fields, so an older proof keeps its exact bytes.
+  if (context.secureDesktopEnrollment && context.secureDesktopNonce)
     base.push(
       JSON.stringify([
-        context.secureDesktopKey.version,
-        context.secureDesktopKey.keyId,
-        context.secureDesktopKey.algorithm,
-        context.secureDesktopKey.publicKey,
-        context.secureDesktopKey.presence,
-        context.secureDesktopKey.keyProtection,
-        context.secureDesktopKey.attestation,
-        context.secureDesktopKey.attestationChain ?? [],
+        context.secureDesktopEnrollment.deviceId,
+        context.secureDesktopEnrollment.label,
+        context.secureDesktopEnrollment.mode,
+        context.secureDesktopEnrollment.key.version,
+        context.secureDesktopEnrollment.key.keyId,
+        context.secureDesktopEnrollment.key.algorithm,
+        context.secureDesktopEnrollment.key.publicKey,
+        context.secureDesktopEnrollment.key.presence,
+        context.secureDesktopEnrollment.key.keyProtection,
+        context.secureDesktopEnrollment.key.attestation,
+        context.secureDesktopEnrollment.key.attestationChain ?? [],
         context.secureDesktopNonce,
+        context.secureDesktopWorkerIdentity ?? "",
+        context.secureDesktopOwnerSid ?? "",
       ]),
     );
   return Uint8Array.from(new TextEncoder().encode(JSON.stringify(base)));
@@ -122,7 +140,7 @@ function assertChallenge(
   value: IdentityContext & { type?: unknown },
   expected: { operation: string; authorityDigest: string; publicKey: string },
   host: string,
-  secureDesktop?: SecureDesktopKeyContext,
+  enrollment?: SecureDesktopEnrollmentContext,
 ) {
   const expectedKeys = [
     "type",
@@ -131,7 +149,14 @@ function assertChallenge(
     "publicKey",
     "host",
     "challenge",
-    ...(secureDesktop ? ["secureDesktopKey", "secureDesktopNonce"] : []),
+    ...(enrollment
+      ? [
+          "secureDesktopEnrollment",
+          "secureDesktopNonce",
+          "secureDesktopWorkerIdentity",
+          "secureDesktopOwnerSid",
+        ]
+      : []),
   ]
     .sort()
     .join();
@@ -145,10 +170,15 @@ function assertChallenge(
   )
     throw new Error("PAIRING_IDENTITY_DENIED");
   decode(value.challenge, 32);
-  if (!secureDesktop) return;
-  if (!value.secureDesktopKey || !value.secureDesktopNonce)
+  if (!enrollment) return;
+  if (
+    !value.secureDesktopEnrollment ||
+    !value.secureDesktopNonce ||
+    !value.secureDesktopWorkerIdentity ||
+    !value.secureDesktopOwnerSid
+  )
     throw new Error("PAIRING_IDENTITY_DENIED");
-  if (JSON.stringify(value.secureDesktopKey) !== JSON.stringify(secureDesktop))
+  if (JSON.stringify(value.secureDesktopEnrollment) !== JSON.stringify(enrollment))
     throw new Error("PAIRING_IDENTITY_DENIED");
   decode(value.secureDesktopNonce, 32);
 }
@@ -164,7 +194,9 @@ export async function performIdentityOperation(
     expectLinked?: boolean;
     /** Owner secure-desktop enrollment: descriptor plus a possession signer. */
     secureDesktop?: {
-      key: SecureDesktopKeyContext;
+      enrollment: SecureDesktopEnrollmentContext;
+      workerIdentity: string;
+      ownerSid: string;
       signPossession(message: Uint8Array): string;
     };
   } = {},
@@ -173,23 +205,27 @@ export async function performIdentityOperation(
     operation,
     authorityDigest: identityAuthorityDigest(authority),
     publicKey: identity.publicKey,
-    ...(options.secureDesktop ? { secureDesktopKey: options.secureDesktop.key } : {}),
+    ...(options.secureDesktop ? { secureDesktopEnrollment: options.secureDesktop.enrollment } : {}),
   };
   const raw = await exchange({ type: "lyre.identity.challenge", ...expected });
   identityDenial(raw);
   if (!raw || typeof raw !== "object") throw new Error("PAIRING_IDENTITY_REQUIRED");
   const value = raw as IdentityContext & { type?: unknown };
-  assertChallenge(value, expected, host, options.secureDesktop?.key);
+  assertChallenge(value, expected, host, options.secureDesktop?.enrollment);
   const possession = options.secureDesktop
     ? {
         secureDesktopPossession: {
           signature: options.secureDesktop.signPossession(
             secureDesktopPossessionMessage({
-              host,
-              operation,
-              authorityDigest: expected.authorityDigest,
-              nonce: value.secureDesktopNonce!,
-              key: options.secureDesktop.key,
+              enrollNonce: value.secureDesktopNonce!,
+              workerIdentityPub: options.secureDesktop.workerIdentity,
+              keyId: options.secureDesktop.enrollment.key.keyId,
+              algorithm: options.secureDesktop.enrollment.key.algorithm,
+              publicKey: options.secureDesktop.enrollment.key.publicKey,
+              mode: options.secureDesktop.enrollment.mode,
+              ownerSid: options.secureDesktop.ownerSid,
+              label: options.secureDesktop.enrollment.label,
+              deviceId: options.secureDesktop.enrollment.deviceId,
             }),
           ),
         },
