@@ -1,6 +1,6 @@
 // Auto Restart against the real agent manager, Amble Routing and schedule service.
 import { randomUUID } from "node:crypto";
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test, vi } from "vitest";
@@ -23,6 +23,7 @@ import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js
 import {
   AUTO_RESTART_PROMPT,
   createAutoRestart,
+  INTERRUPTED_SCHEDULE_RUN_ERROR,
   isAutoRestartSchedule,
   MAX_CONSECUTIVE_RESTARTS,
   RESET_GRACE_MS,
@@ -316,6 +317,8 @@ async function fixture(
       ),
     background: () =>
       manager.listAgentBackgroundWork(agent.id).filter((item) => item.kind === "auto-restart"),
+    /** The saved schedule record, for staging what the host finds after an unexpected stop. */
+    scheduleFile: (id: string) => join(home, "schedules", `${id}.json`),
   };
 }
 
@@ -485,6 +488,55 @@ test("a restart with the setting off removes what was pending", async () => {
   // Changed while no host is listening, so only start-up recovery can remove it.
   await f.restart(() => f.setSetting(false));
   expect(await f.pending()).toEqual([]);
+});
+
+test("a continuation claimed just before a restart is kept as not sent, not retried", async () => {
+  const f = await fixture();
+  await expect(f.send()).rejects.toThrow();
+  const [saved] = await f.pending();
+  const claimedAt = new Date(START + HOUR + RESET_GRACE_MS).toISOString();
+  const before = f.starts.length;
+  f.failures.clear();
+  // The claim is written before the message leaves; the host stops before the provider sees it.
+  await f.restart(() => {
+    const file = f.scheduleFile(saved.id);
+    const record = JSON.parse(readFileSync(file, "utf8"));
+    writeFileSync(
+      file,
+      JSON.stringify({
+        ...record,
+        nextRunAt: null,
+        runs: [
+          {
+            id: randomUUID(),
+            scheduledFor: claimedAt,
+            startedAt: claimedAt,
+            endedAt: null,
+            status: "running",
+            agentId: f.agentId,
+            output: null,
+            error: null,
+          },
+        ],
+      }),
+    );
+  });
+
+  const kept = (await f.schedules().list()).find((schedule) => schedule.id === saved.id);
+  expect(kept).toMatchObject({ status: "completed", nextRunAt: null });
+  expect(kept?.runs.at(-1)).toMatchObject({
+    status: "failed",
+    error: INTERRUPTED_SCHEDULE_RUN_ERROR,
+  });
+  // It is no longer waiting on the clock, and it is never sent on its own.
+  expect(f.starts).toHaveLength(before);
+  expect(await f.pending()).toEqual([]);
+  expect(f.background()).toEqual([]);
+
+  // Another start keeps it for the owner's "Send again" instead of deleting or sending it.
+  await f.restart();
+  expect((await f.schedules().list()).some((schedule) => schedule.id === saved.id)).toBe(true);
+  expect(f.starts).toHaveLength(before);
 });
 
 test("it never answers or skips an approval: it waits until none is pending", async () => {

@@ -7,6 +7,7 @@ import {
   AUTO_RESTART_NAME_PREFIX,
   AUTO_RESTART_PROMPT,
   isAutoRestartSchedule,
+  isNotSentAutoRestart,
 } from "./schedule.js";
 import type { AutoRestartStore, PendingRestart } from "./store.js";
 
@@ -177,17 +178,22 @@ export class AutoRestartService implements AutoRestartPort {
   /**
    * Host start. Schedules the service no longer tracks, and finished ones, are removed; a tracked
    * chat whose schedule is gone is forgotten. Pending ones keep their time, and fire on the next
-   * tick when that passed while the computer was off or asleep.
+   * tick when that passed while the computer was off or asleep. A continuation the host claimed
+   * but stopped before sending is kept as "Not sent" for the owner to send again, never retried.
    */
   async recover(): Promise<void> {
     if (!this.options.enabled()) return this.cancelAll();
     const live = new Set<string>();
     for (const schedule of await this.options.schedules.list()) {
       if (!isAutoRestartSchedule(schedule) || schedule.target.type !== "agent") continue;
-      const pending = this.options.store.get(schedule.target.agentId)?.pending;
-      if (schedule.status === "active" && pending?.scheduleId === schedule.id)
-        live.add(schedule.target.agentId);
-      else await this.options.schedules.delete(schedule.id);
+      const agentId = schedule.target.agentId;
+      const pending = this.options.store.get(agentId)?.pending;
+      if (schedule.status === "active" && pending?.scheduleId === schedule.id) {
+        live.add(agentId);
+      } else if (!isNotSentAutoRestart(schedule)) {
+        // A not-sent continuation stays for the owner; the loop below clears its association.
+        await this.options.schedules.delete(schedule.id);
+      }
     }
     for (const agentId of this.options.store.pendingChats()) {
       const state = this.options.store.get(agentId);

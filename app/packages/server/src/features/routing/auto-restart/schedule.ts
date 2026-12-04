@@ -1,4 +1,4 @@
-import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { ScheduleRun, StoredSchedule } from "@getpaseo/protocol/schedule/types";
 
 /** How an Auto Restart continuation is recognised among ordinary schedules. */
 export const AUTO_RESTART_NAME_PREFIX = "Auto Restart: ";
@@ -30,4 +30,24 @@ export function scheduleBackgroundKind(
 /** A continuation that was claimed has no next run left, so it is no longer pending. */
 export function isSpentAutoRestart(schedule: StoredSchedule): boolean {
   return schedule.nextRunAt === null && isAutoRestartSchedule(schedule);
+}
+
+/**
+ * The failure a claimed run gets when the host stopped before the send finished. It is the only
+ * proof that a claimed continuation was never delivered, so it is kept rather than retried.
+ */
+export const INTERRUPTED_SCHEDULE_RUN_ERROR = "Daemon restarted before the scheduled run completed";
+
+export function isInterruptedScheduleRun(run: Pick<ScheduleRun, "status" | "error">): boolean {
+  return run.status === "failed" && run.error === INTERRUPTED_SCHEDULE_RUN_ERROR;
+}
+
+/**
+ * A continuation that was claimed but never sent, because the host stopped mid-send. The owner
+ * gets "Not sent" with Send again; it is never retried on its own.
+ */
+export function isNotSentAutoRestart(schedule: StoredSchedule): boolean {
+  if (!isAutoRestartSchedule(schedule) || schedule.cadence.type !== "at") return false;
+  const last = schedule.runs[schedule.runs.length - 1];
+  return last !== undefined && isInterruptedScheduleRun(last);
 }
