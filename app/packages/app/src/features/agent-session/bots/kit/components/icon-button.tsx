@@ -1,0 +1,47 @@
+import { Button } from "@/components/ui/button";
+import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
+import { buttonGlyph, Icon, type KitIcon } from "./icon";
+
+const NOTHING = () => undefined;
+
+/**
+ * A control that is only an icon, always with a label for a screen reader and a tooltip on
+ * desktop. `ghost` is the toolbar action; `outline` and `primary` are round icon buttons, and
+ * `primary` is the surface's one main action.
+ */
+export function IconButton({
+  icon,
+  label,
+  onPress,
+  variant = "ghost",
+  disabled,
+  testID,
+}: {
+  icon: KitIcon;
+  label: string;
+  onPress?: () => void;
+  variant?: "ghost" | "outline" | "primary";
+  /** Accepted for shared screens; the app's control sizing decides the size. */
+  size?: "sm" | "md" | "lg";
+  disabled?: boolean;
+  testID?: string;
+}) {
+  if (variant === "ghost") {
+    return (
+      <ToolbarButton label={label} onPress={onPress ?? NOTHING} disabled={disabled} testID={testID}>
+        <Icon icon={icon} size={16} color="foreground" />
+      </ToolbarButton>
+    );
+  }
+  return (
+    <Button
+      variant={variant === "primary" ? "default" : "outline"}
+      shape="round"
+      leftIcon={buttonGlyph(icon)}
+      accessibilityLabel={label}
+      onPress={onPress}
+      disabled={disabled}
+      testID={testID}
+    />
+  );
+}

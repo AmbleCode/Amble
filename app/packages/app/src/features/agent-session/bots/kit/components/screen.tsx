@@ -1,0 +1,104 @@
+import { useMemo, type ReactNode } from "react";
+import {
+  RefreshControl,
+  View,
+  type FlatListProps,
+  type RefreshControlProps,
+  type ScrollViewProps,
+  type StyleProp,
+  type ViewStyle,
+} from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { FlatList, ScrollView } from "@/components/ui/scroll-view";
+import type { Theme } from "@/styles/theme";
+import { botsColor } from "../tokens";
+
+/** The reading column every Bots page sits in (`DESIGN.md` §3 Widths). */
+export const READING_WIDTH = 720;
+
+/** A screen's ground: the panel color, filling the place it is shown in. */
+export function Screen({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return <View style={[styles.screen, style]}>{children}</View>;
+}
+
+/**
+ * A screen that scrolls: a short page of sections or a form, in the reading column, with pull to
+ * refresh when it can load again. A long list is `ScreenList` instead.
+ */
+export function ScrollScreen({
+  children,
+  refreshing,
+  onRefresh,
+  style,
+  testID,
+}: {
+  children: ReactNode;
+  refreshing?: boolean;
+  onRefresh?: () => void;
+  style?: StyleProp<ViewStyle>;
+  testID?: string;
+}) {
+  const refresh = useMemo(
+    () =>
+      onRefresh ? <Refresh refreshing={Boolean(refreshing)} onRefresh={onRefresh} /> : undefined,
+    [onRefresh, refreshing],
+  );
+  return (
+    <View style={styles.screen} testID={testID}>
+      <ScrollView
+        style={styles.fill}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={refresh}
+      >
+        <View style={[styles.column, style]}>{children}</View>
+      </ScrollView>
+    </View>
+  );
+}
+
+/** A screen's long list, in the reading column. It takes what a `FlatList` takes. */
+export function ScreenList<Item>(props: FlatListProps<Item>) {
+  return (
+    <FlatList
+      {...props}
+      style={[styles.fill, props.style]}
+      contentContainerStyle={[styles.listContent, props.contentContainerStyle]}
+    />
+  );
+}
+
+/** A screen's own scroll view, for a page that is not a `ScrollScreen`. */
+export function ScreenScrollView(props: ScrollViewProps) {
+  return (
+    <ScrollView
+      {...props}
+      style={[styles.fill, props.style]}
+      contentContainerStyle={[styles.listContent, props.contentContainerStyle]}
+    />
+  );
+}
+
+const QuietRefreshControl = withUnistyles(RefreshControl, (theme: Theme) => ({
+  tintColor: botsColor(theme, "muted-foreground"),
+  colors: [botsColor(theme, "muted-foreground")],
+}));
+
+/** Pull to refresh, its spinner in the quiet text color. */
+export function Refresh(props: RefreshControlProps) {
+  return <QuietRefreshControl {...props} />;
+}
+
+const styles = StyleSheet.create((theme) => ({
+  screen: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: botsColor(theme, "background") },
+  fill: { flex: 1, minHeight: 0 },
+  scrollContent: {
+    flexGrow: 1,
+    alignItems: "center",
+    paddingHorizontal: theme.spacing[4],
+    paddingTop: theme.spacing[6],
+    paddingBottom: theme.spacing[12],
+  },
+  column: { width: "100%", maxWidth: READING_WIDTH, gap: theme.spacing[6] },
+  listContent: { width: "100%", maxWidth: READING_WIDTH, alignSelf: "center" },
+}));

@@ -231,14 +231,15 @@ with Interface size.
 
 ## 9. Checks
 
-| Check                                 | Holds                                                                            |
-| ------------------------------------- | -------------------------------------------------------------------------------- |
-| `bots/kit/tokens.test.ts`             | Every role resolves in every theme; contrast pairs pass                          |
-| `bots/kit/compat/class-table.test.ts` | Every class and icon used under `bots/upstream/` resolves                        |
-| `bots/upstream/base/layout.test.ts`   | No file under `bots/upstream/base/` imports a module outside the kit and seams   |
-| `bots/upstream/base/names.test.ts`    | Shared sources carry no source project's product name outside their licence file |
-| `bots/uiux.browser.test.tsx`          | Wide, 600–899px and phone layouts, light and dark                                |
-| Lint (`npm run lint` in `app/`)       | No raw pressable outside `components/ui/` (`paseo/no-raw-pressable`)             |
+| Check                                      | Holds                                                                            |
+| ------------------------------------------ | -------------------------------------------------------------------------------- |
+| `bots/kit/tokens.test.ts`                  | Every role resolves in every theme; contrast pairs pass                          |
+| `bots/kit/components/kit.browser.test.tsx` | Every kit part draws with the roles, light and dark, wide and phone              |
+| `bots/kit/compat/class-table.test.ts`      | Every class and icon used under `bots/upstream/` resolves                        |
+| `bots/upstream/base/layout.test.ts`        | No file under `bots/upstream/base/` imports a module outside the kit and seams   |
+| `bots/upstream/base/names.test.ts`         | Shared sources carry no source project's product name outside their licence file |
+| `bots/uiux.browser.test.tsx`               | Wide, 600–899px and phone layouts, light and dark                                |
+| Lint (`npm run lint` in `app/`)            | No raw pressable outside `components/ui/` (`paseo/no-raw-pressable`)             |
 
 Before a Bots pull request, look at the change at wide, 600–899px and phone widths, in light and
 dark, with long names and large text, and say which you looked at.

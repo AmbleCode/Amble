@@ -40,6 +40,7 @@ const files = [
   "knowledge/cleanup.browser.test.tsx",
   "document-editor.browser.test.tsx",
   "pets/pet-gallery.browser.test.tsx",
+  "kit/components/kit.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,
