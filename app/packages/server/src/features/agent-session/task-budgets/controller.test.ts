@@ -32,7 +32,7 @@ it("known managed request deltas stop at a partial lower bound; native snapshots
   const cancel = vi.fn(async () => "refused" as const);
   const owner = new TaskBudgetController({ cancel, current: () => true });
   const bound = { runningSeconds: null, reportedCostUsd: 0.3 };
-  owner.start("a", "r", "amble-ai", bound, new Date());
+  owner.start("a", "r", "remote-managed", bound, new Date());
   owner.report("a", "wrong", { totalCostUsd: 99 });
   owner.report("a", "r", { totalCostUsd: 0.1, inputTokens: 2 });
   owner.report("a", "r", { totalCostUsd: 0.2, inputTokens: 3 });
@@ -62,7 +62,7 @@ it("task reporting periods close only for the owning run and preserve their firs
   owner.start(
     "a",
     "run-a",
-    "amble-ai",
+    "remote-managed",
     { runningSeconds: null, reportedCostUsd: null },
     new Date(),
   );
@@ -70,7 +70,7 @@ it("task reporting periods close only for the owning run and preserve their firs
   owner.start(
     "a",
     "run-a",
-    "amble-ai",
+    "remote-managed",
     { runningSeconds: null, reportedCostUsd: null },
     new Date(),
   );

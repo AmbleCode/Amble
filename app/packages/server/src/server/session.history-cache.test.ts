@@ -23,6 +23,7 @@ import {
   asDownloadTokenStore,
   asPushNotifications,
   asScheduleService,
+  createAgentMessageDeliveryStub,
   createMessageReceiptsStub,
   createProviderSnapshotManagerStub,
   createTestCreationService,
@@ -179,6 +180,7 @@ function createHarness(
     stt: null,
     tts: null,
     terminalManager: null,
+    agentMessages: createAgentMessageDeliveryStub(),
     providerSnapshotManager: createProviderSnapshotManagerStub().manager,
   });
   sessions.push(session);

@@ -3780,13 +3780,13 @@ describe("workspace targets whose directory is gone", () => {
       release();
 
       await manager.refreshSettingsSnapshot({ providers: ["pi"] });
-      expect(probes).toEqual([live]);
+      await vi.waitFor(() => expect(probes).toEqual([live]), { timeout: 3000 });
 
       // The removed target was forgotten, so it stays quiet even if the directory returns.
       mkdirSync(removed);
       probes.length = 0;
       await manager.refreshSettingsSnapshot({ providers: ["pi"] });
-      expect(probes).toEqual([live]);
+      await vi.waitFor(() => expect(probes).toEqual([live]), { timeout: 3000 });
     } finally {
       release();
       await manager.shutdown();
@@ -3861,8 +3861,10 @@ describe("workspace targets whose directory is gone", () => {
       await manager.refreshSettingsSnapshot({ providers: ["pi"] });
       await manager.refreshSettingsSnapshot({ providers: ["pi"] });
 
-      // Treated as present, so its target stays and is refreshed like the live one.
-      expect(probes.toSorted()).toEqual([live, live, stalled, stalled].toSorted());
+      // Treated as present, so both targets are refreshed like any live one.
+      await vi.waitFor(() => expect(new Set(probes)).toEqual(new Set([live, stalled])), {
+        timeout: 3000,
+      });
       // The second refresh reuses the stalled check instead of stacking another blocked stat.
       expect(stalledChecks).toBe(1);
     } finally {

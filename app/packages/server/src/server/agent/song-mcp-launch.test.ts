@@ -13,6 +13,7 @@ function fixture(managed: (id: string) => Promise<boolean>) {
     clients: new Map([["claude", { assertNativeMcpIsolation: vi.fn() }]]),
     normalizeConfig: async (config: AgentSessionConfig) => config,
     paseoToolsEnabled: true,
+    hasActiveVoiceTools: () => false,
     resolvePaseoToolPolicy: () => ({ enabled: true }),
     isRemoteModelProvider: () => false,
     appendSystemPrompt: "",
@@ -55,8 +56,8 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
   // The create/resume entry points declare current explicit choices before preparation.
   declareExternalMcpServers(original.mcpServers);
   const prepared = await manager.prepareSessionConfig(original, "managed");
-  expect(Object.keys(prepared.launchConfig.mcpServers ?? {})).toEqual(["lyre"]);
-  expect(prepared.launchConfig.mcpServers?.lyre).toMatchObject({
+  expect(Object.keys(prepared.launchConfig.mcpServers ?? {})).toEqual(["amble"]);
+  expect(prepared.launchConfig.mcpServers?.amble).toMatchObject({
     url: "http://localhost/mcp/agents?callerAgentId=managed",
   });
   expect(prepared.storedConfig.mcpServers).toEqual(original.mcpServers);
@@ -71,6 +72,7 @@ test("manager filters host/custom/profile MCP before reserved injection and pres
     ordinaryContext,
   );
   expect(Object.keys(resolvedOrdinary.mcpServers ?? {}).sort()).toEqual([
+    "amble",
     "host",
     "lyre",
     "profile",

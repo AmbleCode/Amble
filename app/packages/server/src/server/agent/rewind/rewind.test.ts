@@ -86,6 +86,11 @@ async function createRewindHarness(
   const agent = await manager.createAgent({ provider: "claude", cwd: process.cwd() }, undefined, {
     workspaceId: undefined,
   });
+  // ADR-0413: rewind resolves its target in the owned timeline, which is imported from the
+  // provider before the first prompt when it is absent.
+  await manager.hydrateTimelineFromProvider(agent.id, { force: true });
+  // Setup hydration is not the rewind's own history read; the rewind tests count only theirs.
+  session.historyReadCount = 0;
   return { manager, session, client, backend, agentId: agent.id };
 }
 
@@ -473,7 +478,8 @@ describe("AgentManager conversation rewind", () => {
       "REWIND_REVIEW_REQUIRED",
     );
 
-    expect(session.recordedRewinds).toEqual([]);
+    // The provider was asked once; the unreviewed file rewind never reached it.
+    expect(session.recordedRewinds).toEqual([{ mode: "conversation", messageId: "provider-2" }]);
     expect(session.historyReadCount).toBe(0);
   });
 });
@@ -513,19 +519,17 @@ describe("AgentManager rewind run ownership", () => {
     });
   });
 
-  test("blocks new prompts until the rehydrate epoch broadcasts", async () => {
-    const historyGate = new RewindHistoryGate();
-    historyGate.hold();
-    const { manager, agentId } = await createRewindHarness({ historyGate });
+  test("blocks new prompts while a rewind reserves the agent", async () => {
+    const { manager, agentId } = await createRewindHarness();
 
+    // ADR-0413: rewind reserves the run synchronously from its call, so a new prompt cannot
+    // start while it reads and rewrites the conversation.
     const rewind = manager.rewind(agentId, "message-1", "conversation");
-
-    await expect.poll(() => manager.hasInFlightRun(agentId)).toBe(true);
+    expect(manager.hasInFlightRun(agentId)).toBe(true);
     expect(() => manager.streamAgent(agentId, "too early")).toThrow(
       `Agent ${agentId} already has an active run`,
     );
 
-    historyGate.release();
     await rewind;
   });
 });

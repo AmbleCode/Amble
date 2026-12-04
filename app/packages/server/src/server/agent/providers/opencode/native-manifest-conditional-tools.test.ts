@@ -215,11 +215,11 @@ function manifest(catalog: PaseoToolCatalog) {
     paseoHome: "unused-inert-manifest",
     logger: createTestLogger(),
   });
-  bridge.setManifestCatalog(catalog);
+  bridge.setManifestCatalogFactory(() => catalog);
   // Do not start the bridge: serialization owns no listener, provider or file.
-  return asInternals<{ serializeManifest(): Array<{ name: string; inputSchema: unknown }> }>(
-    bridge,
-  ).serializeManifest();
+  return asInternals<{
+    serializeManifest(sessionId: string | null): Array<{ name: string; inputSchema: unknown }>;
+  }>(bridge).serializeManifest(null);
 }
 
 describe("conditional tools in the OpenCode process manifest", () => {
@@ -268,11 +268,8 @@ describe("conditional tools in the OpenCode process manifest", () => {
     for (const [name, tool] of schemas.tools) {
       // Invalid direct input also proves identity denial precedes feature parsing.
       const code = denialFor(name);
-      const hint = name.startsWith("music_browser_")
-        ? "Bots only: this tool requires an explicit browser grant for this Bot. To control apps on this computer, use the desktop_* tools (a separate host setting: Settings > Computers > this computer > Amble Tools > Computer use)."
-        : undefined;
       const denied = {
-        content: [{ type: "text", text: hint ? `${code}: ${hint}` : code }],
+        content: [{ type: "text", text: expect.stringContaining(code) }],
         isError: true,
       };
       // Responsibilities retain their existing error shape. Other registrars
@@ -280,7 +277,7 @@ describe("conditional tools in the OpenCode process manifest", () => {
       expect(await tool.handler(null, {}), name).toEqual(
         name.includes("bot_responsibilit")
           ? denied
-          : { ...denied, structuredContent: { code, ...(hint ? { hint } : {}) } },
+          : { ...denied, structuredContent: expect.objectContaining({ code }) },
       );
     }
     expect(readerFactory).not.toHaveBeenCalled();

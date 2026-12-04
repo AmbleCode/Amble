@@ -713,7 +713,7 @@ describe("OpenCodeBridge", () => {
       const catalog = createCatalog();
       const executed = vi.spyOn(catalog, "executeTool");
       const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
-      bridge.setManifestCatalog(catalog);
+      bridge.setManifestCatalogFactory(() => catalog);
       await bridge.start();
       let release = bridge.bindSession({ sessionId: "parent", env: {}, tools: catalog });
       const assertPermission = vi.fn(async () => undefined);
@@ -803,7 +803,7 @@ describe("OpenCodeBridge", () => {
     const allowed: PaseoToolCatalog = { ...catalog, tools: new Map(catalog.tools) };
     allowed.tools.delete("fixture_44");
     const bridge = new OpenCodeBridge({ paseoHome, logger: createTestLogger() });
-    bridge.setManifestCatalog(catalog);
+    bridge.setManifestCatalogFactory(() => catalog);
     await bridge.start();
     let release = bridge.bindSession({ sessionId: "caller", env: {}, tools: allowed });
     const assertPermission = vi.fn(async () => undefined);

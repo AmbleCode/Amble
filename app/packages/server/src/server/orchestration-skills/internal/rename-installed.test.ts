@@ -35,11 +35,14 @@ async function seedLegacyCodexCopies(names: string[]) {
 
 beforeEach(async () => {
   root = await fs.mkdtemp(path.join(os.tmpdir(), "amble-skill-rename-"));
+  const agentsDir = path.join(root, ".agents", "skills");
+  const claudeDir = path.join(root, ".claude", "skills");
   targets = {
     sourceDir: path.join(root, "bundle"),
-    agentsDir: path.join(root, ".agents", "skills"),
-    claudeDir: path.join(root, ".claude", "skills"),
+    agentsDir,
+    claudeDir,
     codexDir: path.join(root, ".codex", "skills"),
+    installDirs: [agentsDir, claudeDir],
   };
   homes = [targets.agentsDir, targets.claudeDir];
   await writeSkill(targets.sourceDir, "amble", "---\nname: amble\n---\nCurrent reference");

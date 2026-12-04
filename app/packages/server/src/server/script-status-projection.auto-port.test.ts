@@ -36,6 +36,7 @@ test("a socket/pipe host without a public proxy projects a stopped auto-port ser
     localProxyUrl: null,
     publicProxyUrl: null,
     proxyUrl: null,
+    tunnel: null,
     lifecycle: "stopped",
     health: null,
     exitCode: null,

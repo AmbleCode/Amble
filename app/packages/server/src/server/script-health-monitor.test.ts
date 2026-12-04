@@ -498,6 +498,7 @@ describe("ScriptHealthMonitor", () => {
           lifecycle: "running",
           terminalId: "term-api",
           exitCode: null,
+          executionId: expect.any(String),
           port: service.port,
         },
       ]);

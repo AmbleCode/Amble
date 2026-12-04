@@ -1296,7 +1296,7 @@ test.each([
       } else {
         expect(f.opens["renamed-codex"].create).not.toHaveBeenCalled();
         expect(f.opens["renamed-codex"].resume).not.toHaveBeenCalled();
-        expect(JSON.stringify(f.manager.getTimeline(original.id))).toContain(
+        expect(JSON.stringify(await f.manager.getTimeline(original.id))).toContain(
           "AGENT_KEY_FAILOVER_FAILED",
         );
       }
@@ -1325,7 +1325,7 @@ test("continuing a chat on another provider keeps the remote account-sharing rul
     });
     expect(f.manager.getAgent(id)).toMatchObject({ id, provider: "moonshot" });
     expect(f.opens.moonshot.create).toHaveBeenCalledOnce();
-    expect(JSON.stringify(f.manager.getTimeline(id))).toContain("Continued on");
+    expect(JSON.stringify(await f.manager.getTimeline(id))).toContain("Continued on");
 
     // A native account is not shared with this peer: refused before any session opens.
     f.setCurrent({ permissions: ["workspace.read", "workspace.write"], developer: undefined });

@@ -2436,7 +2436,7 @@ describe("ClaudeAgentSession features", () => {
         agentId,
         { workspaceId: undefined },
       );
-      await manager.setAgentOptions(agentId, { fast_mode: true });
+      await manager.setAgentOptions(agentId, { fast_mode: true }, { kind: "internal" });
       await manager.closeAgent(agentId);
       await manager.flush();
       await storage.flush();
