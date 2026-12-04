@@ -33,6 +33,10 @@ export function resolveBotsStartup(input: {
   if (conversation === null) return "intro";
   const chat = latestBotsChat(data, data.selectedDotId);
   if (!chat || input.settled.has(botsRestoreKey(chat))) return "intro";
+  // The start composer saves its own unlinked chat as it sends. That chat is the intro being
+  // sent, not a conversation to open: restoring it would unmount the composer mid-send.
+  const dot = data.dots.find((row) => row.id === data.selectedDotId);
+  if (!chat.agentId && chat.draftId === dot?.composerDraftId) return "intro";
   if (chat.agentId && chat.serverId) {
     const status = input.hostStatus(chat.serverId);
     // Only a computer that is still connecting can yet deliver the conversation.

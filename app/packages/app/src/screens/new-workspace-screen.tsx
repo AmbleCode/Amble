@@ -1523,7 +1523,12 @@ export function NewWorkspaceScreen({
         if (beforeSubmit) {
           if (!isStillOnCreateScreen()) return;
           await beforeSubmit(payload);
-          if (!isStillOnCreateScreen()) return;
+          // Never create after the person left this composer, but never drop the message
+          // without saying so either.
+          if (!isStillOnCreateScreen())
+            throw new Error(
+              "This message was not sent because its composer closed while it was being prepared. Send it again. NEW_WORKSPACE_SUBMIT_INTERRUPTED",
+            );
         }
         await composerState?.persistFormPreferences();
         await updateFormPreferences({ launchTarget });
