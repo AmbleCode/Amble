@@ -49,7 +49,7 @@ type Notice = {
 } | null;
 /** The host's or transport's own diagnostic code; never a guess at the cause. */
 const codeOf = (error: unknown) =>
-  error instanceof Error && /^(SONG|BOT)_[A-Z_]+$/.test(error.message)
+  error instanceof Error && /^(?:SONG_|BOT_)[A-Z_]+$/.test(error.message)
     ? error.message
     : "SONG_COMPUTER_UNAVAILABLE";
 const NOTICE_COPY = {
