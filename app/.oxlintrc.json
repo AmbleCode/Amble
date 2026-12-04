@@ -8,7 +8,10 @@
     "packages/app/public/archive-preview/decoder.js",
     "packages/app/src/features/file-previews/archive-preview/native-runtime.generated.ts",
     "**/*.gen.ts",
-    "packages/react-native-enriched-markdown/**"
+    "packages/react-native-enriched-markdown/**",
+    // Third-party Kokoro sources are hash-pinned by kokoro/vendor-pins.json and verified by
+    // scripts/copy-speech-assets.mjs, so the linter must not edit them.
+    "packages/server/src/server/speech/providers/local/kokoro/vendor/**"
   ],
   "plugins": ["react", "react-perf", "unicorn", "typescript", "oxc", "import", "promise"],
   "jsPlugins": ["./scripts/oxlint/paseo-plugin.mjs"],

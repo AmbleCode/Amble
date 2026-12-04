@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3283,
+  "total": 3274,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -3028,19 +3028,6 @@
     },
     "packages/server/src/server/session/workspace-provisioning/workspace-provisioning-service.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/language-en-us.mjs": {
-      "eslint(max-depth)": 3,
-      "eslint(no-irregular-whitespace)": 1,
-      "eslint(no-shadow)": 1
-    },
-    "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/language.mjs": {
-      "eslint(no-dupe-keys)": 1
-    },
-    "packages/server/src/server/speech/providers/local/kokoro/vendor/modules/utils.mjs": {
-      "eslint(no-shadow)": 1,
-      "eslint(no-unsafe-finally)": 1,
-      "typescript-eslint(no-extraneous-class)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {
       "eslint(complexity)": 1

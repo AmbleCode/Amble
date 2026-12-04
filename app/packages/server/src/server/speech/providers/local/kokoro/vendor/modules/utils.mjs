@@ -21,7 +21,7 @@ export function isModuleWebWorkers() {
     const tester = {
       get type() { support = true; }
     }
-    const _worker = new Worker('blob://', tester);
+    const worker = new Worker('blob://', tester);
   } finally {
     return support;
   }
