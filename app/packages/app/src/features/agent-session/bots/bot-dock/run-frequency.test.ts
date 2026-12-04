@@ -4,6 +4,7 @@ import {
   cadenceForRunFrequency,
   runFrequencyLabel,
   runFrequencyValue,
+  usageHoldText,
 } from "./run-frequency";
 
 const t = (key: string) => key;
@@ -34,5 +35,22 @@ describe("run frequency", () => {
     expect(runFrequencyLabel("daily", t)).toBe("Every day at 9:00");
     expect(runFrequencyLabel("custom", t)).toBe("Custom schedule");
     expect(runFrequencyLabel("off", t)).toBe("Off");
+  });
+});
+
+describe("usage hold", () => {
+  test("reads the host's sentence for a Bot whose wakes are paused", () => {
+    expect(
+      usageHoldText([
+        { kind: "heartbeat", description: "Bots: Writer" },
+        { kind: "usage-hold", description: "Paused until 9:40 PM (usage limit)" },
+      ]),
+    ).toBe("Paused until 9:40 PM (usage limit)");
+  });
+
+  test("says nothing when no hold is listed", () => {
+    expect(usageHoldText([{ kind: "heartbeat", description: "Bots: Writer" }])).toBeNull();
+    expect(usageHoldText([{ kind: "usage-hold", description: null }])).toBeNull();
+    expect(usageHoldText(null)).toBeNull();
   });
 });
