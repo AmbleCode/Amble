@@ -4,6 +4,7 @@ import {
   NativePreviewOwnerGrantsSchema,
 } from "@getpaseo/protocol/native-preview";
 import { PreviewStreamScopeSchema } from "@getpaseo/protocol/client-preview";
+import { SecureDesktopEnrollmentSchema } from "@getpaseo/protocol/secure-desktop";
 // Pairing storage outlives any one daemon build. Preserve bounded permission names
 // introduced by a newer build so rollback can start and deny capabilities it does
 // not understand. Protocol admission remains strict; runtime users must project
@@ -57,6 +58,12 @@ export const PrincipalSchema = z.object({
    * denies native preview on rollback instead of widening it.
    */
   nativePreviewGrants: NativePreviewOwnerGrantsSchema.optional(),
+  /**
+   * Owner secure-desktop enrollment metadata, when this device enrolled one.
+   * The authority lives in the host's protected key store; this record is for
+   * listing and revocation. Absent means no ability to answer a prompt.
+   */
+  secureDesktop: SecureDesktopEnrollmentSchema.optional(),
 });
 export const PreviewLaunchPolicySchema = z.enum(["start-or-attach", "attach-only"]);
 export const DeviceSchema = z.object({

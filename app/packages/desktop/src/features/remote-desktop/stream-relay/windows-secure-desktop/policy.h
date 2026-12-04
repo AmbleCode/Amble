@@ -39,4 +39,59 @@ inline bool validCommand(const Command& c, bool control, bool unlocked, bool sec
     default: return false;
   }
 }
+
+// --- Owner secure-desktop enrollment policy (ADR draft, section 4) ----------
+// Pure checks shared by the elevated writer, the worker and its native test.
+// The writer maps the real registry DACL to AclEntry before calling.
+enum class EnrollmentPresence { None, Biometric, WindowsHello };
+
+inline bool enrollmentControlAllowed(bool hardwareBacked, EnrollmentPresence presence) {
+  return hardwareBacked && presence != EnrollmentPresence::None;
+}
+
+// A key id is the registry subkey name: lowercase UUID, nothing else.
+inline bool validEnrollmentKeyId(const char* id, size_t length) {
+  if (!id || length != 36) return false;
+  for (size_t i = 0; i < length; ++i) {
+    const char c = id[i];
+    if (i == 8 || i == 13 || i == 18 || i == 23) {
+      if (c != '-') return false;
+      continue;
+    }
+    if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f'))) return false;
+  }
+  return true;
+}
+
+// 32 bytes of Ed25519 public key as standard base64: 43 data characters + '='.
+inline bool validEnrollmentPublicKey(const char* key, size_t length) {
+  if (!key || length != 44 || key[43] != '=') return false;
+  for (size_t i = 0; i < 43; ++i) {
+    const char c = key[i];
+    if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') ||
+          (c >= '0' && c <= '9') || c == '+' || c == '/')) return false;
+  }
+  return true;
+}
+
+struct AclEntry {
+  bool allow;
+  bool system;
+  bool administrators;
+};
+
+// The enrollment key may grant only SYSTEM and Administrators, and both must be
+// present. Any other identity, or any deny ACE, makes the store unusable.
+inline bool validEnrollmentAcl(const AclEntry* entries, size_t count) {
+  if (!entries || count == 0) return false;
+  bool system = false;
+  bool administrators = false;
+  for (size_t i = 0; i < count; ++i) {
+    if (!entries[i].allow) return false;
+    if (entries[i].system) system = true;
+    if (entries[i].administrators) administrators = true;
+    if (!entries[i].system && !entries[i].administrators) return false;
+  }
+  return system && administrators;
+}
 }

@@ -37,6 +37,30 @@ int main(int argc, char** argv) {
   image.insert(image.end(), sentinel, sentinel + sizeof(sentinel) - 1);
   assert(!hardenedCallerBytes(image.data(), image.size()));
   assert(!hardenedCallerBytes(nullptr, 0));
+  // Owner secure-desktop enrollment policy.
+  assert(enrollmentControlAllowed(true, EnrollmentPresence::Biometric));
+  assert(enrollmentControlAllowed(true, EnrollmentPresence::WindowsHello));
+  assert(!enrollmentControlAllowed(true, EnrollmentPresence::None));
+  assert(!enrollmentControlAllowed(false, EnrollmentPresence::Biometric));
+  const char keyId[] = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
+  assert(validEnrollmentKeyId(keyId, sizeof(keyId) - 1));
+  const char upperId[] = "0F7C8D3A-5B2E-4C19-9A83-2E6F1D4B7C50";
+  assert(!validEnrollmentKeyId(upperId, sizeof(upperId) - 1));
+  const char shortId[] = "0f7c8d3a-5b2e-4c19-9a83";
+  assert(!validEnrollmentKeyId(shortId, sizeof(shortId) - 1));
+  assert(!validEnrollmentKeyId("0f7c8d3a/5b2e-4c19-9a83-2e6f1d4b7c50", 36));
+  const char publicKey[] = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+  assert(validEnrollmentPublicKey(publicKey, sizeof(publicKey) - 1));
+  assert(!validEnrollmentPublicKey(publicKey, sizeof(publicKey) - 2));
+  const AclEntry protectedAcl[] = {{true, true, false}, {true, false, true}};
+  assert(validEnrollmentAcl(protectedAcl, 2));
+  const AclEntry userAcl[] = {{true, true, false}, {true, false, true}, {true, false, false}};
+  assert(!validEnrollmentAcl(userAcl, 3));
+  const AclEntry denyAcl[] = {{true, true, false}, {false, false, true}};
+  assert(!validEnrollmentAcl(denyAcl, 2));
+  const AclEntry systemOnly[] = {{true, true, false}};
+  assert(!validEnrollmentAcl(systemOnly, 1));
+  assert(!validEnrollmentAcl(nullptr, 0));
   if (argc == 2) {
     std::ifstream runtime(argv[1], std::ios::binary);
     assert(runtime.good());
