@@ -98,9 +98,9 @@ test("Manager coordinator isolation is applied after hostile provider options an
   try {
     const options = await internal.buildOptions("bypassPermissions");
     expect(options.tools).toEqual([]);
-    expect(options.allowedTools).toContain("mcp__lyre__manager_discover_context");
-    expect(options.allowedTools).not.toContain("mcp__lyre__manager_approve_task");
-    expect(Object.keys(options.mcpServers as object)).toEqual(["lyre"]);
+    expect(options.allowedTools).toContain("mcp__amble__manager_discover_context");
+    expect(options.allowedTools).not.toContain("mcp__amble__manager_approve_task");
+    expect(Object.keys(options.mcpServers as object)).toEqual(["amble"]);
     expect(options).toMatchObject({
       strictMcpConfig: true,
       settingSources: [],
@@ -1302,13 +1302,13 @@ describe("ClaudeAgentSession features", () => {
       try {
         await (session as unknown as { ensureQuery(): Promise<unknown> }).ensureQuery();
         expect(queryFactory.mock.calls[0]?.[0].options).toMatchObject({
-          allowedTools: ["mcp__lyre__list_agents"],
-          disallowedTools: ["mcp__paseo__kill_agent", "mcp__lyre__kill_agent"],
+          allowedTools: ["mcp__amble__list_agents"],
+          disallowedTools: ["mcp__paseo__kill_agent", "mcp__amble__kill_agent"],
           settings: {
-            permissions: { deny: ["mcp__paseo__create_agent", "mcp__lyre__create_agent"] },
+            permissions: { deny: ["mcp__paseo__create_agent", "mcp__amble__create_agent"] },
           },
         });
-        expect(Object.keys(queryFactory.mock.calls[0]![0].options.mcpServers!)).toEqual(["lyre"]);
+        expect(Object.keys(queryFactory.mock.calls[0]![0].options.mcpServers!)).toEqual(["amble"]);
       } finally {
         await session.close();
       }

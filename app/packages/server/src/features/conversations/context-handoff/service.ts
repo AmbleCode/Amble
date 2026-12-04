@@ -354,6 +354,8 @@ export class ContextHandoffService {
 
   private async startAutomatic(agent: ManagedAgent, completed: boolean): Promise<void> {
     const history = await this.dependencies.manager.getTimeline(agent.id);
+    // Two due signals can arrive while the first is still preparing; only one handoff starts.
+    if (this.attempts.has(agent.id)) return;
     const lastUser = history.findLast((item) => item.type === "user_message");
     const next: Attempt = {
       source: agent,

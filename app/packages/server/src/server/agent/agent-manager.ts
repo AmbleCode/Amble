@@ -7761,7 +7761,10 @@ export class AgentManager {
     agent.activeTurnId = turnId;
     agent.activeTurnStartedAt = startedAt;
     this.timelineGuarantees.beginTurn(agent.id, turnId);
-    this.currentTurnItems.set(agent.id, []);
+    // COMPAT(turn-ended-timeline): the ended turn includes items that preceded turn_started
+    // (for example a prompt row already appended by the caller); it is cleared after the
+    // terminal event publishes them.
+    this.currentTurnItems.set(agent.id, this.currentTurnItems.get(agent.id) ?? []);
     const run = this.runs.getRun(agent.id);
     if (run)
       this.taskBudgets.start(
@@ -11843,6 +11846,12 @@ export class AgentManager {
         event,
         () => this.currentTurnItems.get(agentId) ?? [],
       );
+      if (
+        event.type === "turn_completed" ||
+        event.type === "turn_failed" ||
+        event.type === "turn_canceled"
+      )
+        this.currentTurnItems.delete(agentId);
     }
   }
 

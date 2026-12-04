@@ -55,6 +55,7 @@ async function createQuestionHarness() {
     agentClients: { ...createTestAgentClients(), opencode: provider },
     paseoHomeRoot: path.join(root, "daemon"),
     staticDir: path.join(root, "static"),
+    providerOverrides: { opencode: { enabled: true } },
     cleanup: false,
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });

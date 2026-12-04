@@ -60,6 +60,7 @@ test.each(["replace", "rewind"] as const)(
     vi.spyOn(client, "fetchCatalog").mockResolvedValue({ models: [], modes: [] });
     const manager = new AgentManager({
       clients: { claude: client },
+      providerDefinitions: { claude: { enabled: true } },
       registry: storage,
       logger,
       rescueTimeouts: { interruptSessionMs: 10 },

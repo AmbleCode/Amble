@@ -1863,7 +1863,10 @@ test.each(["reject", "stall"] as const)(
         await never;
       },
     });
-    const handle = await createTestPaseoDaemon({ agentClients: { claude, codex: peers.codex } });
+    const handle = await createTestPaseoDaemon({
+      agentClients: { claude, codex: peers.codex },
+      providerOverrides: { claude: { enabled: true } },
+    });
     let stopped = false;
     let run: Promise<unknown> | undefined;
     let peerRun: Promise<unknown> | undefined;

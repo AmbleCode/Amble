@@ -47,6 +47,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
     },
     paseoHomeRoot: path.join(root, "daemon"),
     staticDir: path.join(root, "static"),
+    providerOverrides: { opencode: { enabled: true }, claude: { enabled: true } },
     cleanup: false,
   });
   const client = new DaemonClient({

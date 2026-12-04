@@ -762,6 +762,7 @@ describe("ClaudeAgentSession persisted history load", () => {
     });
     const manager = new AgentManager({
       clients: { claude: client },
+      providerDefinitions: { claude: { enabled: true } },
       logger: pino({ level: "silent" }),
       timeline,
     });
@@ -825,6 +826,7 @@ describe("ClaudeAgentSession persisted history load", () => {
       });
       const manager = new AgentManager({
         clients: { claude: client },
+        providerDefinitions: { claude: { enabled: true } },
         logger: pino({ level: "silent" }),
         timeline,
       });

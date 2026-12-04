@@ -160,6 +160,8 @@ interface BackingDirectory {
   paseoWorktreesRoot: string | null;
   worktreeManagerPluginId: string | null;
   untrustedSource: UntrustedWorkspaceSource | null;
+  /** Active workspaces nested inside this one; their files are not this archive's to discard. */
+  nestedWorkspacePaths?: readonly string[];
 }
 
 interface ArchiveTarget {
