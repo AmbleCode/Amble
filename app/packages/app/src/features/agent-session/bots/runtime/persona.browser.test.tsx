@@ -1,4 +1,4 @@
-﻿import React, { act } from "react";
+import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";

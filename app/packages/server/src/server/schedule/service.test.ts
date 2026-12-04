@@ -1709,7 +1709,7 @@ describe("ScheduleService", () => {
     const inspected = await service.inspect(created.id);
     const run = inspected?.runs[0];
     expect(run?.status).toBe("succeeded");
-    expect((await agentStorage.get(run?.agentId!))?.archivedAt ?? null).toBeNull();
+    expect((await agentStorage.get(run!.agentId))?.archivedAt ?? null).toBeNull();
     expect(warn).toHaveBeenCalledWith(
       expect.objectContaining({
         agentId: run?.agentId,

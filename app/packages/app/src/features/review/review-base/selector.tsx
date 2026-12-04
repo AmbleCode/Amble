@@ -111,8 +111,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
   }, [queryClient, queryKey, readable]);
   const pages = readable ? (query.data?.pages ?? []) : [];
   const rows = reviewBaseRows(pages);
-  const mixedObservation =
-    pages.length > 0 && pages.some((page) => page.refsToken !== pages[0]!.refsToken);
+  const mixedObservation = pages.some((page) => page.refsToken !== pages[0]!.refsToken);
   const options = useMemo<ComboboxOption[]>(
     () => [
       { id: DEFAULT_OPTION, label: copy("workspace"), description: props.defaultBaseRef },

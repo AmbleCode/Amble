@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3297,
+  "total": 3283,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -705,8 +705,7 @@
       "eslint(no-nested-ternary)": 3
     },
     "extensions/video-editor/client/render/visual.test.ts": {
-      "eslint-plugin-unicorn(prefer-array-find)": 1,
-      "oxc(erasing-op)": 1
+      "eslint-plugin-unicorn(prefer-array-find)": 1
     },
     "extensions/video-editor/client/scopes/compute.test.ts": {
       "eslint(no-nested-ternary)": 1
@@ -1117,9 +1116,6 @@
       "eslint(complexity)": 2,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
-    "packages/app/src/devices/pair-device-modal.test.tsx": {
-      "eslint(no-unsafe-optional-chaining)": 1
-    },
     "packages/app/src/entry/startup-error.ts": {
       "eslint(no-control-regex)": 1
     },
@@ -1205,8 +1201,7 @@
       "eslint-plugin-react(jsx-no-constructed-context-values)": 1
     },
     "packages/app/src/features/agent-session/bots/computer/cloud-desktop.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-irregular-whitespace)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/agent-session/bots/computer/computer-pane.browser.test.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
@@ -1305,7 +1300,6 @@
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/runtime/persona.browser.test.tsx": {
-      "eslint(no-irregular-whitespace)": 1,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/runtime/persona.tsx": {
@@ -1474,7 +1468,6 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/connections/service-connections/page.browser.test.tsx": {
-      "eslint(no-irregular-whitespace)": 1,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
@@ -1884,8 +1877,7 @@
       "eslint(no-nested-ternary)": 4,
       "eslint-plugin-react-hooks(exhaustive-deps)": 2,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-unicorn(no-useless-length-check)": 1
+      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4
     },
     "packages/app/src/features/review/review-base/store.ts": {
       "eslint-plugin-promise(always-return)": 1
@@ -2075,9 +2067,6 @@
     "packages/app/src/plugins/dictation-capture/index.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
-    "packages/app/src/runtime/daemon-start-service.test.ts": {
-      "eslint(no-irregular-whitespace)": 1
-    },
     "packages/app/src/runtime/host-runtime.ts": {
       "eslint(complexity)": 3
     },
@@ -2147,9 +2136,6 @@
     "packages/app/src/workspace/use-open-hidden-running-chats.ts": {
       "eslint(no-shadow)": 1
     },
-    "packages/app/src/workspace/workspace-archive.test.ts": {
-      "eslint(no-irregular-whitespace)": 1
-    },
     "packages/app/vitest.config.mts": {
       "typescript-eslint(no-explicit-any)": 2
     },
@@ -2185,7 +2171,6 @@
     },
     "packages/desktop/e2e/native-remote-desktop-fixture.cjs": {
       "eslint(max-nested-callbacks)": 1,
-      "eslint(no-irregular-whitespace)": 1,
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/desktop/scripts/build-account-public-config.cjs": {
@@ -2193,9 +2178,6 @@
     },
     "packages/desktop/scripts/vendor-fastlane.mjs": {
       "eslint(complexity)": 1
-    },
-    "packages/desktop/src/daemon/encrypted-relay.ts": {
-      "eslint(no-irregular-whitespace)": 1
     },
     "packages/desktop/src/features/account-billing/account/handlers.ts": {
       "eslint(complexity)": 1
@@ -2461,9 +2443,6 @@
     "packages/server/src/features/app-development/native-app-preview/media-sessions.ts": {
       "eslint(complexity)": 1,
       "eslint-plugin-promise(always-return)": 1
-    },
-    "packages/server/src/features/app-development/native-app-preview/owner-native-authority.test.ts": {
-      "eslint(no-irregular-whitespace)": 1
     },
     "packages/server/src/features/app-development/native-app-preview/owner-native-authority.ts": {
       "oxc(no-map-spread)": 1
@@ -2816,9 +2795,6 @@
     "packages/server/src/features/workspaces/workspace-cleanup/test-support.ts": {
       "paseo(no-sync-io)": 1
     },
-    "packages/server/src/features/workspaces/workspace-management/authority.test.ts": {
-      "eslint(no-irregular-whitespace)": 1
-    },
     "packages/server/src/features/workspaces/workspace-management/card-activity.ts": {
       "paseo(no-sync-io)": 2
     },
@@ -2978,9 +2954,6 @@
       "eslint(complexity)": 3,
       "eslint(no-nested-ternary)": 1
     },
-    "packages/server/src/server/checkout-diff-manager.test.ts": {
-      "eslint(no-irregular-whitespace)": 1
-    },
     "packages/server/src/server/config.ts": {
       "eslint(complexity)": 1
     },
@@ -3028,8 +3001,7 @@
       "paseo(no-sync-io)": 2
     },
     "packages/server/src/server/schedule/service.test.ts": {
-      "eslint(max-nested-callbacks)": 8,
-      "typescript-eslint(no-non-null-asserted-optional-chain)": 1
+      "eslint(max-nested-callbacks)": 8
     },
     "packages/server/src/server/schedule/service.ts": {
       "eslint(complexity)": 1

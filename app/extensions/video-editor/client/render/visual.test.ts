@@ -635,7 +635,7 @@ describe("mask maths", () => {
     maskPixels(data, 4, 4, { ...DEFAULT_MASK, width: 0.5, height: 0.5 });
     expect(data[3]).toBe(0);
     expect(data[(1 * 4 + 1) * 4 + 3]).toBe(255);
-    expect(data[(0 * 4 + 3) * 4 + 3]).toBe(0);
+    expect(data[15]).toBe(0);
   });
 });
 

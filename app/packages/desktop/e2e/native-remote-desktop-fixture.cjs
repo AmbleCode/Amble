@@ -1,4 +1,4 @@
-﻿/* A visible, disposable target for two-computer native desktop acceptance. */
+/* A visible, disposable target for two-computer native desktop acceptance. */
 const { app, BrowserWindow } = require("electron");
 const { fixtureColors } = require("./native-remote-desktop-pattern.cjs");
 
