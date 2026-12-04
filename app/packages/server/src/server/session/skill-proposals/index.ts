@@ -119,7 +119,14 @@ export function createSkillProposalsSessionHandler(options: {
             status: proposal.scan.status,
             severity: proposal.scan.severity,
             requiresAcknowledgement: !scanIsClean(proposal.scan),
-            findings: proposal.scan.findings.slice(0, 200).map((finding) => (Object.assign({kind:finding.kind.slice(0,80),message:finding.message.slice(0,300)}, finding.path?{path:finding.path.slice(0,240)}:{}))),
+            findings: proposal.scan.findings
+              .slice(0, 200)
+              .map((finding) =>
+                Object.assign(
+                  { kind: finding.kind.slice(0, 80), message: finding.message.slice(0, 300) },
+                  finding.path ? { path: finding.path.slice(0, 240) } : {},
+                ),
+              ),
           },
         };
         return { action: "review", review: wire };

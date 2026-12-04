@@ -164,7 +164,9 @@ export interface ResolvedClipAudio {
   duck: ResolvedDuck | null;
 }
 
-interface AudioCarrier { audio?: ClipAudio | undefined }
+interface AudioCarrier {
+  audio?: ClipAudio | undefined;
+}
 
 export function emptyEq(): EqGains {
   return { low: 0, lowMid: 0, mid: 0, highMid: 0, high: 0 };

@@ -647,7 +647,7 @@ export async function resolveMcpCreateAgent(
 }
 
 function buildMcpInitialRunOptions(input: CreateAgentFromMcpInput): AgentRunOptions {
-  return (input.assertCanRun ? { assertCanRun: input.assertCanRun } : {});
+  return input.assertCanRun ? { assertCanRun: input.assertCanRun } : {};
 }
 
 function resolveMcpInitialCwd(

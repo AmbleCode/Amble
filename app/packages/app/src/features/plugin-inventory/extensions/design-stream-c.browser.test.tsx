@@ -191,7 +191,14 @@ function install(options: { count?: number } = {}) {
       retained: 40,
       revisions: [...store.revisions[artifactId]!]
         .sort((left, right) => right.revision - left.revision)
-        .map((item) => (Object.assign({revision:item.revision,at:item.at,bytes:item.html.length}, item.source?{source:item.source}:{}, item.from?{from:item.from}:{}, {current:item.revision===artifact.revision}))),
+        .map((item) =>
+          Object.assign(
+            { revision: item.revision, at: item.at, bytes: item.html.length },
+            item.source ? { source: item.source } : {},
+            item.from ? { from: item.from } : {},
+            { current: item.revision === artifact.revision },
+          ),
+        ),
     };
   };
   fixture.handlers.read_design_revision = (input) => {

@@ -31,7 +31,10 @@ async function host(key: ReturnType<typeof generateKeyPair>) {
   return (server.address() as { port: number }).port;
 }
 
-interface Events { onopen: () => void; onmessage: (data: string | ArrayBuffer) => void }
+interface Events {
+  onopen: () => void;
+  onmessage: (data: string | ArrayBuffer) => void;
+}
 type Open = (
   transport: Transport,
   pinned: string,

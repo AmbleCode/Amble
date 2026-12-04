@@ -86,14 +86,14 @@ export function installStageFromJob(
   if (job.phase === "activating") return "connect";
   if (job.phase !== "installing") return null;
   const message = job.message;
-  if (message.startsWith('Checking this computer')) return "computer";
-  if (message.startsWith('Checking whether npm is installed')) return "npm";
-  if (message.startsWith('Waiting for your OK')) return "consent";
+  if (message.startsWith("Checking this computer")) return "computer";
+  if (message.startsWith("Checking whether npm is installed")) return "npm";
+  if (message.startsWith("Waiting for your OK")) return "consent";
   // npm was found: everything after it is the provider's own install.
   if (/^npm \S+ found on this computer/.test(message)) return "provider";
   if (/Node\.js/.test(message)) return job.runtime?.source === "system" ? "provider" : "runtime";
-  if (message.startsWith('Checking the installation')) return "verify";
-  if (message.startsWith('Connecting it to Amble')) return "connect";
+  if (message.startsWith("Checking the installation")) return "verify";
+  if (message.startsWith("Connecting it to Amble")) return "connect";
   if (/^Installing\s/.test(message)) return "provider";
   return null;
 }

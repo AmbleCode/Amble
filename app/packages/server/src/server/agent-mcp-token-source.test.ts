@@ -22,7 +22,7 @@ function sources(directory: string): string[] {
 test("only the daemon factory and the test host mention the injectable agent MCP secret", () => {
   const mentions = sources(sourceRoot)
     .filter(
-      (file) => !file.endsWith('.test.ts') && !file.includes(`${path.sep}test-utils${path.sep}`),
+      (file) => !file.endsWith(".test.ts") && !file.includes(`${path.sep}test-utils${path.sep}`),
     )
     .filter((file) => readFileSync(file, "utf8").includes("agentMcpAuthToken"))
     .map((file) => path.relative(sourceRoot, file).replaceAll("\\", "/"));

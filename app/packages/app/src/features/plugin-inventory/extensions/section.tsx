@@ -60,7 +60,10 @@ const platforms = ["all", ...extensionPlatforms] as const;
 /** The list and the detail sit side by side from this container width up. */
 const SPLIT_MIN_WIDTH = 860;
 type RegistryStatus = ReturnType<RegistryClient["getSnapshot"]>;
-interface Selection { kind: "built" | "ide" | "community"; id: string }
+interface Selection {
+  kind: "built" | "ide" | "community";
+  id: string;
+}
 const selectionKey = (selection: Selection) => `${selection.kind}:${selection.id}`;
 const IDE_SELECTION: Selection = { kind: "ide", id: "vscodium" };
 

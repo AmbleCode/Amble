@@ -34,10 +34,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { MENU_ITEM_HEIGHT } from "@/components/ui/menu/menu-geometry";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { openServiceUrl } from "@/utils/open-service-url";
-import {
-  stripUrlProtocol,
-  type WorkspaceScriptLinkTarget,
-} from "@/utils/workspace-script-links";
+import { stripUrlProtocol, type WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useToast } from "@/contexts/toast-context";
 import type { Theme } from "@/styles/theme";

@@ -358,7 +358,7 @@ describe("locked tracks reject clip edits", () => {
     const reordered = {
       ...before,
       clips: before.clips.map(
-        (clip) => (Object.fromEntries(Object.entries(clip).reverse())) as VideoClip,
+        (clip) => Object.fromEntries(Object.entries(clip).reverse()) as VideoClip,
       ),
     };
     expect(() => assertLockedTracksUntouched(before, reordered)).not.toThrow();

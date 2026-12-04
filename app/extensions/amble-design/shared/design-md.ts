@@ -51,7 +51,9 @@ const MAX_FINDINGS = 200;
 
 type Scalar = string | number | boolean | null;
 type YamlValue = Scalar | YamlValue[] | { [key: string]: YamlValue };
-interface YamlMap { [key: string]: YamlValue }
+interface YamlMap {
+  [key: string]: YamlValue;
+}
 
 interface YamlResult {
   value: YamlMap;

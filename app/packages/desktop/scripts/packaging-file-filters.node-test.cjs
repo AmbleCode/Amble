@@ -240,7 +240,7 @@ test("no package in the production closure resolves its runtime entry to TypeScr
       } else if (
         /\.(?:ts|tsx|js|mjs|cjs)$/.test(entry.name) &&
         !/\.(?:test|spec|e2e|node-test)\./.test(entry.name) &&
-        !entry.name.endsWith('.d.ts')
+        !entry.name.endsWith(".d.ts")
       ) {
         const relative = path.relative(path.resolve(desktop, ".."), file).split(path.sep).join("/");
         if (!scaffoldText.has(relative) && forbidden.test(fs.readFileSync(file, "utf8")))

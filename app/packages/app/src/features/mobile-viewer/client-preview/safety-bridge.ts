@@ -3,7 +3,11 @@ import { sharedAppBlocks } from "./safety-store";
 import { matchesAppSender, observeAppSender } from "./blocked-senders";
 
 const protectedBridges = new WeakMap<ClientPreviewBridge, ClientPreviewBridge>();
-interface Sender { serverId: string; daemonPublicKeyB64?: string; connectionId: string }
+interface Sender {
+  serverId: string;
+  daemonPublicKeyB64?: string;
+  connectionId: string;
+}
 const identityKey = (sender: Pick<Sender, "serverId" | "daemonPublicKeyB64">) =>
   sender.daemonPublicKeyB64 ? "key:" + sender.daemonPublicKeyB64 : "id:" + sender.serverId;
 
