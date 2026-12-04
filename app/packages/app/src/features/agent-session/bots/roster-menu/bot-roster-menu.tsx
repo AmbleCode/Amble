@@ -38,6 +38,8 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
   const changePet = useCallback(() => actions.changePet(dot.id), [actions, dot.id]);
   const exportBot = useCallback(() => actions.exportBot(dot.id), [actions, dot.id]);
   const remove = useCallback(() => actions.remove(dot.id), [actions, dot.id]);
+  const togglePin = useCallback(() => actions.togglePin?.(dot.id), [actions, dot.id]);
+  const hide = useCallback(() => actions.hide?.(dot.id), [actions, dot.id]);
   const saveName = useCallback(() => {
     const next = draftName.trim();
     if (!next) {
@@ -100,6 +102,16 @@ function RosterMenuSurface({ dot, actions }: { dot: Dot; actions: BotRosterActio
       <MenuItem onSelect={exportBot} testID={`song-roster-export-${dot.id}`}>
         {t("Export bot package")}
       </MenuItem>
+      {actions.togglePin ? (
+        <MenuItem onSelect={togglePin} testID={`song-roster-pin-${dot.id}`}>
+          {actions.isPinned?.(dot.id) ? t("Unpin") : t("Pin to top")}
+        </MenuItem>
+      ) : null}
+      {actions.hide ? (
+        <MenuItem onSelect={hide} testID={`song-roster-hide-${dot.id}`}>
+          {t("Hide from list")}
+        </MenuItem>
+      ) : null}
       <MenuSeparator />
       <MenuItem destructive onSelect={remove} testID={`song-roster-remove-${dot.id}`}>
         {t("Remove bot")}

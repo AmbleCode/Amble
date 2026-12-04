@@ -1,11 +1,32 @@
 import { ChevronRight } from "lucide-react-native";
-import type { ReactNode } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
+import type { SidebarStateBucket } from "@/utils/sidebar-agent-state";
+import { getStatusDotColor } from "@/utils/status-dot-color";
+import { botsColor } from "../tokens";
 import { BotFace } from "./bot-face";
 import { Icon } from "./icon";
 import { PressRow } from "./press-row";
 import { Text } from "./text";
+
+/** What the frame knows about one Bot that a shared list does not pass to its tiles. */
+export interface BotTileDetail {
+  /** The Bot's one status line (`DESIGN.md` §5). */
+  status?: string;
+  /** The status dot's state, drawn with `getStatusDotColor`; null draws none. */
+  bucket?: SidebarStateBucket | null;
+  /** Puts the tile in its roster menu (right click and More), which then replaces the chevron. */
+  frame?: (tile: ReactNode) => ReactNode;
+}
+
+/**
+ * The frame's details for a Bot, by its id (a tile's `seed`). Shared lists draw tiles with a name
+ * and a title only; inside this provider each tile also gets its status line, dot and menu.
+ */
+export const BotTileDetails = createContext<((botId: string) => BotTileDetail | undefined) | null>(
+  null,
+);
 
 /**
  * A Bot in the list of Bots: its face, its name, its status line and what it does. `menu` (the
@@ -31,7 +52,10 @@ export function BotTile({
   onPress: () => void;
   testID?: string;
 }) {
-  return (
+  const detail = useContext(BotTileDetails)?.(seed);
+  const line = status ?? detail?.status;
+  const framed = Boolean(menu || detail?.frame);
+  const tile = (
     <View style={styles.frame}>
       <PressRow
         accessibilityRole="button"
@@ -40,14 +64,19 @@ export function BotTile({
         style={styles.tile}
         testID={testID}
       >
-        <BotFace seed={seed} name={name} size={44} />
+        <View>
+          <BotFace seed={seed} name={name} size={44} />
+          {detail?.bucket ? (
+            <View style={styles.dot(detail.bucket)} testID={`bot-tile-dot-${seed}`} />
+          ) : null}
+        </View>
         <View style={styles.text}>
           <Text variant="label" numberOfLines={1}>
             {name}
           </Text>
-          {status ? (
+          {line ? (
             <Text variant="caption" tone="muted" numberOfLines={1}>
-              {status}
+              {line}
             </Text>
           ) : null}
           {title ? (
@@ -56,11 +85,12 @@ export function BotTile({
             </Text>
           ) : null}
         </View>
-        {menu ? null : <Icon icon={ChevronRight} size={14} color="muted-foreground" />}
+        {framed ? null : <Icon icon={ChevronRight} size={14} color="muted-foreground" />}
       </PressRow>
       {menu ? <View style={styles.menu}>{menu}</View> : null}
     </View>
   );
+  return detail?.frame ? detail.frame(tile) : tile;
 }
 
 const styles = StyleSheet.create((theme) => ({
@@ -76,4 +106,15 @@ const styles = StyleSheet.create((theme) => ({
   },
   text: { flex: 1, minWidth: 0, gap: theme.spacing[0.5] },
   menu: { paddingRight: theme.spacing[2] },
+  dot: (bucket: SidebarStateBucket) => ({
+    position: "absolute",
+    right: 0,
+    bottom: 0,
+    width: 10,
+    height: 10,
+    borderRadius: theme.borderRadius.full,
+    borderWidth: theme.borderWidth[2],
+    borderColor: botsColor(theme, "background"),
+    backgroundColor: getStatusDotColor({ theme, bucket }) ?? "transparent",
+  }),
 }));

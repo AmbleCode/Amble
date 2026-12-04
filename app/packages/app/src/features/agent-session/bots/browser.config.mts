@@ -43,6 +43,7 @@ const files = [
   "kit/components/kit.browser.test.tsx",
   "kit/compat/compat.browser.test.tsx",
   "next/frame.browser.test.tsx",
+  "next/bots-list.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,

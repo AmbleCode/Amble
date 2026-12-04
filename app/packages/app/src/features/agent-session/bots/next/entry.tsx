@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { queryClient } from "@/data/query-client";
 import { useAppVisible } from "@/hooks/use-app-visible";
+import { hostDisplayName } from "@/hosts/host-display-name";
 import { useHostFeatureMap } from "@/runtime/host-features";
 import {
   useHostRuntimeClient,
@@ -100,6 +101,15 @@ export function NextBotsScreen() {
       ),
     [botsDocument, connections, hostIds, snapshot.data],
   );
+  const createHosts = useMemo(
+    () =>
+      hosts.map((host) => ({
+        serverId: host.serverId,
+        label: hostDisplayName(host),
+        available: connections.get(host.serverId) === "online",
+      })),
+    [connections, hosts],
+  );
   useFrameHost(serverId);
   useFreshReads(visible);
 
@@ -134,6 +144,7 @@ export function NextBotsScreen() {
       <BotsFrame
         data={snapshot.data}
         hostId={serverId}
+        hosts={createHosts}
         linkedBotId={linkedBot}
         turnOff={turnOff}
         openInCurrent={openInCurrent}

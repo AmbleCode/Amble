@@ -3,15 +3,18 @@
 // Bots, Chats and Needs you, with a Bot's chat pushed over them. Shared screens fill the places
 // through `screens.ts`; the chat body itself stays Amble's composer and agent panel.
 import { ArrowLeft, Bell, MessagesSquare, PanelRight } from "lucide-react-native";
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { useQueryClient } from "@tanstack/react-query";
 import { useWindowDimensions, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { useIsCompactFormFactor } from "@/constants/layout";
+import { generateDraftId } from "@/stores/draft-keys";
 import { BotFace, EmptyState, Notice, Text } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
 import {
+  router,
   sharedNavigation,
   SharedScreen,
   useSharedNavigation,
@@ -19,6 +22,13 @@ import {
   type SharedView,
 } from "../kit/compat/expo-router";
 import { NativeTabs } from "../kit/compat/expo-router/native-tabs";
+import { addDot } from "../actions";
+import { CreateBotSheet, type CreateBotHost, type CreateBotValues } from "../create-bot";
+import { dotsRepository as repository } from "../device-store";
+import { rememberBotRunSchedule } from "../run-schedule";
+import { KINDS } from "../seams/live";
+import { BotTilesProvider } from "./bot-tiles";
+import { HiddenBots } from "./hidden-bots";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
 import { useWaitingCount } from "../upstream/base/mobile/src/waiting-count";
@@ -33,6 +43,8 @@ import {
 import { SHARED_SCREENS } from "./screens";
 
 const BACK = buttonGlyph(ArrowLeft);
+/** As many Bots as one device holds. */
+const BOT_LIMIT = 64;
 
 export interface BotsFrameProps {
   data: DotsData;
@@ -40,6 +52,8 @@ export interface BotsFrameProps {
   hostId: string | null;
   /** A Bot a link opened (`/dots?specialist=`); on a phone its chat is pushed over the tabs. */
   linkedBotId: string | null;
+  /** The computers New Bot can put a Bot on. */
+  hosts?: readonly CreateBotHost[];
   /** Turns the preview off on this device and shows the current layout. */
   turnOff(): void;
   /** Shows the current layout for this app session, opening `botId` there. */
@@ -90,22 +104,38 @@ function NotInPreview({
   );
 }
 
+interface ColumnProps {
+  hostId: string | null;
+  /** The device holds as many Bots as it can (64). */
+  atLimit: boolean;
+  turnOff(): void;
+  openInCurrent(): void;
+  notify(message: string): void;
+}
+
 /** The Bots column: the list of Bots, with the way back to the current layout at its foot. */
 function BotsColumn({
   hostId,
   full,
+  atLimit,
   turnOff,
   openInCurrent,
-}: {
-  hostId: string | null;
+  notify,
+}: ColumnProps & {
   /** On a phone the column is the whole Bots tab. */
   full: boolean;
-  turnOff(): void;
-  openInCurrent(): void;
 }) {
   const { t } = useTranslation();
   return (
     <View style={full ? styles.columnFull : styles.column} testID="bots-next-column">
+      {atLimit ? (
+        <View style={styles.notice}>
+          <Notice
+            tone="info"
+            message={t("Bot limit reached. Delete a bot before adding another.")}
+          />
+        </View>
+      ) : null}
       {hostId ? null : (
         <View style={styles.notice}>
           <Notice
@@ -124,6 +154,7 @@ function BotsColumn({
         </Place>
       </View>
       <View style={styles.footer}>
+        <HiddenBots enabled={Boolean(hostId)} notify={notify} />
         <Button variant="ghost" size="sm" onPress={turnOff} testID="bots-next-turn-off">
           {t("Turn off the new layout")}
         </Button>
@@ -219,17 +250,8 @@ function FrameTabs({ hostId }: { hostId: string | null }) {
 }
 
 /** A phone tab's own place. */
-function TabBody({
-  tab,
-  hostId,
-  turnOff,
-  openInCurrent,
-}: {
-  tab: SharedView;
-  hostId: string | null;
-  turnOff(): void;
-  openInCurrent(): void;
-}) {
+function TabBody({ tab, ...column }: ColumnProps & { tab: SharedView }) {
+  const { openInCurrent } = column;
   const { t } = useTranslation();
   if (tab === "conversations") {
     return (
@@ -254,10 +276,18 @@ function TabBody({
       </Place>
     );
   }
-  return <BotsColumn hostId={hostId} full turnOff={turnOff} openInCurrent={openInCurrent} />;
+  return <BotsColumn {...column} full />;
 }
 
-export function BotsFrame({ data, hostId, linkedBotId, turnOff, openInCurrent }: BotsFrameProps) {
+function FrameBody({
+  data,
+  hostId,
+  hosts,
+  linkedBotId,
+  turnOff,
+  openInCurrent,
+  rosterNotice,
+}: BotsFrameProps & { rosterNotice: string }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
   const { width } = useWindowDimensions();
@@ -266,6 +296,11 @@ export function BotsFrame({ data, hostId, linkedBotId, turnOff, openInCurrent }:
   const [botId, setBotId] = useState<string | null>(linkedBotId);
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
   const [notice, setNotice] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [createSession, setCreateSession] = useState(0);
+  const queries = useQueryClient();
+  const dotCount = useRef(data.dots.length);
+  dotCount.current = data.dots.length;
   useEffect(() => {
     if (linkedBotId) {
       setBotId(linkedBotId);
@@ -293,6 +328,13 @@ export function BotsFrame({ data, hostId, linkedBotId, turnOff, openInCurrent }:
       setBotId(route.botId);
       setChatPushed(true);
       setNotice("");
+    } else if (route.kind === "new-bot") {
+      if (dotCount.current >= BOT_LIMIT) {
+        setNotice(t("Bot limit reached. Delete a bot before adding another."));
+      } else {
+        setCreateSession((session) => session + 1);
+        setCreating(true);
+      }
     } else {
       setNotice(t("This part is not in the new layout yet."));
     }
@@ -303,9 +345,46 @@ export function BotsFrame({ data, hostId, linkedBotId, turnOff, openInCurrent }:
   const tab = stack[0]?.view ?? "bots";
   const toCurrent = useCallback(() => openInCurrent(), [openInCurrent]);
   const back = useCallback(() => setChatPushed(false), []);
-  const noticeRow = notice ? (
+  const showBot = useCallback((id: string) => {
+    setBotId(id);
+    setChatPushed(true);
+  }, []);
+  const closeCreate = useCallback(() => setCreating(false), []);
+  // New Bot as the current layout makes one: a device Bot with no access, then its chat.
+  const createBot = useCallback(
+    (initial: CreateBotValues) => {
+      const id = generateDraftId();
+      if (!repository.change((current) => addDot(current, id, initial))) return;
+      if (initial.runSchedule) void rememberBotRunSchedule(id, initial.runSchedule);
+      setCreating(false);
+      showBot(id);
+      void queries.invalidateQueries({ queryKey: KINDS.bots });
+    },
+    [showBot, queries],
+  );
+  const column: ColumnProps = {
+    hostId,
+    atLimit: data.dots.length >= BOT_LIMIT,
+    turnOff,
+    openInCurrent: toCurrent,
+    notify: setNotice,
+  };
+  // Mounted once New Bot is first asked for, as the sheet needs the app's sheet host.
+  const sheet = createSession > 0 && (
+    <CreateBotSheet
+      key={createSession}
+      visible={creating}
+      onClose={closeCreate}
+      create={createBot}
+      hosts={hosts}
+      spaces={data.spaces}
+      defaultPolicy={data.policy}
+    />
+  );
+  const shownNotice = notice || rosterNotice;
+  const noticeRow = shownNotice ? (
     <View style={styles.notice}>
-      <Notice tone="info" message={notice} />
+      <Notice tone="info" message={shownNotice} />
     </View>
   ) : null;
 
@@ -321,9 +400,10 @@ export function BotsFrame({ data, hostId, linkedBotId, turnOff, openInCurrent }:
       <View style={styles.root} testID={`bots-next-frame-${size}`}>
         {noticeRow}
         <View style={styles.fill}>
-          <TabBody tab={tab} hostId={hostId} turnOff={turnOff} openInCurrent={toCurrent} />
+          <TabBody tab={tab} {...column} />
         </View>
         <FrameTabs hostId={hostId} />
+        {sheet}
       </View>
     );
   }
@@ -332,11 +412,33 @@ export function BotsFrame({ data, hostId, linkedBotId, turnOff, openInCurrent }:
     <View style={styles.root} testID={`bots-next-frame-${size}`}>
       {noticeRow}
       <View style={styles.row}>
-        <BotsColumn hostId={hostId} full={false} turnOff={turnOff} openInCurrent={toCurrent} />
+        <BotsColumn {...column} full={false} />
         <ChatPlace dot={dot} openInCurrent={openInCurrent} />
         {size === "wide" ? <RightPane /> : null}
       </View>
+      {sheet}
     </View>
+  );
+}
+
+export function BotsFrame(props: BotsFrameProps) {
+  const [notice, setNotice] = useState("");
+  const edit = useCallback((id: string) => props.openInCurrent(id), [props]);
+  // The menu's Open goes where a tile's own press goes: through the shared router.
+  const open = useCallback(
+    (id: string) => router.push({ pathname: "/bot", params: { botId: id } }),
+    [],
+  );
+  return (
+    <BotTilesProvider
+      data={props.data}
+      hostId={props.hostId}
+      onOpen={open}
+      onEdit={edit}
+      notify={setNotice}
+    >
+      <FrameBody {...props} rosterNotice={notice} />
+    </BotTilesProvider>
   );
 }
 

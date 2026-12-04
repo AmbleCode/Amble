@@ -11,6 +11,7 @@ import {
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { FlatList, ScrollView } from "@/components/ui/scroll-view";
 import type { Theme } from "@/styles/theme";
+import { classStyleOf } from "../compat/class-style";
 import { botsColor } from "../tokens";
 
 /** The reading column every Bots page sits in (`DESIGN.md` §3 Widths). */
@@ -57,13 +58,24 @@ export function ScrollScreen({
   );
 }
 
-/** A screen's long list, in the reading column. It takes what a `FlatList` takes. */
-export function ScreenList<Item>(props: FlatListProps<Item>) {
+/**
+ * A screen's long list, in the reading column. It takes what a `FlatList` takes, and the class
+ * names shared screens give it.
+ */
+export function ScreenList<Item>({
+  className,
+  contentContainerClassName,
+  ...props
+}: FlatListProps<Item> & { className?: string; contentContainerClassName?: string }) {
   return (
     <FlatList
       {...props}
-      style={[styles.fill, props.style]}
-      contentContainerStyle={[styles.listContent, props.contentContainerStyle]}
+      style={[styles.fill, classStyleOf(className), props.style]}
+      contentContainerStyle={[
+        styles.listContent,
+        classStyleOf(contentContainerClassName),
+        props.contentContainerStyle,
+      ]}
     />
   );
 }

@@ -12,4 +12,9 @@ export interface BotRosterActions {
   exportBot(dotId: string): void;
   /** Asks for the same confirmation and runs the same guarded removal as bot settings. */
   remove(dotId: string): void;
+  /** Whether the bot is pinned to the top of the list on this device. With `togglePin`, the menu offers Pin. */
+  isPinned?(dotId: string): boolean;
+  togglePin?(dotId: string): void;
+  /** Hides the bot from the list on this device. Absent, the menu offers no Hide. */
+  hide?(dotId: string): void;
 }

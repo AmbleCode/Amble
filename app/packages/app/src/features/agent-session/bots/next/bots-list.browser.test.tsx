@@ -1,0 +1,274 @@
+// The Bots list in the new layout: the shared list screen, drawn with Amble's tiles. Each tile has
+// the Bot's face, its one status line and dot, and the roster menu, with Pin and Hide kept on this
+// device; the host's order gives way to the person's pins and this device's own order.
+import React, { act } from "react";
+import { createRoot } from "react-dom/client";
+import { Dimensions } from "react-native";
+import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { page } from "vitest/browser";
+import { lightTheme, type Theme } from "@/styles/theme";
+import { sharedNavigation } from "../kit/compat/expo-router";
+import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { emptyDotsData, type Dot, type DotsData } from "../model";
+import { reportSessionChanged } from "../seams/auth";
+import { bindSeamHost, type SeamClient } from "../seams/host";
+import { ROSTER_KEY, setKeyStoreForTests } from "../seams/storage";
+import { BotsFrame } from "./frame";
+
+const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
+
+vi.mock("react-native-unistyles", async (importOriginal) => {
+  const original = await importOriginal<typeof import("react-native-unistyles")>();
+  const palettes = await import("@/styles/theme");
+  const theme = () => (appearance.mode === "dark" ? palettes.darkTheme : palettes.lightTheme);
+  return {
+    ...original,
+    // The test runner keeps the runtime at one breakpoint: read it from the window, as a phone would.
+    useUnistyles: () => ({
+      theme: theme(),
+      rt: { ...original.useUnistyles().rt, breakpoint: window.innerWidth < 600 ? "xs" : "md" },
+    }),
+    UnistylesRuntime: { ...original.UnistylesRuntime, getTheme: () => theme() },
+    StyleSheet: {
+      ...original.StyleSheet,
+      create: (styles: Record<string, unknown> | ((palette: Theme) => Record<string, unknown>)) => {
+        if (typeof styles !== "function") return styles;
+        return new Proxy(
+          {},
+          {
+            get: (_target, key) => Reflect.get(styles(theme()), key),
+            ownKeys: () => Reflect.ownKeys(styles(theme())),
+            getOwnPropertyDescriptor: (_target, key) => {
+              const descriptor = Object.getOwnPropertyDescriptor(styles(theme()), key);
+              return descriptor ? { ...descriptor, configurable: true } : undefined;
+            },
+          },
+        );
+      },
+    },
+    withUnistyles: (Component: React.ElementType, mapping?: (palette: Theme) => object) =>
+      function Themed({
+        uniProps,
+        ...props
+      }: { uniProps?: (palette: Theme) => object } & Record<string, unknown>) {
+        return React.createElement(Component, {
+          ...props,
+          ...mapping?.(theme()),
+          ...uniProps?.(theme()),
+        });
+      },
+  };
+});
+vi.mock("react-i18next", () => {
+  const translation = {
+    t: (key: string, values?: Record<string, unknown>) =>
+      key.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values?.[name] ?? "")),
+  };
+  return {
+    useTranslation: () => translation,
+    initReactI18next: { type: "3rdParty", init: () => undefined },
+  };
+});
+vi.mock("../mascot", () => ({
+  DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
+    React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
+}));
+
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
+vi.mock("../bot-look-picker", () => ({ BotLookPicker: () => null }));
+
+let saved: Record<string, string> = {};
+let hostBots: { id: string; name: string; instructions: string; spaceId: null }[] = [];
+let cleanup: (() => Promise<void>) | null = null;
+
+beforeEach(() => {
+  saved = {};
+  hostBots = [
+    { id: "writer", name: "Writer", instructions: "Drafts and edits.", spaceId: null },
+    { id: "scout", name: "Scout", instructions: "Finds things.", spaceId: null },
+  ];
+  setKeyStoreForTests({
+    getItem: async (key) => saved[key] ?? null,
+    setItem: async (key, value) => {
+      saved[key] = value;
+    },
+  });
+  const client = {
+    getLastServerInfoMessage: () => ({
+      permissions: ["daemon.manage"],
+      features: { songOwnerApprovals: true },
+    }),
+    songBots: async () => ({
+      type: "document",
+      generation: 1,
+      document: { version: 1, bots: hostBots, spaces: [], projects: [], chats: [] },
+    }),
+    // The writer waits on one approval.
+    songOwnerApprovals: async () => ({
+      approvals: [
+        {
+          id: "a1",
+          kind: "grant_computer",
+          targetBotId: "writer",
+          summary: "Use the browser on example.com",
+          createdAt: 5_000,
+          expiresAt: 9_000_000_000_000,
+        },
+      ],
+      outcome: null,
+    }),
+  };
+  bindSeamHost({
+    serverId: "host",
+    client: client as unknown as SeamClient,
+    botOrder: () => ["writer", "scout"],
+  });
+  reportSessionChanged();
+});
+
+afterEach(async () => {
+  await cleanup?.();
+  cleanup = null;
+  bindSeamHost(null);
+  reportSessionChanged();
+  sharedNavigation.reset();
+  vi.unstubAllGlobals();
+});
+
+const NOTHING = () => undefined;
+
+function dot(id: string, name: string): Dot {
+  return { id, name, instructions: "", spaceId: null };
+}
+
+function device(patch: Partial<DotsData> = {}): DotsData {
+  return { ...emptyDotsData(), dots: [dot("writer", "Writer"), dot("scout", "Scout")], ...patch };
+}
+
+async function mount(data: DotsData, width = 1440) {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  appearance.mode = "light";
+  await page.viewport(width, 900);
+  await expect.poll(() => Dimensions.get("window").width).toBe(width);
+  const container = document.createElement("div");
+  container.style.height = "900px";
+  container.style.display = "flex";
+  container.style.flexDirection = "column";
+  document.body.append(container);
+  const root = createRoot(container);
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  await act(async () =>
+    root.render(
+      <QueryClientProvider client={client}>
+        <ReducedMotionConfig mode={ReduceMotion.Always} />
+        <BottomSheetModalProvider>
+          <SharedScreenTheme>
+            <BotsFrame
+              data={data}
+              hostId="host"
+              linkedBotId={null}
+              turnOff={NOTHING}
+              openInCurrent={NOTHING}
+            />
+          </SharedScreenTheme>
+        </BottomSheetModalProvider>
+      </QueryClientProvider>,
+    ),
+  );
+  cleanup = async () => {
+    await act(async () => root.unmount());
+    container.remove();
+  };
+}
+
+function tileNames(): string[] {
+  return [...document.querySelectorAll('[data-testid="bots-next-column"] [role="button"]')]
+    .map((node) => node.getAttribute("aria-label"))
+    .filter((label): label is string => label === "Writer" || label === "Scout");
+}
+
+function computed(color: string): string {
+  const probe = document.createElement("div");
+  probe.style.backgroundColor = color;
+  document.body.append(probe);
+  const value = getComputedStyle(probe).backgroundColor;
+  probe.remove();
+  return value;
+}
+
+describe("the Bots list in the new layout", () => {
+  for (const width of [1440, 390]) {
+    it(`${width}px: shows each Bot as a tile with its status line, dot and roster menu`, async () => {
+      await mount(device(), width);
+      await expect.element(page.getByText("Ready to review · 1 approval")).toBeVisible();
+      await expect.element(page.getByText("Ready when you are")).toBeVisible();
+      const writerDot = document.querySelector<HTMLElement>('[data-testid="bot-tile-dot-writer"]')!;
+      expect(getComputedStyle(writerDot).backgroundColor).toBe(
+        computed(lightTheme.colors.statusDotWarning),
+      );
+      expect(document.querySelector('[data-testid="bot-tile-dot-scout"]')).toBeNull();
+      await expect
+        .element(page.getByRole("button", { name: "More actions for Writer" }))
+        .toBeVisible();
+      await expect
+        .element(page.getByRole("button", { name: "More actions for Scout" }))
+        .toBeVisible();
+      expect(tileNames()).toEqual(["Writer", "Scout"]);
+    });
+  }
+
+  it("keeps this device's own order over the host's", async () => {
+    hostBots.reverse();
+    await mount(device());
+    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    expect(tileNames()).toEqual(["Writer", "Scout"]);
+  });
+
+  it("pins a Bot to the top and hides one, on this device only", async () => {
+    await mount(device());
+    await expect.element(page.getByText("Ready when you are")).toBeVisible();
+    await page.getByRole("button", { name: "More actions for Scout" }).click();
+    await page.getByTestId("song-roster-pin-scout").click();
+    await expect.poll(tileNames).toEqual(["Scout", "Writer"]);
+    expect(JSON.parse(saved[ROSTER_KEY]!)).toEqual({ version: 1, pinned: ["scout"], hidden: [] });
+    await page.getByRole("button", { name: "More actions for Writer" }).click();
+    await page.getByTestId("song-roster-hide-writer").click();
+    await expect.poll(tileNames).toEqual(["Scout"]);
+    await page.getByTestId("bots-next-hidden").click();
+    await page.getByTestId("bots-next-unhide-writer").click();
+    await expect.poll(tileNames).toEqual(["Scout", "Writer"]);
+    // Only the device's own roster was written: the Bots document is untouched.
+    expect(Object.keys(saved)).toEqual([ROSTER_KEY]);
+  });
+
+  it("opens a Bot beside its chat from its tile", async () => {
+    await mount(device());
+    await page.getByRole("button", { name: "Scout", exact: true }).click();
+    await expect.element(page.getByRole("heading", { name: "Scout" })).toBeVisible();
+  });
+
+  it("says when there are no Bots yet", async () => {
+    hostBots = [];
+    await mount(device({ dots: [] }));
+    await expect.element(page.getByText("No Bots yet")).toBeVisible();
+  });
+
+  it("opens Amble's New Bot from the list's New Bot button", async () => {
+    await mount(device());
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await expect.element(page.getByText("Give this bot a name to create it.")).toBeVisible();
+  });
+
+  it("says when the device holds as many Bots as it can, and opens no New Bot", async () => {
+    const dots = Array.from({ length: 64 }, (_, index) => dot(`bot-${index}`, `Bot ${index}`));
+    await mount(device({ dots }));
+    await expect
+      .element(page.getByText("Bot limit reached. Delete a bot before adding another.").first())
+      .toBeVisible();
+    await page.getByRole("button", { name: "New Bot" }).click();
+    expect(page.getByText("Give this bot a name to create it.").query()).toBeNull();
+  });
+});
