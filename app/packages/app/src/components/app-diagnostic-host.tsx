@@ -4,7 +4,10 @@ import { isElectronRuntime } from "@/desktop/host";
 import { useAppDiagnosticStore } from "@/diagnostics/store";
 import { resolveAppVersion } from "@/utils/app-version";
 import { isDevelopmentBuild, isProfileBuild } from "@/constants/build-profile";
-import { isTestTelemetryBuild, TestTelemetryDiagnostics } from "@/features/verification/test-telemetry";
+import {
+  isTestTelemetryBuild,
+  TestTelemetryDiagnostics,
+} from "@/features/verification/test-telemetry";
 
 export function AppDiagnosticHost() {
   const visible = useAppDiagnosticStore((state) => state.visible);

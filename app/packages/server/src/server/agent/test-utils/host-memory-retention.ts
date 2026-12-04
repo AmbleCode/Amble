@@ -54,15 +54,21 @@ if (mode === "calibration") {
   const root = await mkdtemp(join(tmpdir(), "amble-host-memory-probe-"));
   process.env.PASEO_HOME = root;
   process.env.PASEO_SUPERVISED = "0";
-  const [{ AgentManager }, { AgentStorage }, { ensureAgentLoaded }, { createTestLogger }, timelineModule, databaseModule] =
-    await Promise.all([
-      import("../agent-manager.js"),
-      import("../agent-storage.js"),
-      import("../agent-loading.js"),
-      import("../../../test-utils/test-logger.js"),
-      import("../timeline/index.js"),
-      import("../database/index.js"),
-    ]);
+  const [
+    { AgentManager },
+    { AgentStorage },
+    { ensureAgentLoaded },
+    { createTestLogger },
+    timelineModule,
+    databaseModule,
+  ] = await Promise.all([
+    import("../agent-manager.js"),
+    import("../agent-storage.js"),
+    import("../agent-loading.js"),
+    import("../../../test-utils/test-logger.js"),
+    import("../timeline/index.js"),
+    import("../database/index.js"),
+  ]);
   const { AgentTimeline, timelineSchema } = timelineModule;
   const { SqliteTimelineBackend } = await import("../timeline/internal/sqlite-backend.js");
   const logger = createTestLogger();

@@ -3913,12 +3913,7 @@ class ClaudeAgentSession implements AgentSession {
 
   async getIdleRuntimeReleaseSafety(): Promise<"safe" | "busy" | "unknown"> {
     if (this.isIdleRuntimeBusy()) return "busy";
-    if (
-      this.closed ||
-      this.persistSession === false ||
-      !this.claudeSessionId ||
-      !this.query
-    )
+    if (this.closed || this.persistSession === false || !this.claudeSessionId || !this.query)
       return "unknown";
     const safety = this.idleRuntimeState.safety();
     if (safety !== "safe") return safety;

@@ -298,12 +298,28 @@ describe("browser tunnel to a paired computer", () => {
 
 describe("which door a browser tunnel takes", () => {
   test.each([
-    ["a LAN address pins its endpoint", "192.168.1.20:6792", { kind: "direct", endpoint: "192.168.1.20:6792" }],
-    ["an overlay (Tailscale) address pins its endpoint", "tcp://100.101.102.103:6792", { kind: "direct", endpoint: "100.101.102.103:6792" }],
-    ["a hostname pins its endpoint", "laptop.tailnet.ts.net:6792", { kind: "direct", endpoint: "laptop.tailnet.ts.net:6792" }],
+    [
+      "a LAN address pins its endpoint",
+      "192.168.1.20:6792",
+      { kind: "direct", endpoint: "192.168.1.20:6792" },
+    ],
+    [
+      "an overlay (Tailscale) address pins its endpoint",
+      "tcp://100.101.102.103:6792",
+      { kind: "direct", endpoint: "100.101.102.103:6792" },
+    ],
+    [
+      "a hostname pins its endpoint",
+      "laptop.tailnet.ts.net:6792",
+      { kind: "direct", endpoint: "laptop.tailnet.ts.net:6792" },
+    ],
     ["a relay pairing goes through owner admission, unpinned", relayTarget, { kind: "relay" }],
     ["SSH keeps Paseo's opener", "ssh://devbox:2222", { kind: "ssh" }],
-    ["a host routed through another daemon keeps Paseo's opener", { via: "192.168.1.20:6792", serverId: "srv_b" }, { kind: "routed" }],
+    [
+      "a host routed through another daemon keeps Paseo's opener",
+      { via: "192.168.1.20:6792", serverId: "srv_b" },
+      { kind: "routed" },
+    ],
   ])("%s", (_name, target, expected) => {
     expect(classifyBrowserTunnelTarget(target as never)).toEqual(expected);
   });

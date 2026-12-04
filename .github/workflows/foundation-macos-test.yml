@@ -128,7 +128,7 @@ jobs:
           import {readFileSync, readlinkSync, lstatSync, writeFileSync} from 'node:fs';
           import {createHash} from 'node:crypto';
           const sha = bytes => createHash('sha256').update(bytes).digest('hex');
-          const files = execFileSync('git', ['ls-files', '-z'], {encoding:'utf8'}).split('\0').filter(Boolean).map(path => {
+          const files = execFileSync('git', ['ls-files', '-z'], {encoding:'utf8', maxBuffer:64 * 1024 * 1024}).split('\0').filter(Boolean).map(path => {
             const type = lstatSync(path).isSymbolicLink() ? 'symlink' : 'file';
             const bytes = type === 'symlink' ? Buffer.from(readlinkSync(path)) : readFileSync(path);
             return {path, type, bytes:bytes.length, sha256:sha(bytes)};

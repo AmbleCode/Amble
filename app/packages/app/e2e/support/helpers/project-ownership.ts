@@ -58,7 +58,9 @@ export function withProjectOwnership<Client extends object>(client: Client): Cli
               await target.removeProject(projectId);
               projectIds.delete(projectId);
             } catch (error) {
-              errors.push(new Error(`Failed to remove owned fixture project ${projectId}`, { cause: error }));
+              errors.push(
+                new Error(`Failed to remove owned fixture project ${projectId}`, { cause: error }),
+              );
             }
           }
           try {

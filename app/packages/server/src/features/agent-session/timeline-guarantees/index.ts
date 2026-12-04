@@ -74,12 +74,7 @@ export class TimelineGuarantees {
   }
 
   /** Seeds an agent's accounting from its stored rows, the first time it is read. */
-  seed(
-    agentId: string,
-    items: readonly AgentTimelineItem[],
-    loaded: boolean,
-    lastSeq = 0,
-  ): void {
+  seed(agentId: string, items: readonly AgentTimelineItem[], loaded: boolean, lastSeq = 0): void {
     this.accounts.set(agentId, {
       items: items.length,
       bytes: items.reduce((total, item) => total + estimateTimelinePayloadBytes(item), 0),

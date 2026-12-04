@@ -114,10 +114,7 @@ test("adds one managed extension target, embedded in and built before the app", 
       settings.PRODUCT_BUNDLE_IDENTIFIER,
       '"net.lyrestudio.lyre.debug.NotificationService"',
     );
-    assert.equal(
-      settings.AMBLE_NOTIFICATION_APP_GROUP,
-      '"group.net.lyrestudio.lyre.debug"',
-    );
+    assert.equal(settings.AMBLE_NOTIFICATION_APP_GROUP, '"group.net.lyrestudio.lyre.debug"');
     assert.equal(settings.CODE_SIGN_ENTITLEMENTS, `"${TARGET}/${TARGET}.entitlements"`);
     assert.equal(settings.INFOPLIST_FILE, `"${TARGET}/Info.plist"`);
     assert.equal(settings.IPHONEOS_DEPLOYMENT_TARGET, "15.1");

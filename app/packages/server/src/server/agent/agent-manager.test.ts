@@ -5109,7 +5109,7 @@ test("keeps the global Paseo-tools gate outside provider policy and MCP injectio
     { workspaceId: undefined },
   );
 
-  expect(enabledClient.lastConfig?.mcpServers?.paseo).toEqual({
+  expect(enabledClient.lastConfig?.mcpServers?.amble).toEqual({
     type: "http",
     url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${enabledAgent.id}`,
   });
@@ -5261,16 +5261,20 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
     expect(catalogCalls).toEqual([]);
 
     // Enabling voice mode on MCP provider injects loopback paseo MCP and marks voiceToolsEnabled.
+    // Modified by Amble: the internal MCP server is named `amble`.
     voiceActiveAgents.add(claudeAgent.id);
     await manager.reloadAgentSession(
       claudeAgent.id,
       { systemPrompt: "voice prompt" },
       { requireVoiceSpeak: true },
     );
-    expect(mcpClient.configs.at(-1)?.mcpServers?.paseo).toEqual({
+    expect(mcpClient.configs.at(-1)?.mcpServers?.amble).toEqual({
       type: "http",
       url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${claudeAgent.id}`,
-      headers: { Authorization: "Bearer voice-token" },
+      // Modified by Amble: each agent gets its own capability derived from the daemon token.
+      headers: {
+        Authorization: `Bearer ${deriveAgentMcpCapability("voice-token", claudeAgent.id)}`,
+      },
     });
     expect(mcpClient.launchContexts.at(-1)?.voiceToolsEnabled).toBe(true);
 
@@ -5289,7 +5293,7 @@ test("voice-only delivery injects internal paseo MCP and native voiceOnly catalo
       },
     ]);
     expect(nativeClient.launchContexts.at(-1)?.paseoTools).toBe(speakCatalog);
-    expect(nativeClient.configs.at(-1)?.mcpServers?.paseo).toBeUndefined();
+    expect(nativeClient.configs.at(-1)?.mcpServers?.amble).toBeUndefined();
 
     // Disabling voice mode removes paseo MCP and voiceToolsEnabled again.
     voiceActiveAgents.delete(claudeAgent.id);
@@ -5380,11 +5384,6 @@ test("reloadAgentSession rejects voice mode when the session cannot mount speak 
     mcpBaseUrl: "http://127.0.0.1:6767/mcp/agents",
     paseoToolsEnabled: false,
     hasActiveVoiceTools: () => voiceActive,
-  });
-
-  expect(enabledClient.lastConfig?.mcpServers?.amble).toEqual({
-    type: "http",
-    url: `http://127.0.0.1:6767/mcp/agents?callerAgentId=${enabledAgent.id}`,
   });
 
   try {

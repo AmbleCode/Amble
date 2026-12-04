@@ -26,7 +26,7 @@ function isExempt(line: string): boolean {
   return (
     /^\s*(\/\/|\*|\/\*)/.test(line) ||
     /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line) ||
-    /SONG\)?_\[A-Z_\]/.test(line)
+    /SONG(?:\|[A-Z]+)?\)?_\[A-Z_\]/.test(line)
   );
 }
 

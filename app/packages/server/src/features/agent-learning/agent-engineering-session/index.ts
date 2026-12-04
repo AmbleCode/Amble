@@ -316,7 +316,9 @@ export function createAgentEngineeringSession(ports: AgentEngineeringSessionPort
           fingerprint: JSON.stringify(response),
           responseCurrent: async () => {
             try {
-              return !runtimeResult || (await bound.runtime?.responseCurrent(runtimeResult)) === true;
+              return (
+                !runtimeResult || (await bound.runtime?.responseCurrent(runtimeResult)) === true
+              );
             } catch {
               return false;
             }

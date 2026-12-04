@@ -1742,9 +1742,7 @@ test.each([
   async ({ width, dark }) => {
     mocks.dark = dark;
     mocks.supportEdit = true;
-    const png = await fetch(
-      new URL("../../../../test-stubs/amble-icon-512.png", import.meta.url),
-    );
+    const png = await fetch(new URL("../../../../test-stubs/amble-icon-512.png", import.meta.url));
     expect(png.ok).toBe(true);
     const data = btoa(
       Array.from(new Uint8Array(await png.arrayBuffer()), (byte) => String.fromCharCode(byte)).join(

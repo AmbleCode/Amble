@@ -282,13 +282,12 @@ import { RewindReviews } from "../../features/agent-session/safe-rewind/index.js
 import type { AgentRewindPreview } from "@getpaseo/protocol/messages";
 import { parseAgentMessage, projectAgentMessages } from "./agent-messages/index.js";
 import { isStaleProviderSessionError } from "./stale-provider-session-error.js";
-import {
-  PASEO_MCP_SERVER_NAME,
-  stripInternalPaseoMcpServer,
-  withRuntimePaseoMcpServer,
-} from "./runtime-mcp-config.js";
+import { stripInternalPaseoMcpServer, withRuntimePaseoMcpServer } from "./runtime-mcp-config.js";
 import { createOpeningAgentDiscovery } from "../../features/agent-tools/agent-mcp-auth/index.js";
-import { isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
+import {
+  AMBLE_MCP_SERVER_NAME,
+  isAmbleMcpServerName,
+} from "@getpaseo/protocol/tool-name-normalization";
 import { resolveCreateAgentTitles } from "./create-agent-title.js";
 import type { PaseoToolCatalogFactory } from "./tools/types.js";
 import { isPaseoToolPolicyEnabled } from "./paseo-tool-policy.js";
@@ -9905,7 +9904,8 @@ export class AgentManager {
       session.capabilities.supportsMcpServers === true &&
       session.capabilities.supportsHttpMcpServers !== false;
     const hasMcpSpeak =
-      Boolean(launchConfig.mcpServers?.[PASEO_MCP_SERVER_NAME]) && supportsHttpMcp;
+      // Modified by Amble: Amble's internal MCP server is named `amble` (runtime-mcp-config.ts).
+      Boolean(launchConfig.mcpServers?.[AMBLE_MCP_SERVER_NAME]) && supportsHttpMcp;
     if (hasNativeSpeak || hasMcpSpeak) {
       return;
     }

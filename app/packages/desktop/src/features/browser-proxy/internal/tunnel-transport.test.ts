@@ -263,42 +263,38 @@ describe("openTunnelWireConnection", () => {
   // Amble: a paired computer's relay door admits an owner before anything reaches the tunnel, so
   // Amble's plain opener is refused there. Relay browsing goes through browser-tunnel.ts, which
   // sends owner admission first (see browser-tunnel.test.ts).
-  test(
-    "relay: Paseo's plain opener is refused by the owner door, inside the E2EE channel",
-    async () => {
-      const relay = await localRelay();
-      const b = await daemon({
-        relayEnabled: true,
-        relayEndpoint: relay.endpoint,
-        relayUseTls: false,
-        relayRequireProtectedSecurity: true,
-      });
-      await relay.controlReady;
-      const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(b.paseoHome);
-      let refusal: unknown;
-      try {
-        await open(
-          serializeRelayConnectionUri({
-            offer: {
-              v: 2,
-              serverId: b.daemon.getServerId(),
-              daemonPublicKeyB64: publicKeyB64,
-              relay: { endpoint: relay.endpoint, useTls: false },
-              minimumSecurityMode: "protected",
-            },
-          }),
-          await ticketFor(b),
-        );
-      } catch (error) {
-        refusal = error;
-      }
-      // The door answers `lyre.preview.denied`, which is not an Amble tunnel handshake, so the
-      // opener throws instead of returning a wire.
-      expect(refusal).toBeInstanceOf(Error);
-      expect(String(refusal)).not.toMatch(/timed out/i);
-    },
-    60_000,
-  );
+  test("relay: Paseo's plain opener is refused by the owner door, inside the E2EE channel", async () => {
+    const relay = await localRelay();
+    const b = await daemon({
+      relayEnabled: true,
+      relayEndpoint: relay.endpoint,
+      relayUseTls: false,
+      relayRequireProtectedSecurity: true,
+    });
+    await relay.controlReady;
+    const { publicKeyB64 } = await loadOrCreateDaemonKeyPair(b.paseoHome);
+    let refusal: unknown;
+    try {
+      await open(
+        serializeRelayConnectionUri({
+          offer: {
+            v: 2,
+            serverId: b.daemon.getServerId(),
+            daemonPublicKeyB64: publicKeyB64,
+            relay: { endpoint: relay.endpoint, useTls: false },
+            minimumSecurityMode: "protected",
+          },
+        }),
+        await ticketFor(b),
+      );
+    } catch (error) {
+      refusal = error;
+    }
+    // The door answers `lyre.preview.denied`, which is not an Amble tunnel handshake, so the
+    // opener throws instead of returning a wire.
+    expect(refusal).toBeInstanceOf(Error);
+    expect(String(refusal)).not.toMatch(/timed out/i);
+  }, 60_000);
 
   test.skipIf(process.platform === "win32")(
     "remote SSH: dials through the ssh binary on the desktop's SSH environment",

@@ -194,7 +194,9 @@ describe("agent engineering session", () => {
       assertResponseCurrent: vi.fn(async (value: EngineeringRuntimeResult) => {
         expect(value).toBe(ownerResult);
       }),
-      responseCurrent: vi.fn(async (value: EngineeringRuntimeResult) => value === ownerResult && current),
+      responseCurrent: vi.fn(
+        async (value: EngineeringRuntimeResult) => value === ownerResult && current,
+      ),
       dispose: vi.fn(),
     };
     const factory = vi.fn(() => runtime);

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 /**
  * Self-hosted publishing against a Dokploy instance owned by the user. These
@@ -6,7 +6,7 @@ import { z } from 'zod';
  * selected host's optional persistent service lifecycle has a separate contract.
  * Saved addresses and credentials never travel back to the client.
  */
-export const DEPLOYMENT_TARGET_KINDS = ['dokploy'] as const;
+export const DEPLOYMENT_TARGET_KINDS = ["dokploy"] as const;
 export const DeploymentTargetKindSchema = z.enum(DEPLOYMENT_TARGET_KINDS);
 
 export const DeploymentTargetIdSchema = z
@@ -16,12 +16,12 @@ export const DeploymentTargetIdSchema = z
   .regex(/^[A-Za-z0-9][A-Za-z0-9._-]*$/);
 
 export const DeploymentSavedTargetsRequestSchema = z
-  .object({ type: z.literal('deployment.targets.list.request'), requestId: z.string().min(1) })
+  .object({ type: z.literal("deployment.targets.list.request"), requestId: z.string().min(1) })
   .strict();
 
 export const DeploymentSavedTargetsResponseSchema = z
   .object({
-    type: z.literal('deployment.targets.list.response'),
+    type: z.literal("deployment.targets.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -44,15 +44,15 @@ export const DeploymentDiagnosticSchema = z
 
 /** Host-reported reachability of a saved target; never a client-supplied claim. */
 export const DeploymentConnectionStatusSchema = z.enum([
-  'connected',
-  'unreachable',
-  'unauthorized',
-  'invalid',
+  "connected",
+  "unreachable",
+  "unauthorized",
+  "invalid",
 ]);
 
 export const DeploymentConnectRequestSchema = z
   .object({
-    type: z.literal('deployment.target.connect.request'),
+    type: z.literal("deployment.target.connect.request"),
     requestId: z.string().min(1),
     kind: DeploymentTargetKindSchema.optional(),
     targetId: DeploymentTargetIdSchema.optional(),
@@ -63,7 +63,7 @@ export const DeploymentConnectRequestSchema = z
 
 export const DeploymentConnectResponseSchema = z
   .object({
-    type: z.literal('deployment.target.connect.response'),
+    type: z.literal("deployment.target.connect.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -76,7 +76,7 @@ export const DeploymentConnectResponseSchema = z
   })
   .strict();
 
-export const DeploymentDeployStatusSchema = z.enum(['succeeded', 'failed', 'uncertain']);
+export const DeploymentDeployStatusSchema = z.enum(["succeeded", "failed", "uncertain"]);
 
 /**
  * Bounded capability report for a connected instance. `verified` means the live
@@ -84,11 +84,11 @@ export const DeploymentDeployStatusSchema = z.enum(['succeeded', 'failed', 'unce
  * document could not be checked; `unsupported` means a required operation is
  * missing and the integration must refuse rather than fail later.
  */
-export const DeploymentTargetCapabilitySchema = z.enum(['verified', 'version-only', 'unsupported']);
+export const DeploymentTargetCapabilitySchema = z.enum(["verified", "version-only", "unsupported"]);
 
 export const DeploymentInspectRequestSchema = z
   .object({
-    type: z.literal('deployment.target.inspect.request'),
+    type: z.literal("deployment.target.inspect.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
   })
@@ -96,7 +96,7 @@ export const DeploymentInspectRequestSchema = z
 
 export const DeploymentInspectResponseSchema = z
   .object({
-    type: z.literal('deployment.target.inspect.response'),
+    type: z.literal("deployment.target.inspect.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -114,7 +114,7 @@ export const DeploymentInspectResponseSchema = z
 /** Read-only, deliberately narrow projection of Dokploy's project tree. */
 export const DeploymentProjectInventoryRequestSchema = z
   .object({
-    type: z.literal('deployment.projects.list.request'),
+    type: z.literal("deployment.projects.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
   })
@@ -122,7 +122,7 @@ export const DeploymentProjectInventoryRequestSchema = z
 
 export const DeploymentProjectInventoryResponseSchema = z
   .object({
-    type: z.literal('deployment.projects.list.response'),
+    type: z.literal("deployment.projects.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -156,13 +156,13 @@ export const DeploymentProjectInventoryResponseSchema = z
                             z
                               .object({
                                 kind: z.enum([
-                                  'compose',
-                                  'postgres',
-                                  'mysql',
-                                  'mariadb',
-                                  'mongo',
-                                  'redis',
-                                  'libsql',
+                                  "compose",
+                                  "postgres",
+                                  "mysql",
+                                  "mariadb",
+                                  "mongo",
+                                  "redis",
+                                  "libsql",
                                 ]),
                                 id: z.string().min(1).max(200),
                                 name: z.string().min(1).max(200).nullable(),
@@ -190,7 +190,7 @@ export const DeploymentProjectInventoryResponseSchema = z
 /** Pinned Dokploy project.homeStats projection; no provider object crosses the host. */
 export const DeploymentOverviewRequestSchema = z
   .object({
-    type: z.literal('deployment.overview.read.request'),
+    type: z.literal("deployment.overview.read.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
   })
@@ -216,7 +216,7 @@ export const DeploymentOverviewStatsSchema = z
 
 export const DeploymentOverviewResponseSchema = z
   .object({
-    type: z.literal('deployment.overview.read.response'),
+    type: z.literal("deployment.overview.read.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -231,17 +231,17 @@ export const DeploymentOverviewResponseSchema = z
 
 export const DeploymentHistoryRequestSchema = z
   .object({
-    type: z.literal('deployment.history.list.request'),
+    type: z.literal("deployment.history.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
-    serviceKind: z.enum(['application', 'compose']),
+    serviceKind: z.enum(["application", "compose"]),
     serviceId: z.string().min(1).max(200),
   })
   .strict();
 
 export const DeploymentHistoryResponseSchema = z
   .object({
-    type: z.literal('deployment.history.list.response'),
+    type: z.literal("deployment.history.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -267,7 +267,7 @@ export const DeploymentHistoryResponseSchema = z
 
 export const DeploymentLogsRequestSchema = z
   .object({
-    type: z.literal('deployment.logs.read.request'),
+    type: z.literal("deployment.logs.read.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     deploymentId: z.string().min(1).max(200),
@@ -277,7 +277,7 @@ export const DeploymentLogsRequestSchema = z
 
 export const DeploymentLogsResponseSchema = z
   .object({
-    type: z.literal('deployment.logs.read.response'),
+    type: z.literal("deployment.logs.read.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -292,7 +292,7 @@ export const DeploymentLogsResponseSchema = z
 
 export const DeploymentProjectCreateRequestSchema = z
   .object({
-    type: z.literal('deployment.project.create.request'),
+    type: z.literal("deployment.project.create.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     name: z.string().trim().min(1).max(100),
@@ -302,12 +302,12 @@ export const DeploymentProjectCreateRequestSchema = z
 
 export const DeploymentProjectCreateResponseSchema = z
   .object({
-    type: z.literal('deployment.project.create.response'),
+    type: z.literal("deployment.project.create.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['created', 'failed', 'uncertain']),
+        outcome: z.enum(["created", "failed", "uncertain"]),
         projectId: z.string().min(1).max(200).optional(),
         environmentId: z.string().min(1).max(200).optional(),
         diagnostic: DeploymentDiagnosticSchema.optional(),
@@ -318,24 +318,24 @@ export const DeploymentProjectCreateResponseSchema = z
 
 export const DeploymentApplicationCreateRequestSchema = z
   .object({
-    type: z.literal('deployment.application.create.request'),
+    type: z.literal("deployment.application.create.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     environmentId: z.string().min(1).max(200),
     name: z.string().trim().min(1).max(100),
-    sourceType: z.enum(['github', 'gitlab', 'bitbucket', 'gitea', 'git', 'docker', 'drop']),
+    sourceType: z.enum(["github", "gitlab", "bitbucket", "gitea", "git", "docker", "drop"]),
     consent: z.literal(true),
   })
   .strict();
 
 export const DeploymentApplicationCreateResponseSchema = z
   .object({
-    type: z.literal('deployment.application.create.response'),
+    type: z.literal("deployment.application.create.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['created', 'failed', 'uncertain']),
+        outcome: z.enum(["created", "failed", "uncertain"]),
         applicationId: z.string().min(1).max(200).optional(),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
@@ -345,19 +345,19 @@ export const DeploymentApplicationCreateResponseSchema = z
 
 export const DeploymentApplicationSourceSaveRequestSchema = z
   .object({
-    type: z.literal('deployment.application.source.save.request'),
+    type: z.literal("deployment.application.source.save.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
-    source: z.discriminatedUnion('kind', [
+    source: z.discriminatedUnion("kind", [
       z
         .object({
-          kind: z.literal('git'),
+          kind: z.literal("git"),
           url: z.string().url().max(2048),
           branch: z.string().min(1).max(200),
         })
         .strict(),
-      z.object({ kind: z.literal('docker'), image: z.string().min(1).max(500) }).strict(),
+      z.object({ kind: z.literal("docker"), image: z.string().min(1).max(500) }).strict(),
     ]),
     consent: z.literal(true),
   })
@@ -365,12 +365,12 @@ export const DeploymentApplicationSourceSaveRequestSchema = z
 
 export const DeploymentApplicationSourceSaveResponseSchema = z
   .object({
-    type: z.literal('deployment.application.source.save.response'),
+    type: z.literal("deployment.application.source.save.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['saved', 'failed', 'uncertain']),
+        outcome: z.enum(["saved", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -379,7 +379,7 @@ export const DeploymentApplicationSourceSaveResponseSchema = z
 
 export const DeploymentApplicationInspectRequestSchema = z
   .object({
-    type: z.literal('deployment.application.inspect.request'),
+    type: z.literal("deployment.application.inspect.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -388,7 +388,7 @@ export const DeploymentApplicationInspectRequestSchema = z
 
 export const DeploymentApplicationInspectResponseSchema = z
   .object({
-    type: z.literal('deployment.application.inspect.response'),
+    type: z.literal("deployment.application.inspect.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -398,14 +398,14 @@ export const DeploymentApplicationInspectResponseSchema = z
           .object({
             id: z.string().min(1).max(200),
             name: z.string().min(1).max(200),
-            sourceType: z.enum(['github', 'gitlab', 'bitbucket', 'gitea', 'git', 'docker', 'drop']),
+            sourceType: z.enum(["github", "gitlab", "bitbucket", "gitea", "git", "docker", "drop"]),
             gitHost: z.string().max(255).nullable(),
             gitBranch: z.string().max(200).nullable(),
             dockerImage: z.string().max(500).nullable(),
             buildType: z.string().max(80).nullable(),
             connectedSource: z
               .object({
-                kind: z.enum(['github', 'gitlab', 'gitea', 'bitbucket']),
+                kind: z.enum(["github", "gitlab", "gitea", "bitbucket"]),
                 providerId: z.string().min(1).max(200),
                 repository: z.string().min(1).max(200),
                 owner: z.string().min(1).max(200),
@@ -425,27 +425,27 @@ export const DeploymentApplicationInspectResponseSchema = z
 
 export const DeploymentApplicationBuildSaveRequestSchema = z
   .object({
-    type: z.literal('deployment.application.build.save.request'),
+    type: z.literal("deployment.application.build.save.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
-    build: z.discriminatedUnion('kind', [
-      z.object({ kind: z.literal('nixpacks') }).strict(),
+    build: z.discriminatedUnion("kind", [
+      z.object({ kind: z.literal("nixpacks") }).strict(),
       z
-        .object({ kind: z.literal('heroku_buildpacks'), version: z.string().min(1).max(80) })
+        .object({ kind: z.literal("heroku_buildpacks"), version: z.string().min(1).max(80) })
         .strict(),
-      z.object({ kind: z.literal('paketo_buildpacks') }).strict(),
-      z.object({ kind: z.literal('railpack'), version: z.string().min(1).max(80) }).strict(),
+      z.object({ kind: z.literal("paketo_buildpacks") }).strict(),
+      z.object({ kind: z.literal("railpack"), version: z.string().min(1).max(80) }).strict(),
       z
         .object({
-          kind: z.literal('dockerfile'),
+          kind: z.literal("dockerfile"),
           file: z.string().min(1).max(250),
           context: z.string().min(1).max(250),
         })
         .strict(),
       z
         .object({
-          kind: z.literal('static'),
+          kind: z.literal("static"),
           directory: z.string().min(1).max(250),
           spa: z.boolean(),
         })
@@ -457,12 +457,12 @@ export const DeploymentApplicationBuildSaveRequestSchema = z
 
 export const DeploymentApplicationBuildSaveResponseSchema = z
   .object({
-    type: z.literal('deployment.application.build.save.response'),
+    type: z.literal("deployment.application.build.save.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['saved', 'failed', 'uncertain']),
+        outcome: z.enum(["saved", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -471,7 +471,7 @@ export const DeploymentApplicationBuildSaveResponseSchema = z
 
 export const DeploymentApplicationDomainsRequestSchema = z
   .object({
-    type: z.literal('deployment.application.domains.list.request'),
+    type: z.literal("deployment.application.domains.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -480,7 +480,7 @@ export const DeploymentApplicationDomainsRequestSchema = z
 
 export const DeploymentApplicationDomainsResponseSchema = z
   .object({
-    type: z.literal('deployment.application.domains.list.response'),
+    type: z.literal("deployment.application.domains.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -509,7 +509,7 @@ export const DeploymentApplicationDomainsResponseSchema = z
 
 export const DeploymentApplicationDomainCreateRequestSchema = z
   .object({
-    type: z.literal('deployment.application.domain.create.request'),
+    type: z.literal("deployment.application.domain.create.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -523,12 +523,12 @@ export const DeploymentApplicationDomainCreateRequestSchema = z
 
 export const DeploymentApplicationDomainCreateResponseSchema = z
   .object({
-    type: z.literal('deployment.application.domain.create.response'),
+    type: z.literal("deployment.application.domain.create.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['created', 'failed', 'uncertain']),
+        outcome: z.enum(["created", "failed", "uncertain"]),
         domainId: z.string().min(1).max(200).optional(),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
@@ -536,11 +536,11 @@ export const DeploymentApplicationDomainCreateResponseSchema = z
   })
   .strict();
 
-export const DeploymentApplicationDomainChangeRequestSchema = z.discriminatedUnion('action', [
+export const DeploymentApplicationDomainChangeRequestSchema = z.discriminatedUnion("action", [
   z
     .object({
-      type: z.literal('deployment.application.domain.change.request'),
-      action: z.literal('update'),
+      type: z.literal("deployment.application.domain.change.request"),
+      action: z.literal("update"),
       requestId: z.string().min(1),
       targetId: DeploymentTargetIdSchema,
       applicationId: z.string().min(1).max(200),
@@ -548,14 +548,14 @@ export const DeploymentApplicationDomainChangeRequestSchema = z.discriminatedUni
       host: z.string().min(1).max(253),
       path: z.string().min(1).max(250),
       port: z.number().int().min(1).max(65535),
-      tls: z.enum(['keep', 'http', 'letsencrypt']),
+      tls: z.enum(["keep", "http", "letsencrypt"]),
       consent: z.literal(true),
     })
     .strict(),
   z
     .object({
-      type: z.literal('deployment.application.domain.change.request'),
-      action: z.literal('delete'),
+      type: z.literal("deployment.application.domain.change.request"),
+      action: z.literal("delete"),
       requestId: z.string().min(1),
       targetId: DeploymentTargetIdSchema,
       applicationId: z.string().min(1).max(200),
@@ -566,19 +566,19 @@ export const DeploymentApplicationDomainChangeRequestSchema = z.discriminatedUni
 ]);
 export const DeploymentApplicationDomainChangeResponseSchema = z
   .object({
-    type: z.literal('deployment.application.domain.change.response'),
+    type: z.literal("deployment.application.domain.change.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['updated', 'deleted', 'failed', 'uncertain']),
+        outcome: z.enum(["updated", "deleted", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
   })
   .strict();
 
-const DeploymentVariableScopeSchema = z.enum(['runtime', 'build-arg', 'build-secret']);
+const DeploymentVariableScopeSchema = z.enum(["runtime", "build-arg", "build-secret"]);
 const DeploymentVariableKeySchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,99}$/);
 const DeploymentVariableValueSchema = z
   .string()
@@ -587,7 +587,7 @@ const DeploymentVariableValueSchema = z
 
 export const DeploymentApplicationVariablesRequestSchema = z
   .object({
-    type: z.literal('deployment.application.variables.list.request'),
+    type: z.literal("deployment.application.variables.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -595,7 +595,7 @@ export const DeploymentApplicationVariablesRequestSchema = z
   .strict();
 export const DeploymentApplicationVariablesResponseSchema = z
   .object({
-    type: z.literal('deployment.application.variables.list.response'),
+    type: z.literal("deployment.application.variables.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -616,7 +616,7 @@ export const DeploymentApplicationVariablesResponseSchema = z
   .strict();
 export const DeploymentApplicationVariableSetRequestSchema = z
   .object({
-    type: z.literal('deployment.application.variable.set.request'),
+    type: z.literal("deployment.application.variable.set.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -628,12 +628,12 @@ export const DeploymentApplicationVariableSetRequestSchema = z
   .strict();
 export const DeploymentApplicationVariableSetResponseSchema = z
   .object({
-    type: z.literal('deployment.application.variable.set.response'),
+    type: z.literal("deployment.application.variable.set.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['saved', 'failed', 'uncertain']),
+        outcome: z.enum(["saved", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -641,7 +641,7 @@ export const DeploymentApplicationVariableSetResponseSchema = z
   .strict();
 export const DeploymentApplicationVariableVerifyRequestSchema = z
   .object({
-    type: z.literal('deployment.application.variable.verify.request'),
+    type: z.literal("deployment.application.variable.verify.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -652,7 +652,7 @@ export const DeploymentApplicationVariableVerifyRequestSchema = z
   .strict();
 export const DeploymentApplicationVariableVerifyResponseSchema = z
   .object({
-    type: z.literal('deployment.application.variable.verify.response'),
+    type: z.literal("deployment.application.variable.verify.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -666,24 +666,24 @@ export const DeploymentApplicationVariableVerifyResponseSchema = z
   .strict();
 
 /** Application controls are scoped to one saved target and selected application. */
-export const DeploymentApplicationActionRequestSchema = z.discriminatedUnion('action', [
+export const DeploymentApplicationActionRequestSchema = z.discriminatedUnion("action", [
   z
     .object({
-      type: z.literal('deployment.application.action.request'),
+      type: z.literal("deployment.application.action.request"),
       requestId: z.string().min(1),
       targetId: DeploymentTargetIdSchema,
       applicationId: z.string().min(1).max(200),
-      action: z.enum(['start', 'stop', 'redeploy']),
+      action: z.enum(["start", "stop", "redeploy"]),
       consent: z.literal(true),
     })
     .strict(),
   z
     .object({
-      type: z.literal('deployment.application.action.request'),
+      type: z.literal("deployment.application.action.request"),
       requestId: z.string().min(1),
       targetId: DeploymentTargetIdSchema,
       applicationId: z.string().min(1).max(200),
-      action: z.literal('cancel'),
+      action: z.literal("cancel"),
       deploymentId: z.string().min(1).max(200),
       consent: z.literal(true),
     })
@@ -691,12 +691,12 @@ export const DeploymentApplicationActionRequestSchema = z.discriminatedUnion('ac
 ]);
 export const DeploymentApplicationActionResponseSchema = z
   .object({
-    type: z.literal('deployment.application.action.response'),
+    type: z.literal("deployment.application.action.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['started', 'stopped', 'queued', 'cancelled', 'failed', 'uncertain']),
+        outcome: z.enum(["started", "stopped", "queued", "cancelled", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -704,7 +704,7 @@ export const DeploymentApplicationActionResponseSchema = z
   .strict();
 export const DeploymentApplicationDeleteRequestSchema = z
   .object({
-    type: z.literal('deployment.application.delete.request'),
+    type: z.literal("deployment.application.delete.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -714,12 +714,12 @@ export const DeploymentApplicationDeleteRequestSchema = z
   .strict();
 export const DeploymentApplicationDeleteResponseSchema = z
   .object({
-    type: z.literal('deployment.application.delete.response'),
+    type: z.literal("deployment.application.delete.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['deleted', 'failed', 'uncertain']),
+        outcome: z.enum(["deleted", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -727,7 +727,7 @@ export const DeploymentApplicationDeleteResponseSchema = z
   .strict();
 export const DeploymentApplicationRuntimeLogsRequestSchema = z
   .object({
-    type: z.literal('deployment.application.runtime-logs.request'),
+    type: z.literal("deployment.application.runtime-logs.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -736,7 +736,7 @@ export const DeploymentApplicationRuntimeLogsRequestSchema = z
   .strict();
 export const DeploymentApplicationRuntimeLogsResponseSchema = z
   .object({
-    type: z.literal('deployment.application.runtime-logs.response'),
+    type: z.literal("deployment.application.runtime-logs.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -752,7 +752,7 @@ export const DeploymentApplicationRuntimeLogsResponseSchema = z
 /** Rollback snapshots are projected without Dokploy's fullContext or image. */
 export const DeploymentRollbackListRequestSchema = z
   .object({
-    type: z.literal('deployment.rollback.list.request'),
+    type: z.literal("deployment.rollback.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -760,7 +760,7 @@ export const DeploymentRollbackListRequestSchema = z
   .strict();
 export const DeploymentRollbackListResponseSchema = z
   .object({
-    type: z.literal('deployment.rollback.list.response'),
+    type: z.literal("deployment.rollback.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -786,7 +786,7 @@ export const DeploymentRollbackListResponseSchema = z
   .strict();
 export const DeploymentRollbackApplyRequestSchema = z
   .object({
-    type: z.literal('deployment.rollback.apply.request'),
+    type: z.literal("deployment.rollback.apply.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -796,12 +796,12 @@ export const DeploymentRollbackApplyRequestSchema = z
   .strict();
 export const DeploymentRollbackApplyResponseSchema = z
   .object({
-    type: z.literal('deployment.rollback.apply.response'),
+    type: z.literal("deployment.rollback.apply.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['requested', 'failed', 'uncertain']),
+        outcome: z.enum(["requested", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -810,7 +810,7 @@ export const DeploymentRollbackApplyResponseSchema = z
 
 export const DeploymentApplicationMonitoringRequestSchema = z
   .object({
-    type: z.literal('deployment.application.monitoring.read.request'),
+    type: z.literal("deployment.application.monitoring.read.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -821,13 +821,13 @@ const DeploymentMonitoringSampleSchema = z
   .strict();
 export const DeploymentApplicationMonitoringResponseSchema = z
   .object({
-    type: z.literal('deployment.application.monitoring.read.response'),
+    type: z.literal("deployment.application.monitoring.read.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
         status: DeploymentConnectionStatusSchema,
-        state: z.enum(['running', 'not-running']).nullable(),
+        state: z.enum(["running", "not-running"]).nullable(),
         series: z
           .object({
             cpu: z.array(DeploymentMonitoringSampleSchema).max(60),
@@ -845,10 +845,10 @@ export const DeploymentApplicationMonitoringResponseSchema = z
   .strict();
 
 export const DeploymentConnectedProviderKindSchema = z.enum([
-  'github',
-  'gitlab',
-  'gitea',
-  'bitbucket',
+  "github",
+  "gitlab",
+  "gitea",
+  "bitbucket",
 ]);
 const DeploymentConnectedProviderSchema = z
   .object({
@@ -866,14 +866,14 @@ const DeploymentConnectedRepositorySchema = z
   .strict();
 export const DeploymentConnectedProvidersRequestSchema = z
   .object({
-    type: z.literal('deployment.connected.providers.list.request'),
+    type: z.literal("deployment.connected.providers.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
   })
   .strict();
 export const DeploymentConnectedProvidersResponseSchema = z
   .object({
-    type: z.literal('deployment.connected.providers.list.response'),
+    type: z.literal("deployment.connected.providers.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -888,7 +888,7 @@ export const DeploymentConnectedProvidersResponseSchema = z
   .strict();
 export const DeploymentConnectedRepositoriesRequestSchema = z
   .object({
-    type: z.literal('deployment.connected.repositories.list.request'),
+    type: z.literal("deployment.connected.repositories.list.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     kind: DeploymentConnectedProviderKindSchema,
@@ -897,7 +897,7 @@ export const DeploymentConnectedRepositoriesRequestSchema = z
   .strict();
 export const DeploymentConnectedRepositoriesResponseSchema = z
   .object({
-    type: z.literal('deployment.connected.repositories.list.response'),
+    type: z.literal("deployment.connected.repositories.list.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -910,26 +910,35 @@ export const DeploymentConnectedRepositoriesResponseSchema = z
       .strict(),
   })
   .strict();
-export const DeploymentConnectedBranchesRequestSchema = z.object({
-  type: z.literal('deployment.connected.branches.list.request'),
-  requestId: z.string().min(1), targetId: DeploymentTargetIdSchema,
-  kind: DeploymentConnectedProviderKindSchema,
-  providerId: z.string().min(1).max(200),
-  repositoryKey: z.string().min(1).max(500),
-}).strict();
-export const DeploymentConnectedBranchesResponseSchema = z.object({
-  type: z.literal('deployment.connected.branches.list.response'),
-  payload: z.object({
-    requestId: z.string().min(1), targetId: DeploymentTargetIdSchema,
-    status: DeploymentConnectionStatusSchema,
-    branches: z.array(z.string().min(1).max(200)).max(100),
-    truncated: z.boolean(), diagnostic: DeploymentDiagnosticSchema.optional(),
-  }).strict(),
-}).strict();
+export const DeploymentConnectedBranchesRequestSchema = z
+  .object({
+    type: z.literal("deployment.connected.branches.list.request"),
+    requestId: z.string().min(1),
+    targetId: DeploymentTargetIdSchema,
+    kind: DeploymentConnectedProviderKindSchema,
+    providerId: z.string().min(1).max(200),
+    repositoryKey: z.string().min(1).max(500),
+  })
+  .strict();
+export const DeploymentConnectedBranchesResponseSchema = z
+  .object({
+    type: z.literal("deployment.connected.branches.list.response"),
+    payload: z
+      .object({
+        requestId: z.string().min(1),
+        targetId: DeploymentTargetIdSchema,
+        status: DeploymentConnectionStatusSchema,
+        branches: z.array(z.string().min(1).max(200)).max(100),
+        truncated: z.boolean(),
+        diagnostic: DeploymentDiagnosticSchema.optional(),
+      })
+      .strict(),
+  })
+  .strict();
 
 export const DeploymentConnectedSourceSaveRequestSchema = z
   .object({
-    type: z.literal('deployment.connected.source.save.request'),
+    type: z.literal("deployment.connected.source.save.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -946,12 +955,12 @@ export const DeploymentConnectedSourceSaveRequestSchema = z
   .strict();
 export const DeploymentConnectedSourceSaveResponseSchema = z
   .object({
-    type: z.literal('deployment.connected.source.save.response'),
+    type: z.literal("deployment.connected.source.save.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        outcome: z.enum(['saved', 'failed', 'uncertain']),
+        outcome: z.enum(["saved", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -959,49 +968,87 @@ export const DeploymentConnectedSourceSaveResponseSchema = z
   .strict();
 
 /** Selected-app projections only: the instance queue and raw mounts stay on the host. */
-export const DeploymentApplicationQueueRequestSchema = z.object({
-  type: z.literal('deployment.application.queue.read.request'),
-  requestId: z.string().min(1), targetId: DeploymentTargetIdSchema,
-  applicationId: z.string().min(1).max(200),
-}).strict();
-export const DeploymentApplicationQueueResponseSchema = z.object({
-  type: z.literal('deployment.application.queue.read.response'),
-  payload: z.object({
-    requestId: z.string().min(1), targetId: DeploymentTargetIdSchema,
-    status: DeploymentConnectionStatusSchema,
-    entries: z.array(z.object({
-      id: z.string().min(1).max(200),
-      state: z.enum(['waiting', 'active', 'completed', 'failed', 'delayed', 'paused', 'unknown']),
-      queuedAt: z.string().min(1).max(80).nullable(),
-      startedAt: z.string().min(1).max(80).nullable(),
-      finishedAt: z.string().min(1).max(80).nullable(),
-    }).strict()).max(100),
-    truncated: z.boolean(), diagnostic: DeploymentDiagnosticSchema.optional(),
-  }).strict(),
-}).strict();
-export const DeploymentApplicationMountsRequestSchema = z.object({
-  type: z.literal('deployment.application.mounts.list.request'),
-  requestId: z.string().min(1), targetId: DeploymentTargetIdSchema,
-  applicationId: z.string().min(1).max(200),
-}).strict();
-export const DeploymentApplicationMountsResponseSchema = z.object({
-  type: z.literal('deployment.application.mounts.list.response'),
-  payload: z.object({
-    requestId: z.string().min(1), targetId: DeploymentTargetIdSchema,
-    status: DeploymentConnectionStatusSchema,
-    mounts: z.array(z.object({
-      id: z.string().min(1).max(200),
-      type: z.enum(['bind', 'volume', 'file']),
-      mountPath: z.string().min(1).max(500),
-      volumeName: z.string().min(1).max(200).nullable(),
-    }).strict()).max(100),
-    truncated: z.boolean(), diagnostic: DeploymentDiagnosticSchema.optional(),
-  }).strict(),
-}).strict();
+export const DeploymentApplicationQueueRequestSchema = z
+  .object({
+    type: z.literal("deployment.application.queue.read.request"),
+    requestId: z.string().min(1),
+    targetId: DeploymentTargetIdSchema,
+    applicationId: z.string().min(1).max(200),
+  })
+  .strict();
+export const DeploymentApplicationQueueResponseSchema = z
+  .object({
+    type: z.literal("deployment.application.queue.read.response"),
+    payload: z
+      .object({
+        requestId: z.string().min(1),
+        targetId: DeploymentTargetIdSchema,
+        status: DeploymentConnectionStatusSchema,
+        entries: z
+          .array(
+            z
+              .object({
+                id: z.string().min(1).max(200),
+                state: z.enum([
+                  "waiting",
+                  "active",
+                  "completed",
+                  "failed",
+                  "delayed",
+                  "paused",
+                  "unknown",
+                ]),
+                queuedAt: z.string().min(1).max(80).nullable(),
+                startedAt: z.string().min(1).max(80).nullable(),
+                finishedAt: z.string().min(1).max(80).nullable(),
+              })
+              .strict(),
+          )
+          .max(100),
+        truncated: z.boolean(),
+        diagnostic: DeploymentDiagnosticSchema.optional(),
+      })
+      .strict(),
+  })
+  .strict();
+export const DeploymentApplicationMountsRequestSchema = z
+  .object({
+    type: z.literal("deployment.application.mounts.list.request"),
+    requestId: z.string().min(1),
+    targetId: DeploymentTargetIdSchema,
+    applicationId: z.string().min(1).max(200),
+  })
+  .strict();
+export const DeploymentApplicationMountsResponseSchema = z
+  .object({
+    type: z.literal("deployment.application.mounts.list.response"),
+    payload: z
+      .object({
+        requestId: z.string().min(1),
+        targetId: DeploymentTargetIdSchema,
+        status: DeploymentConnectionStatusSchema,
+        mounts: z
+          .array(
+            z
+              .object({
+                id: z.string().min(1).max(200),
+                type: z.enum(["bind", "volume", "file"]),
+                mountPath: z.string().min(1).max(500),
+                volumeName: z.string().min(1).max(200).nullable(),
+              })
+              .strict(),
+          )
+          .max(100),
+        truncated: z.boolean(),
+        diagnostic: DeploymentDiagnosticSchema.optional(),
+      })
+      .strict(),
+  })
+  .strict();
 
 export const DeploymentApplicationAdvancedRequestSchema = z
   .object({
-    type: z.literal('deployment.application.advanced.read.request'),
+    type: z.literal("deployment.application.advanced.read.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
@@ -1020,7 +1067,7 @@ export const DeploymentApplicationAdvancedSettingsSchema = z
   .strict();
 export const DeploymentApplicationAdvancedResponseSchema = z
   .object({
-    type: z.literal('deployment.application.advanced.read.response'),
+    type: z.literal("deployment.application.advanced.read.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -1034,18 +1081,18 @@ export const DeploymentApplicationAdvancedResponseSchema = z
   .strict();
 export const DeploymentApplicationAdvancedSaveRequestSchema = z
   .object({
-    type: z.literal('deployment.application.advanced.save.request'),
+    type: z.literal("deployment.application.advanced.save.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     applicationId: z.string().min(1).max(200),
     field: z.enum([
-      'description',
-      'command',
-      'replicas',
-      'memoryLimit',
-      'cpuLimit',
-      'autoDeploy',
-      'rollbackActive',
+      "description",
+      "command",
+      "replicas",
+      "memoryLimit",
+      "cpuLimit",
+      "autoDeploy",
+      "rollbackActive",
     ]),
     // The adapter checks field-specific value syntax before any Dokploy write.
     value: z.union([z.string().max(500), z.number().int().min(1).max(100), z.boolean(), z.null()]),
@@ -1054,21 +1101,21 @@ export const DeploymentApplicationAdvancedSaveRequestSchema = z
   .strict();
 export const DeploymentApplicationAdvancedSaveResponseSchema = z
   .object({
-    type: z.literal('deployment.application.advanced.save.response'),
+    type: z.literal("deployment.application.advanced.save.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
         field: z.enum([
-          'description',
-          'command',
-          'replicas',
-          'memoryLimit',
-          'cpuLimit',
-          'autoDeploy',
-          'rollbackActive',
+          "description",
+          "command",
+          "replicas",
+          "memoryLimit",
+          "cpuLimit",
+          "autoDeploy",
+          "rollbackActive",
         ]),
-        outcome: z.enum(['saved', 'failed', 'uncertain']),
+        outcome: z.enum(["saved", "failed", "uncertain"]),
         diagnostic: DeploymentDiagnosticSchema.optional(),
       })
       .strict(),
@@ -1077,7 +1124,7 @@ export const DeploymentApplicationAdvancedSaveResponseSchema = z
 
 export const DeploymentRemoveRequestSchema = z
   .object({
-    type: z.literal('deployment.target.remove.request'),
+    type: z.literal("deployment.target.remove.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
   })
@@ -1085,12 +1132,12 @@ export const DeploymentRemoveRequestSchema = z
 
 export const DeploymentRemoveResponseSchema = z
   .object({
-    type: z.literal('deployment.target.remove.response'),
+    type: z.literal("deployment.target.remove.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
         targetId: DeploymentTargetIdSchema,
-        status: z.enum(['removed', 'missing']),
+        status: z.enum(["removed", "missing"]),
       })
       .strict(),
   })
@@ -1102,16 +1149,16 @@ export const DeploymentRemoveResponseSchema = z
  * the instance before retrying. The password never travels back in a response.
  */
 export const DeploymentBootstrapStatusSchema = z.enum([
-  'connected',
-  'unreachable',
-  'unauthorized',
-  'invalid',
-  'uncertain',
+  "connected",
+  "unreachable",
+  "unauthorized",
+  "invalid",
+  "uncertain",
 ]);
 
 export const DeploymentSignUpRequestSchema = z
   .object({
-    type: z.literal('deployment.target.signup.request'),
+    type: z.literal("deployment.target.signup.request"),
     requestId: z.string().min(1),
     kind: DeploymentTargetKindSchema.optional(),
     targetId: DeploymentTargetIdSchema.optional(),
@@ -1124,7 +1171,7 @@ export const DeploymentSignUpRequestSchema = z
 
 export const DeploymentSignInRequestSchema = z
   .object({
-    type: z.literal('deployment.target.signin.request'),
+    type: z.literal("deployment.target.signin.request"),
     requestId: z.string().min(1),
     kind: DeploymentTargetKindSchema.optional(),
     targetId: DeploymentTargetIdSchema.optional(),
@@ -1136,7 +1183,7 @@ export const DeploymentSignInRequestSchema = z
 
 export const DeploymentBootstrapResponseSchema = z
   .object({
-    type: z.literal('deployment.target.bootstrap.response'),
+    type: z.literal("deployment.target.bootstrap.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -1154,7 +1201,7 @@ export const DeploymentBootstrapResponseSchema = z
 
 export const DeploymentDeployRequestSchema = z
   .object({
-    type: z.literal('deployment.project.deploy.request'),
+    type: z.literal("deployment.project.deploy.request"),
     requestId: z.string().min(1),
     targetId: DeploymentTargetIdSchema,
     projectId: z.string().min(1).max(200),
@@ -1164,7 +1211,7 @@ export const DeploymentDeployRequestSchema = z
 
 export const DeploymentDeployResponseSchema = z
   .object({
-    type: z.literal('deployment.project.deploy.response'),
+    type: z.literal("deployment.project.deploy.response"),
     payload: z
       .object({
         requestId: z.string().min(1),
@@ -1199,23 +1246,23 @@ export type DeploymentProjectInventoryResponse = z.infer<
   typeof DeploymentProjectInventoryResponseSchema
 >;
 export type DeploymentProjectInventoryResult = Omit<
-  DeploymentProjectInventoryResponse['payload'],
-  'requestId'
+  DeploymentProjectInventoryResponse["payload"],
+  "requestId"
 >;
 export type DeploymentOverviewRequest = z.infer<typeof DeploymentOverviewRequestSchema>;
 export type DeploymentOverviewResponse = z.infer<typeof DeploymentOverviewResponseSchema>;
-export type DeploymentOverviewResult = Omit<DeploymentOverviewResponse['payload'], 'requestId'>;
+export type DeploymentOverviewResult = Omit<DeploymentOverviewResponse["payload"], "requestId">;
 export type DeploymentHistoryRequest = z.infer<typeof DeploymentHistoryRequestSchema>;
 export type DeploymentHistoryResponse = z.infer<typeof DeploymentHistoryResponseSchema>;
-export type DeploymentHistoryResult = Omit<DeploymentHistoryResponse['payload'], 'requestId'>;
+export type DeploymentHistoryResult = Omit<DeploymentHistoryResponse["payload"], "requestId">;
 export type DeploymentLogsRequest = z.infer<typeof DeploymentLogsRequestSchema>;
 export type DeploymentLogsResponse = z.infer<typeof DeploymentLogsResponseSchema>;
-export type DeploymentLogsResult = Omit<DeploymentLogsResponse['payload'], 'requestId'>;
+export type DeploymentLogsResult = Omit<DeploymentLogsResponse["payload"], "requestId">;
 export type DeploymentProjectCreateRequest = z.infer<typeof DeploymentProjectCreateRequestSchema>;
 export type DeploymentProjectCreateResponse = z.infer<typeof DeploymentProjectCreateResponseSchema>;
 export type DeploymentProjectCreateResult = Omit<
-  DeploymentProjectCreateResponse['payload'],
-  'requestId'
+  DeploymentProjectCreateResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationCreateRequest = z.infer<
   typeof DeploymentApplicationCreateRequestSchema
@@ -1224,8 +1271,8 @@ export type DeploymentApplicationCreateResponse = z.infer<
   typeof DeploymentApplicationCreateResponseSchema
 >;
 export type DeploymentApplicationCreateResult = Omit<
-  DeploymentApplicationCreateResponse['payload'],
-  'requestId'
+  DeploymentApplicationCreateResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationSourceSaveRequest = z.infer<
   typeof DeploymentApplicationSourceSaveRequestSchema
@@ -1234,8 +1281,8 @@ export type DeploymentApplicationSourceSaveResponse = z.infer<
   typeof DeploymentApplicationSourceSaveResponseSchema
 >;
 export type DeploymentApplicationSourceSaveResult = Omit<
-  DeploymentApplicationSourceSaveResponse['payload'],
-  'requestId'
+  DeploymentApplicationSourceSaveResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationInspectRequest = z.infer<
   typeof DeploymentApplicationInspectRequestSchema
@@ -1244,8 +1291,8 @@ export type DeploymentApplicationInspectResponse = z.infer<
   typeof DeploymentApplicationInspectResponseSchema
 >;
 export type DeploymentApplicationInspectResult = Omit<
-  DeploymentApplicationInspectResponse['payload'],
-  'requestId'
+  DeploymentApplicationInspectResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationBuildSaveRequest = z.infer<
   typeof DeploymentApplicationBuildSaveRequestSchema
@@ -1254,8 +1301,8 @@ export type DeploymentApplicationBuildSaveResponse = z.infer<
   typeof DeploymentApplicationBuildSaveResponseSchema
 >;
 export type DeploymentApplicationBuildSaveResult = Omit<
-  DeploymentApplicationBuildSaveResponse['payload'],
-  'requestId'
+  DeploymentApplicationBuildSaveResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationDomainsRequest = z.infer<
   typeof DeploymentApplicationDomainsRequestSchema
@@ -1264,8 +1311,8 @@ export type DeploymentApplicationDomainsResponse = z.infer<
   typeof DeploymentApplicationDomainsResponseSchema
 >;
 export type DeploymentApplicationDomainsResult = Omit<
-  DeploymentApplicationDomainsResponse['payload'],
-  'requestId'
+  DeploymentApplicationDomainsResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationDomainCreateRequest = z.infer<
   typeof DeploymentApplicationDomainCreateRequestSchema
@@ -1274,8 +1321,8 @@ export type DeploymentApplicationDomainCreateResponse = z.infer<
   typeof DeploymentApplicationDomainCreateResponseSchema
 >;
 export type DeploymentApplicationDomainCreateResult = Omit<
-  DeploymentApplicationDomainCreateResponse['payload'],
-  'requestId'
+  DeploymentApplicationDomainCreateResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationDomainChangeRequest = z.infer<
   typeof DeploymentApplicationDomainChangeRequestSchema
@@ -1284,29 +1331,29 @@ export type DeploymentApplicationDomainChangeResponse = z.infer<
   typeof DeploymentApplicationDomainChangeResponseSchema
 >;
 export type DeploymentApplicationDomainChangeResult = Omit<
-  DeploymentApplicationDomainChangeResponse['payload'],
-  'requestId'
+  DeploymentApplicationDomainChangeResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationVariablesResponse = z.infer<
   typeof DeploymentApplicationVariablesResponseSchema
 >;
 export type DeploymentApplicationVariablesResult = Omit<
-  DeploymentApplicationVariablesResponse['payload'],
-  'requestId'
+  DeploymentApplicationVariablesResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationVariableSetResponse = z.infer<
   typeof DeploymentApplicationVariableSetResponseSchema
 >;
 export type DeploymentApplicationVariableSetResult = Omit<
-  DeploymentApplicationVariableSetResponse['payload'],
-  'requestId'
+  DeploymentApplicationVariableSetResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationVariableVerifyResponse = z.infer<
   typeof DeploymentApplicationVariableVerifyResponseSchema
 >;
 export type DeploymentApplicationVariableVerifyResult = Omit<
-  DeploymentApplicationVariableVerifyResponse['payload'],
-  'requestId'
+  DeploymentApplicationVariableVerifyResponse["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationActionResponse = z.infer<
   typeof DeploymentApplicationActionResponseSchema
@@ -1318,48 +1365,57 @@ export type DeploymentApplicationRuntimeLogsResponse = z.infer<
   typeof DeploymentApplicationRuntimeLogsResponseSchema
 >;
 export type DeploymentRollbackListResult = Omit<
-  z.infer<typeof DeploymentRollbackListResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentRollbackListResponseSchema>["payload"],
+  "requestId"
 >;
 export type DeploymentRollbackApplyResult = Omit<
-  z.infer<typeof DeploymentRollbackApplyResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentRollbackApplyResponseSchema>["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationMonitoringResult = Omit<
-  z.infer<typeof DeploymentApplicationMonitoringResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentApplicationMonitoringResponseSchema>["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationAdvancedResult = Omit<
-  z.infer<typeof DeploymentApplicationAdvancedResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentApplicationAdvancedResponseSchema>["payload"],
+  "requestId"
 >;
 export type DeploymentApplicationAdvancedSaveResult = Omit<
-  z.infer<typeof DeploymentApplicationAdvancedSaveResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentApplicationAdvancedSaveResponseSchema>["payload"],
+  "requestId"
 >;
 export type DeploymentConnectedProvidersResult = Omit<
-  z.infer<typeof DeploymentConnectedProvidersResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentConnectedProvidersResponseSchema>["payload"],
+  "requestId"
 >;
 export type DeploymentConnectedRepositoriesResult = Omit<
-  z.infer<typeof DeploymentConnectedRepositoriesResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentConnectedRepositoriesResponseSchema>["payload"],
+  "requestId"
 >;
-export type DeploymentConnectedBranchesResult = Omit<z.infer<typeof DeploymentConnectedBranchesResponseSchema>['payload'], 'requestId'>;
+export type DeploymentConnectedBranchesResult = Omit<
+  z.infer<typeof DeploymentConnectedBranchesResponseSchema>["payload"],
+  "requestId"
+>;
 export type DeploymentConnectedSourceSaveResult = Omit<
-  z.infer<typeof DeploymentConnectedSourceSaveResponseSchema>['payload'],
-  'requestId'
+  z.infer<typeof DeploymentConnectedSourceSaveResponseSchema>["payload"],
+  "requestId"
 >;
-export type DeploymentApplicationQueueResult = Omit<z.infer<typeof DeploymentApplicationQueueResponseSchema>['payload'], 'requestId'>;
-export type DeploymentApplicationMountsResult = Omit<z.infer<typeof DeploymentApplicationMountsResponseSchema>['payload'], 'requestId'>;
+export type DeploymentApplicationQueueResult = Omit<
+  z.infer<typeof DeploymentApplicationQueueResponseSchema>["payload"],
+  "requestId"
+>;
+export type DeploymentApplicationMountsResult = Omit<
+  z.infer<typeof DeploymentApplicationMountsResponseSchema>["payload"],
+  "requestId"
+>;
 export type DeploymentRemoveRequest = z.infer<typeof DeploymentRemoveRequestSchema>;
 export type DeploymentRemoveResponse = z.infer<typeof DeploymentRemoveResponseSchema>;
 export type DeploymentBootstrapStatus = z.infer<typeof DeploymentBootstrapStatusSchema>;
 export type DeploymentSignUpRequest = z.infer<typeof DeploymentSignUpRequestSchema>;
 export type DeploymentSignInRequest = z.infer<typeof DeploymentSignInRequestSchema>;
 export type DeploymentBootstrapResponse = z.infer<typeof DeploymentBootstrapResponseSchema>;
-export type DeploymentConnectResult = Omit<DeploymentConnectResponse['payload'], 'requestId'>;
-export type DeploymentDeployResult = Omit<DeploymentDeployResponse['payload'], 'requestId'>;
-export type DeploymentInspectResult = Omit<DeploymentInspectResponse['payload'], 'requestId'>;
-export type DeploymentRemoveResult = Omit<DeploymentRemoveResponse['payload'], 'requestId'>;
-export type DeploymentBootstrapResult = Omit<DeploymentBootstrapResponse['payload'], 'requestId'>;
+export type DeploymentConnectResult = Omit<DeploymentConnectResponse["payload"], "requestId">;
+export type DeploymentDeployResult = Omit<DeploymentDeployResponse["payload"], "requestId">;
+export type DeploymentInspectResult = Omit<DeploymentInspectResponse["payload"], "requestId">;
+export type DeploymentRemoveResult = Omit<DeploymentRemoveResponse["payload"], "requestId">;
+export type DeploymentBootstrapResult = Omit<DeploymentBootstrapResponse["payload"], "requestId">;

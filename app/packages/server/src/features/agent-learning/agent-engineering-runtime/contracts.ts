@@ -37,10 +37,7 @@ export interface EngineeringRuntimeAccess {
  * here until the AgentManager hooks are wired; the wiring then passes the real manager.
  */
 export type EngineeringRuntimeManager = Pick<AgentManager, "getAgent" | "subscribe"> & {
-  fetchTimeline(
-    id: string,
-    options?: AgentTimelineFetchOptions,
-  ): Promise<AgentTimelineFetchResult>;
+  fetchTimeline(id: string, options?: AgentTimelineFetchOptions): Promise<AgentTimelineFetchResult>;
   getCurrentForegroundRun(
     agentId: string,
   ): Readonly<{ clientMessageId: string; turnId: string | null }> | null;

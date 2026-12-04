@@ -1577,9 +1577,7 @@ export class AccountSwitchCoordinator {
     if (
       agent.pendingPermissions.size ||
       agent.inFlightPermissionResponses.size ||
-      (await this.host.providerSubagents.list(agentId)).some(
-        (child) => child.status === "running",
-      )
+      (await this.host.providerSubagents.list(agentId)).some((child) => child.status === "running")
     )
       return;
     const chat = this.routingChatState(agent);

@@ -193,6 +193,7 @@ it("does not infer People support from beta.100 Teams and Context support", () =
   ).toEqual([]);
 });
 
+// Modified by Amble: compatibility errors name the runtime and say what to do (Amble's wording).
 describe("requirements.app", () => {
   const requirements = { paseo: ">=0.18.2", app: ">=0.10.0" };
 
@@ -201,7 +202,7 @@ describe("requirements.app", () => {
       assertPluginCompatibility({ id: "test", requirements, version, runtime: "app" });
     expect(() => check("0.10.0")).not.toThrow();
     expect(() => check("0.9.0")).toThrow(
-      'Plugin "test" requires Paseo app >=0.10.0. Your app is 0.9.0.',
+      'Plugin "test" requires app runtime >=0.10.0. Your app is 0.9.0.',
     );
   });
 
@@ -209,7 +210,7 @@ describe("requirements.app", () => {
     const check = (version: string) =>
       assertPluginCompatibility({ id: "test", requirements, version, runtime: "daemon" });
     expect(() => check("0.18.2")).not.toThrow();
-    expect(() => check("0.10.0")).toThrow("requires Paseo >=0.18.2");
+    expect(() => check("0.10.0")).toThrow("requires runtime >=0.18.2. Your daemon is 0.10.0.");
   });
 
   it("rejects a malformed range", () => {

@@ -5,9 +5,7 @@ import type {
   BrowserProfilesRequest,
   BrowserProfileGuestSwitchRequest,
 } from "./features/browser-access/browser-profiles/index.js";
-import type {
-  BrowserProxyStatusSnapshot,
-} from "./features/browser-proxy/index.js";
+import type { BrowserProxyStatusSnapshot } from "./features/browser-proxy/index.js";
 import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import type { DesktopWindowChromeMode } from "./window/chrome.js";
 

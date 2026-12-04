@@ -1,5 +1,11 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-export type OnboardingStepId = "appearance" | "providers" | "projects" | "orchestration" | "plugins" | "phone";
+export type OnboardingStepId =
+  | "appearance"
+  | "providers"
+  | "projects"
+  | "orchestration"
+  | "plugins"
+  | "phone";
 
 const STEPS_WITHOUT_PHONE: readonly OnboardingStepId[] = [
   "appearance",

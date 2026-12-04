@@ -2768,9 +2768,18 @@ function WorkspaceScreenContent({
       }
 
       const bulkPrompt = {
-        left: { title: t("workspace.tabs.confirmations.closeTabsLeftTitle"), logLabel: "to the left" },
-        right: { title: t("workspace.tabs.confirmations.closeTabsRightTitle"), logLabel: "to the right" },
-        others: { title: t("workspace.tabs.confirmations.closeOtherTabsTitle"), logLabel: "from close other tabs" },
+        left: {
+          title: t("workspace.tabs.confirmations.closeTabsLeftTitle"),
+          logLabel: "to the left",
+        },
+        right: {
+          title: t("workspace.tabs.confirmations.closeTabsRightTitle"),
+          logLabel: "to the right",
+        },
+        others: {
+          title: t("workspace.tabs.confirmations.closeOtherTabsTitle"),
+          logLabel: "from close other tabs",
+        },
       }[scope];
       const { title, logLabel } = bulkPrompt;
       const groups = classifyBulkClosableTabs(tabsToClose, (agentId) => {

@@ -50,7 +50,10 @@ import {
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import type { InitialScheduleDraft } from "@/schedules/schedule-form-model";
 import { buildScheduleTemplateDraft, type ScheduleTemplate } from "@/schedules/schedule-templates";
-import { ScheduleCalendar, useScheduleDeepLink } from "@/features/events-and-schedules/schedules-ux/index";
+import {
+  ScheduleCalendar,
+  useScheduleDeepLink,
+} from "@/features/events-and-schedules/schedules-ux/index";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { resolveScheduleTitle } from "@/utils/schedule-format";
 
@@ -308,7 +311,9 @@ function SchedulesScreenBody({
       <View style={styles.centered}>
         <SchedulesEmptyState
           testID="schedules-empty"
-          title={hostWarnings.length > 0 ? "No tasks available from connected computers" : undefined}
+          title={
+            hostWarnings.length > 0 ? "No tasks available from connected computers" : undefined
+          }
         />
       </View>
     );

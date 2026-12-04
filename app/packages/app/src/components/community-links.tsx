@@ -3,7 +3,11 @@ import { useCallback } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Heart, Tag } from "lucide-react-native";
-import { LYRE_RELEASES_URL, LYRE_COMMUNITY_URL, LYRE_DONATION_URL } from "@/features/navigation/branding";
+import {
+  LYRE_RELEASES_URL,
+  LYRE_COMMUNITY_URL,
+  LYRE_DONATION_URL,
+} from "@/features/navigation/branding";
 import { Button } from "@/components/ui/button";
 import { DiscordIcon } from "@/components/icons/discord-icon";
 import { getIsElectron } from "@/constants/platform";

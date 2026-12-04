@@ -124,10 +124,10 @@ passes them to launched agents.
 
 ## Volumes
 
-| Mount         | Purpose                                                                     |
-| ------------- | --------------------------------------------------------------------------- |
-| `/home/paseo` | Daemon state under `.paseo` plus agent config such as `.codex`, `.claude`   |
-| `/workspace`  | Code that the daemon and launched agents can read and write                 |
+| Mount         | Purpose                                                                   |
+| ------------- | ------------------------------------------------------------------------- |
+| `/home/paseo` | Daemon state under `.paseo` plus agent config such as `.codex`, `.claude` |
+| `/workspace`  | Code that the daemon and launched agents can read and write               |
 
 The image defaults:
 

@@ -222,7 +222,15 @@ export function AppDiagnosticSheet({
         </>
       ),
     }),
-    [diagnostic, handleCopyPress, handleRefreshPress, handleSendToAgentPress, handoff.pending, loading, t],
+    [
+      diagnostic,
+      handleCopyPress,
+      handleRefreshPress,
+      handleSendToAgentPress,
+      handoff.pending,
+      loading,
+      t,
+    ],
   );
 
   return (

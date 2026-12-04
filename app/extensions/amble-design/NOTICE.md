@@ -41,7 +41,6 @@ card (`InlineCommentComposer`) and file-tab strip (`CanvasTabBar`) in `client/ui
 No upstream component code, logo, wordmark, font or brand colour is
 included, and no upstream package was added as a dependency.
 
-
 No upstream images, exporters, provider adapters or application shell are
 included. The bundled scaffolds are listed in the presets section below.
 
@@ -316,4 +315,3 @@ reviewed-through pin in `docs/architecture/upstream-dependencies.json` is `38e21
 file changed in the range falls in the declined application, package, plugin, test or repository
 areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
 for each area.
-

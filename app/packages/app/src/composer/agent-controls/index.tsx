@@ -1834,7 +1834,9 @@ export const AgentControls = memo(function AgentControls({
             selectedModelId={activeModelId ?? undefined}
             onSelectModel={handleSelectModel}
             onSelectProviderAndModel={
-              supportsProviderSwitching || continueSupported ? handleSelectProviderAndModel : undefined
+              supportsProviderSwitching || continueSupported
+                ? handleSelectProviderAndModel
+                : undefined
             }
             autoKeyFailover={chatAutoKeyFailover}
             onAutoKeyFailoverChange={isRouted ? undefined : handleAutoKeyFailoverChange}

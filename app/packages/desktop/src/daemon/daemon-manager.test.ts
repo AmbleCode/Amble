@@ -169,10 +169,13 @@ vi.mock("@getpaseo/server/daemon-control", async (importOriginal) => ({
 }));
 
 // Only the native request and wait-only OS boundary are injected; policy stays production.
-vi.mock("../features/manager-suite/manager-background-lifecycle/index.js", async (importOriginal) => ({
-  ...(await importOriginal<Record<string, unknown>>()),
-  requestManagerLifecycleStop: mocks.lifecycleRequest,
-}));
+vi.mock(
+  "../features/manager-suite/manager-background-lifecycle/index.js",
+  async (importOriginal) => ({
+    ...(await importOriginal<Record<string, unknown>>()),
+    requestManagerLifecycleStop: mocks.lifecycleRequest,
+  }),
+);
 
 vi.mock("../settings/desktop-settings-electron.js", () => ({
   getDesktopSettingsStore: () => ({

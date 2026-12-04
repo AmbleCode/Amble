@@ -261,7 +261,9 @@ function notificationFixture(t, version = "3.1.0") {
 
 test(
   "notification artwork refuses unknown original image bytes without changing the file",
-  { todo: "assets/icon.png keeps the inherited size until the Amble icon asset is ported (rename worker)" },
+  {
+    todo: "assets/icon.png keeps the inherited size until the Amble icon asset is ported (rename worker)",
+  },
   (t) => {
     const { gemsDir, targets, gemRoot } = notificationFixture(t);
     const before = targets.map((target) => readFileSync(target));
