@@ -182,10 +182,10 @@ async function savedBots(page: Page) {
   return page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
 }
 
-// FIXME(e2e): in the e2e worker the first Send from a Bot's composer saves the chat link but
-// never asks the computer to create the agent (no request in the daemon log, no error on screen),
-// so the journeys below that need a first Send cannot pass yet. They stay written so the cause can
-// be found and they can be switched on; the browser and unit tests cover the same steps meanwhile.
+// FIXME(e2e): the first Send now reaches the computer, but in the e2e worker its create request
+// fails at the agent stage with SONG_KNOWLEDGE_UNAVAILABLE from the Bots knowledge store, and the
+// screen shows CHAT_WORKSPACE_CREATE_FAILED. The journeys below that need a first Send stay off
+// until that is fixed; the browser and unit tests cover the Send itself meanwhile.
 for (const [width, theme] of SIZES) {
   test(`New bot asks for a name, creates the Bot and opens it (${width}px, ${theme})`, async ({
     page,
