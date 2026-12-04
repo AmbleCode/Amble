@@ -264,6 +264,17 @@ async function mountAtNeedsYou(width = 1440, link?: string | Record<string, stri
   };
 }
 
+/** The pet each face inside `testId` draws, by Bot. */
+function petsIn(testId: string): Record<string, string | null> {
+  const place = document.querySelector(`[data-testid="${testId}"]`);
+  return Object.fromEntries(
+    [...(place?.querySelectorAll<HTMLElement>('[data-testid^="pet-"]') ?? [])].map((node) => [
+      node.dataset.testid!.slice("pet-".length),
+      node.dataset.pet ?? null,
+    ]),
+  );
+}
+
 /** The text of each row Needs you draws ringed, as the row a notification opened is. */
 function ringed(): string[] {
   const needsYou = document.querySelector('[data-testid="bots-next-needs-you"]');
@@ -594,6 +605,33 @@ describe("Needs you in the new layout", () => {
     await expect
       .element(page.getByText("This is not a question. Answer it in its chat."))
       .toBeVisible();
+    expect(answered()).toEqual([]);
+  });
+
+  it("shows a computer approval the host names by its agent under the Bot that asked", async () => {
+    // Hosts send the agent a computer change is for as its target, not the Bot.
+    approvals = [
+      {
+        id: "a5",
+        kind: "grant_computer",
+        targetBotId: SCOUT_AGENT,
+        summary: "Loosen computer rules for this Bot",
+        createdAt: 6_000,
+        expiresAt: 9_000_000_000_000,
+      },
+    ];
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByText("Loosen computer rules for this Bot")).toBeVisible();
+    await expect.element(page.getByText(/^Scout wants to /)).toBeVisible();
+    expect(page.getByText(/^Your Bot wants to /).query()).toBeNull();
+    // The row draws Scout's face, Home lists Scout as waiting and Scout's tile waits too.
+    expect(Object.keys(petsIn("bots-next-needs-you"))).toEqual(["scout"]);
+    const waiting = [
+      ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
+    ];
+    expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Scout · 1"]);
+    await expect.element(page.getByTestId("bot-tile-dot-scout")).toBeVisible();
+    expect(page.getByTestId("bot-tile-dot-writer").query()).toBeNull();
     expect(answered()).toEqual([]);
   });
 });

@@ -44,6 +44,8 @@ export const OWNER_APPROVAL = "owner:";
 
 const offered = new Map<string, readonly ApprovalDecision[]>();
 const listed = new Map<string, SongOwnerApprovalRow>();
+/** The Bot each listed approval is for, as the last read worked it out. */
+const listedBots = new Map<string, string>();
 /** Approvals a shared screen cannot draw, from the last read: they are answered in their chat. */
 let inChat: Approval[] = [];
 /** The host the approvals were listed from: another host's ids offer nothing. */
@@ -83,7 +85,30 @@ function policyOf(row: SongOwnerApprovalRow): NonNullable<Approval["action"]["po
   return { behaviour: "ask", source: "default", reason: "", closed: !both };
 }
 
-function approvalOf(row: SongOwnerApprovalRow): Approval {
+/**
+ * The Bot each approval is for. Hosts name the agent a change is for (`targetBotId`), so it is the
+ * Bot whose chat runs that agent; an id that is already a Bot's stays that Bot's. Any other id, or
+ * a Bots list that cannot be read, is no Bot's ("") and is never shown as another Bot's.
+ */
+async function botsOfTargets(
+  rows: readonly SongOwnerApprovalRow[],
+  host: SeamHost,
+): Promise<(targetBotId: string | null) => string> {
+  if (!rows.some((row) => row.targetBotId)) return () => "";
+  const document = await readBotsDocument(host).then(
+    (read) => read.document,
+    () => null,
+  );
+  if (!document) return () => "";
+  const byAgent = botByAgent(document);
+  const bots = new Set(document.bots.map((bot) => bot.id));
+  return (target) => {
+    if (!target) return "";
+    return byAgent.get(target) ?? (bots.has(target) ? target : "");
+  };
+}
+
+function approvalOf(row: SongOwnerApprovalRow, botId: string): Approval {
   return {
     id: `${OWNER_APPROVAL}${row.id}`,
     status: "pending",
@@ -94,7 +119,7 @@ function approvalOf(row: SongOwnerApprovalRow): Approval {
     consumedAt: null,
     completedAt: null,
     action: {
-      botId: row.targetBotId ?? "",
+      botId,
       toolRef: row.kind,
       effect: row.actionKind ?? "other",
       scope: row.target?.host ?? "",
@@ -130,16 +155,20 @@ export async function listApprovals(
     (client) => client.songOwnerApprovals({ action: "list" }),
     host,
   );
+  const botOf = await botsOfTargets(approvals, host);
+  const toApproval = (row: SongOwnerApprovalRow) => approvalOf(row, botOf(row.targetBotId));
   offered.clear();
   listed.clear();
+  listedBots.clear();
   listedOn = host;
   const drawn = approvals.filter(offersOnce);
-  inChat = approvals.filter((row) => !offersOnce(row)).map(approvalOf);
+  inChat = approvals.filter((row) => !offersOnce(row)).map(toApproval);
   for (const row of drawn) {
     offered.set(`${OWNER_APPROVAL}${row.id}`, decisionsOf(row));
     listed.set(`${OWNER_APPROVAL}${row.id}`, row);
+    listedBots.set(`${OWNER_APPROVAL}${row.id}`, botOf(row.targetBotId));
   }
-  const { items, nextCursor } = page(drawn.map(approvalOf), params);
+  const { items, nextCursor } = page(drawn.map(toApproval), params);
   return { approvals: items, nextCursor };
 }
 
@@ -262,9 +291,11 @@ export async function decideApproval(
   );
   offered.delete(approvalId);
   listed.delete(approvalId);
+  const botId = listedBots.get(approvalId) ?? "";
+  listedBots.delete(approvalId);
   const approved = result.outcome === "approved";
   return {
-    ...approvalOf(row),
+    ...approvalOf(row, botId),
     status: approved ? "approved" : "denied",
     decision: approved ? request.decision : "deny",
     decidedAt: new Date().toISOString(),

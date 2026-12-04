@@ -449,8 +449,8 @@ describe("Needs you", () => {
     expect(offeredDecisions("owner:a1")).toEqual(["allow_once", "deny"]);
     expect(offeredDecisions("owner:a2")).toEqual(["allow_once", "deny", "allow_always"]);
     expect(offeredDecisions("owner:unknown")).toEqual([]);
-    // Reading never decides anything.
-    expect(calls).toEqual(["songOwnerApprovals:list"]);
+    // Reading never decides anything: it lists, then reads which Bot each approval is for.
+    expect(calls).toEqual(["songOwnerApprovals:list", "songBots:get"]);
   });
 
   it("gives shared screens only the answers the host listed to draw, with the host's own words", async () => {
@@ -512,6 +512,44 @@ describe("Needs you", () => {
     expect(attention.map((entry) => [entry.botId, entry.approvals.length])).toEqual([
       ["writer", 2],
       ["scout", 1],
+    ]);
+  });
+
+  it("puts an approval the host names by its agent under the Bot whose chat runs that agent", async () => {
+    // Hosts name the agent a computer or Space change is for, not the Bot.
+    fakeHost({
+      moreApprovals: [
+        {
+          id: "a5",
+          kind: "computer_policy",
+          targetBotId: AGENT_B,
+          summary: "Loosen computer rules for this Bot",
+          createdAt: 8_000,
+          expiresAt: 9_000,
+        },
+        {
+          id: "a6",
+          kind: "grant_computer",
+          targetBotId: ORPHAN,
+          summary: "Use the browser",
+          createdAt: 8_500,
+          expiresAt: 9_000,
+        },
+      ],
+    });
+    const { approvals } = await listApprovals("", "me");
+    expect(approvals.map((row) => [row.id, row.action.botId])).toEqual([
+      ["owner:a1", "writer"],
+      ["owner:a2", "scout"],
+      ["owner:a5", "scout"],
+      // An agent no chat links to a Bot is never shown as some other Bot's.
+      ["owner:a6", ""],
+    ]);
+    const attention = await loadAttention();
+    expect(attention.map((entry) => [entry.botId, entry.approvals.length])).toEqual([
+      ["scout", 2],
+      ["writer", 1],
+      ["", 1],
     ]);
   });
 
