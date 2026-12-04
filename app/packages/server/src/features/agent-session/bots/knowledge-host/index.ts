@@ -30,6 +30,40 @@ export interface BotsKnowledgeHostPorts {
   ): Promise<boolean>;
 }
 
+export interface BotsThreadStampSources {
+  agents: {
+    getAgent(agentId: string): unknown;
+    hasDurableTimeline(): boolean;
+    readCommittedTimeline(agentId: string): Promise<{ epoch: string; sequence: number }>;
+    getLoadedTimelineHead(agentId: string): { epoch: string; seq: number } | null;
+  };
+  saved: {
+    getCommittedSnapshot(agentId: string): Promise<{ epoch: string; nextSeq: number }>;
+  };
+}
+
+/**
+ * Reads where a conversation's history stands when it is first connected to a Bot. A loaded agent on
+ * a host that saves timelines answers from its committed timeline; on a host that does not, the loaded
+ * timeline is the whole history, so its head is the answer. Agents that are not loaded answer from
+ * saved history.
+ */
+export function createBotsThreadStampReader(sources: BotsThreadStampSources) {
+  return async (agentId: string): Promise<{ epoch: string; sequence: number }> => {
+    if (sources.agents.getAgent(agentId)) {
+      if (sources.agents.hasDurableTimeline()) {
+        const stamp = await sources.agents.readCommittedTimeline(agentId);
+        return { epoch: stamp.epoch, sequence: stamp.sequence };
+      }
+      const head = sources.agents.getLoadedTimelineHead(agentId);
+      if (!head) throw new BotsKnowledgeError("SONG_KNOWLEDGE_UNAVAILABLE");
+      return { epoch: head.epoch, sequence: head.seq };
+    }
+    const snapshot = await sources.saved.getCommittedSnapshot(agentId);
+    return { epoch: snapshot.epoch, sequence: snapshot.nextSeq - 1 };
+  };
+}
+
 /** Narrow composition of host-owned page grants, canonical history and the existing skill catalog. */
 export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
   const check = async (access: BotsKnowledgeAccess, agentId: string) => {

@@ -39,7 +39,7 @@ import {
 } from "../schedule-guard/index.js";
 import { classifyProviderAccountFailure } from "../../../../server/agent/providers/account-switching/index.js";
 import { FileBotsWorkflowsPersistence, BotsWorkflowsService } from "../workflows/index.js";
-import { createBotsKnowledgeHost } from "../knowledge-host/index.js";
+import { createBotsKnowledgeHost, createBotsThreadStampReader } from "../knowledge-host/index.js";
 import { createBotsSlackToolsHost } from "../slack-tools/index.js";
 import {
   createSlackAgentExecutionAdapter,
@@ -612,14 +612,10 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     pages: botsPagesHost.service,
     authorizeAgent: botsPagesHost.authorizeAgent,
     skills: orchestrationSkills,
-    readThreadStamp: async (agentId) => {
-      if (agentManager.getAgent(agentId)) {
-        const stamp = await agentManager.readCommittedTimeline(agentId);
-        return { epoch: stamp.epoch, sequence: stamp.sequence };
-      }
-      const snapshot = await committedAgentTimeline.getCommittedSnapshot(agentId);
-      return { epoch: snapshot.epoch, sequence: snapshot.nextSeq - 1 };
-    },
+    readThreadStamp: createBotsThreadStampReader({
+      agents: agentManager,
+      saved: committedAgentTimeline,
+    }),
     resolveAgentProject: async (agentId) => {
       const agent = await readMessageAgent(agentId);
       const workspace = agent?.workspaceId ? await workspaceRegistry.get(agent.workspaceId) : null;

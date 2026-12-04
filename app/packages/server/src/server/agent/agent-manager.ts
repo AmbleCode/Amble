@@ -2611,6 +2611,11 @@ export class AgentManager {
     return this.timelineStore.getItems(id);
   }
 
+  /** Whether this host saves timelines; without it only a loaded agent's timeline can be read. */
+  hasDurableTimeline(): boolean {
+    return this.durableTimelineStore !== undefined;
+  }
+
   /** Quiesced snapshot of the canonical timeline; fails when a write may still be pending. */
   async readCommittedTimeline(
     id: string,
