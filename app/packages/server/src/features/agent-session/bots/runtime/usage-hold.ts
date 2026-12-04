@@ -1,3 +1,5 @@
+import { formatResetTime } from "../../../routing/amble-routing/index.js";
+
 /** Failure classes that stop further background wakes; authentication never does. */
 type BotsUsageKind = "usage" | "rate";
 
@@ -18,6 +20,25 @@ interface Hold {
   failures: number;
   resumesAt: number;
   resetKnown: boolean;
+  /** Read back after a restart: kept while the Bot is not loaded yet. */
+  restored?: true;
+}
+
+/** One saved hold. Provider ids, model names and times only. */
+export interface PersistedBotsUsageHold extends Omit<Hold, "restored"> {
+  agentId: string;
+}
+
+export interface BotsUsageHoldStore {
+  load(): PersistedBotsUsageHold[];
+  save(holds: readonly PersistedBotsUsageHold[]): void;
+}
+
+/** What the owner is shown while a hold lasts. */
+export interface BotsUsageHoldView {
+  kind: BotsUsageKind;
+  resumesAt: number;
+  resetKnown: boolean;
 }
 
 export interface BotsUsageHoldPorts {
@@ -27,20 +48,47 @@ export interface BotsUsageHoldPorts {
   isSongAgent(agentId: string): Promise<boolean>;
   /** Current provider/model; a change means the specialist was reviewed onto new capacity. */
   target(agentId: string): { provider: string; model: string | null } | null;
-  /** Provider-reported reset (epoch ms) when the host has one; absent means bounded backoff. */
-  resetsAt?(provider: string, observedAt: number): number | null;
-  diagnostic?(code: "SONG_PROVIDER_USAGE_HELD"): void;
+  /**
+   * Provider-reported reset (epoch ms) when the host has one; absent means bounded backoff. Told
+   * which Bot failed and the failure texts, so the host can read the failure's own time and the
+   * account's live usage window. The texts are never stored.
+   */
+  resetsAt?(
+    provider: string,
+    observedAt: number,
+    context: { agentId: string; messages: string[] },
+  ): number | null | Promise<number | null>;
+  diagnostic?(code: "SONG_PROVIDER_USAGE_HELD" | "SONG_PROVIDER_USAGE_HOLD_SAVE_FAILED"): void;
+  /** Keeps holds across restarts. */
+  store?: BotsUsageHoldStore;
+  /** Shows the hold to the owner while it lasts; null removes it. */
+  publish?(agentId: string, hold: BotsUsageHoldView | null): void;
 }
 
 /**
- * In-memory pause of background wakes for a Song specialist whose provider reported it is
- * out of usage. It only defers: the scheduler keeps the due cursor and run budget, and the
- * canonical conversation, drafts and history are untouched. It never changes provider or
- * model. A restart forgets it; the next failed wake re-establishes it.
+ * Pause of background wakes for a Song specialist whose provider reported it is out of usage,
+ * until the reset the host learned (the failure's own time or the account's live usage window),
+ * else a bounded backoff. It only defers: the scheduler keeps the due cursor and run budget, and
+ * the canonical conversation, drafts and history are untouched. It never changes provider or
+ * model. With a store it survives a restart.
  */
 export class BotsUsageHold {
   private readonly holds = new Map<string, Hold>();
-  constructor(private readonly ports: BotsUsageHoldPorts) {}
+  constructor(private readonly ports: BotsUsageHoldPorts) {
+    let saved: PersistedBotsUsageHold[] = [];
+    try {
+      saved = ports.store?.load() ?? [];
+    } catch {
+      saved = [];
+    }
+    for (const { agentId, ...hold } of saved.slice(-MAX_ENTRIES))
+      this.holds.set(agentId, { ...hold, restored: true });
+    // Deleting the current entry while iterating a Map is safe.
+    for (const agentId of this.holds.keys()) {
+      const current = this.current(agentId);
+      if (current) this.ports.publish?.(agentId, view(current));
+    }
+  }
 
   get size(): number {
     return this.holds.size;
@@ -66,7 +114,7 @@ export class BotsUsageHold {
       prior && prior.provider === target.provider && prior.model === target.model
         ? prior.failures + 1
         : 1;
-    const reset = this.ports.resetsAt?.(target.provider, now) ?? null;
+    const reset = await this.learnedReset(agentId, target.provider, now, candidates);
     const resetKnown = reset !== null && reset > now;
     const wait = Math.min(BACKOFF[kind].base * 2 ** Math.min(failures - 1, 16), BACKOFF[kind].cap);
     this.holds.delete(agentId);
@@ -79,6 +127,8 @@ export class BotsUsageHold {
       resetKnown,
     });
     while (this.holds.size > MAX_ENTRIES) this.holds.delete(this.holds.keys().next().value!);
+    this.save();
+    this.ports.publish?.(agentId, view(this.holds.get(agentId)!));
     this.ports.diagnostic?.("SONG_PROVIDER_USAGE_HELD");
     return true;
   }
@@ -90,12 +140,12 @@ export class BotsUsageHold {
 
   /** A wake that ran proves the provider has capacity again. */
   succeeded(agentId: string): void {
-    this.holds.delete(agentId);
+    this.forget(agentId);
   }
 
   /** The owner explicitly retried; if the provider is still out of usage it re-holds. */
   release(agentId: string): void {
-    this.holds.delete(agentId);
+    this.forget(agentId);
   }
 
   /** Truthful owner-facing text, or null when nothing is held for the current provider/model. */
@@ -117,11 +167,73 @@ export class BotsUsageHold {
     const hold = this.holds.get(agentId);
     if (!hold) return null;
     const target = this.ports.target(agentId);
+    // A saved hold waits for its Bot to load; a live one ends when its Bot is gone.
+    if (!target && hold.restored) return hold.resumesAt > this.ports.now() ? hold : null;
     if (!target || target.provider !== hold.provider || target.model !== hold.model) {
-      this.holds.delete(agentId);
+      this.forget(agentId);
       return null;
     }
     // Expired holds stay only to keep the backoff ladder until a success or switch.
     return hold.resumesAt > this.ports.now() ? hold : null;
   }
+
+  private async learnedReset(
+    agentId: string,
+    provider: string,
+    now: number,
+    candidates: ReadonlyArray<string | null | undefined>,
+  ): Promise<number | null> {
+    if (!this.ports.resetsAt) return null;
+    const messages = candidates.flatMap((message) => (message ? [message] : []));
+    try {
+      return (await this.ports.resetsAt(provider, now, { agentId, messages })) ?? null;
+    } catch {
+      return null;
+    }
+  }
+
+  private forget(agentId: string): void {
+    if (!this.holds.delete(agentId)) return;
+    this.save();
+    this.ports.publish?.(agentId, null);
+  }
+
+  /** Never throws: a hold that could not be saved still holds until the host stops. */
+  private save(): void {
+    if (!this.ports.store) return;
+    try {
+      const holds: PersistedBotsUsageHold[] = [];
+      for (const [agentId, hold] of this.holds)
+        holds.push({
+          agentId,
+          kind: hold.kind,
+          provider: hold.provider,
+          model: hold.model,
+          failures: hold.failures,
+          resumesAt: hold.resumesAt,
+          resetKnown: hold.resetKnown,
+        });
+      this.ports.store.save(holds);
+    } catch {
+      this.ports.diagnostic?.("SONG_PROVIDER_USAGE_HOLD_SAVE_FAILED");
+    }
+  }
+}
+
+function view(hold: Hold): BotsUsageHoldView {
+  return { kind: hold.kind, resumesAt: hold.resumesAt, resetKnown: hold.resetKnown };
+}
+
+/** The background-work kind a held Bot shows; older apps list it as other work with Stop. */
+export const BOTS_USAGE_HOLD_KIND = "usage-hold";
+
+/** "Paused until 9:40 PM (usage limit)", in the host's zone like other reset times. */
+export function usageHoldDescription(
+  hold: BotsUsageHoldView,
+  now: number,
+  timeZone?: string,
+): string {
+  const when = formatResetTime(hold.resumesAt, { now, ...(timeZone ? { timeZone } : {}) });
+  const limit = hold.kind === "usage" ? "usage limit" : "rate limit";
+  return `Paused until ${hold.resetKnown ? "" : "about "}${when} (${limit})`;
 }
