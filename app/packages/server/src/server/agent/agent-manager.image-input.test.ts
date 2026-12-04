@@ -1,57 +1,25 @@
 // Guarded responsibility attention is tested through real Manager/Storage below;
 // the scripted client does not launch a configured provider or external service.
 
-import { expect, onTestFinished, test, vi } from "vitest";
-import {
-  prepareAgentMessage,
-  formatAgentMessage,
-  formatSystemNotificationPrompt,
-} from "./agent-messages/index.js";
+import { expect, test, vi } from "vitest";
+
 import { spawn } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync, promises as fs } from "node:fs";
-import { join, resolve as resolvePath } from "node:path";
+import { mkdtempSync, rmSync } from "node:fs";
+import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { randomUUID } from "node:crypto";
-import { WebSocket, WebSocketServer } from "ws";
-import {
-  createClientChannel,
-  createDaemonChannel,
-  exportPublicKey,
-  generateKeyPair,
-  type Transport,
-} from "@getpaseo/relay/e2ee";
 
 import { createTestLogger } from "../../test-utils/test-logger.js";
-import { LYRE_PRODUCT_LANGUAGE_INSTRUCTIONS } from "../../features/knowledge-and-memory/project-instructions/design-document.js";
-import {
-  LYRE_CAPABILITY_INSTRUCTIONS,
-  LYRE_FILE_PATH_REQUEST_RULE,
-} from "../../features/agent-session/agent-capabilities/index.js";
-import {
-  AgentManager,
-  AgentManagerShuttingDownError,
-  commandMayHaveChangedExternalState,
-  type AgentManagerEvent,
-  type ManagedAgent,
-} from "./agent-manager.js";
-import { AgentStorage } from "./agent-storage.js";
-import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
-import {
-  declareRuntimeMcpServer,
-  projectMcpServers,
-} from "../../features/mcp/mcp-servers/index.js";
-import { toAgentPayload, toStoredAgentRecord } from "./agent-projections.js";
-import { projectTimelineRows } from "./timeline-projection.js";
-import { getOpenAgentTabLabel, PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { NativeReviewReport } from "@getpaseo/protocol/provider-workbench";
+
+import { AgentManager, type ManagedAgent } from "./agent-manager.js";
+
+import { getOpenAgentTabLabel } from "@getpaseo/protocol/agent-labels";
+
 import { startAgentRun } from "./agent-prompt.js";
-import { StaleProviderSessionError } from "./stale-provider-session-error.js";
-import { ensureAgentLoaded, ensureUnarchivedAgentLoaded } from "./agent-loading.js";
+
 import type { StoredAgentRecord } from "./agent-storage.js";
 import type {
   AgentClient,
-  AgentCreateSessionOptions,
   AgentFeature,
   AgentLaunchContext,
   AgentPromptInput,
@@ -59,21 +27,12 @@ import type {
   AgentPersistenceHandle,
   AgentRunOptions,
   AgentImageInputFiles,
-  AgentResumeSessionOptions,
   AgentRunResult,
   AgentSession,
   AgentSessionConfig,
-  AgentSlashCommand,
   AgentStreamEvent,
-  ImportProviderSessionInput,
-  ImportProviderSessionContext,
-  ResolveAgentDefaultModeInput,
 } from "./agent-sdk-types.js";
-import type { PaseoToolCatalog } from "./tools/types.js";
-import type { ProviderDefinition } from "./provider-registry.js";
-import { wrapSessionProvider } from "./provider-registry.js";
-import { validateBeforeRequest } from "../plugins/lifecycle/index.js";
-import { buildConfigOverrides, buildSessionConfig } from "../persistence-hooks.js";
+
 import {
   HostImageValidator,
   ImageInputError,

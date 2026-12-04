@@ -586,7 +586,7 @@ export class AgentStorage {
         | {
             labelKey: string;
             labelValue: string;
-            attention: Record<string, unknown>;
+            attention: ManagedAgent["attention"];
           }
         | undefined;
       options: AgentSnapshotOptions | undefined;
@@ -594,7 +594,7 @@ export class AgentStorage {
       hasInternalOverride: boolean;
       hasPreviousSessionsOverride: boolean;
     },
-    existing: StoredAgentRecord | undefined,
+    existing: StoredAgentRecord | null | undefined,
   ): StoredAgentRecord {
     const record = this.buildStoredRecord(input, existing);
     this.applyRetainedRecordFields(record, input, existing);
@@ -608,7 +608,7 @@ export class AgentStorage {
         | {
             labelKey: string;
             labelValue: string;
-            attention: Record<string, unknown>;
+            attention: ManagedAgent["attention"];
           }
         | undefined;
       options: AgentSnapshotOptions | undefined;
@@ -616,7 +616,7 @@ export class AgentStorage {
       hasInternalOverride: boolean;
       hasPreviousSessionsOverride: boolean;
     },
-    existing: StoredAgentRecord | undefined,
+    existing: StoredAgentRecord | null | undefined,
   ): StoredAgentRecord {
     const { agent, overlay, options, hasTitleOverride, hasInternalOverride } = input;
     const projected = overlay
@@ -640,7 +640,7 @@ export class AgentStorage {
       options: AgentSnapshotOptions | undefined;
       hasPreviousSessionsOverride: boolean;
     },
-    existing: StoredAgentRecord | undefined,
+    existing: StoredAgentRecord | null | undefined,
   ): void {
     const { agent, options } = input;
     // Preserve soft-delete/archive status across snapshot flushes. The

@@ -1,6 +1,6 @@
 // Fail early, with the exact fix, when a desktop build prerequisite is missing.
 // Cheap file-system checks only; the full verification stays in before-pack.js.
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import path from "node:path";
 import { fileURLToPath } from "node:url";

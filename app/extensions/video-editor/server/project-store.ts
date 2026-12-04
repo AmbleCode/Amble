@@ -15,7 +15,6 @@ import {
   type EditorActor,
   type EditorDocument,
   type EditorSnapshot,
-  type ExportJob,
 } from "../shared/editor";
 import { migrateStoredProject } from "../shared/migrations";
 import type { VideoEditorProjectScope } from "./scope";
@@ -240,7 +239,8 @@ export class ProjectStore {
       if (recovered) return this.withAssetStatus(recovered);
       // Only the first project is created on first read. A listed project whose file is gone
       // is reported, never silently replaced by an empty one.
-      if (videoId !== DEFAULT_VIDEO_PROJECT_ID) throw new Error("VIDEO_EDITOR_PROJECT_NOT_FOUND", { cause: error });
+      if (videoId !== DEFAULT_VIDEO_PROJECT_ID)
+        throw new Error("VIDEO_EDITOR_PROJECT_NOT_FOUND", { cause: error });
       const project = this.blankProject(scope);
       await this.write(scope, videoId, project);
       return project;
@@ -464,7 +464,7 @@ export class ProjectStore {
         actor: entry.actor,
         at: entry.at,
       })),
-    ].map((entry, index) => (Object.assign({index}, entry)));
+    ].map((entry, index) => Object.assign({ index }, entry));
     return { revision: project.document.revision, current: project.past.length, entries };
   }
 

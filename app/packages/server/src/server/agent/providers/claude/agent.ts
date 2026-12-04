@@ -6097,10 +6097,7 @@ class ClaudeAgentSession implements AgentSession {
     }
   }
 
-  private appendSystemInitEvents(
-    message: Extract<SDKMessage, { type: "system" }>,
-    events: AgentStreamEvent[],
-  ): void {
+  private appendSystemInitEvents(message: SDKSystemMessage, events: AgentStreamEvent[]): void {
     const sessionUpdate = this.handleSystemMessage(message);
     if (this.claudeSessionId) {
       this.runtimeInspection.observeClaudeInit(

@@ -33,7 +33,7 @@ import {
   type AgentProvider,
   type FetchCatalogOptions,
   type ProviderSnapshotEntry,
-  type ProviderCatalog,
+  type ProviderCatalog as AgentProviderCatalog,
   type ProviderRefreshContext,
   type ProviderUsageEnvironment,
 } from "./agent-sdk-types.js";
@@ -2341,7 +2341,7 @@ export class ProviderSnapshotManager {
     fetchedAt: string;
     binaryFingerprint: string | undefined;
     discovered: boolean;
-    rawCatalog: ProviderCatalog;
+    rawCatalog: AgentProviderCatalog;
   }): void {
     const { provider, persistedCacheKey, fetchedAt, binaryFingerprint, discovered, rawCatalog } =
       input;

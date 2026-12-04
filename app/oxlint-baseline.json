@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3428,
+  "total": 3343,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint(no-nested-ternary)": 1,
@@ -456,7 +456,6 @@
     },
     "extensions/video-editor/client/composition.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-unused-vars)": 3,
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 2
     },
@@ -591,7 +590,6 @@
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
     },
     "extensions/video-editor/client/layout/inspector.tsx": {
-      "eslint(no-unused-vars)": 1,
       "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
@@ -826,7 +824,6 @@
     },
     "extensions/video-editor/server/project-store.ts": {
       "eslint(no-nested-ternary)": 1,
-      "eslint(no-unused-vars)": 1,
       "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/server/stream-f.test.ts": {
@@ -834,6 +831,15 @@
     },
     "extensions/video-editor/shared/actions.test.ts": {
       "eslint(no-shadow)": 2
+    },
+    "extensions/video-editor/shared/actions/animation.ts": {
+      "eslint-plugin-unicorn(require-module-specifiers)": 1
+    },
+    "extensions/video-editor/shared/actions/audio.ts": {
+      "eslint-plugin-unicorn(require-module-specifiers)": 1
+    },
+    "extensions/video-editor/shared/actions/timeline.ts": {
+      "eslint-plugin-unicorn(require-module-specifiers)": 1
     },
     "extensions/video-editor/shared/color-math.ts": {
       "eslint(complexity)": 1,
@@ -952,9 +958,6 @@
     "packages/app/e2e/browser/window-tab-drag.spec.ts": {
       "eslint(no-shadow)": 11
     },
-    "packages/app/e2e/support/helpers/chat-outline.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/e2e/support/helpers/e2e-worker.ts": {
       "eslint(complexity)": 1
     },
@@ -1032,12 +1035,6 @@
       "eslint(no-nested-ternary)": 2,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
-    "packages/app/src/components/left-sidebar.tsx": {
-      "eslint(no-unused-vars)": 3
-    },
-    "packages/app/src/components/markdown/compatibility.test.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/components/markdown/link-text.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1094,7 +1091,7 @@
     },
     "packages/app/src/components/ui/combobox.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-unused-vars)": 3
+      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/components/ui/menu/menu-surface.tsx": {
       "eslint(no-nested-ternary)": 1
@@ -1102,16 +1099,12 @@
     "packages/app/src/composer/agent-controls/index.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/composer/agent-controls/utils.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/composer/dock/index.tsx": {
       "eslint(no-nested-ternary)": 1
     },
     "packages/app/src/composer/index.tsx": {
       "eslint(complexity)": 1,
       "eslint(no-nested-ternary)": 1,
-      "eslint(no-unused-vars)": 1,
       "eslint-plugin-react(jsx-no-useless-fragment)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 6,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3
@@ -1148,12 +1141,6 @@
     },
     "packages/app/src/features/account-billing/account-usage/section.browser.test.tsx": {
       "oxc(no-map-spread)": 1
-    },
-    "packages/app/src/features/account-billing/account-usage/snapshot.test.ts": {
-      "eslint(no-unused-vars)": 1
-    },
-    "packages/app/src/features/account-billing/account-usage/transport.test.ts": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/account-billing/account/computer-picker/tile.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1412,17 +1399,11 @@
     "packages/app/src/features/app-development/app-preview/mobile-development.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/app-development/app-preview/native-preview-toolbar.browser.test.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/features/app-development/app-preview/native-preview-toolbar.tsx": {
       "eslint(complexity)": 1,
       "eslint-plugin-react(jsx-no-useless-fragment)": 4
     },
     "packages/app/src/features/app-development/app-preview/open-preview.browser.test.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
-    "packages/app/src/features/app-development/app-preview/presentation-frame.browser.test.tsx": {
       "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/app-development/app-preview/rtc-host-bridge.ts": {
@@ -1670,9 +1651,6 @@
     "packages/app/src/features/mobile-viewer/client-preview/viewer-recovery.tsx": {
       "eslint(no-nested-ternary)": 1
     },
-    "packages/app/src/features/mobile-viewer/client-preview/viewer-route.test.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/features/mobile-viewer/watch-companion/command.ts": {
       "eslint(no-control-regex)": 1
     },
@@ -1694,13 +1672,10 @@
       "eslint(no-nested-ternary)": 1
     },
     "packages/app/src/features/navigation/library/library-content.browser.test.tsx": {
-      "eslint(no-unused-vars)": 7
+      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/navigation/library/library-content.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/navigation/library/library-screen.test.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/navigation/library/library-screen.tsx": {
       "eslint(no-unused-vars)": 1
@@ -1743,9 +1718,6 @@
     },
     "packages/app/src/features/pairing/invitation-link/screen.tsx": {
       "eslint(complexity)": 2
-    },
-    "packages/app/src/features/pairing/pair-device/access-overview.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/features/pairing/pair-device/connection-settings.tsx": {
       "eslint(complexity)": 1
@@ -2065,9 +2037,6 @@
     "packages/app/src/git/native-tools/view.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/git/pull-request-panel/pane.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/git/repository-panel/actions.tsx": {
       "eslint-plugin-react(jsx-no-useless-fragment)": 1
     },
@@ -2089,9 +2058,6 @@
     "packages/app/src/git/repository-panel/worktrees.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/git/use-actions.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/git/use-working-diff.ts": {
       "eslint(complexity)": 1
     },
@@ -2100,9 +2066,6 @@
     },
     "packages/app/src/hooks/use-fork-agent.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/hosts/add-host/internal/scan.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/i18n/bots-pets-resources.test.ts": {
       "eslint(max-nested-callbacks)": 1
@@ -2137,21 +2100,14 @@
     "packages/app/src/notification-open/ready.test.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
-    "packages/app/src/onboarding/internal/onboarding-modal.tsx": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/plugins/dictation-capture/index.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "packages/app/src/runtime/daemon-start-service.test.ts": {
-      "eslint(no-irregular-whitespace)": 1,
-      "eslint(no-unused-vars)": 1
+      "eslint(no-irregular-whitespace)": 1
     },
     "packages/app/src/runtime/host-runtime.ts": {
       "eslint(complexity)": 3
-    },
-    "packages/app/src/screens/new-workspace-screen.tsx": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/screens/settings-screen.browser.test.tsx": {
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
@@ -2163,7 +2119,6 @@
       "eslint(no-unused-vars)": 1
     },
     "packages/app/src/screens/settings/appearance/appearance-section.tsx": {
-      "eslint(no-unused-vars)": 1,
       "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
       "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
@@ -2172,7 +2127,7 @@
       "eslint-plugin-promise(no-promise-in-callback)": 1
     },
     "packages/app/src/screens/settings/providers-section.tsx": {
-      "eslint(no-unused-vars)": 3
+      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/screens/settings/stream-app-projects.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -2206,9 +2161,6 @@
     "packages/app/src/stores/model-visibility-store.ts": {
       "eslint(max-nested-callbacks)": 1
     },
-    "packages/app/src/styles/theme.test.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/app/src/subagents/cross-host-children.ts": {
       "eslint(complexity)": 1
     },
@@ -2217,9 +2169,6 @@
     },
     "packages/app/src/usage/agent-usage-layout.browser.test.tsx": {
       "eslint-plugin-import(no-unassigned-import)": 1
-    },
-    "packages/app/src/utils/app-stream-client.web.ts": {
-      "eslint(no-unused-vars)": 1
     },
     "packages/app/src/utils/test-daemon-connection.ts": {
       "eslint(complexity)": 1
@@ -2286,9 +2235,6 @@
     "packages/desktop/src/daemon/encrypted-relay.ts": {
       "eslint(no-irregular-whitespace)": 1
     },
-    "packages/desktop/src/daemon/runtime-paths.test.ts": {
-      "eslint(no-unused-vars)": 1
-    },
     "packages/desktop/src/features/account-billing/account/handlers.ts": {
       "eslint(complexity)": 1
     },
@@ -2336,9 +2282,6 @@
     },
     "packages/desktop/toolchain/native-desktop-audio/amble-audio-contract.node-test.mjs": {
       "eslint-plugin-promise(no-multiple-resolved)": 3
-    },
-    "packages/highlight/src/__tests__/highlighter.test.ts": {
-      "eslint(no-unused-vars)": 3
     },
     "packages/protocol/scripts/build-atomic.mjs": {
       "eslint(no-nested-ternary)": 1,
@@ -2980,7 +2923,7 @@
       "paseo(no-sync-io)": 8
     },
     "packages/server/src/server/agent/agent-manager.image-input.test.ts": {
-      "eslint(no-unused-vars)": 61
+      "eslint(no-unused-vars)": 16
     },
     "packages/server/src/server/agent/agent-manager.ts": {
       "eslint(complexity)": 7
@@ -3266,9 +3209,6 @@
     },
     "packages/vscode/src/extension-pair-tests.ts": {
       "eslint(complexity)": 1
-    },
-    "scripts/check-desktop-build-prerequisites.mjs": {
-      "eslint(no-unused-vars)": 1
     }
   }
 }

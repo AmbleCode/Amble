@@ -1,7 +1,7 @@
-import React, { act, useMemo } from "react";
+import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { page } from "vitest/browser";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { i18n } from "@/i18n/i18next";
 import { UnistylesRuntime } from "react-native-unistyles";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -14,10 +14,7 @@ import {
 import { LibraryConnectionNotices } from "./library-connection-notice";
 import { LibraryProjectMenu } from "./library-project-menu";
 import { LibraryNoComputerActions } from "./no-computer-actions";
-import { View } from "react-native";
-import { EditingTextInput } from "@/components/ui/text-input";
-import { ComposerDock } from "@/composer/dock";
-import { ProviderQuickStartContent } from "@/features/providers/provider-quick-start/surface";
+
 import type { LibraryProjectView, LibraryWorkspaceView } from "./model";
 
 const appearance = vi.hoisted(() => ({

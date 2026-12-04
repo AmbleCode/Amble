@@ -1,12 +1,4 @@
-import {
-  act,
-  createElement,
-  useMemo,
-  useCallback,
-  useState,
-  type ElementType,
-  type PropsWithChildren,
-} from "react";
+import { act, createElement, useMemo, useCallback, useState, type ElementType } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";

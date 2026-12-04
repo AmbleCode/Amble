@@ -28,12 +28,9 @@ import {
   type BrowserWindow,
   type DomAudioContext,
   type DomAudioNode,
-  type DomBlob,
   type DomCanvas,
   type DomCanvasContext,
   type DomImage,
-  type DomMediaRecorder,
-  type DomMediaStream,
   type DomVideo,
 } from "./dom";
 

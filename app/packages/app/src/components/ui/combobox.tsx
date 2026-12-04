@@ -75,10 +75,6 @@ import { getOverlayRoot, OverlayLayerProvider, useOverlayLayer } from "@/lib/ove
 import { density, densityIconBox } from "@/styles/density";
 import { DensityIcon } from "@/components/ui/density-icon";
 import { buildDesktopFrameStyle } from "./combobox-frame-style";
-import {
-  INITIAL_COMBOBOX_SHEET_PRESENTATION,
-  trackComboboxSheetPresentation,
-} from "./combobox-sheet-visibility";
 
 const KEEP_VISIBLE_FROM_TOP = { minIndexForVisible: 0 } as const;
 
