@@ -11,6 +11,7 @@ import {
   stripRoutingLabels,
   switchFailedNotice,
   type AmbleRoutingCoordinator,
+  type LimitInfo,
   type RoutingConnection,
   type RoutingEnrollment,
   type RoutingStart,
@@ -18,6 +19,7 @@ import {
   type SwitchMode,
 } from "../../routing/amble-routing/index.js";
 import type { AutoRestartPort, LimitedAccount } from "../../routing/auto-restart/index.js";
+import type { UsageResetResolver } from "../../providers/usage-resets/index.js";
 import { SWITCH_LOOP_LIMIT, SWITCH_LOOP_WINDOW_MS, SwitchLoopGuard } from "./switch-loop-guard.js";
 import {
   buildAccountForkContext,
@@ -114,6 +116,8 @@ export interface AccountSwitchHost {
   readonly agents: ReadonlyMap<string, ActiveManagedAgent>;
   readonly ambleRouting: AmbleRoutingCoordinator | undefined;
   readonly autoRestart?: AutoRestartPort;
+  /** When a connection has usage again, for a limit failure whose text did not say. */
+  readonly usageResets?: UsageResetResolver;
   readonly clients: ReadonlyMap<string, AgentClient>;
   readonly foregroundRunOwners: WeakMap<PendingForegroundRun, { amended?: boolean }>;
   readonly logger: Logger;
@@ -578,7 +582,7 @@ export class AccountSwitchCoordinator {
       retriedSame: continuation.retriedSame?.has(agent.provider) === true,
       refreshTried: continuation.refreshedPooled?.has(agent.provider) === true,
     });
-    const limitInfo = parseLimitInfo({ message: failure, now: Date.now() });
+    const limitInfo = await this.limitWithReset(agent, failure);
     (continuation.failureLimits ??= new Map()).set(agent.provider, limitInfo);
     this.switchLoop.noteLimit(agent.id, agent.provider, limitInfo);
     if (plan.action === "defer-fallback") {
@@ -792,6 +796,22 @@ export class AccountSwitchCoordinator {
       });
     }
     return accounts;
+  }
+
+  /**
+   * The failure's limit. A usage limit whose text carries no time takes the reset from the
+   * account's live usage windows or usage report (`features/providers/usage-resets`).
+   */
+  private async limitWithReset(agent: ActiveManagedAgent, failure: string): Promise<LimitInfo> {
+    const info = parseLimitInfo({ message: failure, now: Date.now() });
+    if (info.reason !== "usage" || info.resetsAt !== undefined || !this.host.usageResets)
+      return info;
+    const resolved = await this.host.usageResets.resolve({
+      connectionId: agent.provider,
+      agentId: agent.id,
+      failure: { message: failure },
+    });
+    return resolved ? { ...info, resetsAt: resolved.resetsAt } : info;
   }
 
   /**
@@ -1047,16 +1067,21 @@ export class AccountSwitchCoordinator {
     if (!routing) return null;
     const assertCurrent = await this.admitAccountFailover(agent, continuation, options);
     if (!assertCurrent) return null;
+    const limit = await this.limitWithReset(agent, failure);
     const chat = this.routingChatState(agent);
     const attempted = (continuation.routingAttempted ??= new Set<string>());
     const limited = (continuation.routingLimited ??= new Set<string>());
-    const plan = routing.planFailover({ chat, attempted, limited, failure: { message: failure } });
+    const plan = routing.planFailover({
+      chat,
+      attempted,
+      limited,
+      failure: {
+        message: failure,
+        ...(limit.resetsAt !== undefined ? { resetsAt: limit.resetsAt } : {}),
+      },
+    });
     if (plan.kind === "ignore") return null;
-    this.switchLoop.noteLimit(
-      agent.id,
-      agent.provider,
-      parseLimitInfo({ message: failure, now: Date.now() }),
-    );
+    this.switchLoop.noteLimit(agent.id, agent.provider, limit);
     if (plan.kind === "stop") {
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",

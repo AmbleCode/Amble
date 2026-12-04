@@ -394,6 +394,11 @@ export class PluginService {
     return this.usageSources.subscribe(listener);
   }
 
+  /** Read-only: the usage windows already held for an agent's account; never fetches. */
+  cachedAgentUsageWindows(agentId: string) {
+    return this.usageSources.cachedAgentWindows(agentId);
+  }
+
   /** Merges usage an agent observed into its account's report; see UsageSourceRegistry. */
   observeUsage(agentId: string, observation: UsageObservation): void {
     void this.usageSources.observeUsage(agentId, observation).catch((error) => {
