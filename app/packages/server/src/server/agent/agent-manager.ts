@@ -6559,7 +6559,7 @@ export class AgentManager {
   ): void {
     if (event.type === "turn_failed") {
       const failure = turnFailureText(event);
-      if (this.shouldFailoverDirectKey(agent, failure)) {
+      if (this.accountSwitch.handlesTurnFailure(agent, failure)) {
         accountContinuation.failure = failure;
       }
     } else if (event.type === "turn_completed" && this.accountSwitch.isRouted(agent.id)) {

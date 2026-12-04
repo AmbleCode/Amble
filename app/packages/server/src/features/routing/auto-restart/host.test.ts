@@ -16,6 +16,9 @@ import type {
 } from "../../../server/agent/agent-sdk-types.js";
 import { ScheduleService } from "../../../server/schedule/service.js";
 import type { UsageWindow } from "@getpaseo/plugin/server/usage";
+import { PARENT_AGENT_ID_LABEL } from "@getpaseo/protocol/agent-labels";
+import { LIMIT_POLICY_LABEL, type HostLimitPolicy } from "@getpaseo/protocol/limit-policy";
+import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
 import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js";
 import {
   AUTO_RESTART_PROMPT,
@@ -40,9 +43,20 @@ const capabilities = {
 
 const usageLimit = (wait: string) => `You've hit your usage limit. Resets in ${wait}.`;
 
+interface FixtureOptions {
+  setting?: boolean | undefined;
+  /** Extra labels on the chat, such as its "When a limit is hit" policy. */
+  labels?: Record<string, string>;
+  limitPolicy?: HostLimitPolicy;
+  workspaceId?: string;
+  /** Labels of a Bot the chat was started by. */
+  bot?: Record<string, string>;
+}
+
 async function fixture(
-  kind: "routing" | "automatic" = "routing",
-  options: { setting?: boolean | undefined } = { setting: true },
+  /** `single` is a chat with no switching list. */
+  kind: "routing" | "automatic" | "single" = "routing",
+  options: FixtureOptions = { setting: true },
 ) {
   // The clock and the schedule service's own interval are faked; ticks are driven by the test.
   vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"] });
@@ -179,7 +193,7 @@ async function fixture(
   let enabled = options.setting;
   const settingListeners = new Set<(value: unknown) => void>();
   const config = {
-    get: () => ({ autoRestart: enabled }),
+    get: () => ({ autoRestart: enabled, limitPolicy: options.limitPolicy }),
     onFieldChange: (_path: string, listener: (value: unknown) => void) => {
       settingListeners.add(listener);
       return () => settingListeners.delete(listener);
@@ -225,8 +239,20 @@ async function fixture(
   };
   let current = await boot();
 
+  const bot = options.bot
+    ? await manager.createAgent({ provider: "p1", cwd: home }, undefined, {
+        workspaceId: undefined,
+        labels: { [SONG_AGENT_DESCRIPTOR_LABEL]: "{}", ...options.bot },
+      })
+    : null;
+  const labels = {
+    ...(kind === "automatic" ? { "lyre.keys.autoFailover": "true" } : {}),
+    ...(bot ? { [PARENT_AGENT_ID_LABEL]: bot.id } : {}),
+    ...options.labels,
+  };
   const agent = await manager.createAgent({ provider: "p0", cwd: home }, undefined, {
-    workspaceId: undefined,
+    workspaceId: options.workspaceId,
+    labels,
     ...(kind === "routing"
       ? {
           routing: {
@@ -235,7 +261,7 @@ async function fixture(
             strategy: "priority",
           },
         }
-      : { labels: { "lyre.keys.autoFailover": "true" } }),
+      : {}),
   });
 
   onTestFinished(async () => {
@@ -243,6 +269,7 @@ async function fixture(
     for (const host of hosts) host.dispose();
     manager.prepareForShutdown();
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
+    if (bot && manager.getAgent(bot.id)) await manager.closeAgent(bot.id);
     await manager.flushForShutdown();
     await storage.flush();
     vi.useRealTimers();
@@ -539,3 +566,154 @@ test.each(["routing", "automatic"] as const)(
     });
   },
 );
+
+const wait = { setting: true, labels: { [LIMIT_POLICY_LABEL]: "wait" } };
+
+test("single: a chat set to wait continues on its own account when the limit resets", async () => {
+  const f = await fixture("single", wait);
+  await expect(f.send()).rejects.toThrow("usage limit");
+
+  const [schedule, ...others] = await f.pending();
+  expect(others).toEqual([]);
+  expect(schedule).toMatchObject({
+    name: "Auto Restart: will continue at 4:00 PM on Claude Key",
+    prompt: AUTO_RESTART_PROMPT,
+    cadence: { type: "at", at: new Date(START + 2 * HOUR + RESET_GRACE_MS).toISOString() },
+    target: { type: "agent", agentId: f.agentId },
+    maxRuns: 1,
+  });
+  expect(f.background()).toHaveLength(1);
+  const before = f.starts.length;
+  expect(f.starts.every((start) => start.provider === "p0")).toBe(true);
+
+  f.failures.clear();
+  f.moveTo(START + 2 * HOUR + RESET_GRACE_MS);
+  await f.schedules().tick();
+  expect(f.starts).toHaveLength(before + 1);
+  expect(f.starts.at(-1)).toMatchObject({ provider: "p0" });
+  expect(f.starts.at(-1)?.prompt).toContain("Usage is available again");
+  await f.schedules().tick();
+  expect(f.starts).toHaveLength(before + 1);
+  expect(await f.pending()).toEqual([]);
+});
+
+test("single: a chat with no policy keeps today's behaviour and is not continued", async () => {
+  const f = await fixture("single");
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(await f.pending()).toEqual([]);
+  expect(f.notices().some((notice) => notice.startsWith("Auto Restart:"))).toBe(false);
+});
+
+test.each([
+  ["host default", { limitPolicy: { default: "wait" } }],
+  ["workspace default", { limitPolicy: { workspaces: { "ws-1": "wait" } }, workspaceId: "ws-1" }],
+  ["Bot default", { bot: { [LIMIT_POLICY_LABEL]: "wait" } }],
+] as const)("single: the %s applies to a chat without its own choice", async (_scope, options) => {
+  const f = await fixture("single", { setting: true, ...options });
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(await f.pending()).toHaveLength(1);
+});
+
+test("single: the chat's own choice wins over the host default", async () => {
+  const f = await fixture("single", {
+    setting: true,
+    labels: { [LIMIT_POLICY_LABEL]: "ask" },
+    limitPolicy: { default: "wait" },
+  });
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(await f.pending()).toEqual([]);
+});
+
+test("single: nothing waits while the owner has not turned Auto Restart on", async () => {
+  const f = await fixture("single", { ...wait, setting: undefined });
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(await f.pending()).toEqual([]);
+});
+
+test("single: ask says the limit was reached and leaves the choice to the person", async () => {
+  const f = await fixture("single", { setting: true, labels: { [LIMIT_POLICY_LABEL]: "ask" } });
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(await f.pending()).toEqual([]);
+  const notice = f.notices().find((text) => text.includes("has reached its usage limit"));
+  expect(notice).toContain("“Claude Key”");
+  expect(notice).toContain("Usage returns at");
+  expect(notice).toContain("Send a message to continue");
+});
+
+test("single: request throttling alone is not waited on", async () => {
+  const f = await fixture("single", wait);
+  f.failures.set("p0", "Rate limit exceeded. Please try again in 2h.");
+  await expect(f.send()).rejects.toThrow();
+  expect(await f.pending()).toEqual([]);
+});
+
+test("single: a message from the person cancels the wait", async () => {
+  const f = await fixture("single", wait);
+  await expect(f.send()).rejects.toThrow();
+  f.failures.set("p0", "socket hang up");
+  await expect(f.sendFromPerson()).rejects.toThrow("socket hang up");
+  await vi.waitFor(async () => expect(await f.pending()).toEqual([]));
+  expect(f.background()).toEqual([]);
+});
+
+test("single: the wait survives a restart and runs once after it", async () => {
+  const f = await fixture("single", wait);
+  await expect(f.send()).rejects.toThrow();
+  const [saved] = await f.pending();
+  await f.restart();
+  expect(await f.pending()).toEqual([expect.objectContaining({ id: saved.id })]);
+
+  f.failures.clear();
+  const before = f.starts.length;
+  f.moveTo(START + 30 * HOUR);
+  await f.restart();
+  await f.schedules().tick();
+  await f.schedules().tick();
+  expect(f.starts).toHaveLength(before + 1);
+  expect(await f.pending()).toEqual([]);
+});
+
+test("single: it stops after repeated continuations that each hit the limit again", async () => {
+  const f = await fixture("single", wait);
+  await expect(f.send()).rejects.toThrow();
+  for (let round = 0; round < MAX_CONSECUTIVE_RESTARTS; round += 1) {
+    const [schedule] = await f.pending();
+    expect(schedule, `round ${round}`).toBeDefined();
+    f.moveTo(Date.parse(schedule.nextRunAt!));
+    await f.schedules().tick();
+  }
+  expect(await f.pending()).toEqual([]);
+  expect(f.notices().some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(true);
+});
+
+test("single: moving the chat off waiting before the reset stops the continuation", async () => {
+  const f = await fixture("single", wait);
+  await expect(f.send()).rejects.toThrow();
+  const [schedule] = await f.pending();
+  f.manager.getAgent(f.agentId)!.labels[LIMIT_POLICY_LABEL] = "ask";
+  f.failures.clear();
+  const before = f.starts.length;
+  f.moveTo(START + 3 * HOUR);
+  await f.schedules().tick();
+  expect(f.starts).toHaveLength(before);
+  await expect(f.schedules().inspect(schedule.id)).rejects.toThrow();
+});
+
+test("automatic: wait stays on the account instead of switching", async () => {
+  const f = await fixture("automatic", wait);
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(f.starts.map((start) => start.provider)).toEqual(["p0"]);
+  expect(f.manager.getAgent(f.agentId)?.provider).toBe("p0");
+  const [schedule] = await f.pending();
+  expect(schedule?.name).toBe("Auto Restart: will continue at 4:00 PM on Claude Key");
+});
+
+test("automatic: switch moves accounts but never schedules a continuation", async () => {
+  const f = await fixture("automatic", {
+    setting: true,
+    labels: { [LIMIT_POLICY_LABEL]: "switch" },
+  });
+  await expect(f.send()).rejects.toThrow("usage limit");
+  expect(f.starts.map((start) => start.provider)).toEqual(["p0", "p1"]);
+  expect(await f.pending()).toEqual([]);
+});

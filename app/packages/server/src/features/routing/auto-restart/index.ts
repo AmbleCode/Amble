@@ -22,5 +22,6 @@ export {
   type AutoRestartRequest,
   type AutoRestartSchedules,
   type AutoRestartServiceOptions,
+  type LimitPolicyChat,
 } from "./service.js";
 export { AutoRestartStore, type PendingRestart } from "./store.js";
