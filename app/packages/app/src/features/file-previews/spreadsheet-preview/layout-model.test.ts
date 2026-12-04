@@ -166,11 +166,11 @@ test("cancelled layout cannot deliver source data", async () => {
   ).rejects.toThrow("SPREADSHEET_LAYOUT_CANCELLED");
 });
 test("package targets cannot escape the package or turn into a remote URL", () => {
-  expect(packageTarget("xl/drawings/drawing1.xml", "../../media/image.png")).toBe(
+  expect(packageTarget("xl/drawings/drawing1.xml", "../media/image.png")).toBe(
     "xl/media/image.png",
   );
   for (const target of [
-    "../../../../outside",
+    "../../../outside",
     "https://external.invalid/a",
     "file:///secret",
     "\\host\\file",
