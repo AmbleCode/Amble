@@ -72,6 +72,8 @@ interface WorkspaceScriptsButtonProps {
 const ThemedPlay = withUnistyles(Play);
 const ThemedSquareTerminal = withUnistyles(SquareTerminal);
 const ThemedChevronDown = withUnistyles(ChevronDown);
+const ThemedChevronRight = withUnistyles(ChevronRight);
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedEye = withUnistyles(Eye);
 const ThemedWandSparkles = withUnistyles(WandSparkles);
 const ThemedCopy = withUnistyles(Copy);
