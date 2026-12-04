@@ -121,7 +121,8 @@ test("Needs you in the new layout lists a Bot's question and answers nothing by 
     window.dispatchEvent(new PopStateEvent("popstate"));
   });
   await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
-  await page.getByTestId("bots-next-open-needs-you").click();
+  // Home holds Needs you beside the column.
+  await page.getByTestId("bots-next-open-home").click();
   const needsYou = page.getByTestId("bots-next-needs-you");
   await expect(needsYou.getByText("Which surface should this apply to?")).toBeVisible({
     timeout: 45_000,
@@ -142,4 +143,31 @@ test("Needs you in the new layout lists a Bot's question and answers nothing by 
   const workspaceId = (await savedBots(page)).chats[0]?.workspaceId;
   const entry = (await seed.fetchWorkspaces()).entries.find((row) => row.id === workspaceId);
   if (entry) await seed.removeProject(entry.projectId);
+});
+
+test("Home in the new layout opens the chosen Bot's chat with the message ready, sending nothing", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await seedBots(page, getServerId());
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/dots?ui=next");
+  await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
+  await page.getByTestId("bots-next-open-home").click();
+  const home = page.getByTestId("bots-next-home");
+  await expect(home.getByTestId("song-home-continue")).toBeDisabled();
+  await home.getByTestId("song-home-input").fill("@Planner Draft the launch note");
+  await expect(home.getByTestId("song-home-continue")).toBeEnabled();
+  await home.getByTestId("song-home-continue").click();
+
+  // The Bot's own composer has the message, unsent, and the new layout has stepped aside.
+  await expect(page.getByTestId("bots-next-frame-wide")).toHaveCount(0, { timeout: 45_000 });
+  const composer = page
+    .getByRole("textbox", { name: "Message agent...", exact: true })
+    .filter({ visible: true });
+  await expect(composer).toHaveValue("Draft the launch note", { timeout: 45_000 });
+  // Nothing was sent: no chat was made from it (this worker's computer may keep other chats).
+  await page.waitForTimeout(2_000);
+  const titles = ((await savedBots(page)).chats as { title: string }[]).map((chat) => chat.title);
+  expect(titles).not.toContain("Draft the launch note");
 });

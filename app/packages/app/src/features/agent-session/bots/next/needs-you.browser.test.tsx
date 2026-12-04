@@ -20,6 +20,7 @@ import { bindSeamHost, type SeamClient, type SeamQuestion } from "../seams/host"
 import { PERSON_PRESS_REQUIRED, takePersonPress } from "../seams/person";
 import { setKeyStoreForTests } from "../seams/storage";
 import { BotsFrame } from "./frame";
+import { takeHomeMessage } from "./home-handoff";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -301,14 +302,57 @@ describe("Needs you in the new layout", () => {
     });
   }
 
-  it("rings the request a notification opened", async () => {
+  it("rings the request a notification opened, on Home", async () => {
     await mountAtNeedsYou(1440, "owner:a1");
+    await expect.element(page.getByTestId("bots-next-home")).toBeVisible();
     await expect.element(page.getByTestId("bots-next-needs-you")).toBeVisible();
+    await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+    // A waiting Bot opens beside its chat; Home at the column's foot comes back to Needs you.
+    await page.getByTestId("bots-next-home-waiting-writer").click();
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+    expect(document.querySelector('[data-testid="bots-next-home"]')).toBeNull();
+    await page.getByTestId("bots-next-open-home").click();
     await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
     await page.getByRole("button", { name: "Back to chat" }).click();
     await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
-    await page.getByTestId("bots-next-open-needs-you").click();
-    await expect.element(page.getByText("Use the browser on example.com")).toBeVisible();
+    expect(answered()).toEqual([]);
+  });
+
+  it("Home lists the Bots that wait, most first, from what Needs you reads, answering nothing", async () => {
+    approvals.push({
+      id: "a2",
+      kind: "grant_space",
+      targetBotId: "scout",
+      summary: "Read the Launch Space",
+      createdAt: 6_000,
+      expiresAt: 9_000_000_000_000,
+    });
+    questions = [
+      {
+        id: "q1",
+        agentId: SCOUT_AGENT,
+        question: "Which store?",
+        createdAt: 7_000,
+        answerKey: "Store",
+      },
+    ];
+    await mountAtNeedsYou(1440);
+    await expect.element(page.getByTestId("bots-next-home-waiting")).toBeVisible();
+    await expect.element(page.getByText("Which store?")).toBeVisible();
+    const waiting = [
+      ...document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-home-waiting-"]'),
+    ];
+    expect(waiting.map((node) => node.textContent?.trim())).toEqual(["Scout · 2", "Writer · 1"]);
+    expect(waiting[0]!.getAttribute("aria-label")).toBe("Open Scout, 2 waiting for you");
+    // The foot's count is the Needs you tab's badge count.
+    await expect
+      .element(page.getByTestId("bots-next-open-home"))
+      .toHaveTextContent("Home · 3 need you");
+    // Home's message box answers nothing either: it opens a chat, it does not send.
+    await page.getByTestId("song-home-input").fill("@Scout Try the corner store");
+    await page.getByTestId("song-home-continue").click();
+    expect(takeHomeMessage("scout")).toBe("Try the corner store");
+    expect(answered()).toEqual([]);
   });
 
   it("a press answers once, as the answer pressed, and spends the press", async () => {

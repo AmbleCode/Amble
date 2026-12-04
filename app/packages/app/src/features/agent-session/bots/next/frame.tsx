@@ -2,8 +2,10 @@
 // pane side by side; between 600 and 1099 points the column and the chat; on a phone the tabs
 // Bots, Chats and Needs you, with a Bot's chat pushed over them. Shared screens fill the places
 // through `screens.ts`; the chat body itself stays Amble's composer and agent panel. Beside the
-// column, Needs you opens in the chat's place from the column's foot or a notification's link.
-import { ArrowLeft, Bell, MessagesSquare, PanelRight } from "lucide-react-native";
+// column, Home (the message box, then Needs you) takes the chat's place while no Bot is open, and
+// opens from the column's foot or a notification's link; on a phone the message box leads the Bots
+// tab and Needs you is its own tab.
+import { ArrowLeft, Bell, PanelRight } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -30,6 +32,8 @@ import { rememberBotRunSchedule } from "../run-schedule";
 import { KINDS } from "../seams/live";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
+import { BotsHome, HomeMessage } from "./home";
+import { handHomeMessage } from "./home-handoff";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
 import { useWaitingCount } from "../upstream/base/mobile/src/waiting-count";
@@ -123,8 +127,10 @@ interface ColumnProps {
   turnOff(): void;
   openInCurrent(): void;
   notify(message: string): void;
-  /** Opens Needs you beside the column; absent on a phone, where it is a tab. */
-  openNeedsYou?: () => void;
+  /** Opens Home beside the column; on a phone the Bots tab is Home. */
+  openHome?: () => void;
+  /** Home's message box, which leads the Bots tab on a phone. */
+  message?: ReactNode;
 }
 
 /** The Bots column: the list of Bots, with the way back to the current layout at its foot. */
@@ -135,7 +141,8 @@ function BotsColumn({
   turnOff,
   openInCurrent,
   notify,
-  openNeedsYou,
+  openHome,
+  message,
 }: ColumnProps & {
   /** On a phone the column is the whole Bots tab. */
   full: boolean;
@@ -159,6 +166,7 @@ function BotsColumn({
           />
         </View>
       )}
+      {full && message ? <View style={styles.message}>{message}</View> : null}
       <View style={styles.fill}>
         <Place view="bots">
           <NotInPreview
@@ -169,9 +177,7 @@ function BotsColumn({
         </Place>
       </View>
       <View style={styles.footer}>
-        {openNeedsYou && !full && hostId ? (
-          <NeedsYouButton hostId={hostId} open={openNeedsYou} />
-        ) : null}
+        {openHome && !full ? <HomeButton hostId={hostId} open={openHome} /> : null}
         <HiddenBots enabled={Boolean(hostId)} notify={notify} />
         <Button variant="ghost" size="sm" onPress={turnOff} testID="bots-next-turn-off">
           {t("Turn off the new layout")}
@@ -181,16 +187,16 @@ function BotsColumn({
   );
 }
 
-/** Needs you at the column's foot, with how many things wait on the person. */
-function NeedsYouButton({ hostId, open }: { hostId: string | null; open(): void }) {
+/** Home at the column's foot, with how many things wait on the person there. */
+function HomeButton({ hostId, open }: { hostId: string | null; open(): void }) {
   const { t } = useTranslation();
   const waiting = useWaitingCount(Boolean(hostId));
   const label =
     waiting > 0
-      ? t("Needs you ({{count}})", { count: waiting > 99 ? "99+" : waiting })
-      : t("Needs you");
+      ? t("Home · {{count}} need you", { count: waiting > 99 ? "99+" : waiting })
+      : t("Home");
   return (
-    <Button variant="ghost" size="sm" onPress={open} testID="bots-next-open-needs-you">
+    <Button variant="ghost" size="sm" onPress={open} testID="bots-next-open-home">
       {label}
     </Button>
   );
@@ -224,47 +230,18 @@ function NeedsYouScreen({
   );
 }
 
-/** Needs you in the chat's place, at the request it was opened for, with the way back to the chat. */
-function NeedsYouPlace({
-  hostId,
-  requestId,
-  onClose,
-}: {
-  hostId: string | null;
-  requestId: string | null;
-  onClose(): void;
-}) {
-  const { t } = useTranslation();
-  const params = useMemo(() => (requestId ? { requestId } : NO_PARAMS), [requestId]);
-  return (
-    <View style={styles.chat} testID="bots-next-needs-you">
-      <View style={styles.bar}>
-        <Button size="sm" variant="ghost" leftIcon={BACK} onPress={onClose}>
-          {t("Back to chat")}
-        </Button>
-        <Text variant="heading" accessibilityRole="header">
-          {t("Needs you")}
-        </Text>
-      </View>
-      <View style={styles.fill}>
-        <NeedsYouScreen hostId={hostId} params={params} />
-      </View>
-    </View>
-  );
-}
-
-/** The chat place: the open Bot, or what to do when none is open. */
+/** The chat place: the Bot shown. */
 function ChatPlace({
   dot,
   openInCurrent,
   onBack,
 }: {
-  dot: Dot | null;
+  dot: Dot;
   openInCurrent(botId?: string): void;
   onBack?: () => void;
 }) {
   const { t } = useTranslation();
-  const open = useCallback(() => openInCurrent(dot?.id), [dot?.id, openInCurrent]);
+  const open = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
   return (
     <View style={styles.chat} testID="bots-next-chat">
       {onBack ? (
@@ -274,27 +251,18 @@ function ChatPlace({
           </Button>
         </View>
       ) : null}
-      {dot ? (
-        <View style={styles.chatIntro}>
-          <BotFace seed={dot.id} name={botName(dot, t("Unnamed bot"))} size={64} />
-          <Text variant="heading" numberOfLines={1}>
-            {botName(dot, t("Unnamed bot"))}
-          </Text>
-          <Text tone="muted" style={styles.center}>
-            {t("Chats with this Bot open in the current layout for now.")}
-          </Text>
-          <Button variant="outline" onPress={open} testID="bots-next-open-chat">
-            {t("Open this Bot's chat")}
-          </Button>
-        </View>
-      ) : (
-        <EmptyState
-          icon={MessagesSquare}
-          title={t("Choose a Bot")}
-          description={t("Its chat opens here.")}
-          testID="bots-next-chat-empty"
-        />
-      )}
+      <View style={styles.chatIntro}>
+        <BotFace seed={dot.id} name={botName(dot, t("Unnamed bot"))} size={64} />
+        <Text variant="heading" numberOfLines={1}>
+          {botName(dot, t("Unnamed bot"))}
+        </Text>
+        <Text tone="muted" style={styles.center}>
+          {t("Chats with this Bot open in the current layout for now.")}
+        </Text>
+        <Button variant="outline" onPress={open} testID="bots-next-open-chat">
+          {t("Open this Bot's chat")}
+        </Button>
+      </View>
     </View>
   );
 }
@@ -380,8 +348,8 @@ function FrameBody({
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
   const [notice, setNotice] = useState("");
   const [creating, setCreating] = useState(false);
-  /** Needs you beside the column, and the request it opened at; null shows the chat. */
-  const [needsYou, setNeedsYou] = useState<{ requestId: string | null } | null>(null);
+  /** Home beside the column, and the request its Needs you opened at; null shows the Bot. */
+  const [home, setHome] = useState<{ requestId: string | null } | null>(null);
   const [createSession, setCreateSession] = useState(0);
   const queries = useQueryClient();
   const dotCount = useRef(data.dots.length);
@@ -415,7 +383,7 @@ function FrameBody({
         sharedNavigation.reset({ view: "notifications", params });
       } else {
         sharedNavigation.reset(stack.length > 1 ? stack[0] : { view: "bots", params: NO_PARAMS });
-        setNeedsYou({ requestId: route.requestId });
+        setHome({ requestId: route.requestId });
       }
       return;
     }
@@ -423,7 +391,7 @@ function FrameBody({
     if (route.kind === "open-bot") {
       setBotId(route.botId);
       setChatPushed(true);
-      setNeedsYou(null);
+      setHome(null);
       setNotice("");
     } else if (route.kind === "new-bot") {
       if (dotCount.current >= BOT_LIMIT) {
@@ -445,10 +413,33 @@ function FrameBody({
   const showBot = useCallback((id: string) => {
     setBotId(id);
     setChatPushed(true);
-    setNeedsYou(null);
+    setHome(null);
   }, []);
-  const openNeedsYou = useCallback(() => setNeedsYou({ requestId: null }), []);
-  const closeNeedsYou = useCallback(() => setNeedsYou(null), []);
+  const openHome = useCallback(() => setHome({ requestId: null }), []);
+  const closeHome = useCallback(() => setHome(null), []);
+  // Continue on Home: the Bot's chat, with the message ready in its composer and nothing sent.
+  // Until this layout has its own chat, that is the Bot's chat in the current layout.
+  const continueTo = useCallback(
+    (id: string, text: string) => {
+      handHomeMessage(id, text);
+      openInCurrent(id);
+    },
+    [openInCurrent],
+  );
+  // New bot from Home's Bot selector goes where the list's own New Bot goes.
+  const newBot = useCallback(() => router.push("/new-bot"), []);
+  const homeParams = useMemo(
+    () => (home?.requestId ? { requestId: home.requestId } : NO_PARAMS),
+    [home?.requestId],
+  );
+  const homeMessage = useMemo(
+    () => <HomeMessage data={data} continueTo={continueTo} newBot={newBot} />,
+    [continueTo, data, newBot],
+  );
+  const homeNeedsYou = useMemo(
+    () => <NeedsYouScreen hostId={hostId} params={homeParams} />,
+    [homeParams, hostId],
+  );
   const closeCreate = useCallback(() => setCreating(false), []);
   // New Bot as the current layout makes one: a device Bot with no access, then its chat.
   const createBot = useCallback(
@@ -468,7 +459,7 @@ function FrameBody({
     turnOff,
     openInCurrent: toCurrent,
     notify: setNotice,
-    openNeedsYou,
+    openHome,
   };
   // Mounted once New Bot is first asked for, as the sheet needs the app's sheet host.
   const sheet = createSession > 0 && (
@@ -501,7 +492,7 @@ function FrameBody({
       <View style={styles.root} testID={`bots-next-frame-${size}`}>
         {noticeRow}
         <View style={styles.fill}>
-          <TabBody tab={tab} params={stack[0]?.params} {...column} />
+          <TabBody tab={tab} params={stack[0]?.params} {...column} message={homeMessage} />
         </View>
         <FrameTabs hostId={hostId} />
         {sheet}
@@ -514,8 +505,16 @@ function FrameBody({
       {noticeRow}
       <View style={styles.row}>
         <BotsColumn {...column} full={false} />
-        {needsYou ? (
-          <NeedsYouPlace hostId={hostId} requestId={needsYou.requestId} onClose={closeNeedsYou} />
+        {home || !dot ? (
+          <BotsHome
+            data={data}
+            hostId={hostId}
+            showBot={showBot}
+            continueTo={continueTo}
+            newBot={newBot}
+            onClose={dot ? closeHome : undefined}
+            needsYou={homeNeedsYou}
+          />
         ) : (
           <ChatPlace dot={dot} openInCurrent={openInCurrent} />
         )}
@@ -567,6 +566,7 @@ const styles = StyleSheet.create((theme) => ({
     borderTopColor: botsColor(theme, "border"),
   },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
+  message: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
   chat: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: botsColor(theme, "background") },
   bar: {
     flexDirection: "row",

@@ -1,5 +1,6 @@
 // The new Bots layout at its three widths, light and dark: the Bots column, the chat and the right
-// pane on a wide window, the column and the chat in between, and the tabs on a phone.
+// pane on a wide window, the column and the chat in between, and the tabs on a phone. Home takes
+// the chat's place while no Bot is open; on a phone its message box leads the Bots tab.
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Dimensions } from "react-native";
@@ -13,6 +14,7 @@ import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
+import { takeHomeMessage } from "./home-handoff";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -165,12 +167,18 @@ describe("the new Bots layout", () => {
       expect(document.querySelector('[role="tablist"]')).toBeNull();
     });
 
-    it(`${mode} 800px: the Bots column and the chat, no right pane`, async () => {
+    it(`${mode} 800px: the Bots column and Home in the chat's place, no right pane`, async () => {
       await mount({}, 800, mode);
       expect(testId("bots-next-frame-medium")).not.toBeNull();
       expect(testId("bots-next-column")).not.toBeNull();
-      expect(testId("bots-next-chat-empty")).not.toBeNull();
+      // No Bot is open, so Home is: the message box, then Needs you.
+      await expect.element(page.getByTestId("song-home-start")).toBeVisible();
+      expect(testId("bots-next-home")).not.toBeNull();
+      expect(testId("bots-next-chat")).toBeNull();
       expect(testId("bots-next-right")).toBeNull();
+      expect(getComputedStyle(testId("bots-next-home")!).backgroundColor).toBe(
+        role(theme, "background"),
+      );
     });
 
     it(`${mode} 390px: the tabs Bots, Chats and Needs you`, async () => {
@@ -180,9 +188,13 @@ describe("the new Bots layout", () => {
         tab.getAttribute("aria-label"),
       );
       expect(tabs).toEqual(["Bots", "Chats", "Needs you"]);
-      // A phone opens on the list, not on a chat it was not asked for.
+      // A phone opens on the list, not on a chat it was not asked for, with Home's message box
+      // leading it; Needs you is its own tab.
       expect(testId("bots-next-column")).not.toBeNull();
       expect(testId("bots-next-chat")).toBeNull();
+      const column = testId("bots-next-column")!;
+      expect(column.contains(testId("song-home-start"))).toBe(true);
+      expect(testId("bots-next-home")).toBeNull();
       await page.getByRole("tab", { name: "Chats" }).click();
       await expect.element(page.getByTestId("bots-next-chats-empty")).toBeVisible();
       await page.getByRole("tab", { name: "Needs you" }).click();
@@ -230,6 +242,39 @@ describe("the new Bots layout", () => {
       .element(page.getByText("This part is not in the new layout yet.").first())
       .toBeVisible();
     expect(sharedNavigation.getState().stack.map((entry) => entry.view)).toEqual(["bots"]);
+  });
+
+  for (const width of [1440, 390]) {
+    it(`${width}px: Home's Continue opens the chosen Bot's chat with the message, sending nothing`, async () => {
+      const { openInCurrent } = await mount({}, width);
+      const input = page.getByTestId("song-home-input");
+      await expect.element(page.getByTestId("song-home-continue")).toBeDisabled();
+      // Nothing is chosen for the person: a message alone does not go anywhere.
+      await input.fill("Draft the launch note");
+      await expect.element(page.getByTestId("song-home-continue")).toBeDisabled();
+      await input.fill("@Writer Draft the launch note");
+      await expect.element(page.getByTestId("song-home-continue")).toBeEnabled();
+      await page.getByTestId("song-home-continue").click();
+      expect(openInCurrent).toHaveBeenCalledTimes(1);
+      expect(openInCurrent).toHaveBeenCalledWith("writer");
+      // The message waits for that Bot's composer, once, and for no other Bot.
+      expect(takeHomeMessage("scout")).toBeNull();
+      expect(takeHomeMessage("writer")).toBe("Draft the launch note");
+      expect(takeHomeMessage("writer")).toBeNull();
+    });
+  }
+
+  it("opens Home from the column's foot over the Bot shown, and goes back to its chat", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
+    await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+    expect(testId("bots-next-home")).toBeNull();
+    await page.getByTestId("bots-next-open-home").click();
+    await expect.element(page.getByTestId("song-home-start")).toBeVisible();
+    // With no computer that keeps Bots, Home's Needs you says so rather than asking one.
+    await expect.element(page.getByTestId("bots-next-needs-you-empty")).toBeVisible();
+    await page.getByRole("button", { name: "Back to chat" }).click();
+    await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+    expect(testId("bots-next-home")).toBeNull();
   });
 
   it("opens the Bot a link names, pushed on a phone", async () => {

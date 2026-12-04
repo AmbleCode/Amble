@@ -253,12 +253,21 @@ describe("the Bots list in the new layout", () => {
   it("says when there are no Bots yet", async () => {
     hostBots = [];
     await mount(device({ dots: [] }));
-    await expect.element(page.getByText("No Bots yet")).toBeVisible();
+    await expect
+      .element(page.getByTestId("bots-next-column").getByText("No Bots yet"))
+      .toBeVisible();
   });
 
   it("opens Amble's New Bot from the list's New Bot button", async () => {
     await mount(device());
     await page.getByRole("button", { name: "New Bot" }).click();
+    await expect.element(page.getByText("Give this bot a name to create it.")).toBeVisible();
+  });
+
+  it("opens Amble's New Bot from Home's Bot selector when there are no Bots", async () => {
+    hostBots = [];
+    await mount(device({ dots: [] }));
+    await page.getByTestId("song-bot-selector-new").click();
     await expect.element(page.getByText("Give this bot a name to create it.")).toBeVisible();
   });
 

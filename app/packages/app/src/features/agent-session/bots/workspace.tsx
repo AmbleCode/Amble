@@ -60,6 +60,7 @@ import { rememberBotRunSchedule } from "./run-schedule";
 import { SpaceLibrary, SpaceSettings, PageDocument } from "./space-workspace";
 import { BOTS_BOARD_MIN_WIDTH, DotsNavigation, type BotsNavigationTools } from "./navigation";
 import { BotMentionProvider, useBotMentionRouter } from "./mentions";
+import { peekHomeMessage, takeHomeMessage } from "./next/home-handoff";
 import { useBotRosterActions } from "./roster-menu";
 import {
   addDot,
@@ -774,6 +775,14 @@ export function DotsWorkspace({
     [handlers],
   );
   const mentionRouter = useBotMentionRouter({ data, actions, selectDot: handlers.selectDot });
+  // A message the new layout's Home handed to a Bot opens in that Bot's composer, unsent, as
+  // `@Name` does on this layout's Home. It waits until this device has the Bot.
+  useEffect(() => {
+    const handed = peekHomeMessage();
+    if (!handed || !data.dots.some((dot) => dot.id === handed.dotId)) return;
+    const text = takeHomeMessage(handed.dotId);
+    if (text) mentionRouter.route(handed.dotId, text);
+  }, [data.dots, mentionRouter]);
   const rosterActions = useBotRosterActions({
     data,
     owners: actions,
