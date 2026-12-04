@@ -237,6 +237,7 @@ with Interface size.
 | `bots/kit/components/kit.browser.test.tsx` | Every kit part draws with the roles, light and dark, wide and phone                   |
 | `bots/kit/compat/class-table.test.ts`      | Every class and icon used under `bots/upstream/` resolves                             |
 | `bots/seams/seams.test.ts`                 | Shared screens read the host only through seams; declined places read empty; no token |
+| `bots/seams/writes.test.ts`                | Writes use host messages only; only listed approval answers; no Bot access written    |
 | `bots/upstream/base/layout.test.ts`        | No file under `bots/upstream/base/` imports a module outside the kit and seams        |
 | `bots/upstream/base/names.test.ts`         | Shared sources carry no source project's product name outside their licence file      |
 | `bots/uiux.browser.test.tsx`               | Wide, 600–899px and phone layouts, light and dark                                     |

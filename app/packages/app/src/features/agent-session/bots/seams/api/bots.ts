@@ -1,29 +1,59 @@
 // Bots, read from the host's Bots document, with the device's pins and hidden list and what the
 // app knows each Bot is doing. Per-Bot pause and notification level wait for the host to offer
 // them; until then a Bot reads as not paused, telling the person about everything.
+//
+// Changes go to the host as a whole Bots document (`song.bots save`), and the host checks them. A
+// shared screen never writes what gives a Bot access on the host: those fields are stripped from
+// everything a screen sends, and a copied Bot starts with none.
 import type {
   Bot,
   BotActivity,
   BotActivityItem,
   BotAttentionPage,
+  BotFields,
   BotHandoff,
   BotLifecycle,
   BotPage,
   BotResponse,
+  CreateBotRequest,
   ListBotAttentionParams,
   ListBotsParams,
+  StopBotHandoffRequest,
+  UpdateBotResponse,
 } from "../../upstream/base/mobile/src/api/generated/model";
-import { currentSeamHost } from "../host";
+import { ApiError, declined, fromHostError, notAvailable, outcomeUnknown } from "../errors";
+import { currentSeamHost, requireHost, sendToHost } from "../host";
 import { principal } from "../principal";
-import { readRoster, type Roster } from "../storage";
+import { readRoster, writeRoster, type Roster } from "../storage";
 import {
   botNotFound,
+  changeBotsDocument,
+  chatAgentOnHost,
   chatsOf,
+  newId,
   page,
   readBotsDocument,
   type BotsDocument,
   type SongBot,
 } from "./shared";
+
+/** The Bot fields that give it access on the host. Only Amble's own Bot settings change them. */
+export const AUTHORITY_FIELDS = [
+  "authorizedSpaceIds",
+  "spaceId",
+  "computerBinding",
+  "profileBinding",
+  "policy",
+] as const;
+
+/** `fields` without any authority field, whatever a screen put in it. */
+export function stripAuthority<T extends object>(
+  fields: T,
+): Omit<T, (typeof AUTHORITY_FIELDS)[number]> {
+  const copy = { ...fields } as Record<string, unknown>;
+  for (const field of AUTHORITY_FIELDS) delete copy[field];
+  return copy as Omit<T, (typeof AUTHORITY_FIELDS)[number]>;
+}
 
 /** A host Bot in the shared screens' shape. Authority fields stay on the host and are not read. */
 export function toBot(bot: SongBot, document: BotsDocument, roster: Roster): Bot {
@@ -123,3 +153,163 @@ export async function listBotAttention(
 ): Promise<BotAttentionPage> {
   return { attention: [], lastPingId: null, nextCursor: null };
 }
+
+async function botResponse(document: BotsDocument, botId: string): Promise<BotResponse> {
+  const bot = document.bots.find((row) => row.id === botId);
+  if (!bot) throw botNotFound(botId);
+  return { bot: toBot(bot, document, await readRoster()) };
+}
+
+/** What a screen may set on a Bot that Amble keeps: its name, title line and instructions. */
+function editsOf(fields: Partial<BotFields>): Partial<SongBot> {
+  if (fields.endpoint || fields.auth) throw notAvailable("A Bot that runs somewhere else");
+  if (fields.isolated) throw notAvailable("An isolated Bot");
+  if (fields.defaultModel !== undefined) {
+    throw notAvailable("Choosing a Bot's model here (use Amble's model picker)");
+  }
+  const edits: Partial<SongBot> = {};
+  if (typeof fields.name === "string") edits.name = fields.name.trim();
+  if (typeof fields.title === "string") edits.identity = fields.title.trim();
+  const instructions = fields.instructions ?? fields.roleDescription;
+  if (typeof instructions === "string") edits.instructions = instructions.trim();
+  return edits;
+}
+
+/** A new Bot with the name, title line and instructions given; it has no access to anything. */
+export async function createBot(
+  _organizationId: string,
+  request: CreateBotRequest,
+): Promise<BotResponse> {
+  if (request.harness) throw notAvailable("A Bot built on another framework");
+  const { identity, ...edits } = editsOf(
+    stripAuthority({ ...request, roleDescription: undefined }),
+  );
+  const bot: SongBot = {
+    id: newId(),
+    name: edits.name ?? "",
+    instructions: edits.instructions ?? "",
+    spaceId: null,
+    ...(identity ? { identity } : {}),
+  };
+  const document = await changeBotsDocument((current) => ({
+    ...current,
+    bots: [...current.bots, bot],
+  }));
+  return botResponse(document, bot.id);
+}
+
+/**
+ * Saves a Bot's name, title line and instructions. Everything else on the row stays as the host
+ * has it; authority fields a screen sends are stripped before anything is saved.
+ */
+export async function updateBot(
+  _organizationId: string,
+  botId: string,
+  request: BotFields,
+): Promise<UpdateBotResponse> {
+  const edits = editsOf(stripAuthority({ ...request, computer: undefined }));
+  const document = await changeBotsDocument((current) => {
+    if (!current.bots.some((row) => row.id === botId)) throw botNotFound(botId);
+    return {
+      ...current,
+      bots: current.bots.map((row) => (row.id === botId ? { ...row, ...edits } : row)),
+    };
+  });
+  return botResponse(document, botId);
+}
+
+/**
+ * A copy of a Bot: its name, title line, instructions, look and model. It gets no Space, computer,
+ * profile or capability settings: the person gives it those in its own settings.
+ */
+export async function duplicateBot(_organizationId: string, botId: string): Promise<BotResponse> {
+  const id = newId();
+  const document = await changeBotsDocument((current) => {
+    const source = current.bots.find((row) => row.id === botId);
+    if (!source) throw botNotFound(botId);
+    const { composerDraftId: _draft, ...rest } = stripAuthority(source);
+    const copy: SongBot = {
+      ...rest,
+      id,
+      name: `${source.name} (copy)`.slice(0, 160),
+      spaceId: null,
+    };
+    return { ...current, bots: [...current.bots, copy] };
+  });
+  return botResponse(document, id);
+}
+
+/**
+ * Deletes a Bot through Amble's own Delete bot, which revokes its Space grants and removes its
+ * schedules on every computer first. The shared screen asks the person before calling this.
+ */
+export async function deleteBot(_organizationId: string, botId: string): Promise<void> {
+  const host = requireHost();
+  if (!host.removeBot) throw notAvailable("Deleting a Bot from this screen");
+  const { document } = await readBotsDocument();
+  if (!document.bots.some((row) => row.id === botId)) throw botNotFound(botId);
+  try {
+    await host.removeBot(botId);
+  } catch (error) {
+    const refusal = fromHostError(error);
+    if (refusal.code) throw refusal;
+    throw outcomeUnknown("SONG_BOTS_REMOVE_OUTCOME_UNKNOWN");
+  }
+}
+
+const ROSTER_LIMIT = 64;
+
+/** Pins or hides a Bot on this device only. */
+async function setOnRoster(
+  botId: string,
+  list: "pinned" | "hidden",
+  on: boolean,
+): Promise<BotResponse> {
+  const { document } = await readBotsDocument();
+  if (!document.bots.some((row) => row.id === botId)) throw botNotFound(botId);
+  const roster = await readRoster();
+  const ids = roster[list].filter((id) => id !== botId);
+  if (on) ids.push(botId);
+  if (ids.length > ROSTER_LIMIT) {
+    throw new ApiError(`At most ${ROSTER_LIMIT} Bots can be ${list}.`, 400, "BOTS_ROSTER_FULL");
+  }
+  try {
+    await writeRoster({ ...roster, [list]: ids });
+  } catch {
+    throw new ApiError("This device could not save that.", 500, "BOTS_ROSTER_UNSAVED");
+  }
+  return botResponse(document, botId);
+}
+
+export const pinBot = (_organizationId: string, botId: string) =>
+  setOnRoster(botId, "pinned", true);
+export const unpinBot = (_organizationId: string, botId: string) =>
+  setOnRoster(botId, "pinned", false);
+export const hideBot = (_organizationId: string, botId: string) =>
+  setOnRoster(botId, "hidden", true);
+export const unhideBot = (_organizationId: string, botId: string) =>
+  setOnRoster(botId, "hidden", false);
+
+/** Stops work running in one of a Bot's chats: the chat's agent is cancelled on its computer. */
+export async function stopBotHandoff(
+  _organizationId: string,
+  botId: string,
+  request: StopBotHandoffRequest,
+): Promise<void> {
+  const { document } = await readBotsDocument();
+  const chat = chatsOf(document, botId).find((row) => row.draftId === request.handoffId);
+  if (!chat) throw new ApiError("This work is not in the Bot's chats.", 404, "BOT_WORK_NOT_FOUND");
+  const agentId = chatAgentOnHost(chat);
+  await sendToHost("AGENT_STOP_OUTCOME_UNKNOWN", (client) => client.cancelAgent(agentId));
+}
+
+// Pausing one Bot waits for hosts to offer it. It is never the computer-wide pause, which would
+// stop every Bot.
+export const pauseBot = declined("Pausing one Bot");
+export const resumeBot = declined("Pausing one Bot");
+export const resetBot = declined("Resetting a Bot");
+export const testBotConnection = declined("A Bot that runs somewhere else");
+export const issueBotCallbackToken = declined("A Bot that runs somewhere else");
+export const revokeBotCallbackToken = declined("A Bot that runs somewhere else");
+export const removeBotKey = declined("A Bot that runs somewhere else");
+export const reportBotDecline = declined("Reporting a Bot's decline");

@@ -8,7 +8,7 @@ import type {
   ListAppDirectoryParams,
   ListAppsParams,
 } from "../../upstream/base/mobile/src/api/generated/model";
-import { ApiError } from "../errors";
+import { ApiError, declined } from "../errors";
 
 export async function listApps(
   _organizationId: string,
@@ -38,3 +38,12 @@ export async function getAppSetup(_organizationId: string): Promise<AppSetup> {
     botsMayCallBack: false,
   };
 }
+
+// Apps are added and removed as connections in Amble's Connections settings, never from here.
+export const createApp = declined("Adding an app from this screen");
+export const replaceApp = declined("Changing an app from this screen");
+export const updateApp = declined("Changing an app from this screen");
+export const deleteApp = declined("Removing an app from this screen");
+export const refreshApp = declined("Refreshing an app from this screen");
+export const setAppAccountMode = declined("App account modes");
+export const setAppOAuthClient = declined("Signing in to an app");

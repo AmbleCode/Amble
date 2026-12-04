@@ -24,6 +24,21 @@ export function notAvailable(what: string): ApiError {
   return new ApiError(`${what} is not available in Amble.`, 501, NOT_AVAILABLE);
 }
 
+/**
+ * A call a shared screen may make that Amble does not offer: it is refused with the refusal shape
+ * and never reaches a host. Used for every write of a place Amble declines.
+ */
+export function declined(what: string): (...args: unknown[]) => Promise<never> {
+  return async () => {
+    throw notAvailable(what);
+  };
+}
+
+/** A change that may or may not have reached the host: check before trying again. */
+export function outcomeUnknown(code: string): ApiError {
+  return new ApiError("The result is uncertain. Check it before trying again.", 409, code);
+}
+
 export function hostUnavailable(): ApiError {
   return new ApiError("Connect to a computer to see this.", 503, HOST_UNAVAILABLE);
 }

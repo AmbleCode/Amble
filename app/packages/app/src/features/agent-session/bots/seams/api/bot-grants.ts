@@ -6,6 +6,7 @@ import type {
   ListBotAppsParams,
   ListBotGrantsParams,
 } from "../../upstream/base/mobile/src/api/generated/model";
+import { declined } from "../errors";
 
 export async function listBotGrants(
   _organizationId: string,
@@ -22,3 +23,15 @@ export async function listBotApps(
 ): Promise<BotAppPage> {
   return { apps: [], nextCursor: null };
 }
+
+// Giving a Bot an app is a host access setting, changed only in the Bot's own Amble settings, where
+// the person sees what it allows. Nothing here grants or takes back access.
+export const batchUpdateBotGrants = declined("Giving a Bot apps from this screen");
+export const translateBotGrants = declined("Giving a Bot apps from this screen");
+export const replayBotGrants = declined("Giving a Bot apps from this screen");
+export const replaceBotGrant = declined("Giving a Bot apps from this screen");
+export const deleteBotGrant = declined("Giving a Bot apps from this screen");
+export const giveBotApp = declined("Giving a Bot apps from this screen");
+export const takeBackBotApp = declined("Giving a Bot apps from this screen");
+export const approveBotApp = declined("Giving a Bot apps from this screen");
+export const replaceAppTeamGrants = declined("Sharing an app with a team");

@@ -1,16 +1,19 @@
 // Conversations, read from the chat links in the host's Bots document (links only, never their
-// contents) and what the app knows about each chat's agent.
+// contents) and what the app knows about each chat's agent. A message goes to the chat's agent on
+// its own computer; starting a chat is done by Amble's own Bot composer.
 import type {
   Conversation,
   ConversationPage,
   ConversationResponse,
   ConversationSummary,
   ListConversationsParams,
+  SendConversationMessageRequest,
+  SentConversationMessage,
 } from "../../upstream/base/mobile/src/api/generated/model";
-import { ApiError } from "../errors";
-import { currentSeamHost, type SeamAgent } from "../host";
+import { ApiError, declined } from "../errors";
+import { currentSeamHost, sendToHost, type SeamAgent } from "../host";
 import { principal } from "../principal";
-import { page, readBotsDocument, type SongChat } from "./shared";
+import { chatAgentOnHost, page, readBotsDocument, type SongChat } from "./shared";
 
 function summaryOf(chat: SongChat, agent: SeamAgent | undefined): ConversationSummary {
   const createdAt = new Date(chat.createdAt).toISOString();
@@ -77,3 +80,40 @@ export async function getConversation(
   };
   return { conversation };
 }
+
+/** Sends the person's message to a chat's agent, as the chat's own composer does. */
+export async function sendConversationMessage(
+  _organizationId: string,
+  conversationId: string,
+  request: SendConversationMessageRequest,
+): Promise<SentConversationMessage> {
+  const { document } = await readBotsDocument();
+  const chat = document.chats.find(
+    (row) => row.draftId === conversationId || row.agentId === conversationId,
+  );
+  if (!chat || (request.botId && chat.dotId !== request.botId)) {
+    throw new ApiError("This conversation is not there.", 404, "CONVERSATION_NOT_FOUND");
+  }
+  const agentId = chatAgentOnHost(chat);
+  const receipt = await sendToHost("AGENT_MESSAGE_OUTCOME_UNKNOWN", (client) =>
+    client.sendAgentMessage(agentId, request.text, { messageId: request.id }),
+  );
+  return { id: request.id, queued: receipt.deliveryStatus === "queued" };
+}
+
+// Starting, renaming and removing chats, and group chats, are done in Amble's own chat screens.
+export const createConversation = declined("Starting a chat from this screen");
+export const createConversationJoinToken = declined("Chat invitations");
+export const routeConversationMessage = declined("Routing a message between Bots");
+export const updateConversation = declined("Renaming a chat from this screen");
+export const deleteConversation = declined("Removing a chat from this screen");
+export const markConversationRead = declined("Marking a chat read from this screen");
+export const recordConversationActivity = declined("Recording chat activity");
+export const signalConversationBusy = declined("Recording chat activity");
+export const addConversationMember = declined("Group chats");
+export const removeConversationMember = declined("Group chats");
+export const uploadConversationAttachment = declined("Attachments from this screen");
+export const deleteAttachment = declined("Attachments from this screen");
+export const createConversationThread = declined("Chat threads");
+export const createTranscription = declined("Transcription from this screen");
+export const stopConversationRun = declined("Stopping a chat from this screen");

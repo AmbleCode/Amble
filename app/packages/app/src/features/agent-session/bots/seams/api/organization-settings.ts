@@ -1,6 +1,7 @@
 // What a deployment offers, for the one person Amble serves: a personal edition with no sign-in,
 // no organization rules and nothing locked down. What a host can do is still the host's answer.
 import type { AppsSetting, Deployment } from "../../upstream/base/mobile/src/api/generated/model";
+import { declined } from "../errors";
 
 export const PERSONAL_DEPLOYMENT: Deployment = {
   edition: "personal",
@@ -25,3 +26,10 @@ export async function getDeployment(_organizationId: string): Promise<Deployment
 export async function getAppsSetting(_organizationId: string): Promise<AppsSetting> {
   return { lockedDown: false };
 }
+
+export const updateOrganizationSettings = declined("Organization settings");
+export const stopInactiveComputers = declined("Organization settings");
+export const updateAppsSetting = declined("Organization settings");
+export const updateWindowsAllowlist = declined("Organization settings");
+export const checkSetup = declined("Organization settings");
+export const updateArtifactCollaborationSetting = declined("Organization settings");

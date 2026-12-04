@@ -1,8 +1,8 @@
-// What the read seams share: paging in the shared screens' shape, times as ISO strings, and the
-// host's Bots document with the agent each Bot's chats are bound to.
+// What the seams share: paging in the shared screens' shape, times as ISO strings, the host's Bots
+// document with the agent each Bot's chats are bound to, and the one way the document is changed.
 import type { SongBotsResult } from "@getpaseo/protocol/song-bots";
 import { ApiError } from "../errors";
-import { askHost } from "../host";
+import { askHost, requireHost, sendToHost } from "../host";
 
 /** One page of `items`: `cursor` is the index to start at, as a string, and `limit` its size. */
 export function page<T>(
@@ -54,4 +54,53 @@ export function botByAgent(document: BotsDocument): Map<string, string> {
 
 export function botNotFound(botId: string): ApiError {
   return new ApiError(`There is no Bot ${botId}.`, 404, "BOT_NOT_FOUND");
+}
+
+/**
+ * Changes the host's Bots document: read it, apply `change`, save it against the generation that
+ * was read. When the computer changed it first, the change is applied once more to the newer
+ * document; a second clash is reported, never forced.
+ */
+export async function changeBotsDocument(
+  change: (document: BotsDocument) => BotsDocument,
+): Promise<BotsDocument> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    const { generation, document } = await readBotsDocument();
+    const next = change(document);
+    const result = await sendToHost("SONG_BOTS_OUTCOME_UNKNOWN", (client) =>
+      client.songBots({ action: "save", expectedGeneration: generation, document: next }),
+    );
+    if (result.type === "document") return result.document;
+    if (result.type !== "conflict") {
+      throw new ApiError("The Bots list could not be saved.", 409, "SONG_BOTS_UNREADABLE");
+    }
+  }
+  throw new ApiError(
+    "The Bots changed on this computer at the same time. Check them, then try again.",
+    409,
+    "SONG_BOTS_CONFLICT",
+  );
+}
+
+/** A new id for a Bot or a memory, made on this device as Amble's own forms do. */
+export function newId(): string {
+  return globalThis.crypto.randomUUID();
+}
+
+/**
+ * The agent a Bot's chat runs, on the bound computer. A chat with no agent yet, or one on another
+ * computer, is refused: a change is only ever sent to the computer that holds the chat.
+ */
+export function chatAgentOnHost(chat: SongChat | undefined): string {
+  if (!chat?.agentId) {
+    throw new ApiError("This chat has not started yet.", 404, "CONVERSATION_NOT_STARTED");
+  }
+  if (chat.serverId && chat.serverId !== requireHost().serverId) {
+    throw new ApiError(
+      "This chat is on another computer. Open it there.",
+      409,
+      "CONVERSATION_ON_OTHER_COMPUTER",
+    );
+  }
+  return chat.agentId;
 }

@@ -1,0 +1,1103 @@
+// The write seams against a fake host. Every change goes to the host through a message Amble
+// already sends, and the host stays the judge: the seams never decide what the person may do, never
+// answer an approval by themselves, never offer an answer the host did not list, never write what
+// gives a Bot access, and refuse what Amble does not offer with the refusal shape.
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/data/query-client", () => ({ queryClient: { invalidateQueries: vi.fn() } }));
+vi.mock("@/storage/legacy-key-storage", () => ({
+  default: { getItem: async () => null, setItem: async () => undefined },
+}));
+
+import * as appAccessRequests from "./api/app-access-requests";
+import * as approvalRules from "./api/approval-rules";
+import * as approvals from "./api/approvals";
+import * as apps from "./api/apps";
+import * as attention from "./api/attention";
+import * as botGrants from "./api/bot-grants";
+import * as bots from "./api/bots";
+import * as checkIns from "./api/check-ins";
+import * as components from "./api/components";
+import * as computers from "./api/computers";
+import * as connections from "./api/connections";
+import * as conversations from "./api/conversations";
+import * as destinations from "./api/destinations";
+import * as devices from "./api/devices";
+import * as followUps from "./api/follow-ups";
+import * as memory from "./api/memory";
+import * as models from "./api/models";
+import * as notificationSettings from "./api/notification-settings";
+import * as organizationSettings from "./api/organization-settings";
+import * as organizations from "./api/organizations";
+import * as people from "./api/people";
+import * as reactions from "./api/reactions";
+import * as routines from "./api/routines";
+import * as savedLogins from "./api/saved-logins";
+import * as sharedUse from "./api/shared-use";
+import * as skills from "./api/skills";
+import * as tasks from "./api/tasks";
+import * as teamBots from "./api/team-bots";
+import * as teams from "./api/teams";
+import { authClient } from "./auth";
+import { loadApprovalInbox, loadApprovalSettings } from "./barrel";
+import { ApiError } from "./errors";
+import { bindSeamHost, type SeamClient, type SeamHost, type SeamQuestion } from "./host";
+import { setKeyStoreForTests } from "./storage";
+import * as generatedFollowUps from "../upstream/base/mobile/src/api/generated/follow-ups/follow-ups";
+import * as generatedComputers from "../upstream/base/mobile/src/api/generated/computers/computers";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const BASE = path.resolve(HERE, "../upstream/base");
+const AGENT_A = "11111111-1111-4111-8111-111111111111";
+const AGENT_B = "22222222-2222-4222-8222-222222222222";
+const ORPHAN = "33333333-3333-4333-8333-333333333333";
+const AUTHORITY = [
+  "authorizedSpaceIds",
+  "spaceId",
+  "computerBinding",
+  "profileBinding",
+  "policy",
+] as const;
+
+function document() {
+  return {
+    version: 1 as const,
+    bots: [
+      {
+        id: "writer",
+        name: "Writer",
+        instructions: "Drafts and edits.",
+        composerDraftId: "draft-writer",
+        spaceId: "space",
+        authorizedSpaceIds: ["space", "space-2"],
+        identity: "Writes for you",
+        policy: { research: true, memory: true, connectedApps: true, learning: true },
+        computerBinding: { serverId: "host", workspaceId: null, source: null },
+        profileBinding: { serverId: "host", profileId: "profile" },
+        modelBinding: { serverId: "host", provider: "claude", model: "opus" },
+        mascot: "pet:fox",
+      },
+      { id: "scout", name: "Scout", instructions: "Finds things.", spaceId: null },
+    ],
+    spaces: [
+      { id: "space", name: "Space", description: "" },
+      { id: "space-2", name: "Other", description: "" },
+    ],
+    projects: [],
+    chats: [
+      {
+        draftId: "chat-1",
+        dotId: "writer",
+        pageId: null,
+        title: "Launch notes",
+        createdAt: 1_000,
+        serverId: "host",
+        workspaceId: "w",
+        agentId: AGENT_A,
+      },
+      {
+        draftId: "chat-2",
+        dotId: "scout",
+        pageId: null,
+        title: "Prices",
+        createdAt: 2_000,
+        serverId: "elsewhere",
+        workspaceId: "w",
+        agentId: AGENT_B,
+      },
+      {
+        draftId: "chat-3",
+        dotId: "scout",
+        pageId: null,
+        title: "Not started",
+        createdAt: 500,
+        serverId: null,
+        workspaceId: null,
+        agentId: null,
+      },
+    ],
+  };
+}
+
+function storedSchedule(id: string, agentId: string, runs: unknown[] = []) {
+  return {
+    id,
+    name: `Routine ${id}`,
+    prompt: "Sum up the week",
+    cadence: { type: "cron" as const, expression: "0 9 * * 1", timezone: "Europe/London" },
+    target: { type: "agent" as const, agentId },
+    status: "active" as const,
+    createdAt: "2026-12-01T00:00:00.000Z",
+    updatedAt: "2026-12-01T00:00:00.000Z",
+    nextRunAt: "2026-12-07T09:00:00.000Z",
+    lastRunAt: null,
+    pausedAt: null,
+    expiresAt: null,
+    maxRuns: null,
+    runs,
+  };
+}
+
+const RUNNING = {
+  id: "run-live",
+  scheduledFor: "x",
+  startedAt: "2026-12-03T09:00:00.000Z",
+  endedAt: null,
+  status: "running",
+  agentId: AGENT_A,
+  output: null,
+  error: null,
+};
+
+const APPROVAL_ROWS = [
+  {
+    id: "a1",
+    kind: "grant_computer",
+    targetBotId: "writer",
+    summary: "Use the browser on example.com",
+    createdAt: 5_000,
+    expiresAt: 9_000,
+  },
+  {
+    id: "a2",
+    kind: "grant_space",
+    targetBotId: "scout",
+    summary: "Read the Space",
+    createdAt: 6_000,
+    expiresAt: 9_000,
+    answers: ["once", "always"],
+  },
+];
+
+function outcomeOf(request: { action: string; decision?: string }) {
+  if (request.action !== "decide") return null;
+  return request.decision === "approve" ? "approved" : "declined";
+}
+
+function inspected(id: string) {
+  if (id === "orphan") return storedSchedule("orphan", ORPHAN);
+  if (id === "busy") return storedSchedule("busy", AGENT_A, [RUNNING]);
+  return storedSchedule(id, AGENT_A);
+}
+
+interface FakeOptions {
+  permissions?: string[];
+  questions?: SeamQuestion[];
+  removeBot?: SeamHost["removeBot"];
+}
+
+/** A fake host call whose answer a test replaces. */
+type Loose = ReturnType<typeof vi.fn<(request: { action: string }) => Promise<unknown>>>;
+
+/** Every request the fake host received, with what it was asked. */
+type Sent = Array<[method: string, ...args: unknown[]]>;
+
+function fakeHost(options: FakeOptions = {}) {
+  const sent: Sent = [];
+  let generation = 4;
+  let current = document();
+  const record =
+    <A extends unknown[], R>(method: string, answer: (...args: A) => R | Promise<R>) =>
+    (...args: A) => {
+      sent.push([method, ...args]);
+      return answer(...args);
+    };
+  const client = {
+    getLastServerInfoMessage: () => ({
+      permissions: options.permissions ?? ["daemon.manage", "automation.manage", "workspace.write"],
+      features: { songOwnerApprovals: true, songKnowledge: true, songRuntime: true },
+    }),
+    fetchAgent: vi.fn(
+      record("fetchAgent", async (input: { agentId: string }) => ({
+        agent: { id: input.agentId, workspaceId: "w", archivedAt: null },
+      })),
+    ),
+    songBots: vi.fn(
+      record(
+        "songBots",
+        async (request: { action: string; expectedGeneration?: number; document?: unknown }) => {
+          if (request.action === "save") {
+            if (request.expectedGeneration !== generation) return { type: "conflict", generation };
+            generation += 1;
+            current = request.document as ReturnType<typeof document>;
+          }
+          return { type: "document", generation, document: current };
+        },
+      ),
+    ),
+    songOwnerApprovals: vi.fn(
+      record("songOwnerApprovals", async (request: { action: string; decision?: string }) => ({
+        approvals: request.action === "list" ? APPROVAL_ROWS : [],
+        outcome: outcomeOf(request),
+      })),
+    ),
+    songRuntime: vi.fn(
+      record("songRuntime", async () => ({ durability: "confirmed", enrollment: null })),
+    ),
+    songKnowledge: vi.fn(
+      record("songKnowledge", async (request: { action: string; agentId: string }) => {
+        if (request.action === "save_memory") {
+          const saved = request as unknown as { memoryId: string; text: string; enabled: boolean };
+          return {
+            type: "memory",
+            memory: {
+              id: saved.memoryId,
+              title: "Tone",
+              text: saved.text,
+              revision: 4,
+              enabled: saved.enabled,
+              deleted: false,
+              origin: { method: "explicit-save", agentId: request.agentId, createdAt: 10 },
+              updatedAt: 30,
+            },
+          };
+        }
+        return {
+          type: "snapshot",
+          snapshot: {
+            generation: 1,
+            binding: null,
+            latestCapture: null,
+            archive: [],
+            proposals: [],
+            memories:
+              request.agentId === AGENT_A
+                ? [
+                    {
+                      id: "m-tone",
+                      title: "Tone",
+                      text: "Keep it plain.",
+                      revision: 3,
+                      enabled: true,
+                      deleted: false,
+                      origin: { method: "explicit-save", agentId: AGENT_A, createdAt: 10 },
+                      updatedAt: 20,
+                    },
+                  ]
+                : [],
+          },
+        };
+      }),
+    ),
+    scheduleList: vi.fn(
+      record("scheduleList", async () => ({ requestId: "r", error: null, schedules: [] })),
+    ),
+    scheduleInspect: vi.fn(
+      record("scheduleInspect", async (request: { id: string }) => ({
+        requestId: "r",
+        error: null,
+        schedule: inspected(request.id),
+      })),
+    ),
+    scheduleCreate: vi.fn(
+      record("scheduleCreate", async (request: Record<string, unknown>) => ({
+        requestId: "r",
+        error: null,
+        schedule: { ...storedSchedule("new", AGENT_A), name: request.name, prompt: request.prompt },
+      })),
+    ),
+    scheduleUpdate: vi.fn(
+      record("scheduleUpdate", async (request: { id: string }) => ({
+        requestId: "r",
+        error: null,
+        schedule: storedSchedule(request.id, AGENT_A),
+      })),
+    ),
+    schedulePause: vi.fn(
+      record("schedulePause", async (request: { id: string }) => ({
+        requestId: "r",
+        error: null,
+        schedule: storedSchedule(request.id, AGENT_A),
+      })),
+    ),
+    scheduleResume: vi.fn(
+      record("scheduleResume", async (request: { id: string }) => ({
+        requestId: "r",
+        error: null,
+        schedule: storedSchedule(request.id, AGENT_A),
+      })),
+    ),
+    scheduleDelete: vi.fn(
+      record("scheduleDelete", async (request: { id: string }) => ({
+        requestId: "r",
+        error: null,
+        scheduleId: request.id,
+      })),
+    ),
+    scheduleRunOnce: vi.fn(
+      record("scheduleRunOnce", async (request: { id: string }) => ({
+        requestId: "r",
+        error: null,
+        schedule: storedSchedule(request.id, AGENT_A, [
+          { ...RUNNING, id: "run-old", startedAt: "2026-12-01T09:00:00.000Z" },
+          { ...RUNNING, id: "run-new" },
+        ]),
+      })),
+    ),
+    cancelAgent: vi.fn(record("cancelAgent", async () => undefined)),
+    sendAgentMessage: vi.fn(record("sendAgentMessage", async () => ({}))),
+    respondToPermission: vi.fn(record("respondToPermission", async () => undefined)),
+  };
+  bindSeamHost({
+    serverId: "host",
+    client: client as unknown as SeamClient,
+    agents: () => [],
+    questions: () => options.questions ?? [],
+    ...(options.removeBot ? { removeBot: options.removeBot } : {}),
+  });
+  const saved = () =>
+    sent.filter(([method, request]) => method === "songBots" && hasAction(request, "save"));
+  return { client, sent, saved, current: () => current };
+}
+
+function hasAction(request: unknown, action: string): boolean {
+  return (request as { action?: string } | undefined)?.action === action;
+}
+
+/** Host requests that change something. Reads (`list`, `get`, `snapshot`, inspect) are left out. */
+function changes(sent: Sent): string[] {
+  const reads = new Set(["list", "get", "snapshot"]);
+  return sent
+    .filter(([method, request]) => {
+      if (["fetchAgent", "scheduleInspect", "scheduleList"].includes(method)) return false;
+      const action = (request as { action?: string } | undefined)?.action;
+      return !action || !reads.has(action);
+    })
+    .map(([method, request]) => {
+      const action = (request as { action?: string } | undefined)?.action;
+      return action ? `${method}:${action}` : method;
+    });
+}
+
+let roster: string | null = null;
+beforeEach(() => {
+  roster = null;
+  setKeyStoreForTests({
+    getItem: async () => roster,
+    setItem: async (_key, value) => {
+      roster = value;
+    },
+  });
+});
+afterEach(() => bindSeamHost(null));
+
+function list(folder: string): string[] {
+  return readdirSync(folder).flatMap((entry) => {
+    const full = path.join(folder, entry);
+    return statSync(full).isDirectory() ? list(full) : [full];
+  });
+}
+
+const sources = (folder: string) =>
+  list(folder).filter((file) => /\.(ts|tsx)$/.test(file) && !/\.test\.tsx?$/.test(file));
+
+describe("approvals", () => {
+  it("send only a decision the host listed for that approval, as that answer and nothing else", async () => {
+    const { sent } = fakeHost();
+    await approvals.listApprovals("", "me");
+    await expect(
+      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_always" }),
+    ).rejects.toMatchObject({ status: 400, code: "APPROVAL_DECISION_NOT_OFFERED" });
+    await expect(
+      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_conversation" }),
+    ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
+    expect(changes(sent)).toEqual([]);
+
+    const decided = await approvals.decideApproval("", "me", "owner:a2", {
+      decision: "allow_always",
+    });
+    expect(decided).toMatchObject({ id: "owner:a2", status: "approved", decision: "allow_always" });
+    // The wider answer goes to the owner that asked, as that answer: no rule, grant or policy.
+    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+    expect(sent.at(-1)?.[1]).toEqual({
+      action: "decide",
+      approvalId: "a2",
+      decision: "approve",
+      answer: "always",
+    });
+  });
+
+  it("send Allow once as a plain approval and Deny as a decline", async () => {
+    const { sent } = fakeHost();
+    await approvals.listApprovals("", "me");
+    await approvals.decideApproval("", "me", "owner:a1", { decision: "allow_once" });
+    await approvals.listApprovals("", "me");
+    const denied = await approvals.decideApproval("", "me", "owner:a2", { decision: "deny" });
+    expect(denied).toMatchObject({ status: "denied", decision: "deny" });
+    const decides = sent.filter(([, request]) => hasAction(request, "decide"));
+    expect(decides.map(([, request]) => request)).toEqual([
+      { action: "decide", approvalId: "a1", decision: "approve" },
+      { action: "decide", approvalId: "a2", decision: "decline" },
+    ]);
+  });
+
+  it("never send handled, an approval never listed, or one already decided", async () => {
+    const { sent } = fakeHost();
+    await expect(
+      approvals.decideApproval("", "me", "owner:a1", { decision: "allow_once" }),
+    ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
+    await approvals.listApprovals("", "me");
+    for (const id of ["owner:a1", "owner:a2", "owner:unknown", "a1"]) {
+      await expect(
+        approvals.decideApproval("", "me", id, { decision: "handled" }),
+      ).rejects.toBeInstanceOf(ApiError);
+    }
+    await approvals.decideApproval("", "me", "owner:a1", { decision: "deny" });
+    await expect(
+      approvals.decideApproval("", "me", "owner:a1", { decision: "deny" }),
+    ).rejects.toMatchObject({ code: "APPROVAL_DECISION_NOT_OFFERED" });
+    expect(approvals.offeredDecisions("owner:a1")).toEqual([]);
+    expect(changes(sent)).toEqual(["songOwnerApprovals:decide"]);
+  });
+
+  it("answer nothing while reading the inbox, the attention list or the settings", async () => {
+    const { sent } = fakeHost({
+      questions: [
+        {
+          id: "q1",
+          agentId: AGENT_A,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+        },
+      ],
+    });
+    await loadApprovalInbox();
+    await loadApprovalSettings();
+    await attention.loadAttention();
+    expect(changes(sent)).toEqual([]);
+  });
+
+  it("send a typed answer to a waiting question as the person, with the request's input", async () => {
+    const { sent } = fakeHost({
+      questions: [
+        {
+          id: "q1",
+          agentId: AGENT_A,
+          question: "Which store?",
+          createdAt: 7_000,
+          answerKey: "Store",
+          input: { questions: [{ header: "Store" }] },
+        },
+        { id: "q2", agentId: AGENT_A, question: "Pick two", createdAt: 7_000 },
+      ],
+    });
+    expect(
+      await approvals.respondToQuestion("", "me", "q1", { response: "The corner one" }),
+    ).toEqual({ id: "q1", continueHere: false });
+    expect(sent.at(-1)).toEqual([
+      "respondToPermission",
+      AGENT_A,
+      "q1",
+      {
+        behavior: "allow",
+        updatedInput: { questions: [{ header: "Store" }], answers: { Store: "The corner one" } },
+      },
+      { answeredBy: "person" },
+    ]);
+    await approvals.dismissQuestion("", "me", "q1");
+    expect(sent.at(-1)).toEqual([
+      "respondToPermission",
+      AGENT_A,
+      "q1",
+      { behavior: "deny", message: "Dismissed by user" },
+      { answeredBy: "person" },
+    ]);
+    await expect(
+      approvals.respondToQuestion("", "me", "q2", { response: "x" }),
+    ).rejects.toMatchObject({ status: 409, code: "QUESTION_ANSWER_IN_CHAT" });
+    await expect(
+      approvals.respondToQuestion("", "me", "gone", { response: "x" }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(changes(sent)).toEqual(["respondToPermission", "respondToPermission"]);
+  });
+
+  it("are decided only from the seam's own decision calls, which only screens import", () => {
+    // Only the approvals seam sends a decision or a permission answer.
+    const deciding = sources(HERE)
+      .filter((file) =>
+        /action:\s*"decide"|respondToPermission\(|"decide_action"|"policy_write"|"set_paused"/.test(
+          readFileSync(file, "utf8"),
+        ),
+      )
+      .map((file) => path.relative(HERE, file).replaceAll("\\", "/"));
+    expect(deciding).toEqual(["api/approvals.ts"]);
+    // Shared sources reach those calls only from a screen a person presses on (`mobile/app/`),
+    // never from shared rules, preferences or helpers.
+    const decisionNames = /\b(decideApproval|respondToQuestion|dismissQuestion)\b/;
+    const outsideScreens = sources(BASE)
+      .map((file) => path.relative(BASE, file).replaceAll("\\", "/"))
+      .filter((file) => !file.startsWith("mobile/src/api/generated/approvals/"))
+      .filter((file) => !file.startsWith("mobile/app/"))
+      .filter((file) => decisionNames.test(readFileSync(path.join(BASE, file), "utf8")));
+    expect(outsideScreens).toEqual([]);
+  });
+});
+
+describe("Bot changes", () => {
+  it("save a Bot's name, title line and instructions, keeping the host's authority as it is", async () => {
+    const { saved, current } = fakeHost();
+    const before = document().bots[0]!;
+    const smuggled = {
+      name: " Editor ",
+      title: "Edits for you",
+      roleDescription: "Edits carefully.",
+      visibility: "private",
+      computer: { kind: "dedicated" },
+      authorizedSpaceIds: [],
+      spaceId: "space-2",
+      computerBinding: { serverId: "evil", workspaceId: null, source: null },
+      profileBinding: { serverId: "evil", profileId: "p" },
+      policy: { research: false, memory: false, connectedApps: false, learning: false },
+    } as unknown as Parameters<typeof bots.updateBot>[2];
+    const { bot } = await bots.updateBot("", "writer", smuggled);
+    expect(bot).toMatchObject({
+      name: "Editor",
+      title: "Edits for you",
+      instructions: "Edits carefully.",
+    });
+    expect(saved()).toHaveLength(1);
+    expect(saved()[0]![1]).toMatchObject({ action: "save", expectedGeneration: 4 });
+    const row = current().bots.find((entry) => entry.id === "writer")!;
+    for (const field of AUTHORITY) expect(row[field]).toEqual(before[field]);
+    expect(row.modelBinding).toEqual(before.modelBinding);
+  });
+
+  it("strip every authority field from what a screen sends", () => {
+    const stripped = bots.stripAuthority({
+      name: "x",
+      authorizedSpaceIds: ["space"],
+      spaceId: "space",
+      computerBinding: {},
+      profileBinding: {},
+      policy: {},
+    });
+    expect(stripped).toEqual({ name: "x" });
+    expect([...bots.AUTHORITY_FIELDS].sort()).toEqual([...AUTHORITY].sort());
+  });
+
+  it("copy a Bot with its words, look and model, and no Space, computer, profile or policy", async () => {
+    const { saved, current } = fakeHost();
+    const { bot } = await bots.duplicateBot("", "writer");
+    expect(saved()).toHaveLength(1);
+    const copy = current().bots.find((entry) => entry.id === bot.id)!;
+    expect(copy).toMatchObject({
+      name: "Writer (copy)",
+      instructions: "Drafts and edits.",
+      identity: "Writes for you",
+      mascot: "pet:fox",
+      modelBinding: { serverId: "host", provider: "claude", model: "opus" },
+      spaceId: null,
+    });
+    for (const field of AUTHORITY.filter((name) => name !== "spaceId"))
+      expect(copy).not.toHaveProperty(field);
+    expect(copy).not.toHaveProperty("composerDraftId");
+    // The original keeps everything it had.
+    expect(current().bots[0]).toEqual(document().bots[0]);
+  });
+
+  it("make a new Bot with no access, and refuse kinds of Bot Amble does not run", async () => {
+    const { current } = fakeHost();
+    const { bot } = await bots.createBot("", {
+      name: "Helper",
+      title: "Helps",
+      roleDescription: "Helps",
+      visibility: "private",
+      instructions: "Be brief.",
+      ...({ authorizedSpaceIds: ["space"], spaceId: "space" } as object),
+    } as Parameters<typeof bots.createBot>[1]);
+    const row = current().bots.find((entry) => entry.id === bot.id)!;
+    expect(row).toEqual({
+      id: bot.id,
+      name: "Helper",
+      instructions: "Be brief.",
+      spaceId: null,
+      identity: "Helps",
+    });
+    await expect(
+      bots.createBot("", {
+        name: "Remote",
+        title: "",
+        roleDescription: "",
+        visibility: "private",
+        endpoint: "https://example.com",
+      } as Parameters<typeof bots.createBot>[1]),
+    ).rejects.toMatchObject({ status: 501, code: "NOT_AVAILABLE_IN_AMBLE" });
+  });
+
+  it("apply a change once more to a newer document, and report a second clash", async () => {
+    const { client, saved } = fakeHost();
+    const songBots = client.songBots as unknown as Loose;
+    const realGet = songBots.getMockImplementation()!;
+    let reads = 0;
+    // The first read is stale by one generation, as if the computer saved in between.
+    songBots.mockImplementation(async (request) => {
+      if (request.action === "get" && reads++ === 0) {
+        const answer = (await realGet(request)) as { generation: number };
+        return { ...answer, generation: answer.generation - 1 };
+      }
+      return realGet(request);
+    });
+    await bots.updateBot("", "scout", {
+      name: "Scout",
+      title: "",
+      roleDescription: "Finds more.",
+      visibility: "private",
+    });
+    expect(
+      saved().map(([, request]) => (request as { expectedGeneration: number }).expectedGeneration),
+    ).toEqual([3, 4]);
+
+    songBots.mockImplementation(async (request) =>
+      request.action === "save" ? { type: "conflict", generation: 9 } : realGet(request),
+    );
+    await expect(
+      bots.updateBot("", "scout", {
+        name: "S",
+        title: "",
+        roleDescription: "",
+        visibility: "private",
+      }),
+    ).rejects.toMatchObject({ status: 409, code: "SONG_BOTS_CONFLICT" });
+  });
+
+  it("leave the decision to the host, which may refuse, and call a lost answer uncertain", async () => {
+    const { client } = fakeHost({ permissions: [] });
+    client.songBots.mockImplementationOnce(async () => ({
+      type: "document",
+      generation: 4,
+      document: document(),
+    }));
+    client.songBots.mockRejectedValueOnce(new Error("SONG_BOTS_DENIED"));
+    // No standing to manage Bots on this host: the change is still sent, and the host says no.
+    await expect(
+      bots.updateBot("", "scout", {
+        name: "S",
+        title: "",
+        roleDescription: "",
+        visibility: "private",
+      }),
+    ).rejects.toMatchObject({ status: 403, code: "SONG_BOTS_DENIED" });
+    expect(client.songBots).toHaveBeenLastCalledWith(expect.objectContaining({ action: "save" }));
+    client.songBots.mockImplementationOnce(async () => ({
+      type: "document",
+      generation: 4,
+      document: document(),
+    }));
+    client.songBots.mockRejectedValueOnce(new Error("socket closed"));
+    await expect(
+      bots.updateBot("", "scout", {
+        name: "S",
+        title: "",
+        roleDescription: "",
+        visibility: "private",
+      }),
+    ).rejects.toMatchObject({ status: 409, code: "SONG_BOTS_OUTCOME_UNKNOWN" });
+  });
+
+  it("refuse a model chosen here, an isolated Bot and a Bot that runs elsewhere", async () => {
+    const { sent } = fakeHost();
+    const base = { name: "S", title: "", roleDescription: "", visibility: "private" } as const;
+    for (const extra of [
+      { defaultModel: { model: "x", effort: null } },
+      { isolated: true },
+      { endpoint: "https://example.com" },
+    ]) {
+      await expect(
+        bots.updateBot("", "scout", { ...base, ...extra } as Parameters<typeof bots.updateBot>[2]),
+      ).rejects.toMatchObject({ status: 501 });
+    }
+    expect(changes(sent)).toEqual([]);
+  });
+
+  it("delete through Amble's own Delete bot, and only that way", async () => {
+    const removeBot = vi.fn(async () => undefined);
+    const { sent } = fakeHost({ removeBot });
+    await bots.deleteBot("", "writer");
+    expect(removeBot).toHaveBeenCalledWith("writer");
+    expect(changes(sent)).toEqual([]);
+    await expect(bots.deleteBot("", "nobody")).rejects.toMatchObject({ status: 404 });
+    removeBot.mockRejectedValueOnce(new Error("DOTS_HOST_UNAVAILABLE"));
+    await expect(bots.deleteBot("", "writer")).rejects.toMatchObject({
+      code: "DOTS_HOST_UNAVAILABLE",
+    });
+    fakeHost();
+    await expect(bots.deleteBot("", "writer")).rejects.toMatchObject({ status: 501 });
+  });
+
+  it("pin and hide on this device only", async () => {
+    const { sent } = fakeHost();
+    expect((await bots.pinBot("", "writer")).bot.pinned).toBe(true);
+    expect((await bots.hideBot("", "scout")).bot.hidden).toBe(true);
+    expect(JSON.parse(roster!)).toEqual({ version: 1, pinned: ["writer"], hidden: ["scout"] });
+    expect((await bots.unpinBot("", "writer")).bot.pinned).toBe(false);
+    expect((await bots.unhideBot("", "scout")).bot.hidden).toBe(false);
+    await expect(bots.pinBot("", "nobody")).rejects.toMatchObject({ status: 404 });
+    expect(changes(sent)).toEqual([]);
+  });
+
+  it("never pause the whole computer for one Bot", async () => {
+    const { sent } = fakeHost();
+    await expect(bots.pauseBot("", "writer")).rejects.toMatchObject({ status: 501 });
+    await expect(bots.resumeBot("", "writer")).rejects.toMatchObject({ status: 501 });
+    expect(sent).toEqual([]);
+  });
+
+  it("stop running work by cancelling its chat's agent on its own computer", async () => {
+    const { sent } = fakeHost();
+    await bots.stopBotHandoff("", "writer", { handoffId: "chat-1" });
+    expect(sent.at(-1)).toEqual(["cancelAgent", AGENT_A]);
+    await expect(bots.stopBotHandoff("", "scout", { handoffId: "chat-2" })).rejects.toMatchObject({
+      code: "CONVERSATION_ON_OTHER_COMPUTER",
+    });
+    await expect(bots.stopBotHandoff("", "writer", { handoffId: "chat-2" })).rejects.toMatchObject({
+      status: 404,
+    });
+    expect(changes(sent)).toEqual(["cancelAgent"]);
+  });
+});
+
+describe("routines", () => {
+  it("are made in a Bot's chat after it is registered with the Bots runtime", async () => {
+    const { sent } = fakeHost();
+    const { routine } = await routines.createRoutine("", {
+      botId: "writer",
+      conversationId: "chat-1",
+      instruction: "Check the inbox",
+      title: "Inbox",
+      cron: "0 8 * * *",
+      timezone: "Europe/Paris",
+    });
+    expect(routine).toMatchObject({
+      botId: "writer",
+      instruction: "Check the inbox",
+      title: "Inbox",
+    });
+    expect(changes(sent)).toEqual(["songRuntime:enroll_agent", "scheduleCreate"]);
+    expect(sent.find(([method]) => method === "songRuntime")?.[1]).toEqual({
+      action: "enroll_agent",
+      agentId: AGENT_A,
+      dotId: "writer",
+    });
+    expect(sent.find(([method]) => method === "scheduleCreate")?.[1]).toEqual({
+      name: "Inbox",
+      prompt: "Check the inbox",
+      cadence: { type: "cron", expression: "0 8 * * *", timezone: "Europe/Paris" },
+      target: { type: "agent", agentId: AGENT_A },
+    });
+  });
+
+  it("are refused for a goal, another computer's chat or a chat not started", async () => {
+    const { sent } = fakeHost();
+    const base = { instruction: "x", cron: "0 8 * * *" };
+    await expect(
+      routines.createRoutine("", {
+        ...base,
+        botId: "writer",
+        conversationId: "chat-1",
+        goalId: "g",
+      }),
+    ).rejects.toMatchObject({ status: 501 });
+    await expect(
+      routines.createRoutine("", { ...base, botId: "scout", conversationId: "chat-2" }),
+    ).rejects.toMatchObject({ code: "CONVERSATION_ON_OTHER_COMPUTER" });
+    await expect(
+      routines.createRoutine("", { ...base, botId: "scout", conversationId: "chat-3" }),
+    ).rejects.toMatchObject({ code: "CONVERSATION_NOT_STARTED" });
+    await expect(
+      routines.createRoutine("", { ...base, botId: "writer", conversationId: "chat-2" }),
+    ).rejects.toMatchObject({ status: 404 });
+    expect(changes(sent)).toEqual([]);
+  });
+
+  it("pause, resume, run and delete with the schedule controls' guards", async () => {
+    const { sent } = fakeHost();
+    expect(await routines.pauseRoutine("", "r1")).toEqual({ enabled: false });
+    expect(await routines.resumeRoutine("", "r1")).toEqual({ enabled: true });
+    expect(await routines.runRoutine("", "r1")).toEqual({ accepted: true, runId: "run-new" });
+    await routines.deleteRoutine("", "r1");
+    expect(changes(sent)).toEqual([
+      "schedulePause",
+      "songRuntime:enroll_agent",
+      "scheduleResume",
+      "songRuntime:enroll_agent",
+      "scheduleRunOnce",
+      "scheduleDelete",
+    ]);
+    await expect(routines.runRoutine("", "busy")).rejects.toMatchObject({
+      code: "SONG_SCHEDULE_STILL_RUNNING",
+    });
+    await expect(routines.pauseRoutine("", "orphan")).rejects.toMatchObject({ status: 404 });
+    expect(changes(sent)).toHaveLength(6);
+  });
+
+  it("change a routine's words and keep its time zone when only the time changes", async () => {
+    const { sent } = fakeHost();
+    await routines.updateRoutine("", "r2", { title: "Weekly", cron: "0 10 * * 1" });
+    expect(sent.find(([method]) => method === "scheduleUpdate")?.[1]).toEqual({
+      id: "r2",
+      name: "Weekly",
+      cadence: { type: "cron", expression: "0 10 * * 1", timezone: "Europe/London" },
+    });
+  });
+
+  it("block the next change after an uncertain one until the runs are read again", async () => {
+    const { client, sent } = fakeHost();
+    client.schedulePause.mockRejectedValueOnce(new Error("socket closed"));
+    await expect(routines.pauseRoutine("", "r3")).rejects.toMatchObject({
+      status: 409,
+      code: "SONG_SCHEDULE_OUTCOME_UNKNOWN",
+    });
+    const before = changes(sent).length;
+    await expect(routines.resumeRoutine("", "r3")).rejects.toMatchObject({
+      code: "SONG_SCHEDULE_OUTCOME_UNKNOWN",
+    });
+    await expect(routines.deleteRoutine("", "r3")).rejects.toMatchObject({ status: 409 });
+    expect(changes(sent)).toHaveLength(before);
+    await routines.listRoutineRuns("", "r3");
+    expect(await routines.pauseRoutine("", "r3")).toEqual({ enabled: false });
+  });
+
+  it("treat a host error on a change as uncertain, as the schedule controls do", async () => {
+    const { client } = fakeHost();
+    (client.scheduleDelete as unknown as Loose).mockResolvedValueOnce({
+      requestId: "r",
+      error: "boom",
+      scheduleId: "r4",
+    });
+    await expect(routines.deleteRoutine("", "r4")).rejects.toMatchObject({ status: 409 });
+    await expect(routines.pauseRoutine("", "r4")).rejects.toMatchObject({ status: 409 });
+    await routines.listRoutineRuns("", "r4");
+  });
+});
+
+describe("memories", () => {
+  it("are changed and removed where they are kept, against the revision read", async () => {
+    const { sent } = fakeHost();
+    const changed = await memory.updateMemory("", "me", "m-tone", { content: " Be plain. " });
+    expect(changed).toMatchObject({ id: "m-tone", content: "Be plain.", enabled: true });
+    expect(sent.find(([, request]) => hasAction(request, "save_memory"))?.[1]).toEqual({
+      action: "save_memory",
+      agentId: AGENT_A,
+      memoryId: "m-tone",
+      expectedRevision: 3,
+      title: "Tone",
+      text: "Be plain.",
+      enabled: true,
+    });
+    await memory.deleteMemory("", "me", "m-tone");
+    expect(sent.at(-1)?.[1]).toEqual({
+      action: "delete_memory",
+      agentId: AGENT_A,
+      memoryId: "m-tone",
+      expectedRevision: 3,
+    });
+  });
+
+  it("refuse a memory with no Bot, a review state and a memory that is not there", async () => {
+    const { sent } = fakeHost();
+    await expect(memory.createMemory("", "me", { content: "x" })).rejects.toMatchObject({
+      status: 501,
+    });
+    await expect(
+      memory.updateMemory("", "me", "m-tone", { reviewState: "confirmed" }),
+    ).rejects.toMatchObject({ status: 501 });
+    await expect(memory.deleteMemory("", "me", "nope")).rejects.toMatchObject({ status: 404 });
+    expect(changes(sent)).toEqual([]);
+  });
+});
+
+describe("conversations", () => {
+  it("send a message to the chat's agent on its own computer", async () => {
+    const { sent } = fakeHost();
+    expect(
+      await conversations.sendConversationMessage("", "chat-1", { id: "msg-1", text: "Hello" }),
+    ).toEqual({ id: "msg-1", queued: false });
+    expect(sent.at(-1)).toEqual(["sendAgentMessage", AGENT_A, "Hello", { messageId: "msg-1" }]);
+    await expect(
+      conversations.sendConversationMessage("", "chat-2", { id: "m", text: "x" }),
+    ).rejects.toMatchObject({ code: "CONVERSATION_ON_OTHER_COMPUTER" });
+    await expect(
+      conversations.sendConversationMessage("", "chat-1", { id: "m", text: "x", botId: "scout" }),
+    ).rejects.toMatchObject({ status: 404 });
+    await expect(
+      conversations.createConversation("", { botIds: ["writer"] }),
+    ).rejects.toMatchObject({ status: 501 });
+  });
+});
+
+describe("declined writes", () => {
+  it("refuse with the typed not-available error and reach no host", async () => {
+    const { sent } = fakeHost();
+    const refusals: Array<[string, () => Promise<unknown>]> = [
+      // Direct skill writes
+      ["replaceSkill", () => skills.replaceSkill("", "s", {})],
+      ["deleteSkill", () => skills.deleteSkill("", "s")],
+      // Plain-language approval rules and a global approval mode
+      ["createPersonApprovalRule", () => approvals.createPersonApprovalRule("", "me", {})],
+      ["updatePersonApprovalRule", () => approvals.updatePersonApprovalRule("", "me", "r", {})],
+      ["deletePersonApprovalRule", () => approvals.deletePersonApprovalRule("", "me", "r")],
+      ["translateApprovalRules", () => approvalRules.translateApprovalRules("", {})],
+      ["updateApprovalPreferences", () => approvals.updateApprovalPreferences("", "me", {})],
+      ["updateApprovalSettings", () => approvalRules.updateApprovalSettings("", {})],
+      // Signing in to an app
+      ["connectApp", () => connections.connectApp("", "me", "app", {})],
+      ["confirmConnection", () => connections.confirmConnection("", "me", "app", {})],
+      // Task resolve and reopen
+      ["resolveTask", () => tasks.resolveTask("", "t")],
+      ["reopenTask", () => tasks.reopenTask("", "t")],
+      // Per-Bot pause and notification level
+      ["pauseBot", () => bots.pauseBot("", "writer")],
+      ["resumeBot", () => bots.resumeBot("", "writer")],
+      [
+        "updateBotNotificationSettings",
+        () => notificationSettings.updateBotNotificationSettings("", "me", "writer", {}),
+      ],
+      // App grants: never given or taken back from a shared screen
+      ["replaceBotGrant", () => botGrants.replaceBotGrant("", "writer", "g", {})],
+      ["deleteBotGrant", () => botGrants.deleteBotGrant("", "writer", "g")],
+      ["giveBotApp", () => botGrants.giveBotApp("", "writer", "app")],
+      ["takeBackBotApp", () => botGrants.takeBackBotApp("", "writer", "app")],
+      ["batchUpdateBotGrants", () => botGrants.batchUpdateBotGrants("", "writer", {})],
+      ["approveAppAccessRequest", () => appAccessRequests.approveAppAccessRequest("", "r")],
+      ["createAppAccessRequest", () => appAccessRequests.createAppAccessRequest("", {})],
+      // The tags with nothing to read in Amble yet
+      ["cancelFollowUp", () => followUps.cancelFollowUp("", "writer", "f")],
+      ["supplyComputerSecret", () => computers.supplyComputerSecret("", "c", {})],
+      ["takeComputerControl", () => computers.takeComputerControl("", "c")],
+      ["publishComponent", () => components.publishComponent("", "c")],
+      ["deleteSavedLogin", () => savedLogins.deleteSavedLogin("", "me", "l")],
+      ["purgeSavedLogins", () => savedLogins.purgeSavedLogins("", "me")],
+    ];
+    for (const [name, call] of refusals) {
+      await expect(call(), name).rejects.toMatchObject({
+        name: "ApiError",
+        status: 501,
+        code: "NOT_AVAILABLE_IN_AMBLE",
+      });
+    }
+    expect(sent).toEqual([]);
+  });
+
+  it("read the new places as empty and answer under the shared client's names", async () => {
+    expect(await appAccessRequests.listAppAccessRequests("")).toEqual({
+      appAccessRequests: [],
+      nextCursor: null,
+    });
+    expect(await components.listComponents("")).toEqual({ components: [], nextCursor: null });
+    expect((await computers.listComputers("")).computers).toEqual([]);
+    expect(await reactions.listReactions("", { threadId: "t" })).toEqual({
+      reactions: [],
+      nextCursor: null,
+    });
+    expect((await savedLogins.listSavedLogins("", "me")).savedLogins).toEqual([]);
+    expect(await savedLogins.getUnusableSavedLogins("")).toEqual({ switchedOff: 0, removed: 0 });
+    expect(generatedFollowUps.cancelFollowUp).toBe(followUps.cancelFollowUp);
+    expect(generatedComputers.listComputers).toBe(computers.listComputers);
+  });
+
+  it("never throw anything but the refusal shape, with or without a host", async () => {
+    const modules = {
+      appAccessRequests,
+      approvalRules,
+      approvals,
+      apps,
+      botGrants,
+      bots,
+      checkIns,
+      components,
+      computers,
+      connections,
+      conversations,
+      destinations,
+      devices,
+      followUps,
+      memory,
+      models,
+      notificationSettings,
+      organizationSettings,
+      organizations,
+      people,
+      reactions,
+      routines,
+      savedLogins,
+      sharedUse,
+      skills,
+      tasks,
+      teamBots,
+      teams,
+    };
+    // Helpers that are plain functions, not calls a shared screen awaits.
+    const plain = new Set(["toBot", "stripAuthority", "offeredDecisions", "cadenceSentence"]);
+    const untyped: string[] = [];
+    for (const bound of [false, true]) {
+      if (bound) fakeHost();
+      else bindSeamHost(null);
+      for (const [moduleName, exports] of Object.entries(modules)) {
+        for (const [name, value] of Object.entries(exports)) {
+          if (typeof value !== "function" || plain.has(name)) continue;
+          const call = value as (...args: unknown[]) => unknown;
+          let answer: unknown;
+          try {
+            answer = call("", "x", "y", {});
+          } catch (error) {
+            untyped.push(`${moduleName}.${name} threw before returning: ${String(error)}`);
+            continue;
+          }
+          if (!(answer instanceof Promise)) {
+            untyped.push(`${moduleName}.${name} returned no promise`);
+            continue;
+          }
+          await answer.catch((error: unknown) => {
+            if (!(error instanceof ApiError))
+              untyped.push(`${moduleName}.${name}: ${String(error)}`);
+          });
+        }
+      }
+    }
+    expect(untyped).toEqual([]);
+  });
+});
+
+describe("the write seams", () => {
+  it("use only the daemon client calls the seam host names, so every write is a host message", () => {
+    const host = readFileSync(path.join(HERE, "host.ts"), "utf8");
+    const pick = /export type SeamClient = Pick<\s*DaemonClient,([\s\S]*?)>;/.exec(host)?.[1] ?? "";
+    const allowed = new Set([...pick.matchAll(/"(\w+)"/g)].map((match) => match[1]!));
+    expect(allowed.size).toBeGreaterThan(10);
+    const used = new Set<string>();
+    for (const file of sources(path.join(HERE, "api"))) {
+      for (const match of readFileSync(file, "utf8").matchAll(/\bclient\.(\w+)\(/g))
+        used.add(match[1]!);
+    }
+    expect([...used].filter((method) => !allowed.has(method))).toEqual([]);
+    // No raw session messages: every call goes through a typed client method.
+    const raw = sources(HERE).filter((file) =>
+      /sendSessionMessage|sendRequest\(|type:\s*"[a-z_./-]+_request"/.test(
+        readFileSync(file, "utf8"),
+      ),
+    );
+    expect(raw).toEqual([]);
+  });
+
+  it("decide nothing from the person's standing: the host's answer is the only check", () => {
+    const writers = sources(path.join(HERE, "api")).filter((file) =>
+      /sendToHost|changeBotsDocument|changeRoutine/.test(readFileSync(file, "utf8")),
+    );
+    expect(writers.length).toBeGreaterThan(3);
+    const gating = writers.filter((file) =>
+      /principal\(\)\.can(Manage|Automate|Write)\s*(\)|&&|\?|\|\|)|if\s*\(\s*!?\s*principal\(\)/.test(
+        readFileSync(file, "utf8"),
+      ),
+    );
+    expect(gating).toEqual([]);
+  });
+
+  it("have no bearer token to send", async () => {
+    fakeHost();
+    expect(await authClient.getAccessToken()).toBeNull();
+  });
+});

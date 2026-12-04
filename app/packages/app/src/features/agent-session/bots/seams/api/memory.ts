@@ -1,12 +1,15 @@
 // What Bots remember. Amble keeps each Bot's memories with the agent of its newest bound chat; this
-// lists every Bot's, each marked with the Bot it belongs to (`formedByBotId`).
+// lists every Bot's, each marked with the Bot it belongs to (`formedByBotId`). A memory is changed
+// or removed where it is kept, against the revision that was read, as Amble's memory page does.
 import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
 import type {
   ListMemoriesParams,
   Memory,
   MemoryPage,
+  UpdateMemoryRequest,
 } from "../../upstream/base/mobile/src/api/generated/model";
-import { askHost } from "../host";
+import { ApiError, declined, notAvailable } from "../errors";
+import { askHost, sendToHost } from "../host";
 import { hostFeature } from "../principal";
 import { boundAgentOf, iso, page, readBotsDocument } from "./shared";
 
@@ -51,3 +54,74 @@ export async function listMemories(
   const { items, nextCursor } = page(memories, params);
   return { memories: items, nextCursor };
 }
+
+/** A live memory with the Bot and agent it is kept with. */
+async function findMemory(
+  memoryId: string,
+): Promise<{ memory: SongSpecialistMemory; agentId: string; botId: string }> {
+  if (hostFeature("songKnowledge")) {
+    const { document } = await readBotsDocument();
+    for (const bot of document.bots) {
+      const agentId = boundAgentOf(document, bot.id);
+      if (!agentId) continue;
+      const result = await askHost((client) =>
+        client.songKnowledge({ action: "snapshot", agentId }),
+      );
+      if (result.type !== "snapshot") continue;
+      const memory = result.snapshot.memories.find((row) => row.id === memoryId && !row.deleted);
+      if (memory) return { memory, agentId, botId: bot.id };
+    }
+  }
+  throw new ApiError("This memory is not there.", 404, "MEMORY_NOT_FOUND");
+}
+
+/** Changes a memory's words or switches it on or off. */
+export async function updateMemory(
+  _organizationId: string,
+  _personId: string,
+  memoryId: string,
+  request: UpdateMemoryRequest,
+): Promise<Memory> {
+  if (request.reviewState !== undefined) throw notAvailable("Reviewing a memory");
+  const { memory, agentId, botId } = await findMemory(memoryId);
+  const result = await sendToHost("SONG_KNOWLEDGE_OUTCOME_UNKNOWN", (client) =>
+    client.songKnowledge({
+      action: "save_memory",
+      agentId,
+      memoryId,
+      expectedRevision: memory.revision,
+      title: memory.title,
+      text: request.content?.trim() || memory.text,
+      enabled: request.enabled ?? memory.enabled,
+    }),
+  );
+  if (result.type !== "memory") {
+    throw new ApiError("The memory could not be saved.", 409, "SONG_KNOWLEDGE_CONFLICT");
+  }
+  return memoryOf(result.memory, botId);
+}
+
+/** Removes a memory from the Bot that keeps it. The shared screen asks the person first. */
+export async function deleteMemory(
+  _organizationId: string,
+  _personId: string,
+  memoryId: string,
+): Promise<void> {
+  const { memory, agentId } = await findMemory(memoryId);
+  await sendToHost("SONG_KNOWLEDGE_OUTCOME_UNKNOWN", (client) =>
+    client.songKnowledge({
+      action: "delete_memory",
+      agentId,
+      memoryId,
+      expectedRevision: memory.revision,
+    }),
+  );
+}
+
+// A new memory belongs to one Bot, so it is added from that Bot's own memory page, which knows the
+// Bot. Memory sources are kept with each Bot's settings.
+export const createMemory = declined("Adding a memory without choosing its Bot");
+export const createMemorySource = declined("Memory sources here");
+export const updateMemorySource = declined("Memory sources here");
+export const deleteMemorySource = declined("Memory sources here");
+export const syncMemorySource = declined("Memory sources here");
