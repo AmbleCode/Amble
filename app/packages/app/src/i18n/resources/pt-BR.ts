@@ -360,9 +360,9 @@ export const ptBR: TranslationResources = {
     submit: "Agendar",
     scheduling: "Agendando...",
     whenLabel: "Quando",
-    whenHint: "Um atraso (2h, 45m), um horário (9:30 pm) ou reset.",
-    whenPlaceholder: "2h, 9:30 pm ou reset",
-    whenInvalid: "Use 2h, 9:30 pm ou reset.",
+    whenHint: "Um atraso (2h, 45m), um horário (9:30 pm), uma data (2026-12-10) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 ou reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 ou reset.",
     open: "Enviar mais tarde",
   },
   agentList: {

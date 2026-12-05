@@ -1221,9 +1221,9 @@ const ukBase = {
     submit: "Запланувати",
     scheduling: "Планування...",
     whenLabel: "Коли",
-    whenHint: "Затримка (2h, 45m), час (9:30 pm) або reset.",
-    whenPlaceholder: "2h, 9:30 pm або reset",
-    whenInvalid: "Використовуйте 2h, 9:30 pm або reset.",
+    whenHint: "Затримка (2h, 45m), час (9:30 pm), дата (2026-12-10) або reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 або reset",
+    whenInvalid: "Використовуйте 2h, 9:30 pm, 2026-12-10 або reset.",
     open: "Надіслати пізніше",
   },
   agentList: {

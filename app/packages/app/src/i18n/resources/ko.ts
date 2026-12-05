@@ -357,9 +357,9 @@ export const ko: TranslationResources = {
     submit: "예약",
     scheduling: "예약 중...",
     whenLabel: "언제",
-    whenHint: "지연(2h, 45m), 시각(9:30 pm) 또는 reset.",
-    whenPlaceholder: "2h, 9:30 pm 또는 reset",
-    whenInvalid: "2h, 9:30 pm 또는 reset을 사용하세요.",
+    whenHint: "지연(2h, 45m), 시각(9:30 pm), 날짜(2026-12-10) 또는 reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 또는 reset",
+    whenInvalid: "2h, 9:30 pm, 2026-12-10 또는 reset을 사용하세요.",
     open: "나중에 보내기",
   },
   agentList: {

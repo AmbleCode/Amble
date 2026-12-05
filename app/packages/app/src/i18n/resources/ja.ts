@@ -361,9 +361,9 @@ export const ja: TranslationResources = {
     submit: "予約",
     scheduling: "予約中...",
     whenLabel: "いつ",
-    whenHint: "遅延（2h、45m）、時刻（9:30 pm）、または reset。",
-    whenPlaceholder: "2h、9:30 pm、reset",
-    whenInvalid: "2h、9:30 pm、reset のいずれかを使用してください。",
+    whenHint: "遅延（2h、45m）、時刻（9:30 pm）、日付（2026-12-10）、または reset。",
+    whenPlaceholder: "2h、9:30 pm、2026-12-10、reset",
+    whenInvalid: "2h、9:30 pm、2026-12-10、reset のいずれかを使用してください。",
     open: "後で送信",
   },
   agentList: {

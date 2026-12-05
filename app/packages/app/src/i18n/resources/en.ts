@@ -355,9 +355,9 @@ export const en = {
     submit: "Schedule",
     scheduling: "Scheduling...",
     whenLabel: "When",
-    whenHint: "A delay (2h, 45m), a time (9:30 pm) or reset.",
-    whenPlaceholder: "2h, 9:30 pm or reset",
-    whenInvalid: "Use 2h, 9:30 pm or reset.",
+    whenHint: "A delay (2h, 45m), a time (9:30 pm), a date (2026-12-10) or reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 or reset",
+    whenInvalid: "Use 2h, 9:30 pm, 2026-12-10 or reset.",
     open: "Send later",
   },
   agentList: {

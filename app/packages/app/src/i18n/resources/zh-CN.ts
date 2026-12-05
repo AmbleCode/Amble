@@ -356,9 +356,9 @@ export const zhCN: TranslationResources = {
     submit: "安排",
     scheduling: "正在安排...",
     whenLabel: "何时",
-    whenHint: "延迟（2h、45m）、时间（9:30 pm）或 reset。",
-    whenPlaceholder: "2h、9:30 pm 或 reset",
-    whenInvalid: "请使用 2h、9:30 pm 或 reset。",
+    whenHint: "延迟（2h、45m）、时间（9:30 pm）、日期（2026-12-10）或 reset。",
+    whenPlaceholder: "2h、9:30 pm、2026-12-10 或 reset",
+    whenInvalid: "请使用 2h、9:30 pm、2026-12-10 或 reset。",
     open: "稍后发送",
   },
   agentList: {

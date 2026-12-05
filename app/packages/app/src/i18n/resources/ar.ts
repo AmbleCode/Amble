@@ -356,9 +356,9 @@ export const ar: TranslationResources = {
     submit: "جدولة",
     scheduling: "جارٍ الجدولة...",
     whenLabel: "متى",
-    whenHint: "تأخير (2h، 45m)، وقت (9:30 pm) أو reset.",
-    whenPlaceholder: "2h، 9:30 pm أو reset",
-    whenInvalid: "استخدم 2h أو 9:30 pm أو reset.",
+    whenHint: "تأخير (2h، 45m)، وقت (9:30 pm)، تاريخ (2026-12-10) أو reset.",
+    whenPlaceholder: "2h، 9:30 pm، 2026-12-10 أو reset",
+    whenInvalid: "استخدم 2h، 9:30 pm، 2026-12-10 أو reset.",
     open: "إرسال لاحقًا",
   },
   agentList: {

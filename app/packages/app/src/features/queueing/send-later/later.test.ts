@@ -42,6 +42,28 @@ describe("parseLaterWhen", () => {
     expect(parseLaterWhen("RESET", NOW)).toEqual({ kind: "reset" });
   });
 
+  it("reads a calendar date, with or without a clock time", () => {
+    expect(parseLaterWhen("2026-12-10", NOW)).toEqual({
+      kind: "at",
+      at: new Date("2026-12-10T09:00:00").getTime(),
+    });
+    expect(parseLaterWhen("2026-12-10 9:30 pm", NOW)).toEqual({
+      kind: "at",
+      at: new Date("2026-12-10T21:30:00").getTime(),
+    });
+    expect(parseLaterWhen("2026-12-10 21:30", NOW)).toEqual({
+      kind: "at",
+      at: new Date("2026-12-10T21:30:00").getTime(),
+    });
+  });
+
+  it("rejects a past date, a date past 30 days, and an impossible day", () => {
+    expect(parseLaterWhen("2026-12-04 9:00 am", NOW)).toBeNull();
+    expect(parseLaterWhen("2027-01-04", NOW)).toBeNull();
+    expect(parseLaterWhen("2026-02-30", NOW)).toBeNull();
+    expect(parseLaterWhen("2026-12-10 soon", NOW)).toBeNull();
+  });
+
   it("rejects a phrase that is not a time, or has words after it", () => {
     expect(parseLaterWhen("soon", NOW)).toBeNull();
     expect(parseLaterWhen("2h later", NOW)).toBeNull();
@@ -64,6 +86,14 @@ describe("parseLaterCommand", () => {
       when: { kind: "reset" },
       message: "Check usage",
     });
+    expect(parseLaterCommand("/later 2026-12-10 9:30 pm Ship the release", NOW)).toEqual({
+      when: { kind: "at", at: new Date("2026-12-10T21:30:00").getTime() },
+      message: "Ship the release",
+    });
+    expect(parseLaterCommand("/later 2026-12-10 Ship the release", NOW)).toEqual({
+      when: { kind: "at", at: new Date("2026-12-10T09:00:00").getTime() },
+      message: "Ship the release",
+    });
   });
 
   it("leaves a message that begins with a word alone", () => {
@@ -85,6 +115,13 @@ describe("describeLaterWhen", () => {
         "en-US",
       ),
     ).toBe("At 9:30 PM");
+    expect(
+      describeLaterWhen(
+        { kind: "at", at: new Date("2026-12-10T09:00:00").getTime() },
+        NOW,
+        "en-US",
+      ),
+    ).toBe("At 9:00 AM on Dec 10");
   });
 
   it("resolves delay and clock times, not a reset", () => {
