@@ -249,11 +249,7 @@ interface ServiceLinkRowProps {
 }
 
 /** The resolved service address and its copy action; the new script model has one link. */
-function ServiceLinkRow({
-  selectedTarget,
-  scriptName,
-  onCopy,
-}: ServiceLinkRowProps): ReactElement {
+function ServiceLinkRow({ selectedTarget, scriptName, onCopy }: ServiceLinkRowProps): ReactElement {
   const { t } = useTranslation();
   const closeMenu = useDropdownMenuClose();
   const { label, url } = selectedTarget;

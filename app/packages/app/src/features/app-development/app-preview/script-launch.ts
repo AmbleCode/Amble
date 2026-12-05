@@ -78,8 +78,7 @@ export function useScriptPreviewLaunch({
         script && workspaceKey
           ? openStartingStudioPreview({
               workspaceKey,
-              url:
-                resolveWorkspaceScriptLink({ script, activeConnection })?.url ?? "about:blank",
+              url: resolveWorkspaceScriptLink({ script, activeConnection })?.url ?? "about:blank",
               serviceScriptName: scriptName,
               isCompact: compact,
               remoteTarget,

@@ -85,10 +85,7 @@ export async function submitAgentInput<TAttachment>(
       return "failed";
     }
     const currentRevision = input.getDraftRevision?.() ?? null;
-    if (
-      shouldClearOnSubmit &&
-      (queuedRevision === null || currentRevision === queuedRevision)
-    ) {
+    if (shouldClearOnSubmit && (queuedRevision === null || currentRevision === queuedRevision)) {
       consumeQueuedInput(input);
     }
     return "queued";
@@ -108,7 +105,11 @@ export async function submitAgentInput<TAttachment>(
     input.acceptDraft?.();
     if (input.isCurrent?.() === false) return "submitted";
     if (!input.acceptDraft)
-      finishLegacyAcceptedInput(input, shouldClearOnSubmit && preserveUntilAccepted, submittedRevision);
+      finishLegacyAcceptedInput(
+        input,
+        shouldClearOnSubmit && preserveUntilAccepted,
+        submittedRevision,
+      );
     input.onAccepted?.();
     return "submitted";
   } catch (error) {

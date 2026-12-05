@@ -42,12 +42,15 @@ vi.mock("@legendapp/list/react-native", async () => {
   const ReactModule = await import("react");
   return {
     LegendList: ReactModule.forwardRef(
-      (props: {
-        data?: Array<{ text?: string }>;
-        onReady?: () => void;
-        onLayout?: (event: unknown) => void;
-        onContentSizeChange?: (width: number, height: number) => void;
-      }, ref) => {
+      (
+        props: {
+          data?: Array<{ text?: string }>;
+          onReady?: () => void;
+          onLayout?: (event: unknown) => void;
+          onContentSizeChange?: (width: number, height: number) => void;
+        },
+        ref,
+      ) => {
         ReactModule.useImperativeHandle(ref, () => ({
           getScrollResponder: () => ({ getInnerViewNode: () => 17 }),
           getNativeScrollRef: () => null,

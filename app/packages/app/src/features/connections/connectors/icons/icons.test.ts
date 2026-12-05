@@ -41,10 +41,7 @@ describe("bundled connected-app logos", () => {
   test("every source records its licence, pin and a licence file in the notices", () => {
     // The notice generator lives in the private release tree. The public tree ships its
     // output, so check the published notices carry each source's licence text instead.
-    const notices = readFileSync(
-      path.join(repository, "legal/third-party-notices.txt"),
-      "utf8",
-    );
+    const notices = readFileSync(path.join(repository, "legal/third-party-notices.txt"), "utf8");
     for (const [id, source] of Object.entries(manifest.sources)) {
       // CC0 is allowed only for Simple Icons, the fallback the owner is told about.
       expect(
@@ -61,10 +58,7 @@ describe("bundled connected-app logos", () => {
         .map((line) => line.trim())
         .find((line) => /copyright/i.test(line));
       // CC0 waives attribution, so its file names the source instead of a copyright line.
-      expect(
-        notices.includes(copyright ?? "") || notices.includes(source.name),
-        id,
-      ).toBe(true);
+      expect(notices.includes(copyright ?? "") || notices.includes(source.name), id).toBe(true);
     }
     expect(manifest.note).toMatch(/trademarks/);
   });

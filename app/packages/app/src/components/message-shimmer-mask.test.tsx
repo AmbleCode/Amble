@@ -7,7 +7,10 @@ import { ExpandableBadge } from "./message";
 const compactState = vi.hoisted(() => ({ compact: true }));
 
 // The unit project resolves the web shimmer by extension; this suite covers the native mask.
-vi.mock("@/components/label-shimmer", async () => await vi.importActual("@/components/label-shimmer/index.tsx"));
+vi.mock(
+  "@/components/label-shimmer",
+  async () => await vi.importActual("@/components/label-shimmer/index.tsx"),
+);
 
 // The native branch of the shimmer is what regressed, so the platform has to read as native
 // before `message.tsx` is imported.
