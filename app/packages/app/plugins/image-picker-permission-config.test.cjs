@@ -35,12 +35,18 @@ test("configured image picker removes broad photo purpose while preserving camer
     "CAMERA",
     "android.permission.CAMERA",
   ];
-  assert.deepEqual(getConfig(appRoot, { skipPlugins: true }).exp.android.permissions, expectedAndroidInput);
-  assert.deepEqual(exp.android.permissions.filter((permission) => expectedAndroidInput.includes(permission)), [
-    "android.permission.RECORD_AUDIO",
-    "android.permission.MODIFY_AUDIO_SETTINGS",
-    "android.permission.CAMERA",
-  ]);
+  assert.deepEqual(
+    getConfig(appRoot, { skipPlugins: true }).exp.android.permissions,
+    expectedAndroidInput,
+  );
+  assert.deepEqual(
+    exp.android.permissions.filter((permission) => expectedAndroidInput.includes(permission)),
+    [
+      "android.permission.RECORD_AUDIO",
+      "android.permission.MODIFY_AUDIO_SETTINGS",
+      "android.permission.CAMERA",
+    ],
+  );
   assert.equal(exp.android.permissions.includes("android.permission.READ_MEDIA_IMAGES"), false);
 
   for (const seed of [{}, { NSPhotoLibraryUsageDescription: "Previous broad-library purpose" }]) {

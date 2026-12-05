@@ -406,7 +406,11 @@ test("owner-link input rejects unapproved legacy offers and oversized payloads",
     readOwnerPairingInput(
       encode({
         ...raw,
-        enrollment: { kind: "amble-owner-v1", code: "123456", permissions: [...DAEMON_PERMISSIONS] },
+        enrollment: {
+          kind: "amble-owner-v1",
+          code: "123456",
+          permissions: [...DAEMON_PERMISSIONS],
+        },
       }),
     ),
   ).toMatchObject({ kind: "offer", serverId: "host" });

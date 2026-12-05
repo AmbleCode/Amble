@@ -16,16 +16,25 @@ const platform = {
 
 describe("egress configuration", () => {
   it("normalizes extra domains and defaults to none", () => {
-    const config = EgressConfigSchema.parse({ level: "limited", allowedDomains: [" Example.COM "] });
+    const config = EgressConfigSchema.parse({
+      level: "limited",
+      allowedDomains: [" Example.COM "],
+    });
     expect(config.allowedDomains).toEqual(["example.com"]);
     expect(EgressConfigSchema.parse({ level: "none" }).allowedDomains).toEqual([]);
   });
 
   it("rejects wildcards, paths, schemes, bare labels and unknown fields", () => {
-    for (const bad of ["*.example.com", "example.com/path", "https://example.com", "localhost", ""]) {
-      expect(EgressConfigSchema.safeParse({ level: "limited", allowedDomains: [bad] }).success).toBe(
-        false,
-      );
+    for (const bad of [
+      "*.example.com",
+      "example.com/path",
+      "https://example.com",
+      "localhost",
+      "",
+    ]) {
+      expect(
+        EgressConfigSchema.safeParse({ level: "limited", allowedDomains: [bad] }).success,
+      ).toBe(false);
     }
     expect(EgressConfigSchema.safeParse({ level: "limited", extra: true }).success).toBe(false);
     expect(EgressConfigSchema.safeParse({ level: "open" }).success).toBe(false);

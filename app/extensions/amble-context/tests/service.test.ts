@@ -101,10 +101,7 @@ test("failed writes retain a review, expiry denies saving, malformed data remain
     await expect(service.save("ws-1", expired.review.id, paseo)).rejects.toThrow(
       "CONTEXT_REVIEW_EXPIRED",
     );
-    const file = path.join(
-      root,
-      (await readdir(root)).find((name) => name.endsWith(".json"))!,
-    );
+    const file = path.join(root, (await readdir(root)).find((name) => name.endsWith(".json"))!);
     await writeFile(file, "broken data");
     await expect(service.list("ws-1", paseo)).rejects.toThrow("CONTEXT_STORAGE_INVALID");
     expect(await readFile(file, "utf8")).toBe("broken data");

@@ -18,48 +18,30 @@ function readServerList(name) {
   return [...source.slice(open, close).matchAll(/"([^"]+)"/g)].map((match) => match[1]);
 }
 
-function files(directory) {
-  return fs.readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
-    const next = path.join(directory, entry.name);
-    return entry.isDirectory() ? files(next) : [next];
-  });
-}
-
-const SOURCE = path.resolve(__dirname, "../../../extensions");
-
-test("an add-on's declared runtime dependencies ship beside it", () => {
-  const ids = buildBundledAddons();
-  assert.ok(ids.length > 0);
-  // The daemon bundles the add-on from its own folder; a declared dependency that is not copied
-  // fails the load with `Could not resolve "<package>"`. No shipped add-on declares one today.
-  for (const id of ids) {
-    const manifest = JSON.parse(fs.readFileSync(path.join(SOURCE, id, "package.json"), "utf8"));
-    for (const dependency of Object.keys(manifest.dependencies ?? {})) {
-      const copied = path.join(OUTPUT, id, "node_modules", dependency, "package.json");
-      assert.ok(fs.existsSync(copied), `${dependency} is copied into ${id}`);
-    }
-  }
+test("no add-on ships inside the installer", () => {
+  // Owner decision 2026-12-02: Amble Design and Video Editor are downloaded on demand.
+  assert.deepEqual([...SHIPPED_ADDON_IDS], []);
+  assert.deepEqual(buildBundledAddons(), []);
+  assert.deepEqual(fs.existsSync(OUTPUT) ? fs.readdirSync(OUTPUT) : [], []);
 });
 
-test("copied dependencies carry no TypeScript, source maps or nested installs", () => {
-  const ids = buildBundledAddons();
-  for (const id of ids) {
-    const modules = path.join(OUTPUT, id, "node_modules");
-    if (!fs.existsSync(modules)) continue;
-    for (const file of files(modules)) {
-      assert.doesNotMatch(file, /\.d\.[cm]?ts$|\.tsx?$|\.map$/, file);
-    }
-  }
+test("packaging neither builds nor ships the add-on folder", () => {
+  const beforePack = fs.readFileSync(path.resolve(__dirname, "before-pack.js"), "utf8");
+  assert.doesNotMatch(beforePack, /buildBundledAddons\(/);
+  const builder = fs.readFileSync(path.resolve(__dirname, "../electron-builder.yml"), "utf8");
+  assert.doesNotMatch(builder, /from: dist\/bundled-addons/);
+  const mas = fs.readFileSync(path.resolve(__dirname, "../electron-builder.mas.cjs"), "utf8");
+  assert.doesNotMatch(mas, /bundled-addons/);
 });
 
 test("the packaged add-on list matches the server's bundled add-on list", () => {
   assert.deepEqual([...SHIPPED_ADDON_IDS].sort(), readServerList("BUNDLED_ADDON_IDS").sort());
 });
 
-test("only the shipped add-ons are emitted", () => {
-  const ids = buildBundledAddons();
-  assert.deepEqual([...ids].sort(), [...SHIPPED_ADDON_IDS].sort());
-  for (const unbundled of readServerList("UNBUNDLED_ADDON_IDS")) {
-    assert.ok(!fs.existsSync(path.join(OUTPUT, unbundled)), `${unbundled} is not shipped`);
+test("the add-ons that stopped shipping are migrated by the server", () => {
+  const unbundled = readServerList("UNBUNDLED_ADDON_IDS");
+  for (const id of ["amble-design", "video-editor"]) assert.ok(unbundled.includes(id), id);
+  for (const id of unbundled) {
+    assert.ok(!fs.existsSync(path.join(OUTPUT, id)), `${id} is not shipped`);
   }
 });

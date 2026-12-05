@@ -232,10 +232,12 @@ function createPort(conflict: boolean): SetupImportPort {
         status: conflict ? ("conflict" as const) : ("new" as const),
       })),
     })),
-    apply: vi.fn(async (): ReturnType<SetupImportPort["apply"]> => ({
-      status: "imported",
-      files: [{ path: ".agents/skills/team/SKILL.md", status: "imported" }],
-    })),
+    apply: vi.fn(
+      async (): ReturnType<SetupImportPort["apply"]> => ({
+        status: "imported",
+        files: [{ path: ".agents/skills/team/SKILL.md", status: "imported" }],
+      }),
+    ),
   };
   return port;
 }

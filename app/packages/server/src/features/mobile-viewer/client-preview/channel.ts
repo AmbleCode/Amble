@@ -1,14 +1,14 @@
-import { callbackify } from 'node:util';
-import { Duplex } from 'node:stream';
+import { callbackify } from "node:util";
+import { Duplex } from "node:stream";
 
 export interface PreviewSocket {
   readonly readyState?: number;
   readonly bufferedAmount?: number;
   send(data: string | Uint8Array | ArrayBuffer): void | Promise<void>;
   close(code?: number, reason?: string): void;
-  on(event: 'message' | 'close' | 'error', listener: (...args: unknown[]) => void): void;
-  off?(event: 'message' | 'close' | 'error', listener: (...args: unknown[]) => void): void;
-  once?(event: 'close' | 'error', listener: (...args: unknown[]) => void): void;
+  on(event: "message" | "close" | "error", listener: (...args: unknown[]) => void): void;
+  off?(event: "message" | "close" | "error", listener: (...args: unknown[]) => void): void;
+  once?(event: "close" | "error", listener: (...args: unknown[]) => void): void;
 }
 
 /** Bounded binary frame adapter. A peer that outruns the stream is disconnected. */
@@ -30,10 +30,10 @@ export function previewDuplex(socket: PreviewSocket): Duplex {
       callback(error);
     },
   });
-  socket.on('message', (data) => {
+  socket.on("message", (data) => {
     if (stream.destroyed) return;
     if (!(data instanceof ArrayBuffer) && !ArrayBuffer.isView(data)) {
-      stream.destroy(new Error('PREVIEW_FRAME_DENIED'));
+      stream.destroy(new Error("PREVIEW_FRAME_DENIED"));
       return;
     }
     const chunk =
@@ -42,12 +42,12 @@ export function previewDuplex(socket: PreviewSocket): Duplex {
         : Buffer.from(data.buffer, data.byteOffset, data.byteLength);
     pending = stream.readableLength + chunk.length;
     if (chunk.length > 65536 || pending > 1048576) {
-      stream.destroy(new Error('PREVIEW_BUFFER_LIMIT'));
+      stream.destroy(new Error("PREVIEW_BUFFER_LIMIT"));
       return;
     }
     stream.push(chunk);
   });
-  socket.on('close', () => stream.destroy());
-  socket.on('error', () => stream.destroy(new Error('PREVIEW_CONNECTION_FAILED')));
+  socket.on("close", () => stream.destroy());
+  socket.on("error", () => stream.destroy(new Error("PREVIEW_CONNECTION_FAILED")));
   return stream;
 }

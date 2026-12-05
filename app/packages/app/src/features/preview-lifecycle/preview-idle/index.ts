@@ -13,7 +13,11 @@ export {
   usePreviewActivity,
 } from "./activity";
 
-export { HostIdlePreview, HostPreviewIdleSettingsObserver, useClientPreviewInactivityRoute } from "./host-policy";
+export {
+  HostIdlePreview,
+  HostPreviewIdleSettingsObserver,
+  useClientPreviewInactivityRoute,
+} from "./host-policy";
 export { resolvePreviewInactivityPolicy, type PreviewInactivityPolicy } from "./route-policy";
 export { PreviewIdleSettingsSection } from "./settings";
 export { HostPreviewIdleSettings } from "./host-settings";

@@ -15,7 +15,10 @@ import {
   subscribeAccountSession,
 } from "@/features/account-billing/account";
 import { openExternalUrl } from "@/utils/open-external-url";
-import type { SessionBundleClient, SessionLinkDependencies } from "@/features/conversations/session-bundles";
+import type {
+  SessionBundleClient,
+  SessionLinkDependencies,
+} from "@/features/conversations/session-bundles";
 
 export function createSessionLinkDependencies(
   client: SessionBundleClient,

@@ -116,7 +116,8 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
       body = D.reason[view.reason];
   }
   // A person's Stop is not the same state as "this computer has no runtime yet".
-  if (stopped && view.kind === "unavailable" && view.reason === "NO_RUNTIME") body = L.desktop.stopped;
+  if (stopped && view.kind === "unavailable" && view.reason === "NO_RUNTIME")
+    body = L.desktop.stopped;
   return (
     <View style={styles.card} testID="song-cloud-desktop">
       <Text style={styles.label} accessibilityRole="header">
@@ -143,12 +144,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
             <Button size="sm" disabled={opening || stopping} onPress={open}>
               {t(D.open)}
             </Button>
-            <Button
-              size="sm"
-              variant="outline"
-              disabled={opening || stopping}
-              onPress={stop}
-            >
+            <Button size="sm" variant="outline" disabled={opening || stopping} onPress={stop}>
               {stopping ? t(L.desktop.stopping) : t(L.desktop.stop)}
             </Button>
           </>

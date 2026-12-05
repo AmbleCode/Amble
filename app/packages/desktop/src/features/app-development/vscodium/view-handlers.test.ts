@@ -2,11 +2,13 @@ import { expect, test, vi } from "vitest";
 import type { IdeViewRuntime } from "./view.js";
 import { createIdeViewHandler } from "./view-handlers.js";
 
-function harness(overrides: {
-  inspect?: () => Promise<{ state: "missing" | "invalid" | "verified"; executable?: string }>;
-  open?: ReturnType<typeof vi.fn>;
-  session?: unknown;
-} = {}) {
+function harness(
+  overrides: {
+    inspect?: () => Promise<{ state: "missing" | "invalid" | "verified"; executable?: string }>;
+    open?: ReturnType<typeof vi.fn>;
+    session?: unknown;
+  } = {},
+) {
   const open =
     overrides.open ??
     vi.fn(async () => ({
@@ -21,7 +23,9 @@ function harness(overrides: {
     open,
     stop: vi.fn(async () => {}),
   } as unknown as IdeViewRuntime;
-  const inspect = overrides.inspect ?? vi.fn(async () => ({ state: "verified" as const, executable: "/ide/node" }));
+  const inspect =
+    overrides.inspect ??
+    vi.fn(async () => ({ state: "verified" as const, executable: "/ide/node" }));
   return {
     open,
     runtime,

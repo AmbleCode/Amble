@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Worktree placement
 
 Place worktrees next to their source checkout, using the repository directory name and branch.

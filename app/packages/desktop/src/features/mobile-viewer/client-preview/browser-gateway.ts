@@ -4,7 +4,11 @@ import { randomBytes } from "node:crypto";
 import type { Socket } from "node:net";
 import type { Duplex } from "node:stream";
 import { z } from "zod";
-import { PreviewLeaseSchema, PreviewLeaseStatusSchema, type PreviewIdleSettings } from "@getpaseo/protocol/preview-idle";
+import {
+  PreviewLeaseSchema,
+  PreviewLeaseStatusSchema,
+  type PreviewIdleSettings,
+} from "@getpaseo/protocol/preview-idle";
 import { PreviewOfferSchema } from "@getpaseo/protocol/client-preview";
 import { PreviewTargetSchema, PreviewDenialSchema } from "@getpaseo/protocol/client-preview";
 import { previewRequest, previewRequestWithRoute, previewStream } from "./transport.js";
@@ -418,7 +422,13 @@ export function createBrowserPreviewGateway(
           }
           const status = await transport.request(
             offer,
-            { type: "lyre.preview.status", credential, token: lease.token, remote, ...(lease.renewable ? { renewLease: true } : {}) },
+            {
+              type: "lyre.preview.status",
+              credential,
+              token: lease.token,
+              remote,
+              ...(lease.renewable ? { renewLease: true } : {}),
+            },
             AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
           );
           if (stopped) return;

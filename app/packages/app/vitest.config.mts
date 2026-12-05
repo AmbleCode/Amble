@@ -485,7 +485,10 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
       },
       {
         find: /^@(?:getpaseo|lyre)\/plugin\/client\/terminal-appearance$/,
-        replacement: path.resolve(__dirname, "src/features/workspaces/terminal-appearance/extension/index.ts"),
+        replacement: path.resolve(
+          __dirname,
+          "src/features/workspaces/terminal-appearance/extension/index.ts",
+        ),
       },
       // Bundled add-ons import the plugin SDK by its Amble name; resolve it to source.
       { find: /^@lyre\/plugin$/, replacement: path.resolve(__dirname, "../plugin/src/index.ts") },

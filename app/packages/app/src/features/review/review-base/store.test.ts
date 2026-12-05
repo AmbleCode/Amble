@@ -6,8 +6,12 @@ function storage() {
   return {
     values,
     getItem: vi.fn(async (key: string) => values.get(key) ?? null),
-    setItem: vi.fn(async (key: string, value: string) => { values.set(key, value); }),
-    removeItem: vi.fn(async (key: string) => { values.delete(key); }),
+    setItem: vi.fn(async (key: string, value: string) => {
+      values.set(key, value);
+    }),
+    removeItem: vi.fn(async (key: string) => {
+      values.delete(key);
+    }),
   };
 }
 describe("device-local comparison base persistence", () => {
@@ -23,7 +27,8 @@ describe("device-local comparison base persistence", () => {
     const restored = createReviewBaseStore(disk);
     await restored.getState().hydrate();
     expect(restored.getState().selectedByScope).toEqual({
-      "host/repo/work-a": "refs/heads/main", "host/repo/work-b": "refs/remotes/upstream/main",
+      "host/repo/work-a": "refs/heads/main",
+      "host/repo/work-b": "refs/remotes/upstream/main",
     });
     restored.getState().select("host/repo/work-a", null);
     await vi.waitFor(() => expect(disk.setItem).toHaveBeenCalledTimes(3));
@@ -36,14 +41,31 @@ describe("device-local comparison base persistence", () => {
   it("never lets old hydration replace an explicit selection or reset", async () => {
     const disk = storage();
     let release!: (value: string) => void;
-    disk.getItem.mockImplementationOnce(() => new Promise<string>((resolve) => { release = resolve; }));
+    disk.getItem.mockImplementationOnce(
+      () =>
+        new Promise<string>((resolve) => {
+          release = resolve;
+        }),
+    );
     const store = createReviewBaseStore(disk);
     const loaded = store.getState().hydrate();
     store.getState().select("changed", "refs/heads/new");
     store.getState().select("reset", null);
-    release(JSON.stringify({ selectedByScope: { changed: "refs/heads/old", reset: "refs/heads/old", kept: "refs/heads/kept" } }));
+    release(
+      JSON.stringify({
+        selectedByScope: {
+          changed: "refs/heads/old",
+          reset: "refs/heads/old",
+          kept: "refs/heads/kept",
+        },
+      }),
+    );
     await loaded;
-    expect(store.getState().selectedByScope).toEqual({ changed: "refs/heads/new", reset: null, kept: "refs/heads/kept" });
+    expect(store.getState().selectedByScope).toEqual({
+      changed: "refs/heads/new",
+      reset: null,
+      kept: "refs/heads/kept",
+    });
   });
   it("retains the current choice and reports failed persistence without rejecting future writes", async () => {
     const disk = storage();
@@ -67,42 +89,52 @@ describe("device-local comparison base persistence", () => {
     expect(store.getState().selectedByScope).toEqual({});
     expect(disk.setItem).not.toHaveBeenCalled();
   });
-  it.each(["retry", "next-selection"])("preserves other saved scopes after failed reads and recovery through %s", async (recovery) => {
-    const disk = storage();
-    const key = "review-comparison-bases-v1";
-    const previous = JSON.stringify({ selectedByScope: {
-      changed: "refs/heads/old", other: "refs/remotes/upstream/main",
-    } });
-    disk.values.set(key, previous);
-    disk.getItem.mockRejectedValue(new Error("read temporarily unavailable"));
-    const store = createReviewBaseStore(disk);
-    await store.getState().hydrate();
-    store.getState().select("changed", "refs/heads/new");
-    await store.getState().hydrate();
-    expect(store.getState().selectedByScope.changed).toBe("refs/heads/new");
-    expect(store.getState().storageError).toBe(true);
-    expect(disk.setItem).not.toHaveBeenCalled();
-    expect(disk.removeItem).not.toHaveBeenCalled();
-    expect(disk.values.get(key)).toBe(previous);
+  it.each(["retry", "next-selection"])(
+    "preserves other saved scopes after failed reads and recovery through %s",
+    async (recovery) => {
+      const disk = storage();
+      const key = "review-comparison-bases-v1";
+      const previous = JSON.stringify({
+        selectedByScope: {
+          changed: "refs/heads/old",
+          other: "refs/remotes/upstream/main",
+        },
+      });
+      disk.values.set(key, previous);
+      disk.getItem.mockRejectedValue(new Error("read temporarily unavailable"));
+      const store = createReviewBaseStore(disk);
+      await store.getState().hydrate();
+      store.getState().select("changed", "refs/heads/new");
+      await store.getState().hydrate();
+      expect(store.getState().selectedByScope.changed).toBe("refs/heads/new");
+      expect(store.getState().storageError).toBe(true);
+      expect(disk.setItem).not.toHaveBeenCalled();
+      expect(disk.removeItem).not.toHaveBeenCalled();
+      expect(disk.values.get(key)).toBe(previous);
 
-    disk.getItem.mockImplementation(async (name) => disk.values.get(name) ?? null);
-    if (recovery === "retry") await store.getState().hydrate();
-    else {
-      store.getState().select("new-scope", "refs/heads/third");
-      await vi.waitFor(() => expect(disk.setItem).toHaveBeenCalledTimes(1));
-    }
-    expect(store.getState().storageError).toBe(false);
-    expect(JSON.parse(disk.values.get(key)!).selectedByScope).toEqual({
-      changed: "refs/heads/new", other: "refs/remotes/upstream/main",
-      ...(recovery === "next-selection" ? { "new-scope": "refs/heads/third" } : {}),
-    });
-  });
+      disk.getItem.mockImplementation(async (name) => disk.values.get(name) ?? null);
+      if (recovery === "retry") await store.getState().hydrate();
+      else {
+        store.getState().select("new-scope", "refs/heads/third");
+        await vi.waitFor(() => expect(disk.setItem).toHaveBeenCalledTimes(1));
+      }
+      expect(store.getState().storageError).toBe(false);
+      expect(JSON.parse(disk.values.get(key)!).selectedByScope).toEqual({
+        changed: "refs/heads/new",
+        other: "refs/remotes/upstream/main",
+        ...(recovery === "next-selection" ? { "new-scope": "refs/heads/third" } : {}),
+      });
+    },
+  );
   it("retains an explicit reset during failed hydration without erasing other scopes on retry", async () => {
     const disk = storage();
     const key = "review-comparison-bases-v1";
-    const previous = JSON.stringify({ selectedByScope: {
-      reset: "refs/heads/old", other: "refs/heads/kept",
-    } });
+    const previous = JSON.stringify({
+      selectedByScope: {
+        reset: "refs/heads/old",
+        other: "refs/heads/kept",
+      },
+    });
     disk.values.set(key, previous);
     disk.getItem.mockRejectedValue(new Error("read unavailable"));
     const store = createReviewBaseStore(disk);
@@ -116,11 +148,15 @@ describe("device-local comparison base persistence", () => {
 
     disk.getItem.mockImplementation(async (name) => disk.values.get(name) ?? null);
     await store.getState().hydrate();
-    expect(JSON.parse(disk.values.get(key)!).selectedByScope).toEqual({ reset: null, other: "refs/heads/kept" });
+    expect(JSON.parse(disk.values.get(key)!).selectedByScope).toEqual({
+      reset: null,
+      other: "refs/heads/kept",
+    });
     expect(store.getState().storageError).toBe(false);
   });
   it.each(["not JSON", JSON.stringify({ selectedByScope: { other: "--help" } })])(
-    "does not silently overwrite invalid saved bytes even after a valid selection", async (previous) => {
+    "does not silently overwrite invalid saved bytes even after a valid selection",
+    async (previous) => {
       const disk = storage();
       const key = "review-comparison-bases-v1";
       disk.values.set(key, previous);
@@ -137,7 +173,8 @@ describe("device-local comparison base persistence", () => {
       disk.values.set(key, JSON.stringify({ selectedByScope: { other: "refs/heads/recovered" } }));
       await store.getState().hydrate();
       expect(JSON.parse(disk.values.get(key)!).selectedByScope).toEqual({
-        other: "refs/heads/recovered", changed: "refs/heads/new",
+        other: "refs/heads/recovered",
+        changed: "refs/heads/new",
       });
     },
   );

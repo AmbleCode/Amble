@@ -1,11 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { WebSocket } from "ws";
-import {
-  ambleV2RetiredAt,
-  openClientSecureChannel,
-  type Transport,
-} from "@getpaseo/relay/e2ee";
+import { ambleV2RetiredAt, openClientSecureChannel, type Transport } from "@getpaseo/relay/e2ee";
 import { buildRelayWebSocketUrl } from "@getpaseo/protocol/daemon-endpoints";
 export interface RelayOffer {
   serverId: string;

@@ -101,7 +101,7 @@ test("a reusable QR enrolls distinct Developer devices after months and a real d
   const first = enroll(f.access, f.code);
   expect(first.permissions).toEqual([...DEVELOPER_PERMISSIONS]);
   expect(first.developer?.projectIds).toEqual(["demo"]);
-  expect(() => f.access.requireAccountManager(first.credential)).toThrow("OWNER_CREDENTIAL_DENIED");
+  expect(() => f.access.requireAccountManager(first.credential)).toThrow("OWNER_ACCOUNT_DENIED");
   f.store.close();
   vi.useFakeTimers({ now: Date.now() + 366 * 86400000 });
   const store = new PairingSnapshot(f.home);
@@ -109,8 +109,7 @@ test("a reusable QR enrolls distinct Developer devices after months and a real d
   const second = enroll(restarted, f.code);
   expect(second.principalId).not.toBe(first.principalId);
   expect(second.credential).not.toBe(first.credential);
-  // The grant is kept, but no session is admitted while its project list cannot be enforced.
-  expect(() => restarted.authenticate(first.credential)).toThrow("OWNER_CREDENTIAL_DENIED");
+  expect(restarted.authenticate(first.credential).developer?.projectIds).toEqual(["demo"]);
   expect(store.count()).toBe(2);
   const bytes = readFileSync(path.join(f.home, "client-pairings.v1.sqlite"));
   expect(bytes.includes(Buffer.from(f.code))).toBe(false);
@@ -163,8 +162,7 @@ test("ordinary individual revoke stays effective while the reusable QR creates a
   f.access.revoke(first.principalId);
   const second = enroll(f.access, f.code, key);
   expect(() => f.access.authenticate(first.credential)).toThrow("OWNER_CREDENTIAL_DENIED");
-  expect(() => f.access.authenticate(second.credential)).toThrow("OWNER_CREDENTIAL_DENIED");
-  expect(f.access.list().map((principal) => principal.id)).toEqual([second.principalId]);
+  expect(f.access.authenticate(second.credential).principalId).toBe(second.principalId);
   expect(f.store.count()).toBe(1);
 });
 
@@ -231,7 +229,7 @@ test("repeated same-device enrollment refuses the grant-row cap without poisonin
   });
   expect(() => enroll(f.access, f.code, identity)).toThrow("REVIEWER_PAIRING_LIMIT_REACHED");
   expect(pairingTestSql(f.home, "SELECT count(*) AS n FROM lyre_reviewer_grants_v1")?.n).toBe(1);
-  expect(f.store.read().owners[0]).toMatchObject({ id: first.principalId, revoked: false });
+  expect(f.access.authenticate(first.credential).principalId).toBe(first.principalId);
   expect(f.store.read().owners).toHaveLength(256);
   // Denial is recoverable: even a normal management mutation still commits.
   f.access.markSeen(first.principalId);
@@ -304,7 +302,7 @@ test("policy storage and grant limits stay bounded and denied mutations leave or
   ).toBeUndefined();
 });
 
-test("the Developer invitation wire still enrolls, and the grant is refused a session", async () => {
+test("existing Developer invitation wire needs no new fields and live individual revoke closes its session", async () => {
   const f = fixture();
   f.pairing.provision(f.envelope, ["demo"]);
   DeveloperInvitationSchema.parse({
@@ -366,10 +364,9 @@ test("the Developer invitation wire still enrolls, and the grant is refused a se
       "message",
       JSON.stringify({ type: "lyre.owner.admit", credential: grant.credential }),
     );
-    await vi.waitFor(() => expect(connected.close).toHaveBeenCalled());
-    expect(accept).not.toHaveBeenCalled();
-    expect(connected.close.mock.calls[0]![0]).toBe(4003);
+    await vi.waitFor(() => expect(accept).toHaveBeenCalledOnce());
     admission.access.revoke(grant.principalId);
+    expect(connected.close).toHaveBeenCalledWith(4003, "OWNER_ACCESS_REVOKED");
     expect(revoked).toHaveBeenCalledWith(grant.principalId);
     connected.emit("close");
   } finally {

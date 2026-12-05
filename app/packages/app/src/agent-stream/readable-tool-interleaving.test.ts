@@ -37,7 +37,11 @@ describe("readable tool interleaving", () => {
     const right = assistant("right", "tools or manual setup.");
     const source = [left, first, second, right];
     const shown = arrangeReadableToolInterleaving(source, []);
-    expect(shown.tail).toEqual([first, second, { ...left, text: "Users should not need separate tools or manual setup." }]);
+    expect(shown.tail).toEqual([
+      first,
+      second,
+      { ...left, text: "Users should not need separate tools or manual setup." },
+    ]);
     expect(shown.head).toEqual([]);
     expect(source).toEqual([left, first, second, right]);
     expect(shown.tail[0]).toBe(first);
@@ -65,10 +69,16 @@ describe("readable tool interleaving", () => {
   });
 
   it("keeps a bold sentence intact around interleaved subagent activity, live and settled", () => {
-    const left = assistant("left", "Understood: **Qwen runs on Robinson’s PC, and the MacBook should");
+    const left = assistant(
+      "left",
+      "Understood: **Qwen runs on Robinson’s PC, and the MacBook should",
+    );
     const first = tool("subagent-start");
     const second = tool("subagent-result");
-    const right = assistant("right", "use it remotely through Amble.** That’s the direction I’ll validate.");
+    const right = assistant(
+      "right",
+      "use it remotely through Amble.** That’s the direction I’ll validate.",
+    );
     const expected =
       "Understood: **Qwen runs on Robinson’s PC, and the MacBook should use it remotely through Amble.** That’s the direction I’ll validate.";
     const tail = [left, first, second];

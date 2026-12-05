@@ -13,9 +13,7 @@
       "version": "3.0.8",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a99c7e3d275c97ac71e03776c060c28e9fd3149aa6f16480ac0aa7a20e16b06f",
       "archive": {
         "relativePath": "gems/cache/CFPropertyList-3.0.8.gem",
@@ -35,10 +33,7 @@
       "runtimeDependencies": [
         {
           "name": "public_suffix",
-          "requirements": [
-            ">= 2.0.2",
-            "< 8.0"
-          ]
+          "requirements": [">= 2.0.2", "< 8.0"]
         }
       ],
       "retainedSpecSha256": "52cdefe24578aad9fca8ad3a578ca1ec8b46ef516937b1761db6e9abc22c80ee",
@@ -57,9 +52,7 @@
       "version": "3.0.17",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "6190fc248e64b48ae30422c601e661412c8ae76832ef965104cc33c52eaf7a64",
       "archive": {
         "relativePath": "gems/cache/artifactory-3.0.17.gem",
@@ -76,9 +69,7 @@
       "version": "0.1.3",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "98eb5db61c0e8bfc323202a06e05f85183ad0686151bfaf065dbee1acf54bc81",
       "archive": {
         "relativePath": "gems/cache/atomos-0.1.3.gem",
@@ -95,9 +86,7 @@
       "version": "1.4.1",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "e73922aedf3d2a724cd8c5ecfeb3def0cf69c270d42bda151955e4c6ed4e5a32",
       "archive": {
         "relativePath": "gems/cache/aws-eventstream-1.4.1.gem",
@@ -114,9 +103,7 @@
       "version": "1.1300.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "f5d11806cbabd04879154fb8545f1f32f412d7b8a54ebf429f97fd31267f49ff",
       "archive": {
         "relativePath": "gems/cache/aws-partitions-1.1300.0.gem",
@@ -136,55 +123,35 @@
       "runtimeDependencies": [
         {
           "name": "aws-eventstream",
-          "requirements": [
-            "~> 1",
-            ">= 1.4.1"
-          ]
+          "requirements": ["~> 1", ">= 1.4.1"]
         },
         {
           "name": "aws-partitions",
-          "requirements": [
-            "~> 1",
-            ">= 1.992.0"
-          ]
+          "requirements": ["~> 1", ">= 1.992.0"]
         },
         {
           "name": "aws-sigv4",
-          "requirements": [
-            "~> 1.9"
-          ]
+          "requirements": ["~> 1.9"]
         },
         {
           "name": "base64",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "bigdecimal",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "jmespath",
-          "requirements": [
-            "~> 1",
-            ">= 1.6.1"
-          ]
+          "requirements": ["~> 1", ">= 1.6.1"]
         },
         {
           "name": "logger",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "rexml",
-          "requirements": [
-            "~> 3.4",
-            ">= 3.4.2"
-          ]
+          "requirements": ["~> 3.4", ">= 3.4.2"]
         }
       ],
       "retainedSpecSha256": "1bee8dc1145ccec58cea2db88982101799e81198dc996fcbb185589ff59d4859",
@@ -206,16 +173,11 @@
       "runtimeDependencies": [
         {
           "name": "aws-sdk-core",
-          "requirements": [
-            "~> 3",
-            ">= 3.263.0"
-          ]
+          "requirements": ["~> 3", ">= 3.263.0"]
         },
         {
           "name": "aws-sigv4",
-          "requirements": [
-            "~> 1.5"
-          ]
+          "requirements": ["~> 1.5"]
         }
       ],
       "retainedSpecSha256": "d50a5cd5bc7e0d88582aee73f19d6364d8378b1a4e5975459234083a8b4342ed",
@@ -237,22 +199,15 @@
       "runtimeDependencies": [
         {
           "name": "aws-sdk-kms",
-          "requirements": [
-            "~> 1"
-          ]
+          "requirements": ["~> 1"]
         },
         {
           "name": "aws-sigv4",
-          "requirements": [
-            "~> 1.5"
-          ]
+          "requirements": ["~> 1.5"]
         },
         {
           "name": "aws-sdk-core",
-          "requirements": [
-            "~> 3",
-            ">= 3.263.0"
-          ]
+          "requirements": ["~> 3", ">= 3.263.0"]
         }
       ],
       "retainedSpecSha256": "87a51dd88f76a7faaef3fb82db9eb94e97af1ce3b4f747e4d071264fedd95bdb",
@@ -274,10 +229,7 @@
       "runtimeDependencies": [
         {
           "name": "aws-eventstream",
-          "requirements": [
-            "~> 1",
-            ">= 1.0.2"
-          ]
+          "requirements": ["~> 1", ">= 1.0.2"]
         }
       ],
       "retainedSpecSha256": "8211d14a0951c6bd7f504c02270fe964ec29201fa6b35b1a24142258d124ed65",
@@ -296,9 +248,7 @@
       "version": "1.0.4",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "c9cac446bba63cdfd4cf92b1c0436b87e745ce6eb28a57f58a3ddb55acab7c80",
       "archive": {
         "relativePath": "gems/cache/babosa-1.0.4.gem",
@@ -315,9 +265,7 @@
       "version": "1.1.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "6c03924abb6433498119fb5b4cc067af1e6bfddfac068690ab65ab273cff269e",
       "archive": {
         "relativePath": "gems/cache/claide-1.1.0.gem",
@@ -334,9 +282,7 @@
       "version": "1.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "d93eb4abd1e42a0b12bfe14e18d5b797798754d69baa9773529596fd17fc3bc0",
       "archive": {
         "relativePath": "gems/cache/colored-1.2.gem",
@@ -353,9 +299,7 @@
       "version": "3.1.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "bca728cf07a20beb8f68a6f9d7572d0173dda12dee9cd3f4d5af57a79b1c7623",
       "archive": {
         "relativePath": "gems/cache/colored2-3.1.2.gem",
@@ -375,9 +319,7 @@
       "runtimeDependencies": [
         {
           "name": "highline",
-          "requirements": [
-            "~> 2.0.0"
-          ]
+          "requirements": ["~> 2.0.0"]
         }
       ],
       "retainedSpecSha256": "e7c2713f5ac82d9169198074fa0e8a3aab9d186f73d90f58a893a1749fcfa8b8",
@@ -396,9 +338,7 @@
       "version": "3.3.7",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "451027bfd9b9672ec079946fae528d3fa1581def838b67920c397a1c7c07beaf",
       "archive": {
         "relativePath": "gems/cache/csv-3.3.7.gem",
@@ -415,9 +355,7 @@
       "version": "0.0.20",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "02c8804783f16f3f1f1148d442028a31339b5f8826672b35752847589d29b018",
       "archive": {
         "relativePath": "gems/cache/declarative-0.0.20.gem",
@@ -437,10 +375,7 @@
       "runtimeDependencies": [
         {
           "name": "rake",
-          "requirements": [
-            ">= 12.0.0",
-            "< 14.0.0"
-          ]
+          "requirements": [">= 12.0.0", "< 14.0.0"]
         }
       ],
       "retainedSpecSha256": "95d146c2a1965c5886c7a664532486298b1b0ff9a9ed9f9bd61ee3baf257e862",
@@ -459,9 +394,7 @@
       "version": "0.7.20261031",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "796dcb66ee70fec8f002105d8a52a7d664b0e7fd76afe30e67a171af37e02d16",
       "archive": {
         "relativePath": "gems/cache/domain_name-0.7.20261031.gem",
@@ -478,9 +411,7 @@
       "version": "2.8.1",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "b35a96a2b745df1db4c75ae471166f579aa60d1cc7fe8f37b6f1018aef9582e9",
       "archive": {
         "relativePath": "gems/cache/dotenv-2.8.1.gem",
@@ -497,9 +428,7 @@
       "version": "3.2.3",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "979532b24fdc9a54bcb0be0d14d66bf2fa10eb2fd33b57cb427d58c65fd94330",
       "archive": {
         "relativePath": "gems/cache/emoji_regex-3.2.3.gem",
@@ -516,9 +445,7 @@
       "version": "1.10.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "4d08dc021163e8d6f49023ad1dd78825e647ee58fcca1472780cc5aa16229415",
       "archive": {
         "relativePath": "gems/cache/excon-1.10.0.gem",
@@ -538,22 +465,15 @@
       "runtimeDependencies": [
         {
           "name": "faraday-net_http",
-          "requirements": [
-            ">= 2.0",
-            "< 3.6"
-          ]
+          "requirements": [">= 2.0", "< 3.6"]
         },
         {
           "name": "json",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "logger",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "303cab7aaa9ce7c3d23fca7622d97652ff6b645d23fbe07c47907cbced5200f9",
@@ -575,15 +495,11 @@
       "runtimeDependencies": [
         {
           "name": "faraday",
-          "requirements": [
-            ">= 0.8.0"
-          ]
+          "requirements": [">= 0.8.0"]
         },
         {
           "name": "http-cookie",
-          "requirements": [
-            ">= 1.0.0"
-          ]
+          "requirements": [">= 1.0.0"]
         }
       ],
       "retainedSpecSha256": "5e830ccaca2a94bccbf4bb198c756571c72ec998156392b6b34c31a3665e01ab",
@@ -605,10 +521,7 @@
       "runtimeDependencies": [
         {
           "name": "faraday",
-          "requirements": [
-            ">= 1",
-            "< 3"
-          ]
+          "requirements": [">= 1", "< 3"]
         }
       ],
       "retainedSpecSha256": "e82336ac09eaafa119837874bfdfe29744236c6474cb7abf0a2abb7c47d7e928",
@@ -630,9 +543,7 @@
       "runtimeDependencies": [
         {
           "name": "multipart-post",
-          "requirements": [
-            "~> 2.0"
-          ]
+          "requirements": ["~> 2.0"]
         }
       ],
       "retainedSpecSha256": "ceb3851a402d4d67d3330bf1b3188ea49bd264d61c839280c5cc15900d5f409e",
@@ -654,9 +565,7 @@
       "runtimeDependencies": [
         {
           "name": "net-http",
-          "requirements": [
-            "~> 0.5"
-          ]
+          "requirements": ["~> 0.5"]
         }
       ],
       "retainedSpecSha256": "c83999a81cf78a7928e5fa59b311a23e137f2f72a9c9fc3fa01e7223b9b298f3",
@@ -678,9 +587,7 @@
       "runtimeDependencies": [
         {
           "name": "faraday",
-          "requirements": [
-            "~> 2.0"
-          ]
+          "requirements": ["~> 2.0"]
         }
       ],
       "retainedSpecSha256": "31a62f5aa74aac2098dc927ac5d6e92f670f78cdda16c4d76d0b3bde4179cf46",
@@ -699,9 +606,7 @@
       "version": "2.4.3",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "2159e72888ca1e3ca351eaa624d2a5000ee038f04e1736013b6fbfb15316cd34",
       "archive": {
         "relativePath": "gems/cache/fastimage-2.4.3.gem",
@@ -721,350 +626,219 @@
       "runtimeDependencies": [
         {
           "name": "addressable",
-          "requirements": [
-            ">= 2.9.0",
-            "< 3.0.0"
-          ]
+          "requirements": [">= 2.9.0", "< 3.0.0"]
         },
         {
           "name": "artifactory",
-          "requirements": [
-            "~> 3.0"
-          ]
+          "requirements": ["~> 3.0"]
         },
         {
           "name": "aws-sdk-s3",
-          "requirements": [
-            "~> 1.197"
-          ]
+          "requirements": ["~> 1.197"]
         },
         {
           "name": "babosa",
-          "requirements": [
-            ">= 1.0.3",
-            "< 2.0.0"
-          ]
+          "requirements": [">= 1.0.3", "< 2.0.0"]
         },
         {
           "name": "bundler",
-          "requirements": [
-            ">= 2.4.0",
-            "< 5.0.0"
-          ]
+          "requirements": [">= 2.4.0", "< 5.0.0"]
         },
         {
           "name": "CFPropertyList",
-          "requirements": [
-            ">= 2.3",
-            "< 5.0.0"
-          ]
+          "requirements": [">= 2.3", "< 5.0.0"]
         },
         {
           "name": "colored",
-          "requirements": [
-            "~> 1.2"
-          ]
+          "requirements": ["~> 1.2"]
         },
         {
           "name": "commander",
-          "requirements": [
-            "~> 4.6"
-          ]
+          "requirements": ["~> 4.6"]
         },
         {
           "name": "dotenv",
-          "requirements": [
-            ">= 2.1.1",
-            "< 3.0.0"
-          ]
+          "requirements": [">= 2.1.1", "< 3.0.0"]
         },
         {
           "name": "emoji_regex",
-          "requirements": [
-            ">= 0.1",
-            "< 4.0"
-          ]
+          "requirements": [">= 0.1", "< 4.0"]
         },
         {
           "name": "erb",
-          "requirements": [
-            ">= 4.0",
-            "< 7.0"
-          ]
+          "requirements": [">= 4.0", "< 7.0"]
         },
         {
           "name": "excon",
-          "requirements": [
-            ">= 1.0.0",
-            "< 2.0.0"
-          ]
+          "requirements": [">= 1.0.0", "< 2.0.0"]
         },
         {
           "name": "faraday",
-          "requirements": [
-            "~> 2.7"
-          ]
+          "requirements": ["~> 2.7"]
         },
         {
           "name": "faraday-cookie_jar",
-          "requirements": [
-            "~> 0.0.8"
-          ]
+          "requirements": ["~> 0.0.8"]
         },
         {
           "name": "faraday-follow_redirects",
-          "requirements": [
-            "~> 0.3"
-          ]
+          "requirements": ["~> 0.3"]
         },
         {
           "name": "faraday-multipart",
-          "requirements": [
-            "~> 1.0"
-          ]
+          "requirements": ["~> 1.0"]
         },
         {
           "name": "faraday-retry",
-          "requirements": [
-            "~> 2.0"
-          ]
+          "requirements": ["~> 2.0"]
         },
         {
           "name": "fastimage",
-          "requirements": [
-            ">= 2.1.0",
-            "< 3.0.0"
-          ]
+          "requirements": [">= 2.1.0", "< 3.0.0"]
         },
         {
           "name": "fastlane-sirp",
-          "requirements": [
-            ">= 1.1.0"
-          ]
+          "requirements": [">= 1.1.0"]
         },
         {
           "name": "gh_inspector",
-          "requirements": [
-            ">= 1.1.2",
-            "< 2.0.0"
-          ]
+          "requirements": [">= 1.1.2", "< 2.0.0"]
         },
         {
           "name": "google-apis-androidpublisher_v3",
-          "requirements": [
-            "~> 0.99"
-          ]
+          "requirements": ["~> 0.99"]
         },
         {
           "name": "google-apis-playcustomapp_v1",
-          "requirements": [
-            "~> 0.1"
-          ]
+          "requirements": ["~> 0.1"]
         },
         {
           "name": "google-cloud-env",
-          "requirements": [
-            ">= 1.6.0",
-            "< 2.5.0"
-          ]
+          "requirements": [">= 1.6.0", "< 2.5.0"]
         },
         {
           "name": "google-cloud-storage",
-          "requirements": [
-            "~> 1.31"
-          ]
+          "requirements": ["~> 1.31"]
         },
         {
           "name": "highline",
-          "requirements": [
-            "~> 2.0"
-          ]
+          "requirements": ["~> 2.0"]
         },
         {
           "name": "json",
-          "requirements": [
-            "< 3.0.0"
-          ]
+          "requirements": ["< 3.0.0"]
         },
         {
           "name": "jwt",
-          "requirements": [
-            ">= 2.10.3",
-            "< 4"
-          ]
+          "requirements": [">= 2.10.3", "< 4"]
         },
         {
           "name": "mini_magick",
-          "requirements": [
-            ">= 4.9.4",
-            "< 5.0.0"
-          ]
+          "requirements": [">= 4.9.4", "< 5.0.0"]
         },
         {
           "name": "multi_json",
-          "requirements": [
-            "~> 1.12"
-          ]
+          "requirements": ["~> 1.12"]
         },
         {
           "name": "multipart-post",
-          "requirements": [
-            ">= 2.0.0",
-            "< 3.0.0"
-          ]
+          "requirements": [">= 2.0.0", "< 3.0.0"]
         },
         {
           "name": "naturally",
-          "requirements": [
-            "~> 2.2"
-          ]
+          "requirements": ["~> 2.2"]
         },
         {
           "name": "optparse",
-          "requirements": [
-            ">= 0.1.1",
-            "< 1.0.0"
-          ]
+          "requirements": [">= 0.1.1", "< 1.0.0"]
         },
         {
           "name": "plist",
-          "requirements": [
-            ">= 3.1.0",
-            "< 4.0.0"
-          ]
+          "requirements": [">= 3.1.0", "< 4.0.0"]
         },
         {
           "name": "rubyzip",
-          "requirements": [
-            ">= 3.4.0",
-            "< 4.0.0"
-          ]
+          "requirements": [">= 3.4.0", "< 4.0.0"]
         },
         {
           "name": "security",
-          "requirements": [
-            "~> 0.4"
-          ]
+          "requirements": ["~> 0.4"]
         },
         {
           "name": "simctl",
-          "requirements": [
-            "~> 1.6.3"
-          ]
+          "requirements": ["~> 1.6.3"]
         },
         {
           "name": "terminal-notifier",
-          "requirements": [
-            ">= 3.1.0",
-            "< 4.0.0"
-          ]
+          "requirements": [">= 3.1.0", "< 4.0.0"]
         },
         {
           "name": "terminal-table",
-          "requirements": [
-            "~> 4"
-          ]
+          "requirements": ["~> 4"]
         },
         {
           "name": "tty-screen",
-          "requirements": [
-            ">= 0.6.3",
-            "< 1.0.0"
-          ]
+          "requirements": [">= 0.6.3", "< 1.0.0"]
         },
         {
           "name": "tty-spinner",
-          "requirements": [
-            ">= 0.8.0",
-            "< 1.0.0"
-          ]
+          "requirements": [">= 0.8.0", "< 1.0.0"]
         },
         {
           "name": "word_wrap",
-          "requirements": [
-            "~> 1.0.0"
-          ]
+          "requirements": ["~> 1.0.0"]
         },
         {
           "name": "xcodeproj",
-          "requirements": [
-            ">= 1.13.0",
-            "< 2.0.0"
-          ]
+          "requirements": [">= 1.13.0", "< 2.0.0"]
         },
         {
           "name": "xcpretty-travis-formatter",
-          "requirements": [
-            ">= 0.0.3",
-            "< 2.0.0"
-          ]
+          "requirements": [">= 0.0.3", "< 2.0.0"]
         },
         {
           "name": "xcpretty",
-          "requirements": [
-            "~> 0.4.1"
-          ]
+          "requirements": ["~> 0.4.1"]
         },
         {
           "name": "abbrev",
-          "requirements": [
-            "~> 0.1"
-          ]
+          "requirements": ["~> 0.1"]
         },
         {
           "name": "base64",
-          "requirements": [
-            "~> 0.2"
-          ]
+          "requirements": ["~> 0.2"]
         },
         {
           "name": "csv",
-          "requirements": [
-            "~> 3.3"
-          ]
+          "requirements": ["~> 3.3"]
         },
         {
           "name": "mutex_m",
-          "requirements": [
-            "~> 0.3"
-          ]
+          "requirements": ["~> 0.3"]
         },
         {
           "name": "nkf",
-          "requirements": [
-            "~> 0.2"
-          ]
+          "requirements": ["~> 0.2"]
         },
         {
           "name": "irb",
-          "requirements": [
-            ">= 1.8"
-          ]
+          "requirements": [">= 1.8"]
         },
         {
           "name": "logger",
-          "requirements": [
-            ">= 1.6",
-            "< 2.0"
-          ]
+          "requirements": [">= 1.6", "< 2.0"]
         },
         {
           "name": "cgi",
-          "requirements": [
-            "~> 0.4"
-          ]
+          "requirements": ["~> 0.4"]
         },
         {
           "name": "benchmark",
-          "requirements": [
-            ">= 0.1.0"
-          ]
+          "requirements": [">= 0.1.0"]
         },
         {
           "name": "ostruct",
-          "requirements": [
-            ">= 0.1.0"
-          ]
+          "requirements": [">= 0.1.0"]
         }
       ],
       "retainedSpecSha256": "675bd8565dd97eabe8b7add4263f212b3fbd57f5bcbe5493b8e2de2b7ab9de47",
@@ -1083,9 +857,7 @@
       "version": "1.1.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "58c67e09f38ad11f00ebd567e37f6dfc3a4a4be13471ee998dddd26505838b33",
       "archive": {
         "relativePath": "gems/cache/fastlane-sirp-1.1.0.gem",
@@ -1102,9 +874,7 @@
       "version": "1.1.3",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a5f6eae01421204e029f34ba6c285f3efd1fd665505de4ec5e98b3719ddb115c",
       "archive": {
         "relativePath": "gems/cache/gh_inspector-1.1.3.gem",
@@ -1124,10 +894,7 @@
       "runtimeDependencies": [
         {
           "name": "google-apis-core",
-          "requirements": [
-            ">= 0.15.0",
-            "< 2.a"
-          ]
+          "requirements": [">= 0.15.0", "< 2.a"]
         }
       ],
       "retainedSpecSha256": "b3170dabbe47f504d3636455bccc5858f4e8b8ab1a90513feccfea13557eb3a2",
@@ -1149,54 +916,35 @@
       "runtimeDependencies": [
         {
           "name": "addressable",
-          "requirements": [
-            "~> 2.9"
-          ]
+          "requirements": ["~> 2.9"]
         },
         {
           "name": "faraday",
-          "requirements": [
-            "~> 2.13"
-          ]
+          "requirements": ["~> 2.13"]
         },
         {
           "name": "faraday-follow_redirects",
-          "requirements": [
-            "~> 0.3"
-          ]
+          "requirements": ["~> 0.3"]
         },
         {
           "name": "googleauth",
-          "requirements": [
-            "~> 1.14"
-          ]
+          "requirements": ["~> 1.14"]
         },
         {
           "name": "mini_mime",
-          "requirements": [
-            "~> 1.1"
-          ]
+          "requirements": ["~> 1.1"]
         },
         {
           "name": "multi_json",
-          "requirements": [
-            "~> 1.21",
-            ">= 1.21.2"
-          ]
+          "requirements": ["~> 1.21", ">= 1.21.2"]
         },
         {
           "name": "representable",
-          "requirements": [
-            "~> 3.3",
-            ">= 3.3.1"
-          ]
+          "requirements": ["~> 3.3", ">= 3.3.1"]
         },
         {
           "name": "retriable",
-          "requirements": [
-            ">= 3.1",
-            "< 5.0"
-          ]
+          "requirements": [">= 3.1", "< 5.0"]
         }
       ],
       "retainedSpecSha256": "8c0a7f0003f0313a32f21a7577a19e3d91c31b535eaa621b75b69ca16a6a194f",
@@ -1218,10 +966,7 @@
       "runtimeDependencies": [
         {
           "name": "google-apis-core",
-          "requirements": [
-            ">= 0.15.0",
-            "< 2.a"
-          ]
+          "requirements": [">= 0.15.0", "< 2.a"]
         }
       ],
       "retainedSpecSha256": "1b6e8a9c4642794879c0e74a1e8a8468c55b0b544b08c1a648f8895455e8385d",
@@ -1243,10 +988,7 @@
       "runtimeDependencies": [
         {
           "name": "google-apis-core",
-          "requirements": [
-            ">= 0.15.0",
-            "< 2.a"
-          ]
+          "requirements": [">= 0.15.0", "< 2.a"]
         }
       ],
       "retainedSpecSha256": "410012ca4cdfdfcfe7219fdde59e1b6fac9ff1366d6e90a1b7eac1b5c09dc671",
@@ -1268,10 +1010,7 @@
       "runtimeDependencies": [
         {
           "name": "google-apis-core",
-          "requirements": [
-            ">= 0.15.0",
-            "< 2.a"
-          ]
+          "requirements": [">= 0.15.0", "< 2.a"]
         }
       ],
       "retainedSpecSha256": "907eecc46e65f50c26bdfcda827079878ca2d2f73e99da11c1d7613cb31b4cad",
@@ -1293,16 +1032,11 @@
       "runtimeDependencies": [
         {
           "name": "google-cloud-env",
-          "requirements": [
-            ">= 1.0",
-            "< 3.a"
-          ]
+          "requirements": [">= 1.0", "< 3.a"]
         },
         {
           "name": "google-cloud-errors",
-          "requirements": [
-            "~> 1.0"
-          ]
+          "requirements": ["~> 1.0"]
         }
       ],
       "retainedSpecSha256": "c307ae339db09064dc5f1d5f76044e1805b21db26b66d307eb67211c1cb710a5",
@@ -1324,16 +1058,11 @@
       "runtimeDependencies": [
         {
           "name": "base64",
-          "requirements": [
-            "~> 0.2"
-          ]
+          "requirements": ["~> 0.2"]
         },
         {
           "name": "faraday",
-          "requirements": [
-            ">= 1.0",
-            "< 3.a"
-          ]
+          "requirements": [">= 1.0", "< 3.a"]
         }
       ],
       "retainedSpecSha256": "643728b42f976f9f078074ed797b1c505ac417ca99ac3561917ff76d6a8724b7",
@@ -1352,9 +1081,7 @@
       "version": "1.7.1",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "9864bef9a46e95e25f664dca3e6a53e98de90bdd23639f93a11817c99a3b6195",
       "archive": {
         "relativePath": "gems/cache/google-cloud-errors-1.7.1.gem",
@@ -1374,52 +1101,35 @@
       "runtimeDependencies": [
         {
           "name": "google-cloud-core",
-          "requirements": [
-            "~> 1.6"
-          ]
+          "requirements": ["~> 1.6"]
         },
         {
           "name": "google-apis-core",
-          "requirements": [
-            ">= 0.18",
-            "< 2"
-          ]
+          "requirements": [">= 0.18", "< 2"]
         },
         {
           "name": "google-apis-iamcredentials_v1",
-          "requirements": [
-            "~> 0.18"
-          ]
+          "requirements": ["~> 0.18"]
         },
         {
           "name": "google-apis-storage_v1",
-          "requirements": [
-            ">= 0.42"
-          ]
+          "requirements": [">= 0.42"]
         },
         {
           "name": "googleauth",
-          "requirements": [
-            "~> 1.9"
-          ]
+          "requirements": ["~> 1.9"]
         },
         {
           "name": "digest-crc",
-          "requirements": [
-            "~> 0.4"
-          ]
+          "requirements": ["~> 0.4"]
         },
         {
           "name": "addressable",
-          "requirements": [
-            "~> 2.8"
-          ]
+          "requirements": ["~> 2.8"]
         },
         {
           "name": "mini_mime",
-          "requirements": [
-            "~> 1.0"
-          ]
+          "requirements": ["~> 1.0"]
         }
       ],
       "retainedSpecSha256": "42647c7b2490710fe5b0a2b71a2502ed7ff0bad5bdf20c2b3e57cab41dcd6b1a",
@@ -1438,9 +1148,7 @@
       "version": "0.2.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "6fcc95c05e07b9d9688743fc53b450139d23a18e494d9980ca63211da9a0c26c",
       "archive": {
         "relativePath": "gems/cache/google-logging-utils-0.2.2.gem",
@@ -1460,49 +1168,31 @@
       "runtimeDependencies": [
         {
           "name": "faraday",
-          "requirements": [
-            ">= 1.0",
-            "< 3.a"
-          ]
+          "requirements": [">= 1.0", "< 3.a"]
         },
         {
           "name": "google-cloud-env",
-          "requirements": [
-            "~> 2.2"
-          ]
+          "requirements": ["~> 2.2"]
         },
         {
           "name": "google-logging-utils",
-          "requirements": [
-            "~> 0.1"
-          ]
+          "requirements": ["~> 0.1"]
         },
         {
           "name": "jwt",
-          "requirements": [
-            ">= 1.4",
-            "< 4.0"
-          ]
+          "requirements": [">= 1.4", "< 4.0"]
         },
         {
           "name": "os",
-          "requirements": [
-            ">= 0.9",
-            "< 2.0"
-          ]
+          "requirements": [">= 0.9", "< 2.0"]
         },
         {
           "name": "pstore",
-          "requirements": [
-            "~> 0.1"
-          ]
+          "requirements": ["~> 0.1"]
         },
         {
           "name": "signet",
-          "requirements": [
-            ">= 0.16",
-            "< 2.a"
-          ]
+          "requirements": [">= 0.16", "< 2.a"]
         }
       ],
       "retainedSpecSha256": "bf9032642a13e699e5f53fd9b72b40ef7e928fc8eeece738e74fbcb601b3a626",
@@ -1521,9 +1211,7 @@
       "version": "2.0.3",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "4303b6ed68d953c0552b038cd02bd19f847c28274aea52c7653d83b9102deb90",
       "archive": {
         "relativePath": "gems/cache/highline-2.0.3.gem",
@@ -1543,9 +1231,7 @@
       "runtimeDependencies": [
         {
           "name": "domain_name",
-          "requirements": [
-            "~> 0.5"
-          ]
+          "requirements": ["~> 0.5"]
         }
       ],
       "retainedSpecSha256": "f1614305658b4f61b96fca892ec54c43f128bf3e94ef85b6b56894c1b5201761",
@@ -1564,9 +1250,7 @@
       "version": "1.6.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "55f9812e6ba5ac21604d4b140392a1b45ca479bc2407aeeb88b0fe1769f76fc0",
       "archive": {
         "relativePath": "gems/cache/jmespath-1.6.2.gem",
@@ -1586,9 +1270,7 @@
       "runtimeDependencies": [
         {
           "name": "base64",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "e334b88f1da074a7628a6603cd5b18962c35a92cdfed50363d400b71a9167f3f",
@@ -1607,9 +1289,7 @@
       "version": "4.13.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "b793648e87ab739c5d31f59d7874ad9ecce60aa5713d6f6e0f8f6862476ade39",
       "archive": {
         "relativePath": "gems/cache/mini_magick-4.13.2.gem",
@@ -1626,9 +1306,7 @@
       "version": "1.1.5",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a672313eb95192490e546d2065922956eb07ef1ba4035a9745c849081eb9a19f",
       "archive": {
         "relativePath": "gems/cache/mini_mime-1.1.5.gem",
@@ -1645,9 +1323,7 @@
       "version": "1.21.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "7716711b60f4b05445a6988f7c48feff6a1836df3698bcff1057285a267ae0bc",
       "archive": {
         "relativePath": "gems/cache/multi_json-1.21.2.gem",
@@ -1664,9 +1340,7 @@
       "version": "2.4.1",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "5e6ee633f407aeaa167a969e94d6dd07d4afaca6ed91bb6784fc8b82a5440d78",
       "archive": {
         "relativePath": "gems/cache/multipart-post-2.4.1.gem",
@@ -1683,9 +1357,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "b84b6f8e928fe7996b9a4b976d3d1a1ce337fe6bbfd732ac655415f675606d84",
       "archive": {
         "relativePath": "gems/cache/mutex_m-0.3.0.gem",
@@ -1702,9 +1374,7 @@
       "version": "0.4.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "7702f0bf6839e269c002b5cbb67570a3cf7b811ddbe3624765f15105edba2a61",
       "archive": {
         "relativePath": "gems/cache/nanaimo-0.4.0.gem",
@@ -1721,9 +1391,7 @@
       "version": "2.3.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "e9064cf38133740dfa34d42a26640ce5d99afacd066aa9d43d20143d27c33626",
       "archive": {
         "relativePath": "gems/cache/naturally-2.3.0.gem",
@@ -1743,15 +1411,11 @@
       "runtimeDependencies": [
         {
           "name": "net-protocol",
-          "requirements": [
-            ">= 0.3.0"
-          ]
+          "requirements": [">= 0.3.0"]
         },
         {
           "name": "uri",
-          "requirements": [
-            ">= 0.11.1"
-          ]
+          "requirements": [">= 0.11.1"]
         }
       ],
       "retainedSpecSha256": "7294d1ceb155b6990a0363118197275f763cafded8af153de6d277d43c0cb741",
@@ -1773,9 +1437,7 @@
       "runtimeDependencies": [
         {
           "name": "timeout",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "faaab414407711e9b00a6993d8e67eeffa4dd19c5d6769be48ab9be711e46f98",
@@ -1794,9 +1456,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "29879943cad5ab49fba08889fadffa6530d50f919922febf0b88688a66b9cd79",
       "archive": {
         "relativePath": "gems/cache/nkf-0.3.0.gem",
@@ -1813,9 +1473,7 @@
       "version": "1.1.4",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "f350d7f93c31acfa7f12a183e20ff639cf4cfe75145a85094a352f16fd7b5435",
       "archive": {
         "relativePath": "gems/cache/os-1.1.4.gem",
@@ -1832,9 +1490,7 @@
       "version": "3.7.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "0fb7bbf4ee9b7404166485cf62a79625c37bf7a6e1ae64f20c379d6cf9ce2e3c",
       "archive": {
         "relativePath": "gems/cache/plist-3.7.2.gem",
@@ -1851,9 +1507,7 @@
       "version": "7.0.5",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "1ff585f9a31fb68f1e7181f056f4c7e1ef4ce067a05cb04aa3022f86c01c38dc",
       "archive": {
         "relativePath": "gems/cache/public_suffix-7.0.5.gem",
@@ -1870,9 +1524,7 @@
       "version": "13.4.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "1d39a1695dfa1e5592482ccf9ae631cf9738d3ca8e5ae28534aca8ffa9543abc",
       "archive": {
         "relativePath": "gems/cache/rake-13.4.2.gem",
@@ -1892,22 +1544,15 @@
       "runtimeDependencies": [
         {
           "name": "uber",
-          "requirements": [
-            "< 0.2.0"
-          ]
+          "requirements": ["< 0.2.0"]
         },
         {
           "name": "declarative",
-          "requirements": [
-            "< 0.1.0"
-          ]
+          "requirements": ["< 0.1.0"]
         },
         {
           "name": "trailblazer-option",
-          "requirements": [
-            ">= 0.1.1",
-            "< 0.2.0"
-          ]
+          "requirements": [">= 0.1.1", "< 0.2.0"]
         }
       ],
       "retainedSpecSha256": "8b2afc6f77bf84ad1376d0ad6fef05ca8bc7407636462162f39241f2c6e95a78",
@@ -1926,9 +1571,7 @@
       "version": "4.2.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "21e95b90ecc05009e24e221b58eaefcd4533041594bcd02c12483b3dfa89175e",
       "archive": {
         "relativePath": "gems/cache/retriable-4.2.0.gem",
@@ -1945,9 +1588,7 @@
       "version": "3.4.4",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "0bae6a7606354c59dcf849a876261b8212f88b1fa11b39f12b05e1294b9c057a",
       "archive": {
         "relativePath": "gems/cache/rexml-3.4.4.gem",
@@ -1964,9 +1605,7 @@
       "version": "3.28.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "85cb4bd18fb356061cd00322e292d0b35595ce4fff05917965d43a7417e75353",
       "archive": {
         "relativePath": "gems/cache/rouge-3.28.0.gem",
@@ -1983,9 +1622,7 @@
       "version": "3.7.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "e81fbafd4db4a632e7feadbc90f130befb651f58921f5d0563c3c71e447e53ed",
       "archive": {
         "relativePath": "gems/cache/rubyzip-3.7.0.gem",
@@ -2002,9 +1639,7 @@
       "version": "0.4.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "8666da36f9637882826e117524d1eee0b092461f835c94bae7571f8a74716d02",
       "archive": {
         "relativePath": "gems/cache/security-0.4.0.gem",
@@ -2024,23 +1659,15 @@
       "runtimeDependencies": [
         {
           "name": "addressable",
-          "requirements": [
-            "~> 2.8"
-          ]
+          "requirements": ["~> 2.8"]
         },
         {
           "name": "faraday",
-          "requirements": [
-            ">= 0.17.5",
-            "< 3.a"
-          ]
+          "requirements": [">= 0.17.5", "< 3.a"]
         },
         {
           "name": "jwt",
-          "requirements": [
-            ">= 1.5",
-            "< 4.0"
-          ]
+          "requirements": [">= 1.5", "< 4.0"]
         }
       ],
       "retainedSpecSha256": "3d60dbaaae4d0ef6a82d083018fb884da52697a2c28331dc183f0fa666578eb6",
@@ -2062,15 +1689,11 @@
       "runtimeDependencies": [
         {
           "name": "CFPropertyList",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "naturally",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "6419e932544088a3ed33cdd2bb11af8117e847591d01f9bdfe2a5e5c96f7ecae",
@@ -2089,9 +1712,7 @@
       "version": "3.1.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "368000f7c35cd76ec4904fd894b0ed9cb93f5fdaaf04e689ec819e2deb715c62",
       "archive": {
         "relativePath": "gems/cache/terminal-notifier-3.1.0.gem",
@@ -2111,10 +1732,7 @@
       "runtimeDependencies": [
         {
           "name": "unicode-display_width",
-          "requirements": [
-            ">= 1.1.1",
-            "< 4"
-          ]
+          "requirements": [">= 1.1.1", "< 4"]
         }
       ],
       "retainedSpecSha256": "b7586c1d8f94983ebb7a6a8e205fc38e8297695430ab9263380c1c96993b02b6",
@@ -2133,9 +1751,7 @@
       "version": "0.1.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "e70ea038869d2cedf4979e71d9b8c64d7dfb0b6b625777d7589d3cee31965353",
       "archive": {
         "relativePath": "gems/cache/trailblazer-option-0.1.2.gem",
@@ -2152,9 +1768,7 @@
       "version": "0.7.1",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "abb010b8bec44e7d4236be53fd340875d17cb077b30409fd60ec5a442efaae2c",
       "archive": {
         "relativePath": "gems/cache/tty-cursor-0.7.1.gem",
@@ -2171,9 +1785,7 @@
       "version": "0.8.2",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "21d36b353c58285afd3bce3e0bed1aaaa35489ec5f42c2d5546563aea4b09610",
       "archive": {
         "relativePath": "gems/cache/tty-screen-0.8.2.gem",
@@ -2193,9 +1805,7 @@
       "runtimeDependencies": [
         {
           "name": "tty-cursor",
-          "requirements": [
-            "~> 0.7"
-          ]
+          "requirements": ["~> 0.7"]
         }
       ],
       "retainedSpecSha256": "cf1fd83ca1270cf5d2f5f3eda3991c7277fbd6926f49d49edf7e096a9559bb33",
@@ -2214,9 +1824,7 @@
       "version": "0.1.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "9a0698613ea16d701e951492fce6699de28c61e9b8b6382286cc8f090e9ed612",
       "archive": {
         "relativePath": "gems/cache/uber-0.1.0.gem",
@@ -2236,9 +1844,7 @@
       "runtimeDependencies": [
         {
           "name": "unicode-emoji",
-          "requirements": [
-            "~> 4.3"
-          ]
+          "requirements": ["~> 4.3"]
         }
       ],
       "retainedSpecSha256": "924b3c202300bf8be9d58d927946afb42f41aa7d80e6985b2ab461220b4b487d",
@@ -2257,9 +1863,7 @@
       "version": "4.3.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "db6cd4e0ac87c4fbd66fe1420c3ec17a4a27ae9f0db0e25bca0218cf9526fcda",
       "archive": {
         "relativePath": "gems/cache/unicode-emoji-4.3.0.gem",
@@ -2276,9 +1880,7 @@
       "version": "1.0.0",
       "platform": "ruby",
       "origin": "installed",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "bfb399cbb6208823f5e7287d64229efbc13d6d2e97e84e72f50cf24797d26cc1",
       "archive": {
         "relativePath": "gems/cache/word_wrap-1.0.0.gem",
@@ -2298,54 +1900,35 @@
       "runtimeDependencies": [
         {
           "name": "atomos",
-          "requirements": [
-            "~> 0.1.3"
-          ]
+          "requirements": ["~> 0.1.3"]
         },
         {
           "name": "CFPropertyList",
-          "requirements": [
-            ">= 2.3.3",
-            "< 4.0"
-          ]
+          "requirements": [">= 2.3.3", "< 4.0"]
         },
         {
           "name": "claide",
-          "requirements": [
-            ">= 1.0.2",
-            "< 2.0"
-          ]
+          "requirements": [">= 1.0.2", "< 2.0"]
         },
         {
           "name": "colored2",
-          "requirements": [
-            "~> 3.1"
-          ]
+          "requirements": ["~> 3.1"]
         },
         {
           "name": "nanaimo",
-          "requirements": [
-            "~> 0.4.0"
-          ]
+          "requirements": ["~> 0.4.0"]
         },
         {
           "name": "rexml",
-          "requirements": [
-            ">= 3.3.6",
-            "< 4.0"
-          ]
+          "requirements": [">= 3.3.6", "< 4.0"]
         },
         {
           "name": "nkf",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "base64",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "6a8df16ab8b5d5a6deb7cab13725888ee4b26aadaa06b9ee9302ca435d3d9640",
@@ -2367,9 +1950,7 @@
       "runtimeDependencies": [
         {
           "name": "rouge",
-          "requirements": [
-            "~> 3.28.0"
-          ]
+          "requirements": ["~> 3.28.0"]
         }
       ],
       "retainedSpecSha256": "0ac841f059c17b3c988c311af273022d11fe1fee7530db52b00a3db3233ba6cb",
@@ -2391,10 +1972,7 @@
       "runtimeDependencies": [
         {
           "name": "xcpretty",
-          "requirements": [
-            "~> 0.2",
-            ">= 0.0.7"
-          ]
+          "requirements": ["~> 0.2", ">= 0.0.7"]
         }
       ],
       "retainedSpecSha256": "1d697e2c27bb6398183971001aa4f162d123b86ac28c5f825bf570dd5ae7e797",
@@ -2416,15 +1994,11 @@
       "runtimeDependencies": [
         {
           "name": "irb",
-          "requirements": [
-            "~> 1.10"
-          ]
+          "requirements": ["~> 1.10"]
         },
         {
           "name": "reline",
-          "requirements": [
-            ">= 0.3.8"
-          ]
+          "requirements": [">= 0.3.8"]
         }
       ],
       "retainedSpecSha256": "1d487067c976133e4e66b8a52087cf2dd3c3d0b185b1c70d660768d0bbb5b516",
@@ -2443,9 +2017,7 @@
       "version": "0.4.2",
       "platform": "ruby",
       "origin": "bundled",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "1fc4ed4ce0cc9da7fab518123484be195756a98ce8ba979f6918fe90463107aa",
       "archive": {
         "relativePath": "ruby/lib/ruby/gems/3.3.0/cache/matrix-0.4.2.gem",
@@ -2462,9 +2034,7 @@
       "version": "5.20.0",
       "platform": "ruby",
       "origin": "bundled",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "366c2113652d1425515f64c9d2b4b91a55068ee39de836e43a020b62ae12cb58",
       "archive": {
         "relativePath": "ruby/lib/ruby/gems/3.3.0/cache/minitest-5.20.0.gem",
@@ -2484,15 +2054,11 @@
       "runtimeDependencies": [
         {
           "name": "net-protocol",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "time",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "ed13613b422d2f3f7611ce545ce9172869a9a58e84d160d49e768537feebbed4",
@@ -2514,15 +2080,11 @@
       "runtimeDependencies": [
         {
           "name": "net-protocol",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "date",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "019fe0d829e7c5eb26bfe49ce636497f83f4d82a7369356ce0e8183eb68345ba",
@@ -2544,9 +2106,7 @@
       "runtimeDependencies": [
         {
           "name": "net-protocol",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "c40476fa458484094122ea1a601a397c3cc5988cf72b6c5901c64ba0cd633ed5",
@@ -2568,9 +2128,7 @@
       "runtimeDependencies": [
         {
           "name": "net-protocol",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "d648f8f1c87eb26468cf8e14ab5745454f426956d8b1e265a135d770eb168f83",
@@ -2589,9 +2147,7 @@
       "version": "2.0.3",
       "platform": "ruby",
       "origin": "bundled",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "6e408b3d270bed219bc32ad473462eccf788c6d81541f4513c68c28916eeff66",
       "archive": {
         "relativePath": "ruby/lib/ruby/gems/3.3.0/cache/power_assert-2.0.3.gem",
@@ -2611,15 +2167,11 @@
       "runtimeDependencies": [
         {
           "name": "singleton",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "forwardable",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "35d1de840d01376257659cfefd5e0b44e309c049d7bf1d77cf936916c87563cf",
@@ -2638,9 +2190,7 @@
       "version": "1.7.3",
       "platform": "ruby",
       "origin": "bundled",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "b01f6690b24d7630113ccfeef3520f58c0ca54c5c9901630786063f01e0155f1",
       "archive": {
         "relativePath": "ruby/lib/ruby/gems/3.3.0/cache/racc-1.7.3.gem",
@@ -2657,9 +2207,7 @@
       "version": "13.1.0",
       "platform": "ruby",
       "origin": "bundled",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "d6a849cda081cb2aadd5ec969433f440a99aac7af4bf320ca6a3ded27d3e4dae",
       "archive": {
         "relativePath": "ruby/lib/ruby/gems/3.3.0/cache/rake-13.1.0.gem",
@@ -2679,9 +2227,7 @@
       "runtimeDependencies": [
         {
           "name": "abbrev",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "714ec46a274b5e45033aff9f8cf2bdc6bdd7e9018f3550066230c94b9e9adbda",
@@ -2700,9 +2246,7 @@
       "version": "3.4.4",
       "platform": "ruby",
       "origin": "bundled",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "0ff2a1a56574e10845fc885726505bfdbf638712b304384a59bf973b76bcbbd1",
       "archive": {
         "relativePath": "ruby/lib/ruby/gems/3.3.0/cache/rexml-3.4.4.gem",
@@ -2722,9 +2266,7 @@
       "runtimeDependencies": [
         {
           "name": "rexml",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "d7dc38f44586ece433c0615387c2be773ccb13d4495aeb86b0f002b7d2695be3",
@@ -2746,9 +2288,7 @@
       "runtimeDependencies": [
         {
           "name": "power_assert",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "7fbae18a92e8e24c1657788790509ce50e4381f8ffa08b97fd829b5133d6f9d8",
@@ -2770,9 +2310,7 @@
       "runtimeDependencies": [
         {
           "name": "rbs",
-          "requirements": [
-            ">= 1.8.1"
-          ]
+          "requirements": [">= 1.8.1"]
         }
       ],
       "retainedSpecSha256": "02b201c0e352985870c7a5c5e3284f0e8670407570526297043757189e32d4d3",
@@ -2791,9 +2329,7 @@
       "version": "0.1.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "ead2f8cbb84b40ce760d77933090f7e8ad1e212882b08a6d254a786e5adf7f72"
     },
     {
@@ -2801,9 +2337,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "4d1657dce8bf94732f10cd4a92ee2b715565b0e29b83655cfdaa12a5a9a2e30f"
     },
     {
@@ -2811,9 +2345,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "306e54092452db32ef07518ecf975db046f97843a1272280e5340dd433d01952"
     },
     {
@@ -2821,9 +2353,7 @@
       "version": "3.1.5",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "092e7a59b38d8858ca041849adacffe3d943e48af5e02c54591e862ddde57bb8"
     },
     {
@@ -2831,9 +2361,7 @@
       "version": "2.5.22",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "ff9bff80adafdc3b5e991987f37f30b0d19fa1648760031f6c2979b9b6cc05a3"
     },
     {
@@ -2841,9 +2369,7 @@
       "version": "0.4.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a05e17c508d83f5846aa06afe8340b95c15d7d1ec5abf3be0c5475a0d60aca9e"
     },
     {
@@ -2851,9 +2377,7 @@
       "version": "3.2.8",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "eb70e442ec8dd009232cd847c207c8cd399a5a8671da85eb5a592db64e6b6044"
     },
     {
@@ -2861,9 +2385,7 @@
       "version": "3.3.4",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "b4136f542f625df6bb5404d8f538d420d026c357cb025c5079de78f3d1f8c448"
     },
     {
@@ -2871,9 +2393,7 @@
       "version": "0.3.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "57ec6a1a155543f1cb1835b2148bbfd793673cfb1152d5f391e6060c338fa5ac"
     },
     {
@@ -2881,9 +2401,7 @@
       "version": "1.6.3",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a5c75b1a7dc8b3f0308aefb8e5ebaa1a25e6ed8d868c275faae207344160ef4d"
     },
     {
@@ -2891,9 +2409,7 @@
       "version": "3.1.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "67c6aee9b84f998e2bc5a5215b9855b68dad6b9ccaa34820ff5d5d594ccb1cdd"
     },
     {
@@ -2904,9 +2420,7 @@
       "runtimeDependencies": [
         {
           "name": "ruby2_keywords",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "6268f68a5125f0ede5314a12f3bc4821c1ec8469284e421c6cf2b1a63686d2c4"
@@ -2916,9 +2430,7 @@
       "version": "0.8.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "58fe84e6f51556a0ceb5368f9ae46d412965adac1fb49b098228444ab5f1beef"
     },
     {
@@ -2929,9 +2441,7 @@
       "runtimeDependencies": [
         {
           "name": "cgi",
-          "requirements": [
-            ">= 0.3.3"
-          ]
+          "requirements": [">= 0.3.3"]
         }
       ],
       "retainedSpecSha256": "b7280136f561ff260819f5dde8e8d8440ba4c42685ec285940e17b394480a004"
@@ -2941,9 +2451,7 @@
       "version": "0.6.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "32e362fd5da5e8effd14d4e0a767bc41830be9f4d8c26350f36cf5d19406d37e"
     },
     {
@@ -2951,9 +2459,7 @@
       "version": "1.4.3",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "979732e3d56930caf8ee134878115bcb93c4c25a16b7c9ff161e54eea74c42a7"
     },
     {
@@ -2961,9 +2467,7 @@
       "version": "1.1.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "126cb4f7b892e074961c63083d1982ee28bb8fd93cf6159143380a41e99b8067"
     },
     {
@@ -2971,9 +2475,7 @@
       "version": "1.1.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "ab5f3b782e88f3c359926a577f91cb2878f3942b8e0dc41690dfe41269aa3829"
     },
     {
@@ -2981,9 +2483,7 @@
       "version": "1.7.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "dff8d515b2264a14ae6ebd3f4cfd673652a58ab4258f488eb6702bac54de3b72"
     },
     {
@@ -2991,9 +2491,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "f5e24617916247c56a4770120bb151871313881202b6c4d3e8bc7a0fe5e76391"
     },
     {
@@ -3001,9 +2499,7 @@
       "version": "1.3.3",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "7ffe4e990b4eba25e2099bc455b2dc2e8cbf1ce49126dc3e19b6279908c1e405"
     },
     {
@@ -3011,9 +2507,7 @@
       "version": "0.2.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "f83c372dcc52743a8571a181785a635933a062b05561a0ca5048e1a00384039f"
     },
     {
@@ -3021,9 +2515,7 @@
       "version": "0.7.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "07880b7fe3b1940e4a1be3683d3c9bce6efed2b5db156aa69d0d91c805197dbc"
     },
     {
@@ -3031,9 +2523,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "3117d2074c5270d86031adfb054d206e5c07c616024a533b99e123ceec3dbcb6"
     },
     {
@@ -3041,9 +2531,7 @@
       "version": "0.3.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "4a2323f32229dba3eb7af71ca4a799be905b212e20162e23bf2e249ba1acf6d1"
     },
     {
@@ -3051,9 +2539,7 @@
       "version": "1.2.6",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "c9353e5fc4fab50d6b81535e6e9686b5bdbdfb565766b8245a6b2771900191f2"
     },
     {
@@ -3064,15 +2550,11 @@
       "runtimeDependencies": [
         {
           "name": "reline",
-          "requirements": [
-            ">= 0.4.2"
-          ]
+          "requirements": [">= 0.4.2"]
         },
         {
           "name": "rdoc",
-          "requirements": [
-            ">= 4.0.0"
-          ]
+          "requirements": [">= 4.0.0"]
         }
       ],
       "retainedSpecSha256": "ff5a28fc10ed4b5ac7f3d944da814eedac9a49e0e809bbdb51c05a30de485037"
@@ -3082,9 +2564,7 @@
       "version": "2.7.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "2fb88152fc67cf8ae7ce49bc2bf52b088cfee7177d5ddec950a9e323eb941787"
     },
     {
@@ -3092,9 +2572,7 @@
       "version": "1.6.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "849e1d1a233ef76e795453c0b4dbe87cc4d4d46741dd6b7ddf3c5c17c05ab6c0"
     },
     {
@@ -3102,9 +2580,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "b9be98945777956cf96d07fe6b3b3e6a00b284cb45b8cd12bca2b9c8d4d84a8d"
     },
     {
@@ -3115,9 +2591,7 @@
       "runtimeDependencies": [
         {
           "name": "uri",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "715bd035f6e844d282e2b5b7a907cd7134e6d65c1867c879b4a7455b4e1b4a97"
@@ -3130,9 +2604,7 @@
       "runtimeDependencies": [
         {
           "name": "timeout",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "72c878a8a0fd9401bca752127b72234a872be9f8274cb56d6372a5c030902570"
@@ -3142,9 +2614,7 @@
       "version": "0.1.3",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "0a4a6bceade617dfa79d4ab69fa2a516e112fd5240a85d5ed6aa68d6d638055b"
     },
     {
@@ -3152,9 +2622,7 @@
       "version": "0.1.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "9c98cfb528c1b675c741b4e0af468ca80a8b575338be1092e96644ef60061517"
     },
     {
@@ -3165,21 +2633,15 @@
       "runtimeDependencies": [
         {
           "name": "uri",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "stringio",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "time",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "c1865d2b8f0965f9577c7bf0513f9316fcc212b5585e1baf093bc5811e92de35"
@@ -3189,9 +2651,7 @@
       "version": "0.2.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "2eacf0850cc02ef7105d31a329a62dbb0007492f8ace96b60b81a3789b35fe04"
     },
     {
@@ -3199,9 +2659,7 @@
       "version": "3.2.4",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "6a7aae32d13a366a59f91a45842f9de8dcd7ec056d2fb94e3754d9607bb73f3d"
     },
     {
@@ -3209,9 +2667,7 @@
       "version": "0.4.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a13e19cef9432323f3e177746d196bc7285dfaea327dff6499b3698c2722f9f1"
     },
     {
@@ -3219,9 +2675,7 @@
       "version": "0.6.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "a5cded2bb4d5abf2ec65c547640d8a719a3b791910efc2caa7810cd2de101b2b"
     },
     {
@@ -3229,9 +2683,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "9fc3674d4590ecf0135e9834bf915705ad1ccb3f5265f003307197584b8f452b"
     },
     {
@@ -3242,9 +2694,7 @@
       "runtimeDependencies": [
         {
           "name": "prettyprint",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "4d4fa6f41648fecb0625adab671a93179416574c0a1085ba729ec38cc71225f2"
@@ -3254,9 +2704,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "7cbdf6905d0ade0bb03c69d7e864d783739c8d5df94ba13581eafee77bfd3984"
     },
     {
@@ -3264,9 +2712,7 @@
       "version": "0.19.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "039a21f65bdcf1641f04aef55e9b80f8405e84fe47f72b0dd67fa56df0db4183"
     },
     {
@@ -3274,9 +2720,7 @@
       "version": "0.2.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "cef9e7c52135039834bac648ce961ea4cba146dfd56bcd4757a67896aef25294"
     },
     {
@@ -3287,9 +2731,7 @@
       "runtimeDependencies": [
         {
           "name": "stringio",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "2bd0a88aa18b07fb44926f3ed783d281f1923c245d792ad7e1310eb99cd0604a"
@@ -3302,9 +2744,7 @@
       "runtimeDependencies": [
         {
           "name": "psych",
-          "requirements": [
-            ">= 4.0.0"
-          ]
+          "requirements": [">= 4.0.0"]
         }
       ],
       "retainedSpecSha256": "9eea1636498fec03f53eb86bbc5a1301f823d1fbbb44bb73d31d3053644e6008"
@@ -3317,9 +2757,7 @@
       "runtimeDependencies": [
         {
           "name": "reline",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "f029411d718fb456fecbd1d78178143fec6a5e32dfb469f8ad76bcbfb591a619"
@@ -3332,9 +2770,7 @@
       "runtimeDependencies": [
         {
           "name": "io-console",
-          "requirements": [
-            "~> 0.5"
-          ]
+          "requirements": ["~> 0.5"]
         }
       ],
       "retainedSpecSha256": "f6da5b62f0d7ae47613fa815f91843abaf1f30d826c374f56de33d2d094cd8ff"
@@ -3344,9 +2780,7 @@
       "version": "0.3.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "9eb6f547c62e97c9a0f6efe1902fa1e0cb220bfa4515f4bcf1a8b26fcdb0cea4"
     },
     {
@@ -3357,9 +2791,7 @@
       "runtimeDependencies": [
         {
           "name": "resolv",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "9438d6f80c7d134210fca735d7a510702d670e76bf49dc36fa9029068486a60f"
@@ -3372,21 +2804,15 @@
       "runtimeDependencies": [
         {
           "name": "drb",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "ipaddr",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         },
         {
           "name": "forwardable",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "430ad558c993a79ddc4925fe7f56e1c5102138b8228384a31f29b8b7ed774d72"
@@ -3396,9 +2822,7 @@
       "version": "0.0.5",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "4963b1694c8c48b9f3191d224ef87bfb1ef03ff05773efa304c92b1062397bca"
     },
     {
@@ -3406,9 +2830,7 @@
       "version": "0.3.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "bdf43a07e4af50bdd00bc263bdb2e05dfbe9432bb40a8cbd0292c4e433ded110"
     },
     {
@@ -3416,9 +2838,7 @@
       "version": "1.1.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "12e80f8748218a88720cc0eac99ea7d33ff59f66207fc46009346158d4d3595e"
     },
     {
@@ -3426,9 +2846,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "42c9d87dcd943d0a87721de80985d21f79583d723a816a32dee8e57e599be261"
     },
     {
@@ -3436,9 +2854,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "dc7adab2f1676cbce2dade8c1b2737aa1f8eadd7f5c9203ec2f86c931153c017"
     },
     {
@@ -3446,9 +2862,7 @@
       "version": "3.1.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "243d781d72524ab4d24b4987a89880b34a2f83fdf9c34282bfb3cbcd11a60fd2"
     },
     {
@@ -3456,9 +2870,7 @@
       "version": "3.0.9",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "f9b49dc85b1cbccf74ee2ea7758253ef8c0132f2ed47b65d8ae9ad3b9886cfe2"
     },
     {
@@ -3466,9 +2878,7 @@
       "version": "2.0.3",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "35b513e4c13a04d9bb6d3648162edcfb8b7c9b808091ce4a7031a6ec713911e3"
     },
     {
@@ -3476,9 +2886,7 @@
       "version": "0.1.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "fe3af795640d6a5d40f808b5fe0e845598faead8517e80d0fd5f680d1a6d110c"
     },
     {
@@ -3486,9 +2894,7 @@
       "version": "0.2.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "d037488ce9ee54d752b2ad41cd4db2c967222b9da6248eda050f9e890bde9570"
     },
     {
@@ -3499,9 +2905,7 @@
       "runtimeDependencies": [
         {
           "name": "date",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "ff58b0b8e86b1b0a7d7b537f7f8df8b95b59d5c8f484a3d5a382d37d01a8cadf"
@@ -3511,9 +2915,7 @@
       "version": "0.4.1",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "1ea4ee6243ede7b041d931f581ad92c850e9e92845a3c7706605726e7c4f925d"
     },
     {
@@ -3524,9 +2926,7 @@
       "runtimeDependencies": [
         {
           "name": "fileutils",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "e8bf00256e45f8fc0c16be9ad4b673c3659839ee522e7d7354641535064a5185"
@@ -3536,9 +2936,7 @@
       "version": "0.2.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "7fe79821b4bee9757274a8b778417769e526233336ba31135a09ad22f7bd8c74"
     },
     {
@@ -3546,9 +2944,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "401449beec823643a33ef1a206ef323fa2bb4b870f32bd5dc0beadc82f36c126"
     },
     {
@@ -3556,9 +2952,7 @@
       "version": "0.13.3",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "e007e0234949f6240c53cb2d46e332a1474ca16ba09f30e8b81accea95f5b51b"
     },
     {
@@ -3569,9 +2963,7 @@
       "runtimeDependencies": [
         {
           "name": "delegate",
-          "requirements": [
-            ">= 0"
-          ]
+          "requirements": [">= 0"]
         }
       ],
       "retainedSpecSha256": "5b614ae3617bb5a20a0461cd1da8ca9370f2187bedfed126ee9abc1ff157fb9f"
@@ -3581,9 +2973,7 @@
       "version": "0.3.0",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "e4ca20b940bf4535ebdc38d276c3ee0d1e3b1cae212c37bb66685ca74a212143"
     },
     {
@@ -3591,9 +2981,7 @@
       "version": "3.1.2",
       "platform": "ruby",
       "origin": "default",
-      "runtimeDependencies": [
-
-      ],
+      "runtimeDependencies": [],
       "retainedSpecSha256": "1167ff87cd67118d3aa10fc2e45d3cb3c27186770a6193ca773c9e43f6552e6a"
     }
   ],

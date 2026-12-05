@@ -76,7 +76,10 @@ function HostWatcher({ serverId, computerName }: { serverId: string; computerNam
     },
     [client],
   );
-  const onDecide = useCallback((id: string, decision: "approve" | "deny") => act(decision, id), [act]);
+  const onDecide = useCallback(
+    (id: string, decision: "approve" | "deny") => act(decision, id),
+    [act],
+  );
   const onStop = useCallback((id: string) => act("stop", id), [act]);
 
   return (

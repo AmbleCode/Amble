@@ -50,13 +50,20 @@ test("lists background processes with current Owner write access", async () => {
 test("stops a listed shell through the stop token and rejects a stale revision", async () => {
   const { session, emitted, agentManager } = setup(true);
   await session.dispatch(list);
-  const snapshot = (emitted[0] as { payload: { snapshot: { revision: string; items: { id: string }[] } } })
-    .payload.snapshot;
+  const snapshot = (
+    emitted[0] as { payload: { snapshot: { revision: string; items: { id: string }[] } } }
+  ).payload.snapshot;
   const stop = { type: "agent.background_process.stop.request", requestId: "s", agentId: "agent" };
   await session.dispatch({ ...stop, id: snapshot.items[0]!.id, revision: "old" } as never);
-  expect(emitted[1]).toMatchObject({ payload: { state: "unknown", error: "BACKGROUND_PROCESS_STALE" } });
+  expect(emitted[1]).toMatchObject({
+    payload: { state: "unknown", error: "BACKGROUND_PROCESS_STALE" },
+  });
   expect(agentManager.stopAgentBackgroundWork).not.toHaveBeenCalled();
-  await session.dispatch({ ...stop, id: snapshot.items[0]!.id, revision: snapshot.revision } as never);
+  await session.dispatch({
+    ...stop,
+    id: snapshot.items[0]!.id,
+    revision: snapshot.revision,
+  } as never);
   expect(emitted[2]).toMatchObject({ payload: { state: "requested", error: null } });
   expect(agentManager.stopAgentBackgroundWork).toHaveBeenCalledWith({
     agentId: "agent",
@@ -68,8 +75,9 @@ test("stops a listed shell through the stop token and rejects a stale revision",
 test("Codex terminals stay inspection-only on this request pair", async () => {
   const { session, emitted, agentManager } = setup(true, "codex");
   await session.dispatch(list);
-  const snapshot = (emitted[0] as { payload: { snapshot: { revision: string; items: { id: string }[] } } })
-    .payload.snapshot;
+  const snapshot = (
+    emitted[0] as { payload: { snapshot: { revision: string; items: { id: string }[] } } }
+  ).payload.snapshot;
   await session.dispatch({
     type: "agent.background_process.stop.request",
     requestId: "s",

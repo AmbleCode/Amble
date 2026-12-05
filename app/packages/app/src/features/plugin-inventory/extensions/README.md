@@ -126,6 +126,37 @@ remain distinct. Appearance changes affect the viewing device.
 The historical checks below describe their recorded inputs. The expanded
 catalogue's component/browser and navigation validation is recorded separately.
 
+## First-party add-on feed and updates
+
+`public-addons.ts` reads the public first-party feed (`AmbleCode/extensions` `addons.json`, fixed
+URL, anonymous, 256 KiB). A feed entry is metadata plus one release artifact; reading it installs
+nothing.
+
+- A plugin the app does not bundle is added to the catalogue.
+- A plugin the app bundles is updated to the feed's version only when `acceptFeedUpdate` holds:
+  same ID and category, the bundled entry is not held, the version is strictly newer by SemVer
+  precedence (`plugin-version.ts`: `0.1.0-preview.2 < 0.1.0-preview.10 < 0.1.0`), the licence is
+  MIT or Apache-2.0, and the artifact is exactly
+  `https://github.com/AmbleCode/amble-releases/releases/download/<tag>/<id>-<version>.zip` with
+  that release's `SHA256SUMS-extensions.txt` or `SHA256SUMS-<id>.txt` and a SHA-256. Otherwise
+  the feed entry is ignored and the bundled entry stands. An equal or older version never
+  replaces it.
+- An accepted update takes the feed's version, name, summary, reason, requirements, setup,
+  release tag and download, plus its demo and agent operations when the feed has them; anything
+  the feed does not carry (overview, data access, credits, directory, manual steps) stays as
+  bundled.
+
+`installed-state.ts` takes an installed add-on's version from the host's `addonVersion`, which
+the host reports for its own release installs and for a bundled add-on's shipped copy (none ships
+since 2026-12-02: Amble Design and Video Editor are downloaded on demand); hosts that do not report it fall back to the release folder name,
+`<home>/addons/<id>-<version>-<8 hex>`. Plugins installed any other way (Git, npm, a local folder)
+are never offered an update here. Bundled add-ons follow the same rule as other plugins: their
+catalogue entries are `addon`, not held, so a newer feed version offers **Update to X**. When the catalogue version is newer, the row shows
+**Update available** and the detail offers **Update to X**. Nothing changes until the person
+chooses it; the update uses the same verified download, checksum and host install as Install,
+and the host replaces only its own earlier release install of that add-on with a newer version
+(see the host's `addon-download/README.md`).
+
 ## Community registry and retained owners
 
 The existing host Settings page composes `ExtensionsSection` through this feature's public

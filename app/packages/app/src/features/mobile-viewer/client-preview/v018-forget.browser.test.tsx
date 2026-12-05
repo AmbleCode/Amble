@@ -62,9 +62,7 @@ vi.mock("react-native-unistyles", async () => {
   return {
     StyleSheet: {
       ...StyleSheet,
-      create: (
-        styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>),
-      ) =>
+      create: (styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>)) =>
         typeof styles === "function"
           ? new Proxy({}, { get: (_target, key: string) => styles(current())[key] })
           : styles,

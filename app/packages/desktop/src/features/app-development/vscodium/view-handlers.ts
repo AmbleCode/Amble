@@ -32,10 +32,7 @@ function unavailable(result: Awaited<ReturnType<IdeViewHandlerDeps["inspect"]>>)
 }
 
 /** Trusted-renderer IPC for the embedded IDE. It never installs or opens a window. */
-export function createIdeViewHandler<E>(
-  deps: IdeViewHandlerDeps,
-  trusted: (event: E) => boolean,
-) {
+export function createIdeViewHandler<E>(deps: IdeViewHandlerDeps, trusted: (event: E) => boolean) {
   return async (event: E, input: unknown): Promise<IdeViewSnapshot> => {
     if (!trusted(event)) throw new Error("PREVIEW_IPC_DENIED");
     const parsed = viewRequest.safeParse(input);

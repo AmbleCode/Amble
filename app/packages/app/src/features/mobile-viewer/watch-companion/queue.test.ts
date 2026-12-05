@@ -29,7 +29,9 @@ describe("watch send queue", () => {
     const entry = f.queue.enqueue(input);
     expect(entry).toMatchObject({ text: "Make it green", messageId: input.messageId });
     expect(entry?.expiresAt).toBe(1_000 + WATCH_QUEUE_TTL_MS);
-    expect(f.queue.enqueue({ ...input, messageId: "10000000-0000-4000-8000-000000000002" })).toBeNull();
+    expect(
+      f.queue.enqueue({ ...input, messageId: "10000000-0000-4000-8000-000000000002" }),
+    ).toBeNull();
     expect(f.queue.size()).toBe(1);
   });
 

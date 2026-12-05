@@ -236,7 +236,8 @@ async function auditPayload(
   const protectedPayload = await desktopRequire(
     './scripts/source-protection/index.cjs',
   ).verifyProtectedPayload(resources);
-  const requireAccountConfig = (process.env.AMBLE_REQUIRE_ACCOUNT_CONFIG ?? process.env.LYRE_REQUIRE_ACCOUNT_CONFIG) === '1';
+  const requireAccountConfig =
+    (process.env.AMBLE_REQUIRE_ACCOUNT_CONFIG ?? process.env.LYRE_REQUIRE_ACCOUNT_CONFIG) === '1';
   const expectedAccountConfig = requireAccountConfig
     ? desktopRequire('./scripts/build-account-public-config.cjs').publicAccountConfig(process.env)
     : null;
@@ -354,7 +355,7 @@ if (require.main === module) {
   } else
     auditPayload(path.resolve(args[0]), {
       signed: args[1] === '--signed',
-      teamId: (process.env.AMBLE_MAS_TEAM_ID ?? process.env.LYRE_MAS_TEAM_ID),
+      teamId: process.env.AMBLE_MAS_TEAM_ID ?? process.env.LYRE_MAS_TEAM_ID,
     })
       .then((result) => process.stdout.write(`${JSON.stringify(result, null, 2)}\n`))
       .catch((error) => {

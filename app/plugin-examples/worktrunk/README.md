@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Worktrunk plugin example
 
 Delegates Amble worktree creation, removal, and restoration to [Worktrunk](https://worktrunk.dev) (`wt`), and updates `wt list` activity markers (`🤖` / `💬`) as agents run.

@@ -61,7 +61,11 @@ export function createProviderInstallSession(
           message.consentCapable === true,
         );
       } else if (message.type === "provider.install.consent.request") {
-        result = installer.respondToConsent(owner, message.providerId, message.decision === "allow");
+        result = installer.respondToConsent(
+          owner,
+          message.providerId,
+          message.decision === "allow",
+        );
       } else {
         result = installer.cancel(owner, message.providerId);
       }

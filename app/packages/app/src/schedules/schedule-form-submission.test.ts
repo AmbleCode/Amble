@@ -125,7 +125,10 @@ describe("schedule form submission", () => {
       hosts: HOSTS,
       defaults: { serverId: "host-a", projectTargets: [TARGET] },
     });
-    expect(edit.getState()).toMatchObject({ prompt: "Run the schedule", selectedMode: "load-test" });
+    expect(edit.getState()).toMatchObject({
+      prompt: "Run the schedule",
+      selectedMode: "load-test",
+    });
     expect(buildSchedulePromptSubmission(edit.getState())).toEqual(submission);
   });
 

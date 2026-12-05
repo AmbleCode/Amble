@@ -13,7 +13,11 @@ export interface PreviewInactivityPolicy {
  * before this pure function; no socket, registry, authority or timer is created.
  */
 export function resolvePreviewInactivityPolicy(
-  observation: { ownerIdentity: string; establishedRoute: "local" | "relay" | null; idleSettings?: PreviewIdleSettings },
+  observation: {
+    ownerIdentity: string;
+    establishedRoute: "local" | "relay" | null;
+    idleSettings?: PreviewIdleSettings;
+  },
   previous?: PreviewInactivityPolicy,
 ): PreviewInactivityPolicy {
   const confirmedRoute =

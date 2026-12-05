@@ -36,10 +36,7 @@ export const WatchLiveRuntimeRequestSchema = z.discriminatedUnion("type", [
   WatchLiveRuntimeRemoveRequestSchema,
 ]);
 
-export const WatchLiveRuntimeStatusSchema = z.union([
-  z.literal("ready"),
-  z.literal("absent"),
-]);
+export const WatchLiveRuntimeStatusSchema = z.union([z.literal("ready"), z.literal("absent")]);
 
 const responsePayload = z.object({
   requestId: z.string(),

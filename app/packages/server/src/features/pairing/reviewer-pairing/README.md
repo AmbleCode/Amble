@@ -1,11 +1,5 @@
 # Reviewer pairing
 
-**Refused for now (2026-11-29).** A Reviewer grant is limited to a list of projects. The 0.1.11
-host enforced that list; the current base does not, so `RemoteAccess.requirePrincipal` refuses
-every grant that carries one with `OWNER_CREDENTIAL_DENIED`. A code still enrolls and the signed
-policy is untouched, but no session starts. Restoring review access needs the list enforced on
-incoming requests and outgoing data first.
-
 An operator-signed exception for the dedicated review computer. Normal pairing
 invitations remain five-minute and single-use. There is no persistent invitation
 setting or issuer RPC in the app.

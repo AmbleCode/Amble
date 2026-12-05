@@ -146,11 +146,17 @@ Before you open a pull request, run these in `app/`:
 ```sh
 npm run typecheck
 npm run lint -- <changed files>
+node scripts/lint-ratchet.mjs
 npm run format:files -- <changed files>
 npm run format:check
 ```
 
 Use the npm scripts so you get the pinned linter and formatter.
+
+The tree still has a lint backlog, so `npm run lint` over everything fails. CI runs
+`node scripts/lint-ratchet.mjs`, which fails only when a file has more errors for a rule than
+`app/oxlint-baseline.json` allows. Do not add to the backlog. If you fix some of it, run
+`node scripts/lint-ratchet.mjs --update` to lower the baseline in the same pull request.
 
 Then run these at the repository root:
 

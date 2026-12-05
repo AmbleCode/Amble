@@ -110,9 +110,7 @@ export class PeerSession {
           payload: {
             requestId: msg.requestId,
             accepted: result.accepted,
-            ...(result.connection
-              ? { connection: this.connectionWire(result.connection) }
-              : {}),
+            ...(result.connection ? { connection: this.connectionWire(result.connection) } : {}),
           },
         });
         return Promise.resolve();
@@ -161,7 +159,6 @@ export class PeerSession {
       default:
         return undefined;
     }
-
   }
 
   /** Rate-limit key: the addressed peer when known, else this client's id. */
@@ -185,7 +182,8 @@ export class PeerSession {
     const audit = (peerServerId: string | undefined): void => {
       this.runtime.audit.record({
         event: "denied",
-        peerServerId: peerServerId && peerServerId.length > 0 ? peerServerId : this.options.clientId,
+        peerServerId:
+          peerServerId && peerServerId.length > 0 ? peerServerId : this.options.clientId,
         reason,
       });
     };

@@ -1,8 +1,8 @@
-import Svg, { Path } from 'react-native-svg';
+import Svg, { Path } from "react-native-svg";
 
-import { withUnistyles } from 'react-native-unistyles';
-import type { WebProvider } from '@getpaseo/protocol/store-submission';
-import type { Theme } from '@/styles/theme';
+import { withUnistyles } from "react-native-unistyles";
+import type { WebProvider } from "@getpaseo/protocol/store-submission";
+import type { Theme } from "@/styles/theme";
 
 // Authentic hosting provider marks rendered from vendored path data.
 // Source: Simple Icons 16.31.0 (https://github.com/simple-icons/simple-icons),
@@ -21,7 +21,7 @@ export const webProviderMarkColorMapping = (theme: Theme) => ({
   color: theme.colors.foreground,
 });
 
-export function VercelMarkIcon({ size = 20, color = 'currentColor' }: WebProviderMarkIconProps) {
+export function VercelMarkIcon({ size = 20, color = "currentColor" }: WebProviderMarkIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
       <Path fill={color} d="m12 1.608 12 20.784H0Z" />
@@ -29,7 +29,7 @@ export function VercelMarkIcon({ size = 20, color = 'currentColor' }: WebProvide
   );
 }
 
-export function NetlifyMarkIcon({ size = 20, color = 'currentColor' }: WebProviderMarkIconProps) {
+export function NetlifyMarkIcon({ size = 20, color = "currentColor" }: WebProviderMarkIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
       <Path
@@ -40,7 +40,7 @@ export function NetlifyMarkIcon({ size = 20, color = 'currentColor' }: WebProvid
   );
 }
 
-export function RailwayMarkIcon({ size = 20, color = 'currentColor' }: WebProviderMarkIconProps) {
+export function RailwayMarkIcon({ size = 20, color = "currentColor" }: WebProviderMarkIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
       <Path
@@ -51,7 +51,7 @@ export function RailwayMarkIcon({ size = 20, color = 'currentColor' }: WebProvid
   );
 }
 
-export function ReplitMarkIcon({ size = 20, color = 'currentColor' }: WebProviderMarkIconProps) {
+export function ReplitMarkIcon({ size = 20, color = "currentColor" }: WebProviderMarkIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
       <Path
@@ -64,7 +64,7 @@ export function ReplitMarkIcon({ size = 20, color = 'currentColor' }: WebProvide
 
 // Cloudflare, Fly.io and Surge use plain glyphs drawn here: no brand mark is vendored for them.
 function plainGlyph(path: string) {
-  return function PlainGlyph({ size = 20, color = 'currentColor' }: WebProviderMarkIconProps) {
+  return function PlainGlyph({ size = 20, color = "currentColor" }: WebProviderMarkIconProps) {
     return (
       <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
         <Path fill={color} d={path} />
@@ -75,11 +75,11 @@ function plainGlyph(path: string) {
 
 /** A cloud, a paper plane and two waves. */
 export const CloudflareGlyphIcon = plainGlyph(
-  'M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10.5a4.25 4.25 0 0 1-.5 8.5Z',
+  "M7 19a5 5 0 0 1-.6-9.96A6 6 0 0 1 18 10.5a4.25 4.25 0 0 1-.5 8.5Z",
 );
-export const FlyGlyphIcon = plainGlyph('M2 11 22 3l-6 18-4.5-7Z');
+export const FlyGlyphIcon = plainGlyph("M2 11 22 3l-6 18-4.5-7Z");
 export const SurgeGlyphIcon = plainGlyph(
-  'M2 9q5-5 10 0t10 0v3q-5 5-10 0T2 12Zm0 7q5-5 10 0t10 0v3q-5 5-10 0T2 19Z',
+  "M2 9q5-5 10 0t10 0v3q-5 5-10 0T2 12Zm0 7q5-5 10 0t10 0v3q-5 5-10 0T2 19Z",
 );
 
 const ThemedVercelMarkIcon = withUnistyles(VercelMarkIcon);

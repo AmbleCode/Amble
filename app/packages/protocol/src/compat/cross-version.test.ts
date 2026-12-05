@@ -75,6 +75,19 @@ const isRemovedBoardReason = (reason: string): boolean =>
   (reason.startsWith("workspace_board_response.") &&
     /taskSyncAvailable|WORKSPACE_BOARD_TASK_SYNC_FAILED|\|#[234]\./.test(reason)) ||
   REMOVED_BOARD_OPS.concat(REMOVED_BOARD_RESULTS).some((name) => reason.includes(`"${name}"`));
+// The recorded schemas were written by zod 4.4, which leaves a `z.preprocess` property out of
+// `required` when it emits JSON Schema; zod 4.6 lists it. protocol/src/sidebar-sync.ts is
+// byte-identical to the previous release (f47b099caf), whose client always sends `changes`
+// (client/src/daemon-client.ts:6760) and whose host always sends `entries`
+// (server/src/features/sidebar-sync/session.ts:22); both zod versions reject either message
+// without them at runtime. Only these exact reasons are emitter artifacts; any other difference
+// still fails.
+const RECORDED_PREPROCESS_REQUIRED = new Set([
+  "sidebar.sync.exchange.request.changes: reader requires it, writer may omit it",
+  "sidebar.sync.exchange.response.payload.entries: reader requires it, writer may omit it",
+]);
+const isRecordedPreprocessReason = (reason: string): boolean =>
+  RECORDED_PREPROCESS_REQUIRED.has(reason);
 const typeOf = (value: unknown): string | undefined =>
   typeof value === "object" && value !== null && "type" in value
     ? String((value as { type: unknown }).type)
@@ -123,7 +136,9 @@ describe("previous release -> current", () => {
       const incompatible = result.incompatible
         .map((entry) => ({
           ...entry,
-          reasons: entry.reasons.filter((reason) => !isRemovedBoardReason(reason)),
+          reasons: entry.reasons.filter(
+            (reason) => !isRemovedBoardReason(reason) && !isRecordedPreprocessReason(reason),
+          ),
         }))
         .filter((entry) => entry.reasons.length > 0);
       expect(incompatible).toEqual([]);
@@ -212,6 +227,25 @@ describe("current -> previous release", () => {
     // COMPAT(workspaceBoard): the board panel requires features.workspaceBoard.
     workspace_board_request:
       "COMPAT(workspaceBoard): features/work-tracking/workspace-board/host-panel.tsx:66 requires the feature",
+    // COMPAT(songChatCreation, ADR-0360): `song.runSchedule` rides on the Song creation intent,
+    // which the chat composer loads and sends only when the host advertises songChatCreation
+    // (bots/draft-policy/chat-creation.tsx `available`, draft-policy/review.tsx).
+    "agent.create.request":
+      "COMPAT(songChatCreation, ADR-0360): draft-policy/chat-creation.tsx sends runSchedule only when the host advertises it",
+    "agent.orchestrate.request":
+      "COMPAT(songChatCreation, ADR-0360): draft-policy/chat-creation.tsx sends runSchedule only when the host advertises it",
+    create_agent_request:
+      "COMPAT(songChatCreation, ADR-0360): draft-policy/chat-creation.tsx sends runSchedule only when the host advertises it",
+    "workspace.create.request":
+      "COMPAT(songChatCreation, ADR-0360): draft-policy/chat-creation.tsx sends runSchedule only when the host advertises it",
+    // COMPAT(botRunAuditAsk, ADR-0348): the Ask actions (`ask_models`, `ask`) are offered only when
+    // the host advertises botRunAuditAsk.
+    "song.run-audit.request":
+      "COMPAT(botRunAuditAsk, ADR-0348): bots/run-audit/section.tsx canAsk requires the feature",
+    // COMPAT(terminalPaletteOwnership): the `palette` input is sent only to a host advertising
+    // terminal-palette-ownership.
+    terminal_input:
+      "COMPAT(terminalPaletteOwnership): components/terminal-pane-focus-claim.ts resolveTerminalPaletteSync requires the feature",
     // COMPAT(managerPeer): the client requires features.managerPeer.version 1.
     "manager.peer.request":
       "COMPAT(managerPeer): client/daemon-client.ts:2785 requires managerPeer.version 1",
@@ -318,6 +352,10 @@ describe("current -> previous release", () => {
     // COMPAT(songResponsibilities): the reply follows the feature-gated request.
     "song.responsibilities.response":
       "COMPAT(songResponsibilities): rpc-settings-song-tools.ts:1244 requires the feature",
+    // COMPAT(botRunAuditAsk, ADR-0348): the `models` and `answer` results answer only the Ask
+    // actions, which are gated on the host's botRunAuditAsk flag.
+    "song.run-audit.response":
+      "COMPAT(botRunAuditAsk, ADR-0348): answers only the gated ask_models/ask requests",
     // COMPAT(workspaceCleanup): the scan reply follows a request gated on features.workspaceCleanup.
     "workspace.cleanup.scan.response":
       "COMPAT(workspaceCleanup): rpc-settings-song-tools.ts:1700 requires the feature",
@@ -390,6 +428,29 @@ describe("current -> previous release", () => {
     "workspace.base_branch.set.request",
     "workspace.metadata.update.request",
     "worktree_relationships_request",
+    // Added since the last review (2026-11-26), mostly with the 2026-11-29 Amble intake. A previous
+    // host answers each with `unknown_schema`; the features that send them require their flag.
+    "agent.reactions.get.request",
+    "agent.reactions.set.request",
+    "computer.control.get.request",
+    "computer.control.stop.request",
+    "connectors.agent_apps.list.request",
+    "connectors.tools.list.request",
+    "daemon.tailscale.set.request",
+    "network.tunnel.create_ticket.request",
+    "song.bot-memory-source.request",
+    "speech.watch_runtime.install.request",
+    "speech.watch_runtime.remove.request",
+    "speech.watch_runtime.status.request",
+    "tunnel.exposure.close.request",
+    "tunnel.exposure.open.request",
+    "tunnel.exposures.list.request",
+    "tunnel.providers.list.request",
+    "workspace.share.create.request",
+    "workspace.share.inspect.request",
+    "workspace.share.list_shares.request",
+    "workspace.share.renew.request",
+    "workspace.share.revoke.request",
   ];
   // Types the previous release does not know. Replies follow a request the same release could not
   // send; pushes are withheld from clients that lack their capability (agent.background_work.update:
@@ -456,6 +517,42 @@ describe("current -> previous release", () => {
     "workspace.base_branch.set.response",
     "workspace.metadata.update.response",
     "worktree_relationships_response",
+    // Added since the last review (2026-11-26). Replies answer the new requests above, which a
+    // previous client cannot send.
+    "agent.reactions.get.response",
+    "agent.reactions.set.response",
+    "computer.control.get.response",
+    "computer.control.stop.response",
+    "connectors.agent_apps.list.response",
+    "connectors.tools.list.response",
+    "daemon.tailscale.set.response",
+    "network.tunnel.create_ticket.response",
+    "song.bot-memory-source.response",
+    "speech.watch_runtime.install.response",
+    "speech.watch_runtime.remove.response",
+    "speech.watch_runtime.status.response",
+    "tunnel.exposure.close.response",
+    "tunnel.exposure.open.response",
+    "tunnel.exposures.list.response",
+    "tunnel.providers.list.response",
+    "workspace.share.create.response",
+    "workspace.share.inspect.response",
+    "workspace.share.list_shares.response",
+    "workspace.share.renew.response",
+    "workspace.share.revoke.response",
+    // Pushes, each withheld from a previous client:
+    // agent.reactions.changed goes only to a source that followed the agent through
+    // agent.reactions.get/set (message-reactions/session.ts follow).
+    "agent.reactions.changed",
+    // plugin.notification: legacyWantsEvent returns false, and a modern source receives it only
+    // after subscribing to the new "plugin.notification" event (server/session.ts).
+    "plugin.notification",
+    // stream.engine.input.lease goes to the host's stream engine, only for a session opened with
+    // direct input, which needs the engine's capabilities.directInput (remote-engine.ts).
+    "stream.engine.input.lease",
+    // tunnel.exposure.changed goes only to an observing tunnel.exposures.list.request
+    // (server/tunnels/session.ts listExposures).
+    "tunnel.exposure.changed",
   ];
 
   test("requests the current client sends are accepted by the previous host's validators", () => {

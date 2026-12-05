@@ -139,7 +139,8 @@ export function installConnectedFixture(home: string, api: typeof vscode) {
           ),
       );
       await vscode.commands.executeCommand("lyre.disconnect");
-      const evidence = (process.env.AMBLE_VSCODE_CONNECTED_RECEIPT ?? process.env.LYRE_VSCODE_CONNECTED_RECEIPT);
+      const evidence =
+        process.env.AMBLE_VSCODE_CONNECTED_RECEIPT ?? process.env.LYRE_VSCODE_CONNECTED_RECEIPT;
       if (evidence)
         writeFileSync(
           evidence,

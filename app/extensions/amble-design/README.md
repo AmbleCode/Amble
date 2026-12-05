@@ -4,8 +4,9 @@ Amble Design is an optional Amble add-on that turns a brief into an editable HTM
 design inside a workspace panel. Amble agents and the panel work on the same
 artifacts and share one revision history.
 
-It is not bundled with Amble. Install it yourself and review the source first:
-add-ons run trusted code.
+It is downloaded on demand, not included in the Amble installer. Install it from the
+first-run Plugins step or Settings > Plugins, and review the source first: add-ons run
+trusted code.
 
 ## What it does
 

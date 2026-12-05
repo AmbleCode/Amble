@@ -82,9 +82,7 @@ it("never creates replacement authority after an uncertain revocation and contin
     isCurrent: () => true,
   });
   expect(revoke).toHaveBeenCalledTimes(2);
-  expect(invite.mock.calls).toEqual([
-    [entries[1], undefined],
-  ]);
+  expect(invite.mock.calls).toEqual([[entries[1], undefined]]);
   expect(publish.mock.lastCall?.[0][0]).toMatchObject({ revoked: false, invitations: [] });
   expect(JSON.stringify(publish.mock.calls)).not.toContain("private detail");
 });

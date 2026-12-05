@@ -120,9 +120,7 @@ test("owner-only session capability preserves gateway boolean and explicit nativ
   }
 });
 test("unsupported adapters cannot read or write", async () => {
-  for (const [kind, capable] of [
-    ["owner", false],
-  ] as const) {
+  for (const [kind, capable] of [["owner", false]] as const) {
     const f = await rig(kind, true, capable);
     try {
       expect(f.opened.session.nativeClipboard).toBeUndefined();

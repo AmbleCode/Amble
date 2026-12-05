@@ -38,7 +38,10 @@ export function useSubagentRowsWithCrossHost(
   // only once their agent access (read and write) is known.
   const demandHosts = useMemo(() => {
     const hostIds: string[] = [];
-    for (const hostId of createdCrossHostAgents([...(tail ?? []), ...(head ?? [])], parentLabels).keys()) {
+    for (const hostId of createdCrossHostAgents(
+      [...(tail ?? []), ...(head ?? [])],
+      parentLabels,
+    ).keys()) {
       const info = sessions[hostId]?.serverInfo;
       const snapshot = runtime.getSnapshot(hostId);
       if (
@@ -66,9 +69,7 @@ export function useSubagentRowsWithCrossHost(
     const isOnline = (hostId: string): boolean =>
       hostId === serverId || runtime.getSnapshot(hostId)?.connectionStatus === "online";
     const children = createdCrossHostAgents([...(tail ?? []), ...(head ?? [])], parentLabels);
-    const merged = rows.filter(
-      (row) => row.kind !== "paseo" || isOnline(row.address.serverId),
-    );
+    const merged = rows.filter((row) => row.kind !== "paseo" || isOnline(row.address.serverId));
     const seen = new Set(merged.map((row) => subagentRowKey(row, serverId)));
     for (const [hostId, childIds] of children) {
       if (hostId === serverId || !isOnline(hostId)) continue;

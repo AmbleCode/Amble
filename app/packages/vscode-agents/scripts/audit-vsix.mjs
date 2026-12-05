@@ -50,7 +50,11 @@ export function verify(entries, manifest, readSource) {
     readSource,
     null,
     // vsce adds these two generated entries to every package; they have no source file.
-    new Map([...inventory, ["[Content_Types].xml", undefined], ["extension.vsixmanifest", undefined]]),
+    new Map([
+      ...inventory,
+      ["[Content_Types].xml", undefined],
+      ["extension.vsixmanifest", undefined],
+    ]),
   );
   const packaged = JSON.parse(entries.get("extension/package.json").toString("utf8"));
   if (

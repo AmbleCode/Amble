@@ -423,7 +423,9 @@ function appendPublishTabToExplorer(
   explorerPaneId: string | null | undefined,
 ): WorkspaceLayout {
   const paneId = resolveExplorerSidebarPaneId(layout, explorerPaneId);
-  const pane = paneId ? (findPaneById(layout.root, paneId) as (SplitPane & { tabs: WorkspaceTab[] }) | null) : null;
+  const pane = paneId
+    ? (findPaneById(layout.root, paneId) as (SplitPane & { tabs: WorkspaceTab[] }) | null)
+    : null;
   if (!pane) return layout;
   const target = { kind: "publish" } as const;
   const tabId = buildDeterministicWorkspaceTabId(target);

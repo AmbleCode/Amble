@@ -16,7 +16,10 @@ const h = vi.hoisted(() => ({
   hosts: [] as { serverId: string; label: string }[],
   localId: "L" as string | null,
   connected: new Map<string, boolean>(),
-  clients: new Map<string, { agentDesktopSessions: (action: string, id?: string) => Promise<unknown> }>(),
+  clients: new Map<
+    string,
+    { agentDesktopSessions: (action: string, id?: string) => Promise<unknown> }
+  >(),
   live: new Map<string, unknown>(),
   disposed: [] as string[],
 }));
@@ -96,7 +99,9 @@ describe("AgentRemoteDesktopHost", () => {
     ];
     h.connected.set("L", true).set("R", true);
     h.clients.set("L", { agentDesktopSessions: async () => ({ sessions: [row()] }) });
-    h.clients.set("R", { agentDesktopSessions: async () => ({ sessions: [row({ sessionId: "s2", state: "active" })] }) });
+    h.clients.set("R", {
+      agentDesktopSessions: async () => ({ sessions: [row({ sessionId: "s2", state: "active" })] }),
+    });
     await mount();
 
     const prompt = live("agent-remote-desktop-approval:L");
@@ -169,7 +174,11 @@ describe("AgentRemoteDesktopHost", () => {
   it("a request that is past the approval window is not offered", async () => {
     h.hosts = [{ serverId: "R", label: "Studio Mac" }];
     h.connected.set("R", true);
-    h.clients.set("R", { agentDesktopSessions: async () => ({ sessions: [row({ requestedAtMs: Date.now() - 125_000 })] }) });
+    h.clients.set("R", {
+      agentDesktopSessions: async () => ({
+        sessions: [row({ requestedAtMs: Date.now() - 125_000 })],
+      }),
+    });
     await mount();
     expect(live("agent-remote-desktop-approval:R")).toBeUndefined();
   });

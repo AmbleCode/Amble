@@ -130,8 +130,8 @@ export function AccountDeletionSection({
     <View style={settingsStyles.section}>
       <View style={[settingsStyles.card, styles.card]} testID="account-deletion">
         <Text style={styles.text}>
-          Delete your Amble account, its computer registrations, cloud access and account data. Local
-          projects, provider histories and manually paired devices remain on their devices.
+          Delete your Amble account, its computer registrations, cloud access and account data.
+          Local projects, provider histories and manually paired devices remain on their devices.
         </Text>
         {error ? (
           <View accessibilityRole="alert">
@@ -218,8 +218,8 @@ export function AccountDeletionSection({
         ) : null}
         {result.phase === "completed" ? (
           <Text style={styles.text}>
-            Your Amble account was deleted. Your local projects and manually paired devices remain on
-            their devices.
+            Your Amble account was deleted. Your local projects and manually paired devices remain
+            on their devices.
           </Text>
         ) : null}
         {result.phase === "none" ? (

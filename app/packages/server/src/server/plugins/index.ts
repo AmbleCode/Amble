@@ -36,7 +36,18 @@ import { runPluginBuild } from "./preparation.js";
 import { PluginRuntime, type PluginWorktreeManagerRuntime } from "./runtime.js";
 import type { PluginRuntimeSubscription } from "./runtime-subscription.js";
 import { BuiltinPluginLoader, type BuiltinPlugin } from "./builtin/index.js";
-import { dropUnbundledAddonEntries, type BundledAddonLoader } from "./builtin/addons.js";
+import {
+  bundledAddonVersion,
+  dropUnbundledAddonEntries,
+  releaseInstallVersion,
+  samePluginPath,
+  type BundledAddonLoader,
+} from "./builtin/addons.js";
+import { gt } from "semver";
+import {
+  openReinstallOffers,
+  recordReinstallOffers,
+} from "../../features/plugin-inventory/reinstall-offers/index.js";
 import type {
   PluginProviderInstallationMetadata,
   PluginProviderMetadata,
@@ -119,6 +130,11 @@ interface PluginServiceDependencies {
   builtinPlugins?: BuiltinPluginLoader;
   /** Add-ons that ship with the app; registered in the plugin config at every start. */
   bundledAddons?: BundledAddonLoader;
+  /**
+   * The host's private home. Official add-on downloads live in `<home>/addons`; with it, a newer
+   * release install of a bundled add-on is kept over the copy that ships with the app.
+   */
+  home?: string;
   /** Defaults to the host table; tests and removal commits supply their own. */
   migratedFeatures?: readonly MigratedFeature[];
 }
@@ -400,13 +416,56 @@ export class PluginService {
    * Bundled add-ons always appear in the plugin list. A missing entry is added, and an entry
    * whose path moved (reinstall, relocated app) is repointed. The person's enabled choice is kept.
    */
+  /**
+   * The version of the release install a bundled add-on's entry points at, while it is strictly
+   * newer than the copy that ships with the app; otherwise null. Never downgrades: a release
+   * install is kept when the bundled copy states no version.
+   */
+  private async newerReleaseInstall(
+    addon: { id: string; directory: string },
+    sourcePath: string,
+  ): Promise<string | null> {
+    const home = this.dependencies.home;
+    if (!home) return null;
+    const released = releaseInstallVersion(sourcePath, home, addon.id);
+    if (!released || !(await stat(sourcePath).catch(() => null))?.isDirectory()) return null;
+    const bundled = await bundledAddonVersion(addon.directory);
+    return !bundled || gt(released, bundled) ? released : null;
+  }
+
   private async registerBundledAddons(): Promise<void> {
-    await dropUnbundledAddonEntries(this.dependencies.bundledAddons, this.configStore, this.logger);
+    const dropped = await dropUnbundledAddonEntries(
+      this.dependencies.bundledAddons,
+      this.configStore,
+      this.logger,
+    );
+    if (this.dependencies.home && dropped.length > 0) {
+      await recordReinstallOffers(this.dependencies.home, dropped).catch((error: unknown) =>
+        this.logger.warn({ err: error }, "Could not record add-on reinstall offers"),
+      );
+    }
     const addons = this.dependencies.bundledAddons?.list() ?? [];
     if (addons.length === 0) return;
     const current = this.configStore.get().plugins ?? {};
-    const stale = addons.filter((addon) => current[addon.id]?.path !== addon.directory);
+    const home = this.dependencies.home;
+    // An entry already on the bundled copy, or on a newer release install of it, stays.
+    const kept = await Promise.all(
+      addons.map(async (addon) => {
+        const entry = current[addon.id];
+        if (entry && samePluginPath(entry.path, addon.directory)) return true;
+        return Boolean(entry && (await this.newerReleaseInstall(addon, entry.path)));
+      }),
+    );
+    const stale = addons.filter((_addon, index) => !kept[index]);
     if (stale.length === 0) return;
+    // The app caught up with a release install: that folder is no longer used. Only the add-on
+    // download's own `<home>/addons/<id>-<version>-<suffix>` folders are ever removed.
+    const superseded = stale.flatMap((addon) => {
+      const entry = current[addon.id];
+      return entry && home && releaseInstallVersion(entry.path, home, addon.id) !== null
+        ? [path.resolve(entry.path)]
+        : [];
+    });
     await this.configStore.patch((config) => {
       const plugins = { ...config.plugins };
       for (const addon of stale) {
@@ -421,6 +480,11 @@ export class PluginService {
       }
       return { plugins };
     });
+    for (const folder of superseded) {
+      await rm(folder, { recursive: true, force: true }).catch((error: unknown) =>
+        this.logger.warn({ err: error, folder }, "Could not remove a superseded add-on download"),
+      );
+    }
   }
 
   private async runStart(): Promise<void> {
@@ -455,6 +519,17 @@ export class PluginService {
           this.notify(pluginId);
         }),
     );
+  }
+
+  /**
+   * Formerly shipped add-ons (Amble Design, Video Editor) that were turned on when the installer
+   * stopped carrying them and are not installed again. The client offers a one-click reinstall.
+   */
+  async listReinstallOffers(): Promise<string[]> {
+    const home = this.dependencies.home;
+    if (!home) return [];
+    const configured = new Set(Object.keys(this.configStore.get().plugins ?? {}));
+    return openReinstallOffers(home, configured).catch(() => []);
   }
 
   async listPlugins(): Promise<PluginListItem[]> {
@@ -505,6 +580,8 @@ export class PluginService {
           item.remote = item.installation.identity.remote;
           item.commit = item.installation.currentRevision;
         }
+        const addonVersion = await this.updatableAddonVersion(id, source.path);
+        if (addonVersion) item.addonVersion = addonVersion;
         const error = this.errors.get(id);
         if (error && item.status === "failed") item.error = error;
         return item;
@@ -590,6 +667,78 @@ export class PluginService {
 
   async inspectDirectory(configuredPath: string): Promise<{ id: string }> {
     return readPluginManifest(path.resolve(configuredPath));
+  }
+
+  /**
+   * Where an installed plugin's files are, or null when it is not configured. When the entry is
+   * the copy of a bundled add-on that ships with the app, its stated version comes too, so an
+   * official download can update it.
+   */
+  async addonSource(pluginId: string): Promise<{ path: string; bundledVersion?: string } | null> {
+    const id = PluginIdSchema.parse(pluginId);
+    const source = this.configStore.get().plugins?.[id];
+    if (!source) return null;
+    const bundled = this.bundledAddonCopy(id, source.path);
+    const version = bundled ? await bundledAddonVersion(bundled.directory) : null;
+    return version ? { path: source.path, bundledVersion: version } : { path: source.path };
+  }
+
+  private bundledAddonCopy(id: string, sourcePath: string) {
+    return (
+      this.dependencies.bundledAddons
+        ?.list()
+        .find((addon) => addon.id === id && samePluginPath(addon.directory, sourcePath)) ?? null
+    );
+  }
+
+  /** The version an official add-on download could update from, for the plugin list. */
+  private async updatableAddonVersion(id: string, sourcePath: string): Promise<string | null> {
+    const home = this.dependencies.home;
+    const released = home ? releaseInstallVersion(sourcePath, home, id) : null;
+    if (released) return released;
+    const bundled = this.bundledAddonCopy(id, sourcePath);
+    return bundled ? bundledAddonVersion(bundled.directory) : null;
+  }
+
+  /**
+   * Point an installed plugin at a newer copy of itself, keeping its enabled state and settings.
+   * The add-on installer calls this only for its own earlier release install of the same add-on.
+   * When the new copy fails to start, the previous copy is started again and the error is thrown.
+   */
+  async replaceAddonDirectory(input: { id: string; path: string }): Promise<PluginListItem> {
+    assertHostOperation(resolveHostDistribution(), "external-plugin");
+    return this.enqueue(async () => {
+      const pluginId = PluginIdSchema.parse(input.id);
+      const directory = path.resolve(input.path);
+      const manifest = await readPluginManifest(directory);
+      if (manifest.id !== pluginId) throw new Error(`Plugin manifest is for ${manifest.id}`);
+      assertPluginCompatibility({
+        ...manifest,
+        version: this.foundationVersion,
+        runtime: "daemon",
+        productVersion: this.daemonVersion,
+        capabilities: this.extensionCapabilities(),
+      });
+      const previous = this.requireSource(pluginId);
+      const isRunning = this.runtime.catalog().some((plugin) => plugin.id === pluginId);
+      if (previous.enabled !== false && this.canPublish(pluginId)) {
+        await this.restart(async () => {
+          if (isRunning) await this.stopPlugin(pluginId);
+          try {
+            await this.startExplicit(pluginId, directory);
+          } catch (error) {
+            this.errors.delete(pluginId);
+            if (isRunning) await this.startExplicit(pluginId, previous.path).catch(() => undefined);
+            this.notify(pluginId);
+            throw error;
+          }
+        });
+      }
+      await this.patchSource(pluginId, (current) => ({ ...current, path: directory }));
+      this.errors.delete(pluginId);
+      this.notify(pluginId);
+      return this.requireItem(pluginId);
+    });
   }
   /** Static review of one actually installed source. No preparation, fetch, reload or execution. */
   async inspectInstalledConfiguration(pluginId: string, authorize: () => Promise<boolean>) {

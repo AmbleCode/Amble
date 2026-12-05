@@ -3,11 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 import type { ArtifactsAction, ArtifactsResult } from "@getpaseo/protocol/artifacts";
-import {
-  ArtifactsStore,
-  createArtifactsService,
-  type ArtifactsAuthority,
-} from "./index.js";
+import { ArtifactsStore, createArtifactsService, type ArtifactsAuthority } from "./index.js";
 
 const homes: string[] = [];
 
@@ -53,8 +49,7 @@ function fixture(options: { corrupt?: boolean } = {}): Fixture {
   let sequence = 0;
   return {
     home,
-    request: (action) =>
-      service.handle({ requestId: `request-${++sequence}`, action }, authority),
+    request: (action) => service.handle({ requestId: `request-${++sequence}`, action }, authority),
     deny: () => {
       allowed = false;
     },
@@ -96,9 +91,7 @@ describe("artifact service", () => {
   it("adds a version and returns a requested older version", async () => {
     const f = fixture();
     const first = published(await f.request(action("one")));
-    const second = published(
-      await f.request(action("two", { artifactId: first.artifact.id })),
-    );
+    const second = published(await f.request(action("two", { artifactId: first.artifact.id })));
     expect(second.version.version).toBe(2);
 
     const older = await f.request({
@@ -156,9 +149,10 @@ describe("artifact service", () => {
     const first = published(await f.request(action("one")));
     await f.request({ op: "archive", artifactId: first.artifact.id, archived: true });
 
-    expect(
-      await f.request(action("two", { artifactId: first.artifact.id })),
-    ).toMatchObject({ kind: "error", code: "ARTIFACTS_INVALID" });
+    expect(await f.request(action("two", { artifactId: first.artifact.id }))).toMatchObject({
+      kind: "error",
+      code: "ARTIFACTS_INVALID",
+    });
 
     const restored = await f.request({
       op: "archive",
@@ -167,8 +161,7 @@ describe("artifact service", () => {
     });
     expect(restored).toMatchObject({ kind: "archived", artifact: { archivedAt: null } });
     expect(
-      published(await f.request(action("two", { artifactId: first.artifact.id }))).version
-        .version,
+      published(await f.request(action("two", { artifactId: first.artifact.id }))).version.version,
     ).toBe(2);
   });
 
@@ -191,9 +184,10 @@ describe("artifact service", () => {
     published(await f.request(action("two", { artifactId: first.artifact.id })));
     published(await f.request(action("three", { artifactId: first.artifact.id })));
 
-    expect(
-      await f.request(action("four", { artifactId: first.artifact.id })),
-    ).toMatchObject({ kind: "error", code: "ARTIFACTS_LIMIT" });
+    expect(await f.request(action("four", { artifactId: first.artifact.id }))).toMatchObject({
+      kind: "error",
+      code: "ARTIFACTS_LIMIT",
+    });
 
     published(await f.request(action("another")));
     expect(await f.request(action("third artifact"))).toMatchObject({
@@ -212,9 +206,7 @@ describe("artifact service", () => {
       kind: "error",
       code: "ARTIFACTS_UNAVAILABLE",
     });
-    expect(readFileSync(path.join(f.home, "artifacts", "state.json"), "utf8")).toBe(
-      "{not json",
-    );
+    expect(readFileSync(path.join(f.home, "artifacts", "state.json"), "utf8")).toBe("{not json");
   });
 
   it("denies before parsing when the session loses access", async () => {

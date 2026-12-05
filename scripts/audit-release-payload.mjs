@@ -57,7 +57,8 @@ export function auditReleasePayload(
     files++;
     const vendored = isVendoredToolchain(name);
     if (!vendored && forbiddenPackagePath(name)) add(name, 'excluded artifact type');
-    const own = !vendored && (!name.includes('node_modules/') || /node_modules\/@getpaseo\//.test(name));
+    const own =
+      !vendored && (!name.includes('node_modules/') || /node_modules\/@getpaseo\//.test(name));
     if (own && /\.(?:tsx?|mts|cts)$/.test(name) && !isBuiltinCompilerDeclaration(name, size, read))
       add(name, 'original application TypeScript');
     if (own && /(?:^|\/)(?:AGENTS\.md|Design\.md|docs\/|plans\/)/.test(name))

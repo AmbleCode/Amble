@@ -45,11 +45,9 @@ export function applyEgress(env: NodeJS.ProcessEnv): "none-configured" | "full" 
     relayEndpoint: env.LYRE_RELAY_ENDPOINT,
   });
   const upstream = upstreamResolver();
-  writeFileSync(
-    DNSMASQ_CONFIG,
-    renderDnsmasqConfig({ domains: policy.domains, upstream }),
-    { mode: 0o644 },
-  );
+  writeFileSync(DNSMASQ_CONFIG, renderDnsmasqConfig({ domains: policy.domains, upstream }), {
+    mode: 0o644,
+  });
   // Remove any earlier table so a restart cannot stack rules, then load the new one.
   spawnSync("nft", ["delete", "table", "inet", "egress"], { encoding: "utf8" });
   run("nft", ["-f", "-"], renderNftRuleset({ uid: COMPUTER_UID, addresses: policy.addresses }));

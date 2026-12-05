@@ -36,7 +36,10 @@ import {
   phonePreviewV1Unavailable,
   PHONE_PROJECT_PREVIEW_V1_MESSAGE,
 } from "@/features/mobile-viewer/client-preview";
-import { isSpecificAppStreamAvailable, REMOTE_APP_IOS_V1_MESSAGE } from "@/features/remote-desktop/remote-app";
+import {
+  isSpecificAppStreamAvailable,
+  REMOTE_APP_IOS_V1_MESSAGE,
+} from "@/features/remote-desktop/remote-app";
 import { usePreviewDefaultScript } from "@/features/app-development/app-preview";
 import { createNativePreviewTabTarget } from "@/features/app-development/app-preview/native/index";
 import { selectPreviewService } from "@/utils/preview-service-selection";

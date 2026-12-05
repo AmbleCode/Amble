@@ -36,10 +36,7 @@ vi.mock("react-native-unistyles", async () => {
           : styles,
     },
     useUnistyles: () => ({ theme: lightTheme, rt: {} }),
-    withUnistyles: (
-      Component: React.ElementType,
-      mapping?: (theme: typeof lightTheme) => object,
-    ) =>
+    withUnistyles: (Component: React.ElementType, mapping?: (theme: typeof lightTheme) => object) =>
       function Themed({ uniProps, ...props }: { uniProps?: (theme: typeof lightTheme) => object }) {
         return React.createElement(Component, {
           ...props,

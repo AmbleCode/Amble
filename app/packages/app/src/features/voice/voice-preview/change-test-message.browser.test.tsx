@@ -170,9 +170,9 @@ test("shows a counter, and refuses a message over the cap", async () => {
   await input().fill("hello");
   await expect.element(counter).toHaveTextContent(`5 / ${TEST_MESSAGE_MAX_LENGTH}`);
   await input().fill("a".repeat(TEST_MESSAGE_MAX_LENGTH + 1));
-  await expect.element(page.getByTestId("voice-test-message-note")).toHaveTextContent(
-    `Keep it to ${TEST_MESSAGE_MAX_LENGTH} characters or fewer.`,
-  );
+  await expect
+    .element(page.getByTestId("voice-test-message-note"))
+    .toHaveTextContent(`Keep it to ${TEST_MESSAGE_MAX_LENGTH} characters or fewer.`);
   await expect.element(save()).toBeDisabled();
   await input().fill("a".repeat(TEST_MESSAGE_MAX_LENGTH));
   await expect.element(save()).toBeEnabled();

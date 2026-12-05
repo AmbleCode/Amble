@@ -47,11 +47,16 @@ describe("native still capture", () => {
       height: 980,
       capturedAtMs: 99,
     });
-    expect(getSources).toHaveBeenCalledWith({ types: ["screen"], thumbnailSize: { width: 1568, height: 980 } });
+    expect(getSources).toHaveBeenCalledWith({
+      types: ["screen"],
+      thumbnailSize: { width: 1568, height: 980 },
+    });
   });
 
   test("uses only the screen whose display id the host resolved, never another monitor", async () => {
-    const { run } = capture({ sources: [source({}, "7"), source({ toJPEG: () => new Uint8Array([9]) }, "42")] });
+    const { run } = capture({
+      sources: [source({}, "7"), source({ toJPEG: () => new Uint8Array([9]) }, "42")],
+    });
     expect(await run(input)).toMatchObject({ status: "image", base64: "CQ==" });
     expect(await capture({ sources: [source({}, "7")] }).run(input)).toEqual({
       status: "unavailable",
@@ -77,16 +82,26 @@ describe("native still capture", () => {
       status: "unavailable",
       reason: "permission",
     });
-    expect(await capture({ sources: [empty] }).run(input)).toEqual({ status: "unavailable", reason: "failed" });
-  });
-
-  test("turns OS errors, zero sizes and empty encodes into typed failures", async () => {
-    expect(await capture({ sources: new Error("os") }).run(input)).toEqual({ status: "unavailable", reason: "failed" });
-    expect(await capture({ sources: [source({ getSize: () => ({ width: 0, height: 0 }) })] }).run(input)).toEqual({
+    expect(await capture({ sources: [empty] }).run(input)).toEqual({
       status: "unavailable",
       reason: "failed",
     });
-    expect(await capture({ sources: [source({ toJPEG: () => new Uint8Array() })] }).run(input)).toEqual({
+  });
+
+  test("turns OS errors, zero sizes and empty encodes into typed failures", async () => {
+    expect(await capture({ sources: new Error("os") }).run(input)).toEqual({
+      status: "unavailable",
+      reason: "failed",
+    });
+    expect(
+      await capture({ sources: [source({ getSize: () => ({ width: 0, height: 0 }) })] }).run(input),
+    ).toEqual({
+      status: "unavailable",
+      reason: "failed",
+    });
+    expect(
+      await capture({ sources: [source({ toJPEG: () => new Uint8Array() })] }).run(input),
+    ).toEqual({
       status: "unavailable",
       reason: "failed",
     });

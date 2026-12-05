@@ -1,5 +1,8 @@
 import type { AgentSessionConfig } from "../../agent-sdk-types.js";
-import { MANAGER_TOOL_NAMES, ManagerError } from "../../../../features/manager-suite/manager/index.js";
+import {
+  MANAGER_TOOL_NAMES,
+  ManagerError,
+} from "../../../../features/manager-suite/manager/index.js";
 import {
   assertCodexRemoteInferenceRuntime,
   codexRemoteInferenceConfig,

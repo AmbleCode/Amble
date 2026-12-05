@@ -186,8 +186,8 @@ export function NativeManagedSetup({ request }: { request: NativeSetupRequest })
             Android command-line tools {setup.version} · {Math.ceil(setup.bytes / 1048576)} MB
           </Text>
           <Text style={styles.text}>
-            This installs Google&apos;s command-line tools in Amble-owned storage after your explicit
-            acceptance. The package status below shows the other Android prerequisites.
+            This installs Google&apos;s command-line tools in Amble-owned storage after your
+            explicit acceptance. The package status below shows the other Android prerequisites.
           </Text>
           <ToolsStatus setup={setup} />
           {setup.status !== "downloading" && setup.status !== "installed" ? (

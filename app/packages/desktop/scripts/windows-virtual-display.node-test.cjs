@@ -297,7 +297,13 @@ for (const arch of ["x64", "arm64"]) {
       for (const [name, digest] of Object.entries(manifest.inputs)) {
         assert.equal(
           digest,
-          hash(path.resolve(__dirname, "../src/features/remote-desktop/stream-relay/virtual-display", name)),
+          hash(
+            path.resolve(
+              __dirname,
+              "../src/features/remote-desktop/stream-relay/virtual-display",
+              name,
+            ),
+          ),
         );
         if (!name.endsWith("RustDeskIddDriver.inf"))
           assert.equal(digest, hash(path.join(value.stage, name)));

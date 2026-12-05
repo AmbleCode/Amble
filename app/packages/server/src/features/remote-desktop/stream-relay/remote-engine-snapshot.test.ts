@@ -13,7 +13,7 @@ const IMAGE = {
   capturedAtMs: 1,
 };
 
-function rig(options: { snapshot?: boolean; screens?: typeof SCREEN[] } = {}) {
+function rig(options: { snapshot?: boolean; screens?: (typeof SCREEN)[] } = {}) {
   const sent: Array<Record<string, unknown>> = [];
   const engine = new RemoteStreamEngine(
     {
@@ -62,7 +62,10 @@ describe("daemon snapshot adapter (ADR-0158)", () => {
       code: "STREAM_UNAVAILABLE",
     });
     expect(rig({ screens: [] }).engine.nativeSnapshotAvailable()).toBe(false);
-    expect(await rig().engine.snapshot("screen:9", SIZE)).toEqual({ status: "unavailable", reason: "no-source" });
+    expect(await rig().engine.snapshot("screen:9", SIZE)).toEqual({
+      status: "unavailable",
+      reason: "no-source",
+    });
     expect(rig().engine.nativeSnapshotAvailable()).toBe(true);
     expect(rig().engine.listNativeScreens()).toEqual([{ id: "screen:0", name: "Main" }]);
   });
@@ -70,7 +73,10 @@ describe("daemon snapshot adapter (ADR-0158)", () => {
   test("allows one request at a time", async () => {
     const { engine, reply } = rig();
     const first = engine.snapshot("screen:0", SIZE);
-    expect(await engine.snapshot("screen:0", SIZE)).toEqual({ status: "denied", code: "STREAM_UNAVAILABLE" });
+    expect(await engine.snapshot("screen:0", SIZE)).toEqual({
+      status: "denied",
+      code: "STREAM_UNAVAILABLE",
+    });
     reply();
     await first;
   });
@@ -97,9 +103,13 @@ describe("daemon snapshot adapter (ADR-0158)", () => {
     const pending = engine.snapshot("screen:0", SIZE);
     await vi.advanceTimersByTimeAsync(5_000);
     expect(await pending).toEqual({ status: "unavailable", reason: "failed" });
-    expect(sent.filter((message) => message.type === "stream.engine.snapshot.request")).toHaveLength(1);
+    expect(
+      sent.filter((message) => message.type === "stream.engine.snapshot.request"),
+    ).toHaveLength(1);
     const next = engine.snapshot("screen:0", SIZE);
-    expect(sent.filter((message) => message.type === "stream.engine.snapshot.request")).toHaveLength(2);
+    expect(
+      sent.filter((message) => message.type === "stream.engine.snapshot.request"),
+    ).toHaveLength(2);
     await vi.advanceTimersByTimeAsync(5_000);
     await next;
   });
@@ -123,13 +133,20 @@ describe("daemon snapshot adapter (ADR-0158)", () => {
 
   test("a failing transport reports unavailable instead of hanging", async () => {
     const engine = new RemoteStreamEngine(
-      { sources: [], capabilities: { encoders: ["software"], nativeSnapshot: true }, desktopScreens: [SCREEN] },
+      {
+        sources: [],
+        capabilities: { encoders: ["software"], nativeSnapshot: true },
+        desktopScreens: [SCREEN],
+      },
       {
         send: () => {
           throw new Error("socket closed");
         },
       },
     );
-    expect(await engine.snapshot("screen:0", SIZE)).toEqual({ status: "unavailable", reason: "failed" });
+    expect(await engine.snapshot("screen:0", SIZE)).toEqual({
+      status: "unavailable",
+      reason: "failed",
+    });
   });
 });

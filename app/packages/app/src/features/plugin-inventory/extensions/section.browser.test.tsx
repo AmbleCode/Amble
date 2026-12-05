@@ -15,6 +15,8 @@ import { BuiltExtensionDetail } from "./entry-detail";
 import { hasBuiltExtensionIcon } from "./built-icon";
 import { openExternalUrl } from "@/utils/open-external-url";
 
+// The reinstall prompt asks the host for its offers; these suites have no host.
+vi.mock("./reinstall-prompt", () => ({ ReinstallPrompt: () => null }));
 vi.mock("./use-installed-extensions", () => ({
   useInstalledExtensions: () => ({ state: { kind: "no-host" }, refresh: () => undefined }),
 }));
@@ -196,7 +198,9 @@ test.each([390, 1024])("published extension downloads and checksums fit %ipx", a
       const buttons = [...container.querySelectorAll<HTMLElement>('[role="button"]')];
       expect(buttons.map((button) => button.textContent)).toContain("Verify checksum");
       for (const button of buttons)
-        expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(minControlHeight(width));
+        expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+          minControlHeight(width),
+        );
       await page.screenshot({
         path: `../../../../.vitest-screenshots/extensions-download-${mode}-${width}.png`,
         element: container,
@@ -341,7 +345,9 @@ test.each([390, 1024])(
       const bounds = container.getBoundingClientRect();
       expect(container.scrollWidth).toBeLessThanOrEqual(width);
       for (const button of container.querySelectorAll<HTMLElement>('[role="button"]')) {
-        expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(minControlHeight(width));
+        expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+          minControlHeight(width),
+        );
         expect(button.getBoundingClientRect().left).toBeGreaterThanOrEqual(bounds.left);
         expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(bounds.right + 1);
         expect(button.scrollWidth).toBeLessThanOrEqual(button.clientWidth + 1);
@@ -456,7 +462,9 @@ test.each([390, 1024])(
         ).toEqual(["Download extension", "Installation instructions", "Show manual steps"]);
         expect(container.scrollWidth).toBeLessThanOrEqual(width);
         for (const button of container.querySelectorAll<HTMLElement>('[role="button"]')) {
-          expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(minControlHeight(width));
+          expect(button.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+            minControlHeight(width),
+          );
           expect(button.getBoundingClientRect().left).toBeGreaterThanOrEqual(
             container.getBoundingClientRect().left,
           );

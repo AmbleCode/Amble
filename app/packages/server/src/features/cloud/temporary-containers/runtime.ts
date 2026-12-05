@@ -343,11 +343,13 @@ function sanitizeInspection(stdout: string): string {
     }),
   );
   const mounts = Array.isArray(source.Mounts)
-    ? source.Mounts.filter(isRecord).slice(0, 200).map((mount) => ({
-        Type: readString(mount, "Type", "type"),
-        Destination: readString(mount, "Destination", "destination"),
-        ReadOnly: mount.RW === false || mount.ReadOnly === true,
-      }))
+    ? source.Mounts.filter(isRecord)
+        .slice(0, 200)
+        .map((mount) => ({
+          Type: readString(mount, "Type", "type"),
+          Destination: readString(mount, "Destination", "destination"),
+          ReadOnly: mount.RW === false || mount.ReadOnly === true,
+        }))
     : [];
   const labels = isRecord(config.Labels) ? Object.keys(config.Labels).slice(0, 500) : [];
   return JSON.stringify(
@@ -610,13 +612,23 @@ export class ContainerCliRuntime implements TemporaryContainersRuntime {
         args = ["exec", input.containerId, "ls", "-la", "--", input.path ?? "/"];
         break;
       case "read-file":
-        args = ["exec", input.containerId, "head", "-c", String(TOOL_OUTPUT_LIMIT), "--", input.path ?? "/"];
+        args = [
+          "exec",
+          input.containerId,
+          "head",
+          "-c",
+          String(TOOL_OUTPUT_LIMIT),
+          "--",
+          input.path ?? "/",
+        ];
         break;
     }
     const result = await this.runner.run(engine.command, args, { timeoutMs: TOOL_TIMEOUT_MS });
     const combined = [result.stdout, result.stderr].filter(Boolean).join("\n").trimEnd();
     if (result.exitCode !== 0) throw new Error("The container tool command failed");
-    return boundToolOutput(input.operation === "inspect" ? sanitizeInspection(result.stdout) : combined);
+    return boundToolOutput(
+      input.operation === "inspect" ? sanitizeInspection(result.stdout) : combined,
+    );
   }
 
   private async detect(): Promise<DetectedEngine | null> {

@@ -2,7 +2,10 @@ import { useEffect } from "react";
 import { AppState } from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { getAccountBridge, subscribeAccountSession } from "@/features/account-billing/account/session/index";
+import {
+  getAccountBridge,
+  subscribeAccountSession,
+} from "@/features/account-billing/account/session/index";
 import { isWeb } from "@/constants/platform";
 import { getHostRuntimeStore, type HostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore, type SessionState } from "@/stores/session-store";

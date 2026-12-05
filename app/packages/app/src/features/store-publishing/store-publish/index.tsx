@@ -57,7 +57,10 @@ import { isWeb } from "@/constants/platform";
 import { AppleMarkIcon, GooglePlayMarkIcon } from "@/components/icons/platform-mark-icons";
 import { ICON_SIZE, type Theme } from "@/styles/theme";
 import { useSessionStore } from "@/stores/session-store";
-import { hasPublishPermission, useStorePublishAvailability } from "@/features/store-publishing/publish-availability";
+import {
+  hasPublishPermission,
+  useStorePublishAvailability,
+} from "@/features/store-publishing/publish-availability";
 import { useHosts } from "@/runtime/host-runtime";
 import { hostDisplayName } from "@/types/host-connection";
 import { openExternalUrl } from "@/utils/open-external-url";
@@ -1358,7 +1361,9 @@ function BuildSource({ flow, immutable }: { flow: PublishFlow; immutable: boolea
 }
 
 const LocalPublishPanel = lazy(() =>
-  import("@/features/store-publishing/local-publish").then((module) => ({ default: module.LocalPublishPanel })),
+  import("@/features/store-publishing/local-publish").then((module) => ({
+    default: module.LocalPublishPanel,
+  })),
 );
 
 function publishSetupReason(flow: PublishFlow, outstanding: ReleasePrerequisite[], t: TFunction) {

@@ -16,11 +16,7 @@ import type { RelationshipBadge } from "./relationship-view";
 const ICON_SIZE = 14;
 
 /** Read-only live work state. Renders nothing when the host sent none for this card. */
-export function CardActivity({
-  activity,
-}: {
-  activity: WorkspaceBoardCardActivity | undefined;
-}) {
+export function CardActivity({ activity }: { activity: WorkspaceBoardCardActivity | undefined }) {
   if (!activity) return null;
   if (activity.state === "unavailable") {
     return (

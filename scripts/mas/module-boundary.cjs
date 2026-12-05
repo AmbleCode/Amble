@@ -19,17 +19,26 @@ function installModuleBoundary(state) {
     assert(expected?.kind === 'file', 'MAS_BUILD_MODULE_NOT_IN_INVENTORY');
     if (loading) {
       const actual = readPhysical(file);
-      assert(actual.info.nlink === 1n && expected.sha256 === sha256(actual.bytes) &&
-        expected.mode === Number(actual.info.mode & 0o777n), 'MAS_BUILD_MODULE_BYTES_CHANGED');
+      assert(
+        actual.info.nlink === 1n &&
+          expected.sha256 === sha256(actual.bytes) &&
+          expected.mode === Number(actual.info.mode & 0o777n),
+        'MAS_BUILD_MODULE_BYTES_CHANGED',
+      );
     }
   }
   // Node's synchronous hooks cover require and ESM import in this process.
   // Register before importing any installed builder or transformation module.
   return registerHooks({
     resolve(specifier, context, nextResolve) {
-      const result = nextResolve(specifier, context); inspect(result.url); return result;
+      const result = nextResolve(specifier, context);
+      inspect(result.url);
+      return result;
     },
-    load(url, context, nextLoad) { inspect(url, true); return nextLoad(url, context); },
+    load(url, context, nextLoad) {
+      inspect(url, true);
+      return nextLoad(url, context);
+    },
   });
 }
 

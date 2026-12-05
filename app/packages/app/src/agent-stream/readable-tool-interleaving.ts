@@ -4,7 +4,10 @@ import { continuesTurn } from "./turn-membership";
 const arrangedHistory = new WeakMap<StreamItem[], StreamItem[]>();
 const arrangedBoundary = new WeakMap<StreamItem[], Map<string, StreamItem[]>>();
 
-function joinSentence(left: AssistantMessageItem, right: AssistantMessageItem): AssistantMessageItem {
+function joinSentence(
+  left: AssistantMessageItem,
+  right: AssistantMessageItem,
+): AssistantMessageItem {
   return {
     ...left,
     text: `${left.text.trimEnd()} ${right.text.trimStart()}`,

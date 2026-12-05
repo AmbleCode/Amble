@@ -31,7 +31,8 @@ export function statusBarPresentation(info: SharedConnectionInfo): {
     };
   return {
     text: `$(check) Amble: ${(info.label || "Connected").replace(/[\r\n]+/g, " ")}`,
-    tooltip: "Connected to an Amble host. Open Amble, or run \"Amble: Open This Folder in Amble\" to work on this folder",
+    tooltip:
+      'Connected to an Amble host. Open Amble, or run "Amble: Open This Folder in Amble" to work on this folder',
     command: "lyre.openStudio",
   };
 }

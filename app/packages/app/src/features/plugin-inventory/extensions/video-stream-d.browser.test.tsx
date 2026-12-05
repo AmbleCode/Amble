@@ -5,7 +5,10 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { VideoEditorPanel } from "../../../../../../extensions/video-editor/client/panel";
 import { CompositionEngine } from "../../../../../../extensions/video-editor/client/composition";
-import { decodePeaks, peaksStore } from "../../../../../../extensions/video-editor/client/audio/peaks";
+import {
+  decodePeaks,
+  peaksStore,
+} from "../../../../../../extensions/video-editor/client/audio/peaks";
 import { renderOfflineMix } from "../../../../../../extensions/video-editor/client/audio/offline";
 import type { BrowserWindow } from "../../../../../../extensions/video-editor/client/dom";
 import {

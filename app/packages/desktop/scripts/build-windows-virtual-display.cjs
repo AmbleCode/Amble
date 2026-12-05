@@ -4,7 +4,10 @@ const path = require("node:path");
 const crypto = require("node:crypto");
 const { execFileSync } = require("node:child_process");
 
-const source = path.resolve(__dirname, "../src/features/remote-desktop/stream-relay/virtual-display");
+const source = path.resolve(
+  __dirname,
+  "../src/features/remote-desktop/stream-relay/virtual-display",
+);
 const machines = { x64: 0x8664, arm64: 0xaa64 };
 
 function validateInputs(options) {

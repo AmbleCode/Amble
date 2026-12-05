@@ -1,7 +1,9 @@
 import { randomUUID } from "node:crypto";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import path from "node:path";
 import type { PluginListItem } from "@getpaseo/protocol/messages";
+import { gt, valid } from "semver";
+import { releaseInstallVersion } from "../../../server/plugins/builtin/addons.js";
 import {
   downloadVerifiedToFile,
   extractVerifiedArchive,
@@ -30,6 +32,13 @@ export interface AddonDownloadRequest {
 export interface AddonPluginPort {
   inspectDirectory(directory: string): Promise<{ id: string }>;
   installDirectory(input: { path: string }): Promise<PluginListItem>;
+  /**
+   * Where an installed plugin's files are, and the version of the copy that ships with the app
+   * when it is that bundled add-on; absent on runtimes that cannot update add-ons.
+   */
+  addonSource?(id: string): Promise<{ path: string; bundledVersion?: string } | null>;
+  /** Point an installed plugin at a newer copy of itself, keeping its state. */
+  replaceAddonDirectory?(input: { id: string; path: string }): Promise<PluginListItem>;
 }
 
 export interface InstallAddonInput {
@@ -45,7 +54,9 @@ export type AddonDownloadFailure =
   | "ADDON_DOWNLOAD_REQUEST"
   | "ADDON_DOWNLOAD_UNAVAILABLE"
   | "ADDON_DOWNLOAD_CHECKSUM"
-  | "ADDON_DOWNLOAD_PACKAGE";
+  | "ADDON_DOWNLOAD_PACKAGE"
+  | "ADDON_DOWNLOAD_CURRENT"
+  | "ADDON_DOWNLOAD_OTHER_SOURCE";
 
 const MESSAGES: Record<AddonDownloadFailure, string> = {
   ADDON_DOWNLOAD_REQUEST: "That add-on download is not an official Amble release.",
@@ -54,6 +65,10 @@ const MESSAGES: Record<AddonDownloadFailure, string> = {
   ADDON_DOWNLOAD_CHECKSUM:
     "The downloaded add-on did not match its published checksum, so nothing was installed.",
   ADDON_DOWNLOAD_PACKAGE: "The downloaded add-on is not a valid Amble add-on package.",
+  ADDON_DOWNLOAD_CURRENT:
+    "This computer already has this add-on at this version or a newer one, so nothing changed.",
+  ADDON_DOWNLOAD_OTHER_SOURCE:
+    "This computer has this plugin from another source. Remove it in Settings > Plugins before installing the official release.",
 };
 
 export class AddonDownloadError extends Error {
@@ -114,6 +129,53 @@ async function readChecksums(url: string, signal: AbortSignal, fetcher: typeof f
   }
 }
 
+/** The version of this add-on's earlier release install; see `releaseInstallVersion`. */
+export function previousReleaseVersion(
+  sourcePath: string,
+  home: string,
+  id: string,
+): string | null {
+  return releaseInstallVersion(sourcePath, home, id);
+}
+
+/**
+ * Nothing to replace for a new add-on. An installed one is replaced only when it is this
+ * installer's own release install, or the copy that ships with the app, and the request is
+ * strictly newer than it; any other plugin with the same ID is left alone. `removable` is true
+ * only for the installer's own folder: a bundled copy is never deleted.
+ */
+async function previousInstall(
+  input: InstallAddonInput,
+): Promise<{ path: string; removable: boolean } | null> {
+  const existing = (await input.plugins.addonSource?.(input.request.id)) ?? null;
+  if (!existing) return null;
+  if (!input.plugins.replaceAddonDirectory) throw new AddonDownloadError("ADDON_DOWNLOAD_CURRENT");
+  const released = releaseInstallVersion(existing.path, input.home, input.request.id);
+  const installed = released ?? existing.bundledVersion ?? null;
+  if (!installed || !valid(installed)) throw new AddonDownloadError("ADDON_DOWNLOAD_OTHER_SOURCE");
+  if (!valid(input.request.version) || !gt(input.request.version, installed))
+    throw new AddonDownloadError("ADDON_DOWNLOAD_CURRENT");
+  return { path: existing.path, removable: released !== null };
+}
+
+/** A package that states its own version must state the one that was requested. */
+async function assertPackageVersion(directory: string, version: string): Promise<void> {
+  let text: string;
+  try {
+    text = await readFile(path.join(directory, "package.json"), "utf8");
+  } catch {
+    return;
+  }
+  let declared: unknown;
+  try {
+    declared = (JSON.parse(text) as { version?: unknown }).version;
+  } catch {
+    throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+  }
+  if (declared !== undefined && declared !== version)
+    throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
+}
+
 // A double click or a second client must not extract and install the same add-on twice.
 const inFlight = new Map<string, Promise<PluginListItem>>();
 
@@ -133,6 +195,7 @@ export function installAddonDownload(input: InstallAddonInput): Promise<PluginLi
 
 async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
   const { request, plugins } = input;
+  const previous = await previousInstall(input);
   const signal = input.signal ?? new AbortController().signal;
   const archive = `${request.id}-${request.version}.zip`;
   const checksums = await readChecksums(request.checksumsUrl, signal, input.fetcher ?? fetch);
@@ -173,7 +236,17 @@ async function runInstall(input: InstallAddonInput): Promise<PluginListItem> {
       throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
     });
     if (manifest.id !== request.id) throw new AddonDownloadError("ADDON_DOWNLOAD_PACKAGE");
-    return await plugins.installDirectory({ path: directory });
+    await assertPackageVersion(directory, request.version);
+    if (!previous || !plugins.replaceAddonDirectory)
+      return await plugins.installDirectory({ path: directory });
+    const updated = await plugins.replaceAddonDirectory({ id: request.id, path: directory });
+    // The earlier release folder is no longer used; failing to delete it leaves only a stale
+    // folder. A bundled copy stays: the app owns it, and it is used again once it is newer.
+    if (previous.removable)
+      await rm(path.resolve(previous.path), { recursive: true, force: true }).catch(
+        () => undefined,
+      );
+    return updated;
   } catch (error) {
     if (extracted) await rm(directory, { recursive: true, force: true }).catch(() => undefined);
     throw translate(error);

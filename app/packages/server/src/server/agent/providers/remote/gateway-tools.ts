@@ -30,7 +30,8 @@ const TOOLS: HarnessToolDefinition[] = [
   },
   {
     name: "grep",
-    description: "Search permitted project source files for case-insensitive literal text; results are bounded.",
+    description:
+      "Search permitted project source files for case-insensitive literal text; results are bounded.",
     parameters: {
       type: "object",
       properties: {

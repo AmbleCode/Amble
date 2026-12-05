@@ -5,7 +5,10 @@ import { page } from "vitest/browser";
 import { zipSync, strToU8 } from "fflate";
 import { i18n } from "@/i18n/i18next";
 import { ArchivePreview } from "./preview";
-import { ReaderPreferencesProvider, ReaderChromeProvider } from "@/features/file-previews/reader-chrome";
+import {
+  ReaderPreferencesProvider,
+  ReaderChromeProvider,
+} from "@/features/file-previews/reader-chrome";
 import { EbookPreview } from "@/features/file-previews/ebook-preview";
 import { ebookFixture } from "@/features/file-previews/ebook-preview/fixtures";
 import { createArchiveRuntime } from "./runtime.web";

@@ -14,7 +14,9 @@ const actions = vi.hoisted(() => ({
     code: null as string | null,
   })),
 }));
-vi.mock("@/features/remote-routes/remote-access/client", () => ({ updateOwnerSavedPairings: actions.owner }));
+vi.mock("@/features/remote-routes/remote-access/client", () => ({
+  updateOwnerSavedPairings: actions.owner,
+}));
 vi.mock("@/features/mobile-viewer/client-preview", () => ({
   getClientPreviewBridge: () =>
     actions.bridgeAvailable

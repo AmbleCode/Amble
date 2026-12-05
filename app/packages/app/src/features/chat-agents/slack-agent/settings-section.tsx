@@ -1,49 +1,49 @@
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
-import type { SlackAgentConnectionStatus } from '@getpaseo/protocol/slack-agent';
-import { Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native-unistyles';
-import { SettingsCard, SettingsRow, SettingsSwitch } from '@/components/settings';
-import { SlackMarkIcon } from '@/components/icons/message-integration-icons';
-import { Button } from '@/components/ui/button';
-import { StatusBadge } from '@/components/ui/status-badge';
-import { Field, FormTextInput } from '@/components/ui/form-field';
-import { SelectField, type SelectFieldDisplay } from '@/components/ui/select-field';
-import { useIsCompactFormFactor } from '@/constants/layout';
-import { useHostFeature } from '@/runtime/host-features';
-import { useHostRuntimeClient, useHostRuntimeIsConnected } from '@/runtime/host-runtime';
-import { settingsStyles } from '@/styles/settings';
-import { openExternalUrl } from '@/utils/open-external-url';
-import { createSlackSetupClient, slackSetupEndpoint } from './setup-client';
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import type { SlackAgentConnectionStatus } from "@getpaseo/protocol/slack-agent";
+import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native-unistyles";
+import { SettingsCard, SettingsRow, SettingsSwitch } from "@/components/settings";
+import { SlackMarkIcon } from "@/components/icons/message-integration-icons";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Field, FormTextInput } from "@/components/ui/form-field";
+import { SelectField, type SelectFieldDisplay } from "@/components/ui/select-field";
+import { useIsCompactFormFactor } from "@/constants/layout";
+import { useHostFeature } from "@/runtime/host-features";
+import { useHostRuntimeClient, useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { settingsStyles } from "@/styles/settings";
+import { openExternalUrl } from "@/utils/open-external-url";
+import { createSlackSetupClient, slackSetupEndpoint } from "./setup-client";
 import {
   openSlackPromptAppForm,
   type SlackPromptAppDependencies,
   type SlackPromptAppForm as SlackPromptAppFormModel,
-} from './prompt-app-model';
+} from "./prompt-app-model";
 import {
   openSlackSetupForm,
   type SlackSetupDependencies,
   type SlackSetupForm,
-} from './setup-model';
+} from "./setup-model";
 
-const SETUP_URL = 'https://www.amblecode.com/slack';
+const SETUP_URL = "https://www.amblecode.com/slack";
 const slackMark = <SlackMarkIcon size={24} branded />;
 function SlackProgressMark() {
   const { t } = useTranslation();
   return (
     <>
       {slackMark}
-      <StatusBadge label={t('settings.integrations.beta')} />
+      <StatusBadge label={t("settings.integrations.beta")} />
     </>
   );
 }
 const slackProgressMark = <SlackProgressMark />;
 const openSlackWebsite = () => void openExternalUrl(SETUP_URL);
 export function SlackAgentSection({ serverId }: { serverId: string | null }) {
-  const supported = useHostFeature(serverId, 'slackAgent');
-  const promptAppSupported = useHostFeature(serverId, 'slackPromptApp');
-  const client = useHostRuntimeClient(serverId ?? '');
-  const online = useHostRuntimeIsConnected(serverId ?? '');
+  const supported = useHostFeature(serverId, "slackAgent");
+  const promptAppSupported = useHostFeature(serverId, "slackPromptApp");
+  const client = useHostRuntimeClient(serverId ?? "");
+  const online = useHostRuntimeIsConnected(serverId ?? "");
   const endpoint = slackSetupEndpoint();
   const deps = useMemo<SlackSetupDependencies | null>(() => {
     if (!endpoint || !client) return null;
@@ -133,8 +133,8 @@ export function SlackAgentSettingsForm({
   promptApp?: SlackPromptAppSupport;
 }) {
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
-  const size = useIsCompactFormFactor() ? 'md' : 'sm';
-  const busy = state.phase === 'loading' || state.phase === 'saving';
+  const size = useIsCompactFormFactor() ? "md" : "sm";
+  const busy = state.phase === "loading" || state.phase === "saving";
   const unavailable = busy || !online;
   const startSetup = useCallback(() => {
     model.startSetup();
@@ -186,7 +186,7 @@ export function SlackAgentSettingsForm({
               <>
                 <Field label="Setup code" error={!state.preview ? state.error : undefined}>
                   <FormTextInput
-                    key={state.phase === 'ready' ? 'saved' : 'draft'}
+                    key={state.phase === "ready" ? "saved" : "draft"}
                     secureTextEntry
                     autoCapitalize="none"
                     autoCorrect={false}
@@ -198,7 +198,7 @@ export function SlackAgentSettingsForm({
                 </Field>
                 {!state.preview ? (
                   <Button size={size} variant="outline" disabled={unavailable} onPress={review}>
-                    {busy ? 'Checking…' : 'Review connection'}
+                    {busy ? "Checking…" : "Review connection"}
                   </Button>
                 ) : null}
                 {state.preview ? (
@@ -225,7 +225,7 @@ export function SlackAgentSettingsForm({
                       options={state.preview.availableChannels.map((c) => ({
                         id: c.channelId,
                         value: c.channelId,
-                        label: c.channelId.startsWith('D') ? c.name : `#${c.name}`,
+                        label: c.channelId.startsWith("D") ? c.name : `#${c.name}`,
                       }))}
                       onChange={setChannel}
                       placeholder="Choose an approved channel"
@@ -239,7 +239,7 @@ export function SlackAgentSettingsForm({
                       value={state.projectId}
                       selectedDisplay={projectDisplay}
                       options={[
-                        { id: 'chat-only', value: '', label: 'General chat only' },
+                        { id: "chat-only", value: "", label: "General chat only" },
                         ...state.projects.map((p) => ({ id: p.id, value: p.id, label: p.name })),
                       ]}
                       onChange={setProject}
@@ -254,7 +254,7 @@ export function SlackAgentSettingsForm({
                       </Text>
                     ) : null}
                     <Button size={size} disabled={unavailable} onPress={enable}>
-                      {state.phase === 'saving' ? 'Enabling…' : 'Enable on this computer'}
+                      {state.phase === "saving" ? "Enabling…" : "Enable on this computer"}
                     </Button>
                   </>
                 ) : null}
@@ -265,7 +265,7 @@ export function SlackAgentSettingsForm({
                 This computer is disconnected. Reconnect to change Slack access.
               </Text>
             ) : null}
-            {state.phase === 'ready' ? (
+            {state.phase === "ready" ? (
               <Text accessibilityLiveRegion="polite" style={settingsStyles.rowHint}>
                 Slack is enabled on this computer.
               </Text>
@@ -290,7 +290,7 @@ export function SlackAgentSettingsForm({
             promptApp={promptApp}
           />
         ))}
-        {state.phase === 'failed' && !state.preview ? (
+        {state.phase === "failed" && !state.preview ? (
           <SettingsRow label="Connection unavailable" error={state.error ?? undefined}>
             <Button variant="outline" size={size} disabled={unavailable} onPress={refresh}>
               Retry
@@ -310,7 +310,7 @@ function SlackConnectionRow({
 }: {
   connection: SlackAgentConnectionStatus;
   model: SlackSetupForm;
-  size: 'sm' | 'md';
+  size: "sm" | "md";
   disabled: boolean;
   promptApp?: SlackPromptAppSupport;
 }) {
@@ -324,7 +324,7 @@ function SlackConnectionRow({
         label={`${connection.teamId} · ${connection.userId}`}
         labelAccessory={slackMark}
         hint={`${connection.channels.length} approved channels${
-          connection.chatEnabled ? ' · General chat' : ''
+          connection.chatEnabled ? " · General chat" : ""
         }`}
         stackOnCompact
       >
@@ -364,7 +364,7 @@ function SlackPromptAppRows({
 }: {
   connectionId: string;
   deps: SlackPromptAppDependencies;
-  size: 'sm' | 'md';
+  size: "sm" | "md";
   disabled: boolean;
 }) {
   const [model] = useState(() => openSlackPromptAppForm(connectionId, deps));
@@ -386,19 +386,19 @@ export function SlackPromptAppForm({
   disabled,
 }: {
   model: SlackPromptAppFormModel;
-  size: 'sm' | 'md';
+  size: "sm" | "md";
   disabled: boolean;
 }) {
   const state = useSyncExternalStore(model.subscribe, model.getState, model.getState);
-  const busy = state.phase === 'loading' || state.phase === 'saving';
+  const busy = state.phase === "loading" || state.phase === "saving";
   const locked = disabled || busy;
   const save = useCallback(() => void model.save(), [model]);
   const remove = useCallback(() => void model.remove(), [model]);
   const status = state.configured
     ? state.connected
-      ? 'Connected'
-      : 'Saved, not connected'
-    : 'Not set up';
+      ? "Connected"
+      : "Saved, not connected"
+    : "Not set up";
   return (
     <View style={styles.form}>
       <SettingsRow
@@ -416,7 +416,7 @@ export function SlackPromptAppForm({
           editable={!locked}
           size={size}
           accessibilityLabel="Slack bot token"
-          placeholder={state.configured ? 'Saved. Enter a new token to replace it.' : undefined}
+          placeholder={state.configured ? "Saved. Enter a new token to replace it." : undefined}
           onChangeText={model.setBotToken}
         />
       </Field>
@@ -429,7 +429,7 @@ export function SlackPromptAppForm({
           editable={!locked}
           size={size}
           accessibilityLabel="Slack app-level token"
-          placeholder={state.configured ? 'Saved. Enter a new token to replace it.' : undefined}
+          placeholder={state.configured ? "Saved. Enter a new token to replace it." : undefined}
           onChangeText={model.setAppToken}
         />
       </Field>
@@ -440,7 +440,7 @@ export function SlackPromptAppForm({
       ) : null}
       <View style={styles.actions}>
         <Button size={size} disabled={locked || !state.hasBot || !state.hasApp} onPress={save}>
-          {state.phase === 'saving' ? 'Saving…' : 'Save tokens'}
+          {state.phase === "saving" ? "Saving…" : "Save tokens"}
         </Button>
         {state.configured ? (
           <Button size={size} variant="outline" disabled={locked} onPress={remove}>
@@ -454,5 +454,5 @@ export function SlackPromptAppForm({
 const styles = StyleSheet.create((theme) => ({
   section: { gap: theme.spacing[3] },
   form: { padding: theme.spacing[4], gap: theme.spacing[3] },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing[2] },
+  actions: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
 }));

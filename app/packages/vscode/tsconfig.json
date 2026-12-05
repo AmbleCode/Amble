@@ -11,7 +11,9 @@
     "paths": {
       "@getpaseo/client": ["../client/src/index.ts"],
       "@getpaseo/client/owner-routing": ["../client/src/owner-routing/index.ts"],
-      "@getpaseo/server/local-client": ["../server/src/features/pairing/local-client-connection/index.ts"]
+      "@getpaseo/server/local-client": [
+        "../server/src/features/pairing/local-client-connection/index.ts"
+      ]
     }
   },
   "include": ["src/**/*.ts"]

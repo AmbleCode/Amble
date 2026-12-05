@@ -14,17 +14,31 @@ describe("Standing approvals and rules check locale composition", () => {
   const locales = Object.keys(botsStandingResources) as Array<keyof typeof botsStandingResources>;
 
   it("covers every supported locale", () => {
-    expect(locales.sort()).toEqual(["ar", "en", "es", "fr", "ja", "ko", "pt-BR", "ru", "uk", "zh-CN"]);
+    expect(locales.sort()).toEqual([
+      "ar",
+      "en",
+      "es",
+      "fr",
+      "ja",
+      "ko",
+      "pt-BR",
+      "ru",
+      "uk",
+      "zh-CN",
+    ]);
   });
 
-  it.each(locales)("%s has the same nonempty keys and interpolation fields as English", (locale) => {
-    const entries = flatten(botsStandingResources[locale]);
-    expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
-    for (const [index, [key, text]] of entries.entries()) {
-      expect(text.trim(), `${locale} ${key}`).not.toBe("");
-      expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
-    }
-  });
+  it.each(locales)(
+    "%s has the same nonempty keys and interpolation fields as English",
+    (locale) => {
+      const entries = flatten(botsStandingResources[locale]);
+      expect(entries.map(([key]) => key)).toEqual(english.map(([key]) => key));
+      for (const [index, [key, text]] of entries.entries()) {
+        expect(text.trim(), `${locale} ${key}`).not.toBe("");
+        expect(fields(text), `${locale} ${key}`).toEqual(fields(english[index]![1]));
+      }
+    },
+  );
 
   it("is composed into every locale catalog", async () => {
     const catalogs = await Promise.all([

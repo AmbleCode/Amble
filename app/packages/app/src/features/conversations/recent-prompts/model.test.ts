@@ -90,9 +90,11 @@ describe("collectRecentPrompts", () => {
   });
 
   it("does not offer a recognized envelope whose original request is blank", () => {
-    expect(collectRecentPrompts([
-      userMessage({ id: "blank", text: buildTaskModePrompt({ mode: "ask", text: " \n " }) }),
-    ])).toEqual([]);
+    expect(
+      collectRecentPrompts([
+        userMessage({ id: "blank", text: buildTaskModePrompt({ mode: "ask", text: " \n " }) }),
+      ]),
+    ).toEqual([]);
   });
 
   it("caps the number of prompts at the limit", () => {

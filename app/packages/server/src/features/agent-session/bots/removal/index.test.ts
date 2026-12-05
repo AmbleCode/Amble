@@ -75,7 +75,11 @@ describe("Bot schedule removal", () => {
     const f = fixture();
     const rows = await f.removal.listOrphaned(new Set(["bot"]));
     expect(rows).toEqual([
-      expect.objectContaining({ scheduleId: "s-old", dotId: "removed-earlier", reason: "removed_bot" }),
+      expect.objectContaining({
+        scheduleId: "s-old",
+        dotId: "removed-earlier",
+        reason: "removed_bot",
+      }),
     ]);
     expect(f.deleted).toEqual([]);
     expect(f.schedules()).toHaveLength(3);

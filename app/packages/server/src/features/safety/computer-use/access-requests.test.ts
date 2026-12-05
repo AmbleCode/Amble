@@ -70,9 +70,9 @@ describe("ComputerUseAppAccessRequests", () => {
     const result = harness.requests.request({ agentId: "a1", app: "Finder" });
     const requestId = harness.pendingId();
 
-    expect(
-      harness.requests.respond({ agentId: "a1", requestId, allow: true, owner: false }),
-    ).toBe(false);
+    expect(harness.requests.respond({ agentId: "a1", requestId, allow: true, owner: false })).toBe(
+      false,
+    );
     expect(harness.saves).toEqual([]);
 
     harness.requests.respond({ agentId: "a1", requestId, allow: false, owner: false });

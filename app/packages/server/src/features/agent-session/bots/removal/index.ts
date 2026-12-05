@@ -52,13 +52,10 @@ export function createBotsScheduleRemoval(ports: BotsScheduleRemovalPorts) {
     return new Set(agents.filter((agent) => dotOf(agent) === dotId).map((agent) => agent.id));
   }
 
-  async function schedulesForAgentIds(
-    agentIds: ReadonlySet<string>,
-  ): Promise<StoredSchedule[]> {
+  async function schedulesForAgentIds(agentIds: ReadonlySet<string>): Promise<StoredSchedule[]> {
     if (!agentIds.size) return [];
     return (await ports.listSchedules()).filter(
-      (schedule) =>
-        schedule.target.type === "agent" && agentIds.has(schedule.target.agentId),
+      (schedule) => schedule.target.type === "agent" && agentIds.has(schedule.target.agentId),
     );
   }
 

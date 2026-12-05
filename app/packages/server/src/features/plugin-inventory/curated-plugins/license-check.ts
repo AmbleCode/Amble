@@ -90,7 +90,10 @@ export async function runFirstBootLicenseCheck(input: {
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, sources.length) }, worker));
   const reachable = Object.values(verdicts).filter((verdict) => verdict !== "unreachable").length;
   if (reachable === 0) {
-    input.logger.warn({ checked: sources.length }, "Plugin license check could not reach any license text; it will retry next boot");
+    input.logger.warn(
+      { checked: sources.length },
+      "Plugin license check could not reach any license text; it will retry next boot",
+    );
     return null;
   }
   const saved: SavedLicenseCheck = { checkedAt: new Date().toISOString(), verdicts };

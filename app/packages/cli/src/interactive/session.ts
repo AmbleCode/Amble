@@ -35,11 +35,7 @@ function validateOptions(options: InteractiveOptions): void {
     };
   if (
     (options.resume || options.continue) &&
-    (options.provider ||
-      options.model ||
-      options.workspace ||
-      options.mode ||
-      options.thinking)
+    (options.provider || options.model || options.workspace || options.mode || options.thinking)
   )
     throw {
       code: "INVALID_OPTIONS",

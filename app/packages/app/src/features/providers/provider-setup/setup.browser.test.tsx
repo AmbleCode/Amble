@@ -1018,7 +1018,9 @@ test.each([320, 960])(
       await page.getByRole("button", { name: "Open sign-in page" }).click();
       expect(open).toHaveBeenCalledWith("https://auth.openai.com/codex/device");
       expect(document.body.scrollWidth).toBeLessThanOrEqual(width);
-      await page.screenshot({ path: `../../../.vitest-screenshots/omp-device-sign-in-${width}.png` });
+      await page.screenshot({
+        path: `../../../.vitest-screenshots/omp-device-sign-in-${width}.png`,
+      });
       await act(async () =>
         root.render(<ProviderSetupContent {...props} state={authenticatedState} />),
       );

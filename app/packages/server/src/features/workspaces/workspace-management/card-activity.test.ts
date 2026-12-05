@@ -73,7 +73,7 @@ describe("card activity port", () => {
     const archived = createWorkspaceCardActivityPort({
       workspaces: {
         get: async () =>
-          ({ workspaceId: "ws1", projectId: "p1", cwd, archivedAt: "2026-01-01" } as never),
+          ({ workspaceId: "ws1", projectId: "p1", cwd, archivedAt: "2026-01-01" }) as never,
       },
     });
     expect(await archived.read({ projectId: "p1", workspaceId: "ws1", signal })).toBeNull();

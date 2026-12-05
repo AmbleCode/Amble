@@ -257,7 +257,9 @@ test.each(captures)("the real preview pane renders $name", async (capture) => {
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(capture.width);
     const details = status.querySelector<HTMLElement>('[data-testid="remote-studio-details"]');
     if (details)
-      expect(details.getBoundingClientRect().height).toBeGreaterThanOrEqual(capture.width < 600 ? 44 : 32);
+      expect(details.getBoundingClientRect().height).toBeGreaterThanOrEqual(
+        capture.width < 600 ? 44 : 32,
+      );
     expect(status.getBoundingClientRect().bottom).toBeLessThanOrEqual(capture.height + 1);
     await page.screenshot({ path: `${OUTPUT}/${capture.name}.png` });
   } finally {

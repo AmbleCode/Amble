@@ -88,7 +88,10 @@ test("workspace snoozes survive restart and stay isolated by host, workspace and
 
 test("legacy device mode is retained when workspace settings have never been saved", async () => {
   const storage = memory();
-  storage.data.set("amble-notifications-v1", JSON.stringify({ state: { mode: "off" }, version: 0 }));
+  storage.data.set(
+    "amble-notifications-v1",
+    JSON.stringify({ state: { mode: "off" }, version: 0 }),
+  );
   const store = createNotificationPreferences(storage);
   await vi.waitFor(() => expect(store.persist.hasHydrated()).toBe(true));
   expect(store.getState().mode).toBe("off");

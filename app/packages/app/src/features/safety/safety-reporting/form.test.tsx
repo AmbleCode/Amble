@@ -16,7 +16,9 @@ vi.mock("./transport", () => ({
     throw new Error("fixture must inject transport");
   },
 }));
-vi.mock("@/features/account-billing/account", () => ({ AccountSection: () => <div>In-app account sign-in</div> }));
+vi.mock("@/features/account-billing/account", () => ({
+  AccountSection: () => <div>In-app account sign-in</div>,
+}));
 vi.mock("react-native", () => ({
   Platform: {
     OS: "web",

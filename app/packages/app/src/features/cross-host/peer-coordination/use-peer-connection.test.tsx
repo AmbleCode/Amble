@@ -57,7 +57,12 @@ describe("usePeerConnections", () => {
       ok: true,
       value: {
         accepted: true,
-        connection: { peerServerId: "peer-b", state: "connected", requestedAt: 10, connectedAt: 20 },
+        connection: {
+          peerServerId: "peer-b",
+          state: "connected",
+          requestedAt: 10,
+          connectedAt: 20,
+        },
       },
     });
 
@@ -119,8 +124,10 @@ describe("usePeerConnections", () => {
     clients.set("host-a", client);
     const { result } = renderHook(() => usePeerConnections());
 
-    await expect(
-      result.current.open("host-a", { peerServerId: "peer-b" }),
-    ).resolves.toEqual({ ok: false, error: "failed", message: "denied" });
+    await expect(result.current.open("host-a", { peerServerId: "peer-b" })).resolves.toEqual({
+      ok: false,
+      error: "failed",
+      message: "denied",
+    });
   });
 });

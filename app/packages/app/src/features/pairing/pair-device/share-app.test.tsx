@@ -65,12 +65,15 @@ vi.mock("@/desktop/host", () => ({
   }),
 }));
 vi.mock("@/features/mobile-viewer/client-preview", async () => ({
-  createRemotePreviewSharing: (await import("@/features/mobile-viewer/client-preview/owner-sharing"))
-    .createRemotePreviewSharing,
+  createRemotePreviewSharing: (
+    await import("@/features/mobile-viewer/client-preview/owner-sharing")
+  ).createRemotePreviewSharing,
   getClientPreviewBridge: () => fixture.preview,
   clientPreviewInvitationLink: ({ code }: { code: string }) => `lyre://preview#invite=${code}`,
 }));
-vi.mock("@/features/app-development/app-preview/viewing/index", () => ({ openStudioPreview: fixture.openPreview }));
+vi.mock("@/features/app-development/app-preview/viewing/index", () => ({
+  openStudioPreview: fixture.openPreview,
+}));
 vi.mock("@/features/pairing/invitation-link/relay-link", () => ({
   shareableInvitationLink: (deepLink: string) => `https://app.lyrestudio.net/join#${deepLink}`,
 }));

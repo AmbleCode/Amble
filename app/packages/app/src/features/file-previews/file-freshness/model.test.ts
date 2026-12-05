@@ -33,10 +33,12 @@ function fixture(captured = true) {
   };
   let current = { scope, attachments: [attachment], enabled: true };
   let disk = "after\r\n";
-  const read = vi.fn(async (): Promise<FreshnessReadResult> => ({
-    kind: "text",
-    bytes: new TextEncoder().encode(disk),
-  }));
+  const read = vi.fn(
+    async (): Promise<FreshnessReadResult> => ({
+      kind: "text",
+      bytes: new TextEncoder().encode(disk),
+    }),
+  );
   const replace = vi.fn();
   const model = createFileFreshnessModel({
     scope,

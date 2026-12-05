@@ -3,9 +3,7 @@
   "daemon": {
     "listen": "127.0.0.1:6777",
     "cors": {
-      "allowedOrigins": [
-        "https://app.lyrestudio.net"
-      ]
+      "allowedOrigins": ["https://app.lyrestudio.net"]
     },
     "relay": {
       "enabled": false

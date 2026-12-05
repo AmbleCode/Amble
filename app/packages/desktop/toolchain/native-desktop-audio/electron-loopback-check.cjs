@@ -9,7 +9,9 @@ const path = require("node:path");
 const {
   createElectronCaptureWindowFactory,
 } = require("../../dist/features/remote-desktop/stream-relay/electron-capture-window.js");
-const { createSystemAudioCapture } = require("../../dist/features/remote-desktop/stream-relay/system-audio.js");
+const {
+  createSystemAudioCapture,
+} = require("../../dist/features/remote-desktop/stream-relay/system-audio.js");
 const { StreamSignalSchema } = require("@getpaseo/protocol/remote-desktop");
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), "amble-audio-loopback-"));
 app.setPath("userData", path.join(temp, "profile"));

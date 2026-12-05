@@ -94,7 +94,11 @@ async function isEmptyDirectory(root: string, relativePath: string): Promise<boo
 }
 
 /** Remove only what this call created: the file, then directories still empty. */
-async function rollback(root: string, filePath: string, createdDirectories: string[]): Promise<void> {
+async function rollback(
+  root: string,
+  filePath: string,
+  createdDirectories: string[],
+): Promise<void> {
   await deleteExplorerEntry({ root, relativePath: filePath }).catch(() => undefined);
   for (const directory of [...createdDirectories].reverse()) {
     if (await isEmptyDirectory(root, directory).catch(() => false)) {

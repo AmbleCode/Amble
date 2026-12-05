@@ -1,4 +1,7 @@
-import type { VisualChangeSet, VisualTokenSource } from "@/features/app-development/visual-controls";
+import type {
+  VisualChangeSet,
+  VisualTokenSource,
+} from "@/features/app-development/visual-controls";
 import { inspectSourceGuest, type GuestSelection, type SourceGuest } from "./guest";
 import {
   proposeSource,

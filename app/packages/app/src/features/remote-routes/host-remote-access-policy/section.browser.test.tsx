@@ -759,7 +759,9 @@ describe("HostRemoteAccessPolicy", () => {
     expect(row?.textContent).toContain("Allow remote viewing");
     expect(row?.textContent).toContain("Full Access");
     expect(row?.textContent).not.toContain("Developer");
-    expect(row?.querySelector('[data-testid="host-remote-access-owner-only-desktop-switch"]')).toBeNull();
+    expect(
+      row?.querySelector('[data-testid="host-remote-access-owner-only-desktop-switch"]'),
+    ).toBeNull();
     expect(container.querySelector('[data-testid="host-remote-access-role-desktop"]')).toBeNull();
     expect(fixture.patch).not.toHaveBeenCalled();
   });

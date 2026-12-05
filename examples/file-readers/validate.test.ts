@@ -18,9 +18,12 @@ vi.mock('../../app/packages/app/src/features/file-previews/ebook-preview/preview
 vi.mock('../../app/packages/app/src/features/file-previews/archive-preview/preview', () => ({
   ArchivePreview: () => null,
 }));
-vi.mock('../../app/packages/app/src/features/file-previews/archive-preview/use-archive-runtime', () => ({
-  useArchiveRuntime: () => null,
-}));
+vi.mock(
+  '../../app/packages/app/src/features/file-previews/archive-preview/use-archive-runtime',
+  () => ({
+    useArchiveRuntime: () => null,
+  }),
+);
 import { readOfficeDocument } from '../../app/packages/app/src/features/file-previews/office-preview';
 import { decodeAppleDocument } from '../../app/packages/app/src/features/file-previews/apple-preview';
 import { openEbook } from '../../app/packages/app/src/features/file-previews/ebook-preview';

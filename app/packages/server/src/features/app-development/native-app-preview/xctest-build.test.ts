@@ -28,7 +28,13 @@ async function fixture() {
   });
   await writeFile(path.join(source, "AmblePreview.xcodeproj", "project.pbxproj"), "PBXProject");
   await writeFile(
-    path.join(source, "AmblePreview.xcodeproj", "xcshareddata", "xcschemes", "AmblePreview.xcscheme"),
+    path.join(
+      source,
+      "AmblePreview.xcodeproj",
+      "xcshareddata",
+      "xcschemes",
+      "AmblePreview.xcscheme",
+    ),
     "<Scheme/>",
   );
   await writeFile(path.join(source, "AmblePreviewTests.swift"), "import XCTest");

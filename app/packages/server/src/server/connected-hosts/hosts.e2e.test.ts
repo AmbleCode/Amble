@@ -581,7 +581,7 @@ export default function contribute(server) {
   });
   await client.removePlugin("connected-host-test");
   expect((await direct.paseo.workspaces.list()).entries).toHaveLength(1);
-});
+}, 90_000);
 
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";

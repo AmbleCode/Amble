@@ -1,4 +1,4 @@
-import { parseSessionBundle, serializeSessionBundle } from './format';
+import { parseSessionBundle, serializeSessionBundle } from "./format";
 
 export type SessionLinkLifetime = 3600 | 86400 | 604800;
 export interface SessionLinkRecord {
@@ -31,8 +31,8 @@ export interface SessionLinkState {
   expiresIn: SessionLinkLifetime;
   created: CreatedSessionLink | null;
   links: SessionLinkRecord[];
-  listing: 'idle' | 'loaded';
-  pending: 'create' | 'list' | 'revoke' | 'copy' | 'open' | null;
+  listing: "idle" | "loaded";
+  pending: "create" | "list" | "revoke" | "copy" | "open" | null;
   error: string | null;
   copied: boolean;
   unknownCreation: boolean;
@@ -41,44 +41,44 @@ export interface SessionLinkState {
 function checkedUrl(value: string): string {
   const url = new URL(value);
   if (
-    (url.origin !== 'https://app.amblecode.com' && url.origin !== 'https://app.lyrestudio.net') ||
+    (url.origin !== "https://app.amblecode.com" && url.origin !== "https://app.lyrestudio.net") ||
     url.username ||
     url.password ||
     url.search ||
     !/^\/share\/[A-Za-z0-9_-]{16,128}$/.test(url.pathname) ||
     !/^#[A-Za-z0-9_-]{32,256}$/.test(url.hash)
   )
-    throw new Error('SESSION_LINK_RESPONSE_INVALID');
+    throw new Error("SESSION_LINK_RESPONSE_INVALID");
   return url.toString();
 }
 
 function linkFailure(
   error: unknown,
-  kind: NonNullable<SessionLinkState['pending']>,
+  kind: NonNullable<SessionLinkState["pending"]>,
   uploaded: boolean,
 ) {
-  const code = error instanceof Error ? error.message : '';
+  const code = error instanceof Error ? error.message : "";
   const known: Record<string, string> = {
-    ACCOUNT_AUTH_REQUIRED: 'Sign in to your Amble account to create or manage links.',
+    ACCOUNT_AUTH_REQUIRED: "Sign in to your Amble account to create or manage links.",
     SESSION_LINK_SETUP_REQUIRED:
-      'Browser sharing is unavailable. Use the clipboard export or try again after the hosted service is configured.',
+      "Browser sharing is unavailable. Use the clipboard export or try again after the hosted service is configured.",
     SESSION_LINK_LIMIT:
-      'Your account has reached the link limit. Revoke an unused link and try again.',
+      "Your account has reached the link limit. Revoke an unused link and try again.",
     SESSION_LINK_CONFLICT:
-      'This create request has expired or was revoked. Choose Create link to start a new link.',
-    SESSION_LINK_INVALID: 'This snapshot could not be shared. Preview the conversation again.',
+      "This create request has expired or was revoked. Choose Create link to start a new link.",
+    SESSION_LINK_INVALID: "This snapshot could not be shared. Preview the conversation again.",
   };
   if (Object.hasOwn(known, code))
     return {
       error: `${code}: ${known[code]}`,
       unknownCreation: false,
-      resetRequest: code === 'SESSION_LINK_CONFLICT',
+      resetRequest: code === "SESSION_LINK_CONFLICT",
     };
-  const unknownCreation = kind === 'create' && uploaded;
+  const unknownCreation = kind === "create" && uploaded;
   let message = `SESSION_LINK_${kind.toUpperCase()}_FAILED: Could not complete this action. Check access and the connection, then try again.`;
   if (unknownCreation)
     message =
-      'SESSION_LINK_CREATE_UNCONFIRMED: Creation was not confirmed. Refresh your links before trying again.';
+      "SESSION_LINK_CREATE_UNCONFIRMED: Creation was not confirmed. Refresh your links before trying again.";
   return { error: message, unknownCreation, resetRequest: false };
 }
 
@@ -88,7 +88,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
     expiresIn: 86400,
     created: null,
     links: [],
-    listing: 'idle',
+    listing: "idle",
     pending: null,
     error: null,
     copied: false,
@@ -107,7 +107,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
   };
   const active = (generation: number) => alive && revision === generation;
   const run = async (
-    kind: NonNullable<SessionLinkState['pending']>,
+    kind: NonNullable<SessionLinkState["pending"]>,
     work: (generation: number) => Promise<void>,
   ) => {
     if (!alive || !dependencies || state.pending) return;
@@ -121,7 +121,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
         if (failure.resetRequest) request = null;
         publish({
           error: failure.error,
-          ...(kind === 'create' ? { unknownCreation: failure.unknownCreation } : {}),
+          ...(kind === "create" ? { unknownCreation: failure.unknownCreation } : {}),
         });
       }
     } finally {
@@ -161,7 +161,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
       if (!preview || !dependencies || state.created || state.unknownCreation)
         return Promise.resolve();
       const selected = preview;
-      return run('create', async (generation) => {
+      return run("create", async (generation) => {
         uploadStarted = false;
         // Validate and scan the complete reviewed payload. No source reread or truncation.
         const bundle = parseSessionBundle(selected.raw);
@@ -170,12 +170,12 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
           bundle.workingTreeDiff !== null ||
           bundle.verification.length ||
           bundle.transcript.some(
-            (entry) => !['user_message', 'assistant_message'].includes(entry.kind),
+            (entry) => !["user_message", "assistant_message"].includes(entry.kind),
           )
         )
-          throw new Error('SESSION_LINK_PREVIEW_INVALID');
+          throw new Error("SESSION_LINK_PREVIEW_INVALID");
         const raw = serializeSessionBundle(bundle);
-        if (raw !== selected.raw) throw new Error('SESSION_LINK_PREVIEW_CHANGED');
+        if (raw !== selected.raw) throw new Error("SESSION_LINK_PREVIEW_CHANGED");
         await dependencies.authorizeSource(selected.agentId);
         if (!active(generation)) return;
         request ??= { key: dependencies.requestId(), raw, expiresIn: state.expiresIn };
@@ -191,7 +191,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
           !Number.isFinite(Date.parse(result.expiresAt)) ||
           !Number.isFinite(Date.parse(result.createdAt))
         )
-          throw new Error('SESSION_LINK_RESPONSE_INVALID');
+          throw new Error("SESSION_LINK_RESPONSE_INVALID");
         publish({
           created: { ...result, url },
           links: [result, ...state.links.filter((link) => link.id !== result.id)],
@@ -200,14 +200,14 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
       });
     },
     refresh() {
-      return run('list', async (generation) => {
+      return run("list", async (generation) => {
         const links = await dependencies!.list();
-        if (active(generation)) publish({ links, listing: 'loaded', unknownCreation: false });
+        if (active(generation)) publish({ links, listing: "loaded", unknownCreation: false });
       });
     },
     revoke(id: string) {
       if (!state.links.some((link) => link.id === id)) return Promise.resolve();
-      return run('revoke', async (generation) => {
+      return run("revoke", async (generation) => {
         await dependencies!.revoke(id);
         if (active(generation)) {
           // Confirmed revocation ends the previous create intent, including a
@@ -223,7 +223,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
     copy() {
       const created = state.created;
       if (!created) return Promise.resolve();
-      return run('copy', async (generation) => {
+      return run("copy", async (generation) => {
         await dependencies!.copy(checkedUrl(created.url));
         if (active(generation)) publish({ copied: true });
       });
@@ -231,7 +231,7 @@ export function openSessionLinkForm(dependencies: SessionLinkDependencies | null
     open() {
       const created = state.created;
       if (!created) return Promise.resolve();
-      return run('open', async () => {
+      return run("open", async () => {
         await dependencies!.open(checkedUrl(created.url));
       });
     },

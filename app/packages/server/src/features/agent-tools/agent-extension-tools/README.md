@@ -46,14 +46,14 @@ Owner direction (2026-11-02): Extensions are now add-ons and are always on. The 
 per-computer Extensions switch (persisted `pluginsEnabled`, off by default since
 2026-10-25) no longer gates anything on a current host.
 
-| Aspect | Contract |
-| --- | --- |
-| Execution | Every installed add-on whose own `enabled` is not `false` starts with the host. Trust, compatibility, platform and owner-only authorization gates are unchanged. |
-| Saved setting | A `pluginsEnabled` value in `config.json` is kept and ignored; installed packages, per-add-on `enabled`, settings and data are untouched. |
-| Older clients | `get_daemon_config_request` still reports `config.pluginsEnabled: true`, so their controls stay usable. A `pluginsEnabled` patch is accepted and ignored. Both are tagged `COMPAT(addOnsAlwaysOn)`. |
-| Older hosts | A current client shows the old switch only when a host reports `pluginsEnabled: false`, so the owner can still turn add-ons on there. |
-| Agent tools | `list_extensions` and `call_extension` no longer return `EXTENSIONS_DISABLED`. Disabled, removed or reloaded add-ons and callers without current owner authority get the ordinary denials. A call whose add-on is disabled in flight has its result withheld. |
-| Preview test sessions | The test-only fixture session is refused while any installed add-on is configured to run (`bootstrap.ts`). |
+| Aspect                | Contract                                                                                                                                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Execution             | Every installed add-on whose own `enabled` is not `false` starts with the host. Trust, compatibility, platform and owner-only authorization gates are unchanged.                                                                                              |
+| Saved setting         | A `pluginsEnabled` value in `config.json` is kept and ignored; installed packages, per-add-on `enabled`, settings and data are untouched.                                                                                                                     |
+| Older clients         | `get_daemon_config_request` still reports `config.pluginsEnabled: true`, so their controls stay usable. A `pluginsEnabled` patch is accepted and ignored. Both are tagged `COMPAT(addOnsAlwaysOn)`.                                                           |
+| Older hosts           | A current client shows the old switch only when a host reports `pluginsEnabled: false`, so the owner can still turn add-ons on there.                                                                                                                         |
+| Agent tools           | `list_extensions` and `call_extension` no longer return `EXTENSIONS_DISABLED`. Disabled, removed or reloaded add-ons and callers without current owner authority get the ordinary denials. A call whose add-on is disabled in flight has its result withheld. |
+| Preview test sessions | The test-only fixture session is refused while any installed add-on is configured to run (`bootstrap.ts`).                                                                                                                                                    |
 
 Diagnostic codes: `EXTENSION_TOOL_UNAVAILABLE`,
 `EXTENSION_TOOL_DENIED`, `EXTENSION_TOOL_CHANGED`, `EXTENSION_TOOL_SCOPE_DENIED`,

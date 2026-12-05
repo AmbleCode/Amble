@@ -5,6 +5,7 @@ import { SkillCatalogSection } from "@/agent-skills";
 import { SkillProposalsSection } from "@/features/agent-learning/skill-proposals";
 import { PanelVisibilityProvider } from "@/components/settings/panel-visibility";
 import { ChatPerformanceSettings } from "@/features/conversations/context-handoff";
+import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
 import { McpToolsSection } from "@/features/mcp/mcp-servers";
 import { PairedDevicesPage, RemoteAppAccessSection } from "@/features/pairing/pair-device";
 import {
@@ -95,11 +96,19 @@ export function HostAgentSkillsPage({ serverId }: { serverId: string }) {
   );
 }
 
-/** Chat archiving, visible-chat loading and idle unload change how this computer runs. */
+/**
+ * Chat archiving, visible-chat loading, idle unload and Preview idle time limits change how this
+ * computer runs.
+ */
 export function HostPerformancePage({ serverId }: { serverId: string }) {
   const host = useHostProfile(serverId);
   if (!host) return <HostNotFound />;
-  return <ChatPerformanceSettings serverId={serverId} heading={false} />;
+  return (
+    <>
+      <ChatPerformanceSettings serverId={serverId} heading={false} />
+      <HostPreviewIdleSettings serverId={serverId} />
+    </>
+  );
 }
 
 export function HostConnectionsServicesPage({

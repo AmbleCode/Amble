@@ -40,27 +40,31 @@ const fixture = vi.hoisted(() => ({
         sourceId: "registered-photo",
       }),
     ),
-    listStreamApps: vi.fn(async (): Promise<{ sources: StreamSource[] }> => ({
-      sources: [
-        {
-          sourceId: "photoshop",
-          title: "Photoshop",
-          kind: "file",
-          projectTool: "photoshop",
-          projectLaunchTarget: "file",
-          projectFileExtensions: [".psd"],
-          documentLaunchAvailable: true,
-          launchAvailable: true,
-          available: true,
-        },
-      ],
-    })),
+    listStreamApps: vi.fn(
+      async (): Promise<{ sources: StreamSource[] }> => ({
+        sources: [
+          {
+            sourceId: "photoshop",
+            title: "Photoshop",
+            kind: "file",
+            projectTool: "photoshop",
+            projectLaunchTarget: "file",
+            projectFileExtensions: [".psd"],
+            documentLaunchAvailable: true,
+            launchAvailable: true,
+            available: true,
+          },
+        ],
+      }),
+    ),
     listDirectory: vi.fn(async () => ({
       entries: [{ name: "poster.psd", path: "poster.psd", kind: "file" }],
     })),
-    launchStreamApp: vi.fn(async (): Promise<{ result: { status: string; code?: string } }> => ({
-      result: { status: "started" },
-    })),
+    launchStreamApp: vi.fn(
+      async (): Promise<{ result: { status: string; code?: string } }> => ({
+        result: { status: "started" },
+      }),
+    ),
   },
 }));
 vi.mock("@/runtime/host-runtime", () => ({
@@ -983,7 +987,9 @@ test("a host without document launch support explains the disabled action", asyn
   try {
     await page.getByRole("button", { name: "Open in Photoshop…", exact: true }).click();
     await expect.element(page.getByTestId("project-tool-confirm")).toBeDisabled();
-    await expect.element(page.getByRole("alert")).toHaveTextContent("This project can't be opened here");
+    await expect
+      .element(page.getByRole("alert"))
+      .toHaveTextContent("This project can't be opened here");
     expect(fixture.client.launchStreamApp).not.toHaveBeenCalled();
   } finally {
     await view.close();

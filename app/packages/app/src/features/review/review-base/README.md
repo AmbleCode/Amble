@@ -31,16 +31,16 @@ grammar, requires a local/remote namespace, and resolves a commit with argv and
 existing session owner. The integration owner retains all wire, SDK, subscription,
 host cache/service and runtime composition.
 
-| Existing behavior | Retained owner / additive change | Evidence source (not executed) |
-| --- | --- | --- |
-| Uncommitted/Base and dirty transitions | Existing `working-diff-comparison` | Working-diff adapter tests |
-| Files, collapse state, layout and pane placement | Existing Changes pane; no diff remount key | Actual-app spec |
-| Comments and unsent drafts | Existing review store keyed by effective base; A→B→A restores A | Working-diff and actual-app tests |
-| Suggestions and reviewed-file marks | Existing structured snapshot/progress owner | Cached-query lifecycle tests; existing stale tests |
-| Review attachment/acknowledgement | Existing serializer with actual base; unavailable override cannot publish attachment | Working-diff tests |
-| Changes commit rail | Existing commit query with optional display-only base | Query-key and rail tests |
-| Repository History/commit detail | Existing default queries unchanged | Existing feature suites retained |
-| Merge, PR, update, push, branch switching | Recorded operation base and existing mutation guards unchanged | Parent-owned host denial/retention tests pending |
+| Existing behavior                                | Retained owner / additive change                                                     | Evidence source (not executed)                     |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Uncommitted/Base and dirty transitions           | Existing `working-diff-comparison`                                                   | Working-diff adapter tests                         |
+| Files, collapse state, layout and pane placement | Existing Changes pane; no diff remount key                                           | Actual-app spec                                    |
+| Comments and unsent drafts                       | Existing review store keyed by effective base; A→B→A restores A                      | Working-diff and actual-app tests                  |
+| Suggestions and reviewed-file marks              | Existing structured snapshot/progress owner                                          | Cached-query lifecycle tests; existing stale tests |
+| Review attachment/acknowledgement                | Existing serializer with actual base; unavailable override cannot publish attachment | Working-diff tests                                 |
+| Changes commit rail                              | Existing commit query with optional display-only base                                | Query-key and rail tests                           |
+| Repository History/commit detail                 | Existing default queries unchanged                                                   | Existing feature suites retained                   |
+| Merge, PR, update, push, branch switching        | Recorded operation base and existing mutation guards unchanged                       | Parent-owned host denial/retention tests pending   |
 
 Current snapshot authority requires `isFetchedAfterMount`; the router separately
 clears cached review context for a new subscription while retaining files and

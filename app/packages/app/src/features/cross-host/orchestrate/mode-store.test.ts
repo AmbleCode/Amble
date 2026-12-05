@@ -57,7 +57,9 @@ describe("orchestrate mode store", () => {
     first.getState().setLastMode("cross-host");
     await vi.waitFor(() => expect(first.getState().lastMode).toBe("cross-host"));
 
-    const storage = memoryStorage({ [NAME]: JSON.stringify({ state: { lastMode: "cross-host" } }) });
+    const storage = memoryStorage({
+      [NAME]: JSON.stringify({ state: { lastMode: "cross-host" } }),
+    });
     const second = await hydrated(storage);
     expect(second.getState().lastMode).toBe("cross-host");
   });

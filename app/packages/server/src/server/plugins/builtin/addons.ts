@@ -1,45 +1,53 @@
 import { existsSync, readdirSync } from "node:fs";
+import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { valid } from "semver";
 import type { DaemonConfigStore } from "../../daemon-config-store.js";
 import { PLUGIN_MANIFEST_FILENAMES } from "../manifest-names.js";
 
 /**
- * Add-ons that ship inside the app (owner decision 2026-11-19). Every other Amble extension is an
- * ordinary plugin: it appears in the Plugins list and installs through add-on download.
- * desktop/scripts/build-bundled-addons.cjs keeps an identical list (a node test compares them).
+ * Add-ons that ship inside the app. Empty since the owner decision of 2026-12-02: no add-on ships
+ * inside the installer, and every Amble extension, Amble Design and Video Editor included, is an
+ * ordinary plugin that installs through add-on download. The loader and registration stay so an
+ * existing install migrates cleanly. desktop/scripts/build-bundled-addons.cjs keeps an identical
+ * list (a node test compares them).
  */
-export const BUNDLED_ADDON_IDS: readonly string[] = ["amble-design", "video-editor"];
+export const BUNDLED_ADDON_IDS: readonly string[] = [];
 
 /**
  * Previously bundled, no longer shipped. Teams, Notebooks, Craft Anything and Terminal
  * Appearance are installed from Plugins. amble-context was dropped (owner decision 2026-11-19; it was
- * retired from the catalog on 2026-11-05) and has no download. Their stale bundled entries are migrated.
+ * retired from the catalog on 2026-11-05) and has no download. Amble Design and Video Editor stopped
+ * shipping on 2026-12-02 and are downloaded on demand. Their stale bundled entries are migrated.
  */
 export const UNBUNDLED_ADDON_IDS: readonly string[] = [
   "amble-context",
+  "amble-design",
   "amble-notebooks",
   "amble-teams",
   "craft-anything",
   "terminal-appearance",
+  "video-editor",
 ];
 
 const SHIPPED_ADDON_IDS = new Set(BUNDLED_ADDON_IDS);
 
 /**
- * Teams, Notebooks, Craft Anything, Terminal Appearance and Context used to ship inside the app
- * and were saved as directory entries under the app's add-on folder. After an update that folder no longer
+ * Teams, Notebooks, Craft Anything, Terminal Appearance and Context (and, until 2026-12-02, Amble
+ * Design and Video Editor) used to ship inside the app and were saved as directory entries under the app's add-on folder. After an update that folder no longer
  * holds them, so a saved entry would read "Installed" for a plugin that cannot start and hide the Install
  * button in Plugins. Drop only those dangling entries. An entry pointing anywhere else (an add-on downloaded
  * into the home folder, a developer's own checkout) is untouched, and a plugin's own saved data is not removed.
+ * Returns the dropped entries with whether each was turned on, so the caller can offer a reinstall.
  */
 export async function dropUnbundledAddonEntries(
   loader: BundledAddonLoader | undefined,
   configStore: DaemonConfigStore,
   logger: { info(fields: object, message: string): void },
-): Promise<void> {
+): Promise<{ id: string; enabled: boolean }[]> {
   await dropRetiredPluginEntries(configStore, logger);
-  if (!loader?.rootDirectory) return;
+  if (!loader?.rootDirectory) return [];
   const plugins = configStore.get().plugins ?? {};
   const dangling = UNBUNDLED_ADDON_IDS.filter((id) => {
     const entry = plugins[id];
@@ -49,7 +57,8 @@ export async function dropUnbundledAddonEntries(
       !existsSync(entry.path)
     );
   });
-  if (dangling.length === 0) return;
+  if (dangling.length === 0) return [];
+  const dropped = dangling.map((id) => ({ id, enabled: plugins[id]?.enabled !== false }));
   await configStore.patch((config) => {
     const next = { ...config.plugins };
     for (const id of dangling) delete next[id];
@@ -59,6 +68,7 @@ export async function dropUnbundledAddonEntries(
     { addons: dangling },
     "Removed saved entries for add-ons that no longer ship with the app; install them from Plugins",
   );
+  return dropped;
 }
 
 /**
@@ -85,6 +95,48 @@ async function dropRetiredPluginEntries(
     { plugins: retired },
     "Removed saved entries for plugins Amble no longer supports; their files and saved data are untouched",
   );
+}
+
+const RELEASE_VERSION = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]{1,40})?$/u;
+const RELEASE_FOLDER_SUFFIX = /^-[0-9a-f]{8}$/u;
+
+/**
+ * The version of an add-on that the official add-on download installed, read from the folder it
+ * gave the add-on: `<home>/addons/<id>-<version>-<8 hex>`. Null for any other path, so only that
+ * installer's own folders are ever treated, kept or removed as release installs.
+ */
+export function releaseInstallVersion(sourcePath: string, home: string, id: string): string | null {
+  const resolved = path.resolve(sourcePath);
+  if (path.dirname(resolved) !== path.resolve(home, "addons")) return null;
+  const folder = path.basename(resolved);
+  if (!folder.startsWith(`${id}-`)) return null;
+  const rest = folder.slice(id.length + 1);
+  if (rest.length < 10 || !RELEASE_FOLDER_SUFFIX.test(rest.slice(-9))) return null;
+  const version = rest.slice(0, -9);
+  return RELEASE_VERSION.test(version) && valid(version) ? version : null;
+}
+
+/** The version a bundled add-on's own `package.json` states, or null when it states none. */
+export async function bundledAddonVersion(directory: string): Promise<string | null> {
+  try {
+    const declared = (
+      JSON.parse(await readFile(path.join(directory, "package.json"), "utf8")) as {
+        version?: unknown;
+      }
+    ).version;
+    return typeof declared === "string" && RELEASE_VERSION.test(declared) && valid(declared)
+      ? declared
+      : null;
+  } catch {
+    return null;
+  }
+}
+
+/** True when two configured paths name the same folder (case-insensitive on Windows). */
+export function samePluginPath(left: string, right: string): boolean {
+  const normalize = (value: string) =>
+    process.platform === "win32" ? path.resolve(value).toLowerCase() : path.resolve(value);
+  return normalize(left) === normalize(right);
 }
 
 export interface BundledAddon {

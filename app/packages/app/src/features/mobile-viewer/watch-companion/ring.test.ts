@@ -1,10 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import {
-  clearWatchRingSource,
-  ringWatch,
-  setWatchRingSource,
-  type WatchRingTarget,
-} from "./ring";
+import { clearWatchRingSource, ringWatch, setWatchRingSource, type WatchRingTarget } from "./ring";
 
 const target: WatchRingTarget = {
   targetKey: '["host","agent"]',

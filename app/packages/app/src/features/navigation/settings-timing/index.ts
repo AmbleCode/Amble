@@ -33,7 +33,11 @@ const MAX_SWITCH_MS = 30_000;
 export type SectionContentState = "loading" | "ready" | "failed";
 
 /** Sections that report their own content state; every other section is ready on mount. */
-export const SELF_REPORTING_SECTIONS: ReadonlySet<string> = new Set(["agentSoftware", "usage", "plugins"]);
+export const SELF_REPORTING_SECTIONS: ReadonlySet<string> = new Set([
+  "agentSoftware",
+  "usage",
+  "plugins",
+]);
 
 interface SettingsOpenTiming {
   entryAt: number;

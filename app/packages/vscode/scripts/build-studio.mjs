@@ -229,7 +229,8 @@ function installBoundFiles(candidate, files, inventory, inventoryPath) {
 export async function buildStudioAssets() {
   const evidence = studioExportEvidence(
     repository,
-    (process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY ?? process.env.LYRE_VSCODE_BUILD_EVIDENCE_DIRECTORY),
+    process.env.AMBLE_VSCODE_BUILD_EVIDENCE_DIRECTORY ??
+      process.env.LYRE_VSCODE_BUILD_EVIDENCE_DIRECTORY,
   );
   const digest = studioSourceDigest();
   const inventoryPath = join(root, "dist/studio-inventory.json");

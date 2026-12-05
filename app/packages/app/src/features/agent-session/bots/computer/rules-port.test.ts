@@ -18,7 +18,9 @@ const policy = {
   rules: [{ effect: "deny" as const, kinds: ["navigate" as const], pattern: "evil.com" }],
 };
 
-function portWith(reply: (request: SongComputerPolicyRequest) => Promise<SongComputerPolicyResult>) {
+function portWith(
+  reply: (request: SongComputerPolicyRequest) => Promise<SongComputerPolicyResult>,
+) {
   const request = vi.fn(reply);
   return { request, port: createBotComputerRulesPort(target, request) };
 }

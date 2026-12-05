@@ -1,4 +1,7 @@
-import { AGENT_PROFILES_FORMATS, AGENT_PROFILES_FORMAT_EMIT } from "@getpaseo/protocol/lyre-wire-names";
+import {
+  AGENT_PROFILES_FORMATS,
+  AGENT_PROFILES_FORMAT_EMIT,
+} from "@getpaseo/protocol/lyre-wire-names";
 import { z } from "zod";
 import type { AgentProfile } from "@getpaseo/protocol/messages";
 import { utf8ByteLength } from "./utf8";

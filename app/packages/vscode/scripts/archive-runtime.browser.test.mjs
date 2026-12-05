@@ -11,7 +11,10 @@ import { rewriteStudioJavaScriptAssetRoots } from "../src/studio/asset-rewrite.t
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const archive = resolve(root, "../app/src/features/file-previews/archive-preview");
 const resourceRoot = "https://resources.lyre.invalid/extension/dist/studio";
-const runtime = (process.env.AMBLE_ARCHIVE_BROWSER_LEGACY ?? process.env.LYRE_ARCHIVE_BROWSER_LEGACY) === "1" ? "web" : "vscode";
+const runtime =
+  (process.env.AMBLE_ARCHIVE_BROWSER_LEGACY ?? process.env.LYRE_ARCHIVE_BROWSER_LEGACY) === "1"
+    ? "web"
+    : "vscode";
 const example = readFileSync(join(archive, "fixtures/test_read_format_7zip_lzma1.7z"));
 const decoder = readFileSync(resolve(root, "../app/public/archive-preview/decoder.js"));
 

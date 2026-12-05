@@ -2,7 +2,11 @@ import { memo, useCallback, useEffect, useMemo, useRef } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
-import { ReaderCopyButton, ReaderMarkedText, type MarkRange } from "@/features/file-previews/reader-chrome";
+import {
+  ReaderCopyButton,
+  ReaderMarkedText,
+  type MarkRange,
+} from "@/features/file-previews/reader-chrome";
 import { tableToTsv } from "./find";
 import type { OfficeText } from "./strings";
 

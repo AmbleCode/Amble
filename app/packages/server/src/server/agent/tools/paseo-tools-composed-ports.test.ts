@@ -53,7 +53,9 @@ test("the composed publish port registers the publish tools for agents only", ()
 
 test("the composed skill-authoring port registers proposal tools, and no approval tool", () => {
   const port = { service: {}, resolveCaller: async () => null } as never;
-  const agentCatalog = createPaseoToolCatalog(options({ callerAgentId: "agent", skillAuthoring: port }));
+  const agentCatalog = createPaseoToolCatalog(
+    options({ callerAgentId: "agent", skillAuthoring: port }),
+  );
   for (const name of ["propose_skill_patch", "propose_skill_create", "propose_skill_delete"])
     expect(agentCatalog.getTool(name), name).toBeDefined();
   for (const name of ["approve_skill_proposal", "reject_skill_proposal"])

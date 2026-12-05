@@ -84,6 +84,6 @@ Tests: `npx vitest run src/features/agent-session/bots/bot-escalation/escalation
 
 ## `@Name` in a reply (Stage 9, ADR-0186)
 
-`ChordsBotHardening.handoffFromReply(caller, runId, request)` runs this same service for a reply that has already finished, with the reply's own run 
-bound for the per-run cap and the depth stamp. `../room/reply-handoff.ts` calls it for `@Name, task` lines of a Bot of a Project room and adds only the 
+`ChordsBotHardening.handoffFromReply(caller, runId, request)` runs this same service for a reply that has already finished, with the reply's own run
+bound for the per-run cap and the depth stamp. `../room/reply-handoff.ts` calls it for `@Name, task` lines of a Bot of a Project room and adds only the
 same-room filter and its own bounds (2 per reply, 10 per room per 10 minutes); every rule above applies unchanged.

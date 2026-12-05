@@ -12,7 +12,9 @@ import type { PreviewTargetsProps } from "./controller";
 import { styles } from "./styles";
 
 const LocalPublishPanel = lazy(() =>
-  import("@/features/store-publishing/local-publish").then((module) => ({ default: module.LocalPublishPanel })),
+  import("@/features/store-publishing/local-publish").then((module) => ({
+    default: module.LocalPublishPanel,
+  })),
 );
 function BuildsFallback() {
   return <Text style={styles.note}>Loading built apps…</Text>;

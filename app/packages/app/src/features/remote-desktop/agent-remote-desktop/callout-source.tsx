@@ -42,7 +42,9 @@ export function AgentRemoteDesktopCalloutSource(props: {
       description,
       priority: 100,
       dismissible: false,
-      actions: [{ label: "Stop", onPress: () => onStop(activeId), testID: "agent-remote-desktop-stop" }],
+      actions: [
+        { label: "Stop", onPress: () => onStop(activeId), testID: "agent-remote-desktop-stop" },
+      ],
       testID: "agent-remote-desktop-callout",
     });
   }, [callouts, title, description, activeId, onStop, suffix]);
@@ -62,8 +64,17 @@ export function AgentRemoteDesktopCalloutSource(props: {
       priority: 200,
       dismissible: false,
       actions: [
-        { label: approveLabel, onPress: () => onDecide(pendingId, "approve"), testID: "agent-remote-desktop-approve" },
-        { label: denyLabel, onPress: () => onDecide(pendingId, "deny"), variant: "secondary", testID: "agent-remote-desktop-deny" },
+        {
+          label: approveLabel,
+          onPress: () => onDecide(pendingId, "approve"),
+          testID: "agent-remote-desktop-approve",
+        },
+        {
+          label: denyLabel,
+          onPress: () => onDecide(pendingId, "deny"),
+          variant: "secondary",
+          testID: "agent-remote-desktop-deny",
+        },
       ],
       testID: "agent-remote-desktop-approval",
     });

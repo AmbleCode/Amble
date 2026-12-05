@@ -61,9 +61,7 @@ export function IdlePreview({
   const activity = useCallback(() => controller.current?.activity(identity), [identity]);
   useEffect(() => {
     if (clockEnabled)
-      controller.current?.sync([
-        { key: identity, identity, timeoutMs: policy.timeoutMs },
-      ]);
+      controller.current?.sync([{ key: identity, identity, timeoutMs: policy.timeoutMs }]);
   }, [clockEnabled, identity, policy.timeoutMs]);
   useEffect(
     () => (clockEnabled ? subscribeActivity?.(activity) : undefined),

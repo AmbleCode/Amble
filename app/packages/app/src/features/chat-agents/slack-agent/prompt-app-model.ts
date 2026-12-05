@@ -21,11 +21,11 @@ export interface SlackPromptAppDependencies {
 const BOT_TOKEN = /^xoxb-[A-Za-z0-9-]+$/;
 const APP_TOKEN = /^xapp-[A-Za-z0-9-]+$/;
 export const SLACK_PROMPT_APP_BOT_ERROR =
-  'The bot token starts with xoxb-. Copy it from OAuth & Permissions in your Slack app. (SLACK_PROMPT_APP_INVALID)';
+  "The bot token starts with xoxb-. Copy it from OAuth & Permissions in your Slack app. (SLACK_PROMPT_APP_INVALID)";
 export const SLACK_PROMPT_APP_APP_ERROR =
-  'The app-level token starts with xapp-. Create it under Basic Information with the connections:write scope. (SLACK_PROMPT_APP_INVALID)';
+  "The app-level token starts with xapp-. Create it under Basic Information with the connections:write scope. (SLACK_PROMPT_APP_INVALID)";
 const UPDATE_REQUIRED =
-  'Update Amble on this computer to set up code prompts in Slack. (SLACK_HOST_UPDATE_REQUIRED)';
+  "Update Amble on this computer to set up code prompts in Slack. (SLACK_HOST_UPDATE_REQUIRED)";
 
 /** The first problem with the two tokens, as a fixed sentence that never repeats the input. */
 export function validateSlackPromptAppTokens(botToken: string, appToken: string): string | null {
@@ -39,10 +39,10 @@ export function validateSlackPromptAppTokens(botToken: string, appToken: string)
 export function openSlackPromptAppForm(connectionId: string, deps: SlackPromptAppDependencies) {
   let closed = false,
     generation = 0;
-  let botToken = '',
-    appToken = '';
+  let botToken = "",
+    appToken = "";
   let state = {
-    phase: 'idle' as 'idle' | 'loading' | 'saving' | 'failed',
+    phase: "idle" as "idle" | "loading" | "saving" | "failed",
     configured: false,
     connected: false,
     /** Only whether something was typed, so Save can enable. The values are not state. */
@@ -60,13 +60,13 @@ export function openSlackPromptAppForm(connectionId: string, deps: SlackPromptAp
   };
   const current = (id: number) => !closed && id === generation;
   const clearTokens = () => {
-    botToken = '';
-    appToken = '';
+    botToken = "";
+    appToken = "";
   };
   const failure = (error: unknown) =>
-    error instanceof Error && error.message === 'SLACK_HOST_UPDATE_REQUIRED'
+    error instanceof Error && error.message === "SLACK_HOST_UPDATE_REQUIRED"
       ? UPDATE_REQUIRED
-      : 'Slack prompts could not be changed on this computer. Reconnect and retry. (SLACK_PROMPT_APP_FAILED)';
+      : "Slack prompts could not be changed on this computer. Reconnect and retry. (SLACK_PROMPT_APP_FAILED)";
   const apply = (rows: SlackPromptAppStatus[]) => {
     const row = rows.find((r) => r.connectionId === connectionId);
     return { configured: row?.configured === true, connected: row?.connected === true };
@@ -94,18 +94,18 @@ export function openSlackPromptAppForm(connectionId: string, deps: SlackPromptAp
       publish({ hasApp: appToken.length > 0, error: null });
     },
     async refresh() {
-      if (state.phase === 'loading' || state.phase === 'saving') return;
+      if (state.phase === "loading" || state.phase === "saving") return;
       const id = ++generation;
-      publish({ phase: 'loading', error: null });
+      publish({ phase: "loading", error: null });
       try {
         const rows = await deps.status();
-        if (current(id)) publish({ ...apply(rows), phase: 'idle' });
+        if (current(id)) publish({ ...apply(rows), phase: "idle" });
       } catch (error) {
-        if (current(id)) publish({ phase: 'failed', error: failure(error) });
+        if (current(id)) publish({ phase: "failed", error: failure(error) });
       }
     },
     async save() {
-      if (state.phase === 'loading' || state.phase === 'saving') return;
+      if (state.phase === "loading" || state.phase === "saving") return;
       const problem = validateSlackPromptAppTokens(botToken, appToken);
       if (problem) {
         publish({ error: problem });
@@ -116,7 +116,7 @@ export function openSlackPromptAppForm(connectionId: string, deps: SlackPromptAp
       clearTokens();
       const id = ++generation;
       publish({
-        phase: 'saving',
+        phase: "saving",
         error: null,
         hasBot: false,
         hasApp: false,
@@ -124,17 +124,17 @@ export function openSlackPromptAppForm(connectionId: string, deps: SlackPromptAp
       });
       try {
         const status = await deps.set(connectionId, app);
-        if (current(id)) publish({ ...apply([status]), phase: 'idle' });
+        if (current(id)) publish({ ...apply([status]), phase: "idle" });
       } catch (error) {
-        if (current(id)) publish({ phase: 'failed', error: failure(error) });
+        if (current(id)) publish({ phase: "failed", error: failure(error) });
       }
     },
     async remove() {
-      if (state.phase === 'loading' || state.phase === 'saving') return;
+      if (state.phase === "loading" || state.phase === "saving") return;
       clearTokens();
       const id = ++generation;
       publish({
-        phase: 'saving',
+        phase: "saving",
         error: null,
         hasBot: false,
         hasApp: false,
@@ -142,9 +142,9 @@ export function openSlackPromptAppForm(connectionId: string, deps: SlackPromptAp
       });
       try {
         await deps.set(connectionId, null);
-        if (current(id)) publish({ configured: false, connected: false, phase: 'idle' });
+        if (current(id)) publish({ configured: false, connected: false, phase: "idle" });
       } catch (error) {
-        if (current(id)) publish({ phase: 'failed', error: failure(error) });
+        if (current(id)) publish({ phase: "failed", error: failure(error) });
       }
     },
   };

@@ -3,7 +3,10 @@ import type {
   EnvironmentConnectionPort,
   EnvironmentRepositoryPort,
 } from "./ports.js";
-import type { EnvironmentScope, WorkspaceEnvironmentsResponse } from "@getpaseo/protocol/workspace-environments";
+import type {
+  EnvironmentScope,
+  WorkspaceEnvironmentsResponse,
+} from "@getpaseo/protocol/workspace-environments";
 import type { SessionInboundMessage } from "../../../server/messages.js";
 import { createEnvironmentRepositoryPort } from "./repository.js";
 import { createEnvironmentCommandRunner } from "./runner.js";

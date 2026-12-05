@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { getErrorHistoryEntries, useErrorHistoryStore } from "@/features/diagnostics/error-history/store";
+import {
+  getErrorHistoryEntries,
+  useErrorHistoryStore,
+} from "@/features/diagnostics/error-history/store";
 import { installGlobalClientErrorCapture } from "./capture";
 import { getClientErrorEntries, useClientErrorStore } from "./store";
 

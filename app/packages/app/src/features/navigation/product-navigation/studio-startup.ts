@@ -1,5 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { openStudioPreview, startProjectPreview, type PreviewClient } from "@/features/app-development/app-preview";
+import {
+  openStudioPreview,
+  startProjectPreview,
+  type PreviewClient,
+} from "@/features/app-development/app-preview";
 import {
   getClientPreviewBridge,
   openRemotePreview,

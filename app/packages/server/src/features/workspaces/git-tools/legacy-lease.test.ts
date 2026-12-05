@@ -4,7 +4,10 @@ import path from "node:path";
 import os from "node:os";
 import pino from "pino";
 import { Session } from "../../../server/session.js";
-import { SessionAuthorization, type DaemonPermission } from "../../../server/authorization/index.js";
+import {
+  SessionAuthorization,
+  type DaemonPermission,
+} from "../../../server/authorization/index.js";
 import { CheckoutSession } from "../../../server/session/checkout/checkout-session.js";
 import { createNoopWorkspaceGitService } from "../../../server/test-utils/workspace-git-service-stub.js";
 import { runGitCommand } from "../../../utils/run-git-command.js";

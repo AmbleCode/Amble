@@ -234,7 +234,9 @@ try {
       userAgent: initialized.result?.userAgent,
       modelRequests,
       additionalToolsVisible: toolNames.filter((name) => name !== "lyre_probe_read"),
-      sentinelSkillDiscoverable: skillEntries.some((entry) => entry.name === "amble-probe-sentinel"),
+      sentinelSkillDiscoverable: skillEntries.some(
+        (entry) => entry.name === "amble-probe-sentinel",
+      ),
       skillsListError: skills.error?.message ?? null,
       events,
       threadIdPresent: true,

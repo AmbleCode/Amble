@@ -158,7 +158,8 @@ export function createFlyBotDesktopSession(deps: FlyDesktopSessionDeps): BotDesk
     const name = appName(botId);
     const existing = await api.request({ method: "GET", path: `/v1/apps/${name}` });
     if (existing.status === 200) return;
-    if (!appIsMissing(existing.status, existing.body)) throw new StepError("read app", existing.status);
+    if (!appIsMissing(existing.status, existing.body))
+      throw new StepError("read app", existing.status);
     const created = await api.request({
       method: "POST",
       path: "/v1/apps",

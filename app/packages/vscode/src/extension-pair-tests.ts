@@ -38,11 +38,12 @@ function patch(target: object, key: string, value: unknown): () => void {
  */
 export async function runPair(): Promise<void> {
   assert.equal(
-    (process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST),
+    process.env.AMBLE_VSCODE_INSTALLED_TEST ?? process.env.LYRE_VSCODE_INSTALLED_TEST,
     "true",
     "Pair acceptance requires installed VSIX files",
   );
-  const observation = (process.env.AMBLE_VSCODE_PAIR_OBSERVATION ?? process.env.LYRE_VSCODE_PAIR_OBSERVATION);
+  const observation =
+    process.env.AMBLE_VSCODE_PAIR_OBSERVATION ?? process.env.LYRE_VSCODE_PAIR_OBSERVATION;
   assert.ok(observation && !existsSync(observation), "A fresh observation path is required");
   const studio = vscode.extensions.getExtension("lyrestudio.amble-studio");
   const agents = vscode.extensions.getExtension("lyrestudio.amble-agents");
@@ -105,7 +106,7 @@ export async function runPair(): Promise<void> {
 
   // Optional: the same explicit scratch host the Studio conversation fixture uses.
   let hostBacked = false;
-  const home = (process.env.AMBLE_VSCODE_CONNECTED_HOME ?? process.env.LYRE_VSCODE_CONNECTED_HOME);
+  const home = process.env.AMBLE_VSCODE_CONNECTED_HOME ?? process.env.LYRE_VSCODE_CONNECTED_HOME;
   if (home) {
     assert.ok(existsSync(join(home, ".amble-vscode-test")), "Explicit scratch host required");
     const studioApi = createRequire(join(studio.extensionPath, "package.json"))(

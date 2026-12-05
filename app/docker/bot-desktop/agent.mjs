@@ -226,9 +226,16 @@ export function startAgent(env = process.env, deps = {}) {
 
   function authorized(request, url, allowBearer) {
     const takeover = request.headers["x-takeover"] ?? url.searchParams.get("t");
-    if (typeof takeover === "string" && verifyTakeoverToken(token, botId, takeover, now())) return "takeover";
+    if (typeof takeover === "string" && verifyTakeoverToken(token, botId, takeover, now()))
+      return "takeover";
     const header = request.headers.authorization;
-    if (allowBearer && typeof header === "string" && header.startsWith("Bearer ") && safeEqual(header.slice(7), token)) return "bearer";
+    if (
+      allowBearer &&
+      typeof header === "string" &&
+      header.startsWith("Bearer ") &&
+      safeEqual(header.slice(7), token)
+    )
+      return "bearer";
     return null;
   }
 
@@ -309,7 +316,8 @@ export function startAgent(env = process.env, deps = {}) {
       "POST /v1/input": async () => {
         if (authorized(request, url, false) !== "takeover") return send(401, "unauthorized");
         const parsed = await readJson(request);
-        if (parsed.status) return send(parsed.status, parsed.status === 413 ? "too large" : "invalid");
+        if (parsed.status)
+          return send(parsed.status, parsed.status === 413 ? "too large" : "invalid");
         const commands = inputCommands(parsed.value, bounds ?? (await readBounds()));
         if (!commands) return send(400, "invalid");
         await runInput(commands);
@@ -318,7 +326,8 @@ export function startAgent(env = process.env, deps = {}) {
       "POST /v1/launch": async () => {
         if (!authorized(request, url, true)) return send(401, "unauthorized");
         const parsed = await readJson(request);
-        if (parsed.status) return send(parsed.status, parsed.status === 413 ? "too large" : "invalid");
+        if (parsed.status)
+          return send(parsed.status, parsed.status === 413 ? "too large" : "invalid");
         const body = parsed.value;
         const target = launchUrl(body && typeof body === "object" ? body.url : undefined);
         if (!target) return send(400, "invalid");

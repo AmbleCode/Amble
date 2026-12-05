@@ -55,7 +55,8 @@ export interface StudioTransportBridge {
 
 function validateSelection(selected: SelectedStudioConnection): void {
   if (selected.kind === "paired") {
-    if (!selected.connectionId || !selected.hostId) throw bridgeError("AMBLE_STUDIO_INVALID_TARGET");
+    if (!selected.connectionId || !selected.hostId)
+      throw bridgeError("AMBLE_STUDIO_INVALID_TARGET");
     return;
   }
   if (selected.kind === "password") {

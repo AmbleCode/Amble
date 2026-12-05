@@ -35,13 +35,13 @@ host's existing configuration owner. The probe never edits a host configuration,
 grants access or starts a provider. Keep personal projects, credentials and account
 details out of that host's visible Library.
 
-| Retained capability | Current owner and evidence |
-| --- | --- |
-| Desktop and compact Share app, models, desktop chooser, Activity and Orchestrate plates | `ad-anywhere-capture.spec.ts`; opt-in browser harness |
-| Request typing and streamed mock reply; local/cross-computer mode and task typing | `ad-anywhere-flows.spec.ts`; isolated daemons and mock agents |
-| Share invitation rendering/copy, delegation controls and Activity conversation navigation | `ad-share-flow.spec.ts`; synthetic invitation, isolated fixtures |
-| Separately prepared demo-host Library screenshot | Same probe, explicit host variables and second opt-in; CORS preparation is external |
-| Mouse/touch indicator, synchronized real input, frame/event timeline | `ad-recorder.ts`; lifecycle/backpressure regressions and synthetic Chromium smoke |
+| Retained capability                                                                       | Current owner and evidence                                                          |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
+| Desktop and compact Share app, models, desktop chooser, Activity and Orchestrate plates   | `ad-anywhere-capture.spec.ts`; opt-in browser harness                               |
+| Request typing and streamed mock reply; local/cross-computer mode and task typing         | `ad-anywhere-flows.spec.ts`; isolated daemons and mock agents                       |
+| Share invitation rendering/copy, delegation controls and Activity conversation navigation | `ad-share-flow.spec.ts`; synthetic invitation, isolated fixtures                    |
+| Separately prepared demo-host Library screenshot                                          | Same probe, explicit host variables and second opt-in; CORS preparation is external |
+| Mouse/touch indicator, synchronized real input, frame/event timeline                      | `ad-recorder.ts`; lifecycle/backpressure regressions and synthetic Chromium smoke   |
 
 The recorder owns its CDP session. Every take stops it from `finally`, including
 failed workflows. Pending storage is bounded to eight frames and a conservative

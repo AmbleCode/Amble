@@ -16,7 +16,10 @@ function buildWindowsOwnerDesktop(arch, output, options = {}) {
       "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Auxiliary\\Build\\vcvarsall.bat",
   );
   const source = safePath(
-    path.resolve(__dirname, "../src/features/remote-desktop/stream-relay/windows-secure-desktop/service.cpp"),
+    path.resolve(
+      __dirname,
+      "../src/features/remote-desktop/stream-relay/windows-secure-desktop/service.cpp",
+    ),
   );
   fs.mkdirSync(output, { recursive: true });
   const working = safePath(fs.mkdtempSync(path.join(path.resolve(output), ".build-")));
@@ -56,7 +59,10 @@ function checkWindowsOwnerDesktopPolicy(output) {
   fs.mkdirSync(output, { recursive: true });
   const working = safePath(fs.mkdtempSync(path.join(path.resolve(output), ".policy-")));
   const source = safePath(
-    path.resolve(__dirname, "../src/features/remote-desktop/stream-relay/windows-secure-desktop/policy.test.cpp"),
+    path.resolve(
+      __dirname,
+      "../src/features/remote-desktop/stream-relay/windows-secure-desktop/policy.test.cpp",
+    ),
   );
   const exe = path.join(working, "policy-test.exe");
   const runtime = safePath(

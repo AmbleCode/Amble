@@ -1120,7 +1120,11 @@ describe("COMPAT(lyreWireNames) saved provider config", () => {
           "direct-key-1": {
             extends: "opencode",
             label: "Animals",
-            params: { lyreDirectKey: true, lyreDirectKeyProvider: "deepseek", ambleDirectKey: true },
+            params: {
+              lyreDirectKey: true,
+              lyreDirectKeyProvider: "deepseek",
+              ambleDirectKey: true,
+            },
           },
         },
       },

@@ -282,7 +282,10 @@ function invoke(name: string, ...args: unknown[]) {
 const parentHooks = compiled("gestures.ts", (specifier) => {
   if (specifier === "react") return React;
   if (specifier === "react-native-gesture-handler")
-    return { Gesture: { Pan: () => new Pan() }, PointerType: { TOUCH: 0, STYLUS: 1, MOUSE: 2, KEY: 3, OTHER: 4 } };
+    return {
+      Gesture: { Pan: () => new Pan() },
+      PointerType: { TOUCH: 0, STYLUS: 1, MOUSE: 2, KEY: 3, OTHER: 4 },
+    };
   if (specifier === "react-native-reanimated")
     return {
       useSharedValue: (value: unknown) => React.useRef({ value }).current,

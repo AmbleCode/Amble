@@ -1,7 +1,7 @@
 # Notice
 
-Amble Design is an optional, separately installed Amble add-on. It is not bundled
-with Amble and Amble works unchanged without it.
+Amble Design is an Amble add-on downloaded on demand from Settings > Plugins. It can be
+disabled or removed, and Amble works unchanged without it.
 
 ## Original code
 
@@ -40,7 +40,6 @@ card (`InlineCommentComposer`) and file-tab strip (`CanvasTabBar`) in `client/ui
 `client/tweaks/tweaks-panel.tsx`, `client/comments/comments-panel.tsx` and `client/source/source-editor.tsx`.
 No upstream component code, logo, wordmark, font or brand colour is
 included, and no upstream package was added as a dependency.
-
 
 No upstream images, exporters, provider adapters or application shell are
 included. The bundled scaffolds are listed in the presets section below.

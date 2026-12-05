@@ -13,7 +13,10 @@ const wasm = capArchiveWasm(source);
 const directory = path.resolve(
   process.argv[2] ||
     fileURLToPath(
-      new URL("../../../../../../../output/archive-ebook-preview-20261008/runtime", import.meta.url),
+      new URL(
+        "../../../../../../../output/archive-ebook-preview-20261008/runtime",
+        import.meta.url,
+      ),
     ),
 );
 await mkdir(directory, { recursive: true });

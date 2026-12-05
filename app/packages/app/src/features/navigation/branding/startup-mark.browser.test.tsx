@@ -49,9 +49,7 @@ vi.mock("react-native-unistyles", async () => {
   const current = () => (fixture.dark ? darkTheme : lightTheme);
   return {
     StyleSheet: {
-      create: (
-        styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>),
-      ) =>
+      create: (styles: object | ((theme: ReturnType<typeof current>) => Record<string, unknown>)) =>
         typeof styles === "function"
           ? new Proxy({}, { get: (_target, key) => styles(current())[String(key)] })
           : styles,

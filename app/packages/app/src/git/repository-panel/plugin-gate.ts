@@ -1,4 +1,7 @@
-import { resolveInstalledStatus, type HostPluginsState } from "@/features/plugin-inventory/extensions";
+import {
+  resolveInstalledStatus,
+  type HostPluginsState,
+} from "@/features/plugin-inventory/extensions";
 
 export const GITHUB_PANEL_PLUGIN_ID = "github-panel";
 

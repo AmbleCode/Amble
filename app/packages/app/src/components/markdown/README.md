@@ -8,15 +8,15 @@ consumers supply Markdown and its scoped workspace or document location.
 
 ## Renderer owners
 
-| Owner                                                                         | Responsibility                                                                                                 |
-| ----------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `renderer.tsx`, `styles.ts`, `frame.tsx`                                      | The themed enriched renderer, native streaming head/tail, image lightbox and native link-action sheet          |
-| `source.ts`, `html.ts`, `images.ts`                                           | Literal-source adaptation, HTML normalization, image RPC resolution and occurrence-specific link context       |
-| `image-acquisition.ts`, `image-source.ts`                                     | Bounded image acquisition, pending/ready leases, cancellation and transient retry                              |
-| `renderers.web.tsx`, `renderers.tsx`                                          | Semantic web code blocks, tables, links and Mermaid composition; platform fallback exports                     |
-| `streaming.ts`                                                                | A conservative closed-head/growing-tail boundary over completed lines; document-context blocks stay together   |
+| Owner                                                                         | Responsibility                                                                                                  |
+| ----------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `renderer.tsx`, `styles.ts`, `frame.tsx`                                      | The themed enriched renderer, native streaming head/tail, image lightbox and native link-action sheet           |
+| `source.ts`, `html.ts`, `images.ts`                                           | Literal-source adaptation, HTML normalization, image RPC resolution and occurrence-specific link context        |
+| `image-acquisition.ts`, `image-source.ts`                                     | Bounded image acquisition, pending/ready leases, cancellation and transient retry                               |
+| `renderers.web.tsx`, `renderers.tsx`                                          | Semantic web code blocks, tables, links and Mermaid composition; platform fallback exports                      |
+| `streaming.ts`                                                                | A conservative closed-head/growing-tail boundary over completed lines; document-context blocks stay together    |
 | `compatibility.ts`, `compatibility-rules.tsx`, `legacy-renderer.tsx`, `math/` | Existing Amble math, interactive details, explicitly sized/aligned HTML images and custom rule/parser consumers |
-| `fence/mermaid/`                                                              | The existing isolated diagram runtime, source, retry and fullscreen actions                                    |
+| `fence/mermaid/`                                                              | The existing isolated diagram runtime, source, retry and fullscreen actions                                     |
 
 `requiresAmbleMarkdownRenderer` selects the existing renderer for actual closed math
 tokens, `<details>`, and HTML images with explicit width, height or alignment.

@@ -75,7 +75,8 @@ vi.mock("@/stores/workspace-layout-store", () => ({
   },
 }));
 vi.mock("react-i18next", async () => {
-  const { botsComputerPaneResources } = await import("../../../../i18n/resources/bots-computer-pane");
+  const { botsComputerPaneResources } =
+    await import("../../../../i18n/resources/bots-computer-pane");
   // Catalog keys resolve to the English text, as the app shows it.
   const text = (key: string) =>
     key

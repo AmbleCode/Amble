@@ -8,7 +8,10 @@ import { createProviderSnapshotManagerStub } from "../../test-utils/session-stub
 import { AgentManager } from "../agent-manager.js";
 import { AgentStorage } from "../agent-storage.js";
 import { createAgentCommand } from "./create.js";
-import { HostImageValidator, ImageInputError } from "../../../features/file-previews/image-input/index.js";
+import {
+  HostImageValidator,
+  ImageInputError,
+} from "../../../features/file-previews/image-input/index.js";
 
 test.each(["invalid", "revoke", "source"])(
   "image validation prevents provider creation after %s",

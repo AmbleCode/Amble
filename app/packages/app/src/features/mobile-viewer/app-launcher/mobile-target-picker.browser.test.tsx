@@ -5,7 +5,10 @@ import { page } from "vitest/browser";
 import type { StreamSource } from "@getpaseo/protocol/remote-desktop";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import type { WorkspaceScriptPayload } from "@getpaseo/protocol/messages";
-vi.mock("@/features/app-development/app-preview", async () => await import("../../app-development/app-preview/default-script"));
+vi.mock(
+  "@/features/app-development/app-preview",
+  async () => await import("../../app-development/app-preview/default-script"),
+);
 vi.mock("@/stores/session-store-hooks", () => ({
   useWorkspace: (serverId: string, workspaceId: string) =>
     fixture.workspaces[`${serverId}:${workspaceId}`] ?? null,
@@ -154,7 +157,9 @@ test("compact App target picker keeps choices and search usable without starting
   await expect.element(page.getByRole("button", { name: "Choose Whole desktop" })).toBeVisible();
   await page.getByLabelText("Search Quick Access apps").fill("APP 23");
   await expect.element(page.getByRole("button", { name: "Choose Saved App 23" })).toBeVisible();
-  await page.screenshot({ path: "../../../../.vitest-screenshots/mobile-app-target-picker-320.png" });
+  await page.screenshot({
+    path: "../../../../.vitest-screenshots/mobile-app-target-picker-320.png",
+  });
   expect(fixture.select).not.toHaveBeenCalled();
   await page.getByRole("button", { name: "Choose Saved App 23" }).click();
   expect(fixture.select).toHaveBeenCalledOnce();

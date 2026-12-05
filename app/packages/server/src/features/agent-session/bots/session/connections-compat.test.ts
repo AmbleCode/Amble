@@ -356,9 +356,9 @@ test("standing answers reach only a client that advertised songApprovalAnswers",
 
 test("turning a standing answer off is refused unexecuted for an older client and for a Viewer", async () => {
   const execute = vi.fn();
-  await expect(
-    handlerFor({ approvalAnswers: false, execute }).dispatch(revoke),
-  ).rejects.toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+  await expect(handlerFor({ approvalAnswers: false, execute }).dispatch(revoke)).rejects.toThrow(
+    "SONG_CONNECTIONS_UNSUPPORTED",
+  );
   await expect(
     handlerFor({ approvalAnswers: true, owner: false, execute }).dispatch(revoke),
   ).rejects.toThrow("SONG_CONNECTIONS_DENIED");

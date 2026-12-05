@@ -1,8 +1,14 @@
 const { cpSync, mkdirSync, readFileSync, readdirSync, rmSync } = require("node:fs");
 const path = require("node:path");
 
-const providerSource = path.join(__dirname, "../../server/src/features/providers/provider-install/assets");
-const providerLegacySource = path.join(__dirname, "../src/features/providers/provider-install/assets");
+const providerSource = path.join(
+  __dirname,
+  "../../server/src/features/providers/provider-install/assets",
+);
+const providerLegacySource = path.join(
+  __dirname,
+  "../src/features/providers/provider-install/assets",
+);
 const providerTarget = path.join(__dirname, "../dist/features/providers/provider-install/assets");
 rmSync(providerTarget, { recursive: true, force: true });
 mkdirSync(providerTarget, { recursive: true });

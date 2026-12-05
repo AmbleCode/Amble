@@ -8,7 +8,8 @@ const require = createRequire(import.meta.url);
 const ts = require("typescript");
 const esbuild = require("esbuild");
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-export const GENERATED_PATH = "src/features/remote-desktop/remote-app/native-page-helpers.generated.ts";
+export const GENERATED_PATH =
+  "src/features/remote-desktop/remote-app/native-page-helpers.generated.ts";
 const feature = "src/features/remote-desktop/remote-app/";
 const selection = {
   "signals.ts": ["sanitizeInboundVideoStats", "separateAudioSyncGroup", "joinSeparatedTracks"],

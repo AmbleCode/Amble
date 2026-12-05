@@ -148,7 +148,12 @@ test("the shared model hook never offers an older host's hosted provider, signed
       status: "ready",
       models: [
         { provider: "amble-ai", id: "paid-vendor", label: "Paid", isDefault: true },
-        { provider: "amble-ai", id: "amble-free", label: "Amble Free", metadata: { ambleFree: true } },
+        {
+          provider: "amble-ai",
+          id: "amble-free",
+          label: "Amble Free",
+          metadata: { ambleFree: true },
+        },
       ],
     },
     {

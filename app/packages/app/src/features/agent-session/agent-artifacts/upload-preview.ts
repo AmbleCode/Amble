@@ -1,7 +1,10 @@
 import { RASTER_IMAGE_FILE_EXTENSIONS, getFileExtension } from "@/attachments/file-types";
 import { isPdfFilePath, PDF_MAX_BYTES } from "@/file-pane/pdf-preview/formats/index";
 import { isWeb } from "@/constants/platform";
-import { fileReaderKind, FILE_READER_MAX_BYTES } from "@/features/file-previews/file-readers/formats/index";
+import {
+  fileReaderKind,
+  FILE_READER_MAX_BYTES,
+} from "@/features/file-previews/file-readers/formats/index";
 import {
   isSpreadsheetFilePath,
   SPREADSHEET_MAX_BYTES,

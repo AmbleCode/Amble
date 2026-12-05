@@ -32,11 +32,7 @@ export function routingTabsFromPlugins(
           id: `${plugin.id}/${screen.id}`,
           label: plugin.i18n.resolve(screen.title, plugin.locale),
           render: () => (
-            <PluginSettingsContent
-              serverId={serverId}
-              pluginId={plugin.id}
-              screenId={screen.id}
-            />
+            <PluginSettingsContent serverId={serverId} pluginId={plugin.id} screenId={screen.id} />
           ),
         })),
     );

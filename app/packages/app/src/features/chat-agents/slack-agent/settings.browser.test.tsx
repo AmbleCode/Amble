@@ -1,73 +1,73 @@
-import React, { act } from 'react';
-import { createRoot, type Root } from 'react-dom/client';
-import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import React, { act } from "react";
+import { createRoot, type Root } from "react-dom/client";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
+import { page, userEvent } from "vitest/browser";
 import {
   ConnectedSlackSettings,
   SlackAgentSection,
   SlackAgentSettingsForm,
-} from './settings-section';
-import { openSlackSetupForm, type SlackSetupDependencies } from './setup-model';
-import { openExternalUrl } from '@/utils/open-external-url';
-import type { Theme } from '@/styles/theme';
-import { i18n } from '@/i18n/i18next';
+} from "./settings-section";
+import { openSlackSetupForm, type SlackSetupDependencies } from "./setup-model";
+import { openExternalUrl } from "@/utils/open-external-url";
+import type { Theme } from "@/styles/theme";
+import { i18n } from "@/i18n/i18next";
 const fixture = vi.hoisted(() => ({
-  mode: 'dark' as 'dark' | 'light',
+  mode: "dark" as "dark" | "light",
   textScale: 1,
   supported: false,
   client: null as object | null,
   endpoint: null as string | null,
 }));
-vi.mock('./setup-client', async (original) => ({
-  ...(await original<typeof import('./setup-client')>()),
+vi.mock("./setup-client", async (original) => ({
+  ...(await original<typeof import("./setup-client")>()),
   slackSetupEndpoint: () => fixture.endpoint,
 }));
-vi.mock('react-native-svg', async (importOriginal) => {
-  const { createElement } = await import('react');
+vi.mock("react-native-svg", async (importOriginal) => {
+  const { createElement } = await import("react");
   // Render the component's shipped path data in Chromium. Expo's native/web
   // library selection is checked separately by the actual desktop export.
   return {
-    ...(await importOriginal<typeof import('react-native-svg')>()),
+    ...(await importOriginal<typeof import("react-native-svg")>()),
     default: ({ accessible, ...props }: React.SVGProps<SVGSVGElement> & { accessible?: boolean }) =>
-      createElement('svg', { ...props, 'aria-hidden': accessible === false }),
-    Path: (props: React.SVGProps<SVGPathElement>) => createElement('path', props),
+      createElement("svg", { ...props, "aria-hidden": accessible === false }),
+    Path: (props: React.SVGProps<SVGPathElement>) => createElement("path", props),
   };
 });
-vi.mock('@getpaseo/highlight', () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
-vi.mock('lucide-react-native', async () => await import('lucide-react'));
-vi.mock('@/runtime/host-runtime', () => ({
+vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
+vi.mock("lucide-react-native", async () => await import("lucide-react"));
+vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => fixture.client,
   useHostRuntimeIsConnected: () => true,
 }));
-vi.mock('@/runtime/host-features', () => ({ useHostFeature: () => fixture.supported }));
-vi.mock('@/utils/open-external-url', () => ({ openExternalUrl: vi.fn() }));
-vi.mock('@/constants/layout', () => ({
+vi.mock("@/runtime/host-features", () => ({ useHostFeature: () => fixture.supported }));
+vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: vi.fn() }));
+vi.mock("@/constants/layout", () => ({
   useIsCompactFormFactor: () => window.innerWidth < 600,
-  isCompactBreakpoint: (breakpoint?: string) => breakpoint === 'xs' || breakpoint === 'sm',
+  isCompactBreakpoint: (breakpoint?: string) => breakpoint === "xs" || breakpoint === "sm",
 }));
-vi.mock('react-native-unistyles', async () => {
-  const { darkTheme, lightTheme } = await import('@/styles/theme');
+vi.mock("react-native-unistyles", async () => {
+  const { darkTheme, lightTheme } = await import("@/styles/theme");
   const current = () => {
-    const theme = fixture.mode === 'dark' ? darkTheme : lightTheme;
+    const theme = fixture.mode === "dark" ? darkTheme : lightTheme;
     return {
       ...theme,
       fontSize: Object.fromEntries(
         Object.entries(theme.fontSize).map(([key, size]) => [key, size * fixture.textScale]),
-      ) as Theme['fontSize'],
+      ) as Theme["fontSize"],
     };
   };
   type Styles = Record<string, unknown>;
   return {
     useUnistyles: () => ({ theme: current(), rt: {} }),
-    UnistylesRuntime: { themeName: 'dark', setTheme: () => undefined },
+    UnistylesRuntime: { themeName: "dark", setTheme: () => undefined },
     StyleSheet: {
-      absoluteFillObject: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 },
+      absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
       create: (styles: Styles | ((theme: Theme) => Styles)) =>
         new Proxy(
           {},
           {
             get: (_target, key: string) =>
-              typeof styles === 'function' ? styles(current())[key] : styles[key],
+              typeof styles === "function" ? styles(current())[key] : styles[key],
           },
         ),
     },
@@ -81,32 +81,32 @@ vi.mock('react-native-unistyles', async () => {
       },
   };
 });
-vi.mock('@/components/adaptive-modal-sheet', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/components/adaptive-modal-sheet')>()),
-  AdaptiveTextInput: (await import('@/components/adaptive-text-input')).AdaptiveTextInput,
+vi.mock("@/components/adaptive-modal-sheet", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/components/adaptive-modal-sheet")>()),
+  AdaptiveTextInput: (await import("@/components/adaptive-text-input")).AdaptiveTextInput,
   InlineHeaderView: ({ children }: { children: React.ReactNode }) => children,
   SheetHeaderView: ({ children }: { children: React.ReactNode }) => children,
   AdaptiveModalSheet: ({ children }: { children: React.ReactNode }) => children,
   AdaptiveScrollView: ({ children }: { children: React.ReactNode }) => children,
-  FULL_SHEET_SNAP_POINTS: ['92%'],
+  FULL_SHEET_SNAP_POINTS: ["92%"],
 }));
 let root: Root, container: HTMLDivElement;
 const preview = {
-  connectionId: 'connection-1',
-  installationId: 'installation-1',
-  teamId: 'T123456789',
-  userId: 'U123456789',
-  accountId: '00000000-0000-4000-8000-000000000001',
+  connectionId: "connection-1",
+  installationId: "installation-1",
+  teamId: "T123456789",
+  userId: "U123456789",
+  accountId: "00000000-0000-4000-8000-000000000001",
   chatEnabled: false,
   channels: [],
   enabled: true,
-  availableChannels: [{ channelId: 'C123', name: 'engineering-and-product-discussions' }],
+  availableChannels: [{ channelId: "C123", name: "engineering-and-product-discussions" }],
 };
 function createModel() {
   const deps: SlackSetupDependencies = {
-    endpoint: 'https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack',
+    endpoint: "https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack",
     inspect: vi.fn().mockResolvedValue(preview),
-    consume: vi.fn().mockResolvedValue({ ...preview, connectionToken: 'a'.repeat(48) }),
+    consume: vi.fn().mockResolvedValue({ ...preview, connectionToken: "a".repeat(48) }),
     configure: vi.fn().mockImplementation(async (config) => {
       const { connectionToken: _, ...safe } = config;
       return safe;
@@ -116,29 +116,29 @@ function createModel() {
       connections: [],
       projects: [
         {
-          id: 'project-1',
+          id: "project-1",
           name: "A long project name for the engineering team's customer application",
         },
       ],
-      providers: ['claude', 'openrouter'],
+      providers: ["claude", "openrouter"],
     }),
   };
   return { deps, model: openSlackSetupForm(deps) };
 }
 beforeEach(async () => {
-  await i18n.changeLanguage('en');
-  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
-  fixture.mode = 'dark';
+  await i18n.changeLanguage("en");
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
+  fixture.mode = "dark";
   fixture.textScale = 1;
   fixture.supported = false;
   fixture.client = null;
   fixture.endpoint = null;
   vi.clearAllMocks();
   await page.viewport(1100, 1000);
-  container = document.createElement('div');
-  container.style.cssText = 'padding:24px;max-width:760px;box-sizing:border-box;margin:auto';
-  document.body.style.margin = '0';
-  const { darkTheme } = await import('@/styles/theme');
+  container = document.createElement("div");
+  container.style.cssText = "padding:24px;max-width:760px;box-sizing:border-box;margin:auto";
+  document.body.style.margin = "0";
+  const { darkTheme } = await import("@/styles/theme");
   document.body.style.background = darkTheme.colors.background;
   document.body.append(container);
   root = createRoot(container);
@@ -150,46 +150,46 @@ afterEach(async () => {
   vi.unstubAllEnvs();
 });
 async function render(model: ReturnType<typeof openSlackSetupForm>, online = true) {
-  const { darkTheme, lightTheme } = await import('@/styles/theme');
+  const { darkTheme, lightTheme } = await import("@/styles/theme");
   document.body.style.background = (
-    fixture.mode === 'dark' ? darkTheme : lightTheme
+    fixture.mode === "dark" ? darkTheme : lightTheme
   ).colors.background;
   await act(async () => root.render(<SlackAgentSettingsForm model={model} online={online} />));
 }
-describe('Slack settings', () => {
-  it('keeps setup hidden when the authorized host does not advertise Slack', async () => {
+describe("Slack settings", () => {
+  it("keeps setup hidden when the authorized host does not advertise Slack", async () => {
     fixture.client = {};
-    fixture.endpoint = 'https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack';
+    fixture.endpoint = "https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack";
     await act(async () => root.render(<SlackAgentSection serverId="host-1" />));
-    expect(container.textContent).toBe('');
+    expect(container.textContent).toBe("");
   });
   it("retains the saved connection's disconnect action", async () => {
     const { model, deps } = createModel();
     vi.mocked(deps.load).mockResolvedValue({
-      connections: [{ ...preview, endpoint: deps.endpoint, provider: 'claude' }],
+      connections: [{ ...preview, endpoint: deps.endpoint, provider: "claude" }],
       projects: [],
-      providers: ['claude'],
+      providers: ["claude"],
     });
     await model.refresh();
     await render(model);
-    await expect.element(page.getByText('Beta', { exact: true })).toBeVisible();
+    await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
     await expect
-      .element(page.getByRole('textbox', { name: 'Slack setup code' }))
+      .element(page.getByRole("textbox", { name: "Slack setup code" }))
       .not.toBeInTheDocument();
     await expect
-      .element(page.getByRole('button', { name: 'Review connection' }))
+      .element(page.getByRole("button", { name: "Review connection" }))
       .not.toBeInTheDocument();
-    await userEvent.click(page.getByRole('button', { name: 'Disconnect' }));
-    expect(deps.remove).toHaveBeenCalledWith('connection-1');
-    await expect.element(page.getByRole('button', { name: 'Disconnect' })).not.toBeInTheDocument();
+    await userEvent.click(page.getByRole("button", { name: "Disconnect" }));
+    expect(deps.remove).toHaveBeenCalledWith("connection-1");
+    await expect.element(page.getByRole("button", { name: "Disconnect" })).not.toBeInTheDocument();
   });
   it.each([
-    { mode: 'dark', width: 1100 },
-    { mode: 'light', width: 1100 },
-    { mode: 'dark', width: 390 },
-    { mode: 'light', width: 390 },
+    { mode: "dark", width: 1100 },
+    { mode: "light", width: 1100 },
+    { mode: "dark", width: 390 },
+    { mode: "light", width: 390 },
   ] as const)(
-    'reveals setup only after Add to Slack in $mode at $width px',
+    "reveals setup only after Add to Slack in $mode at $width px",
     async ({ mode, width }) => {
       fixture.mode = mode;
       fixture.textScale = width < 600 ? 1.35 : 1;
@@ -200,33 +200,33 @@ describe('Slack settings', () => {
         listProjects: async () => ({ projects: [] }),
         listAvailableProviders: async () => ({ providers: [] }),
       };
-      fixture.endpoint = 'https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack';
-      const { darkTheme, lightTheme } = await import('@/styles/theme');
-      document.body.style.background = (mode === 'dark' ? darkTheme : lightTheme).colors.background;
+      fixture.endpoint = "https://abcdefghijklmnopqrst.supabase.co/functions/v1/amble-slack";
+      const { darkTheme, lightTheme } = await import("@/styles/theme");
+      document.body.style.background = (mode === "dark" ? darkTheme : lightTheme).colors.background;
       await act(async () => root.render(<SlackAgentSection serverId="host-1" />));
       await expect
-        .element(page.getByRole('textbox', { name: 'Slack setup code' }))
+        .element(page.getByRole("textbox", { name: "Slack setup code" }))
         .not.toBeInTheDocument();
       await expect
-        .element(page.getByRole('button', { name: 'Review connection' }))
+        .element(page.getByRole("button", { name: "Review connection" }))
         .not.toBeInTheDocument();
-      await expect.element(page.getByText('Beta', { exact: true })).toBeVisible();
-      const logo = container.querySelector('svg');
+      await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
+      const logo = container.querySelector("svg");
       expect(logo?.getBoundingClientRect().width).toBe(24);
-      expect(logo?.querySelectorAll('path').length).toBe(4);
+      expect(logo?.querySelectorAll("path").length).toBe(4);
       await page.screenshot({
         path: `../../../../../../../output/integration-confidence-20261022/ui/slack-${mode}-${width}-before.png`,
         fullPage: true,
       });
-      await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
-      expect(openExternalUrl).toHaveBeenCalledWith('https://www.amblecode.com/slack');
-      await expect.element(page.getByRole('textbox', { name: 'Slack setup code' })).toBeVisible();
-      await expect.element(page.getByRole('button', { name: 'Review connection' })).toBeVisible();
-      await userEvent.fill(page.getByRole('textbox', { name: 'Slack setup code' }), 'a'.repeat(40));
-      await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
+      await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
+      expect(openExternalUrl).toHaveBeenCalledWith("https://www.amblecode.com/slack");
+      await expect.element(page.getByRole("textbox", { name: "Slack setup code" })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Review connection" })).toBeVisible();
+      await userEvent.fill(page.getByRole("textbox", { name: "Slack setup code" }), "a".repeat(40));
+      await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
       await expect
-        .element(page.getByRole('textbox', { name: 'Slack setup code' }))
-        .toHaveValue('a'.repeat(40));
+        .element(page.getByRole("textbox", { name: "Slack setup code" }))
+        .toHaveValue("a".repeat(40));
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
       await page.screenshot({
         path: `../../../../../../../output/integration-confidence-20261022/ui/slack-${mode}-${width}-after.png`,
@@ -234,22 +234,22 @@ describe('Slack settings', () => {
       });
     },
   );
-  it('keeps the Slack mark and diagnostic visible when the renderer has no service setting', async () => {
+  it("keeps the Slack mark and diagnostic visible when the renderer has no service setting", async () => {
     fixture.supported = true;
     fixture.client = {};
     fixture.endpoint = null;
     await page.viewport(390, 700);
     await act(async () => root.render(<SlackAgentSection serverId="host-1" />));
-    await expect.element(page.getByRole('alert')).toHaveTextContent('SLACK_SERVICE_UNAVAILABLE');
-    await expect.element(page.getByText('Beta', { exact: true })).toBeVisible();
-    expect(container.querySelector('svg')?.getBoundingClientRect().width).toBe(24);
+    await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_SERVICE_UNAVAILABLE");
+    await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
+    expect(container.querySelector("svg")?.getBoundingClientRect().width).toBe(24);
     expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
     await page.screenshot({
-      path: '../../../../../../../output/integration-confidence-20261022/ui/slack-unavailable-compact.png',
+      path: "../../../../../../../output/integration-confidence-20261022/ui/slack-unavailable-compact.png",
       fullPage: true,
     });
   });
-  it('remains usable during StrictMode effect replay and suppresses a save after unmount', async () => {
+  it("remains usable during StrictMode effect replay and suppresses a save after unmount", async () => {
     const { deps } = createModel();
     await act(async () =>
       root.render(
@@ -258,15 +258,15 @@ describe('Slack settings', () => {
         </React.StrictMode>,
       ),
     );
-    await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
-    await userEvent.fill(page.getByRole('textbox', { name: 'Slack setup code' }), 'a'.repeat(40));
-    await userEvent.click(page.getByRole('button', { name: 'Review connection' }));
+    await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
+    await userEvent.fill(page.getByRole("textbox", { name: "Slack setup code" }), "a".repeat(40));
+    await userEvent.click(page.getByRole("button", { name: "Review connection" }));
     await expect
-      .element(page.getByText('Slack workspace T123456789 · person U123456789'))
+      .element(page.getByText("Slack workspace T123456789 · person U123456789"))
       .toBeVisible();
-    await userEvent.click(page.getByRole('switch', { name: 'Allow general chat' }));
+    await userEvent.click(page.getByRole("switch", { name: "Allow general chat" }));
     // Keep consumption unresolved while the real adapter unmounts.
-    let resolve!: (value: Awaited<ReturnType<SlackSetupDependencies['consume']>>) => void;
+    let resolve!: (value: Awaited<ReturnType<SlackSetupDependencies["consume"]>>) => void;
     vi.mocked(deps.consume).mockImplementation(
       () =>
         new Promise((finish) => {
@@ -274,74 +274,74 @@ describe('Slack settings', () => {
         }),
     );
     // Channel selection is a real picker action in this case.
-    await userEvent.click(page.getByRole('button', { name: /Slack channel/ }));
-    await userEvent.click(page.getByText('#engineering-and-product-discussions', { exact: true }));
-    await userEvent.click(page.getByRole('button', { name: 'Enable on this computer' }));
+    await userEvent.click(page.getByRole("button", { name: /Slack channel/ }));
+    await userEvent.click(page.getByText("#engineering-and-product-discussions", { exact: true }));
+    await userEvent.click(page.getByRole("button", { name: "Enable on this computer" }));
     await vi.waitFor(() => expect(deps.consume).toHaveBeenCalledOnce());
     await act(async () => root.render(null));
-    await act(async () => resolve({ ...preview, connectionToken: 'a'.repeat(48) }));
+    await act(async () => resolve({ ...preview, connectionToken: "a".repeat(48) }));
     expect(deps.configure).not.toHaveBeenCalled();
   });
-  it('reviews the exact person before the enable action consumes a code', async () => {
+  it("reviews the exact person before the enable action consumes a code", async () => {
     const { model, deps } = createModel();
     await model.refresh();
-    model.setChannel('C123', 'Engineering');
+    model.setChannel("C123", "Engineering");
     await render(model);
-    await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
+    await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
     expect(deps.inspect).not.toHaveBeenCalled();
     expect(deps.consume).not.toHaveBeenCalled();
     expect(deps.configure).not.toHaveBeenCalled();
-    await userEvent.fill(page.getByRole('textbox', { name: 'Slack setup code' }), 'a'.repeat(40));
-    await userEvent.click(page.getByRole('button', { name: 'Review connection' }));
+    await userEvent.fill(page.getByRole("textbox", { name: "Slack setup code" }), "a".repeat(40));
+    await userEvent.click(page.getByRole("button", { name: "Review connection" }));
     await expect
-      .element(page.getByText('Slack workspace T123456789 · person U123456789'))
+      .element(page.getByText("Slack workspace T123456789 · person U123456789"))
       .toBeVisible();
     expect(deps.consume).not.toHaveBeenCalled();
-    await userEvent.click(page.getByRole('switch', { name: 'Allow general chat' }));
-    await userEvent.click(page.getByRole('button', { name: 'Enable on this computer' }));
-    await expect.element(page.getByText('Slack is enabled on this computer.')).toBeVisible();
+    await userEvent.click(page.getByRole("switch", { name: "Allow general chat" }));
+    await userEvent.click(page.getByRole("button", { name: "Enable on this computer" }));
+    await expect.element(page.getByText("Slack is enabled on this computer.")).toBeVisible();
     expect(deps.configure).toHaveBeenCalledOnce();
   });
-  it('keeps setup and the entered code available after a failed review', async () => {
+  it("keeps setup and the entered code available after a failed review", async () => {
     const { model, deps } = createModel();
-    vi.mocked(deps.inspect).mockRejectedValueOnce(new Error('expired'));
+    vi.mocked(deps.inspect).mockRejectedValueOnce(new Error("expired"));
     await model.refresh();
     await render(model);
-    await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
-    await userEvent.fill(page.getByRole('textbox', { name: 'Slack setup code' }), 'a'.repeat(40));
-    await userEvent.click(page.getByRole('button', { name: 'Review connection' }));
-    await expect.element(page.getByRole('alert')).toHaveTextContent('SLACK_SETUP_CODE_UNAVAILABLE');
+    await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
+    await userEvent.fill(page.getByRole("textbox", { name: "Slack setup code" }), "a".repeat(40));
+    await userEvent.click(page.getByRole("button", { name: "Review connection" }));
+    await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_SETUP_CODE_UNAVAILABLE");
     await expect
-      .element(page.getByRole('textbox', { name: 'Slack setup code' }))
-      .toHaveValue('a'.repeat(40));
-    await userEvent.click(page.getByRole('button', { name: 'Review connection' }));
+      .element(page.getByRole("textbox", { name: "Slack setup code" }))
+      .toHaveValue("a".repeat(40));
+    await userEvent.click(page.getByRole("button", { name: "Review connection" }));
     await expect
-      .element(page.getByText('Slack workspace T123456789 · person U123456789'))
+      .element(page.getByText("Slack workspace T123456789 · person U123456789"))
       .toBeVisible();
     expect(deps.consume).not.toHaveBeenCalled();
     expect(deps.configure).not.toHaveBeenCalled();
   });
-  it.each(['dark', 'light'] as const)(
-    'keeps review controls readable on compact %s with enlarged text',
+  it.each(["dark", "light"] as const)(
+    "keeps review controls readable on compact %s with enlarged text",
     async (mode) => {
       fixture.mode = mode;
       fixture.textScale = 1.35;
       await page.viewport(390, 1100);
       const { model } = createModel();
       await model.refresh();
-      model.setCode('a'.repeat(40));
+      model.setCode("a".repeat(40));
       await model.review();
-      model.setChannel('C123', '#engineering-and-product-discussions');
+      model.setChannel("C123", "#engineering-and-product-discussions");
       model.setProject(
-        'project-1',
+        "project-1",
         "A long project name for the engineering team's customer application",
       );
       await render(model);
-      await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
+      await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
       await expect
-        .element(page.getByRole('button', { name: 'Enable on this computer' }))
+        .element(page.getByRole("button", { name: "Enable on this computer" }))
         .toBeVisible();
-      await expect.element(page.getByText('Beta', { exact: true })).toBeVisible();
+      await expect.element(page.getByText("Beta", { exact: true })).toBeVisible();
       expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(390);
       await page.screenshot({
         path: `../../../../../../../output/integration-confidence-20261022/ui/slack-${mode}-compact-review.png`,
@@ -349,30 +349,30 @@ describe('Slack settings', () => {
       });
     },
   );
-  it('explains a disconnected computer and prevents submission', async () => {
+  it("explains a disconnected computer and prevents submission", async () => {
     const { model, deps } = createModel();
     await model.refresh();
-    model.setCode('a'.repeat(40));
+    model.setCode("a".repeat(40));
     await model.review();
     await render(model, false);
-    await userEvent.click(page.getByRole('button', { name: 'Add to Slack' }));
+    await userEvent.click(page.getByRole("button", { name: "Add to Slack" }));
     await expect
-      .element(page.getByRole('button', { name: 'Enable on this computer' }))
+      .element(page.getByRole("button", { name: "Enable on this computer" }))
       .toBeDisabled();
     await expect
-      .element(page.getByText('This computer is disconnected. Reconnect to change Slack access.'))
+      .element(page.getByText("This computer is disconnected. Reconnect to change Slack access."))
       .toBeVisible();
     expect(deps.consume).not.toHaveBeenCalled();
   });
-  describe('code prompt tokens', () => {
-    const BOT = 'xoxb-1111-2222-secretbot';
-    const APP = 'xapp-1-A1-2222-secretapp';
+  describe("code prompt tokens", () => {
+    const BOT = "xoxb-1111-2222-secretbot";
+    const APP = "xapp-1-A1-2222-secretapp";
     async function savedConnection() {
       const { model, deps } = createModel();
       vi.mocked(deps.load).mockResolvedValue({
-        connections: [{ ...preview, endpoint: deps.endpoint, provider: 'claude' }],
+        connections: [{ ...preview, endpoint: deps.endpoint, provider: "claude" }],
         projects: [],
-        providers: ['claude'],
+        providers: ["claude"],
       });
       await model.refresh();
       const promptApp = {
@@ -384,7 +384,7 @@ describe('Slack settings', () => {
             connected: app !== null,
           })),
           status: vi.fn(async () => [
-            { connectionId: 'connection-1', configured: false, connected: false },
+            { connectionId: "connection-1", configured: false, connected: false },
           ]),
         },
       };
@@ -392,62 +392,62 @@ describe('Slack settings', () => {
     }
     async function renderWith(
       model: ReturnType<typeof openSlackSetupForm>,
-      promptApp: Parameters<typeof SlackAgentSettingsForm>[0]['promptApp'],
+      promptApp: Parameters<typeof SlackAgentSettingsForm>[0]["promptApp"],
     ) {
       await act(async () =>
         root.render(<SlackAgentSettingsForm model={model} online promptApp={promptApp} />),
       );
     }
     it.each([
-      { mode: 'dark', width: 1100 },
-      { mode: 'light', width: 390 },
+      { mode: "dark", width: 1100 },
+      { mode: "light", width: 390 },
     ] as const)(
-      'saves write-only tokens, empties the fields and shows status in $mode at $width px',
+      "saves write-only tokens, empties the fields and shows status in $mode at $width px",
       async ({ mode, width }) => {
         fixture.mode = mode;
         fixture.textScale = width < 600 ? 1.35 : 1;
         await page.viewport(width, 1200);
         const { model, promptApp } = await savedConnection();
         await renderWith(model, promptApp);
-        await expect.element(page.getByText('Not set up', { exact: true })).toBeVisible();
-        const bot = page.getByLabelText('Slack bot token');
-        const app = page.getByLabelText('Slack app-level token');
-        await expect.element(bot).toHaveAttribute('type', 'password');
-        await expect.element(app).toHaveAttribute('type', 'password');
-        await expect.element(page.getByRole('button', { name: 'Save tokens' })).toBeDisabled();
+        await expect.element(page.getByText("Not set up", { exact: true })).toBeVisible();
+        const bot = page.getByLabelText("Slack bot token");
+        const app = page.getByLabelText("Slack app-level token");
+        await expect.element(bot).toHaveAttribute("type", "password");
+        await expect.element(app).toHaveAttribute("type", "password");
+        await expect.element(page.getByRole("button", { name: "Save tokens" })).toBeDisabled();
         await userEvent.fill(bot, BOT);
         await userEvent.fill(app, APP);
-        await userEvent.click(page.getByRole('button', { name: 'Save tokens' }));
-        expect(promptApp.deps.set).toHaveBeenCalledWith('connection-1', {
+        await userEvent.click(page.getByRole("button", { name: "Save tokens" }));
+        expect(promptApp.deps.set).toHaveBeenCalledWith("connection-1", {
           botToken: BOT,
           appToken: APP,
         });
-        await expect.element(page.getByText('Connected', { exact: true })).toBeVisible();
-        await expect.element(page.getByLabelText('Slack bot token')).toHaveValue('');
-        await expect.element(page.getByLabelText('Slack app-level token')).toHaveValue('');
+        await expect.element(page.getByText("Connected", { exact: true })).toBeVisible();
+        await expect.element(page.getByLabelText("Slack bot token")).toHaveValue("");
+        await expect.element(page.getByLabelText("Slack app-level token")).toHaveValue("");
         expect(document.body.textContent).not.toMatch(/xoxb-|xapp-1/);
         expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(width);
-        await userEvent.click(page.getByRole('button', { name: 'Remove tokens' }));
-        expect(promptApp.deps.set).toHaveBeenLastCalledWith('connection-1', null);
-        await expect.element(page.getByText('Not set up', { exact: true })).toBeVisible();
+        await userEvent.click(page.getByRole("button", { name: "Remove tokens" }));
+        expect(promptApp.deps.set).toHaveBeenLastCalledWith("connection-1", null);
+        await expect.element(page.getByText("Not set up", { exact: true })).toBeVisible();
       },
     );
-    it('rejects a wrong prefix without echoing it', async () => {
+    it("rejects a wrong prefix without echoing it", async () => {
       const { model, promptApp } = await savedConnection();
       await renderWith(model, promptApp);
-      await userEvent.fill(page.getByLabelText('Slack bot token'), 'xoxp-wrong-token-here');
-      await userEvent.fill(page.getByLabelText('Slack app-level token'), APP);
-      await userEvent.click(page.getByRole('button', { name: 'Save tokens' }));
-      await expect.element(page.getByRole('alert')).toHaveTextContent('SLACK_PROMPT_APP_INVALID');
-      expect(document.body.textContent).not.toContain('xoxp-wrong');
+      await userEvent.fill(page.getByLabelText("Slack bot token"), "xoxp-wrong-token-here");
+      await userEvent.fill(page.getByLabelText("Slack app-level token"), APP);
+      await userEvent.click(page.getByRole("button", { name: "Save tokens" }));
+      await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_PROMPT_APP_INVALID");
+      expect(document.body.textContent).not.toContain("xoxp-wrong");
       expect(promptApp.deps.set).not.toHaveBeenCalled();
     });
-    it('tells the owner to update an older host', async () => {
+    it("tells the owner to update an older host", async () => {
       const { model, promptApp } = await savedConnection();
       await renderWith(model, { ...promptApp, supported: false });
-      await expect.element(page.getByRole('alert')).toHaveTextContent('SLACK_HOST_UPDATE_REQUIRED');
+      await expect.element(page.getByRole("alert")).toHaveTextContent("SLACK_HOST_UPDATE_REQUIRED");
       await expect
-        .element(page.getByRole('button', { name: 'Save tokens' }))
+        .element(page.getByRole("button", { name: "Save tokens" }))
         .not.toBeInTheDocument();
     });
   });

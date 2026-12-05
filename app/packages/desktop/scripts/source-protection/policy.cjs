@@ -2,7 +2,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const PACKAGES = ["desktop", "server", "cli", "client", "protocol", "relay", "highlight", "plugin"];
-const OBFUSCATED_FILES = new Set(["server/dist/server/features/agent-session/task-budgets/controller.js"]);
+const OBFUSCATED_FILES = new Set([
+  "server/dist/server/features/agent-session/task-budgets/controller.js",
+]);
 const MANIFEST = "dist/amble-source-protection.json";
 const BANNER =
   "// Modified by Amble for release; attribution and modification notices are in the bundled legal resources.";

@@ -18,11 +18,13 @@ async function rig(capable = true, grant: "desktop-view" | "desktop-control" = "
     encoder: "software" as const,
     ...(capable ? { liveBitrateUpdate: true as const } : {}),
   });
-  const update = vi.fn(async (_id: string, value: number | null): Promise<StreamBitrateResult> => ({
-    status: "applied",
-    maxBitrateKbps: value,
-    effectiveMaxBitrateKbps: Math.min(value ?? 50_000, 8_000),
-  }));
+  const update = vi.fn(
+    async (_id: string, value: number | null): Promise<StreamBitrateResult> => ({
+      status: "applied",
+      maxBitrateKbps: value,
+      effectiveMaxBitrateKbps: Math.min(value ?? 50_000, 8_000),
+    }),
+  );
   const close = vi.fn();
   const input = vi.fn(() => ({ status: "accepted" as const }));
   const service = new WholeDesktopService({

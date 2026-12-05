@@ -58,7 +58,11 @@ it("gateway catalogs admit only current source-owned models and pass the exact s
   const listed = await fetch(`${s.baseUrl}/models`, { headers: s.headers });
   expect(await listed.json()).toMatchObject({ data: [{ id: "model-a" }, { id: "model-b" }] });
   expect((await s.post({ ...body, model: "model-b" })).status).toBe(200);
-  expect(s.complete).toHaveBeenLastCalledWith(expect.anything(), expect.any(AbortSignal), "model-b");
+  expect(s.complete).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.any(AbortSignal),
+    "model-b",
+  );
   models = ["model-a"];
   expect((await s.post({ ...body, model: "model-b" })).status).toBe(403);
   expect(s.complete).toHaveBeenCalledTimes(1);

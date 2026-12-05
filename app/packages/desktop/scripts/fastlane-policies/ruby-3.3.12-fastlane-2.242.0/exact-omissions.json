@@ -15,9 +15,7 @@
           "name": "dotenv-2.8.1",
           "origin": "fastlane-gems",
           "sourcePath": "gems/gems/dotenv-2.8.1",
-          "licenseFiles": [
-            "gems/gems/dotenv-2.8.1/LICENSE"
-          ],
+          "licenseFiles": ["gems/gems/dotenv-2.8.1/LICENSE"],
           "missingLicenseText": false
         }
       ]
@@ -90,9 +88,7 @@
           "name": "mini_magick-4.13.2",
           "origin": "fastlane-gems",
           "sourcePath": "gems/gems/mini_magick-4.13.2",
-          "licenseFiles": [
-            "gems/gems/mini_magick-4.13.2/MIT-LICENSE"
-          ],
+          "licenseFiles": ["gems/gems/mini_magick-4.13.2/MIT-LICENSE"],
           "missingLicenseText": false
         }
       ]
@@ -108,9 +104,7 @@
           "name": "security-0.4.0",
           "origin": "fastlane-gems",
           "sourcePath": "gems/gems/security-0.4.0",
-          "licenseFiles": [
-            "gems/gems/security-0.4.0/LICENSE.md"
-          ],
+          "licenseFiles": ["gems/gems/security-0.4.0/LICENSE.md"],
           "missingLicenseText": false
         }
       ]
@@ -126,9 +120,7 @@
           "name": "xcpretty-0.4.1",
           "origin": "fastlane-gems",
           "sourcePath": "gems/gems/xcpretty-0.4.1",
-          "licenseFiles": [
-            "gems/gems/xcpretty-0.4.1/LICENSE.txt"
-          ],
+          "licenseFiles": ["gems/gems/xcpretty-0.4.1/LICENSE.txt"],
           "missingLicenseText": false
         }
       ]
@@ -144,9 +136,7 @@
           "name": "xcpretty-0.4.1",
           "origin": "fastlane-gems",
           "sourcePath": "gems/gems/xcpretty-0.4.1",
-          "licenseFiles": [
-            "gems/gems/xcpretty-0.4.1/LICENSE.txt"
-          ],
+          "licenseFiles": ["gems/gems/xcpretty-0.4.1/LICENSE.txt"],
           "missingLicenseText": false
         }
       ]
@@ -162,9 +152,7 @@
           "name": "xcpretty-0.4.1",
           "origin": "fastlane-gems",
           "sourcePath": "gems/gems/xcpretty-0.4.1",
-          "licenseFiles": [
-            "gems/gems/xcpretty-0.4.1/LICENSE.txt"
-          ],
+          "licenseFiles": ["gems/gems/xcpretty-0.4.1/LICENSE.txt"],
           "missingLicenseText": false
         }
       ]
@@ -180,9 +168,7 @@
           "name": "debug-1.9.2",
           "origin": "ruby-gems",
           "sourcePath": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2",
-          "licenseFiles": [
-            "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt"
-          ],
+          "licenseFiles": ["ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt"],
           "missingLicenseText": false
         }
       ]
@@ -198,9 +184,7 @@
           "name": "debug-1.9.2",
           "origin": "ruby-gems",
           "sourcePath": "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2",
-          "licenseFiles": [
-            "ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt"
-          ],
+          "licenseFiles": ["ruby/lib/ruby/gems/3.3.0/gems/debug-1.9.2/LICENSE.txt"],
           "missingLicenseText": false
         }
       ]

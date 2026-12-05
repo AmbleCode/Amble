@@ -28,7 +28,10 @@ import { Switch } from "@/components/ui/switch";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { SettingsDisclosureRow } from "@/components/settings/settings-disclosure";
 import { RefreshCw } from "lucide-react-native";
-import { ProjectMemoryPanel, type ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
+import {
+  ProjectMemoryPanel,
+  type ProjectMemoryModel,
+} from "@/features/knowledge-and-memory/project-memory";
 import { openExternalUrl } from "@/utils/open-external-url";
 import type { Dot, DotChat, DotsData } from "../model";
 import {

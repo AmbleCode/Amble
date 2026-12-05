@@ -153,7 +153,8 @@ export async function startOwnerLanListener(input: {
     const nativeOrigin =
       req.headers.origin === "lyre://native" &&
       // COMPAT(lyreWireNames): v0.1.11 clients send `x-lyre-native-transport`; remove after 2027-05-16.
-      (req.headers["x-amble-native-transport"] ?? req.headers["x-lyre-native-transport"]) === "owner-lan-v1";
+      (req.headers["x-amble-native-transport"] ?? req.headers["x-lyre-native-transport"]) ===
+        "owner-lan-v1";
     if (Date.now() >= resetAt) {
       attempts = 0;
       resetAt = Date.now() + 10000;

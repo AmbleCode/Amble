@@ -1,5 +1,8 @@
 import { fileURLToPath } from "node:url";
-import type { McpServerConfig, McpStdioServerConfig } from "../../../server/agent/agent-sdk-types.js";
+import type {
+  McpServerConfig,
+  McpStdioServerConfig,
+} from "../../../server/agent/agent-sdk-types.js";
 
 export function createAgentMcpSocketConfig(input: {
   socketPath: string;

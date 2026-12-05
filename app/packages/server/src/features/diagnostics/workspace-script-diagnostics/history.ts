@@ -1,5 +1,5 @@
-import { randomUUID } from 'node:crypto';
-import type { TerminalSession } from '../../../terminal/terminal.js';
+import { randomUUID } from "node:crypto";
+import type { TerminalSession } from "../../../terminal/terminal.js";
 
 const MAX_RUNS_PER_SCRIPT = 20;
 const MAX_RUNS_TOTAL = 200;
@@ -9,8 +9,8 @@ export interface WorkspaceScriptExecutionSummary {
   executionId: string;
   workspaceId: string;
   scriptName: string;
-  type: 'script' | 'service';
-  lifecycle: 'running' | 'stopped';
+  type: "script" | "service";
+  lifecycle: "running" | "stopped";
   terminalId: string;
   startedAt: number;
   endedAt: number | null;
@@ -20,13 +20,13 @@ export interface WorkspaceScriptExecutionSummary {
 }
 
 export interface WorkspaceScriptExecutionDetail extends WorkspaceScriptExecutionSummary {
-  events: Array<{ at: number; kind: 'started' | 'stopped'; message: string }>;
+  events: Array<{ at: number; kind: "started" | "stopped"; message: string }>;
   transcript: string | null;
 }
 
 interface RetainedRun {
   summary: WorkspaceScriptExecutionSummary;
-  events: WorkspaceScriptExecutionDetail['events'];
+  events: WorkspaceScriptExecutionDetail["events"];
   transcript: string;
   transcriptBytes: number;
   unsubscribe: (() => void) | null;
@@ -40,12 +40,12 @@ function scriptKey(workspaceId: string, scriptName: string): string {
 }
 
 function utf8Tail(value: string): string {
-  const bytes = Buffer.from(value, 'utf8');
+  const bytes = Buffer.from(value, "utf8");
   let start = Math.max(0, bytes.length - MAX_TRANSCRIPT_BYTES);
   // Do not turn a partial leading code point into a replacement character
   // that would push the retained transcript beyond the byte ceiling.
   while (start < bytes.length && (bytes[start] & 0xc0) === 0x80) start++;
-  return bytes.subarray(start).toString('utf8');
+  return bytes.subarray(start).toString("utf8");
 }
 
 /** Daemon-owned, memory-bounded run history. No terminal process is retained. */
@@ -56,7 +56,7 @@ export class WorkspaceScriptExecutionHistory {
   begin(input: {
     workspaceId: string;
     scriptName: string;
-    type: 'script' | 'service';
+    type: "script" | "service";
     terminalId: string;
   }): string {
     const executionId = randomUUID();
@@ -64,7 +64,7 @@ export class WorkspaceScriptExecutionHistory {
     const summary: WorkspaceScriptExecutionSummary = {
       ...input,
       executionId,
-      lifecycle: 'running',
+      lifecycle: "running",
       startedAt,
       endedAt: null,
       exitCode: null,
@@ -73,8 +73,8 @@ export class WorkspaceScriptExecutionHistory {
     };
     this.runs.set(executionId, {
       summary,
-      events: [{ at: startedAt, kind: 'started', message: 'Script started' }],
-      transcript: '',
+      events: [{ at: startedAt, kind: "started", message: "Script started" }],
+      transcript: "",
       transcriptBytes: 0,
       unsubscribe: null,
       terminal: null,
@@ -93,29 +93,27 @@ export class WorkspaceScriptExecutionHistory {
 
   attach(executionId: string, terminal: TerminalSession): void {
     const run = this.runs.get(executionId);
-    if (!run || run.summary.lifecycle !== 'running' || run.summary.terminalId !== terminal.id)
+    if (!run || run.summary.lifecycle !== "running" || run.summary.terminalId !== terminal.id)
       return;
     run.unsubscribe?.();
     run.terminal = terminal;
     run.summary.transcriptAvailable = true;
-    run.unsubscribe = terminal.subscribe(
-      (message) => {
-        if (message.type === 'output') this.append(run, message.data);
-      },
-    );
+    run.unsubscribe = terminal.subscribe((message) => {
+      if (message.type === "output") this.append(run, message.data);
+    });
   }
 
   finish(executionId: string, exitCode: number | null, outputTail?: string): void {
     const run = this.runs.get(executionId);
-    if (!run || run.summary.lifecycle !== 'running') return;
+    if (!run || run.summary.lifecycle !== "running") return;
     const endedAt = Date.now();
-    run.summary.lifecycle = 'stopped';
+    run.summary.lifecycle = "stopped";
     run.summary.endedAt = endedAt;
     run.summary.exitCode = exitCode;
     run.events.push({
       at: endedAt,
-      kind: 'stopped',
-      message: exitCode === null ? 'Script stopped' : `Script exited with code ${exitCode}`,
+      kind: "stopped",
+      message: exitCode === null ? "Script stopped" : `Script exited with code ${exitCode}`,
     });
     if (!run.terminal || !run.unsubscribe) {
       if (outputTail && !run.transcript.includes(outputTail)) this.append(run, outputTail);
@@ -147,11 +145,9 @@ export class WorkspaceScriptExecutionHistory {
       run.captureSettled = null;
     };
     run.releaseCapture = release;
-    unsubscribeFence = run.terminal.subscribe(
-      (message) => {
-        if (message.type === 'snapshotReady') release();
-      },
-    );
+    unsubscribeFence = run.terminal.subscribe((message) => {
+      if (message.type === "snapshotReady") release();
+    });
     if (released) unsubscribeFence();
   }
 
@@ -201,11 +197,11 @@ export class WorkspaceScriptExecutionHistory {
 
   private append(run: RetainedRun, data: string): void {
     if (!data) return;
-    const chunk = Buffer.from(data, 'utf8');
+    const chunk = Buffer.from(data, "utf8");
     run.summary.transcriptAvailable = true;
     if (chunk.length > MAX_TRANSCRIPT_BYTES) {
       run.transcript = utf8Tail(data);
-      run.transcriptBytes = Buffer.byteLength(run.transcript, 'utf8');
+      run.transcriptBytes = Buffer.byteLength(run.transcript, "utf8");
       run.summary.transcriptTruncated = true;
       return;
     }
@@ -213,7 +209,7 @@ export class WorkspaceScriptExecutionHistory {
     run.transcriptBytes += chunk.length;
     if (run.transcriptBytes > MAX_TRANSCRIPT_BYTES) {
       run.transcript = utf8Tail(run.transcript);
-      run.transcriptBytes = Buffer.byteLength(run.transcript, 'utf8');
+      run.transcriptBytes = Buffer.byteLength(run.transcript, "utf8");
       run.summary.transcriptTruncated = true;
     }
   }

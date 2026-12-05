@@ -277,7 +277,11 @@ test.each(["local", "shared", "scope", "link"])(
     if (changed === "local") f.put(a, ".amble/project-brief.json", emptyBrief());
     if (changed === "shared") f.put(main, ".amble/repository-brief.json", repositoryDocument());
     if (changed === "scope")
-      f.put(a, ".amble/memory-scope.json", { owner: "amble-memory-scope", version: 1, scope: "off" });
+      f.put(a, ".amble/memory-scope.json", {
+        owner: "amble-memory-scope",
+        version: 1,
+        scope: "off",
+      });
     if (changed === "link") f.links.set(a, other);
     const writes = f.writeFile.mock.calls.length;
     await expect(
@@ -377,7 +381,11 @@ test.each(["shared", "local", "scope", "link", "revoked"])(
     if (changed === "shared") f.put(main, ".amble/repository-brief.json", repositoryDocument());
     if (changed === "local") f.put(a, ".amble/project-brief.json", emptyBrief());
     if (changed === "scope")
-      f.put(a, ".amble/memory-scope.json", { owner: "amble-memory-scope", version: 1, scope: "off" });
+      f.put(a, ".amble/memory-scope.json", {
+        owner: "amble-memory-scope",
+        version: 1,
+        scope: "off",
+      });
     if (changed === "link") f.links.set(a, other);
     if (changed === "revoked") f.denied.add(main);
     const use = vi.fn(async () => {});

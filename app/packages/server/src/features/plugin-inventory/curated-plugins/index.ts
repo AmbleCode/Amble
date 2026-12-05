@@ -7,7 +7,10 @@ import {
   PublishedPluginSchema,
   type PublishedPlugin,
 } from "@getpaseo/protocol/plugin-registry";
-import { declaresNoLicense, isListableLicense } from "../../../server/plugins/managed-source/license.js";
+import {
+  declaresNoLicense,
+  isListableLicense,
+} from "../../../server/plugins/managed-source/license.js";
 import type { CuratedRelease } from "./releases.js";
 
 // Loaded with require, not a JSON import attribute: the packaged daemon reaches this module through a
@@ -81,7 +84,10 @@ function visibleEntries(): CatalogEntry[] {
 /** The license texts the first-boot check reads, one per catalogued plugin. */
 export function curatedLicenseSources(): Array<{ id: string; licenseUrl: string }> {
   // Unlicensed plugins have no text to compare, so they are never hidden by the check.
-  return ALL_ENTRIES.filter((entry) => !declaresNoLicense(entry.license)).map((entry) => ({ id: entry.id, licenseUrl: entry.licenseUrl }));
+  return ALL_ENTRIES.filter((entry) => !declaresNoLicense(entry.license)).map((entry) => ({
+    id: entry.id,
+    licenseUrl: entry.licenseUrl,
+  }));
 }
 
 function repositoryUrl(entry: CatalogEntry): string {

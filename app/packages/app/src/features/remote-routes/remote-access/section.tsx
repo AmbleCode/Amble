@@ -149,15 +149,16 @@ export function RemoteOwnerSection({ serverId = "" }: { serverId?: string }) {
   if (!enrollmentClient)
     return (
       <Text>
-        Full Access pairing requires an updated desktop client. Existing invitations must be replaced.
+        Full Access pairing requires an updated desktop client. Existing invitations must be
+        replaced.
       </Text>
     );
   return (
     <View testID="remote-owner-section" style={sectionStyle}>
       <Text>Trusted Full Access</Text>
       <Text>
-        A trusted connection can access all projects, agents, files, terminals and host settings, and
-        execute code. This grants full access to this host.
+        A trusted connection can access all projects, agents, files, terminals and host settings,
+        and execute code. This grants full access to this host.
       </Text>
       {bridge && host && (!serverId || host.serverId === serverId) && (
         <View style={hostStyle}>
@@ -194,11 +195,11 @@ export function RemoteOwnerSection({ serverId = "" }: { serverId?: string }) {
         </View>
       )}
       <TextInput
-            accessibilityLabel="Full Access invitation"
+        accessibilityLabel="Full Access invitation"
         ref={invitationInput}
         maxLength={4096}
         editable={!busy}
-            placeholder="Paste Full Access invitation"
+        placeholder="Paste Full Access invitation"
         initialValue={invitation}
         onChangeText={setInvitation}
       />

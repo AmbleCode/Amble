@@ -200,7 +200,12 @@ describe("worktree relationships service", () => {
   it("serializes concurrent mutations so exactly one wins a revision", async () => {
     const service = makeService();
     const revision = await snapshotRevision(service);
-    const base = { op: "add", projectId: "p1", expectedRevision: revision, kind: "blocks" } as const;
+    const base = {
+      op: "add",
+      projectId: "p1",
+      expectedRevision: revision,
+      kind: "blocks",
+    } as const;
     const results = await Promise.all([
       call(service, { ...base, fromWorkspaceId: "a", toWorkspaceId: "b" }),
       call(service, { ...base, fromWorkspaceId: "b", toWorkspaceId: "c" }),

@@ -14,3 +14,8 @@ export {
   useVscodiumSurfaceAvailable,
   VSCODIUM_PLUGIN_ID,
 } from "./vscodium-plugin-gate";
+export { builtExtensions, type BuiltExtension } from "./built-catalog";
+export type { ExtensionDownloads, ReleasedExtension } from "./release-downloads";
+export { mergeAddonCatalog, mergeAddonDownloads } from "./public-addons";
+export { usePublicAddons } from "./use-public-addons";
+export { useReleaseDownloads } from "./use-release-downloads";
