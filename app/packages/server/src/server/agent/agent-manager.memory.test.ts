@@ -51,15 +51,15 @@ test.each(["close", "archive", "resume", "idle-durable", "close-durable"])(
   "%s cycles release native session objects and measure retained host history",
   (mode) => {
     const result = probe(mode) as Probe;
-    for (const [index, round] of result.rounds.entries()) {
+    for (const round of result.rounds) {
       expect(round.liveAgents).toBe(0);
       expect(round.subscriptions).toBe(0);
       expect(round.reachableSessions).toBe(0);
       expect(round.reportedTimelineItems).toBe(round.rows);
       if (mode === "close" || mode === "resume") {
-        const histories = mode === "resume" ? 1 : index + 1;
-        expect(round.rows).toBe(histories * result.agentsPerCycle * result.rowsPerAgent);
-        expect(round.textBytes).toBe(histories * result.payloadBytesPerCycle);
+        // ADR-0413: closing releases the in-memory timeline; only durable modes retain rows.
+        expect(round.rows).toBe(0);
+        expect(round.textBytes).toBe(0);
       }
     }
     if (mode === "archive" || mode.endsWith("-durable")) {
