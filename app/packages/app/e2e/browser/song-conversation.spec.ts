@@ -254,7 +254,19 @@ for (const [width, theme] of [
       const terminalMarker = page
         .getByText("(end of synthetic stream)", { exact: true })
         .last();
-      await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
+      // The send is accepted when the app writes the chat link; the rendered marker follows the
+      // daemon's completed turn, so wait for both in that order.
+      await expect
+        .poll(
+          async () =>
+            (
+              await page.evaluate(() =>
+                JSON.parse(localStorage.getItem("amble-dots-v1")!),
+              )
+            ).chats.length,
+          { timeout: 45_000 },
+        )
+        .toBe(1);
       const created = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
       expect(created.chats).toHaveLength(1);
       expect(created.chats[0]).toMatchObject({ dotId: "researcher", serverId });
@@ -267,6 +279,7 @@ for (const [width, theme] of [
         model: "ten-second-stream",
       });
       const firstTurn = await waitForBotsCompletedTurns(e2eWorkerClient, agentId, 1);
+      await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
       const initialMessages = firstTurn.timeline.entries.filter(
         ({ item }) => item.type === "user_message",
       );
