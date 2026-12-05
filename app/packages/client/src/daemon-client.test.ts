@@ -1131,6 +1131,7 @@ test("advertises client capabilities in hello", async () => {
       song_pets_changed_v1: true,
       workspace_cleanup_origin_reasons_v1: true,
       schedule_at_v1: true,
+      schedule_at_reset_v1: true,
       song_runtime_call_ended_v1: true,
       song_pet_library_v1: true,
       bot_live_browser_generation_v1: true,
