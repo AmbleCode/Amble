@@ -67,6 +67,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   }),
   useHosts: () => fixture.hosts,
   useHostRuntimeIsConnected: () => fixture.connected,
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
 }));
 vi.mock("@/stores/session-store", () => {
   const client = {
