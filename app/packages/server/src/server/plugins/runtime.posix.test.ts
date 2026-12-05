@@ -47,7 +47,7 @@ function spawnObservedPluginProcess(onMessage: (message: unknown) => void) {
   const setup = `import { register } from "node:module"; register(${JSON.stringify(loaderUrl)});`;
   const child = fork(new URL("./plugin-process.ts", import.meta.url), [], {
     execArgv: [
-      "--experimental-strip-types",
+      "--experimental-transform-types",
       "--import",
       `data:text/javascript,${encodeURIComponent(setup)}`,
     ],
@@ -352,7 +352,7 @@ register(${JSON.stringify(guardUrl)});`;
         spawnChild: () =>
           fork(new URL("./plugin-process.ts", import.meta.url), [], {
             execArgv: [
-              "--experimental-strip-types",
+              "--experimental-transform-types",
               "--import",
               `data:text/javascript,${encodeURIComponent(setup)}`,
             ],

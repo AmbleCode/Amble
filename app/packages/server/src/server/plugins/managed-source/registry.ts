@@ -81,6 +81,8 @@ const RegistryIndexDocumentSchema = PluginRegistryIndexSchema.extend({
  * list browsable.
  */
 export async function listRegistryPlugins(options: RegistryOptions): Promise<PluginListingIndex> {
+  // A registry setup error must reach the user; it is not the same as an unreachable directory.
+  registryHeaders(defaultRegistryUrl(options), options);
   let remote: z.infer<typeof RegistryIndexDocumentSchema> | null = null;
   let failure: unknown;
   try {
