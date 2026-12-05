@@ -208,10 +208,10 @@ async function fixture(options: {
     await storage.flush();
     rmSync(cwd, { recursive: true, force: true });
   });
-  const notices = () =>
-    manager
-      .getTimeline(agent.id)
-      .flatMap((item) => (item.type === "notification" ? [`${item.level}: ${item.message}`] : []));
+  const notices = async () =>
+    (await manager.getTimeline(agent.id)).flatMap((item) =>
+      item.type === "notification" ? [`${item.level}: ${item.message}`] : [],
+    );
   return {
     manager,
     agent,
@@ -242,7 +242,7 @@ test("a rate limit on one key resumes the native session on the next key of the 
   expect(f.resumes).toEqual(["p1"]);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0"]);
   expect(f.labels()["lyre.routing.entry"]).toBe("e2");
-  expect(f.notices()).toContainEqual(
+  expect(await f.notices()).toContainEqual(
     "info: LYRE_ROUTING_SWITCHED: Key 1 (GPT) failed: rate limit, resets 2:00 PM. Switched to Key 2 (GPT backup).",
   );
 });
@@ -271,7 +271,7 @@ test("a different service is a Fork in the same chat with the interrupted reques
     currentEntryId: "e3",
     usedServices: new Set([f.service("p0"), f.service("p2")]),
   });
-  expect(f.notices()).toContainEqual(
+  expect(await f.notices()).toContainEqual(
     "info: LYRE_ROUTING_SWITCHED: Key 1 (GPT) failed: 500 upstream exploded. Switched to Key 2 (Claude Opus).",
   );
 });
@@ -280,14 +280,16 @@ test("every entry is attempted once, then the request fails with a persisted war
   const f = await fixture({ fail: ["p0", "p1", "p2"], failure: "500 boom" });
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0", "p1", "p2"]);
-  expect(f.notices().at(-1)).toMatch(/^warning: LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/);
+  expect((await f.notices()).at(-1)).toMatch(
+    /^warning: LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/,
+  );
 });
 
 test("errors the host or person caused never switch", async () => {
   const f = await fixture({ fail: ["p0"], failure: "REMOTE_MODEL_DENIED" });
   await expect(f.send()).rejects.toThrow("REMOTE_MODEL_DENIED");
   expect(f.starts).toEqual(["p0"]);
-  expect(f.notices().filter((notice) => notice.includes("Switched"))).toEqual([]);
+  expect((await f.notices()).filter((notice) => notice.includes("Switched"))).toEqual([]);
 });
 
 test("a chat uses Amble Routing or Automatic, never both", async () => {
@@ -310,7 +312,7 @@ test("the next request returns to the first entry once its limit has reset", asy
   await f.send("Third request");
   expect(f.starts.at(-1)).toBe("p0");
   expect(f.labels()["lyre.routing.entry"]).toBe("e1");
-  expect(f.notices()).toContainEqual(
+  expect(await f.notices()).toContainEqual(
     "info: LYRE_ROUTING_RETURNED: Returned to Key 1 (GPT), which can be used again. Left Key 2 (GPT backup).",
   );
 });
@@ -346,7 +348,7 @@ test("history is not forked to a service the owner has not allowed", async () =>
   });
   await expect(f.send()).rejects.toThrow();
   expect(f.starts).toEqual(["p0"]);
-  expect(f.notices().at(-1)).toContain("has not allowed that service");
+  expect((await f.notices()).at(-1)).toContain("has not allowed that service");
 });
 
 test("after a rate limit an unmarked key of the same service is skipped; the next service takes over", async () => {
@@ -482,7 +484,7 @@ test("when the next service has no mode as strict, the switch is refused and the
   expect(f.starts).toEqual(["p0"]);
   expect(f.creates).toHaveLength(1);
   expect(f.routing.coordinator.chats.get(f.agent.id)?.currentEntryId).toBe("e1");
-  expect(f.notices().at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
+  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
 });
 
 const modelessEntry = (acceptProviderDefaultMode?: boolean) => ({
@@ -508,7 +510,7 @@ test("a provider that offers no permission modes is refused unless the owner opt
   });
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0"]);
-  expect(f.notices().at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
+  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
 });
 
 test("with the opt-in a mode-less provider takes over and the chat is told it runs on its own approvals", async () => {
@@ -522,7 +524,7 @@ test("with the opt-in a mode-less provider takes over and the chat is told it ru
   await f.send();
   expect(f.starts).toEqual(["p0", "p2"]);
   expect(f.creates[1].config.modeId).toBeUndefined();
-  expect(f.notices().some((notice) => /LYRE_ROUTING_DEFAULT_MODE/.test(notice))).toBe(true);
+  expect((await f.notices()).some((notice) => /LYRE_ROUTING_DEFAULT_MODE/.test(notice))).toBe(true);
 });
 
 test("the opt-in never loosens approvals on a provider that does list modes", async () => {
@@ -535,7 +537,7 @@ test("the opt-in never loosens approvals on a provider that does list modes", as
   });
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0"]);
-  expect(f.notices().at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
+  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_SWITCH_FAILED/);
 });
 
 test("a switch hands the adapter only a connection id, a model and mode fields, never a credential", async () => {

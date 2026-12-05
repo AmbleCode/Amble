@@ -67,7 +67,7 @@ if (mode === "calibration") {
     import("../agent-loading.js"),
     import("../../../test-utils/test-logger.js"),
     import("../timeline/index.js"),
-    import("../database/index.js"),
+    import("../../database/index.js"),
   ]);
   const { AgentTimeline, timelineSchema } = timelineModule;
   const { SqliteTimelineBackend } = await import("../timeline/internal/sqlite-backend.js");

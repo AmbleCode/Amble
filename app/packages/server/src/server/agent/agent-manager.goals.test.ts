@@ -475,9 +475,9 @@ test.each(["pause", "clear"])(
     await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
     expect(h.first.startTurn).not.toHaveBeenCalled();
     expect(
-      h.manager
-        .getTimeline(h.agent.id)
-        .some((item) => item.type === "assistant_message" && item.text.includes("[Error]")),
+      (await h.manager.getTimeline(h.agent.id)).some(
+        (item) => item.type === "assistant_message" && item.text.includes("[Error]"),
+      ),
     ).toBe(false);
   },
 );
@@ -562,7 +562,7 @@ test("clearing an active goal removes its receipt from visible history without c
     `Finished the foreground request.\nLYRE_GOAL_REPORT ${nonce} {"status":"complete","evidence":"Finished"}`,
   );
   await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
-  expect(JSON.stringify(h.manager.getTimeline(h.agent.id))).not.toContain("LYRE_GOAL_REPORT");
+  expect(JSON.stringify(await h.manager.getTimeline(h.agent.id))).not.toContain("LYRE_GOAL_REPORT");
   expect(h.snapshot().goal).toBeNull();
 });
 
@@ -1141,7 +1141,7 @@ test("Clear and provider-history reconstruction retain admitted sanitization pro
     },
   );
   await h.manager.hydrateTimelineFromProvider(h.agent.id, { force: true });
-  const history = h.manager.getTimeline(h.agent.id);
+  const history = await h.manager.getTimeline(h.agent.id);
   expect(history.filter((item) => item.type === "assistant_message")).toContainEqual(
     expect.objectContaining({ text: "Verified." }),
   );
@@ -1154,7 +1154,7 @@ test("Clear and provider-history reconstruction retain admitted sanitization pro
   await h.manager.reloadAgentSession(h.agent.id, { rehydrateFromDisk: true });
   await h.manager.hydrateTimelineFromProvider(h.agent.id);
   expect(
-    h.manager.getTimeline(h.agent.id).filter((item) => item.type === "assistant_message"),
+    (await h.manager.getTimeline(h.agent.id)).filter((item) => item.type === "assistant_message"),
   ).toContainEqual(expect.objectContaining({ text: "Verified." }));
   expect(h.snapshot().goal).toBeNull();
 });
@@ -1337,7 +1337,9 @@ test("a steer cannot replace the original admitted guidance identity for replay"
     },
   );
   await h.manager.hydrateTimelineFromProvider(h.agent.id, { force: true });
-  const users = h.manager.getTimeline(h.agent.id).filter((item) => item.type === "user_message");
+  const users = (await h.manager.getTimeline(h.agent.id)).filter(
+    (item) => item.type === "user_message",
+  );
   expect(users).toContainEqual(
     expect.objectContaining({ messageId: "worker-steer", text: "Keep this worker result" }),
   );
