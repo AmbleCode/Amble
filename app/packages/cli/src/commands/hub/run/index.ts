@@ -142,7 +142,7 @@ export function addHubRunCommand(parent: Command, dependencies: HubRunDependenci
         .option("--actor <name>", "Name checked against filters.from_users", DEFAULT_ACTOR)
         .option("--delivery-key <key>", "Reuse on retry to avoid starting a second run")
         .option("-p, --project <slug>", "Run a trigger from a legacy project bundle")
-        .option("--hub <origin>", "Paseo Hub origin")
+        .option("--hub <origin>", "Amble Hub origin")
         .option("--api-key <secret>", "Organization API key")
         // An unquoted prompt must fail instead of silently losing every word after the first.
         .allowExcessArguments(false)
