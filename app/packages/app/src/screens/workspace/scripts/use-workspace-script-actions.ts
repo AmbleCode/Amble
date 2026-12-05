@@ -346,6 +346,7 @@ export function useWorkspaceScriptActions({
     },
     enabled: tunnelProvidersRequested && supportsTunnels && client !== null,
     staleTimeMs: TUNNEL_PROVIDERS_STALE_MS,
+    dataShape: "list",
   });
   const loadTunnelProviders = useCallback(() => setTunnelProvidersRequested(true), []);
 
