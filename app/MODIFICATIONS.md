@@ -1040,12 +1040,16 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/utils/command-options.ts`
 - `packages/cli/src/utils/daemon-target.test.ts`
 - `packages/cli/src/utils/provider-model.ts`
+- `packages/cli/tests/03-daemon.test.ts`
+- `packages/cli/tests/07-agent-stop.test.ts`
 - `packages/cli/tests/14-worktree.test.ts`
 - `packages/cli/tests/17-onboard.test.ts`
+- `packages/cli/tests/27-agent-delete.test.ts`
 - `packages/cli/tests/28-client-ipc-targets.test.ts`
 - `packages/cli/tests/31-schedule.test.ts`
 - `packages/cli/tests/34-daemon-status-auth.test.ts`
 - `packages/cli/tests/46-daemon-terminal-worker-upgrade.test.ts`
+- `packages/cli/tests/47-hub-run.test.ts`
 - `packages/cli/tests/e2e/plugin-lifecycle.test.ts`
 - `packages/cli/tests/helpers/test-daemon.ts`
 - `packages/cli/tests/run-all.ts`

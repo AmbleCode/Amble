@@ -2987,11 +2987,9 @@ b8cba97d5b4754a4a3568eace03a5d9f73589ae32e6991ce4f05f36f000521cf  app/packages/c
 bddfbfcd92265e30d6d75e3f254c43c652f0b4a076e2c85fb2c20abebd939c44  app/packages/cli/src/version.ts
 10979c0a1407419cd8d38ec59044efd32ac3616f514b61475697652dc733e1d0  app/packages/cli/tests/01-foundation.test.ts
 c90c4d63355fd7c1ea4dd006b6c65c333c411841fcb3757b682bbdb23e37b4fc  app/packages/cli/tests/02-output.test.ts
-14377346b4a2bf2b34c0b99772df82b498c6df16f5a86d31f825301f668d5d63  app/packages/cli/tests/03-daemon.test.ts
 468e50245b1905b834555655b179cf19793a4ec46ff7a3ad6eb65ac7cf22170d  app/packages/cli/tests/04-agent-ls.test.ts
 c8888208f392b2603486c79ee762895a59e8a34bcc7d0006e7445e8b6ceb6ddb  app/packages/cli/tests/05-agent-run.test.ts
 732f4098bf74d0d996303f93e212f76cfa85b678ee248df2e65b45a51cf5d9c4  app/packages/cli/tests/06-agent-send.test.ts
-a204b28a099bb6ec98b3312a5a144299c8cde10565edfa6a4f32596e3c1a5cac  app/packages/cli/tests/07-agent-stop.test.ts
 16d9057fa22f2bb2ea0281033498b50c7a0365dd7f191de8ff89a419ca278154  app/packages/cli/tests/08-agent-logs.test.ts
 b3e4f6ab643db1383d25e2d38e182a07d4ef602f4dcecc2732ac18793e06e66c  app/packages/cli/tests/09-agent-inspect.test.ts
 5211dc2be7d9a469db8dd9c58cbf6474106f9bb98407e09c9d645c83a070fb82  app/packages/cli/tests/10-agent-mode.test.ts
@@ -3007,7 +3005,6 @@ d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/c
 cbcdd1df7692ed42c2d240c13270cf9b3a25cce9cfc1854f7207a54cb581ed41  app/packages/cli/tests/23-daemon-sigint-supervisor.test.ts
 bb18988a05bf2596a215906d93e412fa445abc084593f61e1aa5a2c211254607  app/packages/cli/tests/24-daemon-stop-ownership.test.ts
 0c31f660ea0e82c0d6f39fe3645b839afa85571aa3b70d126db5125141621055  app/packages/cli/tests/25-daemon-restart-supervisor.test.ts
-bf68ccaf7a4c370a7ad49e542ffa80728837318b4796d79184fd2fbc8dedc658  app/packages/cli/tests/27-agent-delete.test.ts
 b7d4d99b8892ba9e78ac986d2f601b831dd6c344f801282e6d474d0aca7b6a80  app/packages/cli/tests/29-agent-id-resolution.test.ts
 36f262033fbd0af0f5dfa7997617e4e4d801d0cd404bc06a127002caccf4db52  app/packages/cli/tests/30-cwd-filter-paths.test.ts
 6bcf254eb5387245c766bd3d1ceb8ebd1d8fe50a731f79ae03ccd7f3e87e4a9e  app/packages/cli/tests/32-daemon-set-password.test.ts
@@ -3026,7 +3023,6 @@ c8e1568315a3e08d8e2521e75db8fe1e3850ea65c447c97217a39329e8bbfb7c  app/packages/c
 2c6db40726866b4169c37ba10071c3988b33195cef28a7632f3e1dd62e51543b  app/packages/cli/tests/43-agent-follow-closed-stdout.test.ts
 ac32b83a1e3c072b6288521120e5181e1cfa9ab0503466b3ad61e068c836288c  app/packages/cli/tests/44-usage.test.ts
 d64948849aa2c3f37edf8b0e0a4253eafd86289e8564c25c6c4aaf7ac9e5fd85  app/packages/cli/tests/45-daemon-terminals-survive.test.ts
-dba06ac01df34968e18439affec6130875b82d49646572d9a8e1b41603e11441  app/packages/cli/tests/47-hub-run.test.ts
 909b9179e17a79d8c1d8b7f27214a14751f0ba702aac8a80a856bf6b0b6e1f29  app/packages/cli/tests/48-cursor-inspect.test.ts
 20cbf6c190e3214058503e37ab0c81d99bf396986211826fc5da8a17afd1327d  app/packages/cli/tests/e2e/agent-lifecycle.test.ts
 5d5961735f87d07aa21d68c1acc01b3428823a2fa26bca688ebecf4be0c463b1  app/packages/cli/tests/e2e/agent-send.test.ts

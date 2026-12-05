@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Phase 2: Daemon Command Tests
@@ -124,7 +125,13 @@ try {
   // Test 2: non-interactive pairing keeps relay disabled by default
   {
     console.log("Test 2: daemon pair requires explicit relay consent");
-    const result = await daemonCommand(["pair"]);
+    const unapproved = await daemonCommand(["pair"]);
+    assert.strictEqual(unapproved.exitCode, 1, "daemon pair should require owner approval");
+    assert(
+      unapproved.stderr.includes("OWNER_APPROVAL_REQUIRED"),
+      "output should ask for the owner's reviewed approval",
+    );
+    const result = await daemonCommand(["pair", "--full-host", "--device-name", "test-device"]);
     assert.strictEqual(result.exitCode, 1, "daemon pair should require relay consent");
     assert(
       result.stderr.includes("Relay pairing is disabled"),
