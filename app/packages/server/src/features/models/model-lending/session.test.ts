@@ -120,6 +120,7 @@ test("empty principal permissions remove saved lending limits", () => {
     pendingConnections: new Map(),
     externalSessionsByKey: new Map(),
     broadcastCapabilitiesUpdate: () => {},
+    connectedClientsNotifier: { notify: () => {} },
   };
   VoiceAssistantWebSocketServer.prototype.updatePrincipalPermissions.call(
     fake as never,

@@ -284,7 +284,7 @@ async function seedEnvironment(environment: SeedEnvironment, requestedReceipt?: 
     path.join(environment.daemonHome, "server-id"),
     managerPath,
     queuePath,
-    path.join(environment.daemonHome, "agents", ".timeline", "canonical.v1.sqlite"),
+    path.join(environment.daemonHome, "paseo.db"),
     path.join(environment.daemonHome, "projects", "projects.json"),
     path.join(environment.daemonHome, "projects", "workspaces.json"),
   ];

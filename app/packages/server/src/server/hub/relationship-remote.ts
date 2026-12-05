@@ -231,7 +231,8 @@ export class DirectHubRelationshipRemote implements HubRelationshipRemote {
       stopHeartbeat();
       if (settled) return;
       settled = true;
-      events.closed(code, reason.toString());
+      if (reason === undefined) events.closed(code);
+      else events.closed(code, reason.toString());
     });
     socket.once("error", fail);
     return socket;
