@@ -257,6 +257,9 @@ async function negativeWireClient(errorText: string) {
     },
     onMessage: (handler) => {
       receive = handler;
+      // Handlers attach in order; resolving here means onOpen and onMessage are both wired
+      // before the fixture drives the connection.
+      transportReady();
       return () => {};
     },
     onClose: () => () => {},
@@ -268,7 +271,6 @@ async function negativeWireClient(errorText: string) {
     reconnect: { enabled: false },
     logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
     transportFactory: () => {
-      transportReady();
       return transport;
     },
   });
