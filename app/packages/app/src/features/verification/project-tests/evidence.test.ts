@@ -377,7 +377,8 @@ it("consumes the installed Vitest structured reporter from a real npm child", ()
     { id: "failure-1", label: "Failed check 1", file: "one.test.mjs" },
   ]);
   expect(JSON.stringify(receipt)).not.toContain("AssertionError");
-});
+  // The child has its own 20 s budget; the outer test must not cut it short at 5 s.
+}, 30_000);
 
 it("invalidates observed source edits without clearing another run or pretending a denied read succeeded", () => {
   const scope = { serverId: "h", cwd: "/watched", workspaceId: "w" };

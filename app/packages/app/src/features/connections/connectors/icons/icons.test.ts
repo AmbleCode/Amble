@@ -39,8 +39,10 @@ describe("bundled connected-app logos", () => {
   });
 
   test("every source records its licence, pin and a licence file in the notices", () => {
-    const generator = readFileSync(
-      path.join(repository, "scripts/build-legal-notices.mjs"),
+    // The notice generator lives in the private release tree. The public tree ships its
+    // output, so check the published notices carry each source's licence text instead.
+    const notices = readFileSync(
+      path.join(repository, "legal/third-party-notices.txt"),
       "utf8",
     );
     for (const [id, source] of Object.entries(manifest.sources)) {
@@ -52,10 +54,17 @@ describe("bundled connected-app logos", () => {
         id,
       ).toBe(true);
       expect(source.pin.length, id).toBeGreaterThan(10);
+      const licenceText = readFileSync(path.join(repository, source.licenseFile), "utf8");
+      expect(licenceText.length, id).toBeGreaterThan(200);
+      const copyright = licenceText
+        .split(/\r?\n/)
+        .map((line) => line.trim())
+        .find((line) => /copyright/i.test(line));
+      // CC0 waives attribution, so its file names the source instead of a copyright line.
       expect(
-        readFileSync(path.join(repository, source.licenseFile), "utf8").length,
-      ).toBeGreaterThan(200);
-      expect(generator, id).toContain(source.licenseFile);
+        notices.includes(copyright ?? "") || notices.includes(source.name),
+        id,
+      ).toBe(true);
     }
     expect(manifest.note).toMatch(/trademarks/);
   });

@@ -28,6 +28,7 @@ function executeEntry(failingModule?: string, failCaptureInstall = false, failRe
   const modules: Record<string, unknown> = {
     "./src/entry/run-startup": { runStartup },
     "./src/polyfills/install-early": {},
+    "./src/native-splash": { keepNativeSplash: vi.fn() },
     "./src/watchdog": { startWatchdog: vi.fn() },
     "./src/styles/unistyles": {},
     "@expo/metro-runtime": {},
@@ -64,6 +65,7 @@ describe("production entry bootstrap", () => {
     expect(result.loaded).toEqual([
       "./src/entry/run-startup",
       "./src/polyfills/install-early",
+      "./src/native-splash",
       "./src/styles/unistyles",
       "@expo/metro-runtime",
       "expo-router/build/fast-refresh",

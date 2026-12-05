@@ -20,6 +20,8 @@ vi.mock("./_layout", () => ({
   useHostRuntimeBootstrapState: () => ({
     startupBlocker: { kind: fixture.starting ? "managed-daemon-starting" : "none" },
     hasGivenUpWaitingForHost: fixture.givenUp,
+    isWaitingForHost: !fixture.givenUp,
+    isWaitingForSetup: false,
   }),
 }));
 vi.mock("@/runtime/host-runtime", () => ({

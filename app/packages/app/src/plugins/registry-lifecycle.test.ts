@@ -255,6 +255,10 @@ test("reloading a plugin releases the previous installation", async () => {
   const inspector = new Session();
   inspector.connect();
   try {
+    // WeakMap values that reference their own key (the installation API is keyed by its
+    // lifetime signal) are ephemerons: V8 collects them over two full collections.
+    await new Promise<void>((resolve) => setImmediate(resolve));
+    await inspector.post("HeapProfiler.collectGarbage");
     await new Promise<void>((resolve) => setImmediate(resolve));
     await inspector.post("HeapProfiler.collectGarbage");
     expect(previous.deref() === undefined).toBe(true);

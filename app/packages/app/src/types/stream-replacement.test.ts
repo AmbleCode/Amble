@@ -97,7 +97,10 @@ describe("local prompt position when returning to a conversation", () => {
   });
 
   it("does not carry positional anchors across a destructive epoch replacement", () => {
-    const newerEpoch = { ...activity(2), timelineCursor: { epoch: "new-epoch", seq: 2 } };
+    const newerEpoch = {
+      ...activity(2),
+      timelineCursor: { epoch: "new-epoch", seq: 2, anchorSeq: 2 },
+    };
     const input = {
       previousTail: [prompt, activity(2)],
       canonical: [newerEpoch],

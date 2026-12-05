@@ -22,12 +22,19 @@ vi.mock("react-native", async () => {
       }));
       return ReactModule.createElement("div", {}, props.data.map((item) => item.text).join(""));
     }),
-    Platform: { OS: "android" },
+    Platform: {
+      OS: "android",
+      select: (values: Record<string, unknown>) => values.android ?? values.default,
+    },
+    Text: "span",
     UIManager: { measure: diagnostic.measure },
     View: "div",
   };
 });
-vi.mock("react-native-unistyles", () => ({ withUnistyles: (component: unknown) => component }));
+vi.mock("react-native-unistyles", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-unistyles")>()),
+  withUnistyles: (component: unknown) => component,
+}));
 vi.mock("@/components/ui/loading-spinner", () => ({ LoadingSpinner: () => null }));
 vi.mock("@/keyboard/shift", () => ({
   useKeyboardStreamInset: () => ({ contentInset: null, contentContainerPaddingBottom: 0 }),
