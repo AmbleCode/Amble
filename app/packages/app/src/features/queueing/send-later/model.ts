@@ -90,30 +90,48 @@ function agentKey(serverId: string, agentId: string): string {
  * was interrupted. A delivered continuation is removed by the chat's own turn, so one that remains
  * is the "Not sent" case. See `isNotSentAutoRestart` on the host.
  */
+function waitingKindOf(schedule: WaitingRow["schedule"], automatic: boolean): WaitingKind | null {
+  if (schedule.status === "active" && (schedule.cadence.type === "atReset" || schedule.nextRunAt))
+    return "waiting";
+  // A claimed-but-interrupted one-shot has a failed run but no `lastRunAt`: recovery never
+  // finished the send, so the host leaves it for the owner.
+  if (schedule.status === "completed" && (automatic || schedule.lastRunInterrupted))
+    return "not-sent";
+  return null;
+}
+
+/** A reset row waits on the resolved window; before the first reading it holds its anchor. */
+function waitingTimeOf(schedule: WaitingRow["schedule"], kind: WaitingKind): string {
+  if (schedule.cadence.type === "atReset")
+    return schedule.nextRunAt ?? schedule.cadence.anchorResetsAt;
+  if (kind === "waiting") return schedule.nextRunAt ?? "";
+  return schedule.cadence.type === "at" ? schedule.cadence.at : (schedule.nextRunAt ?? "");
+}
+
 export function waitingRows(input: WaitingRowsInput): WaitingRow[] {
   const waiting: WaitingRow[] = [];
   const notSent: WaitingRow[] = [];
   for (const schedule of input.schedules) {
-    if (schedule.target.type !== "agent" || schedule.cadence.type !== "at") continue;
+    if (
+      schedule.target.type !== "agent" ||
+      (schedule.cadence.type !== "at" && schedule.cadence.type !== "atReset")
+    )
+      continue;
     const { serverId, serverName, id } = schedule;
     const { agentId } = schedule.target;
     const agent = input.agents.get(agentKey(serverId, agentId));
     if (!agent && input.agentDirectoryReady.has(serverId)) continue;
 
-    const automatic = isAutoRestartSchedule(schedule);
-    let kind: WaitingKind | null = null;
-    if (schedule.status === "active" && schedule.nextRunAt) kind = "waiting";
-    else if (schedule.status === "completed" && automatic && schedule.lastRunAt) kind = "not-sent";
+    const kind = waitingKindOf(schedule, isAutoRestartSchedule(schedule));
     if (!kind) continue;
 
-    const at = kind === "waiting" ? schedule.nextRunAt! : schedule.cadence.at;
     const row: WaitingRow = {
       key: `${serverId}:${id}`,
       schedule,
       kind,
-      at,
+      at: waitingTimeOf(schedule, kind),
       title: agent?.title?.trim() || "Untitled chat",
-      account: automatic ? autoRestartAccount(schedule.name) : null,
+      account: isAutoRestartSchedule(schedule) ? autoRestartAccount(schedule.name) : null,
       serverName,
     };
     if (kind === "waiting") waiting.push(row);

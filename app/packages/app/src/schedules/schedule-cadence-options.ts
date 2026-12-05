@@ -3,7 +3,10 @@ import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
 import { everyMsToParts } from "@/utils/schedule-format";
 
 type CronCadence = Extract<ScheduleCadence, { type: "cron" }>;
-export type NormalizedScheduleCadence = Exclude<ScheduleCadence, { type: "every" }>;
+export type NormalizedScheduleCadence = Exclude<
+  ScheduleCadence,
+  { type: "every" } | { type: "atReset" }
+>;
 
 export interface CadencePresetOption {
   id: string;
@@ -132,6 +135,9 @@ export function normalizeScheduleFormCadence(
   timezone: string,
 ): NormalizedScheduleCadence {
   if (cadence.type === "at") return cadence;
+  // The form has no "when usage resets" shape; editing one starts from its known window end,
+  // which the person can keep as a fixed time or change.
+  if (cadence.type === "atReset") return { type: "at", at: cadence.anchorResetsAt };
   if (cadence.type === "cron") {
     return { ...cadence, timezone: cadence.timezone ?? timezone };
   }

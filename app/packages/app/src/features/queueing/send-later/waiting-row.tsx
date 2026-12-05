@@ -13,6 +13,12 @@ export interface WaitingRowActions {
   onSendAgain: () => void;
 }
 
+function waitingWhenText(row: WaitingRow, clock: string | null): string {
+  if (row.schedule.cadence.type === "atReset") return "When usage resets";
+  if (row.kind === "not-sent") return `Was due ${clock ?? "earlier"}`;
+  return clock ?? "Waiting";
+}
+
 /**
  * One waiting chat: what it is waiting on, when, and the actions that change that. "Not sent"
  * means the host claimed the message but stopped before it left; only the owner sends it again.
@@ -36,14 +42,16 @@ export function WaitingRowView({
   locale?: string;
   pending?: boolean;
 }): ReactElement {
-  const clock = formatWaitingClock(row.at, locale);
-  const countdown = row.kind === "waiting" ? formatWaitingCountdown(row.at, now) : null;
-  const parts = [
-    row.kind === "not-sent" ? `Was due ${clock ?? "earlier"}` : (clock ?? "Waiting"),
-    row.account,
-    row.serverName,
-  ].filter((part): part is string => Boolean(part));
+  const reset = row.schedule.cadence.type === "atReset";
+  const clock = reset ? null : formatWaitingClock(row.at, locale);
+  const countdown = row.kind === "waiting" && !reset ? formatWaitingCountdown(row.at, now) : null;
+  const parts = [waitingWhenText(row, clock), row.account, row.serverName].filter(
+    (part): part is string => Boolean(part),
+  );
   const label = `${row.title}, ${parts[0]}`;
+  let badge = countdown ?? "Waiting";
+  if (reset) badge = "usage";
+  if (row.kind === "not-sent") badge = "Not sent";
 
   return (
     <View style={styles.row} testID={`waiting-row-${row.schedule.id}`}>
@@ -69,7 +77,7 @@ export function WaitingRowView({
             ]}
             numberOfLines={1}
           >
-            {row.kind === "not-sent" ? "Not sent" : (countdown ?? "Waiting")}
+            {badge}
           </Text>
         </View>
       </View>
