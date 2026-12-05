@@ -462,10 +462,10 @@ async function downloadThroughConnection(context: TransferContext): Promise<void
     reportProgress,
     desktop,
     platformSave,
-    set: _set,
+    set,
     get,
     id,
-    download: _download,
+    download,
   } = context;
   if (connectionTransfer && downloadClient) {
     if (!isWeb && !(await Sharing.isAvailableAsync()))
