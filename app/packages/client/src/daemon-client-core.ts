@@ -253,16 +253,19 @@ import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
 // Kept out of the static graph: the CLI's thin commands and the lean host client must start
 // without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
 import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
-import { AmbleClientRpc } from "./features/amble-client/index.js";
-import { AgentMessageRejectedError } from "./features/amble-client/index.js";
-import { isRelayQuotaReason } from "./features/amble-client/index.js";
-import { supportsUsageAgentScope } from "./features/amble-client/index.js";
+import { AmbleClientHost } from "./features/amble-client/host.js";
+import { AgentMessageRejectedError } from "./features/amble-client/agent-errors.js";
+import { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
+import { supportsUsageAgentScope } from "./features/amble-client/host.js";
 export {
   AgentMessageRejectedError,
   AgentProviderContinuationError,
-} from "./features/amble-client/index.js";
-export { isRelayQuotaReason, resolveReconnectDelayMs } from "./features/amble-client/index.js";
-export { supportsUsageAgentScope } from "./features/amble-client/index.js";
+} from "./features/amble-client/agent-errors.js";
+export {
+  isRelayQuotaReason,
+  resolveReconnectDelayMs,
+} from "./features/amble-client/reconnect-policy.js";
+export { supportsUsageAgentScope } from "./features/amble-client/host.js";
 import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
 
 export interface Logger {
@@ -1606,7 +1609,7 @@ export interface ReadProjectPreviewPlanInput {
   requestId?: string;
 }
 
-export class DaemonClientCore extends AmbleClientRpc {
+export class DaemonClientCore extends AmbleClientHost {
   private readonly codec: DaemonProtocolCodec;
   private readonly providerSnapshotUpdates = new ProviderSnapshotUpdates({
     active: (message) => this.owned.owns(message),
@@ -7400,6 +7403,18 @@ export class DaemonClientCore extends AmbleClientRpc {
       active = false;
       unsubscribe();
     }
+  }
+
+  // COMPAT(agentResolveUsageReport): shipped in 0.9.7-beta.55, remove after 2027-04-30.
+  // Reached only through getAgentUsageReport on a host without usageAgentScope.
+  async resolveAgentUsageReport(options: {
+    agentId: string;
+    requestId?: string;
+  }): Promise<AgentResolveUsageReportPayload> {
+    return this.sendNamespacedCorrelatedSessionRequest({
+      requestId: options.requestId,
+      message: { type: "agent.resolve_usage_report.request", agentId: options.agentId },
+    });
   }
 
   /**

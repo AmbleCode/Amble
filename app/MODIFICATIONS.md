@@ -940,6 +940,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/test-stubs/react-native-unistyles.ts`
 - `packages/app/tsconfig.json`
 - `packages/cli/package.json`
+- `packages/cli/scripts/build.mjs`
 - `packages/cli/src/cli-surface.test.ts`
 - `packages/cli/src/cli.ts`
 - `packages/cli/src/commands/agent/archive.ts`
@@ -1042,12 +1043,20 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/utils/provider-model.ts`
 - `packages/cli/tests/03-daemon.test.ts`
 - `packages/cli/tests/07-agent-stop.test.ts`
+- `packages/cli/tests/11-agent-archive.test.ts`
 - `packages/cli/tests/14-worktree.test.ts`
+- `packages/cli/tests/15-provider.test.ts`
 - `packages/cli/tests/17-onboard.test.ts`
+- `packages/cli/tests/22-daemon-stop-supervisor.test.ts`
+- `packages/cli/tests/23-daemon-sigint-supervisor.test.ts`
 - `packages/cli/tests/27-agent-delete.test.ts`
 - `packages/cli/tests/28-client-ipc-targets.test.ts`
 - `packages/cli/tests/31-schedule.test.ts`
+- `packages/cli/tests/32-daemon-set-password.test.ts`
 - `packages/cli/tests/34-daemon-status-auth.test.ts`
+- `packages/cli/tests/38-workspace-rename.test.ts`
+- `packages/cli/tests/43-agent-follow-closed-stdout.test.ts`
+- `packages/cli/tests/44-usage.test.ts`
 - `packages/cli/tests/46-daemon-terminal-worker-upgrade.test.ts`
 - `packages/cli/tests/47-hub-run.test.ts`
 - `packages/cli/tests/e2e/plugin-lifecycle.test.ts`
@@ -1071,6 +1080,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/daemon-client-websocket-transport.ts`
 - `packages/client/src/daemon-client.amble-fixtures.ts`
 - `packages/client/src/daemon-client.test.ts`
+- `packages/client/src/daemon-client.ts`
 - `packages/client/src/daemon-protocol-codec-strict.ts`
 - `packages/client/src/daemon-protocol-codec.ts`
 - `packages/client/src/diff/client.test.ts`
@@ -1081,7 +1091,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/index.test.ts`
 - `packages/client/src/index.ts`
 - `packages/client/src/node/connector.test.ts`
+- `packages/client/src/node/index.ts`
 - `packages/client/src/node/lean.test.ts`
+- `packages/client/src/node/lean.ts`
 - `packages/client/src/node/transport.ts`
 - `packages/desktop/.gitignore`
 - `packages/desktop/README.md`

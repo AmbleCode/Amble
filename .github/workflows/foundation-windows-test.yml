@@ -29,8 +29,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  private-tooling:
+    # The packaging candidate reads tooling the public export deliberately withholds
+    # (personal-data audit, upstream provenance). Record that boundary here so the
+    # public workflow is green: the private lane runs only where those files exist.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: check
+        name: Check private packaging tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          for file in \
+            scripts/audit-packaged-personal-data.mjs \
+            scripts/check-paseo-updates.mjs \
+            scripts/lib/upstream-check.mjs; do
+            if [ ! -f "$file" ]; then missing+=("$file"); fi
+          done
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Private-only packaging tooling is withheld from this export: ${missing[*]}"
+          fi
+
   private-test:
-    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'build-candidate'
+    needs: private-tooling
+    if: needs.private-tooling.outputs.available == 'true' && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'build-candidate'
     runs-on: windows-2025
     timeout-minutes: 70
     defaults:

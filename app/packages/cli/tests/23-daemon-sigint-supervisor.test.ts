@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
@@ -159,7 +160,7 @@ try {
         resumeOnStartup: true,
         resumePrompt,
         providers: {
-          antigravity: { command: [process.execPath, provider, eventsPath] },
+          copilot: { enabled: true, command: [process.execPath, provider, eventsPath] },
         },
       },
     }),
@@ -169,9 +170,9 @@ try {
   if (process.platform === "win32") {
     await interruptForeground(daemon);
   } else {
-    const idle = await daemon.client.createAgent({ provider: "antigravity", cwd });
-    const running = await daemon.client.createAgent({ provider: "antigravity", cwd });
-    const crashing = await daemon.client.createAgent({ provider: "antigravity", cwd });
+    const idle = await daemon.client.createAgent({ provider: "copilot", cwd });
+    const running = await daemon.client.createAgent({ provider: "copilot", cwd });
+    const crashing = await daemon.client.createAgent({ provider: "copilot", cwd });
     const opened = (await readEvents()).filter((event) => event.type === "session");
     const sessions = [idle, running, crashing].map((agent) => {
       const handle = agent.persistence?.sessionId;
