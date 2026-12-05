@@ -20,15 +20,7 @@ import { DestinationHeader } from "@/components/headers/destination-header";
 import { ScheduleFormSheet } from "@/components/schedules/schedule-form-sheet";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useNowEverySecond } from "@/features/agent-session/bots/bot-dock/next-run-countdown";
-import {
-  AUTO_RESTART_PROMPT,
-  LATER_BY_MS,
-  cadenceAt,
-  cadenceIn,
-  waitingRows,
-  type WaitingAgent,
-  type WaitingRow,
-} from "./model";
+import { LATER_BY_MS, cadenceAt, waitingRows, type WaitingAgent, type WaitingRow } from "./model";
 import { WaitingRowView } from "./waiting-row";
 
 const REFRESH_MS = 15_000;
@@ -205,11 +197,12 @@ function WaitingRowItem({
     () => void run(() => mutations.updateSchedule({ id, cadence: cadenceAt(Date.now()) })),
     [run, mutations, id],
   );
-  const later = useCallback(
-    () =>
-      void run(() => mutations.updateSchedule({ id, cadence: cadenceIn(Date.now(), LATER_BY_MS) })),
-    [run, mutations, id],
-  );
+  // "+10m" adds ten minutes to the time already shown, not to the clock.
+  const later = useCallback(() => {
+    const scheduled = Date.parse(row.at);
+    const base = Number.isFinite(scheduled) && scheduled > Date.now() ? scheduled : Date.now();
+    return void run(() => mutations.updateSchedule({ id, cadence: cadenceAt(base + LATER_BY_MS) }));
+  }, [run, mutations, id, row.at]);
   const cancel = useCallback(
     () => void run(() => mutations.deleteSchedule(id)),
     [run, mutations, id],
@@ -223,14 +216,14 @@ function WaitingRowItem({
         if (target.type !== "agent") return;
         await mutations.createSchedule({
           name: null,
-          prompt: AUTO_RESTART_PROMPT,
+          prompt: row.schedule.prompt,
           cadence: cadenceAt(Date.now()),
           target: { type: "agent", agentId: target.agentId },
           maxRuns: 1,
         });
         await mutations.deleteSchedule(id);
       }),
-    [run, mutations, id, row.schedule.target],
+    [run, mutations, id, row.schedule.prompt, row.schedule.target],
   );
 
   const edit = useCallback(() => onEdit(row), [onEdit, row]);
