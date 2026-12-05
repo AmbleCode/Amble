@@ -81,9 +81,10 @@ function ownedPrompts(
 
 function providerPrompts(entries: readonly TimelineEntry[]): ProviderPrompt[] {
   const prompts: ProviderPrompt[] = [];
-  entries.forEach(({ item }, start) => {
+  entries.forEach(({ item, providerPromptText }, start) => {
     if (item.type !== "user_message") return;
-    const prompt = { id: item.messageId, text: item.text, start };
+    // Compare what the provider received, as owned prompts do.
+    const prompt = { id: item.messageId, text: providerPromptText ?? item.text, start };
     const previous = prompts.at(-1);
     // Some providers replay a prompt twice. Reusing an ID for different text is a mismatch.
     if (previous && prompt.id !== undefined && samePrompt(prompt, previous)) return;

@@ -1126,7 +1126,12 @@ test("Clear and provider-history reconstruction retain admitted sanitization pro
   await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
   await h.manager.flush();
   h.first.history.push(
-    { type: "timeline", provider: "claude", turnId, item: { type: "user_message", text: prompt } },
+    {
+      type: "timeline",
+      provider: "claude",
+      turnId,
+      item: { type: "user_message", messageId: "goal-prompt", text: prompt },
+    },
     {
       type: "timeline",
       provider: "claude",
@@ -1137,7 +1142,7 @@ test("Clear and provider-history reconstruction retain admitted sanitization pro
       type: "timeline",
       provider: "claude",
       turnId: "unrelated",
-      item: { type: "user_message", text: prompt },
+      item: { type: "user_message", messageId: "unrelated-prompt", text: prompt },
     },
   );
   await h.manager.hydrateTimelineFromProvider(h.agent.id, { force: true });
@@ -1572,4 +1577,74 @@ test("a handoff failure still pauses its current Goal generation", async () => {
   );
   expect(service.isTransitioning(h.agent.id)).toBe(false);
   expect(h.first.startTurn).toHaveBeenCalledTimes(1);
+});
+
+test("reconciling unchanged provider history with a goal-wrapped prompt reports no divergence and writes nothing", async () => {
+  const h = await harness();
+  await h.command("/goal Ship");
+  await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(1));
+  const turnId = h.manager.getAgent(h.agent.id)?.activeTurnId ?? undefined;
+  const prompt = h.first.startTurn.mock.calls[0][0] as string;
+  const live = { type: "user_message" as const, messageId: "goal-prompt", text: prompt };
+  h.first.emit({ type: "timeline", provider: "claude", turnId, item: live });
+  await h.command("/goal clear");
+  h.settle("turn_completed", "Working.");
+  await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
+  await h.manager.flush();
+  h.first.history.push(
+    { type: "timeline", provider: "claude", turnId, item: live },
+    {
+      type: "timeline",
+      provider: "claude",
+      turnId,
+      item: { type: "assistant_message", text: "Working." },
+    },
+  );
+  const before = await h.manager.getTimeline(h.agent.id);
+  expect(before).toContainEqual(
+    expect.objectContaining({ type: "user_message", messageId: "goal-prompt" }),
+  );
+  expect(JSON.stringify(before)).not.toContain("Amble goal instructions:");
+  for (let pass = 0; pass < 2; pass++) {
+    expect(await h.manager.reconcileProviderHistory(h.agent.id)).toEqual({ kind: "unchanged" });
+    expect(await h.manager.getTimeline(h.agent.id)).toEqual(before);
+  }
+});
+
+test("a prompt that is only goal instructions adds no empty user row live or from provider history", async () => {
+  const h = await harness();
+  await h.command("/goal Ship");
+  await vi.waitFor(() => expect(h.first.startTurn).toHaveBeenCalledTimes(1));
+  const turnId = h.manager.getAgent(h.agent.id)?.activeTurnId ?? undefined;
+  const proofs = (
+    h.manager.getAgent(h.agent.id) as { goalHistoryProofs?: { instructions: string }[] }
+  ).goalHistoryProofs;
+  const instructions = proofs?.at(-1)?.instructions;
+  expect(instructions).toEqual(expect.any(String));
+  const echo = { type: "user_message" as const, messageId: "goal-only", text: instructions! };
+  h.first.emit({ type: "timeline", provider: "claude", turnId, item: echo });
+  await h.command("/goal clear");
+  h.settle("turn_completed", "Done.");
+  await vi.waitFor(() => expect(h.manager.hasInFlightRun(h.agent.id)).toBe(false));
+  await h.manager.flush();
+  h.first.history.push(
+    { type: "timeline", provider: "claude", turnId, item: echo },
+    {
+      type: "timeline",
+      provider: "claude",
+      turnId,
+      item: { type: "assistant_message", text: "Done." },
+    },
+  );
+  const live = await h.manager.getTimeline(h.agent.id);
+  // The provider history was read and matched, not rejected or skipped.
+  expect(await h.manager.reconcileProviderHistory(h.agent.id)).toEqual({ kind: "unchanged" });
+  const timeline = await h.manager.getTimeline(h.agent.id);
+  expect(timeline).toEqual(live);
+  expect(timeline).toContainEqual(
+    expect.objectContaining({ type: "assistant_message", text: "Done." }),
+  );
+  const users = timeline.filter((item) => item.type === "user_message");
+  expect(users.some((item) => !item.text.trim())).toBe(false);
+  expect(JSON.stringify(timeline)).not.toContain("Amble goal instructions:");
 });
