@@ -1,5 +1,6 @@
 export { CloudRuntimeAdmission } from "./admission.js";
 export { cloudRuntimeConfiguration, createCloudRuntimeReporter } from "./reporter.js";
+export { startCloudGitProxy } from "./git-proxy.js";
 export type {
   CloudRuntimeConfiguration,
   CloudRuntimeHost,

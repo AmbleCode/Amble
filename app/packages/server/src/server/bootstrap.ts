@@ -197,6 +197,7 @@ import {
   CloudRuntimeAdmission,
   createCloudRuntimeAssembly,
   guardCloudTerminalCreation,
+  startCloudGitProxy,
   type CloudRuntimeAssembly,
 } from "../features/cloud/cloud-runtime/index.js";
 import { createCloudRuntimeHost } from "../features/cloud/cloud-runtime/index.js";
@@ -1049,6 +1050,8 @@ export async function createPaseoDaemon(
   // Active only inside an Amble Cloud computer; an ordinary local daemon activates nothing.
   const cloudRuntimeConfig = cloudRuntimeConfiguration(process.env, config.paseoHome);
   const cloudAdmission = cloudRuntimeConfig ? new CloudRuntimeAdmission() : undefined;
+  // Before any agent or terminal starts, so they inherit git's proxy configuration (no token on disk).
+  if (cloudRuntimeConfig) await startCloudGitProxy({ config: cloudRuntimeConfig, logger });
   let cloudRuntime: CloudRuntimeAssembly | null = null;
   let releaseCloudTerminalGuard: () => void = () => {};
   const assertCloudNewWork = () => {
