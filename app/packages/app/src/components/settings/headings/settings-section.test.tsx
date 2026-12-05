@@ -11,7 +11,10 @@ vi.mock("react-native", () => ({
     <div data-testid={testID}>{children}</div>
   ),
   Text: ({ children }: { children?: React.ReactNode }) => <span>{children}</span>,
-  Platform: { OS: "web", select: (options: Record<string, unknown>) => options.web ?? options.default },
+  Platform: {
+    OS: "web",
+    select: (options: Record<string, unknown>) => options.web ?? options.default,
+  },
 }));
 vi.mock("react-native-unistyles", () => ({
   StyleSheet: { create: (factory: unknown) => factory },

@@ -1,5 +1,8 @@
 import { Text, View } from "react-native";
-import { evidenceStyles as styles, type EvidenceViewScope } from "@/features/verification/run-evidence";
+import {
+  evidenceStyles as styles,
+  type EvidenceViewScope,
+} from "@/features/verification/run-evidence";
 export interface ProgressObserverViewSnapshot {
   scope: EvidenceViewScope;
   coverage: "observed" | "unknown";

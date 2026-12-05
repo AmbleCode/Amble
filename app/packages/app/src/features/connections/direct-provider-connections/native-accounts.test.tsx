@@ -92,7 +92,9 @@ vi.mock("@/features/providers/provider-setup/use-installation", () => ({
     return { canInstall: fixture.missingTool, install: fixture.install };
   },
 }));
-vi.mock("@/features/providers/provider-setup/local-model-guide", () => ({ LocalModelHelp: () => null }));
+vi.mock("@/features/providers/provider-setup/local-model-guide", () => ({
+  LocalModelHelp: () => null,
+}));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: async () => {} }));
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: fixture.confirm }));
 vi.mock("react-native-unistyles", () => ({

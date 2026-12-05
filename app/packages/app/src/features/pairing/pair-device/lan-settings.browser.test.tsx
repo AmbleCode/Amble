@@ -110,9 +110,9 @@ test.each([390, 1100])(
         active: true,
       });
       await click(button(owner, "Refresh LAN settings"));
-      expect(owner.querySelector<HTMLInputElement>('[aria-label="Full Access LAN port"]')?.value).toBe(
-        "6822",
-      );
+      expect(
+        owner.querySelector<HTMLInputElement>('[aria-label="Full Access LAN port"]')?.value,
+      ).toBe("6822");
       expect(owner.textContent).toContain("Full Access LAN active");
       expect(owner.textContent).not.toContain(
         "scan this verification QR on the device before entering a pairing",

@@ -292,10 +292,12 @@ test("a failed idle stop keeps the viewer connected and permits Keep running", a
     await expect
       .poll(() => request({ operation: "state", viewerId: viewer.viewerId }), { timeout: 6000 })
       .toMatchObject({ state: "loading", idleStopFailed: true });
-    await expect(request({ operation: "keep-running", viewerId: viewer.viewerId }))
-      .resolves.toMatchObject({ idleDeadlineAt: extended });
-    await expect(request({ operation: "state", viewerId: viewer.viewerId }))
-      .resolves.toMatchObject({ state: "loading", idleStopFailed: false });
+    await expect(
+      request({ operation: "keep-running", viewerId: viewer.viewerId }),
+    ).resolves.toMatchObject({ idleDeadlineAt: extended });
+    await expect(request({ operation: "state", viewerId: viewer.viewerId })).resolves.toMatchObject(
+      { state: "loading", idleStopFailed: false },
+    );
   } finally {
     gateway.close();
     server.closeAllConnections();

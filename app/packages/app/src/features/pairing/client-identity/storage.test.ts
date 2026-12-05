@@ -14,7 +14,6 @@ test("unavailable browser storage fails before providing a signing identity", as
   vi.unstubAllGlobals();
 });
 
-
 test("an installation seed saved by v0.1.11 in lyre-client-identity-v1 is kept, not regenerated", async () => {
   const { IDBFactory } = await import("fake-indexeddb");
   const fresh = new IDBFactory();

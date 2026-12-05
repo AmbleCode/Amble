@@ -9,19 +9,24 @@
     "Other"
   ],
   "keywords": [
-    "amble",
     "ai agents",
-    "coding agents",
+    "amble",
     "app preview",
+    "coding agents",
     "remote desktop"
   ],
   "homepage": "https://www.amblecode.com",
+  "bugs": {
+    "url": "https://www.amblecode.com",
+    "email": "support@lyrestudio.net"
+  },
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AmbleCode/Amble.git",
     "directory": "app/packages/vscode"
   },
+  "qna": "https://www.amblecode.com",
   "publisher": "lyrestudio",
   "main": "./dist/extension.cjs",
   "scripts": {
@@ -309,6 +314,10 @@
     "workspace"
   ],
   "icon": "assets/icon.png",
+  "galleryBanner": {
+    "color": "#0b0b10",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.105.0"
   },
@@ -321,14 +330,5 @@
       "supported": false,
       "description": "Connect from a local folder or a supported remote workspace."
     }
-  },
-  "galleryBanner": {
-    "color": "#0b0b10",
-    "theme": "dark"
-  },
-  "bugs": {
-    "url": "https://www.amblecode.com",
-    "email": "support@lyrestudio.net"
-  },
-  "qna": "https://www.amblecode.com"
+  }
 }

@@ -42,7 +42,9 @@ export interface ApplyAgentPlanOptions {
  * file changed after review cannot be overwritten. Commands are refused: executing
  * them needs a separate supervised boundary.
  */
-export async function applyAgentPlan(options: ApplyAgentPlanOptions): Promise<AgentPlanApplyResult> {
+export async function applyAgentPlan(
+  options: ApplyAgentPlanOptions,
+): Promise<AgentPlanApplyResult> {
   const { root, plan, approval, authorize } = options;
   if (typeof authorize !== "function")
     throw new AgentPlanError(

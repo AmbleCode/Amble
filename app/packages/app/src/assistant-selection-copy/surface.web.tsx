@@ -1,5 +1,12 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useEffect, useRef, type ClipboardEvent, type CSSProperties, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type ClipboardEvent,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 import { createAssistantSelectionClipboardContent } from "./content.web";
 
@@ -32,7 +39,9 @@ export function AssistantSelectionCopySurface({
         event.button !== 0 ||
         !(target instanceof Element) ||
         !target.closest('[data-testid="assistant-message"]') ||
-        target.closest('a, button, input, textarea, select, [contenteditable], [role="button"], [role="link"]')
+        target.closest(
+          'a, button, input, textarea, select, [contenteditable], [role="button"], [role="link"]',
+        )
       ) {
         return;
       }
@@ -83,7 +92,12 @@ export function AssistantSelectionCopySurface({
   }, []);
 
   return (
-    <div ref={surfaceRef} data-assistant-selection-copy-surface="true" onCopy={handleCopy} style={DISPLAY_CONTENTS}>
+    <div
+      ref={surfaceRef}
+      data-assistant-selection-copy-surface="true"
+      onCopy={handleCopy}
+      style={DISPLAY_CONTENTS}
+    >
       <View style={style}>{children}</View>
     </div>
   );

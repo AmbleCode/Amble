@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # New workspace issues
 
 Install this directory as a plugin and open New workspace. An **Issue** field appears beside the

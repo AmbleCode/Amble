@@ -2,6 +2,7 @@ export {
   installAddonDownload,
   validateAddonRequest,
   publishedChecksum,
+  previousReleaseVersion,
   AddonDownloadError,
 } from "./install.js";
 export type {

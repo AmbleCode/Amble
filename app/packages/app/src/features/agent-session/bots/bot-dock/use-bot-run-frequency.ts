@@ -190,19 +190,7 @@ export function useBotRunFrequency(input: {
         })
         .finally(() => setPending(false));
     },
-    [
-      agentId,
-      chat,
-      client,
-      connected,
-      dot,
-      isCurrent,
-      multiple,
-      onManage,
-      pending,
-      schedule,
-      task,
-    ],
+    [agentId, chat, client, connected, dot, isCurrent, multiple, onManage, pending, schedule, task],
   );
 
   const refresh = useCallback(() => setVersion((currentVersion) => currentVersion + 1), []);

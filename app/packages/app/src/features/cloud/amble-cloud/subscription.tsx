@@ -65,8 +65,7 @@ export function cloudSubscriptionView(upgrade: CloudSubscriptionInput): CloudSub
   const tier = upgrade.currentTier;
   // Business has no Cloud (plan lineup 2026-11-17); only a granted Cloud state above shows it.
   if (tier === "business") return { kind: "unavailable", detail: null };
-  if (tier === "ai" || tier === "enterprise")
-    return { kind: "included", renewalEndsOn: null };
+  if (tier === "ai" || tier === "enterprise") return { kind: "included", renewalEndsOn: null };
   if (tier === "free" || tier === "premium") return { kind: "upgrade", from: tier };
   return { kind: "unavailable", detail: upgrade.error };
 }
@@ -186,7 +185,9 @@ function CloudRow({ view, actions }: { view: CloudSubscriptionView; actions: Row
   const { t } = useTranslation();
   switch (view.kind) {
     case "loading":
-      return <SettingsRow label={t("ambleCloud.subscriptionLoading")} testID="amble-cloud-loading" />;
+      return (
+        <SettingsRow label={t("ambleCloud.subscriptionLoading")} testID="amble-cloud-loading" />
+      );
     case "signed-out":
       return (
         <SettingsRow

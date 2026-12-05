@@ -143,7 +143,9 @@ function parseToolInput(raw: string): Record<string, unknown> {
   }
 }
 
-function assignHostToolCallIds(calls: HarnessToolCall[] | undefined): HarnessToolCall[] | undefined {
+function assignHostToolCallIds(
+  calls: HarnessToolCall[] | undefined,
+): HarnessToolCall[] | undefined {
   return calls?.map((call) => ({ ...call, vendorId: call.vendorId ?? call.id, id: randomUUID() }));
 }
 
@@ -349,7 +351,10 @@ export class HarnessAgentSession implements AgentSession {
     })();
   }
 
-  private interruptionNotice(turn: { prompt: string; toolMayHaveRun: boolean }): HarnessChatMessage {
+  private interruptionNotice(turn: {
+    prompt: string;
+    toolMayHaveRun: boolean;
+  }): HarnessChatMessage {
     const excerpt = turn.prompt.slice(0, 4_000);
     const suffix = excerpt.length < turn.prompt.length ? " [request truncated]" : "";
     return {

@@ -30,7 +30,9 @@ vi.mock("@/features/pairing/pair-device", async () => ({
   DirectPairingDialog: (await import("@/features/pairing/pair-device/direct-pairing-dialog"))
     .DirectPairingDialog,
 }));
-vi.mock("@/features/pairing/pair-device/direct-pairing", () => ({ requestDirectPairing: fixture.request }));
+vi.mock("@/features/pairing/pair-device/direct-pairing", () => ({
+  requestDirectPairing: fixture.request,
+}));
 vi.mock("@/features/remote-routes/remote-access/client", () => ({
   verifyNearbyOwner: fixture.verify,
   getOwnerEnrollmentClient: () => ({ enroll: fixture.enroll }),

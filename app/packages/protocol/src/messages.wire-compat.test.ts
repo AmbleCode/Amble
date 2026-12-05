@@ -227,7 +227,6 @@ test("dirty archive confirmation and refusal remain additive on the wire", () =>
   ).toEqual(response.payload.archiveRefusal);
 });
 
-
 test("base selection RPCs are correlated while older checkout and branch messages remain valid", () => {
   const payload = {
     cwd: "/repo",

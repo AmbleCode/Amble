@@ -30,7 +30,6 @@ exports.routeLinuxFusesToBinary = function routeLinuxFusesToBinary(packager) {
   routedPackagers.add(packager);
 };
 
-
 // Keep one pre-Chromium entrypoint for AppRun, desktop entries, updates, and tarballs.
 exports.installLinuxLauncher = function installLinuxLauncher(appOutDir) {
   const launcher = path.join(appOutDir, LINUX_EXECUTABLE);

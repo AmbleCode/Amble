@@ -90,16 +90,18 @@ test("detects a watch-only Xcode scheme without changing preview inventories", a
     [
       '<?xml version="1.0" encoding="UTF-8"?>',
       "<Scheme>",
-      "  <LaunchAction buildConfiguration=\"Debug\">",
+      '  <LaunchAction buildConfiguration="Debug">',
       "    <BuildableProductRunnable>",
-      "      <BuildableReference BuildableIdentifier=\"primary\" BuildableName=\"Watch.app\" BlueprintIdentifier=\"AAAAAAAAAAAAAAAAAAAAAAAA\" ReferencedContainer=\"container:Watch.xcodeproj\" />",
+      '      <BuildableReference BuildableIdentifier="primary" BuildableName="Watch.app" BlueprintIdentifier="AAAAAAAAAAAAAAAAAAAAAAAA" ReferencedContainer="container:Watch.xcodeproj" />',
       "    </BuildableProductRunnable>",
       "  </LaunchAction>",
       "</Scheme>",
     ].join("\n"),
   );
 
-  expect((await inspectNativeProjectStructure(root, { detectApplePlatforms: true })).targets).toEqual([
+  expect(
+    (await inspectNativeProjectStructure(root, { detectApplePlatforms: true })).targets,
+  ).toEqual([
     {
       platform: "watchos",
       kind: "ios-xcode-project",

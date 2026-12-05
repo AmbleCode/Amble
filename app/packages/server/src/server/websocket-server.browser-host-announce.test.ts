@@ -51,7 +51,8 @@ test("a registration after hello broadcasts songLiveBrowser true, leaving broadc
 
   // The peer never gained the capability, and unchanged content is not re-sent.
   expect(viewer.published).toHaveLength(1);
-  for (const message of viewer.published) expect(message.payload.features?.songLiveBrowser).toBe(false);
+  for (const message of viewer.published)
+    expect(message.payload.features?.songLiveBrowser).toBe(false);
 });
 
 test("an unchanged capability is not re-sent", () => {

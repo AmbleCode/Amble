@@ -11,7 +11,9 @@ function open(overrides: Partial<SpeechProviderFormSnapshot> = {}) {
   });
 }
 
-async function savedPatch(model: ReturnType<typeof open>): Promise<SpeechSettingsPatch | undefined> {
+async function savedPatch(
+  model: ReturnType<typeof open>,
+): Promise<SpeechSettingsPatch | undefined> {
   let sent: SpeechSettingsPatch | undefined;
   expect(
     await model.save(async (patch) => {

@@ -1,7 +1,10 @@
 import { app } from "electron";
 import log from "electron-log/main";
 import { resolveCliInstallSourcePath } from "../../../integrations/cli-install/path.js";
-import { getBundledCliShimPath, getCliTargetPath } from "../../../integrations/cli-install/paths.js";
+import {
+  getBundledCliShimPath,
+  getCliTargetPath,
+} from "../../../integrations/cli-install/paths.js";
 import { repairStaleCliInstall } from "./repair.js";
 
 /**

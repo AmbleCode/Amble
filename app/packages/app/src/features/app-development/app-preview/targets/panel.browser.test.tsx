@@ -95,8 +95,9 @@ vi.mock("react-native-unistyles", async () => {
     StyleSheet: {
       absoluteFillObject: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
       absoluteFill: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-      create: (styles: object | ((theme: typeof darkTheme, rt: { breakpoint: string }) => object)) =>
-        typeof styles === "function" ? styles(darkTheme, { breakpoint: "md" }) : styles,
+      create: (
+        styles: object | ((theme: typeof darkTheme, rt: { breakpoint: string }) => object),
+      ) => (typeof styles === "function" ? styles(darkTheme, { breakpoint: "md" }) : styles),
     },
     withUnistyles: (Component: React.ElementType, mapping?: (theme: typeof darkTheme) => object) =>
       function Themed({

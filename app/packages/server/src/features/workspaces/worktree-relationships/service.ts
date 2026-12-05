@@ -172,7 +172,10 @@ export function createWorktreeRelationshipsService(options: WorktreeRelationship
     };
   }
 
-  async function conflict(project: StoredWorktreeRelationshipsProject, authority: WorktreeRelationshipsAuthority) {
+  async function conflict(
+    project: StoredWorktreeRelationshipsProject,
+    authority: WorktreeRelationshipsAuthority,
+  ) {
     return new WorktreeRelationshipsFailure(
       "WORKTREE_RELATIONSHIPS_CONFLICT",
       WORKTREE_RELATIONSHIPS_MESSAGE.WORKTREE_RELATIONSHIPS_CONFLICT,

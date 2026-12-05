@@ -231,60 +231,62 @@ export function createPreviewEncryptedChannels(ports: PreviewEncryptedTransportP
         daemonPublicKeyB64: offer.daemonPublicKeyB64,
         minimumMode: "protected",
         events: {
-        onopen: () => {
-          if (!direct) completeDirect();
-        },
-        onclose: (code) => {
-          rejectDirect(new Error(code === 4004 ? "E2EE_UPDATE_REQUIRED" : "PREVIEW_DISCONNECTED"));
-          close(code);
-        },
-        onmessage: (data) => {
-          try {
-            if (direct && !frames) {
-              if (typeof data !== "string" || data.length > 200)
-                throw new Error("PREVIEW_ACCESS_DENIED");
-              const challenge: unknown = JSON.parse(data);
-              if (!challenge || typeof challenge !== "object" || Array.isArray(challenge))
-                throw new Error("PREVIEW_ACCESS_DENIED");
-              const value = challenge as Record<string, unknown>;
-              if (
-                Object.keys(value).length !== 2 ||
-                value.type !== PREVIEW_DIRECT_CHALLENGE ||
-                typeof value.nonce !== "string" ||
-                !channelRef
-              )
-                throw new Error("PREVIEW_ACCESS_DENIED");
-              frames = new PreviewDirectFrames(value.nonce, "client");
-              void channelRef.send(frames.encode(PREVIEW_DIRECT_PROOF)).catch(() => {
-                rejectDirect(new Error("PREVIEW_DISCONNECTED"));
-                close(0);
-              });
-              return;
+          onopen: () => {
+            if (!direct) completeDirect();
+          },
+          onclose: (code) => {
+            rejectDirect(
+              new Error(code === 4004 ? "E2EE_UPDATE_REQUIRED" : "PREVIEW_DISCONNECTED"),
+            );
+            close(code);
+          },
+          onmessage: (data) => {
+            try {
+              if (direct && !frames) {
+                if (typeof data !== "string" || data.length > 200)
+                  throw new Error("PREVIEW_ACCESS_DENIED");
+                const challenge: unknown = JSON.parse(data);
+                if (!challenge || typeof challenge !== "object" || Array.isArray(challenge))
+                  throw new Error("PREVIEW_ACCESS_DENIED");
+                const value = challenge as Record<string, unknown>;
+                if (
+                  Object.keys(value).length !== 2 ||
+                  value.type !== PREVIEW_DIRECT_CHALLENGE ||
+                  typeof value.nonce !== "string" ||
+                  !channelRef
+                )
+                  throw new Error("PREVIEW_ACCESS_DENIED");
+                frames = new PreviewDirectFrames(value.nonce, "client");
+                void channelRef.send(frames.encode(PREVIEW_DIRECT_PROOF)).catch(() => {
+                  rejectDirect(new Error("PREVIEW_DISCONNECTED"));
+                  close(0);
+                });
+                return;
+              }
+              const decoded = frames ? frames.decode(data) : data;
+              if (direct && !proved) {
+                if (decoded !== PREVIEW_DIRECT_ACCEPTED) throw new Error("PREVIEW_ACCESS_DENIED");
+                proved = true;
+                clearTimeout(deadline);
+                completeDirect();
+                return;
+              }
+              for (const fn of messages) fn(decoded);
+            } catch {
+              rejectDirect(new Error("PREVIEW_ACCESS_DENIED"));
+              close(0);
             }
-            const decoded = frames ? frames.decode(data) : data;
-            if (direct && !proved) {
-              if (decoded !== PREVIEW_DIRECT_ACCEPTED) throw new Error("PREVIEW_ACCESS_DENIED");
-              proved = true;
-              clearTimeout(deadline);
-              completeDirect();
-              return;
-            }
-            for (const fn of messages) fn(decoded);
-          } catch {
-            rejectDirect(new Error("PREVIEW_ACCESS_DENIED"));
+          },
+          onerror: (error) => {
+            rejectDirect(
+              new Error(
+                error?.message === LEGACY_ONLY_HANDSHAKE
+                  ? "E2EE_UPDATE_REQUIRED"
+                  : "PREVIEW_DISCONNECTED",
+              ),
+            );
             close(0);
-          }
-        },
-        onerror: (error) => {
-          rejectDirect(
-            new Error(
-              error?.message === LEGACY_ONLY_HANDSHAKE
-                ? "E2EE_UPDATE_REQUIRED"
-                : "PREVIEW_DISCONNECTED",
-            ),
-          );
-          close(0);
-        },
+          },
         },
       });
       channelRef = channel;

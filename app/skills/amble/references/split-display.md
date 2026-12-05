@@ -7,11 +7,11 @@ display: iPhone Duo, Surface Duo, or "a split-screen app".
 
 Open the app preview's device menu (Phones, **Foldables**, ...) and pick:
 
-| Preset | Fold |
-| --- | --- |
+| Preset                     | Fold                                                             |
+| -------------------------- | ---------------------------------------------------------------- |
 | iPhone Duo inner (approx.) | One continuous display, vertical crease at the centre (0 px gap) |
-| iPhone Duo outer (approx.) | Single screen, no fold |
-| Surface Duo, dual screen | Two 540 px screens, 34 px hinge |
+| iPhone Duo outer (approx.) | Single screen, no fold                                           |
+| Surface Duo, dual screen   | Two 540 px screens, 34 px hinge                                  |
 
 Rotate with the existing Rotate preview button; the fold turns with it. Amble draws the fold
 over the preview and tells the page about it, so the app sees real segments instead of one
@@ -41,14 +41,18 @@ CSS-only layouts work too:
 
 ```css
 @media (horizontal-viewport-segments: 2) {
-  .app { display: grid; grid-template-columns:
-    env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
-    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0)); }
+  .app {
+    display: grid;
+    grid-template-columns: env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);
+    column-gap: calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0));
+  }
 }
 @media (vertical-viewport-segments: 2) {
-  .app { display: grid; grid-template-rows:
-    env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
-    row-gap: calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0)); }
+  .app {
+    display: grid;
+    grid-template-rows: env(viewport-segment-height 0 0) env(viewport-segment-height 0 1);
+    row-gap: calc(env(viewport-segment-top 0 1) - env(viewport-segment-bottom 0 0));
+  }
 }
 ```
 

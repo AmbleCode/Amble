@@ -36,7 +36,10 @@ import {
 } from "./agent-manager.js";
 import { AgentStorage } from "./agent-storage.js";
 import { deriveAgentMcpCapability } from "./runtime-mcp-config.js";
-import { declareRuntimeMcpServer, projectMcpServers } from "../../features/mcp/mcp-servers/index.js";
+import {
+  declareRuntimeMcpServer,
+  projectMcpServers,
+} from "../../features/mcp/mcp-servers/index.js";
 import { InMemoryAgentTimelineStore } from "./agent-timeline-store.js";
 import { toAgentPayload, toStoredAgentRecord } from "./agent-projections.js";
 import { projectTimelineRows } from "./timeline-projection.js";

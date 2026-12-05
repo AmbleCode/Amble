@@ -17,7 +17,10 @@ import { isWeb } from "@/constants/platform";
 import { useGlobalOverlayLayer } from "@/lib/overlay-root";
 import { useOverlayRegistration, type KeyboardInputEvent } from "@/keyboard";
 import { useHosts, useHostMutations } from "@/runtime/host-runtime";
-import { getOwnerEnrollmentClient, verifyNearbyOwner } from "@/features/remote-routes/remote-access/client";
+import {
+  getOwnerEnrollmentClient,
+  verifyNearbyOwner,
+} from "@/features/remote-routes/remote-access/client";
 import type { HostProfile } from "@/types/host-connection";
 import type { NearbyHost } from "./host-discovery";
 import { requestDirectPairing } from "./direct-pairing";

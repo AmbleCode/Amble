@@ -13,7 +13,9 @@ const viewerGrants = vi.hoisted(() =>
     return null;
   }),
 );
-vi.mock("@/features/pairing/client-identity/ui", () => ({ updateSavedPairings: refreshSavedPairings }));
+vi.mock("@/features/pairing/client-identity/ui", () => ({
+  updateSavedPairings: refreshSavedPairings,
+}));
 const hostList = vi.hoisted(() => ({
   value: [
     { serverId: "remote-pc", label: "Robinson's PC" },
@@ -27,9 +29,13 @@ vi.mock("@/desktop/host", () => ({
 vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => hostList.value,
 }));
-vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({ ViewerDesktopGrants: viewerGrants }));
+vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({
+  ViewerDesktopGrants: viewerGrants,
+}));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({ OwnerInvitationQr: () => null }));
+vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
+  OwnerInvitationQr: () => null,
+}));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveModalSheet: ({
     visible,

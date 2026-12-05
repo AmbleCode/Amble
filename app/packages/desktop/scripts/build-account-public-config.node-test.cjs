@@ -109,8 +109,16 @@ test("conflicting and partial public pairs fail atomically without leaking value
   t.after(() => rm(directory, { recursive: true, force: true }));
   await buildMarketplaceConfig({ directory, environment: fixture });
   const invalid = [
-    { ...fixture, ...expoFixture, EXPO_PUBLIC_SUPABASE_URL: "https://zyxwvutsrqponmlkjihg.supabase.co" },
-    { ...fixture, ...expoFixture, EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "b".repeat(32) },
+    {
+      ...fixture,
+      ...expoFixture,
+      EXPO_PUBLIC_SUPABASE_URL: "https://zyxwvutsrqponmlkjihg.supabase.co",
+    },
+    {
+      ...fixture,
+      ...expoFixture,
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_" + "b".repeat(32),
+    },
     { ...fixture, EXPO_PUBLIC_SUPABASE_URL: expoFixture.EXPO_PUBLIC_SUPABASE_URL },
     { ...expoFixture, SUPABASE_PUBLISHABLE_KEY: fixture.SUPABASE_PUBLISHABLE_KEY },
     { EXPO_PUBLIC_SUPABASE_URL: expoFixture.EXPO_PUBLIC_SUPABASE_URL },
@@ -120,7 +128,10 @@ test("conflicting and partial public pairs fail atomically without leaking value
     await assert.rejects(buildMarketplaceConfig({ directory, environment }), {
       message: "ACCOUNT_PUBLIC_CONFIG_INVALID",
     });
-    assert.equal(await readFile(path.join(directory, "dist", "marketplace-public.json"), "utf8"), "null\n");
+    assert.equal(
+      await readFile(path.join(directory, "dist", "marketplace-public.json"), "utf8"),
+      "null\n",
+    );
   }
 });
 
@@ -128,7 +139,10 @@ test("explicit partial Expo input never borrows a dotenv pair; absent inputs ret
   const directory = await mkdtemp(path.join(tmpdir(), "amble-marketplace-config-"));
   t.after(() => rm(directory, { recursive: true, force: true }));
   const dotenv = path.join(directory, ".env");
-  await writeFile(dotenv, `SUPABASE_URL=${fixture.SUPABASE_URL}\nSUPABASE_PUBLISHABLE_KEY=${fixture.SUPABASE_PUBLISHABLE_KEY}\n`);
+  await writeFile(
+    dotenv,
+    `SUPABASE_URL=${fixture.SUPABASE_URL}\nSUPABASE_PUBLISHABLE_KEY=${fixture.SUPABASE_PUBLISHABLE_KEY}\n`,
+  );
   const partial = await publicDevelopmentEnvironment(dotenv, {
     EXPO_PUBLIC_SUPABASE_URL: expoFixture.EXPO_PUBLIC_SUPABASE_URL,
   });
@@ -137,5 +151,8 @@ test("explicit partial Expo input never borrows a dotenv pair; absent inputs ret
     message: "ACCOUNT_PUBLIC_CONFIG_INVALID",
   });
   await buildMarketplaceConfig({ directory, environment: {} });
-  assert.equal(await readFile(path.join(directory, "dist", "marketplace-public.json"), "utf8"), "null\n");
+  assert.equal(
+    await readFile(path.join(directory, "dist", "marketplace-public.json"), "utf8"),
+    "null\n",
+  );
 });

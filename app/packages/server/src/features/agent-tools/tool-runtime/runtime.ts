@@ -4,8 +4,6 @@ import {
   resolveHostDistribution,
 } from "../../host-presence/host-distribution/index.js";
 import path from "node:path";
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import { spawn } from "node:child_process";
 import { createWriteStream } from "node:fs";
 import * as tar from "tar";
@@ -24,6 +22,14 @@ export interface NodeArchiveTarget {
 function currentLinuxLibc(): "glibc" | "musl" {
   const report = process.report.getReport() as { header?: { glibcVersionRuntime?: string } };
   return report.header?.glibcVersionRuntime ? "glibc" : "musl";
+}
+
+/** The verified archive in 1 MiB views, so cancellation stops tar 8's reader between chunks. */
+async function* abortableChunks(bytes: Uint8Array, signal: AbortSignal) {
+  for (let offset = 0; offset < bytes.length; offset += 1 << 20) {
+    signal.throwIfAborted();
+    yield bytes.subarray(offset, offset + (1 << 20));
+  }
 }
 
 /** The pinned nodejs.org archive for a host, or null when none is published for it. */
@@ -58,20 +64,18 @@ export async function installNode(
   } else {
     // Node's signed distribution is verified above. Skip its bin symlinks: the
     // installer invokes npm's actual CLI file and does not need link extraction.
-    await pipeline(
-      Readable.from(bytes),
-      tar.x({
-        cwd: destination,
-        strip: 1,
-        strict: true,
-        preservePaths: false,
-        filter: (name, entry) => {
-          validateImportPath(name);
-          return "type" in entry && (entry.type === "File" || entry.type === "Directory");
-        },
-      }),
-      { signal },
-    );
+    await tar.extract({
+      input: abortableChunks(bytes, signal),
+      cwd: destination,
+      strip: 1,
+      strict: true,
+      preservePaths: false,
+      filter: (name, entry) => {
+        validateImportPath(name);
+        return "type" in entry && (entry.type === "File" || entry.type === "Directory");
+      },
+    });
+    signal.throwIfAborted();
   }
   const node = path.join(destination, platform === "win32" ? "node.exe" : "bin/node");
   await chmod(node, 0o755);

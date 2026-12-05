@@ -133,7 +133,10 @@ export function isLocalAliasDenied(
 /** A listener bound only to loopback or a local IPC path is not publicly reachable. */
 export function isLoopbackListenHost(host: string | undefined): boolean {
   if (!host) return false;
-  const normalized = host.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const normalized = host
+    .trim()
+    .toLowerCase()
+    .replace(/^\[|\]$/g, "");
   return (
     normalized === "localhost" ||
     normalized === "::1" ||
@@ -1128,7 +1131,9 @@ export function createScriptProxyMiddleware({
       publicAuth = routeStore.authorizePublic(classification.entry, req);
       if (!publicAuth) {
         // Only failed attempts are counted: a valid cookie or bearer never consumes the window.
-        if (publicLinkAttempts(publicLinkAddressKey(requestAddress(req))) > PUBLIC_LINK_ATTEMPT_LIMIT) {
+        if (
+          publicLinkAttempts(publicLinkAddressKey(requestAddress(req))) > PUBLIC_LINK_ATTEMPT_LIMIT
+        ) {
           res
             .status(429)
             .set("Retry-After", "60")

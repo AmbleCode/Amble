@@ -32,14 +32,15 @@ const snapshot = (overrides: Partial<WorkspaceBoardSnapshot> = {}): WorkspaceBoa
 
 describe("local board task model", () => {
   it("restores an earlier new-task draft after saving or discarding an existing task edit", async () => {
-    const request = vi.fn(async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
-      input.action.op === "snapshot"
-        ? { kind: "snapshot", snapshot: snapshot({ localTasks: [task] }) }
-        : {
-            kind: "updated",
-            snapshot: snapshot({ revision: "1", localTasks: [task] }),
-            reassigned: 0,
-          },
+    const request = vi.fn(
+      async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
+        input.action.op === "snapshot"
+          ? { kind: "snapshot", snapshot: snapshot({ localTasks: [task] }) }
+          : {
+              kind: "updated",
+              snapshot: snapshot({ revision: "1", localTasks: [task] }),
+              reassigned: 0,
+            },
     );
     const model = createWorkspaceBoardModel({
       request,
@@ -65,14 +66,15 @@ describe("local board task model", () => {
   });
   it("opts in only on capable hosts and persists a task before any workspace", async () => {
     let seq = 0;
-    const request = vi.fn(async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
-      input.action.op === "snapshot"
-        ? { kind: "snapshot", snapshot: snapshot() }
-        : {
-            kind: "updated",
-            snapshot: snapshot({ revision: "1", localTasks: [task] }),
-            reassigned: 0,
-          },
+    const request = vi.fn(
+      async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
+        input.action.op === "snapshot"
+          ? { kind: "snapshot", snapshot: snapshot() }
+          : {
+              kind: "updated",
+              snapshot: snapshot({ revision: "1", localTasks: [task] }),
+              reassigned: 0,
+            },
     );
     const model = createWorkspaceBoardModel({
       request,
@@ -101,10 +103,12 @@ describe("local board task model", () => {
   });
 
   it("keeps old-host requests and snapshots free of local-task fields", async () => {
-    const request = vi.fn(async (_input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> => ({
-      kind: "snapshot",
-      snapshot: snapshot({ localTasks: undefined, localTasksAvailable: undefined }),
-    }));
+    const request = vi.fn(
+      async (_input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> => ({
+        kind: "snapshot",
+        snapshot: snapshot({ localTasks: undefined, localTasksAvailable: undefined }),
+      }),
+    );
     const model = createWorkspaceBoardModel({
       request,
       supports: () => true,
@@ -123,15 +127,16 @@ describe("local board task model", () => {
   });
 
   it("keeps a task draft through refresh, project switches, and conflicting saves", async () => {
-    const request = vi.fn(async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
-      input.action.op === "snapshot"
-        ? { kind: "snapshot", snapshot: snapshot({ projectId: input.action.projectId }) }
-        : {
-            kind: "error",
-            code: "WORKSPACE_BOARD_CONFLICT",
-            message: "Board changed",
-            snapshot: snapshot({ revision: "2", localTasks: [task] }),
-          },
+    const request = vi.fn(
+      async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
+        input.action.op === "snapshot"
+          ? { kind: "snapshot", snapshot: snapshot({ projectId: input.action.projectId }) }
+          : {
+              kind: "error",
+              code: "WORKSPACE_BOARD_CONFLICT",
+              message: "Board changed",
+              snapshot: snapshot({ revision: "2", localTasks: [task] }),
+            },
     );
     const model = createWorkspaceBoardModel({
       request,
@@ -158,10 +163,12 @@ describe("local board task model", () => {
   });
 
   it("preserves separate new-task and edit drafts and never submits invalid partial input", async () => {
-    const request = vi.fn(async (_input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> => ({
-      kind: "snapshot",
-      snapshot: snapshot({ localTasks: [task] }),
-    }));
+    const request = vi.fn(
+      async (_input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> => ({
+        kind: "snapshot",
+        snapshot: snapshot({ localTasks: [task] }),
+      }),
+    );
     const model = createWorkspaceBoardModel({
       request,
       supports: () => true,
@@ -187,12 +194,13 @@ describe("local board task model", () => {
   it("retains newer input typed during a successful save and cancels delete after hide", async () => {
     let resolve!: (result: WorkspaceBoardResult) => void;
     let confirm!: (result: boolean) => void;
-    const request = vi.fn(async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
-      input.action.op === "snapshot"
-        ? { kind: "snapshot", snapshot: snapshot({ localTasks: [task] }) }
-        : new Promise((r) => {
-            resolve = r;
-          }),
+    const request = vi.fn(
+      async (input: WorkspaceBoardRequest): Promise<WorkspaceBoardResult> =>
+        input.action.op === "snapshot"
+          ? { kind: "snapshot", snapshot: snapshot({ localTasks: [task] }) }
+          : new Promise((r) => {
+              resolve = r;
+            }),
     );
     const model = createWorkspaceBoardModel({
       request,

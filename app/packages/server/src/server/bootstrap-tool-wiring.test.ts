@@ -8,7 +8,10 @@ import { expect, test } from "vitest";
  * host's own dependency builder passes each service that gates an agent tool family.
  */
 function dependencyBuilderSource(): string {
-  const source = readFileSync(new URL("./bootstrap.ts", import.meta.url), "utf8").replace(/\r\n/g, "\n");
+  const source = readFileSync(new URL("./bootstrap.ts", import.meta.url), "utf8").replace(
+    /\r\n/g,
+    "\n",
+  );
   const start = source.indexOf("const createAgentToolHostDependencies = (");
   expect(start, "createAgentToolHostDependencies not found").toBeGreaterThan(-1);
   const end = source.indexOf("\n  });\n", start);

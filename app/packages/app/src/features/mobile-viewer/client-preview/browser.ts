@@ -348,7 +348,11 @@ export function getBrowserUserBridge(observe?: NativePreviewDiagnosticObserver) 
     async (body) => {
       const response = await fetch("/__lyre/preview", {
         method: "POST",
-        headers: { "Content-Type": "application/json", "X-Amble-Preview-Control": "1", "X-Lyre-Preview-Control": "1" },
+        headers: {
+          "Content-Type": "application/json",
+          "X-Amble-Preview-Control": "1",
+          "X-Lyre-Preview-Control": "1",
+        },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(30000),
       });

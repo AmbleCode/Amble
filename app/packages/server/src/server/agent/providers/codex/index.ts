@@ -11,7 +11,11 @@ export {
 } from "./remote-inference.js";
 export { CodexGoalObserver, MULTITASK_GOAL_INSTRUCTIONS } from "./goals.js";
 export { parseGoalSubcommand, type GoalSubcommand } from "./goals.js";
-export { SafeCodexAccountError, codexAccountFailure, redactedCodexAccountError } from "./account-errors.js";
+export {
+  SafeCodexAccountError,
+  codexAccountFailure,
+  redactedCodexAccountError,
+} from "./account-errors.js";
 export { mapNativeReviewTimelineItem } from "./review-timeline.js";
 export {
   codexAccountHistoryInstructions,

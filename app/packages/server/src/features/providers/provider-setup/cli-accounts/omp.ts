@@ -1,6 +1,9 @@
 import { homedir } from "node:os";
 import type { NativeAccountSetup, NativeAccountSetupStatus } from "../index.js";
-import type { OmpRuntime, OmpRuntimeSession } from "../../../../server/agent/providers/omp/index.js";
+import type {
+  OmpRuntime,
+  OmpRuntimeSession,
+} from "../../../../server/agent/providers/omp/index.js";
 import { nativeAccountService } from "../../../../server/agent/providers/omp/index.js";
 
 const loginTargets: Record<string, { host: string; path: string }> = {

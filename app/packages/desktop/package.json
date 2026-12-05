@@ -45,7 +45,7 @@
     "@getpaseo/server": "*",
     "electron-log": "^5.4.3",
     "electron-updater": "^6.6.2",
-    "tar": "^7.5.22",
+    "tar": "^8.0.2",
     "ws": "^8.14.2",
     "yauzl": "^3.4.0",
     "zod": "^4.4.3"
@@ -64,8 +64,8 @@
     "vitest": "^4.1.6",
     "wait-on": "8.0.5"
   },
-  "desktopName": "Lyre Foundation.desktop",
   "optionalDependencies": {
     "dmg-license": "1.0.11"
-  }
+  },
+  "desktopName": "Lyre Foundation.desktop"
 }

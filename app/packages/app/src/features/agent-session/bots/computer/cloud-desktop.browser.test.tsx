@@ -6,7 +6,8 @@ import { BotCloudDesktop } from "./cloud-desktop";
 import type { BotCloudDesktopPort } from "./cloud-desktop-model";
 
 vi.mock("react-i18next", async () => {
-  const { botsComputerPaneResources } = await import("../../../../i18n/resources/bots-computer-pane");
+  const { botsComputerPaneResources } =
+    await import("../../../../i18n/resources/bots-computer-pane");
   // Catalog keys resolve to the English text, as the app shows it; other text passes through.
   const resolve = (key: string) =>
     key

@@ -71,6 +71,7 @@ test("service lists additive contribution kinds for loaded plugins", async () =>
       ],
     },
     managedSources: undefined,
+    dependencies: {},
     errors: new Map(),
   });
   const items = await service.listPlugins();
@@ -116,6 +117,7 @@ test("service reports categories only from readable valid manifests, independent
           })),
       },
       managedSources: undefined,
+      dependencies: {},
       errors: new Map(),
     });
     const items = await service.listPlugins();

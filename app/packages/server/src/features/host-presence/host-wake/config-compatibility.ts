@@ -25,7 +25,9 @@ export function publicHostWakeConfig(
     delete remoteAccess.shareApp;
     delete remoteAccess.publish;
   }
-  const features = { ...config.features, remoteAccess } as NonNullable<MutableDaemonConfig["features"]>;
+  const features = { ...config.features, remoteAccess } as NonNullable<
+    MutableDaemonConfig["features"]
+  >;
   return { ...config, features };
 }
 

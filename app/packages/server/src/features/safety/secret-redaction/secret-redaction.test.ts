@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { SecretValueRegistry, redactForArchive, redactSecrets, appliedSecrets } from "./index.js";
 
 // Token-shaped literals are built by concatenation so source scanners do not flag the fixtures.
-const MFA = "mfa." + "VkO_2G4Qv3T--NO--lWetW_tjND-toY_XyGMTCsGrhkGRlEjJ1nHPvKIhQEB" + "Zq1rJ8mN0pQ2sT4uV6wX8yA0";
+const MFA =
+  "mfa." +
+  "VkO_2G4Qv3T--NO--lWetW_tjND-toY_XyGMTCsGrhkGRlEjJ1nHPvKIhQEB" +
+  "Zq1rJ8mN0pQ2sT4uV6wX8yA0";
 const SNOWFLAKE = Buffer.from("123456789012345678").toString("base64url");
 const DISCORD = `${SNOWFLAKE}.GxAbCd.7Zq1rJ8mN0pQ2sT4uV6wX8yA0bC2dE4f`;
 const BODY = [
@@ -22,7 +25,9 @@ describe("redactSecrets", () => {
   });
 
   it("masks DB URL query passwords and leaves other params", () => {
-    const out = redactSecrets("postgresql://db/app?user=app&password=hunter2hunter2&sslmode=require");
+    const out = redactSecrets(
+      "postgresql://db/app?user=app&password=hunter2hunter2&sslmode=require",
+    );
     expect(out).toBe(`postgresql://db/app?user=app&password=[redacted]&sslmode=require`);
     expect(redactSecrets("jdbc:mysql://db/app?pwd=abc12345;x=1")).toContain("pwd=[redacted]");
     // Web URLs keep their query unless an archival sink asks.
@@ -61,7 +66,9 @@ describe("redactSecrets", () => {
   });
 
   it("masks every netrc password on one line", () => {
-    const out = redactSecrets("machine a login u password pw-one-1 machine b login v password pw-two-2\n");
+    const out = redactSecrets(
+      "machine a login u password pw-one-1 machine b login v password pw-two-2\n",
+    );
     expect(out).not.toContain("pw-one-1");
     expect(out).not.toContain("pw-two-2");
     expect(out).toContain("machine b login v password");
@@ -105,7 +112,9 @@ describe("SecretValueRegistry", () => {
 
   it("masks a registered value and each body line of a multi-line secret", () => {
     registry.register(PEM);
-    const split = PEM.split("\n").filter((line) => !line.includes("PRIVATE")).join("\n");
+    const split = PEM.split("\n")
+      .filter((line) => !line.includes("PRIVATE"))
+      .join("\n");
     const out = registry.redact(split);
     expect(out).not.toContain(BODY[0]);
     expect(out).not.toContain(BODY[1]);
@@ -113,7 +122,11 @@ describe("SecretValueRegistry", () => {
 
   it("registers PEM body lines held inside service-account JSON once decoded", () => {
     for (const indent of [undefined, 2]) {
-      const sa = JSON.stringify({ project_id: "demo-project", private_key: PEM + "\n" }, null, indent);
+      const sa = JSON.stringify(
+        { project_id: "demo-project", private_key: PEM + "\n" },
+        null,
+        indent,
+      );
       const reg = new SecretValueRegistry();
       reg.register(sa);
       const shown = (JSON.parse(sa) as { private_key: string }).private_key
@@ -127,7 +140,9 @@ describe("SecretValueRegistry", () => {
 
   it("does not register the joined form of a short multi-line value", () => {
     registry.register("us-east\neu-west");
-    expect(registry.redact("deploy to us-easteu-west later")).toBe("deploy to us-easteu-west later");
+    expect(registry.redact("deploy to us-easteu-west later")).toBe(
+      "deploy to us-easteu-west later",
+    );
   });
 
   it("ignores short values and feeds redactForArchive", () => {

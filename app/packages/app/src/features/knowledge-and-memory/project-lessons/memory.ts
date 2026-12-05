@@ -1,4 +1,7 @@
-import type { BriefRepository, BriefSnapshot } from "@/features/knowledge-and-memory/project-memory/persistence/index";
+import type {
+  BriefRepository,
+  BriefSnapshot,
+} from "@/features/knowledge-and-memory/project-memory/persistence/index";
 import type { LessonEvidence } from "./contracts";
 
 const fingerprint = (snapshot: BriefSnapshot) =>

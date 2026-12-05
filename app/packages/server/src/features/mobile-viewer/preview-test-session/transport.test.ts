@@ -11,12 +11,7 @@ import {
   FileBackedWorkspaceRegistry,
 } from "../../../server/workspace-registry.js";
 import { mountPreviewTestSession, PREVIEW_TEST_SESSION_PATH } from "./index.js";
-import {
-  fixtureAgentIds,
-  fixtureNames,
-  fixtureProjectIds,
-  fixtureWorkspaceIds,
-} from "./policy.js";
+import { fixtureAgentIds, fixtureNames, fixtureProjectIds, fixtureWorkspaceIds } from "./policy.js";
 import type { WebSocketLike, SessionAdmission } from "../../../server/websocket-server.js";
 import type { StoredAgentRecord } from "../../../server/agent/agent-storage.js";
 import { MockLoadTestAgentClient } from "../../../server/agent/providers/mock-load-test-agent.js";

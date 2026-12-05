@@ -24,7 +24,10 @@ function fixture(t) {
 }
 test("native and package-tool pins bind the same reviewed release bytes", () => {
   const source = fs.readFileSync(
-    path.join(__dirname, "../src/features/remote-desktop/stream-relay/virtual-display/windows-vdd-policy.h"),
+    path.join(
+      __dirname,
+      "../src/features/remote-desktop/stream-relay/virtual-display/windows-vdd-policy.h",
+    ),
     "utf8",
   );
   const nativePins = [...source.matchAll(/L"([A-F0-9]{64})"/g)].map((m) => m[1].toLowerCase());

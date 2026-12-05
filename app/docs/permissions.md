@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Daemon permissions
 
 The daemon authorizes principals with semantic permissions. RPC names and protocol namespaces are not authority.

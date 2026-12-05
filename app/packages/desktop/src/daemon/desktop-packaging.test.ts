@@ -131,8 +131,7 @@ describe("desktop packaging", () => {
 
   it("names the Windows installer Amble-Setup; the stable Lyre-Setup alias is staged outside the build", () => {
     const config = readFileSync(join(packageRoot, "electron-builder.yml"), "utf8");
-    const win =
-      new RegExp("^win:\\r?\\n((?: {2}.*\\r?\\n|\\r?\\n)*)", "m").exec(config)?.[1] ?? "";
+    const win = new RegExp("^win:\\r?\\n((?: {2}.*\\r?\\n|\\r?\\n)*)", "m").exec(config)?.[1] ?? "";
 
     expect(win).toContain('artifactName: "Amble-Setup-${version}-${arch}.${ext}"');
     // The producer artifact is renamed; the published update feed names the alias, which

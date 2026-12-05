@@ -2,7 +2,10 @@ import { useTranslation } from "react-i18next";
 import { Paperclip } from "lucide-react-native";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import { ReviewSection } from "./section";
-import { AgentArtifactsView, useAgentArtifactsAvailable } from "@/features/agent-session/agent-artifacts";
+import {
+  AgentArtifactsView,
+  useAgentArtifactsAvailable,
+} from "@/features/agent-session/agent-artifacts";
 import type { WorkspaceFileOpenRequest } from "@/workspace/file-open";
 import type { ReviewConversationTarget } from "./workspace-entry";
 

@@ -51,7 +51,9 @@ describe("relationship projection", () => {
     ]);
     expect(JSON.stringify([...projected.byWorkspace])).not.toContain("hidden");
     expect(projected.summary).toEqual({ total: 2, blocked: 1, conflicts: 1, dependencies: 1 });
-    expect(relationshipSummaryText(projected.summary)).toBe("2 relationships · 1 blocking · 1 conflict");
+    expect(relationshipSummaryText(projected.summary)).toBe(
+      "2 relationships · 1 blocking · 1 conflict",
+    );
   });
 
   it("is empty for a missing snapshot", () => {

@@ -55,8 +55,7 @@ export function useCloseSubagent({
         target,
         tabIds,
         client: session?.client,
-        releaseOpenTabLabel:
-          row.kind === "paseo" && Boolean(agent?.parentAgentId),
+        releaseOpenTabLabel: row.kind === "paseo" && Boolean(agent?.parentAgentId),
       };
     },
     [chatServerId, workspaceId],
@@ -67,9 +66,10 @@ export function useCloseSubagent({
       void requestCloseSubagent({
         read: () => read(row),
         releaseOpenTabLabel: async (snapshot) => {
-          const session = useSessionStore.getState().sessions[
-            row.kind === "paseo" ? row.address.serverId : chatServerId
-          ];
+          const session =
+            useSessionStore.getState().sessions[
+              row.kind === "paseo" ? row.address.serverId : chatServerId
+            ];
           if (!session?.client) throw new Error(t("common.errors.daemonClientUnavailable"));
           if (session.client !== snapshot.client || snapshot.target.kind !== "agent") return;
           const clientId = await getOrCreateClientId();

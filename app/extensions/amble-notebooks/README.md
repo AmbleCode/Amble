@@ -24,13 +24,13 @@ Web/desktop keyboard shortcuts are scoped to focus inside the notebook. **Ctrl/C
 
 The add-on advertises five tools through `defineRpc({ agent: ... })` and `server.handle`, using the existing owner-only extension tool registry:
 
-| Operation | Behavior |
-| --- | --- |
-| `list_notes` | Active note summaries and folders for the caller's workspace |
-| `search_notes` | Search active note titles and full Markdown |
-| `read_note` | Read one active note by UUID |
-| `create_note` | Create a note when the person requests it |
-| `append_note` | Append with the revision from a previous read; conflicts fail |
+| Operation      | Behavior                                                      |
+| -------------- | ------------------------------------------------------------- |
+| `list_notes`   | Active note summaries and folders for the caller's workspace  |
+| `search_notes` | Search active note titles and full Markdown                   |
+| `read_note`    | Read one active note by UUID                                  |
+| `create_note`  | Create a note when the person requests it                     |
+| `append_note`  | Append with the revision from a previous read; conflicts fail |
 
 Agents discover the current generation with `list_extensions`, then invoke through `call_extension`. The host binds project/workspace, retains owner access, trust, compatibility and per-add-on enablement checks, and withholds revoked results. Panel save/rename, delete/restore, folder creation and attachment-search RPCs are not advertised to agents. Service reads and writes validate the selected project/workspace and recheck outgoing results. Disabling or removing the add-on does not delete notes.
 

@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Terminal Activity Indicators
 
 Amble surfaces terminal activity as a tab indicator (the same "running" dot used by agents).

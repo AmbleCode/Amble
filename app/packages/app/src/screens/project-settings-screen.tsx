@@ -39,7 +39,10 @@ import { useIsCompactFormFactor } from "@/constants/layout";
 import { SettingsDetailHeader } from "@/components/settings";
 import { settingsStyles } from "@/styles/settings";
 import { ProjectAiDocuments } from "@/features/knowledge-and-memory/project-ai-documents";
-import { ScriptCatalog, type ScriptDiscovery } from "@/features/knowledge-and-memory/project-scripts";
+import {
+  ScriptCatalog,
+  type ScriptDiscovery,
+} from "@/features/knowledge-and-memory/project-scripts";
 import { useProjects } from "@/hooks/use-projects";
 import type { ProjectEditFormSnapshot } from "@/projects/edit-form";
 import { useProjectIcons } from "@/projects/icons";

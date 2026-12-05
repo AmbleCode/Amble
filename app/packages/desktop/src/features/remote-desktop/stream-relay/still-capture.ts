@@ -43,7 +43,8 @@ export function createStillCapture(deps: StillCaptureDependencies) {
   return async function captureStill(input: StillCaptureInput): Promise<NativeSnapshotResult> {
     const displayId = deps.displayIdFor(input.sourceId);
     if (!displayId) return { status: "unavailable", reason: "no-source" };
-    if (deps.screenPermission() === "denied") return { status: "unavailable", reason: "permission" };
+    if (deps.screenPermission() === "denied")
+      return { status: "unavailable", reason: "permission" };
     let sources: StillSource[];
     try {
       sources = await deps.getSources({

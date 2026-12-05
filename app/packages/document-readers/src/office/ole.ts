@@ -131,7 +131,7 @@ function readPpt(bytes: Uint8Array): OfficeDocument["pages"] {
     list = false,
   ) {
     bound(depth, limits.depth);
-    for (let at = start; at < end;) {
+    for (let at = start; at < end; ) {
       if (at + 8 > end) invalid();
       bound(++records, limits.nodes);
       const flags = view.getUint16(at, true),

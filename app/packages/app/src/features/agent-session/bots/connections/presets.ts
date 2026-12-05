@@ -91,8 +91,7 @@ export const CONNECTION_PRESETS: readonly ConnectionPreset[] = [
     reads: ["search", "readWeb"],
     writes: [],
     documentationUrl: "https://exa.ai/docs/reference/exa-mcp",
-    source:
-      "Address and docs URL; keyless free entry, keyed entry sends x-api-key",
+    source: "Address and docs URL; keyless free entry, keyed entry sends x-api-key",
   },
   {
     id: "parallel",
@@ -104,8 +103,7 @@ export const CONNECTION_PRESETS: readonly ConnectionPreset[] = [
     reads: ["search", "readWeb"],
     writes: [],
     documentationUrl: "https://docs.parallel.ai/integrations/mcp/search-mcp",
-    source:
-      "Address, anonymous entry and bearer-key entry; search and page-reading tools only",
+    source: "Address, anonymous entry and bearer-key entry; search and page-reading tools only",
   },
 ];
 

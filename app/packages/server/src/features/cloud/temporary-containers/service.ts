@@ -90,7 +90,9 @@ export class TemporaryContainersService {
     return { containerId, action, succeeded };
   }
 
-  async tool(input: Omit<ContainerToolRequest, "type" | "requestId">): Promise<ContainerToolResult> {
+  async tool(
+    input: Omit<ContainerToolRequest, "type" | "requestId">,
+  ): Promise<ContainerToolResult> {
     const parsed = ContainerToolRequestSchema.parse({
       type: "sandbox.container.tool.request",
       requestId: "validate",

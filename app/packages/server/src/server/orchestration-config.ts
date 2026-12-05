@@ -43,9 +43,9 @@ function toValidRef(ref: OrchestrationModelRef | null | undefined): Orchestratio
 }
 
 /** Keep an absent model-selection preference absent across host startup. */
-export function resolveInitialOrchestrationConfig(
-  config: { orchestration?: Partial<NonNullable<MutableDaemonConfig["orchestration"]>> },
-): MutableDaemonConfig["orchestration"] {
+export function resolveInitialOrchestrationConfig(config: {
+  orchestration?: Partial<NonNullable<MutableDaemonConfig["orchestration"]>>;
+}): MutableDaemonConfig["orchestration"] {
   return {
     enabled: config.orchestration?.enabled ?? false,
     ...(config.orchestration?.autoSelectModels !== undefined

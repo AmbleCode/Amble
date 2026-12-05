@@ -47,7 +47,10 @@ test("speech acquisition replaces stock dependencies and denies pending targets"
     assert.match(record.addonArchiveSha512, /^[a-f0-9]{128}$/);
   }
   // sherpa-onnx 2.0.3 has no qualified Mac payload yet: both Mac targets stay denied.
-  assert.throws(() => assertTarget("darwin-arm64", descriptor), /NATIVE_SPEECH_PAYLOAD_UNQUALIFIED/);
+  assert.throws(
+    () => assertTarget("darwin-arm64", descriptor),
+    /NATIVE_SPEECH_PAYLOAD_UNQUALIFIED/,
+  );
   assert.throws(() => assertTarget("darwin-x64", descriptor), /NATIVE_SPEECH_PAYLOAD_UNQUALIFIED/);
 });
 
@@ -224,7 +227,10 @@ test("staged desktop configuration resolves no publisher for any platform", asyn
 
 test("the normal desktop build explicitly disables publication", () => {
   const pkg = JSON.parse(readFileSync(path.join(__dirname, "package.json"), "utf8"));
-  assert.match(pkg.scripts.build, /(electron-builder|run-electron-builder\.cjs) .*--publish never$/);
+  assert.match(
+    pkg.scripts.build,
+    /(electron-builder|run-electron-builder\.cjs) .*--publish never$/,
+  );
 });
 
 test("update config pins Amble's public feed on every desktop platform without changing identity", async () => {

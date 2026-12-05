@@ -20,7 +20,8 @@ export function createLocalStudioTransport(
   socket.on("error", () => {});
   return {
     send(data) {
-      if (socket.readyState !== WebSocket.OPEN) throw bridgeError("AMBLE_STUDIO_TRANSPORT_NOT_OPEN");
+      if (socket.readyState !== WebSocket.OPEN)
+        throw bridgeError("AMBLE_STUDIO_TRANSPORT_NOT_OPEN");
       socket.send(data);
     },
     close(code, reason) {

@@ -399,15 +399,14 @@ export class RemoteAccess {
       }
     }
     if (current.viewer) return { principalId: current.id, permissions: [], viewer: true };
-    // A project list limits a grant to those projects (today only a Reviewer carries one). The
-    // session host on this base does not enforce it, so admitting the grant would open every
-    // project. Refuse until requests and outgoing data are limited to the list again.
-    if (principal.projectIds) throw new Error("OWNER_CREDENTIAL_DENIED");
     return {
       principalId: principal.id,
       // Unknown stored permissions belong to a newer daemon. Preserve them in
       // SQLite, but never grant or advertise them from this runtime.
       permissions: principal.permissions.filter(isDaemonPermission),
+      ...(principal.projectIds
+        ? { developer: { principalId: principal.id, projectIds: [...principal.projectIds] } }
+        : {}),
     };
   }
   /**

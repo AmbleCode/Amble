@@ -157,7 +157,9 @@ test.each([320, 1100])("combined local network settings fit at %ipx", async (wid
     await expect
       .element(page.getByRole("textbox", { name: "LAN preview port" }))
       .toHaveValue("6791");
-    await expect.element(page.getByRole("textbox", { name: "Full Access LAN port" })).toHaveValue("6792");
+    await expect
+      .element(page.getByRole("textbox", { name: "Full Access LAN port" }))
+      .toHaveValue("6792");
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth + 1);
     await page.screenshot({
       path: `../../../../.vitest-screenshots/combined-lan-enabled-${width}.png`,

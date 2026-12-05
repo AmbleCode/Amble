@@ -395,7 +395,9 @@ export function assertNoSecrets(record: Record<string, unknown>): void {
   const forbidden = /^(?:credential|password|secret|token|code|accessToken|authorization|hash)$/i;
   for (const key of Object.keys(record)) {
     if (forbidden.test(key)) {
-      throw studioConnectionError("AMBLE_STUDIO_CONNECTION_METADATA_INVALID", { operation: "save" });
+      throw studioConnectionError("AMBLE_STUDIO_CONNECTION_METADATA_INVALID", {
+        operation: "save",
+      });
     }
   }
 }

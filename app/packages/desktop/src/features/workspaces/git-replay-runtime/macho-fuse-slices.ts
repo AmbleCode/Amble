@@ -108,7 +108,7 @@ async function zeroPadding(
   signal: AbortSignal,
   deadline: number,
 ): Promise<void> {
-  for (let offset = start; offset < end;) {
+  for (let offset = start; offset < end; ) {
     const bytes = await exact(handle, Math.min(64 * 1024, end - offset), offset, signal, deadline);
     if (bytes.some((byte) => byte !== 0)) deny();
     offset += bytes.length;

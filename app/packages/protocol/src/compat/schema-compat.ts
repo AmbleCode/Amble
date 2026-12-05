@@ -49,7 +49,9 @@ class Checker {
     for (let guard = 0; guard < 20 && typeof current.$ref === "string"; guard += 1) {
       let target: unknown = root;
       for (const part of current.$ref.replace(/^#\/?/, "").split("/").filter(Boolean)) {
-        target = isObject(target) ? target[part.replace(/~1/g, "/").replace(/~0/g, "~")] : undefined;
+        target = isObject(target)
+          ? target[part.replace(/~1/g, "/").replace(/~0/g, "~")]
+          : undefined;
       }
       current = isObject(target) ? target : {};
     }
@@ -77,6 +79,24 @@ class Checker {
         this.check(branch, reader, `${path}|${this.label(branch, index)}`),
       );
     }
+    // zod >= 4.5 writes a nullable or multi-type leaf as `type: ["string", "null"]` where older
+    // versions wrote `anyOf: [{type: "string"}, {type: "null"}]`. Each type the writer may send has
+    // to fit some reader branch on its own, so compare them one at a time, exactly as the anyOf
+    // form is compared.
+    if (Array.isArray(writer.type) && writer.type.length > 1) {
+      return writer.type.flatMap((type) => this.inner({ ...writer, type }, reader, path));
+    }
+    // An intersection. A value the writer sends satisfies every member, so it is enough that one
+    // member already fits the reader. A reader intersection needs the writer to fit every member.
+    // (zod 4.4 wrote `union.and(object)` as `allOf`; zod 4.6 distributes it into the branches.)
+    if (Array.isArray(writer.allOf) && writer.allOf.length > 0) {
+      const attempts = writer.allOf.map((member) => this.check(member, reader, path));
+      if (attempts.some((reasons) => reasons.length === 0)) return [];
+      return attempts.sort((a, b) => a.length - b.length)[0] ?? [];
+    }
+    if (Array.isArray(reader.allOf) && reader.allOf.length > 0) {
+      return reader.allOf.flatMap((member) => this.check(writer, member, path));
+    }
     const readerBranches = branchesOf(reader);
     if (readerBranches) {
       const matching = readerBranches.filter((branch) => this.mayMatch(writer, branch));
@@ -91,7 +111,9 @@ class Checker {
     }
     if ("const" in reader || Array.isArray(reader.enum)) {
       const allowed = "const" in reader ? [reader.const] : (reader.enum as unknown[]);
-      return [`${path}: writer is not limited to reader's literal set ${JSON.stringify(allowed).slice(0, 80)}`];
+      return [
+        `${path}: writer is not limited to reader's literal set ${JSON.stringify(allowed).slice(0, 80)}`,
+      ];
     }
     const writerTypes = typesOf(writer);
     const readerTypes = typesOf(reader);
@@ -106,7 +128,9 @@ class Checker {
           !readerTypes.includes(type) && !(type === "integer" && readerTypes.includes("number")),
       );
       if (bad.length > 0) {
-        return [`${path}: writer may send ${bad.join("|")}, reader accepts ${readerTypes.join("|")}`];
+        return [
+          `${path}: writer may send ${bad.join("|")}, reader accepts ${readerTypes.join("|")}`,
+        ];
       }
     }
     const reasons: string[] = [];
@@ -138,10 +162,15 @@ class Checker {
     const reasons: string[] = [];
     const writerProps = isObject(writer.properties) ? writer.properties : {};
     const readerProps = isObject(reader.properties) ? reader.properties : {};
-    const writerRequired = new Set(Array.isArray(writer.required) ? (writer.required as string[]) : []);
+    const writerRequired = new Set(
+      Array.isArray(writer.required) ? (writer.required as string[]) : [],
+    );
     const readerRequired = Array.isArray(reader.required) ? (reader.required as string[]) : [];
     for (const name of readerRequired) {
-      if (!writerRequired.has(name)) {
+      // A reader property with a default fills in a missing value instead of rejecting it
+      // (zod 4.6 lists a `.catch()` property as required and records its default).
+      const readerProp = this.deref(this.readerRoot, readerProps[name]);
+      if (!writerRequired.has(name) && !("default" in readerProp)) {
         reasons.push(`${path}.${name}: reader requires it, writer may omit it`);
       }
     }
@@ -179,7 +208,9 @@ class Checker {
 
   private valueIn(value: unknown, reader: Json, path: string): string[] {
     if ("const" in reader) {
-      return reader.const === value ? [] : [`${path}: literal ${JSON.stringify(value)} not accepted`];
+      return reader.const === value
+        ? []
+        : [`${path}: literal ${JSON.stringify(value)} not accepted`];
     }
     if (Array.isArray(reader.enum)) {
       return reader.enum.includes(value)
@@ -191,7 +222,9 @@ class Checker {
       const ok = branches.some(
         (branch) => this.valueIn(value, this.deref(this.readerRoot, branch), path).length === 0,
       );
-      return ok ? [] : [`${path}: value ${JSON.stringify(value)} not accepted by any reader branch`];
+      return ok
+        ? []
+        : [`${path}: value ${JSON.stringify(value)} not accepted by any reader branch`];
     }
     const types = typesOf(reader);
     if (!types) return [];
@@ -218,7 +251,11 @@ export function compareMessageUnions(
   const readerRoot = asJson(reader);
   const checker = new Checker(writerRoot, readerRoot);
   const branches = (root: Json): unknown[] =>
-    (Array.isArray(root.anyOf) ? root.anyOf : Array.isArray(root.oneOf) ? root.oneOf : [root]) as unknown[];
+    (Array.isArray(root.anyOf)
+      ? root.anyOf
+      : Array.isArray(root.oneOf)
+        ? root.oneOf
+        : [root]) as unknown[];
   const literal = (root: Json, branch: unknown): string | undefined => {
     const node = (checker as unknown as { deref(r: Json, n: unknown): Json }).deref(root, branch);
     const props = isObject(node.properties) ? node.properties : {};
@@ -234,9 +271,10 @@ export function compareMessageUnions(
         : null;
     if (!nested) return undefined;
     const labels = nested.map((inner) => {
-      const innerNode = (
-        checker as unknown as { deref(r: Json, n: unknown): Json }
-      ).deref(root, inner);
+      const innerNode = (checker as unknown as { deref(r: Json, n: unknown): Json }).deref(
+        root,
+        inner,
+      );
       const innerProps = isObject(innerNode.properties) ? innerNode.properties : {};
       const innerType = isObject(innerProps.type) ? innerProps.type : null;
       return innerType && "const" in innerType ? String(innerType.const) : undefined;

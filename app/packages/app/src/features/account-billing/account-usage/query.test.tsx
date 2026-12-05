@@ -24,7 +24,9 @@ vi.mock("react-native", () => ({
     },
   },
 }));
-vi.mock("@/features/account-billing/account", () => ({ getAccountSessionGeneration: () => fixture.generation }));
+vi.mock("@/features/account-billing/account", () => ({
+  getAccountSessionGeneration: () => fixture.generation,
+}));
 vi.mock("./transport", () => ({ readAccountUsage: fixture.reader }));
 const account = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {

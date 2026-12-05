@@ -7,7 +7,7 @@ export interface HostedHtmlPolicy {
 
 function directives(policy: string): Map<string, string[]> {
   const result = new Map<string, string[]>();
-  for (const raw of policy.split(';')) {
+  for (const raw of policy.split(";")) {
     const [name, ...values] = raw.trim().split(/\s+/);
     if (name && !result.has(name.toLowerCase())) result.set(name.toLowerCase(), values);
   }
@@ -16,7 +16,7 @@ function directives(policy: string): Map<string, string[]> {
 
 function scriptSource(policy: string): string[] | undefined {
   const parsed = directives(policy);
-  return parsed.get('script-src-elem') ?? parsed.get('script-src') ?? parsed.get('default-src');
+  return parsed.get("script-src-elem") ?? parsed.get("script-src") ?? parsed.get("default-src");
 }
 
 function allowsRuntime(sources: string[] | undefined, nonce?: string): boolean {
@@ -31,32 +31,32 @@ export function hostedHtmlPolicy(
   headers: readonly (readonly [string, string])[],
   html: string,
 ): HostedHtmlPolicy {
-  if (headers.some(([name]) => name.toLowerCase() === 'x-frame-options'))
-    throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
+  if (headers.some(([name]) => name.toLowerCase() === "x-frame-options"))
+    throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   const policies = headers
-    .filter(([name]) => name.toLowerCase() === 'content-security-policy')
+    .filter(([name]) => name.toLowerCase() === "content-security-policy")
     .map(([, value]) => value);
   const firstScript = /<script\b/i.exec(html)?.index ?? html.length;
   for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
     const value = tag[0];
     if (!/http-equiv\s*=\s*["']?content-security-policy\b/i.test(value)) continue;
-    if (tag.index >= firstScript) throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
+    if (tag.index >= firstScript) throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
     const content = /\bcontent\s*=\s*(["'])([\s\S]*?)\1/i.exec(value)?.[2];
-    if (!content) throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
-    policies.push(content.replaceAll('&quot;', '"').replaceAll('&#39;', "'"));
+    if (!content) throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
+    policies.push(content.replaceAll("&quot;", '"').replaceAll("&#39;", "'"));
   }
   if (policies.some((value) => /(?:^|;)\s*sandbox(?:\s|;|$)/i.test(value)))
-    throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
+    throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   for (const policy of policies) {
-    const ancestors = directives(policy).get('frame-ancestors');
+    const ancestors = directives(policy).get("frame-ancestors");
     if (
       ancestors &&
-      ((!ancestors.includes("'self'") && !ancestors.includes('*')) ||
-        (!ancestors.includes('https://app.amblecode.com') &&
-          !ancestors.includes('https://app.lyrestudio.net') &&
-          !ancestors.includes('*')))
+      ((!ancestors.includes("'self'") && !ancestors.includes("*")) ||
+        (!ancestors.includes("https://app.amblecode.com") &&
+          !ancestors.includes("https://app.lyrestudio.net") &&
+          !ancestors.includes("*")))
     )
-      throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
+      throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   }
   const nonces = policies.flatMap((value) =>
     (scriptSource(value) ?? [])
@@ -67,12 +67,12 @@ export function hostedHtmlPolicy(
     policies.every((policy) => allowsRuntime(scriptSource(policy), value)),
   );
   if (!policies.every((policy) => allowsRuntime(scriptSource(policy), nonce)))
-    throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
+    throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   return { ...(nonce ? { nonce } : {}), csp: policies };
 }
 
 function escapeJson(value: unknown): string {
-  return JSON.stringify(value).replaceAll('<', '\\u003c').replaceAll('&', '\\u0026');
+  return JSON.stringify(value).replaceAll("<", "\\u003c").replaceAll("&", "\\u0026");
 }
 
 /** Full-document rewrite is bounded; API and asset responses remain streamed. */
@@ -81,12 +81,12 @@ export function injectHostedRuntime(
   headers: readonly (readonly [string, string])[],
   visibleCookies: unknown,
 ): Uint8Array {
-  if (bytes.byteLength > MAX_HTML_BYTES) throw new Error('PREVIEW_BUFFER_LIMIT');
-  const html = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  if (bytes.byteLength > MAX_HTML_BYTES) throw new Error("PREVIEW_BUFFER_LIMIT");
+  const html = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   const head = /<head(?:\s[^>]*)?>/i.exec(html);
-  if (!head) throw new Error('PREVIEW_CLIENT_UNAVAILABLE');
+  if (!head) throw new Error("PREVIEW_CLIENT_UNAVAILABLE");
   const policy = hostedHtmlPolicy(headers, html);
-  const nonce = policy.nonce ? ` nonce="${policy.nonce}"` : '';
+  const nonce = policy.nonce ? ` nonce="${policy.nonce}"` : "";
   const config = `<script id="__lyre_preview_config" type="application/json">${escapeJson({
     visibleCookies,
     csp: policy.csp,

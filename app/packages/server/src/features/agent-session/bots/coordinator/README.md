@@ -56,7 +56,7 @@ Existing Coordinators keep their stored instructions; see the audit in
 
 ## Room transcript and `@Name` (Stage 9, ADR-0186)
 
-A member's reply still reaches the Coordinator only as the completion notice of a hand-off. The Owner's merged, attributed view of the room lives in 
-`../room` and is read on demand through the optional `song.room-transcript` request; it is never written into the Coordinator's timeline, so one Bot's 
-messages never reach a Bot with no grant to them. A Coordinator that writes `@Name, task` in a reply hands work to that member through the same 
+A member's reply still reaches the Coordinator only as the completion notice of a hand-off. The Owner's merged, attributed view of the room lives in
+`../room` and is read on demand through the optional `song.room-transcript` request; it is never written into the Coordinator's timeline, so one Bot's
+messages never reach a Bot with no grant to them. A Coordinator that writes `@Name, task` in a reply hands work to that member through the same
 `handoff_to_bot` path and project scope as the tool.

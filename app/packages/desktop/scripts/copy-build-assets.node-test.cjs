@@ -18,14 +18,20 @@ const names = [
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "amble-provider-asset-copy-"));
   const desktop = path.join(root, "packages/desktop");
-  const daemonAssets = path.join(root, "packages/server/src/features/providers/provider-install/assets");
+  const daemonAssets = path.join(
+    root,
+    "packages/server/src/features/providers/provider-install/assets",
+  );
   const mirrorAssets = path.join(desktop, "src/features/providers/provider-install/assets");
   const marketplace = path.join(desktop, "src/features/marketplace/assets");
   const script = path.join(desktop, "scripts/copy-marketplace-assets.cjs");
   for (const directory of [daemonAssets, mirrorAssets, marketplace, path.dirname(script)])
     fs.mkdirSync(directory, { recursive: true });
   fs.copyFileSync(path.join(__dirname, "copy-marketplace-assets.cjs"), script);
-  const source = path.join(__dirname, "../../server/src/features/providers/provider-install/assets");
+  const source = path.join(
+    __dirname,
+    "../../server/src/features/providers/provider-install/assets",
+  );
   const mirror = path.join(__dirname, "../src/features/providers/provider-install/assets");
   assert.deepEqual(fs.readdirSync(source).sort(), names);
   assert.deepEqual(fs.readdirSync(mirror).sort(), names);

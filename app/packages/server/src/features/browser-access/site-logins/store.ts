@@ -10,7 +10,10 @@ import {
 } from "node:fs";
 import path from "node:path";
 import { z } from "zod";
-import { ensurePrivateDirectory, writePrivateFileAtomicSync } from "../../../server/private-files.js";
+import {
+  ensurePrivateDirectory,
+  writePrivateFileAtomicSync,
+} from "../../../server/private-files.js";
 
 const LoginSchema = z.object({
   origin: z.string().min(1).max(512),

@@ -165,9 +165,7 @@ it("rechecks switch, connection epoch, project and retired hosted provider at di
       comparison: record,
       run: { ...run, profile: { ...run.profile, provider: "amble-ai" } },
     }),
-  ).rejects.toThrow(
-    "COMPARE_TASK_OR_PROVIDER_UNAVAILABLE",
-  );
+  ).rejects.toThrow("COMPARE_TASK_OR_PROVIDER_UNAVAILABLE");
   expect(fixture.client.createAgent).not.toHaveBeenCalled();
 });
 it("does not expose metadata or RPCs to app-only/missing-permission sessions", () => {

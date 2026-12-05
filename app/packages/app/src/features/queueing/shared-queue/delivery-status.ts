@@ -1,11 +1,7 @@
 import { create } from "zustand";
 
 /** Why a queued message is sitting unsent even though its conversation is idle. */
-export type QueueDeliveryReason =
-  | "waiting_sync"
-  | "needs_permission"
-  | "failed"
-  | "unconfirmed";
+export type QueueDeliveryReason = "waiting_sync" | "needs_permission" | "failed" | "unconfirmed";
 
 export interface QueueDeliveryStatus {
   reason: QueueDeliveryReason;

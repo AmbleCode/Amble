@@ -5,7 +5,10 @@ import { Button } from "@/components/ui/button";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
 import { settingsStyles } from "@/styles/settings";
 import { useToast } from "@/contexts/toast-context";
-import { getPreviewDiagnostics, subscribePreviewDiagnostics } from "@/features/mobile-viewer/client-preview";
+import {
+  getPreviewDiagnostics,
+  subscribePreviewDiagnostics,
+} from "@/features/mobile-viewer/client-preview";
 import type { PreviewDiagnosticEntry } from "@/features/mobile-viewer/client-preview";
 import { recordDeviceError } from "@/features/diagnostics/error-history/record";
 import { attachAgentNote } from "./screenshot";

@@ -47,8 +47,15 @@ const MAX_PACKET_BYTES = 1500;
 
 function serviceTypeOf(name: string): string {
   const labels = name.replace(/\.$/, "").split(".");
-  const marker = labels.findIndex((label) => label.toLowerCase() === "_tcp" || label.toLowerCase() === "_udp");
-  return marker > 0 ? labels.slice(marker - 1, marker + 1).join(".").toLowerCase() : "";
+  const marker = labels.findIndex(
+    (label) => label.toLowerCase() === "_tcp" || label.toLowerCase() === "_udp",
+  );
+  return marker > 0
+    ? labels
+        .slice(marker - 1, marker + 1)
+        .join(".")
+        .toLowerCase()
+    : "";
 }
 
 function normalizeName(value: string): string {
@@ -150,13 +157,23 @@ export function parseDnsSdResponse(packet: Buffer, maxRecords = MAX_RECORDS): Md
       if (target) ptrs.push({ type: serviceTypeOf(key), instance: normalizeName(target.name) });
     } else if (type === 33 && dataLength >= 6) {
       const target = readName(packet, dataStart + 6);
-      if (target) srv.set(key, { host: normalizeName(target.name), port: packet.readUInt16BE(dataStart + 4) });
+      if (target)
+        srv.set(key, {
+          host: normalizeName(target.name),
+          port: packet.readUInt16BE(dataStart + 4),
+        });
     } else if (type === 16) {
       txt.set(key, readTextRecord(packet, dataStart, dataLength));
     } else if (type === 1 && dataLength === 4) {
-      addresses.set(key, [...(addresses.get(key) ?? []), [...packet.subarray(dataStart, dataStart + 4)].join(".")]);
+      addresses.set(key, [
+        ...(addresses.get(key) ?? []),
+        [...packet.subarray(dataStart, dataStart + 4)].join("."),
+      ]);
     } else if (type === 28 && dataLength === 16) {
-      addresses.set(key, [...(addresses.get(key) ?? []), ipv6(packet.subarray(dataStart, dataStart + 16))]);
+      addresses.set(key, [
+        ...(addresses.get(key) ?? []),
+        ipv6(packet.subarray(dataStart, dataStart + 16)),
+      ]);
     }
     offset += dataLength;
   }

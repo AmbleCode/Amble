@@ -265,7 +265,9 @@ test("catalog failure keeps recovery and manual connection available without an 
       .element(page.getByText("LOCAL_MODEL_HOST_UNAVAILABLE", { exact: true }))
       .toBeVisible();
     expect(document.body.textContent).not.toContain("No local models found");
-    await page.screenshot({ path: "../../../../.vitest-screenshots/local-model-redesign-error.png" });
+    await page.screenshot({
+      path: "../../../../.vitest-screenshots/local-model-redesign-error.png",
+    });
     await page.getByRole("button", { name: "Connect manually", exact: true }).click();
     await expect.element(page.getByRole("textbox", { name: "Server address" })).toBeVisible();
   } finally {

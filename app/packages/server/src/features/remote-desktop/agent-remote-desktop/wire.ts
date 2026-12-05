@@ -2,7 +2,12 @@ import type {
   StreamDesktopAgentRequest,
   StreamDesktopAgentResponse,
 } from "@getpaseo/protocol/whole-desktop";
-import type { AgentCaller, AgentRemoteDesktopFailure, AgentRemoteDesktopService, DecidingPrincipal } from "./service.js";
+import type {
+  AgentCaller,
+  AgentRemoteDesktopFailure,
+  AgentRemoteDesktopService,
+  DecidingPrincipal,
+} from "./service.js";
 
 type Result = NonNullable<StreamDesktopAgentResponse["payload"]["result"]>;
 
@@ -58,7 +63,8 @@ async function handleAgentSide(
   principal: DecidingPrincipal,
   message: StreamDesktopAgentRequest,
 ): Promise<Result> {
-  if (!message.agentId || !message.peerServerId) return failed({ ok: false, code: "ARD_CALLER_REFUSED" });
+  if (!message.agentId || !message.peerServerId)
+    return failed({ ok: false, code: "ARD_CALLER_REFUSED" });
   const caller: AgentCaller = {
     agentId: `${message.peerServerId}:${message.agentId}`,
     ownerLevel: principal.ownerLevel,
@@ -76,14 +82,25 @@ async function handleAgentSide(
       if (!message.screenId) return failed({ ok: false, code: "ARD_UNKNOWN_SCREEN" });
       const out = service.requestSession(caller, { screenId: message.screenId });
       return out.ok
-        ? { ok: true, session: { sessionId: out.sessionId, state: out.state, expiresAtMs: out.expiresAtMs } }
+        ? {
+            ok: true,
+            session: { sessionId: out.sessionId, state: out.state, expiresAtMs: out.expiresAtMs },
+          }
         : failed(out);
     }
     case "agent-status": {
       if (!sessionId) return failed({ ok: false, code: "ARD_NO_SUCH_SESSION" });
       const out = service.status(caller, sessionId);
       return out.ok
-        ? { ok: true, session: { sessionId, state: out.state, screenId: out.screenId, expiresAtMs: out.expiresAtMs } }
+        ? {
+            ok: true,
+            session: {
+              sessionId,
+              state: out.state,
+              screenId: out.screenId,
+              expiresAtMs: out.expiresAtMs,
+            },
+          }
         : failed(out);
     }
     case "agent-snapshot": {

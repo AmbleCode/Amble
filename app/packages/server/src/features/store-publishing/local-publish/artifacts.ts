@@ -7,7 +7,10 @@ import type {
   LocalPublishDownloadChunk,
   LocalPublishDownloadFile,
 } from "@getpaseo/protocol/local-publish";
-import { resolveExplorerFilePath, streamExplorerFile } from "../../../server/file-explorer/service.js";
+import {
+  resolveExplorerFilePath,
+  streamExplorerFile,
+} from "../../../server/file-explorer/service.js";
 import { LOCAL_PUBLISH_CODES, LocalPublishError } from "./errors.js";
 import type { ArtifactFile, ApprovedScope, LocalPublishLimits, StoredRelease } from "./types.js";
 

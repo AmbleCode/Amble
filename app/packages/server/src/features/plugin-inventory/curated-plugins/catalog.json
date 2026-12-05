@@ -12,9 +12,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-plugin-account-switcher@0.2.0/LICENSE",
     "version": "0.2.0",
     "runtimeId": "account-switcher",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": "^0.8.0 || 0.9.* || 0.10.* || 0.11.*"
     },
@@ -50,11 +48,7 @@
     "licenseUrl": "https://github.com/jegork/paseo-ado/blob/77af95a28767b45f2589f1f041c8ecd70b71e8c7/LICENSE",
     "version": "77af95a28767",
     "runtimeId": "paseo-ado",
-    "categories": [
-      "git",
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["git", "workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.8.0-beta.1"
     },
@@ -88,9 +82,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-adwaita-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-adwaita-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -125,9 +117,7 @@
     "licenseUrl": "https://github.com/geoqiao/paseo-stuff/blob/abc4d96de8648fae95f778e19c4393cbd9fcd7a6/plugins/agent-activity/LICENSE",
     "version": "abc4d96de864",
     "runtimeId": "readable-agent-activity",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -163,11 +153,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-agent-crew@2.0.0/LICENSE",
     "version": "2.0.0",
     "runtimeId": "agent-crew",
-    "categories": [
-      "orchestration",
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["orchestration", "workspaces", "sidebar"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -202,10 +188,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "agent-heartbeats",
-    "categories": [
-      "utils",
-      "workspaces"
-    ],
+    "categories": ["utils", "workspaces"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -241,9 +224,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-agent-monitor@2.0.0/LICENSE",
     "version": "2.0.0",
     "runtimeId": "agent-monitor",
-    "categories": [
-      "orchestration"
-    ],
+    "categories": ["orchestration"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -278,10 +259,7 @@
     "licenseUrl": "https://github.com/zhjiang22/paseo-plugins/blob/a330c04d25831863abab1464dbdd325bafc70a43/agent-observatory/LICENSE",
     "version": "a330c04d2583",
     "runtimeId": "agent-observatory",
-    "categories": [
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -316,10 +294,7 @@
     "licenseUrl": "https://github.com/CasonMo/paseo-agent-prompt/blob/977bbefe8d8a75d3c93d4673723ff2983b1c5cb9/LICENSE",
     "version": "977bbefe8d8a",
     "runtimeId": "agent-prompt-hub",
-    "categories": [
-      "utils",
-      "sidebar"
-    ],
+    "categories": ["utils", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.4"
     },
@@ -354,10 +329,7 @@
     "licenseUrl": "https://github.com/CasonMo/paseo-agent-usage/blob/364af1003d96c3aa7b2ec0b328941752e69c4449/LICENSE",
     "version": "364af1003d96",
     "runtimeId": "agent-usage-plugin",
-    "categories": [
-      "utils",
-      "sidebar"
-    ],
+    "categories": ["utils", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -391,10 +363,7 @@
     "licenseUrl": "https://github.com/pocharlies-org/paseo-agentes/blob/aa74eb34b8275cd575c23f1e72f276bc5625c88c/LICENSE",
     "version": "aa74eb34b827",
     "runtimeId": "paseo-agentes",
-    "categories": [
-      "sidebar",
-      "workspaces"
-    ],
+    "categories": ["sidebar", "workspaces"],
     "requirements": {
       "paseo": ">=0.11.2 <0.12.0"
     },
@@ -428,9 +397,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "agents-dash-list",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -466,9 +433,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "agents-history",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -504,9 +469,7 @@
     "licenseUrl": "https://github.com/3ae3ae/paseo-plugin-agy-provider/blob/8d64f21fa60f43ea737b2dbe8170e3d202e1db29/LICENSE",
     "version": "8d64f21fa60f",
     "runtimeId": "agy-provider",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": "^0.8.0"
     },
@@ -541,9 +504,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-amethyst-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-amethyst-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -578,9 +539,7 @@
     "licenseUrl": "https://github.com/neunzig-zehn/paseo-annotations/blob/b921586b52cc2f937cf7814efc83d106310824fe/LICENSE",
     "version": "b921586b52cc",
     "runtimeId": "annotations",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -614,10 +573,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-plugin-antigravity-cli@0.10.2/LICENSE",
     "version": "0.10.2",
     "runtimeId": "antigravity-cli",
-    "categories": [
-      "providers",
-      "sidebar"
-    ],
+    "categories": ["providers", "sidebar"],
     "requirements": {
       "paseo": ">=0.9.1"
     },
@@ -652,9 +608,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-anuppuccin-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-anuppuccin-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -689,9 +643,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-ars-magna-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-ars-magna-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -726,9 +678,7 @@
     "licenseUrl": "https://github.com/JasprW/paseo-aside-provider/blob/ed494a2ca6e4a64f9d0e56db08b6bfedf6e4a97c/LICENSE",
     "version": "ed494a2ca6e4",
     "runtimeId": "paseo-aside-provider",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.11.2 <0.12.0"
     },
@@ -763,9 +713,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-atom-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-atom-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -800,9 +748,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-aubade-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-aubade-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -837,9 +783,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-aura-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-aura-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -874,10 +818,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-auto-pin@0.4.1/LICENSE",
     "version": "0.4.1",
     "runtimeId": "auto-pin",
-    "categories": [
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.9.1"
     },
@@ -913,9 +854,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-ayu-mirage-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-ayu-mirage-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -950,9 +889,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-ayu-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-ayu-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -987,9 +924,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-base2tone-theme@0.1.2/LICENSE",
     "version": "0.1.2",
     "runtimeId": "paseo-base2tone-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1024,9 +959,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-baseline-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-baseline-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1061,9 +994,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-beads@2.0.0/LICENSE",
     "version": "2.0.0",
     "runtimeId": "paseo-beads",
-    "categories": [
-      "workspaces"
-    ],
+    "categories": ["workspaces"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -1098,11 +1029,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-beads-board@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "beads-board",
-    "categories": [
-      "workspaces",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["workspaces", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1137,10 +1064,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-bm-plugin@0.5.6/LICENSE",
     "version": "0.5.6",
     "runtimeId": "paseo-bm",
-    "categories": [
-      "orchestration",
-      "utils"
-    ],
+    "categories": ["orchestration", "utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -1175,10 +1099,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/beads-viewer@0.6.0/LICENSE",
     "version": "0.6.0",
     "runtimeId": "beads-viewer",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1213,10 +1134,7 @@
     "licenseUrl": "https://github.com/maxwell-01/paseo-beam/blob/975f8c4c062cb78ca82b203c8952e6c31621a9e6/beam/LICENSE",
     "version": "975f8c4c062c",
     "runtimeId": "beam",
-    "categories": [
-      "git",
-      "workspaces"
-    ],
+    "categories": ["git", "workspaces"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1252,9 +1170,7 @@
     "licenseUrl": "https://github.com/ABorakati/beautiful-chat/blob/42b61d8301b5400a67821bbbfcf99fa8b681dc37/LICENSE",
     "version": "42b61d8301b5",
     "runtimeId": "beautiful-chat",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1289,9 +1205,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-blue-topaz-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-blue-topaz-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1326,9 +1240,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-border-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-border-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1363,10 +1275,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@oliexe/paseo-bots@0.2.0/LICENSE",
     "version": "0.2.0",
     "runtimeId": "paseo-bots",
-    "categories": [
-      "orchestration",
-      "utils"
-    ],
+    "categories": ["orchestration", "utils"],
     "requirements": {
       "paseo": ">=0.9.2"
     },
@@ -1402,9 +1311,7 @@
     "licenseUrl": "https://github.com/xhyumiracle/paseo-cache-clock/blob/5b1dbde9265ca8f73331d4a3b212edaec5d2ab0d/LICENSE",
     "version": "5b1dbde9265c",
     "runtimeId": "cache-clock",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -1438,9 +1345,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-cafe@1.0.1/LICENSE",
     "version": "1.0.1",
     "runtimeId": "paseo-cafe",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.0-beta.4"
     },
@@ -1475,11 +1380,7 @@
     "licenseUrl": "https://github.com/supermomonga/paseo-plugin-canvas/blob/746aa1b927b656e7e2e9fa870ea2227b7997f979/LICENSE",
     "version": "746aa1b927b6",
     "runtimeId": "paseo-canvas",
-    "categories": [
-      "orchestration",
-      "extras",
-      "utils"
-    ],
+    "categories": ["orchestration", "extras", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1514,9 +1415,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-cardstock-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-cardstock-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1551,9 +1450,7 @@
     "licenseUrl": "https://github.com/sleeyax/paseo-plugins/blob/e5ea056c6381acdbd554c7acd51e03c4bb40d160/LICENSE",
     "version": "e5ea056c6381",
     "runtimeId": "catppuccin-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -1589,9 +1486,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-charcoal-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-charcoal-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1626,12 +1521,7 @@
     "licenseUrl": "https://github.com/lthieu96/paseo-chat-polish/blob/585153d9027eee25b1d4c05eeef5c253ec0dbede/LICENSE",
     "version": "585153d9027e",
     "runtimeId": "paseo-chat-polish",
-    "categories": [
-      "themes",
-      "extras",
-      "utils",
-      "sidebar"
-    ],
+    "categories": ["themes", "extras", "utils", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -1665,9 +1555,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "chat-resume",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -1703,11 +1591,7 @@
     "licenseUrl": "https://github.com/kostilal/paseo-claude-accounts/blob/aef0cb95379fd75d1c90b04162ab0999c14d06d4/LICENSE",
     "version": "aef0cb95379f",
     "runtimeId": "claude-accounts",
-    "categories": [
-      "providers",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["providers", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -1741,10 +1625,7 @@
     "licenseUrl": "https://github.com/applixodoo/paseo-cloudflare-public-link/blob/ff53c5bb88ab723d729a4f98859507116b7b7f5e/LICENSE",
     "version": "ff53c5bb88ab",
     "runtimeId": "cloudflare-public-link",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -1778,9 +1659,7 @@
     "licenseUrl": "https://github.com/mcowger/paseo-plugins/blob/8deeaea6e07efd50e6eb1698285f14da05b151ea/colorful-agent-activity/LICENSE",
     "version": "8deeaea6e07e",
     "runtimeId": "colorful-agent-activity",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -1816,9 +1695,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-comfort-color-dark-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-comfort-color-dark-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1853,9 +1730,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-commandcode-provider@0.1.4/LICENSE",
     "version": "0.1.4",
     "runtimeId": "commandcode-provider",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -1890,9 +1765,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@koinzhang/paseo-plugin-commands@0.1.0/LICENSE",
     "version": "0.1.0",
     "runtimeId": "commands",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -1928,10 +1801,7 @@
     "licenseUrl": "https://github.com/neunzig-zehn/paseo-composio/blob/a9fd354676a291b680a6667b58185209589fc6e1/LICENSE",
     "version": "a9fd354676a2",
     "runtimeId": "composio",
-    "categories": [
-      "daemon-management",
-      "sidebar"
-    ],
+    "categories": ["daemon-management", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -1965,9 +1835,7 @@
     "licenseUrl": "https://github.com/yannelli/paseo-plugin-concise/blob/78c69ca0b6efc0336adb1085e1cf8d01f3c766e1/LICENSE",
     "version": "78c69ca0b6ef",
     "runtimeId": "paseo-be-concise",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -2001,10 +1869,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-context-mode@2.0.2/LICENSE",
     "version": "2.0.2",
     "runtimeId": "context-mode",
-    "categories": [
-      "providers",
-      "utils"
-    ],
+    "categories": ["providers", "utils"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -2039,10 +1904,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-continuity@0.2.1/LICENSE",
     "version": "0.2.1",
     "runtimeId": "paseo-continuity",
-    "categories": [
-      "providers",
-      "orchestration"
-    ],
+    "categories": ["providers", "orchestration"],
     "requirements": {
       "paseo": ">=0.10.1"
     },
@@ -2078,9 +1940,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-cross-daemon@0.2.0/LICENSE",
     "version": "0.2.0",
     "runtimeId": "cross-daemon",
-    "categories": [
-      "orchestration"
-    ],
+    "categories": ["orchestration"],
     "requirements": {
       "paseo": ">=0.9.2"
     },
@@ -2115,11 +1975,7 @@
     "licenseUrl": "https://github.com/creatorKoo/paseo-cswap-usage/blob/93471655a4806efeb6fd53fb18574f671cf18703/LICENSE",
     "version": "93471655a480",
     "runtimeId": "cswap-usage",
-    "categories": [
-      "providers",
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["providers", "workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -2153,9 +2009,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-cupertino-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-cupertino-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2190,9 +2044,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@koinzhang/paseo-plugin-customize@0.3.0/LICENSE",
     "version": "0.3.0",
     "runtimeId": "customize",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -2227,9 +2079,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-cyber-glow-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-cyber-glow-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2264,9 +2114,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-cybertron-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-cybertron-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2301,10 +2149,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-cypress-pulse@1.0.0/LICENSE",
     "version": "1.0.0",
     "runtimeId": "cypress-pulse",
-    "categories": [
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.2 <0.12.0"
     },
@@ -2339,9 +2184,7 @@
     "licenseUrl": "https://github.com/itsjustanks/paseo-plugin-daemon/blob/54641d4e3e0c83b7829155ba3d415ed49c34b1af/LICENSE",
     "version": "54641d4e3e0c",
     "runtimeId": "daemon-link",
-    "categories": [
-      "daemon-management"
-    ],
+    "categories": ["daemon-management"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -2376,9 +2219,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-dark-graphite-pie-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-dark-graphite-pie-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2413,9 +2254,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-dark-graphite-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-dark-graphite-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2450,9 +2289,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-plugin-deepseek-usage@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "deepseek-usage",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -2487,9 +2324,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-deepseek-harness@0.1.0-beta.10/LICENSE",
     "version": "0.1.0-beta.10",
     "runtimeId": "deepseek-harness",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2525,9 +2360,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-defer@2.4.0/LICENSE",
     "version": "2.4.0",
     "runtimeId": "paseo-defer",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.10.1"
     },
@@ -2562,10 +2395,7 @@
     "licenseUrl": "https://github.com/ryosuz/paseo-devin-usage/blob/983e347ac7ebd8997271e5399c0e48b60048e585/LICENSE",
     "version": "983e347ac7eb",
     "runtimeId": "devin-usage-source",
-    "categories": [
-      "providers",
-      "utils"
-    ],
+    "categories": ["providers", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -2599,9 +2429,7 @@
     "licenseUrl": "https://github.com/sleeyax/paseo-plugins/blob/c511fa81bebcf5fa1590f2b0dea75344c324148a/LICENSE",
     "version": "c511fa81bebc",
     "runtimeId": "discord-rich-presence",
-    "categories": [
-      "extras"
-    ],
+    "categories": ["extras"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -2637,9 +2465,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-discordian-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-discordian-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2674,9 +2500,7 @@
     "licenseUrl": "https://github.com/nerveband/paseo-display-switcher/blob/2d47ca7af1d672e257d1daa4909c7fbfb3e46fd8/LICENSE",
     "version": "2d47ca7af1d6",
     "runtimeId": "paseo-display-switcher",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2710,9 +2534,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-dracula@1.2.1/LICENSE",
     "version": "1.2.1",
     "runtimeId": "paseo-dracula",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": "^0.9.0 || ^0.10.0 || ^0.11.0"
     },
@@ -2747,9 +2569,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-dune-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-dune-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2784,9 +2604,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-ebullientworks-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-ebullientworks-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2821,9 +2639,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-emerald-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-emerald-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2858,9 +2674,7 @@
     "licenseUrl": "https://github.com/YoseptF/paseo-emoji/blob/425e37563234d05a3ceaf15040db221625537db9/LICENSE",
     "version": "425e37563234",
     "runtimeId": "emoji",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2894,9 +2708,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-encore-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-encore-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2931,9 +2743,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-evangelion-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-evangelion-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -2968,9 +2778,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-everblush-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-everblush-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3005,9 +2813,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-everforest-enchanted-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-everforest-enchanted-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3042,9 +2848,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-everforest-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-everforest-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3079,10 +2883,7 @@
     "licenseUrl": "https://github.com/lerenn/paseo-excalidraw/blob/5b8775e6279fcb33b97612b5eee002f4aa77d8d8/LICENSE",
     "version": "5b8775e6279f",
     "runtimeId": "excalidraw",
-    "categories": [
-      "workspaces",
-      "extras"
-    ],
+    "categories": ["workspaces", "extras"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -3117,9 +2918,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-fancy-a-story-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-fancy-a-story-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3154,9 +2953,7 @@
     "licenseUrl": "https://github.com/Laokashouji/paseo-feishu-ui/blob/a1c4d01fa0faa518b64ac20e7cd9e0834870bdd1/LICENSE",
     "version": "a1c4d01fa0fa",
     "runtimeId": "paseo-feishu-ui",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0 <0.12.0"
     },
@@ -3190,9 +2987,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-finder-links@0.1.0/LICENSE",
     "version": "0.1.0",
     "runtimeId": "paseo-finder-links",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.2"
     },
@@ -3227,9 +3022,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-firefly-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-firefly-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3264,9 +3057,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@gpambrozio/paseo-firstmate@0.4.0/LICENSE",
     "version": "0.4.0",
     "runtimeId": "firstmate",
-    "categories": [
-      "orchestration"
-    ],
+    "categories": ["orchestration"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -3301,9 +3092,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-flexcyon-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-flexcyon-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3338,9 +3127,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-flexoki-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-flexoki-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3375,11 +3162,7 @@
     "licenseUrl": "https://github.com/JasprW/flowly/blob/39da96e754ef178244257906517901241f230561/LICENSE",
     "version": "39da96e754ef",
     "runtimeId": "flowly",
-    "categories": [
-      "orchestration",
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["orchestration", "workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.11.2 <0.12.0"
     },
@@ -3414,11 +3197,7 @@
     "licenseUrl": "https://github.com/babo-jeonguk/paseo-free-your-agents/blob/abc1a20aad4d8bb2ee6fd832a7eec43a4ddef807/LICENSE",
     "version": "abc1a20aad4d",
     "runtimeId": "free-your-agents",
-    "categories": [
-      "daemon-management",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["daemon-management", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -3452,9 +3231,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-fresh-worktrees@3.0.0/LICENSE",
     "version": "3.0.0",
     "runtimeId": "fresh-worktrees",
-    "categories": [
-      "git"
-    ],
+    "categories": ["git"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -3489,10 +3266,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-gas-city@2.0.0/LICENSE",
     "version": "2.0.0",
     "runtimeId": "gas-city",
-    "categories": [
-      "orchestration",
-      "daemon-management"
-    ],
+    "categories": ["orchestration", "daemon-management"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -3527,9 +3301,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-gastown-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-gastown-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3564,9 +3336,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-gdct-dark-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-gdct-dark-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3601,9 +3371,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-gdct-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-gdct-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3638,10 +3406,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@cprecioso/paseo-gh-stack@0.2.2/LICENSE",
     "version": "0.2.2",
     "runtimeId": "paseo-gh-stack",
-    "categories": [
-      "git",
-      "workspaces"
-    ],
+    "categories": ["git", "workspaces"],
     "requirements": {
       "paseo": ">=0.10.3"
     },
@@ -3676,10 +3441,7 @@
     "licenseUrl": "https://github.com/ZFhuang/paseo-git-tree/blob/8c99642eff41e3d8d338e9181d0bcec8d86ba5d2/LICENSE",
     "version": "8c99642eff41",
     "runtimeId": "git-tree",
-    "categories": [
-      "git",
-      "workspaces"
-    ],
+    "categories": ["git", "workspaces"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3713,9 +3475,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@gpambrozio/paseo-github-board@0.10.2/LICENSE",
     "version": "0.10.2",
     "runtimeId": "github-board",
-    "categories": [
-      "git"
-    ],
+    "categories": ["git"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -3750,10 +3510,7 @@
     "licenseUrl": "https://github.com/alysnnix/paseo-github-integration/blob/d6f7184a4db16fb1be930700d1e960872caf8c2e/LICENSE",
     "version": "d6f7184a4db1",
     "runtimeId": "github-integration",
-    "categories": [
-      "git",
-      "sidebar"
-    ],
+    "categories": ["git", "sidebar"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3787,11 +3544,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-github-kanban@0.3.0/LICENSE",
     "version": "0.3.0",
     "runtimeId": "paseo-github-kanban",
-    "categories": [
-      "workspaces",
-      "git",
-      "orchestration"
-    ],
+    "categories": ["workspaces", "git", "orchestration"],
     "requirements": {
       "paseo": ">=0.9.2"
     },
@@ -3826,9 +3579,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-github-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-github-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3863,9 +3614,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-gitsidian-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-gitsidian-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3900,9 +3649,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-golden-topaz-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-golden-topaz-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -3937,11 +3684,7 @@
     "licenseUrl": "https://github.com/jegork/paseo-grafana/blob/4e06ab68561f1c8032d72693e40d375de5220daf/LICENSE",
     "version": "4e06ab68561f",
     "runtimeId": "paseo-grafana",
-    "categories": [
-      "sidebar",
-      "orchestration",
-      "utils"
-    ],
+    "categories": ["sidebar", "orchestration", "utils"],
     "requirements": {
       "paseo": ">=0.8.0-beta.1"
     },
@@ -3975,9 +3718,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-graphite@0.2.4/LICENSE",
     "version": "0.2.4",
     "runtimeId": "paseo-graphite",
-    "categories": [
-      "git"
-    ],
+    "categories": ["git"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4012,9 +3753,7 @@
     "licenseUrl": "https://github.com/juanlatorre/paseo-gruvbox/blob/4d7d73f89a434db23f9870ff37b8c24d6244b6eb/LICENSE",
     "version": "4d7d73f89a43",
     "runtimeId": "gruvbox",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4048,9 +3787,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-halcyon-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-halcyon-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4085,9 +3822,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@gpambrozio/paseo-herald@0.6.0/LICENSE",
     "version": "0.6.0",
     "runtimeId": "herald",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -4122,9 +3857,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@stevecastaneda/paseo-history@0.5.0/LICENSE",
     "version": "0.5.0",
     "runtimeId": "history",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -4159,10 +3892,7 @@
     "licenseUrl": "https://github.com/a31521424/paseo-kit/blob/d3a502c33e8842ffc2650418427996bc4bdd5ca5/LICENSE",
     "version": "d3a502c33e88",
     "runtimeId": "host-monitor",
-    "categories": [
-      "daemon-management",
-      "sidebar"
-    ],
+    "categories": ["daemon-management", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -4197,9 +3927,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-hulk-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-hulk-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4234,10 +3962,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@koinzhang/paseo-plugin-inbox@0.1.0/LICENSE",
     "version": "0.1.0",
     "runtimeId": "inbox",
-    "categories": [
-      "utils",
-      "workspaces"
-    ],
+    "categories": ["utils", "workspaces"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -4273,10 +3998,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-issues-workspaces@0.1.0/LICENSE",
     "version": "0.1.0",
     "runtimeId": "issues-workspaces",
-    "categories": [
-      "git",
-      "workspaces"
-    ],
+    "categories": ["git", "workspaces"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -4311,9 +4033,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-its-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-its-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4348,9 +4068,7 @@
     "licenseUrl": "https://github.com/ariel1safar/paseo-jira/blob/04ab4ed5863f3fbf4a024bb41cf8999673450ab9/LICENSE",
     "version": "04ab4ed5863f",
     "runtimeId": "paseo-jira",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -4384,9 +4102,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-kanagawa-paper-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-kanagawa-paper-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4421,9 +4137,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-kanagawa-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-kanagawa-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4458,10 +4172,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-kanban@0.1.4/LICENSE",
     "version": "0.1.4",
     "runtimeId": "paseo-kanban",
-    "categories": [
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4496,11 +4207,7 @@
     "licenseUrl": "https://github.com/carlonoelle/paseo-plugins/blob/9162e771bcd2ddde2cd4ff68ba38c2f4450a81de/LICENSE",
     "version": "9162e771bcd2",
     "runtimeId": "kaneo",
-    "categories": [
-      "workspaces",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["workspaces", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -4535,9 +4242,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-keep-awake@0.1.3/LICENSE",
     "version": "0.1.3",
     "runtimeId": "keep-awake",
-    "categories": [
-      "daemon-management"
-    ],
+    "categories": ["daemon-management"],
     "requirements": {
       "paseo": ">=0.9.0-beta.2"
     },
@@ -4572,9 +4277,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@gpambrozio/paseo-launchd-jobs@0.6.0/LICENSE",
     "version": "0.6.0",
     "runtimeId": "launchd-jobs",
-    "categories": [
-      "daemon-management"
-    ],
+    "categories": ["daemon-management"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -4609,9 +4312,7 @@
     "licenseUrl": "https://github.com/ortschun/paseo-limits/blob/4b5c761cde469ff2800c67c2f33034ff4ca3e2d6/LICENSE",
     "version": "4b5c761cde46",
     "runtimeId": "paseo-limits",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4645,9 +4346,7 @@
     "licenseUrl": "https://github.com/EthanL06/paseo-linear/blob/b4d9f14d061136153f7fd02fba24b0d215c11ae8/LICENSE",
     "version": "b4d9f14d0611",
     "runtimeId": "linear",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.4"
     },
@@ -4682,9 +4381,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-lyt-mode-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-lyt-mode-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4719,9 +4416,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-magicuser-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-magicuser-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4756,9 +4451,7 @@
     "licenseUrl": "https://github.com/geoqiao/paseo-stuff/blob/abc4d96de8648fae95f778e19c4393cbd9fcd7a6/plugins/maka/LICENSE",
     "version": "abc4d96de864",
     "runtimeId": "maka",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.9.0-beta.1 <0.10.0"
     },
@@ -4794,9 +4487,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-maple-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-maple-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4831,10 +4522,7 @@
     "licenseUrl": "https://github.com/opsb/paseo-markdown-viewer/blob/9a19dfe2837c7e4a510ed767fa89c920c3ad4195/LICENSE",
     "version": "9a19dfe2837c",
     "runtimeId": "paseo-markdown-viewer",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4869,9 +4557,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-mascot@0.1.0/LICENSE",
     "version": "0.1.0",
     "runtimeId": "paseo-mascot",
-    "categories": [
-      "extras"
-    ],
+    "categories": ["extras"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4906,9 +4592,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-material-ocean-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-material-ocean-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -4943,9 +4627,7 @@
     "licenseUrl": "https://github.com/geoqiao/paseo-stuff/blob/abc4d96de8648fae95f778e19c4393cbd9fcd7a6/plugins/math-renderer/LICENSE",
     "version": "abc4d96de864",
     "runtimeId": "math-renderer",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0-beta.1"
     },
@@ -4981,9 +4663,7 @@
     "licenseUrl": "https://github.com/itsjustanks/paseo-mcp/blob/8a3d1bf7e592d7793c818dd9bc3213c4d59b1c26/LICENSE",
     "version": "8a3d1bf7e592",
     "runtimeId": "paseo-mcp",
-    "categories": [
-      "daemon-management"
-    ],
+    "categories": ["daemon-management"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -5017,9 +4697,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@xpufx/paseo-mcp-tools@0.1.7/LICENSE",
     "version": "0.1.7",
     "runtimeId": "mcp-tools",
-    "categories": [
-      "daemon-management"
-    ],
+    "categories": ["daemon-management"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5054,9 +4732,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-plugin-mermaid@0.2.0/LICENSE",
     "version": "0.2.0",
     "runtimeId": "mermaid",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5091,9 +4767,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-minimal-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-minimal-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5128,9 +4802,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@gpambrozio/paseo-model-pricing@0.4.0/LICENSE",
     "version": "0.4.0",
     "runtimeId": "model-pricing",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -5165,9 +4837,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@koinzhang/paseo-plugin-mono@0.3.1/LICENSE",
     "version": "0.3.1",
     "runtimeId": "mono",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -5202,9 +4872,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-moonlight-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-moonlight-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5239,10 +4907,7 @@
     "licenseUrl": "https://github.com/JasprW/paseo-native-polish/blob/62b2548259f5fa87690c490e69a4bbef8005f565/LICENSE",
     "version": "62b2548259f5",
     "runtimeId": "paseo-native-polish",
-    "categories": [
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.2 <0.12.0"
     },
@@ -5276,9 +4941,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-nier-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-nier-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5313,9 +4976,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-noctis-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-noctis-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5350,9 +5011,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-notation-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-notation-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5387,9 +5046,7 @@
     "licenseUrl": "https://github.com/jnak/paseo-notion-light-theme/blob/36ddc33a3280d573d387855b596dddfb3211491d/LICENSE",
     "version": "36ddc33a3280",
     "runtimeId": "paseo-notion-light-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -5423,9 +5080,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obsdn-dark-rmx-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obsdn-dark-rmx-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5460,9 +5115,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obsidian-boom-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obsidian-boom-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5497,9 +5150,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obsidian-ia-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obsidian-ia-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5534,9 +5185,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obsidian-nord-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obsidian-nord-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5571,9 +5220,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obsidianite-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obsidianite-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5608,9 +5255,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obsidianotion-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obsidianotion-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5645,9 +5290,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-obuntu-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-obuntu-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5682,9 +5325,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-omp@2.0.2/LICENSE",
     "version": "2.0.2",
     "runtimeId": "paseo-omp",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -5720,9 +5361,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-ono-sendai-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-ono-sendai-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5757,10 +5396,7 @@
     "licenseUrl": "https://github.com/ilteoood/paseo-opencode-zen-usage/blob/63328376f979e2e16ddba4bc9b076b70d9a14f3f/LICENSE",
     "version": "63328376f979",
     "runtimeId": "paseo-opencode-zen-usage",
-    "categories": [
-      "providers",
-      "utils"
-    ],
+    "categories": ["providers", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -5794,9 +5430,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-origami-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-origami-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5831,9 +5465,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-panic-mode-theme@0.1.2/LICENSE",
     "version": "0.1.2",
     "runtimeId": "paseo-panic-mode-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5868,9 +5500,7 @@
     "licenseUrl": "https://github.com/EPISTEX0/paseo-parent-wake/blob/4318bc168e7f366bf690a2c25f815c3c70b34205/LICENSE",
     "version": "4318bc168e7f",
     "runtimeId": "subagent-notifications",
-    "categories": [
-      "orchestration"
-    ],
+    "categories": ["orchestration"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5904,11 +5534,7 @@
     "licenseUrl": "https://github.com/itsjustanks/paseo-plugin-9router/blob/f63923bec9feddb4a5e0994d918caf2dbb4beb24/apps/paseo/LICENSE",
     "version": "f63923bec9fe",
     "runtimeId": "agent-link-9router",
-    "categories": [
-      "providers",
-      "daemon-management",
-      "sidebar"
-    ],
+    "categories": ["providers", "daemon-management", "sidebar"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -5943,9 +5569,7 @@
     "licenseUrl": "https://github.com/raffidahmad/paseo-accounts/blob/b5f5c8f5ce2c7079e5822589bb482718fe23e7ea/LICENSE",
     "version": "b5f5c8f5ce2c",
     "runtimeId": "paseo-accounts",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.9.1"
     },
@@ -5979,10 +5603,7 @@
     "licenseUrl": "https://github.com/jiangliuhong/paseo-buddy/blob/aa11a4124c358de401de17a4665342557529b6a4/LICENSE",
     "version": "aa11a4124c35",
     "runtimeId": "paseo-buddy",
-    "categories": [
-      "extras",
-      "utils"
-    ],
+    "categories": ["extras", "utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -6017,11 +5638,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-mesh@0.1.4/LICENSE",
     "version": "0.1.4",
     "runtimeId": "mesh",
-    "categories": [
-      "daemon-management",
-      "orchestration",
-      "sidebar"
-    ],
+    "categories": ["daemon-management", "orchestration", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -6057,11 +5674,7 @@
     "licenseUrl": "https://github.com/duongvm57/paseo-slp-plugin/blob/86a51b2fa68c69cc27e0b3b1c448be86c95b0f62/LICENSE",
     "version": "86a51b2fa68c",
     "runtimeId": "paseo-slp",
-    "categories": [
-      "orchestration",
-      "sidebar",
-      "workspaces"
-    ],
+    "categories": ["orchestration", "sidebar", "workspaces"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -6097,11 +5710,7 @@
     "licenseUrl": "https://github.com/nkwib/paseo-doc-viewer/blob/a5924d635ca4385c251c5c30fe2bcbe0313d83ff/LICENSE",
     "version": "a5924d635ca4",
     "runtimeId": "paseo-doc-viewer",
-    "categories": [
-      "workspaces",
-      "extras",
-      "utils"
-    ],
+    "categories": ["workspaces", "extras", "utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -6136,9 +5745,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-peer-agents@0.1.4/LICENSE",
     "version": "0.1.4",
     "runtimeId": "peer-agents",
-    "categories": [
-      "orchestration"
-    ],
+    "categories": ["orchestration"],
     "requirements": {
       "paseo": ">=0.9.1"
     },
@@ -6173,11 +5780,7 @@
     "licenseUrl": "https://github.com/Patruxs/PigMonitor/blob/b1dafdaca17f2b06a64fb09a5954fe64daf93af6/LICENSE",
     "version": "b1dafdaca17f",
     "runtimeId": "pigmonitor",
-    "categories": [
-      "orchestration",
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["orchestration", "workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -6211,9 +5814,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-pink-topaz-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-pink-topaz-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6248,9 +5849,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-pisum-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-pisum-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6285,9 +5884,7 @@
     "licenseUrl": "https://github.com/scowalt/paseo-plain/blob/3f1d281cf6fc6c094878405f5945d3d9e250f86d/LICENSE",
     "version": "3f1d281cf6fc",
     "runtimeId": "paseo-plain",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0-beta.1 <0.9.0"
     },
@@ -6322,10 +5919,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@stevecastaneda/paseo-playwright-pulse@1.1.1/LICENSE",
     "version": "1.1.1",
     "runtimeId": "playwright-pulse",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -6360,9 +5954,7 @@
     "licenseUrl": "https://github.com/tomgrin10/send-to-paseo/blob/4f60d13ee4e234f72139253c59357051f96de840/plugin/LICENSE",
     "version": "4f60d13ee4e2",
     "runtimeId": "send-to-paseo",
-    "categories": [
-      "git"
-    ],
+    "categories": ["git"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -6397,11 +5989,7 @@
     "licenseUrl": "https://github.com/alessandrocornacchia/paseo-port-forward/blob/32f070d4d2dfe2e0411bbc29146e2a89515140ef/LICENSE",
     "version": "32f070d4d2df",
     "runtimeId": "port-forward",
-    "categories": [
-      "workspaces",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["workspaces", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -6435,9 +6023,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-pr-radar@2.0.0/LICENSE",
     "version": "2.0.0",
     "runtimeId": "pr-radar",
-    "categories": [
-      "git"
-    ],
+    "categories": ["git"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -6472,10 +6058,7 @@
     "licenseUrl": "https://github.com/pmusaraj/paseo-pr-views/blob/cc66c6fb3d694db2b292397b3486f0eed304c390/LICENSE",
     "version": "cc66c6fb3d69",
     "runtimeId": "pr-views",
-    "categories": [
-      "git",
-      "sidebar"
-    ],
+    "categories": ["git", "sidebar"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6509,9 +6092,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-primary-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-primary-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6546,9 +6127,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-prism-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-prism-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6583,9 +6162,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@stevecastaneda/paseo-progress@1.1.0/LICENSE",
     "version": "1.1.0",
     "runtimeId": "progress",
-    "categories": [
-      "workspaces"
-    ],
+    "categories": ["workspaces"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -6620,11 +6197,7 @@
     "licenseUrl": "https://github.com/zhjiang22/paseo-plugins/blob/a330c04d25831863abab1464dbdd325bafc70a43/project-notes/LICENSE",
     "version": "a330c04d2583",
     "runtimeId": "project-notes",
-    "categories": [
-      "workspaces",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["workspaces", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -6659,10 +6232,7 @@
     "licenseUrl": "https://github.com/infectiousstupidity/paseo-prometheus-status/blob/6722d00766a7be7e6cfeaac7b867a05e4c72e596/LICENSE",
     "version": "6722d00766a7",
     "runtimeId": "paseo-prometheus-status",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6696,11 +6266,7 @@
     "licenseUrl": "https://github.com/yannelli/paseo-prompt-manager/blob/6194076b5198d7447a7720ce7a1018b130069273/LICENSE",
     "version": "6194076b5198",
     "runtimeId": "paseo-prompt-manager",
-    "categories": [
-      "utils",
-      "sidebar",
-      "git"
-    ],
+    "categories": ["utils", "sidebar", "git"],
     "requirements": {
       "paseo": ">=0.11.0-beta.3"
     },
@@ -6734,9 +6300,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-prompt-suggestions@0.2.0/LICENSE",
     "version": "0.2.0",
     "runtimeId": "prompt-suggestions",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -6771,9 +6335,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-prompt-kit@0.7.0/LICENSE",
     "version": "0.7.0",
     "runtimeId": "prompt-kit",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -6808,10 +6370,7 @@
     "licenseUrl": "https://github.com/nerveband/paseo-provider-usage/blob/aa0523d1a552fa1df744574f3b5920f7016e49cb/LICENSE",
     "version": "aa0523d1a552",
     "runtimeId": "provider-usage",
-    "categories": [
-      "sidebar",
-      "providers"
-    ],
+    "categories": ["sidebar", "providers"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -6845,10 +6404,7 @@
     "licenseUrl": "https://github.com/CasonMo/paseo-qoder-usage/blob/a1b49ddf8e16467fdfe19e1850fa1c9a62e246d6/LICENSE",
     "version": "a1b49ddf8e16",
     "runtimeId": "qoder-usage",
-    "categories": [
-      "utils",
-      "sidebar"
-    ],
+    "categories": ["utils", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -6882,10 +6438,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-queens@3.0.0/LICENSE",
     "version": "3.0.0",
     "runtimeId": "queens",
-    "categories": [
-      "extras",
-      "sidebar"
-    ],
+    "categories": ["extras", "sidebar"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -6920,9 +6473,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-quick-prompts@0.1.2/LICENSE",
     "version": "0.1.2",
     "runtimeId": "paseo-quick-prompts",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -6957,10 +6508,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-quote@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "quote",
-    "categories": [
-      "utils",
-      "workspaces"
-    ],
+    "categories": ["utils", "workspaces"],
     "requirements": {
       "paseo": ">=0.10.1"
     },
@@ -6995,9 +6543,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/ratex-math-render@0.1.5/LICENSE",
     "version": "0.1.5",
     "runtimeId": "ratex-formula",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0 <0.12.0"
     },
@@ -7032,9 +6578,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-recap@0.2.3/LICENSE",
     "version": "0.2.3",
     "runtimeId": "paseo-recap",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.10.3"
     },
@@ -7069,9 +6613,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-red-graphite-theme@0.1.2/LICENSE",
     "version": "0.1.2",
     "runtimeId": "paseo-red-graphite-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7106,9 +6648,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-remote-editor@0.2.1/LICENSE",
     "version": "0.2.1",
     "runtimeId": "remote-editor",
-    "categories": [
-      "workspaces"
-    ],
+    "categories": ["workspaces"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7143,10 +6683,7 @@
     "licenseUrl": "https://github.com/saratscheff/paseo-reopen-archived/blob/169ddcce0255cfc636eb6bd5e8126581507c9a4e/LICENSE",
     "version": "169ddcce0255",
     "runtimeId": "reopen-archived",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.10.3"
     },
@@ -7180,11 +6717,7 @@
     "licenseUrl": "https://github.com/ZedObaia/paseo-plugins/blob/6d992901b73265876dacfc1db708c7aa7a178ccb/LICENSE",
     "version": "6d992901b732",
     "runtimeId": "resources",
-    "categories": [
-      "daemon-management",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["daemon-management", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.4"
     },
@@ -7220,9 +6753,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-retro-windows-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-retro-windows-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7257,9 +6788,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-retroma-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-retroma-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7294,9 +6823,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-reverie-theme@0.1.2/LICENSE",
     "version": "0.1.2",
     "runtimeId": "paseo-reverie-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7331,9 +6858,7 @@
     "licenseUrl": "https://github.com/mentalfl0w/review-deck/blob/4fe8e04c362224b2f5b37dcad399c9b7f1d638a2/LICENSE",
     "version": "4fe8e04c3622",
     "runtimeId": "review-deck",
-    "categories": [
-      "git"
-    ],
+    "categories": ["git"],
     "requirements": {
       "paseo": ">=0.10.0"
     },
@@ -7367,9 +6892,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-rose-pine-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-rose-pine-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7404,9 +6927,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-royal-velvet-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-royal-velvet-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7441,10 +6962,7 @@
     "licenseUrl": "https://github.com/jegork/paseo-runtime-radar/blob/3246d2272058d0c0a449d344a6677e3e858a37db/LICENSE",
     "version": "3246d2272058",
     "runtimeId": "runtime-radar",
-    "categories": [
-      "daemon-management",
-      "workspaces"
-    ],
+    "categories": ["daemon-management", "workspaces"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7478,9 +6996,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-sanctum-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-sanctum-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7515,9 +7031,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "schedule-runs",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -7553,10 +7067,7 @@
     "licenseUrl": "https://github.com/cybershape/paseo-schedule-submit/blob/41c39475676ef245c7fa49bbeba7de077e328680/LICENSE",
     "version": "41c39475676e",
     "runtimeId": "paseo-schedule-submit",
-    "categories": [
-      "orchestration",
-      "utils"
-    ],
+    "categories": ["orchestration", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -7590,10 +7101,7 @@
     "licenseUrl": "https://github.com/zhjiang22/paseo-plugins/blob/a330c04d25831863abab1464dbdd325bafc70a43/server-browser/LICENSE",
     "version": "a330c04d2583",
     "runtimeId": "server-browser",
-    "categories": [
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -7628,9 +7136,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "session-usage",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -7665,9 +7171,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@stevecastaneda/paseo-setup-monitor@1.0.0/LICENSE",
     "version": "1.0.0",
     "runtimeId": "setup-monitor",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -7702,9 +7206,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-shared-browser@2.0.1/LICENSE",
     "version": "2.0.1",
     "runtimeId": "shared-browser",
-    "categories": [
-      "workspaces"
-    ],
+    "categories": ["workspaces"],
     "requirements": {
       "paseo": "^0.11.0"
     },
@@ -7739,9 +7241,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-shiba-inu-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-shiba-inu-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7776,9 +7276,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-shimmering-focus-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-shimmering-focus-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7813,10 +7311,7 @@
     "licenseUrl": "https://github.com/pocharlies-org/paseo-btw/blob/3c31f55d77e8d6d5dd02394e1ba3be433d8a56a9/LICENSE",
     "version": "3c31f55d77e8",
     "runtimeId": "paseo-btw",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.11.2 <0.12.0"
     },
@@ -7850,9 +7345,7 @@
     "licenseUrl": "https://github.com/pedrozimmermannsoares/paseo-sidebar-organizer/blob/662d1e1c4532afbdc73f59108c6fd91afdba76a9/LICENSE",
     "version": "662d1e1c4532",
     "runtimeId": "paseo-sidebar-organizer",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -7887,9 +7380,7 @@
     "licenseUrl": "https://github.com/taingchhayse/sidebar-project-filter/blob/5834466e0dbaec08433a35e6585a71c24c383a17/LICENSE",
     "version": "5834466e0dba",
     "runtimeId": "sidebar-project-filter",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.10.1"
     },
@@ -7923,9 +7414,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@gpambrozio/paseo-skills@0.4.0/LICENSE",
     "version": "0.4.0",
     "runtimeId": "skills",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -7960,9 +7449,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@xpufx/paseo-slash@0.1.6/LICENSE",
     "version": "0.1.6",
     "runtimeId": "slash",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -7997,9 +7484,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-smart-session@1.2.6/LICENSE",
     "version": "1.2.6",
     "runtimeId": "smart-session",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8034,9 +7519,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-sodalite-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-sodalite-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8071,9 +7554,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@mousebomb/paseo-solarized@0.1.0/LICENSE",
     "version": "0.1.0",
     "runtimeId": "solarized",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8108,11 +7589,7 @@
     "licenseUrl": "https://github.com/CasonMo/paseo-tapd/blob/78f0d91f06e9670da8d3fd3618799ce336da908b/LICENSE",
     "version": "78f0d91f06e9",
     "runtimeId": "tapd-workbench",
-    "categories": [
-      "utils",
-      "sidebar",
-      "orchestration"
-    ],
+    "categories": ["utils", "sidebar", "orchestration"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -8146,9 +7623,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "task-link",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -8184,9 +7659,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@omercnet/paseo-tell-agent@1.2.1/LICENSE",
     "version": "1.2.1",
     "runtimeId": "tell-agent",
-    "categories": [
-      "orchestration"
-    ],
+    "categories": ["orchestration"],
     "requirements": {
       "paseo": "^0.9.0 || ^0.10.0 || ^0.11.0"
     },
@@ -8221,9 +7694,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-terminal-integration@0.5.6/LICENSE",
     "version": "0.5.6",
     "runtimeId": "terminal-integration",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.10.1"
     },
@@ -8258,9 +7729,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-terminal-theme@0.1.2/LICENSE",
     "version": "0.1.2",
     "runtimeId": "paseo-terminal-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8295,9 +7764,7 @@
     "licenseUrl": "https://github.com/zhjiang22/paseo-plugins/blob/a330c04d25831863abab1464dbdd325bafc70a43/claude-theme/LICENSE",
     "version": "a330c04d2583",
     "runtimeId": "terracotta-themes",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -8332,10 +7799,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-theme-studio@0.7.0/LICENSE",
     "version": "0.7.0",
     "runtimeId": "theme-studio",
-    "categories": [
-      "themes",
-      "extras"
-    ],
+    "categories": ["themes", "extras"],
     "requirements": {
       "paseo": ">=0.9.2 <0.11.0 || >=0.11.0-beta.1 <0.12.0"
     },
@@ -8370,9 +7834,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-things-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-things-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8407,9 +7869,7 @@
     "licenseUrl": "https://github.com/jegork/paseo-tidy-timeline/blob/d58987b477288b2f9f07a418cd6e35df61c3478a/LICENSE",
     "version": "d58987b47728",
     "runtimeId": "tidy-timeline",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0-beta.1"
     },
@@ -8443,9 +7903,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@stevecastaneda/paseo-time-since@1.0.0/LICENSE",
     "version": "1.0.0",
     "runtimeId": "time-since",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -8480,10 +7938,7 @@
     "licenseUrl": "https://github.com/zwmmm/title-style/blob/1bb9e78c54c54b01d2dea101c2d092a9f251a9cd/LICENSE",
     "version": "1bb9e78c54c5",
     "runtimeId": "title-style",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8518,9 +7973,7 @@
     "licenseUrl": "https://github.com/a31521424/paseo-kit/blob/d3a502c33e8842ffc2650418427996bc4bdd5ca5/LICENSE",
     "version": "d3a502c33e88",
     "runtimeId": "ccusage-stats",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -8555,9 +8008,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-token-ledger@0.7.0/LICENSE",
     "version": "0.7.0",
     "runtimeId": "token-ledger",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -8592,9 +8043,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-tokyo-night-storm-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-tokyo-night-storm-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8629,9 +8078,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-tokyo-night-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-tokyo-night-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8666,9 +8113,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@xpufx/paseo-top@0.4.7/LICENSE",
     "version": "0.4.7",
     "runtimeId": "top",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.9.0"
     },
@@ -8704,10 +8149,7 @@
     "licenseUrl": "https://github.com/AlexCovizzi/paseo-trajectory/blob/8e3356d6acd7ff5260ea84947e41ef239fdb9802/LICENSE",
     "version": "8e3356d6acd7",
     "runtimeId": "paseo-trajectory",
-    "categories": [
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -8741,9 +8183,7 @@
     "licenseUrl": "https://github.com/nguyenvanduocit/paseo-translate/blob/3a1014c942aeda7267900f32eb5f883b7dbb7598/LICENSE",
     "version": "3a1014c942ae",
     "runtimeId": "translate",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.2"
     },
@@ -8778,10 +8218,7 @@
     "licenseUrl": "https://github.com/Laokashouji/paseo-turn-changes/blob/21cf7b9ca742b664c1c6cdb350a5e1666a6e11b0/LICENSE",
     "version": "21cf7b9ca742",
     "runtimeId": "turn-changes",
-    "categories": [
-      "git",
-      "workspaces"
-    ],
+    "categories": ["git", "workspaces"],
     "requirements": {
       "paseo": ">=0.8.0 <0.12.0"
     },
@@ -8816,10 +8253,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-turn-speed@1.0.1/LICENSE",
     "version": "1.0.1",
     "runtimeId": "turn-speed",
-    "categories": [
-      "extras",
-      "utils"
-    ],
+    "categories": ["extras", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -8854,9 +8288,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-typewriter-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-typewriter-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8891,9 +8323,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-typomagical-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-typomagical-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8928,9 +8358,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-typora-vue-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-typora-vue-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -8965,9 +8393,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-ultra-lobster-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-ultra-lobster-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9002,9 +8428,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-underwater-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-underwater-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9039,11 +8463,7 @@
     "licenseUrl": "https://github.com/babo-jeonguk/paseo-usage-auto-resume/blob/ecfb1206137339e60bc5e5fd6b7f398d6b85da0d/LICENSE",
     "version": "ecfb12061373",
     "runtimeId": "usage-auto-resume",
-    "categories": [
-      "orchestration",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["orchestration", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -9077,11 +8497,7 @@
     "licenseUrl": "https://github.com/ABorakati/paseo-usage-monitor/blob/4b9758691237dda40665c6f107b569e7292dccbc/LICENSE",
     "version": "4b9758691237",
     "runtimeId": "usage-monitor",
-    "categories": [
-      "daemon-management",
-      "sidebar",
-      "utils"
-    ],
+    "categories": ["daemon-management", "sidebar", "utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9115,9 +8531,7 @@
     "licenseUrl": "https://github.com/RUIIIOVO/paseo-usage-sidebar/blob/a10505da7ffd3f385666f66cfaaa9ba1a2712a14/LICENSE",
     "version": "a10505da7ffd",
     "runtimeId": "usage-sidebar",
-    "categories": [
-      "sidebar"
-    ],
+    "categories": ["sidebar"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9151,9 +8565,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-vanilla-amoled-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-vanilla-amoled-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9188,9 +8600,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-vauxhall-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-vauxhall-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9225,9 +8635,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-velocity-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-velocity-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9262,9 +8670,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-vicious-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-vicious-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9299,9 +8705,7 @@
     "licenseUrl": "https://github.com/kschniedergers/paseo-plugins/blob/da91d9b635afbd60211c66a71c0b9c06b72b828e/video-embeds/LICENSE",
     "version": "da91d9b635af",
     "runtimeId": "video-embeds",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9336,9 +8740,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-vitals@0.1.4/LICENSE",
     "version": "0.1.4",
     "runtimeId": "vitals",
-    "categories": [
-      "daemon-management"
-    ],
+    "categories": ["daemon-management"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9373,9 +8775,7 @@
     "licenseUrl": "https://github.com/zhjiang22/paseo-plugins/blob/a330c04d25831863abab1464dbdd325bafc70a43/vivid-activity/LICENSE",
     "version": "a330c04d2583",
     "runtimeId": "vivid-activity",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.11.1"
     },
@@ -9411,9 +8811,7 @@
     "licenseUrl": "https://github.com/panrafal/paseo-plugins/blob/004c6a80c6aa8e76bb563694c3eee5c2c0b0466f/LICENSE",
     "version": "004c6a80c6aa",
     "runtimeId": "vscode-open-remote",
-    "categories": [
-      "utils"
-    ],
+    "categories": ["utils"],
     "requirements": {
       "paseo": ">=0.7.2-0"
     },
@@ -9449,9 +8847,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-wasp-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-wasp-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9486,9 +8882,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-willemstad-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-willemstad-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9523,10 +8917,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-workboard@0.3.0/LICENSE",
     "version": "0.3.0",
     "runtimeId": "paseo-workboard",
-    "categories": [
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.9.1"
     },
@@ -9561,9 +8952,7 @@
     "licenseUrl": "https://github.com/ABorakati/paseo-workspace-activity/blob/6fa866b82fd65a4e1073c1642bfd1c978214a96e/LICENSE",
     "version": "6fa866b82fd6",
     "runtimeId": "workspace-activity",
-    "categories": [
-      "workspaces"
-    ],
+    "categories": ["workspaces"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9598,9 +8987,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@stevecastaneda/paseo-workspace-links@1.0.0/LICENSE",
     "version": "1.0.0",
     "runtimeId": "workspace-links",
-    "categories": [
-      "workspaces"
-    ],
+    "categories": ["workspaces"],
     "requirements": {
       "paseo": ">=0.11.0"
     },
@@ -9635,11 +9022,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/paseo-workspace-snippets@0.2.6/LICENSE",
     "version": "0.2.6",
     "runtimeId": "paseo-workspace-snippets",
-    "categories": [
-      "utils",
-      "workspaces",
-      "sidebar"
-    ],
+    "categories": ["utils", "workspaces", "sidebar"],
     "requirements": {
       "paseo": ">=0.10.2"
     },
@@ -9674,11 +9057,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@cprecioso/paseo-worktreeinclude@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-worktreeinclude",
-    "categories": [
-      "git",
-      "workspaces",
-      "utils"
-    ],
+    "categories": ["git", "workspaces", "utils"],
     "requirements": {
       "paseo": ">=0.10.3"
     },
@@ -9713,9 +9092,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@alhassanaraouf/paseo-yin-and-yang-theme@0.1.1/LICENSE",
     "version": "0.1.1",
     "runtimeId": "paseo-yin-and-yang-theme",
-    "categories": [
-      "themes"
-    ],
+    "categories": ["themes"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9750,9 +9127,7 @@
     "licenseUrl": "https://github.com/supermomonga/paseo-plugin-zcode-provider/blob/2372c9f131f981fd151b0b92179f258169f5c048/LICENSE",
     "version": "2372c9f131f9",
     "runtimeId": "zcode-provider",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.8.0"
     },
@@ -9787,9 +9162,7 @@
     "licenseUrl": "https://cdn.jsdelivr.net/npm/@kapybara/zerosub@1.2.1/LICENSE",
     "version": "1.2.1",
     "runtimeId": "zerosub",
-    "categories": [
-      "providers"
-    ],
+    "categories": ["providers"],
     "requirements": {
       "paseo": ">=0.9.1"
     },

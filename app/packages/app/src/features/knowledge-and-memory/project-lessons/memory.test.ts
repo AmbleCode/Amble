@@ -1,6 +1,9 @@
 import { expect, test, vi } from "vitest";
 import { createLessonMemoryAdapter } from "./memory";
-import type { BriefSnapshot, BriefRepository } from "@/features/knowledge-and-memory/project-memory/persistence";
+import type {
+  BriefSnapshot,
+  BriefRepository,
+} from "@/features/knowledge-and-memory/project-memory/persistence";
 const empty = (): BriefSnapshot => ({
   brief: {
     owner: "amble-project-brief",

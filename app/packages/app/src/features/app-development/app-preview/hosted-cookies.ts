@@ -20,14 +20,14 @@ const MAX_COOKIE_BYTES = 4096;
 const TOKEN = /^[!#$%&'*+.^_`|~0-9a-zA-Z-]+$/;
 
 function defaultPath(pathname: string): string {
-  const slash = pathname.lastIndexOf('/');
-  return slash <= 0 ? '/' : pathname.slice(0, slash);
+  const slash = pathname.lastIndexOf("/");
+  return slash <= 0 ? "/" : pathname.slice(0, slash);
 }
 
 function pathMatches(pathname: string, path: string): boolean {
   return (
     pathname === path ||
-    (pathname.startsWith(path) && (path.endsWith('/') || pathname[path.length] === '/'))
+    (pathname.startsWith(path) && (path.endsWith("/") || pathname[path.length] === "/"))
   );
 }
 
@@ -37,8 +37,8 @@ function domainMatches(hostname: string, domain: string): boolean {
 
 export function createHostedCookieJar(viewerOrigin: string, now: () => number = Date.now) {
   const origin = new URL(viewerOrigin);
-  if (origin.protocol !== 'https:' || origin.pathname !== '/' || origin.search || origin.hash)
-    throw new Error('PREVIEW_ACCESS_DENIED');
+  if (origin.protocol !== "https:" || origin.pathname !== "/" || origin.search || origin.hash)
+    throw new Error("PREVIEW_ACCESS_DENIED");
   const hostname = origin.hostname.toLowerCase();
   const cookies: Cookie[] = [];
   let sequence = 0;
@@ -52,53 +52,53 @@ export function createHostedCookieJar(viewerOrigin: string, now: () => number = 
 
   function sameViewer(url: string): URL {
     const parsed = new URL(url);
-    if (parsed.origin !== origin.origin) throw new Error('PREVIEW_ACCESS_DENIED');
+    if (parsed.origin !== origin.origin) throw new Error("PREVIEW_ACCESS_DENIED");
     return parsed;
   }
 
   function store(raw: string, requestUrl: string, fromDocument: boolean): boolean {
     const url = sameViewer(requestUrl);
     if (raw.length > MAX_COOKIE_BYTES || /[\r\n\0]/.test(raw)) return false;
-    const [pair, ...rawAttributes] = raw.split(';');
-    const equal = pair?.indexOf('=') ?? -1;
+    const [pair, ...rawAttributes] = raw.split(";");
+    const equal = pair?.indexOf("=") ?? -1;
     if (equal <= 0) return false;
     const name = pair!.slice(0, equal).trim();
     const value = pair!.slice(equal + 1).trim();
     if (!TOKEN.test(name) || /[\x00-\x1f\x7f;]/.test(value)) return false;
     const attributes = new Map<string, string>();
     for (const part of rawAttributes) {
-      const separator = part.indexOf('=');
+      const separator = part.indexOf("=");
       const key = (separator < 0 ? part : part.slice(0, separator)).trim().toLowerCase();
-      if (key) attributes.set(key, separator < 0 ? '' : part.slice(separator + 1).trim());
+      if (key) attributes.set(key, separator < 0 ? "" : part.slice(separator + 1).trim());
     }
-    if (fromDocument && attributes.has('httponly')) return false;
+    if (fromDocument && attributes.has("httponly")) return false;
     let domain = hostname;
     let hostOnly = true;
-    if (attributes.has('domain')) {
-      const requested = attributes.get('domain')!.toLowerCase().replace(/^\./, '');
+    if (attributes.has("domain")) {
+      const requested = attributes.get("domain")!.toLowerCase().replace(/^\./, "");
       // The host service sees localhost, while the viewer has a random HTTPS
       // origin. Translate that exact development-cookie host only inside this jar.
       if (
-        requested !== 'localhost' &&
-        (!requested.includes('.') || !domainMatches(hostname, requested))
+        requested !== "localhost" &&
+        (!requested.includes(".") || !domainMatches(hostname, requested))
       )
         return false;
-      domain = requested === 'localhost' ? hostname : requested;
+      domain = requested === "localhost" ? hostname : requested;
       hostOnly = false;
     }
-    const rawPath = attributes.get('path');
-    const path = rawPath?.startsWith('/') ? rawPath : defaultPath(url.pathname);
-    const secure = attributes.has('secure');
-    const httpOnly = !fromDocument && attributes.has('httponly');
-    if (name.startsWith('__Secure-') && !secure) return false;
-    if (name.startsWith('__Host-') && (!secure || !hostOnly || path !== '/')) return false;
+    const rawPath = attributes.get("path");
+    const path = rawPath?.startsWith("/") ? rawPath : defaultPath(url.pathname);
+    const secure = attributes.has("secure");
+    const httpOnly = !fromDocument && attributes.has("httponly");
+    if (name.startsWith("__Secure-") && !secure) return false;
+    if (name.startsWith("__Host-") && (!secure || !hostOnly || path !== "/")) return false;
     let expiresAt: number | null = null;
-    if (attributes.has('expires')) {
-      const parsed = Date.parse(attributes.get('expires')!);
+    if (attributes.has("expires")) {
+      const parsed = Date.parse(attributes.get("expires")!);
       if (Number.isFinite(parsed)) expiresAt = parsed;
     }
-    if (attributes.has('max-age')) {
-      const age = attributes.get('max-age')!;
+    if (attributes.has("max-age")) {
+      const age = attributes.get("max-age")!;
       if (/^-?\d+$/.test(age)) {
         const seconds = Number(age);
         expiresAt = seconds <= 0 ? now() : now() + Math.min(seconds, 400 * 24 * 60 * 60) * 1000;
@@ -127,7 +127,7 @@ export function createHostedCookieJar(viewerOrigin: string, now: () => number = 
       .filter(
         (item) =>
           (!visible || !item.httpOnly) &&
-          (!item.secure || url.protocol === 'https:') &&
+          (!item.secure || url.protocol === "https:") &&
           (item.hostOnly
             ? url.hostname === item.domain
             : domainMatches(url.hostname, item.domain)) &&
@@ -146,12 +146,12 @@ export function createHostedCookieJar(viewerOrigin: string, now: () => number = 
     requestHeader(requestUrl: string) {
       return selected(requestUrl, false)
         .map(({ name, value }) => `${name}=${value}`)
-        .join('; ');
+        .join("; ");
     },
     documentValue(requestUrl: string) {
       return selected(requestUrl, true)
         .map(({ name, value }) => `${name}=${value}`)
-        .join('; ');
+        .join("; ");
     },
     visibleEntries(requestUrl: string) {
       sameViewer(requestUrl);

@@ -351,7 +351,9 @@
     }
     if (!draft.touchedProvider && !draft.provider) {
       const ready = readyProviders();
-      const choice = ready.find((row) => row.id === last.provider) || (ready.length === 1 ? ready[0] : undefined);
+      const choice =
+        ready.find((row) => row.id === last.provider) ||
+        (ready.length === 1 ? ready[0] : undefined);
       if (choice) {
         draft.provider = choice.id;
         if (!draft.model && last.provider === choice.id && last.model) {
@@ -417,7 +419,8 @@
       (available() && !state.workspaces.length
         ? "This host has no workspace yet. Create one in Studio, then refresh."
         : "");
-    $("start-reason").textContent = problem && blocker ? "Start is unavailable until this is fixed." : blocker;
+    $("start-reason").textContent =
+      problem && blocker ? "Start is unavailable until this is fixed." : blocker;
     $("new-notice").hidden = !problem;
     $("new-notice-text").textContent = problem;
   }
@@ -693,9 +696,7 @@
     if (!providerAvailable)
       return "This provider is not available on this host. Open Studio to set it up. Your selected model is kept.";
     if (!catalog || catalog.status === "loading")
-      return catalog?.stale
-        ? "Refreshing models · Last received choices"
-        : "Loading models…";
+      return catalog?.stale ? "Refreshing models · Last received choices" : "Loading models…";
     if (catalog.status === "error")
       return catalog.stale
         ? "Could not refresh · Last received choices"
@@ -718,7 +719,9 @@
     $("catalog-status").textContent = catalogStatus(catalog, providerAvailable, matches.length);
     $("catalog-retry").hidden = catalog?.status !== "error";
     $("catalog-studio").hidden =
-      providerAvailable && catalog?.status !== "error" && !(catalog?.status === "ready" && !catalog.models.length);
+      providerAvailable &&
+      catalog?.status !== "error" &&
+      !(catalog?.status === "ready" && !catalog.models.length);
     const options = matches.map((row) => {
       const option = button(`${row.id === picker.selected ? "\u2713 " : ""}${row.label}`, () => {
         const target = picker;
@@ -746,15 +749,20 @@
     if (!host.selected) return "Not connected";
     if (pinnedElsewhere) return "Tab belongs to another host";
     return (
-      { online: "Connected", connecting: "Connecting\u2026", offline: "Offline", denied: "Access denied", error: "Connection error" }[
-        state.connection
-      ] || state.connection
+      {
+        online: "Connected",
+        connecting: "Connecting\u2026",
+        offline: "Offline",
+        denied: "Access denied",
+        error: "Connection error",
+      }[state.connection] || state.connection
     );
   }
   function render() {
     $("host").textContent = host.label || "No host selected";
     $("status").textContent = statusText();
-    $("host-dot").className = `dot c-${host.selected ? (pinnedElsewhere ? "error" : state.connection) : "none"}`;
+    $("host-dot").className =
+      `dot c-${host.selected ? (pinnedElsewhere ? "error" : state.connection) : "none"}`;
     $("connect").textContent = host.selected ? "Change host" : "Connect";
     $("connect").className =
       host.selected && (available() || pinnedElsewhere) ? "ghost" : "primary";
@@ -907,7 +915,8 @@
     const saved = draft.models[draft.provider];
     const last = memory();
     draft.model = saved?.model || (last.provider === draft.provider ? last.model || "" : "");
-    draft.label = saved?.label || (saved || last.provider !== draft.provider ? "" : last.label || "");
+    draft.label =
+      saved?.label || (saved || last.provider !== draft.provider ? "" : last.label || "");
     renderNew();
   });
   $("new-model").addEventListener("click", () => {

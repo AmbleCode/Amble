@@ -28,18 +28,23 @@ function fixture() {
       acceptance: undefined,
       status: "license-required",
     })),
-    inspectSdkPackages: vi.fn(async () => [{
-      id: "platforms;android-36",
-      revision: "2",
-      licenseId: "android-sdk-license",
-      bytes: 65878410,
-      state: "acquisition-blocked" as const,
-      reason: "sha256-unavailable" as const,
-    }]),
+    inspectSdkPackages: vi.fn(async () => [
+      {
+        id: "platforms;android-36",
+        revision: "2",
+        licenseId: "android-sdk-license",
+        bytes: 65878410,
+        state: "acquisition-blocked" as const,
+        reason: "sha256-unavailable" as const,
+      },
+    ]),
     recordAcceptance: vi.fn(async () => {}),
     install: vi.fn(async () => {}),
     installSdkPackage: vi.fn(async () => {}),
-    inspectJdk: vi.fn(async () => ({ state: "acquisition-blocked" as const, reason: "review-required" as const })),
+    inspectJdk: vi.fn(async () => ({
+      state: "acquisition-blocked" as const,
+      reason: "review-required" as const,
+    })),
     installJdk: vi.fn(async () => "/owned/jdk"),
     installationRoot: () => "/owned/tools",
   };
@@ -62,7 +67,13 @@ test("inspection and declined license never download tools", async () => {
   const f = fixture();
   expect(await f.control.request({ kind: "setup-inspect" })).toMatchObject({
     ok: true,
-    setup: { status: "license-required", licenseText: "Vendor terms", packages: [{ id: "platforms;android-36", state: "acquisition-blocked", reason: "sha256-unavailable" }] },
+    setup: {
+      status: "license-required",
+      licenseText: "Vendor terms",
+      packages: [
+        { id: "platforms;android-36", state: "acquisition-blocked", reason: "sha256-unavailable" },
+      ],
+    },
   });
   await f.control.request({
     kind: "setup-install",
@@ -74,21 +85,38 @@ test("inspection and declined license never download tools", async () => {
 test("reviewed JDK uses the authorized setup action and rejects stale consent", async () => {
   const f = fixture();
   const offer = {
-    artifactId: "android-temurin-jdk17-win32-x64", version: "17.0.20.1+1",
-    sourceUrl: "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_windows_hotspot_17.0.20.1_1.zip",
-    sha256: "c".repeat(64), bytes: 190817615,
-    licenseTextDigest: "b".repeat(64), licenseText: "GPLv2 with Classpath Exception",
-    sourceAndNoticesUrl: "https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.20.1%2B1",
+    artifactId: "android-temurin-jdk17-win32-x64",
+    version: "17.0.20.1+1",
+    sourceUrl:
+      "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_windows_hotspot_17.0.20.1_1.zip",
+    sha256: "c".repeat(64),
+    bytes: 190817615,
+    licenseTextDigest: "b".repeat(64),
+    licenseText: "GPLv2 with Classpath Exception",
+    sourceAndNoticesUrl:
+      "https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.20.1%2B1",
   };
   vi.mocked(f.setup.inspectJdk!).mockResolvedValue({ state: "missing", offer });
   const jdkAcceptance = {
-    artifactId: offer.artifactId, version: offer.version, sourceUrl: offer.sourceUrl,
-    sha256: offer.sha256, licenseTextDigest: offer.licenseTextDigest, accepted: true,
+    artifactId: offer.artifactId,
+    version: offer.version,
+    sourceUrl: offer.sourceUrl,
+    sha256: offer.sha256,
+    licenseTextDigest: offer.licenseTextDigest,
+    accepted: true,
   };
-  expect(await f.control.request({ kind: "setup-install", acceptance: { ...jdkAcceptance, sha256: "d".repeat(64) } })).toEqual({ ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" });
+  expect(
+    await f.control.request({
+      kind: "setup-install",
+      acceptance: { ...jdkAcceptance, sha256: "d".repeat(64) },
+    }),
+  ).toEqual({ ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" });
   expect(f.setup.installJdk).not.toHaveBeenCalled();
-  expect(await f.control.request({ kind: "setup-install", acceptance: jdkAcceptance })).toMatchObject({
-    ok: true, setup: { status: "downloading", activePackageId: "android-temurin-jdk17" },
+  expect(
+    await f.control.request({ kind: "setup-install", acceptance: jdkAcceptance }),
+  ).toMatchObject({
+    ok: true,
+    setup: { status: "downloading", activePackageId: "android-temurin-jdk17" },
   });
   await vi.waitFor(() => expect(f.setup.installJdk).toHaveBeenCalledOnce());
   expect(f.setup.install).not.toHaveBeenCalled();
@@ -98,33 +126,66 @@ test("reviewed JDK uses the authorized setup action and rejects stale consent", 
 test("explicit recheck refreshes SDK package status without starting a download", async () => {
   const f = fixture();
   const initial = await f.control.request({ kind: "setup-inspect" });
-  expect(initial).toMatchObject({ ok: true, setup: { packages: [{ state: "acquisition-blocked" }] } });
-  vi.mocked(f.setup.inspectSdkPackages!).mockResolvedValueOnce([{
-    id: "platforms;android-36", revision: "2", licenseId: "android-sdk-license", bytes: 65878410, state: "installed",
-  }]);
-  expect(await f.control.request({ kind: "setup-inspect" })).toMatchObject({ ok: true, setup: { packages: [{ state: "installed" }] } });
+  expect(initial).toMatchObject({
+    ok: true,
+    setup: { packages: [{ state: "acquisition-blocked" }] },
+  });
+  vi.mocked(f.setup.inspectSdkPackages!).mockResolvedValueOnce([
+    {
+      id: "platforms;android-36",
+      revision: "2",
+      licenseId: "android-sdk-license",
+      bytes: 65878410,
+      state: "installed",
+    },
+  ]);
+  expect(await f.control.request({ kind: "setup-inspect" })).toMatchObject({
+    ok: true,
+    setup: { packages: [{ state: "installed" }] },
+  });
   expect(f.setup.install).not.toHaveBeenCalled();
   await f.control.dispose();
 });
 test("a reviewed SDK package uses the existing authorized setup-install action", async () => {
   const f = fixture();
   const offer = {
-    artifactId: "android-sdk-platforms-android-36", version: "2",
+    artifactId: "android-sdk-platforms-android-36",
+    version: "2",
     sourceUrl: "https://dl.google.com/android/repository/platform-36_r02.zip",
-    sha256: "c".repeat(64), licenseTextDigest: "b".repeat(64), licenseText: "Vendor terms",
+    sha256: "c".repeat(64),
+    licenseTextDigest: "b".repeat(64),
+    licenseText: "Vendor terms",
   };
-  vi.mocked(f.setup.inspectSdkPackages!).mockResolvedValue([{
-    id: "platforms;android-36", revision: "2", licenseId: "android-sdk-license",
-    bytes: 65878410, state: "missing", offer,
-  }]);
+  vi.mocked(f.setup.inspectSdkPackages!).mockResolvedValue([
+    {
+      id: "platforms;android-36",
+      revision: "2",
+      licenseId: "android-sdk-license",
+      bytes: 65878410,
+      state: "missing",
+      offer,
+    },
+  ]);
   const packageAcceptance = {
-    artifactId: offer.artifactId, version: offer.version, sourceUrl: offer.sourceUrl,
-    sha256: offer.sha256, licenseTextDigest: offer.licenseTextDigest, accepted: true,
+    artifactId: offer.artifactId,
+    version: offer.version,
+    sourceUrl: offer.sourceUrl,
+    sha256: offer.sha256,
+    licenseTextDigest: offer.licenseTextDigest,
+    accepted: true,
   };
-  expect(await f.control.request({ kind: "setup-install", acceptance: { ...packageAcceptance, sha256: "d".repeat(64) } })).toEqual({ ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" });
+  expect(
+    await f.control.request({
+      kind: "setup-install",
+      acceptance: { ...packageAcceptance, sha256: "d".repeat(64) },
+    }),
+  ).toEqual({ ok: false, code: "NATIVE_PREVIEW_UNAVAILABLE" });
   expect(f.setup.installSdkPackage).not.toHaveBeenCalled();
-  expect(await f.control.request({ kind: "setup-install", acceptance: packageAcceptance })).toMatchObject({
-    ok: true, setup: { status: "downloading", activePackageId: "platforms;android-36" },
+  expect(
+    await f.control.request({ kind: "setup-install", acceptance: packageAcceptance }),
+  ).toMatchObject({
+    ok: true,
+    setup: { status: "downloading", activePackageId: "platforms;android-36" },
   });
   await vi.waitFor(() => expect(f.setup.installSdkPackage).toHaveBeenCalledOnce());
   expect(f.setup.install).not.toHaveBeenCalled();
@@ -207,7 +268,8 @@ test("disk exhaustion is reported with a fixed setup diagnostic", async () => {
   await f.control.request({ kind: "setup-install", acceptance });
   await vi.waitFor(async () =>
     expect(await f.control.request({ kind: "setup-status" })).toMatchObject({
-      ok: true, setup: { status: "failed", code: "ANDROID_SETUP_DISK_FULL" },
+      ok: true,
+      setup: { status: "failed", code: "ANDROID_SETUP_DISK_FULL" },
     }),
   );
   await f.control.dispose();

@@ -16,7 +16,9 @@ vi.mock("@/features/account-billing/account/session/index", () => ({
   getAccountSessionGeneration: () => 1,
   isAccountSessionCurrent: f.current,
 }));
-vi.mock("@/features/remote-routes/remote-access/client/index", () => ({ manageOwnerHost: f.manage }));
+vi.mock("@/features/remote-routes/remote-access/client/index", () => ({
+  manageOwnerHost: f.manage,
+}));
 beforeEach(() => {
   vi.resetAllMocks();
   f.desktop.mockReturnValue(null);

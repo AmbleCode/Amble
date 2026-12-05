@@ -53,11 +53,6 @@ function DesktopHostButton({
     router.push({ pathname: "/remote-desktop", params: { serverId } });
   }, [onOpen, router, serverId]);
   return (
-    <RemoteDesktopSection
-      serverId={serverId}
-      onOpen={open}
-      launcherOnly
-      computerName={label}
-    />
+    <RemoteDesktopSection serverId={serverId} onOpen={open} launcherOnly computerName={label} />
   );
 }

@@ -22,10 +22,19 @@ import {
 import { MigrationCompatibilityPanel } from "@/features/navigation/migration-compatibility";
 import type { StreamItem } from "@/types/stream";
 import { ContextInspectorPanel, inspectContext } from "@/features/retrieval/context-inspector";
-import { AutomationRecipesPanel, openAutomationRecipes } from "@/features/events-and-schedules/automation-recipes";
+import {
+  AutomationRecipesPanel,
+  openAutomationRecipes,
+} from "@/features/events-and-schedules/automation-recipes";
 import { ReviewPresetsPanel, type ProjectReviewClient } from "@/features/review/review-presets";
-import { SemanticSearchPanel, type SemanticSearchClient } from "@/features/retrieval/semantic-search";
-import { TaskConnectionsPicker, type TaskConnectionsState } from "@/features/work-tracking/task-connections";
+import {
+  SemanticSearchPanel,
+  type SemanticSearchClient,
+} from "@/features/retrieval/semantic-search";
+import {
+  TaskConnectionsPicker,
+  type TaskConnectionsState,
+} from "@/features/work-tracking/task-connections";
 import { McpServerSheet, useMcpRegistry, type McpSheetTarget } from "@/features/mcp/mcp-servers";
 
 import {
@@ -36,7 +45,10 @@ import {
   type ProjectMemoryClient,
   collectMemoryCaptureSources,
 } from "@/features/knowledge-and-memory/project-memory";
-import { ProjectKnowledgePanel, openProjectKnowledge } from "@/features/retrieval/project-knowledge";
+import {
+  ProjectKnowledgePanel,
+  openProjectKnowledge,
+} from "@/features/retrieval/project-knowledge";
 import { TaskPreparation, type EngineeringClient } from "./task-preparation";
 import { useContextLessons } from "./lessons";
 import { AgentEngineeringRuntime } from "@/features/agent-learning/agent-engineering-runtime";
@@ -489,7 +501,9 @@ function ProjectContextPanels({
   const activeSection = active ? section : null;
   const semanticScope = semanticSearchScope(scopedAgent, workspaceId);
   const onPreviewChange = useCallback<
-    NonNullable<import("@/features/review/review-presets").ReviewPresetsPanelProps["onPreviewChange"]>
+    NonNullable<
+      import("@/features/review/review-presets").ReviewPresetsPanelProps["onPreviewChange"]
+    >
   >(
     (preview) => {
       recipeModel.setChecks(

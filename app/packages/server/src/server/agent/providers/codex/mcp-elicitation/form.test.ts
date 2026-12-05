@@ -90,7 +90,11 @@ describe("bounded MCP form contract", () => {
     { type: "object", properties: { field: { type: "string", not: null } }, required: ["field"] },
     { type: "object", properties: {}, required: ["absent"] },
     { type: "object", properties: {}, additionalProperties: true },
-    { type: "object", properties: { field: { type: "number", multipleOf: 2 } }, required: ["field"] },
+    {
+      type: "object",
+      properties: { field: { type: "number", multipleOf: 2 } },
+      required: ["field"],
+    },
     { type: "object", properties: { field: { type: "number" } } },
     { type: "object", properties: { field: { type: "number", enum: [1] } }, required: ["field"] },
     { type: "object", properties: { field: { type: "string", minimum: 1 } }, required: ["field"] },

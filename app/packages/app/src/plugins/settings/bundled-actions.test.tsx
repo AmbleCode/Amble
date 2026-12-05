@@ -64,8 +64,13 @@ afterEach(cleanup);
 
 describe("BundledPluginSettingsActions", () => {
   it("lists settings of plugins that have no installed row by default", () => {
-    plugins.list = [plugin("terminal-appearance", "Terminal Appearance"), plugin("listed", "Other")];
-    const view = render(<BundledPluginSettingsActions serverId="host-a" installedIds={["listed"]} />);
+    plugins.list = [
+      plugin("terminal-appearance", "Terminal Appearance"),
+      plugin("listed", "Other"),
+    ];
+    const view = render(
+      <BundledPluginSettingsActions serverId="host-a" installedIds={["listed"]} />,
+    );
     expect(view.getAllByTestId("action").map((node) => node.textContent)).toEqual([
       "Terminal Appearance",
     ]);

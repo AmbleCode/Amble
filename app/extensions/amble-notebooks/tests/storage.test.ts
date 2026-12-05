@@ -172,7 +172,11 @@ test("first run initialises when the parent plugin-data directory does not exist
   const nested = path.join(root, "plugin-data", "amble-notebooks");
   const service = createService(createStore(nested));
   expect((await service.snapshot(scope, context())).notes).toEqual([]);
-  const note = await service.create(scope, context(), { title: "First", folder: "", markdown: "hi" });
+  const note = await service.create(scope, context(), {
+    title: "First",
+    folder: "",
+    markdown: "hi",
+  });
   expect(note.title).toBe("First");
   expect((await readdir(nested)).length).toBe(1);
 });

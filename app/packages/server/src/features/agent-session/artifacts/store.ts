@@ -98,10 +98,7 @@ export class ArtifactsStore {
   save(artifact: StoredArtifact): void {
     const parsed = StoredArtifactSchema.parse(artifact);
     this.assertWithinLimits(parsed);
-    const next = [
-      ...this.artifacts.filter((candidate) => candidate.id !== parsed.id),
-      parsed,
-    ];
+    const next = [...this.artifacts.filter((candidate) => candidate.id !== parsed.id), parsed];
     if (next.length > this.limits.maxArtifacts) {
       throw new ArtifactsStorageError(
         "This computer has reached its artifact limit. Delete unused artifacts before publishing.",

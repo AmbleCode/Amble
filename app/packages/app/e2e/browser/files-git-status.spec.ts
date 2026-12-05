@@ -10,15 +10,21 @@ import { appendFile, mkdir, readFile, unlink, writeFile } from "node:fs/promises
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { test, expect } from "../support/fixtures";
-import { openFileExplorer, openFileFromExplorer, expectFileTabOpen } from "../support/helpers/file-explorer";
+import {
+  openFileExplorer,
+  openFileFromExplorer,
+  expectFileTabOpen,
+} from "../support/helpers/file-explorer";
 import { installDaemonWebSocketGate } from "../support/helpers/daemon-websocket-gate";
 import { openChangesTreePanel } from "../support/helpers/workspace-tabs";
 import { loadSessionMessageReaders } from "../support/helpers/new-workspace";
 
 // Use the same source-host admission as the existing real Changes comparison spec.
-test.use({ e2eDaemonEnvironment: {
-  NODE_OPTIONS: [process.env.NODE_OPTIONS, "--conditions=source"].filter(Boolean).join(" "),
-} });
+test.use({
+  e2eDaemonEnvironment: {
+    NODE_OPTIONS: [process.env.NODE_OPTIONS, "--conditions=source"].filter(Boolean).join(" "),
+  },
+});
 test.describe.configure({ timeout: 120_000 });
 
 const subscribeType = "checkout.file_status.subscribe.request";
@@ -61,17 +67,21 @@ function editor(page: Page) {
 async function observeMetadataStates(page: Page) {
   const frames = await loadSessionMessageReaders();
   const states: string[] = [];
-  page.on("websocket", (socket) => socket.on("framereceived", ({ payload }) => {
-    const message = frames.server(payload);
-    if (message?.type === bootstrapType || message?.type === "checkout.file_status.update") {
-      states.push(message.payload.state);
-    }
-  }));
+  page.on("websocket", (socket) =>
+    socket.on("framereceived", ({ payload }) => {
+      const message = frames.server(payload);
+      if (message?.type === bootstrapType || message?.type === "checkout.file_status.update") {
+        states.push(message.payload.state);
+      }
+    }),
+  );
   return states;
 }
 
 async function expectChanged(page: Page, count: number) {
-  await expect(state(page)).toHaveText(`${count} changed ${count === 1 ? "file" : "files"}`, { timeout: 30_000 });
+  await expect(state(page)).toHaveText(`${count} changed ${count === 1 ? "file" : "files"}`, {
+    timeout: 30_000,
+  });
 }
 
 async function expectBadge(page: Page, name: string, letter: string, description: string) {
@@ -92,10 +102,16 @@ for (const viewport of [
       await page.setViewportSize({ width: viewport.width, height: viewport.height });
     });
 
-    test("refreshes a second dirty path without an isDirty transition and retains multiple selection", async ({ page, withWorkspace }, info) => {
+    test("refreshes a second dirty path without an isDirty transition and retains multiple selection", async ({
+      page,
+      withWorkspace,
+    }, info) => {
       const gate = await installDaemonWebSocketGate(page);
       const workspace = await withWorkspace({ prefix: "files-git-live-" });
-      await commitFiles(workspace.repoPath, { "src/first.ts": "first\n", "src/second.ts": "second\n" });
+      await commitFiles(workspace.repoPath, {
+        "src/first.ts": "first\n",
+        "src/second.ts": "second\n",
+      });
       const head = git(workspace.repoPath, ["rev-parse", "HEAD"]);
       const index = git(workspace.repoPath, ["ls-files", "--stage"]);
       await workspace.navigateTo();
@@ -130,24 +146,33 @@ for (const viewport of [
       await expectFileTabOpen(page, "src/second.ts");
       const released = gate.getClientRequestCount("checkout.file_status.unsubscribe.request");
       await openChangesTreePanel(page);
-      await expect.poll(() => gate.getClientRequestCount("checkout.file_status.unsubscribe.request"))
+      await expect
+        .poll(() => gate.getClientRequestCount("checkout.file_status.unsubscribe.request"))
         .toBeGreaterThan(released);
       await appendFile(path.join(workspace.repoPath, "README.md"), "edit while Files is hidden\n");
       const subscribed = gate.getClientRequestCount(subscribeType);
       await openFileExplorer(page);
-      await expect.poll(() => gate.getClientRequestCount(subscribeType)).toBeGreaterThan(subscribed);
+      await expect
+        .poll(() => gate.getClientRequestCount(subscribeType))
+        .toBeGreaterThan(subscribed);
       await expectChanged(page, 3);
       expect(git(workspace.repoPath, ["rev-parse", "HEAD"])).toBe(head);
       expect(git(workspace.repoPath, ["ls-files", "--stage"])).toBe(index);
     });
 
-    test("shows real staged, working, rename and merge-conflict status with deleted-directory hints", async ({ page, withWorkspace }, info) => {
+    test("shows real staged, working, rename and merge-conflict status with deleted-directory hints", async ({
+      page,
+      withWorkspace,
+    }, info) => {
       const workspace = await withWorkspace({ prefix: "files-git-kinds-" });
       const cwd = workspace.repoPath;
       await commitFiles(cwd, {
-        "changes/working.ts": "working\n", "changes/staged.ts": "staged\n",
-        "changes/both.ts": "both\n", "changes/removed.ts": "removed\n",
-        "changes/rename-before.ts": "rename unchanged content\n", "changes/conflict.ts": "base\n",
+        "changes/working.ts": "working\n",
+        "changes/staged.ts": "staged\n",
+        "changes/both.ts": "both\n",
+        "changes/removed.ts": "removed\n",
+        "changes/rename-before.ts": "rename unchanged content\n",
+        "changes/conflict.ts": "base\n",
       });
       git(cwd, ["checkout", "-b", "fixture-conflict"]);
       await writeFile(path.join(cwd, "changes/conflict.ts"), "side\n");
@@ -157,10 +182,15 @@ for (const viewport of [
       await writeFile(path.join(cwd, "changes/conflict.ts"), "main\n");
       git(cwd, ["add", "--", "changes/conflict.ts"]);
       git(cwd, ["commit", "-m", "Conflict main"]);
-      const merge = spawnSync("git", ["merge", "--no-commit", "--no-ff", "fixture-conflict"], { cwd, encoding: "utf8" });
+      const merge = spawnSync("git", ["merge", "--no-commit", "--no-ff", "fixture-conflict"], {
+        cwd,
+        encoding: "utf8",
+      });
       expect(merge.error).toBeUndefined();
       expect(merge.status).toBe(1);
-      expect(git(cwd, ["diff", "--name-only", "--diff-filter=U"]).trim()).toBe("changes/conflict.ts");
+      expect(git(cwd, ["diff", "--name-only", "--diff-filter=U"]).trim()).toBe(
+        "changes/conflict.ts",
+      );
       await appendFile(path.join(cwd, "changes/working.ts"), "working edit\n");
       await appendFile(path.join(cwd, "changes/staged.ts"), "staged edit\n");
       await appendFile(path.join(cwd, "changes/both.ts"), "staged edit\n");
@@ -173,9 +203,11 @@ for (const viewport of [
       await writeFile(path.join(cwd, "changes", added), "staged addition\n");
       git(cwd, ["add", "--", `changes/${added}`]);
       const before = {
-        head: git(cwd, ["rev-parse", "HEAD"]), index: git(cwd, ["ls-files", "--stage"]),
+        head: git(cwd, ["rev-parse", "HEAD"]),
+        index: git(cwd, ["ls-files", "--stage"]),
         status: git(cwd, ["status", "--porcelain=v1", "-z"]),
-        working: git(cwd, ["diff", "--binary"]), staged: git(cwd, ["diff", "--cached", "--binary"]),
+        working: git(cwd, ["diff", "--binary"]),
+        staged: git(cwd, ["diff", "--cached", "--binary"]),
         conflict: await readFile(path.join(cwd, "changes/conflict.ts"), "utf8"),
       };
       expect(before.status).toContain(" M changes/working.ts\0");
@@ -188,7 +220,8 @@ for (const viewport of [
       await expect(badge(page, "changes")).toHaveText("! 8");
       await expect(badge(page, "changes")).toHaveAccessibleName(/8 changed files.*Conflicted/u);
       await row(page, "changes").click();
-      for (const name of ["working.ts", "staged.ts", "both.ts"]) await expectBadge(page, name, "M", "Modified");
+      for (const name of ["working.ts", "staged.ts", "both.ts"])
+        await expectBadge(page, name, "M", "Modified");
       await expectBadge(page, "renamed.ts", "R", "Renamed");
       await expectBadge(page, "conflict.ts", "!", "Conflicted");
       await expectBadge(page, "new.ts", "?", "Untracked");
@@ -199,14 +232,19 @@ for (const viewport of [
       await expect(row(page, "rename-before.ts")).toHaveCount(0);
       await page.screenshot({ path: info.outputPath(`files-git-${viewport.name}-kinds.png`) });
       expect({
-        head: git(cwd, ["rev-parse", "HEAD"]), index: git(cwd, ["ls-files", "--stage"]),
+        head: git(cwd, ["rev-parse", "HEAD"]),
+        index: git(cwd, ["ls-files", "--stage"]),
         status: git(cwd, ["status", "--porcelain=v1", "-z"]),
-        working: git(cwd, ["diff", "--binary"]), staged: git(cwd, ["diff", "--cached", "--binary"]),
+        working: git(cwd, ["diff", "--binary"]),
+        staged: git(cwd, ["diff", "--cached", "--binary"]),
         conflict: await readFile(path.join(cwd, "changes/conflict.ts"), "utf8"),
       }).toEqual(before);
     });
 
-    test("distinguishes a held real bootstrap from clean status and recovers a real Git read failure", async ({ page, withWorkspace }, info) => {
+    test("distinguishes a held real bootstrap from clean status and recovers a real Git read failure", async ({
+      page,
+      withWorkspace,
+    }, info) => {
       const receivedStates = await observeMetadataStates(page);
       const gate = await installDaemonWebSocketGate(page);
       const workspace = await withWorkspace({ prefix: "files-git-unavailable-" });
@@ -229,11 +267,15 @@ for (const viewport of [
         await expect(tree(page).getByTestId(/-git-status$/u)).toHaveCount(0);
         gate.releaseHeldServerMessage(bootstrapType);
         holding = false;
-        await expect.poll(() => receivedStates.filter((value) => value === "unavailable").length).toBeGreaterThan(0);
+        await expect
+          .poll(() => receivedStates.filter((value) => value === "unavailable").length)
+          .toBeGreaterThan(0);
         await expect(state(page)).toHaveText("Git status is unavailable. Refresh to try again.");
         await expect(row(page, "README.md")).toBeVisible();
         await expect(tree(page).getByTestId(/-git-status$/u)).toHaveCount(0);
-        await page.screenshot({ path: info.outputPath(`files-git-${viewport.name}-unavailable.png`) });
+        await page.screenshot({
+          path: info.outputPath(`files-git-${viewport.name}-unavailable.png`),
+        });
         await writeFile(indexPath, originalIndex);
         await page.getByTestId("files-refresh").filter({ visible: true }).click();
         await expect(state(page)).toHaveText("No Git changes", { timeout: 30_000 });
@@ -247,8 +289,12 @@ for (const viewport of [
         holding = true;
         gate.releaseHeldServerMessage(bootstrapType);
         holding = false;
-        await expect.poll(() => receivedStates.filter((value) => value === "unavailable").length).toBeGreaterThan(failures);
-        await expect(state(page)).toHaveText("Showing last known Git status. Refresh when connected.");
+        await expect
+          .poll(() => receivedStates.filter((value) => value === "unavailable").length)
+          .toBeGreaterThan(failures);
+        await expect(state(page)).toHaveText(
+          "Showing last known Git status. Refresh when connected.",
+        );
         await expectBadge(page, "README.md", "M", "Modified; last known Git status");
         await page.screenshot({ path: info.outputPath(`files-git-${viewport.name}-stale.png`) });
         await writeFile(indexPath, originalIndex);
@@ -258,18 +304,26 @@ for (const viewport of [
         await expectFileTabOpen(page, "README.md");
         expect(await readFile(indexPath)).toEqual(originalIndex);
         expect(git(cwd, ["rev-parse", "HEAD"])).toBe(head);
-        expect(await readFile(path.join(cwd, "README.md"), "utf8")).toBe(`${readme}known working edit\n`);
+        expect(await readFile(path.join(cwd, "README.md"), "utf8")).toBe(
+          `${readme}known working edit\n`,
+        );
       } finally {
         await writeFile(indexPath, originalIndex);
         if (holding) gate.releaseHeldServerMessage(bootstrapType);
       }
     });
 
-    test("keeps an unsaved conflict draft through metadata updates and a genuine reconnect", async ({ page, withWorkspace }, info) => {
+    test("keeps an unsaved conflict draft through metadata updates and a genuine reconnect", async ({
+      page,
+      withWorkspace,
+    }, info) => {
       const gate = await installDaemonWebSocketGate(page);
       const workspace = await withWorkspace({ prefix: "files-git-draft-" });
       const cwd = workspace.repoPath;
-      await commitFiles(cwd, { "draft.ts": "const original = 1;\n", "second.ts": "const second = 1;\n" });
+      await commitFiles(cwd, {
+        "draft.ts": "const original = 1;\n",
+        "second.ts": "const second = 1;\n",
+      });
       const head = git(cwd, ["rev-parse", "HEAD"]);
       const index = git(cwd, ["ls-files", "--stage"]);
       await workspace.navigateTo();
@@ -296,9 +350,13 @@ for (const viewport of [
         await gate.waitForBlockedConnection();
         // Depending on the existing connection epoch owner, retained metadata is
         // labeled last known or cleared into offline; neither is reported clean.
-        await expect(state(page)).toHaveText(/last known Git status|Git status is unavailable while this computer is offline/u);
+        await expect(state(page)).toHaveText(
+          /last known Git status|Git status is unavailable while this computer is offline/u,
+        );
         if (await badge(page, "draft.ts").count()) {
-          await expect(badge(page, "draft.ts")).toHaveAccessibleName("Modified; last known Git status");
+          await expect(badge(page, "draft.ts")).toHaveAccessibleName(
+            "Modified; last known Git status",
+          );
         }
         await appendFile(path.join(cwd, "second.ts"), "// offline edit\n");
         gate.holdNextServerMessage(bootstrapType);
@@ -311,9 +369,18 @@ for (const viewport of [
         await expectBadge(page, "second.ts", "M", "Modified");
         await openFileFromExplorer(page, "draft.ts");
         await expect(editor(page)).toContainText("const retainedDraft = 2;");
-        await expect(page.getByTestId("file-conflict-alert").filter({ visible: true })).toBeVisible();
-        await expect(page.getByTestId("workspace-tab-modified-file_draft.ts").filter({ visible: true }).first()).toBeVisible();
-        await page.screenshot({ path: info.outputPath(`files-git-${viewport.name}-reconnected-draft.png`) });
+        await expect(
+          page.getByTestId("file-conflict-alert").filter({ visible: true }),
+        ).toBeVisible();
+        await expect(
+          page
+            .getByTestId("workspace-tab-modified-file_draft.ts")
+            .filter({ visible: true })
+            .first(),
+        ).toBeVisible();
+        await page.screenshot({
+          path: info.outputPath(`files-git-${viewport.name}-reconnected-draft.png`),
+        });
         expect(await readFile(path.join(cwd, "draft.ts"), "utf8")).toBe("const external = 3;\n");
         expect(git(cwd, ["rev-parse", "HEAD"])).toBe(head);
         expect(git(cwd, ["ls-files", "--stage"])).toBe(index);
@@ -322,7 +389,10 @@ for (const viewport of [
       }
     });
 
-    test("isolates badges across real projects and a Git worktree without losing saved edits", async ({ page, withWorkspace }) => {
+    test("isolates badges across real projects and a Git worktree without losing saved edits", async ({
+      page,
+      withWorkspace,
+    }) => {
       const first = await withWorkspace({ prefix: "files-git-first-" });
       const second = await withWorkspace({ prefix: "files-git-second-", worktree: true });
       await appendFile(path.join(first.repoPath, "README.md"), "first project saved edit\n");
@@ -341,7 +411,9 @@ for (const viewport of [
       await page.reload();
       await openFileExplorer(page);
       await expectChanged(page, 1);
-      expect(await readFile(path.join(first.repoPath, "README.md"), "utf8")).toContain("first project saved edit");
+      expect(await readFile(path.join(first.repoPath, "README.md"), "utf8")).toContain(
+        "first project saved edit",
+      );
       expect(git(second.repoPath, ["status", "--porcelain=v1"])).toBe("");
     });
   });

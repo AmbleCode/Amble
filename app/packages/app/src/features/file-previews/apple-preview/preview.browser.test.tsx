@@ -172,7 +172,10 @@ test("Pages defaults to actual styled layout and retains its view through Find a
     fontColor: { r: 0, g: 0.2, b: 0.8 },
   });
   const response = await fetch(
-    new URL("../../../../../../../examples/file-readers/archive-members/swatch.png", import.meta.url),
+    new URL(
+      "../../../../../../../examples/file-readers/archive-members/swatch.png",
+      import.meta.url,
+    ),
   );
   expect(response.ok).toBe(true);
   doc.insertInlineImage(14, new Uint8Array(await response.arrayBuffer()), {
@@ -218,7 +221,10 @@ test("Pages renders a saved nonzero crop with its visible clipping extent", asyn
   const doc = PagesDocument.blank();
   doc.body.setText("Cropped image\nAfter\n");
   const response = await fetch(
-    new URL("../../../../../../../examples/file-readers/archive-members/swatch.png", import.meta.url),
+    new URL(
+      "../../../../../../../examples/file-readers/archive-members/swatch.png",
+      import.meta.url,
+    ),
   );
   const inserted = doc.insertInlineImage(14, new Uint8Array(await response.arrayBuffer()), {
     fileName: "cropped.png",

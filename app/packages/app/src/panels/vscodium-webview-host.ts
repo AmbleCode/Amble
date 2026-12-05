@@ -38,7 +38,8 @@ export function ensureVscodiumWebview(
   if (!doc) return null;
   const existing = entries.get(key);
   if (existing) {
-    if (existing.webview.getAttribute("src") !== input.url) existing.webview.setAttribute("src", input.url);
+    if (existing.webview.getAttribute("src") !== input.url)
+      existing.webview.setAttribute("src", input.url);
     return existing.webview;
   }
   const surface = doc.createElement("div");
@@ -78,8 +79,14 @@ export function presentVscodiumWebview(
   };
   const left = Math.max(anchorBounds.left, clipBounds.left);
   const top = Math.max(anchorBounds.top, clipBounds.top);
-  const right = Math.min(anchorBounds.left + anchorBounds.width, clipBounds.left + clipBounds.width);
-  const bottom = Math.min(anchorBounds.top + anchorBounds.height, clipBounds.top + clipBounds.height);
+  const right = Math.min(
+    anchorBounds.left + anchorBounds.width,
+    clipBounds.left + clipBounds.width,
+  );
+  const bottom = Math.min(
+    anchorBounds.top + anchorBounds.height,
+    clipBounds.top + clipBounds.height,
+  );
   if (right <= left || bottom <= top) {
     parkVscodiumWebview(key);
     return;

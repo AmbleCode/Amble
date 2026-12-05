@@ -1040,6 +1040,7 @@ export async function createPaseoDaemon(
     }),
     builtinPlugins: resolveBuiltinPluginLoader(dependencies),
     bundledAddons: resolveBundledAddonLoader(dependencies),
+    home: config.paseoHome,
     settingsDirectory: path.join(config.paseoHome, "plugin-settings"),
   });
   startFirstBootLicenseCheck({ home: config.paseoHome, logger });

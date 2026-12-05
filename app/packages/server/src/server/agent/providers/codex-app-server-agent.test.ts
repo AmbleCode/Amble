@@ -2,6 +2,7 @@
 import { describe, expect, test, vi } from "vitest";
 import { getAgentStreamEventTurnId } from "../agent-sdk-types.js";
 import { isAgentMcpRequestAuthorized } from "../../auth.js";
+import { declareRuntimeMcpServer } from "../../../features/mcp/mcp-servers/index.js";
 import {
   InputImageStaging,
   HostImageValidator,
@@ -3666,8 +3667,13 @@ describe("Codex app-server provider", () => {
           systemPrompt: "Agent instructions",
           daemonAppendSystemPrompt: "Daemon instructions",
           pluginAppendSystemPrompt: ["Plugin instructions"],
+          // Amble refuses saved MCP servers whose origin it cannot establish, so the host's own
+          // server is declared as a runtime server, under its name amble.
           mcpServers: {
-            paseo: { type: "http", url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1" },
+            amble: declareRuntimeMcpServer({
+              type: "http",
+              url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
+            }),
           },
         }),
         null,
@@ -3722,7 +3728,7 @@ describe("Codex app-server provider", () => {
       expect(forkConfigs).toEqual([
         expect.objectContaining({
           ...customCodexConfig,
-          "mcp_servers.paseo": expect.objectContaining({
+          "mcp_servers.amble": expect.objectContaining({
             url: "http://127.0.0.1:6767/mcp/agents?callerAgentId=agent-1",
           }),
         }),

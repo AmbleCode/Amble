@@ -2,6 +2,7 @@ import { readFile } from "node:fs/promises";
 import { describe, expect, test } from "vitest";
 import { builtExtensions } from "./built-catalog";
 import {
+  acceptFeedUpdate,
   loadPublicAddons,
   mergeAddonCatalog,
   mergeAddonDownloads,
@@ -159,5 +160,125 @@ describe("public add-on feed", () => {
           }),
       ),
     ).rejects.toThrow(/PUBLIC_ADDONS_UNAVAILABLE/u);
+  });
+});
+
+describe("updates to a bundled plugin", () => {
+  const bundled = builtExtensions.find((candidate) => candidate.id === "amble-design")!;
+  const NEW_BASE =
+    "https://github.com/AmbleCode/amble-releases/releases/download/amble-design-v0.2.0/";
+  const newer = {
+    ...entry,
+    version: "0.2.0",
+    name: "Amble Design 2",
+    artifact: {
+      ...entry.artifact,
+      url: `${NEW_BASE}amble-design-0.2.0.zip`,
+      checksums: `${NEW_BASE}SHA256SUMS-amble-design.txt`,
+      sha256: "c".repeat(64),
+    },
+  };
+  const parse = (addon: unknown) => parsePublicAddons(feed([addon as typeof entry])).addons;
+
+  test("a strictly newer official release replaces the bundled version and its download", () => {
+    const addons = parse(newer);
+    const merged = mergeAddonCatalog(builtExtensions, addons);
+    const design = merged.filter((candidate) => candidate.id === "amble-design");
+    expect(design).toHaveLength(1);
+    expect(design[0].version).toBe("0.2.0");
+    expect(design[0].name).toBe("Amble Design 2");
+    expect(design[0].releaseTag).toBe("amble-design-v0.2.0");
+    // What the feed does not carry stays as bundled.
+    expect(design[0].overview).toEqual(bundled.overview);
+    expect(design[0].credits).toEqual(bundled.credits);
+    expect(design[0].directory).toBe(bundled.directory);
+    expect(merged).toHaveLength(builtExtensions.length);
+
+    const downloads = mergeAddonDownloads(
+      addons,
+      { "amble-design": { url: "release", sha256: "b".repeat(64), checksums: "release" } },
+      builtExtensions,
+    );
+    expect(downloads["amble-design"].url).toBe(`${NEW_BASE}amble-design-0.2.0.zip`);
+  });
+
+  test("orders prereleases before the release they precede", () => {
+    const preview = parse({
+      ...newer,
+      version: "0.1.0-preview.9",
+      artifact: {
+        ...newer.artifact,
+        url: `${NEW_BASE}amble-design-0.1.0-preview.9.zip`,
+      },
+    });
+    expect(acceptFeedUpdate(bundled, preview[0])).toBe(false);
+    const patch = parse({
+      ...newer,
+      version: "0.1.1-preview.1",
+      artifact: { ...newer.artifact, url: `${NEW_BASE}amble-design-0.1.1-preview.1.zip` },
+    });
+    expect(acceptFeedUpdate(bundled, patch[0])).toBe(true);
+  });
+
+  test.each([
+    ["an equal version", { version: bundled.version, artifact: entry.artifact }],
+    [
+      "an older version",
+      {
+        version: "0.0.9",
+        artifact: { ...newer.artifact, url: `${NEW_BASE}amble-design-0.0.9.zip` },
+      },
+    ],
+    ["another licence", { license: "GPL-3.0" }],
+    ["a different category", { category: "plugin" }],
+    [
+      "an archive named for another plugin",
+      { artifact: { ...newer.artifact, url: `${NEW_BASE}amble-other-0.2.0.zip` } },
+    ],
+    [
+      "an archive for another version",
+      { artifact: { ...newer.artifact, url: `${NEW_BASE}amble-design-0.3.0.zip` } },
+    ],
+    [
+      "an extra path segment",
+      {
+        artifact: {
+          ...newer.artifact,
+          url: `${NEW_BASE}nested/amble-design-0.2.0.zip`,
+          checksums: `${NEW_BASE}nested/SHA256SUMS-amble-design.txt`,
+        },
+      },
+    ],
+    [
+      "a checksum file from another release",
+      {
+        artifact: {
+          ...newer.artifact,
+          checksums:
+            "https://github.com/AmbleCode/amble-releases/releases/download/v0.2.3/SHA256SUMS-amble-design.txt",
+        },
+      },
+    ],
+    [
+      "another plugin's checksum file",
+      { artifact: { ...newer.artifact, checksums: `${NEW_BASE}SHA256SUMS-amble-other.txt` } },
+    ],
+  ])("ignores %s and keeps the bundled entry", (_name, change) => {
+    const addons = parse({ ...newer, ...change });
+    const merged = mergeAddonCatalog(builtExtensions, addons);
+    expect(merged.find((candidate) => candidate.id === "amble-design")).toEqual(bundled);
+    expect(acceptFeedUpdate(bundled, addons[0])).toBe(false);
+    const downloads = mergeAddonDownloads(
+      addons,
+      { "amble-design": { url: "release", sha256: "b".repeat(64), checksums: "release" } },
+      builtExtensions,
+    );
+    expect(downloads["amble-design"].url).toBe("release");
+  });
+
+  test("never updates a held plugin or a different plugin", () => {
+    const [addon] = parse(newer);
+    expect(acceptFeedUpdate({ ...bundled, status: "held" }, addon)).toBe(false);
+    expect(acceptFeedUpdate({ ...bundled, id: "video-editor" }, addon)).toBe(false);
   });
 });

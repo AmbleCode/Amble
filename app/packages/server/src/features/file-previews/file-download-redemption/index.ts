@@ -6,7 +6,10 @@ import type {
   DownloadTokenStore,
 } from "../../../server/file-download/token-store.js";
 import type { HttpWorkReservation } from "../../../server/http-resource-budget.js";
-import type { downloadFileRevision, openDownloadFile } from "../../../server/file-explorer/service.js";
+import type {
+  downloadFileRevision,
+  openDownloadFile,
+} from "../../../server/file-explorer/service.js";
 
 export interface FileDownloadRedemptionDeps {
   downloadTokenStore: Pick<

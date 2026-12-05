@@ -28,7 +28,9 @@ describe("memory fence", () => {
   });
 
   test("strips an unterminated block through the end and stray tags", () => {
-    expect(stripMemoryContext("Hello <memory-context>\nleaked text that never closes")).toBe("Hello");
+    expect(stripMemoryContext("Hello <memory-context>\nleaked text that never closes")).toBe(
+      "Hello",
+    );
     expect(stripMemoryContext("a </memory-context> b")).toBe("a  b");
     expect(stripMemoryContext("A < MEMORY-CONTEXT >x< / memory-context >B")).toBe("A B");
   });

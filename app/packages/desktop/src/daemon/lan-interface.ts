@@ -10,7 +10,11 @@ function ipv4(value: string): number[] | undefined {
 }
 
 function isPrivate(bytes: number[]): boolean {
-  return bytes[0] === 10 || (bytes[0] === 172 && bytes[1]! >= 16 && bytes[1]! <= 31) || (bytes[0] === 192 && bytes[1] === 168);
+  return (
+    bytes[0] === 10 ||
+    (bytes[0] === 172 && bytes[1]! >= 16 && bytes[1]! <= 31) ||
+    (bytes[0] === 192 && bytes[1] === 168)
+  );
 }
 
 function subnetPrefix(mask: number[]): number | undefined {
@@ -34,11 +38,16 @@ function matchingPrefix(address: string, netmask: string, destination: string): 
   if (!local || !mask || !target || !isPrivate(local) || !isPrivate(target)) return undefined;
   const prefix = subnetPrefix(mask);
   if (prefix === undefined) return undefined;
-  return local.every((part, index) => (part & mask[index]!) === (target[index]! & mask[index]!)) ? prefix : undefined;
+  return local.every((part, index) => (part & mask[index]!) === (target[index]! & mask[index]!))
+    ? prefix
+    : undefined;
 }
 
 /** Select an attached private IPv4 source without allowing an overlay to win. */
-export function selectLanSourceAddress(destination: string, interfaces: InterfaceTable = networkInterfaces()): string | undefined {
+export function selectLanSourceAddress(
+  destination: string,
+  interfaces: InterfaceTable = networkInterfaces(),
+): string | undefined {
   const target = ipv4(destination);
   if (!target || !isPrivate(target)) return undefined;
   const matches: Array<{ address: string; prefix: number }> = [];
@@ -51,6 +60,8 @@ export function selectLanSourceAddress(destination: string, interfaces: Interfac
   }
   if (!matches.length) return undefined;
   const mostSpecific = Math.max(...matches.map((match) => match.prefix));
-  const addresses = [...new Set(matches.filter((match) => match.prefix === mostSpecific).map((m) => m.address))];
+  const addresses = [
+    ...new Set(matches.filter((match) => match.prefix === mostSpecific).map((m) => m.address)),
+  ];
   return addresses.length === 1 ? addresses[0] : undefined;
 }

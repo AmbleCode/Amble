@@ -232,9 +232,7 @@ export function createArtifactsService(options: ArtifactsServiceOptions): Artifa
     const host = requireStore();
     const current = host.get(action.artifactId);
     if (!current) throw new ArtifactsFailure("ARTIFACTS_NOT_FOUND", MESSAGES.notFound);
-    const archivedAt = action.archived
-      ? (current.archivedAt ?? now().toISOString())
-      : null;
+    const archivedAt = action.archived ? (current.archivedAt ?? now().toISOString()) : null;
     if (current.archivedAt === archivedAt) {
       return { kind: "archived", artifact: metadataOf(current) };
     }

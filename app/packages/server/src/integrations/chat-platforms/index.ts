@@ -29,7 +29,11 @@ import {
   telegramSendRoute,
   type TelegramTopicStore,
 } from "./telegram-topic-routing.js";
-import { accessAdmits, evaluateAccess, type ChatKind } from "../../features/chat-agents/channel-agent/index.js";
+import {
+  accessAdmits,
+  evaluateAccess,
+  type ChatKind,
+} from "../../features/chat-agents/channel-agent/index.js";
 import { PrivateFileChatState } from "./state.js";
 import { createTeamsTokenVerifier, trustedTeamsServiceUrl } from "./teams-auth.js";
 import { createTeamsReferenceStore, type TeamsConversationReference } from "./teams-references.js";

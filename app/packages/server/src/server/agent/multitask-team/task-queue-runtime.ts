@@ -14,7 +14,10 @@ import type {
   ManagedAgent,
 } from "../agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "../agent-storage.js";
-import type { ManagerQueueAdmission, ManagerQueueHooks } from "../../../features/manager-suite/manager/index.js";
+import type {
+  ManagerQueueAdmission,
+  ManagerQueueHooks,
+} from "../../../features/manager-suite/manager/index.js";
 import type { AgentOwner } from "../agent-owner.js";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../workspace-registry.js";
 import { ensureUnarchivedAgentLoaded } from "../agent-loading.js";

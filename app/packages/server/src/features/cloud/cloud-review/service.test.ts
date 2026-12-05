@@ -214,7 +214,13 @@ describe("cloud review listing", () => {
 
   it("omits build directories and entries with traversal paths", async () => {
     const f = fixture({
-      tree: { "node_modules/x.js": "1", "../../escape": "2", "/abs": "3", "a\\b": "4", "ok.txt": "5" },
+      tree: {
+        "node_modules/x.js": "1",
+        "../../escape": "2",
+        "/abs": "3",
+        "a\\b": "4",
+        "ok.txt": "5",
+      },
     });
     const list = await f.service.listChanges(scope);
     expect(list.changes.map((c) => c.path)).toEqual(["ok.txt"]);

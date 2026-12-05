@@ -19,22 +19,22 @@ banner and take-over rules in the ADR apply to this record.
 
 ## What the host enforces
 
-| Check | Code |
-|---|---|
-| Bots-managed caller | `ARD_BOT_REFUSED` |
-| Not an Owner-level, host-run project agent | `ARD_CALLER_REFUSED` |
-| Capability missing, older engine, or owner switch off | `ARD_NOT_AVAILABLE` |
-| No paid plan, only for a session approved or requested over a relayed connection (checked again on every snapshot of it) | `ARD_PLAN_REQUIRED` |
-| Remote desktop policy off | `ARD_DESKTOP_ACCESS_OFF` |
-| Screen not listed by the host | `ARD_UNKNOWN_SCREEN` |
-| Approval pending, denied, or expired (2 minutes) | `ARD_APPROVAL_PENDING` / `_DENIED` / `_EXPIRED` |
-| Decided by a non-Owner | `ARD_NOT_OWNER` |
-| Another agent's session | `ARD_WRONG_AGENT` |
-| Session ended, revoked, or past 30 minutes | `ARD_SESSION_ENDED` / `ARD_SESSION_REVOKED` |
-| Second capture in flight | `ARD_BUSY` |
-| Faster than one frame per second | `ARD_RATE_LIMITED` (with `retryAfterMs`) |
-| Engine could not capture (permission, locked, no source, failed) | `ARD_SNAPSHOT_UNAVAILABLE` (with `reason`) |
-| Image over the size cap | `ARD_TOO_LARGE` |
+| Check                                                                                                                    | Code                                            |
+| ------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------- |
+| Bots-managed caller                                                                                                      | `ARD_BOT_REFUSED`                               |
+| Not an Owner-level, host-run project agent                                                                               | `ARD_CALLER_REFUSED`                            |
+| Capability missing, older engine, or owner switch off                                                                    | `ARD_NOT_AVAILABLE`                             |
+| No paid plan, only for a session approved or requested over a relayed connection (checked again on every snapshot of it) | `ARD_PLAN_REQUIRED`                             |
+| Remote desktop policy off                                                                                                | `ARD_DESKTOP_ACCESS_OFF`                        |
+| Screen not listed by the host                                                                                            | `ARD_UNKNOWN_SCREEN`                            |
+| Approval pending, denied, or expired (2 minutes)                                                                         | `ARD_APPROVAL_PENDING` / `_DENIED` / `_EXPIRED` |
+| Decided by a non-Owner                                                                                                   | `ARD_NOT_OWNER`                                 |
+| Another agent's session                                                                                                  | `ARD_WRONG_AGENT`                               |
+| Session ended, revoked, or past 30 minutes                                                                               | `ARD_SESSION_ENDED` / `ARD_SESSION_REVOKED`     |
+| Second capture in flight                                                                                                 | `ARD_BUSY`                                      |
+| Faster than one frame per second                                                                                         | `ARD_RATE_LIMITED` (with `retryAfterMs`)        |
+| Engine could not capture (permission, locked, no source, failed)                                                         | `ARD_SNAPSHOT_UNAVAILABLE` (with `reason`)      |
+| Image over the size cap                                                                                                  | `ARD_TOO_LARGE`                                 |
 
 Every `snapshot` call re-checks the caller, the plan, desktop policy and the screen, so losing any of them ends the
 session instead of serving a stale grant. A capture that finishes after the session ended, was revoked, or lost

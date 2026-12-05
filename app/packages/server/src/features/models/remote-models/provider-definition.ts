@@ -1,9 +1,6 @@
 import type { Logger } from "pino";
 import type { ZodType } from "zod";
-import type {
-  AgentClient,
-  AgentModelDefinition,
-} from "../../../server/agent/agent-sdk-types.js";
+import type { AgentClient, AgentModelDefinition } from "../../../server/agent/agent-sdk-types.js";
 import type {
   ProviderOverride,
   ProviderProfileModel,

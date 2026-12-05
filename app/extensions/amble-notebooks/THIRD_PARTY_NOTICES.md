@@ -6,9 +6,9 @@ Amble Notebooks is licensed under Apache-2.0. Its note model, storage, editor to
 
 The editor reuses the host's React Native TextInput (MIT), public Amble plugin UI bridge and Lucide icon rendering. Markdown parsing uses the existing locked Marked 16.4.2 (MIT); no new package installation or lockfile change was needed. The production bundle renders parsed tokens as native Text/View nodes. No HTML or remote image is executed.
 
-| Dependency | Resolved version | Licence | Retained notice |
-| --- | --- | --- | --- |
-| marked | 16.4.2 | MIT | licenses/marked-16.4.2.txt |
+| Dependency | Resolved version | Licence | Retained notice            |
+| ---------- | ---------------- | ------- | -------------------------- |
+| marked     | 16.4.2           | MIT     | licenses/marked-16.4.2.txt |
 
 Marked has no runtime dependencies. It is already present in the application lockfile. Only its token lexer is used; rendered HTML is never inserted.
 

@@ -44,7 +44,12 @@ export function createFakeDesktop(now: () => number = Date.now): FakeDesktop {
       if (blocked) return { ok: false, reason: blocked };
       const sessionId = sessions.get(botId);
       if (!sessionId) return { ok: false, reason: "NOT_RUNNING" };
-      return { ok: true, sessionId, url: `fake://desktop/${sessionId}`, expiresAtMs: now() + 300_000 };
+      return {
+        ok: true,
+        sessionId,
+        url: `fake://desktop/${sessionId}`,
+        expiresAtMs: now() + 300_000,
+      };
     },
     async preview(botId) {
       calls.push(`preview:${botId}`);

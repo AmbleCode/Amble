@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Header buttons and composer pills
 
 Install this directory as a plugin, open an agent, and choose **Button examples: action** in the

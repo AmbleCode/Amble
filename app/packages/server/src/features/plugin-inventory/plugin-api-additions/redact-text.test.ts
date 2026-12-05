@@ -55,6 +55,8 @@ describe("redactText", () => {
 
   it("delegates to the shared redactor for shapes this list lacks", () => {
     expect(redactText("db postgres://app:hunter22@db.internal/prod")).not.toContain("hunter22");
-    expect(redactText("password=hunter22 and Bearer abcdefghijklmnopqrstu")).not.toContain("hunter22");
+    expect(redactText("password=hunter22 and Bearer abcdefghijklmnopqrstu")).not.toContain(
+      "hunter22",
+    );
   });
 });

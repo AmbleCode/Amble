@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Amble Glossary
 
 Authoritative terminology. UI label wins. Don't invent synonyms; use what's here.

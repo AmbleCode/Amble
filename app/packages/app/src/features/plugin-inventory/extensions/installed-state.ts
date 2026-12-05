@@ -1,4 +1,5 @@
 import type { PluginListItem } from "@getpaseo/protocol/messages";
+import { isNewerPluginVersion, parsePluginVersion } from "./plugin-version";
 
 /**
  * What the selected computer reports about its installed plugins. Browsing the
@@ -29,6 +30,50 @@ export function resolveInstalledStatus(host: HostPluginsState, id: string): Inst
   if (plugin.status === "failed") return { kind: "failed", plugin };
   if (!plugin.enabled || plugin.status === "disabled") return { kind: "disabled", plugin };
   return { kind: "enabled", plugin };
+}
+
+const FOLDER_SUFFIX = /^-[0-9a-f]{8}$/u;
+
+/**
+ * The version of an add-on an official download can update: the host's `addonVersion` when it
+ * reports one (a bundled add-on's shipped copy, or a release install), else the folder the host
+ * gave a release install, `<home>/addons/<id>-<version>-<8 hex>`. Null for any other installation
+ * (Git, npm, a local folder), which this catalogue never offers to update.
+ */
+export function installedAddonVersion(plugin: PluginListItem, id: string): string | null {
+  if (plugin.source !== undefined && plugin.source !== "directory") return null;
+  // Hosts that report it name the version an official download can update from: a bundled
+  // add-on's shipped copy or the host's own release install. Older hosts omit it.
+  if (plugin.addonVersion !== undefined)
+    return parsePluginVersion(plugin.addonVersion) ? plugin.addonVersion : null;
+  const parts = plugin.path.split(/[\\/]+/u).filter(Boolean);
+  const folder = parts[parts.length - 1];
+  if (!folder || parts[parts.length - 2] !== "addons" || !folder.startsWith(`${id}-`)) return null;
+  const rest = folder.slice(id.length + 1);
+  if (rest.length < 10 || !FOLDER_SUFFIX.test(rest.slice(-9))) return null;
+  const version = rest.slice(0, -9);
+  return parsePluginVersion(version) ? version : null;
+}
+
+export interface AddonUpdate {
+  installedVersion: string;
+  version: string;
+}
+
+/**
+ * An update is available when this computer has the add-on from its release download at a
+ * version older than the catalogue's. Nothing installs until the person chooses Update.
+ */
+export function resolveAddonUpdate(
+  status: InstalledStatus,
+  id: string,
+  catalogueVersion: string,
+): AddonUpdate | null {
+  if (status.kind !== "enabled" && status.kind !== "disabled" && status.kind !== "failed")
+    return null;
+  const installedVersion = installedAddonVersion(status.plugin, id);
+  if (!installedVersion || !isNewerPluginVersion(catalogueVersion, installedVersion)) return null;
+  return { installedVersion, version: catalogueVersion };
 }
 
 export function isInstalledStatus(status: InstalledStatus): boolean {

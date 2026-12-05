@@ -10,8 +10,7 @@ export const byocEnglish = {
   stepStart: "2. Start the host",
   stepStartHint: "Starts the host and connects it to the relay. No inbound port is opened.",
   stepApprove: "3. Approve this computer",
-  stepApproveHint:
-    "Run on the server. Review the full-host access it asks for before you approve.",
+  stepApproveHint: "Run on the server. Review the full-host access it asks for before you approve.",
   stepConnect: "4. Connect it here",
   stepConnectHint: "Paste the pairing link the server printed.",
   connect: "Connect a server",
@@ -23,7 +22,8 @@ export const ambleCloudResources = {
     executionLocation: "Amble Cloud: {{name}}",
     title: "Amble Cloud",
     upgradeRequired: "Upgrade to use Amble Cloud",
-    upgradeRequiredHint: "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
+    upgradeRequiredHint:
+      "Hosted Amble Cloud computers are included with Amble Pro and above. You can still set up your own cloud below.",
     webAccessRequired: "Web Access is required for Amble Cloud",
     webAccessHint:
       "On this computer, open Settings > Computer > Permissions and turn on Web Access, then check again.",
@@ -39,7 +39,8 @@ export const ambleCloudResources = {
     opening: "Opening…",
     manage: "Manage subscription",
     subscriptionLoading: "Checking Amble Cloud…",
-    signInRequired: "Sign in to your Amble account to use hosted Amble Cloud. It belongs to the account, not this computer.",
+    signInRequired:
+      "Sign in to your Amble account to use hosted Amble Cloud. It belongs to the account, not this computer.",
     purchaseUnavailable: "Amble Cloud can't be added right now",
     purchaseUnavailableHint:
       "Billing could not be reached. Nothing has been charged. Try again later.",

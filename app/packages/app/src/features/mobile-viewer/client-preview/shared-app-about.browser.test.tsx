@@ -7,7 +7,9 @@ import { AppLibrary } from "./app-library";
 import { AppViewerMenu } from "./app-viewer-menu";
 import { SharedAppSafety } from "./shared-app-safety";
 import { useAppLibraryPins, useAppLibraryRecents } from "./app-library-pins";
-vi.mock("@/features/account-billing/account", () => ({ AccountSection: () => <div>Account sign-in</div> }));
+vi.mock("@/features/account-billing/account", () => ({
+  AccountSection: () => <div>Account sign-in</div>,
+}));
 
 const fixture = vi.hoisted(() => ({
   mode: "dark",

@@ -199,11 +199,7 @@ export const fixtures = {
     ],
   },
   "g-noproviders": {
-    steps: [
-      { host: online },
-      { state: { ...base, providers: [], agents: [] } },
-      { click: "#new" },
-    ],
+    steps: [{ host: online }, { state: { ...base, providers: [], agents: [] } }, { click: "#new" }],
   },
   "g2-providers-unavailable": {
     steps: [

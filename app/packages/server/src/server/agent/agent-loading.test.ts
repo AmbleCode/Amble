@@ -462,7 +462,9 @@ test.each(["mode", "thinking", "rewind"])(
       await manager.closeAgent(agentId);
       await ensureAgentLoaded(agentId, { agentManager: manager, agentStorage: storage, logger });
       const launchesBeforeModeChange = runtime.recordedLaunches.length;
-      await expect(manager.setAgentMode(agentId, "full", { kind: "owner-connection" })).rejects.toThrow("Agent is archived");
+      await expect(
+        manager.setAgentMode(agentId, "full", { kind: "owner-connection" }),
+      ).rejects.toThrow("Agent is archived");
       expect(runtime.recordedLaunches).toHaveLength(launchesBeforeModeChange);
     } finally {
       await manager.closeAgent(agentId).catch(() => undefined);

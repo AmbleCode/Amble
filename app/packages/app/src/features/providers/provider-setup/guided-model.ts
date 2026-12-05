@@ -19,9 +19,7 @@ export function guidedModelSelectionReady(
   );
   if (!provider || provider.modelSelection.kind !== "models") return false;
   const rows = getProviderModelRows(provider).filter((row) => row.provider === providerId);
-  return modelId
-    ? rows.some((row) => row.modelId === modelId)
-    : rows.length > 0;
+  return modelId ? rows.some((row) => row.modelId === modelId) : rows.length > 0;
 }
 
 export function guidedAiSelectionReady(

@@ -6,6 +6,9 @@ export { clampResponse } from "./floor.js";
 export { FLOOR_ENVIRONMENT_VARIABLE, FLOOR_POLICY_FILE } from "./floor.js";
 export { inspectFloorPolicy, saveFloorMode } from "./floor.js";
 export { handleDangerousCommandPolicyRequest } from "./settings.js";
-export type { DangerousCommandPolicyRequest, DangerousCommandPolicySessionPorts } from "./settings.js";
+export type {
+  DangerousCommandPolicyRequest,
+  DangerousCommandPolicySessionPorts,
+} from "./settings.js";
 export type { FloorMode, FloorPolicySnapshot, SaveFloorModeResult } from "./floor.js";
 export { isFlooredBash } from "./is-floored.js";

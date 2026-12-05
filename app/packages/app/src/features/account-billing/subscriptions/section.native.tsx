@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Platform, Text, View } from 'react-native';
-import { useTranslation } from 'react-i18next';
-import { StyleSheet } from 'react-native-unistyles';
-import { Button } from '@/components/ui/button';
-import { StatusBadge } from '@/components/ui/status-badge';
-import { SettingsSection } from '@/components/settings/headings/settings-section';
-import { useRetainedPanelActive } from '@/components/retained-panel';
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Platform, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
+import { StyleSheet } from "react-native-unistyles";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import {
   getAccountBridge,
   getAccountAccessToken,
@@ -13,14 +13,14 @@ import {
   getAccountSessionGeneration,
   isAccountSessionCurrent,
   subscribeAccountSession,
-} from '@/features/account-billing/account';
-import { SubscriptionController, type PurchaseBackend, type SubscriptionState } from './controller';
-import { readSubscriptionStatus, statusFailureCode } from './status-read';
-import { createNativeStore, openStoreSubscriptions } from './native-store';
-import { SubscriptionPolicy } from './policy.native';
-import { nativeSubscriptionTermsUrl } from './store-policy';
-import { purchaseTiming } from './purchase-timing';
-import { formatBillingDate } from './billing-status';
+} from "@/features/account-billing/account";
+import { SubscriptionController, type PurchaseBackend, type SubscriptionState } from "./controller";
+import { readSubscriptionStatus, statusFailureCode } from "./status-read";
+import { createNativeStore, openStoreSubscriptions } from "./native-store";
+import { SubscriptionPolicy } from "./policy.native";
+import { nativeSubscriptionTermsUrl } from "./store-policy";
+import { purchaseTiming } from "./purchase-timing";
+import { formatBillingDate } from "./billing-status";
 import {
   ENTITLEMENT_LOADING,
   ENTITLEMENT_UNAVAILABLE,
@@ -32,7 +32,7 @@ import {
   type EntitlementView,
   type PlanOffer,
   type ServerEntitlement,
-} from './native-entitlement';
+} from "./native-entitlement";
 import {
   sharedPlanFeatures,
   HOSTED_USAGE_NOTE,
@@ -40,7 +40,7 @@ import {
   type PaidTierId,
   type PlanFeature,
   type UpgradePlan,
-} from './plans';
+} from "./plans";
 
 interface Catalog {
   catalog: {
@@ -58,21 +58,21 @@ interface Catalog {
 interface NativeCheckout {
   controller: SubscriptionController;
   tier: PaidTierId;
-  catalog: Catalog['catalog'];
+  catalog: Catalog["catalog"];
   attempt: number;
   price: string | null;
 }
 
 const UNTRUSTED_STATUS_CODES = new Set([
-  'STORE_UNVERIFIED',
-  'STORE_RESPONSE_INVALID',
-  'STORE_SCOPE_MISMATCH',
+  "STORE_UNVERIFIED",
+  "STORE_RESPONSE_INVALID",
+  "STORE_SCOPE_MISMATCH",
 ]);
 
 function currentCheckout(
   checkout: NativeCheckout | null,
   tier: PaidTierId,
-  catalog: Catalog['catalog'],
+  catalog: Catalog["catalog"],
   attempt: number,
 ) {
   if (checkout?.tier !== tier || checkout.catalog !== catalog || checkout.attempt !== attempt)
@@ -81,9 +81,9 @@ function currentCheckout(
 }
 
 function nativeCheckoutLabel(price: string | null, upgrading: boolean, unavailable: boolean) {
-  if (price) return `${upgrading ? 'Upgrade' : 'Subscribe'} — ${price} / month`;
-  if (unavailable) return 'Subscription unavailable';
-  return 'Loading price…';
+  if (price) return `${upgrading ? "Upgrade" : "Subscribe"} — ${price} / month`;
+  if (unavailable) return "Subscription unavailable";
+  return "Loading price…";
 }
 
 function checkoutBlocked(
@@ -97,12 +97,12 @@ function checkoutBlocked(
     !controller ||
     !price ||
     busy ||
-    state === 'failed' ||
-    (state === 'status-unavailable' && UNTRUSTED_STATUS_CODES.has(code ?? ''))
+    state === "failed" ||
+    (state === "status-unavailable" && UNTRUSTED_STATUS_CODES.has(code ?? ""))
   );
 }
 
-const NATIVE_STORE = Platform.OS === 'android' ? 'google' : 'apple';
+const NATIVE_STORE = Platform.OS === "android" ? "google" : "apple";
 const PAID_TIERS: readonly PaidTierId[] = UPGRADE_PLANS.map((plan) => plan.tier);
 
 /**
@@ -112,61 +112,61 @@ const PAID_TIERS: readonly PaidTierId[] = UPGRADE_PLANS.map((plan) => plan.tier)
  */
 let lastKnown: {
   accountId: string;
-  catalog: Catalog['catalog'];
+  catalog: Catalog["catalog"];
   entitlement: ServerEntitlement | null;
 } | null = null;
 /** Drop the remembered catalog and plan (sign-out, account change). */
 export const forgetLastKnown = () => {
   lastKnown = null;
 };
-const sameCatalog = (left: Catalog['catalog'], right: Catalog['catalog']) =>
+const sameCatalog = (left: Catalog["catalog"], right: Catalog["catalog"]) =>
   JSON.stringify(left) === JSON.stringify(right);
 
 /** Failure codes a native purchase can carry, with copy that names the next action. */
 const NATIVE_ERROR_MESSAGES: Record<string, string> = {
   STORE_ACCOUNT_NOT_READY:
-    'Finish setting up this Amble account on a computer, then refresh before subscribing.',
+    "Finish setting up this Amble account on a computer, then refresh before subscribing.",
   STORE_MANAGE_EXISTING:
-    'This account already has an active subscription for another payment source. Manage the existing subscription instead.',
+    "This account already has an active subscription for another payment source. Manage the existing subscription instead.",
   STORE_PURCHASE_MISMATCH:
-    'This purchase doesn’t match this Amble account or subscription. Sign in to the Amble account used for the purchase, then restore it.',
+    "This purchase doesn’t match this Amble account or subscription. Sign in to the Amble account used for the purchase, then restore it.",
   STORE_ALREADY_SUBSCRIBED:
-    'This account already has that plan. No purchase was made. Use Manage to change or cancel it.',
+    "This account already has that plan. No purchase was made. Use Manage to change or cancel it.",
   STORE_DOWNGRADE_NOT_ALLOWED:
-    'This account already has a higher plan. No purchase was made. Use Manage to change it at renewal.',
+    "This account already has a higher plan. No purchase was made. Use Manage to change it at renewal.",
   STORE_UPGRADE_UNSUPPORTED:
-    'Upgrade this plan in the store, where the subscription was bought. No purchase was made.',
+    "Upgrade this plan in the store, where the subscription was bought. No purchase was made.",
   STORE_ENTITLEMENT_UNAVAILABLE:
-    'We couldn’t check this account’s plan, so no purchase was started. Refresh and try again.',
+    "We couldn’t check this account’s plan, so no purchase was started. Refresh and try again.",
 };
 /** Refusals that mean the card’s view of the plan is out of date: read the plan again. */
 const PLAN_CHANGED_CODES = new Set([
-  'STORE_ALREADY_SUBSCRIBED',
-  'STORE_DOWNGRADE_NOT_ALLOWED',
-  'STORE_UPGRADE_UNSUPPORTED',
-  'STORE_MANAGE_EXISTING',
+  "STORE_ALREADY_SUBSCRIBED",
+  "STORE_DOWNGRADE_NOT_ALLOWED",
+  "STORE_UPGRADE_UNSUPPORTED",
+  "STORE_MANAGE_EXISTING",
 ]);
 const messages: Record<SubscriptionState, string> = {
-  checking: 'Checking subscription status…',
-  'status-unavailable': 'Subscription status is unavailable. Retry to check again.',
-  ready: 'Your subscription applies to your Amble account.',
-  processing: 'Opening your device’s store. Confirm the purchase in its payment sheet.',
-  pending: 'Payment is pending store approval. Your plan activates after verification.',
-  verifying: 'Verifying your purchase…',
-  active: 'Your subscription is active for this account.',
-  ending: 'Your plan is active until the end of the paid period. Renewal is cancelled.',
-  expired: 'This subscription is no longer active.',
-  cancelled: 'Purchase cancelled.',
+  checking: "Checking subscription status…",
+  "status-unavailable": "Subscription status is unavailable. Retry to check again.",
+  ready: "Your subscription applies to your Amble account.",
+  processing: "Opening your device’s store. Confirm the purchase in its payment sheet.",
+  pending: "Payment is pending store approval. Your plan activates after verification.",
+  verifying: "Verifying your purchase…",
+  active: "Your subscription is active for this account.",
+  ending: "Your plan is active until the end of the paid period. Renewal is cancelled.",
+  expired: "This subscription is no longer active.",
+  cancelled: "Purchase cancelled.",
   failed:
-    'We couldn’t confirm the subscription. Refresh or restore purchases before trying to buy again.',
+    "We couldn’t confirm the subscription. Refresh or restore purchases before trying to buy again.",
 };
 
 function readFailureMessageKey(code: string | null) {
-  if (code?.startsWith('STORE_APPLE_') && code.includes('_LOOKUP_'))
-    return 'mobileSubscriptionRead.appleUnavailable';
-  if (code === 'STORE_STATUS_FAILED' || code === 'ACCOUNT_REQUEST_FAILED')
-    return 'mobileSubscriptionRead.unreachable';
-  return 'mobileSubscriptionRead.unavailable';
+  if (code?.startsWith("STORE_APPLE_") && code.includes("_LOOKUP_"))
+    return "mobileSubscriptionRead.appleUnavailable";
+  if (code === "STORE_STATUS_FAILED" || code === "ACCOUNT_REQUEST_FAILED")
+    return "mobileSubscriptionRead.unreachable";
+  return "mobileSubscriptionRead.unavailable";
 }
 
 /**
@@ -174,32 +174,32 @@ function readFailureMessageKey(code: string | null) {
  * claim is drawn from `plan-facts.json`.
  */
 const SECTION_INFO =
-  'Subscriptions raise the limits on your Amble account so it can reach further. Your membership follows your account, not the device.';
+  "Subscriptions raise the limits on your Amble account so it can reach further. Your membership follows your account, not the device.";
 
 /** One-line value framing under the section heading. */
 const INTRO =
-  'A subscription raises what your Amble account can do — more concurrent clients per host, remote live app previews, and a larger daily voice allowance.';
+  "A subscription raises what your Amble account can do — more concurrent clients per host, remote live app previews, and a larger daily voice allowance.";
 
-const SHARED_HEADING = 'Included on every plan';
+const SHARED_HEADING = "Included on every plan";
 
 /** Store names for the direct manage/cancel route; renewal is only changed in the store. */
-const STORE_NAME = Platform.OS === 'android' ? 'Google Play' : 'the App Store';
+const STORE_NAME = Platform.OS === "android" ? "Google Play" : "the App Store";
 const MANAGE_UNAVAILABLE =
-  Platform.OS === 'android'
-    ? 'Couldn’t open Google Play. Open Google Play, then Profile › Payments & subscriptions › Subscriptions to manage or cancel.'
-    : 'Couldn’t open the App Store. Open Settings, then your name › Subscriptions to manage or cancel.';
+  Platform.OS === "android"
+    ? "Couldn’t open Google Play. Open Google Play, then Profile › Payments & subscriptions › Subscriptions to manage or cancel."
+    : "Couldn’t open the App Store. Open Settings, then your name › Subscriptions to manage or cancel.";
 
 const SIGNED_OUT_NOTE =
-  'Plans apply to your Amble account and bill monthly through your device’s app store. Sign in to view or update your subscription.';
+  "Plans apply to your Amble account and bill monthly through your device’s app store. Sign in to view or update your subscription.";
 
 async function call(accountId: string, generation: number, input: Record<string, unknown>) {
-  const timing = input.action === 'prepare' ? purchaseTiming() : () => {};
+  const timing = input.action === "prepare" ? purchaseTiming() : () => {};
   const controller = new AbortController();
   let timer: ReturnType<typeof setTimeout>;
   const deadline = new Promise<never>((_, reject) => {
     timer = setTimeout(() => {
       controller.abort();
-      reject(new Error('STORE_STATUS_FAILED'));
+      reject(new Error("STORE_STATUS_FAILED"));
     }, 30000);
   });
   try {
@@ -222,31 +222,31 @@ async function authorizedCall(
   const config = accountServiceConfiguration();
   // Native bridge status awaits session restoration/refresh. Read the token only after
   // that readiness boundary, so an early null token cannot race a restored account.
-  const account = await getAccountBridge()?.request({ action: 'status' });
-  timing('account-ready');
-  if (signal.aborted) throw new Error('STORE_STATUS_FAILED');
+  const account = await getAccountBridge()?.request({ action: "status" });
+  timing("account-ready");
+  if (signal.aborted) throw new Error("STORE_STATUS_FAILED");
   const token = await getAccountAccessToken();
-  timing('access-token');
-  if (signal.aborted) throw new Error('STORE_STATUS_FAILED');
-  if (!config || account?.userId !== accountId) throw new Error('ACCOUNT_AUTH_REQUIRED');
+  timing("access-token");
+  if (signal.aborted) throw new Error("STORE_STATUS_FAILED");
+  if (!config || account?.userId !== accountId) throw new Error("ACCOUNT_AUTH_REQUIRED");
   if (!token || !isAccountSessionCurrent(accountId, generation))
-    throw new Error('ACCOUNT_AUTH_REQUIRED');
+    throw new Error("ACCOUNT_AUTH_REQUIRED");
   const response = await fetch(`${config.url}/functions/v1/amble-mobile-subscriptions`, {
-    method: 'POST',
+    method: "POST",
     headers: {
       apikey: config.key,
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
     },
     body: JSON.stringify(input),
     signal,
   });
   if (!response.ok) {
     // Keep only a bounded, typed server code so the UI can name the refusal.
-    let code = response.status >= 500 ? 'STORE_STATUS_FAILED' : 'STORE_REQUEST_FAILED';
+    let code = response.status >= 500 ? "STORE_STATUS_FAILED" : "STORE_REQUEST_FAILED";
     try {
       const body = (await response.json()) as { code?: unknown };
-      if (typeof body?.code === 'string' && /^[A-Z][A-Z0-9_]{2,63}$/.test(body.code))
+      if (typeof body?.code === "string" && /^[A-Z][A-Z0-9_]{2,63}$/.test(body.code))
         code = body.code;
     } catch {
       /* A non-JSON error stays the generic code. */
@@ -256,9 +256,9 @@ async function authorizedCall(
     throw failure;
   }
   const result: unknown = await response.json();
-  if (signal.aborted) throw new Error('STORE_STATUS_FAILED');
-  if (!isAccountSessionCurrent(accountId, generation)) throw new Error('ACCOUNT_AUTH_REQUIRED');
-  timing('prepare-response');
+  if (signal.aborted) throw new Error("STORE_STATUS_FAILED");
+  if (!isAccountSessionCurrent(accountId, generation)) throw new Error("ACCOUNT_AUTH_REQUIRED");
+  timing("prepare-response");
   return result;
 }
 
@@ -286,15 +286,15 @@ export function SubscriptionSection({
       const requested = ++revision;
       try {
         const result = await readSubscriptionStatus(
-          async () => getAccountBridge()?.request({ action: 'status' }),
+          async () => getAccountBridge()?.request({ action: "status" }),
           abort.signal,
           () => !disposed && requested === revision,
         );
         if (!disposed && requested === revision) {
           setAuthReadFailed(false);
-          if (result?.phase === 'signing-in') return;
+          if (result?.phase === "signing-in") return;
           const next =
-            result?.phase === 'connected' && result.userId
+            result?.phase === "connected" && result.userId
               ? { id: result.userId, generation: getAccountSessionGeneration() }
               : null;
           if (!next) forgetLastKnown();
@@ -330,7 +330,7 @@ export function SubscriptionSection({
         <View style={styles.card}>
           {summary}
           <Text style={styles.text} accessibilityLiveRegion="polite">
-            {t('mobileSubscriptionRead.checking')}
+            {t("mobileSubscriptionRead.checking")}
           </Text>
           <Text style={styles.intro}>{INTRO}</Text>
           <SharedCapabilities />
@@ -343,8 +343,8 @@ export function SubscriptionSection({
   if (authReadFailed && !account)
     return (
       <SettingsSection title="Subscriptions">
-        <Text style={styles.text}>{t('mobileSubscriptionRead.unreachable')}</Text>
-        <Button onPress={retryAuth}>{t('mobileSubscriptionRead.retry')}</Button>
+        <Text style={styles.text}>{t("mobileSubscriptionRead.unreachable")}</Text>
+        <Button onPress={retryAuth}>{t("mobileSubscriptionRead.retry")}</Button>
       </SettingsSection>
     );
   // The store purchase needs an account, so a signed-out card shows the plans and the
@@ -442,7 +442,7 @@ function FeatureRow({ feature }: { feature: PlanFeature }) {
         accessibilityElementsHidden
         importantForAccessibility="no"
       >
-        {feature.included ? '✓' : '—'}
+        {feature.included ? "✓" : "—"}
       </Text>
       <Text style={styles.featureLabel}>{feature.label}</Text>
     </View>
@@ -486,7 +486,7 @@ function AccountSubscription({
   );
   const [entitlement, setEntitlement] = useState<EntitlementView>(
     cached?.entitlement
-      ? { status: 'known', entitlement: cached.entitlement, fresh: false }
+      ? { status: "known", entitlement: cached.entitlement, fresh: false }
       : ENTITLEMENT_LOADING,
   );
   const hasCatalog = useRef(cached !== null);
@@ -504,19 +504,19 @@ function AccountSubscription({
     const read = new AbortController();
     setError(false);
     void readSubscriptionStatus(
-      () => call(accountId, generation, { action: 'account' }),
+      () => call(accountId, generation, { action: "account" }),
       read.signal,
       () => !disposed && isAccountSessionCurrent(accountId, generation),
     )
       .then((raw) => {
         const value = raw as Catalog & { entitlement?: unknown };
-        const needsGoogle = Platform.OS === 'android';
+        const needsGoogle = Platform.OS === "android";
         if (
           !value.catalog?.apple ||
           !value.catalog?.appleAi ||
           (needsGoogle && (!value.catalog?.google || !value.catalog?.googleAi))
         )
-          throw new Error('STORE_RESPONSE_INVALID');
+          throw new Error("STORE_RESPONSE_INVALID");
         if (disposed || !isAccountSessionCurrent(accountId, generation)) return undefined;
         setLastCode(null);
         hasCatalog.current = true;
@@ -530,7 +530,7 @@ function AccountSubscription({
         // purchase is offered.
         const parsed = parseEntitlement(value.entitlement);
         setEntitlement(
-          parsed ? { status: 'known', entitlement: parsed, fresh: true } : ENTITLEMENT_UNAVAILABLE,
+          parsed ? { status: "known", entitlement: parsed, fresh: true } : ENTITLEMENT_UNAVAILABLE,
         );
         lastKnown = { accountId, catalog: value.catalog, entitlement: parsed };
         return undefined;
@@ -556,7 +556,7 @@ function AccountSubscription({
           <>
             <Text style={styles.text}>{t(readFailureMessageKey(lastCode))}</Text>
             {lastCode ? <Text style={styles.text}>{lastCode}</Text> : null}
-            <Button onPress={retry}>{t('mobileSubscriptionRead.retry')}</Button>
+            <Button onPress={retry}>{t("mobileSubscriptionRead.retry")}</Button>
           </>
         ) : null}
         {!error && !catalog ? <Text style={styles.text}>Loading subscriptions…</Text> : null}
@@ -580,7 +580,7 @@ function AccountSubscription({
   );
 }
 
-const shortDate = (value: number) => formatBillingDate(new Date(value).toISOString()) ?? '';
+const shortDate = (value: number) => formatBillingDate(new Date(value).toISOString()) ?? "";
 
 /**
  * What the server says this account holds decides which plans can be bought; the controller
@@ -605,15 +605,15 @@ function useOfferGating({
   controller: SubscriptionController | null;
 }) {
   const selectedOffer = planOffer(entitlement, tier, NATIVE_STORE);
-  const canBuy = selectedOffer.kind === 'purchase';
-  const upgrading = selectedOffer.kind === 'purchase' && selectedOffer.action === 'upgrade';
-  const holdsPlan = entitlement.status === 'known' && entitlement.entitlement.tier !== 'free';
+  const canBuy = selectedOffer.kind === "purchase";
+  const upgrading = selectedOffer.kind === "purchase" && selectedOffer.action === "upgrade";
+  const holdsPlan = entitlement.status === "known" && entitlement.entitlement.tier !== "free";
   const purchasableTier = firstPurchasableTier(entitlement, PAID_TIERS, NATIVE_STORE);
   useEffect(() => {
     if (!canBuy && purchasableTier && !busy) setTier(purchasableTier);
   }, [canBuy, purchasableTier, busy, setTier]);
   useEffect(() => {
-    if (state === 'failed' && errorCode && PLAN_CHANGED_CODES.has(errorCode))
+    if (state === "failed" && errorCode && PLAN_CHANGED_CODES.has(errorCode))
       void controller?.refresh();
   }, [state, errorCode, controller]);
   return { canBuy, upgrading, holdsPlan };
@@ -621,7 +621,7 @@ function useOfferGating({
 
 function LoadingPlans() {
   const footer = useMemo(
-    () => <Text style={styles.text}>{offerLabel({ kind: 'checking' }, shortDate)}</Text>,
+    () => <Text style={styles.text}>{offerLabel({ kind: "checking" }, shortDate)}</Text>,
     [],
   );
   return UPGRADE_PLANS.map((plan) => (
@@ -629,9 +629,9 @@ function LoadingPlans() {
   ));
 }
 
-function nativeProductId(store: 'apple' | 'google', tier: PaidTierId, catalog: Catalog['catalog']) {
-  if (store === 'apple') return tier === 'ai' ? catalog.appleAi : catalog.apple;
-  return (tier === 'ai' ? catalog.googleAi : catalog.google) ?? '';
+function nativeProductId(store: "apple" | "google", tier: PaidTierId, catalog: Catalog["catalog"]) {
+  if (store === "apple") return tier === "ai" ? catalog.appleAi : catalog.apple;
+  return (tier === "ai" ? catalog.googleAi : catalog.google) ?? "";
 }
 
 function NativePlanChoice({
@@ -661,8 +661,8 @@ function NativePlanChoice({
     [selected, onBuy, onTier, plan.tier],
   );
   const accessibilityState = useMemo(() => ({ selected }), [selected]);
-  const purchasable = offer.kind === 'purchase';
-  const verb = offer.kind === 'purchase' && offer.action === 'upgrade' ? 'Upgrade to' : 'Choose';
+  const purchasable = offer.kind === "purchase";
+  const verb = offer.kind === "purchase" && offer.action === "upgrade" ? "Upgrade to" : "Choose";
   const label = offerLabel(offer, shortDate);
   const tier = plan.tier;
   const name = plan.name;
@@ -670,11 +670,11 @@ function NativePlanChoice({
     if (purchasable)
       return (
         <Button
-          variant={selected ? 'default' : 'outline'}
+          variant={selected ? "default" : "outline"}
           disabled={busy || (selected && checkoutDisabled)}
           accessibilityState={accessibilityState}
           onPress={choose}
-          testID={selected ? 'account-subscription-buy' : undefined}
+          testID={selected ? "account-subscription-buy" : undefined}
         >
           {selected ? checkoutLabel : `${verb} ${name}`}
         </Button>
@@ -703,8 +703,8 @@ function NativePlanChoice({
     tier,
   ]);
   let priceStatus: string | undefined;
-  if (price === undefined) priceStatus = 'Loading price…';
-  else if (price === null) priceStatus = 'Price unavailable';
+  if (price === undefined) priceStatus = "Loading price…";
+  else if (price === null) priceStatus = "Price unavailable";
   return (
     <PlanCard
       plan={plan}
@@ -725,7 +725,7 @@ function AccountPurchase({
 }: {
   accountId: string;
   generation: number;
-  catalog: Catalog['catalog'];
+  catalog: Catalog["catalog"];
   entitlement: EntitlementView;
   onReply: (reply: unknown) => void;
   onVerifiedStatus?: () => void;
@@ -735,11 +735,11 @@ function AccountPurchase({
   const wasActive = useRef(active);
   const [checkout, setCheckout] = useState<NativeCheckout | null>(null);
   const [planPrices, setPlanPrices] = useState<{
-    catalog: Catalog['catalog'];
+    catalog: Catalog["catalog"];
     attempt: number;
     values: Partial<Record<PaidTierId, string | null>>;
   } | null>(null);
-  const [state, setState] = useState<SubscriptionState>('ready');
+  const [state, setState] = useState<SubscriptionState>("ready");
   const [errorCode, setErrorCode] = useState<string | null>(null);
   const [storeUnavailable, setStoreUnavailable] = useState(false);
   // Start on a plan the account can buy, so the controller is built once for the right
@@ -747,10 +747,10 @@ function AccountPurchase({
   const [tier, setTier] = useState<PaidTierId>(
     () =>
       firstPurchasableTier(
-        entitlement.status === 'known' ? { ...entitlement, fresh: true } : entitlement,
+        entitlement.status === "known" ? { ...entitlement, fresh: true } : entitlement,
         PAID_TIERS,
         NATIVE_STORE,
-      ) ?? 'premium',
+      ) ?? "premium",
   );
   const [storeAttempt, setStoreAttempt] = useState(0);
   // A newly selected card must not invoke the previous product's controller before
@@ -770,15 +770,15 @@ function AccountPurchase({
     | null
   >(null);
   useEffect(() => {
-    if (Platform.OS !== 'ios' && Platform.OS !== 'android') return;
+    if (Platform.OS !== "ios" && Platform.OS !== "android") return;
     let disposed = false;
     let current: SubscriptionController | undefined;
     setStoreUnavailable(false);
     try {
-      const store = Platform.OS === 'ios' ? 'apple' : 'google';
+      const store = Platform.OS === "ios" ? "apple" : "google";
       const productId = nativeProductId(store, tier, catalog);
       const basePlan =
-        (tier === 'ai' ? catalog.googleAiBasePlanId : catalog.googleBasePlanId) ?? undefined;
+        (tier === "ai" ? catalog.googleAiBasePlanId : catalog.googleBasePlanId) ?? undefined;
       const request = async (
         action: string,
         proof?: string,
@@ -792,7 +792,7 @@ function AccountPurchase({
           ...(proof ? { proof } : {}),
         });
         // The reply carries the plan the server now holds: keep the card's labels current.
-        if (!disposed && notify && action !== 'status') onReply(reply);
+        if (!disposed && notify && action !== "status") onReply(reply);
         return reply;
       };
       // Warm the server binding as soon as the account and plan are known, so tapping the
@@ -801,7 +801,7 @@ function AccountPurchase({
         const key = `${accountId}:${generation}:${store}:${targetTier}`;
         const cached = prepared.current.get(key);
         if (cached && Date.now() - cached.at < 60000) return cached.promise;
-        const promise = request('prepare', undefined, targetTier, notify) as Promise<{
+        const promise = request("prepare", undefined, targetTier, notify) as Promise<{
           bindingId: string;
           productId: string;
         }>;
@@ -815,8 +815,8 @@ function AccountPurchase({
       prepareRef.current = prepare;
       const backend: PurchaseBackend = {
         prepare,
-        verify: (proof) => request('verify', proof) as ReturnType<PurchaseBackend['verify']>,
-        status: () => request('status') as ReturnType<PurchaseBackend['status']>,
+        verify: (proof) => request("verify", proof) as ReturnType<PurchaseBackend["verify"]>,
+        status: () => request("status") as ReturnType<PurchaseBackend["status"]>,
       };
       current = new SubscriptionController({
         store,
@@ -829,13 +829,13 @@ function AccountPurchase({
           if (UNTRUSTED_STATUS_CODES.has(code)) onReply({ entitlement: null });
         },
         productIds: [
-          nativeProductId(store, 'premium', catalog),
-          nativeProductId(store, 'ai', catalog),
+          nativeProductId(store, "premium", catalog),
+          nativeProductId(store, "ai", catalog),
         ],
         catalogProducts: UPGRADE_PLANS.map((plan) => ({
           id: nativeProductId(store, plan.tier, catalog),
           basePlan:
-            (plan.tier === 'ai' ? catalog.googleAiBasePlanId : catalog.googleBasePlanId) ??
+            (plan.tier === "ai" ? catalog.googleAiBasePlanId : catalog.googleBasePlanId) ??
             undefined,
         })),
         productLoaded: (id, localizedPrice) => {
@@ -881,7 +881,7 @@ function AccountPurchase({
         .catch(() => {
           if (!disposed && isAccountSessionCurrent(accountId, generation)) {
             setStoreUnavailable(true);
-            setState('failed');
+            setState("failed");
             setErrorCode(instance.failureCode);
           }
           // Store catalog availability does not determine an existing entitlement.
@@ -893,7 +893,7 @@ function AccountPurchase({
       void instance.refresh();
     } catch {
       setPlanPrices({ catalog, attempt: storeAttempt, values: { premium: null, ai: null } });
-      setState('failed');
+      setState("failed");
     }
     return () => {
       disposed = true;
@@ -911,7 +911,7 @@ function AccountPurchase({
     wasActive.current = active;
     if (resumed) void controller?.refresh();
   }, [active, controller]);
-  const busy = ['processing', 'pending', 'verifying'].includes(state);
+  const busy = ["processing", "pending", "verifying"].includes(state);
   const { canBuy, upgrading, holdsPlan } = useOfferGating({
     entitlement,
     tier,
@@ -925,17 +925,17 @@ function AccountPurchase({
     if (!canBuy || !active) return;
     // Warm every purchasable plan so switching cards never waits on the binding round trip.
     for (const plan of UPGRADE_PLANS) {
-      if (planOffer(entitlement, plan.tier, NATIVE_STORE).kind !== 'purchase') continue;
+      if (planOffer(entitlement, plan.tier, NATIVE_STORE).kind !== "purchase") continue;
       void prepareRef.current?.(plan.tier, false).catch(() => {});
     }
   }, [canBuy, active, entitlement, tier, accountId, generation, storeAttempt]);
   const checkoutDisabled = checkoutBlocked(controller, price, busy, state, errorCode);
   const checkoutLabel =
-    state === 'processing'
-      ? Platform.OS === 'ios'
-        ? 'Opening App Store…'
-        : 'Opening Google Play…'
-      : nativeCheckoutLabel(price, upgrading, storeUnavailable || state === 'failed');
+    state === "processing"
+      ? Platform.OS === "ios"
+        ? "Opening App Store…"
+        : "Opening Google Play…"
+      : nativeCheckoutLabel(price, upgrading, storeUnavailable || state === "failed");
   const buy = useCallback(() => {
     if (canBuy && !checkoutDisabled) void controller?.buy();
   }, [controller, canBuy, checkoutDisabled]);
@@ -949,7 +949,7 @@ function AccountPurchase({
       <PurchaseStatus state={state} errorCode={errorCode} storeUnavailable={storeUnavailable} />
       {!holdsPlan ? <Text style={styles.intro}>{INTRO}</Text> : null}
       <Text style={styles.text} testID="account-host-account-note">
-        {t('purchaseHostNote.mobileNote')}
+        {t("purchaseHostNote.mobileNote")}
       </Text>
       <SubscriptionPolicy
         url={nativeSubscriptionTermsUrl(Platform.OS, catalog.termsUrl)}
@@ -975,7 +975,7 @@ function AccountPurchase({
           checkoutLabel={checkoutLabel}
         />
       ))}
-      {canBuy && (storeUnavailable || state === 'failed') && !price ? (
+      {canBuy && (storeUnavailable || state === "failed") && !price ? (
         <Button onPress={retryStore}>Retry store connection</Button>
       ) : null}
       <ManageInStore emphasized={holdsPlan && !canBuy} disabled={busy} />
@@ -984,12 +984,12 @@ function AccountPurchase({
       </Button>
       <Button
         variant="ghost"
-        disabled={!controller || state === 'processing' || state === 'verifying'}
+        disabled={!controller || state === "processing" || state === "verifying"}
         onPress={refresh}
       >
-        {state === 'status-unavailable'
-          ? t('mobileSubscriptionRead.retry')
-          : 'Refresh subscription status'}
+        {state === "status-unavailable"
+          ? t("mobileSubscriptionRead.retry")
+          : "Refresh subscription status"}
       </Button>
       <Text style={styles.text}>
         One subscription covers your Amble account. It renews monthly until you cancel it in
@@ -1010,19 +1010,19 @@ function PurchaseStatus({
 }) {
   const { t } = useTranslation();
   let text = messages[state];
-  if (state === 'checking') text = t('mobileSubscriptionRead.checking');
-  else if (state === 'status-unavailable') text = t(readFailureMessageKey(errorCode));
-  else if (state === 'failed' && errorCode) text = NATIVE_ERROR_MESSAGES[errorCode] ?? text;
+  if (state === "checking") text = t("mobileSubscriptionRead.checking");
+  else if (state === "status-unavailable") text = t(readFailureMessageKey(errorCode));
+  else if (state === "failed" && errorCode) text = NATIVE_ERROR_MESSAGES[errorCode] ?? text;
   return (
     <>
       <Text style={styles.text} accessibilityLiveRegion="polite">
         {text}
       </Text>
-      {state === 'status-unavailable' && errorCode ? (
+      {state === "status-unavailable" && errorCode ? (
         <Text style={styles.text}>{errorCode}</Text>
       ) : null}
       {storeUnavailable ? (
-        <Text style={styles.text}>{t('mobileSubscriptionRead.storeUnavailable')}</Text>
+        <Text style={styles.text}>{t("mobileSubscriptionRead.storeUnavailable")}</Text>
       ) : null}
     </>
   );
@@ -1042,7 +1042,7 @@ function ManageInStore({ emphasized, disabled }: { emphasized: boolean; disabled
   return (
     <>
       <Button
-        variant={emphasized ? 'default' : 'outline'}
+        variant={emphasized ? "default" : "outline"}
         disabled={disabled}
         onPress={manage}
         testID="account-subscription-manage"
@@ -1087,9 +1087,9 @@ const styles = StyleSheet.create((theme) => ({
     borderColor: theme.colors.borderAccent,
   },
   planHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
     gap: theme.spacing[2],
   },
   planName: {
@@ -1112,8 +1112,8 @@ const styles = StyleSheet.create((theme) => ({
   },
   features: { gap: theme.spacing[2] },
   featureRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    alignItems: "flex-start",
     gap: theme.spacing[2],
   },
   featureMarker: {

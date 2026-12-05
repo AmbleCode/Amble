@@ -43,10 +43,7 @@ vi.mock("react-native-unistyles", async () => {
           : styles,
     },
     useUnistyles: () => ({ theme: lightTheme, rt: {} }),
-    withUnistyles: (
-      Component: React.ElementType,
-      mapping?: (theme: typeof lightTheme) => object,
-    ) =>
+    withUnistyles: (Component: React.ElementType, mapping?: (theme: typeof lightTheme) => object) =>
       function Themed({ uniProps, ...props }: { uniProps?: (theme: typeof lightTheme) => object }) {
         return React.createElement(Component, {
           ...props,
@@ -153,7 +150,9 @@ describe.each([1200, 360])("Fork menu Share chooser at %ipx", (width) => {
     await expect.element(snapshot()).toBeVisible();
     await expect.element(snapshot()).toBeDisabled();
     await expect.element(snapshot()).toHaveTextContent("Not available here");
-    await snapshot().click({ force: true }).catch(() => {});
+    await snapshot()
+      .click({ force: true })
+      .catch(() => {});
     expect(shareChat).not.toHaveBeenCalled();
     await expect.element(invite()).toBeEnabled();
     await invite().click();

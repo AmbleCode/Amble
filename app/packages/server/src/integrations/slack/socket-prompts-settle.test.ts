@@ -19,7 +19,8 @@ function setup(failMethods: string[] = []) {
     allowedChannelIds: ["C1"],
     prompts: {} as unknown as ChannelPromptInbox,
     fetch: fetchMock as unknown as typeof fetch,
-    connect: () => ({ on: () => undefined, send: () => undefined, close: vi.fn() }) as SlackSocketWebSocket,
+    connect: () =>
+      ({ on: () => undefined, send: () => undefined, close: vi.fn() }) as SlackSocketWebSocket,
   });
   return { slack, calls };
 }

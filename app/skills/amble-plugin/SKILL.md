@@ -2,6 +2,7 @@
 name: amble-plugin
 description: Build and manage trusted Amble plugins. Use when the user asks to create, edit, install, reload, enable, disable, remove, publish, or troubleshoot an Amble plugin, or to add a plugin contribution such as a screen, sidebar item, sidebar view, workspace row badge, workspace, agent, or file panel, Command Center item, slash command, header button, composer pill, composer control, attachment source, New workspace field, settings screen, theme, timeline item, lifecycle hook, system prompt instructions, agent tools, MCP servers, agent provider, usage source, worktree manager, plugin RPC or subscription, or Amble SDK calls from plugin code.
 ---
+
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
 
 > Modified by Amble on 2026-09-19: product wording and documentation guidance.
@@ -554,9 +555,9 @@ If it fails, find the symptom:
 | A sidebar item is missing                                | The host, the `running` status, Settings > Sidebar, and whether the component throws. A `SidebarRow` with an unknown Lucide name throws.                         |
 | A sidebar view does not show                             | The user must select it in Settings > Sidebar. Installation does not select it.                                                                                  |
 | A client module is not available                         | Client bundles can import only `@getpaseo/plugin`, its `/client` and `/client/ui` entries, `react`, `react-native`, `@tanstack/react-query`, and `zod`.          |
-| An RPC rejects                                           | The input or output failed its Zod schema, or the handler threw. Read `amble-foundation plugin logs <id>`.                                                                  |
-| A hook fails an operation                                | The handler threw, returned invalid data, or ran longer than 30 seconds. Read `amble-foundation plugin logs <id>`.                                                          |
-| The UI shows old code                                    | The source changed without `amble-foundation plugin reload <id>`.                                                                                                           |
+| An RPC rejects                                           | The input or output failed its Zod schema, or the handler threw. Read `amble-foundation plugin logs <id>`.                                                       |
+| A hook fails an operation                                | The handler threw, returned invalid data, or ran longer than 30 seconds. Read `amble-foundation plugin logs <id>`.                                               |
+| The UI shows old code                                    | The source changed without `amble-foundation plugin reload <id>`.                                                                                                |
 | A timeline item shows "Plugin timeline item unavailable" | No renderer matches its `kind` and `version`, the renderer schema rejected `data`, or the plugin is not running on that host.                                    |
 | A transformer has no effect                              | `query.itemType` does not match the source item, the transform returned `undefined`, or it threw. The app console shows `[Plugins] Timeline transformer failed`. |
 | A slash command is not offered                           | Its name collides with a built-in or another plugin, its context is `agent` in a draft, or the composer has attachments.                                         |

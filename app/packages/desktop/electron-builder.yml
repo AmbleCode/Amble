@@ -185,10 +185,6 @@ extraResources:
   # Preserve physical compiler inputs, including .d.ts files omitted from packaged node_modules.
   - from: ../server/dist/server/builtin-plugins
     to: builtin-plugins
-  # Add-ons that ship with the app. The daemon registers each one in the plugin list at start.
-  # Compiled by scripts/build-bundled-addons.cjs in beforePack; the audit rejects shipped TypeScript.
-  - from: dist/bundled-addons
-    to: addons
   - from: ../app/dist
     to: app-dist
   - from: assets/editor-targets

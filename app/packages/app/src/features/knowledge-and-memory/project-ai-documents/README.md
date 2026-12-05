@@ -42,12 +42,12 @@ between requests and before returning results. A project change remounts the
 section, so search and a pending editor cannot cross scope. Hidden editors use
 the existing retained-panel activity contract.
 
-| Retained workflow | Entry / owner | Verification |
-| --- | --- | --- |
-| Project name/icon editing | Existing title action / ProjectEditSheet | Existing project-settings browser suite |
-| Worktree hooks, preview, scripts/catalog and metadata drafts/save | Existing settings form, unchanged | Existing project-settings browser suite; AI documents E2E keeps a setup draft |
-| Files browsing/editing | Existing Files surface and FilePane; AI documents adds a shortcut to the same owner | Discovery units, panel browser scope/guard cases; real-daemon E2E save/reopen |
-| Revision conflicts, autosave, draft recovery and host grants | Existing file editor/model/gateway | Existing editor/draft/conflict suites; no authority or wire changes |
+| Retained workflow                                                 | Entry / owner                                                                       | Verification                                                                  |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| Project name/icon editing                                         | Existing title action / ProjectEditSheet                                            | Existing project-settings browser suite                                       |
+| Worktree hooks, preview, scripts/catalog and metadata drafts/save | Existing settings form, unchanged                                                   | Existing project-settings browser suite; AI documents E2E keeps a setup draft |
+| Files browsing/editing                                            | Existing Files surface and FilePane; AI documents adds a shortcut to the same owner | Discovery units, panel browser scope/guard cases; real-daemon E2E save/reopen |
+| Revision conflicts, autosave, draft recovery and host grants      | Existing file editor/model/gateway                                                  | Existing editor/draft/conflict suites; no authority or wire changes           |
 
 Validation attempts and acceptance limits are recorded in
 `docs/implementation/project-ai-documents-20261017.md` and the running release

@@ -518,8 +518,7 @@ function BoardHeader({
         <Text style={styles.heading}>Workspaces</Text>
         <Text style={styles.text}>{title}</Text>
         <Text style={styles.muted}>
-          {computerName} · Manual workspace status, separate from agent activity and test
-          results.
+          {computerName} · Manual workspace status, separate from agent activity and test results.
         </Text>
       </View>
       <View style={styles.actions}>

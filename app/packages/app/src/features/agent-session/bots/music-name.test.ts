@@ -20,10 +20,13 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-// Identifier lines are exempt: imports, comments and type-only references.
+// Identifier lines are exempt: imports, comments, type-only references and the patterns that
+// match the host's wire error codes, which keep their former SONG_ prefix.
 function isExempt(line: string): boolean {
   return (
-    /^\s*(\/\/|\*|\/\*)/.test(line) || /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line)
+    /^\s*(\/\/|\*|\/\*)/.test(line) ||
+    /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line) ||
+    /SONG\)?_\[A-Z_\]/.test(line)
   );
 }
 

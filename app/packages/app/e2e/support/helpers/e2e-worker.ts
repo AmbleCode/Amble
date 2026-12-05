@@ -291,14 +291,24 @@ async function startGenuineEnrollmentWorker(
   workerIndex: number,
   options: E2EWorkerOptions,
 ): Promise<E2EWorker> {
-  if (process.env.E2E_PASEO_HOME || process.env.E2E_FORK_PASEO_HOME_FROM ||
-      process.env.E2E_KEEP_PASEO_HOME === "1" || options.forkProviders?.length ||
-      options.injectPaseoTools || options.daemonConfig)
+  if (
+    process.env.E2E_PASEO_HOME ||
+    process.env.E2E_FORK_PASEO_HOME_FROM ||
+    process.env.E2E_KEEP_PASEO_HOME === "1" ||
+    options.forkProviders?.length ||
+    options.injectPaseoTools ||
+    options.daemonConfig
+  )
     throw new Error("E2E_GENUINE_ENROLLMENT_PROFILE_CONFLICT");
   // The profile owns daemon identity and authority configuration. Do not silently
   // discard a caller's custom settings or pass ambient secrets to its child.
-  if (Object.entries(options.environment ?? {}).some(([key, value]) =>
-    key !== "E2E_DAEMON_WORKER_MODE" && !(key === "NODE_OPTIONS" && value === "--conditions=source")))
+  if (
+    Object.entries(options.environment ?? {}).some(
+      ([key, value]) =>
+        key !== "E2E_DAEMON_WORKER_MODE" &&
+        !(key === "NODE_OPTIONS" && value === "--conditions=source"),
+    )
+  )
     throw new Error("E2E_GENUINE_ENROLLMENT_ENVIRONMENT_CONFLICT");
   const workerMode = daemonWorkerMode(options.environment);
   const { startLocalAmbleRelay } = await import("./local-amble-relay");
@@ -308,16 +318,27 @@ async function startGenuineEnrollmentWorker(
   let network = Promise.resolve();
   const changeNetwork = (action: () => Promise<void>) => {
     const operation = network.then(action, action);
-    network = operation.then(() => undefined, () => undefined);
+    network = operation.then(
+      () => undefined,
+      () => undefined,
+    );
     return operation;
   };
   const connectivity = {
-    disconnect: () => changeNetwork(async () => {
-      if (!relayPaused) { await relay.stop(); relayPaused = true; }
-    }),
-    reconnect: () => changeNetwork(async () => {
-      if (relayPaused) { await relay.start(); relayPaused = false; }
-    }),
+    disconnect: () =>
+      changeNetwork(async () => {
+        if (!relayPaused) {
+          await relay.stop();
+          relayPaused = true;
+        }
+      }),
+    reconnect: () =>
+      changeNetwork(async () => {
+        if (relayPaused) {
+          await relay.start();
+          relayPaused = false;
+        }
+      }),
   };
   let daemon: Awaited<ReturnType<typeof startIsolatedHostDaemon>> | undefined;
   let daemonAttempted = false;
@@ -329,50 +350,76 @@ async function startGenuineEnrollmentWorker(
       throw new Error("E2E_GENUINE_ENROLLMENT_RESERVED_PORT");
     paseoHome = await mkdtemp(path.join(tmpdir(), prefix));
     const serverId = `srv_e2e_enrollment_${randomUUID()}`;
-    await writeFile(path.join(paseoHome, "config.json"), JSON.stringify({
-      version: 1,
-      pluginsEnabled: false,
-      daemon: {
-        mcp: { enabled: false, injectIntoAgents: false },
-        browserTools: { enabled: false },
-      },
-      agents: {
-        providers: Object.fromEntries(
-          ["claude", "codex", "copilot", "opencode", "pi", "omp"].map((id) => [id, { enabled: false }]),
-        ),
-        metadataGeneration: { providers: [] },
-      },
-      features: { dictation: { enabled: false }, voiceMode: { enabled: false } },
-    }));
+    await writeFile(
+      path.join(paseoHome, "config.json"),
+      JSON.stringify({
+        version: 1,
+        pluginsEnabled: false,
+        daemon: {
+          mcp: { enabled: false, injectIntoAgents: false },
+          browserTools: { enabled: false },
+        },
+        agents: {
+          providers: Object.fromEntries(
+            ["claude", "codex", "copilot", "opencode", "pi", "omp"].map((id) => [
+              id,
+              { enabled: false },
+            ]),
+          ),
+          metadataGeneration: { providers: [] },
+        },
+        features: { dictation: { enabled: false }, voiceMode: { enabled: false } },
+      }),
+    );
     const environment: Record<string, string | undefined> = Object.fromEntries(
       Object.keys(process.env).map((key) => [key, undefined]),
     );
     // Retain only executable/toolchain and OS temporary-directory discovery.
-    for (const key of ["PATH", "Path", "SystemRoot", "WINDIR", "COMSPEC", "PATHEXT", "TMP", "TEMP", "TMPDIR"])
+    for (const key of [
+      "PATH",
+      "Path",
+      "SystemRoot",
+      "WINDIR",
+      "COMSPEC",
+      "PATHEXT",
+      "TMP",
+      "TEMP",
+      "TMPDIR",
+    ])
       if (process.env[key] !== undefined) environment[key] = process.env[key];
     Object.assign(environment, {
-      HOME: paseoHome, USERPROFILE: paseoHome,
+      HOME: paseoHome,
+      USERPROFILE: paseoHome,
       XDG_CONFIG_HOME: path.join(paseoHome, "config"),
       XDG_DATA_HOME: path.join(paseoHome, "data"),
       XDG_CACHE_HOME: path.join(paseoHome, "cache"),
       E2E_METRO_PORT: process.env.E2E_METRO_PORT,
       NODE_OPTIONS: workerMode === "source" ? "--conditions=source" : undefined,
-      LYRE_NODE_INSPECT: "0", PASEO_NODE_INSPECT: "0",
-      LYRE_DESKTOP_MANAGED: "1", PASEO_DESKTOP_MANAGED: "1",
+      LYRE_NODE_INSPECT: "0",
+      PASEO_NODE_INSPECT: "0",
+      LYRE_DESKTOP_MANAGED: "1",
+      PASEO_DESKTOP_MANAGED: "1",
       // IsolatedHostDaemon's default PASEO_RELAY_ENABLED=0 stays unchanged for
       // ordinary callers. The real Amble-prefixed owner setting takes precedence.
       LYRE_RELAY_ENABLED: "1",
-      LYRE_RELAY_ENDPOINT: relay.endpoint, LYRE_RELAY_PUBLIC_ENDPOINT: relay.endpoint,
-      LYRE_RELAY_USE_TLS: "0", LYRE_RELAY_PUBLIC_USE_TLS: "0",
+      LYRE_RELAY_ENDPOINT: relay.endpoint,
+      LYRE_RELAY_PUBLIC_ENDPOINT: relay.endpoint,
+      LYRE_RELAY_USE_TLS: "0",
+      LYRE_RELAY_PUBLIC_USE_TLS: "0",
     });
     daemonAttempted = true;
     daemon = await startIsolatedHostDaemon(serverId, {
-      workerMode, paseoHome, preserveHome: true, environment,
+      workerMode,
+      paseoHome,
+      preserveHome: true,
+      environment,
     });
     owner = await createGenuineHostEnrollment(daemon, relay.endpoint, connectivity);
     const values = {
-      E2E_DAEMON_PORT: String(daemon.port), E2E_SERVER_ID: daemon.serverId,
-      E2E_PASEO_HOME: daemon.paseoHome, E2E_RELAY_PORT: String(relay.port),
+      E2E_DAEMON_PORT: String(daemon.port),
+      E2E_SERVER_ID: daemon.serverId,
+      E2E_PASEO_HOME: daemon.paseoHome,
+      E2E_RELAY_PORT: String(relay.port),
     };
     const previous = Object.fromEntries(Object.keys(values).map((key) => [key, process.env[key]]));
     Object.assign(process.env, values);
@@ -386,10 +433,15 @@ async function startGenuineEnrollmentWorker(
     return {
       async createHostEnrollment() {
         if (closing) throw new Error("E2E_ENROLLMENT_DISPOSED");
-        const next = firstOwner ?? await createGenuineHostEnrollment(capturedDaemon, relay.endpoint, connectivity);
+        const next =
+          firstOwner ??
+          (await createGenuineHostEnrollment(capturedDaemon, relay.endpoint, connectivity));
         if (!firstOwner) owners.push(next);
         firstOwner = undefined;
-        if (closing) { await next.close(); throw new Error("E2E_ENROLLMENT_DISPOSED"); }
+        if (closing) {
+          await next.close();
+          throw new Error("E2E_ENROLLMENT_DISPOSED");
+        }
         return next;
       },
       deferCleanup(cleanup) {
@@ -400,8 +452,13 @@ async function startGenuineEnrollmentWorker(
         closing ??= (async () => {
           const failures: Array<{ phase: string; error: unknown }> = [];
           const attempt = async (phase: string, action: () => Promise<void>) => {
-            try { await action(); return true; }
-            catch (error) { failures.push({ phase, error }); return false; }
+            try {
+              await action();
+              return true;
+            } catch (error) {
+              failures.push({ phase, error });
+              return false;
+            }
           };
           for (const [index, handle] of owners.entries())
             await attempt(`enrollment revocation ${index}`, () => handle.close());
@@ -424,19 +481,31 @@ async function startGenuineEnrollmentWorker(
       },
     };
   } catch (error) {
-    const failures: Array<{ phase: string; error: unknown }> = [{ phase: "enrollment startup", error }];
+    const failures: Array<{ phase: string; error: unknown }> = [
+      { phase: "enrollment startup", error },
+    ];
     // If the startup owner could not return a daemon handle, preserve its home:
     // it may be needed to recover a partial shutdown failure.
     let stopped = !daemonAttempted;
     if (daemon) {
-      try { await daemon.close(); stopped = true; }
-      catch (cleanupError) { failures.push({ phase: "disposable daemon", error: cleanupError }); }
+      try {
+        await daemon.close();
+        stopped = true;
+      } catch (cleanupError) {
+        failures.push({ phase: "disposable daemon", error: cleanupError });
+      }
     }
-    try { await relay.close(); }
-    catch (cleanupError) { failures.push({ phase: "disposable relay", error: cleanupError }); }
+    try {
+      await relay.close();
+    } catch (cleanupError) {
+      failures.push({ phase: "disposable relay", error: cleanupError });
+    }
     if (paseoHome && stopped) {
-      try { await removeOwnedTempDirectory(paseoHome, prefix); }
-      catch (cleanupError) { failures.push({ phase: "disposable home", error: cleanupError }); }
+      try {
+        await removeOwnedTempDirectory(paseoHome, prefix);
+      } catch (cleanupError) {
+        failures.push({ phase: "disposable home", error: cleanupError });
+      }
     }
     throw createE2EWorkerCleanupError(failures);
   }

@@ -34,15 +34,18 @@ describe("COMPAT(ambleAiRemoved) account usage", () => {
     expect(AccountUsageSchema.safeParse(report("pro", base)).success).toBe(true);
   });
 
-  test.each(["free", "premium", "ai", "pro", "business", "enterprise"])("accepts tier %s", (tier) => {
-    expect(AccountUsageSchema.safeParse(report(tier, base)).success).toBe(true);
-  });
+  test.each(["free", "premium", "ai", "pro", "business", "enterprise"])(
+    "accepts tier %s",
+    (tier) => {
+      expect(AccountUsageSchema.safeParse(report(tier, base)).success).toBe(true);
+    },
+  );
 
   test("still requires the four remaining meters", () => {
     expect(AccountUsageSchema.safeParse(report("pro", base.slice(1))).success).toBe(false);
-    expect(AccountUsageSchema.safeParse(report("pro", [...base.slice(0, 3), aiMeter])).success).toBe(
-      false,
-    );
+    expect(
+      AccountUsageSchema.safeParse(report("pro", [...base.slice(0, 3), aiMeter])).success,
+    ).toBe(false);
   });
 
   test("rejects an unknown tier", () => {

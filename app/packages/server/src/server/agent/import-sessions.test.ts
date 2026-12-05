@@ -793,7 +793,9 @@ class ProviderImportHarness {
         providerHandleId: input.providerHandleId,
         cwd: input.cwd,
         labels: input.labels,
-        ...(input.preserveArchived !== undefined ? { preserveArchived: input.preserveArchived } : {}),
+        ...(input.preserveArchived !== undefined
+          ? { preserveArchived: input.preserveArchived }
+          : {}),
       },
       workspaceProvisioning: createImportWorkspace("ws-restored"),
       agentManager: this.manager,

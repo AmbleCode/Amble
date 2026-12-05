@@ -112,9 +112,7 @@ export function AppConfigForm({
           })}
         </Text>
       ) : null}
-      <Text style={styles.text}>
-        {t("storePublishTools.local.form.noShell")}
-      </Text>
+      <Text style={styles.text}>{t("storePublishTools.local.form.noShell")}</Text>
       {draft.mode === "server" ? (
         <>
           {field("start", t("storePublishTools.local.form.startExecutable"))}

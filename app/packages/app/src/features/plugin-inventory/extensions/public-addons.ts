@@ -2,14 +2,15 @@ import { z } from "zod";
 import type { BuiltExtension, AgentOperation } from "./built-catalog";
 import type { ExtensionDownloads, ReleasedExtension } from "./release-downloads";
 import { catalogDemoSchema } from "./demo";
+import { isNewerPluginVersion } from "./plugin-version";
 import { registryFetch } from "./transport";
 
 /**
- * Public, first-party add-on feed. The bundled catalog stays authoritative for
- * anything it already ships; the feed can only add entries that are absent.
- * A feed entry is metadata plus an exact release artifact. It never installs or
- * enables anything: the existing download, checksum, source review and explicit
- * trust consent remain the install path.
+ * Public, first-party add-on feed. It adds entries the app does not bundle, and it may update a
+ * bundled plugin to a strictly newer version under the rules in `acceptFeedUpdate`; otherwise the
+ * bundled entry stands. A feed entry is metadata plus an exact release artifact. It never installs
+ * or enables anything: the existing download, checksum, source review and explicit trust consent
+ * remain the install path, and an update installs only when the person confirms it.
  */
 export const PUBLIC_ADDONS_URL =
   "https://raw.githubusercontent.com/AmbleCode/extensions/main/addons.json";
@@ -112,25 +113,111 @@ export function parsePublicAddons(value: unknown): PublicAddonCatalog {
   return { addons, revision: feed.revision };
 }
 
-/** Bundled entries win; a feed entry with the same id is ignored. */
+const UPDATE_LICENSES = new Set(["MIT", "Apache-2.0"]);
+const RELEASE_TAG = /^[A-Za-z0-9][A-Za-z0-9._-]{0,99}$/u;
+
+/**
+ * The release tag of an artifact at exactly `<base><tag>/<id>-<version>.zip` whose checksum file
+ * is that release's shared or own list, the same shape the host accepts; otherwise null.
+ */
+export function officialArtifactTag(
+  id: string,
+  version: string,
+  download: ReleasedExtension,
+): string | null {
+  const archive = `/${id}-${version}.zip`;
+  if (!download.url.startsWith(ARTIFACT_BASE) || !download.url.endsWith(archive)) return null;
+  const tag = download.url.slice(ARTIFACT_BASE.length, -archive.length);
+  if (!RELEASE_TAG.test(tag)) return null;
+  const checksums = ["SHA256SUMS-extensions.txt", `SHA256SUMS-${id}.txt`].map(
+    (name) => `${ARTIFACT_BASE}${tag}/${name}`,
+  );
+  if (!checksums.includes(download.checksums) || !/^[a-f0-9]{64}$/u.test(download.sha256))
+    return null;
+  return tag;
+}
+
+/**
+ * A feed entry may update a plugin the app already bundles only when it is the same plugin, of
+ * the same category, strictly newer, still MIT or Apache-2.0, not held, and published as the exact
+ * official release artifact. Anything else leaves the bundled entry as it is.
+ */
+export function acceptFeedUpdate(bundled: BuiltExtension, addon: PublicAddon): boolean {
+  const { entry, download } = addon;
+  return (
+    entry.id === bundled.id &&
+    entry.category === bundled.category &&
+    bundled.status !== "held" &&
+    UPDATE_LICENSES.has(entry.license) &&
+    isNewerPluginVersion(entry.version, bundled.version) &&
+    officialArtifactTag(entry.id, entry.version, download) !== null
+  );
+}
+
+/** Feed updates that pass `acceptFeedUpdate`, by plugin id. */
+export function feedUpdates(
+  bundled: readonly BuiltExtension[],
+  publicAddons: readonly PublicAddon[],
+): Map<string, PublicAddon> {
+  const byId = new Map(publicAddons.map((addon) => [addon.entry.id, addon]));
+  const accepted = new Map<string, PublicAddon>();
+  for (const entry of bundled) {
+    const addon = byId.get(entry.id);
+    if (addon && acceptFeedUpdate(entry, addon)) accepted.set(entry.id, addon);
+  }
+  return accepted;
+}
+
+/** The bundled entry at the feed's newer version; details the feed does not carry stay bundled. */
+function updatedEntry(bundled: BuiltExtension, addon: PublicAddon): BuiltExtension {
+  const { entry, download } = addon;
+  return {
+    ...bundled,
+    name: entry.name,
+    version: entry.version,
+    license: entry.license,
+    summary: entry.summary,
+    reason: entry.reason,
+    requirements: entry.requirements,
+    setup: entry.setup,
+    releaseTag: officialArtifactTag(entry.id, entry.version, download) ?? bundled.releaseTag,
+    ...(entry.demo ? { demo: entry.demo } : {}),
+    ...(entry.agentOperations ? { agentOperations: entry.agentOperations } : {}),
+  };
+}
+
+/**
+ * Bundled entries, each replaced by an accepted newer feed version, then feed entries the app
+ * does not bundle. A feed entry for a bundled plugin that fails the update rules is ignored.
+ */
 export function mergeAddonCatalog(
   bundled: readonly BuiltExtension[],
   publicAddons: readonly PublicAddon[],
 ): BuiltExtension[] {
   const known = new Set(bundled.map((entry) => entry.id));
+  const updates = feedUpdates(bundled, publicAddons);
   return [
-    ...bundled,
+    ...bundled.map((entry) => {
+      const update = updates.get(entry.id);
+      return update ? updatedEntry(entry, update) : entry;
+    }),
     ...publicAddons.filter((addon) => !known.has(addon.entry.id)).map((a) => a.entry),
   ];
 }
 
+/**
+ * Release downloads win over the feed, except for a plugin the feed updates: its download must be
+ * the newer version's artifact, so the feed's wins there.
+ */
 export function mergeAddonDownloads(
   publicAddons: readonly PublicAddon[],
   releases: ExtensionDownloads,
+  bundled: readonly BuiltExtension[] = [],
 ): ExtensionDownloads {
   const merged: Record<string, ReleasedExtension> = {};
   for (const addon of publicAddons) merged[addon.entry.id] = addon.download;
   for (const [id, download] of Object.entries(releases)) merged[id] = download;
+  for (const [id, addon] of feedUpdates(bundled, publicAddons)) merged[id] = addon.download;
   return merged;
 }
 

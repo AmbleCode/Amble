@@ -2,7 +2,10 @@
 // schemas stay parseable for older peers; no current host or client sends or answers them.
 import { z } from "zod";
 
-import { IMAGE_REVIEW_NOTICE_VERSIONS, IMAGE_REVIEW_NOTICE_VERSION_EMIT } from "./lyre-wire-names.js";
+import {
+  IMAGE_REVIEW_NOTICE_VERSIONS,
+  IMAGE_REVIEW_NOTICE_VERSION_EMIT,
+} from "./lyre-wire-names.js";
 
 /** COMPAT(lyreWireNames): emitted in the v0.1.11 spelling; both spellings are accepted. */
 export const IMAGE_REVIEW_NOTICE_VERSION = IMAGE_REVIEW_NOTICE_VERSION_EMIT;

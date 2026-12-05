@@ -29,5 +29,7 @@ test("clearAccount drops only that account's announcements", () => {
   announce("user-a", "a");
   announce("user-b", "b");
   clearAccount("user-a");
-  expect(useAccountHostAnnouncementStore.getState().announcedByAccount).toEqual({ "user-b": ["b"] });
+  expect(useAccountHostAnnouncementStore.getState().announcedByAccount).toEqual({
+    "user-b": ["b"],
+  });
 });

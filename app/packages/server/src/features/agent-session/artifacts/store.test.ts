@@ -80,21 +80,17 @@ describe("artifact store", () => {
     });
     store.save(artifact("a1", [version("a1-v1")]));
 
-    expect(() => store.save(artifact("a2", [version("a2-v1")]))).toThrow(
+    expect(() => store.save(artifact("a2", [version("a2-v1")]))).toThrow(ArtifactsStorageError);
+    expect(() => store.save(artifact("a1", [version("a1-v1"), version("a1-v2")]))).toThrow(
       ArtifactsStorageError,
     );
-    expect(() =>
-      store.save(artifact("a1", [version("a1-v1"), version("a1-v2")])),
-    ).toThrow(ArtifactsStorageError);
-    expect(() =>
-      store.save(artifact("a1", [version("a1-v1", "far too much text")])),
-    ).toThrow(ArtifactsStorageError);
+    expect(() => store.save(artifact("a1", [version("a1-v1", "far too much text")]))).toThrow(
+      ArtifactsStorageError,
+    );
 
     const tinyHome = home();
     const tiny = new ArtifactsStore(tinyHome, { limits: { maxStateBytes: 10 } });
-    expect(() => tiny.save(artifact("a1", [version("a1-v1")]))).toThrow(
-      ArtifactsStorageError,
-    );
+    expect(() => tiny.save(artifact("a1", [version("a1-v1")]))).toThrow(ArtifactsStorageError);
   });
 
   it("removes only the requested artifact", () => {

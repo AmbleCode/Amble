@@ -19,8 +19,10 @@ test("a saved Developer record is read as a Viewer without its scope", () => {
 
 test("a Developer-preset record without a scope is also read as a Viewer", () => {
   expect(
-    savedRecordAsViewer({ principalId: "d", permissions: ["daemon.read", "workspace.write", "workspace.read"] })
-      .permissions,
+    savedRecordAsViewer({
+      principalId: "d",
+      permissions: ["daemon.read", "workspace.write", "workspace.read"],
+    }).permissions,
   ).toEqual(["daemon.read"]);
 });
 

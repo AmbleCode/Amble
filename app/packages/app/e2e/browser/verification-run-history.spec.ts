@@ -24,7 +24,10 @@ test.use({
     daemon: { mcp: { enabled: false, injectIntoAgents: false }, browserTools: { enabled: false } },
     agents: {
       providers: Object.fromEntries(
-        ["claude", "codex", "copilot", "opencode", "pi", "omp"].map((id) => [id, { enabled: false }]),
+        ["claude", "codex", "copilot", "opencode", "pi", "omp"].map((id) => [
+          id,
+          { enabled: false },
+        ]),
       ),
       metadataGeneration: { providers: [] },
     },
@@ -82,7 +85,11 @@ async function openReview(page: Page) {
 
 async function closeReview(page: Page) {
   // The compact sheet portals its contents; use the real Close action, not the anchor.
-  await page.getByRole("button", { name: "Close", exact: true }).filter({ visible: true }).last().click();
+  await page
+    .getByRole("button", { name: "Close", exact: true })
+    .filter({ visible: true })
+    .last()
+    .click();
   await expect(history(page)).toHaveCount(0);
 }
 
@@ -96,17 +103,23 @@ async function privateTransport(page: Page) {
   // The normal authorized private viewer uses its generated cross-origin localhost broker.
   // Never allow a public preview or a direct service URL as an acceptance substitute.
   const privateBroker = (url: URL) =>
-    /^[a-f0-9]{48}\.localhost$/u.test(url.hostname) && /^\d+$/u.test(url.port) &&
+    /^[a-f0-9]{48}\.localhost$/u.test(url.hostname) &&
+    /^\d+$/u.test(url.port) &&
     !["6767", "6768", "6770"].includes(url.port);
-  await page.route((url) => url.protocol !== "http:" || !(ownEndpoint(url) || privateBroker(url)),
-    (route) => route.abort());
-  await page.routeWebSocket((url) => url.protocol !== "ws:" || !(ownEndpoint(url) || privateBroker(url)),
-    (socket) => socket.close());
+  await page.route(
+    (url) => url.protocol !== "http:" || !(ownEndpoint(url) || privateBroker(url)),
+    (route) => route.abort(),
+  );
+  await page.routeWebSocket(
+    (url) => url.protocol !== "ws:" || !(ownEndpoint(url) || privateBroker(url)),
+    (socket) => socket.close(),
+  );
 
   const sockets = new Set<{ browser: WebSocketRoute; server: WebSocketRoute }>();
   let paused = false;
   let connections = 0;
-  await page.routeWebSocket((url) => ownEndpoint(url) && url.port === daemon && url.protocol === "ws:",
+  await page.routeWebSocket(
+    (url) => ownEndpoint(url) && url.port === daemon && url.protocol === "ws:",
     (browser) => {
       if (paused) {
         void browser.close({ code: 1012, reason: "Owned fixture transport paused" });
@@ -117,23 +130,38 @@ async function privateTransport(page: Page) {
       sockets.add(socket);
       connections++;
       // Forward only genuine frames from the real client/host. No permission or data substitution.
-      browser.onMessage((message) => { if (!paused) server.send(message); });
-      server.onMessage((message) => { if (!paused) browser.send(message); });
-      browser.onClose(() => { sockets.delete(socket); void server.close(); });
-      server.onClose(() => { sockets.delete(socket); void browser.close(); });
-    });
+      browser.onMessage((message) => {
+        if (!paused) server.send(message);
+      });
+      server.onMessage((message) => {
+        if (!paused) browser.send(message);
+      });
+      browser.onClose(() => {
+        sockets.delete(socket);
+        void server.close();
+      });
+      server.onClose(() => {
+        sockets.delete(socket);
+        void browser.close();
+      });
+    },
+  );
   return {
     connections: () => connections,
     async disconnect() {
       paused = true;
-      await Promise.all([...sockets].map(async ({ browser, server }) => {
-        await Promise.all([
-          browser.close({ code: 1012, reason: "Owned fixture connection interrupted" }),
-          server.close({ code: 1012, reason: "Owned fixture connection interrupted" }),
-        ]);
-      }));
+      await Promise.all(
+        [...sockets].map(async ({ browser, server }) => {
+          await Promise.all([
+            browser.close({ code: 1012, reason: "Owned fixture connection interrupted" }),
+            server.close({ code: 1012, reason: "Owned fixture connection interrupted" }),
+          ]);
+        }),
+      );
     },
-    reconnect() { paused = false; },
+    reconnect() {
+      paused = false;
+    },
   };
 }
 
@@ -144,17 +172,17 @@ const checkSource = [
   'const fs = require("node:fs");',
   'test("owned project value is ready", () => {',
   '  assert.equal(fs.readFileSync("value.txt", "utf8").trim(), "ready");',
-  '});',
+  "});",
   "",
 ].join("\n");
 const previewSource = [
   'const http = require("node:http");',
-  'const port = Number(process.env.PORT);',
+  "const port = Number(process.env.PORT);",
   'if (!Number.isInteger(port) || port < 1) throw new Error("Fixture requires the script owner PORT");',
-  'const server = http.createServer((_request, response) => {',
+  "const server = http.createServer((_request, response) => {",
   '  response.writeHead(200, { "Content-Type": "text/html" });',
   '  response.end("<!doctype html><title>Owned verification project</title><p>Verification project</p>");',
-  '});',
+  "});",
   'server.listen(port, "127.0.0.1", () => console.log("listening on " + port));',
   "",
 ].join("\n");
@@ -171,37 +199,58 @@ async function openTestsControl(page: Page) {
   // New tab > Preview > Start preview invokes startProjectPreview; the resulting
   // RemoteStudioSession/BrowserPane must render StudioToolbar's Tests control.
   // Missing capability is a fixture dependency, never a reason to inject a bridge.
-  await expect(page.getByTestId("studio-run-tests").filter({ visible: true }),
-    "VERIFICATION_HISTORY_AUTHORIZED_PREVIEW_FIXTURE_REQUIRED: real Preview > Start preview > Tests toolbar")
-    .toBeVisible({ timeout: 30_000 });
+  await expect(
+    page.getByTestId("studio-run-tests").filter({ visible: true }),
+    "VERIFICATION_HISTORY_AUTHORIZED_PREVIEW_FIXTURE_REQUIRED: real Preview > Start preview > Tests toolbar",
+  ).toBeVisible({ timeout: 30_000 });
 }
 
-async function runDeclaredTests(page: Page, workspaceId: string, expectedStatus: "failed" | "passed") {
+async function runDeclaredTests(
+  page: Page,
+  workspaceId: string,
+  expectedStatus: "failed" | "passed",
+) {
   const previous = new Set((await savedRuns(page, workspaceId)).map((entry) => entry.run.runId));
   await page.getByTestId("studio-run-tests").filter({ visible: true }).click();
   await openReview(page);
-  await expect.poll(async () => {
-    return (await savedRuns(page, workspaceId)).find((entry) =>
-      !previous.has(entry.run.runId) && entry.result?.finishedAt)?.result?.status;
-  }, { timeout: 30_000 }).toBe(expectedStatus);
-  const row = (await savedRuns(page, workspaceId)).find((entry) =>
-    !previous.has(entry.run.runId) && entry.result?.finishedAt)!;
-  await expect(runRow(page, row.run.runId)).toContainText(expectedStatus === "failed" ? "Failed" : "Passed");
+  await expect
+    .poll(
+      async () => {
+        return (await savedRuns(page, workspaceId)).find(
+          (entry) => !previous.has(entry.run.runId) && entry.result?.finishedAt,
+        )?.result?.status;
+      },
+      { timeout: 30_000 },
+    )
+    .toBe(expectedStatus);
+  const row = (await savedRuns(page, workspaceId)).find(
+    (entry) => !previous.has(entry.run.runId) && entry.result?.finishedAt,
+  )!;
+  await expect(runRow(page, row.run.runId)).toContainText(
+    expectedStatus === "failed" ? "Failed" : "Passed",
+  );
   expect(row.result!.reporter).toBe("npm-exit");
   expect(row.result!.counts).toBeNull();
   expect(row.conversationId).toBeNull();
   expect(row.artifacts).toEqual([]);
   expect(Number.isFinite(Date.parse(row.result!.startedAt))).toBe(true);
-  expect(Date.parse(row.result!.finishedAt!)).toBeGreaterThanOrEqual(Date.parse(row.result!.startedAt));
+  expect(Date.parse(row.result!.finishedAt!)).toBeGreaterThanOrEqual(
+    Date.parse(row.result!.startedAt),
+  );
   return row;
 }
 
-const scenarios = [{ theme: "light", width: 1280 }, { theme: "dark", width: 390 }];
+const scenarios = [
+  { theme: "light", width: 1280 },
+  { theme: "dark", width: 390 },
+];
 
 // These cases need no preview renderer, receipt seed, conversation or provider.
 for (const scenario of scenarios) {
   test(`empty saved history is reachable and recovers its connection at ${scenario.width}`, async ({
-    page, e2eWorkerClient, e2eWorker,
+    page,
+    e2eWorkerClient,
+    e2eWorker,
   }, info) => {
     test.setTimeout(90_000);
     const transport = await privateTransport(page);
@@ -209,14 +258,21 @@ for (const scenario of scenarios) {
     e2eWorker.deferCleanup(repo.cleanup);
     let projectId: string | undefined;
     try {
-      const created = await e2eWorkerClient.createWorkspace({ source: { kind: "directory", path: repo.path } });
+      const created = await e2eWorkerClient.createWorkspace({
+        source: { kind: "directory", path: repo.path },
+      });
       expect(created.workspace, created.error ?? "Workspace creation failed").toBeTruthy();
       projectId = created.workspace!.projectId;
       await page.addInitScript((theme) => {
         const key = "@paseo:app-settings";
-        localStorage.setItem(key, JSON.stringify({
-          ...JSON.parse(localStorage.getItem(key) ?? "{}"), theme, experienceMode: "developer",
-        }));
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            ...JSON.parse(localStorage.getItem(key) ?? "{}"),
+            theme,
+            experienceMode: "developer",
+          }),
+        );
       }, scenario.theme);
       await page.setViewportSize({ width: 1280, height: 900 });
       await page.goto(buildHostWorkspaceRoute(getServerId(), created.workspace!.id));
@@ -224,29 +280,51 @@ for (const scenario of scenarios) {
       await page.setViewportSize({ width: scenario.width, height: 900 });
       await openReview(page);
       await expect(history(page)).toContainText("No saved test runs for this workspace.");
-      await expect(page.getByTestId("review-test-evidence")).toContainText("No test run captured on this device");
-      await expect(history(page).getByRole("button", { name: "Forget", exact: true })).toHaveCount(0);
+      await expect(page.getByTestId("review-test-evidence")).toContainText(
+        "No test run captured on this device",
+      );
+      await expect(history(page).getByRole("button", { name: "Forget", exact: true })).toHaveCount(
+        0,
+      );
       await expect(page.getByTestId("verification-run-link")).toHaveCount(0);
       const persisted = await journalBytes(page);
       const beforeReconnect = transport.connections();
       await transport.disconnect();
-      await expect(history(page)).toContainText("Connect to this computer to review saved test runs.");
-      await expect(history(page).getByRole("button", { name: "Refresh history", exact: true })).toBeDisabled();
+      await expect(history(page)).toContainText(
+        "Connect to this computer to review saved test runs.",
+      );
+      await expect(
+        history(page).getByRole("button", { name: "Refresh history", exact: true }),
+      ).toBeDisabled();
       expect(await journalBytes(page)).toBe(persisted);
       transport.reconnect();
-      await expect.poll(transport.connections, { timeout: 30_000 }).toBeGreaterThan(beforeReconnect);
-      await expect(history(page)).toContainText("No saved test runs for this workspace.", { timeout: 30_000 });
+      await expect
+        .poll(transport.connections, { timeout: 30_000 })
+        .toBeGreaterThan(beforeReconnect);
+      await expect(history(page)).toContainText("No saved test runs for this workspace.", {
+        timeout: 30_000,
+      });
       expect(await journalBytes(page)).toBe(persisted);
       await page.reload();
       await openReview(page);
       await expect(history(page)).toContainText("No saved test runs for this workspace.");
-      await page.screenshot({ path: info.outputPath(`verification-history-empty-${scenario.theme}-${scenario.width}.png`) });
-      expect((await e2eWorkerClient.listTerminals(repo.path, undefined, { workspaceId: created.workspace!.id })).terminals)
-        .toHaveLength(0);
+      await page.screenshot({
+        path: info.outputPath(`verification-history-empty-${scenario.theme}-${scenario.width}.png`),
+      });
+      expect(
+        (
+          await e2eWorkerClient.listTerminals(repo.path, undefined, {
+            workspaceId: created.workspace!.id,
+          })
+        ).terminals,
+      ).toHaveLength(0);
     } finally {
       transport.reconnect();
-      try { if (!page.isClosed()) await page.close(); }
-      finally { if (projectId) await e2eWorkerClient.removeProject(projectId); }
+      try {
+        if (!page.isClosed()) await page.close();
+      } finally {
+        if (projectId) await e2eWorkerClient.removeProject(projectId);
+      }
     }
   });
 }
@@ -257,16 +335,27 @@ for (const scenario of scenarios) {
 // Metro private gateway are available. No history result is credited by authoring them.
 for (const scenario of scenarios) {
   test(`@requires-authorized-preview real test history survives reload, selection, disconnect and Forget at ${scenario.width}`, async ({
-    page, e2eWorkerClient, e2eWorker,
+    page,
+    e2eWorkerClient,
+    e2eWorker,
   }, info) => {
     test.setTimeout(180_000);
-    info.annotations.push({ type: "fixture-dependency", description:
-      "SOURCE RECIPE: directTcp-only E2E registry needs genuine owner/developer invitation enrollment plus the existing Metro /__lyre/preview gateway, then New tab > Preview > Start preview > StudioToolbar Tests. No stub or runtime-store bootstrap." });
+    info.annotations.push({
+      type: "fixture-dependency",
+      description:
+        "SOURCE RECIPE: directTcp-only E2E registry needs genuine owner/developer invitation enrollment plus the existing Metro /__lyre/preview gateway, then New tab > Preview > Start preview > StudioToolbar Tests. No stub or runtime-store bootstrap.",
+    });
     const transport = await privateTransport(page);
     const repo = await createTempGitRepo("verification-history-", {
       paseoConfig: { scripts: { preview: { type: "service", command: "node preview.cjs" } } },
       files: [
-        { path: "package.json", content: JSON.stringify({ private: true, scripts: { test: "node --test check.test.cjs" } }) },
+        {
+          path: "package.json",
+          content: JSON.stringify({
+            private: true,
+            scripts: { test: "node --test check.test.cjs" },
+          }),
+        },
         { path: "check.test.cjs", content: checkSource },
         { path: "preview.cjs", content: previewSource },
         { path: "value.txt", content: "not-ready\n" },
@@ -276,7 +365,9 @@ for (const scenario of scenarios) {
     let projectId: string | undefined;
     let otherProjectId: string | undefined;
     try {
-      const created = await e2eWorkerClient.createWorkspace({ source: { kind: "directory", path: repo.path } });
+      const created = await e2eWorkerClient.createWorkspace({
+        source: { kind: "directory", path: repo.path },
+      });
       expect(created.workspace, created.error ?? "Workspace creation failed").toBeTruthy();
       const workspace = created.workspace!;
       projectId = workspace.projectId;
@@ -292,9 +383,15 @@ for (const scenario of scenarios) {
       await page.setViewportSize({ width: scenario.width, height: 900 });
       await openReview(page);
       await expect(history(page)).toContainText("No saved test runs for this workspace.");
-      await expect(page.getByTestId("review-test-evidence")).toContainText("No test run captured on this device");
-      await expect(history(page).getByRole("button", { name: "Open conversation", exact: true })).toHaveCount(0);
-      await expect(history(page).getByRole("button", { name: "Preview saved artifact", exact: true })).toHaveCount(0);
+      await expect(page.getByTestId("review-test-evidence")).toContainText(
+        "No test run captured on this device",
+      );
+      await expect(
+        history(page).getByRole("button", { name: "Open conversation", exact: true }),
+      ).toHaveCount(0);
+      await expect(
+        history(page).getByRole("button", { name: "Preview saved artifact", exact: true }),
+      ).toHaveCount(0);
       await closeReview(page);
 
       // Start genuine runs through the existing desktop Tests control, then exercise
@@ -312,7 +409,9 @@ for (const scenario of scenarios) {
       await page.setViewportSize({ width: scenario.width, height: 900 });
       const evidence = page.getByTestId("review-test-evidence");
       await expect(evidence).toContainText("passed · npm test · exit 0");
-      await runRow(page, failed.run.runId).getByRole("button", { name: "Review this run", exact: true }).click();
+      await runRow(page, failed.run.runId)
+        .getByRole("button", { name: "Review this run", exact: true })
+        .click();
       await expect(evidence).toContainText("failed · npm test");
       await expect(evidence).toContainText("Content: unknown");
       await expect(page.getByTestId("review-test-content-check")).toHaveCount(0);
@@ -324,9 +423,13 @@ for (const scenario of scenarios) {
       await openReview(page);
       await expect(runRow(page, failed.run.runId)).toBeVisible();
       await expect(runRow(page, passed.run.runId)).toBeVisible();
-      expect((await savedRuns(page, workspace.id)).find((entry) => entry.run.runId === failed.run.runId)?.result)
-        .toEqual(failed.result);
-      await runRow(page, failed.run.runId).getByRole("button", { name: "Review this run", exact: true }).click();
+      expect(
+        (await savedRuns(page, workspace.id)).find((entry) => entry.run.runId === failed.run.runId)
+          ?.result,
+      ).toEqual(failed.result);
+      await runRow(page, failed.run.runId)
+        .getByRole("button", { name: "Review this run", exact: true })
+        .click();
       await expect(evidence).toContainText("Content: unknown");
       await page.getByTestId("review-packet-capture").click();
       await expect(page.getByTestId("review-packet-export")).toBeEnabled({ timeout: 30_000 });
@@ -339,29 +442,44 @@ for (const scenario of scenarios) {
       for await (const chunk of stream) chunks.push(Buffer.from(chunk));
       const archive = unzipSync(Buffer.concat(chunks));
       const packet = JSON.parse(strFromU8(archive["review.json"]!));
-      expect(packet.testEvidence).toMatchObject({ result: failed.result, freshness: "unknown", checkedAt: null });
+      expect(packet.testEvidence).toMatchObject({
+        result: failed.result,
+        freshness: "unknown",
+        checkedAt: null,
+      });
       expect(packet.screenshots).toEqual([]);
 
       // A real transport interruption hides saved metadata and preserves its exact bytes.
       const persisted = await journalBytes(page);
       const beforeReconnect = transport.connections();
       await transport.disconnect();
-      await expect(history(page)).toContainText("Connect to this computer to review saved test runs.");
+      await expect(history(page)).toContainText(
+        "Connect to this computer to review saved test runs.",
+      );
       await expect(runRow(page, failed.run.runId)).toHaveCount(0);
       await expect(runRow(page, passed.run.runId)).toHaveCount(0);
-      await expect(history(page).getByRole("button", { name: "Refresh history", exact: true })).toBeDisabled();
+      await expect(
+        history(page).getByRole("button", { name: "Refresh history", exact: true }),
+      ).toBeDisabled();
       expect(await journalBytes(page)).toBe(persisted);
       transport.reconnect();
-      await expect.poll(transport.connections, { timeout: 30_000 }).toBeGreaterThan(beforeReconnect);
+      await expect
+        .poll(transport.connections, { timeout: 30_000 })
+        .toBeGreaterThan(beforeReconnect);
       await expect(runRow(page, failed.run.runId)).toBeVisible({ timeout: 30_000 });
       await expect(runRow(page, passed.run.runId)).toBeVisible();
       expect(await journalBytes(page)).toBe(persisted);
 
       // Explicit Forget is confirmed, metadata-only, scoped and durable. Cancellation preserves it.
-      const terminalsBefore = (await e2eWorkerClient.listTerminals(repo.path, undefined, { workspaceId: workspace.id }))
-        .terminals.map((terminal) => terminal.id).sort();
+      const terminalsBefore = (
+        await e2eWorkerClient.listTerminals(repo.path, undefined, { workspaceId: workspace.id })
+      ).terminals
+        .map((terminal) => terminal.id)
+        .sort();
       const cancelled = page.waitForEvent("dialog");
-      const cancelClick = runRow(page, failed.run.runId).getByRole("button", { name: "Forget", exact: true }).click();
+      const cancelClick = runRow(page, failed.run.runId)
+        .getByRole("button", { name: "Forget", exact: true })
+        .click();
       const cancelDialog = await cancelled;
       expect(cancelDialog.message()).toContain("Forget this saved run?");
       await cancelDialog.dismiss();
@@ -369,7 +487,9 @@ for (const scenario of scenarios) {
       await expect(runRow(page, failed.run.runId)).toBeVisible();
       expect(await journalBytes(page)).toBe(persisted);
       const confirmed = page.waitForEvent("dialog");
-      const forgetClick = runRow(page, failed.run.runId).getByRole("button", { name: "Forget", exact: true }).click();
+      const forgetClick = runRow(page, failed.run.runId)
+        .getByRole("button", { name: "Forget", exact: true })
+        .click();
       const forgetDialog = await confirmed;
       expect(forgetDialog.message()).toContain("Tests, conversations and files are kept.");
       await forgetDialog.accept();
@@ -378,22 +498,36 @@ for (const scenario of scenarios) {
       await expect(runRow(page, passed.run.runId)).toBeVisible();
       expect(await readFile(path.join(repo.path, "check.test.cjs"), "utf8")).toBe(checkSource);
       expect(await readFile(path.join(repo.path, "value.txt"), "utf8")).toBe("ready\n");
-      expect((await e2eWorkerClient.listTerminals(repo.path, undefined, { workspaceId: workspace.id }))
-        .terminals.map((terminal) => terminal.id).sort()).toEqual(terminalsBefore);
+      expect(
+        (
+          await e2eWorkerClient.listTerminals(repo.path, undefined, { workspaceId: workspace.id })
+        ).terminals
+          .map((terminal) => terminal.id)
+          .sort(),
+      ).toEqual(terminalsBefore);
       await page.reload();
       await openReview(page);
       await expect(runRow(page, failed.run.runId)).toHaveCount(0);
       await expect(runRow(page, passed.run.runId)).toBeVisible();
-      await expect(history(page).getByRole("button", { name: "Open conversation", exact: true })).toHaveCount(0);
+      await expect(
+        history(page).getByRole("button", { name: "Open conversation", exact: true }),
+      ).toHaveCount(0);
       await expect(page.getByTestId("verification-run-link")).toHaveCount(0);
-      await page.screenshot({ path: info.outputPath(`verification-history-${scenario.theme}-${scenario.width}.png`) });
+      await page.screenshot({
+        path: info.outputPath(`verification-history-${scenario.theme}-${scenario.width}.png`),
+      });
       await closeReview(page);
 
       // A distinct current project never receives the original scope's saved run.
       const other = await createTempGitRepo("verification-history-other-");
       e2eWorker.deferCleanup(other.cleanup);
-      const otherCreated = await e2eWorkerClient.createWorkspace({ source: { kind: "directory", path: other.path } });
-      expect(otherCreated.workspace, otherCreated.error ?? "Other workspace creation failed").toBeTruthy();
+      const otherCreated = await e2eWorkerClient.createWorkspace({
+        source: { kind: "directory", path: other.path },
+      });
+      expect(
+        otherCreated.workspace,
+        otherCreated.error ?? "Other workspace creation failed",
+      ).toBeTruthy();
       otherProjectId = otherCreated.workspace!.projectId;
       await page.goto(buildHostWorkspaceRoute(getServerId(), otherCreated.workspace!.id));
       await openReview(page);

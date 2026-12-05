@@ -9,7 +9,10 @@ import { useRevisedHistoryRows } from "./history-row-revision";
 import { renderStreamRow } from "./stream-row";
 
 // The row skips renders while the renderer keeps its identity, so adapt each test renderer once.
-const adaptedRenderers = new WeakMap<object, (item: StreamItem, layoutItem: StreamLayoutItem) => ReactNode>();
+const adaptedRenderers = new WeakMap<
+  object,
+  (item: StreamItem, layoutItem: StreamLayoutItem) => ReactNode
+>();
 function adaptRenderer(render: (layoutItem: StreamLayoutItem) => ReactNode) {
   let adapted = adaptedRenderers.get(render);
   if (!adapted) {

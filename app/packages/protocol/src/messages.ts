@@ -10241,6 +10241,9 @@ export const PluginListItemSchema = z.object({
   // means it contributes client UI. A plugin may have both.
   kinds: z.array(PluginContributionKindSchema).min(1).max(2).optional(),
   agentToolCount: z.number().int().min(1).max(1000).optional(),
+  // Additive (ADR-0408): the version an official add-on download can update from, reported only
+  // for a bundled add-on's shipped copy and for the host's own release installs. Old hosts omit it.
+  addonVersion: z.string().max(64).optional(),
   path: z.string(),
   enabled: z.boolean(),
   status: PluginStatusSchema,
@@ -10264,7 +10267,13 @@ export type PluginLogEntry = z.infer<typeof PluginLogEntrySchema>;
 
 export const PluginListResponseSchema = z.object({
   type: z.literal("plugin.list.response"),
-  payload: z.object({ requestId: z.string(), plugins: z.array(PluginListItemSchema) }),
+  payload: z.object({
+    requestId: z.string(),
+    plugins: z.array(PluginListItemSchema),
+    // Additive (2026-12-02): formerly shipped add-ons that were on when the installer stopped
+    // carrying them; the client offers a one-click reinstall. Old hosts omit it; old clients ignore it.
+    reinstallOffers: z.array(PluginIdSchema).max(8).optional(),
+  }),
 });
 
 export const PluginLogsGetResponseSchema = z.object({

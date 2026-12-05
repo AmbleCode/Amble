@@ -289,12 +289,13 @@ it("does not open a native simulator when the previous viewer cannot stop", asyn
 });
 function fixture(count = 1) {
   return {
-    connections: vi.fn(async (): Promise<Awaited<ReturnType<ClientPreviewBridge["connections"]>>> =>
-      Array.from({ length: count }, (_, i) => ({
-        connectionId: `app-${i}`,
-        label: `App ${i}`,
-        nativePreview: undefined,
-      })),
+    connections: vi.fn(
+      async (): Promise<Awaited<ReturnType<ClientPreviewBridge["connections"]>>> =>
+        Array.from({ length: count }, (_, i) => ({
+          connectionId: `app-${i}`,
+          label: `App ${i}`,
+          nativePreview: undefined,
+        })),
     ),
     hostState: vi.fn(),
     approve: vi.fn(),
@@ -302,9 +303,11 @@ function fixture(count = 1) {
     enroll: vi.fn(),
     open: vi.fn(async () => ({ viewerId: "viewer", url: "", partition: "" })),
     close: vi.fn(async () => {}),
-    state: vi.fn(async (): Promise<Awaited<ReturnType<ClientPreviewBridge["state"]>>> => ({
-      state: "ready",
-    })),
+    state: vi.fn(
+      async (): Promise<Awaited<ReturnType<ClientPreviewBridge["state"]>>> => ({
+        state: "ready",
+      }),
+    ),
   } satisfies ClientPreviewBridge;
 }
 it("automatically opens the sole shared app full screen without querying host controls", async () => {

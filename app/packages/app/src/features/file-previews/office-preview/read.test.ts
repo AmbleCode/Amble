@@ -161,7 +161,10 @@ describe("inert structured Office readers", () => {
   });
   it("rejects unsafe archive member paths even when not selected", async () => {
     await expect(
-      readOfficeDocument(zip({ "../../bad": "x", "word/document.xml": "<w:document/>" }), "bad.docx"),
+      readOfficeDocument(
+        zip({ "../../bad": "x", "word/document.xml": "<w:document/>" }),
+        "bad.docx",
+      ),
     ).rejects.toMatchObject({ code: "OFFICE_INVALID" });
   });
   it("rejects CRC tampering", async () => {

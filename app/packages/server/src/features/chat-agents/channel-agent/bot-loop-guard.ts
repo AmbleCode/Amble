@@ -66,12 +66,10 @@ export function createBotLoopGuard(options?: {
      * Judge one admitted inbound message. `isBot` is true for a sender the owner marked as a bot.
      * A human message resets the conversation's chain and is always allowed.
      */
-    admit(input: {
-      conversation: string;
-      sender: string;
-      text: string;
-      isBot: boolean;
-    }): { allowed: boolean; state: BotGuardState } {
+    admit(input: { conversation: string; sender: string; text: string; isBot: boolean }): {
+      allowed: boolean;
+      state: BotGuardState;
+    } {
       if (!settings.enabled) return { allowed: true, state: "disabled" };
       const t = now();
       sweep(t);

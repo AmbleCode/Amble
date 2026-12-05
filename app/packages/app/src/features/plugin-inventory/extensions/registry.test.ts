@@ -71,7 +71,10 @@ test("rejects schema changes, unknown fields, duplicate IDs, ordering and bounds
     {
       ...catalog,
       extensions: [
-        { ...listing, compatibility: { ...listing.compatibility, testedAmbleVersions: ["latest"] } },
+        {
+          ...listing,
+          compatibility: { ...listing.compatibility, testedAmbleVersions: ["latest"] },
+        },
       ],
     },
   ])
