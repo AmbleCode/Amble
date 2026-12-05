@@ -233,6 +233,8 @@ function WaitingRowItem({
     [run, mutations, id, row.schedule.target],
   );
 
+  const edit = useCallback(() => onEdit(row), [onEdit, row]);
+
   return (
     <View style={styles.rowWrap}>
       <WaitingRowView
@@ -242,7 +244,7 @@ function WaitingRowItem({
         onCancel={cancel}
         onSendNow={sendNow}
         onLater={later}
-        onEdit={() => onEdit(row)}
+        onEdit={edit}
         onSendAgain={sendAgain}
       />
       {error ? (
