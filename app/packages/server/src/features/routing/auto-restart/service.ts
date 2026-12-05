@@ -1,3 +1,4 @@
+import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import type { CreateScheduleInput, StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { Logger } from "pino";
 import type { LimitPolicy } from "@getpaseo/protocol/limit-policy";
@@ -6,8 +7,11 @@ import { chooseRestart, type LimitedAccount } from "./plan.js";
 import {
   AUTO_RESTART_NAME_PREFIX,
   AUTO_RESTART_PROMPT,
+  buildContinuationAttachment,
+  continuationChildren,
   isAutoRestartSchedule,
   isNotSentAutoRestart,
+  type ContinuationChildFacts,
 } from "./schedule.js";
 import type { AutoRestartStore, PendingRestart } from "./store.js";
 
@@ -66,6 +70,10 @@ export interface AutoRestartServiceOptions {
   limitPolicy?: (chat: LimitPolicyChat) => LimitPolicy | null;
   /** Whether the chat still exists on the connection and switching list it was waiting on. */
   stillApplies(agentId: string, pending: PendingRestart): Promise<boolean>;
+  /** This chat's unfinished child chats, for the continuation attachment. */
+  children?: (
+    agentId: string,
+  ) => Promise<readonly ContinuationChildFacts[]> | readonly ContinuationChildFacts[];
   notify(agentId: string, level: "info" | "warning", message: string): Promise<unknown>;
   logger: Pick<Logger, "warn">;
   now?: () => number;
@@ -176,6 +184,45 @@ export class AutoRestartService implements AutoRestartPort {
   }
 
   /**
+   * The attachment a due auto-restart send carries: what was interrupted, when usage returns, and
+   * the parent's unfinished child chats. Null for any other schedule, or when this schedule no
+   * longer owns the chat. Children that already wait keep their own continuation; none is created.
+   */
+  async continuationAttachment(
+    schedule: StoredSchedule,
+    scheduledFor?: string | null,
+  ): Promise<AgentAttachment | null> {
+    if (!isAutoRestartSchedule(schedule) || schedule.target.type !== "agent") return null;
+    const agentId = schedule.target.agentId;
+    const pending = this.options.store.get(agentId)?.pending;
+    if (!pending || pending.scheduleId !== schedule.id) return null;
+    const facts = (await this.options.children?.(agentId)) ?? [];
+    const waiting = new Map<string, string | null>();
+    if (facts.length > 0) {
+      const schedules = await this.options.schedules.list();
+      for (const fact of facts) {
+        const childPending = this.options.store.get(fact.agentId)?.pending;
+        if (!childPending) continue;
+        const child = schedules.find((entry) => entry.id === childPending.scheduleId);
+        const due = child
+          ? (child.nextRunAt ?? (child.cadence.type === "at" ? child.cadence.at : null))
+          : null;
+        waiting.set(fact.agentId, due);
+      }
+    }
+    return buildContinuationAttachment({
+      version: 1,
+      interruptedAt: new Date(pending.plannedAt ?? this.now()).toISOString(),
+      resetsAt:
+        pending.resetsAt !== undefined
+          ? new Date(pending.resetsAt).toISOString()
+          : (scheduledFor ?? null),
+      source: pending.source,
+      children: continuationChildren({ facts, waiting }),
+    });
+  }
+
+  /**
    * Host start. Schedules the service no longer tracks, and finished ones, are removed; a tracked
    * chat whose schedule is gone is forgotten. Pending ones keep their time, and fire on the next
    * tick when that passed while the computer was off or asleep. A continuation the host claimed
@@ -247,7 +294,13 @@ export class AutoRestartService implements AutoRestartPort {
     }
     this.options.store.set(agentId, {
       attempts,
-      pending: { scheduleId: schedule.id, providerId, source },
+      pending: {
+        scheduleId: schedule.id,
+        providerId,
+        source,
+        plannedAt: now,
+        resetsAt: restart.resetsAt,
+      },
     });
     await this.options.notify(
       agentId,

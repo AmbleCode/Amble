@@ -34,6 +34,7 @@ export type {
   ScheduleResponsibilityLease,
 };
 import { formatSystemNotificationPrompt } from "../agent/agent-messages/index.js";
+import type { AgentAttachment } from "@getpaseo/protocol/messages";
 import { randomUUID } from "node:crypto";
 import { buildTaskModePrompt, parseTaskModePrompt } from "@getpaseo/client/internal/task-mode";
 import { stat } from "node:fs/promises";
@@ -506,6 +507,14 @@ export interface ScheduleServiceOptions {
   /** Asked before a due schedule is sent; false removes it unsent (Auto Restart). */
   admitDueRun?: (schedule: StoredSchedule) => Promise<boolean>;
   /**
+   * The extra attachment an Auto Restart continuation carries when it fires: what was interrupted,
+   * the reset it waited on, and the parent's unfinished children. Null for every other schedule.
+   */
+  continuationAttachment?: (
+    schedule: StoredSchedule,
+    scheduledFor: string | null,
+  ) => Promise<AgentAttachment | null>;
+  /**
    * Answers "when does this chat's connection have usage again?" for `atReset` schedules. Read-only:
    * it never contacts a provider. A tick that cannot resolve waits rather than firing early.
    */
@@ -600,6 +609,7 @@ export class ScheduleService {
   private readonly liveRunAttempts = new Map<string, ScheduleLiveRunAttempt>();
   private readonly recordRunReceipt: ScheduleServiceOptions["recordRunReceipt"];
   private readonly admitDueRun: ScheduleServiceOptions["admitDueRun"];
+  private readonly continuationAttachment: ScheduleServiceOptions["continuationAttachment"];
   private readonly resolveReset: ScheduleServiceOptions["resolveReset"];
   private readonly runTarget: BotRunTargetService | undefined;
   private readonly heartbeatStops = new Map<string, () => Promise<void>>();
@@ -623,6 +633,7 @@ export class ScheduleService {
     this.runner = options.runner;
     this.recordRunReceipt = options.recordRunReceipt;
     this.admitDueRun = options.admitDueRun;
+    this.continuationAttachment = options.continuationAttachment;
     this.resolveReset = options.resolveReset;
     this.runTarget = options.runTarget;
     this.botsCoordinator = new ScheduleBotsCoordinator({
@@ -1633,13 +1644,10 @@ export class ScheduleService {
     },
   ): Promise<void> {
     const manual = options?.manual === true;
-    const trigger: ScheduleSendTrigger = manual
-      ? "manual"
-      : options?.eventContext
-        ? "event"
-        : schedule.cadence.type === "atReset"
-          ? "usage-reset"
-          : "schedule";
+    let trigger: ScheduleSendTrigger = "schedule";
+    if (manual) trigger = "manual";
+    else if (options?.eventContext) trigger = "event";
+    else if (schedule.cadence.type === "atReset") trigger = "usage-reset";
     const cancellationActivity = this.cancellationActivity;
     // Reserve before store I/O; persisted history cannot prove a run is still alive.
     this.runningScheduleIds.add(schedule.id);
@@ -2059,10 +2067,15 @@ ${options.eventContext}`,
     else this.liveRunAttempts.set(runId, attempt);
     try {
       const options = await this.existingAgentRunAdmission(schedule, agent, attempt, lease);
+      const continuation = await this.continuationAttachment?.(schedule, savedRun.scheduledFor);
       const dispatch = await startAgentRun(
         attempt.controller(this.agentManager),
         agent.id,
-        buildScheduledPrompt(wrappedPrompt, sendDetails),
+        buildScheduledPrompt(
+          wrappedPrompt,
+          sendDetails,
+          continuation ? [continuation] : undefined,
+        ),
         this.logger,
         options,
       );

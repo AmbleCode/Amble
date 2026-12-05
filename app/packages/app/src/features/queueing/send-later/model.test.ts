@@ -2,11 +2,13 @@ import { describe, expect, it } from "vitest";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import {
   AUTO_RESTART_PROMPT,
+  AUTO_RESTART_PROMPT_LEGACY,
   autoRestartAccount,
   cadenceAt,
   cadenceIn,
   formatWaitingClock,
   formatWaitingCountdown,
+  isAutoRestartSchedule,
   scheduleIdFromBackgroundItemId,
   waitingRows,
 } from "./model";
@@ -50,6 +52,16 @@ function rows(input: { schedules: Row[]; ready?: string[]; known?: boolean }) {
 }
 
 describe("waitingRows", () => {
+  it("recognises a continuation saved with the older prompt", () => {
+    expect(
+      isAutoRestartSchedule({
+        name: "Auto Restart: will continue at 9:40 PM on Gemini Key",
+        prompt: AUTO_RESTART_PROMPT_LEGACY,
+        target: { type: "agent", agentId: CHAT },
+      }),
+    ).toBe(true);
+  });
+
   it("lists a one-time schedule on an existing chat with its time and account", () => {
     const [row, ...rest] = rows({ schedules: [schedule()] });
     expect(rest).toEqual([]);
