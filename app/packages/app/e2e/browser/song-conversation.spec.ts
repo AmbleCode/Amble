@@ -35,7 +35,7 @@ async function prepareBotsMockCatalog() {
 }
 
 async function waitForBotsHost(page: Page, serverId: string) {
-  await expect(page.getByTestId("compact-shell")).toHaveAttribute("data-layout", "desktop");
+  await expect(page.getByTestId("wide-shell")).toBeVisible();
   await page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).click();
   const host = page.getByTestId(`sidebar-host-row-${serverId}`).filter({ visible: true });
   await expect(host).toBeVisible({ timeout: 45_000 });
@@ -180,7 +180,7 @@ for (const [width, theme] of [
             selectedDotId: "researcher",
             selectedSpaceId: null,
             selectedPageId: null,
-            tasks: { researcher: "Music continuity first request" },
+            tasks: {},
             query: "",
             layout: "list",
             sort: "recent",
@@ -192,8 +192,13 @@ for (const [width, theme] of [
     );
     try {
       await page.goto("/dots");
-      // The Bots home keeps the seeded draft behind Continue.
-      await page.getByRole("button", { name: "Continue", exact: true }).click();
+      // The Bots home asks for a Bot and a message, then Continue stages it in that Bot's composer.
+      await page.getByRole("button", { name: "Choose a Bot", exact: true }).click();
+      await page.getByTestId("song-bot-selector-option-researcher").click();
+      await page
+        .getByRole("textbox", { name: "Message for your Bots", exact: true })
+        .fill("Music continuity first request");
+      await page.getByTestId("song-home-continue").click();
       const composer = page
         .getByRole("textbox", { name: "Message agent...", exact: true })
         .filter({ visible: true });
@@ -204,10 +209,7 @@ for (const [width, theme] of [
       await waitForBotsHost(page, serverId);
       await prepareBotsMockCatalog();
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.getByTestId("compact-shell")).toHaveAttribute(
-        "data-layout",
-        width === 390 ? "compact" : "desktop",
-      );
+      await expect(page.getByTestId(width === 390 ? "compact-shell" : "wide-shell")).toBeVisible();
       await expect(task).toHaveValue("Music continuity first request");
       await expect(page.getByTestId("task-mode-control").filter({ visible: true })).toHaveCount(0);
       await expect(page.getByText("What would you like to change?", { exact: true })).toHaveCount(
@@ -215,7 +217,7 @@ for (const [width, theme] of [
       );
       await expect(page.getByRole("button", { name: "Prepare chat", exact: true })).toHaveCount(0);
       await expect(
-        page.getByTestId("composer-model-controls").filter({ visible: true }),
+        page.getByTestId("agent-controls-toolbar").filter({ visible: true }),
       ).toBeVisible();
       await expect(page.getByRole("textbox").filter({ visible: true })).toHaveCount(1);
       await page.getByRole("button", { name: "Add source page link", exact: true }).click();
@@ -324,10 +326,7 @@ for (const [width, theme] of [
       // Let automatic restoration settle before explicitly reopening its link.
       await waitForBotsHost(page, serverId);
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.getByTestId("compact-shell")).toHaveAttribute(
-        "data-layout",
-        width === 390 ? "compact" : "desktop",
-      );
+      await expect(page.getByTestId(width === 390 ? "compact-shell" : "wide-shell")).toBeVisible();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page.getByText(/DOTS_CHAT_UNAVAILABLE/)).not.toBeVisible();
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
