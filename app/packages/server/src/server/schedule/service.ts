@@ -67,6 +67,7 @@ import {
 export type { ScheduleRunReceipt, ScheduleRunReceiptRetryResult } from "./run-receipts.js";
 import {
   ScheduleLiveRunAttempt,
+  scheduleRunClientMessageId,
   type AuthorizeScheduleRunCancellation,
 } from "./live-run-cancellation.js";
 export type {
@@ -74,6 +75,11 @@ export type {
   ScheduleRunCancellationScope,
 } from "./live-run-cancellation.js";
 import { foldFeatureValues } from "../agent/option-controls.js";
+import {
+  buildScheduleSendDetails,
+  buildScheduledPrompt,
+  type ScheduleSendTrigger,
+} from "./send-details.js";
 import type {
   CreateScheduleInput,
   ScheduleExecutionResult,
@@ -1627,6 +1633,13 @@ export class ScheduleService {
     },
   ): Promise<void> {
     const manual = options?.manual === true;
+    const trigger: ScheduleSendTrigger = manual
+      ? "manual"
+      : options?.eventContext
+        ? "event"
+        : schedule.cadence.type === "atReset"
+          ? "usage-reset"
+          : "schedule";
     const cancellationActivity = this.cancellationActivity;
     // Reserve before store I/O; persisted history cannot prove a run is still alive.
     this.runningScheduleIds.add(schedule.id);
@@ -1678,7 +1691,7 @@ ${options.eventContext}`,
             : scheduleWithRun;
           const result = this.runner
             ? await this.runner(executing, runId)
-            : await this.executeSchedule(executing, runId, manual, cancellationActivity);
+            : await this.executeSchedule(executing, runId, manual, cancellationActivity, trigger);
           await this.finishRun({
             scheduleId: schedule.id,
             runId,
@@ -1970,7 +1983,8 @@ ${options.eventContext}`,
     runId: string,
     agentId: string,
     manual: boolean,
-    cancellationActivity?: object,
+    cancellationActivity: object | undefined,
+    trigger: ScheduleSendTrigger,
   ): Promise<ScheduleExecutionResult> {
     const lease = await this.botsCoordinator.acquireExecutionLease(schedule.id, runId);
     const record = await this.agentStorage.get(agentId);
@@ -2022,6 +2036,16 @@ ${options.eventContext}`,
     );
     const savedRun = schedule.runs.find((run) => run.id === runId);
     if (!savedRun) throw new Error("SCHEDULE_RUN_TARGET_CHANGED");
+    const sendDetails = buildScheduleSendDetails({
+      scheduleId: schedule.id,
+      scheduleName: schedule.name,
+      runId,
+      messageId: scheduleRunClientMessageId(schedule.id, runId),
+      scheduledFor: savedRun.scheduledFor,
+      sentAt: savedRun.startedAt,
+      trigger,
+      cadence: schedule.cadence,
+    });
     const attempt = new ScheduleLiveRunAttempt(
       {
         scheduleId: schedule.id,
@@ -2038,7 +2062,7 @@ ${options.eventContext}`,
       const dispatch = await startAgentRun(
         attempt.controller(this.agentManager),
         agent.id,
-        wrappedPrompt,
+        buildScheduledPrompt(wrappedPrompt, sendDetails),
         this.logger,
         options,
       );
@@ -2131,6 +2155,7 @@ ${options.eventContext}`,
     runId: string,
     manual = false,
     cancellationActivity?: object,
+    trigger: ScheduleSendTrigger = "schedule",
   ): Promise<ScheduleExecutionResult> {
     if (schedule.target.type === "agent") {
       return this.executeExistingAgentSchedule(
@@ -2139,6 +2164,7 @@ ${options.eventContext}`,
         schedule.target.agentId,
         manual,
         cancellationActivity,
+        trigger,
       );
     }
 
@@ -2196,9 +2222,27 @@ ${options.eventContext}`,
       if (created.initialPromptError) {
         throw created.initialPromptError;
       }
-      const result = await this.agentManager.runAgent(agent.id, schedule.prompt, {
-        ...scheduleRunOptions(schedule),
-      });
+      const savedRun = schedule.runs.find((run) => run.id === runId);
+      const sendDetails = savedRun
+        ? buildScheduleSendDetails({
+            scheduleId: schedule.id,
+            scheduleName: schedule.name,
+            runId,
+            messageId: scheduleRunClientMessageId(schedule.id, runId),
+            scheduledFor: savedRun.scheduledFor,
+            sentAt: savedRun.startedAt,
+            trigger,
+            cadence: schedule.cadence,
+          })
+        : null;
+      const result = await this.agentManager.runAgent(
+        agent.id,
+        sendDetails ? buildScheduledPrompt(schedule.prompt, sendDetails) : schedule.prompt,
+        {
+          ...scheduleRunOptions(schedule),
+          ...(sendDetails ? { clientMessageId: sendDetails.messageId } : {}),
+        },
+      );
       const waitResult = await this.agentManager.waitForAgentEvent(agent.id, {
         waitForActive: true,
       });
