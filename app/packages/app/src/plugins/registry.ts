@@ -379,6 +379,9 @@ export class PluginRegistry {
     this.disposed.add(plugin);
     plugin.lifetime.abort();
     plugin.i18n.dispose();
+    // TanStack's QueryClient subscribes to the online and focus managers when it mounts.
+    // Unmount before clearing, or every replaced installation stays subscribed for the session.
+    plugin.queryClient.unmount();
     plugin.queryClient.clear();
     try {
       void Promise.resolve(plugin.cleanup()).catch((error) => {

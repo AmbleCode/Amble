@@ -36,10 +36,6 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
   },
-  maskColumn: {
-    flexDirection: "column",
-    alignItems: "flex-start",
-  },
   band: {
     position: "absolute",
     top: 0,
@@ -104,13 +100,21 @@ export const LabelShimmer = memo(function LabelShimmer({
     () => (
       <View
         pointerEvents="none"
-        style={[styles.maskRow, isCompact && styles.maskColumn, { width, height }]}
+        style={{
+          width,
+          height,
+          flexDirection: isCompact ? "column" : "row",
+          alignItems: isCompact ? "flex-start" : "center",
+        }}
       >
         <Text style={[labelStyle, MASK_TEXT]} numberOfLines={1}>
           {label}
         </Text>
         {secondaryLabel ? (
-          <Text style={[secondaryLabelStyle, MASK_TEXT]} numberOfLines={1}>
+          <Text
+            style={[secondaryLabelStyle, isCompact && { marginLeft: 0 }, MASK_TEXT]}
+            numberOfLines={1}
+          >
             {secondaryLabel}
           </Text>
         ) : (
@@ -118,7 +122,7 @@ export const LabelShimmer = memo(function LabelShimmer({
         )}
       </View>
     ),
-    [height, label, labelStyle, secondaryLabel, secondaryLabelStyle, width],
+    [height, isCompact, label, labelStyle, secondaryLabel, secondaryLabelStyle, width],
   );
 
   if (!sweeping) {

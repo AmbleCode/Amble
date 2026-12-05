@@ -6,6 +6,9 @@ import { ExpandableBadge } from "./message";
 
 const compactState = vi.hoisted(() => ({ compact: true }));
 
+// The unit project resolves the web shimmer by extension; this suite covers the native mask.
+vi.mock("@/components/label-shimmer", async () => await import("./label-shimmer/index.tsx"));
+
 // The native branch of the shimmer is what regressed, so the platform has to read as native
 // before `message.tsx` is imported.
 vi.mock("@/constants/platform", () => ({ isWeb: false, isNative: true }));
@@ -72,6 +75,19 @@ vi.mock("@react-native-masked-view/masked-view", () => ({
     </div>
   ),
 }));
+vi.mock("react-native-reanimated", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-native-reanimated")>()),
+  useReducedMotion: () => false,
+}));
+vi.mock("@/components/indicator-motion", () => ({ useIndicatorMotion: () => "moving" }));
+vi.mock("@/components/indicator-motion/clock", async () => {
+  const { Animated } = await import("react-native");
+  const value = new Animated.Value(0);
+  return {
+    sharedIndicatorClock: { cycle: () => value },
+    useRunningClock: () => undefined,
+  };
+});
 vi.mock("react-native-unistyles", async () => {
   const { lightTheme } = await import("@/styles/theme");
   return {
