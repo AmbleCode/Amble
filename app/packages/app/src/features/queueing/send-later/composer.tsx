@@ -27,12 +27,17 @@ export function useComposerSendLater({
   notify,
 }: ComposerSendLaterOptions) {
   const [visible, setVisible] = useState(false);
-  const open = useCallback(() => setVisible(true), []);
+  // Opening covers the composer, so the draft is captured here, while it is still mounted.
+  const [message, setMessage] = useState("");
+  const open = useCallback(() => {
+    setMessage(getText());
+    setVisible(true);
+  }, [getText]);
   const close = useCallback(() => setVisible(false), []);
 
   const schedule = useCallback(
     async (when: LaterWhen, promptOverride?: string) => {
-      const prompt = (promptOverride ?? getText()).trim();
+      const prompt = (promptOverride ?? message).trim();
       if (!prompt) throw new Error("Write a message before scheduling it.");
       if (!client) throw new Error("This computer is disconnected.");
       const now = Date.now();
@@ -58,17 +63,18 @@ export function useComposerSendLater({
       });
       if (payload.error) throw new Error(payload.error);
       clearDraft();
+      setMessage("");
       setVisible(false);
       notify(`Scheduled ${describeLaterWhen(when, now).toLowerCase()}`);
     },
-    [agentId, clearDraft, client, getText, notify, provider],
+    [agentId, clearDraft, client, message, notify, provider],
   );
 
   const sheet = useMemo(
     (): ReactElement => (
-      <SendLaterSheet visible={visible} message={getText()} onClose={close} onSchedule={schedule} />
+      <SendLaterSheet visible={visible} message={message} onClose={close} onSchedule={schedule} />
     ),
-    [close, getText, schedule, visible],
+    [close, message, schedule, visible],
   );
 
   return useMemo(() => ({ open, sheet, submit: schedule }), [open, schedule, sheet]);
