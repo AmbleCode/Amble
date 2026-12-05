@@ -1208,7 +1208,7 @@ export const ProviderInputSchema: z.ZodType<ProviderInput> = z.discriminatedUnio
       requestId: idSchema,
       sessionId: idSchema,
     })
-    .strict(),
+    .strip(),
   z
     .object({ type: z.literal("session.interrupt"), requestId: idSchema, sessionId: idSchema })
     .strip(),

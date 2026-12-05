@@ -26,7 +26,12 @@ const manifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.
 // Compatibility entrypoints inherit the boundary of their one re-export target.
 const compatibilityEntries = Object.keys(manifest.exports).filter((entry) => {
   const file = path.resolve(sourceDirectory, "..", manifest.exports[entry].source);
-  return readFileSync(file, "utf8").startsWith("// COMPAT(");
+  // The export tooling adds the modification header above a file's own notice.
+  const source = readFileSync(file, "utf8")
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== "" && !line.startsWith("// Modified by Amble Contributors."))
+    .join("\n");
+  return source.startsWith("// COMPAT(");
 });
 const uiDependency = /^(react(?:-dom|-native)?|use-sync-external-store)(\/|$)/;
 const serverModule = /^server\//;
@@ -619,8 +624,9 @@ describe("lifecycle hook SDK types", () => {
         server.addHook("agent.turn.after", async (event, { paseo, signal }) => {
           const { agent, outcome } = event;
           const kind: "completed" | "failed" | "canceled" = outcome.kind;
-          // @ts-expect-error Turn payloads carry no history; read it from the agent's timeline.
-          event.timeline;
+          // COMPAT(turn-ended-timeline): the deprecated field still carries the ended turn.
+          const ended: readonly AgentTimelineItem[] = event.timeline;
+          void ended;
           const turn = await paseo.agents
             .ref(agent.id)
             .timeline.refetch({ direction: "tail", limit: 1, wholeTurns: true });
