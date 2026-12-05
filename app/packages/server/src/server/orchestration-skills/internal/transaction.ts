@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHash, randomUUID } from "node:crypto";
 import {
   cp,

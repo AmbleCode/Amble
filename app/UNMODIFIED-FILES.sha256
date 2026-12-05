@@ -4498,7 +4498,6 @@ db2150870546c95578f0bb35c8f1b7d740d56cc6f144510f475a453305bcbd46  app/packages/s
 f1e5789492352fb63e3ae641a3665794901a0d73614b6c3bf27d3cbbf4f2186f  app/packages/server/src/server/agent/provider-switch/handoff-context.test.ts
 c255c74eab545b091dc4c0e0a83efcd3c3ae1c84287840304543e28aa936bae1  app/packages/server/src/server/agent/provider-switch/handoff-context.ts
 96c4d52123bcb47c401251a90ad1164badf74ea311a4a925002e41aa71bdbac1  app/packages/server/src/server/agent/provider-switch/index.ts
-e3116ef15090ab03ecf7abb67f9747c4c97261b7510a728c84db434ca267975a  app/packages/server/src/server/agent/provider-switch/provider-switch.integration.test.ts
 0fad7f9c4c47d4368fda3fe7ca7cab79f2a2ad2efd9fd2a84e4023f7c8c0fb27  app/packages/server/src/server/agent/providers/acp-agent.mode-namespace.test.ts
 90769ef40a995a2497641eead1ab6cb9bee9b4dce4568a33903b5da289320a43  app/packages/server/src/server/agent/providers/acp-options.ts
 db262d7f0fc81848e2ebdadf8684c7b7f998c946be56c4bd8ace1f6238343f92  app/packages/server/src/server/agent/providers/acp-startup-exit.test.ts
@@ -4580,7 +4579,6 @@ ee257000ef23b741512f2c0093dbb49d0b515020aa7d2e90ff29e6b590cd19af  app/packages/s
 f22fd1cc0fa6660cf153ae00710b2e5f9a81180c8ecf957a26d9260f2aafd7ae  app/packages/server/src/server/agent/providers/claude/tool-call-mapper.ts
 3b25191659f56b7edc3a3c1e1a273207ed53cf03b423446e2f147e3b97487d71  app/packages/server/src/server/agent/providers/claude/transcript-history.ts
 737a49f2e3dc922c1e33a49ab8155c33742df51ecd851ecbb6897e937a057fb5  app/packages/server/src/server/agent/providers/cli-installation.ts
-e1eec93638da93638dfbc5ba3e8eea7c20edd3cf064b8534ec7aed9b78b363c2  app/packages/server/src/server/agent/providers/codex-app-server-agent.features.test.ts
 8a01847549587874a37a432e277501c8e7ef0af4bc790f27aa9d06f3b183d93f  app/packages/server/src/server/agent/providers/codex-app-server-agent.local.e2e.test.ts
 d5a37cc6ff5a69f3d67232483e5b66167cd7792f07f3ffd123a205cdb4b1f8e3  app/packages/server/src/server/agent/providers/codex-app-server-agent.process-exit.test.ts
 dfae89e659a358e4e581c03138977192b3c3578f70500d5e7e9b8a4e2c90a6f3  app/packages/server/src/server/agent/providers/codex-app-server-agent.real.e2e.test.ts
@@ -5040,7 +5038,6 @@ c33c09a995bdff7a9593ca354842a4affda83ebc5eb4a2a8c54fcc6711933749  app/packages/s
 ac26a7a8426d36b00a61e2b933d08e6b0963808c4b49f5beda1ab89e51d3f62e  app/packages/server/src/server/hub/relationship-controller.ts
 1c297f240181f4c97f52d8f3fdc562a88745736ee1c097b60cbbd5adf80fb65d  app/packages/server/src/server/hub/relationship-liveness.test.ts
 16dffb3a394dd0189b5719247f0cdb9222a670006b2d8e16a2e66151cd863057  app/packages/server/src/server/hub/relationship-remote.test.ts
-a3096365e1f80714210ae49845683d030336f991aff543956ba15b57a9c4c1e0  app/packages/server/src/server/hub/relationship-remote.ts
 0a6f039a755937d740a4fafd9159d7474d31bdad3caf46788d63c30cc05afe4b  app/packages/server/src/server/hub/relationship-retry.test.ts
 049e59ff5effa582a3804ad6228af5a8262174d4c5b828948a437590eef63f9b  app/packages/server/src/server/hub/relationship-retry.ts
 9d3cac1d7f9a26699345aad22404ca1ca40a5603296cc1595bba50dd92fd7277  app/packages/server/src/server/hub/test-utils/hub-action-sink.ts
@@ -5066,7 +5063,6 @@ c1996234207ae3ab936b25c377156c796496fca538a1d62bb74d1af12d5739c6  app/packages/s
 c165dc251d5d320227f49e1f1cab6b53886c1c19b0a5a24f35a00037b82dee3e  app/packages/server/src/server/orchestration-skills/internal/paths.test.ts
 46dcad57bb877c212020069ff33ae45c810e86e1605edf749525de0bc6e457fb  app/packages/server/src/server/orchestration-skills/internal/paths.ts
 be44970c4167108d13e847ac499611505d1c7abae323ad9465fd283ae0e234c8  app/packages/server/src/server/orchestration-skills/internal/sync.ts
-c07ccad0299384531d8e652b9fbea4d7ed4754c77b790981c96bff029642758b  app/packages/server/src/server/orchestration-skills/internal/transaction.ts
 d73b3bcf165d41d567620c15c74fa65fb34f850ab6a4233746a7abe7a5ae7d70  app/packages/server/src/server/owned-subscriptions-client.e2e.test.ts
 56173fc8dd260e53884aa6c903a9e6fb2caf21a30b5e91ab58f1afed5903d4e9  app/packages/server/src/server/owned-subscriptions.e2e.test.ts
 8c5c24d01eb9c749dc2cfabcb61a29320334a96d44551a94506dc99b7e3efc5a  app/packages/server/src/server/package-version.ts
@@ -5140,7 +5136,6 @@ e067f82bc6054df4fec22d9410b6da484b184e05441df185d6e3f284e3fb92ba  app/packages/s
 a7ab434e46a9c4a8de5caf31c0908df9aad05dbb020a720b982fb40fae7b9651  app/packages/server/src/server/resolve-worktree-creation-intent.ts
 bf01f0693d2ced25f7fae9736840f0f8e23eef14f5bb7e1ac900093b9d40d862  app/packages/server/src/server/schedule-run-lifecycle.e2e.test.ts
 0d0d8a0271d3101bc9d4e3fe73fb075918231fadb3094974866a549bb0d41067  app/packages/server/src/server/schedule/cron.test.ts
-1383acf616c34a66184428a895375f85b651fc822e801d83dc0c5b2b4500d969  app/packages/server/src/server/script-health-monitor.test.ts
 e774ac0a74fea34ba387f8f4788036036db0fece3f30edca9a159b079fd00014  app/packages/server/src/server/server-id.test.ts
 f9b2ca3cff2a88aef215c944f37298341e42e1965f4954ec79b7857cb3c5fb78  app/packages/server/src/server/session-admission-auth.ts
 4fb856093fb09d9b1ec94e05adb7914465d2d1fd7aa6da12fda7fccd4fb4cfe9  app/packages/server/src/server/session.create-agent-title.test.ts
@@ -5245,9 +5240,7 @@ ac94b74c39441f5c94c9724178c7b3bd8e38d26b6beab01f395b587403eb6643  app/packages/s
 5c005b8f8dd230079c00c3e9e7a4a37cc1ab74c9450f0360eb4edb740a37cc5a  app/packages/server/src/server/websocket-server.file-transfer.e2e.test.ts
 014485571f6496f7a82c8b4d8d803658220d7827fdd23f19ee3600fbf8278016  app/packages/server/src/server/websocket-server.liveness.e2e.test.ts
 b5ca97fb9c35a8043cf5acdaeb742091c28736c03529e9f3b162d6b6c70c2f78  app/packages/server/src/server/websocket-server.network-tunnel.e2e.test.ts
-f1f7d1c74f51f5749ecb97cb447ae16a21a678eed7dc8e1b5caffd1f88b90042  app/packages/server/src/server/websocket-server.notifications.test.ts
 400c0d5bc0318350643adbbd88e2518a2c03ec238ed73225007eda8a0160e177  app/packages/server/src/server/websocket-server.origin.test.ts
-db4a7b8b3bfab6832e41e4d12b18a07a4c05cc618db35b84f2286b03f4ffc4c9  app/packages/server/src/server/websocket-server.terminal-notifications.test.ts
 dbc229a8a86613f2d6429d59ba223dab8e758fe2ec5218ec90d70238a0c7cc0b  app/packages/server/src/server/websocket/encrypted-relay-socket.test.ts
 ec2f91cfb46e9c8f9c63f7a803f4c615d75817c030a7e4dcd1527f3cb572cb7a  app/packages/server/src/server/websocket/physical-socket.test.ts
 b15a2818754bcb2b9264dca744c1ece97ee326e66d1f2764ea416e3f7fe87545  app/packages/server/src/server/websocket/physical-socket.ts
@@ -5393,7 +5386,6 @@ ef9f9627673e487aee39356c0f71af4de8ff9a390b6b3da8bbc847bd777da323  app/packages/s
 b539946e7bc20e8cef84aca674634ed7a787e25bedfbd8abc3b335e473e55e39  app/packages/server/src/utils/checkout-git-batching.test.ts
 b3650fd6fa26051713b7d2b129bc0fbe1c0932196e186ef5c6625c6713ec8ad5  app/packages/server/src/utils/checkout-git-identity.test.ts
 06dda32c5be0c166dc6a57ac45d699da8be283d4e9b8943929dd319b5c1eb7c6  app/packages/server/src/utils/checkout-git-ref-derived.test.ts
-59a5035c9cb5b06d3934759c9260f07f8599b3439af608321a5875f9fb65a360  app/packages/server/src/utils/checkout-git-rev-parse.test.ts
 6aa44cd6f6f26484ebe966a44550f81135897ea96687ab0485a84647f3f6d92b  app/packages/server/src/utils/checkout-git.commit-file-diff.test.ts
 89ffd8b29c0b95be224b8978b740a9b0618f435d2a14aa866a62c279cc6813f8  app/packages/server/src/utils/checkout-git.commits.test.ts
 8d9150839bbd5d0b22b6456b0c224d4b2001fc786cfb15a68276fd02a543cc15  app/packages/server/src/utils/checkout-git.patch-format.test.ts

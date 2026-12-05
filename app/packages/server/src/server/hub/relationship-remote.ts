@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { WebSocket } from "ws";
 import { z } from "zod";
 import { webSocketProxyAgent } from "../network/index.js";
