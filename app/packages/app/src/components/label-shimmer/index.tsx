@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { memo, useMemo, useState } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
 import Svg, { Defs, Rect, Stop, LinearGradient as SvgLinearGradient } from "react-native-svg";
 import { useIndicatorMotion } from "@/components/indicator-motion";
@@ -97,17 +97,18 @@ export const LabelShimmer = memo(function LabelShimmer({
         : null,
     [durationMs, fromX, height, sweeping, peakWidth, steps, toX],
   );
+  const maskStyle = useMemo<ViewStyle>(
+    () => ({
+      width,
+      height,
+      flexDirection: isCompact ? "column" : "row",
+      alignItems: isCompact ? "flex-start" : "center",
+    }),
+    [height, isCompact, width],
+  );
   const maskElement = useMemo(
     () => (
-      <View
-        pointerEvents="none"
-        style={{
-          width,
-          height,
-          flexDirection: isCompact ? "column" : "row",
-          alignItems: isCompact ? "flex-start" : "center",
-        }}
-      >
+      <View pointerEvents="none" style={maskStyle}>
         <Text style={[labelStyle, MASK_TEXT]} numberOfLines={1}>
           {label}
         </Text>
@@ -123,7 +124,7 @@ export const LabelShimmer = memo(function LabelShimmer({
         )}
       </View>
     ),
-    [height, isCompact, label, labelStyle, secondaryLabel, secondaryLabelStyle, width],
+    [isCompact, label, labelStyle, maskStyle, secondaryLabel, secondaryLabelStyle],
   );
 
   if (!sweeping) {
