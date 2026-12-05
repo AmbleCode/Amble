@@ -3713,6 +3713,9 @@ export class AgentManager {
             attention: extractAttention(record),
             // Shown until the reopened session reports its own.
             sessionMetrics: record.sessionMetrics,
+            // Restart recovery restores before it continues; the reopened agent's first
+            // snapshot must keep the saved intent or recovery sees it as already handled.
+            restartRecovery: storedRestartRecovery(record),
           }
         : {}),
       workspaceId,
