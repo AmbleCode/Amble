@@ -257,7 +257,7 @@ test("real external package preparation survives repeated generic storage admiss
     JSON.stringify({
       configVersion: 2,
       packages: [
-        { name: "sample", rootUri: "../../" },
+        { name: "sample", rootUri: "../" },
         { name: "prepared_dependency", rootUri: pathToFileURL(`${dependency}${path.sep}`).href },
       ],
     }),
