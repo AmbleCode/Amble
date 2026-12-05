@@ -2361,7 +2361,6 @@ a7175a8fba0b452690e7924fa3329b862dc959d722fa9050dacd4d9bdd75ede3  app/packages/a
 ee37198e9b51ce567d71d6191f02fde38592454d4f6f5b55f0b1c1b4b8a0570e  app/packages/app/src/screens/settings/daemon-reconnect.ts
 56439b99dc54b89816703594bce5965003bd8aec78a727bf5ea896971577023e  app/packages/app/src/screens/settings/general/sending-section.tsx
 21b148cea7a6f7c7476868b8274f560fecd185d3dd6f67e8e5dc2da6863c5726  app/packages/app/src/screens/settings/idle-runtime-cleanup-card.tsx
-f8504fe43d5018ac66afbff8c4e4048073240859320e867b776c24f116e1207c  app/packages/app/src/screens/settings/restart-recovery-card.tsx
 51d671f06b7542c62c2abcc5314e4d80a57e0b5902770f93076f433b35bc827e  app/packages/app/src/screens/settings/terminal-profile-edit-modal.test.tsx
 c7afbb8fe4cc34f9c8c198698d5e1ea44fcd12affa9bf141ce8df234d51c4be6  app/packages/app/src/screens/settings/terminal-profile-edit-modal.tsx
 2152697d9752ad3a130dbc07aa86b927f54ed06fbec296476f743f8d148be2bb  app/packages/app/src/screens/settings/terminal/terminal-section.tsx

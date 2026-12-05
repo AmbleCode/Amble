@@ -768,6 +768,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/open-location/open-location-section.tsx`
 - `packages/app/src/screens/settings/orchestration-agent-settings.tsx`
 - `packages/app/src/screens/settings/providers-section.test.tsx`
+- `packages/app/src/screens/settings/restart-recovery-card.tsx`
 - `packages/app/src/screens/settings/sidebar/sidebar-nav-section.tsx`
 - `packages/app/src/screens/settings/voice/speech-provider-form.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-sheet.tsx`
