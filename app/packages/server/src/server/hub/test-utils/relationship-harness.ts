@@ -614,7 +614,12 @@ export class HubRelationshipHarness {
     throw new Error(`Hub connection state did not become ${expected}`);
   }
 
-  async manageRelationshipFromExternalSocket(): Promise<SessionOutboundMessage[]> {
+  /**
+   * Dials the daemon's raw TCP listener from this machine's non-loopback address. Amble never
+   * gives such a socket an owner session (network owners use the paired listeners), so the daemon
+   * closes it before any request; this returns how it was closed.
+   */
+  async dialFromExternalAddress(): Promise<{ code: number; reason: string }> {
     const address = Object.values(networkInterfaces())
       .flat()
       .find((candidate) => candidate?.family === "IPv4" && !candidate.internal)?.address;
@@ -622,37 +627,16 @@ export class HubRelationshipHarness {
       throw new Error("No non-loopback IPv4 address is available for the external test");
     const target = this.daemon?.getListenTarget();
     if (!target || target.type !== "tcp") throw new Error("Daemon did not bind TCP");
-    const socket = await this.openClaimedCliSocket(`ws://${address}:${target.port}/ws`);
-    const messages = [
-      {
-        type: "hub.management.daemon.connect.request",
-        requestId: "external-hub-connect",
-        hubUrl: HUB_ORIGIN,
-        token: "external-token",
-      },
-      { type: "hub.management.daemon.get_status.request", requestId: "external-hub-status" },
-      {
-        type: "hub.management.daemon.disconnect.request",
-        requestId: "external-hub-disconnect",
-        force: false,
-      },
-    ];
-    const responses: SessionOutboundMessage[] = [];
-    for (const message of messages) {
-      socket.send(JSON.stringify({ type: "session", message }));
-      responses.push(
-        (
-          await this.nextSocketEnvelope(
-            socket,
-            (candidate) =>
-              (candidate as { payload?: { requestId?: unknown } }).payload?.requestId ===
-              message.requestId,
-          )
-        ).message,
-      );
+    const socket = new WebSocket(`ws://${address}:${target.port}/ws`);
+    this.claimedCliSockets.add(socket);
+    try {
+      return await new Promise((resolve, reject) => {
+        socket.once("error", reject);
+        socket.once("close", (code, reason) => resolve({ code, reason: reason.toString() }));
+      });
+    } finally {
+      this.claimedCliSockets.delete(socket);
     }
-    await this.closeClaimedCliSocket(socket);
-    return responses;
   }
 
   async connectFromBrowserSocket(): Promise<SessionOutboundMessage> {
@@ -673,7 +657,15 @@ export class HubRelationshipHarness {
         },
       }),
     );
-    const response = (await this.nextSocketEnvelope(socket)).message;
+    // The daemon may announce unrelated state (a `status` push) before the response.
+    const response = (
+      await this.nextSocketEnvelope(
+        socket,
+        (candidate) =>
+          (candidate as { payload?: { requestId?: unknown } }).payload?.requestId ===
+          "browser-hub-connect",
+      )
+    ).message;
     await this.closeClaimedCliSocket(socket);
     return response;
   }
@@ -1611,12 +1603,20 @@ export class HubRelationshipHarness {
         cleanup();
         reject(error);
       };
+      // A socket the daemon closes never answers; fail with its close instead of waiting out
+      // the test timeout.
+      const onClose = (code: number, reason: Buffer) => {
+        cleanup();
+        reject(new Error(`Socket closed before the expected message: ${code} ${reason}`));
+      };
       const cleanup = () => {
         socket.off("message", onMessage);
         socket.off("error", onError);
+        socket.off("close", onClose);
       };
       socket.on("message", onMessage);
       socket.once("error", onError);
+      socket.once("close", onClose);
     });
   }
 
