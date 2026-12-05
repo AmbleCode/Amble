@@ -26,6 +26,13 @@ const ALLOWED_LINES = new Map([
     path.join("protocol", "src", "plugin-registry.ts"),
     'export const DEFAULT_PLUGIN_REGISTRY_URL = "https://plugins.paseo.sh";',
   ],
+  // Upstream's doc comment for the offer parser names its own app host as an example URL shape.
+  // The parser reads only the `#offer=` fragment and has no default host. The file stays at
+  // upstream's bytes, so that one comment line is allowed here.
+  [
+    path.join("protocol", "src", "connection-offer-wire.ts"),
+    " * Parse a pairing-offer URL of the form `https://app.paseo.sh/#offer=<base64url>`.",
+  ],
 ]);
 
 function* sourceFiles(dir: string): Generator<string> {
