@@ -15,7 +15,7 @@ describe("chooseRestart", () => {
         ],
         now,
       ),
-    ).toEqual({ at: now + HOUR + RESET_GRACE_MS, account: "Gemini Key" });
+    ).toEqual({ at: now + HOUR + RESET_GRACE_MS, resetsAt: now + HOUR, account: "Gemini Key" });
   });
 
   test("ignores accounts with no time or a past time", () => {

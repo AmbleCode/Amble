@@ -2416,6 +2416,8 @@ export async function createPaseoDaemon(
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
     admitDueRun: (schedule) => autoRestart.service.admitDueRun(schedule),
+    continuationAttachment: (schedule, scheduledFor) =>
+      autoRestart.service.continuationAttachment(schedule, scheduledFor),
     resolveReset: (input) => usageResets.resolve(input),
   });
   const autoRestart = createAutoRestart({

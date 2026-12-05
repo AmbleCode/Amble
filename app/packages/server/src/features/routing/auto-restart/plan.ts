@@ -9,6 +9,8 @@ export interface LimitedAccount {
 export interface RestartPlan {
   /** Epoch ms the continuation is sent. */
   at: number;
+  /** Epoch ms the provider reported usage returns; the grace and minimum delay are not applied. */
+  resetsAt: number;
   account: string;
 }
 
@@ -36,6 +38,7 @@ export function chooseRestart(
   if (!soonest) return null;
   return {
     at: Math.max(soonest.resetsAt + RESET_GRACE_MS, now + MINIMUM_DELAY_MS),
+    resetsAt: soonest.resetsAt,
     account: soonest.name,
   };
 }

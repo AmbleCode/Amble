@@ -69,10 +69,11 @@ export function buildScheduleDeferralAttachment(details: ScheduleSendDetails): A
   };
 }
 
-/** The schedule message body followed by its deferral details, ready for any provider. */
+/** The schedule message body followed by its deferral and any extra attachments. */
 export function buildScheduledPrompt(
   text: string,
   details: ScheduleSendDetails,
+  extra: readonly AgentAttachment[] = [],
 ): AgentPromptInput {
-  return buildAgentPrompt(text, undefined, [buildScheduleDeferralAttachment(details)]);
+  return buildAgentPrompt(text, undefined, [buildScheduleDeferralAttachment(details), ...extra]);
 }

@@ -8,6 +8,7 @@ import {
 } from "@getpaseo/protocol/limit-policy";
 import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
 import { AutoRestartService, type AutoRestartSchedules, type LimitPolicyChat } from "./service.js";
+import type { ContinuationChildFacts } from "./schedule.js";
 import { AutoRestartStore, type PendingRestart } from "./store.js";
 
 interface ChatFacts {
@@ -16,11 +17,22 @@ interface ChatFacts {
   workspaceId?: string | null;
 }
 
+/** The subset of a live or stored agent that names an unfinished child chat. */
+interface ChildFacts {
+  id: string;
+  title?: string | null;
+  labels?: Record<string, string>;
+  internal?: boolean;
+  archivedAt?: string | null;
+  managedGoal?: { goal: { status: string } } | null;
+}
+
 export interface AutoRestartHostPorts {
   home: string;
   schedules: AutoRestartSchedules;
   agentManager: {
     getAgent(id: string): ChatFacts | null;
+    listAgents(options?: { includeInternal?: boolean }): ChildFacts[];
     appendTimelineItem(
       agentId: string,
       item: { type: "notification"; level: "info" | "warning"; message: string },
@@ -28,6 +40,7 @@ export interface AutoRestartHostPorts {
   };
   agentStorage: {
     get(id: string): Promise<(ChatFacts & { archivedAt?: string | null }) | null>;
+    listActive(options?: { includeArchived?: boolean }): Promise<readonly ChildFacts[]>;
   };
   routing: { chats: { has(agentId: string): boolean } };
   config: {
@@ -87,6 +100,36 @@ async function stillApplies(
   return !routed && automatic;
 }
 
+/**
+ * The parent's unfinished child chats, live state first then stored-only ones. Only what the
+ * continuation attachment needs is read: id, title and managed-goal status. No labels or content.
+ */
+async function childrenOf(
+  ports: AutoRestartHostPorts,
+  parentAgentId: string,
+): Promise<ContinuationChildFacts[]> {
+  const facts = new Map<string, ContinuationChildFacts>();
+  for (const child of ports.agentManager.listAgents()) {
+    if (child.internal) continue;
+    if (getParentAgentIdFromLabels(child.labels) !== parentAgentId) continue;
+    facts.set(child.id, {
+      agentId: child.id,
+      title: child.title?.trim() || null,
+      goalStatus: child.managedGoal?.goal.status ?? null,
+    });
+  }
+  for (const record of await ports.agentStorage.listActive()) {
+    if (record.internal || record.archivedAt || facts.has(record.id)) continue;
+    if (getParentAgentIdFromLabels(record.labels) !== parentAgentId) continue;
+    facts.set(record.id, {
+      agentId: record.id,
+      title: record.title?.trim() || null,
+      goalStatus: record.managedGoal?.goal.status ?? null,
+    });
+  }
+  return [...facts.values()];
+}
+
 /** Compose Auto Restart from the host's owners. It starts no timer or listener of its own. */
 export function createAutoRestart(ports: AutoRestartHostPorts): AutoRestartHost {
   const service: AutoRestartService = new AutoRestartService({
@@ -95,6 +138,7 @@ export function createAutoRestart(ports: AutoRestartHostPorts): AutoRestartHost 
     enabled: () => ports.config.get().autoRestart === true,
     limitPolicy: (chat) => chosenLimitPolicy(ports, chat),
     stillApplies: (agentId, pending) => stillApplies(ports, service, agentId, pending),
+    children: (agentId) => childrenOf(ports, agentId),
     notify: (agentId, level, message) =>
       ports.agentManager.appendTimelineItem(agentId, { type: "notification", level, message }),
     logger: ports.logger,

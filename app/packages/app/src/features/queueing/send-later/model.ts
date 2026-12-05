@@ -9,17 +9,27 @@ export const AUTO_RESTART_NAME_PREFIX = "Auto Restart: ";
 export const AUTO_RESTART_PROMPT =
   "Usage is available again after an account limit. Continue the interrupted request from where " +
   "it stopped, without repeating work that already finished. If it never started, answer the " +
+  "last message in this chat. Provider subagents cannot be resumed; re-check any you started. " +
+  "Child chats listed in the continuation details keep their own plans; do not create another.";
+/** The prompt earlier hosts saved; a pending continuation must still be recognised. */
+export const AUTO_RESTART_PROMPT_LEGACY =
+  "Usage is available again after an account limit. Continue the interrupted request from where " +
+  "it stopped, without repeating work that already finished. If it never started, answer the " +
   "last message in this chat.";
 
 /** How far "in 10 minutes" moves a waiting row. */
 export const LATER_BY_MS = 10 * 60_000;
+
+export function isAutoRestartPrompt(prompt: string): boolean {
+  return prompt === AUTO_RESTART_PROMPT || prompt === AUTO_RESTART_PROMPT_LEGACY;
+}
 
 export function isAutoRestartSchedule(
   schedule: Pick<ScheduleSummary, "name" | "prompt" | "target">,
 ): boolean {
   return (
     schedule.target.type === "agent" &&
-    schedule.prompt === AUTO_RESTART_PROMPT &&
+    isAutoRestartPrompt(schedule.prompt) &&
     schedule.name?.startsWith(AUTO_RESTART_NAME_PREFIX) === true
   );
 }

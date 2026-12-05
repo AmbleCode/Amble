@@ -14,6 +14,10 @@ const Pending = z.object({
    * is a chat whose "When a limit is hit" policy waits on the account it is on.
    */
   source: z.enum(["routing", "automatic", "same-account"]),
+  /** When the request was interrupted and this continuation was planned. */
+  plannedAt: z.number().int().nonnegative().optional(),
+  /** The provider reset the chat is waiting on, before the grace delay. */
+  resetsAt: z.number().int().nonnegative().optional(),
   /** Set once the schedule service was allowed to send it. */
   sent: z.boolean().optional(),
 });
