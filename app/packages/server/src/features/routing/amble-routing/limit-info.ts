@@ -2,6 +2,7 @@ import {
   classifyProviderAccountFailure,
   classifyProviderFailure,
 } from "../../../server/agent/providers/account-switching/index.js";
+import type { ProviderLimitSignal } from "../../../server/agent/agent-sdk-types.js";
 import { parseClockReset } from "./reset-time.js";
 
 export type RoutingFailureReason = "usage" | "rate" | "authentication" | "error";
@@ -26,6 +27,8 @@ export interface ParseLimitInfoInput {
   now: number;
   /** Zone used for clock times that do not name one. Defaults to the host zone. */
   timeZone?: string;
+  /** A structured provider signal, preferred over the failure text. */
+  signal?: ProviderLimitSignal | null;
 }
 
 const ABSURD_RESET_MS = 366 * 86_400_000;
@@ -146,12 +149,14 @@ function parseResetPhrase(message: string, now: number, timeZone: string): numbe
  * error text. Never invents a reset time; a past or unreadable value is dropped.
  */
 export function parseLimitInfo(input: ParseLimitInfoInput): LimitInfo {
-  const reason = classifyProviderAccountFailure(input.message) ?? "error";
+  const reason = classifyProviderAccountFailure(input.message, input.signal) ?? "error";
   const info: LimitInfo = { reason };
-  if (classifyProviderFailure(input.message)?.kind === "model") info.modelScoped = true;
+  if (!input.signal && classifyProviderFailure(input.message)?.kind === "model")
+    info.modelScoped = true;
   const fromHeaders = parseHeaders(lowerHeaders(input.headers), input.now);
   const timeZone = input.timeZone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
   const resetsAt =
+    input.signal?.resetsAt ??
     fromHeaders.resetsAt ??
     parseBodyFields(input.message, input.now) ??
     parseRelative(input.message, input.now) ??

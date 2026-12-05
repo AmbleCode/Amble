@@ -442,6 +442,13 @@ export class AmbleRoutingCoordinator {
     };
   }
 
+  private isSwitchableFailure(failure: {
+    message: string;
+    signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
+  }): boolean {
+    return failure.signal !== undefined || isRoutingSwitchableFailure(failure.message);
+  }
+
   /**
    * Run when the entry the chat is on failed a request. `attempted` holds the entries already
    * tried for this request, including the one that just failed.
@@ -454,11 +461,13 @@ export class AmbleRoutingCoordinator {
     failure: {
       message: string;
       headers?: Record<string, string | number | undefined>;
+      /** A structured provider signal, preferred over the message text. */
+      signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
       /** A usage reset Amble learned elsewhere (the account's live usage), for text without one. */
       resetsAt?: number;
     };
   }): FailoverPlan {
-    if (!isRoutingSwitchableFailure(input.failure.message)) return { kind: "ignore" };
+    if (!this.isSwitchableFailure(input.failure)) return { kind: "ignore" };
     const list = this.list();
     const current = list.entries.find((entry) => entry.id === input.chat.currentEntryId);
     const recovery = planPoolRecovery({
@@ -629,10 +638,12 @@ export class AmbleRoutingCoordinator {
   private parse(failure: {
     message: string;
     headers?: Record<string, string | number | undefined>;
+    signal?: import("../../../server/agent/agent-sdk-types.js").ProviderLimitSignal;
   }): LimitInfo {
     return parseLimitInfo({
       message: failure.message,
       headers: failure.headers,
+      signal: failure.signal,
       now: this.now(),
       timeZone: this.options.timeZone,
     });

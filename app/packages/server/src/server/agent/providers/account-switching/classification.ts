@@ -1,4 +1,5 @@
 import { parseProviderResetHint } from "./reset-hint.js";
+import type { ProviderLimitSignal } from "../../agent-sdk-types.js";
 
 /**
  * Provider failure vocabulary shared by the account manager and native adapters.
@@ -98,7 +99,15 @@ const ACTION_BY_KIND: Record<ProviderFailureKind, ProviderFailureAction> = {
 export function classifyProviderFailure(
   message: string,
   now = Date.now(),
+  signal?: ProviderLimitSignal | null,
 ): ProviderFailureClassification | null {
+  if (signal) {
+    return {
+      kind: signal.kind,
+      action: ACTION_BY_KIND[signal.kind],
+      resetAt: signal.resetsAt ?? null,
+    };
+  }
   if (!message) return null;
   for (const rule of FAILURE_RULES) {
     if (!rule.pattern.test(message)) continue;
@@ -117,8 +126,9 @@ export function classifyProviderFailure(
  */
 export function classifyProviderAccountFailure(
   message: string,
+  signal?: ProviderLimitSignal | null,
 ): "usage" | "rate" | "authentication" | null {
-  const failure = classifyProviderFailure(message);
+  const failure = classifyProviderFailure(message, Date.now(), signal);
   if (!failure) return null;
   if (failure.kind === "usage" || failure.kind === "billing") return "usage";
   if (failure.kind === "rate") return "rate";

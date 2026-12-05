@@ -25,9 +25,21 @@ interface ScriptedTurn {
     outputTokens: number;
     totalCostUsd: number;
   };
+  /** A structured rate-limit event Claude reports before the turn settles. */
+  rateLimit?: { status: string; rateLimitType?: string; resetsAt?: number };
 }
 
 // A query dependency that speaks Claude Code's stream interface, one scripted turn per prompt.
+function* rateLimitFrames(turn: ScriptedTurn, index: number) {
+  if (!turn.rateLimit) return;
+  yield {
+    type: "rate_limit_event",
+    rate_limit_info: turn.rateLimit,
+    uuid: `rate-limit-${index}`,
+    session_id: "error-session",
+  };
+}
+
 function scriptedQuery(turns: ScriptedTurn[]): ClaudeQueryFactory {
   return ({ prompt }) => {
     let index = 0;
@@ -58,6 +70,7 @@ function scriptedQuery(turns: ScriptedTurn[]): ClaudeQueryFactory {
           permissionMode: "default",
           model: "claude-opus-5-5",
         };
+        yield* rateLimitFrames(turn, index);
         if (turn.before) yield assistant(`before-${index}`, turn.before);
         if (turn.errorReply) yield assistant(`error-${index}`, turn.errorReply, "rate_limit");
         if (turn.after) yield assistant(`after-${index}`, turn.after);
@@ -239,4 +252,27 @@ test("a usage-limit failure leaves the runtime idle so the account switch can pr
   } finally {
     await session.close();
   }
+});
+
+test("a rejected rate-limit event annotates the turn failure", async () => {
+  const [limited] = await runTurns([
+    {
+      errorReply: LIMIT,
+      isError: true,
+      rateLimit: {
+        status: "rejected",
+        rateLimitType: "five_hour",
+        resetsAt: 1795917600,
+      },
+    },
+  ]);
+  expect(terminal(limited)).toMatchObject({
+    type: "turn_failed",
+    limit: {
+      kind: "usage",
+      source: "claude",
+      window: "five_hour",
+      resetsAt: 1795917600 * 1000,
+    },
+  });
 });

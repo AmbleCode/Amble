@@ -62,6 +62,7 @@ import {
 import type { AutoRestartPort } from "../../features/routing/auto-restart/index.js";
 import { UsageResetResolver } from "../../features/providers/usage-resets/index.js";
 import { classifyProviderAccountFailure } from "./providers/account-switching/index.js";
+import { readThrownLimitSignal } from "./providers/account-switching/limit-signal.js";
 import { ProviderKeyHealth } from "./providers/account-switching/key-health.js";
 import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
 import type { NativeAccountProvider } from "@getpaseo/protocol/native-cli-accounts";
@@ -215,6 +216,7 @@ import {
   type ImportedTimelineEntry,
   type ImportableProviderSession,
   type ListImportableSessionsOptions,
+  type ProviderLimitSignal,
 } from "./agent-sdk-types.js";
 import { buildArchivedAgentRecord, type ArchivedStoredAgentRecord } from "./agent-archive.js";
 import type { JsonValue, ProviderOptions, UploadedImage } from "@getpaseo/protocol/agent-types";
@@ -3952,13 +3954,18 @@ export class AgentManager {
     return this.accountSwitch.describeRoutingConnection(providerId);
   }
 
-  private shouldFailoverDirectKey(agent: ActiveManagedAgent, error: string): boolean {
+  private shouldFailoverDirectKey(
+    agent: ActiveManagedAgent,
+    error: string,
+    limit?: ProviderLimitSignal,
+  ): boolean {
     // A chat uses Amble Routing or Automatic, never both.
-    if (this.ambleRouting?.chats.has(agent.id) === true) return isRoutingSwitchableFailure(error);
+    if (this.ambleRouting?.chats.has(agent.id) === true)
+      return isRoutingSwitchableFailure(error) || limit !== undefined;
     return (
       agent.labels["lyre.keys.autoFailover"] === "true" &&
       Boolean(providerSwitchingSource(this.providerDefinitions.get(agent.provider))) &&
-      classifyProviderAccountFailure(error) !== null
+      classifyProviderAccountFailure(error, limit) !== null
     );
   }
 
@@ -3967,8 +3974,16 @@ export class AgentManager {
     failure: string,
     continuation: AccountContinuation,
     options?: AgentRunOptions,
+    limit?: ProviderLimitSignal,
   ): Promise<ActiveManagedAgent | null> {
-    return this.accountSwitch.failoverAfterTurnFailure(agent, failure, continuation, options);
+    return this.accountSwitch.failoverAfterTurnFailure(
+      agent,
+      failure,
+      continuation,
+      options,
+      false,
+      limit,
+    );
   }
 
   private durableTimelineHost(): DurableTimelineWriterHost {
@@ -4050,8 +4065,8 @@ export class AgentManager {
       assertAcceptingAgentRegistrations: () => manager.assertAcceptingAgentRegistrations(),
       dispatchStream: (agentId, event, metadata) =>
         manager.dispatchStream(agentId, event, metadata),
-      failoverAfterTurnFailure: (agent, failure, continuation, options) =>
-        manager.failoverAfterTurnFailure(agent, failure, continuation, options),
+      failoverAfterTurnFailure: (agent, failure, continuation, options, limit) =>
+        manager.failoverAfterTurnFailure(agent, failure, continuation, options, limit),
       getAgent: (id) => manager.getAgent(id),
       getProviderAvailability: (provider) => manager.getProviderAvailability(provider),
       getTimelineRows: (id) => manager.getTimelineRows(id),
@@ -4066,7 +4081,8 @@ export class AgentManager {
       requireSessionAgent: (id) => manager.requireSessionAgent(id),
       runLifecycleMutation: (agentId, mutation) => manager.runLifecycleMutation(agentId, mutation),
       setLabels: (agentId, labels) => manager.setLabels(agentId, labels),
-      shouldFailoverDirectKey: (agent, error) => manager.shouldFailoverDirectKey(agent, error),
+      shouldFailoverDirectKey: (agent, error, limit) =>
+        manager.shouldFailoverDirectKey(agent, error, limit),
       streamAgent: (agentId, prompt, options, promptStart) =>
         manager.streamAgent(agentId, prompt, options, promptStart),
       streamAgentTurn: (agentId, prompt, options, continuation, promptStart) =>
@@ -5958,7 +5974,11 @@ export class AgentManager {
       agent.pendingReplacement = false;
       const errorMsg = error instanceof Error ? error.message : "Failed to start turn";
       if (attempt.providerTurnAttempted)
-        this.accountSwitch.rememberAccountStartFailure(params, errorMsg);
+        this.accountSwitch.rememberAccountStartFailure(
+          params,
+          errorMsg,
+          readThrownLimitSignal(error),
+        );
       this.runs.settleForegroundStart(pendingRun, { status: "failed", error: errorMsg });
       try {
         // A terminal rejection belongs after the submitted prompt even though no provider turn exists.

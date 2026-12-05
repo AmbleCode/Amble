@@ -135,3 +135,21 @@ describe("misread reset times", () => {
     ).toBeUndefined();
   });
 });
+
+test("a structured signal sets the reason and reset before headers or text", () => {
+  const at = Date.UTC(2026, 11, 5, 0, 0, 0);
+  expect(
+    parseLimitInfo({
+      message: "the provider said something new",
+      now: at,
+      signal: { kind: "usage", source: "codex", window: "five_hour", resetsAt: at + 3_600_000 },
+    }),
+  ).toEqual({ reason: "usage", resetsAt: at + 3_600_000 });
+  expect(
+    parseLimitInfo({
+      message: "402 payment required",
+      now: at,
+      signal: { kind: "billing", source: "http" },
+    }),
+  ).toEqual({ reason: "usage" });
+});
