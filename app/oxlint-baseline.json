@@ -2,15 +2,11 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 3274,
+  "total": 1391,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -18,81 +14,25 @@
     "extensions/amble-design/client/comments/bridge.test.ts": {
       "typescript-eslint(no-explicit-any)": 1
     },
-    "extensions/amble-design/client/comments/comment-mode-action.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
     "extensions/amble-design/client/comments/comments-panel.tsx": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 16,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "extensions/amble-design/client/comments/overlay-runtime.test.ts": {
       "typescript-eslint(no-explicit-any)": 9
     },
-    "extensions/amble-design/client/create/create-modal.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 9,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 14,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7
-    },
-    "extensions/amble-design/client/create/import-markup.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
     "extensions/amble-design/client/create/preset-picker.tsx": {
       "eslint(complexity)": 1,
       "eslint(no-shadow)": 1,
-      "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 8,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/amble-design/client/deck/deck-stage.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
-    "extensions/amble-design/client/deck/notes-drawer.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-promise(always-return)": 1
     },
     "extensions/amble-design/client/deck/presenter.tsx": {
-      "eslint-plugin-promise(always-return)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 14
-    },
-    "extensions/amble-design/client/deck/slide-frame.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "extensions/amble-design/client/deck/thumbnail-rail.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/amble-design/client/deck/toolbar.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
-    },
-    "extensions/amble-design/client/design-screen.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
+      "eslint-plugin-promise(always-return)": 2
     },
     "extensions/amble-design/client/edit/edit-bridge.test.ts": {
       "typescript-eslint(no-explicit-any)": 9,
       "typescript-eslint(no-extraneous-class)": 1
-    },
-    "extensions/amble-design/client/edit/edit-model.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "extensions/amble-design/client/edit/edit-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 16,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
     },
     "extensions/amble-design/client/export/print.ts": {
       "eslint-plugin-react(iframe-missing-sandbox)": 1
@@ -100,189 +40,56 @@
     "extensions/amble-design/client/export/probe.tsx": {
       "eslint-plugin-promise(always-return)": 1
     },
-    "extensions/amble-design/client/gallery/design-card.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
     "extensions/amble-design/client/gallery/gallery.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "extensions/amble-design/client/gallery/new-design-tile.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2
+      "eslint(complexity)": 1
     },
     "extensions/amble-design/client/gallery/thumbnail-queue.test.ts": {
       "eslint(max-nested-callbacks)": 1
     },
     "extensions/amble-design/client/gallery/thumbnail.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/amble-design/client/inspector/meta-footer.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "extensions/amble-design/client/panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
-    "extensions/amble-design/client/panels/side-panel.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "extensions/amble-design/client/preview/columns-stage.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "extensions/amble-design/client/preview/preview-frame.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1
-    },
-    "extensions/amble-design/client/preview/preview-stage.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/amble-design/client/revisions/card-actions.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3
+      "eslint-plugin-promise(always-return)": 1
     },
     "extensions/amble-design/client/revisions/diff-view.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react(no-array-index-key)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 9
+      "eslint-plugin-react(no-array-index-key)": 2
     },
     "extensions/amble-design/client/revisions/revision-stage.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
+      "eslint(complexity)": 1
     },
     "extensions/amble-design/client/revisions/revisions-panel.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "extensions/amble-design/client/source/source-editor.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "extensions/amble-design/client/state/session.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "extensions/amble-design/client/studio/header.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
-    "extensions/amble-design/client/studio/stage.tsx": {
-      "eslint(no-nested-ternary)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 7,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "extensions/amble-design/client/studio/studio.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react(jsx-no-constructed-context-values)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 9
-    },
-    "extensions/amble-design/client/studio/tab-strip.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 10,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7
+      "eslint-plugin-react(jsx-no-constructed-context-values)": 1
     },
     "extensions/amble-design/client/system/system-baton.tsx": {
-      "eslint(no-nested-ternary)": 3,
-      "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
-    "extensions/amble-design/client/system/system-frame.tsx": {
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
-    "extensions/amble-design/client/system/system-model.ts": {
-      "eslint(no-nested-ternary)": 1
+      "eslint-plugin-react(no-array-index-key)": 1
     },
     "extensions/amble-design/client/system/system-panel.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 15,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 15
-    },
-    "extensions/amble-design/client/toolbar/actions/breakpoints.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "extensions/amble-design/client/toolbar/actions/panels.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "extensions/amble-design/client/toolbar/actions/view-mode.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1
-    },
-    "extensions/amble-design/client/toolbar/actions/zoom.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/amble-design/client/toolbar/toolbar.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5,
       "oxc(no-map-spread)": 1
     },
     "extensions/amble-design/client/tweaks/tweaks-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "extensions/amble-design/client/ui/controls.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 11,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 13,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 8,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 11
-    },
-    "extensions/amble-design/client/variants/compare-stage.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "extensions/amble-design/client/variants/variants-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "extensions/amble-design/index.client.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "extensions/amble-design/server/actions/direct-edit.test.ts": {
       "typescript-eslint(no-explicit-any)": 1
-    },
-    "extensions/amble-design/server/actions/presets.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "extensions/amble-design/server/actions/stream-b.test.ts": {
       "typescript-eslint(no-explicit-any)": 1
@@ -306,7 +113,6 @@
     "extensions/amble-design/shared/a11y.ts": {
       "eslint(complexity)": 2,
       "eslint(max-depth)": 1,
-      "eslint(no-nested-ternary)": 2,
       "eslint(no-shadow)": 4
     },
     "extensions/amble-design/shared/deck.ts": {
@@ -314,22 +120,18 @@
     },
     "extensions/amble-design/shared/design-md.ts": {
       "eslint(complexity)": 3,
-      "eslint(max-depth)": 4,
-      "eslint(no-nested-ternary)": 1
+      "eslint(max-depth)": 4
     },
     "extensions/amble-design/shared/design-tokens.ts": {
       "eslint(complexity)": 3,
       "eslint(max-depth)": 7,
-      "eslint(no-nested-ternary)": 3,
       "eslint(no-shadow)": 8
     },
     "extensions/amble-design/shared/direct-edit.ts": {
-      "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 2
     },
     "extensions/amble-design/shared/html-to-markdown.ts": {
-      "eslint(complexity)": 3,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 3
     },
     "extensions/amble-design/shared/html-tree.ts": {
       "eslint(complexity)": 2,
@@ -346,77 +148,41 @@
       "eslint(no-control-regex)": 1
     },
     "extensions/amble-design/shared/token-export.ts": {
-      "eslint(no-nested-ternary)": 1,
       "typescript-eslint(no-explicit-any)": 1
     },
     "extensions/amble-design/shared/tweaks.ts": {
-      "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 2
     },
     "extensions/amble-design/shared/zip.ts": {
       "eslint(no-control-regex)": 1
     },
     "extensions/amble-notebooks/client/index.tsx": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/amble-notebooks/client/markdown.tsx": {
-      "eslint-plugin-react(no-array-index-key)": 12,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/amble-notebooks/client/model.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
-    "extensions/amble-notebooks/client/ui.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
+      "eslint-plugin-react(no-array-index-key)": 12
     },
     "extensions/amble-notebooks/client/view.tsx": {
       "eslint(complexity)": 1,
       "eslint(max-nested-callbacks)": 1,
-      "eslint(no-nested-ternary)": 19,
       "eslint(no-shadow)": 1,
       "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 31,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/amble-notebooks/server/service.ts": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(always-return)": 1
     },
     "extensions/amble-notebooks/tests/browser-fixture.tsx": {
       "eslint(no-shadow)": 3
     },
-    "extensions/amble-notebooks/tests/browser-host.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
-    "extensions/amble-notebooks/tests/browser.mjs": {
-      "eslint(no-nested-ternary)": 1
-    },
     "extensions/amble-organization/client/screen.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 19,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
+      "eslint(complexity)": 1
     },
     "extensions/craft-anything/client/panel.tsx": {
-      "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4
-    },
-    "extensions/craft-anything/client/parts.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
+      "eslint-plugin-promise(always-return)": 1
     },
     "extensions/video-editor/client/audio/controls.tsx": {
-      "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 11,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 20
+      "eslint-plugin-react(no-array-index-key)": 1
     },
     "extensions/video-editor/client/audio/curve.ts": {
       "oxc(no-map-spread)": 1
@@ -432,23 +198,12 @@
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-react(no-array-index-key)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "eslint-plugin-unicorn(no-useless-spread)": 1
-    },
-    "extensions/video-editor/client/beats/section.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4
     },
     "extensions/video-editor/client/captions/auto-captions.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 2,
       "eslint-plugin-promise(no-callback-in-promise)": 3,
-      "eslint-plugin-react(no-unescaped-entities)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 10,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
+      "eslint-plugin-react(no-unescaped-entities)": 1
     },
     "extensions/video-editor/client/captions/engine.test.ts": {
       "typescript-eslint(no-extraneous-class)": 1
@@ -464,21 +219,9 @@
     "extensions/video-editor/client/export/dialog-model.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/client/export/dialog.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 9,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
-    },
-    "extensions/video-editor/client/export/fake-browser.test-support.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "extensions/video-editor/client/export/fast-export.ts": {
       "eslint(complexity)": 1,
       "eslint(max-depth)": 4
-    },
-    "extensions/video-editor/client/export/jobs-list.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "extensions/video-editor/client/export/mp4-export.test.ts": {
       "eslint(max-nested-callbacks)": 1
@@ -496,137 +239,39 @@
     "extensions/video-editor/client/format.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/client/history/panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/icons.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "extensions/video-editor/client/inspector/anim-ui.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7
-    },
-    "extensions/video-editor/client/inspector/animate-transitions.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
     "extensions/video-editor/client/inspector/animate.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 15,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/inspector/audio.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 9,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 33,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 3
     },
     "extensions/video-editor/client/inspector/clip-draft.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/video-editor/client/inspector/color.tsx": {
-      "eslint(no-nested-ternary)": 3,
-      "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 21,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
-    },
-    "extensions/video-editor/client/inspector/effects.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 20,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-react(no-array-index-key)": 1
     },
     "extensions/video-editor/client/inspector/master-audio.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6
-    },
-    "extensions/video-editor/client/inspector/project.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2
     },
     "extensions/video-editor/client/inspector/shape.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 20,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "extensions/video-editor/client/inspector/speed.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/inspector/style-controls.tsx": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 7,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 23
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/video-editor/client/inspector/text.tsx": {
-      "eslint(no-shadow)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 32,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/inspector/transform.tsx": {
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 18,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
-    "extensions/video-editor/client/inspector/visual-controls.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 26
-    },
-    "extensions/video-editor/client/layout/action-rail.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/video-editor/client/layout/inspector.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
+      "eslint(no-shadow)": 1
     },
     "extensions/video-editor/client/layout/preview.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
-    },
-    "extensions/video-editor/client/layout/rail.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/layout/rotate-gate.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/layout/shell.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
-    },
-    "extensions/video-editor/client/layout/timeline-container.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/layout/topbar.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 7,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 7,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/media.ts": {
       "eslint-plugin-unicorn(prefer-add-event-listener)": 6
@@ -635,63 +280,32 @@
       "typescript-eslint(no-extraneous-class)": 3
     },
     "extensions/video-editor/client/media/bin.tsx": {
-      "eslint(no-nested-ternary)": 3,
       "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 9,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 18
-    },
-    "extensions/video-editor/client/media/recorder-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
+      "eslint-plugin-react(no-array-index-key)": 1
     },
     "extensions/video-editor/client/media/recorder.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 1
     },
     "extensions/video-editor/client/media/thumbnails.ts": {
       "eslint-plugin-unicorn(prefer-add-event-listener)": 2
     },
     "extensions/video-editor/client/media/use-media-actions.ts": {
-      "eslint(max-depth)": 1,
-      "eslint(no-nested-ternary)": 2
-    },
-    "extensions/video-editor/client/media/webm-duration.test.ts": {
-      "eslint(no-nested-ternary)": 2
+      "eslint(max-depth)": 1
     },
     "extensions/video-editor/client/media/webm-duration.ts": {
       "eslint(complexity)": 1,
       "eslint(max-depth)": 5
     },
-    "extensions/video-editor/client/panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
-    "extensions/video-editor/client/preview/handle-math.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "extensions/video-editor/client/preview/handles.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-shadow)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
+      "eslint(no-shadow)": 2
     },
     "extensions/video-editor/client/preview/use-preview.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
-    "extensions/video-editor/client/projects/panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 7
-    },
     "extensions/video-editor/client/render/pipeline.test.ts": {
       "eslint-plugin-unicorn(prefer-array-find)": 1
-    },
-    "extensions/video-editor/client/render/pixels.ts": {
-      "eslint(no-nested-ternary)": 3
     },
     "extensions/video-editor/client/render/shapes.ts": {
       "eslint(complexity)": 1,
@@ -701,46 +315,19 @@
       "eslint(no-shadow)": 1
     },
     "extensions/video-editor/client/render/text-layout.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 3
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/render/visual.test.ts": {
       "eslint-plugin-unicorn(prefer-array-find)": 1
-    },
-    "extensions/video-editor/client/scopes/compute.test.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "extensions/video-editor/client/scopes/compute.ts": {
       "eslint-plugin-unicorn(no-new-array)": 2
     },
     "extensions/video-editor/client/scopes/view.tsx": {
-      "eslint-plugin-react(no-array-index-key)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/silence/section.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 7,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
+      "eslint-plugin-react(no-array-index-key)": 3
     },
     "extensions/video-editor/client/state.ts": {
       "eslint-plugin-unicorn(no-useless-spread)": 1
-    },
-    "extensions/video-editor/client/timeline/Clip.tsx": {
-      "eslint(no-nested-ternary)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
-    "extensions/video-editor/client/timeline/Timeline.tsx": {
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/timeline/Track.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
     },
     "extensions/video-editor/client/timeline/clipboard.test.ts": {
       "oxc(no-map-spread)": 1
@@ -748,76 +335,21 @@
     "extensions/video-editor/client/timeline/edit-plan.test.ts": {
       "oxc(no-map-spread)": 1
     },
-    "extensions/video-editor/client/timeline/edit-plan.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "extensions/video-editor/client/timeline/ruler.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
-    },
-    "extensions/video-editor/client/timeline/scale.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "extensions/video-editor/client/timeline/shortcut-help.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 10
-    },
-    "extensions/video-editor/client/timeline/toolbar.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 15,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/timeline/track-header.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 12
-    },
-    "extensions/video-editor/client/timeline/track-ops.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "extensions/video-editor/client/tools/captions.tsx": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react(no-unescaped-entities)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 24,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 15
+      "eslint-plugin-react(no-unescaped-entities)": 1
     },
     "extensions/video-editor/client/tools/effects.tsx": {
-      "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 11
+      "eslint-plugin-react(no-array-index-key)": 1
     },
     "extensions/video-editor/client/tools/graphics.tsx": {
-      "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 9
+      "eslint-plugin-promise(always-return)": 1
     },
     "extensions/video-editor/client/tools/text-file.ts": {
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 2
     },
-    "extensions/video-editor/client/tools/text.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
-    },
-    "extensions/video-editor/client/tools/transitions.tsx": {
-      "eslint(no-nested-ternary)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-array-as-prop)": 3,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 6
-    },
-    "extensions/video-editor/client/ui.tsx": {
-      "eslint(no-nested-ternary)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 15
-    },
-    "extensions/video-editor/server/captions-store.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "extensions/video-editor/server/project-store.ts": {
-      "eslint(no-nested-ternary)": 1,
       "oxc(no-map-spread)": 1
     },
     "extensions/video-editor/server/stream-f.test.ts": {
@@ -837,11 +369,7 @@
     },
     "extensions/video-editor/shared/color-math.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 2,
       "eslint-plugin-unicorn(no-new-array)": 1
-    },
-    "extensions/video-editor/shared/editor.test.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "extensions/video-editor/shared/editor.ts": {
       "eslint(complexity)": 1
@@ -858,21 +386,11 @@
     "extensions/video-editor/shared/features/clip-ops.ts": {
       "oxc(no-map-spread)": 1
     },
-    "extensions/video-editor/shared/features/easing.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
-    "extensions/video-editor/shared/features/filters.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "extensions/video-editor/shared/features/keyframes.ts": {
-      "eslint(no-nested-ternary)": 1,
       "oxc(no-map-spread)": 2
     },
     "extensions/video-editor/shared/features/master-audio.ts": {
       "eslint(complexity)": 1
-    },
-    "extensions/video-editor/shared/features/overlay-ops.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "extensions/video-editor/shared/features/registry.test.ts": {
       "eslint(max-nested-callbacks)": 3,
@@ -880,8 +398,7 @@
     },
     "extensions/video-editor/shared/features/shapes.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-control-regex)": 1,
-      "eslint(no-nested-ternary)": 2
+      "eslint(no-control-regex)": 1
     },
     "extensions/video-editor/shared/features/silence.test.ts": {
       "eslint(max-nested-callbacks)": 10
@@ -902,27 +419,18 @@
       "eslint(no-control-regex)": 1
     },
     "extensions/video-editor/shared/features/text-animation.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/features/text.ts": {
       "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/features/tracks.test.ts": {
       "eslint(max-nested-callbacks)": 1,
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(no-array-reverse)": 1,
       "oxc(no-map-spread)": 5
     },
-    "extensions/video-editor/shared/features/tracks.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
-    "extensions/video-editor/shared/features/transform.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
     "extensions/video-editor/shared/features/transition.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/migrations.test.ts": {
       "oxc(no-map-spread)": 1
@@ -992,13 +500,6 @@
       "eslint-plugin-promise(always-return)": 1,
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/assistant-file-links/local-preview.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "packages/app/src/assistant-selection-copy/selection.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
     "packages/app/src/components/adaptive-modal-sheet.tsx": {
       "eslint(complexity)": 1
     },
@@ -1025,27 +526,19 @@
     },
     "packages/app/src/components/import-session-sheet.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 2,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/components/markdown/link-text.tsx": {
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/components/message.tsx": {
-      "eslint(complexity)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/components/model-browser.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint(complexity)": 2
     },
     "packages/app/src/components/model-browser.tsx": {
       "eslint(complexity)": 1
     },
     "packages/app/src/components/question-form-card.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/components/rewind/restore-review.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/components/rewind/rewind-menu.tsx": {
       "eslint-plugin-react(jsx-no-useless-fragment)": 1
@@ -1066,9 +559,6 @@
     "packages/app/src/components/settings/settings-disclosure.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/components/sidebar/project-group-header-row.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
     "packages/app/src/components/sidebar/project-group-header-row.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1084,21 +574,13 @@
     "packages/app/src/components/ui/combobox.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/components/ui/menu/menu-surface.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/composer/agent-controls/index.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/composer/dock/index.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/composer/index.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-react(jsx-no-useless-fragment)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 3
+      "eslint-plugin-react-hooks(exhaustive-deps)": 6
     },
     "packages/app/src/composer/queue-actions/index.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1123,9 +605,7 @@
       "eslint(no-shadow)": 1
     },
     "packages/app/src/entry/startup-recovery.tsx": {
-      "eslint-plugin-react(no-unescaped-entities)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
+      "eslint-plugin-react(no-unescaped-entities)": 1
     },
     "packages/app/src/features/account-billing/account-usage/section.browser.test.tsx": {
       "oxc(no-map-spread)": 1
@@ -1137,8 +617,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/account-billing/account/oauth-redirect.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 3
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/account-billing/account/runtime.native.ts": {
       "eslint(no-shadow)": 1,
@@ -1147,21 +626,14 @@
     "packages/app/src/features/account-billing/legal/index.test.tsx": {
       "eslint-plugin-import(no-unassigned-import)": 1
     },
-    "packages/app/src/features/account-billing/subscriptions/billing-status.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/account-billing/subscriptions/controller.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/features/account-billing/subscriptions/section.native.tsx": {
-      "eslint(no-nested-ternary)": 1
     },
     "packages/app/src/features/account-billing/subscriptions/section.test.tsx": {
       "eslint-plugin-import(no-unassigned-import)": 1
     },
     "packages/app/src/features/account-billing/subscriptions/section.tsx": {
-      "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 3
+      "eslint(complexity)": 2
     },
     "packages/app/src/features/agent-session/agent-artifacts/composer-pill.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1180,9 +652,6 @@
     },
     "packages/app/src/features/agent-session/agent-intake/agent-intake-form.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/agent-session/agent-telemetry/section.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/agent-discovery/host-directory.tsx": {
       "eslint(complexity)": 1
@@ -1203,9 +672,6 @@
     "packages/app/src/features/agent-session/bots/computer/cloud-desktop.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/agent-session/bots/computer/computer-pane.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
     "packages/app/src/features/agent-session/bots/computer/computer-pane.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1213,26 +679,13 @@
       "eslint-plugin-react-hooks(exhaustive-deps)": 2
     },
     "packages/app/src/features/agent-session/bots/computer/live-browser.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/agent-session/bots/computer/rules-editor.tsx": {
-      "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 2
+      "eslint(complexity)": 2
     },
     "packages/app/src/features/agent-session/bots/computer/rules-port.ts": {
       "oxc(no-map-spread)": 2
-    },
-    "packages/app/src/features/agent-session/bots/computer/timeline-card.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
-    },
-    "packages/app/src/features/agent-session/bots/connections/panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "packages/app/src/features/agent-session/bots/connections/standing.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/conversation-export-control.tsx": {
       "eslint(complexity)": 1,
@@ -1248,23 +701,10 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/features/agent-session/bots/create-bot.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/discovery.config.mts": {
       "oxc(no-map-spread)": 1
-    },
-    "packages/app/src/features/agent-session/bots/file-modal/index.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/agent-session/bots/hermes/checkpoints-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
-    },
-    "packages/app/src/features/agent-session/bots/hermes/curator-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
     },
     "packages/app/src/features/agent-session/bots/host-sync/controller.test.ts": {
       "eslint(no-shadow)": 1
@@ -1284,23 +724,13 @@
       "oxc(no-map-spread)": 2
     },
     "packages/app/src/features/agent-session/bots/owner-approvals/approval-card.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/app/src/features/agent-session/bots/pets/animated-pet.native.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 5
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/agent-session/bots/pets/host-pets-store.ts": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/agent-session/bots/project-room/room.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/agent-session/bots/project-room/settings-sidebar.tsx": {
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
-    "packages/app/src/features/agent-session/bots/runtime/persona.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/runtime/persona.tsx": {
       "eslint(complexity)": 1,
@@ -1309,16 +739,10 @@
     },
     "packages/app/src/features/agent-session/bots/screen.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 8,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
+      "eslint-plugin-react-hooks(exhaustive-deps)": 8
     },
     "packages/app/src/features/agent-session/bots/space-workspace.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/agent-session/bots/start-composer.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 8,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
     },
     "packages/app/src/features/agent-session/bots/uiux.browser.test.tsx": {
       "eslint-plugin-react(jsx-max-depth)": 6
@@ -1326,7 +750,6 @@
     "packages/app/src/features/agent-session/bots/workspace.tsx": {
       "eslint(complexity)": 1,
       "eslint-plugin-react(jsx-max-depth)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-bridge.test.ts": {
@@ -1353,25 +776,19 @@
     "packages/app/src/features/app-development/app-preview/hosted-rendered-bridge.test.ts": {
       "eslint(max-nested-callbacks)": 2
     },
-    "packages/app/src/features/app-development/app-preview/hosted-rendered-viewer.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
     "packages/app/src/features/app-development/app-preview/hosted-rtc-viewer.test.ts": {
       "eslint(max-nested-callbacks)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-rtc-viewer.ts": {
       "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 2,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 5
     },
     "packages/app/src/features/app-development/app-preview/hosted-websocket.test.ts": {
-      "eslint(no-nested-ternary)": 2,
       "eslint-plugin-unicorn(require-post-message-target-origin)": 3
     },
     "packages/app/src/features/app-development/app-preview/hosted-websocket.ts": {
       "eslint(complexity)": 4,
       "eslint(no-control-regex)": 1,
-      "eslint(no-nested-ternary)": 3,
       "eslint(no-unmodified-loop-condition)": 3,
       "eslint-plugin-promise(always-return)": 2,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 1
@@ -1389,23 +806,11 @@
     "packages/app/src/features/app-development/app-preview/startup.test.ts": {
       "eslint-plugin-unicorn(prefer-string-starts-ends-with)": 1
     },
-    "packages/app/src/features/app-development/app-preview/stop-button.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "packages/app/src/features/app-development/app-preview/stop-button.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "packages/app/src/features/app-development/visual-controls/preview-host.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5
-    },
     "packages/app/src/features/app-development/vscode-studio/composition/root-adapter.tsx": {
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/chat-agents/a2a-channel/settings-section.tsx": {
-      "eslint-plugin-react-hooks(rules-of-hooks)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-react-hooks(rules-of-hooks)": 1
     },
     "packages/app/src/features/chat-agents/channel-agent/settings-section.tsx": {
       "eslint(complexity)": 1,
@@ -1415,15 +820,7 @@
       "eslint(complexity)": 1
     },
     "packages/app/src/features/chat-agents/slack-agent/settings-section.tsx": {
-      "eslint(no-nested-ternary)": 2,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/cloud/amble-cloud/settings-page.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "packages/app/src/features/cloud/amble-cloud/subscription.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/cloud/cloud-workspaces/model.test.ts": {
       "eslint(max-nested-callbacks)": 12
@@ -1431,15 +828,8 @@
     "packages/app/src/features/cloud/cloud-workspaces/model.ts": {
       "eslint-plugin-promise(no-multiple-resolved)": 1
     },
-    "packages/app/src/features/cloud/cloud-workspaces/transfer.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/cloud/temporary-containers/container-row.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/cloud/temporary-containers/container-tools-sheet.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/cloud/temporary-containers/page.tsx": {
       "eslint(complexity)": 1,
@@ -1447,34 +837,14 @@
     },
     "packages/app/src/features/connections/connectors/sheet.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react(no-array-index-key)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 10
+      "eslint-plugin-react(no-array-index-key)": 1
     },
     "packages/app/src/features/connections/direct-provider-connections/key-form.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/connections/direct-provider-connections/native-accounts.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "packages/app/src/features/connections/direct-provider-connections/opencode-accounts.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
-    "packages/app/src/features/connections/direct-provider-connections/section.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
-    },
     "packages/app/src/features/connections/direct-provider-connections/section.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/connections/service-connections/page.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/connections/service-connections/page.capture.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
     },
     "packages/app/src/features/connections/service-connections/page.tsx": {
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2,
@@ -1507,10 +877,6 @@
     "packages/app/src/features/cross-host/orchestrate/mode-picker.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/cross-host/peer-coordination/peer-connection-section.tsx": {
-      "eslint(no-nested-ternary)": 4,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 8
-    },
     "packages/app/src/features/diagnostics/error-history/error-history-section.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1523,9 +889,6 @@
     "packages/app/src/features/diagnostics/script-diagnostics/output.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/events-and-schedules/automation-recipes/research.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
     "packages/app/src/features/events-and-schedules/live-wire/panel.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1534,9 +897,6 @@
     },
     "packages/app/src/features/file-previews/chat-media-viewer/viewer.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/file-previews/file-freshness/review.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/file-previews/local-video-preview/controls.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1554,16 +914,10 @@
       "eslint(no-restricted-imports)": 1,
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/knowledge-and-memory/project-scripts/script-catalog.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
     "packages/app/src/features/knowledge-and-memory/setup-import/form-parts.tsx": {
       "eslint-plugin-react(no-array-index-key)": 1
     },
     "packages/app/src/features/manager-suite/manager/task-detail.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/mcp/mcp-servers/form-model.ts": {
@@ -1591,18 +945,13 @@
     "packages/app/src/features/mobile-viewer/app-launcher/tile.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/mobile-viewer/client-preview/app-icons.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/mobile-viewer/client-preview/app-stream-viewer.tsx": {
       "eslint(max-nested-callbacks)": 4,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 8
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "packages/app/src/features/mobile-viewer/client-preview/blocked-senders-section.tsx": {
       "eslint-plugin-promise(always-return)": 1,
-      "eslint-plugin-promise(no-callback-in-promise)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1
+      "eslint-plugin-promise(no-callback-in-promise)": 1
     },
     "packages/app/src/features/mobile-viewer/client-preview/safety-bridge.ts": {
       "eslint(no-shadow)": 1,
@@ -1624,9 +973,6 @@
       "eslint-plugin-promise(always-return)": 1,
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/mobile-viewer/client-preview/viewer-recovery.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/mobile-viewer/watch-companion/command.ts": {
       "eslint(no-control-regex)": 1
     },
@@ -1644,9 +990,6 @@
     "packages/app/src/features/navigation/activity/activity-screen.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/navigation/branding/amble-name.test.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/navigation/library/library-content.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1661,9 +1004,6 @@
     },
     "packages/app/src/features/navigation/pending-input/site-login-card.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/navigation/product-navigation/host-connection-status-line.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 4
     },
     "packages/app/src/features/navigation/product-navigation/mobile-host-card.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1722,82 +1062,33 @@
     "packages/app/src/features/pairing/pair-device/team-drawer.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/design-gaps.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
     "packages/app/src/features/plugin-inventory/extensions/design-screenshots.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "oxc(no-map-spread)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/design-stream-a.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
     "packages/app/src/features/plugin-inventory/extensions/design-stream-b.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "typescript-eslint(no-explicit-any)": 4
     },
     "packages/app/src/features/plugin-inventory/extensions/design-stream-c.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "oxc(no-map-spread)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/design-stream-d.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
     "packages/app/src/features/plugin-inventory/extensions/panel-mount.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "typescript-eslint(no-explicit-any)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/responsive.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 3
-    },
     "packages/app/src/features/plugin-inventory/extensions/section.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
-    "packages/app/src/features/plugin-inventory/extensions/section.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/plugin-inventory/extensions/section.tsx": {
       "eslint(complexity)": 1,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2
     },
-    "packages/app/src/features/plugin-inventory/extensions/video-stream-a.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
-    "packages/app/src/features/plugin-inventory/extensions/video-stream-b.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
-    "packages/app/src/features/plugin-inventory/extensions/video-stream-c1.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/plugin-inventory/extensions/video-stream-c2.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
     "packages/app/src/features/plugin-inventory/extensions/video-stream-d.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "oxc(no-map-spread)": 2,
       "typescript-eslint(no-extraneous-class)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/video-stream-e.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
     "packages/app/src/features/plugin-inventory/extensions/video-stream-f.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2,
       "eslint-plugin-unicorn(prefer-add-event-listener)": 3
     },
-    "packages/app/src/features/preview-lifecycle/preview-idle/settings.browser.test.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/app/src/features/preview-lifecycle/preview-idle/settings.tsx": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/app/src/features/providers/connected-cli-agents/section.tsx": {
-      "eslint(no-nested-ternary)": 4,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/providers/connected-cli-agents/tools-catalog.tsx": {
@@ -1805,19 +1096,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/providers/provider-setup/content.tsx": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/providers/provider-setup/install-steps-view.tsx": {
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/providers/provider-setup/install-steps.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
-    "packages/app/src/features/providers/provider-setup/install-steps.ts": {
-      "eslint(no-nested-ternary)": 2
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/providers/provider-setup/use-installation.ts": {
       "eslint(complexity)": 1
@@ -1853,8 +1132,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/remote-desktop/whole-desktop/viewer.native.browser.test.tsx": {
-      "eslint-plugin-react(jsx-no-constructed-context-values)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
+      "eslint-plugin-react(jsx-no-constructed-context-values)": 2
     },
     "packages/app/src/features/remote-desktop/whole-desktop/viewer.web.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1865,19 +1143,13 @@
     "packages/app/src/features/remote-routes/public-links/settings.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/remote-routes/remote-access/client/owner-channel.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
     "packages/app/src/features/review/review-base/selector.browser.test.tsx": {
-      "eslint-plugin-react(jsx-no-constructed-context-values)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
+      "eslint-plugin-react(jsx-no-constructed-context-values)": 2
     },
     "packages/app/src/features/review/review-base/selector.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 4,
       "eslint-plugin-react-hooks(exhaustive-deps)": 2,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 4
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/review/review-base/store.ts": {
       "eslint-plugin-promise(always-return)": 1
@@ -1885,20 +1157,11 @@
     "packages/app/src/features/review/review-base/use-review-base.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 5
     },
-    "packages/app/src/features/review/structured-review/ui/surface.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 6,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
     "packages/app/src/features/review/structured-review/ui/surface.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 5,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/routing/amble-routing/amble-routing-panel.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/features/routing/amble-routing/routing-health.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
     },
     "packages/app/src/features/safety/computer-use/app-picker.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -1907,11 +1170,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/safety/safety-reporting/report-button.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/safety/third-party-ai-consent/store-recipients.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
     },
     "packages/app/src/features/store-publishing/local-publish/publish-composition.browser.test.tsx": {
       "eslint-plugin-import(no-unassigned-import)": 1
@@ -1932,29 +1191,15 @@
     "packages/app/src/features/store-publishing/store-publish/web-release.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/verification/test-telemetry/diagnostics.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2
-    },
-    "packages/app/src/features/verification/test-telemetry/model.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/app/src/features/verification/test-telemetry/panel.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
-    },
     "packages/app/src/features/verification/test-telemetry/panel.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/verification/test-telemetry/schema.ts": {
       "eslint(complexity)": 1
     },
     "packages/app/src/features/verification/two-machine-acceptance/live-panel.tsx": {
-      "eslint(complexity)": 2,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint(complexity)": 2
     },
     "packages/app/src/features/verification/two-machine-acceptance/runner.ts": {
       "eslint(complexity)": 2
@@ -1967,24 +1212,20 @@
     },
     "packages/app/src/features/verification/verification-runs/persistence.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/app/src/features/verification/verification-runs/use-history.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 3,
       "eslint-plugin-react-hooks(exhaustive-deps)": 16
     },
     "packages/app/src/features/voice/reply-speech/host-voices.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/app/src/features/voice/voice-preview/change-test-message-sheet.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
+      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/workspaces/file-git-status/use-status.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 7
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/workspaces/terminal-appearance/appearance.ts": {
       "eslint(no-control-regex)": 1
@@ -2070,17 +1311,11 @@
     "packages/app/src/runtime/host-runtime.ts": {
       "eslint(complexity)": 3
     },
-    "packages/app/src/screens/settings-screen.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1
-    },
     "packages/app/src/screens/settings-screen.tsx": {
       "eslint(complexity)": 2,
-      "eslint(max-nested-callbacks)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(max-nested-callbacks)": 1
     },
     "packages/app/src/screens/settings/appearance/appearance-section.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-function-as-prop)": 1,
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/screens/settings/provider-add-request.test.ts": {
@@ -2090,14 +1325,10 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/screens/settings/voice/settings-detail-row.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/screens/workspace/workspace-desktop-tabs-row.tsx": {
-      "eslint-plugin-react-perf(jsx-no-new-object-as-prop)": 2
     },
     "packages/app/src/screens/workspace/workspace-pair-deck-entry.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -2142,17 +1373,8 @@
     "packages/cli/src/commands/cloud/index.test.ts": {
       "eslint(max-nested-callbacks)": 3
     },
-    "packages/client/src/creation/index.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/client/src/features/amble-client/rpc-settings-song-tools.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/client/src/integrations/supabase/conversation-shares.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/client/src/native-preview/index.ts": {
-      "eslint(no-nested-ternary)": 2
     },
     "packages/client/src/native-preview/video.ts": {
       "eslint(complexity)": 1,
@@ -2161,9 +1383,6 @@
     "packages/client/src/owner-transport/node.test.ts": {
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-promise(no-multiple-resolved)": 1
-    },
-    "packages/client/src/owner-transport/node.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "packages/desktop/e2e/native-remote-desktop-check.mjs": {
       "eslint(complexity)": 1,
@@ -2202,47 +1421,31 @@
       "eslint(complexity)": 1
     },
     "packages/desktop/src/features/navigation/detached-panels/index.ts": {
-      "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 2
     },
     "packages/desktop/src/features/providers/provider-install/handlers.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/desktop/src/features/remote-desktop/stream-relay/desktop-stream-host.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/desktop/src/features/safety/renderer-recovery/crash-log.ts": {
-      "eslint(no-nested-ternary)": 3
-    },
-    "packages/desktop/src/features/safety/renderer-recovery/index.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "packages/desktop/src/integrations/supabase/billing.ts": {
       "eslint(complexity)": 1
     },
     "packages/desktop/src/main.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "packages/desktop/toolchain/native-desktop-audio/amble-audio-contract.node-test.mjs": {
       "eslint-plugin-promise(no-multiple-resolved)": 3
     },
     "packages/protocol/scripts/build-atomic.mjs": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(no-multiple-resolved)": 1
     },
     "packages/protocol/src/channel-agent.ts": {
       "eslint(complexity)": 1
     },
-    "packages/protocol/src/compat/cross-version.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
     "packages/protocol/src/compat/sample-generator.ts": {
       "eslint(complexity)": 1
     },
     "packages/protocol/src/compat/schema-compat.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 3
+      "eslint(complexity)": 1
     },
     "packages/protocol/src/deployment-target.ts": {
       "eslint(no-control-regex)": 1
@@ -2253,9 +1456,6 @@
     "packages/protocol/src/song-computer.test.ts": {
       "eslint(no-shadow)": 1
     },
-    "packages/server/src/features/account-billing/entitlements/tier-limits.test.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
     "packages/server/src/features/agent-learning/git-history-skills/proposals.ts": {
       "eslint(complexity)": 2
     },
@@ -2264,9 +1464,6 @@
     },
     "packages/server/src/features/agent-learning/git-history-skills/sources.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/features/agent-learning/skill-authoring/composition.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "packages/server/src/features/agent-session/agent-account-switch/coordinator.ts": {
       "eslint(complexity)": 2
@@ -2293,8 +1490,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/autoreview-act/rpc.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 2
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/agent-session/bots/bot-escalation/handoff.test.ts": {
       "eslint(max-nested-callbacks)": 3
@@ -2320,7 +1516,6 @@
       "eslint(no-useless-constructor)": 1
     },
     "packages/server/src/features/agent-session/bots/checkpoints/service.ts": {
-      "eslint(no-nested-ternary)": 1,
       "paseo(no-sync-io)": 4
     },
     "packages/server/src/features/agent-session/bots/computer-policy/basic-policy.ts": {
@@ -2346,12 +1541,6 @@
     },
     "packages/server/src/features/agent-session/bots/live-browser/interactive.test.ts": {
       "eslint(max-nested-callbacks)": 2
-    },
-    "packages/server/src/features/agent-session/bots/memory-mount/snapshot.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/server/src/features/agent-session/bots/pet-library/agent-tool.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "packages/server/src/features/agent-session/bots/responsibilities/persistence.ts": {
       "paseo(no-sync-io)": 9
@@ -2393,22 +1582,17 @@
     "packages/server/src/features/app-development/native-app-preview/android-runtime-video.test.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
-    "packages/server/src/features/app-development/native-app-preview/android-sdk-catalog.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
     "packages/server/src/features/app-development/native-app-preview/android-sdk-packages.test.ts": {
       "eslint(no-shadow)": 2
     },
     "packages/server/src/features/app-development/native-app-preview/android-sdk-packages.ts": {
-      "eslint(complexity)": 2,
-      "eslint(no-nested-ternary)": 2
+      "eslint(complexity)": 2
     },
     "packages/server/src/features/app-development/native-app-preview/android-selection.test.ts": {
       "eslint(no-shadow)": 1
     },
     "packages/server/src/features/app-development/native-app-preview/android-video-access-units.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 2
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/app-development/native-app-preview/android-video.ts": {
       "eslint(no-control-regex)": 1,
@@ -2423,9 +1607,6 @@
     "packages/server/src/features/app-development/native-app-preview/ios-adapter.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/features/app-development/native-app-preview/ios-runtime.test.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/server/src/features/app-development/native-app-preview/managed-setup-control.ts": {
       "eslint(complexity)": 1
     },
@@ -2436,9 +1617,6 @@
       "eslint(no-shadow)": 1,
       "eslint-plugin-promise(no-multiple-resolved)": 1,
       "eslint-plugin-unicorn(no-useless-spread)": 2
-    },
-    "packages/server/src/features/app-development/native-app-preview/media-sessions.test.ts": {
-      "eslint(no-nested-ternary)": 2
     },
     "packages/server/src/features/app-development/native-app-preview/media-sessions.ts": {
       "eslint(complexity)": 1,
@@ -2462,14 +1640,10 @@
     "packages/server/src/features/chat-agents/a2a-channel/service.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/features/chat-agents/channel-agent-http/index.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/server/src/features/chat-agents/channel-agent/service.ts": {
       "eslint(complexity)": 1
     },
     "packages/server/src/features/chat-agents/channel-prompts/broker.ts": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(no-useless-spread)": 1
     },
     "packages/server/src/features/cloud/cloud-runtime/egress-cli.ts": {
@@ -2612,9 +1786,6 @@
     "packages/server/src/features/models/local-model/managed-model.test.ts": {
       "eslint(no-unmodified-loop-condition)": 1
     },
-    "packages/server/src/features/models/local-model/managed-model.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/server/src/features/models/model-lending/daily-counter.ts": {
       "paseo(no-sync-io)": 1
     },
@@ -2635,9 +1806,6 @@
     },
     "packages/server/src/features/plugin-inventory/curated-plugins/license-check.test.ts": {
       "eslint(max-nested-callbacks)": 5
-    },
-    "packages/server/src/features/plugin-inventory/curated-plugins/releases.ts": {
-      "eslint(no-nested-ternary)": 1
     },
     "packages/server/src/features/plugin-inventory/plugin-api-additions/idle-tasks.ts": {
       "eslint(complexity)": 1,
@@ -2683,8 +1851,7 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/provider-install/installer.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/providers/provider-install/prepare.ts": {
       "eslint(complexity)": 1
@@ -2709,9 +1876,6 @@
       "eslint(complexity)": 1,
       "paseo(no-sync-io)": 4
     },
-    "packages/server/src/features/remote-desktop/agent-remote-desktop/factory.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
     "packages/server/src/features/remote-desktop/agent-remote-desktop/service.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
@@ -2731,8 +1895,7 @@
       "paseo(no-sync-io)": 2
     },
     "packages/server/src/features/remote-routes/remote-access/index.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/remote-routes/remote-access/owner-account-preview.test.ts": {
       "eslint(max-nested-callbacks)": 1
@@ -2744,8 +1907,7 @@
       "paseo(no-sync-io)": 1
     },
     "packages/server/src/features/routing/ai-gateway/probe.ts": {
-      "eslint(no-control-regex)": 1,
-      "eslint(no-nested-ternary)": 2
+      "eslint(no-control-regex)": 1
     },
     "packages/server/src/features/routing/amble-routing/coordinator.ts": {
       "eslint(complexity)": 1
@@ -2757,8 +1919,7 @@
       "paseo(no-sync-io)": 1
     },
     "packages/server/src/features/safety/mcp-network-admission/admission.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/features/safety/mcp-network-admission/fetch.ts": {
       "eslint(complexity)": 1
@@ -2789,7 +1950,6 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/features/workspaces/file-git-status/source.ts": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/server/src/features/workspaces/workspace-cleanup/test-support.ts": {
@@ -2816,7 +1976,6 @@
     },
     "packages/server/src/integrations/ag-ui/connection.ts": {
       "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(no-useless-spread)": 1
     },
     "packages/server/src/integrations/ag-ui/credential-store.ts": {
@@ -2838,9 +1997,6 @@
     "packages/server/src/integrations/chat-platforms/nextcloud-talk.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/integrations/local-models/managed-ollama-pull.ts": {
-      "eslint(no-nested-ternary)": 2
-    },
     "packages/server/src/integrations/openai/remote-inference.test.ts": {
       "eslint(max-nested-callbacks)": 1
     },
@@ -2851,16 +2007,7 @@
       "paseo(no-sync-io)": 8
     },
     "packages/server/src/server/agent/agent-manager.ts": {
-      "eslint(complexity)": 7
-    },
-    "packages/server/src/server/agent/agent-prompt.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/server/agent/create-agent/create.ts": {
-      "eslint(complexity)": 1
-    },
-    "packages/server/src/server/agent/diagnostics/lifecycle-trace.ts": {
-      "eslint(no-nested-ternary)": 3
     },
     "packages/server/src/server/agent/key-switch-diagnostics.ts": {
       "eslint(no-unmodified-loop-condition)": 1
@@ -2869,7 +2016,6 @@
       "paseo(no-sync-io)": 4
     },
     "packages/server/src/server/agent/providers/account-switching/reset-hint.ts": {
-      "eslint(complexity)": 1,
       "eslint(no-new)": 1
     },
     "packages/server/src/server/agent/providers/claude/continuation.ts": {
@@ -2881,54 +2027,20 @@
     "packages/server/src/server/agent/providers/claude/mcp-tool-aliases.ts": {
       "eslint(no-new)": 1
     },
-    "packages/server/src/server/agent/providers/codex-app-server-agent.ts": {
-      "eslint(complexity)": 6
-    },
-    "packages/server/src/server/agent/providers/codex/mcp-elicitation/index.ts": {
-      "eslint(complexity)": 2
-    },
     "packages/server/src/server/agent/providers/omp/continuation.ts": {
       "paseo(no-sync-io)": 5
     },
     "packages/server/src/server/agent/providers/omp/usage-reference.ts": {
       "paseo(no-sync-io)": 2
     },
-    "packages/server/src/server/agent/providers/opencode-agent.ts": {
-      "eslint(complexity)": 3
-    },
-    "packages/server/src/server/agent/providers/opencode/native-manifest-conditional-tools.test.ts": {
-      "eslint(max-nested-callbacks)": 1
-    },
     "packages/server/src/server/agent/providers/opencode/options.ts": {
       "oxc(no-map-spread)": 1
     },
-    "packages/server/src/server/agent/providers/opencode/v2/runtime.ts": {
-      "eslint(complexity)": 1
-    },
     "packages/server/src/server/agent/providers/opencode/v2/shared-bridge-plugin.mjs": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/server/src/server/agent/providers/pi/agent.ts": {
-      "eslint(complexity)": 2
+      "eslint(complexity)": 1
     },
     "packages/server/src/server/agent/providers/pi/continuation.ts": {
       "paseo(no-sync-io)": 5
-    },
-    "packages/server/src/server/agent/providers/pi/direct-key-auth.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/server/src/server/agent/providers/remote/harness/agent-session.ts": {
-      "eslint(complexity)": 1
-    },
-    "packages/server/src/server/agent/providers/remote/harness/workspace-tools.ts": {
-      "eslint(complexity)": 1
-    },
-    "packages/server/src/server/agent/providers/remote/index.ts": {
-      "eslint(complexity)": 1
-    },
-    "packages/server/src/server/agent/providers/store-in-process/config.ts": {
-      "eslint(complexity)": 1
     },
     "packages/server/src/server/agent/providers/store-in-process/index.test.ts": {
       "eslint(no-shadow)": 1
@@ -2937,22 +2049,19 @@
       "paseo(no-sync-io)": 2
     },
     "packages/server/src/server/agent/sent-attachment-archive.ts": {
-      "eslint(complexity)": 1,
-      "eslint(max-depth)": 2,
       "paseo(no-sync-io)": 7
     },
     "packages/server/src/server/agent/startup-cleanup/index.ts": {
       "eslint-plugin-promise(always-return)": 1
     },
     "packages/server/src/server/agent/tools/paseo-tools.ts": {
-      "eslint(complexity)": 2
+      "eslint(complexity)": 1
     },
     "packages/server/src/server/atomic-file.ts": {
       "paseo(no-sync-io)": 1
     },
     "packages/server/src/server/bootstrap.ts": {
-      "eslint(complexity)": 3,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 3
     },
     "packages/server/src/server/config.ts": {
       "eslint(complexity)": 1
@@ -3010,24 +2119,10 @@
       "eslint(complexity)": 1
     },
     "packages/server/src/server/session.ts": {
-      "eslint(complexity)": 5,
-      "eslint(no-nested-ternary)": 1,
       "eslint(no-shadow)": 1
-    },
-    "packages/server/src/server/session/daemon/daemon-session.ts": {
-      "eslint(complexity)": 1
-    },
-    "packages/server/src/server/session/usage/usage-session.ts": {
-      "eslint(no-nested-ternary)": 1
-    },
-    "packages/server/src/server/session/voice/voice-session.ts": {
-      "eslint(complexity)": 1
     },
     "packages/server/src/server/session/workspace-provisioning/song-bot-directory.ts": {
       "paseo(no-sync-io)": 1
-    },
-    "packages/server/src/server/session/workspace-provisioning/workspace-provisioning-service.ts": {
-      "eslint(complexity)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {
       "eslint(complexity)": 1
@@ -3054,8 +2149,7 @@
       "eslint(complexity)": 4
     },
     "packages/server/src/server/workspace-registry-dedupe.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-nested-ternary)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/server/workspace-service-hints.ts": {
       "paseo(no-sync-io)": 4
@@ -3106,7 +2200,6 @@
       "paseo(no-sync-io)": 1
     },
     "packages/vscode-agents/media/view.js": {
-      "eslint(no-nested-ternary)": 1,
       "eslint-plugin-unicorn(require-post-message-target-origin)": 1
     },
     "packages/vscode-agents/src/activation.test.ts": {
