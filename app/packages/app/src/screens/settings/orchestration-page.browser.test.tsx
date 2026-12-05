@@ -197,6 +197,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [
     { serverId: "host", label: "Robinson's very long computer name for shared work" },
   ],
+  useHostProfile: (serverId: string) => ({ serverId, label: "Host" }),
   useHostMutations: () => ({}),
   useHostRegistryLoaded: () => true,
   useHostRuntimeIsConnected: () => fixture.connected,
@@ -558,7 +559,7 @@ test("the tab composes editable orchestration, tools, skills and shared models",
   await expect.element(page.getByTestId("host-page-append-system-prompt-edit")).toBeVisible();
   // Skills is its own tab; the orchestration tab keeps tools and prompts.
   await page.getByRole("tab", { name: "Skills", exact: true }).click();
-  await expect.element(page.getByTestId("host-agent-skills-card")).toBeVisible();
+  await expect.element(page.getByTestId("ai-agents-panel-skills")).toBeVisible();
   await page.getByRole("tab", { name: "Orchestration", exact: true }).click();
   expect(document.querySelector('[data-testid="remote-models-section"]')).toBeNull();
   await page.getByTestId("orchestration-nav-remote-agent").click();
