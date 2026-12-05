@@ -9717,7 +9717,16 @@ export class AgentManager {
           this.agents.delete(resolvedAgentId);
           this.runtimeCleanupIdentities.delete(session);
           this.previousStatuses.delete(resolvedAgentId);
-          await this.timeline.delete({ agentId: resolvedAgentId }).catch(() => undefined);
+          if (this.acceptingAgentRegistrations) {
+            await this.timeline.delete({ agentId: resolvedAgentId }).catch(() => undefined);
+          } else {
+            // The shutdown barrier stopped this launch rather than the provider. The chat is
+            // already stored, so record how it ended instead of leaving it resumable from a
+            // session this daemon discards.
+            const interrupted = await this.prepareAgentForClosure(partial, "agent closed");
+            interrupted.restartRecovery = undefined;
+            await this.persistSnapshot(interrupted).catch(() => undefined);
+          }
         }
         await this.closeUnregisteredSession(session);
       }
