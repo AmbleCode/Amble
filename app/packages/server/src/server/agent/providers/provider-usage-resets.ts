@@ -9,7 +9,7 @@ import { createHostCodexUsageResets } from "./codex/host-usage-resets.js";
  */
 export function createHostProviderUsageResets(input: {
   logger: Logger;
-  started: Record<string, ProviderRuntimeSettings> | undefined;
+  started: Partial<Record<string, ProviderRuntimeSettings>> | undefined;
   saved: () => Record<string, unknown> | undefined;
 }) {
   return createHostCodexUsageResets({
