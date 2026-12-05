@@ -65,6 +65,7 @@ import { chordsMemoryScopeKey } from "../features/agent-session/bots/memory-bind
 import { headlessBrowserFromEnvironment } from "./browser-tools/headless-host.js";
 import { assertBotsResponsibilityToolDispatch } from "../features/agent-session/bots/responsibilities/index.js";
 import { createBotRunTargetService } from "../features/agent-session/bots/run-target/index.js";
+import { extendBotsSessionServices } from "../features/agent-session/bots/session/index.js";
 import { createHarnessExperimentService } from "../features/providers/harness-experiments/index.js";
 import { createIntegrationContextService } from "../features/connections/integration-context/index.js";
 import { createServiceConnectionToolPort } from "../features/connections/service-connections/index.js";
@@ -4073,11 +4074,12 @@ export async function createPaseoDaemon(
             await a2aService?.start();
             await slackAgentService?.start();
             wsServer.setSongPages(botsPagesHost);
-            wsServer.setSongCapabilities({
-              ...botsCapabilities,
-              agUi: agUiHost,
-              ...eventTriggerCapability(scheduleWebhooks, scheduleService),
-            });
+            wsServer.setSongCapabilities(
+              extendBotsSessionServices(botsCapabilities, {
+                agUi: agUiHost,
+                ...eventTriggerCapability(scheduleWebhooks, scheduleService),
+              }),
+            );
             wsServer.setLocalPublish(localPublish);
             if (workspaceManagement) wsServer.setWorkspaceManagement(workspaceManagement);
             wsServer.setMcpOauth(mcpOauth);
