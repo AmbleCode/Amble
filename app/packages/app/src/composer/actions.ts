@@ -365,7 +365,7 @@ export async function dispatchComposerAgentMessage(
       await input.onProviderSwitchCommitted?.(result.agent);
       return;
     }
-    await input.client.sendAgentMessage(input.agentId, text, {
+    const result = await input.client.sendAgentMessage(input.agentId, text, {
       ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
       messageId: clientMessageId,
       confirmRemoteAgent: true,

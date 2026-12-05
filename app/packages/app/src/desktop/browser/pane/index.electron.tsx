@@ -1327,6 +1327,7 @@ export function BrowserPane({
   const proxyState = useHostBrowserProxy({
     serverId,
     routingMode: keepsLocalSession ? "local" : browser?.routingMode,
+    profileSlug: browser?.profileSlug ?? "default",
   });
   const activePartition = proxyState.kind === "ready" ? proxyState.partition : null;
   // Fullscreen changes the available space, not the selected device layout.

@@ -890,6 +890,46 @@ function TurnActionTooltip({ label, children }: { label: string; children: React
   );
 }
 
+function ReplySpeakerButton({
+  speaking,
+  id,
+  getText,
+  toggle,
+  containerStyle,
+}: {
+  speaking: boolean;
+  id: string;
+  getText(): string;
+  toggle(id: string, text: string): void;
+  containerStyle?: StyleProp<ViewStyle>;
+}) {
+  const { t } = useTranslation();
+  const onPress = useCallback(() => toggle(id, getText()), [toggle, id, getText]);
+  const pressableStyle = useMemo(
+    () => [turnCopyButtonStylesheet.container, containerStyle],
+    [containerStyle],
+  );
+  const label = speaking ? t("Stop reading aloud") : t("Read reply aloud");
+  return (
+    <TurnActionTooltip label={label}>
+      <Pressable
+        testID="assistant-message-speak"
+        hitSlop={8}
+        onPress={onPress}
+        style={pressableStyle}
+        accessibilityRole="button"
+        accessibilityLabel={label}
+      >
+        {speaking ? (
+          <Square size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+        ) : (
+          <Volume2 size={ICON_SIZE.sm} color={turnCopyButtonStylesheet.iconColor.color} />
+        )}
+      </Pressable>
+    </TurnActionTooltip>
+  );
+}
+
 export const TurnCopyButton = memo(function TurnCopyButton({
   getContent,
   containerStyle,

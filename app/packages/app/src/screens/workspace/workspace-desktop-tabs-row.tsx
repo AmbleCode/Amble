@@ -14,6 +14,7 @@ import React, {
   type SetStateAction,
 } from "react";
 import { TabContextMenuItem } from "./workspace-tab-context-menu-item";
+import { usePostRestoreRevealHold } from "./post-restore-reveal-holds";
 import { Pressable, Text, View, type LayoutChangeEvent, type ScrollView } from "react-native";
 import { useFilePanelOpenWithMenu } from "@/file-panels";
 import { useFileTabMenu } from "@/screens/workspace/use-file-tab-menu";

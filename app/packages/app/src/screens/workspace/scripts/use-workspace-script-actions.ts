@@ -13,11 +13,9 @@ import {
   resolveWorkspaceScriptLink,
   type WorkspaceScriptLinkTarget,
 } from "@/utils/workspace-script-links";
-import { useWorkspaceServiceRoutePreferencesStore } from "@/workspace-service-routes/store";
 import { useAppDiagnosis } from "@/features/app-development/app-preview";
 import { buildScriptFixPrompt } from "@/features/diagnostics/script-diagnostics";
 import { startsWithPreview } from "./script-start";
-
 type WorkspaceScript = WorkspaceDescriptor["scripts"][number];
 
 export type TunnelProvidersLoadStatus = "idle" | "loading" | "ready" | "error";
@@ -29,8 +27,7 @@ export interface WorkspaceScriptActions {
   /** Stops the script, then starts it again once the daemon reports it stopped. */
   restart: (scriptName: string) => void;
   copyUrl: (target: WorkspaceScriptLinkTarget) => void;
-  selectRoute: (kind: WorkspaceScriptLinkKind) => void;
-  resolveLinks: (script: WorkspaceScript) => WorkspaceScriptLinks;
+  resolveLocalLink: (script: WorkspaceScript) => WorkspaceScriptLinkTarget | null;
   /** Asks an agent in this workspace to fix the script from its retained output. */
   fix: (script: WorkspaceScript) => void;
   isFixPending: boolean;
@@ -96,6 +93,27 @@ export function useWorkspaceScriptActions({
     (state) => state.sessions[serverId]?.serverInfo?.features?.workspaceScriptTunnels === true,
   );
   const pendingRestartRef = useRef<Set<string>>(new Set());
+  const [openingTunnels, setOpeningTunnels] = useState<Set<string>>(() => new Set());
+  const [closingTunnels, setClosingTunnels] = useState<Set<string>>(() => new Set());
+  const [tunnelErrors, setTunnelErrors] = useState<Record<string, string>>({});
+  const [tunnelProvidersRequested, setTunnelProvidersRequested] = useState(false);
+  const tunnelProvidersQuery = useFetchQuery({
+    queryKey: ["workspace-script-tunnel-providers", serverId],
+    queryFn: async () => {
+      if (!client) {
+        throw new Error(t("common.errors.daemonClientUnavailable"));
+      }
+      const result = await client.listTunnelProviders();
+      return result.providers;
+    },
+    enabled: tunnelProvidersRequested && client !== null,
+    staleTimeMs: TUNNEL_PROVIDERS_STALE_MS,
+    dataShape: "list",
+  });
+  const loadTunnelProviders = useCallback(() => {
+    setTunnelProvidersRequested(true);
+    void tunnelProvidersQuery.refetch();
+  }, [tunnelProvidersQuery.refetch]);
   const { send: sendFixRequest, pending: fixPending } = useAppDiagnosis({ serverId, workspaceId });
   const fix = useCallback(
     (script: WorkspaceScript) => {
@@ -357,8 +375,7 @@ export function useWorkspaceScriptActions({
       stop: stopScript,
       restart,
       copyUrl,
-      selectRoute,
-      resolveLinks,
+      resolveLocalLink,
       fix,
       isFixPending: fixPending || !client,
       isStartPending: startScriptMutation.isPending,
@@ -381,8 +398,7 @@ export function useWorkspaceScriptActions({
       stopScript,
       restart,
       copyUrl,
-      selectRoute,
-      resolveLinks,
+      resolveLocalLink,
       fix,
       fixPending,
       client,

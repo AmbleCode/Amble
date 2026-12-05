@@ -233,14 +233,14 @@ function usePreviewStartModel({
       const link = resolveWorkspaceScriptLink({
         script: preview,
         activeConnection: snapshot?.activeConnection ?? null,
-      }).primary;
+      })?.url;
       if (!link) throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
       // The preview is up: leave the busy state before handing off, so the panel never
       // keeps saying "Starting preview…" if the parent keeps it mounted.
       pending.current = false;
       setPhase("idle");
       setProgress("");
-      onStarted(link.url, selected.scriptName);
+      onStarted(link, selected.scriptName);
     } catch (failure) {
       if (!isActive()) return;
       setPhase("idle");

@@ -72,6 +72,8 @@ export function readTabTitle({ serverId, workspaceId, target }: TabTitleInput): 
       return i18n.t("workspace.setup.descriptor.label");
     case "commit_diff":
       return commitDiffTabLabel(target.sha);
+    default:
+      return (target as { kind: string }).kind;
   }
 }
 

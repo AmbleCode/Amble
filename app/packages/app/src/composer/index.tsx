@@ -191,6 +191,7 @@ import type { PromptTaskMode as PromptTaskModeId } from "@getpaseo/protocol/task
 import { resolveComposerInputMode, type ComposerInputMode } from "@/composer/input-mode";
 import { useIsInputLive } from "./input/use-input-live";
 import { resolveActiveSendBehavior } from "./input/state";
+import { selectHostFeature } from "@/runtime/host-features";
 import { useKeyboardActionHandler } from "@/hooks/use-keyboard-action-handler";
 import type { KeyboardActionDefinition } from "@/keyboard/keyboard-action-dispatcher";
 import type { MessageInputKeyboardActionKind } from "@/keyboard/actions";
@@ -620,6 +621,22 @@ function renderComposerAttachmentPill(args: RenderComposerAttachmentPillArgs): R
         openLabel={labels.openGithub}
         removeLabel={labels.removeGithub}
       />
+    );
+  }
+  if (attachment.kind === "agent_attachment") {
+    const wire = attachment.attachment;
+    const subtitle = "mimeType" in wire && typeof wire.mimeType === "string" ? wire.mimeType : "";
+    return (
+      <AttachmentPill
+        key={`agent-attachment:${index}`}
+        onOpen={() => onOpen(attachment)}
+        onRemove={() => onRemove(index)}
+        openAccessibilityLabel={labels.openGithub}
+        removeAccessibilityLabel={labels.removeGithub}
+        disabled={disabled}
+      >
+        <AttachmentLabel title={wire.type} subtitle={subtitle} />
+      </AttachmentPill>
     );
   }
   return (
@@ -2144,7 +2161,7 @@ function ComposerContentImpl({
           },
           onProviderSwitchQueued: () => {
             if (stagedProviderSwitch) {
-              settleStagedProviderSwitch(serverId, targetAgentId, stagedProviderSwitch);
+              clearStagedProviderSwitch(serverId, targetAgentId);
             }
           },
           activeTurnBehavior,
@@ -2189,6 +2206,7 @@ function ComposerContentImpl({
   const activeSendBehavior = resolveActiveSendBehavior(
     appSettings.sendBehavior,
     hasPendingPermission,
+    selectHostFeature(serverId, "agentMessageQueue"),
   );
   const hasAgent = agentState.status !== null;
 

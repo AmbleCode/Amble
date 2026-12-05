@@ -34,10 +34,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { MENU_ITEM_HEIGHT } from "@/components/ui/menu/menu-geometry";
 import { openExternalUrl } from "@/utils/open-external-url";
 import { openServiceUrl } from "@/utils/open-service-url";
-import type {
-  WorkspaceScriptLinkKind,
-  WorkspaceScriptLinkTarget,
-} from "@/utils/workspace-script-links";
+import type { WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useToast } from "@/contexts/toast-context";
 import type { Theme } from "@/styles/theme";
@@ -72,6 +69,8 @@ interface WorkspaceScriptsButtonProps {
 const ThemedPlay = withUnistyles(Play);
 const ThemedSquareTerminal = withUnistyles(SquareTerminal);
 const ThemedChevronDown = withUnistyles(ChevronDown);
+const ThemedChevronRight = withUnistyles(ChevronRight);
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedEye = withUnistyles(Eye);
 const ThemedWandSparkles = withUnistyles(WandSparkles);
 const ThemedCopy = withUnistyles(Copy);
@@ -515,9 +514,9 @@ function ScriptRow({
   const handleOpenService = useCallback(() => {
     if (!localLink) return;
     closeMenu();
-    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(selectedLink.url, script.scriptName);
-    else void openServiceUrl(selectedLink.url, { serverId: actions.serverId });
-  }, [actions.serverId, selectedLink, closeMenu, onOpenUrlInBrowserTab, script.scriptName]);
+    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(localLink.url, script.scriptName);
+    else void openServiceUrl(localLink.url, { serverId: actions.serverId });
+  }, [actions.serverId, localLink, closeMenu, onOpenUrlInBrowserTab, script.scriptName]);
 
   const handleFix = useCallback(() => {
     closeMenu();
@@ -708,7 +707,7 @@ export function WorkspaceScriptsButton({
   return (
     <View style={styles.row}>
       <View style={styles.splitButton}>
-        <DropdownMenu onOpenChange={handleOpenChange}>
+        <DropdownMenu>
           <DropdownMenuTrigger
             testID="workspace-scripts-button"
             style={triggerStyle}

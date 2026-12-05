@@ -8,6 +8,7 @@ import type {
   OwnerLanOffer,
 } from "@getpaseo/protocol/owner-lan";
 import type { Team, TeamBan, TeamInvitation, TeamMember } from "@getpaseo/protocol/team-access";
+import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import { Platform } from "react-native";
 import type {
   PreviewLanConfiguration,
@@ -253,7 +254,8 @@ export type DesktopBrowserProxyStatus = "idle" | "connecting" | "ready" | "recon
 
 export interface DesktopBrowserProxyStatusSnapshot {
   serverId: string;
-  partition: string;
+  /** Host session partitions keyed by browser profile slug. */
+  profilePartitions: Record<string, string>;
   status: DesktopBrowserProxyStatus;
   error: string | null;
   socksPort: number | null;
