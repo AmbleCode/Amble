@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 import { WebSocketServer, type WebSocket } from "ws";
 import { WSHelloRejectedMessageSchema } from "@getpaseo/protocol/messages";
 import { HELLO_REJECTED_REASONS } from "@getpaseo/protocol/validation/message-defaults";
@@ -117,6 +117,13 @@ async function handleRelayServerConnection(
 }
 
 describe("leanProtocolCodec", () => {
+  // The strict codec loads the full outbound validator as a lazy chunk. Preparing it once here
+  // keeps the comparison test to its assertions instead of the module's compile time.
+  beforeAll(async () => {
+    await strictProtocolCodec.prepare?.();
+    await leanProtocolCodec.prepare?.();
+  }, 120_000);
+
   it("matches strict parseServerInfo normalization for valid and invalid payloads", () => {
     const validCases: unknown[] = [
       {
@@ -423,8 +430,9 @@ describe("leanProtocolCodec", () => {
     for (const frame of legacyOutboundFrames) {
       const lean = leanProtocolCodec.validateOutbound(structuredClone(frame));
       const strict = strictProtocolCodec.validateOutbound(structuredClone(frame));
-      expect(strict.success).toBe(true);
-      expect(lean.success).toBe(true);
+      const type = (frame as { message?: { type?: string } }).message?.type ?? "?";
+      expect(strict.success, `strict codec rejected ${type}`).toBe(true);
+      expect(lean.success, `lean codec rejected ${type}`).toBe(true);
       if (lean.success && strict.success) {
         expect(lean.data).toEqual(strict.data);
       }
