@@ -335,8 +335,8 @@ export function useWorkspaceScriptActions({
     [tunnelErrors],
   );
 
-  const tunnelProvidersQuery = useFetchQuery({
-    queryKey: ["workspace-script-tunnel-providers", serverId],
+  const tunnelProvidersQuery = useFetchQuery<TunnelProviderInfo[]>({
+    queryKey: ["workspace-script-tunnel-providers", serverId] as const,
     queryFn: async () => {
       if (!client) {
         throw new Error(t("common.errors.daemonClientUnavailable"));
