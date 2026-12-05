@@ -13,6 +13,7 @@ export class GoalReportStream {
   push(text: string): string {
     let visible = "";
     for (const piece of text.match(/[^\n]*\n|[^\n]+$/gu) ?? []) {
+      let released = piece;
       if (this.held || this.lineStart) {
         this.held += piece;
         const candidate = this.held.trimStart();
@@ -21,9 +22,14 @@ export class GoalReportStream {
           (this.prefix.startsWith(candidate) || candidate.startsWith(this.prefix))
         )
           continue;
-        visible += this.held;
+        released = this.held;
         this.held = "";
-      } else visible += piece;
+      }
+      // Hold a finished line's break until the next line shows it is not the receipt;
+      // the separator before a stripped receipt is not part of the visible reply.
+      const body = released.replace(/\n+$/u, "");
+      visible += body;
+      this.held = released.slice(body.length);
       this.lineStart = piece.endsWith("\n");
     }
     return visible;
