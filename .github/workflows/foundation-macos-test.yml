@@ -153,6 +153,9 @@ jobs:
           set -euo pipefail
           npm ci --include=dev --ignore-scripts --no-audit --no-fund 2>&1 | tee "$EVIDENCE/install.log"
           npm run postinstall 2>&1 | tee "$EVIDENCE/patches.log"
+          # The release payload audit and the candidate build both require the isolated
+          # build-only source-map parser; desktop builds document this install step.
+          npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false 2>&1 | tee "$EVIDENCE/parser.log"
           # Electron 44 ships an explicit installer; its bundled checksums pin the native download.
           node node_modules/electron/install.js 2>&1 | tee "$EVIDENCE/electron-install.log"
           # These are the actual locked esbuild lifecycle entry points used by this build.
@@ -162,8 +165,15 @@ jobs:
           # Require the shipped N-API prebuild; do not silently compile a different native payload.
           unset npm_config_build_from_source
           node node_modules/node-pty/scripts/prebuild.js
-          node packages/server/scripts/prepare-speech-runtime.mjs --target "$(node -p 'process.platform+"-"+process.arch')" --download
-          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | tee "$EVIDENCE/native-load.log"
+          # A target whose payload is not qualified ships no speech runtime and the app runs
+          # without native voice; the descriptor's qualification decides, not the host.
+          speech_target="$(node -p 'process.platform+"-"+process.arch')"
+          if node -e 'const d=require("./packages/server/src/server/speech/providers/local/sherpa/native-runtime/source.json");process.exit(d.targets?.[process.argv[1]]?.qualification==="qualified"?0:1)' "$speech_target"; then
+            node packages/server/scripts/prepare-speech-runtime.mjs --target "$speech_target" --download
+            ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | tee "$EVIDENCE/native-load.log"
+          else
+            echo "Native speech for $speech_target is not qualified; this build ships without it." | tee "$EVIDENCE/native-load.log"
+          fi
           cp node_modules/.package-lock.json "$EVIDENCE/installed-lock.json"
           git diff --exit-code
 
