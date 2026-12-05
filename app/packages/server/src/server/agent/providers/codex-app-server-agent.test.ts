@@ -10260,3 +10260,28 @@ describe("legacy empty additions", () => {
     expect(item.detail.unifiedDiff).toContain("diff --git a/second.txt b/second.txt");
   });
 });
+
+test("a failed turn carries the structured usage limit from its error", async () => {
+  const session = createSession();
+  const events: AgentStreamEvent[] = [];
+  session.subscribe((event) => events.push(event));
+
+  await asInternals(session).handleNotification("turn/started", {
+    turn: { id: "turn-limit" },
+  });
+  await asInternals(session).handleNotification("turn/completed", {
+    turn: {
+      id: "turn-limit",
+      status: "failed",
+      error: {
+        type: "usage_limit_reached",
+        window: "five_hour",
+        resets_in_seconds: 3600,
+      },
+    },
+  });
+
+  expect(events.find((event) => event.type === "turn_failed")).toMatchObject({
+    limit: { kind: "usage", source: "codex", window: "five_hour" },
+  });
+});
