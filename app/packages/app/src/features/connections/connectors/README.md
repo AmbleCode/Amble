@@ -50,17 +50,30 @@ The footer carries one main action and a menu. Nothing else competes with it.
 - The setup steps come from the catalogue only. A plain sign-in is one step. An app that needs
   its own OAuth client has four: the vendor's requirement (preview or app registration), creating
   the client, pasting its ID, signing in. A key has two: create it, paste it.
-- The host picks a free local port for the sign-in callback, so the OAuth client must be a
-  desktop or local-address kind. Google's steps say **Desktop app**; for other vendors the sheet
-  shows a copyable redirect address without a port.
+- By default the host picks a free local port for the sign-in callback, so the OAuth client must
+  be a desktop or local-address kind. Google's steps say **Desktop app**; for other vendors the
+  sheet shows a copyable redirect address without a port.
+- On a host that advertises `server_info.features.connectorOauthOptions`, the client step also
+  offers an optional **fixed return port** (1024–65535). With one set, the sheet shows the exact
+  `http://127.0.0.1:<port>/callback` address to copy, and Google's step allows a Web application
+  or Desktop app client. An invalid port holds the main action back; a busy port comes back as
+  `MCP_OAUTH_PORT_BUSY` and the host never moves to another port.
+- On the same hosts, the host keeps the client ID (never the secret) while sign-in is open or
+  unfinished. The sheet then shows **Using the client … you entered before** and signs in with
+  `reuseClient`; **Use a different client** reveals the fields with the ID filled in and the
+  secret empty. An older host gets neither option and receives neither field.
+- The vendor console link is the catalogue's `consoleUrl` when the host publishes one (https
+  only), else the app's own link for an older host, else the vendor guide.
 - What agents can do (read, change, send, delete…) is listed once. The sign-in scopes, the server
   host, the vendor guide and the account link are behind **Show details**.
 - "Available" never claims the sign-in works; only a completed connection does.
 
 The directory card for an app that is not connected says **Connect**. A first-run **Popular** row
 shows only while nothing is connected and nothing is searched. It lists up to six apps the host
-offers, in this order: Gmail, Calendar, Drive, Slack, GitHub, Notion, Linear, skipping any that
-already has a connection or a sign-in in progress.
+offers, skipping any that already has a connection or a sign-in in progress. The order is the
+catalogue's `featuredRank`; the app's own list (Gmail, Calendar, Drive, Slack, GitHub, Notion,
+Linear) fills any slots left, so an app that is only an account connection can still appear. An
+older host publishes no ranks and gets the app's list as is.
 
 ## Tool list
 
@@ -106,11 +119,14 @@ decision 2026-11-26, ADR-0161).
 ## Tests
 
 `model.test.ts` covers search, status, the stage and main action of every state, the menu,
-setup steps, permissions, scope sentences and console links. `app-commands.test.ts`
+setup steps, permissions, scope sentences, console links, the port field and the connect request
+for old and new hosts. `app-commands.test.ts`
 covers names, collisions, the prompt and refusals; `use-app-commands.test.tsx` runs the hook
 against a fake host (ready, reload, provider collision, loading provider commands, older host,
 Viewer, host switch). `tool-list.test.ts` and `tools-section.test.tsx` cover readable names,
 search and every tool-list state against a fake host whose only call is the listing. `sheet.test.tsx` runs the
 hook and sheet against a fake port: the guided steps for Gmail and a key, the redirect copy, a
 stuck account signing in again, a sign-in that finishes while the sheet is open, the menu and the
-confirmations, the no-key response and the Viewer refusal. Fakes only; no vendor account is contacted.
+confirmations, the no-key response and the Viewer refusal, and the sign-in options: an older host,
+the kept client and switching away from it, an invalid and a busy port, and the catalogue console
+link. Fakes only; no vendor account is contacted.
