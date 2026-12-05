@@ -42,7 +42,7 @@ it("known managed request deltas stop at a partial lower bound; native snapshots
   expect(owner.snapshot("a", bound)).toMatchObject({
     inputTokens: 5,
     missingCoverage: true,
-    stop: null,
+    stop: "off",
   });
   owner.start("native", "n", "claude", bound, new Date());
   owner.report("native", "n", { totalCostUsd: 99 });

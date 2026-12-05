@@ -147,6 +147,26 @@ async function fixture(persistSession = true, resume = false) {
 
 test("Claude provider releases normal safe idle with native persistence without changing close semantics", async () => {
   const { session, query } = await fixture();
+  const internals = session as unknown as {
+    idleRuntimeState?: { safety(): string; latestTranscriptUuid: string | null };
+    query?: unknown;
+    claudeSessionId?: string | null;
+    persistSession?: boolean;
+    resolveHistoryPath?(id: string): Promise<string | null>;
+  };
+  console.log(
+    "DEBUG-IDLE",
+    JSON.stringify({
+      safety: internals.idleRuntimeState?.safety(),
+      latest: internals.idleRuntimeState?.latestTranscriptUuid,
+      query: Boolean(internals.query),
+      id: internals.claudeSessionId,
+      persist: internals.persistSession,
+      path: internals.claudeSessionId
+        ? await internals.resolveHistoryPath?.(internals.claudeSessionId)
+        : null,
+    }),
+  );
   expect(await session.getIdleRuntimeReleaseSafety?.()).toBe("safe");
   expect(query.close).not.toHaveBeenCalled();
   expect(session.describePersistence()?.sessionId).toBe("idle-session");

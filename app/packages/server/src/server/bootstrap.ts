@@ -482,7 +482,7 @@ import { WorkspaceScriptRuntimeStore } from "./workspace-script-runtime-store.js
 import { WorkspaceServiceHintStore } from "./workspace-service-hints.js";
 import { createWorkspaceScriptsService } from "./session/workspace-scripts/workspace-scripts-service.js";
 import { createSharedAppIdle } from "../features/preview-lifecycle/app-idle/index.js";
-import { createHostCodexUsageResets } from "./agent/providers/codex/index.js";
+import { createHostProviderUsageResets } from "./agent/providers/provider-usage-resets.js";
 import {
   assertWorkspaceAutomationAllowedForWorkspace,
   isCheckoutUntrusted,
@@ -1112,10 +1112,10 @@ async function assemblePaseoDaemon({
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
     tunnelManager,
-    codexUsageResets: createHostCodexUsageResets({
+    codexUsageResets: createHostProviderUsageResets({
       logger,
-      started: config.agentProviderSettings?.codex,
-      saved: () => daemonConfigStore.get().providers?.codex,
+      started: config.agentProviderSettings,
+      saved: () => daemonConfigStore.get().providers,
     }),
     usageAgents: {
       hasAgent: (id) => agentManager.getAgent(id) !== null,

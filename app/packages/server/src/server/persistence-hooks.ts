@@ -72,10 +72,10 @@ export function attachAgentStoragePersistence(
  * legacy names and the exact internal route; anything else stays subject to review.
  */
 function stripLegacyInternalMcpServers(
-  servers: Record<string, McpServerConfig> | undefined,
+  servers: Record<string, McpServerConfig> | null | undefined,
 ): Record<string, McpServerConfig> | undefined {
-  if (!servers) return servers;
-  const next = { ...servers };
+  if (!servers) return undefined;
+  const next: Record<string, McpServerConfig> = { ...servers };
   for (const [name, server] of Object.entries(next)) {
     if (!isAmbleMcpServerName(name) || server.type !== "http") continue;
     try {

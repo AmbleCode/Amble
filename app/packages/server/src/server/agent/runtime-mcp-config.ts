@@ -2,7 +2,6 @@
 import { createHmac } from "node:crypto";
 import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
-import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import { createAgentMcpSocketConfig } from "../../features/agent-tools/agent-mcp-transport/index.js";
 import {
   declareExternalMcpServers,
