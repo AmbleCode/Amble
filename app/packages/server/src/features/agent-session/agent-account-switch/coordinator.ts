@@ -7,6 +7,7 @@ import {
   parseRoutingBackupIds,
 } from "@getpaseo/protocol/amble-routing";
 import {
+  FORK_LOST_LINE,
   chooseSafeMode,
   describeRoutingConnection,
   formatResetTime,
@@ -745,12 +746,14 @@ export class AccountSwitchCoordinator {
       this.switchLoop.record(agent.id, from, nextKey);
       continuation.switching = false;
       if (this.host.accountContinuations.get(agent.id) !== continuation) return null;
+      // A different key id forks the chat, so say what the replacement leaves behind.
+      const lost = nextKey === from ? "" : ` ${FORK_LOST_LINE}`;
       await this.host.appendTimelineItem(agent.id, {
         type: "notification",
         level: "info",
         message: autonomous
-          ? `Switched to “${nextName}”. Continuing the interrupted work.`
-          : `Switched to “${nextName}”. Continuing the interrupted request.`,
+          ? `Switched to “${nextName}”. Continuing the interrupted work.${lost}`
+          : `Switched to “${nextName}”. Continuing the interrupted request.${lost}`,
       });
       return this.host.requireSessionAgent(agent.id);
     } catch (error) {
@@ -979,7 +982,7 @@ export class AccountSwitchCoordinator {
     event: Extract<AgentStreamEvent, { type: "turn_failed" }>,
   ): void {
     const failure = turnFailureText(event);
-    if (!this.host.shouldFailoverDirectKey(agent, failure, event.limit)) return;
+    if (!this.handlesTurnFailure(agent, failure, event.limit)) return;
     this.host.trackBackgroundTask(
       this.failoverAfterAutonomousTurnFailure(agent, failure, event.limit).catch((error) => {
         this.host.logger.warn(
@@ -996,11 +999,11 @@ export class AccountSwitchCoordinator {
     signal?: ProviderLimitSignal,
   ): Promise<void> {
     if (this.host.accountContinuations.has(agent.id)) return;
-    if (
-      this.host.agents.get(agent.id) !== agent ||
-      !this.host.shouldFailoverDirectKey(agent, failure, signal)
-    )
-      return;
+    if (this.host.agents.get(agent.id) !== agent) return;
+    // A wait policy plans a continuation even when the chat has no switching list; the
+    // foreground path already handles that, and an autonomous turn must reach it too.
+    const held = this.heldByLimitPolicy(agent, failure, signal);
+    if (!held && !this.host.shouldFailoverDirectKey(agent, failure, signal)) return;
     const continuation: AccountContinuation = {
       providers: new Set(this.host.providerDefinitions.keys()),
       attempted: new Set(),
