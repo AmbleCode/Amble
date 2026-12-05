@@ -452,7 +452,7 @@ function resolveCorsAllowedOrigins(
   persisted: ReturnType<typeof loadPersistedConfig>,
 ): string[] {
   const envCorsOrigins = env.PASEO_CORS_ORIGINS
-    ? env.PASEO_CORS_ORIGINS.split(",").map((s) => s.trim())
+    ? env.PASEO_CORS_ORIGINS.split(",").map((s: string) => s.trim())
     : [];
   const persistedCorsOrigins = persisted.daemon?.cors?.allowedOrigins ?? [];
   return Array.from(

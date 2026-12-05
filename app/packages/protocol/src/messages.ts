@@ -10069,6 +10069,7 @@ const UsageErrorReportSchema = z.object({
 export const UsageReportSchema = z.discriminatedUnion("status", [
   AvailableUsageReportSchema,
   z.object({ status: z.literal("unavailable"), problem: UsageProblemSchema }),
+  z.object({ status: z.literal("not_fetched") }),
   UsageErrorReportSchema,
 ]);
 /**
@@ -10108,6 +10109,7 @@ export const UsageReportEntrySchema = z.object({
         harness: z.string(),
         report: z.discriminatedUnion("status", [
           z.object({ status: z.literal("unavailable"), problem: UsageProblemSchema }),
+          z.object({ status: z.literal("not_fetched") }),
           UsageErrorReportSchema,
         ]),
       }),
@@ -10200,6 +10202,7 @@ export function toUsageReportWire(report: UsageReport): UsageReportWire {
       windows: report.windows.map(usageWindowForPreviousClient),
     };
   if (report.status === "error") return { ...report, windows: [] };
+  if (report.status === "not_fetched") return { status: "unavailable", windows: [], error: "" };
   return { ...report, windows: [], error: usageProblemForPreviousClient(report.problem) };
 }
 

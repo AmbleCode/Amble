@@ -219,9 +219,9 @@ function resolveWindowsPathExt(options: CommandResolutionDiagnosticRowsOptions):
   const value = options.pathext ?? process.env["PATHEXT"] ?? ".COM;.EXE;.BAT;.CMD";
   return value
     .split(";")
-    .map((extension) => extension.trim())
+    .map((extension: string) => extension.trim())
     .filter(Boolean)
-    .map((extension) => (extension.startsWith(".") ? extension : `.${extension}`));
+    .map((extension: string) => (extension.startsWith(".") ? extension : `.${extension}`));
 }
 
 function resolveBinaryCandidateNames(

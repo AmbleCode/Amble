@@ -66,6 +66,37 @@ if (typeof globalThis.cancelAnimationFrame !== "function") {
   };
 }
 
+// JSDOM has no document animation timeline; indicator loops read its current step.
+if (typeof document !== "undefined" && !document.timeline) {
+  Object.defineProperty(document, "timeline", {
+    value: { currentTime: 0 },
+    configurable: true,
+  });
+}
+
+// JSDOM has no Web Animations engine. Indicator loops declare their keyframes through
+// Element.animate; the browser project exercises the real engine, so the unit environment
+// only needs an animation handle that can be started and cancelled.
+if (typeof window !== "undefined" && typeof Element !== "undefined" && !Element.prototype.animate) {
+  Element.prototype.animate = function () {
+    return {
+      startTime: null,
+      playState: "running",
+      cancel() {},
+      finish() {},
+      play() {},
+      pause() {},
+      reverse() {},
+      finished: Promise.resolve(),
+      ready: Promise.resolve(),
+      addEventListener() {},
+      removeEventListener() {},
+      onfinish: null,
+      oncancel: null,
+    } as unknown as Animation;
+  };
+}
+
 // The unistyles test double lives in test-stubs/react-native-unistyles.ts and
 // reaches every vitest project through the resolve.alias in vitest.config.ts —
 // no vi.mock here, so there is a single copy of the fixture theme.
