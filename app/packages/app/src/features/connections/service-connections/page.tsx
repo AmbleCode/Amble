@@ -1077,6 +1077,7 @@ function AgentSheet({
       row={row}
       serverId={agentApps.serverId}
       computerName={agentApps.computerName}
+      oauthOptions={agentApps.oauthOptions}
       active={agentApps.active}
       pending={agentApps.pendingId === row.definition.id}
       feedback={feedback?.connectorId === row.definition.id ? feedback : null}

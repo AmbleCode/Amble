@@ -1,7 +1,7 @@
 /**
  * App connections (connector catalogue, ADR-0161) in every supported locale.
- * `{{name}}`, `{{computer}}`, `{{host}}`, `{{code}}`, `{{state}}` and `{{count}}` are values,
- * never translated.
+ * `{{name}}`, `{{computer}}`, `{{host}}`, `{{code}}`, `{{state}}`, `{{count}}` and `{{clientId}}`
+ * are values, never translated.
  */
 export const connectorsResources = {
   en: {
@@ -131,6 +131,19 @@ export const connectorsResources = {
     scope_calendar_events: "Create and change events",
     cardConnect: "Connect",
     popular: "Popular",
+    stepClientGoogleFixed:
+      "In Google Cloud Console, create an OAuth client of type Web application or Desktop app. For a Web application, add the address below as an authorized redirect URI.",
+    redirectFixedNote:
+      "Register this exact address with the vendor. The port must be free on {{computer}} when you sign in.",
+    callbackPortLabel: "Fixed return port (optional)",
+    callbackPortHint:
+      "Leave empty and Amble picks a free port. Set one when the vendor needs an exact return address.",
+    callbackPortInvalid: "Use a whole number from 1024 to 65535.",
+    keptClient: "Using the client {{clientId}} you entered before.",
+    useDifferentClient: "Use a different client",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "That return port is already in use. Close what is using it, or choose another port and update the address with the vendor.",
+    errors_MCP_OAUTH_PORT_INVALID: "The return port must be a whole number from 1024 to 65535.",
   },
   es: {
     title: "Conexiones de apps",
@@ -264,6 +277,20 @@ export const connectorsResources = {
     scope_calendar_events: "Crear y cambiar eventos",
     cardConnect: "Conectar",
     popular: "Populares",
+    stepClientGoogleFixed:
+      "En Google Cloud Console, crea un cliente OAuth de tipo Aplicación web o Aplicación de escritorio. Para una aplicación web, añade la dirección de abajo como URI de redirección autorizado.",
+    redirectFixedNote:
+      "Registra esta dirección exacta con el proveedor. El puerto debe estar libre en {{computer}} cuando inicies sesión.",
+    callbackPortLabel: "Puerto de retorno fijo (opcional)",
+    callbackPortHint:
+      "Déjalo vacío y Amble elige un puerto libre. Indica uno cuando el proveedor necesite una dirección de retorno exacta.",
+    callbackPortInvalid: "Usa un número entero entre 1024 y 65535.",
+    keptClient: "Se usa el cliente {{clientId}} que introdujiste antes.",
+    useDifferentClient: "Usar otro cliente",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "Ese puerto de retorno ya está en uso. Cierra lo que lo usa, o elige otro puerto y actualiza la dirección con el proveedor.",
+    errors_MCP_OAUTH_PORT_INVALID:
+      "El puerto de retorno debe ser un número entero entre 1024 y 65535.",
   },
   fr: {
     title: "Connexions d'apps",
@@ -399,6 +426,20 @@ export const connectorsResources = {
     scope_calendar_events: "Créer et modifier des événements",
     cardConnect: "Connecter",
     popular: "Populaires",
+    stepClientGoogleFixed:
+      "Dans Google Cloud Console, créez un client OAuth de type Application Web ou Application de bureau. Pour une application Web, ajoutez l'adresse ci-dessous comme URI de redirection autorisé.",
+    redirectFixedNote:
+      "Enregistrez cette adresse exacte auprès de l'éditeur. Le port doit être libre sur {{computer}} au moment de la connexion.",
+    callbackPortLabel: "Port de retour fixe (facultatif)",
+    callbackPortHint:
+      "Laissez vide et Amble choisit un port libre. Indiquez-en un quand l'éditeur exige une adresse de retour exacte.",
+    callbackPortInvalid: "Saisissez un nombre entier entre 1024 et 65535.",
+    keptClient: "Le client {{clientId}} saisi précédemment est utilisé.",
+    useDifferentClient: "Utiliser un autre client",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "Ce port de retour est déjà utilisé. Fermez ce qui l'utilise, ou choisissez un autre port et mettez à jour l'adresse auprès de l'éditeur.",
+    errors_MCP_OAUTH_PORT_INVALID:
+      "Le port de retour doit être un nombre entier entre 1024 et 65535.",
   },
   "pt-BR": {
     title: "Conexões de apps",
@@ -529,6 +570,20 @@ export const connectorsResources = {
     scope_calendar_events: "Criar e alterar eventos",
     cardConnect: "Conectar",
     popular: "Populares",
+    stepClientGoogleFixed:
+      "No Google Cloud Console, crie um cliente OAuth do tipo Aplicativo da Web ou App para computador. Para um aplicativo da Web, adicione o endereço abaixo como URI de redirecionamento autorizado.",
+    redirectFixedNote:
+      "Registre este endereço exato com o fornecedor. A porta precisa estar livre em {{computer}} quando você entrar.",
+    callbackPortLabel: "Porta de retorno fixa (opcional)",
+    callbackPortHint:
+      "Deixe vazio e o Amble escolhe uma porta livre. Defina uma quando o fornecedor exigir um endereço de retorno exato.",
+    callbackPortInvalid: "Use um número inteiro de 1024 a 65535.",
+    keptClient: "Usando o cliente {{clientId}} que você informou antes.",
+    useDifferentClient: "Usar outro cliente",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "Essa porta de retorno já está em uso. Feche o que a está usando, ou escolha outra porta e atualize o endereço com o fornecedor.",
+    errors_MCP_OAUTH_PORT_INVALID:
+      "A porta de retorno precisa ser um número inteiro de 1024 a 65535.",
   },
   ru: {
     title: "Подключения приложений",
@@ -662,6 +717,19 @@ export const connectorsResources = {
     scope_calendar_events: "Создавать и изменять события",
     cardConnect: "Подключить",
     popular: "Популярные",
+    stepClientGoogleFixed:
+      "В Google Cloud Console создайте OAuth-клиент типа «Веб-приложение» или «Приложение для ПК». Для веб-приложения добавьте адрес ниже как разрешённый URI перенаправления.",
+    redirectFixedNote:
+      "Зарегистрируйте у поставщика именно этот адрес. Во время входа порт на {{computer}} должен быть свободен.",
+    callbackPortLabel: "Постоянный порт возврата (необязательно)",
+    callbackPortHint:
+      "Оставьте пустым, и Amble выберет свободный порт. Укажите порт, если поставщику нужен точный адрес возврата.",
+    callbackPortInvalid: "Введите целое число от 1024 до 65535.",
+    keptClient: "Используется клиент {{clientId}}, который вы ввели ранее.",
+    useDifferentClient: "Другой клиент",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "Этот порт возврата уже занят. Закройте то, что его использует, или выберите другой порт и обновите адрес у поставщика.",
+    errors_MCP_OAUTH_PORT_INVALID: "Порт возврата должен быть целым числом от 1024 до 65535.",
   },
   uk: {
     title: "Підключення застосунків",
@@ -794,6 +862,19 @@ export const connectorsResources = {
     scope_calendar_events: "Створювати й змінювати події",
     cardConnect: "Підключити",
     popular: "Популярні",
+    stepClientGoogleFixed:
+      "У Google Cloud Console створіть OAuth-клієнт типу «Вебзастосунок» або «Застосунок для ПК». Для вебзастосунку додайте адресу нижче як дозволений URI переспрямування.",
+    redirectFixedNote:
+      "Зареєструйте в постачальника саме цю адресу. Під час входу порт на {{computer}} має бути вільним.",
+    callbackPortLabel: "Сталий порт повернення (необов'язково)",
+    callbackPortHint:
+      "Залиште порожнім, і Amble вибере вільний порт. Вкажіть порт, якщо постачальнику потрібна точна адреса повернення.",
+    callbackPortInvalid: "Введіть ціле число від 1024 до 65535.",
+    keptClient: "Використовується клієнт {{clientId}}, який ви ввели раніше.",
+    useDifferentClient: "Інший клієнт",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "Цей порт повернення вже зайнятий. Закрийте те, що його використовує, або виберіть інший порт і оновіть адресу в постачальника.",
+    errors_MCP_OAUTH_PORT_INVALID: "Порт повернення має бути цілим числом від 1024 до 65535.",
   },
   ar: {
     title: "اتصالات التطبيقات",
@@ -919,6 +1000,19 @@ export const connectorsResources = {
     scope_calendar_events: "إنشاء الأحداث وتعديلها",
     cardConnect: "اتصال",
     popular: "الأكثر شيوعًا",
+    stepClientGoogleFixed:
+      "في Google Cloud Console، أنشئ عميل OAuth من نوع تطبيق ويب أو تطبيق سطح المكتب. لتطبيق الويب، أضف العنوان أدناه كعنوان URI معتمد لإعادة التوجيه.",
+    redirectFixedNote:
+      "سجّل هذا العنوان بالضبط لدى المورّد. يجب أن يكون المنفذ متاحًا على {{computer}} عند تسجيل الدخول.",
+    callbackPortLabel: "منفذ عودة ثابت (اختياري)",
+    callbackPortHint:
+      "اتركه فارغًا ليختار Amble منفذًا متاحًا. حدّد منفذًا عندما يطلب المورّد عنوان عودة محددًا.",
+    callbackPortInvalid: "استخدم عددًا صحيحًا من 1024 إلى 65535.",
+    keptClient: "يُستخدم العميل {{clientId}} الذي أدخلته من قبل.",
+    useDifferentClient: "استخدام عميل آخر",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "منفذ العودة هذا مستخدم بالفعل. أغلق ما يستخدمه، أو اختر منفذًا آخر وحدّث العنوان لدى المورّد.",
+    errors_MCP_OAUTH_PORT_INVALID: "يجب أن يكون منفذ العودة عددًا صحيحًا من 1024 إلى 65535.",
   },
   ja: {
     title: "アプリの接続",
@@ -1052,6 +1146,19 @@ export const connectorsResources = {
     scope_calendar_events: "予定の作成と変更",
     cardConnect: "接続",
     popular: "人気",
+    stepClientGoogleFixed:
+      "Google Cloud Console で、種類が「ウェブ アプリケーション」または「デスクトップ アプリ」の OAuth クライアントを作成します。ウェブ アプリケーションの場合は、下のアドレスを承認済みのリダイレクト URI に追加してください。",
+    redirectFixedNote:
+      "このアドレスをそのままベンダーに登録してください。サインイン時に {{computer}} でこのポートが空いている必要があります。",
+    callbackPortLabel: "固定の戻りポート（任意）",
+    callbackPortHint:
+      "空欄なら Amble が空いているポートを選びます。ベンダーが正確な戻りアドレスを求める場合に指定してください。",
+    callbackPortInvalid: "1024 から 65535 までの整数を入力してください。",
+    keptClient: "以前に入力したクライアント {{clientId}} を使用します。",
+    useDifferentClient: "別のクライアントを使う",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "その戻りポートはすでに使用中です。使用しているものを閉じるか、別のポートを選んでベンダー側のアドレスを更新してください。",
+    errors_MCP_OAUTH_PORT_INVALID: "戻りポートは 1024 から 65535 までの整数にしてください。",
   },
   ko: {
     title: "앱 연결",
@@ -1181,6 +1288,19 @@ export const connectorsResources = {
     scope_calendar_events: "일정 만들기 및 변경",
     cardConnect: "연결",
     popular: "인기",
+    stepClientGoogleFixed:
+      "Google Cloud Console에서 유형이 웹 애플리케이션 또는 데스크톱 앱인 OAuth 클라이언트를 만드세요. 웹 애플리케이션이라면 아래 주소를 승인된 리디렉션 URI로 추가하세요.",
+    redirectFixedNote:
+      "이 주소를 그대로 공급업체에 등록하세요. 로그인할 때 {{computer}}에서 이 포트가 비어 있어야 합니다.",
+    callbackPortLabel: "고정 반환 포트(선택 사항)",
+    callbackPortHint:
+      "비워 두면 Amble이 빈 포트를 고릅니다. 공급업체가 정확한 반환 주소를 요구할 때 지정하세요.",
+    callbackPortInvalid: "1024에서 65535 사이의 정수를 입력하세요.",
+    keptClient: "이전에 입력한 클라이언트 {{clientId}}을(를) 사용합니다.",
+    useDifferentClient: "다른 클라이언트 사용",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "이 반환 포트는 이미 사용 중입니다. 사용 중인 항목을 닫거나, 다른 포트를 고르고 공급업체의 주소를 업데이트하세요.",
+    errors_MCP_OAUTH_PORT_INVALID: "반환 포트는 1024에서 65535 사이의 정수여야 합니다.",
   },
   "zh-CN": {
     title: "应用连接",
@@ -1305,5 +1425,16 @@ export const connectorsResources = {
     scope_calendar_events: "创建和修改日程",
     cardConnect: "连接",
     popular: "热门",
+    stepClientGoogleFixed:
+      "在 Google Cloud Console 中，创建类型为“Web 应用”或“桌面应用”的 OAuth 客户端。如果是 Web 应用，请将下面的地址添加为已获授权的重定向 URI。",
+    redirectFixedNote: "请在服务商处登记这个确切的地址。登录时 {{computer}} 上的该端口必须空闲。",
+    callbackPortLabel: "固定返回端口（可选）",
+    callbackPortHint: "留空则由 Amble 选择空闲端口。服务商要求确切的返回地址时再填写。",
+    callbackPortInvalid: "请输入 1024 到 65535 之间的整数。",
+    keptClient: "正在使用你之前输入的客户端 {{clientId}}。",
+    useDifferentClient: "使用其他客户端",
+    errors_MCP_OAUTH_PORT_BUSY:
+      "该返回端口已被占用。请关闭占用它的程序，或选择其他端口并在服务商处更新地址。",
+    errors_MCP_OAUTH_PORT_INVALID: "返回端口必须是 1024 到 65535 之间的整数。",
   },
 } as const;

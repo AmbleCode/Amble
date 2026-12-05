@@ -9,12 +9,15 @@ import { confirmDialog } from "@/utils/confirm-dialog";
 import { AppMarkTile } from "./icons";
 import {
   connectorAuthModes,
+  connectorClientKept,
+  connectorConnectRequest,
   connectorErrorText,
   connectorMenuActions,
   connectorPrimaryAction,
   connectorStage,
   connectorStatus,
   connectorText,
+  parseCallbackPort,
   type ConnectorAuthMode,
   type ConnectorMenuAction,
 } from "./model";
@@ -55,6 +58,7 @@ export function ConnectorSheet({
   row,
   serverId,
   computerName,
+  oauthOptions = false,
   active,
   pending,
   feedback,
@@ -67,6 +71,11 @@ export function ConnectorSheet({
   /** The selected computer; its tool list is shown once the app is connected (ADR-0334). */
   serverId?: string;
   computerName: string;
+  /**
+   * COMPAT(connectorOauthOptions): the host takes a fixed return port and reuses the client it
+   * kept. Without it the sheet never offers or sends either.
+   */
+  oauthOptions?: boolean;
   active: boolean;
   pending: boolean;
   feedback: ConnectorFeedback | null;
@@ -85,18 +94,37 @@ export function ConnectorSheet({
   const [mode, setMode] = useState<ConnectorAuthMode>(() => initialMode(row));
   const [reconnecting, setReconnecting] = useState(false);
   const [key, setKey] = useState("");
-  const [clientId, setClientId] = useState("");
+  // The host reports the client ID it kept (never a secret), so the field starts filled.
+  const [clientId, setClientId] = useState(() => (oauthOptions ? (account.clientId ?? "") : ""));
   const [clientSecret, setClientSecret] = useState("");
+  const [portText, setPortText] = useState(() =>
+    oauthOptions && account.callbackPort ? String(account.callbackPort) : "",
+  );
+  const kept = connectorClientKept(definition, account, oauthOptions);
+  const [differentClient, setDifferentClient] = useState(false);
+  const reusingKeptClient = kept && !differentClient;
+  const chooseDifferentClient = useCallback(() => setDifferentClient(true), []);
+  const port = useMemo(() => parseCallbackPort(portText), [portText]);
   const header = useMemo(() => ({ title: definition.name }), [definition.name]);
   const busy = pending || !active;
   const formOpen = stage === "setup" || stage === "reconnect" || reconnecting;
   const primary = connectorPrimaryAction(account, mode, reconnecting);
   const menuActions = useMemo(() => connectorMenuActions(account), [account]);
 
-  const ready =
-    mode === "oauth2"
-      ? !definition.requiresOwnOAuthClient || clientId.trim().length > 0
-      : key.trim().length > 0;
+  const request = useMemo(
+    () =>
+      connectorConnectRequest(definition, {
+        mode,
+        key,
+        clientId,
+        clientSecret,
+        port,
+        reusingKeptClient,
+        oauthOptions,
+      }),
+    [clientId, clientSecret, definition, key, mode, oauthOptions, port, reusingKeptClient],
+  );
+  const ready = request !== null;
 
   const manage = useCallback(
     (input: Omit<ConnectorsManageInput, "connectorId">) => {
@@ -121,17 +149,8 @@ export function ConnectorSheet({
   }, [stage, active, onRecheck]);
 
   const submit = useCallback(() => {
-    if (!ready) return;
-    if (mode === "oauth2") {
-      manage({
-        action: "connect",
-        ...(clientId.trim() ? { clientId: clientId.trim() } : {}),
-        ...(clientSecret.trim() ? { clientSecret: clientSecret.trim() } : {}),
-      });
-    } else {
-      manage({ action: "connect", key: key.trim() });
-    }
-  }, [clientId, clientSecret, key, manage, mode, ready]);
+    if (request) manage(request);
+  }, [manage, request]);
 
   const confirmAndManage = useCallback(
     async (action: "disconnect" | "delete") => {
@@ -258,6 +277,13 @@ export function ConnectorSheet({
             computerName={computerName}
             busy={busy}
             clientId={clientId}
+            keptClientId={reusingKeptClient ? account.clientId : undefined}
+            onUseDifferentClient={chooseDifferentClient}
+            oauthOptions={oauthOptions}
+            portText={portText}
+            portInvalid={port.kind === "invalid"}
+            fixedPort={port.kind === "port" ? port.port : undefined}
+            onPort={setPortText}
             onClientId={setClientId}
             onClientSecret={setClientSecret}
             onKey={setKey}

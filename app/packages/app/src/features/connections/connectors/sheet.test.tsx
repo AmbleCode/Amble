@@ -43,8 +43,12 @@ vi.mock("react-native-unistyles", () => ({
 vi.mock("@/components/adaptive-modal-sheet", async () => {
   const ReactModule = await import("react");
   const { TextInput } = await import("react-native");
-  function AdaptiveTextInput(props: ComponentProps<typeof TextInput>) {
-    return ReactModule.createElement(TextInput, props);
+  // Like the real input, `initialValue` is the starting text of an uncontrolled field.
+  function AdaptiveTextInput({
+    initialValue,
+    ...props
+  }: ComponentProps<typeof TextInput> & { initialValue?: string }) {
+    return ReactModule.createElement(TextInput, { ...props, defaultValue: initialValue ?? "" });
   }
   function AdaptiveModalSheet({
     children,
@@ -141,6 +145,7 @@ const hostState = vi.hoisted(() => ({
   connected: true,
   canManage: true,
   computerName: "Studio",
+  oauthOptions: false,
 }));
 vi.mock("./use-connectors", () => ({ useConnectorsPort: () => hostState }));
 vi.mock("./use-connector-tools", () => ({
@@ -185,6 +190,7 @@ function Harness({
         <ConnectorSheet
           row={open}
           computerName={apps.computerName}
+          oauthOptions={apps.oauthOptions}
           active={apps.active}
           pending={apps.pendingId === open.definition.id}
           feedback={apps.feedback}
@@ -303,6 +309,132 @@ afterEach(() => {
   cleanup();
   vi.clearAllMocks();
   vi.useRealTimers();
+  hostState.oauthOptions = false;
+});
+
+describe("sign-in options from a newer host (connectorOauthOptions)", () => {
+  const keptAccount = account({
+    connectorId: "gmail",
+    state: "failed",
+    authKind: "oauth2",
+    managedServer: true,
+    clientId: "kept-client",
+    clientReusable: true,
+    callbackPort: 53682,
+  });
+  const openGmail = async (manage = okManage(), acct = keptAccount) => {
+    renderWith(fakePort({ rows: [{ definition: gmail(), account: acct }], onManage: manage }));
+    fireEvent.click(await screen.findByText("Open Gmail"));
+    return manage;
+  };
+
+  it("an older host: no port field, no prefill, and nothing new in the request", async () => {
+    const manage = await openGmail();
+    expect(screen.queryByTestId("connector-port")).toBeNull();
+    expect(screen.queryByTestId("connector-kept-client")).toBeNull();
+    const id = screen.getByLabelText("OAuth client ID") as HTMLInputElement;
+    expect(id.value).toBe("");
+    type("OAuth client ID", "typed");
+    fireEvent.click(screen.getByTestId("connector-primary"));
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        connectorId: "gmail",
+        action: "connect",
+        clientId: "typed",
+      }),
+    );
+  });
+
+  it("reuses the kept client without showing editable fields, with the saved port", async () => {
+    hostState.oauthOptions = true;
+    const manage = await openGmail();
+    expect(screen.getByText("Using the client kept-client you entered before.")).toBeTruthy();
+    expect(screen.queryByLabelText("OAuth client ID")).toBeNull();
+    expect(screen.queryByLabelText("OAuth client secret")).toBeNull();
+    // With a fixed port Google may use a Web application client, so the exact address is shown.
+    expect(screen.getByText(/Web application or Desktop app/)).toBeTruthy();
+    expect(screen.getByTestId("connector-redirect-address").textContent).toBe(
+      "http://127.0.0.1:53682/callback",
+    );
+    fireEvent.click(screen.getByTestId("connector-primary"));
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        connectorId: "gmail",
+        action: "connect",
+        reuseClient: true,
+        callbackPort: 53682,
+      }),
+    );
+  });
+
+  it("'Use a different client' reveals the fields, ID filled and secret empty, and sends them", async () => {
+    hostState.oauthOptions = true;
+    const manage = await openGmail();
+    fireEvent.click(screen.getByTestId("connector-different-client"));
+    expect(screen.queryByTestId("connector-kept-client")).toBeNull();
+    expect((screen.getByLabelText("OAuth client ID") as HTMLInputElement).value).toBe(
+      "kept-client",
+    );
+    expect((screen.getByLabelText("OAuth client secret") as HTMLInputElement).value).toBe("");
+    type("OAuth client ID", "other-client");
+    type("OAuth client secret", "s3cret");
+    fireEvent.click(screen.getByTestId("connector-primary"));
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        connectorId: "gmail",
+        action: "connect",
+        clientId: "other-client",
+        clientSecret: "s3cret",
+        callbackPort: 53682,
+      }),
+    );
+  });
+
+  it("an invalid port disables the main action and says why; clearing it lets the host pick", async () => {
+    hostState.oauthOptions = true;
+    const manage = await openGmail(okManage(), account({ connectorId: "gmail" }));
+    expect(screen.getByText(/type Desktop app/)).toBeTruthy();
+    expect(screen.queryByTestId("connector-redirect-address")).toBeNull();
+    type("OAuth client ID", "typed");
+    type("Fixed return port (optional)", "80");
+    expect(screen.getByText("Use a whole number from 1024 to 65535.")).toBeTruthy();
+    expect((screen.getByTestId("connector-primary") as HTMLButtonElement).disabled).toBe(true);
+    type("Fixed return port (optional)", "");
+    expect(screen.queryByText("Use a whole number from 1024 to 65535.")).toBeNull();
+    fireEvent.click(screen.getByTestId("connector-primary"));
+    await waitFor(() =>
+      expect(manage).toHaveBeenCalledWith({
+        connectorId: "gmail",
+        action: "connect",
+        clientId: "typed",
+      }),
+    );
+  });
+
+  it("a busy port reads as a sentence, not only a code", async () => {
+    hostState.oauthOptions = true;
+    const manage = vi.fn<ConnectorsPort["manage"]>(async (input) => ({
+      connectorId: input.connectorId,
+      ok: false,
+      diagnostic: "MCP_OAUTH_PORT_BUSY",
+      account: keptAccount,
+    }));
+    await openGmail(manage);
+    fireEvent.click(screen.getByTestId("connector-primary"));
+    expect(await screen.findByText(/That return port is already in use/)).toBeTruthy();
+  });
+
+  it("opens the console link the host catalogue publishes", async () => {
+    const consoleUrl = "https://console.example.com/clients";
+    renderWith(
+      fakePort({
+        rows: [{ definition: gmail({ consoleUrl }), account: account({ connectorId: "gmail" }) }],
+      }),
+    );
+    fireEvent.click(await screen.findByText("Open Gmail"));
+    fireEvent.click(screen.getByTestId("connector-console"));
+    expect(openExternalUrl).toHaveBeenCalledWith(consoleUrl);
+  });
 });
 
 describe("setup: one main action and guided steps", () => {

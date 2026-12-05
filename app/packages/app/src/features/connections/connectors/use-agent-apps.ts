@@ -20,6 +20,8 @@ export interface AgentApps {
   /** Why the app list is missing right now; null when it is shown. */
   notice: { text: string; retry?: () => void } | null;
   computerName: string;
+  /** The host takes a fixed sign-in return port and can reuse the client it kept. */
+  oauthOptions: boolean;
   active: boolean;
   pendingId: string | null;
   feedback: ConnectorFeedback | null;
@@ -36,7 +38,8 @@ const NO_ROWS: readonly ConnectorRow[] = [];
  */
 export function useAgentApps(serverId: string): AgentApps {
   const { t } = useTranslation();
-  const { port, connected, supported, canManage, computerName } = useConnectorsPort(serverId);
+  const { port, connected, supported, canManage, computerName, oauthOptions } =
+    useConnectorsPort(serverId);
   const active = usePanelVisible();
   const queryClient = useQueryClient();
   const allowed = connected && supported && canManage;
@@ -132,7 +135,18 @@ export function useAgentApps(serverId: string): AgentApps {
     return null;
   })();
 
-  return { rows, serverId, notice, computerName, active, pendingId, feedback, manage, refresh };
+  return {
+    rows,
+    serverId,
+    notice,
+    computerName,
+    oauthOptions,
+    active,
+    pendingId,
+    feedback,
+    manage,
+    refresh,
+  };
 }
 
 function errorCode(error: unknown): string {

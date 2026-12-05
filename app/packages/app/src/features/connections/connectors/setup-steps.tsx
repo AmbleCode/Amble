@@ -9,8 +9,8 @@ import { SegmentedControl, type SegmentedControlOption } from "@/components/ui/s
 import { copyToClipboard } from "@/utils/copy-to-clipboard";
 import { openExternalUrl } from "@/utils/open-external-url";
 import {
-  CONNECTOR_REDIRECT_ADDRESS,
   connectorClientConsoleUrl,
+  connectorRedirectAddress,
   connectorKeyHintHost,
   connectorLinkHost,
   connectorSetupSteps,
@@ -103,11 +103,88 @@ export interface ConnectorSetupProps {
   computerName: string;
   busy: boolean;
   clientId: string;
+  /** Set while sign-in will reuse the client the host kept; the fields are hidden then. */
+  keptClientId?: string;
+  onUseDifferentClient?(): void;
+  /** COMPAT(connectorOauthOptions): the host takes a fixed return port. */
+  oauthOptions?: boolean;
+  portText?: string;
+  portInvalid?: boolean;
+  /** A valid fixed port, so the exact return address can be shown. */
+  fixedPort?: number;
+  onPort?(value: string): void;
   onClientId(value: string): void;
   onClientSecret(value: string): void;
   onKey(value: string): void;
   /** Enter in a field submits the same action as the main button. */
   onSubmit(): void;
+}
+
+function PortField({
+  portText,
+  portInvalid,
+  busy,
+  onPort,
+  onSubmit,
+}: Pick<ConnectorSetupProps, "portText" | "portInvalid" | "busy" | "onPort" | "onSubmit">) {
+  const { t } = useTranslation();
+  return (
+    <Field
+      label={tx(t, "callbackPortLabel")}
+      hint={tx(t, "callbackPortHint")}
+      error={portInvalid ? tx(t, "callbackPortInvalid") : null}
+      testID="connector-port"
+    >
+      <FormTextInput
+        size="sm"
+        initialValue={portText ?? ""}
+        autoCapitalize="none"
+        autoCorrect={false}
+        autoComplete="off"
+        keyboardType="number-pad"
+        accessibilityLabel={tx(t, "callbackPortLabel")}
+        onChangeText={onPort}
+        onSubmitEditing={onSubmit}
+        returnKeyType="done"
+        editable={!busy}
+        testID="connector-port-input"
+      />
+    </Field>
+  );
+}
+
+function KeptClient({
+  clientId,
+  busy,
+  onUseDifferentClient,
+}: {
+  clientId: string;
+  busy: boolean;
+  onUseDifferentClient?(): void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <View style={styles.fields} testID="connector-kept-client">
+      <Text style={styles.body}>{tx(t, "keptClient", { clientId })}</Text>
+      <View style={styles.linkRow}>
+        <Button
+          size="sm"
+          variant="outline"
+          onPress={onUseDifferentClient}
+          disabled={busy}
+          testID="connector-different-client"
+        >
+          {tx(t, "useDifferentClient")}
+        </Button>
+      </View>
+    </View>
+  );
+}
+
+/** The client step's text: which client type to create, and whether to register an address. */
+function clientStepTextKey(google: boolean, fixedPort: number | undefined): string {
+  if (!google) return "stepClientGeneric";
+  return fixedPort ? "stepClientGoogleFixed" : "stepClientGoogle";
 }
 
 function ClientFields({
@@ -178,17 +255,35 @@ function StepContent({
     case "client": {
       const consoleUrl = connectorClientConsoleUrl(definition);
       const google = isGoogleConnector(definition);
+      const fixedPort = props.oauthOptions ? props.fixedPort : undefined;
+      // A Google Desktop app client needs no registered address; with a fixed port a Web
+      // application client does, so the exact address is shown then.
+      const showAddress = !google || fixedPort !== undefined;
       return (
         <>
-          <Text style={styles.body}>
-            {tx(t, google ? "stepClientGoogle" : "stepClientGeneric")}
-          </Text>
-          {google ? null : (
+          <Text style={styles.body}>{tx(t, clientStepTextKey(google, fixedPort))}</Text>
+          {showAddress ? (
             <>
-              <CopyableValue label={tx(t, "redirectLabel")} value={CONNECTOR_REDIRECT_ADDRESS} />
-              <Text style={styles.muted}>{tx(t, "redirectNote")}</Text>
+              <CopyableValue
+                label={tx(t, "redirectLabel")}
+                value={connectorRedirectAddress(fixedPort)}
+              />
+              <Text style={styles.muted}>
+                {fixedPort
+                  ? tx(t, "redirectFixedNote", { computer: computerName })
+                  : tx(t, "redirectNote")}
+              </Text>
             </>
-          )}
+          ) : null}
+          {props.oauthOptions ? (
+            <PortField
+              portText={props.portText}
+              portInvalid={props.portInvalid}
+              busy={busy}
+              onPort={props.onPort}
+              onSubmit={onSubmit}
+            />
+          ) : null}
           <LinkButton
             label={tx(t, "openConsole", {
               host: connectorLinkHost(consoleUrl),
@@ -200,7 +295,13 @@ function StepContent({
       );
     }
     case "credentials":
-      return (
+      return props.keptClientId ? (
+        <KeptClient
+          clientId={props.keptClientId}
+          busy={busy}
+          onUseDifferentClient={props.onUseDifferentClient}
+        />
+      ) : (
         <ClientFields
           clientId={props.clientId}
           busy={busy}

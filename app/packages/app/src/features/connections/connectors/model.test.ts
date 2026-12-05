@@ -4,6 +4,11 @@ import { ConnectorRiskKindSchema } from "@getpaseo/protocol/connectors";
 import {
   connectorAuthModes,
   connectorClientConsoleUrl,
+  connectorClientKept,
+  connectorConnectRequest,
+  connectorRedirectAddress,
+  parseCallbackPort,
+  type ConnectorConnectFields,
   connectorErrorText,
   connectorHost,
   connectorKeyHintHost,
@@ -260,5 +265,90 @@ describe("connector catalogue search and state", () => {
     );
     expect(next[0]!.account.state).toBe("connected");
     expect(next[1]).toBe(notion);
+  });
+});
+
+describe("sign-in options and catalogue links", () => {
+  const ownClient = definition({ authKinds: ["oauth2"], requiresOwnOAuthClient: true });
+  const fields = (patch: Partial<ConnectorConnectFields> = {}): ConnectorConnectFields => ({
+    mode: "oauth2",
+    key: "",
+    clientId: "",
+    clientSecret: "",
+    port: { kind: "none" },
+    reusingKeptClient: false,
+    oauthOptions: true,
+    ...patch,
+  });
+
+  it("reads the optional port: empty, valid, or refused", () => {
+    expect(parseCallbackPort("  ")).toEqual({ kind: "none" });
+    expect(parseCallbackPort(" 53682 ")).toEqual({ kind: "port", port: 53682 });
+    expect(parseCallbackPort("1024")).toEqual({ kind: "port", port: 1024 });
+    expect(parseCallbackPort("65535")).toEqual({ kind: "port", port: 65535 });
+    for (const text of ["80", "1023", "65536", "5368.2", "-1", "1e4", "abc", "123456"])
+      expect(parseCallbackPort(text), text).toEqual({ kind: "invalid" });
+  });
+
+  it("shows the exact return address only for a fixed port", () => {
+    expect(connectorRedirectAddress()).toBe("http://127.0.0.1/callback");
+    expect(connectorRedirectAddress(53682)).toBe("http://127.0.0.1:53682/callback");
+  });
+
+  it("builds the connect request, sending new fields only to a host that takes them", () => {
+    const port = { kind: "port", port: 53682 } as const;
+    expect(connectorConnectRequest(ownClient, fields({ clientId: " id ", port }))).toEqual({
+      action: "connect",
+      clientId: "id",
+      callbackPort: 53682,
+    });
+    expect(
+      connectorConnectRequest(ownClient, fields({ clientId: "id", port, oauthOptions: false })),
+    ).toEqual({ action: "connect", clientId: "id" });
+    expect(
+      connectorConnectRequest(ownClient, fields({ reusingKeptClient: true, oauthOptions: false })),
+    ).toBeNull();
+    expect(connectorConnectRequest(ownClient, fields({ reusingKeptClient: true, port }))).toEqual({
+      action: "connect",
+      reuseClient: true,
+      callbackPort: 53682,
+    });
+    // An invalid port is never sent and holds the action back.
+    expect(
+      connectorConnectRequest(ownClient, fields({ clientId: "id", port: { kind: "invalid" } })),
+    ).toBeNull();
+    // No client and nothing kept: not ready.
+    expect(connectorConnectRequest(ownClient, fields())).toBeNull();
+    // An app that registers its own client never gets a port or a reuse flag.
+    expect(
+      connectorConnectRequest(definition(), fields({ port, reusingKeptClient: true })),
+    ).toEqual({ action: "connect" });
+    expect(connectorConnectRequest(definition(), fields({ mode: "key", key: " k " }))).toEqual({
+      action: "connect",
+      key: "k",
+    });
+  });
+
+  it("reuses a kept client only when the host advertises it and still holds one", () => {
+    const kept = account({ clientId: "id", clientReusable: true });
+    expect(connectorClientKept(ownClient, kept, true)).toBe(true);
+    expect(connectorClientKept(ownClient, kept, false)).toBe(false);
+    expect(connectorClientKept(ownClient, { ...kept, clientReusable: false }, true)).toBe(false);
+    expect(connectorClientKept(ownClient, { ...kept, clientId: undefined }, true)).toBe(false);
+    expect(connectorClientKept(definition(), kept, true)).toBe(false);
+  });
+
+  it("opens the catalogue's console link, else the app's own for an older host", () => {
+    expect(connectorClientConsoleUrl(definition({ consoleUrl: "https://example.com/apps" }))).toBe(
+      "https://example.com/apps",
+    );
+    expect(connectorClientConsoleUrl(definition())).toBe("https://github.com/settings/developers");
+    // Defence in depth: a non-https link never opens, even if it reached the app.
+    expect(connectorClientConsoleUrl(definition({ consoleUrl: "http://example.com/apps" }))).toBe(
+      "https://github.com/settings/developers",
+    );
+    expect(
+      connectorClientConsoleUrl(definition({ id: "acme", consoleUrl: "javascript:alert(1)" })),
+    ).toBe("https://docs.github.com/mcp");
   });
 });

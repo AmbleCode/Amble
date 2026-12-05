@@ -220,21 +220,131 @@ export function connectorSetupSteps(
 /** The address the sign-in comes back to. The port is chosen when sign-in starts. */
 export const CONNECTOR_REDIRECT_ADDRESS = "http://127.0.0.1/callback";
 
+/** The return address for a fixed port, or the portless one when the host picks the port. */
+export function connectorRedirectAddress(port?: number | null): string {
+  return port ? `http://127.0.0.1:${port}/callback` : CONNECTOR_REDIRECT_ADDRESS;
+}
+
+/** The host refuses ports below this; they need elevated rights on some systems. */
+export const MIN_CALLBACK_PORT = 1024;
+export const MAX_CALLBACK_PORT = 65_535;
+
+export type CallbackPortInput =
+  | { kind: "none" }
+  | { kind: "port"; port: number }
+  | { kind: "invalid" };
+
+/** What the person typed in the optional port field. Empty means the host picks a free port. */
+export function parseCallbackPort(text: string): CallbackPortInput {
+  const trimmed = text.trim();
+  if (!trimmed) return { kind: "none" };
+  if (!/^\d{1,5}$/.test(trimmed)) return { kind: "invalid" };
+  const port = Number(trimmed);
+  return port >= MIN_CALLBACK_PORT && port <= MAX_CALLBACK_PORT
+    ? { kind: "port", port }
+    : { kind: "invalid" };
+}
+
+/**
+ * Whether sign-in can start from the client the host kept, so nothing needs retyping. Only a
+ * host that advertises sign-in options reports this, and only an app that needs its own client
+ * uses it.
+ */
+export function connectorClientKept(
+  definition: ConnectorDefinition,
+  account: ConnectorAccountSummary,
+  oauthOptions: boolean,
+): boolean {
+  return (
+    oauthOptions &&
+    definition.requiresOwnOAuthClient &&
+    account.clientReusable === true &&
+    Boolean(account.clientId)
+  );
+}
+
+export interface ConnectorConnectFields {
+  mode: ConnectorAuthMode;
+  key: string;
+  clientId: string;
+  clientSecret: string;
+  port: CallbackPortInput;
+  /** Sign in with the client the host kept instead of typed fields. */
+  reusingKeptClient: boolean;
+  /** The host advertises `connectorOauthOptions`; without it the new fields are never sent. */
+  oauthOptions: boolean;
+}
+
+export interface ConnectorConnectRequest {
+  action: "connect";
+  key?: string;
+  clientId?: string;
+  clientSecret?: string;
+  callbackPort?: number;
+  reuseClient?: boolean;
+}
+
+/**
+ * The connect request for what the person entered, or null when it is not ready. A host that
+ * does not advertise sign-in options never receives a port or a reuse flag, so it cannot
+ * silently ignore them.
+ */
+export function connectorConnectRequest(
+  definition: ConnectorDefinition,
+  fields: ConnectorConnectFields,
+): ConnectorConnectRequest | null {
+  if (fields.mode === "key") {
+    const key = fields.key.trim();
+    return key ? { action: "connect", key } : null;
+  }
+  const options = fields.oauthOptions && definition.requiresOwnOAuthClient;
+  if (options && fields.port.kind === "invalid") return null;
+  const port = options && fields.port.kind === "port" ? { callbackPort: fields.port.port } : {};
+  if (options && fields.reusingKeptClient) return { action: "connect", reuseClient: true, ...port };
+  const clientId = fields.clientId.trim();
+  const clientSecret = fields.clientSecret.trim();
+  if (definition.requiresOwnOAuthClient && !clientId) return null;
+  return {
+    action: "connect",
+    ...(clientId ? { clientId } : {}),
+    ...(clientSecret ? { clientSecret } : {}),
+    ...port,
+  };
+}
+
 /** Google serves its Workspace servers from one domain and issues its clients in one console. */
 export function isGoogleConnector(definition: ConnectorDefinition): boolean {
   return connectorHost(definition).endsWith(".googleapis.com");
 }
 
-const CONSOLE_BY_ID: Record<string, string> = {
+/**
+ * COMPAT(connectorCatalogHints): the console links an older host does not publish. A newer
+ * host's catalogue `consoleUrl` wins. Remove after 2027-12-05.
+ */
+const FALLBACK_CONSOLE_BY_ID: Record<string, string> = {
   github: "https://github.com/settings/developers",
   slack: "https://api.slack.com/apps",
 };
-const GOOGLE_CONSOLE = "https://console.cloud.google.com/apis/credentials";
+const FALLBACK_GOOGLE_CONSOLE = "https://console.cloud.google.com/apis/credentials";
 
-/** Where the vendor issues an OAuth client; the vendor guide when Amble is not sure. */
+function isHttps(url: string): boolean {
+  try {
+    return new URL(url).protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Where the vendor issues an OAuth client: the catalogue's link when the host publishes one,
+ * else the app's own, else the vendor guide.
+ */
 export function connectorClientConsoleUrl(definition: ConnectorDefinition): string {
-  if (isGoogleConnector(definition)) return GOOGLE_CONSOLE;
-  return CONSOLE_BY_ID[definition.id] ?? definition.docsUrl;
+  // The wire schema already requires https; checking again keeps a link from ever opening
+  // anything else.
+  if (definition.consoleUrl && isHttps(definition.consoleUrl)) return definition.consoleUrl;
+  if (isGoogleConnector(definition)) return FALLBACK_GOOGLE_CONSOLE;
+  return FALLBACK_CONSOLE_BY_ID[definition.id] ?? definition.docsUrl;
 }
 
 export function connectorLinkHost(url: string): string {
