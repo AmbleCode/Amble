@@ -1041,6 +1041,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/utils/daemon-target.test.ts`
 - `packages/cli/src/utils/provider-model.ts`
 - `packages/cli/tests/14-worktree.test.ts`
+- `packages/cli/tests/17-onboard.test.ts`
 - `packages/cli/tests/28-client-ipc-targets.test.ts`
 - `packages/cli/tests/31-schedule.test.ts`
 - `packages/cli/tests/34-daemon-status-auth.test.ts`

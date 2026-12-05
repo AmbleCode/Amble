@@ -3001,7 +3001,6 @@ b3e4f6ab643db1383d25e2d38e182a07d4ef602f4dcecc2732ac18793e06e66c  app/packages/c
 b0db29681103ab35ed2fcb90e70ef7d6700fcc06541c88db631a304f248e2de7  app/packages/cli/tests/13-permit-allow-deny.test.ts
 d8f9453b1ef9669cc943e34ae7e8d54a1a7f7982bf073a7def6b793026267fe6  app/packages/cli/tests/15-provider.test.ts
 7fc154fcb434dfb9871836d5974692251dda4e1b8df0248c02208c4a32ec5cb4  app/packages/cli/tests/16-agent-update.test.ts
-0dfead08b58fc385f0c8152cac7fbb12266558edecc08f4c2c82634c0da94b37  app/packages/cli/tests/17-onboard.test.ts
 a582fd94283db0408bf7ffb061bc910ea393f260072648640e602f78c8571d3c  app/packages/cli/tests/19-errors-utils.test.ts
 d4cf6379e95dbc7307d867f54b5786dae7f2645ba34d555306f54259c76f405d  app/packages/cli/tests/21-run-output-schema-helper.test.ts
 7dad03ab37551f3dcccdf543a91d7cb0e76fe0c9f25c1929beadb9ce990740ac  app/packages/cli/tests/22-daemon-stop-supervisor.test.ts

@@ -21,6 +21,8 @@
 
 import assert from "node:assert/strict";
 import { execFile } from "node:child_process";
+import { createRequire } from "node:module";
+import { dirname, join } from "node:path";
 import {
   chmodSync,
   cpSync,
@@ -34,7 +36,6 @@ import {
 } from "node:fs";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
 import { createServer } from "node:net";
 
 if (process.platform === "win32") {
@@ -110,9 +111,11 @@ function createInstallation(name: string, version: string): Installation {
   mkdirSync(cliDir, { recursive: true });
   cpSync(join(repoRoot, "packages/cli/package.json"), join(cliDir, "package.json"));
   cpSync(join(repoRoot, "packages/cli/dist"), join(cliDir, "dist"), { recursive: true });
-  cpSync(join(repoRoot, "packages/server/node_modules/node-pty"), join(modules, "node-pty"), {
-    recursive: true,
-  });
+  // npm may hoist node-pty above the server package; resolve the installed copy instead.
+  const nodePtyDirectory = dirname(
+    createRequire(join(repoRoot, "packages/server/package.json")).resolve("node-pty/package.json"),
+  );
+  cpSync(nodePtyDirectory, join(modules, "node-pty"), { recursive: true });
 
   const taken = new Set(["@getpaseo/server", "@getpaseo/cli", "node-pty"]);
   for (const source of [
