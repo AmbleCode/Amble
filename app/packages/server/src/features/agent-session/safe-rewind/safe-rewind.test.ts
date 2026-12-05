@@ -380,6 +380,7 @@ test.each(["files", "both"] as const)(
     });
     // ADR-0413: the owned timeline resolves rewind targets; import the provider's history first.
     await manager.hydrateTimelineFromProvider(agent.id, { force: true });
+    session.historyReadCount = 0;
     const actor = {};
     const authorize = async () => true;
     const preview = await manager.previewRewind(agent.id, "message-1", mode, actor, authorize);
