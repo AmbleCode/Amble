@@ -168,12 +168,18 @@ test("cached A and same-size B render only after B commits, and the placed list 
   expect(container.textContent).toContain("BBBB");
   expect(container.textContent).not.toContain("AAAA");
   // LegendList places its rows before content height counts; a content size delivered first is
-  // not a placed viewport either, and neither path paints stale cached content.
+  // not a placed viewport either, and neither path marks the attempt before both are known.
+  const marked = () =>
+    diagnostic.trace.mock.calls.filter(([name]) => name === "lyre.connect.content_layout_ready");
   act(() => legend.onContentSizeChange?.(800, 800));
+  expect(marked()).toHaveLength(0);
   act(() => legend.onLayout?.({ nativeEvent: { layout: { width: 800, height: 600 } } }));
   act(() => legend.onReady?.());
   act(() => frames.splice(0).forEach((callback) => callback(0)));
+  expect(marked()).toHaveLength(0);
+  act(() => legend.onContentSizeChange?.(800, 800));
   expect(container.textContent).toContain("BBBB");
+  expect(marked()).toHaveLength(1);
   disposeConnectBudget(budget);
 });
 
@@ -189,5 +195,8 @@ test("unmounted viewport cannot act on an outstanding native content callback", 
   act(() => root?.unmount());
   root = null;
   expect(() => act(() => callback?.(800, 800))).not.toThrow();
+  expect(
+    diagnostic.trace.mock.calls.some(([name]) => name === "lyre.connect.content_layout_ready"),
+  ).toBe(false);
   disposeConnectBudget(budget);
 });

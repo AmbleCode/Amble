@@ -790,7 +790,6 @@ ee1ef20be6ff4d98a8ab4486f4e9b965c5ca191f640d6084c61e12aa09d2e0cc  app/packages/a
 bf088a952b84071b1cce41b02c728b1924fc539dc51b6b7b0cb5ffb327d217ac  app/packages/app/src/agent-stream/scroll-keyboard-dismiss/use-scroll-keyboard-dismiss.ts
 c5baf1ae07bf620fc5f4103e26f7c5529f7cd35d347554b01c59c1ca9ed406e8  app/packages/app/src/agent-stream/spacing.test.ts
 0411f34c974eba32e9a7bcb8c996a8605de96955806c77f0569bbd2f03688c5b  app/packages/app/src/agent-stream/spacing.ts
-8185a5579e5377b5b9e4737d9120d46d3ddcc6ba8ca42848b31a7df7c767aafd  app/packages/app/src/agent-stream/strategy-native.tsx
 3638a2ec6d51af51ddfc7bc6e38c1a5e0b290f176d83a0b825a6ba11fbb27363  app/packages/app/src/agent-stream/strategy-resolver.ts
 8ae4ced4a50b52ceda66e73caaad9e8c0730d7551a0088a4642d5eaf3e3b5763  app/packages/app/src/agent-stream/strategy-web.browser.test.tsx
 c3b08336f9b240744512ff63d013d3cc2545cd5d09c6b218b3967bf5096970e7  app/packages/app/src/agent-stream/strategy-web.test.tsx
