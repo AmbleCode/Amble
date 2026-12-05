@@ -164,11 +164,13 @@ export const POPULAR_APP_LIMIT = 6;
  */
 export function popularAppIds(entries: readonly ConnectionEntry[]): readonly string[] {
   const ranked = entries.flatMap((entry) => {
-    const rank = entry.agentApp?.definition.featuredRank;
-    return rank === undefined ? [] : [{ id: entry.id, rank }];
+    const featuredRank = entry.agentApp?.definition.featuredRank;
+    return featuredRank === undefined ? [] : [{ id: entry.id, featuredRank }];
   });
   if (ranked.length === 0) return POPULAR_APP_IDS;
-  const order = ranked.sort((left, right) => left.rank - right.rank).map((item) => item.id);
+  const order = ranked
+    .sort((left, right) => left.featuredRank - right.featuredRank)
+    .map((item) => item.id);
   return [...new Set([...order, ...POPULAR_APP_IDS])];
 }
 

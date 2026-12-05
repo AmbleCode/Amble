@@ -291,18 +291,19 @@ export interface ConnectorConnectRequest {
  */
 export function connectorConnectRequest(
   definition: ConnectorDefinition,
-  fields: ConnectorConnectFields,
+  entered: ConnectorConnectFields,
 ): ConnectorConnectRequest | null {
-  if (fields.mode === "key") {
-    const key = fields.key.trim();
+  if (entered.mode === "key") {
+    const key = entered.key.trim();
     return key ? { action: "connect", key } : null;
   }
-  const options = fields.oauthOptions && definition.requiresOwnOAuthClient;
-  if (options && fields.port.kind === "invalid") return null;
-  const port = options && fields.port.kind === "port" ? { callbackPort: fields.port.port } : {};
-  if (options && fields.reusingKeptClient) return { action: "connect", reuseClient: true, ...port };
-  const clientId = fields.clientId.trim();
-  const clientSecret = fields.clientSecret.trim();
+  const options = entered.oauthOptions && definition.requiresOwnOAuthClient;
+  if (options && entered.port.kind === "invalid") return null;
+  const port = options && entered.port.kind === "port" ? { callbackPort: entered.port.port } : {};
+  if (options && entered.reusingKeptClient)
+    return { action: "connect", reuseClient: true, ...port };
+  const clientId = entered.clientId.trim();
+  const clientSecret = entered.clientSecret.trim();
   if (definition.requiresOwnOAuthClient && !clientId) return null;
   return {
     action: "connect",

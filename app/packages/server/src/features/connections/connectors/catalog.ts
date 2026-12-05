@@ -265,15 +265,16 @@ const CORE_CONNECTORS: readonly ConnectorDefinition[] = [
   },
 ];
 
+/** A definition with its presentation hints, as a new object; the source entry is not changed. */
+function withCatalogHint(definition: ConnectorDefinition): ConnectorDefinition {
+  if (!Object.hasOwn(CONNECTOR_CATALOG_HINTS, definition.id)) return definition;
+  return Object.assign({}, definition, CONNECTOR_CATALOG_HINTS[definition.id]);
+}
+
 export const CONNECTORS: readonly ConnectorDefinition[] = [
   ...CORE_CONNECTORS,
   ...VENDOR_CONNECTORS,
-].map((definition) => {
-  const hint = Object.hasOwn(CONNECTOR_CATALOG_HINTS, definition.id)
-    ? CONNECTOR_CATALOG_HINTS[definition.id]
-    : undefined;
-  return hint ? { ...definition, ...hint } : definition;
-});
+].map(withCatalogHint);
 
 /** Apps considered and left out. Reasons are for maintainers, not for display. */
 export const CONNECTORS_NOT_INCLUDED: readonly { id: string; reason: string }[] = [

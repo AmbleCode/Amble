@@ -9,7 +9,11 @@ import type {
   ConnectorToolSummary,
 } from "@getpaseo/protocol/connectors";
 import type { McpRegistryWrite, McpRegistryWriteResult } from "../../mcp/mcp-servers/index.js";
-import type { McpOauthService, McpOauthStatus } from "../../mcp/mcp-oauth/index.js";
+import type {
+  McpOauthService,
+  McpOauthStartInput,
+  McpOauthStatus,
+} from "../../mcp/mcp-oauth/index.js";
 import { guardedFetch } from "../../mcp/mcp-oauth/index.js";
 import {
   CONNECTORS,
@@ -103,6 +107,25 @@ function keyHeaderName(definition: ConnectorDefinition): "Authorization" | "x-ap
 
 function headerValue(definition: ConnectorDefinition, key: string): string {
   return definition.apiKey?.header === "x-api-key" ? key : `Bearer ${key}`;
+}
+
+/** What the OAuth service is asked to start; endpoint and scopes come from the catalogue only. */
+function oauthStartInput(
+  name: string,
+  serverUrl: string,
+  scopes: readonly string[],
+  input: ConnectorConnectInput,
+  reuse: boolean,
+): McpOauthStartInput {
+  const start: McpOauthStartInput = { name, serverUrl };
+  if (scopes.length) start.scope = scopes.join(" ");
+  if (input.callbackPort !== undefined) start.callbackPort = input.callbackPort;
+  if (reuse) start.reuseClient = true;
+  if (input.clientId) {
+    start.client = { clientId: input.clientId };
+    if (input.clientSecret) start.client.clientSecret = input.clientSecret;
+  }
+  return start;
 }
 
 /**
@@ -402,34 +425,19 @@ export class ConnectorsService {
     if (!oauth) throw new ConnectorsError(codes.OAUTH_UNAVAILABLE);
     if (definition.endpoint.kind !== "mcp") throw new ConnectorsError(codes.UNAVAILABLE);
     const name = managedServerName(definition.id);
+    const serverUrl = definition.endpoint.url;
     // A typed client wins; `reuseClient` asks for the one the OAuth service kept.
     const reuse = !input.clientId && input.reuseClient === true;
-    if (
-      definition.requiresOwnOAuthClient &&
-      !input.clientId &&
-      !(reuse && (await oauth.hasClient?.(name, definition.endpoint.url)))
-    )
-      throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
+    if (definition.requiresOwnOAuthClient && !input.clientId) {
+      const kept = reuse && (await oauth.hasClient?.(name, serverUrl));
+      if (!kept) throw new ConnectorsError(codes.OAUTH_CLIENT_REQUIRED);
+    }
     const previous = await this.deps.accounts.get(definition.id);
     const clientId = input.clientId ?? (reuse ? previous?.clientId : undefined);
     this.ensureManagedServer(definition, name);
     let status: McpOauthStatus;
     try {
-      status = await oauth.start({
-        name,
-        serverUrl: definition.endpoint.url,
-        ...(definition.scopes.length ? { scope: definition.scopes.join(" ") } : {}),
-        ...(input.callbackPort !== undefined ? { callbackPort: input.callbackPort } : {}),
-        ...(reuse ? { reuseClient: true } : {}),
-        ...(input.clientId
-          ? {
-              client: {
-                clientId: input.clientId,
-                ...(input.clientSecret ? { clientSecret: input.clientSecret } : {}),
-              },
-            }
-          : {}),
-      });
+      status = await oauth.start(oauthStartInput(name, serverUrl, definition.scopes, input, reuse));
     } catch (error) {
       if (!previous?.managedServerName) this.deps.registry.write({ removeServers: [name] });
       throw error;
