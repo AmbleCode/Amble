@@ -22,6 +22,7 @@ import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
 import { createAmbleRouting, type AmbleRouting } from "../amble-routing/index.js";
 import {
   AUTO_RESTART_PROMPT,
+  CONTINUATION_DETAILS_TITLE,
   createAutoRestart,
   INTERRUPTED_SCHEDULE_RUN_ERROR,
   isAutoRestartSchedule,
@@ -219,6 +220,8 @@ async function fixture(
       archiveWorkspace: unexpected,
       now: () => new Date(clock),
       admitDueRun: (schedule) => host.service.admitDueRun(schedule),
+      continuationAttachment: (schedule, scheduledFor) =>
+        host.service.continuationAttachment(schedule, scheduledFor),
     });
     const host: AutoRestartHost = createAutoRestart({
       home,
@@ -264,6 +267,7 @@ async function fixture(
         }
       : {}),
   });
+  const children: string[] = [];
 
   onTestFinished(async () => {
     for (const service of services) await service.stop();
@@ -271,6 +275,7 @@ async function fixture(
     manager.prepareForShutdown();
     if (manager.getAgent(agent.id)) await manager.closeAgent(agent.id);
     if (bot && manager.getAgent(bot.id)) await manager.closeAgent(bot.id);
+    for (const child of children) if (manager.getAgent(child)) await manager.closeAgent(child);
     await manager.flushForShutdown();
     await storage.flush();
     vi.useRealTimers();
@@ -294,6 +299,26 @@ async function fixture(
       vi.setSystemTime(at);
     },
     schedules: () => current.schedules,
+    /** A child chat of the fixture's agent, on the same failing provider. */
+    async child(extra: Record<string, string> = {}) {
+      const created = await manager.createAgent({ provider: "p0", cwd: home }, undefined, {
+        workspaceId: undefined,
+        labels: { [PARENT_AGENT_ID_LABEL]: agent.id, ...extra },
+      });
+      children.push(created.id);
+      return created;
+    },
+    /** Sends an autonomous failure for this chat, as a provider-started turn would. */
+    failAutonomously(error: string) {
+      const session = manager.getAgent(agent.id)?.session;
+      if (!session) throw new Error("The chat has no session");
+      (session as unknown as { emit(event: AgentStreamEvent): void }).emit({
+        type: "turn_failed",
+        provider: "p0",
+        turnId: "autonomous-turn",
+        error,
+      });
+    },
     async restart(whileDown?: () => Promise<void>) {
       await current.schedules.stop();
       current.host.dispose();
@@ -373,8 +398,71 @@ test.each(["routing", "automatic"] as const)(
   },
 );
 
-test("further failures replace the pending continuation instead of adding one", async () => {
-  const f = await fixture();
+test("an autonomous limit failure gets a continuation when the policy waits", async () => {
+  const f = await fixture("single", {
+    setting: true,
+    labels: { [LIMIT_POLICY_LABEL]: "wait" },
+  });
+  f.failAutonomously(usageLimit("2h"));
+  for (let attempt = 0; attempt < 20 && (await f.pending()).length === 0; attempt++)
+    await new Promise((resolve) => setImmediate(resolve));
+  const pending = await f.pending();
+  expect(pending).toHaveLength(1);
+  expect(pending[0]).toMatchObject({
+    prompt: AUTO_RESTART_PROMPT,
+    target: { type: "agent", agentId: f.agentId },
+  });
+});
+
+test("a parent's continuation lists a waiting child without adding a plan for it", async () => {
+  const f = await fixture("single", {
+    setting: true,
+    labels: { [LIMIT_POLICY_LABEL]: "wait" },
+  });
+  const child = await f.child({ [LIMIT_POLICY_LABEL]: "wait" });
+  const childSchedules = async () =>
+    (await f.schedules().list()).filter(
+      (schedule) =>
+        isAutoRestartSchedule(schedule) &&
+        schedule.target.type === "agent" &&
+        schedule.target.agentId === child.id,
+    );
+  await expect(f.manager.runAgent(child.id, "Child work")).rejects.toThrow("usage limit");
+  expect(await childSchedules()).toHaveLength(1);
+  const childResetsAt = (await childSchedules())[0]?.nextRunAt;
+
+  // The parent's provider now resets sooner, so its continuation fires while the child waits.
+  f.failures.set("p0", usageLimit("1h"));
+  await expect(f.send()).rejects.toThrow("usage limit");
+  const continuation = (await f.pending()).find(
+    (schedule) => schedule.target.type === "agent" && schedule.target.agentId === f.agentId,
+  );
+  expect(continuation?.nextRunAt).toBeTruthy();
+  f.failures.clear();
+  f.moveTo(Date.parse(continuation!.nextRunAt!));
+  await f.schedules().tick();
+
+  const prompt = JSON.parse(f.starts.at(-1)?.prompt ?? "[]") as Array<{
+    type: string;
+    title?: string;
+    text?: string;
+  }>;
+  const attachment = prompt.find((block) => block.title === CONTINUATION_DETAILS_TITLE);
+  expect(attachment).toBeTruthy();  const details = JSON.parse(attachment!.text!) as {
+    source: string;
+    resetsAt: string | null;
+    children: Array<{ agentId: string; state: string; resetsAt?: string }>;
+  };
+  expect(details.source).toBe("same-account");
+  expect(details.resetsAt).toBe(new Date(START + HOUR).toISOString());
+  expect(details.children).toEqual([
+    { agentId: child.id, title: null, state: "waiting", resetsAt: childResetsAt },
+  ]);
+  // The child keeps its own single plan; the parent's continuation did not add one.
+  expect(await childSchedules()).toHaveLength(1);
+});
+
+test("further failures replace the pending continuation instead of adding one", async () => {  const f = await fixture();
   await expect(f.send()).rejects.toThrow();
   await expect(f.send()).rejects.toThrow();
   await expect(f.send()).rejects.toThrow();

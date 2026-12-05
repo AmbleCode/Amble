@@ -284,7 +284,7 @@ describe("failover", () => {
       failure: { message: "You've hit your session limit · resets 3:40pm (America/Chicago)" },
     });
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_SWITCHED: Key 1 (GPT key) failed: usage limit reached, resets 3:40 PM. Switched to Key 2 (Claude Opus).",
+      "LYRE_ROUTING_SWITCHED: Key 1 (GPT key) failed: usage limit reached, resets 3:40 PM. Switched to Key 2 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     );
   });
 
@@ -721,7 +721,7 @@ describe("missing previous entry (L1)", () => {
       failure: { message: "500 boom" },
     });
     expect(plan.kind === "switch" && plan.notice).toBe(
-      "LYRE_ROUTING_SWITCHED: The previous connection failed: 500 boom. Switched to Key 1 (Claude Opus).",
+      "LYRE_ROUTING_SWITCHED: The previous connection failed: 500 boom. Switched to Key 1 (Claude Opus). The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     );
   });
 });

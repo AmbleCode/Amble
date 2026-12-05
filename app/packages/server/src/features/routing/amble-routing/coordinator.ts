@@ -568,6 +568,7 @@ export class AmbleRoutingCoordinator {
         message: input.failure.message,
         resetsAt: info.resetsAt,
         format,
+        fork: selection.mode === "fork",
       }),
     };
   }

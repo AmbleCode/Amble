@@ -312,7 +312,8 @@ test.each(["start", "stream", "partial"] as const)(
     expect(history).toContainEqual({
       type: "notification",
       level: "info",
-      message: "Switched to “Account 1”. Continuing the interrupted request.",
+      message:
+        "Switched to “Account 1”. Continuing the interrupted request. The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     });
     if (stage === "partial")
       expect(history).toContainEqual(
@@ -353,7 +354,8 @@ test.each(["start", "stream"] as const)(
     expect(history).toContainEqual({
       type: "notification",
       level: "info",
-      message: "Switched to “Account 1”. Continuing the interrupted request.",
+      message:
+        "Switched to “Account 1”. Continuing the interrupted request. The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     });
   },
 );
@@ -1184,7 +1186,8 @@ test("a limit failure on a provider-started turn switches accounts and continues
     expect(f.manager.getTimeline(f.agent.id)).toContainEqual({
       type: "notification",
       level: "info",
-      message: "Switched to “Account 1”. Continuing the interrupted work.",
+      message:
+        "Switched to “Account 1”. Continuing the interrupted work. The native session, its cache, provider subagents and in-flight tool state were replaced; older history is still saved in this chat.",
     }),
   );
   await vi.waitFor(() => expect(f.starts.map((s) => s.provider)).toEqual(["p1"]));
