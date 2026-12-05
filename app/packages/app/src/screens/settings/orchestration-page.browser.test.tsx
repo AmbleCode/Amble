@@ -175,6 +175,12 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   useHostRuntimeConnectionStatuses: () =>
     new Map([["host", fixture.connected ? "online" : "offline"]]),
+  useHostRuntimeLastError: () => null,
+  useHostRuntimeConnectionWarnings: () => [],
+  useHostRuntimeIsInitialConnectionPending: () => false,
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
+  useHostRuntimeIsDirectoryLoading: () => false,
+  getHostRuntimeConnectionStatusSince: () => null,
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_serverId: string, feature: string) =>
