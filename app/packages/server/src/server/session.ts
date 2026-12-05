@@ -1476,6 +1476,12 @@ export class Session {
       const definition =
         this.providerSnapshotManager.getAgentManagerProviderState().providerDefinitions[provider];
       if (!definition) return false;
+      // A Hub execution owns the host run it was granted; the same exception the turn check makes.
+      if (
+        this.hubExecutionController !== null &&
+        this.authorization.allowsPermission("hub.execute")
+      )
+        return true;
       const policy = providerAccountSharingPolicy(provider, definition);
       if (policy === "local-only") return false;
       return policy === "lendable" || this.authorizeProviderSetup();

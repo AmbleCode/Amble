@@ -84,14 +84,6 @@ export async function installFlutterSdkFixture(
     JSON.stringify({ engineRevision: engine, frameworkRevision: framework }),
   );
   await flutterFixtureFile(root, "bin/cache/flutter_tools.stamp", `${framework}:`);
-  await flutterFixtureFile(
-    root,
-    "packages/flutter_tools/.dart_tool/package_config.json",
-    JSON.stringify({
-      configVersion: 2,
-      packages: [{ name: "flutter_tools", rootUri: "../../" }],
-    }),
-  );
   for (const name of [
     "flutter_sdk",
     "font-subset",
@@ -131,6 +123,6 @@ export async function installFlutterSdkFixture(
   await flutterFixtureFile(
     root,
     "packages/flutter_tools/.dart_tool/package_config.json",
-    JSON.stringify({ configVersion: 2, packages: [{ name: "flutter_tools", rootUri: "../../" }] }),
+    JSON.stringify({ configVersion: 2, packages: [{ name: "flutter_tools", rootUri: "../" }] }),
   );
 }

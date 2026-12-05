@@ -1112,7 +1112,7 @@ async function assemblePaseoDaemon({
   const pluginRuntime: PluginService = new PluginService(logger, daemonConfigStore, daemonVersion, {
     foundationVersion: config.foundationVersion ?? resolveDaemonFoundationVersion(import.meta.url),
     tunnelManager,
-    codexUsageResets: createHostProviderUsageResets({
+    usageResets: createHostProviderUsageResets({
       logger,
       started: config.agentProviderSettings,
       saved: () => daemonConfigStore.get().providers,

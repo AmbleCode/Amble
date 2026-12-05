@@ -121,7 +121,7 @@ interface PluginRuntimePort {
 
 interface PluginServiceDependencies {
   foundationVersion?: string;
-  codexUsageResets?: UsageResetProvider;
+  usageResets?: UsageResetProvider;
   usageAgents?: AgentUsageLookup;
   tunnelManager?: TunnelManager;
   settingsDirectory?: string;
@@ -1160,7 +1160,7 @@ export class PluginService {
             pluginId === "codex-usage-source" &&
             this.builtinPluginIds.has(pluginId) &&
             source.id === "codex"
-              ? this.dependencies.codexUsageResets
+              ? this.dependencies.usageResets
               : undefined,
           label: source.label,
           icon: source.icon,

@@ -391,13 +391,18 @@ describe("PluginService", () => {
       if (runtime === "builtin") {
         await mkdir(builtinRoot);
         await cp(directory, path.join(builtinRoot, "provider-update"), { recursive: true });
+        // Built-in compilation checks the shipped package version, not this fixture's daemon.
+        await writeFile(
+          path.join(builtinRoot, "provider-update", "paseo-plugin.json"),
+          JSON.stringify({ id: "provider-update", requirements: { paseo: ">=0.8.0" } }),
+        );
       }
       const builtinPlugins = new BuiltinPluginLoader(
         builtinRoot,
         runtime === "builtin" ? ["provider-update"] : [],
       );
       const service = bindTestSessionHost(
-        new PluginService(pino({ level: "silent" }), store, "0.4.0", { builtinPlugins }),
+        new PluginService(pino({ level: "debug" }), store, "0.4.0", { builtinPlugins, foundationVersion: "0.4.0" }),
       );
       await service.start();
       try {
@@ -472,13 +477,17 @@ describe("PluginService", () => {
       if (runtime === "builtin") {
         await mkdir(builtinRoot);
         await cp(directory, path.join(builtinRoot, "provider-installation"), { recursive: true });
+        await writeFile(
+          path.join(builtinRoot, "provider-installation", "paseo-plugin.json"),
+          JSON.stringify({ id: "provider-installation", requirements: { paseo: ">=0.8.0" } }),
+        );
       }
       const builtinPlugins = new BuiltinPluginLoader(
         builtinRoot,
         runtime === "builtin" ? ["provider-installation"] : [],
       );
       const service = bindTestSessionHost(
-        new PluginService(pino({ level: "silent" }), store, "0.4.0", { builtinPlugins }),
+        new PluginService(pino({ level: "silent" }), store, "0.4.0", { builtinPlugins, foundationVersion: "0.4.0" }),
       );
       await service.start();
       try {

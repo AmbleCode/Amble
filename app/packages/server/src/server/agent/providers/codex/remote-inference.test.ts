@@ -3,7 +3,7 @@ import { CodexAppServerAgentSession } from "../codex-app-server-agent.js";
 import { createFakeCodexAppServer } from "./test-utils/fake-app-server.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { codexRemoteInferenceLaunchArgs } from "./remote-inference.js";
-import { declareExternalMcpServers } from "../../../features/mcp/mcp-servers/index.js";
+import { declareExternalMcpServers } from "../../../../features/mcp/mcp-servers/index.js";
 
 test("Owner source inference removes project execution environments despite broad caller options", async () => {
   const server = createFakeCodexAppServer({
