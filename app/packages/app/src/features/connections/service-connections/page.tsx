@@ -54,6 +54,7 @@ import {
   initialSurface,
   isInstalledEntry,
   mergeConnectionEntries,
+  popularEntries,
   previewConnectionEntries,
   type ConnectionEntry,
   type ConnectionEntryGroup,
@@ -122,6 +123,8 @@ interface ConnectionCardProps {
   entry: ConnectionEntry;
   width: number | "100%";
   onOpen: (entry: ConnectionEntry) => void;
+  /** The suggested row repeats cards; its own prefix keeps every test id unique. */
+  testIDPrefix?: string;
 }
 
 /** The chip an app earns: never "connected" unless its owner reports it. */
@@ -136,7 +139,12 @@ function entryBadge(entry: ConnectionEntry, t: ReturnType<typeof useTranslation>
   return { label: connectorText(t, status.key), variant: status.tone };
 }
 
-function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
+function ConnectionCard({
+  entry,
+  width,
+  onOpen,
+  testIDPrefix = "service-connection",
+}: ConnectionCardProps) {
   const { t } = useTranslation();
   const isCompact = useIsCompactFormFactor();
   const { connection } = entry;
@@ -161,7 +169,7 @@ function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
       accessibilityHint={description}
       onPress={open}
       style={cardStyle}
-      testID={`service-connection-${entry.id}`}
+      testID={`${testIDPrefix}-${entry.id}`}
     >
       <AppMarkTile id={entry.id} name={entry.name} size="card" />
       <View style={styles.cardBody}>
@@ -186,9 +194,13 @@ function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
             style={isCompact ? styles.addAffordanceCompact : styles.addAffordance}
             accessibilityElementsHidden
             importantForAccessibility="no-hide-descendants"
-            testID={`service-connection-${entry.id}-open`}
+            testID={`${testIDPrefix}-${entry.id}-open`}
           >
-            <ThemedPlus uniProps={plusIconProps} />
+            {entry.agentApp ? (
+              <Text style={styles.cardAction}>{connectorText(t, "cardConnect")}</Text>
+            ) : (
+              <ThemedPlus uniProps={plusIconProps} />
+            )}
           </View>
         )}
       </View>
@@ -199,9 +211,13 @@ function ConnectionCard({ entry, width, onOpen }: ConnectionCardProps) {
 function CardGrid({
   entries,
   onOpen,
+  testIDPrefix,
+  testID = "service-connections-grid",
 }: {
   entries: readonly ConnectionEntry[];
   onOpen: (entry: ConnectionEntry) => void;
+  testIDPrefix?: string;
+  testID?: string;
 }) {
   const [gridWidth, setGridWidth] = useState(0);
   const measure = useCallback(
@@ -211,9 +227,15 @@ function CardGrid({
   const columns = cardGridColumns(gridWidth, MIN_CARD_WIDTH);
   const cardWidth = cardGridWidth(gridWidth, columns);
   return (
-    <View style={styles.grid} onLayout={measure} testID="service-connections-grid">
+    <View style={styles.grid} onLayout={measure} testID={testID}>
       {entries.map((entry) => (
-        <ConnectionCard key={entry.id} entry={entry} width={cardWidth} onOpen={onOpen} />
+        <ConnectionCard
+          key={entry.id}
+          entry={entry}
+          width={cardWidth}
+          onOpen={onOpen}
+          testIDPrefix={testIDPrefix}
+        />
       ))}
     </View>
   );
@@ -1055,13 +1077,37 @@ function AgentSheet({
       row={row}
       serverId={agentApps.serverId}
       computerName={agentApps.computerName}
+      oauthOptions={agentApps.oauthOptions}
       active={agentApps.active}
       pending={agentApps.pendingId === row.definition.id}
       feedback={feedback?.connectorId === row.definition.id ? feedback : null}
       onClose={onClose}
       onManage={handleManage}
+      onRecheck={agentApps.refresh}
       onOpenAccount={onOpenAccount}
     />
+  );
+}
+
+/** A short row of apps worth connecting first, above the full list. */
+function PopularRow({
+  entries,
+  onOpen,
+}: {
+  entries: readonly ConnectionEntry[];
+  onOpen: (entry: ConnectionEntry) => void;
+}) {
+  const { t } = useTranslation();
+  if (entries.length === 0) return null;
+  return (
+    <SettingsSection title={connectorText(t, "popular")} testID="service-connections-popular">
+      <CardGrid
+        entries={entries}
+        onOpen={onOpen}
+        testIDPrefix="service-connection-popular"
+        testID="service-connections-popular-grid"
+      />
+    </SettingsSection>
   );
 }
 
@@ -1202,6 +1248,7 @@ function AppDirectory({
     () => groupConnectionEntries(filterConnectionEntries(entries, view, query)),
     [entries, query, view],
   );
+  const popular = useMemo(() => popularEntries(entries), [entries]);
   const selected = selection ? (entries.find((entry) => entry.id === selection.id) ?? null) : null;
 
   const open = useCallback((entry: ConnectionEntry) => {
@@ -1231,6 +1278,10 @@ function AppDirectory({
       ) : null}
 
       {agentApps.notice ? <AgentAppsNotice notice={agentApps.notice} /> : null}
+
+      {view === "all" && !query.trim() && installedCount === 0 ? (
+        <PopularRow entries={popular} onOpen={open} />
+      ) : null}
 
       <DirectoryGroups
         groups={groups}
@@ -1510,8 +1561,26 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
   },
   cardTrailing: { alignItems: "center", justifyContent: "flex-start" },
-  addAffordance: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
-  addAffordanceCompact: { width: 44, height: 44, alignItems: "center", justifyContent: "center" },
+  addAffordance: {
+    minWidth: 32,
+    height: 32,
+    paddingHorizontal: theme.spacing[2],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  addAffordanceCompact: {
+    minWidth: 44,
+    height: 44,
+    paddingHorizontal: theme.spacing[2],
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  cardAction: {
+    color: theme.colors.accent,
+    fontFamily: theme.fontFamily.ui,
+    fontSize: theme.fontSize.sm,
+    fontWeight: theme.fontWeight.medium,
+  },
   sheetBody: { gap: theme.spacing[3] },
   sheetIdentity: { flexDirection: "row", alignItems: "center", gap: theme.spacing[3] },
   sheetIdentityText: { gap: theme.spacing[2], alignItems: "flex-start" },

@@ -1,4 +1,9 @@
-export { McpOauthService, type McpOauthStatus, type McpOauthStartInput } from "./service.js";
+export {
+  McpOauthService,
+  MIN_CALLBACK_PORT,
+  type McpOauthStatus,
+  type McpOauthStartInput,
+} from "./service.js";
 export { McpOauthStore, McpOauthStoreError, type McpOauthRecord } from "./store.js";
 export { McpOauthError } from "./oauth.js";
 export { openUrlOnHost } from "./open-url.js";
