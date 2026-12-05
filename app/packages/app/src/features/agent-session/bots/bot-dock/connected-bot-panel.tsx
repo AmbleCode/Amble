@@ -239,9 +239,7 @@ export function usePanelSections(props: BotPanelContainerProps) {
       saveScope(null);
       return;
     }
-    const ids = routing.rows
-      .filter((row) => row.enabled !== false)
-      .map((row) => row.entry.id);
+    const ids = routing.rows.filter((row) => row.enabled !== false).map((row) => row.entry.id);
     if (ids.length > 0) saveScope(ids);
   }, [routing.rows, saveScope, scopeIds]);
   const backups = useMemo(() => {

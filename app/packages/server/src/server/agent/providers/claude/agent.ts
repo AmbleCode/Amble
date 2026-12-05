@@ -140,7 +140,10 @@ import {
 } from "./rewind.js";
 import { normalizeProviderReplayTimestamp } from "../../provider-history-timestamps.js";
 import { claudeConfigDir, claudeProjectDirSync, claudeTranscriptPath } from "./project-dir.js";
-import { classifyProviderAccountFailure, readClaudeRateLimitSignal } from "../account-switching/index.js";
+import {
+  classifyProviderAccountFailure,
+  readClaudeRateLimitSignal,
+} from "../account-switching/index.js";
 import { claudeHomeKey, type ClaudeContinuationResolver } from "./continuation.js";
 import { forkClaudeSessionInHome } from "./fork-session.js";
 import {

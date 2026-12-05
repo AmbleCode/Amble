@@ -34,10 +34,7 @@ export interface PanelAgent {
 export interface PanelClient extends ProviderContinueClient {
   setAgentModel(agentId: string, modelId: string | null): Promise<void>;
   /** Sets the Bot's own labels; absent clients cannot change the Bot's backup list. */
-  updateAgent?(
-    agentId: string,
-    updates: { labels?: Record<string, string> },
-  ): Promise<unknown>;
+  updateAgent?(agentId: string, updates: { labels?: Record<string, string> }): Promise<unknown>;
 }
 
 export interface PanelRouting {

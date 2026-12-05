@@ -142,11 +142,7 @@ describe("backups", () => {
         "lyre.routing.backups": JSON.stringify(["k3", "gone", "k1"]),
       }).map((entry) => entry.entry.id),
     ).toEqual(["k3", "k1"]);
-    expect(scopedBackupRows(rows, {}).map((entry) => entry.entry.id)).toEqual([
-      "k1",
-      "k2",
-      "k3",
-    ]);
+    expect(scopedBackupRows(rows, {}).map((entry) => entry.entry.id)).toEqual(["k1", "k2", "k3"]);
   });
 
   it("shows which failover is on from the host display labels", () => {

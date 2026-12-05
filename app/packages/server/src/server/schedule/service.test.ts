@@ -2507,9 +2507,7 @@ describe("ScheduleService", () => {
       private textOf(prompt: AgentPromptInput): string {
         if (typeof prompt === "string") return prompt;
         return prompt
-          .flatMap((block) =>
-            block.type === "text" && !("mimeType" in block) ? [block.text] : [],
-          )
+          .flatMap((block) => (block.type === "text" && !("mimeType" in block) ? [block.text] : []))
           .join("\n");
       }
 

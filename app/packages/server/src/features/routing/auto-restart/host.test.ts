@@ -448,7 +448,8 @@ test("a parent's continuation lists a waiting child without adding a plan for it
     text?: string;
   }>;
   const attachment = prompt.find((block) => block.title === CONTINUATION_DETAILS_TITLE);
-  expect(attachment).toBeTruthy();  const details = JSON.parse(attachment!.text!) as {
+  expect(attachment).toBeTruthy();
+  const details = JSON.parse(attachment!.text!) as {
     source: string;
     resetsAt: string | null;
     children: Array<{ agentId: string; state: string; resetsAt?: string }>;
@@ -462,7 +463,8 @@ test("a parent's continuation lists a waiting child without adding a plan for it
   expect(await childSchedules()).toHaveLength(1);
 });
 
-test("further failures replace the pending continuation instead of adding one", async () => {  const f = await fixture();
+test("further failures replace the pending continuation instead of adding one", async () => {
+  const f = await fixture();
   await expect(f.send()).rejects.toThrow();
   await expect(f.send()).rejects.toThrow();
   await expect(f.send()).rejects.toThrow();

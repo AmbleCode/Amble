@@ -42,8 +42,7 @@ export interface ScheduleSendDetails {
 export function buildScheduleSendDetails(facts: ScheduleSendFacts): ScheduleSendDetails {
   const due = facts.scheduledFor === null ? Number.NaN : Date.parse(facts.scheduledFor);
   const sent = Date.parse(facts.sentAt);
-  const lateByMs =
-    Number.isFinite(due) && Number.isFinite(sent) ? Math.max(0, sent - due) : null;
+  const lateByMs = Number.isFinite(due) && Number.isFinite(sent) ? Math.max(0, sent - due) : null;
   return {
     version: 1,
     scheduleId: facts.scheduleId,
@@ -54,8 +53,7 @@ export function buildScheduleSendDetails(facts: ScheduleSendFacts): ScheduleSend
     sentAt: facts.sentAt,
     lateByMs,
     trigger: facts.trigger,
-    usageWindowResetsAt:
-      facts.cadence.type === "atReset" ? facts.cadence.anchorResetsAt : null,
+    usageWindowResetsAt: facts.cadence.type === "atReset" ? facts.cadence.anchorResetsAt : null,
   };
 }
 
