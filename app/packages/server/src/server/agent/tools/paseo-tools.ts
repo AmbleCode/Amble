@@ -241,6 +241,8 @@ import {
   type UpdateScheduleInput,
 } from "@getpaseo/protocol/schedule/types";
 import type { UsageWindow } from "@getpaseo/plugin/server/usage";
+import { LIMIT_POLICY_LABEL } from "@getpaseo/protocol/limit-policy";
+import { LYRE_ROUTING_BACKUPS_LABEL } from "@getpaseo/protocol/amble-routing";
 import type { ProviderSnapshotManager } from "../provider-snapshot-manager.js";
 import {
   AgentModelSchema,
@@ -2339,6 +2341,16 @@ function createToolCatalog(
       throw new PaseoToolInputError(
         "automaticSwitching cannot be combined with provider amble-routing: a chat uses Amble Routing or Automatic switching, never both.",
       );
+    // A child starts with the caller's limit policy, Automatic switching and backup list unless
+    // it sets its own. These labels only narrow or configure limits; they grant no connection.
+    const caller = callerAgentId ? resolveCallerAgent() : null;
+    const inheritedLabels: Record<string, string> = {};
+    const callerPolicy = caller?.labels?.[LIMIT_POLICY_LABEL];
+    if (callerPolicy) inheritedLabels[LIMIT_POLICY_LABEL] = callerPolicy;
+    if (caller?.labels?.["lyre.keys.autoFailover"] === "true")
+      inheritedLabels["lyre.keys.autoFailover"] = "true";
+    const callerBackups = caller?.labels?.[LYRE_ROUTING_BACKUPS_LABEL];
+    if (callerBackups) inheritedLabels[LYRE_ROUTING_BACKUPS_LABEL] = callerBackups;
     return {
       kind: "mcp",
       ...input,
@@ -2349,6 +2361,7 @@ function createToolCatalog(
       thinking: parsedArgs.settings?.thinkingOptionId,
       providerOptions: parsedArgs.settings?.features,
       labels: {
+        ...inheritedLabels,
         ...parsedArgs.labels,
         ...(parsedArgs.automaticSwitching === true ? { "lyre.keys.autoFailover": "true" } : {}),
         ...(callerAgentId && !resolvedArgs.detached && options.serverId

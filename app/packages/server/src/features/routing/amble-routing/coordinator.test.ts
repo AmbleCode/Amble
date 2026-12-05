@@ -784,3 +784,36 @@ describe("health snapshot", () => {
     expect(coordinator.health().errorCode).toBe("LYRE_ROUTING_LIST_QUARANTINED");
   });
 });
+
+test("a Bot backup list narrows failover to its ids but not the starting list", () => {
+  const { lists, coordinator } = build();
+  lists.save({ entries, ...allowClaude });
+  const scoped: ChatRoutingState = {
+    ...chatOn("k1", "connections:codex"),
+    backupEntryIds: ["k3", "missing"],
+  };
+  const plan = coordinator.planFailover({
+    chat: scoped,
+    attempted: new Set(),
+    failure: { message: "429 rate limit" },
+  });
+  expect(plan.kind === "switch" && plan.target.entry.id).toBe("k3");
+  // The missing id names nothing the host saved; it adds no connection.
+  expect(plan.kind === "switch" && plan.target.entry.id).not.toBe("missing");
+
+  const start = coordinator.planRequestStart({ ...scoped, currentEntryId: null });
+  expect(start.kind === "switch" && start.target.entry.id).toBe("k1");
+});
+
+test("an empty or fully stale Bot backup list keeps the host list", () => {
+  const { lists, coordinator } = build();
+  lists.save({ entries, ...allowClaude });
+  for (const backupEntryIds of [[], ["gone"]]) {
+    const plan = coordinator.planFailover({
+      chat: { ...chatOn("k1", "connections:codex"), backupEntryIds },
+      attempted: new Set(),
+      failure: { message: "429 rate limit" },
+    });
+    expect(plan.kind === "switch" && plan.target.entry.id).toBe("k2");
+  }
+});

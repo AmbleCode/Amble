@@ -3,6 +3,10 @@
 // provider account switching, automatic key failover and Amble Routing for one AgentManager.
 import type { AmbleRoutingStrategy } from "@getpaseo/protocol/amble-routing";
 import {
+  LYRE_ROUTING_BACKUPS_LABEL,
+  parseRoutingBackupIds,
+} from "@getpaseo/protocol/amble-routing";
+import {
   chooseSafeMode,
   describeRoutingConnection,
   formatResetTime,
@@ -1156,7 +1160,12 @@ export class AccountSwitchCoordinator {
       usedServices: new Set<string>(),
     };
     const current = this.describeRoutingConnection(agent.provider)?.service;
-    return current ? { ...chat, usedServices: new Set([...chat.usedServices, current]) } : chat;
+    const backupEntryIds = parseRoutingBackupIds(agent.labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
+    return {
+      ...chat,
+      ...(backupEntryIds.length > 0 ? { backupEntryIds } : {}),
+      ...(current ? { usedServices: new Set([...chat.usedServices, current]) } : {}),
+    };
   }
 
   /** The routing entry's connection as the routing feature sees it. */

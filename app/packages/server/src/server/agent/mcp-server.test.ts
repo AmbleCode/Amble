@@ -2231,8 +2231,102 @@ describe("create_agent MCP tool", () => {
     );
   });
 
-  it("refuses Automatic switching together with Amble Routing", async () => {
+  it("a child inherits the caller's limit policy, Automatic switching and backup list", async () => {
     const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      labels: {
+        "lyre.limits.policy": "wait",
+        "lyre.keys.autoFailover": "true",
+        "lyre.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
+      },
+      config: { title: "Parent agent" },
+    } as ManagedAgent);
+    spies.agentManager.createAgent.mockResolvedValue({
+      id: "child-agent",
+      cwd: REPO_CWD,
+      lifecycle: "idle",
+      currentModeId: null,
+      availableModes: [],
+      config: { title: "Child", model: "gpt-5.4" },
+    } as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      ensureWorkspaceForCreate,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+    await registeredTool(server, "create_agent").handler({
+      ...detachedDirectoryWorkspace(existingCwd),
+      title: "Child",
+      initialPrompt: "Do work",
+      provider: "codex/gpt-5.4",
+    });
+    expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "codex" }),
+      undefined,
+      expect.objectContaining({
+        labels: expect.objectContaining({
+          "lyre.limits.policy": "wait",
+          "lyre.keys.autoFailover": "true",
+          "lyre.routing.backups": JSON.stringify(["entry-1", "entry-2"]),
+        }),
+      }),
+    );
+  });
+
+  it("a child's explicit labels override the inherited ones", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      labels: {
+        "lyre.limits.policy": "wait",
+        "lyre.keys.autoFailover": "true",
+      },
+      config: { title: "Parent agent" },
+    } as ManagedAgent);
+    spies.agentManager.createAgent.mockResolvedValue({
+      id: "child-agent",
+      cwd: REPO_CWD,
+      lifecycle: "idle",
+      currentModeId: null,
+      availableModes: [],
+      config: { title: "Child", model: "gpt-5.4" },
+    } as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      ensureWorkspaceForCreate,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+    await registeredTool(server, "create_agent").handler({
+      ...detachedDirectoryWorkspace(existingCwd),
+      title: "Child",
+      initialPrompt: "Do work",
+      provider: "codex/gpt-5.4",
+      labels: { "lyre.limits.policy": "ask", "lyre.keys.autoFailover": "false" },
+    });
+    expect(spies.agentManager.createAgent).toHaveBeenCalledWith(
+      expect.objectContaining({ provider: "codex" }),
+      undefined,
+      expect.objectContaining({
+        labels: expect.objectContaining({
+          "lyre.limits.policy": "ask",
+          "lyre.keys.autoFailover": "false",
+        }),
+      }),
+    );
+  });
+
+  it("refuses Automatic switching together with Amble Routing", async () => {    const { agentManager, agentStorage, spies } = createTestDeps();
     const server = await createAgentMcpServer({
       agentManager,
       agentStorage,

@@ -2,9 +2,11 @@ import { expect, test } from "vitest";
 import {
   ambleRoutingModelId,
   parseAmbleRoutingStrategy,
+  parseRoutingBackupIds,
   AmbleRoutingListGetResponseSchema,
   AmbleRoutingListSaveRequestSchema,
   AmbleRoutingUsageGetResponseSchema,
+  LYRE_ROUTING_MAX_ENTRIES,
 } from "./amble-routing.js";
 import { SessionInboundMessageSchema, SessionOutboundMessageSchema } from "./messages.js";
 
@@ -111,4 +113,19 @@ test("the list diagnostic is optional and has the shape the UI reads", () => {
       diagnostic: { code: "LYRE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." },
     })?.diagnostic,
   ).toEqual({ code: "LYRE_ROUTING_LIST_QUARANTINED", message: "A copy was kept." });
+});
+
+test("a Bot backup list is an ordered, deduplicated array of entry ids", () => {
+  expect(parseRoutingBackupIds(undefined)).toEqual([]);
+  expect(parseRoutingBackupIds("")).toEqual([]);
+  expect(parseRoutingBackupIds("not json")).toEqual([]);
+  expect(parseRoutingBackupIds(JSON.stringify({ id: "e1" }))).toEqual([]);
+  expect(parseRoutingBackupIds(JSON.stringify(["e2", " e1 ", "e2", 3, "", "x".repeat(201)]))).toEqual(
+    ["e2", "e1"],
+  );
+  expect(
+    parseRoutingBackupIds(
+      JSON.stringify(Array.from({ length: LYRE_ROUTING_MAX_ENTRIES + 5 }, (_, index) => `e${index}`)),
+    ),
+  ).toHaveLength(LYRE_ROUTING_MAX_ENTRIES);
 });

@@ -239,6 +239,23 @@ export class AmbleRoutingCoordinator {
     return this.options.lists.get();
   }
 
+  /**
+   * The list a failover may use. A Bot's `lyre.routing.backups` label narrows the host list to its
+   * ordered ids; it never adds a connection, and an absent, empty or fully stale subset keeps the
+   * host list. Starting and creating a chat always use the host list.
+   */
+  private listForFailover(chat: ChatRoutingState): StoredRoutingList {
+    const host = this.list();
+    if (!chat.backupEntryIds?.length) return host;
+    const byId = new Map(host.entries.map((entry) => [entry.id, entry]));
+    const entries: StoredRoutingList["entries"] = [];
+    for (const id of chat.backupEntryIds) {
+      const entry = byId.get(id);
+      if (entry) entries.push(entry);
+    }
+    return entries.length > 0 ? { ...host, entries } : host;
+  }
+
   /** Wired by the host, so a bench or a reset on a pool account applies to routing too. */
   withAccounts(accounts: RoutingAccounts): this {
     this.accounts = accounts;
@@ -468,7 +485,7 @@ export class AmbleRoutingCoordinator {
     };
   }): FailoverPlan {
     if (!this.isSwitchableFailure(input.failure)) return { kind: "ignore" };
-    const list = this.list();
+    const list = this.listForFailover(input.chat);
     const current = list.entries.find((entry) => entry.id === input.chat.currentEntryId);
     const recovery = planPoolRecovery({
       message: input.failure.message,
@@ -513,7 +530,15 @@ export class AmbleRoutingCoordinator {
       lastFailoverReason: info.reason,
     };
     const failed = current ? this.noticeEntry(list.entries, current) : null;
-    const selection = this.select(input.chat, "after-current", input.attempted, info, limited);
+    const selection = this.select(
+      input.chat,
+      "after-current",
+      input.attempted,
+      info,
+      limited,
+      undefined,
+      "failover",
+    );
     const format = { now: this.now(), timeZone: this.options.timeZone };
     if (selection.kind === "none" || selection.mode === "none") {
       const fallback = failed ?? { index: 0, entry: { id: "", providerId: "" } };
@@ -553,7 +578,7 @@ export class AmbleRoutingCoordinator {
    * limit. Entries rejected for sign-in are left out. Reads saved state only.
    */
   limitedAccounts(chat: ChatRoutingState): RoutingLimitedAccount[] | null {
-    const list = this.list();
+    const list = this.listForFailover(chat);
     const connections = this.connectionMap(list.entries);
     const limitedEntryIds = new Set(
       list.entries
@@ -717,8 +742,9 @@ export class AmbleRoutingCoordinator {
     failure?: LimitInfo,
     limited: ReadonlySet<string> = new Set(),
     preferredEntryId?: string,
+    scope: "host" | "failover" = "host",
   ): EntrySelection {
-    const list = this.list();
+    const list = scope === "failover" ? this.listForFailover(chat) : this.list();
     const connections = this.connectionMap(list.entries);
     // Entries that hit a rate or usage limit in this request, or are cooling down from one now.
     const limitedEntryIds = new Set(limited);
