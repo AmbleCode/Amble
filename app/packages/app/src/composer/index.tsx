@@ -1652,7 +1652,7 @@ function ComposerContentImpl({
   );
 
   const getTaskText = useCallback(
-    () => messageInputRef.current?.getText() ?? textSource.getSnapshot(),
+    () => messageInputRef.current?.getInputSnapshot().text ?? textSource.getSnapshot(),
     [textSource],
   );
   // "Send later" keeps the draft as the message; the sheet only chooses when.
