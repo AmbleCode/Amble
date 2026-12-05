@@ -39,7 +39,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash, randomUUID } from "node:crypto";
 import type pino from "pino";
-import { resolvePackageVersion } from "../package-version.js";
+import { resolveDaemonFoundationVersion } from "../daemon-version.js";
 import {
   PROVIDER_CAPABILITIES,
   ProviderDerivationStateSchema,
@@ -493,10 +493,10 @@ export class PluginRuntime {
     this.appendLog(input.id, "stdout", "[amble] Loading plugin");
     const directory = path.resolve(input.directory);
     // Bundled sources declare the upstream SDK contract, not Amble's product version.
-    const foundationVersion = resolvePackageVersion({
-      moduleUrl: import.meta.url,
-      packageName: "@getpaseo/server",
-    });
+    // Read it through the daemon's foundation resolver: the npm producer pins that
+    // function to the workspace version when it stamps package.json with the release
+    // version, so a direct package.json read here reports the release instead.
+    const foundationVersion = resolveDaemonFoundationVersion(import.meta.url);
     // The built-in payload is emitted compiled by the server build, so the daemon
     // has to accept a compiled entry point as well as an authored one.
     const bundles = await compileDirectoryPlugin(directory, foundationVersion, input.id, {
