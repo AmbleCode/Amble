@@ -4,7 +4,6 @@ import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import type { ConnectorRow } from "@getpaseo/protocol/connectors";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
-import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { AppMarkTile } from "./icons";
@@ -19,7 +18,12 @@ import {
   type ConnectorAuthMode,
   type ConnectorMenuAction,
 } from "./model";
-import { ConnectorDetails, ConnectorMenu, ConnectorPermissions } from "./sheet-sections";
+import {
+  ConnectorDetails,
+  ConnectorFooter,
+  ConnectorPermissions,
+  connectorHint,
+} from "./sheet-sections";
 import { ConnectorSetup } from "./setup-steps";
 import type { ConnectorFeedback } from "./use-agent-apps";
 import type { ConnectorsManageInput } from "./use-connectors";
@@ -182,49 +186,45 @@ export function ConnectorSheet({
     busy ||
     (primary.kind !== "check" && primary.kind !== "test" && !ready) ||
     (primary.kind === "check" && !onRecheck);
-  const footer =
-    primary.kind === "none" && menuActions.length === 0 ? undefined : (
-      <View style={styles.footer}>
-        {primary.kind === "none" ? (
-          <View style={styles.footerSpacer} />
-        ) : (
-          <View style={styles.footerPrimary}>
-            <Button
-              onPress={runPrimary}
-              disabled={primaryDisabled}
-              loading={pending}
-              testID="connector-primary"
-            >
-              {tx(t, primary.labelKey, { name: definition.name })}
-            </Button>
-          </View>
-        )}
-        <ConnectorMenu
-          actions={menuActions}
+  const primaryLabel =
+    primary.kind === "none" ? "" : tx(t, primary.labelKey, { name: definition.name });
+  const footer = useMemo(
+    () =>
+      primary.kind === "none" && menuActions.length === 0 ? undefined : (
+        <ConnectorFooter
+          primaryKind={primary.kind}
+          primaryLabel={primaryLabel}
+          primaryDisabled={primaryDisabled}
+          loading={pending}
+          onPrimary={runPrimary}
+          menuActions={menuActions}
           mode={mode}
           title={definition.name}
-          disabled={busy}
-          onSelect={selectMenu}
+          menuDisabled={busy}
+          onMenuSelect={selectMenu}
         />
-      </View>
-    );
+      ),
+    [
+      busy,
+      definition.name,
+      menuActions,
+      mode,
+      pending,
+      primary.kind,
+      primaryDisabled,
+      primaryLabel,
+      runPrimary,
+      selectMenu,
+    ],
+  );
 
-  const hint = ((): string | null => {
-    if (stage === "waiting" && !reconnecting)
-      return tx(t, "waitingHint", { computer: computerName });
-    if (stage === "reconnect")
-      return tx(t, account.authKind === "oauth2" ? "reconnectOauth" : "reconnectKey", {
-        name: definition.name,
-      });
-    if (stage === "connected")
-      return account.verified
-        ? tx(t, "connectedHint", {
-            name: definition.name,
-            computer: computerName,
-          })
-        : tx(t, "testUnsupported");
-    return null;
-  })();
+  const hint = connectorHint(t, {
+    stage,
+    account,
+    reconnecting,
+    name: definition.name,
+    computer: computerName,
+  });
 
   return (
     <AdaptiveModalSheet
@@ -287,9 +287,6 @@ const styles = StyleSheet.create((theme) => ({
     gap: theme.spacing[2],
     alignItems: "flex-start",
   },
-  footer: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
-  footerPrimary: { flex: 1 },
-  footerSpacer: { flex: 1 },
   body: {
     color: theme.colors.foreground,
     fontSize: theme.fontSize.base,

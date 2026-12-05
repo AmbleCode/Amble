@@ -1,9 +1,9 @@
 import { useCallback, useMemo, useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react-native";
-import type { ConnectorDefinition } from "@getpaseo/protocol/connectors";
+import type { ConnectorAccountSummary, ConnectorDefinition } from "@getpaseo/protocol/connectors";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -21,6 +21,8 @@ import {
   permissionTextKey,
   type ConnectorAuthMode,
   type ConnectorMenuAction,
+  type ConnectorPrimaryKind,
+  type ConnectorStage,
 } from "./model";
 
 type Translate = ReturnType<typeof useTranslation>["t"];
@@ -28,12 +30,83 @@ const tx = (t: Translate, key: string, values?: Record<string, unknown>) =>
   connectorText(t, key, values);
 
 const ThemedMore = withUnistyles(MoreHorizontal);
-const ThemedDown = withUnistyles(ChevronDown);
-const ThemedRight = withUnistyles(ChevronRight);
 const iconProps = (theme: Theme) => ({
   size: theme.iconSize.sm,
   color: theme.colors.foregroundMuted,
 });
+
+/** The sentence under the status for the app's current stage; none while it needs setup. */
+export function connectorHint(
+  t: Translate,
+  input: {
+    stage: ConnectorStage;
+    account: ConnectorAccountSummary;
+    reconnecting: boolean;
+    name: string;
+    computer: string;
+  },
+): string | null {
+  const { stage, account, reconnecting, name, computer } = input;
+  if (stage === "waiting") return reconnecting ? null : tx(t, "waitingHint", { computer });
+  if (stage === "reconnect") {
+    return tx(t, account.authKind === "oauth2" ? "reconnectOauth" : "reconnectKey", { name });
+  }
+  if (stage === "connected") {
+    return account.verified ? tx(t, "connectedHint", { name, computer }) : tx(t, "testUnsupported");
+  }
+  return null;
+}
+
+/** The sheet footer: the one main action, then the menu. Either may be absent. */
+export function ConnectorFooter({
+  primaryKind,
+  primaryLabel,
+  primaryDisabled,
+  loading,
+  onPrimary,
+  menuActions,
+  mode,
+  title,
+  menuDisabled,
+  onMenuSelect,
+}: {
+  primaryKind: ConnectorPrimaryKind;
+  primaryLabel: string;
+  primaryDisabled: boolean;
+  loading: boolean;
+  onPrimary(): void;
+  menuActions: readonly ConnectorMenuAction[];
+  mode: ConnectorAuthMode;
+  title: string;
+  menuDisabled: boolean;
+  onMenuSelect(action: ConnectorMenuAction): void;
+}) {
+  return (
+    <View style={styles.footer}>
+      {primaryKind === "none" ? (
+        <View style={styles.footerSpacer} />
+      ) : (
+        <View style={styles.footerPrimary}>
+          <Button
+            onPress={onPrimary}
+            disabled={primaryDisabled}
+            loading={loading}
+            testID="connector-primary"
+          >
+            {primaryLabel}
+          </Button>
+        </View>
+      )}
+      <ConnectorMenu
+        actions={menuActions}
+        mode={mode}
+        title={title}
+        disabled={menuDisabled}
+        onSelect={onMenuSelect}
+      />
+    </View>
+  );
+}
 
 /** What agents can do through this app, safest first. Amble asks before each one. */
 export function ConnectorPermissions({ definition }: { definition: ConnectorDefinition }) {
@@ -73,20 +146,20 @@ export function ConnectorDetails({
   const accessibilityState = useMemo(() => ({ expanded: open }), [open]);
   const openGuide = useCallback(() => void openExternalUrl(definition.docsUrl), [definition]);
   const scopes = useMemo(() => definition.scopes.map(connectorScopeLabel), [definition.scopes]);
-  const Chevron = open ? ThemedDown : ThemedRight;
   return (
     <View style={styles.block}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityState={accessibilityState}
-        accessibilityLabel={tx(t, open ? "detailsHide" : "detailsShow")}
-        onPress={toggle}
-        style={styles.detailsToggle}
-        testID="connector-details-toggle"
-      >
-        <Chevron uniProps={iconProps} />
-        <Text style={styles.muted}>{tx(t, open ? "detailsHide" : "detailsShow")}</Text>
-      </Pressable>
+      <View style={styles.linkRow}>
+        <Button
+          size="sm"
+          variant="ghost"
+          leftIcon={open ? ChevronDown : ChevronRight}
+          accessibilityState={accessibilityState}
+          onPress={toggle}
+          testID="connector-details-toggle"
+        >
+          {tx(t, open ? "detailsHide" : "detailsShow")}
+        </Button>
+      </View>
       {open ? (
         <View style={styles.block} testID="connector-details">
           <Text style={styles.muted}>{tx(t, "endpoint", { host: connectorHost(definition) })}</Text>
@@ -216,12 +289,9 @@ const styles = StyleSheet.create((theme) => ({
     fontSize: theme.fontSize.sm,
     lineHeight: 18,
   },
-  detailsToggle: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[1],
-    minHeight: 44,
-  },
+  footer: { flexDirection: "row", alignItems: "center", gap: theme.spacing[2] },
+  footerPrimary: { flex: 1 },
+  footerSpacer: { flex: 1 },
   linkRow: { flexDirection: "row", flexWrap: "wrap", gap: theme.spacing[2] },
   menuTrigger: {
     width: 44,
