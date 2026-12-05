@@ -90,6 +90,14 @@ export function BotsStartComposer({
   })();
   const mention = useComposerMentions({ dotId, onChangeText, textRequest, onTextRequestApplied });
   const { guardSubmit } = mention;
+  // The host this Bot's next chat starts on. The chat link carries it from the moment the send is
+  // accepted, so a create receipt that lands later can only confirm it.
+  const destinationServerId =
+    movedTo ??
+    dot.modelBinding?.serverId ??
+    dot.profileBinding?.serverId ??
+    dot.computerBinding?.serverId ??
+    "";
   // Starter tour: a chip fills the unsent composer; the person still sends it.
   const [starter, setStarter] = useState<{ key: string; text: string } | null>(null);
   const [offerStarters] = useState(() => showStarterTour(getSnapshot().data.chats, dotId));
@@ -160,7 +168,7 @@ export function BotsStartComposer({
                 pageId: currentPage?.id ?? null,
                 title: payload.text.trim().slice(0, 160),
                 createdAt: Date.now(),
-                serverId: null,
+                serverId: destinationServerId || null,
                 workspaceId: null,
                 agentId: null,
                 ...(currentPage ? { pageRevision: currentPage.revision } : {}),
@@ -173,7 +181,17 @@ export function BotsStartComposer({
         await saveBots();
       }
     },
-    [getSnapshot, isCurrent, dotId, draftId, page, saveBots, change, guardSubmit],
+    [
+      getSnapshot,
+      isCurrent,
+      dotId,
+      draftId,
+      page,
+      saveBots,
+      change,
+      guardSubmit,
+      destinationServerId,
+    ],
   );
   const receiveDestination = useCallback(
     (destination: NewWorkspaceConversationDestination) =>
@@ -235,13 +253,7 @@ export function BotsStartComposer({
             activePathname="/dots"
             isPresentationCurrent={current}
             onOpenConversation={receiveDestination}
-            serverId={
-              movedTo ??
-              dot.modelBinding?.serverId ??
-              dot.profileBinding?.serverId ??
-              dot.computerBinding?.serverId ??
-              ""
-            }
+            serverId={destinationServerId}
             draftId={draftId}
             composerHeader={header}
             composerSubmitDisabled={disabled}
