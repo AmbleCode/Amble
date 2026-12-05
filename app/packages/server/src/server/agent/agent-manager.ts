@@ -6852,6 +6852,7 @@ export class AgentManager {
       throw new Error("Timeline item belongs to a rewound turn");
     }
     this.reportUnpublished(agentId, result);
+    this.rememberTurnItem(agentId, item);
     await this.persistSnapshot(agent);
     return { seq: result.row.seq, epoch: result.epoch, retirementCount: result.retirementCount };
   }

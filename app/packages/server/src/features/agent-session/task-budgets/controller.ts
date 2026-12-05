@@ -61,7 +61,9 @@ export class TaskBudgetController {
         ...this.snapshot(agentId, limits, provider),
         runId,
         startedAt: startedAt.toISOString(),
-        accounting: "native_unknown",
+        // The managed remote runtime reports completed request deltas; native providers
+        // only expose whole-context snapshots and stay unknown.
+        accounting: provider === "remote-managed" ? "managed_request_deltas" : "native_unknown",
         // Cost stops belonged to the removed hosted Amble AI provider; only the time limit arms.
         stop: limits.runningSeconds !== null ? "armed" : "off",
       },
