@@ -27,8 +27,6 @@ export const SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED =
   "SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNPROTECTED";
 export const SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED =
   "SECURE_DESKTOP_ENROLLMENT_ENROLLER_UNVERIFIED";
-export const SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE =
-  "SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE";
 export const SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED = "SECURE_DESKTOP_ENROLLMENT_WRITE_FAILED";
 
 export const SECURE_DESKTOP_ENROLLMENT_ROOT = "HKLM:\\SOFTWARE\\AmbleCode\\OwnerDesktop\\Keys";
@@ -134,11 +132,6 @@ export async function writeWindowsSecureDesktopEnrollment(
   const path = secureDesktopEnrollmentPath(enrollment.key.keyId);
   if (!path) return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY };
   const mode = resolveSecureDesktopEnrollmentMode(enrollment.mode, enrollment.key).mode;
-  if (mode !== "control")
-    return {
-      status: "denied",
-      code: SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE,
-    };
   if (!options.possession.signature)
     return { status: "denied", code: SECURE_DESKTOP_ENROLLMENT_INVALID_KEY };
   if (!options.enrollNonce || !options.workerIdentityPub || !options.ownerSid)

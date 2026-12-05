@@ -6,6 +6,7 @@ import {
   SecureDesktopEnrollmentSchema,
   SecureDesktopKeyDescriptorSchema,
   secureDesktopEnrollmentTranscript,
+  secureDesktopProofStrength,
 } from "./secure-desktop.js";
 
 const KEY_ID = "0f7c8d3a-5b2e-4c19-9a83-2e6f1d4b7c50";
@@ -83,15 +84,14 @@ describe("owner secure-desktop key schema", () => {
     ).toBe(true);
   });
 
-  test("control descends to view when the key cannot prove presence or a platform keystore", () => {
+  test("the requested permission is returned; the HKLM grant is authoritative", () => {
     expect(resolveSecureDesktopEnrollmentMode("control", key)).toEqual({ mode: "control" });
     expect(resolveSecureDesktopEnrollmentMode("control", { ...key, presence: "none" })).toEqual({
-      mode: "view",
-      downgraded: "no-presence",
+      mode: "control",
     });
     expect(
       resolveSecureDesktopEnrollmentMode("control", { ...key, keyProtection: "software" }),
-    ).toEqual({ mode: "view", downgraded: "software-key" });
+    ).toEqual({ mode: "control" });
     expect(resolveSecureDesktopEnrollmentMode("view", key)).toEqual({ mode: "view" });
     expect(
       resolveSecureDesktopEnrollmentMode("control", {
@@ -99,9 +99,18 @@ describe("owner secure-desktop key schema", () => {
         attestation: "none",
         attestationChain: undefined,
       }),
-    ).toEqual({ mode: "view", downgraded: "no-attestation" });
+    ).toEqual({ mode: "control" });
     expect(allowsSecureDesktopControl("control")).toBe(true);
     expect(allowsSecureDesktopControl("view")).toBe(false);
+  });
+
+  test("approval strength is recorded, not used as a gate", () => {
+    expect(secureDesktopProofStrength(key)).toBe("biometric");
+    expect(secureDesktopProofStrength({ ...key, presence: "windows-hello" })).toBe("windows-hello");
+    expect(secureDesktopProofStrength({ ...key, presence: "none" })).toBe("device-certificate");
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({ ...key, presence: "windows-hello" }).success,
+    ).toBe(true);
   });
 });
 

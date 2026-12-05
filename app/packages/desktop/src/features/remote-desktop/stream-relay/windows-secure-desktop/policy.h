@@ -50,12 +50,11 @@ inline bool framesAllowed(bool proofVerified, bool secureDesktop) {
 // Pure checks shared by the elevated enroller, the worker and its native test.
 // The enroller maps the real registry security descriptor to AclEntry before
 // calling; unknown ACE kinds must never be accepted by a loose mapping.
-enum class EnrollmentPresence { None, PerUseBiometric };
 enum class EnrollmentAlgorithm { P256, RsaPss2048 };
 
-inline bool enrollmentControlAllowed(bool platformKeystore, EnrollmentPresence presence,
-    bool attested) {
-  return platformKeystore && presence == EnrollmentPresence::PerUseBiometric && attested;
+inline bool pairedDeviceControlAllowed(bool paired, bool inputPermission,
+    bool elevatedInputPermission) {
+  return paired && inputPermission && elevatedInputPermission;
 }
 
 inline bool validEnrollmentAlgorithm(EnrollmentAlgorithm algorithm, size_t publicKeyLength) {

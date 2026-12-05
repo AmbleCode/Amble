@@ -15,9 +15,9 @@ describe("createWebSecureDesktopKeyProvider", () => {
     expect(candidate.presence).toBe("none");
     expect(candidate.keyProtection).toBe("software");
     expect(candidate.exportable).toBe(false);
-    expect(planSecureDesktopEnrollment("control", candidate)).toEqual({
-      status: "refused",
-      code: "SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE",
+    expect(planSecureDesktopEnrollment("control", candidate)).toMatchObject({
+      status: "enrolled",
+      mode: "control",
     });
   });
 });

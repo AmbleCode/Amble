@@ -203,8 +203,8 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
     expect(JSON.parse(input as string).enrollment.key.keyId).toBe(KEY_ID);
   });
 
-  test("a control enrollment without presence is refused, not written as view", async () => {
-    const run = vi.fn();
+  test("a control enrollment without presence is written as control and recorded", async () => {
+    const run = vi.fn().mockResolvedValue(undefined);
     expect(
       await write({
         enrollment: enrollment({
@@ -214,13 +214,11 @@ describe("writeWindowsSecureDesktopEnrollment", () => {
         installRoot: INSTALL_ROOT,
         programFiles: "C:\\Program Files",
         platform: "win32",
+        exists: () => true,
         run,
       }),
-    ).toEqual({
-      status: "denied",
-      code: "SECURE_DESKTOP_ENROLLMENT_VIEW_ONLY_UNAVAILABLE",
-    });
-    expect(run).not.toHaveBeenCalled();
+    ).toMatchObject({ status: "written", mode: "control" });
+    expect(run).toHaveBeenCalledOnce();
   });
 
   test("a control enrollment without a possession proof is refused", async () => {

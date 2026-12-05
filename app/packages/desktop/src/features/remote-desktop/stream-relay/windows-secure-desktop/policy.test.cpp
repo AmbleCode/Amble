@@ -53,10 +53,10 @@ int main(int argc, char** argv) {
   emitSecureFrame(true, true);
   assert(securePixels == 1);
   // Owner secure-desktop enrollment policy.
-  assert(enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric, true));
-  assert(!enrollmentControlAllowed(true, EnrollmentPresence::None, true));
-  assert(!enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric, false));
-  assert(!enrollmentControlAllowed(false, EnrollmentPresence::PerUseBiometric, true));
+  assert(pairedDeviceControlAllowed(true, true, true));
+  assert(!pairedDeviceControlAllowed(true, false, true));
+  assert(!pairedDeviceControlAllowed(true, true, false));
+  assert(!pairedDeviceControlAllowed(false, true, true));
   assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 88));
   assert(!validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 44));
   assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::RsaPss2048, 400));

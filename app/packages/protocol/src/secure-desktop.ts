@@ -32,7 +32,7 @@ export type SecureDesktopAlgorithm = z.infer<typeof SecureDesktopAlgorithmSchema
  * A Windows Hello PIN is not a presence gesture an agent cannot type; it is
  * classified as `none`.
  */
-export const SecureDesktopPresenceSchema = z.enum(["per-use-biometric", "none"]);
+export const SecureDesktopPresenceSchema = z.enum(["per-use-biometric", "windows-hello", "none"]);
 export type SecureDesktopPresence = z.infer<typeof SecureDesktopPresenceSchema>;
 
 export const SecureDesktopKeyProtectionSchema = z.enum(["platform-keystore", "software"]);
@@ -178,17 +178,34 @@ export function isAttestedKey(key: SecureDesktopKeyDescriptor): boolean {
  * type. Anything else is view-only; v1 refuses view-only enrollment entirely,
  * so callers treat a downgrade as a refusal.
  */
+/**
+ * The strength actually used for an approval, recorded on the host and in the
+ * audit event. It does not gate control: a paired device with permission may
+ * approve at any of these strengths.
+ */
+export const SecureDesktopProofStrengthSchema = z.enum([
+  "biometric",
+  "windows-hello",
+  "device-certificate",
+]);
+export type SecureDesktopProofStrength = z.infer<typeof SecureDesktopProofStrengthSchema>;
+
+/** What the descriptor says the device used; the approval record repeats it. */
+export function secureDesktopProofStrength(
+  key: SecureDesktopKeyDescriptor,
+): SecureDesktopProofStrength {
+  if (key.presence === "per-use-biometric") return "biometric";
+  if (key.presence === "windows-hello") return "windows-hello";
+  return "device-certificate";
+}
+
+/**
+ * The enrollment record requests a permission; the HKLM permission store is
+ * authoritative and may grant less. Key claims are recorded, not checked here.
+ */
 export function resolveSecureDesktopEnrollmentMode(
   requested: SecureDesktopEnrollmentMode,
-  key: SecureDesktopKeyDescriptor,
-): {
-  mode: SecureDesktopEnrollmentMode;
-  downgraded?: "no-presence" | "software-key" | "no-attestation";
-} {
-  if (requested === "view") return { mode: "view" };
-  if (key.presence === "none") return { mode: "view", downgraded: "no-presence" };
-  if (key.keyProtection !== "platform-keystore")
-    return { mode: "view", downgraded: "software-key" };
-  if (key.attestation === "none") return { mode: "view", downgraded: "no-attestation" };
-  return { mode: "control" };
+  _key: SecureDesktopKeyDescriptor,
+): { mode: SecureDesktopEnrollmentMode } {
+  return { mode: requested };
 }

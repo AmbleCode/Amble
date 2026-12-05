@@ -6,7 +6,6 @@ import {
   SECURE_DESKTOP_KEY_EXPORTABLE,
   SECURE_DESKTOP_KEY_INVALID,
   SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE,
-  SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE,
   type SecureDesktopKeyCandidate,
 } from "./key-policy";
 
@@ -41,22 +40,21 @@ describe("planSecureDesktopEnrollment", () => {
     });
   });
 
-  test("a key without a presence gesture is refused, not silently downgraded", () => {
-    expect(planSecureDesktopEnrollment("control", candidate({ presence: "none" }))).toEqual({
-      status: "refused",
-      code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE,
+  test("a key without a presence gesture can still be a paired control device", () => {
+    expect(planSecureDesktopEnrollment("control", candidate({ presence: "none" }))).toMatchObject({
+      status: "enrolled",
+      mode: "control",
     });
-    // v1 has no view-only enrollment at all.
-    expect(planSecureDesktopEnrollment("view", candidate())).toEqual({
-      status: "refused",
-      code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE,
+    expect(planSecureDesktopEnrollment("view", candidate({ presence: "none" }))).toMatchObject({
+      status: "enrolled",
+      mode: "view",
     });
   });
 
-  test("a software key is refused even when the platform can ask for presence", () => {
+  test("a software key is recorded, not refused; paired permission decides control", () => {
     expect(
       planSecureDesktopEnrollment("control", candidate({ keyProtection: "software" })),
-    ).toEqual({ status: "refused", code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE });
+    ).toMatchObject({ status: "enrolled", mode: "control" });
   });
 
   test("a malformed public key is refused instead of stored", () => {

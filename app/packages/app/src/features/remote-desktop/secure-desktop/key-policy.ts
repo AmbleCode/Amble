@@ -1,5 +1,4 @@
 import {
-  resolveSecureDesktopEnrollmentMode,
   SecureDesktopKeyDescriptorSchema,
   type SecureDesktopAlgorithm,
   type SecureDesktopAttestation,
@@ -22,17 +21,16 @@ export const SECURE_DESKTOP_KEY_EXPORTABLE = "SECURE_DESKTOP_KEY_EXPORTABLE";
 export const SECURE_DESKTOP_KEY_INVALID = "SECURE_DESKTOP_KEY_INVALID";
 export const SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE = "SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE";
 export const SECURE_DESKTOP_KEY_CREATION_FAILED = "SECURE_DESKTOP_KEY_CREATION_FAILED";
-export const SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE = "SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE";
 
 export type SecureDesktopKeyRefusal =
   | typeof SECURE_DESKTOP_KEY_EXPORTABLE
   | typeof SECURE_DESKTOP_KEY_INVALID
   | typeof SECURE_DESKTOP_KEY_PROVIDER_UNAVAILABLE
-  | typeof SECURE_DESKTOP_KEY_CREATION_FAILED
-  | typeof SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE;
+  | typeof SECURE_DESKTOP_KEY_CREATION_FAILED;
 
-/** Why a requested control enrollment could not be control. */
-export type SecureDesktopEnrollmentDowngrade = "no-presence" | "software-key" | "no-attestation";
+/** Why a requested control enrollment could not be control. Removed: pairing
+ * permission decides; the descriptor is recorded, not used as a gate. */
+export type SecureDesktopEnrollmentDowngrade = never;
 
 export interface SecureDesktopKeyCandidate {
   /** Host-generated in the real ceremony; a provider may supply it in tests. */
@@ -80,10 +78,7 @@ export function planSecureDesktopEnrollment(
     ...(candidate.attestationChain ? { attestationChain: candidate.attestationChain } : {}),
   });
   if (!descriptor.success) return { status: "refused", code: SECURE_DESKTOP_KEY_INVALID };
-  const resolved = resolveSecureDesktopEnrollmentMode(requested, descriptor.data);
-  if (resolved.mode !== "control")
-    return { status: "refused", code: SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE };
-  return { status: "enrolled", mode: "control", descriptor: descriptor.data };
+  return { status: "enrolled", mode: requested, descriptor: descriptor.data };
 }
 
 export type SecureDesktopKeyCreation =
