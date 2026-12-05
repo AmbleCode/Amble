@@ -53,7 +53,11 @@ describe("TemporaryContainersService", () => {
       truncated: false,
     });
     expect(runtime.tool).toHaveBeenCalledWith(
-      expect.objectContaining({ containerId: "abc123", operation: "exec", command: "printf hello" }),
+      expect.objectContaining({
+        containerId: "abc123",
+        operation: "exec",
+        command: "printf hello",
+      }),
     );
     await expect(
       service.tool({ containerId: "abc123", operation: "list-files", path: "relative" }),

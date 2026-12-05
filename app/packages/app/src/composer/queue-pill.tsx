@@ -1,7 +1,11 @@
 import { useCallback, useMemo, type ReactElement } from "react";
 import { Pressable, Text } from "react-native";
 import { useIsCompactFormFactor } from "@/constants/layout";
-import { queueToggleLabel, toggleQueueClosed, useQueueDisclosure } from "@/features/queueing/shared-queue";
+import {
+  queueToggleLabel,
+  toggleQueueClosed,
+  useQueueDisclosure,
+} from "@/features/queueing/shared-queue";
 import { composerPillStyles } from "./pill-styles";
 
 const expandedState = { expanded: true };

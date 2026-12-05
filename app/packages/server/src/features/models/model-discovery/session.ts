@@ -33,8 +33,7 @@ export class ModelDiscoverySession {
     this.host = options.host;
     this.logger = options.logger;
     this.discovery =
-      options.discovery ??
-      new ModelServerDiscovery({ environment: options.environment });
+      options.discovery ?? new ModelServerDiscovery({ environment: options.environment });
   }
 
   async handleRequest(

@@ -17,7 +17,9 @@ vi.mock("./transport", () => ({
   createSafetyReportTransport: () => ({ request: receiver.request, close: () => undefined }),
 }));
 vi.mock("expo-crypto", () => ({ randomUUID: () => "22222222-2222-4222-8222-222222222222" }));
-vi.mock("@/features/account-billing/account", () => ({ AccountSection: () => <div>Fixture account sign-in</div> }));
+vi.mock("@/features/account-billing/account", () => ({
+  AccountSection: () => <div>Fixture account sign-in</div>,
+}));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("@/utils/open-external-url", () => ({
   openExternalUrl: vi.fn().mockResolvedValue(undefined),

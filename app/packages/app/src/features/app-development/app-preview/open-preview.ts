@@ -15,7 +15,10 @@ import { getPreviewSessionFailure, waitForPreviewDocument } from "./readiness";
 import type { WorkspaceTab } from "@/workspace-tabs/model";
 import type { JsonValue } from "@getpaseo/protocol/agent-types";
 import type { PreviewTarget } from "./targets/model";
-import { readRemoteAppTarget, type RemoteAppTarget } from "@/features/remote-desktop/remote-app/target";
+import {
+  readRemoteAppTarget,
+  type RemoteAppTarget,
+} from "@/features/remote-desktop/remote-app/target";
 
 export interface OpenStudioPreviewInput {
   workspaceKey: string;

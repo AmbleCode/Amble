@@ -2,7 +2,10 @@ import type {
   ChannelPromptInbox,
   ChannelPromptSurface,
 } from "../../features/chat-agents/channel-prompts/index.js";
-import { CHANNEL_CODE_DIAGNOSTICS, settledCardText } from "../../features/chat-agents/channel-prompts/index.js";
+import {
+  CHANNEL_CODE_DIAGNOSTICS,
+  settledCardText,
+} from "../../features/chat-agents/channel-prompts/index.js";
 import { readPlatformText } from "./body.js";
 import { TELEGRAM_TOPIC_GONE, describesGoneTopic } from "./telegram-topics.js";
 

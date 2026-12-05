@@ -24,8 +24,12 @@ function closure(entry: string, visited = new Set<string>()): Set<string> {
     const dependency = match[1];
     if (dependency.startsWith(".")) closure(path.resolve(path.dirname(file), dependency), visited);
     else if (dependency.startsWith("@/features/manager-suite/manager/"))
-      closure(path.join(root, dependency.slice("@/features/manager-suite/manager/".length)), visited);
-    else if (dependency === "@/features/manager-suite/manager") closure(path.join(root, "index.ts"), visited);
+      closure(
+        path.join(root, dependency.slice("@/features/manager-suite/manager/".length)),
+        visited,
+      );
+    else if (dependency === "@/features/manager-suite/manager")
+      closure(path.join(root, "index.ts"), visited);
   }
   return visited;
 }

@@ -56,12 +56,18 @@ describe("neutral production readers", () => {
   });
   it("uses actual Numbers and Pages fixtures through the relocated guards", () => {
     const numbers = readFileSync(
-      new URL("../../app/src/features/file-previews/apple-preview/fixtures/simple.numbers", import.meta.url),
+      new URL(
+        "../../app/src/features/file-previews/apple-preview/fixtures/simple.numbers",
+        import.meta.url,
+      ),
     );
     const document = readSpreadsheet(numbers, "table.numbers");
     expect(spreadsheetCell(document.workbook.Sheets[document.names[0]!], 1, 2).text).toBe("3");
     const pages = readFileSync(
-      new URL("../../app/src/features/file-previews/apple-preview/fixtures/simple.pages", import.meta.url),
+      new URL(
+        "../../app/src/features/file-previews/apple-preview/fixtures/simple.pages",
+        import.meta.url,
+      ),
     );
     expect(decodeAppleDocument(pages, "notes.pages").kind).toBe("text");
   });

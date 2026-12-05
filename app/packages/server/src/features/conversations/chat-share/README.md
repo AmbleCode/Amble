@@ -6,14 +6,14 @@ assistant messages. Typical use: "Read chat CHAT-XXXX-XXXX-XXXX-XXXX".
 
 There are two kinds of code. The person chooses when creating it.
 
-| | Host-only (default) | Hosted (opt-in) |
-| --- | --- | --- |
-| Reads from | Chats on the same host | Any computer, no pairing |
-| Code | `CHAT-` + 16 characters | `CHAT-` + 24 characters |
-| Content | Live: each read is the chat now | Snapshot taken at creation |
-| Where it lives | This host's memory only | Ciphertext on the account's service |
-| Needs | `workspace.write` | Signed-in account to create; nothing to read |
-| Recall | Revoke, expiry, archive, creator revoked | Revoke or expiry (archiving cannot recall it) |
+|                | Host-only (default)                      | Hosted (opt-in)                               |
+| -------------- | ---------------------------------------- | --------------------------------------------- |
+| Reads from     | Chats on the same host                   | Any computer, no pairing                      |
+| Code           | `CHAT-` + 16 characters                  | `CHAT-` + 24 characters                       |
+| Content        | Live: each read is the chat now          | Snapshot taken at creation                    |
+| Where it lives | This host's memory only                  | Ciphertext on the account's service           |
+| Needs          | `workspace.write`                        | Signed-in account to create; nothing to read  |
+| Recall         | Revoke, expiry, archive, creator revoked | Revoke or expiry (archiving cannot recall it) |
 
 ## Shape
 

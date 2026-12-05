@@ -146,5 +146,10 @@ test("nothing pins the NSIS or Linux identity to the product name", () => {
   assert.match(config.win.artifactName, /^Amble-Setup-/);
   assert.match(config.mac.artifactName, /^Amble-/);
   assert.equal(config.appImage.artifactName, "Amble-${arch}.${ext}");
-  assert.deepEqual(config.protocols[0].schemes, ["amble", "amble-foundation", "lyre", "lyre-foundation"]);
+  assert.deepEqual(config.protocols[0].schemes, [
+    "amble",
+    "amble-foundation",
+    "lyre",
+    "lyre-foundation",
+  ]);
 });

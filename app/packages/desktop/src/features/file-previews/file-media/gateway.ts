@@ -45,7 +45,7 @@ export async function openFileMediaGateway(input: {
     void (async () => {
       try {
         const end = head.start + head.length;
-        for (let offset = head.start; offset < end && !res.destroyed;) {
+        for (let offset = head.start; offset < end && !res.destroyed; ) {
           const length = Math.min(192 * 1024, end - offset);
           const bytes = await input.read(offset, length);
           if (closed || res.destroyed) return;

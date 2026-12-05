@@ -16,7 +16,8 @@ vi.mock("@/features/mobile-viewer/client-preview/hosted/index", async () => ({
     .createAppStreamClient,
   protectAppStreamClient: (await import("@/features/mobile-viewer/client-preview/stream-safety"))
     .protectAppStreamClient,
-  sharedAppBlocks: (await import("@/features/mobile-viewer/client-preview/safety-store")).sharedAppBlocks,
+  sharedAppBlocks: (await import("@/features/mobile-viewer/client-preview/safety-store"))
+    .sharedAppBlocks,
   connectSavedBrowserNative: fixture.nativeConnect,
   openSavedNativeBrowserChannel: fixture.nativeOpen,
 }));
@@ -194,9 +195,9 @@ test.each(["success", "denial"] as const)(
     vi.stubGlobal("window", {});
     const relay =
       await vi.importActual<typeof import("@getpaseo/relay/e2ee")>("@getpaseo/relay/e2ee");
-    const identityModule = await vi.importActual<typeof import("@/features/pairing/client-identity")>(
-      "@/features/pairing/client-identity",
-    );
+    const identityModule = await vi.importActual<
+      typeof import("@/features/pairing/client-identity")
+    >("@/features/pairing/client-identity");
     const wireModule = await vi.importActual<typeof import("./native-encrypted-relay")>(
       "./native-encrypted-relay",
     );

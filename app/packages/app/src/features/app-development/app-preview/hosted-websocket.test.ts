@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto';
-import { MessageChannel } from 'node:worker_threads';
-import { describe, expect, it, vi } from 'vitest';
-import { hostedWebSocketAllowedByCsp, serveHostedWebSocket } from './hosted-websocket';
-import type { HostedByteChannel } from './hosted-http';
+import { createHash } from "node:crypto";
+import { MessageChannel } from "node:worker_threads";
+import { describe, expect, it, vi } from "vitest";
+import { hostedWebSocketAllowedByCsp, serveHostedWebSocket } from "./hosted-websocket";
+import type { HostedByteChannel } from "./hosted-http";
 
-const origin = 'https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.preview.lyrestudio.net';
+const origin = "https://aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.preview.lyrestudio.net";
 const wsUrl = `wss://${new URL(origin).host}/live?room=1`;
 const encode = (value: string) => new TextEncoder().encode(value);
 
@@ -26,32 +26,32 @@ function clientPayload(bytes: Uint8Array) {
     length === 126
       ? new DataView(bytes.buffer, bytes.byteOffset).getUint16(2)
       : length === 127
-      ? Number(new DataView(bytes.buffer, bytes.byteOffset).getBigUint64(2))
-      : length;
+        ? Number(new DataView(bytes.buffer, bytes.byteOffset).getBigUint64(2))
+        : length;
   const payload = bytes.slice(offset + 4, offset + 4 + size);
   for (let i = 0; i < payload.length; i++) payload[i] ^= bytes[offset + (i % 4)]!;
   return { opcode: bytes[0]! & 15, payload };
 }
 
-function fixture(status = '101 Switching Protocols', extraHeaders = '') {
+function fixture(status = "101 Switching Protocols", extraHeaders = "") {
   let receive: (data: string | ArrayBuffer) => void = () => {};
   let closed: (code: number) => void = () => {};
   const sent: Uint8Array[] = [];
   const channel: HostedByteChannel = {
     async send(data) {
-      if (typeof data === 'string') return;
+      if (typeof data === "string") return;
       const bytes = new Uint8Array(data);
       sent.push(bytes);
       queueMicrotask(() =>
-        receive(JSON.stringify({ type: 'lyre.preview.credit', bytes: bytes.length })),
+        receive(JSON.stringify({ type: "lyre.preview.credit", bytes: bytes.length })),
       );
       const text = new TextDecoder().decode(bytes);
-      if (!text.startsWith('GET ')) return;
+      if (!text.startsWith("GET ")) return;
       const key = /Sec-WebSocket-Key: ([^\r\n]+)/.exec(text)?.[1];
       if (!key) return;
-      const accept = createHash('sha1')
-        .update(key + '258EAFA5-E914-47DA-95CA-C5AB0DC85B11')
-        .digest('base64');
+      const accept = createHash("sha1")
+        .update(key + "258EAFA5-E914-47DA-95CA-C5AB0DC85B11")
+        .digest("base64");
       queueMicrotask(() =>
         receive(
           encode(
@@ -85,7 +85,7 @@ function fixture(status = '101 Switching Protocols', extraHeaders = '') {
 function portPair() {
   const pair = new MessageChannel();
   const messages: Record<string, unknown>[] = [];
-  pair.port2.on('message', (value) => messages.push(value));
+  pair.port2.on("message", (value) => messages.push(value));
   pair.port2.start();
   return {
     owner: pair.port1 as unknown as MessagePort,
@@ -102,8 +102,8 @@ function portPair() {
   };
 }
 
-describe('hosted app WebSocket', () => {
-  it('enforces every connect-src policy and default-src fallback', () => {
+describe("hosted app WebSocket", () => {
+  it("enforces every connect-src policy and default-src fallback", () => {
     const url = new URL(wsUrl);
     expect(
       hostedWebSocketAllowedByCsp(url, origin, ["default-src 'self'; connect-src 'self'"]),
@@ -121,49 +121,49 @@ describe('hosted app WebSocket', () => {
       true,
     );
     const sibling = new URL(url);
-    sibling.pathname = '/liver';
+    sibling.pathname = "/liver";
     expect(
       hostedWebSocketAllowedByCsp(sibling, origin, [`connect-src wss://${url.host}/live`]),
     ).toBe(false);
     expect(hostedWebSocketAllowedByCsp(url, origin, [`connect-src wss://${url.host}/live/`])).toBe(
       false,
     );
-    expect(hostedWebSocketAllowedByCsp(url, origin, ['connect-src *'])).toBe(true);
+    expect(hostedWebSocketAllowedByCsp(url, origin, ["connect-src *"])).toBe(true);
   });
 
-  it('rejects a restrictive policy before opening a host stream', async () => {
+  it("rejects a restrictive policy before opening a host stream", async () => {
     const pair = portPair();
     const connect = vi.fn();
     await serveHostedWebSocket(
-      { type: 'lyre.preview.websocket', url: wsUrl, protocols: [] },
+      { type: "lyre.preview.websocket", url: wsUrl, protocols: [] },
       {
         session: { connect },
         viewerOrigin: origin,
         cspPolicies: ["connect-src 'none'"],
-        cookieForRequest: () => '',
+        cookieForRequest: () => "",
         port: pair.owner,
       },
     );
     expect(connect).not.toHaveBeenCalled();
-    expect((await pair.wait('close')).code).toBe(1006);
+    expect((await pair.wait("close")).code).toBe(1006);
     pair.app.close();
   });
 
-  it('pins the selected origin and rejects an arbitrary host or port', async () => {
+  it("pins the selected origin and rejects an arbitrary host or port", async () => {
     for (const url of [
-      'wss://evil.invalid/live',
-      `${wsUrl.replace('/live', ':8443/live')}`,
-      `${origin.replace('https:', 'wss:')}/__lyre/broker`,
+      "wss://evil.invalid/live",
+      `${wsUrl.replace("/live", ":8443/live")}`,
+      `${origin.replace("https:", "wss:")}/__lyre/broker`,
     ]) {
       const pair = portPair();
       const connect = vi.fn();
       await serveHostedWebSocket(
-        { type: 'lyre.preview.websocket', url, protocols: [] },
+        { type: "lyre.preview.websocket", url, protocols: [] },
         {
           session: { connect },
           viewerOrigin: origin,
           cspPolicies: [],
-          cookieForRequest: () => '',
+          cookieForRequest: () => "",
           port: pair.owner,
         },
       );
@@ -172,112 +172,112 @@ describe('hosted app WebSocket', () => {
     }
   });
 
-  it('negotiates a subprotocol and carries text, binary, and a clean close with masked client frames', async () => {
+  it("negotiates a subprotocol and carries text, binary, and a clean close with masked client frames", async () => {
     const net = fixture();
     const pair = portPair();
     const serving = serveHostedWebSocket(
-      { type: 'lyre.preview.websocket', url: wsUrl, protocols: ['hmr'] },
+      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => net.channel },
         viewerOrigin: origin,
         cspPolicies: ["connect-src 'self'"],
-        cookieForRequest: () => 'sid=private',
+        cookieForRequest: () => "sid=private",
         port: pair.owner,
       },
     );
-    expect((await pair.wait('open')).protocol).toBe('hmr');
+    expect((await pair.wait("open")).protocol).toBe("hmr");
     const handshake = new TextDecoder().decode(net.sent[0]);
-    expect(handshake).toContain('GET /live?room=1 HTTP/1.1\r\n');
-    expect(handshake).toContain('Host: localhost\r\n');
-    expect(handshake).toContain('Cookie: sid=private\r\n');
-    expect(handshake).toContain('Sec-WebSocket-Protocol: hmr\r\n');
+    expect(handshake).toContain("GET /live?room=1 HTTP/1.1\r\n");
+    expect(handshake).toContain("Host: localhost\r\n");
+    expect(handshake).toContain("Cookie: sid=private\r\n");
+    expect(handshake).toContain("Sec-WebSocket-Protocol: hmr\r\n");
     expect(handshake).not.toMatch(/authorization|token|credential|lease/i);
-    net.push(serverFrame(1, encode('hello '), false));
-    net.push(serverFrame(0, encode('world')));
-    expect((await pair.wait('message')).data).toBe('hello world');
+    net.push(serverFrame(1, encode("hello "), false));
+    net.push(serverFrame(0, encode("world")));
+    expect((await pair.wait("message")).data).toBe("hello world");
     net.push(serverFrame(2, new Uint8Array([0, 255, 1])));
-    for (let i = 0; i < 100 && pair.messages.filter((x) => x.type === 'message').length < 2; i++)
+    for (let i = 0; i < 100 && pair.messages.filter((x) => x.type === "message").length < 2; i++)
       await new Promise((resolve) => setTimeout(resolve, 2));
     expect(
-      new Uint8Array(pair.messages.filter((x) => x.type === 'message')[1]!.data as ArrayBuffer),
+      new Uint8Array(pair.messages.filter((x) => x.type === "message")[1]!.data as ArrayBuffer),
     ).toEqual(new Uint8Array([0, 255, 1]));
-    pair.app.postMessage({ type: 'send', data: 'client' });
-    await pair.wait('sent');
+    pair.app.postMessage({ type: "send", data: "client" });
+    await pair.wait("sent");
     const sentFrame = clientPayload(net.sent[1]!);
     expect(sentFrame.opcode).toBe(1);
-    expect(new TextDecoder().decode(sentFrame.payload)).toBe('client');
-    pair.app.postMessage({ type: 'send', data: new Uint8Array([2, 3]).buffer });
+    expect(new TextDecoder().decode(sentFrame.payload)).toBe("client");
+    pair.app.postMessage({ type: "send", data: new Uint8Array([2, 3]).buffer });
     for (let i = 0; i < 100 && net.sent.length < 3; i++)
       await new Promise((resolve) => setTimeout(resolve, 2));
     expect(clientPayload(net.sent[2]!).opcode).toBe(2);
     expect(clientPayload(net.sent[2]!).payload).toEqual(new Uint8Array([2, 3]));
     net.push(serverFrame(8, new Uint8Array([3, 232]))); // 1000
-    expect((await pair.wait('close')).wasClean).toBe(true);
+    expect((await pair.wait("close")).wasClean).toBe(true);
     await serving;
     pair.app.close();
   });
 
-  it('rejects HTTP redirects and fails an open socket on transport revocation', async () => {
-    const redirected = fixture('302 Found');
+  it("rejects HTTP redirects and fails an open socket on transport revocation", async () => {
+    const redirected = fixture("302 Found");
     const pair = portPair();
     await serveHostedWebSocket(
-      { type: 'lyre.preview.websocket', url: wsUrl, protocols: ['hmr'] },
+      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => redirected.channel },
         viewerOrigin: origin,
         cspPolicies: [],
-        cookieForRequest: () => '',
+        cookieForRequest: () => "",
         port: pair.owner,
       },
     );
-    expect((await pair.wait('close')).wasClean).toBe(false);
+    expect((await pair.wait("close")).wasClean).toBe(false);
     pair.app.close();
 
     const net = fixture();
     const connected = portPair();
     const serving = serveHostedWebSocket(
-      { type: 'lyre.preview.websocket', url: wsUrl, protocols: ['hmr'] },
+      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => net.channel },
         viewerOrigin: origin,
         cspPolicies: [],
-        cookieForRequest: () => '',
+        cookieForRequest: () => "",
         port: connected.owner,
       },
     );
-    await connected.wait('open');
+    await connected.wait("open");
     net.disconnect();
-    expect((await connected.wait('close')).code).toBe(1006);
+    expect((await connected.wait("close")).code).toBe(1006);
     await serving;
     connected.app.close();
   });
 
-  it('stores upgrade cookies only in the trusted jar and closes on cancellation', async () => {
-    const net = fixture('101 Switching Protocols', 'Set-Cookie: sid=new; HttpOnly; Path=/\r\n');
+  it("stores upgrade cookies only in the trusted jar and closes on cancellation", async () => {
+    const net = fixture("101 Switching Protocols", "Set-Cookie: sid=new; HttpOnly; Path=/\r\n");
     const pair = portPair();
     const controller = new AbortController();
     const cookies: [string, string][] = [];
     const serving = serveHostedWebSocket(
-      { type: 'lyre.preview.websocket', url: wsUrl, protocols: ['hmr'] },
+      { type: "lyre.preview.websocket", url: wsUrl, protocols: ["hmr"] },
       {
         session: { connect: async () => net.channel },
         viewerOrigin: origin,
         cspPolicies: [],
-        cookieForRequest: () => 'sid=old',
+        cookieForRequest: () => "sid=old",
         setCookieFromHandshake: (value, url) => cookies.push([value, url]),
         port: pair.owner,
         signal: controller.signal,
       },
     );
-    await pair.wait('open');
-    expect(cookies).toEqual([['sid=new; HttpOnly; Path=/', `${origin}/live?room=1`]]);
-    expect(JSON.stringify(pair.messages)).not.toContain('sid=');
-    pair.app.postMessage({ type: 'close', code: 1000, reason: 'done' });
+    await pair.wait("open");
+    expect(cookies).toEqual([["sid=new; HttpOnly; Path=/", `${origin}/live?room=1`]]);
+    expect(JSON.stringify(pair.messages)).not.toContain("sid=");
+    pair.app.postMessage({ type: "close", code: 1000, reason: "done" });
     for (let i = 0; i < 100 && net.sent.length < 2; i++)
       await new Promise((resolve) => setTimeout(resolve, 2));
     expect(clientPayload(net.sent[1]!).opcode).toBe(8);
     controller.abort();
-    expect((await pair.wait('close')).code).toBe(1006);
+    expect((await pair.wait("close")).code).toBe(1006);
     await serving;
     pair.app.close();
   });

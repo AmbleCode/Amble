@@ -94,19 +94,17 @@ export class ScheduleSession {
         request.target.type === "self"
           ? { type: "agent" as const, agentId: request.target.agentId }
           : request.target;
-      const schedule = await this.scheduleService.create(
-        {
-          prompt: request.prompt,
-          ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
-          name: request.name,
-          cadence: request.cadence,
-          target,
-          ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
-          maxRuns: request.maxRuns,
-          expiresAt: request.expiresAt,
-          runOnCreate: request.runOnCreate,
-        },
-      );
+      const schedule = await this.scheduleService.create({
+        prompt: request.prompt,
+        ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
+        name: request.name,
+        cadence: request.cadence,
+        target,
+        ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
+        maxRuns: request.maxRuns,
+        expiresAt: request.expiresAt,
+        runOnCreate: request.runOnCreate,
+      });
       this.host.emit({
         type: "schedule/create/response",
         payload: {
@@ -298,21 +296,17 @@ export class ScheduleSession {
       await this.assertCompatibleSchedule(request.scheduleId);
       if (request.cadence?.type === "at" && !this.supportsAt())
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
-      const schedule = await this.scheduleService.update(
-        {
-          id: request.scheduleId,
-          ...(request.name !== undefined ? { name: request.name } : {}),
-          ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
-          ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
-          ...(request.cadence !== undefined ? { cadence: request.cadence } : {}),
-          ...(request.newAgentConfig !== undefined
-            ? { newAgentConfig: request.newAgentConfig }
-            : {}),
-          ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
-          ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
-          ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
-        },
-      );
+      const schedule = await this.scheduleService.update({
+        id: request.scheduleId,
+        ...(request.name !== undefined ? { name: request.name } : {}),
+        ...(request.prompt !== undefined ? { prompt: request.prompt } : {}),
+        ...(request.taskMode !== undefined ? { taskMode: request.taskMode } : {}),
+        ...(request.cadence !== undefined ? { cadence: request.cadence } : {}),
+        ...(request.newAgentConfig !== undefined ? { newAgentConfig: request.newAgentConfig } : {}),
+        ...(request.runOn !== undefined ? { runOn: request.runOn } : {}),
+        ...(request.maxRuns !== undefined ? { maxRuns: request.maxRuns } : {}),
+        ...(request.expiresAt !== undefined ? { expiresAt: request.expiresAt } : {}),
+      });
       this.host.emit({
         type: "schedule/update/response",
         payload: {

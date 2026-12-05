@@ -53,7 +53,9 @@ describe("typed-reply approvals for Matrix, Mattermost, Google Chat and WhatsApp
     const { approvals, replies, status, reference } = await setup();
     expect(replies[0]).toContain(`approve session ${reference}`);
     expect(replies[0]).not.toContain("approve always");
-    expect(await approvals.intercept(delivery("owner", `approve session ${reference}`, replies))).toBe(true);
+    expect(
+      await approvals.intercept(delivery("owner", `approve session ${reference}`, replies)),
+    ).toBe(true);
     expect(await status).toBe("approved_session");
     expect(replies.at(-1)).toBe("Approved for this session.");
   });
@@ -69,10 +71,14 @@ describe("typed-reply approvals for Matrix, Mattermost, Google Chat and WhatsApp
   it("treats an unknown reference as ordinary chat and a settled one as ended", async () => {
     const { approvals, replies, status, reference } = await setup();
     expect(await approvals.intercept(delivery("owner", "approve ABCDEFGH", replies))).toBe(false);
-    expect(await approvals.intercept(delivery("owner", `approve always ${reference}`, replies))).toBe(true);
+    expect(
+      await approvals.intercept(delivery("owner", `approve always ${reference}`, replies)),
+    ).toBe(true);
     expect(replies.at(-1)).toBe("That choice is not offered for this request.");
     await approvals.intercept(delivery("owner", `approve ${reference}`, replies));
     expect(await status).toBe("approved");
-    expect(await approvals.intercept(delivery("owner", `approve ${reference}`, replies))).toBe(false);
+    expect(await approvals.intercept(delivery("owner", `approve ${reference}`, replies))).toBe(
+      false,
+    );
   });
 });

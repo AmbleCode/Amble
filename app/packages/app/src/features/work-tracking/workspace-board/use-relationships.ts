@@ -9,7 +9,9 @@ import {
 
 /** Narrow client shape. The host adds this method when it advertises the capability. */
 export interface WorktreeRelationshipsClient {
-  worktreeRelationships(request: WorktreeRelationshipsRequest): Promise<WorktreeRelationshipsResult>;
+  worktreeRelationships(
+    request: WorktreeRelationshipsRequest,
+  ): Promise<WorktreeRelationshipsResult>;
 }
 
 export function isWorktreeRelationshipsClient(

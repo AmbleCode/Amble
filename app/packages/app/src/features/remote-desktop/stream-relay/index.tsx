@@ -1,21 +1,21 @@
-import { useEffect, useRef } from 'react';
-import { getDesktopHost } from '@/desktop/host';
-import { useRemoteViewingStatus } from '@/features/remote-desktop/remote-app/viewing-store';
-import { useLocalDaemonServerId } from '@/hooks/use-is-local-daemon';
+import { useEffect, useRef } from "react";
+import { getDesktopHost } from "@/desktop/host";
+import { useRemoteViewingStatus } from "@/features/remote-desktop/remote-app/viewing-store";
+import { useLocalDaemonServerId } from "@/hooks/use-is-local-daemon";
 import {
   useHostRuntimeClient,
   useHostRuntimeIsConnected,
   useHostRuntimeSnapshot,
-} from '@/runtime/host-runtime';
-import { startStreamRelayBridge } from './bridge';
-import { createStreamRelayReporterLifecycle } from './reporter-lifecycle';
+} from "@/runtime/host-runtime";
+import { startStreamRelayBridge } from "./bridge";
+import { createStreamRelayReporterLifecycle } from "./reporter-lifecycle";
 
-export { readStreamApps, startStreamRelayBridge } from './bridge';
+export { readStreamApps, startStreamRelayBridge } from "./bridge";
 export type {
   StartStreamRelayBridgeInput,
   StreamRelayBridgeHandle,
   StreamRelayDaemonClient,
-} from './bridge';
+} from "./bridge";
 
 /**
  * Registers the desktop host engine with the local daemon. Mounted once at the
@@ -26,9 +26,9 @@ export type {
  */
 export function StreamRelayReporter() {
   const localServerId = useLocalDaemonServerId();
-  const client = useHostRuntimeClient(localServerId ?? '');
-  const isConnected = useHostRuntimeIsConnected(localServerId ?? '');
-  const connectionEpoch = useHostRuntimeSnapshot(localServerId ?? '')?.connectionEpoch;
+  const client = useHostRuntimeClient(localServerId ?? "");
+  const isConnected = useHostRuntimeIsConnected(localServerId ?? "");
+  const connectionEpoch = useHostRuntimeSnapshot(localServerId ?? "")?.connectionEpoch;
   const lifecycle = useRef(createStreamRelayReporterLifecycle());
   const startViewing = useRemoteViewingStatus((state) => state.start);
   const stopViewing = useRemoteViewingStatus((state) => state.stop);
@@ -51,14 +51,14 @@ export function StreamRelayReporter() {
           // Surface the capture-active "Remote viewing" note at the host itself.
           onActiveSessionsChanged: (active) => {
             if (active > 0) {
-              startViewing({ serverId: localServerId, label: 'this computer', role: 'host' });
+              startViewing({ serverId: localServerId, label: "this computer", role: "host" });
             } else {
               stopViewing(localServerId);
             }
           },
         }),
       (error) => {
-        console.warn('[StreamRelay] Failed to register the host engine', error);
+        console.warn("[StreamRelay] Failed to register the host engine", error);
       },
     );
 

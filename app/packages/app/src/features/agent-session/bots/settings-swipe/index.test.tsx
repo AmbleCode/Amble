@@ -27,7 +27,10 @@ const mocks = vi.hoisted(() => {
       beginGesture: ReturnType<typeof vi.fn>;
       finishGesture: ReturnType<typeof vi.fn>;
     } | null,
-    measuredBounds: new Map<unknown, { pageX: number; pageY: number; width: number; height: number }>(),
+    measuredBounds: new Map<
+      unknown,
+      { pageX: number; pageY: number; width: number; height: number }
+    >(),
     panelRevision: 1,
     lastPan: null as RecordedPan | null,
     touchAction: undefined as string | undefined,

@@ -2,7 +2,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { mkdtemp, writeFile, mkdir, rm, rename } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { createFileObserver, type FileObserverCallback } from "../../../server/file-observer/index.js";
+import {
+  createFileObserver,
+  type FileObserverCallback,
+} from "../../../server/file-observer/index.js";
 import { createConnectedSourceWatch } from "./source-watch.js";
 
 afterEach(() => vi.useRealTimers());

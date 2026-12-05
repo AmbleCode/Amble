@@ -6,7 +6,7 @@
     "version": "0.1.0-preview.6",
     "directory": "extensions/amble-teams",
     "releaseTag": "amble-teams-v0.1.0-preview.6",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "summary": "Coordinate agents and people in one workspace panel.",
     "overview": [
       "Amble Teams adds a workspace panel with a task list, an attention view, a team list and an optional hierarchy map. Link the conversations already working in a workspace, give each member a role, and start assignments when you are ready.",
@@ -16,9 +16,7 @@
       "Teams keeps its records locally on the computer doing the work. It reads the status of the conversations you link to a team.",
       "People tasks need the Amble account service, which enforces membership and roles, and a host and client that both advertise the people capability. Plugins are trusted, unsandboxed code, so review the source first."
     ],
-    "credits": [
-      "Built by Amble. Original Amble code under the MIT licence."
-    ],
+    "credits": ["Built by Amble. Original Amble code under the Apache-2.0 licence."],
     "status": "source",
     "reason": "People tasks preview.6 and agent Teams preview.3 are published. The package download is available; installed-build and service acceptance remain pending.",
     "requirements": [
@@ -107,7 +105,7 @@
     "version": "0.1.0-preview.1",
     "directory": "extensions/github-panel",
     "releaseTag": "github-panel-v0.1.0-preview.1",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "summary": "Worktree changes, history, branches, compare and Git tools in the workspace Explorer.",
     "overview": [
       "Shows a worktree's edited files, branches, history, compare and conflict versions in the workspace Explorer, so you can review and finish a change without leaving the conversation.",
@@ -116,9 +114,7 @@
     "dataAccess": [
       "Git and GitHub operations keep their existing owners and approvals; this plugin adds no separate access of its own. Plugins must be enabled on the selected computer, and installing, enabling and trust review happen in Settings > Plugins."
     ],
-    "credits": [
-      "Built by Amble."
-    ],
+    "credits": ["Built by Amble."],
     "status": "source",
     "manualSteps": 2,
     "reason": "Activation plugin: the panel code is bundled in the Amble client until plugin panel hosting ships. The package is prepared as github-panel-v0.1.0-preview.1 and ready to publish; installed-build acceptance is pending.",
@@ -174,7 +170,7 @@
     "version": "0.1.1",
     "directory": "plugin-examples/research-marimo",
     "releaseTag": "research-marimo-v0.1.1",
-    "license": "Amble EULA",
+    "license": "Apache-2.0",
     "summary": "Find reactive Python notebooks and open the marimo editor on the host desktop.",
     "overview": [
       "Adds Notebooks to a workspace and Open marimo notebooks to its Command Center. It finds existing marimo .py notebooks, starts one trusted notebook per workspace, reports when the server is ready and stops it with your confirmation.",
@@ -208,7 +204,7 @@
     "version": "0.1.0",
     "directory": "extensions/video-editor",
     "releaseTag": "video-editor-v0.1.0",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "summary": "Edit footage in a main workspace panel while your Amble agents edit the same project.",
     "overview": [
       "Edit video in a main workspace panel while your Amble agents edit the same project through native tools. Import footage, arrange tracks and clips, add transitions, markers and captions, and export. Panel edits and agent edits share one history, so Undo works for both.",
@@ -223,7 +219,7 @@
       "The engine, project model, history and agent tools are original Amble code. Optional local auto-captions use a vendored browser build of Transformers.js (Hugging Face, Apache-2.0) and ONNX Runtime Web (Microsoft, MIT), running the Whisper tiny English model (OpenAI Whisper, converted by Xenova, Apache-2.0). The package's NOTICE.md carries every licence."
     ],
     "status": "source",
-    "reason": "Optional and not bundled with Amble. The package download is published; installed-build, editing and export acceptance on current Amble releases are pending.",
+    "reason": "Downloaded on demand from Settings > Plugins. The package download is published; installed-build, editing and export acceptance on current Amble releases are pending.",
     "requirements": [
       "Requires foundation >=0.11.2 and Amble >=0.1.9 <0.3.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools.",
       "Owner access to the selected host is required to install, enable and use it. The canvas editor and export run in Amble desktop or a browser; phones show an availability state instead."
@@ -373,7 +369,7 @@
     "version": "0.1.0",
     "directory": "extensions/amble-design",
     "releaseTag": "amble-design-v0.1.0",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "summary": "Turn a brief into an editable HTML design in a workspace panel while your Amble agents edit the same artifacts.",
     "overview": [
       "Turn a brief into an editable HTML design in a workspace panel while your Amble agents create and edit the same artifacts. Start from a template or ask an agent to design for you, switch between Preview and Code, save revisions, and export HTML, Markdown or a ZIP. Panel edits and agent edits share one revision history, so Undo works for both.",
@@ -583,7 +579,7 @@
   },
   {
     "category": "plugin",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "status": "source",
     "demoUnavailable": "No demo available yet",
     "id": "amble-notebooks",
@@ -643,7 +639,7 @@
   },
   {
     "category": "plugin",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "status": "source",
     "demoUnavailable": "No demo available yet",
     "id": "craft-anything",
@@ -676,7 +672,7 @@
   },
   {
     "category": "plugin",
-    "license": "MIT",
+    "license": "Apache-2.0",
     "status": "source",
     "demoUnavailable": "No demo available yet",
     "id": "amble-organization",
@@ -693,9 +689,7 @@
       "Roles grant nothing. A Bot keeps its own computer, tools, projects and permissions, and delegation still goes through the host-enforced hand-off limits.",
       "Budgets are advisory: usage comes from each provider's reported usage after a turn, a missing cost shows as unpriced rather than zero, and a limit warns without stopping a Bot. The plugin stores one organizations.json file on the computer and cannot edit Bots or Bots projects."
     ],
-    "credits": [
-      "Built by Amble. See ADR-0158 for the design."
-    ],
+    "credits": ["Built by Amble. See ADR-0158 for the design."],
     "reason": "Download published as the amble-organization-v0.1.0-preview.1 release with a ZIP and checksum. The ZIP has no dependencies and was installed and run from an extracted copy with no node_modules; the add-on's own 26 tests pass. Tools were verified on Claude; OpenCode, a real scheduled wake, live usage recording and compact-layout acceptance are pending.",
     "requirements": [
       "Requires Amble >=0.2.0 <1.0.0 or the specific 0.2.0-test prerelease. Agent tools require a host advertising Amble extension tools and a provider with Amble tools enabled.",

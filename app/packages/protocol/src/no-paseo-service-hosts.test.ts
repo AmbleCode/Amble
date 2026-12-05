@@ -5,7 +5,15 @@ import { expect, it } from "vitest";
 // Amble runs its own relay, app, plugin registry and Hub. Product source must not default to a
 // service operated by another project, so a fresh install never adds load to, or depends on, their network.
 const PACKAGES = path.resolve(__dirname, "../..");
-const ROOTS = ["protocol/src", "server/src", "cli/src", "client/src", "relay/src", "desktop/src", "app/src"];
+const ROOTS = [
+  "protocol/src",
+  "server/src",
+  "cli/src",
+  "client/src",
+  "relay/src",
+  "desktop/src",
+  "app/src",
+];
 const SKIP_DIRS = new Set(["node_modules", "dist", ".artifacts", "fixtures"]);
 // Third-party notices name an upstream registry as attribution for a bundled component; that is
 // text shown to people, not a network default.
@@ -18,6 +26,13 @@ const ALLOWED_LINES = new Map([
     path.join("protocol", "src", "plugin-registry.ts"),
     'export const DEFAULT_PLUGIN_REGISTRY_URL = "https://plugins.paseo.sh";',
   ],
+  // Upstream's doc comment for the offer parser names its own app host as an example URL shape.
+  // The parser reads only the `#offer=` fragment and has no default host. The file stays at
+  // upstream's bytes, so that one comment line is allowed here.
+  [
+    path.join("protocol", "src", "connection-offer-wire.ts"),
+    " * Parse a pairing-offer URL of the form `https://app.paseo.sh/#offer=<base64url>`.",
+  ],
 ]);
 
 function* sourceFiles(dir: string): Generator<string> {
@@ -25,7 +40,8 @@ function* sourceFiles(dir: string): Generator<string> {
     if (SKIP_DIRS.has(entry)) continue;
     const full = path.join(dir, entry);
     if (statSync(full).isDirectory()) yield* sourceFiles(full);
-    else if (/\.(?:ts|tsx|mjs|cjs|js)$/u.test(entry) && !/\.(?:test|spec)\./u.test(entry)) yield full;
+    else if (/\.(?:ts|tsx|mjs|cjs|js)$/u.test(entry) && !/\.(?:test|spec)\./u.test(entry))
+      yield full;
   }
 }
 

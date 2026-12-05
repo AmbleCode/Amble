@@ -92,7 +92,8 @@ function parseManifest(text: string, platform: string): Manifest | string {
 async function verifyFile(root: string, file: ManifestFile): Promise<string | null> {
   const full = path.join(root, ...file.path.split(/[\\/]/u));
   const info = await lstat(full).catch(() => null);
-  if (!info?.isFile() || info.isSymbolicLink()) return `${file.path} is missing or not an ordinary file`;
+  if (!info?.isFile() || info.isSymbolicLink())
+    return `${file.path} is missing or not an ordinary file`;
   if (info.size !== file.bytes) return `${file.path} has an unexpected size`;
   const handle = await open(full, "r");
   try {

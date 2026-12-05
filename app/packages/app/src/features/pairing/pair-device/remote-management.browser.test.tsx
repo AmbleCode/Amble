@@ -60,10 +60,14 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeIsConnected: () => true,
   useHosts: () => [{ serverId: "remote-pc", label: "Robinson's PC" }],
 }));
-vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({ ViewerDesktopGrants: () => null }));
+vi.mock("@/features/remote-routes/host-remote-access-policy", () => ({
+  ViewerDesktopGrants: () => null,
+}));
 vi.mock("@/features/pairing/client-identity/ui", () => ({ updateSavedPairings: async () => null }));
 vi.mock("expo-clipboard", () => ({ setStringAsync: vi.fn() }));
-vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({ OwnerInvitationQr: () => null }));
+vi.mock("@/features/remote-routes/remote-access/owner-invitation-qr", () => ({
+  OwnerInvitationQr: () => null,
+}));
 vi.mock("@getpaseo/highlight", () => ({ darkHighlightColors: {}, lightHighlightColors: {} }));
 vi.mock("react-native-unistyles", async () => {
   const { StyleSheet: NativeStyleSheet } = await import("react-native");

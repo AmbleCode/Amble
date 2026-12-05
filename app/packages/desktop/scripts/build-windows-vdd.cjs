@@ -8,7 +8,10 @@ const PINS = Object.freeze({
   "MttVDD.dll": "c9ca837f57a98fbd43bc416a7f535a95843626e7759eaf85cf0cd7ce334dbb05",
   "mttvdd.cat": "08a0093fc9b2e32b287a6f8a77ca4de0a31830d29fc33d2b13a918dc859468f6",
 });
-const SOURCE = path.resolve(__dirname, "../src/features/remote-desktop/stream-relay/virtual-display");
+const SOURCE = path.resolve(
+  __dirname,
+  "../src/features/remote-desktop/stream-relay/virtual-display",
+);
 const INPUTS = [
   "windows-vdd-helper.cpp",
   "windows-vdd-policy.h",

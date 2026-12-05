@@ -61,7 +61,9 @@ export interface EngineeringWorkbenchContext {
   serverId: string | undefined;
   orchestrationSkills: OrchestrationSkills | undefined;
   semantic: SemanticSearchToolPort | undefined;
-  sourceObservation: Pick<import("../file-observer/index.js").FileObserver, "subscribe"> | undefined;
+  sourceObservation:
+    | Pick<import("../file-observer/index.js").FileObserver, "subscribe">
+    | undefined;
   requestSignal(): AbortSignal | undefined;
   currentSource(): object | undefined;
   isCleanedUp(): boolean;

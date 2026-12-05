@@ -11,9 +11,7 @@ const fields = (text: string) => [...text.matchAll(/\{\{(\w+)\}\}/g)].map((m) =>
 
 describe("Learn-from-my-chats strings", () => {
   const english = flatten(botsLearningResources.en);
-  const locales = Object.keys(botsLearningResources) as Array<
-    keyof typeof botsLearningResources
-  >;
+  const locales = Object.keys(botsLearningResources) as Array<keyof typeof botsLearningResources>;
 
   it("covers every supported locale", () => {
     expect(locales.sort()).toEqual([

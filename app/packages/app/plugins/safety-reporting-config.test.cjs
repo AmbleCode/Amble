@@ -38,6 +38,9 @@ test("packaged EAS profiles declare reporting: on for public builds, off for dev
   const { build } = require("../eas.json");
   for (const profile of Object.values(build)) {
     const env = profile.extends ? build[profile.extends].env : profile.env;
-    assert.equal(env.LYRE_SAFETY_REPORTS_ENABLED, env.APP_VARIANT === "production" ? "true" : "false");
+    assert.equal(
+      env.LYRE_SAFETY_REPORTS_ENABLED,
+      env.APP_VARIANT === "production" ? "true" : "false",
+    );
   }
 });

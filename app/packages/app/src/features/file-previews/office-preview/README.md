@@ -94,7 +94,7 @@ other than 1252 are rejected honestly; `\\u` Unicode text is supported.
 | Authorization, reads, downloads, tabs, uploads | Existing parent flows, unchanged |
 | New inert structured content                   | `readOfficeDocument`             |
 | Slide/section/table navigation                 | `OfficePreview`                  |
-| Theme and control geometry                     | Existing Amble theme and Button   |
+| Theme and control geometry                     | Existing Amble theme and Button  |
 
 Evidence and remaining integration/browser gates:
 [implementation record](../../../../../../docs/implementation/office-preview-20261008.md).

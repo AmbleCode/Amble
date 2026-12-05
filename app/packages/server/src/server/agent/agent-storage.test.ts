@@ -817,12 +817,9 @@ describe("COMPAT(lyreWireNames) records written by v0.1.11", () => {
       const [again] = await reloaded.listAll();
       expect(again?.provider).toBe("amble-ai");
       expect(again?.persistence?.provider).toBe("amble-routing");
-      expect((await storage.listAll()).find((r) => r.id === "a-compat")?.provider).toBe(
-        "amble-ai",
-      );
+      expect((await storage.listAll()).find((r) => r.id === "a-compat")?.provider).toBe("amble-ai");
     } finally {
       await fs.rm(dir, { recursive: true, force: true });
     }
   });
 });
-

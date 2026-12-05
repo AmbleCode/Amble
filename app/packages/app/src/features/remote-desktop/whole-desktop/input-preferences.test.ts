@@ -62,7 +62,13 @@ test("a second physical button in a held chord keeps a distinct remote button", 
 test("default pointer events preserve an omitted left-button field on press and release", () => {
   const preference = { swapMouseButtons: false, reverseScrolling: false };
   const map = createDesktopInputMapper(() => preference);
-  const down: StreamInputEvent = { kind: "pointer", x: 100, y: 200, down: true, space: "normalized" };
+  const down: StreamInputEvent = {
+    kind: "pointer",
+    x: 100,
+    y: 200,
+    down: true,
+    space: "normalized",
+  };
   const up: StreamInputEvent = { ...down, down: false };
   expect(map(down)).toBe(down);
   expect(map(up)).toBe(up);

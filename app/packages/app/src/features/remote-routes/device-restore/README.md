@@ -61,11 +61,11 @@ bridge, and a changed account generation cannot persist an earlier run's grants.
 
 ## Platform reality
 
-| Platform             | Directory              | Account bearer in the client | Result                                                   |
-| -------------------- | ---------------------- | ---------------------------- | -------------------------------------------------------- |
-| Native (iOS/Android) | native account service | yes                          | restoration runs                                         |
-| Electron desktop     | Main IPC               | never exposed                | existing Main-owned enrollment, with directory/account/key fencing |
-| Plain browser        | configured account service | platform account owner   | configured account admission; otherwise `ACCOUNT_ACCESS_UNAVAILABLE` |
+| Platform             | Directory                  | Account bearer in the client | Result                                                               |
+| -------------------- | -------------------------- | ---------------------------- | -------------------------------------------------------------------- |
+| Native (iOS/Android) | native account service     | yes                          | restoration runs                                                     |
+| Electron desktop     | Main IPC                   | never exposed                | existing Main-owned enrollment, with directory/account/key fencing   |
+| Plain browser        | configured account service | platform account owner       | configured account admission; otherwise `ACCOUNT_ACCESS_UNAVAILABLE` |
 
 Electron composes the existing `remoteOwner.enrollAccount` capability through HostRuntime;
 it does not request a renderer bearer. Main refreshes its own authenticated directory,

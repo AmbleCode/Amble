@@ -16,15 +16,17 @@ interface VoiceFixture {
   consentListeners: Set<() => void>;
 }
 
-const fixture = vi.hoisted((): VoiceFixture => ({
-  state: { sessions: {} },
-  listeners: new Set<() => void>(),
-  sender: {},
-  audio: { start: vi.fn(), stop: vi.fn(), volume: 0 },
-  callbacks: { onPcmSegment: () => {} },
-  consentAllowed: true,
-  consentListeners: new Set(),
-}));
+const fixture = vi.hoisted(
+  (): VoiceFixture => ({
+    state: { sessions: {} },
+    listeners: new Set<() => void>(),
+    sender: {},
+    audio: { start: vi.fn(), stop: vi.fn(), volume: 0 },
+    callbacks: { onPcmSegment: () => {} },
+    consentAllowed: true,
+    consentListeners: new Set(),
+  }),
+);
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: Object.assign(() => null, {
     getState: () => fixture.state,

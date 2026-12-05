@@ -130,11 +130,7 @@ export function ambleV2RetiredAt(now: number = Date.now()): boolean {
 function ambleV2RetiredError(): SecureChannelRejectedError {
   // Message and reason are both the fixed wire value: an older peer only recognizes that exact
   // string. New clients get the same diagnosis through the secure-update UI.
-  return new SecureChannelRejectedError(
-    E2EE_UPDATE_REQUIRED,
-    4004,
-    E2EE_UPDATE_REQUIRED,
-  );
+  return new SecureChannelRejectedError(E2EE_UPDATE_REQUIRED, 4004, E2EE_UPDATE_REQUIRED);
 }
 /** Client-side close when a protected handshake fails. Browser-safe (4000-4999). */
 export const PROTECTED_HANDSHAKE_FAILED_CLOSE_CODE = 4002;

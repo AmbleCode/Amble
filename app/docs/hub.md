@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Amble Hub relationship
 
 Amble Hub is an explicit opt-in connection from one Amble daemon to one Hub. Running a daemon does

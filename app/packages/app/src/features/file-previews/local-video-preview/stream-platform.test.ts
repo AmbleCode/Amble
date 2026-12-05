@@ -19,9 +19,8 @@ afterEach(() => vi.clearAllMocks());
 
 test("a cancelled React Native open closes its late loopback gateway", async () => {
   // Vitest otherwise prefers the .web file; exercise the actual native adapter.
-  const { exposeVideoStream } = await vi.importActual<typeof import("./stream-platform")>(
-    "./stream-platform.ts",
-  );
+  const { exposeVideoStream } =
+    await vi.importActual<typeof import("./stream-platform")>("./stream-platform.ts");
   const controller = new NativeAbortController();
   let opened!: (uri: string) => void;
   native.fileMediaOpen.mockImplementationOnce(

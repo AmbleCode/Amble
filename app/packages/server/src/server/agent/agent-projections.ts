@@ -24,7 +24,10 @@ import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import type { ManagedAgent } from "./agent-manager.js";
 import { featuresFromControls } from "@getpaseo/protocol/option-controls";
 import type { JsonValue } from "../json-utils.js";
-import { projectGoalRuntimeInfo, restoreManagedGoal } from "../../features/agent-session/agent-goals/index.js";
+import {
+  projectGoalRuntimeInfo,
+  restoreManagedGoal,
+} from "../../features/agent-session/agent-goals/index.js";
 import {
   isStoredAgentProviderAvailable,
   resolveStoredAgentUpdatedAt,

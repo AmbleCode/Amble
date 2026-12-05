@@ -85,7 +85,11 @@ export async function openWorkspaceInAmble(
     }
     const id = typeof result.workspaceId === "string" ? result.workspaceId : undefined;
     const name = sanitizeHostText(result.name, 120);
-    if (id && buildWorkspaceRoute("probe", id) && ports.openAmble((s) => buildWorkspaceRoute(s, id)))
+    if (
+      id &&
+      buildWorkspaceRoute("probe", id) &&
+      ports.openAmble((s) => buildWorkspaceRoute(s, id))
+    )
       return "opened";
     ports.openAmble();
     ports.info(`Amble added ${name ?? "this folder"}. Find it in your Amble project list.`);

@@ -17,7 +17,10 @@ const candidates =
         join(process.env.ProgramFiles ?? "", "Microsoft VS Code/Code.exe"),
       ]
     : [];
-let executable = (process.env.AMBLE_VSCODE_EXECUTABLE ?? process.env.LYRE_VSCODE_EXECUTABLE) ?? candidates.find(existsSync);
+let executable =
+  process.env.AMBLE_VSCODE_EXECUTABLE ??
+  process.env.LYRE_VSCODE_EXECUTABLE ??
+  candidates.find(existsSync);
 const vsixIndex = process.argv.indexOf("--vsix");
 const invocationRoot = process.env.INIT_CWD ?? process.cwd();
 const vsix =
@@ -30,10 +33,11 @@ const agentsVsix =
   agentsIndex === -1 ? undefined : resolve(invocationRoot, process.argv[agentsIndex + 1] ?? "");
 if (agentsIndex !== -1 && (!vsix || !process.argv[agentsIndex + 1] || !existsSync(agentsVsix)))
   throw new Error("An existing --agents-vsix path together with the Studio --vsix is required.");
-const runId = (process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID);
+const runId = process.env.AMBLE_VSCODE_TEST_RUN_ID ?? process.env.LYRE_VSCODE_TEST_RUN_ID;
 if (runId && !/^[a-zA-Z0-9_-]{1,64}$/.test(runId))
   throw new Error("AMBLE_VSCODE_TEST_RUN_ID must be a bounded profile suffix.");
-const debugPort = (process.env.AMBLE_VSCODE_TEST_DEBUG_PORT ?? process.env.LYRE_VSCODE_TEST_DEBUG_PORT);
+const debugPort =
+  process.env.AMBLE_VSCODE_TEST_DEBUG_PORT ?? process.env.LYRE_VSCODE_TEST_DEBUG_PORT;
 if (debugPort && (!vsix || !runId || !/^[0-9]{4,5}$/.test(debugPort) || Number(debugPort) > 65535))
   throw new Error("Renderer debugging requires a named isolated installed VSIX test.");
 const agentsSha256 = agentsVsix

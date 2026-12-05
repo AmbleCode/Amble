@@ -1246,6 +1246,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/tool-name-normalization.ts`
 - `packages/protocol/src/validation/ws-outbound-envelope.ts`
 - `packages/protocol/src/validation/ws-outbound.ts`
+- `packages/protocol/tests/validation/evolvability.test.ts`
 - `packages/protocol/tests/validation/ws-outbound.test.ts`
 - `packages/protocol/tsconfig.json`
 - `packages/relay/package.json`

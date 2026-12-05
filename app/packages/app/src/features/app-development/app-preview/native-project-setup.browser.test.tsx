@@ -95,14 +95,16 @@ test("missing dependencies, preserved native folders and cancellation produce us
   const container = document.createElement("div");
   document.body.append(container);
   const root = createRoot(container);
-  const request = vi.fn(async (action: NativePreviewControlRequest["action"]): Promise<Result> => ({
-    ok: true,
-    projectPreparation: {
-      platform: "android",
-      phase: action.kind === "project-cancel" ? "cancelled" : "preparing",
-      ...(action.kind === "project-cancel" ? { code: "EXPO_SETUP_CANCELLED" as const } : {}),
-    },
-  }));
+  const request = vi.fn(
+    async (action: NativePreviewControlRequest["action"]): Promise<Result> => ({
+      ok: true,
+      projectPreparation: {
+        platform: "android",
+        phase: action.kind === "project-cancel" ? "cancelled" : "preparing",
+        ...(action.kind === "project-cancel" ? { code: "EXPO_SETUP_CANCELLED" as const } : {}),
+      },
+    }),
+  );
   const recheck = vi.fn();
   try {
     await act(async () =>

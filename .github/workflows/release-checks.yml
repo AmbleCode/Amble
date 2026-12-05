@@ -1,0 +1,77 @@
+name: Release checks (reusable)
+
+# The public release gate: every check here runs fresh on the exact release commit. Checks of code
+# that never leaves the private source repository (performance budgets, the cloud demo, project
+# checks, upstream provenance and the full-history scan) run there on the source commit before it is
+# exported. Uses no secrets.
+on:
+  workflow_call:
+    inputs:
+      protocol_base:
+        description: Previous qualified source commit; recorded for the release, checked privately
+        type: string
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  workflow-lint:
+    name: Validate GitHub Actions workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: Install checksum-pinned actionlint
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz \
+            --output "$RUNNER_TEMP/actionlint.tar.gz"
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/actionlint.tar.gz" -C "$RUNNER_TEMP" actionlint
+      - name: Check workflow syntax, expressions and reusable calls
+        run: '"$RUNNER_TEMP/actionlint" -shellcheck= -pyflakes='
+
+  foundation-version:
+    name: Foundation version alignment
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version-file: .nvmrc
+      - name: Require desktop and app display versions to agree
+        run: node scripts/bump-foundation-version.mjs --check
+      - name: Release tooling tests
+        run: node --test scripts/lib/release-repository.test.mjs
+
+  ci:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  secret-scan:
+    name: Secret scan
+    uses: ./.github/workflows/secret-scan.yml
+
+  gate:
+    name: Qualification gate
+    needs: [workflow-lint, foundation-version, ci, secret-scan]
+    if: ${{ always() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Require every check
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: |
+          node --input-type=module -e '
+            const needs = JSON.parse(process.env.NEEDS);
+            if (Object.values(needs).some((job) => job.result !== "success")) process.exit(1);
+          '

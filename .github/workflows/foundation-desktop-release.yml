@@ -1,0 +1,489 @@
+name: Foundation desktop release
+
+on:
+  workflow_dispatch:
+    inputs:
+      # The shared gate and the CI protocol guard both refuse a missing base, and
+      # PROTOCOL_COMPATIBILITY_BASE is unset on this repository. Requiring the exact
+      # previous qualified commit rejects an unqualified dispatch up front instead of
+      # after the packaging-adjacent verify job has already run.
+      protocol_base:
+        description: Previous qualified source commit for protocol compatibility
+        type: string
+        required: true
+      preflight_only:
+        description: Check native runner availability without building, signing or publishing
+        type: boolean
+        default: false
+      publish:
+        description: Publish one stable release after every desktop build passes
+        type: boolean
+        default: false
+      update_npm:
+        description: Update Amble npm packages after publication (needs the package lane; off until it moves)
+        type: boolean
+        default: false
+      update_vscode:
+        description: Update Microsoft Marketplace after publication when AMBLE_VSCODE_RELEASE_READY is true (off until the package lane moves)
+        type: boolean
+        default: false
+      build_windows:
+        description: Build Windows in Actions (disable when validating the unsigned local Windows candidate)
+        type: boolean
+        default: true
+      build_macos:
+        description: Build and publish macOS; disable only for an owner-approved release without the Mac lanes
+        type: boolean
+        default: true
+      mac_upgrade_verified:
+        description: Confirm signed installed-upgrade acceptance on both Mac architectures for this source before publishing the feed
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # Runs only in the public repository, on free standard hosted runners; secrets live in its
+    # tag-gated environments (docs/releases/public-actions-releases.md).
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+      public_tag: ${{ steps.release.outputs.public_tag }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - name: Require one reviewed desktop version tag
+        id: release
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          BUILD_WINDOWS: ${{ inputs.build_windows }}
+          BUILD_MACOS: ${{ inputs.build_macos }}
+          MAC_UPGRADE_VERIFIED: ${{ inputs.mac_upgrade_verified }}
+          PREFLIGHT_ONLY: ${{ inputs.preflight_only }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$PREFLIGHT_ONLY" == true && "$PUBLISH" == true ]]; then
+            echo 'Runner preflight cannot publish a release.' >&2
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$BUILD_WINDOWS" != true ]]; then
+            echo 'Automatic publication requires the same-run Windows artifact.' >&2
+            exit 1
+          fi
+          if [[ "$PUBLISH" == true && "$BUILD_MACOS" == true && "$MAC_UPGRADE_VERIFIED" != true ]]; then
+            echo 'Signed installed-upgrade acceptance is required before publishing the Mac feed.' >&2
+            exit 1
+          fi
+          [[ "$GITHUB_REF" =~ ^refs/tags/desktop-v([0-9]+\.[0-9]+\.[0-9]+)(-test\.[1-9][0-9]*)?$ ]]
+          version="${BASH_REMATCH[1]}"
+          test "$(node -p "require('./app/packages/desktop/package.json').version")" = "$version"
+          if [[ "$PUBLISH" == true ]]; then
+            release_notes="release/notes/$version.md"
+            test -s "$release_notes"
+            test "$(head -n 1 "$release_notes")" = "# Version $version"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "public_tag=v$version" >> "$GITHUB_OUTPUT"
+
+  runner-readiness:
+    if: inputs.preflight_only
+    needs: verify
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            os: Linux
+            arch: X64
+          - runner: windows-2025
+            os: Windows
+            arch: X64
+          - runner: macos-15
+            os: macOS
+            arch: ARM64
+          - runner: macos-15-intel
+            os: macOS
+            arch: X64
+    steps:
+      - name: Verify the allocated native runner
+        shell: bash
+        env:
+          EXPECTED_OS: ${{ matrix.os }}
+          EXPECTED_ARCH: ${{ matrix.arch }}
+        run: |
+          set -euo pipefail
+          test "$RUNNER_OS" = "$EXPECTED_OS"
+          test "$RUNNER_ARCH" = "$EXPECTED_ARCH"
+          printf '%s %s runner allocated successfully.\n' "$RUNNER_OS" "$RUNNER_ARCH" >> "$GITHUB_STEP_SUMMARY"
+
+  release-checks:
+    if: ${{ !inputs.preflight_only }}
+    needs: verify
+    uses: ./.github/workflows/release-checks.yml
+    with:
+      protocol_base: ${{ inputs.protocol_base }}
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+
+  extensions:
+    if: ${{ !inputs.preflight_only }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      artifact_id: ${{ steps.packages.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - run: npm --prefix app ci --ignore-scripts --no-audit --no-fund
+      - name: Prepare every product extension and retain explicit holds
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          node scripts/check-built-extension-catalog.mjs
+          python3 -B scripts/built-extension-delivery/test_delivery.py
+          python3 -B scripts/built-extension-delivery/test_release.py
+          python3 -B scripts/built-extension-delivery/release.py prepare --version "$VERSION" --output "$RUNNER_TEMP/extensions"
+      - name: Require complete qualified downloads before native release builds
+        if: inputs.publish
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: python3 -B scripts/built-extension-delivery/release.py check --version "$VERSION" --prepared "$RUNNER_TEMP/extensions"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        id: packages
+        if: always()
+        with:
+          name: amble-extensions-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/extensions/
+          if-no-files-found: error
+          retention-days: 7
+
+  windows:
+    if: inputs.build_windows
+    needs: [verify, release-checks, extensions]
+    uses: ./.github/workflows/foundation-windows-test.yml
+    permissions:
+      actions: read
+      contents: read
+    secrets: inherit
+
+  macos:
+    if: inputs.build_macos
+    needs: [verify, release-checks, extensions]
+    strategy:
+      fail-fast: false
+      matrix:
+        architecture: [arm64, x64]
+    uses: ./.github/workflows/foundation-macos-test.yml
+    with:
+      architecture: ${{ matrix.architecture }}
+      signed: true
+    secrets: inherit
+
+  linux:
+    needs: [verify, release-checks, extensions]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 80
+    env:
+      APP_VARIANT: production
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+    steps:
+      - name: Reclaim unused hosted Linux toolchains
+        env:
+          HOSTED_RUNNER: ${{ runner.environment }}
+        run: |
+          set -euo pipefail
+          test "$HOSTED_RUNNER" = github-hosted
+          test "$RUNNER_OS" = Linux
+          df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+          # Routing's isolated full build coexists with the desktop dependencies.
+          # These fixed image toolchains are unused by this Linux packaging job.
+          sudo rm -rf -- /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup
+          df -h "$GITHUB_WORKSPACE" "$RUNNER_TEMP"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+      - name: Install Linux packaging prerequisites
+        # The optional portal helpers are compiled during beforePack, even on a headless runner.
+        run: sudo apt-get update && sudo apt-get install -y rpm xvfb xauth build-essential pkg-config libpipewire-0.3-dev libspa-0.2-dev libei-dev
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Prepare locked Foundation dependencies
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund
+          npm run postinstall
+          node node_modules/electron/install.js
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+          unset npm_config_build_from_source
+          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node --test packages/server/scripts/acquire-speech-runtime.node-test.mjs
+          node packages/server/scripts/prepare-speech-runtime.mjs --target linux-x64 --download
+          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/electron -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node')"
+          git diff --exit-code
+      - name: Build and smoke Linux x64 packages
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm run build:desktop:linux:updates -- --linux AppImage deb rpm tar.gz --x64
+          xvfb-run -a node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/linux-unpacked/lyre"
+          git diff --exit-code
+      - name: Stage only expected Linux installers
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="${{ needs.verify.outputs.version }}"
+          release=app/packages/desktop/release
+          mkdir "$RUNNER_TEMP/linux-release"
+          cp "$release/Amble-Foundation-x86_64.AppImage" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-Foundation-$version-amd64.deb" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-Foundation-$version-x86_64.rpm" "$RUNNER_TEMP/linux-release/"
+          cp "$release/Amble-Foundation-$version-x64.tar.gz" "$RUNNER_TEMP/linux-release/"
+          cd "$RUNNER_TEMP/linux-release"
+          sha256sum * > SHA256SUMS-linux.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: release-linux-x64-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/linux-release/*
+          if-no-files-found: error
+          retention-days: 3
+
+  publish:
+    needs: [verify, release-checks, extensions, windows, macos, linux]
+    # always() admits the deliberately skipped Mac lane, never a failed required lane.
+    if: >-
+      always() && !cancelled() && inputs.publish && inputs.build_windows &&
+      needs.verify.result == 'success' && needs.release-checks.result == 'success' &&
+      needs.extensions.result == 'success' &&
+      needs.windows.result == 'success' && needs.linux.result == 'success' &&
+      ((inputs.build_macos && needs.macos.result == 'success') ||
+      (!inputs.build_macos && needs.macos.result == 'skipped'))
+    permissions:
+      actions: read
+      # Creates the AmbleCode/Amble release with this run's token when it runs there.
+      contents: write
+    runs-on: ubuntu-24.04
+    environment: desktop-release
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+      - run: npm --prefix app ci --ignore-scripts --no-audit --no-fund
+      - name: Download the exact same-run extension packages
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ needs.extensions.outputs.artifact_id }}
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/extensions
+      - name: Recheck accepted extension bytes and stage public downloads
+        id: extension-stage
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          set -euo pipefail
+          python3 -B scripts/built-extension-delivery/release.py stage --version "$VERSION" \
+            --prepared "$RUNNER_TEMP/extensions" --output "$RUNNER_TEMP/extension-upload" \
+            | tee "$RUNNER_TEMP/extension-assets.json"
+          echo "expected=$(node -e 'process.stdout.write(String(require(process.argv[1]).length))' "$RUNNER_TEMP/extension-assets.json")" >> "$GITHUB_OUTPUT"
+      - name: Resolve exact same-run producer artifacts, including successful earlier attempts
+        id: artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BUILD_MACOS: ${{ inputs.build_macos }}
+        run: node scripts/resolve-desktop-release-artifacts.mjs >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ steps.artifacts.outputs.windows }}
+          # One immutable ID per target; flatten only that artifact's contents.
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/release/windows
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.build_macos
+        with:
+          artifact-ids: ${{ steps.artifacts.outputs.macos_arm64 }}
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/release/macos/arm64
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        if: inputs.build_macos
+        with:
+          artifact-ids: ${{ steps.artifacts.outputs.macos_x64 }}
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/release/macos/x64
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          artifact-ids: ${{ steps.artifacts.outputs.linux }}
+          merge-multiple: true
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/release/linux
+      - name: Verify exact assets and generate the combined update feeds
+        id: stage
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+          BUILD_MACOS: ${{ inputs.build_macos }}
+        run: |
+          set -euo pipefail
+          # The staging script owns the asset contract and prints the exact names it
+          # produced. Publishing compares against that list instead of a count kept
+          # here, so a contract change cannot leave a stale number asserting a
+          # release is complete when it is not.
+          platforms=windows,linux
+          if [[ "$BUILD_MACOS" == true ]]; then platforms=windows,macos,linux; fi
+          node scripts/foundation-desktop-updates.mjs "$RUNNER_TEMP/release" "$RUNNER_TEMP/upload" "$VERSION" --platforms "$platforms" \
+            | tee "$RUNNER_TEMP/staged-release.json"
+          echo "expected=$(node -e 'const r=require(process.argv[1]);process.stdout.write(String(r.assets.length))' "$RUNNER_TEMP/staged-release.json")" >> "$GITHUB_OUTPUT"
+      - name: Verify the exact public extension file allowlist and bytes
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: python3 -B scripts/built-extension-delivery/release.py verify-staged --version "$VERSION" --prepared "$RUNNER_TEMP/extensions" --output "$RUNNER_TEMP/extension-upload"
+      # ADR-0407: 0.2.4 and later check AmbleCode/Amble first; 0.2.3 and older read only
+      # amble-releases, so the identical files go to both until the dated retirement.
+      # The AmbleCode/Amble copy is created and verified as a draft BEFORE amble-releases goes
+      # public: any failure here stops the job while nothing is public. After amble-releases is
+      # public, the only remaining step flips this verified draft and cannot fail the job.
+      - name: Draft and verify the same files on AmbleCode/Amble
+        id: amble_draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          EXPECTED_ASSETS: ${{ steps.stage.outputs.expected }}
+          BUILD_MACOS: ${{ inputs.build_macos }}
+          # The release commit is the public commit this run built (owner decision 2026-12-02).
+          TARGET: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$TARGET" =~ ^[0-9a-f]{40}$ ]] || { echo "REFUSED: the release commit must be a full commit SHA"; exit 1; }
+          # On main means main contains it: compare reports "behind" or "identical". A commit that is
+          # only in a fork is still served by SHA, so a plain commit lookup is not enough.
+          on_main="$(gh api "repos/AmbleCode/Amble/compare/main...$TARGET" --jq .status || true)"
+          [[ "$on_main" == behind || "$on_main" == identical ]] ||
+            { echo "REFUSED: release commit $TARGET is not on AmbleCode/Amble main"; exit 1; }
+          mapfile -d '' assets < <(find "$RUNNER_TEMP/upload" -maxdepth 1 -type f -print0 | sort -z)
+          test "${#assets[@]}" -eq "$EXPECTED_ASSETS"
+          platforms='Windows, macOS, and Linux'
+          if [[ "$BUILD_MACOS" != true ]]; then platforms='Windows and Linux'; fi
+          gh release create "$PUBLIC_TAG" "${assets[@]}"             --repo AmbleCode/Amble --draft --target "$TARGET"             --title "Amble $VERSION — $platforms"             --notes-file "release/notes/$VERSION.md"
+          node scripts/verify-release-feeds.mjs "$PUBLIC_TAG" --repo AmbleCode/Amble --hashes
+          echo "state=drafted" >> "$GITHUB_OUTPUT"
+      - name: Publish one release only after every selected platform succeeds
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
+          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
+          VERSION: ${{ needs.verify.outputs.version }}
+          EXPECTED_ASSETS: ${{ steps.stage.outputs.expected }}
+          EXTENSIONS_EXPECTED: ${{ steps.extension-stage.outputs.expected }}
+          BUILD_MACOS: ${{ inputs.build_macos }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' assets < <(find "$RUNNER_TEMP/upload" -maxdepth 1 -type f -print0 | sort -z)
+          test "${#assets[@]}" -eq "$EXPECTED_ASSETS"
+          mapfile -d '' extensions < <(find "$RUNNER_TEMP/extension-upload" -maxdepth 1 -type f -print0 | sort -z)
+          test "${#extensions[@]}" -eq "$EXTENSIONS_EXPECTED"
+          # Public files must match the source-owned allowlist, even if the staged
+          # count is changed. Producer SHA256 receipts remain private.
+          platforms='windows,linux'
+          if [[ "$BUILD_MACOS" == true ]]; then platforms='windows,macos,linux'; fi
+          node "$GITHUB_WORKSPACE/scripts/foundation-desktop-updates.mjs" --verify-upload \
+            "$RUNNER_TEMP/upload" "$VERSION" --platforms "$platforms"
+          # One stable public installer, byte-identical to the accepted producer.
+          # Older clients already use this latest/download filename.
+          test -f "$RUNNER_TEMP/upload/Amble-Setup.exe"
+          cmp "$RUNNER_TEMP/upload/Amble-Setup.exe" \
+            "$RUNNER_TEMP/release/windows/Amble-Setup-$VERSION-x64.exe"
+          test "$(find "$RUNNER_TEMP/upload" -maxdepth 1 -name '*.exe' -type f | wc -l)" -eq 1
+          platforms='Windows, macOS, and Linux'
+          release_notes="release/notes/$VERSION.md"
+          if [[ "$BUILD_MACOS" != true ]]; then
+            platforms='Windows and Linux'
+          fi
+          gh release create "$PUBLIC_TAG" "${assets[@]}" "${extensions[@]}" \
+            --repo AmbleCode/amble-releases --target main --latest \
+            --title "Amble $VERSION — $platforms" \
+            --notes-file "$release_notes"
+      - name: Verify public extension files and checksums anonymously
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: python3 -B scripts/built-extension-delivery/release.py verify-public --version "$VERSION" --output "$RUNNER_TEMP/extension-upload"
+      - name: Verify auto-update feeds match the published installers
+        env:
+          GH_TOKEN: ${{ secrets.AMBLE_RELEASES_TOKEN }}
+          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
+        run: node scripts/verify-release-feeds.mjs "$PUBLIC_TAG" --hashes
+      - name: Make the verified AmbleCode/Amble draft public
+        if: steps.amble_draft.outputs.state == 'drafted'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLIC_TAG: ${{ needs.verify.outputs.public_tag }}
+        shell: bash
+        run: |
+          gh release edit "$PUBLIC_TAG" --repo AmbleCode/Amble --draft=false --latest || {
+            echo "::warning title=AmbleCode/Amble still a draft::amble-releases is public; publish the verified AmbleCode/Amble draft $PUBLIC_TAG by hand. 0.2.4+ falls back to amble-releases meanwhile."
+            exit 1
+          }
+
+  distribution:
+    # A failed/skipped desktop publication or shared gate cannot publish packages.
+    # Distribution-only recovery has its own guarded manual workflow; do not
+    # rebuild every desktop target to retry a registry or Marketplace outage.
+    needs: [verify, release-checks, publish]
+    if: >-
+      always() && !cancelled() && inputs.publish && (inputs.update_npm || inputs.update_vscode) &&
+      needs.verify.result == 'success' && needs.release-checks.result == 'success' &&
+      needs.publish.result == 'success'
+    uses: ./.github/workflows/foundation-distribution-artifacts.yml
+    with:
+      publish: true
+      npm: ${{ inputs.update_npm }}
+      vscode: ${{ inputs.update_vscode }}
+    secrets: inherit

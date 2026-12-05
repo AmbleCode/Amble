@@ -123,7 +123,9 @@ test("workspace trust is read again at every operation and malformed actions nev
   expect(f.controllers[0].controller.handle).not.toHaveBeenCalled();
   expect(f.open).not.toHaveBeenCalled();
   f.trust(false);
-  await expect(session.handle({ type: "refresh" })).rejects.toThrow("AMBLE_EXTENSION_API_UNTRUSTED");
+  await expect(session.handle({ type: "refresh" })).rejects.toThrow(
+    "AMBLE_EXTENSION_API_UNTRUSTED",
+  );
   await expect(f.api.connection.choose()).rejects.toThrow("AMBLE_EXTENSION_API_UNTRUSTED");
   await expect(f.api.open("studio")).rejects.toThrow("AMBLE_EXTENSION_API_UNTRUSTED");
   expect(() => f.api.connection.disconnect()).toThrow("AMBLE_EXTENSION_API_UNTRUSTED");

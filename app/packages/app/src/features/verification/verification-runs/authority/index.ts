@@ -15,16 +15,24 @@ export interface VerificationAuthorityState {
 export function verificationAuthorityKey(state: VerificationAuthorityState): string {
   return JSON.stringify([
     state.permissions === undefined ? null : [...state.permissions].sort(),
-    state.clientGeneration, state.runtimeGeneration, state.connectionEpoch,
-    state.connected, state.authFailed, state.clientMatches,
-    state.workspacePresent, state.projectId, state.cwd,
+    state.clientGeneration,
+    state.runtimeGeneration,
+    state.connectionEpoch,
+    state.connected,
+    state.authFailed,
+    state.clientMatches,
+    state.workspacePresent,
+    state.projectId,
+    state.cwd,
   ]);
 }
 
 function access(state: VerificationAuthorityState): "allowed" | "denied" | "offline" {
   if (!state.connected || state.authFailed || !state.clientMatches) return "offline";
   // Older peers omit this advertisement. Fresh host scope/development reads still authorize every restore.
-  return state.permissions === undefined || state.permissions.includes("workspace.read") ? "allowed" : "denied";
+  return state.permissions === undefined || state.permissions.includes("workspace.read")
+    ? "allowed"
+    : "denied";
 }
 
 export function createVerificationAuthority(read: () => VerificationAuthorityState) {
@@ -37,7 +45,11 @@ export function createVerificationAuthority(read: () => VerificationAuthoritySta
     isCurrent: () => {
       if (retired) return false;
       const live = read();
-      if (access(live) !== "allowed" || verificationAuthorityKey(live) !== revision || live.permissions !== state.permissions) {
+      if (
+        access(live) !== "allowed" ||
+        verificationAuthorityKey(live) !== revision ||
+        live.permissions !== state.permissions
+      ) {
         retired = true;
         return false;
       }

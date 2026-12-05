@@ -124,10 +124,10 @@ function localEntry(
 }
 
 test("an unavailable local profile cannot borrow a ready sibling's default or shared model", () => {
-  const providers = buildSelectableProviderSelectorProviders([
-    localEntry("local-a", [], "unavailable"),
-    localEntry("local-b", ["shared-model"]),
-  ], { selectedProvider: null });
+  const providers = buildSelectableProviderSelectorProviders(
+    [localEntry("local-a", [], "unavailable"), localEntry("local-b", ["shared-model"])],
+    { selectedProvider: null },
+  );
   expect(providers).toHaveLength(1);
   for (const modelId of ["", "shared-model"]) {
     expect(guidedModelSelectionReady(providers, "local-a", modelId)).toBe(false);
@@ -149,30 +149,33 @@ test("grouped models keep each profile's own identity when IDs overlap or one mo
   expect(guidedModelSelectionReady(providers, "local-a", "b-only")).toBe(false);
   expect(guidedModelSelectionReady(providers, "local-b", "a-only")).toBe(false);
 
-  const refreshed = buildSelectableProviderSelectorProviders([
-    localEntry("local-a", ["a-only"]),
-    entries[1]!,
-  ], { selectedProvider: null });
+  const refreshed = buildSelectableProviderSelectorProviders(
+    [localEntry("local-a", ["a-only"]), entries[1]!],
+    { selectedProvider: null },
+  );
   expect(guidedModelSelectionReady(refreshed, "local-a", "shared-model")).toBe(false);
   expect(guidedModelSelectionReady(refreshed, "local-b", "shared-model")).toBe(true);
   expect(guidedModelSelectionReady(refreshed, "local-a", "")).toBe(true);
 });
 
 test("the real model owner retains automatic accounts and managed host-resolved selections", () => {
-  const providers = buildSelectableProviderSelectorProviders([
-    {
-      ...ready,
-      provider: "automatic-codex",
-      cliAccountSource: "codex",
-      models: [{ provider: "automatic-codex", id: "automatic-model", label: "Automatic" }],
-    },
-    {
-      ...ready,
-      provider: "amble-ai",
-      managed: true,
-      models: [{ provider: "amble-ai", id: "host-resolved-model", label: "Amble AI" }],
-    },
-  ], { selectedProvider: null });
+  const providers = buildSelectableProviderSelectorProviders(
+    [
+      {
+        ...ready,
+        provider: "automatic-codex",
+        cliAccountSource: "codex",
+        models: [{ provider: "automatic-codex", id: "automatic-model", label: "Automatic" }],
+      },
+      {
+        ...ready,
+        provider: "amble-ai",
+        managed: true,
+        models: [{ provider: "amble-ai", id: "host-resolved-model", label: "Amble AI" }],
+      },
+    ],
+    { selectedProvider: null },
+  );
   expect(guidedModelSelectionReady(providers, "automatic-codex", "automatic-model")).toBe(true);
   expect(guidedModelSelectionReady(providers, "automatic-codex", "")).toBe(true);
   expect(guidedModelSelectionReady(providers, "codex", "automatic-model")).toBe(false);

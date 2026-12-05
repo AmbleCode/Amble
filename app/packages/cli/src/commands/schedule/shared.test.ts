@@ -97,7 +97,6 @@ describe("schedule CLI", () => {
     connections.connectToDaemon.mockResolvedValue(client);
     return { client, schedule };
   }
-
 });
 
 describe("parseScheduleCreateInput cwd/host validation", () => {

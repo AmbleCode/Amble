@@ -28,7 +28,7 @@ npm --prefix app/packages/vscode run test:extension -- --vsix app/packages/vscod
 
 It records the installed identities and versions, that activating Agents activated Studio, that Agents accepted the installed Studio API (its commands registered) and the offline shared-connection state. Only after the run succeeds does it write `amble-agents-<version>.installed.json` beside the Agents VSIX; the distribution gate reads that file. It checks the schema and the VSIX hashes but cannot tell a hand-written file from this run's, so the receipt counts only when the same Actions job produced it. With `LYRE_VSCODE_CONNECTED_HOME` and a fresh `LYRE_VSCODE_TEST_RUN_ID` it also selects the scratch host through Agents and checks the selection and disconnect from a second subscriber and an Agents session, and records `hostBackedSharedConnection: true`. Actions does not run that part. Use a fresh run id for every local rerun: the run requires inactive extensions and refuses to overwrite a receipt.
 
-No package command publishes. Marketplace delivery additionally requires shared release/security qualification, confirmed `lyrestudio` publisher control, `VSCE_PAT` in the protected environment and `LYRE_VSCODE_RELEASE_READY=true`. Readiness stays disabled until required installed development, publish, preview, desktop, compatibility and platform checks pass.
+No package command publishes. Marketplace delivery additionally requires shared release/security qualification, confirmed `lyrestudio` publisher control, `VSCE_PAT` in the protected environment and `AMBLE_VSCODE_RELEASE_READY=true`. Readiness stays disabled until required installed development, publish, preview, desktop, compatibility and platform checks pass.
 
 ## Previous status notes
 

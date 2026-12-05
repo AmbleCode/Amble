@@ -1,10 +1,7 @@
 import { expect, test, vi } from "vitest";
 import type { SongConnectionTarget } from "@getpaseo/protocol/song-connections";
 import { BotsPagesService, registerBotsPageToolsInScope } from "../pages/index.js";
-import {
-  BotsKnowledgeService,
-  registerBotsKnowledgeToolsInScope,
-} from "../knowledge/index.js";
+import { BotsKnowledgeService, registerBotsKnowledgeToolsInScope } from "../knowledge/index.js";
 import {
   BotsConnectionsService,
   registerBotsConnectionToolsInScope,

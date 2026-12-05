@@ -8,8 +8,14 @@ import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import { AttachmentLightbox } from "@/components/attachment-lightbox";
 import { useAssistantImage } from "@/assistant-image/use-assistant-image";
 import { resolveFilePreviewReadTarget } from "@/file-explorer/preview-target";
-import { LocalVideoViewer, useLocalVideoSource } from "@/features/file-previews/local-video-preview";
-import { AgentArtifactUploadSheet, type UploadArtifact } from "@/features/agent-session/agent-artifacts";
+import {
+  LocalVideoViewer,
+  useLocalVideoSource,
+} from "@/features/file-previews/local-video-preview";
+import {
+  AgentArtifactUploadSheet,
+  type UploadArtifact,
+} from "@/features/agent-session/agent-artifacts";
 import { useHosts } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import type { HostProfile } from "@/types/host-connection";

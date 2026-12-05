@@ -44,6 +44,7 @@ Source tests and acceptance status belong to the
 [implementation record](../../../../../../docs/implementation/agent-view-focus-20261016.md)
 and [release test ledger](../../../../../../docs/releases/release-test-ledger.md).
 Documentation alone does not establish installed or physical-device acceptance.
+
 ## Host compatibility
 
 The host advertises optional `server_info.features.viewFocus` when its existing

@@ -118,8 +118,7 @@ export function LocalPublishPanel({
         });
         if (generation === openGeneration.current) onOpened?.();
       } catch {
-        if (generation === openGeneration.current)
-          setOpenError(true);
+        if (generation === openGeneration.current) setOpenError(true);
       }
     } else await model.run(app.currentReleaseId ? "start" : "build");
   }, [app, workspaceKey, compact, serverId, workspaceId, onOpened, model]);
@@ -208,7 +207,9 @@ function PanelHeading({
   const addVariant = appCount === 0 && !state.editing ? "default" : "outline";
   return (
     <>
-      <Text style={styles.title}>{t("storePublishTools.local.panel.title", { host: hostLabel })}</Text>
+      <Text style={styles.title}>
+        {t("storePublishTools.local.panel.title", { host: hostLabel })}
+      </Text>
       <Text style={styles.hint}>
         {t("storePublishTools.local.panel.intro", { project: projectName })}
       </Text>
@@ -217,7 +218,9 @@ function PanelHeading({
           {t("storePublishTools.local.panel.offline", { host: hostLabel })}
         </Text>
       ) : null}
-      {!state.snapshot ? <Text style={styles.hint}>{t("storePublishTools.local.panel.checking")}</Text> : null}
+      {!state.snapshot ? (
+        <Text style={styles.hint}>{t("storePublishTools.local.panel.checking")}</Text>
+      ) : null}
       <View style={styles.actions}>
         <Button size="sm" variant="outline" onPress={refresh}>
           {t("storePublishTools.local.panel.refresh")}
@@ -286,9 +289,7 @@ function AppChoices({
   if (state.snapshot.apps.length) return <>{rows.map(selectApp)}</>;
   return (
     <>
-      <Text style={styles.hint}>
-        {t("storePublishTools.local.choices.none")}
-      </Text>
+      <Text style={styles.hint}>{t("storePublishTools.local.choices.none")}</Text>
       {suggestions.map(suggestionRow)}
     </>
   );
@@ -339,7 +340,9 @@ function SelectedApp({
   openShare(): void;
   openFiles: (
     signal: AbortSignal,
-  ) => Promise<import("@/features/mobile-viewer/client-preview/downloads/index").BuildDownloadSession>;
+  ) => Promise<
+    import("@/features/mobile-viewer/client-preview/downloads/index").BuildDownloadSession
+  >;
   files: boolean;
 }) {
   const { t } = useTranslation();
@@ -377,9 +380,7 @@ function SelectedApp({
         </Text>
       ) : null}
       {app.serving.code ? (
-        <Text style={styles.warning}>
-          {codeMessage(app.serving.code as LocalPublishCode, t)}
-        </Text>
+        <Text style={styles.warning}>{codeMessage(app.serving.code as LocalPublishCode, t)}</Text>
       ) : null}
       <Text style={styles.hint}>
         {app.config.cadence.kind === "manual"
@@ -391,9 +392,11 @@ function SelectedApp({
         {app.automaticBuildsPaused ? t("storePublishTools.local.app.paused") : ""}
       </Text>
       {app.nextBuildAt ? (
-        <Text style={styles.hint}>{t("storePublishTools.local.app.nextBuild", {
+        <Text style={styles.hint}>
+          {t("storePublishTools.local.app.nextBuild", {
             date: new Date(app.nextBuildAt).toLocaleString(),
-          })}</Text>
+          })}
+        </Text>
       ) : null}
       {app.automaticBuildsPaused && app.config.cadence.kind === "interval" ? (
         <Button variant="outline" disabled={disabled} onPress={resume}>
@@ -572,9 +575,7 @@ function Settings({
   const draftErrorKey = configurationFrom(state.draft).errorKey;
   return (
     <>
-      <Text style={styles.hint}>
-        {t("storePublishTools.local.settings.hint")}
-      </Text>
+      <Text style={styles.hint}>{t("storePublishTools.local.settings.hint")}</Text>
       <AppConfigForm
         key={state.draftVersion}
         draft={state.draft}

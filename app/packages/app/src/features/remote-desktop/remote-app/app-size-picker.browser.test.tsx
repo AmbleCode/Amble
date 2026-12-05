@@ -192,11 +192,13 @@ describe("app size picker interactions", () => {
   });
 
   it("requires Apply, distinguishes usable and full screen size, and reports host confirmation", async () => {
-    const onApply = vi.fn(async (): Promise<AppSizeResult> => ({
-      status: "applied",
-      width: 480,
-      height: 844,
-    }));
+    const onApply = vi.fn(
+      async (): Promise<AppSizeResult> => ({
+        status: "applied",
+        width: 480,
+        height: 844,
+      }),
+    );
     await renderPicker(props({ onApply }));
     await expect
       .element(page.getByTestId("app-size-option-safe"))
@@ -311,11 +313,13 @@ for (const mode of ["dark", "light"] as const) {
     it(`keeps every choice and the custom form readable at ${width} in ${mode}`, async () => {
       fixture.mode = mode;
       await page.viewport(width, height);
-      const onApply = vi.fn(async (): Promise<AppSizeResult> => ({
-        status: "applied",
-        width: 480,
-        height: 844,
-      }));
+      const onApply = vi.fn(
+        async (): Promise<AppSizeResult> => ({
+          status: "applied",
+          width: 480,
+          height: 844,
+        }),
+      );
       await renderPicker(props({ onApply }));
       for (const label of ["360p", "720p", "1080p", "4K", "Safe Area", "Full", "Custom"]) {
         const choice = page.getByRole("button", { name: label, exact: true });

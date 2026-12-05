@@ -5,7 +5,10 @@ import { useTranslation } from "react-i18next";
 import type { ManagerTask } from "@getpaseo/protocol/manager";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { AgentArtifactPreview, type AgentArtifactItem } from "@/features/agent-session/agent-artifacts";
+import {
+  AgentArtifactPreview,
+  type AgentArtifactItem,
+} from "@/features/agent-session/agent-artifacts";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import type { ManagerView } from "./state";
 import { ManagerProposalEditor } from "./proposal-editor";

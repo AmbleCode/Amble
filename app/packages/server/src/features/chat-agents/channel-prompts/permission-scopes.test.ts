@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import { approvalScopesFor, permissionResponseFor } from "./permission-scopes.js";
 
 const session = { type: "addRules", destination: "session", rules: [{ toolName: "Bash" }] };
-const remembered = { type: "addRules", destination: "localSettings", rules: [{ toolName: "Bash" }] };
+const remembered = {
+  type: "addRules",
+  destination: "localSettings",
+  rules: [{ toolName: "Bash" }],
+};
 
 describe("approval scopes follow the provider's own suggestions", () => {
   it("offers only once when the provider suggested nothing", () => {

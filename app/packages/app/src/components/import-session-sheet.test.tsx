@@ -110,7 +110,8 @@ vi.mock("@/components/import-session-sources", () => ({
     return null;
   },
 }));
-vi.mock("@/features/conversations/conversation-handoff", () => ({
+vi.mock("@/features/conversations/conversation-handoff", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/conversations/conversation-handoff")>()),
   useImportScope: () => ({ generation: 0, isCurrent: () => true }),
   ConversationHandoffForm: (props: { active: boolean; targets: Array<{ cwd: string }> }) => (
     <div data-testid="handoff-form" data-targets={props.targets.map((t) => t.cwd).join(",")} />

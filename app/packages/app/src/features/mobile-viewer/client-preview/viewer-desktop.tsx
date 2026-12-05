@@ -9,7 +9,10 @@ import {
 } from "@/desktop/daemon/desktop-daemon-transport";
 import { DesktopViewer } from "@/features/remote-desktop/whole-desktop/viewer";
 import type { ClientPreviewBridge } from "./contracts";
-import { IdlePreview, useClientPreviewInactivityRoute } from "@/features/preview-lifecycle/preview-idle";
+import {
+  IdlePreview,
+  useClientPreviewInactivityRoute,
+} from "@/features/preview-lifecycle/preview-idle";
 
 interface Eligible {
   connectionId: string;

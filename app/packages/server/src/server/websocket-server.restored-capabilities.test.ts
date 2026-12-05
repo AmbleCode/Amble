@@ -79,10 +79,7 @@ test("storePublishWebConnections follows the publish and workspace gate and term
 
 test("server_info does not advertise capabilities with no host handler", () => {
   const features = serverInfo(session()).features ?? {};
-  for (const flag of [
-    "appBuildProgress",
-    "archiveDirtyWorktreeGuard",
-  ] as const) {
+  for (const flag of ["appBuildProgress", "archiveDirtyWorktreeGuard"] as const) {
     expect(features[flag], flag).toBeUndefined();
   }
 });

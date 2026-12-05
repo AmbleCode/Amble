@@ -1,6 +1,9 @@
 import { useLocalSearchParams } from "expo-router";
 import { HostRouteBootstrapBoundary } from "@/components/host-route-bootstrap-boundary";
-import { WorkspaceToolsScreen, parseWorkspaceTool } from "@/features/workspaces/workspace-management";
+import {
+  WorkspaceToolsScreen,
+  parseWorkspaceTool,
+} from "@/features/workspaces/workspace-management";
 
 export default function WorkspaceToolsRoute() {
   const params = useLocalSearchParams<{ serverId?: string; workspaceId?: string; tool?: string }>();

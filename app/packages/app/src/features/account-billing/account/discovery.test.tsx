@@ -570,15 +570,17 @@ const PLATFORM_MARK_PATHS = {
 
 test("each host platform renders its own authentic platform mark", async () => {
   const platforms = ["macos", "windows", "linux"] as const;
-  const directory = vi.fn(async (): Promise<HostDirectoryStatus> => ({
-    phase: "available",
-    userId: userA,
-    code: null,
-    entries: platforms.map((platform) => ({
-      offer: { ...offer, serverId: `host-${platform}`, platform },
-      expiresAt: new Date(Date.now() + 90000).toISOString(),
-    })),
-  }));
+  const directory = vi.fn(
+    async (): Promise<HostDirectoryStatus> => ({
+      phase: "available",
+      userId: userA,
+      code: null,
+      entries: platforms.map((platform) => ({
+        offer: { ...offer, serverId: `host-${platform}`, platform },
+        expiresAt: new Date(Date.now() + 90000).toISOString(),
+      })),
+    }),
+  );
   const ui = await fixture(directory);
   const marks = [...ui.container.querySelectorAll("svg path")].map((path) =>
     path.getAttribute("d"),
@@ -590,17 +592,19 @@ test("each host platform renders its own authentic platform mark", async () => {
 });
 
 test("a host without a known platform keeps the neutral fallback, never a platform mark", async () => {
-  const directory = vi.fn(async (): Promise<HostDirectoryStatus> => ({
-    phase: "available",
-    userId: userA,
-    code: null,
-    entries: [
-      {
-        offer: { ...offer, serverId: "unknown-platform" },
-        expiresAt: new Date(Date.now() + 90000).toISOString(),
-      },
-    ],
-  }));
+  const directory = vi.fn(
+    async (): Promise<HostDirectoryStatus> => ({
+      phase: "available",
+      userId: userA,
+      code: null,
+      entries: [
+        {
+          offer: { ...offer, serverId: "unknown-platform" },
+          expiresAt: new Date(Date.now() + 90000).toISOString(),
+        },
+      ],
+    }),
+  );
   const ui = await fixture(directory);
   expect(ui.container.textContent).toContain("Fixture Computer");
   expect(ui.container.querySelectorAll("svg path")).toHaveLength(0);
@@ -667,12 +671,14 @@ test("a lease refresh with a new expiry does not re-announce the same host", asy
 });
 
 test("an expired directory entry is never announced or offered", async () => {
-  const directory = vi.fn(async (): Promise<HostDirectoryStatus> => ({
-    phase: "available",
-    userId: userA,
-    code: null,
-    entries: [{ offer, expiresAt: new Date(Date.now() - 1000).toISOString() }],
-  }));
+  const directory = vi.fn(
+    async (): Promise<HostDirectoryStatus> => ({
+      phase: "available",
+      userId: userA,
+      code: null,
+      entries: [{ offer, expiresAt: new Date(Date.now() - 1000).toISOString() }],
+    }),
+  );
   const onDiscoveredHost = vi.fn();
   const ui = await fixture(directory, userA, onDiscoveredHost);
   expect(onDiscoveredHost).not.toHaveBeenCalled();
@@ -682,15 +688,17 @@ test("an expired directory entry is never announced or offered", async () => {
 
 test("genuinely different hosts keep distinct identities and are announced separately", async () => {
   const other = { ...offer, serverId: "other-computer", daemonPublicKeyB64: otherKey };
-  const directory = vi.fn(async (): Promise<HostDirectoryStatus> => ({
-    phase: "available",
-    userId: userA,
-    code: null,
-    entries: [
-      { offer, expiresAt: new Date(Date.now() + 90_000).toISOString() },
-      { offer: other, expiresAt: new Date(Date.now() + 90_000).toISOString() },
-    ],
-  }));
+  const directory = vi.fn(
+    async (): Promise<HostDirectoryStatus> => ({
+      phase: "available",
+      userId: userA,
+      code: null,
+      entries: [
+        { offer, expiresAt: new Date(Date.now() + 90_000).toISOString() },
+        { offer: other, expiresAt: new Date(Date.now() + 90_000).toISOString() },
+      ],
+    }),
+  );
   const onDiscoveredHost = vi.fn();
   await fixture(directory, userA, onDiscoveredHost);
   expect(onDiscoveredHost).toHaveBeenCalledTimes(2);

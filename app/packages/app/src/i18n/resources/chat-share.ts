@@ -7,7 +7,8 @@ const en = {
   snapshotHint: "Read-only copy you send as a code",
   inviteTitle: "Invite to this chat",
   inviteHint: "Live: people join in Amble and take part",
-  chooserUnavailable: "Not available here: this chat can't be shared this way, or this computer needs an update.",
+  chooserUnavailable:
+    "Not available here: this chat can't be shared this way, or this computer needs an update.",
   title: "Share this chat",
   intro:
     "Let another chat on this computer read this one. It sees the messages and replies only, not tool output, files or attachments. Read-only, and it ends on its own.",
@@ -48,7 +49,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "نسخة للقراءة فقط ترسلها على شكل رمز",
     inviteTitle: "دعوة إلى هذه المحادثة",
     inviteHint: "مباشر: ينضم الأشخاص في Amble ويشاركون",
-    chooserUnavailable: "غير متاح هنا: لا يمكن مشاركة هذه المحادثة بهذه الطريقة، أو يحتاج هذا الكمبيوتر إلى تحديث.",
+    chooserUnavailable:
+      "غير متاح هنا: لا يمكن مشاركة هذه المحادثة بهذه الطريقة، أو يحتاج هذا الكمبيوتر إلى تحديث.",
     title: "مشاركة هذه المحادثة",
     intro:
       "اسمح لمحادثة أخرى على هذا الكمبيوتر بقراءة هذه المحادثة. ترى الرسائل والردود فقط، دون مخرجات الأدوات أو الملفات أو المرفقات. للقراءة فقط وتنتهي تلقائيًا.",
@@ -84,7 +86,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "Copia de solo lectura que envías como código",
     inviteTitle: "Invitar a este chat",
     inviteHint: "En vivo: se unen en Amble y participan",
-    chooserUnavailable: "No disponible aquí: este chat no se puede compartir así, o este equipo necesita una actualización.",
+    chooserUnavailable:
+      "No disponible aquí: este chat no se puede compartir así, o este equipo necesita una actualización.",
     title: "Compartir este chat",
     intro:
       "Permite que otro chat de este equipo lea este. Solo ve los mensajes y las respuestas, no la salida de herramientas, archivos ni adjuntos. Es de solo lectura y termina solo.",
@@ -122,7 +125,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "Copie en lecture seule que vous envoyez sous forme de code",
     inviteTitle: "Inviter dans cette discussion",
     inviteHint: "En direct : on la rejoint dans Amble et on y participe",
-    chooserUnavailable: "Indisponible ici : cette discussion ne peut pas être partagée ainsi, ou cet ordinateur doit être mis à jour.",
+    chooserUnavailable:
+      "Indisponible ici : cette discussion ne peut pas être partagée ainsi, ou cet ordinateur doit être mis à jour.",
     title: "Partager cette discussion",
     intro:
       "Laissez une autre discussion sur cet ordinateur lire celle-ci. Elle voit uniquement les messages et les réponses, pas la sortie des outils, les fichiers ni les pièces jointes. Lecture seule, avec fin automatique.",
@@ -161,7 +165,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "コードで送る読み取り専用のコピー",
     inviteTitle: "このチャットに招待",
     inviteHint: "ライブ：Ambleで参加して一緒に使えます",
-    chooserUnavailable: "ここでは利用できません。このチャットはこの方法で共有できないか、このコンピューターの更新が必要です。",
+    chooserUnavailable:
+      "ここでは利用できません。このチャットはこの方法で共有できないか、このコンピューターの更新が必要です。",
     title: "このチャットを共有",
     intro:
       "このコンピュータ上の別のチャットに、このチャットを読ませます。見えるのはメッセージと返信だけで、ツールの出力、ファイル、添付は含まれません。読み取り専用で、自動的に終了します。",
@@ -199,7 +204,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "코드로 보내는 읽기 전용 사본",
     inviteTitle: "이 채팅에 초대",
     inviteHint: "실시간: Amble에서 참여해 함께 대화합니다",
-    chooserUnavailable: "여기서는 사용할 수 없습니다. 이 채팅은 이 방식으로 공유할 수 없거나 이 컴퓨터를 업데이트해야 합니다.",
+    chooserUnavailable:
+      "여기서는 사용할 수 없습니다. 이 채팅은 이 방식으로 공유할 수 없거나 이 컴퓨터를 업데이트해야 합니다.",
     title: "이 채팅 공유",
     intro:
       "이 컴퓨터의 다른 채팅이 이 채팅을 읽도록 허용합니다. 메시지와 답변만 보이며 도구 출력, 파일, 첨부 파일은 포함되지 않습니다. 읽기 전용이며 자동으로 종료됩니다.",
@@ -235,7 +241,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "Cópia somente leitura que você envia como código",
     inviteTitle: "Convidar para este chat",
     inviteHint: "Ao vivo: entram pelo Amble e participam",
-    chooserUnavailable: "Indisponível aqui: este chat não pode ser compartilhado assim, ou este computador precisa de atualização.",
+    chooserUnavailable:
+      "Indisponível aqui: este chat não pode ser compartilhado assim, ou este computador precisa de atualização.",
     title: "Compartilhar este chat",
     intro:
       "Permita que outro chat neste computador leia este. Ele vê apenas as mensagens e as respostas, não a saída de ferramentas, arquivos nem anexos. Somente leitura e termina sozinho.",
@@ -274,7 +281,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "Копия только для чтения, которую вы отправляете кодом",
     inviteTitle: "Пригласить в этот чат",
     inviteHint: "В реальном времени: подключаются через Amble и участвуют",
-    chooserUnavailable: "Здесь недоступно: этим способом чат поделить нельзя, либо этому компьютеру нужно обновление.",
+    chooserUnavailable:
+      "Здесь недоступно: этим способом чат поделить нельзя, либо этому компьютеру нужно обновление.",
     title: "Поделиться этим чатом",
     intro:
       "Позвольте другому чату на этом компьютере прочитать этот. Он увидит только сообщения и ответы, без вывода инструментов, файлов и вложений. Только чтение, завершается автоматически.",
@@ -312,7 +320,8 @@ export const chatShareResources: Record<SupportedLocale, Copy> = {
     snapshotHint: "Копія лише для читання, яку ви надсилаєте кодом",
     inviteTitle: "Запросити до цього чату",
     inviteHint: "Наживо: приєднуються через Amble і беруть участь",
-    chooserUnavailable: "Тут недоступно: цим способом чат поділити не можна, або цьому комп'ютеру потрібне оновлення.",
+    chooserUnavailable:
+      "Тут недоступно: цим способом чат поділити не можна, або цьому комп'ютеру потрібне оновлення.",
     title: "Поділитися цим чатом",
     intro:
       "Дозвольте іншому чату на цьому комп'ютері прочитати цей. Він бачить лише повідомлення та відповіді, без виводу інструментів, файлів і вкладень. Лише читання, завершується автоматично.",

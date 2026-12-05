@@ -73,7 +73,6 @@ import { OpenLocationSection } from "@/screens/settings/open-location/open-locat
 import { ChatSection } from "@/screens/settings/chat/chat-section";
 import { SidebarNavSection } from "@/screens/settings/sidebar/sidebar-nav-section";
 import { SendingSection } from "@/screens/settings/general/sending-section";
-import { HostPreviewIdleSettings } from "@/features/preview-lifecycle/preview-idle";
 import { WatchSettingsSection } from "@/features/mobile-viewer/watch-companion/settings-section";
 import { watchCompanionModule } from "@/features/mobile-viewer/watch-companion/platform";
 import { useAppSettings, type AppSettings } from "@/hooks/use-settings";
@@ -2244,7 +2243,6 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
           return (
             <>
               <GeneralSection settings={settings} handleLanguageChange={handleLanguageChange} />
-              <HostPreviewIdleSettings serverId={activeHostServerId} />
               {isDesktopApp ? <IntegrationsSection /> : null}
             </>
           );

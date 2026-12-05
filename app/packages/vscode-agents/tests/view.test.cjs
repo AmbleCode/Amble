@@ -4,7 +4,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { createRequire } = require("node:module");
 const root = path.resolve(__dirname, "..");
-const screenshots = (process.env.AMBLE_AGENTS_SCREENSHOTS ?? process.env.LYRE_AGENTS_SCREENSHOTS);
+const screenshots = process.env.AMBLE_AGENTS_SCREENSHOTS ?? process.env.LYRE_AGENTS_SCREENSHOTS;
 if (screenshots) fs.mkdirSync(screenshots, { recursive: true });
 async function capture(page, name) {
   if (screenshots) {
@@ -582,11 +582,17 @@ test("first run and provider problems explain themselves and offer Open Studio; 
     none.providers = [{ id: "claude", available: false }];
     await publish({ type: "state", scopeKey: "host-a", state: none });
     assert.equal(await page.locator("#first-run").isVisible(), false);
-    assert.match(await page.locator("#setup-notice-text").textContent(), /No provider is available/);
+    assert.match(
+      await page.locator("#setup-notice-text").textContent(),
+      /No provider is available/,
+    );
     await page.locator("#new").click();
     assert.equal(await page.locator("#start").isDisabled(), true);
     assert.match(await page.locator("#new-notice-text").textContent(), /Open Studio/);
-    assert.match(await page.locator("#new-provider option[value=claude]").textContent(), /unavailable/);
+    assert.match(
+      await page.locator("#new-provider option[value=claude]").textContent(),
+      /unavailable/,
+    );
     assert.equal(await page.locator("#new-provider option[value=claude]").isDisabled(), true);
     await page.locator("#new-notice-studio").click();
     assert.equal(

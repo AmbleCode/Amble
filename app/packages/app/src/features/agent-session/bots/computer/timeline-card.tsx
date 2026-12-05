@@ -85,7 +85,9 @@ export function botsCredentialHandoff(
   if (entry.status !== "owner_must_do") return null;
   const planned = entry.planned;
   const host =
-    planned && typeof planned === "object" && typeof (planned as { host?: unknown }).host === "string"
+    planned &&
+    typeof planned === "object" &&
+    typeof (planned as { host?: unknown }).host === "string"
       ? (planned as { host: string }).host
       : undefined;
   return { ...(host ? { host } : {}) };

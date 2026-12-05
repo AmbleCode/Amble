@@ -29,8 +29,7 @@ describe("reader chrome strings", () => {
   it("passes the English text as the default value with interpolation values", () => {
     const calls: [string, Record<string, unknown>][] = [];
     const t = (key: string, options?: Record<string, unknown>) => (
-      calls.push([key, options ?? {}]),
-      key
+      calls.push([key, options ?? {}]), key
     );
     readerText(t, "readerChrome.find.count", { current: 2, total: 9 });
     expect(calls[0]).toEqual([
@@ -42,8 +41,7 @@ describe("reader chrome strings", () => {
   it("resolves shared meanings through their existing app keys with English defaults", () => {
     const keys: string[] = [];
     const t = (key: string, options?: Record<string, unknown>) => (
-      keys.push(key),
-      String(options?.defaultValue)
+      keys.push(key), String(options?.defaultValue)
     );
     expect(readerText(t, "readerChrome.status.retry")).toBe("Retry");
     expect(readerText(t, "readerChrome.copy.action")).toBe("Copy");

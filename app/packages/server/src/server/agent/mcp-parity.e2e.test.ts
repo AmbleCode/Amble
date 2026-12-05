@@ -366,6 +366,7 @@ describe("Suite A: Core Fixes", () => {
             port: daemon.port,
             agentId: caller.id,
           }),
+          daemon.mcpAuthorization(caller.id),
         );
         const created = await callToolStructured(mcp, "create_agent", {
           relationship: { kind: relationship },
@@ -485,6 +486,7 @@ describe("Suite A: Core Fixes", () => {
         });
         mcp = await createMcpClient(
           buildExpectedAgentMcpUrl({ host: "127.0.0.1", port: daemon.port, agentId: parent.id }),
+          daemon.mcpAuthorization(parent.id),
         );
         const created = await callToolStructured(mcp, "create_agent", {
           relationship: { kind: "subagent" },
@@ -663,15 +665,15 @@ describe("Suite A: Core Fixes", () => {
         ?.toReversed()
         .find((config) => config.cwd === cwd);
       expect(launchConfig?.mcpServers).toMatchObject({
-        paseo: {
+        amble: {
           type: "http",
           url: expectedUrl,
         },
       });
-      expect(snapshot.config.mcpServers?.paseo).toBeUndefined();
+      expect(snapshot.config.mcpServers?.amble).toBeUndefined();
 
       const liveAgent = daemonHandle.daemon.agentManager.getAgent(agentId);
-      expect(liveAgent?.config.mcpServers?.paseo).toBeUndefined();
+      expect(liveAgent?.config.mcpServers?.amble).toBeUndefined();
     } finally {
       await archiveAgentIfPresent(agentId);
     }
@@ -1151,7 +1153,8 @@ describe("Suite D: Provider Tools", () => {
   test("list_profiles returns configured agent profiles, including notes", async () => {
     const payload = await callToolStructured(topLevelClient, "list_profiles");
     const profiles = recordArr(payload.profiles);
-    expect(profiles).toEqual([seededAgentProfile]);
+    // The host also reports each profile's options and thinking level, null when unset.
+    expect(profiles).toEqual([{ ...seededAgentProfile, options: null, thinkingOptionId: null }]);
   });
 });
 
@@ -1471,6 +1474,7 @@ describe("Suite E: Workspace Tools", () => {
       });
       mcp = await createMcpClient(
         buildExpectedAgentMcpUrl({ host: "127.0.0.1", port: daemon.port, agentId: caller.id }),
+        daemon.mcpAuthorization(caller.id),
       );
       const created = await callToolStructured(mcp, "create_agent", {
         relationship: { kind: "subagent" },

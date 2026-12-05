@@ -23,7 +23,8 @@ import { buildStructuredReviewSnapshot } from "../index";
 import { ReplacementSuggestionSheet, StructuredReviewProgress } from "./index";
 
 const appearance = vi.hoisted(() => ({ mode: "light", width: 390, instance: 0 }));
-const CAPTURES = "../../../../../../../../.tmp/fork-next-20261016/structured-review/browser-current";
+const CAPTURES =
+  "../../../../../../../../.tmp/fork-next-20261016/structured-review/browser-current";
 // The public review entry also exports agent feedback. These scenarios do not
 // mount that workflow or a host/router; its own unit and SPA gates cover sending.
 vi.mock("@/review/feedback/use-feedback", () => ({ useReviewFeedback: vi.fn() }));

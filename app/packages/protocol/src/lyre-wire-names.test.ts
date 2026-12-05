@@ -51,30 +51,38 @@ describe("COMPAT(lyreWireNames) accepts v0.1.11 and current spellings", () => {
   it("round-trips a saved v0.1.11 LAN pin and overlay offer unchanged", () => {
     const saved = JSON.parse(JSON.stringify(lan("lyre-owner-lan-v1")));
     expect(OwnerLanOfferSchema.parse(saved)).toEqual(saved);
-    const overlay = { ...lan("lyre-owner-overlay-v1"), endpoint: { address: "100.64.0.9", port: 1 } };
+    const overlay = {
+      ...lan("lyre-owner-overlay-v1"),
+      endpoint: { address: "100.64.0.9", port: 1 },
+    };
     expect(OwnerOverlayOfferSchema.parse(overlay)).toEqual(overlay);
-    expect(OwnerReadySchema.parse({ type: "lyre.owner.ready", overlayOffer: overlay })).toBeTruthy();
+    expect(
+      OwnerReadySchema.parse({ type: "lyre.owner.ready", overlayOffer: overlay }),
+    ).toBeTruthy();
   });
 
   it("emits the v0.1.11 spelling by default", () => {
     expect(OWNER_LAN_EMIT).toBe("lyre-owner-lan-v1");
   });
 
-  it.each(["lyre-owner-v1", "amble-owner-v1"])("owner invitation and offer enrollment %s", (kind) => {
-    const permissions = ["workspace.read"];
-    expect(OwnerInvitationSchema.parse({ kind, code: "123456", offer: relay, permissions }).kind).toBe(
-      kind,
-    );
-    expect(
-      ConnectionOfferSchema.parse({
-        v: 2,
-        serverId: "srv",
-        daemonPublicKeyB64: "k",
-        relay: { endpoint: "relay.example.net:443" },
-        enrollment: { kind, code: "123456", permissions },
-      }).enrollment?.kind,
-    ).toBe(kind);
-  });
+  it.each(["lyre-owner-v1", "amble-owner-v1"])(
+    "owner invitation and offer enrollment %s",
+    (kind) => {
+      const permissions = ["workspace.read"];
+      expect(
+        OwnerInvitationSchema.parse({ kind, code: "123456", offer: relay, permissions }).kind,
+      ).toBe(kind);
+      expect(
+        ConnectionOfferSchema.parse({
+          v: 2,
+          serverId: "srv",
+          daemonPublicKeyB64: "k",
+          relay: { endpoint: "relay.example.net:443" },
+          enrollment: { kind, code: "123456", permissions },
+        }).enrollment?.kind,
+      ).toBe(kind);
+    },
+  );
 
   it.each(["lyre-owner-lan-enrollment-v1", "amble-owner-lan-enrollment-v1"])(
     "LAN enrollment %s",
@@ -106,7 +114,9 @@ describe("COMPAT(lyreWireNames) accepts v0.1.11 and current spellings", () => {
     for (const owner of ["lyre-project-brief", "amble-project-brief"])
       expect(BriefSchema.parse({ ...emptyBrief(), owner }).owner).toBe(owner);
     for (const owner of ["lyre-review-presets", "amble-review-presets"])
-      expect(ReviewPresetsDocumentSchema.parse({ owner, version: 1, presets: [] }).owner).toBe(owner);
+      expect(ReviewPresetsDocumentSchema.parse({ owner, version: 1, presets: [] }).owner).toBe(
+        owner,
+      );
     expect(emptyBrief().owner).toBe("lyre-project-brief");
   });
 
@@ -192,7 +202,11 @@ describe("COMPAT(lyreWireNames) outbound provider ids for a peer without amblePr
       },
     };
     const out = legacyLyreWireProviderIds(message);
-    expect(out.payload.entries.map((e) => e.provider)).toEqual(["lyre-ai", "lyre-routing", "claude"]);
+    expect(out.payload.entries.map((e) => e.provider)).toEqual([
+      "lyre-ai",
+      "lyre-routing",
+      "claude",
+    ]);
     expect(out.payload.agent).toEqual({ provider: "lyre-routing:auto", id: "amble-ai" });
     expect(out.payload.supportedRuntimes).toEqual(["lyre-ai", "remote-model"]);
     // The original message is not mutated.

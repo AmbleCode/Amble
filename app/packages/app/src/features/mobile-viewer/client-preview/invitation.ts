@@ -80,9 +80,10 @@ export function parseClientPreviewInvitation(input: string): ClientPreviewInvita
     const modern = "version" in payload.offer;
     if (
       payload.v !== (modern ? 2 : 1) ||
-      !(modern
-        ? ["amble-app-viewer-v2", "lyre-app-viewer-v2"]
-        : ["amble-app-viewer-v1", "lyre-app-viewer-v1"]
+      !(
+        modern
+          ? ["amble-app-viewer-v2", "lyre-app-viewer-v2"]
+          : ["amble-app-viewer-v1", "lyre-app-viewer-v1"]
       ).includes(payload.kind)
     )
       throw invalidInvitation();

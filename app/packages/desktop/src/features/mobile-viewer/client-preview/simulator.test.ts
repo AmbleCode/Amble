@@ -5,29 +5,52 @@ const viewerA = "00000000-0000-4000-8000-000000000001";
 const viewerB = "00000000-0000-4000-8000-000000000002";
 
 test("advertised policy denial cannot retry an older native shape", async () => {
-  const createChannel = vi.fn(async () => { throw new Error("PREVIEW_ACCESS_DENIED"); });
+  const createChannel = vi.fn(async () => {
+    throw new Error("PREVIEW_ACCESS_DENIED");
+  });
   const bridge = createSimulatorBridge({
     connections: () => [{ ...connection, previewIdleSettings: true }] as never,
     createChannel,
   });
-  await expect(bridge.open(1, { viewerId: viewerA, connectionId: "paired-1" })).rejects.toThrow("PREVIEW_ACCESS_DENIED");
+  await expect(bridge.open(1, { viewerId: viewerA, connectionId: "paired-1" })).rejects.toThrow(
+    "PREVIEW_ACCESS_DENIED",
+  );
   expect(createChannel).toHaveBeenCalledOnce();
-  expect(createChannel).toHaveBeenCalledWith(expect.objectContaining({ includeIdleSettings: true, frameFlow: "v4" }));
+  expect(createChannel).toHaveBeenCalledWith(
+    expect.objectContaining({ includeIdleSettings: true, frameFlow: "v4" }),
+  );
 });
 
 test("read-only policy is sender-bound and discards a result after owner retirement", async () => {
   let current = true;
   const policy = { localMinutes: 0, relayMinutes: 30 } as const;
   let finish!: (value: { idleSettings: typeof policy }) => void;
-  const idleStatus = vi.fn(() => new Promise<{ idleSettings: typeof policy }>((resolve) => { finish = resolve; }));
+  const idleStatus = vi.fn(
+    () =>
+      new Promise<{ idleSettings: typeof policy }>((resolve) => {
+        finish = resolve;
+      }),
+  );
   const channel = { ...makeChannel(), idleSettings: policy, idleStatus };
   const bridge = createSimulatorBridge({
     connections: () => [],
     createChannel: vi.fn(async () => channel as never),
-    localConnection: async () => ({ credential: "local-owner", offer: connection.offer as never, isCurrent: () => current, openChannel: vi.fn() }),
+    localConnection: async () => ({
+      credential: "local-owner",
+      offer: connection.offer as never,
+      isCurrent: () => current,
+      openChannel: vi.fn(),
+    }),
   });
-  await bridge.open(1, { viewerId: viewerA, serverId: "server", target: connection.nativePreview, includeIdleSettings: true });
-  await expect(bridge.idleStatus(2, { viewerId: viewerA })).rejects.toThrow("PREVIEW_ACCESS_DENIED");
+  await bridge.open(1, {
+    viewerId: viewerA,
+    serverId: "server",
+    target: connection.nativePreview,
+    includeIdleSettings: true,
+  });
+  await expect(bridge.idleStatus(2, { viewerId: viewerA })).rejects.toThrow(
+    "PREVIEW_ACCESS_DENIED",
+  );
   expect(idleStatus).not.toHaveBeenCalled();
   const pending = bridge.idleStatus(1, { viewerId: viewerA });
   current = false;

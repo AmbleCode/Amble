@@ -66,9 +66,9 @@ describe("pronunciation add-on install", () => {
   it("has no published release yet, so installing is unavailable", async () => {
     expect(Object.keys(PRONUNCIATION_ADDON_RELEASES)).toEqual([]);
     expect(pronunciationAddonInstallable("win32-x64")).toBe(false);
-    await expect(installPronunciationAddon({ modelsDir, platform: "win32-x64" })).rejects.toMatchObject(
-      { code: "PRONUNCIATION_ADDON_UNAVAILABLE" },
-    );
+    await expect(
+      installPronunciationAddon({ modelsDir, platform: "win32-x64" }),
+    ).rejects.toMatchObject({ code: "PRONUNCIATION_ADDON_UNAVAILABLE" });
   });
 
   it("installs a verified package and the host then accepts it", async () => {

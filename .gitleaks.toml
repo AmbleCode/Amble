@@ -13,6 +13,7 @@ paths = [
   '''^app/packages/app/src/features/verification/verification-runs/persistence\.ts$''',
   '''^app/packages/desktop/scripts/fastlane-policies/ruby-3\.3\.12-fastlane-2\.242\.0/ruby-notices/policy\.json$''',
   '''^app/packages/server/src/features/providers/credential-pool/oauth\.ts$''',
+  '''^config/apple/Podfile\.lock$''',
   '''^legal/licenses/desktop-native-provenance\.json$''',
   '''^scripts/lib/source-map-policy/babel-runtime-pins\.json$''',
   '''^scripts/lib/source-map-policy/hermes-runtime-pins\.json$''',

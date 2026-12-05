@@ -18,7 +18,10 @@ const fixture = vi.hoisted(() => ({
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({
     t: (key: string, values?: Record<string, string>) =>
-      (values?.defaultValue ?? key).replace(/\{\{(\w+)\}\}/gu, (_all, name: string) => values?.[name] ?? ""),
+      (values?.defaultValue ?? key).replace(
+        /\{\{(\w+)\}\}/gu,
+        (_all, name: string) => values?.[name] ?? "",
+      ),
   }),
 }));
 vi.mock("@/constants/layout", async (original) => ({

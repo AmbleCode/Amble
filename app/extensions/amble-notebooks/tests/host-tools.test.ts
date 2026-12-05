@@ -16,7 +16,10 @@ function setup() {
   const dispatch = vi.fn(async () => ({ notes: [], folders: [] }) as unknown);
   const runtime = Object.assign(Object.create(PluginRuntime.prototype) as PluginRuntime, {
     plugins: new Map([
-      ["amble-notebooks", { id: "amble-notebooks", agentToolGeneration: "one", agentTools: actions }],
+      [
+        "amble-notebooks",
+        { id: "amble-notebooks", agentToolGeneration: "one", agentTools: actions },
+      ],
     ]),
     invoke: dispatch,
   });

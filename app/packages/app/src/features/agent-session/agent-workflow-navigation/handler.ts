@@ -20,7 +20,8 @@ export function createWorkflowNavigationHandler(options: {
     error: {
       code,
       retryable: false,
-      message: "The Amble workflow is unavailable. Discover current capabilities before opening it.",
+      message:
+        "The Amble workflow is unavailable. Discover current capabilities before opening it.",
     },
   });
   return async (request: BrowserAutomationExecuteRequest): Promise<Payload> => {

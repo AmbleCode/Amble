@@ -21,7 +21,13 @@ const repository = path.resolve(__dirname, '../..');
 const desktop = path.join(repository, 'app/packages/desktop');
 const buildRoot = '/Volumes/New Volume/LyreBuilds';
 const launcher = '/Users/robinson/.local/bin/amble-build';
-const { stateForRepository, assertCleanEnvironment, assertLoadedModules, assertPinnedOptions, verifyRecordedSelection } = require('./selection.cjs');
+const {
+  stateForRepository,
+  assertCleanEnvironment,
+  assertLoadedModules,
+  assertPinnedOptions,
+  verifyRecordedSelection,
+} = require('./selection.cjs');
 const { readPhysical } = require('./physical-inputs.cjs');
 const { assertNativeSelectionAccepted } = require('./selection-contract.cjs');
 
@@ -145,11 +151,18 @@ function nativeQualification(root, options, env) {
 function selectionBinding(root, env = process.env) {
   const state = stateForRepository(root, env);
   const file = env.AMBLE_MAS_SELECTION;
-  assert(typeof file === 'string' && path.isAbsolute(file) &&
-    /^[a-f0-9]{64}$/.test(env.AMBLE_MAS_SELECTION_SHA256 ?? ''), 'MAS_NATIVE_SELECTION_REQUIRED');
+  assert(
+    typeof file === 'string' &&
+      path.isAbsolute(file) &&
+      /^[a-f0-9]{64}$/.test(env.AMBLE_MAS_SELECTION_SHA256 ?? ''),
+    'MAS_NATIVE_SELECTION_REQUIRED',
+  );
   beneathExternal(file);
-  return { snapshotSha256: state.manifestSha256, selectionFile: file,
-    selectionSha256: env.AMBLE_MAS_SELECTION_SHA256 };
+  return {
+    snapshotSha256: state.manifestSha256,
+    selectionFile: file,
+    selectionSha256: env.AMBLE_MAS_SELECTION_SHA256,
+  };
 }
 
 function buildPreflight(

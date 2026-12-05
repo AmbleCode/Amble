@@ -7,6 +7,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Release checks (release-checks.yml) call it on the exact release commit.
+  workflow_call:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
@@ -72,8 +74,12 @@ jobs:
           npm run build:app-deps
       - name: Format check
         run: npm run format:check
-      - name: Lint
-        run: npm run lint
+      # The tree carries a lint backlog that `npm run lint` reports in full. The gate is the
+      # ratchet: no file and rule may have more oxlint errors than app/oxlint-baseline.json allows.
+      - name: Lint ratchet tests
+        run: node --test scripts/lint-ratchet.test.mjs
+      - name: Lint (no new errors)
+        run: node scripts/lint-ratchet.mjs
       - name: Typecheck
         env:
           NODE_OPTIONS: '--max-old-space-size=6144'

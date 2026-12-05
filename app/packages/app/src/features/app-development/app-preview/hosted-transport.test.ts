@@ -247,18 +247,36 @@ it("renews only an advertised live lease and keeps policy polling separate from 
   try {
     const now = Date.now();
     const replies = {
-      "lyre.preview.open": { token: "lease", expiresAt: now + 300_000, renewable: true, idleSettings: { localMinutes: 120, relayMinutes: 30 } },
-      "lyre.preview.status": { active: true, expiresAt: now + 540_000, idleSettings: { localMinutes: 0, relayMinutes: 30 } },
+      "lyre.preview.open": {
+        token: "lease",
+        expiresAt: now + 300_000,
+        renewable: true,
+        idleSettings: { localMinutes: 120, relayMinutes: 30 },
+      },
+      "lyre.preview.status": {
+        active: true,
+        expiresAt: now + 540_000,
+        idleSettings: { localMinutes: 0, relayMinutes: 30 },
+      },
       "lyre.preview.idle-status": { active: true, appRunning: true },
       "lyre.preview.close": { closed: true },
     };
     const f = fixture(replies);
     const session = await createHostedPreviewTransport(f.ports).openAppOnly(authority);
     vi.setSystemTime(now + 240_000);
-    expect(await session.state()).toMatchObject({ idleSettings: { localMinutes: 0, relayMinutes: 30 } });
+    expect(await session.state()).toMatchObject({
+      idleSettings: { localMinutes: 0, relayMinutes: 30 },
+    });
     expect(session.expiresAt).toBe(now + 540_000);
-    expect(f.requests).toContainEqual({ type: "lyre.preview.status", credential: authority.credential, token: "lease", renewLease: true });
-    expect(f.requests.some((request) => (request as { type: string }).type === "lyre.preview.activity")).toBe(false);
+    expect(f.requests).toContainEqual({
+      type: "lyre.preview.status",
+      credential: authority.credential,
+      token: "lease",
+      renewLease: true,
+    });
+    expect(
+      f.requests.some((request) => (request as { type: string }).type === "lyre.preview.activity"),
+    ).toBe(false);
     vi.setSystemTime(now + 540_000);
     await expect(session.state()).rejects.toThrow("PREVIEW_SESSION_EXPIRED");
     await session.close();

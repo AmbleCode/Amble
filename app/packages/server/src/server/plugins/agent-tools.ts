@@ -135,7 +135,12 @@ export class PluginAgentTools {
       if (!tool) throw new Error(`Agent tool not attached: ${name}`);
       const parsed = await tool.input.parseAsync(input);
       controller.signal.throwIfAborted();
-      const result = await tool.execute(parsed, { agent, paseo, amble: paseo, signal: controller.signal });
+      const result = await tool.execute(parsed, {
+        agent,
+        paseo,
+        amble: paseo,
+        signal: controller.signal,
+      });
       controller.signal.throwIfAborted();
       return result;
     } catch (error) {

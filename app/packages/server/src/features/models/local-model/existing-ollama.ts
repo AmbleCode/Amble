@@ -3,7 +3,10 @@ import { homedir } from "node:os";
 import path from "node:path";
 import { MANAGED_OLLAMA_MODELS } from "./managed-model-pins.js";
 import { ManagedLocalModelAcquisition } from "./managed-model.js";
-import { connectLocalModels, hasPinnedOllamaModel } from "../../../integrations/local-models/index.js";
+import {
+  connectLocalModels,
+  hasPinnedOllamaModel,
+} from "../../../integrations/local-models/index.js";
 
 const OLLAMA_ENDPOINT = "http://127.0.0.1:11434";
 
@@ -23,25 +26,38 @@ export class ExistingOllamaModels {
     this.models = new ManagedLocalModelAcquisition({
       models: MANAGED_OLLAMA_MODELS,
       runnerEndpoint: () => this.endpoint(),
-      availableBytes: deps.availableBytes ?? (async () => {
-        const configured = process.env.OLLAMA_MODELS;
-        const candidate = configured && path.isAbsolute(configured)
-          ? configured : path.join(homedir(), ".ollama", "models");
-        try {
-          const disk = await statfs(path.dirname(candidate), { bigint: true });
-          return Number(disk.bavail * disk.bsize);
-        } catch { return null; }
-      }),
+      availableBytes:
+        deps.availableBytes ??
+        (async () => {
+          const configured = process.env.OLLAMA_MODELS;
+          const candidate =
+            configured && path.isAbsolute(configured)
+              ? configured
+              : path.join(homedir(), ".ollama", "models");
+          try {
+            const disk = await statfs(path.dirname(candidate), { bigint: true });
+            return Number(disk.bavail * disk.bsize);
+          } catch {
+            return null;
+          }
+        }),
     });
   }
 
   async endpoint(): Promise<string | null> {
     try {
-      const result = await connectLocalModels({ address: OLLAMA_ENDPOINT, provider: "ollama" },
-        { fetch: this.fetcher, timeoutMs: 1500 });
-      return result.servers.some((entry) => entry.provider === "ollama" && entry.status === "connected")
-        ? OLLAMA_ENDPOINT : null;
-    } catch { return null; }
+      const result = await connectLocalModels(
+        { address: OLLAMA_ENDPOINT, provider: "ollama" },
+        { fetch: this.fetcher, timeoutMs: 1500 },
+      );
+      return result.servers.some(
+        (entry) => entry.provider === "ollama" && entry.status === "connected",
+      )
+        ? OLLAMA_ENDPOINT
+        : null;
+    } catch {
+      return null;
+    }
   }
 
   async installed(): Promise<boolean> {
@@ -49,11 +65,19 @@ export class ExistingOllamaModels {
     if (!endpoint) return false;
     try {
       return await hasPinnedOllamaModel(MANAGED_OLLAMA_MODELS[0]!, {
-        endpoint, signal: AbortSignal.timeout(3000), fetcher: this.fetcher,
+        endpoint,
+        signal: AbortSignal.timeout(3000),
+        fetcher: this.fetcher,
       });
-    } catch { return false; }
+    } catch {
+      return false;
+    }
   }
 
-  revoke(owner: string): void { this.models.forget(owner); }
-  close(): Promise<void> { return this.models.close(); }
+  revoke(owner: string): void {
+    this.models.forget(owner);
+  }
+  close(): Promise<void> {
+    return this.models.close();
+  }
 }

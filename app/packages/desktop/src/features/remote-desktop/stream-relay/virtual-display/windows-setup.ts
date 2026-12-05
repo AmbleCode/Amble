@@ -89,12 +89,7 @@ export async function runVirtualDisplaySetup(
     return { status: "unsupported", reason: "not-all-users-install", install: "development" };
   if (!packagedHelper.toLowerCase().startsWith(programFiles.toLowerCase()))
     return { status: "unsupported", reason: "not-all-users-install", install: "per-user" };
-  const installedHelper = join(
-    programFiles,
-    "AmbleCode",
-    "VirtualDisplay",
-    "amble-vdd.exe",
-  );
+  const installedHelper = join(programFiles, "AmbleCode", "VirtualDisplay", "amble-vdd.exe");
   const code = await (options.runPowerShell ?? runPowerShell)(
     buildSetupScript(packagedHelper, installedHelper),
   );

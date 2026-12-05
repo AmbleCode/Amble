@@ -46,7 +46,9 @@ describe("claims persistence", () => {
       claim({ claimId: "stale", expiresAt: 500 }),
       claim({ claimId: "live", expiresAt: 2_000 }),
     ]);
-    expect(loadPeerClaims(file, () => 1_000)).toEqual([claim({ claimId: "live", expiresAt: 2_000 })]);
+    expect(loadPeerClaims(file, () => 1_000)).toEqual([
+      claim({ claimId: "live", expiresAt: 2_000 }),
+    ]);
   });
 
   it("returns an empty list for a missing or malformed file", () => {

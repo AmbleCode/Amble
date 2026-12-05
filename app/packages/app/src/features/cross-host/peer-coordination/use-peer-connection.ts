@@ -9,11 +9,7 @@ import type {
   PeerConnectionWire,
 } from "@getpaseo/protocol/peer-coordination";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
-import type {
-  PeerAuditRow,
-  PeerConnectionResult,
-  PeerConnectionRow,
-} from "./types";
+import type { PeerAuditRow, PeerConnectionResult, PeerConnectionRow } from "./types";
 
 export interface PeerConnectionTransport {
   openPeerConnection(input: {

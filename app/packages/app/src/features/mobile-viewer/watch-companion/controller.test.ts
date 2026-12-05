@@ -127,7 +127,11 @@ describe("watch companion", () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(send).toHaveBeenCalledTimes(1);
-    expect(send).toHaveBeenCalledWith(target, "Make it green", "10000000-0000-4000-8000-000000000002");
+    expect(send).toHaveBeenCalledWith(
+      target,
+      "Make it green",
+      "10000000-0000-4000-8000-000000000002",
+    );
     controller.flush();
     await Promise.resolve();
     expect(send).toHaveBeenCalledTimes(1);
@@ -425,12 +429,21 @@ describe("watch approvals and accent", () => {
       messageId: "10000000-0000-4000-8000-000000000009",
       decision: "allow",
     };
-    return { controller, snapshot, request, respond, setTargets: (v: WatchTarget[]) => (targets = v) };
+    return {
+      controller,
+      snapshot,
+      request,
+      respond,
+      setTargets: (v: WatchTarget[]) => (targets = v),
+    };
   }
   it("shows a bounded approval and the phone accent, and answers it once", async () => {
     const f = approvalFixture();
     expect(f.snapshot.accent).toBe("#326B9E");
-    expect(f.snapshot.agents[0]!.approval).toMatchObject({ title: "Run command", detail: "npm test" });
+    expect(f.snapshot.agents[0]!.approval).toMatchObject({
+      title: "Run command",
+      detail: "npm test",
+    });
     expect(await f.controller.handle(f.request)).toEqual({
       ok: true,
       messageId: f.request.messageId,
@@ -458,7 +471,10 @@ describe("watch approvals and accent", () => {
   it("rejects a wrong approval ID and an unsafe accent is dropped", async () => {
     const f = approvalFixture();
     expect(
-      await f.controller.handle({ ...f.request, approvalId: "20000000-0000-4000-8000-000000000001" }),
+      await f.controller.handle({
+        ...f.request,
+        approvalId: "20000000-0000-4000-8000-000000000001",
+      }),
     ).toEqual({ ok: false, code: "WATCH_APPROVAL_UNAVAILABLE" });
     const bad = createWatchController({
       readTargets: () => [],
@@ -474,7 +490,9 @@ describe("watch approvals and accent", () => {
 
 describe("watch voice notes", () => {
   const voiceId = "30000000-0000-4000-8000-000000000001";
-  function voiceFixture(overrides: Partial<NonNullable<Parameters<typeof createWatchController>[0]["voice"]>> = {}) {
+  function voiceFixture(
+    overrides: Partial<NonNullable<Parameters<typeof createWatchController>[0]["voice"]>> = {},
+  ) {
     let id = 0;
     let identity = "connection:project";
     const voice = {
@@ -556,7 +574,9 @@ describe("watch voice notes", () => {
     expect(f.voice.cancel).toHaveBeenCalledWith(voiceId);
   });
   it("never forwards transcription errors and refuses a finish that misses chunks", async () => {
-    const f = voiceFixture({ finish: vi.fn(async () => Promise.reject(new Error("/private/path"))) });
+    const f = voiceFixture({
+      finish: vi.fn(async () => Promise.reject(new Error("/private/path"))),
+    });
     await f.controller.handle(f.start);
     await f.controller.handle(f.chunk(0));
     expect(await f.controller.handle(f.finish(0))).toEqual({

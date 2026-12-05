@@ -1,4 +1,7 @@
-import type { BriefRepository, BriefSnapshot } from "@/features/knowledge-and-memory/project-memory/persistence/index";
+import type {
+  BriefRepository,
+  BriefSnapshot,
+} from "@/features/knowledge-and-memory/project-memory/persistence/index";
 import type { Decision } from "@/features/knowledge-and-memory/project-memory/contracts/index";
 import type { DesignContextSelection } from "@/features/knowledge-and-memory/design-context";
 import type { TaskContextClient, TaskContextPlan, TaskContextScope } from "./contracts";

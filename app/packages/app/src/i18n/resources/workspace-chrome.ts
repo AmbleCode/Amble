@@ -1345,7 +1345,8 @@ export const workspaceChromeResources = {
             "El panel de GitHub es un complemento y no está instalado en este equipo.",
           disabled: "El complemento del panel de GitHub está instalado pero desactivado.",
           failed: "No se pudo iniciar el complemento del panel de GitHub.",
-          unknown: "Amble no puede confirmar que el complemento del panel de GitHub esté instalado.",
+          unknown:
+            "Amble no puede confirmar que el complemento del panel de GitHub esté instalado.",
         },
       },
       pullRequest: {
@@ -1842,7 +1843,8 @@ export const workspaceChromeResources = {
         archivesArchiveUnavailable:
           "L’archivage nécessite un worktree lié présent, géré, déverrouillé et examiné.",
         worktreesTitle: "Worktrees Amble",
-        worktreesScope: "Espaces de travail de ce projet enregistrés dans Amble sur cet ordinateur.",
+        worktreesScope:
+          "Espaces de travail de ce projet enregistrés dans Amble sur cet ordinateur.",
         worktree: "Worktree",
         localCheckout: "Espace de travail local",
         newWorkspace: "Nouveau",
@@ -2359,7 +2361,8 @@ export const workspaceChromeResources = {
             "GitHub パネルはプラグインで、このコンピューターにはインストールされていません。",
           disabled: "GitHub パネルのプラグインはインストールされていますが、無効です。",
           failed: "GitHub パネルのプラグインを起動できませんでした。",
-          unknown: "GitHub パネルのプラグインがインストールされているか、Amble では確認できません。",
+          unknown:
+            "GitHub パネルのプラグインがインストールされているか、Amble では確認できません。",
         },
       },
       pullRequest: {
@@ -3359,7 +3362,8 @@ export const workspaceChromeResources = {
           "not-installed": "O painel do GitHub é um plugin e não está instalado neste computador.",
           disabled: "O plugin do painel do GitHub está instalado, mas desativado.",
           failed: "Não foi possível iniciar o plugin do painel do GitHub.",
-          unknown: "O Amble não consegue confirmar que o plugin do painel do GitHub está instalado.",
+          unknown:
+            "O Amble não consegue confirmar que o plugin do painel do GitHub está instalado.",
         },
       },
       pullRequest: {

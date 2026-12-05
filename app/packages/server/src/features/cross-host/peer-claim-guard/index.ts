@@ -1,4 +1,8 @@
-import { PeerClaimBlockedError, findConflicts, type PeerClaimTable } from "../../../server/peer/claims.js";
+import {
+  PeerClaimBlockedError,
+  findConflicts,
+  type PeerClaimTable,
+} from "../../../server/peer/claims.js";
 import { isPeerCoordinationEnabled } from "../../../server/peer/feature-gate.js";
 import { computePeerRepoKey } from "../../../server/peer/repo-key.js";
 

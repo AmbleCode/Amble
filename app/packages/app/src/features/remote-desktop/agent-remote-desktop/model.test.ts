@@ -72,7 +72,11 @@ describe("agent remote desktop client model", () => {
 
   it("names an agent from another computer as such, in the note and the approval prompt", () => {
     const remote = row({ agentId: "srv-a:ag1", agentName: undefined });
-    expect(agentDesktopCalloutText([remote], "Studio Mac")!.title).toBe("An agent on another computer is viewing Studio Mac");
-    expect(agentDesktopApprovalCopy({ ...remote, state: "pending" }, "Studio Mac").title).toBe("Let an agent on another computer view Studio Mac?");
+    expect(agentDesktopCalloutText([remote], "Studio Mac")!.title).toBe(
+      "An agent on another computer is viewing Studio Mac",
+    );
+    expect(agentDesktopApprovalCopy({ ...remote, state: "pending" }, "Studio Mac").title).toBe(
+      "Let an agent on another computer view Studio Mac?",
+    );
   });
 });

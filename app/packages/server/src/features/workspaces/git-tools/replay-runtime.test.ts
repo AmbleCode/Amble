@@ -277,7 +277,9 @@ async function fixture() {
   const gitDir = await realpath(path.join(cwd, ".git"));
   const identity = { workspaceId: "w", cwd, gitDir, common: gitDir };
   const entryPoint = path.join(root, "trusted ' editor.mjs");
-  const source = pathToFileURL(path.resolve("src/features/workspaces/git-tools/replay-editor-entry.ts")).href;
+  const source = pathToFileURL(
+    path.resolve("src/features/workspaces/git-tools/replay-editor-entry.ts"),
+  ).href;
   const wrapper = `import {runReplayEditor} from ${JSON.stringify(source)};\nawait runReplayEditor(process.argv[2],process.argv[3]).catch(error=>{process.stderr.write(error.message+'\\n');process.exitCode=1;});\n`;
   await writeFile(entryPoint, wrapper, { mode: 0o600 });
   const loader = await realpath(require.resolve("tsx"));

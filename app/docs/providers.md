@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Adding a New Provider to Amble
 
 Add new providers through the plugin SDK. The core adapter patterns below describe the existing

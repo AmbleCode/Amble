@@ -5,13 +5,13 @@
 [ADR-0019's 2026-11-25 addendum](../../../../../docs/adr/0019-client-local-browser-media.md#addendum-2026-11-25-connection-drops-file-uploads-and-location)
 owns the rules and the accepted tradeoff. This is where they live.
 
-| Concern                         | iPhone                                                  | Android                                                             |
-| ------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------- |
-| Up to 60 s through lost contact | `PreviewContactHold.swift`, `PreviewCoordinator`        | `PreviewContactHold.java`, `PreviewActivity`, `PreviewBroker`       |
-| Owned departure (180 s)         | `PreviewDeparture.swift`; inactivity only               | `PreviewDeparture.java`; the stopped viewer is kept                 |
-| File and photo inputs           | `PreviewFileUploads.swift`                              | `PreviewFileUploads.java`, `PreviewFilePolicy.java`                 |
-| Camera capture target           | System camera controller                                | `PreviewCaptureProvider` over `res/xml/amble_preview_capture_paths` |
-| Location                        | iOS 27+ Amble ask; iOS 18.4–26 WebKit's own prompt        | `PreviewLocationPermissions.java`, `PreviewLocationPolicy.java`      |
+| Concern                         | iPhone                                             | Android                                                             |
+| ------------------------------- | -------------------------------------------------- | ------------------------------------------------------------------- |
+| Up to 60 s through lost contact | `PreviewContactHold.swift`, `PreviewCoordinator`   | `PreviewContactHold.java`, `PreviewActivity`, `PreviewBroker`       |
+| Owned departure (180 s)         | `PreviewDeparture.swift`; inactivity only          | `PreviewDeparture.java`; the stopped viewer is kept                 |
+| File and photo inputs           | `PreviewFileUploads.swift`                         | `PreviewFileUploads.java`, `PreviewFilePolicy.java`                 |
+| Camera capture target           | System camera controller                           | `PreviewCaptureProvider` over `res/xml/amble_preview_capture_paths` |
+| Location                        | iOS 27+ Amble ask; iOS 18.4–26 WebKit's own prompt | `PreviewLocationPermissions.java`, `PreviewLocationPolicy.java`     |
 
 The app opts in with `allowContactHold` after opening and calls `accessDenied` when the
 host refuses a status, lease or stream request. Native `hold` events make the app close

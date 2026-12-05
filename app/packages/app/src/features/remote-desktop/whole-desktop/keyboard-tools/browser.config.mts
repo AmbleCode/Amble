@@ -25,7 +25,9 @@ export default defineConfig({
       .map((project) =>
         Object.assign({}, project, {
           test: Object.assign({}, project.test, {
-            include: ["src/features/remote-desktop/whole-desktop/keyboard-tools/palette.browser.test.tsx"],
+            include: [
+              "src/features/remote-desktop/whole-desktop/keyboard-tools/palette.browser.test.tsx",
+            ],
           }),
         }),
       ),

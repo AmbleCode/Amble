@@ -12,12 +12,34 @@ The client sends `{ id, version, url, checksumsUrl, sha256 }`, but the host trus
   downloaded bytes must hash to it (`downloadVerifiedToFile`, 50 MiB cap).
 - The ZIP is extracted with `extractVerifiedArchive` (entry, size and path checks; one `<id>/`
   root stripped) into `<home>/addons/<id>-<version>-<suffix>`. Its manifest id must equal `id`.
+- A `package.json` in the package that states a version must state the requested one.
 - `PluginService.installDirectory` then registers and enables it, so panels and agent tools
   appear natively. Any failure removes the extracted folder; the temporary ZIP is always removed.
 
+**Updates (ADR-0408).** When a plugin with the same ID is already configured, the request is an
+update and is decided before anything downloads. It is accepted only when the configured folder is
+either this installer's own earlier release install (`<home>/addons/<id>-<version>-<8 hex>`) or the
+copy of a bundled add-on that ships with the app, whose version comes from its `package.json`
+(`PluginService.addonSource` reports it). No add-on ships with the app since 2026-12-02 (Amble
+Design and Video Editor are downloaded on demand), so today only the first case applies; the rule
+stays for any add-on that ships again. The requested version must be
+strictly newer by SemVer than that copy; an equal or older version fails with `_CURRENT`, and a
+plugin installed any other way (Git, npm, a local folder) fails with `_OTHER_SOURCE` and is left
+alone. After the same checks as an install, `PluginService.replaceAddonDirectory` points the plugin
+at the new folder, keeping its enabled state and settings; if the new copy fails to start, the
+previous copy is started again and nothing is changed. An earlier release folder is then deleted; a
+shipped copy never is.
+
+At every start `registerBundledAddons` keeps a bundled add-on on the host's own release install while
+that release is strictly newer than the shipped copy (or the shipped copy states no version). Once
+the shipped copy is the same version or newer, the entry returns to it, the person's enabled choice
+and settings stay, and the superseded release folder is deleted only if it is this installer's own
+folder. Nothing ever downgrades. `listPlugins` reports `addonVersion` for these two kinds of entry.
+
 Concurrent requests for one add-on share a single install. Extracted folders are not removed
 when a plugin is later removed from Settings > Plugins. Failures use `AddonDownloadError` codes
-(`ADDON_DOWNLOAD_REQUEST`, `_UNAVAILABLE`, `_CHECKSUM`, `_PACKAGE`) with plain-language messages.
+(`ADDON_DOWNLOAD_REQUEST`, `_UNAVAILABLE`, `_CHECKSUM`, `_PACKAGE`, `_CURRENT`, `_OTHER_SOURCE`)
+with plain-language messages.
 
 Older hosts omit `features.pluginAddonDownload`; clients keep the manual download for them
 (`COMPAT(pluginAddonDownload)`, remove after 2027-11-02).

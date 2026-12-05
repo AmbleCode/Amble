@@ -1,6 +1,9 @@
 import { homedir } from "node:os";
 import { delimiter, isAbsolute } from "node:path";
-import { resolveWindowsExecutable, resolveWindowsRuntimeShim } from "../../../utils/windows-launch.js";
+import {
+  resolveWindowsExecutable,
+  resolveWindowsRuntimeShim,
+} from "../../../utils/windows-launch.js";
 import { isWindowsCommandScript } from "../../../utils/windows-command.js";
 
 /** Resolve outside the project, including npm's Windows shims without invoking a shell. */

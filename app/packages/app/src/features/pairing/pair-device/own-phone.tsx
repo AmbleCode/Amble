@@ -195,9 +195,7 @@ function LocalPhonePairing({ serverId, onPaired }: OwnPhonePairingProps) {
   const chooseNetwork = needsNetwork && lan.choices.length > 1;
   return (
     <View style={styles.body}>
-      {invitation ? (
-        <PairingOffer invitation={invitation} copied={copied} onCopy={copy} />
-      ) : null}
+      {invitation ? <PairingOffer invitation={invitation} copied={copied} onCopy={copy} /> : null}
       {busy ? (
         <Text style={styles.text} accessibilityLiveRegion="polite">
           Preparing connection…

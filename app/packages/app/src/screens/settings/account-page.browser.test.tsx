@@ -45,7 +45,9 @@ vi.mock("@/constants/platform", async (importOriginal) => {
 });
 
 const planFixture = vi.hoisted(() => ({ reader: vi.fn(), textScale: 1, mode: "dark" }));
-vi.mock("@/features/account-billing/account-usage/transport", () => ({ readAccountUsage: planFixture.reader }));
+vi.mock("@/features/account-billing/account-usage/transport", () => ({
+  readAccountUsage: planFixture.reader,
+}));
 
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRegistryLoaded: () => true,

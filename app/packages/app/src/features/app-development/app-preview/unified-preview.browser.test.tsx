@@ -283,8 +283,9 @@ test("compact Both reveals each side on demand and retains it inactive behind th
   expect(native).toHaveTextContent("native paused");
   expect(view.getByTestId("script-guest")).toBe(script);
   // The segmented control insets each segment by 2px inside a 44px touch-sized control.
-  expect(view.getByTestId("unified-preview-layout-switch").getBoundingClientRect().height)
-    .toBeGreaterThanOrEqual(44);
+  expect(
+    view.getByTestId("unified-preview-layout-switch").getBoundingClientRect().height,
+  ).toBeGreaterThanOrEqual(44);
   for (const id of ["unified-preview-layout-both", "unified-preview-side-script"])
     expect(view.getByTestId(id).getBoundingClientRect().height).toBeGreaterThanOrEqual(40);
   await page.screenshot({ path: `${output}/both-compact.png` });

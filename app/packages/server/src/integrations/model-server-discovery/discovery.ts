@@ -123,7 +123,9 @@ export function isPrivateIpv4(value: string): boolean {
   return parsed >>> 24 === 10 || parsed >>> 20 === 0xac1 || parsed >>> 16 === 0xc0a8;
 }
 
-export function privateIpv4Interfaces(interfaces: Interfaces = networkInterfaces()): PrivateIpv4Interface[] {
+export function privateIpv4Interfaces(
+  interfaces: Interfaces = networkInterfaces(),
+): PrivateIpv4Interface[] {
   return Object.entries(interfaces).flatMap(([interfaceName, entries]) =>
     (entries ?? []).flatMap((entry) =>
       entry.family === "IPv4" && !entry.internal && isPrivateIpv4(entry.address)
@@ -268,7 +270,10 @@ async function collectMdnsTargets(
   const targets: ProbeTarget[] = [];
   if (!environment.browseMdns) {
     diagnostics.push(
-      diagnostic("MODEL_DISCOVERY_MDNS_UNAVAILABLE", "mDNS discovery isn't available on this host."),
+      diagnostic(
+        "MODEL_DISCOVERY_MDNS_UNAVAILABLE",
+        "mDNS discovery isn't available on this host.",
+      ),
     );
     return targets;
   }
@@ -277,7 +282,10 @@ async function collectMdnsTargets(
     records = await environment.browseMdns(MODEL_DISCOVERY_MDNS_SERVICE_TYPES, timeoutMs);
   } catch {
     diagnostics.push(
-      diagnostic("MODEL_DISCOVERY_MDNS_UNAVAILABLE", "mDNS discovery isn't available on this host."),
+      diagnostic(
+        "MODEL_DISCOVERY_MDNS_UNAVAILABLE",
+        "mDNS discovery isn't available on this host.",
+      ),
     );
     return targets;
   }

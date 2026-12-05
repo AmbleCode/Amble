@@ -117,7 +117,8 @@ function GoalDetails({
       ) : null}
       {observation.availability === "unknown" ? (
         <Text style={styles.meta}>
-          Goal status could not be read. Update Amble on the connected computer. (AGENT_GOAL_INVALID)
+          Goal status could not be read. Update Amble on the connected computer.
+          (AGENT_GOAL_INVALID)
         </Text>
       ) : null}
       {observation.availability === "unavailable" ? (

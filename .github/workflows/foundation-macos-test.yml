@@ -1,0 +1,383 @@
+name: Foundation macOS private test
+
+on:
+  workflow_call:
+    inputs:
+      architecture:
+        type: string
+        required: true
+      signed:
+        type: boolean
+        default: false
+  workflow_dispatch:
+    inputs:
+      architecture:
+        description: Native Mac architecture to test
+        type: choice
+        options: [arm64, x64]
+        default: arm64
+      signed:
+        description: Sign and notarize a reviewed private candidate without publishing
+        type: boolean
+        default: false
+      budget_minutes:
+        description: Maximum minutes
+        type: choice
+        options: ['30', '45', '90']
+        default: '45'
+      runtime_capture:
+        description: Capture one private pre-prune runtime checkpoint instead of building the desktop
+        type: boolean
+        default: false
+      runtime_target:
+        description: Missing native runtime target to capture; does not publish or resume
+        type: choice
+        options: [darwin-x64, darwin-arm64, linux-x64, win32-x64]
+        default: darwin-x64
+      candidate_source:
+        description: Optional reviewed immutable application commit; delivery tooling is recorded separately
+        type: string
+        default: ''
+      candidate_tag:
+        description: Immutable apple-v or desktop-v tag resolving to candidate_source
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-macos-test-${{ github.ref }}-${{ inputs.architecture || 'arm64' }}
+  cancel-in-progress: false
+
+jobs:
+  private-test:
+    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.budget_minutes != '90'
+    runs-on: ${{ inputs.architecture == 'x64' && 'macos-15-intel' || 'macos-15' }}
+    environment: ${{ inputs.signed && 'apple-signing' || '' }}
+    timeout-minutes: ${{ fromJSON(inputs.budget_minutes || '90') }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      APP_VARIANT: production
+      LYRE_REQUIRE_ACCOUNT_CONFIG: '1'
+      CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      SHARP_IGNORE_GLOBAL_LIBVIPS: '1'
+      EXPECTED_ARCH: ${{ inputs.architecture || 'arm64' }}
+      SIGNED_RELEASE: ${{ inputs.signed || false }}
+      CANDIDATE_COMMIT: ${{ inputs.candidate_source || github.sha }}
+      CANDIDATE_TAG: ${{ inputs.candidate_tag || '' }}
+      SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      EXPO_PUBLIC_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+      EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+      NODE_ENV: production
+      NODE_OPTIONS: '--max-old-space-size=4096'
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.candidate_source || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24.19.0'
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Require a reviewed tag for signed builds
+        if: inputs.signed
+        run: node scripts/apple-cloud-release.mjs check
+
+      - name: Bind application source separately from delivery tooling
+        run: |
+          set -euo pipefail
+          # The admission rule comes from the workflow commit, never from the candidate it checks out.
+          git show "$GITHUB_WORKFLOW_SHA:scripts/lib/product-binding.mjs" > "$RUNNER_TEMP/product-binding.mjs"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync} from 'node:fs';
+          import {pathToFileURL} from 'node:url';
+          const git = args => execFileSync('git', args, {encoding:'utf8'}).trim();
+          assert.match(process.env.CANDIDATE_COMMIT, /^[a-f0-9]{40}$/);
+          assert.equal(git(['rev-parse','HEAD']), process.env.CANDIDATE_COMMIT);
+          assert.equal(git(['status','--porcelain','--untracked-files=all']), '');
+          const {validateProductBinding} = await import(pathToFileURL(`${process.env.RUNNER_TEMP}/product-binding.mjs`));
+          validateProductBinding({source:process.env.CANDIDATE_COMMIT,workflowSource:process.env.GITHUB_SHA,
+            event:process.env.GITHUB_EVENT_NAME,tag:process.env.CANDIDATE_TAG,
+            version:JSON.parse(readFileSync('app/packages/desktop/package.json')).version},
+            tag=>git(['rev-parse',`refs/tags/${tag}^{}`]));
+          NODE
+
+      - name: Select isolated evidence paths
+        run: |
+          echo "EVIDENCE=$RUNNER_TEMP/amble-macos-test-evidence" >> "$GITHUB_ENV"
+          echo "PASEO_DESKTOP_SMOKE_ARTIFACT_DIR=$RUNNER_TEMP/amble-macos-test-evidence/smoke" >> "$GITHUB_ENV"
+
+      - name: Pin source and inspect build prerequisites
+        run: |
+          set -euo pipefail
+          mkdir "$EVIDENCE"
+          test "$(node -p process.arch)" = "$EXPECTED_ARCH"
+          node scripts/prepare-foundation-apple-test.mjs --stage "$GITHUB_WORKSPACE" --commit "$CANDIDATE_COMMIT" --target desktop > "$EVIDENCE/preflight.json"
+          node --input-type=module <<'NODE'
+          import {execFileSync} from 'node:child_process';
+          import {readFileSync, readlinkSync, lstatSync, writeFileSync} from 'node:fs';
+          import {createHash} from 'node:crypto';
+          const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+          const files = execFileSync('git', ['ls-files', '-z'], {encoding:'utf8'}).split('\0').filter(Boolean).map(path => {
+            const type = lstatSync(path).isSymbolicLink() ? 'symlink' : 'file';
+            const bytes = type === 'symlink' ? Buffer.from(readlinkSync(path)) : readFileSync(path);
+            return {path, type, bytes:bytes.length, sha256:sha(bytes)};
+          });
+          const record = {schemaVersion:1, commit:process.env.CANDIDATE_COMMIT, workflowCommit:process.env.GITHUB_WORKFLOW_SHA,
+            runId:process.env.GITHUB_RUN_ID, runAttempt:process.env.GITHUB_RUN_ATTEMPT, node:process.version,
+            arch:process.arch, imageVersion:process.env.ImageVersion, files};
+          const data = JSON.stringify(record, null, 2);
+          writeFileSync(`${process.env.EVIDENCE}/source.json`, data);
+          writeFileSync(`${process.env.EVIDENCE}/source.sha256`, sha(data)+'\n');
+          writeFileSync(`${process.env.EVIDENCE}/lock.sha256`, sha(readFileSync('app/package-lock.json'))+'\n');
+          NODE
+
+      - name: Pin npm workspace installer
+        run: npm install --global npm@11.18.0 --ignore-scripts --no-audit --no-fund
+
+      - name: Install locked dependencies and reviewed native preparation
+        working-directory: app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npm ci --include=dev --ignore-scripts --no-audit --no-fund 2>&1 | tee "$EVIDENCE/install.log"
+          npm run postinstall 2>&1 | tee "$EVIDENCE/patches.log"
+          # Electron 44 ships an explicit installer; its bundled checksums pin the native download.
+          node node_modules/electron/install.js 2>&1 | tee "$EVIDENCE/electron-install.log"
+          # These are the actual locked esbuild lifecycle entry points used by this build.
+          node node_modules/esbuild/install.js
+          node packages/app/node_modules/esbuild/install.js
+          node packages/server/node_modules/esbuild/install.js
+          # Require the shipped N-API prebuild; do not silently compile a different native payload.
+          unset npm_config_build_from_source
+          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node packages/server/scripts/prepare-speech-runtime.mjs --target "$(node -p 'process.platform+"-"+process.arch')" --download
+          ELECTRON_RUN_AS_NODE=1 node_modules/electron/dist/Electron.app/Contents/MacOS/Electron -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | tee "$EVIDENCE/native-load.log"
+          cp node_modules/.package-lock.json "$EVIDENCE/installed-lock.json"
+          git diff --exit-code
+
+      - name: Vendor the fastlane toolchain
+        working-directory: app/packages/desktop
+        run: |
+          set -euo pipefail
+          ruby_version=$(node -p "require('./scripts/fastlane-toolchain.json').rubyVersion")
+          gem install --no-document ruby-build
+          RUBY_BUILD_BUILD_PATH="$RUNNER_TEMP/amble-ruby-source" ruby-build --keep "$ruby_version" "$RUNNER_TEMP/amble-ruby" -- --enable-load-relative
+          # Ruby installation omits these source notices; retain the exact built source texts.
+          for notice in COPYING COPYING.ja BSDL LEGAL; do
+            cp "$RUNNER_TEMP/amble-ruby-source/ruby-$ruby_version/$notice" "$RUNNER_TEMP/amble-ruby/$notice"
+          done
+          npm run vendor:fastlane -- --ruby-dir "$RUNNER_TEMP/amble-ruby"
+          test -x toolchain/fastlane/bin/fastlane
+          # The payload audits reject links; vendoring dereferences and asserts none remain.
+          test -z "$(find toolchain/fastlane -type l -print -quit)"
+          git diff --exit-code
+
+      - name: Verify preparation helpers
+        env:
+          NODE_PATH: ${{ github.workspace }}/app/node_modules
+        run: |
+          set -euo pipefail
+          node --test app/packages/server/scripts/acquire-speech-runtime.node-test.mjs scripts/prepare-foundation-apple-test.test.mjs scripts/audit-foundation-macos-payload.test.mjs app/packages/desktop/amble-publishing.node-test.cjs 2>&1 | tee "$EVIDENCE/helper-tests.log"
+          npm --prefix app exec --workspace=@getpaseo/desktop -- vitest run src/daemon/desktop-packaging.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/desktop-packaging-tests.log"
+
+      - name: Build unsigned private DMG and ZIP
+        if: ${{ !inputs.signed }}
+        working-directory: app
+        run: |
+          set -euo pipefail
+          npm run build:desktop -- --mac dmg zip --"$EXPECTED_ARCH" -c.mac.identity=null -c.mac.notarize=false -c.forceCodeSigning=false 2>&1 | tee "$EVIDENCE/build.log"
+          git diff --exit-code
+
+      - name: Prepare the temporary notarization key
+        if: inputs.signed
+        env:
+          ASC_API_KEY_BASE64: ${{ secrets.ASC_API_KEY_BASE64 }}
+          ASC_API_KEY_ID: ${{ secrets.ASC_API_KEY_ID }}
+          ASC_API_ISSUER_ID: ${{ secrets.ASC_API_ISSUER_ID }}
+        run: python3 scripts/apple-cloud-credentials.py notarization-key
+
+      - name: Import the Developer ID into an unlocked temporary keychain
+        if: inputs.signed
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          MAC_CSC_LINK: ${{ secrets.MAC_CSC_LINK }}
+          MAC_CSC_KEY_PASSWORD: ${{ secrets.MAC_CSC_KEY_PASSWORD }}
+        run: python3 scripts/apple-cloud-credentials.py macos-signing
+
+      - name: Install the checksum-pinned notarization uploader
+        if: inputs.signed
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign/0.29.0/apple-codesign-0.29.0-macos-universal.tar.gz \
+            --output "$RUNNER_TEMP/rcodesign.tar.gz"
+          echo "d98372d5524226ccf9dc0eda03d4e4f5826182dabb2fc3f2bd303ed9113a748d  $RUNNER_TEMP/rcodesign.tar.gz" | shasum -a 256 --check
+          tar -xzf "$RUNNER_TEMP/rcodesign.tar.gz" -C "$RUNNER_TEMP"
+          echo "LYRE_RCODESIGN=$RUNNER_TEMP/apple-codesign-0.29.0-macos-universal/rcodesign" >> "$GITHUB_ENV"
+
+      - name: Build Developer ID signed DMG and ZIP
+        if: inputs.signed
+        working-directory: app
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'true'
+        run: |
+          set -euo pipefail
+          test -n "$CSC_NAME" && test -f "$CSC_KEYCHAIN"
+          # Notarization follows signing with the qualified rcodesign uploader.
+          # Keep forceCodeSigning and all later signature/stapling gates enabled.
+          npm run build:desktop:mac:updates -- --mac dmg zip --"$EXPECTED_ARCH" -c.mac.notarize=false 2>&1 | tee "$EVIDENCE/build.log"
+          git diff --exit-code
+
+      - name: Notarize, staple and verify the deliverables, then rebuild blockmaps
+        if: inputs.signed
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./app/packages/desktop/package.json').version")"
+          app_directory=mac
+          if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
+          release="$GITHUB_WORKSPACE/app/packages/desktop/release"
+          export LYRE_ASC_KEY="$APPLE_API_KEY"
+          export LYRE_ASC_KEY_ID="$APPLE_API_KEY_ID"
+          export LYRE_ASC_ISSUER_ID="$APPLE_API_ISSUER"
+          node scripts/notarize-macos-artifacts.mjs \
+            --app "$release/$app_directory/Lyre Foundation.app" \
+            --zip "$release/Amble-Foundation-$version-$EXPECTED_ARCH.zip" \
+            --dmg "$release/Amble-Foundation-$version-$EXPECTED_ARCH.dmg" \
+            2>&1 | tee "$EVIDENCE/notarization.log"
+          cd app
+          builder="$(node -p "require('app-builder-bin').appBuilderPath")"
+          for extension in dmg zip; do
+            artifact="$release/Amble-Foundation-$version-$EXPECTED_ARCH.$extension"
+            "$builder" blockmap --input "$artifact" --output "$artifact.blockmap"
+          done
+
+      - name: Restore keychains and remove temporary signing material
+        if: always() && inputs.signed
+        run: python3 scripts/apple-cloud-credentials.py cleanup
+
+      - name: Verify packaged runtime path resolution
+        working-directory: app
+        run: |
+          set -euo pipefail
+          # This resolver imports the server package entry built by build:desktop.
+          npm exec --workspace=@getpaseo/desktop -- vitest run src/daemon/runtime-paths.test.ts --maxWorkers=1 2>&1 | tee "$EVIDENCE/runtime-path-tests.log"
+
+      - name: Audit exact payload and legal bytes
+        env:
+          APPLE_TEAM_ID: ${{ vars.APPLE_TEAM_ID }}
+          NODE_PATH: ${{ github.workspace }}/app/node_modules
+        run: |
+          set -euo pipefail
+          app_directory=mac
+          if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
+          app="app/packages/desktop/release/$app_directory/Lyre Foundation.app"
+          node scripts/audit-foundation-macos-payload.mjs "$app" > "$EVIDENCE/payload-audit.json"
+          export TEST_APP="$app"
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {readdirSync, readFileSync, writeFileSync} from 'node:fs';
+          const names = ['PASEO-LICENSE.txt','astro-LICENSE.txt','DeskPad-LICENSE.txt','expo-two-way-audio-LICENSE.txt','manifest.json','third-party-notices.txt','third-party-notices.generated.txt','CMUdict-NOTICE.txt','HeadTTS-English-LICENSE.txt'].sort();
+          const legal = `${process.env.TEST_APP}/Contents/Resources/legal`;
+          assert.deepEqual(readdirSync(legal).sort(), names);
+          for (const name of names) assert.ok(readFileSync(`${legal}/${name}`).equals(readFileSync(`app/packages/app/assets/legal/${name}`)));
+          writeFileSync(`${process.env.EVIDENCE}/legal-audit.json`, JSON.stringify({passed:true, files:names, comparison:'exact frozen source bytes'}));
+          NODE
+          if [[ "$SIGNED_RELEASE" == true ]]; then
+            codesign --verify --deep --strict "$app"
+            codesign -dv --verbose=4 "$app" > "$EVIDENCE/signature.txt" 2>&1
+            grep -q '^Authority=Developer ID Application:' "$EVIDENCE/signature.txt"
+            grep -Fx "TeamIdentifier=$APPLE_TEAM_ID" "$EVIDENCE/signature.txt"
+            xcrun stapler validate "$app"
+            spctl --assess --type execute "$app"
+            # Inspect the deliverable ZIP, including its stapled app, after packaging.
+            version="$(node -p "require('./app/packages/desktop/package.json').version")"
+            ditto -x -k "app/packages/desktop/release/Amble-Foundation-$version-$EXPECTED_ARCH.zip" "$RUNNER_TEMP/amble-mac-zip-inspect"
+            codesign --verify --deep --strict "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
+            xcrun stapler validate "$RUNNER_TEMP/amble-mac-zip-inspect/Lyre Foundation.app"
+          else
+            # ARM executables may have ad-hoc signatures, without a publisher identity.
+            if ! codesign -dv --verbose=4 "$app" > "$EVIDENCE/signature.txt" 2>&1; then
+              grep -q 'code object is not signed at all' "$EVIDENCE/signature.txt"
+            fi
+            if grep -q '^Authority=' "$EVIDENCE/signature.txt"; then
+              echo 'Unexpected distribution signing identity in private unsigned test.' >&2
+              exit 1
+            fi
+          fi
+
+      - name: Smoke the exact packaged app
+        working-directory: app
+        run: |
+          set -euo pipefail
+          app_directory=mac
+          if [[ "$EXPECTED_ARCH" == arm64 ]]; then app_directory=mac-arm64; fi
+          node packages/desktop/e2e/packaged-app-smoke.js --app "packages/desktop/release/$app_directory/Lyre Foundation.app" 2>&1 | tee "$EVIDENCE/packaged-smoke.log"
+          grep -q 'Packaged desktop smoke passed:' "$EVIDENCE/packaged-smoke.log"
+
+      - name: Verify final source and stage only audited test assets
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import {createHash} from 'node:crypto';
+          import {readFileSync, readlinkSync, lstatSync, copyFileSync, mkdirSync, writeFileSync} from 'node:fs';
+          const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+          const source = JSON.parse(readFileSync(`${process.env.EVIDENCE}/source.json`));
+          for (const file of source.files) {
+            const stat = lstatSync(file.path);
+            assert.equal(stat.isSymbolicLink(), file.type === 'symlink');
+            const bytes = file.type === 'symlink' ? Buffer.from(readlinkSync(file.path)) : readFileSync(file.path);
+            assert.equal(sha(bytes), file.sha256);
+          }
+          const version = JSON.parse(readFileSync('app/packages/desktop/package.json')).version;
+          const output = `${process.env.EVIDENCE}/test-artifacts`;
+          mkdirSync(output);
+          const extensions = process.env.SIGNED_RELEASE === 'true' ? ['dmg','zip','dmg.blockmap','zip.blockmap'] : ['dmg','zip'];
+          const assets = extensions.map(ext => `Amble-Foundation-${version}-${process.env.EXPECTED_ARCH}.${ext}`).map(name => {
+            const path = `app/packages/desktop/release/${name}`;
+            const stat = lstatSync(path);
+            assert.ok(stat.isFile() && !stat.isSymbolicLink() && stat.size > 0);
+            const entry = {name, bytes:stat.size, sha256:sha(readFileSync(path))};
+            copyFileSync(path, `${output}/${name}`);
+            assert.equal(sha(readFileSync(`${output}/${name}`)), entry.sha256);
+            return entry;
+          });
+          writeFileSync(`${output}/SHA256SUMS.txt`, assets.map(item => `${item.sha256}  ${item.name}`).join('\n')+'\n');
+          writeFileSync(`${process.env.EVIDENCE}/test-result.json`, JSON.stringify({commit:source.commit, workflowCommit:source.workflowCommit, version, assets,
+            classification:process.env.SIGNED_RELEASE === 'true' ? 'signed and notarized candidate; publication not performed' : 'experimental private test; not release-ready', installation:'not performed', publication:'none'}, null, 2));
+          NODE
+
+      - name: Upload successful private test artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ inputs.signed && 'signed' || 'experimental' }}-macos-${{ inputs.architecture || 'arm64' }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: ${{ env.EVIDENCE }}/test-artifacts/*
+          if-no-files-found: error
+          retention-days: 3
+
+      - name: Upload per-stage diagnostic and provenance evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: macos-test-evidence-${{ inputs.architecture || 'arm64' }}-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.EVIDENCE }}/*.json
+            ${{ env.EVIDENCE }}/*.sha256
+            ${{ env.EVIDENCE }}/*.log
+            ${{ env.EVIDENCE }}/signature.txt
+            ${{ env.EVIDENCE }}/smoke/**
+          if-no-files-found: warn
+          retention-days: 3

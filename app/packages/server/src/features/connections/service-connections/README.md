@@ -87,8 +87,8 @@ through its existing owner.
 | Provider tool policy and original-caller egress             | Central ordinary catalog plus `agent-tools.ts` caller resolution                 | `tools.test.ts`, `catalog.test.ts`, `authorization.test.ts` |
 | Owner credentials survive session cleanup                   | Encrypted credential store, while attempts/listeners are disposed                | `oauth/storage.test.ts`, `oauth/flow.test.ts`               |
 | Host OAuth client setup without editing JSON                | `connections.oauth.client.save` writes `oauth-clients.json` from the sheet       | `service.test.ts`, `page.test.tsx`                          |
-| Read-only provider content for agents                              | `connections_read` plus `oauth/adapters.ts`, `oauth/refresh.ts`                   | `tools.test.ts`, adapter suites, `refresh.test.ts`          |
-| Connect without registering a client                               | Shipped IDs in `oauth/default-clients.ts`; `connections.oauth.token.save`        | `service.test.ts`, `page.test.tsx`                          |
+| Read-only provider content for agents                       | `connections_read` plus `oauth/adapters.ts`, `oauth/refresh.ts`                  | `tools.test.ts`, adapter suites, `refresh.test.ts`          |
+| Connect without registering a client                        | Shipped IDs in `oauth/default-clients.ts`; `connections.oauth.token.save`        | `service.test.ts`, `page.test.tsx`                          |
 
 Focused tests use disposable homes, synthetic credentials and real loopback HTTP
 callbacks with mocked token endpoints. No real provider account, installed-client,

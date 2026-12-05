@@ -20,7 +20,9 @@ const fixture = vi.hoisted(() => ({
 }));
 vi.mock("react-native", () => ({ Platform: { OS: "android" }, Keyboard: { dismiss: vi.fn() } }));
 vi.mock("expo-router", () => ({ useRouter: () => ({ push: fixture.push }) }));
-vi.mock("@/features/mobile-viewer/client-preview", () => ({ presentWorkspacePreview: fixture.present }));
+vi.mock("@/features/mobile-viewer/client-preview", () => ({
+  presentWorkspacePreview: fixture.present,
+}));
 vi.mock("@/features/remote-desktop/whole-desktop/viewing/index", () => ({
   resumeNativeDesktopSession: fixture.resumeDesktop,
 }));

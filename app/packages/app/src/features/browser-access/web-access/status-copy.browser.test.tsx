@@ -184,6 +184,8 @@ test("a blocked gate describes Amble relay denial without claiming all other con
   await expect
     .element(page.getByTestId("web-access-read-only"))
     .toHaveTextContent("Web Access blocked");
-  expect(container!.textContent).toContain("Amble relay connections to this computer are disabled.");
+  expect(container!.textContent).toContain(
+    "Amble relay connections to this computer are disabled.",
+  );
   expect(fixture.read).not.toHaveBeenCalled();
 });

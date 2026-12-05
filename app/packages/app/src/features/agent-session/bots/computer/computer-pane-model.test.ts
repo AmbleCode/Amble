@@ -172,7 +172,9 @@ describe("computerScreenModel", () => {
 
   it("offers the computer settings only where grants are the way forward", () => {
     expect(computerScreenModel(input({ supported: false, result: null })).hideSettings).toBe(true);
-    expect(computerScreenModel(input({ errorCode: "SONG_LIVE_REVOKED", result: null })).hideSettings).toBe(false);
+    expect(
+      computerScreenModel(input({ errorCode: "SONG_LIVE_REVOKED", result: null })).hideSettings,
+    ).toBe(false);
   });
 });
 

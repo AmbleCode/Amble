@@ -25,7 +25,9 @@ describe("agent snapshot engine messages (ADR-0158)", () => {
   });
 
   test("an unauthorized or unbounded request is rejected", () => {
-    expect(StreamEngineSnapshotRequestSchema.safeParse({ ...request, authorized: false }).success).toBe(false);
+    expect(
+      StreamEngineSnapshotRequestSchema.safeParse({ ...request, authorized: false }).success,
+    ).toBe(false);
     const { authorized: _omitted, ...withoutAuthority } = request;
     expect(StreamEngineSnapshotRequestSchema.safeParse(withoutAuthority).success).toBe(false);
     for (const patch of [
@@ -37,7 +39,9 @@ describe("agent snapshot engine messages (ADR-0158)", () => {
       { sourceId: "" },
       { requestId: "x".repeat(201) },
     ]) {
-      expect(StreamEngineSnapshotRequestSchema.safeParse({ ...request, ...patch }).success).toBe(false);
+      expect(StreamEngineSnapshotRequestSchema.safeParse({ ...request, ...patch }).success).toBe(
+        false,
+      );
     }
   });
 
@@ -74,14 +78,22 @@ describe("agent snapshot engine messages (ADR-0158)", () => {
     } as const;
     expect(NativeSnapshotResultSchema.safeParse(image).success).toBe(true);
     expect(
-      NativeSnapshotResultSchema.safeParse({ ...image, base64: "A".repeat(NATIVE_SNAPSHOT_MAX_BASE64_BYTES + 1) })
-        .success,
+      NativeSnapshotResultSchema.safeParse({
+        ...image,
+        base64: "A".repeat(NATIVE_SNAPSHOT_MAX_BASE64_BYTES + 1),
+      }).success,
     ).toBe(false);
     expect(NativeSnapshotResultSchema.safeParse({ ...image, format: "png" }).success).toBe(false);
     expect(NativeSnapshotResultSchema.safeParse({ ...image, width: 0 }).success).toBe(false);
-    expect(NativeSnapshotResultSchema.safeParse({ status: "unavailable", reason: "permission" }).success).toBe(true);
-    expect(NativeSnapshotResultSchema.safeParse({ status: "unavailable", reason: "other" }).success).toBe(false);
-    expect(NativeSnapshotResultSchema.safeParse({ status: "denied", code: "STREAM_REVOKED" }).success).toBe(true);
+    expect(
+      NativeSnapshotResultSchema.safeParse({ status: "unavailable", reason: "permission" }).success,
+    ).toBe(true);
+    expect(
+      NativeSnapshotResultSchema.safeParse({ status: "unavailable", reason: "other" }).success,
+    ).toBe(false);
+    expect(
+      NativeSnapshotResultSchema.safeParse({ status: "denied", code: "STREAM_REVOKED" }).success,
+    ).toBe(true);
   });
 
   test("the capability flag is optional so older engines still parse", () => {

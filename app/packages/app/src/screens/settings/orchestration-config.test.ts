@@ -186,10 +186,10 @@ describe("orchestration-config", () => {
   });
 
   it("resolves display labels from the catalog with raw-id fallback", () => {
-    const providers = buildSelectableProviderSelectorProviders([
-      makeEntry(),
-      { ...makeEntry(), provider: "claude", models: [] },
-    ], { selectedProvider: null });
+    const providers = buildSelectableProviderSelectorProviders(
+      [makeEntry(), { ...makeEntry(), provider: "claude", models: [] }],
+      { selectedProvider: null },
+    );
     expect(resolveRefDisplay(providers, { provider: "codex", model: "gpt-5.4" })).toEqual({
       providerLabel: "codex",
       modelLabel: "GPT 5.4",

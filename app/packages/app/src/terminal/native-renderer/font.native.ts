@@ -1,9 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Platform } from "react-native";
-import {
-  NATIVE_MONO_FONT_FAMILIES,
-  resolveTerminalFontFamily,
-} from "../runtime/terminal-font";
+import { NATIVE_MONO_FONT_FAMILIES, resolveTerminalFontFamily } from "../runtime/terminal-font";
 
 const IOS_LOADED_MONO_FAMILIES: ReadonlySet<string> = new Set(
   NATIVE_MONO_FONT_FAMILIES.ios.map((family) => family.toLowerCase()),

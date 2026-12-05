@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import { registerServiceConnectionTools } from "./tools.js";
-import type { PaseoToolResult, PaseoToolExecutionContext } from "../../../server/agent/tools/types.js";
+import type {
+  PaseoToolResult,
+  PaseoToolExecutionContext,
+} from "../../../server/agent/tools/types.js";
 import type { ServiceConnectionsService } from "./service.js";
 import { connectionFixture } from "./test-fixtures.js";
 import { createOAuthCredentialStore } from "./oauth/storage.js";

@@ -122,7 +122,8 @@ test("every catalogue demo is valid and fully bundled, and entries without one s
     expect(parsed.recordedVersion?.length, entry.id).toBeGreaterThan(0);
     const metadata = entry.demo as { images: { src: string; alt: string; caption: string }[] };
     const packageRoot = new URL(`../../../../../../${entry.directory}/`, import.meta.url);
-    const manifest = JSON.parse(readFileSync(
+    const manifest = JSON.parse(
+      readFileSync(
         new URL(
           existsSync(new URL("amble-plugin.json", packageRoot))
             ? "amble-plugin.json"
@@ -130,7 +131,8 @@ test("every catalogue demo is valid and fully bundled, and entries without one s
           packageRoot,
         ),
         "utf8",
-      ));
+      ),
+    );
     expect({
       ...manifest.demo,
       images: manifest.demo.images.map((image: { src: string; alt: string; caption: string }) => ({

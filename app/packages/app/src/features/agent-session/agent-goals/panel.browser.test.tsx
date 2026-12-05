@@ -189,8 +189,12 @@ vi.mock("@/hooks/use-agent-attention-clear", () => ({
     clearOnAgentBlur: () => undefined,
   }),
 }));
-vi.mock("@/features/agent-session/agent-archive", () => ({ useConfirmedAgentArchive: () => vi.fn() }));
-vi.mock("@/features/navigation/product-navigation/insets", () => ({ useComposerBottomInset: () => 0 }));
+vi.mock("@/features/agent-session/agent-archive", () => ({
+  useConfirmedAgentArchive: () => vi.fn(),
+}));
+vi.mock("@/features/navigation/product-navigation/insets", () => ({
+  useComposerBottomInset: () => 0,
+}));
 vi.mock("@/components/file-drop/file-drop-zone", () => ({
   FileDropZone: ({ children, style }: { children: ReactNode; style: object }) => (
     <View style={style}>{children}</View>

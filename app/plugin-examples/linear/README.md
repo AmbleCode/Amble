@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # Linear plugin example
 
 This example adds `Attach Linear issue` to the composer. Search by issue identifier

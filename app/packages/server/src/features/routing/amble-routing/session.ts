@@ -27,9 +27,7 @@ export interface AmbleRoutingSession {
   providerEntry(): ProviderSnapshotEntry | null;
 }
 
-export function createAmbleRoutingSession(
-  ports: AmbleRoutingSessionPorts,
-): AmbleRoutingSession {
+export function createAmbleRoutingSession(ports: AmbleRoutingSessionPorts): AmbleRoutingSession {
   const allows = () => !!ports.service && ports.authorized();
 
   return {

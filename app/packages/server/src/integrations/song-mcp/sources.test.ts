@@ -9,7 +9,9 @@ import { withBotsHttpClient } from "./sources.js";
 
 // Network admission has its own tests; these fixtures drive the stubbed global fetch.
 vi.mock("../../features/safety/mcp-network-admission/index.js", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("../../features/safety/mcp-network-admission/index.js")>()),
+  ...(await importOriginal<
+    typeof import("../../features/safety/mcp-network-admission/index.js")
+  >()),
   createMcpAdmittedFetch: () => (input: RequestInfo | URL, init?: RequestInit) =>
     globalThis.fetch(input, init),
 }));

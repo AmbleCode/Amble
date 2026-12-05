@@ -110,7 +110,9 @@ test("the installer keeps the old executable visible until the old install is re
   for (const script of ["lyre-retarget-shortcuts", "lyre-migrate-firewall"]) {
     for (const old of ["LYRE_PREVIOUS_EXECUTABLE", "LYRE_LEGACY_EXECUTABLE"]) {
       assert.ok(
-        install.includes(`${script}.ps1" -OldExe "$INSTDIR\\\${${old}}" -NewExe "$INSTDIR\\\${APP_EXECUTABLE_FILENAME}"`),
+        install.includes(
+          `${script}.ps1" -OldExe "$INSTDIR\\\${${old}}" -NewExe "$INSTDIR\\\${APP_EXECUTABLE_FILENAME}"`,
+        ),
         `${script} runs for ${old}`,
       );
     }
@@ -298,7 +300,12 @@ windowsOnly("creates nothing: a shortcut the user deleted stays deleted", () => 
 
 // ---- Firewall rule migration against mocked NetSecurity cmdlets.
 
-function firewallRun({ rules, elevated = true, newRules = [], oldProgram = "C:\\L\\Lyre Foundation.exe" }) {
+function firewallRun({
+  rules,
+  elevated = true,
+  newRules = [],
+  oldProgram = "C:\\L\\Lyre Foundation.exe",
+}) {
   const result = runPowerShell(`
 $ErrorActionPreference = 'Stop'
 $global:created = @()

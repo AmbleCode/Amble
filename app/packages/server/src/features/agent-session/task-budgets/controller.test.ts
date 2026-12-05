@@ -59,9 +59,21 @@ it("task reporting periods close only for the owning run and preserve their firs
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-10-08T12:00:00Z"));
   const owner = new TaskBudgetController({ cancel: async () => "settled", current: () => true });
-  owner.start("a", "run-a", "amble-ai", { runningSeconds: null, reportedCostUsd: null }, new Date());
+  owner.start(
+    "a",
+    "run-a",
+    "amble-ai",
+    { runningSeconds: null, reportedCostUsd: null },
+    new Date(),
+  );
   owner.report("a", "run-a", { inputTokens: 3 });
-  owner.start("a", "run-a", "amble-ai", { runningSeconds: null, reportedCostUsd: null }, new Date());
+  owner.start(
+    "a",
+    "run-a",
+    "amble-ai",
+    { runningSeconds: null, reportedCostUsd: null },
+    new Date(),
+  );
   expect(owner.snapshot("a", limits).inputTokens).toBe(3);
   owner.finish("a", "foreign");
   expect(owner.snapshot("a", limits).endedAt).toBeNull();

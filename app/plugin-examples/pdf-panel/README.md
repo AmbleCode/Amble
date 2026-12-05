@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # PDF file panel example
 
 Requires daemon package (`@getpaseo/server`) 0.13.0 or later. Install this directory with

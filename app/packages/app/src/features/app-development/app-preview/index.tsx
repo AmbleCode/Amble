@@ -7,7 +7,10 @@ import {
   type WorkspaceLayout,
 } from "@/stores/workspace-layout-store";
 import { isStudioTab } from "./presentation";
-import { useExplorerPlacementStore, type ExplorerSide } from "@/features/navigation/explorer-layout";
+import {
+  useExplorerPlacementStore,
+  type ExplorerSide,
+} from "@/features/navigation/explorer-layout";
 export type { RemoteStudioTarget } from "./remote-studio";
 export {
   isStudioTab,

@@ -26,8 +26,7 @@ export function recordingTarget(input: {
     return { url: null, reason: "Recording requires Amble desktop on this computer." };
   if (!input.connected || !input.active)
     return { url: null, reason: "Return to the connected app preview to record." };
-  if (!input.writable)
-    return { url: null, reason: "Full Access to this workspace is required." };
+  if (!input.writable) return { url: null, reason: "Full Access to this workspace is required." };
   if (input.privatePreview)
     return { url: null, reason: "Private previews cannot transfer their sign-in to the recorder." };
   const url = parseLocalWebUrl(input.url);

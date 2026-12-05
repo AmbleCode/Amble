@@ -5,7 +5,9 @@ import { DEVELOPER_PERMISSIONS } from "@getpaseo/protocol/developer-access";
 import { DAEMON_PERMISSIONS } from "@getpaseo/protocol/messages";
 vi.mock("@/runtime/host-runtime", () => ({ getHostRuntimeStore: vi.fn() }));
 vi.mock("@/desktop/host", () => ({ getDesktopHost: vi.fn() }));
-vi.mock("../../diagnostics/error-history", () => ({ stripSecretsFromText: (text: string) => text }));
+vi.mock("../../diagnostics/error-history", () => ({
+  stripSecretsFromText: (text: string) => text,
+}));
 import { executeCrossHostAgentRequest } from "./agent-bridge";
 
 const identity = { clientGeneration: 1, activeConnectionId: "paired-mac" };

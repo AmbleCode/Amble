@@ -7,7 +7,8 @@
  */
 const MAX_LINK_LENGTH = 256;
 
-const ACCOUNT_RETURN_DEEP_LINK = /^(lyre|amble|amble-foundation|lyre-foundation):\/\/account#signed-in$/;
+const ACCOUNT_RETURN_DEEP_LINK =
+  /^(lyre|amble|amble-foundation|lyre-foundation):\/\/account#signed-in$/;
 
 /** True only for the bounded account-return link; every other URL is refused. */
 export function isAccountReturnDeepLink(input: string): boolean {

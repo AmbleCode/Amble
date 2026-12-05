@@ -31,7 +31,9 @@ vi.mock("@/features/host-presence/host-wake/runtime/index", () => ({
   clearHostWakeGrants: vi.fn(),
   rearmHostWakeSync: vi.fn(),
 }));
-vi.mock("@/features/account-billing/account/pairing-lifecycle", () => ({ clearAccountPairings: async () => {} }));
+vi.mock("@/features/account-billing/account/pairing-lifecycle", () => ({
+  clearAccountPairings: async () => {},
+}));
 // Use the REAL Electron request fence/status observer and REAL public event owner.
 // The platform adapter selects runtime.electron in an Electron renderer.
 vi.mock("@/features/account-billing/account/session", () => ({
@@ -108,8 +110,12 @@ beforeEach(async () => {
   fixture.raw = null;
   fixture.read = null;
   fixture.request.mockReset().mockResolvedValue(connected);
-  fixture.bridge = (await import("@/features/account-billing/account/runtime.electron")).getAccountBridge();
-  fixture.subscribe = (await import("@/features/account-billing/account/session-events")).subscribeAccountSession;
+  fixture.bridge = (
+    await import("@/features/account-billing/account/runtime.electron")
+  ).getAccountBridge();
+  fixture.subscribe = (
+    await import("@/features/account-billing/account/session-events")
+  ).subscribeAccountSession;
   dom = new JSDOM('<div id="root"></div>');
   vi.stubGlobal("window", dom.window);
   vi.stubGlobal("document", dom.window.document);

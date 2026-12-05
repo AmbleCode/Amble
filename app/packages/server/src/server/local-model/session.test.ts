@@ -11,7 +11,10 @@ import type { SessionOutboundMessage } from "../messages.js";
 import type { LocalModelEnvironment } from "../../features/models/local-model/index.js";
 import { LocalModelSession } from "./session.js";
 import type { ExistingOllamaModels } from "../../features/models/local-model/index.js";
-import { buildLocalModelProfile, localModelProviderId } from "../../features/models/local-model/index.js";
+import {
+  buildLocalModelProfile,
+  localModelProviderId,
+} from "../../features/models/local-model/index.js";
 
 test.each([
   "https://openrouter.ai/api/v1",

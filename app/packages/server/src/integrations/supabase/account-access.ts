@@ -142,7 +142,11 @@ export function createAccountHostProofVerifier(
       throw new Error("ACCOUNT_ACCESS_REQUEST_INVALID");
     const raw = await exchange(
       config.projectUrl + "/functions/v1/amble-account-access/consume",
-      { apikey: config.publishableKey, "x-amble-account-proof": proof, "x-lyre-account-proof": proof },
+      {
+        apikey: config.publishableKey,
+        "x-amble-account-proof": proof,
+        "x-lyre-account-proof": proof,
+      },
       context.data,
       signal,
       fetcher,

@@ -36,7 +36,6 @@ export interface HarnessReasoning {
   effort?: "low" | "high" | "max";
 }
 
-
 export interface HarnessChatUsage {
   inputTokens?: number;
   outputTokens?: number;
@@ -63,4 +62,3 @@ export function reasoningReplay(value: {
     ...(value.reasoningDetails !== undefined ? { reasoning_details: value.reasoningDetails } : {}),
   };
 }
-

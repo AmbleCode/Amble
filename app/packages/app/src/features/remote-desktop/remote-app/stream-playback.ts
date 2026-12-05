@@ -1,10 +1,10 @@
 /** Local receiver policy only. It never changes the host's audio device. */
 export function streamHasAudio(stream: unknown): boolean {
-  if (!stream || typeof stream !== 'object') return false;
+  if (!stream || typeof stream !== "object") return false;
   const getAudioTracks = (stream as { getAudioTracks?: unknown }).getAudioTracks;
-  if (typeof getAudioTracks !== 'function') return false;
+  if (typeof getAudioTracks !== "function") return false;
   const tracks = getAudioTracks.call(stream) as unknown;
-  return Array.isArray(tracks) && tracks.some((track) => track && track.readyState !== 'ended');
+  return Array.isArray(tracks) && tracks.some((track) => track && track.readyState !== "ended");
 }
 
 export function applyLocalStreamPlayback(

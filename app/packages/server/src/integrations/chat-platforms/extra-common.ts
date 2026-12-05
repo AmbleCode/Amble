@@ -5,7 +5,10 @@ import type {
   ChannelTransport,
   ChannelTransportFactory,
 } from "../../features/chat-agents/channel-agent/index.js";
-import { approvalNotice, settledCardText } from "../../features/chat-agents/channel-prompts/index.js";
+import {
+  approvalNotice,
+  settledCardText,
+} from "../../features/chat-agents/channel-prompts/index.js";
 import type {
   ApprovalScope,
   SubmitOutcome,

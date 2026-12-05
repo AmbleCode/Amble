@@ -77,9 +77,7 @@ export function createSplitPasteMerger(options: SplitPasteOptions = {}) {
     }
     open.parts.push(text);
     open.length += text.length + 1;
-    const settled = new Promise<void>((resolve, reject) =>
-      open.waiters.push({ resolve, reject }),
-    );
+    const settled = new Promise<void>((resolve, reject) => open.waiters.push({ resolve, reject }));
     if (text.length >= threshold) arm(key, open);
     else void flush(key, open);
     return settled;

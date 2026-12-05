@@ -80,9 +80,30 @@ export interface SnapshotRequest {
 
 export type AgentRemoteDesktopAudit =
   | { event: "requested"; sessionId: string; agentId: string; screenId: string; atMs: number }
-  | { event: "approved" | "denied"; sessionId: string; agentId: string; screenId: string; byDevice: string; atMs: number }
-  | { event: "snapshot"; sessionId: string; agentId: string; screenId: string; outcome: string; atMs: number }
-  | { event: "ended"; sessionId: string; agentId: string; screenId: string; reason: string; atMs: number };
+  | {
+      event: "approved" | "denied";
+      sessionId: string;
+      agentId: string;
+      screenId: string;
+      byDevice: string;
+      atMs: number;
+    }
+  | {
+      event: "snapshot";
+      sessionId: string;
+      agentId: string;
+      screenId: string;
+      outcome: string;
+      atMs: number;
+    }
+  | {
+      event: "ended";
+      sessionId: string;
+      agentId: string;
+      screenId: string;
+      reason: string;
+      atMs: number;
+    };
 
 export interface AgentRemoteDesktopLimits {
   approvalTtlMs: number;
@@ -128,7 +149,13 @@ export interface AgentRemoteDesktopDependencies {
   limits?: Partial<AgentRemoteDesktopLimits>;
 }
 
-type EndReason = "denied" | "expired" | "ended-by-agent" | "ended-by-owner" | "revoked" | "max-duration";
+type EndReason =
+  | "denied"
+  | "expired"
+  | "ended-by-agent"
+  | "ended-by-owner"
+  | "revoked"
+  | "max-duration";
 
 interface Session {
   id: string;
@@ -168,7 +195,10 @@ export interface ActiveAgentSession {
   requestedAtMs: number;
 }
 
-const fail = (code: AgentRemoteDesktopCode, extra?: Partial<AgentRemoteDesktopFailure>): AgentRemoteDesktopFailure => ({
+const fail = (
+  code: AgentRemoteDesktopCode,
+  extra?: Partial<AgentRemoteDesktopFailure>,
+): AgentRemoteDesktopFailure => ({
   ok: false,
   code,
   ...extra,
@@ -183,7 +213,9 @@ export class AgentRemoteDesktopService {
   }
 
   /** Screens this computer offers, for a caller that passes the same caller and live checks as a request. */
-  screens(caller: AgentCaller): { ok: true; screens: AgentRemoteDesktopScreen[] } | AgentRemoteDesktopFailure {
+  screens(
+    caller: AgentCaller,
+  ): { ok: true; screens: AgentRemoteDesktopScreen[] } | AgentRemoteDesktopFailure {
     const refusal = this.callerRefusal(caller) ?? this.liveRefusal(caller.remote === true);
     if (refusal) return refusal;
     return { ok: true, screens: [...this.deps.listScreens()] };
@@ -205,7 +237,12 @@ export class AgentRemoteDesktopService {
         existing.screenId === input.screenId
       ) {
         return existing.state === "pending"
-          ? { ok: true, sessionId: existing.id, state: "pending", expiresAtMs: existing.expiresAtMs }
+          ? {
+              ok: true,
+              sessionId: existing.id,
+              state: "pending",
+              expiresAtMs: existing.expiresAtMs,
+            }
           : fail("ARD_APPROVAL_PENDING");
       }
     }
@@ -220,13 +257,23 @@ export class AgentRemoteDesktopService {
       busy: false,
     };
     this.sessions.set(session.id, session);
-    this.deps.audit({ event: "requested", sessionId: session.id, agentId: session.agentId, screenId: session.screenId, atMs: now });
+    this.deps.audit({
+      event: "requested",
+      sessionId: session.id,
+      agentId: session.agentId,
+      screenId: session.screenId,
+      atMs: now,
+    });
     this.deps.changed?.();
     return { ok: true, sessionId: session.id, state: "pending", expiresAtMs: session.expiresAtMs };
   }
 
   /** An Owner-level principal approves or denies one pending session. An agent can never call this. */
-  decide(principal: DecidingPrincipal, sessionId: string, decision: "approve" | "deny"): DecideResult {
+  decide(
+    principal: DecidingPrincipal,
+    sessionId: string,
+    decision: "approve" | "deny",
+  ): DecideResult {
     if (!principal.ownerLevel) return fail("ARD_NOT_OWNER");
     const session = this.sessions.get(sessionId);
     if (!session) return fail("ARD_NO_SUCH_SESSION");
@@ -236,7 +283,14 @@ export class AgentRemoteDesktopService {
     if (session.state !== "pending") return fail("ARD_SESSION_ENDED");
     if (decision === "deny") {
       this.end(session, "denied", now);
-      this.deps.audit({ event: "denied", sessionId, agentId: session.agentId, screenId: session.screenId, byDevice: principal.deviceId, atMs: now });
+      this.deps.audit({
+        event: "denied",
+        sessionId,
+        agentId: session.agentId,
+        screenId: session.screenId,
+        byDevice: principal.deviceId,
+        atMs: now,
+      });
       return { ok: true, state: "ended" };
     }
     const relayed = session.relayed === true || principal.remote === true;
@@ -245,7 +299,14 @@ export class AgentRemoteDesktopService {
     session.relayed = relayed;
     session.state = "active";
     session.expiresAtMs = now + this.limits.sessionMaxMs;
-    this.deps.audit({ event: "approved", sessionId, agentId: session.agentId, screenId: session.screenId, byDevice: principal.deviceId, atMs: now });
+    this.deps.audit({
+      event: "approved",
+      sessionId,
+      agentId: session.agentId,
+      screenId: session.screenId,
+      byDevice: principal.deviceId,
+      atMs: now,
+    });
     this.deps.changed?.();
     return { ok: true, state: "active" };
   }
@@ -255,7 +316,12 @@ export class AgentRemoteDesktopService {
     if ("ok" in session) return session;
     this.settle(session, this.deps.nowMs());
     if (session.state === "ended") return fail(this.endedCode(session));
-    return { ok: true, state: session.state, screenId: session.screenId, expiresAtMs: session.expiresAtMs };
+    return {
+      ok: true,
+      state: session.state,
+      screenId: session.screenId,
+      expiresAtMs: session.expiresAtMs,
+    };
   }
 
   async snapshot(
@@ -266,17 +332,28 @@ export class AgentRemoteDesktopService {
     const session = this.ownSession(caller, sessionId);
     if ("ok" in session) return session;
     const outcome = (result: SnapshotResult, label: string): SnapshotResult => {
-      this.deps.audit({ event: "snapshot", sessionId, agentId: session.agentId, screenId: session.screenId, outcome: label, atMs: this.deps.nowMs() });
+      this.deps.audit({
+        event: "snapshot",
+        sessionId,
+        agentId: session.agentId,
+        screenId: session.screenId,
+        outcome: label,
+        atMs: this.deps.nowMs(),
+      });
       return result;
     };
     const now = this.deps.nowMs();
     this.settle(session, now);
-    if (session.state === "ended") return outcome(fail(this.endedCode(session)), "refused-" + session.endReason);
-    if (session.state === "pending") return outcome(fail("ARD_APPROVAL_PENDING"), "refused-pending");
+    if (session.state === "ended")
+      return outcome(fail(this.endedCode(session)), "refused-" + session.endReason);
+    if (session.state === "pending")
+      return outcome(fail("ARD_APPROVAL_PENDING"), "refused-pending");
     // Every call re-checks live host conditions; losing one ends the session rather than serving a stale grant.
     const callerCheck = this.callerRefusal(caller);
     if (callerCheck) return outcome(callerCheck, "refused-caller");
-    const live = this.liveRefusal(session.relayed === true) ?? (this.screenGone(session) ? fail("ARD_SESSION_REVOKED") : undefined);
+    const live =
+      this.liveRefusal(session.relayed === true) ??
+      (this.screenGone(session) ? fail("ARD_SESSION_REVOKED") : undefined);
     if (live) {
       this.end(session, "revoked", now);
       return outcome(fail("ARD_SESSION_REVOKED"), "refused-revoked");
@@ -287,7 +364,9 @@ export class AgentRemoteDesktopService {
       now - session.lastSnapshotAtMs < this.limits.minSnapshotIntervalMs
     ) {
       return outcome(
-        fail("ARD_RATE_LIMITED", { retryAfterMs: this.limits.minSnapshotIntervalMs - (now - session.lastSnapshotAtMs) }),
+        fail("ARD_RATE_LIMITED", {
+          retryAfterMs: this.limits.minSnapshotIntervalMs - (now - session.lastSnapshotAtMs),
+        }),
         "refused-rate",
       );
     }
@@ -316,13 +395,22 @@ export class AgentRemoteDesktopService {
     }
     if (result.status === "denied") return outcome(fail("ARD_SESSION_REVOKED"), "engine-denied");
     if (result.status === "unavailable") {
-      return outcome(fail("ARD_SNAPSHOT_UNAVAILABLE", { reason: result.reason }), "unavailable-" + result.reason);
+      return outcome(
+        fail("ARD_SNAPSHOT_UNAVAILABLE", { reason: result.reason }),
+        "unavailable-" + result.reason,
+      );
     }
-    if (result.base64.length > this.limits.maxBase64Bytes) return outcome(fail("ARD_TOO_LARGE"), "too-large");
+    if (result.base64.length > this.limits.maxBase64Bytes)
+      return outcome(fail("ARD_TOO_LARGE"), "too-large");
     return outcome(
       {
         ok: true,
-        image: { format: "jpeg", base64: result.base64, width: result.width, height: result.height },
+        image: {
+          format: "jpeg",
+          base64: result.base64,
+          width: result.width,
+          height: result.height,
+        },
         capturedAtMs: result.capturedAtMs,
         notice: UNTRUSTED_SCREEN_NOTICE,
       },
@@ -330,7 +418,7 @@ export class AgentRemoteDesktopService {
     );
   }
 
-    /** The owning agent ends its own session. */
+  /** The owning agent ends its own session. */
   endByAgent(caller: AgentCaller, sessionId: string): { ok: true } | AgentRemoteDesktopFailure {
     const session = this.ownSession(caller, sessionId);
     if ("ok" in session) return session;
@@ -339,7 +427,10 @@ export class AgentRemoteDesktopService {
   }
 
   /** An Owner-level principal may end any session. */
-  endByOwner(principal: DecidingPrincipal, sessionId: string): { ok: true } | AgentRemoteDesktopFailure {
+  endByOwner(
+    principal: DecidingPrincipal,
+    sessionId: string,
+  ): { ok: true } | AgentRemoteDesktopFailure {
     if (!principal.ownerLevel) return fail("ARD_NOT_OWNER");
     const session = this.sessions.get(sessionId);
     if (!session) return fail("ARD_NO_SUCH_SESSION");
@@ -351,7 +442,14 @@ export class AgentRemoteDesktopService {
     if (session.state === "ended") return;
     session.state = "ended";
     session.endReason = reason;
-    this.deps.audit({ event: "ended", sessionId: session.id, agentId: session.agentId, screenId: session.screenId, reason, atMs });
+    this.deps.audit({
+      event: "ended",
+      sessionId: session.id,
+      agentId: session.agentId,
+      screenId: session.screenId,
+      reason,
+      atMs,
+    });
     this.deps.changed?.();
   }
 
@@ -368,7 +466,13 @@ export class AgentRemoteDesktopService {
     for (const session of this.sessions.values()) {
       this.settle(session, now);
       if (session.state === "ended") continue;
-      rows.push({ sessionId: session.id, agentId: session.agentId, screenId: session.screenId, state: session.state, requestedAtMs: session.requestedAtMs });
+      rows.push({
+        sessionId: session.id,
+        agentId: session.agentId,
+        screenId: session.screenId,
+        state: session.state,
+        requestedAtMs: session.requestedAtMs,
+      });
     }
     return rows;
   }
@@ -429,7 +533,10 @@ export class AgentRemoteDesktopService {
 
   private withDeadline<T>(work: Promise<T>): Promise<T> {
     return new Promise<T>((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error("snapshot deadline")), this.limits.snapshotDeadlineMs);
+      const timer = setTimeout(
+        () => reject(new Error("snapshot deadline")),
+        this.limits.snapshotDeadlineMs,
+      );
       work.then(
         (value) => {
           clearTimeout(timer);

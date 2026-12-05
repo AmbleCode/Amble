@@ -44,10 +44,12 @@ test("saves edited bytes with the original revision and suppresses duplicate sub
   expect(model.getSnapshot().modified).toBe(false);
 });
 test("retains invalid, denied and conflicting edits; refreshed bytes do not erase drafts", async () => {
-  const write = vi.fn(async (): Promise<FileWriteResult> => ({
-    status: "error",
-    error: "denied secret host path",
-  }));
+  const write = vi.fn(
+    async (): Promise<FileWriteResult> => ({
+      status: "error",
+      error: "denied secret host path",
+    }),
+  );
   const session = { write },
     model = new SpreadsheetEditorModel(file(), "budget.xlsx", session);
   model.setSession(session, true);

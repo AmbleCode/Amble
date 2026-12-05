@@ -1,13 +1,13 @@
-import { z } from 'zod';
+import { z } from "zod";
 
 export const CONVERSATION_SHARE_CODES = [
-  'ACCOUNT_AUTH_REQUIRED',
-  'SESSION_LINK_INVALID',
-  'SESSION_LINK_UNAVAILABLE',
-  'SESSION_LINK_NOT_FOUND',
-  'SESSION_LINK_LIMIT',
-  'SESSION_LINK_CONFLICT',
-  'SESSION_LINK_SETUP_REQUIRED',
+  "ACCOUNT_AUTH_REQUIRED",
+  "SESSION_LINK_INVALID",
+  "SESSION_LINK_UNAVAILABLE",
+  "SESSION_LINK_NOT_FOUND",
+  "SESSION_LINK_LIMIT",
+  "SESSION_LINK_CONFLICT",
+  "SESSION_LINK_SETUP_REQUIRED",
 ] as const;
 export const ConversationShareIdSchema = z.string().regex(/^[a-f0-9]{32}$/);
 export const ConversationShareRecordSchema = z
@@ -23,7 +23,7 @@ export const CreatedConversationShareSchema = ConversationShareRecordSchema.exte
     try {
       const u = new URL(value);
       return (
-        (u.origin === 'https://app.amblecode.com' || u.origin === 'https://app.lyrestudio.net') &&
+        (u.origin === "https://app.amblecode.com" || u.origin === "https://app.lyrestudio.net") &&
         !u.username &&
         !u.password &&
         !u.search &&
@@ -37,17 +37,17 @@ export const CreatedConversationShareSchema = ConversationShareRecordSchema.exte
 })
   .strict()
   .refine((value) => new URL(value.url).pathname === `/share/${value.id}`);
-export const ConversationShareCommandSchema = z.discriminatedUnion('action', [
+export const ConversationShareCommandSchema = z.discriminatedUnion("action", [
   z
     .object({
-      action: z.literal('create'),
+      action: z.literal("create"),
       requestId: z.uuid(),
       bundle: z.string().max(2 * 1024 * 1024),
       expiresIn: z.union([z.literal(3600), z.literal(86400), z.literal(604800)]),
     })
     .strict(),
-  z.object({ action: z.literal('list') }).strict(),
-  z.object({ action: z.literal('revoke'), id: ConversationShareIdSchema }).strict(),
+  z.object({ action: z.literal("list") }).strict(),
+  z.object({ action: z.literal("revoke"), id: ConversationShareIdSchema }).strict(),
 ]);
 export const ConversationShareListSchema = z
   .object({ links: z.array(ConversationShareRecordSchema).max(100) })
@@ -70,8 +70,8 @@ export type ConversationShareResult = z.infer<typeof ConversationShareResultSche
 export type CreatedConversationShare = z.infer<typeof CreatedConversationShareSchema>;
 export type ConversationShareResolved = z.infer<typeof ConversationShareResolvedSchema>;
 export function conversationShareFailure(error: unknown): Error {
-  const message = error instanceof Error ? error.message : '';
+  const message = error instanceof Error ? error.message : "";
   return new Error(
-    CONVERSATION_SHARE_CODES.find((code) => code === message) ?? 'SESSION_LINK_UNAVAILABLE',
+    CONVERSATION_SHARE_CODES.find((code) => code === message) ?? "SESSION_LINK_UNAVAILABLE",
   );
 }

@@ -95,7 +95,10 @@ export function createNativeSimulatorViewerOwner(deps: {
   ): Promise<NativeSimulatorChannel> => {
     const { target, scope } = record.nativePreview;
     const idleSupport = deps.supportsIdleV4?.(record.offer.serverId);
-    const policySupport = record.previewIdleSettings === true || deps.supportsIdleSettings?.(record.offer.serverId) === true || ("includeIdleSettings" in request && request.includeIdleSettings === true);
+    const policySupport =
+      record.previewIdleSettings === true ||
+      deps.supportsIdleSettings?.(record.offer.serverId) === true ||
+      ("includeIdleSettings" in request && request.includeIdleSettings === true);
     const fallbackFlow = deps.supportsFrameV3?.(record.offer.serverId) === true ? "v3" : "v2";
     const connectInput = {
       offer: record.offer,
@@ -123,7 +126,13 @@ export function createNativeSimulatorViewerOwner(deps: {
         ...(policySupport ? { includeIdleSettings: true } : {}),
       });
     } catch (error) {
-      if (policySupport || idleSupport !== undefined || owner.abort.signal.aborted || current !== owner) throw error;
+      if (
+        policySupport ||
+        idleSupport !== undefined ||
+        owner.abort.signal.aborted ||
+        current !== owner
+      )
+        throw error;
       // Saved app-only pairings may not have developer server_info. An old
       // host rejects v4; retry the original channel without changing grants.
       channel = await openChannel({ ...connectInput, frameFlow: fallbackFlow });
@@ -247,7 +256,8 @@ export function createNativeSimulatorViewerOwner(deps: {
       if (!owner.channel!.idleStatus) throw new Error("PREVIEW_HOST_UNAVAILABLE");
       try {
         const policy = await owner.channel!.idleStatus();
-        if (current !== owner || owner.abort.signal.aborted) throw new Error("PREVIEW_DISCONNECTED");
+        if (current !== owner || owner.abort.signal.aborted)
+          throw new Error("PREVIEW_DISCONNECTED");
         return policy;
       } catch (error) {
         if (!(error instanceof Error && error.message === "NATIVE_CHANNEL_BUSY")) stop(owner);

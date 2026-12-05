@@ -91,7 +91,7 @@ asynchronous shared-key derivation. No generic data signing method is exposed.
   callback must verify actual immutable source approval before signing. Use this
   fresh proof only within its remaining five-second lifetime; never synthesize
   a source observation from a wire approval field. `getVerifiedChallenge(socket,
-  grantId)` exposes the same trusted native record for host composition.
+grantId)` exposes the same trusted native record for host composition.
 - `execute(grant, payload, authority)`: compose the existing Manager core and
   queue for acceptance/cancellation using `binding.targetTaskId` and
   `authority.reservationId`. Resolve uncertain dispatch by querying these IDs;

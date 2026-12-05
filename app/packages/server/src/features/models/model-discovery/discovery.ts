@@ -29,22 +29,24 @@ export class ModelServerDiscovery {
     const environment = this.dependencies.environment ?? createModelServerDiscoveryEnvironment();
     const result: ModelServerDiscoveryResult = await run(environment, input);
     return {
-      candidates: result.candidates.map((candidate): ProtocolCandidate => ({
-        id: candidate.id,
-        address: candidate.address,
-        baseUrl: candidate.baseUrl,
-        host: candidate.host,
-        port: candidate.port,
-        provider: candidate.provider,
-        location: candidate.location,
-        source: candidate.source,
-        status: candidate.status,
-        modelCount: candidate.modelCount,
-        modelIds: candidate.models
-          .slice(0, MODEL_DISCOVERY_MAX_MODEL_IDS)
-          .map((model) => model.modelId),
-        ...(candidate.diagnostic ? { diagnostic: candidate.diagnostic } : {}),
-      })),
+      candidates: result.candidates.map(
+        (candidate): ProtocolCandidate => ({
+          id: candidate.id,
+          address: candidate.address,
+          baseUrl: candidate.baseUrl,
+          host: candidate.host,
+          port: candidate.port,
+          provider: candidate.provider,
+          location: candidate.location,
+          source: candidate.source,
+          status: candidate.status,
+          modelCount: candidate.modelCount,
+          modelIds: candidate.models
+            .slice(0, MODEL_DISCOVERY_MAX_MODEL_IDS)
+            .map((model) => model.modelId),
+          ...(candidate.diagnostic ? { diagnostic: candidate.diagnostic } : {}),
+        }),
+      ),
       diagnostics: result.diagnostics,
       truncated: result.truncated,
       deadlineReached: result.deadlineReached,

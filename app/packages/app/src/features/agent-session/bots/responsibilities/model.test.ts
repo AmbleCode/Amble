@@ -179,10 +179,11 @@ it("keeps retired uncertain requests blocked for manual inspection", async () =>
   await fill(f);
   f.execute.mockRejectedValueOnce(new Error("unknown"));
   await f.model.submitReview();
-  f.execute.mockImplementation(async (input): Promise<SongResponsibilitiesResult> =>
-    input.action === "control_snapshot"
-      ? { type: "controls", controls: [], nextRequestId: "999" }
-      : { type: "recovery", status: "retired", record: null, nextRequestId: "999" },
+  f.execute.mockImplementation(
+    async (input): Promise<SongResponsibilitiesResult> =>
+      input.action === "control_snapshot"
+        ? { type: "controls", controls: [], nextRequestId: "999" }
+        : { type: "recovery", status: "retired", record: null, nextRequestId: "999" },
   );
   await f.model.refresh();
   const count = f.execute.mock.calls.length;

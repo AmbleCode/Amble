@@ -314,8 +314,8 @@ function HarnessSettingsStatus({
           </Text>
         ) : null}
         <Text style={settingsStyles.rowHint}>
-          Requires Plan permission mode in remote-model sessions. Native provider
-          runtimes keep their usual workflow. Conversations keep their history.
+          Requires Plan permission mode in remote-model sessions. Native provider runtimes keep
+          their usual workflow. Conversations keep their history.
         </Text>
         {!selectionSupported ? (
           <Text style={settingsStyles.rowHint}>

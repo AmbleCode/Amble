@@ -96,7 +96,9 @@ vi.mock("@/features/app-development/app-preview", () => ({ attachAgentNote: fixt
 vi.mock("@/features/pairing/pair-device", () => ({
   useShareAppSheet: () => ({ canShare: false, sheet: null, openSheet: fixtures.openShare }),
 }));
-vi.mock("@/features/agent-session/agent-artifacts", () => ({ collectLinkedArtifacts: fixtures.linked }));
+vi.mock("@/features/agent-session/agent-artifacts", () => ({
+  collectLinkedArtifacts: fixtures.linked,
+}));
 vi.mock("./sheet", () => ({
   ProjectContextSheet: (props: ProjectContextSheetProps) => {
     fixtures.context = props;

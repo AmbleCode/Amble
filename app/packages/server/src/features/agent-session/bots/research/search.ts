@@ -1,7 +1,10 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { publicPageWait } from "../../../../integrations/public-pages/index.js";
-import { readParallelResearch, type ParallelReadPort } from "../../../../integrations/parallel/index.js";
+import {
+  readParallelResearch,
+  type ParallelReadPort,
+} from "../../../../integrations/parallel/index.js";
 import type { BotsKnowledgeToolPort } from "../knowledge/index.js";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 

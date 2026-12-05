@@ -10,10 +10,7 @@ import {
 } from "@/runtime/host-runtime";
 import { eventTriggersResources } from "@/i18n/resources/event-triggers";
 import { prepareBotsSchedule } from "../../agent-session/bots";
-import {
-  botsConversationTarget,
-  validateBotsConversationTarget,
-} from "../../agent-session/bots";
+import { botsConversationTarget, validateBotsConversationTarget } from "../../agent-session/bots";
 import type { Dot, DotChat } from "../../agent-session/bots";
 import type { EventTriggerEditorSlot } from "../../agent-session/bots";
 import { EventTriggerForm, EventTriggerList } from "./editor";

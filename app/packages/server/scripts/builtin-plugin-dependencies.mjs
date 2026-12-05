@@ -7,7 +7,7 @@ import path from "node:path";
 // Windows-launch dependency closure beside its owning plugin, including licenses.
 // These versions are already installed by the foundation lock; no install runs.
 const versions = new Map([
-  ["cross-spawn", "7.0.6"],
+  ["cross-spawn", "7.1.2"],
   ["path-key", "3.1.1"],
   ["shebang-command", "2.0.0"],
   ["shebang-regex", "3.0.0"],

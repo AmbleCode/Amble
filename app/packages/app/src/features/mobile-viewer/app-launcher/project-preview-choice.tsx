@@ -1,7 +1,10 @@
 import { useCallback, useMemo } from "react";
 import { SelectField } from "@/components/ui/select-field";
 import { useWorkspace } from "@/stores/session-store-hooks";
-import { usePreviewDefaultScript, usePreviewDefaultScriptHydrated } from "@/features/app-development/app-preview";
+import {
+  usePreviewDefaultScript,
+  usePreviewDefaultScriptHydrated,
+} from "@/features/app-development/app-preview";
 import { selectPreviewService } from "@/utils/preview-service-selection";
 import { listProjectPreviewOptions } from "./project-preview-options";
 

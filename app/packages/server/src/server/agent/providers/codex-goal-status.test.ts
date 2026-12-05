@@ -69,7 +69,8 @@ function fixture(options: { enabled?: boolean; retained?: unknown } = {}) {
   // A thread Codex has written to disk is the only one a session reports.
   internals.savedThreadId = "root";
   // Upstream now applies instruction snapshots on thread load; this offline fixture has no server banner.
-  (internals as unknown as { supportsInstructionSnapshots: boolean }).supportsInstructionSnapshots = true;
+  (internals as unknown as { supportsInstructionSnapshots: boolean }).supportsInstructionSnapshots =
+    true;
   internals.client = { request };
   internals.collaborationModes = [
     { name: "Plan", mode: "plan", model: "gpt-6.1-sol" },

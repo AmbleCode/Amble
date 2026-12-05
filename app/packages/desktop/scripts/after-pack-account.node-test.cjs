@@ -42,15 +42,26 @@ test("required mode denies null, missing, malformed, oversized and wrong project
   const cases = [
     [readerFor(null), "PACKAGED_ACCOUNT_CONFIG_REQUIRED"],
     [readerFor(null, { missing: true }), "PACKAGED_ACCOUNT_CONFIG_INVALID"],
-    [readerFor({ url: expected.url, publishableKey: "sb_secret_private-fixture" }), "PACKAGED_ACCOUNT_CONFIG_INVALID"],
+    [
+      readerFor({ url: expected.url, publishableKey: "sb_secret_private-fixture" }),
+      "PACKAGED_ACCOUNT_CONFIG_INVALID",
+    ],
     [readerFor(expected, { oversize: true }), "PACKAGED_ACCOUNT_CONFIG_INVALID"],
-    [readerFor({ ...expected, url: "https://zyxwvutsrqponmlkjihg.supabase.co" }), "PACKAGED_ACCOUNT_CONFIG_PROJECT_MISMATCH"],
-    [readerFor({ ...expected, publishableKey: "sb_publishable_" + "b".repeat(32) }), "PACKAGED_ACCOUNT_CONFIG_PROJECT_MISMATCH"],
+    [
+      readerFor({ ...expected, url: "https://zyxwvutsrqponmlkjihg.supabase.co" }),
+      "PACKAGED_ACCOUNT_CONFIG_PROJECT_MISMATCH",
+    ],
+    [
+      readerFor({ ...expected, publishableKey: "sb_publishable_" + "b".repeat(32) }),
+      "PACKAGED_ACCOUNT_CONFIG_PROJECT_MISMATCH",
+    ],
   ];
   for (const [reader, message] of cases) {
     assert.throws(
       () => verifyEmbeddedMarketplaceConfig("fixture.asar", { required: true, expected, reader }),
-      (error) => error.message === message && !/private-fixture|supabase\.co|sb_publishable_/.test(String(error)),
+      (error) =>
+        error.message === message &&
+        !/private-fixture|supabase\.co|sb_publishable_/.test(String(error)),
     );
   }
 });
@@ -62,8 +73,7 @@ test("deliberate offline mode keeps a confirmed null while malformed JSON remain
   });
   const badReader = readerFor(expected);
   badReader.extractFile = () => Buffer.from("<not-json>");
-  assert.throws(
-    () => verifyEmbeddedMarketplaceConfig("fixture.asar", { reader: badReader }),
-    { message: "PACKAGED_ACCOUNT_CONFIG_INVALID" },
-  );
+  assert.throws(() => verifyEmbeddedMarketplaceConfig("fixture.asar", { reader: badReader }), {
+    message: "PACKAGED_ACCOUNT_CONFIG_INVALID",
+  });
 });

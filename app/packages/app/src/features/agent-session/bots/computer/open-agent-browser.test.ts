@@ -1,5 +1,9 @@
 import { expect, test, vi } from "vitest";
-import { findAgentBrowser, openAgentBrowser, type OpenAgentBrowserPorts } from "./open-agent-browser";
+import {
+  findAgentBrowser,
+  openAgentBrowser,
+  type OpenAgentBrowserPorts,
+} from "./open-agent-browser";
 
 const device = { kind: "device-browser" as const, browserId: "b1" };
 

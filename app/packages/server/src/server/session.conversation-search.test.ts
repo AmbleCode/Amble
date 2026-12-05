@@ -151,7 +151,9 @@ function fixture(options: Partial<SessionOptions> = {}) {
     buildProjectPlacementForWorkspaceId(id: string): Promise<unknown>;
     authorizeHistoryAgent(id: string, admitted?: (projectId: string) => void): Promise<boolean>;
   }>(session);
-  internals.listAgentPayloads = async () => [buildStoredAgentPayload(record, ["codex"], (_provider, own) => own ?? {})];
+  internals.listAgentPayloads = async () => [
+    buildStoredAgentPayload(record, ["codex"], (_provider, own) => own ?? {}),
+  ];
   internals.buildProjectPlacementForWorkspaceId = async () => ({
     projectId: project.projectId,
     projectName: "Approved",

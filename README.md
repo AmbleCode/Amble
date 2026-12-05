@@ -19,7 +19,7 @@
   <a href="https://github.com/AmbleCode/Amble/discussions"><img src="https://img.shields.io/badge/Discussions-Ask_or_suggest-3B3B3B?labelColor=1A1A1A" alt="Discussions"></a>
 </p>
 
-Amble (formerly Lyre) has a host daemon that starts and manages agent sessions on your computer, and
+Amble has a host daemon that starts and manages agent sessions on your computer, and
 clients that talk to it: a desktop app, a phone, tablet and web app, and a command-line tool. Your
 projects stay on your computer. You choose how a client connects.
 

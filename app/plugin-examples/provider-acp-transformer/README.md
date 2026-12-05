@@ -1,4 +1,5 @@
 <!-- Modified by Amble Contributors. See app/MODIFICATIONS.md. -->
+
 # ACP provider transformer example
 
 This server plugin registers an ACP command through `runAcpProvider()`. The helper owns ACP process

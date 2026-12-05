@@ -250,15 +250,28 @@ const distributionInputBinding = Object.freeze({
 });
 
 function qualificationInputs(root, binding) {
-  assert(binding?.snapshotSha256 && binding?.selectionFile && binding?.selectionSha256,
-    distributionInputBinding.code);
+  assert(
+    binding?.snapshotSha256 && binding?.selectionFile && binding?.selectionSha256,
+    distributionInputBinding.code,
+  );
   const { locateSnapshot, verifySnapshot } = require('./prepared-inputs.cjs');
   const state = verifySnapshot(locateSnapshot(root), binding.snapshotSha256);
-  const selection = require('./selection.cjs').verifyRecordedSelection(state, binding.selectionFile, binding.selectionSha256);
-  return { schemaVersion: 2, inputsSha256: state.inputsSha256,
-    snapshotSha256: state.manifestSha256, selectionSha256: sha256(JSON.stringify(selection)),
-    inventory: state.manifest.inventory, runtime: state.manifest.runtimeInventory,
-    materializations: state.manifest.materializations, node: state.manifest.node, builder: state.manifest.builder };
+  const selection = require('./selection.cjs').verifyRecordedSelection(
+    state,
+    binding.selectionFile,
+    binding.selectionSha256,
+  );
+  return {
+    schemaVersion: 2,
+    inputsSha256: state.inputsSha256,
+    snapshotSha256: state.manifestSha256,
+    selectionSha256: sha256(JSON.stringify(selection)),
+    inventory: state.manifest.inventory,
+    runtime: state.manifest.runtimeInventory,
+    materializations: state.manifest.materializations,
+    node: state.manifest.node,
+    builder: state.manifest.builder,
+  };
 }
 
 function assertQualification(receipt, { arch, electronVersion, builderVersion, inputsSha256 }) {

@@ -2,7 +2,10 @@ import { expect, test, vi } from "vitest";
 import type pino from "pino";
 import type { SessionOutboundMessage } from "../../messages.js";
 import type { StoreReleaseEnvironment } from "../../features/store-publishing/store-submission/index.js";
-import { PROBE_TIMEOUT_MS, StoreSubmissionError } from "../../features/store-publishing/store-submission/index.js";
+import {
+  PROBE_TIMEOUT_MS,
+  StoreSubmissionError,
+} from "../../features/store-publishing/store-submission/index.js";
 import { StoreSubmissionSession } from "./session.js";
 
 interface Emitted {

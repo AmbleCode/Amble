@@ -108,7 +108,7 @@ The silver implementation record retains all runner and device-evidence limits.
 
 | Existing behavior                                          | Retained owner and evidence                                                                                                                            |
 | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Amble silhouette, themed frame and three colored strings    | Original raster artwork and `logo.tsx`; actual SVG gradients inspected in light/dark browser captures at 320 and 1280 pixels                           |
+| Amble silhouette, themed frame and three colored strings   | Original raster artwork and `logo.tsx`; actual SVG gradients inspected in light/dark browser captures at 320 and 1280 pixels                           |
 | Animated strings and reduced motion                        | `startup-mark.tsx`; two unit tests cover gradient references, static geometry and cleanup; browser test observes real path movement with stable colors |
 | Startup readiness                                          | Existing bootstrap owner; splash has no minimum duration or completion callback; browser test replaces it immediately while animating                  |
 | Startup error, logs, Copy logs, issue/help links and Retry | Existing `startup-splash-screen.tsx` error branch; browser test verifies diagnostics and Retry; action handlers unchanged                              |

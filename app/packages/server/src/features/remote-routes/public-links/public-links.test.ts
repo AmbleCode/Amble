@@ -145,8 +145,7 @@ describe("public link store", () => {
   it("bounds the legacy inventory and does not grow after migration finishes", () => {
     const dir = home();
     const store = new PublicLinkStore(dir, "https://services.example.com");
-    for (let index = 0; index < 600; index += 1)
-      store.observeLegacyService(`w${index}`, "dev");
+    for (let index = 0; index < 600; index += 1) store.observeLegacyService(`w${index}`, "dev");
     expect(store.migrationNotice()).toHaveLength(512);
     store.finishMigration();
     store.observeLegacyService("late", "dev");
@@ -342,10 +341,12 @@ describe("public alias boundary", () => {
   });
 });
 
-async function policyFixture(options: {
-  localAliasesRequireGrant?: boolean;
-  publicOnly?: boolean;
-} = {}) {
+async function policyFixture(
+  options: {
+    localAliasesRequireGrant?: boolean;
+    publicOnly?: boolean;
+  } = {},
+) {
   const links = new PublicLinkStore(home(), "https://services.example.com");
   let forwarded = 0;
   const upstream = http.createServer((_req, res) => {

@@ -39,7 +39,11 @@ export {
 } from "./recommendation-service.js";
 export type { LocalModelRecommendationDependencies } from "./recommendation-service.js";
 export { ManagedLocalModelAcquisition } from "./managed-model.js";
-export type { ManagedModelDependencies, ManagedModelJob, ManagedModelPhase } from "./managed-model.js";
+export type {
+  ManagedModelDependencies,
+  ManagedModelJob,
+  ManagedModelPhase,
+} from "./managed-model.js";
 export { MANAGED_OLLAMA_MODELS } from "./managed-model-pins.js";
 export { ExistingOllamaModels } from "./existing-ollama.js";
 export { OpenCodeLocalModelRuntime } from "./opencode-runtime.js";

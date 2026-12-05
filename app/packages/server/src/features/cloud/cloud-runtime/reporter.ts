@@ -342,7 +342,8 @@ export async function createCloudRuntimeReporter(deps: {
     const bytes = await boundedBody(response, 65536);
     const reply = CloudRuntimeHeartbeatResponseSchema.parse(JSON.parse(bytes));
     const controlFeatures = controlFeatureSet(
-      response.headers.get("x-amble-control-features") ?? response.headers.get("x-lyre-control-features"),
+      response.headers.get("x-amble-control-features") ??
+        response.headers.get("x-lyre-control-features"),
     );
     controlAcceptsOutcome = controlFeatures.has("command-outcome");
     controlAcceptsCheckpointImport = controlFeatures.has("checkpoint-import");
