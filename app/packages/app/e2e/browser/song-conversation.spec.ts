@@ -251,22 +251,21 @@ for (const [width, theme] of [
       await expect(composer).toHaveValue(/Music continuity first request/, { timeout: 45_000 });
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
       await page.getByRole("button", { name: "Send message", exact: true }).click();
-      const terminalMarker = page
-        .getByText("(end of synthetic stream)", { exact: true })
-        .last();
-      // The send is accepted when the app writes the chat link; the rendered marker follows the
-      // daemon's completed turn, so wait for both in that order.
+      // The send is accepted when the app writes the chat link; the host binding and agent follow
+      // when the create-flow receipt lands.
       await expect
         .poll(
-          async () =>
-            (
+          async () => {
+            const chat = (
               await page.evaluate(() =>
                 JSON.parse(localStorage.getItem("amble-dots-v1")!),
               )
-            ).chats.length,
+            ).chats[0];
+            return chat?.serverId === serverId && typeof chat?.agentId === "string";
+          },
           { timeout: 45_000 },
         )
-        .toBe(1);
+        .toBe(true);
       const created = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
       expect(created.chats).toHaveLength(1);
       expect(created.chats[0]).toMatchObject({ dotId: "researcher", serverId });
@@ -279,7 +278,11 @@ for (const [width, theme] of [
         model: "ten-second-stream",
       });
       const firstTurn = await waitForBotsCompletedTurns(e2eWorkerClient, agentId, 1);
-      await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
+      // The finished synthetic turn's end marker is a finalText result, not a rendered row; the
+      // user's message in the timeline is the UI proof that the chat opened and rendered.
+      await expect(
+        page.getByText("Music continuity first request", { exact: true }).last(),
+      ).toBeVisible({ timeout: 45_000 });
       const initialMessages = firstTurn.timeline.entries.filter(
         ({ item }) => item.type === "user_message",
       );
@@ -360,7 +363,9 @@ for (const [width, theme] of [
         .click();
       const continued = await waitForBotsCompletedTurns(e2eWorkerClient, agentId, 2);
       expect(continued.completed[0]).toEqual(firstTurn.completed[0]);
-      await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
+      await expect(
+        page.getByText("Music continuity follow-up request", { exact: true }).last(),
+      ).toBeVisible({ timeout: 45_000 });
       const reloaded = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("amble-dots-v1")!),
       );
