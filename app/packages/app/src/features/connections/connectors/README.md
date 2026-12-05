@@ -11,8 +11,10 @@ ordinary host MCP server, listed under Tools & prompts.
 | ------------------------ | ------------------------------------------------------------------------------------------------ |
 | `use-connectors.ts`      | Capability and authority check, then the two Owner RPCs: list and manage.                        |
 | `use-agent-apps.ts`      | Rows, loading and refusal notices, and the lifecycle actions for the selected computer.          |
-| `model.ts`               | Pure search, state labels, real requirements, host names and diagnostic copy.                    |
-| `sheet.tsx`              | One app: requirements, connect, test, refresh, disconnect, remove, and the account link.         |
+| `model.ts`               | Pure search, state labels, stage, main action, menu actions, setup steps, scopes, host names.    |
+| `sheet.tsx`              | One app: status, the setup form, permissions, tools and details, with one main action.           |
+| `setup-steps.tsx`        | The guided steps: vendor requirements, OAuth client, client ID, sign-in, or key (copy, links).   |
+| `sheet-sections.tsx`     | Permissions, the details toggle, the footer with the main action and the menu, the hint line.    |
 | `app-commands.ts`        | Pure app-command names, collision fallback, prompt and refusal codes (ADR-0333).                 |
 | `tool-list.ts`           | Readable tool names, tool search and the tool-list states.                                       |
 | `use-connector-tools.ts` | One connected app's tools: capability, Owner check, the listing request (ADR-0334).              |
@@ -28,19 +30,37 @@ The key field is write-only: the response has `keySaved`, never the key. OAuth t
 The host also decides which apps are listed. The screen reloads the list after a disconnect or a
 remove, because an app the host no longer lists can then disappear.
 
-## States
+## The sheet: one main action per state
 
-- **Not connected**: connect by sign-in or a key.
-- **Waiting for sign-in**: the browser flow opened on the host; Test rechecks it.
-- **Connected**: a successful test or completed sign-in. **Connected, not tested** is a saved
-  key whose vendor has no documented test address; it is not called verified.
-- **Needs sign-in / Failed**: mcp-oauth's state, with its diagnostic code.
-- **Offline, older host, Viewer**: no list is requested, and the page says why. A Viewer is
-  refused by the host as well as hidden here.
+The footer carries one main action and a menu. Nothing else competes with it.
 
-Requirements are shown from the catalogue: vendor preview, required app registration, the
-Owner's own OAuth client, and the vendor page that issues a key. "Available" never claims the
-sign-in works; only a completed connection does.
+| State                       | Main action                             | Menu                                               |
+| --------------------------- | --------------------------------------- | -------------------------------------------------- |
+| Not connected               | Sign in with {app} or Connect           | none                                               |
+| Waiting for sign-in         | Check sign-in                           | Start over, Cancel sign-in, Remove                 |
+| Needs sign-in / Failed      | Sign in again or Replace key            | Test, Disconnect, Remove                           |
+| Connected, not tested       | Test connection                         | Reconnect, Disconnect, Remove (and Refresh, OAuth) |
+| Connected, verified         | none                                    | Test, Reconnect, Disconnect, Remove (and Refresh)  |
+| Offline, older host, Viewer | no list is requested; the page says why | A Viewer is refused by the host as well as hidden  |
+
+- **Disconnect** and **Remove** ask first. Cancel sign-in does not: nothing is saved yet.
+- A sign-in finishes in the computer's browser, outside the app. While the sheet shows
+  **Waiting for sign-in** it re-reads the list every three seconds (read-only), stops when the
+  state changes, and refreshes the composers' app commands. Check sign-in does the same on demand.
+- The setup steps come from the catalogue only. A plain sign-in is one step. An app that needs
+  its own OAuth client has four: the vendor's requirement (preview or app registration), creating
+  the client, pasting its ID, signing in. A key has two: create it, paste it.
+- The host picks a free local port for the sign-in callback, so the OAuth client must be a
+  desktop or local-address kind. Google's steps say **Desktop app**; for other vendors the sheet
+  shows a copyable redirect address without a port.
+- What agents can do (read, change, send, delete…) is listed once. The sign-in scopes, the server
+  host, the vendor guide and the account link are behind **Show details**.
+- "Available" never claims the sign-in works; only a completed connection does.
+
+The directory card for an app that is not connected says **Connect**. A first-run **Popular** row
+shows only while nothing is connected and nothing is searched. It lists up to six apps the host
+offers, in this order: Gmail, Calendar, Drive, Slack, GitHub, Notion, Linear, skipping any that
+already has a connection or a sign-in in progress.
 
 ## Tool list
 
@@ -85,10 +105,12 @@ decision 2026-11-26, ADR-0161).
 
 ## Tests
 
-`model.test.ts` covers search, status, requirements and diagnostics. `app-commands.test.ts`
+`model.test.ts` covers search, status, the stage and main action of every state, the menu,
+setup steps, permissions, scope sentences and console links. `app-commands.test.ts`
 covers names, collisions, the prompt and refusals; `use-app-commands.test.tsx` runs the hook
 against a fake host (ready, reload, provider collision, loading provider commands, older host,
 Viewer, host switch). `tool-list.test.ts` and `tools-section.test.tsx` cover readable names,
 search and every tool-list state against a fake host whose only call is the listing. `sheet.test.tsx` runs the
-hook and sheet against a fake port: connect, test, the no-key response and the Viewer refusal.
-Fakes only; no vendor account is contacted.
+hook and sheet against a fake port: the guided steps for Gmail and a key, the redirect copy, a
+stuck account signing in again, a sign-in that finishes while the sheet is open, the menu and the
+confirmations, the no-key response and the Viewer refusal. Fakes only; no vendor account is contacted.
