@@ -2914,9 +2914,6 @@ c06b41296efabdebb05f2176fdb821cddfe78708cd5c589fa75b85d2fca178e0  app/packages/c
 86bc021a531a6fb1e21f11beda84d7cd2d9da60e5b45f5343a4a12b23acc65bf  app/packages/cli/src/commands/hub/origin.ts
 5430bab0f7470869ec31bd164f604552854d551ca8e84b436a1acebcc6083b95  app/packages/cli/src/commands/hub/permissions.ts
 e5b3b7523d89b84e65a44845cda1b3759b0d4d75e9ea025a0b41739c797a9590  app/packages/cli/src/commands/hub/reporter.ts
-18c2a4e4080cb9eff8d433191d030ab53dac4cc02adac924946c2ae112b5f3dd  app/packages/cli/src/commands/hub/run/index.test.ts
-e460534ded6c10c9fa5d7a97b8ce1e4b907843671673e324b1d1f73d45b82c30  app/packages/cli/src/commands/hub/run/index.ts
-5fe0446bf2ea5e65454ec1fb927a2ca2ca8a03d46adfa63c30b1a809865e8226  app/packages/cli/src/commands/hub/run/internal/failures.ts
 2c6bc05db55eeae21858c19fa9794b08bc4de7e02c2836ed6ddbd2ff5007ab07  app/packages/cli/src/commands/hub/run/internal/inputs.ts
 0f0196ac9c34f28575ccf4793892527548846ee8fbb9bfe6985d96bd1bb499fc  app/packages/cli/src/commands/hub/run/internal/manual-trigger.ts
 4b85ef56bb6297f3f8a2f2e7bd6ae51956f42bb58e6891d705572549f1dbd858  app/packages/cli/src/commands/hub/run/internal/prompts.ts
@@ -3069,7 +3066,6 @@ dc4e1d757267752adb9740e992ae7c9a87aa70e68f96941ca0f8560aa5e817de  app/packages/c
 2188f014857def3a0e375e7619de7c5f122b92b74db83e870f039f185cec1659  app/packages/client/src/legacy-usage-icons.ts
 bf66a7f2d6a509dba19aa6d544b31d83860b6e77e75d00849b3caa5f97d435d7  app/packages/client/src/node/buffering.ts
 3ad0c4d63fa2852356b3051d202e7579ae25e1decde73464858b1a8fd639910d  app/packages/client/src/node/index.ts
-97c8cabdd388d20690cec00cd136e3a8d54d80b166d04b0c38165fd19acfc513  app/packages/client/src/node/lean.test.ts
 dd050de995ffd61ec3c506fc45e4cb8c10bd4d69f0af3a0b8eff2f2d2eb11407  app/packages/client/src/node/lean.ts
 24a376076222909ef27b53e756a77f837802a3bb8369b1e146435bd335787a25  app/packages/client/src/node/ssh-tunnel.test.ts
 642ebe426fe1488c36b45cfe81a7806061c9732f158d4f1d2dc0c760625c0c74  app/packages/client/src/node/ssh-tunnel.ts
@@ -3441,7 +3437,6 @@ a946986dbc20cb46f17b7e76fd4fde22d5098f9556a1aa7c69a31d95704b0671  app/packages/p
 50158782adf74d2e5f921c22db76808fca66996b2cc6d7d4814a1dcd22211145  app/packages/protocol/src/tunnels.ts
 5bed9ee4dacbf43b77ae22758534b8d4a7921051a8e0093a1df0bd2e04aa0bf1  app/packages/protocol/src/validation/message-defaults.ts
 605a37f42e238dca9577c30c7e26fceec9c9627018f82b89612d6c39e4f10fb1  app/packages/protocol/src/validation/unknown-variants.ts
-36c38d061bbf5d35980b17abf2ea5a4376af06caf2f79fbc88756317381684a7  app/packages/protocol/src/validation/wire-schema-audit.ts
 844641bc1f1559d1e205831f733402e56370ed402bc379baadd9046e6831f60a  app/packages/protocol/src/websocket-message-limit.ts
 ec8d8fee223a7cfb8da77846b8a4c1537989037863cc7913f1b5050cfd562875  app/packages/protocol/src/workspace-labels.ts
 aed48f67c4a205421bd9c5c72f8be75036665fb2d60a9a2fde0fdae0e6d963a1  app/packages/protocol/tests/fixtures/plugin-overview.json

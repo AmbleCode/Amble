@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { z } from "zod";
 
 // Wire readers must ignore keys a newer peer adds. Contract tests run this over every schema that

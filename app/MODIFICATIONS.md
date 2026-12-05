@@ -991,6 +991,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/hub/init.ts`
 - `packages/cli/src/commands/hub/login.ts`
 - `packages/cli/src/commands/hub/projects.ts`
+- `packages/cli/src/commands/hub/run/index.test.ts`
+- `packages/cli/src/commands/hub/run/index.ts`
+- `packages/cli/src/commands/hub/run/internal/failures.ts`
 - `packages/cli/src/commands/hub/starter-trigger.test.ts`
 - `packages/cli/src/commands/onboard.ts`
 - `packages/cli/src/commands/open.ts`
@@ -1072,6 +1075,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/index.test.ts`
 - `packages/client/src/index.ts`
 - `packages/client/src/node/connector.test.ts`
+- `packages/client/src/node/lean.test.ts`
 - `packages/client/src/node/transport.ts`
 - `packages/desktop/.gitignore`
 - `packages/desktop/README.md`
@@ -1264,6 +1268,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
 - `packages/protocol/src/tool-name-normalization.ts`
+- `packages/protocol/src/validation/wire-schema-audit.ts`
 - `packages/protocol/src/validation/ws-outbound-envelope.ts`
 - `packages/protocol/src/validation/ws-outbound.ts`
 - `packages/protocol/tests/validation/evolvability.test.ts`

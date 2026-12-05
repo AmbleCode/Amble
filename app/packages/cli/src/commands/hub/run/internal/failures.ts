@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { HubCommandError } from "../../error.js";
 import { describeInputs } from "./inputs.js";
 import { isRunnable, type ManualTrigger } from "./manual-trigger.js";
