@@ -532,7 +532,7 @@ test.each([
     expect(fetchAgent).not.toHaveBeenCalled();
     if (width < 900) {
       await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-      await page.getByRole("button", { name: "Close", exact: true }).click();
+      // The toggle returns to the overview; there is no sheet to close.
     }
     await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
     await page.getByRole("button", { name: "Add source page link", exact: true }).click();
@@ -1328,8 +1328,8 @@ test.each([
     try {
       await act(async () => root.render(<Fixture />));
       expect(container.textContent).not.toMatch(/OpenDots|\bDots\b/);
-      await openNavigation();
-      if (width < 900) await click("Close");
+      // The page is already in view at compact; the toggle would replace it with the overview.
+      if (width >= 900) await openNavigation();
       await click("More page actions");
       await click("Markdown source");
       await page
@@ -1435,7 +1435,8 @@ test.each([
         element: container,
       });
       await openNavigation();
-      await click("Messages overview");
+      if (width < 900) await click("Toggle Bots navigation");
+      else await click("Messages overview");
       await click("Open bot: Research and writing specialist");
       expect(container.querySelector('[data-testid="song-current-title"]')?.textContent).toBe(
         "Research and writing specialist",
@@ -1511,8 +1512,9 @@ test.each([
       await click("Close");
       if (width < 900) {
         await openNavigation();
-        await click("Main menu");
-        await expect.poll(() => mainMenu.mock.calls.length).toBe(1);
+        // From the overview the same menu button opens the app's main menu.
+        await click("Toggle Bots navigation");
+        expect(mainMenu).toHaveBeenCalled();
         expect(
           container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Specialist task"]')
             ?.value,
@@ -1780,6 +1782,7 @@ test.each([
       ],
     }));
     const selectSpecialist = vi.fn();
+    const confirm = vi.fn(async () => true);
     const before = repository.getSnapshot().data;
     function Fixture() {
       const snapshot = useSyncExternalStore(repository.subscribe, repository.getSnapshot);
@@ -1788,7 +1791,7 @@ test.each([
           {
             change: repository.change,
             createId: () => "new",
-            confirm: async () => false,
+            confirm,
             prepareChat: vi.fn(),
             selectSpecialist,
           },
@@ -1855,7 +1858,7 @@ test.each([
       await page.screenshot({
         path: `../../../../../../../output/music-bots-20261031/bots-${width}-${mode}.png`,
       });
-      await page
+      await overview()
         .getByRole("button", { name: "More actions for Market researcher", exact: true })
         .click();
       for (const name of ["View Market researcher's workspace", "Edit Market researcher settings"])
@@ -1876,15 +1879,18 @@ test.each([
       expect(selectSpecialist).toHaveBeenCalledExactlyOnceWith("researcher");
       await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
-      await navigate("Add bot or project");
-      await page.getByRole("menuitem", { name: "New project", exact: true }).click();
-      await page
-        .getByRole("dialog", { name: "Project settings" })
-        .getByRole("button", { name: "Close", exact: true })
-        .click();
-      await expect
-        .element(page.getByRole("button", { name: "New project", exact: true }).first())
-        .toBeVisible();
+      if (width >= 900) {
+        // A new project asks first and makes its own Space; this person says yes.
+        confirm.mockResolvedValueOnce(true);
+        await navigate("Add bot or project");
+        await page.getByRole("menuitem", { name: "New project", exact: true }).click();
+        // The settings sheet opens over the board; Escape dismisses it without discarding the project.
+        await userEvent.keyboard("{Escape}");
+        expect(repository.getSnapshot().data.projects).toHaveLength(1);
+        await expect
+          .element(page.getByRole("button", { name: "New project", exact: true }).first())
+          .toBeVisible();
+      }
       if (width < 900)
         await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
       await page.getByRole("button", { name: "Bots settings", exact: true }).click();
@@ -1895,7 +1901,7 @@ test.each([
       await navigate("Messages overview");
       expect(repository.getSnapshot().data.chats).toEqual(before.chats);
       expect(repository.getSnapshot().data.dots).toEqual(before.dots);
-      await page
+      await overview()
         .getByRole("button", { name: "More actions for Market researcher", exact: true })
         .click();
       await page
