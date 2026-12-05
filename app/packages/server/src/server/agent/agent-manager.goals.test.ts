@@ -1586,6 +1586,11 @@ test("reconciling unchanged provider history with a goal-wrapped prompt reports 
   const turnId = h.manager.getAgent(h.agent.id)?.activeTurnId ?? undefined;
   const prompt = h.first.startTurn.mock.calls[0][0] as string;
   const live = { type: "user_message" as const, messageId: "goal-prompt", text: prompt };
+  const dispatched: unknown[] = [];
+  const unsubscribe = h.manager.subscribe((event) => dispatched.push(event), {
+    agentId: h.agent.id,
+    replayState: false,
+  });
   h.first.emit({ type: "timeline", provider: "claude", turnId, item: live });
   await h.command("/goal clear");
   h.settle("turn_completed", "Working.");
@@ -1609,6 +1614,20 @@ test("reconciling unchanged provider history with a goal-wrapped prompt reports 
     expect(await h.manager.reconcileProviderHistory(h.agent.id)).toEqual({ kind: "unchanged" });
     expect(await h.manager.getTimeline(h.agent.id)).toEqual(before);
   }
+  unsubscribe();
+  // Clients get the sanitized prompt; the provider text stays on the host's row. Agent state
+  // reaches clients as its payload projection, a stream event as the event itself.
+  const clientFacing = JSON.stringify(
+    dispatched.map((event) => {
+      const value = event as { type: string; agent?: never; event?: unknown };
+      if (value.type === "agent_state" && value.agent) return toAgentPayload(value.agent);
+      if (value.type === "agent_stream") return value.event;
+      return value;
+    }),
+  );
+  expect(clientFacing).toContain('"type":"user_message"');
+  expect(clientFacing).not.toContain("providerPromptText");
+  expect(clientFacing).not.toContain("Amble goal instructions:");
 });
 
 test("a prompt that is only goal instructions adds no empty user row live or from provider history", async () => {
