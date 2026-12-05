@@ -1858,6 +1858,8 @@ test.each(["reject", "stall"] as const)(
         } as Query;
       },
     });
+    // The fixture replaces the SDK handshake; host discovery would probe for a real binary.
+    claude.isAvailable = async () => true;
     let armed = false;
     let peerRunning!: () => void;
     const peerReady = new Promise<void>((resolve) => {
