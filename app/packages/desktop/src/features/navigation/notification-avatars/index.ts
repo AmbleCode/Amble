@@ -41,10 +41,11 @@ export function senderNotificationTitle(sender: NotificationSenderInput, title: 
 /** The Bot's picture for a notification, or null to keep the app icon. */
 export function notificationSenderIcon(
   sender: NotificationSenderInput | null,
-  store: NotificationAvatarFiles = avatarFiles(),
+  store?: NotificationAvatarFiles,
 ): Electron.NativeImage | null {
   if (!sender) return null;
-  const file = store.picturePath(sender.profile);
+  const files = store ?? avatarFiles();
+  const file = files.picturePath(sender.profile);
   if (!file) return null;
   const image = nativeImage.createFromPath(file);
   return image.isEmpty() ? null : image;
