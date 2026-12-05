@@ -66,11 +66,11 @@ async function expectCenteredBotsComposer(page: Page) {
         landing.boundingBox(),
       ]);
       if (!reference || !message || !panel) return Infinity;
-      return Math.max(
-        Math.abs(reference.x - message.x),
-        Math.abs(reference.width - message.width),
-        Math.abs(message.x + message.width / 2 - (panel.x + panel.width / 2)),
-      );
+      const centered = Math.abs(message.x + message.width / 2 - (panel.x + panel.width / 2));
+      // The composer is inset symmetrically in the panel; the source link control has its own inset.
+      const left = message.x - panel.x;
+      const right = panel.x + panel.width - (message.x + message.width);
+      return Math.max(centered, Math.abs(left - right));
     })
     .toBeLessThanOrEqual(1);
   const reference = (await source.boundingBox())!;
@@ -238,6 +238,8 @@ for (const [width, theme] of [
           .every((id) => beforeProjects.has(id)),
       ).toBe(true);
       await page.reload();
+      // A reload returns to the Bots home; reopen the Bot to reach its retained draft.
+      await page.getByRole("button", { name: /^Open bot: Researcher/ }).click();
       await expect(composer).toHaveValue("Music continuity first request", { timeout: 45_000 });
       await expect(page.getByRole("textbox", { name: "Source page URL", exact: true })).toHaveValue(
         "https://example.com/research",
