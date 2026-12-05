@@ -2,6 +2,39 @@
 
 # Whole desktop
 
+## Chooser layout — 2026-12-04
+
+The "Open a screen or app" chooser (`source-chooser.tsx`) is one settings-style
+column in Amble's tokens and primitives:
+
+- **Header.** The computer's platform mark, its name, a Connected/Not connected
+  badge and the page's job as a subtitle. Callers pass `connected`; omitting it
+  hides the badge.
+- **Screens.** A wrapping grid of cards (`remote-app/tile-grid.ts`): up to three
+  per row, one column on narrow phones. The host shares no picture before capture
+  starts, and the chooser never starts capture, so each card draws the screen's
+  shape with its resolution instead of a live preview. **View** is the one action;
+  a lone screen's View is the page's primary button, labelled "View whole
+  desktop" for assistive technology. The drawing is a larger pointer target for
+  the same action and is hidden from assistive technology. The host status
+  (loading, denied, reconnecting) and the saved gateway sit in an empty-state
+  card in one stable slot, so a refresh never remounts the status request.
+- **Virtual screen.** A compact card with the Preview badge, a one-line work in
+  progress summary and **Learn more** for the longer explanation. A ready host
+  offers **Add virtual screen**, which opens the existing resolution and custom
+  controls with Cancel; with no other screen to view they start open. Windows
+  setup guidance is one actionable line. The card stays mounted, hidden, while a
+  status refresh is in flight, so choices, custom drafts and unapplied display
+  settings survive the refresh.
+- **Quick Access apps.** Saved apps are tiles in the same grid pattern (up to
+  four per row). Search shows when there are saved apps or installed-app
+  discovery to search. An empty computer-wide list shows an empty state whose
+  **Add apps** opens the existing Edit apps flow (`onAddApps`).
+- **Footer.** The disconnect note is a quiet info line.
+
+Labels are sentence case. Every action, grant and host check is unchanged; this
+is a presentation change.
+
 ## Direct input — 2026-11-26
 
 When the host advertises `directInput`, a controlling viewer asks for it at open and
@@ -406,7 +439,8 @@ source and app grant. Saved apps without a capturable window remain visible with
 their actual icon when the host can extract it and a disabled View action. The
 host refreshes capture matching while connected, and the chooser refreshes its
 list without losing the search. Edit apps returns to the host's existing target editor.
-Quick Access search remains available with no saved apps. For a connected Owner
+With no saved apps, Quick Access search remains available when installed-app
+discovery is offered; otherwise the list shows its Add apps empty state. For a connected Owner
 with installed-app discovery and contextual-launch capabilities, the same search
 also lists matching applications from the selected computer's installed catalog.
 Selecting an installed result asks for a project or worktree, then reuses the

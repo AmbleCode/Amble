@@ -169,9 +169,10 @@ export function RemoteDesktopScreen({
         initialSearchQuery={appQuery.serverId === serverId ? appQuery.value : ""}
         onSearchQueryChange={updateAppQuery}
         listMaxHeight={Math.min(320, Math.max(120, paneHeight * 0.4))}
+        onAddApps={editApps}
       />
     ),
-    [revision, serverId, startApp, paneHeight, appQuery, updateAppQuery],
+    [revision, serverId, startApp, paneHeight, appQuery, updateAppQuery, editApps],
   );
   const activeForHost = activeTarget?.serverId === serverId ? activeTarget : null;
   const showSources = activeForHost === null;
@@ -250,6 +251,7 @@ export function RemoteDesktopScreen({
                   availability={availability}
                   hostName={title}
                   hostPlatform={host?.platform}
+                  connected={connected}
                   onChoose={start}
                   onEditApps={editApps}
                   apps={apps}
