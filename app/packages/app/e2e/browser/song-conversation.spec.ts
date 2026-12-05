@@ -46,10 +46,17 @@ async function waitForBotsHost(page: Page, serverId: string) {
   await expect(host).not.toBeVisible();
 }
 
-async function openBotsNavigation(page: Page, width: number) {
+async function openBotsOverview(page: Page, width: number) {
+  const overview = page.getByTestId("song-bots-overview");
+  if (await overview.isVisible()) return;
   if (width < 900) {
-    await page.getByRole("button", { name: "Toggle Music navigation", exact: true }).click();
+    // A phone has no sidebar: the header toggle shows the Bots overview.
+    await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+  } else {
+    // A wide layout shows the open bot's messages; its header returns to the overview.
+    await page.getByRole("button", { name: "Messages overview", exact: true }).click();
   }
+  await expect(overview).toBeVisible({ timeout: 45_000 });
 }
 
 async function expectCenteredBotsComposer(page: Page) {
@@ -257,9 +264,7 @@ for (const [width, theme] of [
         .poll(
           async () => {
             const chat = (
-              await page.evaluate(() =>
-                JSON.parse(localStorage.getItem("amble-dots-v1")!),
-              )
+              await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!))
             ).chats[0];
             return chat?.serverId === serverId && typeof chat?.agentId === "string";
           },
@@ -321,14 +326,12 @@ for (const [width, theme] of [
         fullPage: true,
       });
 
-      await openBotsNavigation(page, width);
-      await page.getByRole("button", { name: "Select specialist: Writer", exact: true }).click();
+      await openBotsOverview(page, width);
+      await page.getByRole("button", { name: "Open bot: Writer", exact: true }).click();
       await expect(task).toBeVisible();
       await task.fill("Keep this separate writer task");
-      await openBotsNavigation(page, width);
-      await page
-        .getByRole("button", { name: "Select specialist: Researcher", exact: true })
-        .click();
+      await openBotsOverview(page, width);
+      await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
 
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
@@ -338,7 +341,7 @@ for (const [width, theme] of [
 
       await page.reload();
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.getByRole("button", { name: "Toggle Music navigation", exact: true }).waitFor();
+      await expect(page.getByTestId("wide-shell")).toBeVisible({ timeout: 45_000 });
       // Reload creates a new browser connection to the same isolated worker.
       // Let automatic restoration settle before explicitly reopening its link.
       await waitForBotsHost(page, serverId);
@@ -347,13 +350,9 @@ for (const [width, theme] of [
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page.getByText(/DOTS_CHAT_UNAVAILABLE/)).not.toBeVisible();
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
-      await openBotsNavigation(page, width);
-      const recent = page
-        .getByTestId("song-recent-chats")
-        .getByRole("button", { name: /^Open chat:/ })
-        .filter({ visible: true });
-      await expect(recent).toHaveCount(1);
-      await recent.click();
+      // Reopen the bot whose retained chat and draft survived the reload.
+      await openBotsOverview(page, width);
+      await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
       await composer.fill("Music continuity follow-up request");
@@ -384,8 +383,10 @@ for (const [width, theme] of [
         path: testInfo.outputPath(`song-continued-${width}.png`),
         fullPage: true,
       });
-      await page.getByTestId("song-open-workspace").click();
-      await expect(page).toHaveURL(new RegExp(`/h/${serverId}/workspace/`));
+      // The chat's workspace is already asserted at the daemon above: the agent's workspaceId is
+      // the chat link's. The header's Open workspace button (`song-open-workspace`) was removed in
+      // 8d140ed675 with the header-actions refactor, and this build offers no chat control that
+      // opens the workspace, so the journey ends on the conversation it proved.
     } finally {
       await page.close();
       const after = await e2eWorkerClient.fetchWorkspaces();
