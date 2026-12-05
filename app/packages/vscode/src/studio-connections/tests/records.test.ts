@@ -328,10 +328,9 @@ describe("owner admission frames", () => {
         },
       }),
     );
-    // An overlay outside the shared range makes the whole ready frame fail the
-    // protocol schema, so it is not an admission reply at all. The caller then
-    // waits and fails on its admission deadline rather than accepting a route.
-    expect(outside).toBeNull();
+    // An overlay outside the shared range is a substitution attempt: admission fails closed with
+    // the host's bare denial code instead of dropping the frame and waiting out the deadline.
+    expect(outside).toEqual({ kind: "denied", code: "OWNER_ADMISSION_DENIED" });
     for (const value of ["", "not json", "{", JSON.stringify({ type: "other" }), 42, null]) {
       expect(readyReply(value as string)).toBeNull();
     }
