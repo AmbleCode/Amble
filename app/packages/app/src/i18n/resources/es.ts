@@ -335,9 +335,9 @@ export const es: TranslationResources = {
     submit: "Programar",
     scheduling: "Programando...",
     whenLabel: "Cuándo",
-    whenHint: "Un retraso (2h, 45m), una hora (9:30 pm) o reset.",
-    whenPlaceholder: "2h, 9:30 pm o reset",
-    whenInvalid: "Usa 2h, 9:30 pm o reset.",
+    whenHint: "Un retraso (2h, 45m), una hora (9:30 pm), una fecha (2026-12-10) o reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 o reset",
+    whenInvalid: "Usa 2h, 9:30 pm, 2026-12-10 o reset.",
     open: "Enviar más tarde",
   },
   agentList: {

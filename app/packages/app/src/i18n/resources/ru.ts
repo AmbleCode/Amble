@@ -334,9 +334,9 @@ export const ru: TranslationResources = {
     submit: "Запланировать",
     scheduling: "Планирование...",
     whenLabel: "Когда",
-    whenHint: "Задержка (2h, 45m), время (9:30 pm) или reset.",
-    whenPlaceholder: "2h, 9:30 pm или reset",
-    whenInvalid: "Используйте 2h, 9:30 pm или reset.",
+    whenHint: "Задержка (2h, 45m), время (9:30 pm), дата (2026-12-10) или reset.",
+    whenPlaceholder: "2h, 9:30 pm, 2026-12-10 или reset",
+    whenInvalid: "Используйте 2h, 9:30 pm, 2026-12-10 или reset.",
     open: "Отправить позже",
   },
   agentList: {
