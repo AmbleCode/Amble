@@ -35,10 +35,11 @@ afterEach(async () => {
   for (const step of cleanups.splice(0).toReversed()) await step();
 });
 
-// The first DaemonClient connection loads the protocol codec on demand, and Vite charges that
-// first transform to whichever test connects first. Pay it during collection so a cold worker
-// does not spend a test's timeout on module loading.
-await startAgentQueueDaemon().then((daemon) => daemon.close());
+// The first DaemonClient connection imports the outbound validator on demand, and Vite charges
+// that transform to whichever test connects first inside the client's own connect deadline. Load
+// the same module during collection (as the client's connection suite does) so a cold worker does
+// not time the connection out while it compiles the validator.
+await import("@getpaseo/protocol/validation/ws-outbound");
 
 /** Puts `client` behind the app's host runtime, as a paired host would be. */
 async function addHost(client: DaemonClient): Promise<void> {
