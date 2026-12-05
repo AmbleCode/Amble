@@ -191,6 +191,7 @@ import {
   ensureAgentLoaded,
   ensureUnarchivedAgentLoaded,
   loadAgentHistory,
+  type LoadAgentHistoryDeps,
 } from "./agent/agent-loading.js";
 import {
   sendPromptToAgent,
@@ -1317,6 +1318,20 @@ const pendingAgentRefreshes = new WeakMap<
     }>
   >
 >();
+
+/**
+ * Readies a parent agent for reading its provider children. Children are history: a stored
+ * parent, archived ones included, is read without resuming its provider. Internal agents stay
+ * unknown to clients.
+ */
+async function loadProviderSubagentParent(
+  parentAgentId: string,
+  deps: Omit<LoadAgentHistoryDeps, "purpose">,
+): Promise<void> {
+  const source = await loadAgentHistory(parentAgentId, { ...deps, purpose: "history" });
+  const internal = source.kind === "live" ? source.agent.internal : source.record.internal;
+  if (internal) throw new Error(`Unknown agent '${parentAgentId}'`);
+}
 
 export class Session {
   private readonly connectedHostSession: ConnectedHostSession | null;
@@ -14400,10 +14415,9 @@ export class Session {
         });
         return;
       }
-      await ensureUnarchivedAgentLoaded(msg.parentAgentId, {
+      await loadProviderSubagentParent(msg.parentAgentId, {
         agentManager: this.agentManager,
         agentStorage: this.agentStorage,
-        purpose: "history",
         logger: this.sessionLogger,
       });
       const subagents = await this.agentManager.listProviderSubagents(msg.parentAgentId);
@@ -14634,11 +14648,10 @@ export class Session {
   ): Promise<void> {
     const direction: AgentTimelineFetchDirection = msg.direction ?? (msg.cursor ? "after" : "tail");
     try {
-      await ensureUnarchivedAgentLoaded(msg.parentAgentId, {
+      await loadProviderSubagentParent(msg.parentAgentId, {
         agentManager: this.agentManager,
         agentStorage: this.agentStorage,
         logger: this.sessionLogger,
-        purpose: "history",
       });
       const descriptor = await this.agentManager.getProviderSubagent(
         msg.parentAgentId,
