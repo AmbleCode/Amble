@@ -236,6 +236,7 @@ try {
     assert.deepEqual(
       (await readEvents()).filter((event) => event.type === "prompt"),
       [
+        { type: "prompt", sessionId: sessions[2].sessionId, text: "Hold the turn open." },
         { type: "prompt", sessionId: sessions[1].sessionId, text: "Hold the turn open." },
         { type: "prompt", sessionId: sessions[1].sessionId, text: resumePrompt },
       ],
