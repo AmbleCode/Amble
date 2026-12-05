@@ -24,6 +24,7 @@ interface Probe {
   agentsPerCycle: number;
   before: MemorySample;
   rounds: MemorySample[];
+  archived: MemorySample;
   afterArchive: MemorySample;
 }
 
@@ -64,15 +65,22 @@ test.each(["close", "archive", "resume", "idle-durable", "close-durable"])(
         expect(round.textBytes).toBe(histories * result.payloadBytesPerCycle);
       }
     }
-    if (mode === "archive" || mode.endsWith("-durable")) {
+    if (mode.endsWith("-durable")) {
       expect(result.rounds.at(-1)!.heapUsed - result.before.heapUsed).toBeLessThan(8 * 1024 * 1024);
       expect(result.rounds.at(-1)!.rows).toBe(0);
       expect(result.rounds.at(-1)!.reachableHistorySamples).toBe(0);
+    }
+    if (mode === "archive") {
+      // Archive keeps history for reading without its provider; deletion below releases it.
+      expect(result.rounds.at(-1)!.rows).toBeGreaterThan(0);
     }
     if (mode === "resume") {
       const stable = result.rounds.slice(2).map((round) => round.heapUsed);
       expect(Math.max(...stable) - Math.min(...stable)).toBeLessThan(8 * 1024 * 1024);
     }
+    if (!result.mode.endsWith("-durable") && result.mode !== "calibration")
+      expect(result.archived.rows).toBeGreaterThan(0);
+    expect(result.archived.reachableSessions).toBe(0);
     expect(result.afterArchive.rows).toBe(0);
     expect(result.afterArchive.reachableHistorySamples).toBe(0);
     expect(result.afterArchive.reachableSessions).toBe(0);

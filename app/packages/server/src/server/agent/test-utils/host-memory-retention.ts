@@ -82,7 +82,7 @@ if (mode === "calibration") {
       })
     : undefined;
   const timeline = database
-    ? new AgentTimeline(new SqliteTimelineBackend(database), undefined, true)
+    ? new AgentTimeline(new SqliteTimelineBackend(database))
     : new AgentTimeline();
   let clock = 0;
   const sessionRefs: WeakRef<AgentSession>[] = [];
@@ -234,7 +234,6 @@ if (mode === "calibration") {
       await ensureAgentLoaded(id, { agentManager: manager, agentStorage: storage, logger });
       await manager.archiveAgent(id);
     }
-    const afterArchive = await snapshot();
     const records = await storage.listAll();
     assert.equal(records.filter((record) => record.archivedAt).length, ids.length + 1);
     let savedTimelineRows = 0;
@@ -242,6 +241,12 @@ if (mode === "calibration") {
       for (const id of ids) savedTimelineRows += (await timeline.readRows({ agentId: id })).length;
       assert.equal(savedTimelineRows, ids.length * rowsPerAgent);
     }
+    // An archived chat keeps its history for reading without its provider; deleting it releases.
+    const archived = await snapshot();
+    for (const id of ids) await manager.deleteAgentState(id);
+    // Let deletion continuations settle before the collected sample that must show release.
+    await snapshot();
+    const afterArchive = await snapshot();
     process.stdout.write(
       JSON.stringify({
         mode,
@@ -252,6 +257,7 @@ if (mode === "calibration") {
         payloadBytesPerCycle,
         before,
         rounds,
+        archived,
         afterArchive,
         closedSessions,
         savedArchivedRecords: records.length,

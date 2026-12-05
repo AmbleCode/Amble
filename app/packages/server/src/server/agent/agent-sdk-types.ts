@@ -540,7 +540,14 @@ export type AgentTimelineItem =
       messageId?: string;
       clientMessageId?: string;
       /** Host-validated image bytes retained so every authorized client can render the turn. */
-      images?: Array<{ data: string; mimeType: string }>;
+      images?: Array<{
+        data: string;
+        mimeType: string;
+        id?: string;
+        fileName?: string;
+        size?: number;
+        path?: string;
+      }>;
       attachments?: AgentAttachment[];
       removedAttachmentCount?: number;
       /** Task intent the request was sent in; a host that receives none treats it as Agent. */

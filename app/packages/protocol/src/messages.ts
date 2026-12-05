@@ -2022,7 +2022,14 @@ export const UploadedImageSchema = z.object({
   path: z.string(),
 });
 
-const TimelineImageAttachmentSchema = z.object({ data: z.string(), mimeType: z.string() });
+const TimelineImageAttachmentSchema = z.object({
+  data: z.string(),
+  mimeType: z.string(),
+  id: z.string().optional(),
+  fileName: z.string().optional(),
+  size: z.number().int().nonnegative().optional(),
+  path: z.string().optional(),
+});
 
 /**
  * Task intent for one request, chosen in the composer.
