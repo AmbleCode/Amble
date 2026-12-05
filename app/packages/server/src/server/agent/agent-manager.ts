@@ -4712,7 +4712,10 @@ export class AgentManager {
   reconcileProviderHistory(agentId: string): Promise<ProviderHistoryReconcile> {
     return this.runLifecycleMutation(agentId, async () => {
       const agent = this.requireSessionAgent(agentId);
-      const history = await this.readProviderHistory(agent.session.streamHistory());
+      const history = await this.readProviderHistory(
+        agent.session.streamHistory(),
+        agent.goalHistoryProofs,
+      );
       const result = await this.timeline.reconcileProviderHistory({ agentId }, history.entries, {
         publish: (commits) => {
           for (const commit of commits) {
@@ -9015,7 +9018,10 @@ export class AgentManager {
   ): Promise<void> {
     const agent = this.requireSessionAgent(agentId);
     if (!options?.force && (await this.timeline.describe({ agentId }))) return;
-    const history = await this.readProviderHistory(agent.session.streamHistory());
+    const history = await this.readProviderHistory(
+      agent.session.streamHistory(),
+      agent.goalHistoryProofs,
+    );
     const imported = await this.timeline.importHistory({ agentId }, history.entries);
     if (imported.kind === "present") {
       await this.reconcileProviderHistory(agentId);
@@ -9032,6 +9038,8 @@ export class AgentManager {
   }
 
   private readonly rewindReviews = new RewindReviews();
+  /** Raw provider text of a live prompt whose goal instructions were removed for display. */
+  private readonly goalPromptProviderText = new WeakMap<AgentStreamEvent, string>();
 
   /** A reviewed file restore: shows what would change and returns the token that authorizes it. */
   async previewRewind(
@@ -9951,7 +9959,11 @@ export class AgentManager {
       await this.timeline.create(scope, { timestamp: now.toISOString() }, { inMemory });
       return { kind: "created" };
     }
-    const history = await this.readProviderHistory(session.streamHistory());
+    // Goal proofs are restored onto the agent after registration; read them from the record.
+    const history = await this.readProviderHistory(
+      session.streamHistory(),
+      (await this.registry?.get(agentId))?.goalHistoryProofs,
+    );
     const result = await this.timeline.importHistory(scope, history.entries, {
       timestamp: now.toISOString(),
       inMemory,
@@ -9973,6 +9985,7 @@ export class AgentManager {
    */
   private async readProviderHistory(
     stream: AsyncIterable<AgentStreamEvent>,
+    goalHistoryProofs: readonly GoalHistoryProof[] = [],
   ): Promise<ProviderHistory> {
     const history: ProviderHistory = { entries: [], subagents: [] };
     // Finds the footer row a replayed turn's stats belong on, by the same rule live turns use.
@@ -9983,11 +9996,23 @@ export class AgentManager {
         history.subagents.push(event);
       } else if (event.type === "timeline") {
         for (const item of projectAgentMessages(event.item)) {
-          history.entries.push(toTimelineEntry({ ...event, item }));
+          // Goal instructions and receipts never become visible history; a sanitized prompt keeps
+          // the text the provider received so provider-history sync still matches it.
+          const shown = sanitizeGoalHistoryItem(item, goalHistoryProofs, event.turnId);
+          const sanitizedPrompt =
+            shown.type === "user_message" &&
+            item.type === "user_message" &&
+            shown.text !== item.text;
+          // A prompt that was only goal instructions has no visible row, as in the live timeline.
+          if (sanitizedPrompt && !shown.text.trim()) continue;
+          history.entries.push({
+            ...toTimelineEntry({ ...event, item: shown }),
+            ...(sanitizedPrompt ? { providerPromptText: item.text } : {}),
+          });
           projection.append({
             seq: history.entries.length,
             timestamp: event.timestamp ?? "",
-            item,
+            item: shown,
           });
         }
       } else if (event.type === "turn_completed") {
@@ -10484,11 +10509,17 @@ export class AgentManager {
       if (proof && event.item.text.endsWith(proof.instructions))
         this.rememberGoalMessageId(proof, event.item.messageId);
     }
-    if (event.item.type === "user_message")
+    if (event.item.type === "user_message") {
+      const providerText = event.item.text;
       event = {
         ...event,
         item: sanitizeGoalHistoryItem(event.item, agent.goalHistoryProofs ?? [], event.turnId),
       };
+      // The row shows the sanitized prompt but keeps what the provider received, so a later
+      // provider-history sync matches this prompt instead of reporting a divergence.
+      if (event.item.type === "user_message" && event.item.text !== providerText)
+        this.goalPromptProviderText.set(event, providerText);
+    }
     const token = isForeground ? this.runs.getPendingRun(agent.id)?.token : undefined;
     if (event.item.type !== "assistant_message") {
       if (event.item.type === "tool_call" || event.item.type === "user_message")
@@ -10913,7 +10944,18 @@ export class AgentManager {
         continue;
       }
 
-      await this.recordAndDispatchTimelineItem(agent.id, item, event.provider, event.turnId);
+      const providerPromptText =
+        item.type === "user_message" ? this.goalPromptProviderText.get(event) : undefined;
+      // A prompt that was only goal instructions has no visible row; provider history skips it too.
+      if (providerPromptText !== undefined && item.type === "user_message" && !item.text.trim())
+        continue;
+      await this.recordAndDispatchTimelineItem(
+        agent.id,
+        item,
+        event.provider,
+        event.turnId,
+        providerPromptText !== undefined ? { providerPromptText } : undefined,
+      );
       if (item.type === "user_message") {
         agent.lastUserMessageAt = new Date();
         this.emitState(agent);
