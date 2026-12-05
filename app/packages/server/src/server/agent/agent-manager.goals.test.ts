@@ -1424,7 +1424,8 @@ test("an empty first Goal successor pauses and saved intent cannot use generic r
     principalId: "remote-owner",
     requiresLiveSession: true,
   });
-  const { AgentRestartRecovery } = await import("./restart-recovery/index.js");
+  const { AgentRestartRecovery, RESTART_RECOVERY_PROMPT } =
+    await import("./restart-recovery/index.js");
   const restore = vi.fn(async () => {});
   const resume = vi.fn(async () => {});
   const authorize = vi.fn(async () => {
@@ -1434,6 +1435,7 @@ test("an empty first Goal successor pauses and saved intent cannot use generic r
     list: async () => [saved],
     get: async () => saved,
     isRunning: () => false,
+    prompt: () => RESTART_RECOVERY_PROMPT,
     restore,
     authorize,
     continue: resume,

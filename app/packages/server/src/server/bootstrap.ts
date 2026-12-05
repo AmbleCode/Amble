@@ -240,7 +240,9 @@ import {
   createRestartRecoveryAuthorization,
   createRestartRecoveryContinuation,
   isRestartRecoveryPending,
+  resolveRestartRecoveryPrompt,
 } from "./agent/restart-recovery/index.js";
+import { DEFAULT_RESUME_PROMPT } from "@getpaseo/protocol/restart-recovery";
 import { ensureUnarchivedAgentLoaded } from "./agent/agent-loading.js";
 import { sendPromptToAgent, unarchiveAgentState } from "./agent/agent-prompt.js";
 import { unarchiveWorkspaceAgents } from "./workspace-archive-service.js";
@@ -930,7 +932,7 @@ function createInitialMutableDaemonConfig(config: ResolvedDaemonSettings): Mutab
     enableTerminalAgentHooks: config.enableTerminalAgentHooks ?? false,
     idleRuntimeCleanup: config.idleRuntimeCleanup !== false,
     resumeOnStartup: config.resumeOnStartup === true,
-    resumePrompt: config.resumePrompt ?? "Resume working.",
+    resumePrompt: config.resumePrompt ?? DEFAULT_RESUME_PROMPT,
     appendSystemPrompt: config.appendSystemPrompt ?? "",
     pluginsEnabled: config.pluginsEnabled ?? false,
     plugins: config.plugins ?? {},
@@ -2028,7 +2030,7 @@ async function assemblePaseoDaemon({
     storage: agentStorage,
     settings: () => ({
       enabled: daemonConfigStore.get().resumeOnStartup === true,
-      prompt: daemonConfigStore.get().resumePrompt ?? "Resume working.",
+      prompt: daemonConfigStore.get().resumePrompt ?? DEFAULT_RESUME_PROMPT,
     }),
     // COMPAT(amble): Amble's AgentRestartRecovery owns unfinished turns it can resume.
     claimed: (record) => isRestartRecoveryPending(record),
@@ -3939,6 +3941,8 @@ async function assemblePaseoDaemon({
         isRemoteProvider: (provider) => agentManager.isRemoteModelProvider(provider),
       },
     }),
+    // Read live so a resume prompt changed after startup applies to the next recovery.
+    prompt: () => resolveRestartRecoveryPrompt(daemonConfigStore.get().resumePrompt),
     continue: createRestartRecoveryContinuation({
       getRecord: (id) => agentStorage.get(id),
       manager: agentManager,
