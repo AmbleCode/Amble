@@ -12,6 +12,16 @@ import {
   upgradeTierFor,
 } from "./tier-limits.js";
 
+/**
+ * The live Supabase schema and its migrations are private: they are deployed to the
+ * hosted service and are not part of this repository. These checked-in SQL files are the
+ * public contract mirror. They must be updated in the same change as the private
+ * migration, or the tests stop tracking what is actually deployed.
+ */
+function supabaseFixture(name: string): string {
+  return readFileSync(new URL(`./supabase-fixtures/${name}`, import.meta.url), "utf8");
+}
+
 test("known tiers expose the documented capacity and capabilities", () => {
   expect(limitsForTier("free")).toMatchObject({
     activeClients: 10,
@@ -84,19 +94,16 @@ test("Free has no remote viewing time and every paid tier has a finite monthly c
   expect(TIER_LIMITS.premium.remoteMonthlySeconds).toBe(20 * 3600);
   expect(TIER_LIMITS.ai.remoteMonthlySeconds).toBe(45 * 3600);
   expect(TIER_LIMITS.business.remoteMonthlySeconds).toBe(45 * 3600);
-  const freeSql = readFileSync(
-    new URL("../../../../../../../supabase/free-local-only-20261115.sql", import.meta.url),
-    "utf8",
-  );
+  const freeSql = supabaseFixture("free-local-only-20261115.sql");
   expect(freeSql).toContain("'freeMonthlySeconds',0");
   expect(freeSql).toContain("'denied','plan'");
 });
 
 test("the account service enforces the same hours the table advertises", () => {
-  const sql = readFileSync(
-    new URL("../../../../../../../supabase/remote-viewing-hours-20261118.sql", import.meta.url),
-    "utf8",
-  ).replace(/--[^\n]*/g, "");
+  const sql = supabaseFixture("remote-viewing-hours-20261118.sql").replace(
+    /--[^\n]*/g,
+    "",
+  );
   const ms = (seconds: number | null) => `${(seconds ?? 0) * 1000}::bigint`;
   expect(sql).toContain(`when 'premium' then ${ms(TIER_LIMITS.premium.remoteMonthlySeconds)}`);
   expect(sql).toContain(`when 'ai' then ${ms(TIER_LIMITS.ai.remoteMonthlySeconds)}`);
@@ -147,29 +154,17 @@ test("voice allowance lives only in the tier table and mirrors the SQL service",
 
   // The deployed SQL and edge function cannot import TypeScript, so assert the
   // recorded constants stay equal to the single table.
-  const sql = readFileSync(
-    new URL("../../../../../../../supabase/managed-voice.sql", import.meta.url),
-    "utf8",
-  );
+  const sql = supabaseFixture("managed-voice.sql");
   // The 2026-10-28 option C migration is the last owner of the paid ceilings;
   // the 2026-10-05 file still owns the reserved business tier.
-  const allowances = readFileSync(
-    new URL(
-      "../../../../../../../supabase/hosted-allowances-option-c-20261028.sql",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const allowances = supabaseFixture("hosted-allowances-option-c-20261028.sql");
   // Historical SQL: the 300 s Free ceiling is superseded by the 2026-11-17 Free = 0 decision (WP4 migration).
   const freeSamples = 300 * 24_000;
   // Existing usage survives; admission and status use the same per-tier ceiling.
   expect(sql).toContain("samples between 0 and 7200000");
   expect(sql).toContain(`else ${freeSamples} end`);
   expect(sql).toContain("used+p_samples>(state->>'dailyLimitMs')::integer*24");
-  const migration = readFileSync(
-    new URL("../../../../../../../supabase/free-cloud-transcription-20261005.sql", import.meta.url),
-    "utf8",
-  );
+  const migration = supabaseFixture("free-cloud-transcription-20261005.sql");
   expect(migration).toContain(`else ${freeSamples} end`);
   expect(migration).toContain("used+p_samples>(state->>'dailyLimitMs')::integer*24");
   // Each paid tier resolves its own ceiling and debits a separate paid ledger column,
@@ -210,10 +205,7 @@ test("the app upgrade copy quotes exactly the tier table", () => {
 test("host count is not limited by plan", () => {
   for (const tier of ["free", "premium", "business", "ai"] as const)
     expect("hosts" in TIER_LIMITS[tier]).toBe(false);
-  const sql = readFileSync(
-    new URL("../../../../../../../supabase/free-local-only-20261115.sql", import.meta.url),
-    "utf8",
-  );
+  const sql = supabaseFixture("free-local-only-20261115.sql");
   expect(sql).not.toMatch(/n\s*>=\s*host_limit/);
   expect(sql).toContain("set hosts = 1000000");
 });
@@ -221,10 +213,7 @@ test("host count is not limited by plan", () => {
 test("the deployed plans rows quote the tier table's relay allowance", () => {
   // The SQL cannot import this table. The allowance is the cost-control ceiling, so
   // a drift between the deployed mirror and the authoritative table fails here.
-  const sql = readFileSync(
-    new URL("../../../../../../../supabase/schema.sql", import.meta.url),
-    "utf8",
-  );
+  const sql = supabaseFixture("schema.sql");
   expect(sql).toContain(
     `('free',10,1,10,${TIER_LIMITS.free.relayMonthlyBytes},${TIER_LIMITS.free.relayMonthlyRequests},0,0,1000000,20)`,
   );
@@ -233,28 +222,16 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
   );
   expect(sql).toContain(`('business',null,40,40,1000000000000,1000000,null,null,1000000,100)`);
   expect(sql).toContain(`('ai',null,40,40,250000000000,75000,10000,null,1000000,100)`);
-  const revocation = readFileSync(
-    new URL("../../../../../../../supabase/billing-revocation.sql", import.meta.url),
-    "utf8",
-  );
+  const revocation = supabaseFixture("billing-revocation.sql");
   expect(revocation).toContain("('ai',null,40,5000000000,20000,10000,null,25,100)");
   // Existing deployments update through the latest additive migration.
   // The revocation seed above remains historical and is overridden by this migration.
-  const allowance = readFileSync(
-    new URL("../../../../../../../supabase/hosted-allowances-20261005.sql", import.meta.url),
-    "utf8",
-  );
+  const allowance = supabaseFixture("hosted-allowances-20261005.sql");
   // Pin each case block separately: a request value is a numeric prefix of its
   // byte value (10000 vs 10000000000), so a whole-file substring check would pass
   // even if the request case were missing.
   // The 2026-10-06 migration lowered only Free's bytes; it is the owner of that value.
-  const freeRelay = readFileSync(
-    new URL(
-      "../../../../../../../supabase/hosted-allowances-free-relay-20261006.sql",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const freeRelay = supabaseFixture("hosted-allowances-free-relay-20261006.sql");
   expect(freeRelay).toContain(
     `relay_bytes=${TIER_LIMITS.free.relayMonthlyBytes} where tier='free'`,
   );
@@ -262,15 +239,7 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
   const requestsBlock = /relay_requests\s*=\s*case tier([\s\S]*?)end/.exec(allowance)?.[1] ?? "";
   // Pro and Amble AI were lowered by the 2026-10-28 option C migration, which is the
   // last owner of their values; the 2026-10-05 file still owns `business` and Free.
-  const optionC = readFileSync(
-    new URL(
-      "../../../../../../../supabase/hosted-allowances-option-c-20261028.sql",
-      import.meta.url,
-    ),
-    "utf8",
-    // Historical SQL: option C gave `ai` 250 GB / 75,000 units. The 2026-11-17 lineup (Amble AI removed)
-    // sets Pro to Premium's 50 GB / 25,000, owned by the WP4 plan migration, not by these applied files.
-  );
+  const optionC = supabaseFixture("hosted-allowances-option-c-20261028.sql");
   const optionCBytes = /relay_bytes\s*=\s*case tier([\s\S]*?)end/.exec(optionC)?.[1] ?? "";
   const optionCRequests = /relay_requests\s*=\s*case tier([\s\S]*?)end/.exec(optionC)?.[1] ?? "";
   for (const tier of ["free", "premium", "business", "ai"] as const) {
@@ -292,13 +261,7 @@ test("the deployed plans rows quote the tier table's relay allowance", () => {
 });
 
 test("option C TURN ceilings are mirrored by SQL, the account report and the relay gateway", () => {
-  const optionC = readFileSync(
-    new URL(
-      "../../../../../../../supabase/hosted-allowances-option-c-20261028.sql",
-      import.meta.url,
-    ),
-    "utf8",
-  );
+  const optionC = supabaseFixture("hosted-allowances-option-c-20261028.sql");
   // lyre_turn_allowance (gateway admission) and lyre_account_usage (customer report).
   expect(optionC).toContain("when 'premium' then 5000000000\n    when 'ai' then 25000000000");
   expect(optionC).toContain("when 'premium' then 5000000000::bigint");
@@ -315,10 +278,7 @@ test("option C TURN ceilings are mirrored by SQL, the account report and the rel
 test("the deployed plans migration quotes the pooled active-client cap", () => {
   // The SQL cannot import this table. The migration records the same pooled numbers,
   // and this test fails if either drifts.
-  const sql = readFileSync(
-    new URL("../../../../../../../supabase/plans-active-clients.sql", import.meta.url),
-    "utf8",
-  );
+  const sql = supabaseFixture("plans-active-clients.sql");
   for (const [tier, limit] of [
     ["premium", TIER_LIMITS.premium.activeClients],
     ["business", TIER_LIMITS.business.activeClients],
