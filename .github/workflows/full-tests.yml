@@ -137,7 +137,26 @@ jobs:
                 # Diagnostic: isolate one file on CI. No shard, so the file actually runs.
                 run "$SUITE" packages/app --project browser "$BROWSER_FILE" --maxWorkers=1
               else
-                run "$SUITE" packages/app --project browser --shard="$n/$APP_BROWSER_SHARDS" --maxWorkers=1
+                # One Vitest process per file. A shared browser pool wedges after a number of
+                # files (47474333919: six shards silent until the 90-minute limit, each at a
+                # different file; every one of those files passes alone). A fresh process per
+                # file bounds the damage to that file, and the 300s cap turns a wedge into a
+                # named failure instead of a silent 90-minute job timeout. It is a hang cap,
+                # not a raised test timeout.
+                files=$(cd packages/app && SHARD_INDEX="$n" SHARD_COUNT="$APP_BROWSER_SHARDS" \
+                  node ../../scripts/browser-shard.cjs)
+                echo "::group::$SUITE files"
+                printf '%s\n' "$files"
+                echo "::endgroup::"
+                while IFS= read -r file; do
+                  [ -z "$file" ] && continue
+                  report=$(printf '%s' "$file" | tr '/.' '__')
+                  echo "::group::$file"
+                  (cd packages/app && timeout --kill-after=10 300 npx --no-install vitest run --project browser \
+                    --maxWorkers=1 --reporter="$VITEST_REPORTER" \
+                    --reporter=json --outputFile="$REPORTS/$report.json" "$file") || failed=1
+                  echo "::endgroup::"
+                done <<< "$files"
               fi ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
