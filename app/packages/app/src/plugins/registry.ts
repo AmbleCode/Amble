@@ -105,125 +105,16 @@ export class PluginRegistry {
       this.publish();
       for (const plugin of removed) this.dispose(plugin);
     }
-    const installed = catalog.flatMap((entry) => {
-      const key = `${serverId}/${entry.id}`;
-      // Catalogs do not carry a separate plugin version. Include the complete bundle,
-      // requirements and both runtime versions in the local failure identity.
-      const identity = {
-        bundle: entry.clientBundle,
-        version: JSON.stringify([
-          entry.requirements,
-          this.dependencies.version,
-          this.dependencies.productVersion,
-        ]),
-      };
-      if (options.replacePluginId === entry.id) this.evaluationFailures.delete(key);
-      if (this.evaluationFailures.skip(key, identity)) return [];
-      let installation: InstalledPlugin | undefined;
-      try {
-        if (!entry.clientBundle) return [];
-        assertPluginCompatibility({
-          ...entry,
-          version: this.dependencies.version,
-          runtime: "app",
-          productVersion: this.dependencies.productVersion,
-          // The host-side capabilities this app implements for add-ons. An add-on that needs one
-          // not listed here loads on the host but fails to evaluate in the app, so keep this in
-          // step with PluginService.extensionCapabilities on the daemon. chords-v1 is the optional
-          // Amble Bots contribution bridge; see features/agent-session/bots/extensions.
-          capabilities: [
-            "plugin-dictation-audio-v1",
-            "terminal-appearance-v1",
-            "chords-v1",
-            "teams-storage-v1",
-            "context-links-v1",
-            ...(supportsPeopleClient ? ["teams-people-v1"] : []),
-          ],
-        });
-        const existing = preserved.find(
-          (plugin) => plugin.id === entry.id && plugin.clientBundle === entry.clientBundle,
-        );
-        if (existing) {
-          this.evaluationErrors.delete(key);
-          this.evaluationFailures.delete(key);
-          return [existing];
-        }
-        const client = options.client;
-        const lifetime = new AbortController();
-        installation = {
-          lifetime,
-          locale: this.dependencies.localeSource.getLocale(),
-          i18n: new PluginTranslationRuntime(this.dependencies.localeSource),
-          paseo: createPaseoApi(client),
-          invoke: (method, input) => client.invokePluginRpc(entry.id, method, input),
-          subscribe: createPluginSubscribe({
-            client,
-            pluginId: entry.id,
-            lifetime: lifetime.signal,
-          }),
-          id: entry.id,
-          serverId,
-          clientBundle: entry.clientBundle,
-          requirements: entry.requirements,
-          queryClient: new QueryClient(),
-          cleanup: () => undefined,
-          surfaces: [],
-          settingsScreens: [],
-          sidebarViews: [],
-          sidebarItems: { header: [], footer: [] },
-          legacySidebarItems: [],
-          workspaceRowBadgeItems: [],
-          filePanels: [],
-          composerItems: [],
-          newWorkspaceItems: [],
-          workspacePanels: [],
-          commandCenterItems: [],
-          clientSlashCommands: [],
-          attachmentSources: [],
-          themes: [],
-          timelineTransformers: [],
-          timelineRenderers: [],
-          notificationOpenHandlers: [],
-        };
-        const unsubscribeTranslations = installation.i18n.subscribe(() => this.publish());
-        installation.lifetime.signal.addEventListener("abort", unsubscribeTranslations, {
-          once: true,
-        });
-        const runtime = this.dependencies.createRuntime(installation, options.audio);
-        ensurePluginRuntimeModules();
-        const evaluated = runPluginClientBundle(
-          { serverId, pluginId: entry.id },
-          entry.clientBundle,
-          runtime,
-          () => this.publish(),
-          serverId,
-          installation.lifetime.signal,
-        );
-        Object.assign(installation, evaluated);
-        const paseo = installation.paseo;
-        installation.cleanup = async () => {
-          const results = await Promise.allSettled([paseo.dispose(), evaluated.cleanup()]);
-          const failures = results.filter((result) => result.status === "rejected");
-          if (failures.length)
-            throw new AggregateError(
-              failures.map((result) => result.reason),
-              "Plugin cleanup failed",
-            );
-        };
-        this.evaluationErrors.delete(key);
-        this.evaluationFailures.delete(key);
-        return [installation];
-      } catch (error) {
-        installation?.lifetime.abort();
-        installation?.i18n.dispose();
-        void installation?.paseo
-          .dispose()
-          .catch((failure) => console.warn(`[Plugins] API cleanup failed for ${key}`, failure));
-        this.evaluationErrors.set(key, pluginEvaluationError(error));
-        this.evaluationFailures.record(key, identity, error);
-        return [];
-      }
-    });
+    const installed = catalog.flatMap((entry) =>
+      this.installPlugin({
+        serverId,
+        entry,
+        preserved,
+        replacePluginId: options.replacePluginId,
+        client: options.client,
+        audio: options.audio,
+      }),
+    );
     const configuredIds = new Set(catalog.map((entry) => entry.id));
     for (const key of this.evaluationErrors.keys()) {
       if (key.startsWith(`${serverId}/`) && !configuredIds.has(key.slice(serverId.length + 1))) {
@@ -269,30 +160,64 @@ export class PluginRegistry {
     this.publish();
   }
 
-  // Keep the closures for one installation out of the scope that holds the previous catalog.
+  // Keep the closures for one installation out of the scope that holds the previous catalog:
+  // installCatalog owns the previous and removed arrays, and a closure created in its scope keeps
+  // every one of them reachable, so a reloaded plugin's predecessor never left memory.
   private installPlugin({
     serverId,
     entry,
     preserved,
+    replacePluginId,
     client,
     audio,
   }: {
     serverId: string;
     entry: CatalogPlugin;
     preserved: InstalledPlugin[];
+    replacePluginId?: string;
     client: DaemonClient;
     audio: Pick<AudioEngine, "play">;
   }): InstalledPlugin[] {
     const key = `${serverId}/${entry.id}`;
+    // Catalogs do not carry a separate plugin version. Include the complete bundle,
+    // requirements and both runtime versions in the local failure identity.
+    const identity = {
+      bundle: entry.clientBundle,
+      version: JSON.stringify([
+        entry.requirements,
+        this.dependencies.version,
+        this.dependencies.productVersion,
+      ]),
+    };
+    if (replacePluginId === entry.id) this.evaluationFailures.delete(key);
+    if (this.evaluationFailures.skip(key, identity)) return [];
     let installation: InstalledPlugin | undefined;
     try {
       if (!entry.clientBundle) return [];
-      assertPluginCompatibility({ ...entry, version: this.dependencies.version, runtime: "app" });
+      assertPluginCompatibility({
+        ...entry,
+        version: this.dependencies.version,
+        runtime: "app",
+        productVersion: this.dependencies.productVersion,
+        // The host-side capabilities this app implements for add-ons. An add-on that needs one
+        // not listed here loads on the host but fails to evaluate in the app, so keep this in
+        // step with PluginService.extensionCapabilities on the daemon. chords-v1 is the optional
+        // Amble Bots contribution bridge; see features/agent-session/bots/extensions.
+        capabilities: [
+          "plugin-dictation-audio-v1",
+          "terminal-appearance-v1",
+          "chords-v1",
+          "teams-storage-v1",
+          "context-links-v1",
+          ...(supportsPeopleClient ? ["teams-people-v1"] : []),
+        ],
+      });
       const existing = preserved.find(
         (plugin) => plugin.id === entry.id && plugin.clientBundle === entry.clientBundle,
       );
       if (existing) {
         this.evaluationErrors.delete(key);
+        this.evaluationFailures.delete(key);
         return [existing];
       }
       const lifetime = new AbortController();
@@ -336,11 +261,14 @@ export class PluginRegistry {
         once: true,
       });
       const runtime = this.dependencies.createRuntime(installation, audio);
+      ensurePluginRuntimeModules();
       const evaluated = runPluginClientBundle(
         { serverId, pluginId: entry.id },
         entry.clientBundle,
         runtime,
         () => this.publish(),
+        serverId,
+        installation.lifetime.signal,
       );
       Object.assign(installation, evaluated);
       const paseo = installation.paseo;
@@ -354,6 +282,7 @@ export class PluginRegistry {
           );
       };
       this.evaluationErrors.delete(key);
+      this.evaluationFailures.delete(key);
       return [installation];
     } catch (error) {
       installation?.lifetime.abort();
@@ -361,8 +290,8 @@ export class PluginRegistry {
       void installation?.paseo
         .dispose()
         .catch((failure) => console.warn(`[Plugins] API cleanup failed for ${key}`, failure));
-      this.evaluationErrors.set(key, error instanceof Error ? error.message : String(error));
-      console.warn(`[Plugins] Failed to evaluate ${serverId}/${entry.id}`, error);
+      this.evaluationErrors.set(key, pluginEvaluationError(error));
+      this.evaluationFailures.record(key, identity, error);
       return [];
     }
   }

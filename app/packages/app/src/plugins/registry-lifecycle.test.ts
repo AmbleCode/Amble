@@ -250,16 +250,24 @@ test("reloading a plugin releases the previous installation", async () => {
   const previous = new WeakRef(h.plugins.getSnapshot()[0]!.lifetime);
 
   h.plugins.installCatalog("host", [entry], { ...options, replacePluginId: entry.id });
-  expect(h.plugins.getSnapshot()[0]?.lifetime).not.toBe(previous.deref());
+  // Compare in its own scope: a weak deref keeps its target alive until the current job ends,
+  // and this test frame outlives the comparison.
+  const keptPrevious = (() => {
+    const next = h.plugins.getSnapshot()[0]?.lifetime;
+    return next === previous.deref();
+  })();
+  expect(keptPrevious).toBe(false);
 
   const inspector = new Session();
   inspector.connect();
   try {
-    for (let attempt = 0; attempt < 5 && previous.deref() !== undefined; attempt += 1) {
+    // Ask for full collections without dereferencing between them: a weak deref keeps its
+    // target alive for the rest of the job, and a collection requested in that job still sees it.
+    for (let attempt = 0; attempt < 10; attempt += 1) {
       await new Promise<void>((resolve) => setImmediate(resolve));
       await inspector.post("HeapProfiler.collectGarbage");
     }
-    expect(previous.deref() === undefined).toBe(true);
+    expect(previous.deref()).toBeUndefined();
     expect(h.plugins.getSnapshot()).toHaveLength(1);
   } finally {
     inspector.disconnect();
