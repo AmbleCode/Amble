@@ -8299,7 +8299,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       // a whole table only when a server name contains `.`, which Codex's
       // `path.split('.')` cannot address as a single segment.
       const hasDottedServerName = mcpEntries.some(([name]) => name.includes("."));
-      if (hasDottedServerName) {
+      // The Manager adapter rewrites the whole table, so it must receive one.
+      if (this.config.managerCoordinator || hasDottedServerName) {
         const mcpServers: Record<string, CodexMcpServerConfig> = {};
         for (const [name, serverConfig] of mcpEntries) {
           mcpServers[name] = toCodexMcpConfig(serverConfig);
