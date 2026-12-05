@@ -3494,6 +3494,8 @@ export async function createPaseoDaemon(
     terminalManager,
     getDaemonTcpPort: () => (boundListenTarget?.type === "tcp" ? boundListenTarget.port : null),
     scheduleService: senderSchedules.recording(scheduleService, runtime.callerAgentId),
+    // `get_usage_status` answers from what the usage registry already holds; it never fetches.
+    usageStatus: (agentId) => pluginRuntime.cachedAgentUsageWindows(agentId),
     providerSnapshotManager,
     getPeerRuntime: () => wsServer?.getPeerRuntime(),
     ambleRoutingProvider: (callerAgentId) =>
