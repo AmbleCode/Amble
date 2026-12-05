@@ -160,7 +160,11 @@ try {
         resumeOnStartup: true,
         resumePrompt,
         providers: {
-          copilot: { enabled: true, command: [process.execPath, provider, eventsPath] },
+          "fixture-acp": {
+            extends: "acp",
+            label: "Fixture ACP",
+            command: [process.execPath, provider, eventsPath],
+          },
         },
       },
     }),
@@ -170,9 +174,9 @@ try {
   if (process.platform === "win32") {
     await interruptForeground(daemon);
   } else {
-    const idle = await daemon.client.createAgent({ provider: "copilot", cwd });
-    const running = await daemon.client.createAgent({ provider: "copilot", cwd });
-    const crashing = await daemon.client.createAgent({ provider: "copilot", cwd });
+    const idle = await daemon.client.createAgent({ provider: "fixture-acp", cwd });
+    const running = await daemon.client.createAgent({ provider: "fixture-acp", cwd });
+    const crashing = await daemon.client.createAgent({ provider: "fixture-acp", cwd });
     const opened = (await readEvents()).filter((event) => event.type === "session");
     const sessions = [idle, running, crashing].map((agent) => {
       const handle = agent.persistence?.sessionId;
