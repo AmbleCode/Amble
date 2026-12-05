@@ -137,6 +137,40 @@ export function groupConnectionEntries(
     });
 }
 
+/** The apps most people connect first, in the order they are suggested. */
+export const POPULAR_APP_IDS = [
+  "gmail",
+  "google-calendar",
+  "google-drive",
+  "slack",
+  "github",
+  "notion",
+  "linear",
+] as const;
+
+/** How many suggestions the top row shows. */
+export const POPULAR_APP_LIMIT = 6;
+
+/**
+ * Suggested apps for someone who has not chosen one: the popular ones the host lists that are
+ * not connected yet, in the suggested order. An app with anything saved already has its own
+ * place in the list and is not suggested again.
+ */
+export function popularEntries(entries: readonly ConnectionEntry[]): ConnectionEntry[] {
+  const byId = new Map(entries.map((entry) => [entry.id, entry]));
+  const suggested: ConnectionEntry[] = [];
+  for (const id of POPULAR_APP_IDS) {
+    const entry = byId.get(id);
+    if (!entry || isInstalledEntry(entry)) continue;
+    const agentState = entry.agentApp?.account.state;
+    if (agentState && agentState !== "not-connected") continue;
+    if (entry.connection && entry.connection.status !== "not_connected" && !entry.agentApp)
+      continue;
+    suggested.push(entry);
+  }
+  return suggested.slice(0, POPULAR_APP_LIMIT);
+}
+
 /** Catalogue-only apps a category shows before "Show all". */
 export const CATEGORY_PREVIEW_SIZE = 6;
 

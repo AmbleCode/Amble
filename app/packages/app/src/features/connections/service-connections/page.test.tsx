@@ -735,6 +735,9 @@ describe("one app list", () => {
     const view = render(<ServiceConnectionsPage serverId="host" />);
     fireEvent.click(view.getByTestId("service-connection-github"));
     expect(view.getByTestId("connector-sheet-github")).toBeTruthy();
+    // The account link is developer-adjacent detail: it sits behind the sheet's details toggle.
+    expect(view.queryByText("connectors.openAccount")).toBeNull();
+    fireEvent.click(view.getByTestId("connector-details-toggle"));
     fireEvent.click(view.getByText("connectors.openAccount"));
     expect(view.getByTestId("service-connection-sheet-github")).toBeTruthy();
     expect(view.queryByTestId("connector-sheet-github")).toBeNull();
@@ -765,6 +768,49 @@ describe("one app list", () => {
     fireEvent.change(view.getByTestId("service-connections-search"), { target: { value: "" } });
     fireEvent.click(view.getByTestId("service-connections-show-all-app-finance"));
     expect(view.getByTestId("service-connection-app-21")).toBeTruthy();
+  });
+
+  test("suggests popular apps to someone who has connected nothing, and opens one's sheet", () => {
+    fixture.connections = [];
+    fixture.agentRows = [
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("acme", "Acme", "Work"),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-popular")).toBeTruthy();
+    expect(view.getByTestId("service-connection-popular-gmail")).toBeTruthy();
+    expect(view.queryByTestId("service-connection-popular-acme")).toBeNull();
+    // A card for an app that is not connected says what it does.
+    expect(view.getByTestId("service-connection-popular-gmail-open").textContent).toBe(
+      "connectors.cardConnect",
+    );
+    fireEvent.click(view.getByTestId("service-connection-popular-gmail"));
+    expect(view.getByTestId("connector-sheet-gmail")).toBeTruthy();
+  });
+
+  test("stops suggesting once an app is connected", () => {
+    fixture.connections = [];
+    fixture.agentRows = [
+      agentApp("gmail", "Gmail", "Communication"),
+      agentApp("stripe", "Stripe", "Finance", "connected"),
+    ];
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.queryByTestId("service-connections-popular")).toBeNull();
+  });
+
+  test("hides suggestions while searching", () => {
+    fixture.connections = [];
+    fixture.agentRows = Array.from({ length: 9 }, (_, index) =>
+      agentApp(index === 0 ? "gmail" : `app-${index + 10}`, `App ${index}`, "Work"),
+    );
+    const view = render(<ServiceConnectionsPage serverId="host" />);
+    expect(view.getByTestId("service-connections-popular")).toBeTruthy();
+    fireEvent.change(view.getByTestId("service-connections-search"), {
+      target: { value: "app 3" },
+    });
+    expect(view.queryByTestId("service-connections-popular")).toBeNull();
+    fireEvent.change(view.getByTestId("service-connections-search"), { target: { value: "" } });
+    expect(view.getByTestId("service-connections-popular")).toBeTruthy();
   });
 
   test("counts an app connected through agent tools", () => {

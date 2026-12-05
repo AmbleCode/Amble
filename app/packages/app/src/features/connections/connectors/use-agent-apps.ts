@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import type { ConnectorRow } from "@getpaseo/protocol/connectors";
@@ -49,13 +49,24 @@ export function useAgentApps(serverId: string): AgentApps {
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<ConnectorFeedback | null>(null);
 
+  // The last state seen per app, so a change made outside this screen (a sign-in finishing in
+  // the computer's browser) is noticed on the next read.
+  const seenStates = useRef<Map<string, string> | null>(null);
+
   useEffect(() => {
     if (!active || !allowed || !port) return;
     let alive = true;
     void port
       .load()
       .then((catalogue) => {
-        if (alive) setStored({ port, load: { status: "ready", rows: catalogue.rows } });
+        if (!alive) return catalogue;
+        const next = new Map(catalogue.rows.map((row) => [row.definition.id, row.account.state]));
+        const previous = seenStates.current;
+        seenStates.current = next;
+        if (previous && [...next].some(([id, state]) => previous.get(id) !== state)) {
+          void queryClient.invalidateQueries({ queryKey: connectorAgentAppsQueryKey(serverId) });
+        }
+        setStored({ port, load: { status: "ready", rows: catalogue.rows } });
         return catalogue;
       })
       .catch((error: unknown) => {
@@ -64,7 +75,7 @@ export function useAgentApps(serverId: string): AgentApps {
     return () => {
       alive = false;
     };
-  }, [port, active, allowed, reload]);
+  }, [port, active, allowed, reload, queryClient, serverId]);
 
   const refresh = useCallback(() => setReload((value) => value + 1), []);
 
