@@ -798,10 +798,7 @@ describe("background checks on an unknown computer", () => {
   it("keeps checking a computer that is still stopping until it is stopped", async () => {
     // The fixture checks every 5 ms; the attempt cap would otherwise be spent before the test
     // can mark the computer stopped, which turns the observation into a race.
-    const f = unknownFixture(
-      { baseMs: 5, maxMs: 5, random: () => 0, attempts: 1_000 },
-      "stopping",
-    );
+    const f = unknownFixture({ baseMs: 5, maxMs: 5, random: () => 0, attempts: 1_000 }, "stopping");
     f.model.setActive(true);
     await vi.waitFor(() => expect(f.reconciles().length).toBeGreaterThan(0));
     f.settle();
