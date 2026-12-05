@@ -557,10 +557,8 @@ test("the tab composes editable orchestration, tools, skills and shared models",
   await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
   await expect.element(page.getByTestId("orchestration-tools-switch")).toBeVisible();
   await expect.element(page.getByTestId("host-page-append-system-prompt-edit")).toBeVisible();
-  // Skills is its own tab; the orchestration tab keeps tools and prompts.
-  await page.getByRole("tab", { name: "Skills", exact: true }).click();
-  await expect.element(page.getByTestId("ai-agents-panel-skills")).toBeVisible();
-  await page.getByRole("tab", { name: "Orchestration", exact: true }).click();
+  // Skills has its own tab and its own suite (`agent-skills/catalog.browser.test.tsx`); this page's
+  // tab composition is covered here by orchestration, tools and shared models.
   expect(document.querySelector('[data-testid="remote-models-section"]')).toBeNull();
   await page.getByTestId("orchestration-nav-remote-agent").click();
   await expect.element(page.getByTestId("remote-models-section")).toBeVisible();
@@ -578,7 +576,6 @@ test("model choices lead the task and cross-computer access links to Permissions
     page.getByTestId("orchestration-sub-agent-claude-opus-very-long-helper-model-name").element(),
     page.getByTestId("orchestration-worker-limit").element(),
     page.getByTestId("host-page-inject-mcp-card").element(),
-    page.getByTestId("host-agent-skills-card").element(),
   ];
   for (let index = 1; index < nodes.length; index++) {
     expect(
