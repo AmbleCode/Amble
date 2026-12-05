@@ -150,6 +150,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.botTeachRecorder]: true,
   [CLIENT_CAPS.botTeachDrafts]: true,
   [CLIENT_CAPS.scheduleAt]: true,
+  [CLIENT_CAPS.scheduleAtReset]: true,
   [CLIENT_CAPS.botRunTarget]: true,
   [CLIENT_CAPS.botRuntimeCallEnded]: true,
   [CLIENT_CAPS.agentActiveTurnBehaviors]: true,

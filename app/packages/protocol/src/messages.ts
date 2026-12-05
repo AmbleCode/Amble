@@ -6317,6 +6317,9 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
         botsWireNames: z.boolean().optional(),
         scheduleAt: z.boolean().optional(),
+        // COMPAT(scheduleAtReset): optional; true only when the host understands a one-time run
+        // tied to a connection's usage window. Remove after 2027-12-05.
+        scheduleAtReset: z.boolean().optional(),
         // COMPAT(botRunTarget): optional; true only when this host and client both
         // understand a scheduled run's `runOn` placement. Remove after 2027-11-25
         // and once the supported peer floor advertises it.

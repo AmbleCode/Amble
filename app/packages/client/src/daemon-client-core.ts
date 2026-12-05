@@ -1085,7 +1085,10 @@ export interface CreateScheduleOptions {
   prompt: string;
   taskMode?: PromptTaskMode;
   name?: string | null;
-  cadence: { type: "cron"; expression: string; timezone?: string } | { type: "at"; at: string };
+  cadence:
+    | { type: "cron"; expression: string; timezone?: string }
+    | { type: "at"; at: string }
+    | { type: "atReset"; connectionId: string; anchorResetsAt: string };
   target:
     | { type: "self"; agentId: string }
     | { type: "agent"; agentId: string }
@@ -1135,7 +1138,10 @@ export interface UpdateScheduleOptions {
   name?: string | null;
   prompt?: string;
   taskMode?: PromptTaskMode;
-  cadence?: { type: "cron"; expression: string; timezone?: string } | { type: "at"; at: string };
+  cadence?:
+    | { type: "cron"; expression: string; timezone?: string }
+    | { type: "at"; at: string }
+    | { type: "atReset"; connectionId: string; anchorResetsAt: string };
   newAgentConfig?: UpdateScheduleNewAgentConfig;
   // COMPAT(botRunTarget): `{type:"local"}` clears a Cloud target.
   runOn?: ScheduleRunOn;
@@ -8284,6 +8290,11 @@ export class DaemonClientCore extends AmbleClientHost {
   async scheduleCreate(options: CreateScheduleOptions): Promise<ScheduleCreatePayload> {
     if (options.cadence.type === "at" && this.lastServerInfoMessage?.features?.scheduleAt !== true)
       throw new Error("SCHEDULE_AT_UNSUPPORTED");
+    if (
+      options.cadence.type === "atReset" &&
+      this.lastServerInfoMessage?.features?.scheduleAtReset !== true
+    )
+      throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
     // COMPAT(botRunTarget): older hosts ignore placement and would run locally.
     if (
       options.runOn?.type === "cloud" &&
@@ -8367,6 +8378,11 @@ export class DaemonClientCore extends AmbleClientHost {
   async scheduleUpdate(options: UpdateScheduleOptions): Promise<ScheduleUpdatePayload> {
     if (options.cadence?.type === "at" && this.lastServerInfoMessage?.features?.scheduleAt !== true)
       throw new Error("SCHEDULE_AT_UNSUPPORTED");
+    if (
+      options.cadence?.type === "atReset" &&
+      this.lastServerInfoMessage?.features?.scheduleAtReset !== true
+    )
+      throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
     // COMPAT(botRunTarget): a host with no Cloud wake path keeps a saved Cloud choice instead of
     // running it locally. Omit the placement on update, so the stored value is preserved.
     const omitCloudRunOn =
