@@ -147,6 +147,7 @@ import {
   type ProviderRuntimeSettings,
 } from "../provider-launch-config.js";
 import { CODEX_USAGE_SOURCE_ID, readCodexRateLimitUsage } from "./codex/rate-limit-usage.js";
+import { readCodexLimitSignal } from "./account-switching/limit-signal.js";
 import { createPathEquivalenceMatcher } from "../../../utils/path.js";
 import { spawnProcess, type SpawnProcessOptions } from "../../../utils/spawn.js";
 import { extractCodexTerminalSessionId, nonEmptyString } from "./tool-call-mapper-utils.js";
@@ -2843,6 +2844,8 @@ type ParsedCodexNotification =
       kind: "turn_completed";
       status: string;
       errorMessage: string | null;
+      /** The raw provider error object, when the turn failed. */
+      error?: unknown;
       threadId: string | null;
       turnId: string | null;
     }
@@ -2851,6 +2854,8 @@ type ParsedCodexNotification =
       message: string;
       details: string | null;
       willRetry: boolean;
+      /** The raw provider error object. */
+      error?: unknown;
       threadId: string | null;
     }
   | { kind: "warning"; message: string; threadId: string | null }
@@ -3055,6 +3060,7 @@ const CodexNotificationSchema = z.union([
         kind: "turn_completed",
         status: params.turn.status,
         errorMessage: params.turn.error?.message ?? null,
+        error: params.turn.error ?? null,
         threadId: params.threadId ?? null,
         turnId: params.turn.id ?? null,
       }),
@@ -3072,6 +3078,7 @@ const CodexNotificationSchema = z.union([
       message: params.error.message,
       details: params.error.additionalDetails ?? null,
       willRetry: params.willRetry,
+      error: params.error,
       threadId: params.threadId ?? null,
     }),
   ),
@@ -9365,7 +9372,7 @@ export class CodexAppServerAgentSession implements AgentSession {
     if (parsed.status === "failed") {
       const error = parsed.errorMessage ?? "Codex turn failed";
       this.settleStreamRetry({ status: "failed", error });
-      this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error });
+      this.emitCodexTurnFailed(error, parsed.error);
     } else if (parsed.status === "interrupted") {
       this.settleStreamRetry({ status: "canceled" });
       this.dismissInterruptedAsyncQuestions();
@@ -9389,6 +9396,15 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.pendingForegroundTurnIdentification = null;
     this.pendingSubAgentNotificationsByThreadId.clear();
     this.resetTurnTrackingState();
+  }
+
+  private emitCodexTurnFailed(error: string, raw: unknown): void {
+    const limit = readCodexLimitSignal(raw);
+    if (limit) {
+      this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error, limit });
+      return;
+    }
+    this.emitEvent({ type: "turn_failed", provider: CODEX_PROVIDER, error });
   }
 
   private handleTurnErrorNotification(

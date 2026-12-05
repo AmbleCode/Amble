@@ -140,7 +140,7 @@ import {
 } from "./rewind.js";
 import { normalizeProviderReplayTimestamp } from "../../provider-history-timestamps.js";
 import { claudeConfigDir, claudeProjectDirSync, claudeTranscriptPath } from "./project-dir.js";
-import { classifyProviderAccountFailure } from "../account-switching/index.js";
+import { classifyProviderAccountFailure, readClaudeRateLimitSignal } from "../account-switching/index.js";
 import { claudeHomeKey, type ClaudeContinuationResolver } from "./continuation.js";
 import { forkClaudeSessionInHome } from "./fork-session.js";
 import {
@@ -202,6 +202,7 @@ import {
   type McpServerConfig,
   type ProviderCatalog,
   type ProviderRefreshContext,
+  type ProviderLimitSignal,
   type ResolveAgentDefaultModeInput,
   type ToolCallDetail,
   RewindNotAppliedError,
@@ -2793,6 +2794,8 @@ class ClaudeAgentSession implements AgentSession {
    * a turn in itself. See observeNotificationTurn.
    */
   private notificationTurnId: string | null = null;
+  /** The latest rejected `rate_limit_event`, attached to the turn failure it causes. */
+  private rejectedRateLimit: ProviderLimitSignal | null = null;
   private readonly subscribers = new Set<(event: AgentStreamEvent) => void>();
   private readonly timelineAssembler = new TimelineAssembler();
   private readonly taskState = new ClaudeTaskState();
@@ -3075,6 +3078,7 @@ class ClaudeAgentSession implements AgentSession {
     if (this.activeForegroundTurnId) {
       throw new Error("A foreground turn is already active");
     }
+    this.rejectedRateLimit = null;
 
     if (review) prompt = await this.prepareNativeReviewPrompt(review, options!);
 
@@ -5122,6 +5126,7 @@ class ClaudeAgentSession implements AgentSession {
       error: normalized,
       ...(code ? { code } : {}),
       ...(diagnostic ? { diagnostic } : {}),
+      ...(this.rejectedRateLimit ? { limit: this.rejectedRateLimit } : {}),
     };
   }
 
@@ -5289,6 +5294,7 @@ class ClaudeAgentSession implements AgentSession {
     if (this.autonomousTurn) {
       return;
     }
+    this.rejectedRateLimit = null;
     this.autonomousTurn = {
       id: this.notificationTurnId ?? this.createTurnId("autonomous"),
     };
@@ -5594,6 +5600,8 @@ class ClaudeAgentSession implements AgentSession {
    */
   private observeRateLimitUsage(message: SDKMessage): void {
     if (message.type !== "rate_limit_event") return;
+    const rejected = readClaudeRateLimitSignal(message.rate_limit_info);
+    if (rejected) this.rejectedRateLimit = rejected;
     const windows = readClaudeRateLimitUsage(message.rate_limit_info);
     if (!windows?.length) return;
     this.dispatchEvents([
