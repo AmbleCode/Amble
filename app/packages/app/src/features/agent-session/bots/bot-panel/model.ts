@@ -129,6 +129,9 @@ export interface BotPanelBackups {
   reason?: string;
   entries: BotBackupEntry[];
   failoverHappened?: BotBackupFailover;
+  /** `bot` when this Bot holds its own ordered subset; `host` (or absent) uses the host list. */
+  scope?: "host" | "bot";
+  onToggleScope?: () => void;
   /** The caller allows turning Amble Routing on for this chat. */
   canEnableRouting?: boolean;
 }

@@ -1,5 +1,9 @@
 import { directKeySource } from "@getpaseo/protocol/direct-key-sources";
-import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
+import {
+  LYRE_ROUTING_PROVIDER_ID,
+  LYRE_ROUTING_BACKUPS_LABEL,
+  parseRoutingBackupIds,
+} from "@getpaseo/protocol/amble-routing";
 import { nativeAccountGroupLabel } from "@getpaseo/protocol/native-cli-accounts";
 import { providerSwitchingSource } from "@getpaseo/protocol/provider-switching";
 import type { AgentLifecycleStatus } from "@getpaseo/protocol/agent-lifecycle";
@@ -251,6 +255,27 @@ export function backupContext(labels: Readonly<Record<string, string>> | undefin
   return { kind: "none" };
 }
 
+/** The Bot's own ordered backup ids, or [] when it uses the host list. */
+export function backupScopeIds(labels: Readonly<Record<string, string>> | undefined): string[] {
+  return parseRoutingBackupIds(labels?.[LYRE_ROUTING_BACKUPS_LABEL]);
+}
+
+/** Rows in the Bot's own order; the host list when the Bot has no own list. */
+export function scopedBackupRows(
+  rows: readonly RoutingRowModel[],
+  labels: Readonly<Record<string, string>> | undefined,
+): RoutingRowModel[] {
+  const ids = backupScopeIds(labels);
+  if (ids.length === 0) return [...rows];
+  const byId = new Map(rows.map((row) => [row.entry.id, row]));
+  const scoped: RoutingRowModel[] = [];
+  for (const id of ids) {
+    const row = byId.get(id);
+    if (row) scoped.push(row);
+  }
+  return scoped;
+}
+
 function entryState(row: RoutingRowModel, context: BackupContext): BotBackupEntryState {
   const status = row.status;
   if (status.kind === "cooling_down") return "cooldown";
@@ -286,6 +311,18 @@ export function backupEntries(
 
 export type RoutingLoad = "off" | "loading" | "loaded" | "error";
 
+/** Why the Routing list is shown read-only, or that edits apply to every chat. */
+function routingReason(
+  input: { saveError?: string; load: RoutingLoad; ownScope?: boolean },
+  t: Translate,
+): string {
+  if (input.saveError !== undefined) return input.saveError;
+  if (input.load === "error") return t("Could not read the Routing list from this computer.");
+  if (input.ownScope)
+    return t("This Bot uses its own backup order. Changes here update this Bot only.");
+  return t("Changes here edit the Routing list shared by every chat on this computer.");
+}
+
 export function buildBackups(input: {
   hostSupportsRouting: boolean;
   routingOptIn: boolean;
@@ -293,10 +330,18 @@ export function buildBackups(input: {
   load: RoutingLoad;
   entries: BotBackupEntry[];
   saveError?: string;
+  /** True when the Bot holds its own ordered subset instead of the host list. */
+  ownScope?: boolean;
+  onToggleScope?: () => void;
   t: Translate;
 }): BotPanelBackups {
   const { t, context } = input;
-  const base = { entries: input.entries, canEnableRouting: false } as const;
+  const base = {
+    entries: input.entries,
+    canEnableRouting: false,
+    ...(input.ownScope ? { scope: "bot" as const } : { scope: "host" as const }),
+    ...(input.onToggleScope ? { onToggleScope: input.onToggleScope } : {}),
+  } as const;
   if (context.kind === "automatic") {
     return {
       ...base,
@@ -307,11 +352,7 @@ export function buildBackups(input: {
     };
   }
   if (context.kind === "routing") {
-    const reason =
-      input.saveError ??
-      (input.load === "error"
-        ? t("Could not read the Routing list from this computer.")
-        : t("Changes here edit the Routing list shared by every chat on this computer."));
+    const reason = routingReason(input, t);
     return { ...base, mode: "routing", reason };
   }
   if (!input.hostSupportsRouting) {
