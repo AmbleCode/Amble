@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @ts-nocheck
 import { vi } from "vitest";
 import React from "react";

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import {
   PluginWorkspaceUnavailableError,

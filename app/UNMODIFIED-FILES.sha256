@@ -1089,7 +1089,6 @@ b4c5ae45941bb136903bcca908f2c0a1b607bc2ef3b7d83ed508914eac999751  app/packages/a
 04978584e6ebff1968211c547be65660abd7ab57fef1d27391e4a6e0e2eaf8bf  app/packages/app/src/components/indicator-motion/loop.web.ts
 ff72553b9a6c02c77231b0894928f7eae9dd2feb44cf40b31875f618ec19e839  app/packages/app/src/components/indicator-motion/steps.ts
 b423e8a43565c96f6dd739a72f4bc182437caf1b50d381c6e294aba375a24241  app/packages/app/src/components/keyboard-shortcuts-dialog.tsx
-129a04e7b59ded59731495c41bda8cfafeccf678cd3af79be82a15c8c0e3ca2d  app/packages/app/src/components/label-shimmer/index.tsx
 a0426d7198ab68c67d97d3d8760b42e7a14d81f2f23dcde741487aa7a8799a4d  app/packages/app/src/components/label-shimmer/index.web.tsx
 fd30ab71b4c2197130e674bafca9363adf6fb4c4919d6e0d93c677237525bd06  app/packages/app/src/components/label-shimmer/measurements.ts
 90ac4facb356c00b8bceb813f6ce2afc0015c6a8dda9931643419ee008127f31  app/packages/app/src/components/label-shimmer/sweep.test.ts
@@ -1557,7 +1556,6 @@ ad6f6ad90f8e2f7f0ddc28b558a7373b427dcff074e45dae8e02a8813101391b  app/packages/a
 69ea36538a3dd9baf390bc94ec1d1f53a26e27d6dffb50e643c408b10da0654f  app/packages/app/src/desktop/browser/profiles.ts
 5aa9b2d38d08d16876cb24ba28cdd303f778eb7d0b9b720999274f4e67d66c90  app/packages/app/src/desktop/browser/proxy/index.ts
 daed33f6a402fd216397801561b84a92529021ec0cd1c26620c0a430fa72a5aa  app/packages/app/src/desktop/browser/proxy/internal/bridge.ts
-4eb2ac51768fb5a30d6874862157000609ba83a0f6e70aa9d7caed9c897e1fd7  app/packages/app/src/desktop/browser/proxy/internal/classify.test.ts
 3f4c5deee64d8b2739f4eec7a694da4c62c6516521cddab4e6275f50e6777c87  app/packages/app/src/desktop/browser/proxy/internal/classify.ts
 dc02f8a22b7bcda8f5a76912ab8096bc14e37bf071a04f0ade6228daf05c79cd  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.test.ts
 058c873674356481c6a5cea2f1616b3e35409ac3c84852e099a0d462da13b635  app/packages/app/src/desktop/browser/proxy/internal/use-host-browser-proxy.ts
@@ -2065,7 +2063,6 @@ bec12633531a074ae7baa79ae342036d3fe99b8adecf2d438e5de66398d82682  app/packages/a
 1f078019caa28324be9c3934622e8832201b09f94d0d98a2ac70f981e79377fc  app/packages/app/src/panels/retained-chat-content.tsx
 74a87ef137ab693834bfae822ecc582246659bd4c77d0d5dec3c22a09a4bcd8f  app/packages/app/src/panels/retained-chat-content.web.tsx
 1759fa9395910bc6fd17f4ccd212283f7f3bd5d66b1beab8169b6d14976b3b5a  app/packages/app/src/panels/tab-labels.ts
-43d68ca40767bbf016ee7d742cb5d024a466751a2b4de4af4c64e7d8014259b5  app/packages/app/src/panels/tab-title.ts
 69e2cf37b87922cec70e046ee4c126bb130420034f7bb165858336ff32e328c7  app/packages/app/src/panels/terminal-panel.tsx
 1db54bdee7f051b208954f8d356c7b62e6ebb53fbc966b0f26636bf1a850563e  app/packages/app/src/panels/use-add-file-to-chat.ts
 aa7ed6aa0d2bde0fd5bf57915466305fdc6e6a5396951896c93f9088e9154877  app/packages/app/src/panels/use-panel-state.ts
@@ -2126,7 +2123,6 @@ ca409016062f0708ab16fda2f3ae47dd12c2486e3c5c2cbdab904f1c0f3bdbda  app/packages/a
 7c8a673ae9be38def9d4c140f9b6136dbdff29b77371314bf68991df9132f4c8  app/packages/app/src/plugins/gallery/plugin-page.tsx
 dea9c9d1e6ad0a6ed286a50d50796e72453e0000a2b163de98f3b5d7c412e8cc  app/packages/app/src/plugins/gallery/plugin-row.tsx
 0313a3455abd6bfd3b7ed73973685a95a26f45e3dc5731ac40967f28f5100fd2  app/packages/app/src/plugins/gallery/plugin-scorecard.tsx
-a71d829e4cad9f96dd3f548d1f73d01190da838cb7facafe1d121c4899f7ee8d  app/packages/app/src/plugins/gallery/plugin-sidebar.tsx
 ce81088ccf6613658b3db8425687db127075fc0b6593d34fe395709adb00b713  app/packages/app/src/plugins/gallery/plugin-updates.tsx
 049e710a8da16b966ff482d63cc007c3378f306137c367779ad423c662290cfc  app/packages/app/src/plugins/gallery/plugins-off-alert.tsx
 0c137c5baf9afbb6f4a48cac7b0011fec6dec032f61d3cde5bae15efd5401582  app/packages/app/src/plugins/gallery/queries.ts
@@ -2191,7 +2187,6 @@ ee392cb286bdb7e5b34de7cf73b4caa83f1e191a5c1cb899892c28ad14580aea  app/packages/a
 7c83ef345135ef1688dac0018423a5f84cbe4a5d0c2fb7653eb3eb07c2bfc46a  app/packages/app/src/plugins/timeline/projection.test.ts
 31564dafb51d2ebde472ca731901bdec9bd4248520f26d2720c3624578065682  app/packages/app/src/plugins/timeline/projection.ts
 657f7d7d84e4f2dd9cd14a9a69801e797b9c99a8ee573ac37bf20080a6a2041b  app/packages/app/src/plugins/uncaught-errors.test.ts
-843532074c0eef23300e5e23ac0d28eb8fcbe40b9a0457a52619c82ebe87d2bb  app/packages/app/src/plugins/workspace-layout/index.test.ts
 dcc0ae9e3b11b13a1bb720b86b86504730be14fc41e3734066536f9198f44c28  app/packages/app/src/plugins/workspace-layout/index.ts
 ecc5cfe6e5e23399ab3bb6574f79a6e2530895ae0da18752c895d306d685c06e  app/packages/app/src/plugins/workspace-layout/internal/commands.ts
 a51d33d451a616ca8d0fa4eb989fc6a5d0d910521f1d50990d3f5cb629b8f6a9  app/packages/app/src/plugins/workspace-layout/internal/panels.ts
@@ -2383,7 +2378,6 @@ e572341044d78f2ba9a9adc1ad55f72f738165c47a2f29c4577ba58e656d2725  app/packages/a
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 ed566ab41f1a62828beba0eafa5aee4753c9761936f1b3869be3540ecba3391d  app/packages/app/src/screens/workspace/scripts/tunnel-picker-page.tsx
-bc540c777c65ce36eb851879c5bf0f3ad3cfe8b7cc2917aa2faeb039e7516902  app/packages/app/src/screens/workspace/scripts/workspace-scripts-button.browser.test.tsx
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
 3e2983a13f3f8393dc926f64a938d38b8dfc12007049b036b9672acc9e628748  app/packages/app/src/screens/workspace/sheet-pane/sheet-pane.tsx
 35d02971184f700e498b194ce0333055126b633cb837793d813b8d2795004235  app/packages/app/src/screens/workspace/sheet-tabs.tsx
@@ -2615,11 +2609,9 @@ fc9e3c924f84a6fd110d44f1dabcc0f4ce395dc82d5253af31c1661170cd8c8f  app/packages/a
 df7cbd1514f8ba537bd7e92c27f99633908641cef2f5a18221a7deb2a1a217b7  app/packages/app/src/usage/copy.test.ts
 3070904a691d3745fcbeb48c86e1c928c960b1ec0162269833248f405c227bb6  app/packages/app/src/usage/datapoint-line.tsx
 e9e300f8dc8281378004a8d0a1670b63272f3b2119c1e26b850d28d693374549  app/packages/app/src/usage/display.ts
-4195c38669d9405e9ea925eea6d2cf2fb0244d70c282e15436777aa2edf1464f  app/packages/app/src/usage/format.test.ts
 bf0ec8fa36cababe3e2e225db9899559de0e4e3a4a072b9f2b32f93ea5231268  app/packages/app/src/usage/format.ts
 d4d2eb686b3a197bc4310a9a0738312b8ecc81a787fad7402a345b3a2ffe3221  app/packages/app/src/usage/hosts.ts
 33b094ef179fef5c8879779a8ebc96d3ca43576ab49209b1cd2d079a486c2c90  app/packages/app/src/usage/in-sidebar.ts
-ac6b17158263c6dac344a61e833cb551c9ad9f83feaeabd4d24439b5bbdd2c33  app/packages/app/src/usage/model.ts
 d65629353ce38f9ea71e4f07e580a60548c3d9fcfd0cbd81daf1862913b1f053  app/packages/app/src/usage/options.tsx
 33ce9677c57328fcd4daaefb4553dbac47933ff2e5b11544368cd1674cc4e3cb  app/packages/app/src/usage/pace.test.ts
 37274841ee5e8ee69b9f488c7d6ae7f251c2b1990e94cb0e2d01c09a7038e738  app/packages/app/src/usage/pace.ts
@@ -2873,7 +2865,6 @@ f5cfc4a48a7678c74abe0ed00b005b47313dcd3e2f9da2fdbec7d9dfd0108625  app/packages/a
 7c611f8dc4a40dd5868e2ac880c2c4c146b83a7ce55a18c738962a1244709377  app/packages/app/test-stubs/reanimated-validate-worklets-version.ts
 9aa4afd2eaa887368f7623e533bd4e5fef8268047837af83b59838e8a0a60da6  app/packages/app/test-stubs/xterm-addon-ligatures.ts
 f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/app/vitest-environment.test.ts
-5b87079ccc025a58f912397b1f7c8331bd394eced229be98c451278871aab15f  app/packages/app/vitest.setup.ts
 79d5aedce6aa0adc547336dc1bd34c5cc9308ba110fac7079ed97515ee573ad3  app/packages/cli/LICENSE
 2b761f40e5a6416e4aaa733f38a47d5a4639b42cc1f88fc060256d2c4ed8cf94  app/packages/cli/bin/paseo
 559bd683d64e093b45d817863d8c4e9e5fc799480e0931d341a93bedc0fabc31  app/packages/cli/scripts/build.mjs
@@ -4610,7 +4601,6 @@ dfdfbdf673765359f1a68b66e8f8c68c4debd35ac72786a908f9e3ae7bc54978  app/packages/s
 62c887ba2143ab43d0ffd34878292d4af999f4b0acfaaf14c72543a9d7fe0c76  app/packages/server/src/server/agent/providers/cursor-acp-smoke.test.ts
 c326fdb89d48d927a2c041c28f8c68e594c6132e5d403bb7b172691838c27eea  app/packages/server/src/server/agent/providers/custom-message.ts
 98e0d07be309b3faaaf026883a6bac1dc703191308b8546ceab0188134d8efa2  app/packages/server/src/server/agent/providers/diagnostic-utils.test.ts
-4ae35146c8a79056462b4c14567fbfed04f6be705e5501d88e33727b3e755e2d  app/packages/server/src/server/agent/providers/diagnostic-utils.ts
 3f95ed90d8e065bbc3a785cb71cbd6d27c8213468af0529597dfc0804cafe9a8  app/packages/server/src/server/agent/providers/generic-acp-agent.archived-history.test.ts
 fdb6563d6c425f2574fd8bed5329070c467933d697b8528bddf1328b1a622835  app/packages/server/src/server/agent/providers/generic-acp-agent.commands.test.ts
 80786f138ae2fa1bad50408520bc578ea85052b634b58979b6804b780bc39030  app/packages/server/src/server/agent/providers/generic-acp-agent.diagnostic.test.ts
@@ -5458,7 +5448,6 @@ ac354686e99cf350ddd6c04379c9978a0a573ab735eff478058213ce669bb714  app/patches/@g
 1d0e366c8b0b74c30d1efd9ead1686b44b0431635b0156e5d6df5a27d5e21924  app/patches/@legendapp+list+3.7.1.patch
 2a44a3e7ebb3f17636a91716a28ae458edd8e7aa7f55c59ff99f01052b1d96d2  app/patches/@mattermost+react-native-paste-input+2.0.1.patch
 a52a31a2bb6271c3d6c3df29ad5f9f58814a4d10029dfe6d3d093ac0a5b13216  app/patches/@opencode-ai+sdk+1.14.46.patch
-d490c4cb8eca6f19a56bfac0106fdeea817aa7da6d8784d1e98a3b13cb3acd41  app/patches/expo-modules-core+57.0.23.patch
 fb709b03db74f5e407eebd5325d2b4cae5d68c5d228678ff847da9c8743c03f7  app/patches/node-pty+1.2.0-beta.15.patch
 11099a53b685b54f14e061a4967d9b532c5b1e22e58c63d6759a109566e12b16  app/patches/react-dom+19.2.3.patch
 03ffd9fa48ce3af3451fb50cada4cad40344baec23f1c651d01b756cb12134d7  app/patches/react-native+0.86.3.patch

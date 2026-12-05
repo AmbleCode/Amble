@@ -2048,7 +2048,7 @@ export class ClaudeAgentClient implements AgentClient {
     return buildProviderUsageLaunch("claude", this.runtimeSettings, this.buildProviderEnv());
   }
 
-  private buildProviderEnv(launchEnv?: Record<string, string>): NodeJS.ProcessEnv {
+  private buildProviderEnv(launchEnv?: Record<string, string>): Record<string, string> {
     return createProviderEnv({
       baseEnv: process.env,
       runtimeSettings: this.runtimeSettings,
