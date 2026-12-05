@@ -37,11 +37,12 @@ it("known managed request deltas stop at a partial lower bound; native snapshots
   owner.report("a", "r", { totalCostUsd: 0.1, inputTokens: 2 });
   owner.report("a", "r", { totalCostUsd: 0.2, inputTokens: 3 });
   await Promise.resolve();
-  expect(cancel).toHaveBeenCalledTimes(1);
+  // Cost stops belonged to the removed hosted Amble AI provider; only the time limit arms.
+  expect(cancel).not.toHaveBeenCalled();
   expect(owner.snapshot("a", bound)).toMatchObject({
     inputTokens: 5,
     missingCoverage: true,
-    stop: "refused",
+    stop: null,
   });
   owner.start("native", "n", "claude", bound, new Date());
   owner.report("native", "n", { totalCostUsd: 99 });

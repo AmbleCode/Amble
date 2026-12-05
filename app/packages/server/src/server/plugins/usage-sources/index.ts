@@ -839,7 +839,11 @@ export class UsageSourceRegistry {
   ): boolean {
     const now = this.now();
     if (cached.retryAt !== undefined && now < cached.retryAt) return true;
-    if (!forceRefresh) return now - cached.at < this.freshFor(cacheKey, cached.entry);
+    if (!forceRefresh)
+      return (
+        now - cached.at <
+        this.freshFor(cacheKey, cached.entry, this.sources.get(cached.entry.sourceId))
+      );
     // A failure is never held against a forced refresh: the person may just have fixed it.
     return cached.entry.report.status === "available" && now - cached.at < this.forcedMinIntervalMs;
   }

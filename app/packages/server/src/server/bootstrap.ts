@@ -799,6 +799,8 @@ export interface PaseoDaemonDependencies {
   lazyTerminalWorker?: boolean;
   speechService?: SpeechService;
   getTailscaleNetwork?: () => TailscaleNetwork;
+  /** Test hosts may exercise the shared extra-listener mechanics; production stays main-only. */
+  allowExtraListeners?: boolean;
   hubRelationshipRemote?: HubRelationshipRemote;
   hubRelationshipClock?: HubRelationshipClock;
   hubRelationshipRetryPolicy?: HubRelationshipRetryPolicy;
@@ -1781,7 +1783,7 @@ async function assemblePaseoDaemon({
     getTailscaleNetwork: dependencies.getTailscaleNetwork,
     // Amble: owners reach a computer over the network only through the paired LAN, overlay and
     // relay listeners. A raw TCP listener would expose HTTP routes to unauthenticated peers.
-    allowExtraListeners: false,
+    allowExtraListeners: dependencies.allowExtraListeners ?? false,
   });
   daemonConfigStore.attachListeners(listeners);
 

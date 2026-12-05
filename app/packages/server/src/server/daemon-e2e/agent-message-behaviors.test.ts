@@ -43,6 +43,7 @@ async function createWorkingRecipient(options: { olderClient?: boolean } = {}) {
         logger: createTestLogger(),
         runtime: runtime.runtime,
         bridge,
+        isOpenCodeAvailable: async () => true,
       }),
     },
     paseoHomeRoot: path.join(root, "daemon"),

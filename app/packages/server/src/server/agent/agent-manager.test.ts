@@ -643,7 +643,11 @@ test("OpenCode persistence excludes launch-only instructions from storage and cl
   const harness = new V2Harness();
   harness.info.location.directory = workdir;
   const storage = new AgentStorage(join(workdir, "agents"), logger);
-  const client = new OpenCodeV2AgentClient({ logger, runtime: harness.runtime });
+  const client = new OpenCodeV2AgentClient({
+    logger,
+    runtime: harness.runtime,
+    isOpenCodeAvailable: async () => true,
+  });
   const manager = new AgentManager({
     clients: { opencode: client },
     providerDefinitions: { opencode: { enabled: true } },
@@ -683,7 +687,11 @@ test("stops an OpenCode execution already active when its conversation is reopen
   const harness = new V2Harness();
   harness.info.location.directory = workdir;
   harness.startExecution();
-  const client = new OpenCodeV2AgentClient({ logger, runtime: harness.runtime });
+  const client = new OpenCodeV2AgentClient({
+    logger,
+    runtime: harness.runtime,
+    isOpenCodeAvailable: async () => true,
+  });
   const manager = new AgentManager({
     clients: { opencode: client },
     providerDefinitions: { opencode: { enabled: true } },
@@ -741,7 +749,11 @@ test("a completed OpenCode model switch does not depend on another session read"
     return harness.info;
   };
   const storage = new AgentStorage(join(workdir, "agents"), logger);
-  const client = new OpenCodeV2AgentClient({ logger, runtime: harness.runtime });
+  const client = new OpenCodeV2AgentClient({
+    logger,
+    runtime: harness.runtime,
+    isOpenCodeAvailable: async () => true,
+  });
   const manager = new AgentManager({
     clients: { opencode: client },
     providerDefinitions: { opencode: { enabled: true } },

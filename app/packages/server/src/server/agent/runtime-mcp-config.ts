@@ -1,6 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { createHmac } from "node:crypto";
-import { AMBLE_MCP_SERVER_NAME, isAmbleMcpServerName } from "@getpaseo/protocol/tool-name-normalization";
+import { AMBLE_MCP_SERVER_NAME } from "@getpaseo/protocol/tool-name-normalization";
 import type { AgentSessionConfig } from "./agent-sdk-types.js";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import { createAgentMcpSocketConfig } from "../../features/agent-tools/agent-mcp-transport/index.js";
@@ -20,32 +20,13 @@ export function deriveAgentMcpCapability(rootToken: string, agentId: string): st
 }
 export const PASEO_MCP_SERVER_NAME = "paseo";
 
-/** A saved host-injected agent endpoint, kept by name and exact internal route. */
-function isInternalAgentMcpEndpoint(server: McpServerConfig): boolean {
-  if (server.type !== "http") return false;
-  try {
-    const url = new URL(server.url);
-    return url.pathname === "/mcp/agents" && url.searchParams.has("callerAgentId");
-  } catch {
-    return false;
-  }
-}
-
 export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSessionConfig {
   const mcpServers = config.mcpServers;
   if (!mcpServers) {
     return config;
   }
 
-  const nextMcpServers = { ...mcpServers };
-  let removed = false;
-  for (const [name, server] of Object.entries(nextMcpServers)) {
-    if (!isAmbleMcpServerName(name) || !isInternalAgentMcpEndpoint(server)) continue;
-    delete nextMcpServers[name];
-    removed = true;
-  }
-
-  const projection = projectMcpServers(nextMcpServers);
+  const projection = projectMcpServers(mcpServers);
   if (projection.unresolvedNames.length) {
     // Preserve the original object and stored record. A name, endpoint path or
     // credential shape cannot establish the origin of old provider metadata.
@@ -54,10 +35,11 @@ export function stripInternalPaseoMcpServer(config: AgentSessionConfig): AgentSe
     );
   }
   const internalNames = Object.keys(projection.runtimeServers);
-  if (!removed && internalNames.length === 0) {
+  if (internalNames.length === 0) {
     return config;
   }
 
+  const nextMcpServers = { ...mcpServers };
   for (const name of internalNames) delete nextMcpServers[name];
 
   const next = { ...config };

@@ -232,8 +232,9 @@ async function archiveByScopeWithPriority(
         : await assertWorktreeArchiveSafe(target.backing, request);
     } catch (error) {
       // A worktree whose Git administration cannot be read still archives its records; only
-      // the directory decision changes. Without force, leave it in place and say why.
+      // the directory decision changes. A workspace scope refuses outright so its record stays.
       if (!(error instanceof DirtyWorktreeArchiveError) || !error.statusCheckFailed) throw error;
+      if (request.scope.kind !== "worktree") throw error;
       if (request.force !== true) {
         return {
           archivedAgentIds: [],
@@ -295,7 +296,11 @@ async function archiveByScopeWithPriority(
       if (target.backing !== null && !retainBackingDirectory) {
         const removal = await maybeRemoveDirectory(
           dependencies,
-          { requestId: request.requestId, force: request.force ?? false, checkpoint },
+          {
+            requestId: request.requestId,
+            force: request.force === true || request.confirmDiscardUncommittedChanges === true,
+            checkpoint,
+          },
           target,
           archivedWorkspaceIds,
           validatedGitDir,

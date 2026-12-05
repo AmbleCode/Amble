@@ -36,7 +36,7 @@ async function installed(input: Awaited<ReturnType<typeof fixture>>) {
   await flutterFixtureFile(
     input.root,
     ".dart_tool/package_config.json",
-    JSON.stringify({ configVersion: 2, packages: [{ name: "sample", rootUri: "../../" }] }),
+    JSON.stringify({ configVersion: 2, packages: [{ name: "sample", rootUri: "../" }] }),
   );
   const later = new Date(Date.now() + 2000);
   await utimes(path.join(input.root, ".dart_tool/package_config.json"), later, later);

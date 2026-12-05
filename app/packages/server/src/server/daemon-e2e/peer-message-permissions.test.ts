@@ -50,6 +50,7 @@ async function createQuestionHarness() {
     logger: createTestLogger(),
     runtime: runtime.runtime,
     bridge,
+    isOpenCodeAvailable: async () => true,
   });
   const daemon = await createTestPaseoDaemon({
     agentClients: { ...createTestAgentClients(), opencode: provider },

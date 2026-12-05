@@ -58,6 +58,7 @@ test.each(["replace", "rewind"] as const)(
     });
     // Catalog qualification is independent; this fixture must never discover or launch providers.
     vi.spyOn(client, "fetchCatalog").mockResolvedValue({ models: [], modes: [] });
+    client.isAvailable = async () => true;
     const manager = new AgentManager({
       clients: { claude: client },
       providerDefinitions: { claude: { enabled: true } },

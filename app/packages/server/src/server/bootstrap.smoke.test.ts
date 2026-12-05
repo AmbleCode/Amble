@@ -75,6 +75,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switches Tailscale live and requires confirmation from the extra listener", async () => {
     let tailscaleAddress: string | null = null;
     const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -153,6 +154,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     async ({ nextAddress, nextState }) => {
       let tailscaleAddress: string | null = "100.127.255.254";
       const daemon = await createTestPaseoDaemon({
+        allowExtraListeners: true,
         relayEnabled: false,
         getTailscaleNetwork: () => ({
           addresses: tailscaleAddress ? [tailscaleAddress] : [],
@@ -200,6 +202,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     if (!bound || typeof bound === "string") throw new Error("Expected TCP");
     const address = `127.0.0.2:${bound.port}`;
     const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
       relayEnabled: false,
       listenPort: bound.port,
       getTailscaleNetwork: () => ({ addresses: ["127.0.0.2"], otherAddresses: new Set() }),
@@ -241,6 +244,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       }),
     };
     const original = await createTestPaseoDaemon({ ...dependencies, cleanup: false });
+      allowExtraListeners: true,
     const oldAddress = `${tailscaleIp}:${original.port}`;
     const first = new DaemonClient({ url: `ws://127.0.0.1:${original.port}/ws` });
     const configPath = path.join(original.paseoHome, "config.json");
@@ -315,6 +319,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
     const daemon = await createTestPaseoDaemon({ relayEnabled: false, hostnames: [] });
+      allowExtraListeners: true,
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const address = `127.0.0.2:${daemon.port}`;
     const configPath = path.join(daemon.paseoHome, "config.json");
@@ -360,6 +365,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   test("switching Tailscale preserves unrelated live listeners and pending listen edits", async () => {
     const carrierNatIp = "100.127.255.254";
     const daemon = await createTestPaseoDaemon({
+      allowExtraListeners: true,
       relayEnabled: false,
       getTailscaleNetwork: () => ({
         addresses: ["127.0.0.2"],

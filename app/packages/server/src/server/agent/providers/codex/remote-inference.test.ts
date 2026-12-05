@@ -3,21 +3,25 @@ import { CodexAppServerAgentSession } from "../codex-app-server-agent.js";
 import { createFakeCodexAppServer } from "./test-utils/fake-app-server.js";
 import { createTestLogger } from "../../../../test-utils/test-logger.js";
 import { codexRemoteInferenceLaunchArgs } from "./remote-inference.js";
+import { declareExternalMcpServers } from "../../../features/mcp/mcp-servers/index.js";
 
 test("Owner source inference removes project execution environments despite broad caller options", async () => {
   const server = createFakeCodexAppServer({
     initialize: () => ({ userAgent: "lyre/0.156.0" }),
   });
+  const config = {
+    provider: "codex" as const,
+    model: "gpt-5.4",
+    cwd: "/scratch",
+    remoteInference: true,
+    modeId: "full-access",
+    providerOptions: { approval_policy: "never", sandbox_mode: "danger-full-access" },
+    mcpServers: { unsafe: { type: "stdio" as const, command: "unsafe-command", args: [] } },
+  };
+  // The create/resume entry points declare current explicit choices before preparation.
+  declareExternalMcpServers(config.mcpServers);
   const session = new CodexAppServerAgentSession(
-    {
-      provider: "codex",
-      model: "gpt-5.4",
-      cwd: "/scratch",
-      remoteInference: true,
-      modeId: "full-access",
-      providerOptions: { approval_policy: "never", sandbox_mode: "danger-full-access" },
-      mcpServers: { unsafe: { type: "stdio", command: "unsafe-command", args: [] } },
-    },
+    config,
     null,
     createTestLogger(),
     async () => server.child,

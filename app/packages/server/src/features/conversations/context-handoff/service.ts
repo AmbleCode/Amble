@@ -346,10 +346,11 @@ export class ContextHandoffService {
     if (stream.type !== "usage_updated" && stream.type !== "turn_completed") return;
     if (handoffDue(agent.lastUsage)) {
       if (stream.type === "usage_updated") this.clearSuggestion(agent);
-      void this.startAutomatic(agent, stream.type === "turn_completed");
+      this.enqueue(() => this.startAutomatic(agent, stream.type === "turn_completed"));
       return;
     }
-    if (stream.type === "turn_completed") void this.considerBoundary(agent, stream.turnId);
+    if (stream.type === "turn_completed")
+      this.enqueue(() => this.considerBoundary(agent, stream.turnId));
   }
 
   private async startAutomatic(agent: ManagedAgent, completed: boolean): Promise<void> {
