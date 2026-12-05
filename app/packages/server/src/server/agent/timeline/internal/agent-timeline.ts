@@ -210,6 +210,8 @@ export class AgentTimeline {
   constructor(
     private readonly backend: AgentTimelineBackend = new MemoryTimelineBackend(),
     private readonly memory: AgentTimelineBackend = new MemoryTimelineBackend(),
+    /** A durable root keeps archived history; an ephemeral one releases it. */
+    private readonly durable = false,
   ) {}
 
   describe(scope: TimelineScope): Promise<TimelineHead | null> {
@@ -344,6 +346,14 @@ export class AgentTimeline {
         if (key.startsWith(childPrefix)) this.sizes.delete(key);
       }
     });
+  }
+
+  /**
+   * Archive drops history that only exists in process memory, because an archived chat cannot
+   * read a backend that a daemon restart will not reopen. A durable root keeps its archive.
+   */
+  discardEphemeral(scope: TimelineScope): Promise<void> {
+    return this.durable ? Promise.resolve() : this.delete(scope);
   }
 
   ingest(

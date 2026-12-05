@@ -1282,6 +1282,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         text,
         attachments,
         sessionMode: direct.sessionMode,
+        modeActor: direct.modeActor,
         providerSwitch: direct.providerSwitch,
         unarchive: direct.unarchive,
         clearPendingPermissions: direct.clearPendingPermissions,

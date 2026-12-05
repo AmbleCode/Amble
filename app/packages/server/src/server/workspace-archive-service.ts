@@ -715,7 +715,9 @@ async function maybeRemoveDirectory(
   // Last chance to keep the directory. Teardown commands already ran, so a cancel here restores
   // a workspace whose teardown hooks fired; that beats deleting what the user asked to keep.
   request.checkpoint();
-  if (!(await identityIsCurrent())) return { removedDirectory: false };
+  // Without a validated identity there is nothing to compare; an explicit force already
+  // accepted a worktree whose Git administration is missing.
+  if (validatedGitDir !== null && !(await identityIsCurrent())) return { removedDirectory: false };
   try {
     await assertArchiveEffect(dependencies);
     await deletePaseoWorktree({

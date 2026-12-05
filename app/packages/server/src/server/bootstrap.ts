@@ -1301,7 +1301,11 @@ async function assemblePaseoDaemon({
         daemonConfigStore.restoreProviderIf(provider, activated, previous),
     },
   });
-  let serviceProxyListenTarget: ListenTarget | null = null;
+  // A dedicated service-proxy listener is a separate subsystem, not one of the daemon's
+  // extra listeners: it must start even when the main daemon stays on one endpoint.
+  let serviceProxyListenTarget: ListenTarget | null = config.serviceProxy?.standaloneListen
+    ? parseListenString(config.serviceProxy.standaloneListen)
+    : null;
   let scriptHealthMonitor!: ScriptHealthMonitor;
   const emitScriptStatus = createScriptStatusEmitter({
     sessions: () =>
@@ -1587,6 +1591,10 @@ async function assemblePaseoDaemon({
   // Holds the owner account's bearer for the Cloud entitlement gate (Cloud is a Pro feature). It
   // used to double as the removed Amble AI lease holder; only the Cloud gate reads it now.
   const hostAccountAuthorization = createHostAccountAuthorization();
+  // Local preview aliases (`script--repo.localhost`) belong to the service proxy, not to the
+  // daemon API: route them before daemon bearer auth so a namespace miss is a proxy 404 and a
+  // registered service reaches its port without a daemon credential.
+  app.use(serviceProxy.middleware());
   const daemonAuth = { ...config.auth, localCredential: () => localCredential };
   app.use(
     createRequireBearerMiddleware(daemonAuth, (context) => {

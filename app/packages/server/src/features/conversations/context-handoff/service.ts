@@ -301,7 +301,7 @@ export class ContextHandoffService {
         this.cancel(attempt);
       if (!attempt) {
         this.recover(event.agent);
-        void this.reconcileSuggestion(event.agent);
+        this.enqueue(() => this.reconcileSuggestion(event.agent));
       }
       return;
     }

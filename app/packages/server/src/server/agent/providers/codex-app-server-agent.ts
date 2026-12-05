@@ -5062,14 +5062,21 @@ export class CodexAppServerAgentSession implements AgentSession {
     this.subAgentCallsByCallId.clear();
     this.subAgentCallIdByChildThreadId.clear();
     this.subAgentTurnByChildThreadId.clear();
-    this.pendingSubAgentNotificationsByThreadId.clear();
     const providerSubagentEvents: AgentStreamEvent[] = [];
     this.historySubagentEvents = providerSubagentEvents;
     try {
       this.replayPersistedSubAgentHistories(children);
+      // A live completion can arrive while its child history is still being read.
+      // Its route exists only now, so replay the buffered notification instead of
+      // letting the completed child fall back to the older persisted status.
+      await this.replayPendingSubAgentNotifications(
+        children.map((child) => child.route.childThreadId),
+      );
     } finally {
       this.historySubagentEvents = null;
     }
+    // Anything left names a thread this history did not register.
+    this.pendingSubAgentNotificationsByThreadId.clear();
     this.resetCodexUserMessageTurns();
     for (const entry of timeline) {
       if (entry.item.type === "tool_call" && entry.item.name === "request_user_input_async") {

@@ -21,6 +21,7 @@ import {
   type SkillTargets,
 } from "./operations.js";
 import { listFilesRecursive } from "./sync.js";
+import { currentSkillName } from "./skill-names.js";
 
 export interface SkillsTransaction {
   /** Convergence stuck. Drop the staged copies. */
@@ -121,10 +122,13 @@ async function writeManifest(transactionDir: string, manifest: TransactionManife
 
 function selectionsEqual(left: SkillSelection, right: SkillSelection): boolean {
   if (left.mode !== right.mode) return false;
-  if (left.mode === "all" || right.mode === "all") return true;
+  if (left.mode !== "custom" || right.mode !== "custom") return true;
+  // A pre-rename manifest records its selection under the old skill names.
+  const leftSkills = left.skills.map((name) => currentSkillName(name));
+  const rightSkills = right.skills.map((name) => currentSkillName(name));
   return (
-    left.skills.length === right.skills.length &&
-    left.skills.every((name, index) => name === right.skills[index])
+    leftSkills.length === rightSkills.length &&
+    leftSkills.every((name, index) => name === rightSkills[index])
   );
 }
 
@@ -205,8 +209,12 @@ async function listAllFiles(rootDir: string): Promise<string[]> {
 }
 
 async function expectedSyncedFiles(sourceDir: string, name: string): Promise<Map<string, Buffer>> {
-  const skillDir = path.join(sourceDir, name);
   const files = new Map<string, Buffer>();
+  const skillDir = path.join(sourceDir, name);
+  // A manifest can name a bundle directory the current release no longer ships
+  // (a pre-rename skill). Then nothing under that path can be known to be sync-owned,
+  // so recovery only merges captured files and never overwrites live ones.
+  if (!(await lstat(skillDir).catch(() => null))?.isDirectory()) return files;
   const hashes: Record<string, string> = {};
   for (const rel of await listFilesRecursive(skillDir)) {
     const contents = await readFile(path.join(skillDir, rel));

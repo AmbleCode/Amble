@@ -15163,6 +15163,9 @@ export class Session {
             : {}),
           activeTurnBehavior: msg.sourceAgentId ? this.agentSenderBehavior(requested) : "queue",
           sessionMode: msg.sessionMode,
+          ...(msg.sessionMode && !msg.sourceAgentId
+            ? { modeActor: OWNER_CONNECTION_ACTOR }
+            : {}),
           clearPendingPermissions: false,
         });
         queuedReceipt = receipt;
@@ -15203,6 +15206,9 @@ export class Session {
             messageId: managerTurn.messageId,
             activeTurnBehavior: followup.activeTurnBehavior,
             sessionMode: msg.sessionMode,
+            ...(msg.sessionMode && !msg.sourceAgentId
+              ? { modeActor: OWNER_CONNECTION_ACTOR }
+              : {}),
             taskMode: followup.taskMode,
             clearPendingPermissions: followup.clearPendingPermissions,
             runOptions: {

@@ -3243,6 +3243,8 @@ export class AgentManager {
       } finally {
         if (this.agents.get(id) !== original) {
           unloaded = true;
+          // The runtime is gone; a later turn starts a new projection rather than replaying these.
+          this.currentTurnItems.delete(id);
           this.logger.info({ agentId: id }, "agent.manager.idle_release.complete");
         }
       }
@@ -5200,6 +5202,7 @@ export class AgentManager {
       // A preceding reload or archive may already have closed the durable agent.
       if (this.agents.has(agentId)) await this.closeAgentRuntime(agentId);
       await this.evictClosedAgentTimeline(agentId);
+      this.currentTurnItems.delete(agentId);
     });
     this.inFlightAgentCloses.set(agentId, close);
     const clearClose = () => {
@@ -5572,6 +5575,9 @@ export class AgentManager {
     await this.closeAgentRuntime(agentId);
     await this.syncNativeArchiveState(stored.provider, stored.persistence, "archive");
     // The history and provider children stay: an archived chat reads them without its provider.
+    // A history that lives only in process memory is released instead; it cannot survive a restart.
+    this.currentTurnItems.delete(agentId);
+    await this.timeline.discardEphemeral({ agentId });
     this.paseoToolPolicies.delete(agentId);
 
     await this.cascadeArchiveChildren(archivedRecord);

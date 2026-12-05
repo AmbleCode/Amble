@@ -1291,6 +1291,8 @@ export class DaemonConfigStore {
       diffPaths(this.startupPersisted, persisted).filter((path) => {
         if (path === "daemon.listen" && listenChange) return false;
         if (path === "$schema" || path === "version") return false;
+        // A persisted migration marker consumed during startup, not a runtime policy.
+        if (pathBelongsTo(path, "agents.initialProviderChecksPending")) return false;
         if (RELOADABLE_PATHS.some((owner) => pathBelongsTo(path, owner))) return false;
         if (this.speechOwner && SPEECH_PERSISTED_PATHS.some((owner) => pathBelongsTo(path, owner)))
           return false;
