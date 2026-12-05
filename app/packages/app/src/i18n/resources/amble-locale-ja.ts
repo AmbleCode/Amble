@@ -1305,8 +1305,6 @@ export const jaLocalePorted = {
       addIssueOrPr_mr: "イシューまたはMRを追加",
       dropImagesHere: "ここに画像をドロップ",
       dropFilesHere: "ここにファイルをドロップ",
-      editQueuedMessage: "キューに入れたメッセージを編集",
-      sendQueuedMessageNow: "キューに入れたメッセージを今すぐ送信",
       openImage: "画像添付ファイルを開く",
       removeImage: "画像添付ファイルを削除",
       removeFile: "ファイル添付ファイルを削除",
@@ -2066,7 +2064,6 @@ export const jaLocalePorted = {
     scripts: {
       title: "スクリプト",
       actions: {
-        chooseUrl: "URLを選択",
         copyUrl: "URLをコピー",
         openService: "サービスを表示",
         restart: "再起動",
@@ -2082,12 +2079,7 @@ export const jaLocalePorted = {
         stopScript: "{{scriptName}}を停止",
         restartScript: "{{scriptName}}を再起動",
         copyUrl: "{{scriptName}}のURLをコピー",
-        chooseUrl: "{{scriptName}}のURLを選択",
         script: "{{scriptName}}スクリプト",
-      },
-      routes: {
-        public: "リバースプロキシ",
-        direct: "直接接続",
       },
       states: {
         exitCode: "終了コード: {{code}}",
@@ -3240,11 +3232,6 @@ export const jaLocalePorted = {
         optional: "任意",
         useSsl: "SSLを使用",
         connectionUri: "接続URI",
-      },
-      advanced: {
-        label: "詳細設定",
-        show: "詳細設定を表示",
-        hide: "詳細設定を非表示",
       },
       passwordVisibility: {
         show: "パスワードを表示",

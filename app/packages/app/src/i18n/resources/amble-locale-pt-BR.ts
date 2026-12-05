@@ -2368,11 +2368,6 @@ export const ptBRLocalePorted = {
       fields: {
         connectionUri: "URI da conexão",
       },
-      advanced: {
-        label: "Avançado",
-        show: "Mostrar avançado",
-        hide: "Ocultar avançado",
-      },
       errors: {
         hostRequired: "Host é obrigatório",
         invalidConnection: "Conexão inválida",

@@ -1298,8 +1298,6 @@ export const koLocalePorted = {
       addIssueOrPr_mr: "이슈 또는 MR 추가",
       dropImagesHere: "여기에 이미지를 끌어다 놓으세요",
       dropFilesHere: "여기에 파일을 끌어다 놓으세요",
-      editQueuedMessage: "대기 중인 메시지 편집",
-      sendQueuedMessageNow: "대기 중인 메시지 지금 보내기",
       openImage: "이미지 첨부 열기",
       removeImage: "이미지 첨부 제거",
       removeFile: "파일 첨부 제거",
@@ -2056,7 +2054,6 @@ export const koLocalePorted = {
     scripts: {
       title: "스크립트",
       actions: {
-        chooseUrl: "URL를 선택하세요",
         copyUrl: "URL 복사",
         openService: "서비스 보기",
         restart: "다시 시작",
@@ -2072,13 +2069,7 @@ export const koLocalePorted = {
         stopScript: "{{scriptName}} 중지",
         restartScript: "{{scriptName}} 다시 시작",
         copyUrl: "{{scriptName}} URL 복사",
-        chooseUrl: "{{scriptName}}의 URL 선택",
         script: "{{scriptName}} 스크립트",
-      },
-      routes: {
-        public: "역방향 프록시",
-        paseo: "간편 주소",
-        direct: "직접",
       },
       states: {
         exitCode: "종료 {{code}}",
@@ -3225,11 +3216,6 @@ export const koLocalePorted = {
         optional: "선택 사항",
         useSsl: "SSL 사용",
         connectionUri: "연결 URI",
-      },
-      advanced: {
-        label: "고급",
-        show: "고급 표시",
-        hide: "고급 숨기기",
       },
       passwordVisibility: {
         show: "비밀번호 표시",

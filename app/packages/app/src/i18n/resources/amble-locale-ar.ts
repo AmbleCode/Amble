@@ -1286,8 +1286,6 @@ export const arLocalePorted = {
       addIssueOrPr: "أضف مشكلة أو PR",
       addIssueOrPr_mr: "أضف مشكلة أو MR",
       dropImagesHere: "إسقاط الصور هنا",
-      editQueuedMessage: "تحرير الرسالة في قائمة الانتظار",
-      sendQueuedMessageNow: "إرسال رسالة في قائمة الانتظار الآن",
       openImage: "فتح مرفق الصورة",
       removeImage: "إزالة مرفق الصورة",
       openGithub: "افتح {{kind}} {{number}}",
@@ -2033,7 +2031,6 @@ export const arLocalePorted = {
     scripts: {
       title: "البرامج النصية",
       actions: {
-        chooseUrl: "اختيار الرابط",
         copyUrl: "نسخ الرابط",
         openService: "عرض الخدمة",
         restart: "إعادة التشغيل",
@@ -2049,12 +2046,7 @@ export const arLocalePorted = {
         stopScript: "إيقاف{{scriptName}}",
         restartScript: "إعادة تشغيل{{scriptName}}",
         copyUrl: "نسخ عنوان URL لـ{{scriptName}}",
-        chooseUrl: "اختيار رابط {{scriptName}}",
         script: "البرنامج النصي{{scriptName}}",
-      },
-      routes: {
-        public: "الوكيل العكسي",
-        direct: "مباشر",
       },
       states: {
         exitCode: "الخروج من{{code}}",
@@ -3180,11 +3172,6 @@ export const arLocalePorted = {
         optional: "خياري",
         useSsl: "استخدم طبقة المقابس الآمنة",
         connectionUri: "معرف URI للاتصال",
-      },
-      advanced: {
-        label: "متقدم",
-        show: "عرض متقدم",
-        hide: "إخفاء المتقدمة",
       },
       passwordVisibility: {
         show: "إظهار كلمة المرور",

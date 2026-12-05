@@ -1262,8 +1262,6 @@ export const zhCNLocalePorted = {
       addIssueOrPr: "添加 issue 或 PR",
       addIssueOrPr_mr: "添加 issue 或 MR",
       dropImagesHere: "将图片拖放到这里",
-      editQueuedMessage: "编辑排队消息",
-      sendQueuedMessageNow: "立即发送排队消息",
       openImage: "打开图片附件",
       removeImage: "移除图片附件",
       openGithub: "打开 {{kind}} {{number}}",
@@ -1991,7 +1989,6 @@ export const zhCNLocalePorted = {
     },
     scripts: {
       actions: {
-        chooseUrl: "选择 URL",
         copyUrl: "复制 URL",
         openService: "查看服务",
         restart: "重启",
@@ -2006,11 +2003,6 @@ export const zhCNLocalePorted = {
         stopScript: "停止 {{scriptName}}",
         restartScript: "重启 {{scriptName}}",
         copyUrl: "复制 {{scriptName}} 的 URL",
-        chooseUrl: "选择 {{scriptName}} 的 URL",
-      },
-      routes: {
-        public: "反向代理",
-        direct: "直接地址",
       },
       states: {
         startFailed: "启动 {{scriptName}} 失败",
@@ -3100,11 +3092,6 @@ export const zhCNLocalePorted = {
         optional: "可选",
         useSsl: "使用 SSL",
         connectionUri: "连接 URI",
-      },
-      advanced: {
-        label: "高级",
-        show: "显示高级选项",
-        hide: "隐藏高级选项",
       },
       passwordVisibility: {
         show: "显示密码",

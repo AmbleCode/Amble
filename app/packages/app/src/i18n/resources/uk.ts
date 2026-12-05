@@ -66,6 +66,7 @@ import {
   ukPaseo0181Gaps,
   ukPaseo0182Gaps,
 } from "./uk-catalog-gaps";
+import { ukPaseo019Gaps } from "./uk-paseo-019-gaps";
 import { helpCenterForLocale } from "./help-center";
 
 const ukrainianHelp = helpCenterForLocale("uk");
@@ -1058,8 +1059,6 @@ const ukBase = {
       addIssueOrPr_mr: "Додати issue або MR",
       dropImagesHere: "Перетягніть зображення сюди",
       dropFilesHere: "Перетягніть файли сюди",
-      editQueuedMessage: "Редагувати повідомлення в черзі",
-      sendQueuedMessageNow: "Надіслати повідомлення з черги зараз",
       openImage: "Відкрити вкладене зображення",
       removeImage: "Вилучити вкладене зображення",
       removeFile: "Вилучити вкладений файл",
@@ -1901,7 +1900,6 @@ const ukBase = {
     scripts: {
       title: "Скрипти",
       actions: {
-        chooseUrl: "Вибрати URL",
         copyUrl: "Копіювати URL",
         openService: "Переглянути сервіс",
         restart: "Перезапустити",
@@ -1917,13 +1915,7 @@ const ukBase = {
         stopScript: "Зупинити {{scriptName}}",
         restartScript: "Перезапустити {{scriptName}}",
         copyUrl: "Копіювати URL {{scriptName}}",
-        chooseUrl: "Вибрати URL для {{scriptName}}",
         script: "Скрипт {{scriptName}}",
-      },
-      routes: {
-        public: "Зворотний проксі",
-        paseo: "Зручна адреса",
-        direct: "Пряма адреса",
       },
       states: {
         running: "Виконується",
@@ -3100,11 +3092,6 @@ const ukBase = {
         optional: "Необов'язково",
         useSsl: "Використовувати SSL",
         connectionUri: "URI з'єднання",
-      },
-      advanced: {
-        label: "Додатково",
-        show: "Показати додаткові",
-        hide: "Приховати додаткові",
       },
       passwordVisibility: {
         show: "Показати пароль",
@@ -7903,7 +7890,7 @@ export const uk = mergeResources(
   mergeResources(
     mergeResources(
       mergeResources(mergeResources(ukIntakeGaps, ukPaseo0175Gaps), ukPaseo0181Gaps),
-      ukPaseo0182Gaps,
+      mergeResources(ukPaseo0182Gaps, ukPaseo019Gaps),
     ),
     {
       watchCompanion: watchCompanionResources.uk,
