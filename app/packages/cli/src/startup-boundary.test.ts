@@ -124,7 +124,7 @@ describe("CLI startup import boundary", () => {
       });
 
       expect(run.status, run.stderr).toBe(0);
-      expect(run.stdout).toContain("Usage: paseo");
+      expect(run.stdout).toContain("Usage: amble");
     },
   );
 

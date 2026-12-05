@@ -250,10 +250,8 @@ import type {
 import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
 import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
-import {
-  ArchivedWorkspaceEntrySchema,
-  normalizeUsageReportWire,
-} from "@getpaseo/protocol/messages";
+// Kept out of the static graph: the CLI's thin commands and the lean host client must start
+// without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
 import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
 import { AmbleClientRpc } from "./features/amble-client/index.js";
 import { AgentMessageRejectedError } from "./features/amble-client/index.js";
@@ -266,7 +264,6 @@ export {
 export { isRelayQuotaReason, resolveReconnectDelayMs } from "./features/amble-client/index.js";
 export { supportsUsageAgentScope } from "./features/amble-client/index.js";
 import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
-import { FILE_UPLOAD_TIMEOUT_MS } from "@getpaseo/protocol/file-upload";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -3512,6 +3509,7 @@ export class DaemonClientCore extends AmbleClientRpc {
       filter: { archivedForWorkspaceId: options.workspaceId },
       page: options.page,
     });
+    const { ArchivedWorkspaceEntrySchema } = await import("@getpaseo/protocol/messages");
     const entries = ArchivedWorkspaceEntrySchema.array()
       .max(200)
       .safeParse(payload.archivedEntries);
@@ -7383,6 +7381,7 @@ export class DaemonClientCore extends AmbleClientRpc {
           },
         });
       if (payload.error) throw new Error(payload.error);
+      const { normalizeUsageReportWire } = await import("@getpaseo/protocol/messages");
       const reports = payload.reports.map(
         (entry): UsageReportEntry => ({
           ...entry,

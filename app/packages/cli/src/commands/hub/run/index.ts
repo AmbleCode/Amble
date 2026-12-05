@@ -148,7 +148,7 @@ export function addHubRunCommand(parent: Command, dependencies: HubRunDependenci
         .allowExcessArguments(false)
         .addHelpText(
           "after",
-          '\nExamples:\n  paseo hub run triage\n  paseo hub run deploy -i environment=staging "ship the hotfix"\n  RUN_ID=$(paseo hub run triage --prompt-file report.md --quiet)\n',
+          '\nExamples:\n  amble hub run triage\n  amble hub run deploy -i environment=staging "ship the hotfix"\n  RUN_ID=$(amble hub run triage --prompt-file report.md --quiet)\n',
         ),
     ),
   ).action(
@@ -256,6 +256,6 @@ async function readPrompt(
 function triggerRequired(): HubCommandError {
   return new HubCommandError(
     "HUB_TRIGGER_REQUIRED",
-    "Name the trigger to run: paseo hub run <trigger>",
+    "Name the trigger to run: amble hub run <trigger>",
   );
 }
