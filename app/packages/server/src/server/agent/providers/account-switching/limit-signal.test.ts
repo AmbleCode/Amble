@@ -44,10 +44,7 @@ test("Codex's usage_limit_reached carries its window and reset", () => {
     resetsAt: NOW + 3_600_000,
   });
   expect(
-    readCodexLimitSignal(
-      { error: { code: "usage_limit_reached", resetsAt: 1795917600000 } },
-      NOW,
-    ),
+    readCodexLimitSignal({ error: { code: "usage_limit_reached", resetsAt: 1795917600000 } }, NOW),
   ).toEqual({ kind: "usage", source: "codex", resetsAt: 1795917600000 });
 });
 
@@ -97,9 +94,11 @@ test("Google's plain throttling stays a rate limit", () => {
 
 test("direct-key HTTP status and headers name the limit", () => {
   expect(readHttpLimitSignal({ status: 402 }, NOW)).toEqual({ kind: "billing", source: "http" });
-  expect(
-    readHttpLimitSignal({ status: 429, headers: { "Retry-After": "90" } }, NOW),
-  ).toEqual({ kind: "rate", source: "http", resetsAt: NOW + 90_000 });
+  expect(readHttpLimitSignal({ status: 429, headers: { "Retry-After": "90" } }, NOW)).toEqual({
+    kind: "rate",
+    source: "http",
+    resetsAt: NOW + 90_000,
+  });
 });
 
 test("a thrown error's limit is read through its cause chain", () => {

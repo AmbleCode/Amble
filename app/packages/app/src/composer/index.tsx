@@ -2294,7 +2294,9 @@ function ComposerContentImpl({
         return;
       }
       if (/^\/later\b/i.test(payload.text.trim())) {
-        setSendError("Use /later 2h, /later 9:30 pm, /later 2026-12-10 or /later reset, then the message.");
+        setSendError(
+          "Use /later 2h, /later 9:30 pm, /later 2026-12-10 or /later reset, then the message.",
+        );
         return;
       }
       const clientSlashCommand = resolveClientSlashCommand({

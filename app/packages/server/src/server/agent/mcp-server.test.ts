@@ -2327,7 +2327,8 @@ describe("create_agent MCP tool", () => {
     );
   });
 
-  it("refuses Automatic switching together with Amble Routing", async () => {    const { agentManager, agentStorage, spies } = createTestDeps();
+  it("refuses Automatic switching together with Amble Routing", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
     const server = await createAgentMcpServer({
       agentManager,
       agentStorage,

@@ -2070,11 +2070,7 @@ ${options.eventContext}`,
       const dispatch = await startAgentRun(
         attempt.controller(this.agentManager),
         agent.id,
-        buildScheduledPrompt(
-          wrappedPrompt,
-          sendDetails,
-          continuation ? [continuation] : undefined,
-        ),
+        buildScheduledPrompt(wrappedPrompt, sendDetails, continuation ? [continuation] : undefined),
         this.logger,
         options,
       );

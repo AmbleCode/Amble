@@ -44,9 +44,7 @@ function firstNumber(...values: unknown[]): number | undefined {
   return undefined;
 }
 
-function headerRecord(
-  value: unknown,
-): Record<string, string | number | undefined> | undefined {
+function headerRecord(value: unknown): Record<string, string | number | undefined> | undefined {
   const record = asRecord(value);
   if (!record) return undefined;
   const headers: Record<string, string | number | undefined> = {};
@@ -169,9 +167,7 @@ export function readCodexLimitSignal(error: unknown, now = Date.now()): Provider
 function detailRecords(...sources: unknown[]): Record<string, unknown>[] {
   for (const source of sources) {
     if (!Array.isArray(source)) continue;
-    return source
-      .map(asRecord)
-      .filter((entry): entry is Record<string, unknown> => entry !== null);
+    return source.map(asRecord).filter((entry): entry is Record<string, unknown> => entry !== null);
   }
   return [];
 }
@@ -202,7 +198,10 @@ function googleResetsAt(
  * A Google (or any gRPC-style) `RESOURCE_EXHAUSTED` error with `retryDelay`. A QuotaFailure
  * detail is a usage limit; a plain throttling error stays a rate limit.
  */
-export function readGoogleLimitSignal(error: unknown, now = Date.now()): ProviderLimitSignal | null {
+export function readGoogleLimitSignal(
+  error: unknown,
+  now = Date.now(),
+): ProviderLimitSignal | null {
   const root = asRecordOrJson(error);
   const diagnostic = typeof error === "string" ? error : null;
   if (!root && !diagnostic) return null;

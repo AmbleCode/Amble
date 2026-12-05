@@ -1330,8 +1330,7 @@ function createToolCatalog(
   const callerSelfSchedules = async () => {
     if (!scheduleService) throw new Error("Schedule service is not configured");
     return (await scheduleService.list()).filter(
-      (schedule) =>
-        schedule.target.type === "agent" && schedule.target.agentId === callerAgentId,
+      (schedule) => schedule.target.type === "agent" && schedule.target.agentId === callerAgentId,
     );
   };
 

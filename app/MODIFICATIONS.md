@@ -728,6 +728,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/runtime/replica-cache/index.ts`
 - `packages/app/src/runtime/websocket-factory.ts`
 - `packages/app/src/schedules/aggregated-schedules.ts`
+- `packages/app/src/schedules/schedule-cadence-options.test.ts`
 - `packages/app/src/schedules/schedule-cadence-options.ts`
 - `packages/app/src/schedules/schedule-form-model.test.ts`
 - `packages/app/src/schedules/schedule-form-model.ts`

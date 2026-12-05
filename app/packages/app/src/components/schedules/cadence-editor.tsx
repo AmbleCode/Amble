@@ -157,7 +157,9 @@ export function useCadenceController({
   let preview: string | null;
   if (isReset) preview = "When usage resets";
   else if (effectiveError) preview = null;
-  else preview = describeCron({ type: "cron", expression: trimmedCron, timezone: timeZone }) ?? trimmedCron;
+  else
+    preview =
+      describeCron({ type: "cron", expression: trimmedCron, timezone: timeZone }) ?? trimmedCron;
 
   const currentCadence = useMemo<CronCadence>(
     () => buildCronCadence(trimmedCron, timeZone),
