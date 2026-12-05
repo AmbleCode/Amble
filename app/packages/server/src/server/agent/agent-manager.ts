@@ -102,7 +102,7 @@ import type { AgentToolResult } from "@getpaseo/plugin/server";
 import type { RuntimeCleanupCandidate } from "./idle-runtime-cleanup/index.js";
 import { AgentNotFoundError, ensureAgentLoaded } from "./agent-loading.js";
 import { AgentTurnBusyError, AgentTurnChangedError } from "./agent-prompt.js";
-import { TimelineProjection } from "./timeline-projection.js";
+import { TimelineProjection, projectTimelineRows } from "./timeline-projection.js";
 import { lastAssistantMessageText } from "./assistant-message.js";
 import {
   ManagedGoalController,
@@ -1643,7 +1643,7 @@ export class AgentManager {
   private attachmentRetentionAgentCursor = 0;
   private readonly timelineGuarantees = new TimelineGuarantees();
   /** The turn in progress, bounded; the ended-turn hook payload reads it without a store. */
-  private readonly currentTurnItems = new Map<string, AgentTimelineItem[]>();
+  private readonly currentTurnRows = new Map<string, AgentTimelineRow[]>();
   private readonly managerCoordinatorProfiles = new Map<string, boolean>();
   private timelineEvictions = 0;
   private readonly timelineEvictionSkips = { noDurableStore: 0, writeFailure: 0, uncertain: 0 };
@@ -6851,6 +6851,7 @@ export class AgentManager {
       throw new Error("Timeline item belongs to a rewound turn");
     }
     this.reportUnpublished(agentId, result);
+    this.rememberTurnRow(agentId, result.row);
     await this.persistSnapshot(agent);
     return { seq: result.row.seq, epoch: result.epoch, retirementCount: result.retirementCount };
   }
@@ -7758,7 +7759,6 @@ export class AgentManager {
     agent.activeTurnId = turnId;
     agent.activeTurnStartedAt = startedAt;
     this.timelineGuarantees.beginTurn(agent.id, turnId);
-    this.currentTurnItems.set(agent.id, []);
     const run = this.runs.getRun(agent.id);
     if (run)
       this.taskBudgets.start(
@@ -11299,7 +11299,7 @@ export class AgentManager {
     this.reportUnpublished(agentId, result);
     if (result.kind === "recorded" || result.kind === "unpublished") {
       this.timelineGuarantees.noteAppend(agentId, item, result.row.seq);
-      this.rememberTurnItem(agentId, item);
+      this.rememberTurnRow(agentId, result.row);
       void this.publishTimelineSnapshot(agentId);
     }
   }
@@ -11340,7 +11340,7 @@ export class AgentManager {
     const commit = result.commits[0];
     if (!commit) throw new Error(`Timeline append for agent ${agentId} produced no row`);
     this.timelineGuarantees.noteAppend(agentId, commit.row.item, commit.row.seq);
-    this.rememberTurnItem(agentId, commit.row.item);
+    this.rememberTurnRow(agentId, commit.row);
     void this.publishTimelineSnapshot(agentId);
     return { row: commit.row, epoch: commit.epoch };
   }
@@ -11359,12 +11359,24 @@ export class AgentManager {
     }
   }
 
-  private rememberTurnItem(agentId: string, item: AgentTimelineItem): void {
-    const items = this.currentTurnItems.get(agentId) ?? [];
-    items.push(item);
-    if (items.length > TURN_ENDED_TIMELINE_LIMIT)
-      items.splice(0, items.length - TURN_ENDED_TIMELINE_LIMIT);
-    this.currentTurnItems.set(agentId, items);
+  private rememberTurnRow(agentId: string, row: AgentTimelineRow): void {
+    const rows = this.currentTurnRows.get(agentId) ?? [];
+    rows.push(row);
+    if (rows.length > TURN_ENDED_TIMELINE_LIMIT)
+      rows.splice(0, rows.length - TURN_ENDED_TIMELINE_LIMIT);
+    this.currentTurnRows.set(agentId, rows);
+  }
+
+  /**
+   * COMPAT(turn-ended-timeline): the ended turn a plugin hook receives, projected the way a
+   * timeline page is (assistant chunks merged), from the latest user message on. With no user
+   * message in the bounded window the whole window is the turn.
+   */
+  private endedTurnTimeline(agentId: string): AgentTimelineItem[] {
+    const rows = this.currentTurnRows.get(agentId) ?? [];
+    const lastPrompt = rows.findLastIndex((row) => row.item.type === "user_message");
+    const selected = lastPrompt >= 0 ? rows.slice(lastPrompt) : rows;
+    return projectTimelineRows({ rows: selected, mode: "projected" }).map((entry) => entry.item);
   }
 
   private invalidateTimelineSnapshot(agentId: string): void {
@@ -11838,7 +11850,7 @@ export class AgentManager {
         this.pluginLifecycle,
         describeHookAgent({ ...agent, title: agent.config.title }),
         event,
-        () => this.currentTurnItems.get(agentId) ?? [],
+        () => this.endedTurnTimeline(agentId),
       );
     }
   }
