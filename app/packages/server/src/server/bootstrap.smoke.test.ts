@@ -973,7 +973,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     } finally {
       // The keypair loader narrows the directory's mode to a private file's.
       await chmod(keyPairPath, 0o700);
-      await rm(paseoHomeRoot, { recursive: true, force: true });
+      await rm(paseoHomeRoot, { recursive: true, force: true, maxRetries: 3, retryDelay: 100 });
     }
   });
 
@@ -2047,6 +2047,15 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
   let childPid: number | null = null;
   try {
     await client.connect();
+    // Bundled plugin startup is backgrounded so the daemon is reachable first; the persisted
+    // plugin agent can only reopen after its provider is registered.
+    await expect
+      .poll(
+        async () =>
+          (await client.listPlugins()).find((plugin) => plugin.id === pluginId)?.status,
+        { timeout: 20_000 },
+      )
+      .toBe("running");
     const timelineRequest = client
       .fetchAgentTimeline(agentId, { direction: "tail", limit: 20 })
       .catch(() => "rejected");
