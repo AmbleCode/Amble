@@ -19,7 +19,11 @@ const response = {
 
 describe("Receiving Manager canonical response boundary", () => {
   it("receives a genuine boolean failure result through the SDK's validation entry", () => {
-    expect(validateWSOutboundMessage(response)).toEqual({ success: true, data: response });
+    expect(validateWSOutboundMessage(response)).toEqual({
+      success: true,
+      data: response,
+      skipped: [],
+    });
   });
 
   it.each(["false", "true", 0, null, undefined])(
@@ -52,6 +56,7 @@ describe("Receiving Manager canonical response boundary", () => {
     expect(validateWSOutboundMessage({ ...response, granted: true })).toEqual({
       success: true,
       data: response,
+      skipped: [],
     });
   });
 
