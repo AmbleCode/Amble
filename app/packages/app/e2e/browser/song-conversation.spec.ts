@@ -192,6 +192,8 @@ for (const [width, theme] of [
     );
     try {
       await page.goto("/dots");
+      // The Bots home keeps the seeded draft behind Continue.
+      await page.getByRole("button", { name: "Continue", exact: true }).click();
       const composer = page
         .getByRole("textbox", { name: "Message agent...", exact: true })
         .filter({ visible: true });
