@@ -799,7 +799,9 @@ export class DaemonConfigStore {
       return this.persistedRead.config;
     }
     const config = loadPersistedConfig(this.paseoHome, this.logger);
-    this.persistedRead = { signature, config };
+    // The load itself can create or tighten the file, so the cached signature has to be
+    // taken afterwards; otherwise the next read looks changed and parses it again.
+    this.persistedRead = { signature: persistedFileSignature(this.paseoHome), config };
     return config;
   }
 
