@@ -101,12 +101,9 @@ export function waitingRows(input: WaitingRowsInput): WaitingRow[] {
     if (!agent && input.agentDirectoryReady.has(serverId)) continue;
 
     const automatic = isAutoRestartSchedule(schedule);
-    const kind: WaitingKind | null =
-      schedule.status === "active" && schedule.nextRunAt
-        ? "waiting"
-        : schedule.status === "completed" && automatic && schedule.lastRunAt
-          ? "not-sent"
-          : null;
+    let kind: WaitingKind | null = null;
+    if (schedule.status === "active" && schedule.nextRunAt) kind = "waiting";
+    else if (schedule.status === "completed" && automatic && schedule.lastRunAt) kind = "not-sent";
     if (!kind) continue;
 
     const at = kind === "waiting" ? schedule.nextRunAt! : schedule.cadence.at;
