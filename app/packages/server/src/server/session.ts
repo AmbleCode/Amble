@@ -9951,7 +9951,9 @@ export class Session {
     if (existing) {
       await this.interruptAgentIfRunning(agentId);
       snapshot = await this.agentManager.reloadAgentSession(agentId, undefined, {
-        rehydrateFromDisk: true,
+        // Rehydrating wipes the owned rows and re-imports them silently under a new epoch.
+        // Kept history is reconciled below instead, which publishes what the provider added.
+        rehydrateFromDisk: !historyPresent,
         initializationAdmission,
       });
     } else {
