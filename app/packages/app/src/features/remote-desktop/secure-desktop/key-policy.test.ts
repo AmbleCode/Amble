@@ -20,7 +20,8 @@ const candidate = (
   publicKey: PUBLIC_KEY,
   presence: "per-use-biometric",
   keyProtection: "platform-keystore",
-  attestation: "none",
+  attestation: "android-key",
+  attestationChain: ["MIIB"],
   exportable: false,
   ...overrides,
 });

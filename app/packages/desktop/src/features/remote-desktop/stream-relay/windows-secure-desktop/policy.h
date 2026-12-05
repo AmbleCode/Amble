@@ -46,13 +46,6 @@ inline bool framesAllowed(bool proofVerified, bool secureDesktop) {
   return !secureDesktop || proofVerified;
 }
 
-// The F5 bridge is admitted by its own signed identity, not by the Electron
-// fuse sentinel. Amble.exe itself remains subject to hardenedCallerImage.
-inline bool validBridgeAdmission(bool exactProgramFilesPath, bool publisherSigned,
-    bool bridgeArgument, bool sameSession) {
-  return exactProgramFilesPath && publisherSigned && bridgeArgument && sameSession;
-}
-
 // --- Owner secure-desktop enrollment policy (ADR, section 4) ----------------
 // Pure checks shared by the elevated enroller, the worker and its native test.
 // The enroller maps the real registry security descriptor to AclEntry before
@@ -60,8 +53,9 @@ inline bool validBridgeAdmission(bool exactProgramFilesPath, bool publisherSigne
 enum class EnrollmentPresence { None, PerUseBiometric };
 enum class EnrollmentAlgorithm { P256, RsaPss2048 };
 
-inline bool enrollmentControlAllowed(bool platformKeystore, EnrollmentPresence presence) {
-  return platformKeystore && presence == EnrollmentPresence::PerUseBiometric;
+inline bool enrollmentControlAllowed(bool platformKeystore, EnrollmentPresence presence,
+    bool attested) {
+  return platformKeystore && presence == EnrollmentPresence::PerUseBiometric && attested;
 }
 
 inline bool validEnrollmentAlgorithm(EnrollmentAlgorithm algorithm, size_t publicKeyLength) {

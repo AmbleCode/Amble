@@ -127,8 +127,13 @@ export function secureDesktopEnrollmentTranscript(input: {
   enrollNonce: string;
   workerIdentityPub: string;
   keyId: string;
+  version: 1;
   algorithm: SecureDesktopAlgorithm;
   publicKey: string;
+  presence: SecureDesktopPresence;
+  keyProtection: SecureDesktopKeyProtection;
+  attestation: SecureDesktopAttestation | undefined;
+  attestationChain: string[] | undefined;
   mode: SecureDesktopEnrollmentMode;
   ownerSid: string;
   label: string;
@@ -137,12 +142,17 @@ export function secureDesktopEnrollmentTranscript(input: {
   return Uint8Array.from(
     new TextEncoder().encode(
       JSON.stringify([
-        "amble.secure-desktop.enrollment.v2",
+        "amble.secure-desktop.enrollment.v3",
         input.enrollNonce,
         input.workerIdentityPub,
         input.keyId,
+        input.version,
         input.algorithm,
         input.publicKey,
+        input.presence,
+        input.keyProtection,
+        input.attestation,
+        input.attestationChain ?? [],
         input.mode,
         input.ownerSid,
         input.label,
@@ -173,11 +183,12 @@ export function resolveSecureDesktopEnrollmentMode(
   key: SecureDesktopKeyDescriptor,
 ): {
   mode: SecureDesktopEnrollmentMode;
-  downgraded?: "no-presence" | "software-key";
+  downgraded?: "no-presence" | "software-key" | "no-attestation";
 } {
   if (requested === "view") return { mode: "view" };
   if (key.presence === "none") return { mode: "view", downgraded: "no-presence" };
   if (key.keyProtection !== "platform-keystore")
     return { mode: "view", downgraded: "software-key" };
+  if (key.attestation === "none") return { mode: "view", downgraded: "no-attestation" };
   return { mode: "control" };
 }

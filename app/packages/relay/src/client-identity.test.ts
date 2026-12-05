@@ -136,15 +136,20 @@ test("an owner enrollment signs the full transcript and proves possession", asyn
     "owner.enroll",
     authority,
     { type: "lyre.owner.enroll", code: authority },
-    { secureDesktop: { enrollment, workerIdentity, ownerSid, signPossession } },
+    { secureDesktop: { enrollment, signPossession } },
   );
 
   const expectedMessage = secureDesktopPossessionMessage({
     enrollNonce: nonce,
     workerIdentityPub: workerIdentity,
     keyId: key.keyId,
+    version: key.version,
     algorithm: key.algorithm,
     publicKey: key.publicKey,
+    presence: key.presence,
+    keyProtection: key.keyProtection,
+    attestation: key.attestation,
+    attestationChain: undefined,
     mode: enrollment.mode,
     ownerSid,
     label: enrollment.label,

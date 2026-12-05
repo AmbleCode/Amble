@@ -32,7 +32,7 @@ export type SecureDesktopKeyRefusal =
   | typeof SECURE_DESKTOP_VIEW_ONLY_NOT_AVAILABLE;
 
 /** Why a requested control enrollment could not be control. */
-export type SecureDesktopEnrollmentDowngrade = "no-presence" | "software-key";
+export type SecureDesktopEnrollmentDowngrade = "no-presence" | "software-key" | "no-attestation";
 
 export interface SecureDesktopKeyCandidate {
   /** Host-generated in the real ceremony; a provider may supply it in tests. */

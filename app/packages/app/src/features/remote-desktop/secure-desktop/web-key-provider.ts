@@ -6,8 +6,8 @@ import type { SecureDesktopKeyCandidate, SecureDesktopKeyProvider } from "./key-
  * The private key is generated non-extractable, but WebCrypto cannot require a
  * biometric gesture for each signature. This provider therefore reports
  * `presence: "none"` and `keyProtection: "software"`, and the policy refuses it
- * for control. A platform provider with Secure Enclave, Android Keystore or
- * Windows Hello biometrics replaces it on devices that have one.
+ * for control. A phone platform keystore with per-use biometrics replaces it;
+ * Windows Hello is not accepted for control.
  */
 export function createWebSecureDesktopKeyProvider(
   implementation: Pick<Crypto, "subtle"> | undefined = globalThis.crypto,

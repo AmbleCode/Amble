@@ -17,7 +17,8 @@ const key = {
   publicKey: PUBLIC_KEY,
   presence: "per-use-biometric" as const,
   keyProtection: "platform-keystore" as const,
-  attestation: "none" as const,
+  attestation: "android-key" as const,
+  attestationChain: ["MIIB"],
 };
 
 describe("owner secure-desktop key schema", () => {
@@ -58,9 +59,13 @@ describe("owner secure-desktop key schema", () => {
         attestationChain: ["MIIB"],
       }).success,
     ).toBe(true);
-    expect(SecureDesktopKeyDescriptorSchema.safeParse({ ...key, attestation: "tpm" }).success).toBe(
-      false,
-    );
+    expect(
+      SecureDesktopKeyDescriptorSchema.safeParse({
+        ...key,
+        attestation: "tpm",
+        attestationChain: undefined,
+      }).success,
+    ).toBe(false);
     expect(
       SecureDesktopKeyDescriptorSchema.safeParse({
         ...key,
@@ -68,7 +73,7 @@ describe("owner secure-desktop key schema", () => {
         attestationChain: ["MIIB"],
       }).success,
     ).toBe(false);
-    expect(isAttestedKey({ ...key })).toBe(false);
+    expect(isAttestedKey({ ...key, attestation: "none", attestationChain: undefined })).toBe(false);
     expect(
       isAttestedKey({
         ...key,
@@ -88,6 +93,13 @@ describe("owner secure-desktop key schema", () => {
       resolveSecureDesktopEnrollmentMode("control", { ...key, keyProtection: "software" }),
     ).toEqual({ mode: "view", downgraded: "software-key" });
     expect(resolveSecureDesktopEnrollmentMode("view", key)).toEqual({ mode: "view" });
+    expect(
+      resolveSecureDesktopEnrollmentMode("control", {
+        ...key,
+        attestation: "none",
+        attestationChain: undefined,
+      }),
+    ).toEqual({ mode: "view", downgraded: "no-attestation" });
     expect(allowsSecureDesktopControl("control")).toBe(true);
     expect(allowsSecureDesktopControl("view")).toBe(false);
   });
@@ -111,8 +123,13 @@ describe("canonical enrollment transcript", () => {
       enrollNonce: Buffer.from(Array<number>(32).fill(1)).toString("base64"),
       workerIdentityPub: PUBLIC_KEY,
       keyId: KEY_ID,
+      version: 1 as const,
       algorithm: "p256" as const,
       publicKey: PUBLIC_KEY,
+      presence: "per-use-biometric" as const,
+      keyProtection: "platform-keystore" as const,
+      attestation: "none" as const,
+      attestationChain: undefined,
       mode: "control" as const,
       ownerSid: "S-1-5-21-1-2-3-1001",
     };

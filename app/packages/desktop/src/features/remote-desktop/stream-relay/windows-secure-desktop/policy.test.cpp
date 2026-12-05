@@ -41,16 +41,22 @@ int main(int argc, char** argv) {
   assert(framesAllowed(false, false));
   assert(!framesAllowed(false, true));
   assert(framesAllowed(true, true));
-  // The bridge is admitted by its own identity, not the fuse sentinel.
-  assert(validBridgeAdmission(true, true, true, true));
-  assert(!validBridgeAdmission(false, true, true, true));
-  assert(!validBridgeAdmission(true, false, true, true));
-  assert(!validBridgeAdmission(true, true, false, true));
-  assert(!validBridgeAdmission(true, true, true, false));
+  // The worker's only secure-pixel path is this gate; a no-proof client gets
+  // no pixel write and no secure status header.
+  int securePixels = 0;
+  auto emitSecureFrame = [&](bool proof, bool secure) {
+    if (!framesAllowed(proof, secure)) return;
+    if (secure) ++securePixels;
+  };
+  emitSecureFrame(false, true);
+  assert(securePixels == 0);
+  emitSecureFrame(true, true);
+  assert(securePixels == 1);
   // Owner secure-desktop enrollment policy.
-  assert(enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric));
-  assert(!enrollmentControlAllowed(true, EnrollmentPresence::None));
-  assert(!enrollmentControlAllowed(false, EnrollmentPresence::PerUseBiometric));
+  assert(enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric, true));
+  assert(!enrollmentControlAllowed(true, EnrollmentPresence::None, true));
+  assert(!enrollmentControlAllowed(true, EnrollmentPresence::PerUseBiometric, false));
+  assert(!enrollmentControlAllowed(false, EnrollmentPresence::PerUseBiometric, true));
   assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 88));
   assert(!validEnrollmentAlgorithm(EnrollmentAlgorithm::P256, 44));
   assert(validEnrollmentAlgorithm(EnrollmentAlgorithm::RsaPss2048, 400));

@@ -34,7 +34,8 @@ const enrollment = (overrides: Partial<SecureDesktopEnrollment> = {}): SecureDes
     publicKey: PUBLIC_KEY,
     presence: "per-use-biometric",
     keyProtection: "platform-keystore",
-    attestation: "none",
+    attestation: "android-key",
+    attestationChain: ["MIIB"],
   },
   ...overrides,
 });

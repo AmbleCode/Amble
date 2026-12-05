@@ -1,6 +1,13 @@
 import nacl from "tweetnacl";
 import { fromByteArray, toByteArray } from "base64-js";
 import { randomSessionBytes } from "./crypto.js";
+import { secureDesktopEnrollmentTranscript } from "@getpaseo/protocol/secure-desktop";
+import type {
+  SecureDesktopAlgorithm,
+  SecureDesktopAttestation,
+  SecureDesktopKeyProtection,
+  SecureDesktopPresence,
+} from "@getpaseo/protocol/secure-desktop";
 
 export function identityFromSeed(seed: string) {
   const bytes = decode(seed, 32),
@@ -31,13 +38,13 @@ export interface IdentityContext {
 }
 
 export interface SecureDesktopKeyContext {
-  version: number;
+  version: 1;
   keyId: string;
-  algorithm: string;
+  algorithm: SecureDesktopAlgorithm;
   publicKey: string;
-  presence: string;
-  keyProtection: string;
-  attestation: string;
+  presence: SecureDesktopPresence;
+  keyProtection: SecureDesktopKeyProtection;
+  attestation: SecureDesktopAttestation;
   attestationChain?: string[];
 }
 
@@ -49,37 +56,11 @@ export interface SecureDesktopEnrollmentContext {
 }
 
 /**
- * The one canonical possession transcript, byte-for-byte the same array as the
- * protocol helper. JSON array positions are length-safe; never concatenate.
+ * The one canonical possession transcript, shared with the host and enroller.
+ * Production and tests call the protocol function; this alias keeps the public
+ * `e2ee` name stable.
  */
-export function secureDesktopPossessionMessage(input: {
-  enrollNonce: string;
-  workerIdentityPub: string;
-  keyId: string;
-  algorithm: string;
-  publicKey: string;
-  mode: "control" | "view";
-  ownerSid: string;
-  label: string;
-  deviceId: string;
-}): Uint8Array {
-  return Uint8Array.from(
-    new TextEncoder().encode(
-      JSON.stringify([
-        "amble.secure-desktop.enrollment.v2",
-        input.enrollNonce,
-        input.workerIdentityPub,
-        input.keyId,
-        input.algorithm,
-        input.publicKey,
-        input.mode,
-        input.ownerSid,
-        input.label,
-        input.deviceId,
-      ]),
-    ),
-  );
-}
+export const secureDesktopPossessionMessage = secureDesktopEnrollmentTranscript;
 
 function message(context: IdentityContext) {
   const base = [
@@ -195,8 +176,8 @@ export async function performIdentityOperation(
     /** Owner secure-desktop enrollment: descriptor plus a possession signer. */
     secureDesktop?: {
       enrollment: SecureDesktopEnrollmentContext;
-      workerIdentity: string;
-      ownerSid: string;
+      /** Only for a re-enrollment: the worker key already pinned on the device. */
+      pinnedWorkerIdentity?: string;
       signPossession(message: Uint8Array): string;
     };
   } = {},
@@ -212,20 +193,30 @@ export async function performIdentityOperation(
   if (!raw || typeof raw !== "object") throw new Error("PAIRING_IDENTITY_REQUIRED");
   const value = raw as IdentityContext & { type?: unknown };
   assertChallenge(value, expected, host, options.secureDesktop?.enrollment);
+  if (
+    options.secureDesktop?.pinnedWorkerIdentity &&
+    value.secureDesktopWorkerIdentity !== options.secureDesktop.pinnedWorkerIdentity
+  )
+    throw new Error("PAIRING_IDENTITY_DENIED");
   const possession = options.secureDesktop
     ? {
         secureDesktopPossession: {
           signature: options.secureDesktop.signPossession(
             secureDesktopPossessionMessage({
               enrollNonce: value.secureDesktopNonce!,
-              workerIdentityPub: options.secureDesktop.workerIdentity,
-              keyId: options.secureDesktop.enrollment.key.keyId,
-              algorithm: options.secureDesktop.enrollment.key.algorithm,
-              publicKey: options.secureDesktop.enrollment.key.publicKey,
-              mode: options.secureDesktop.enrollment.mode,
-              ownerSid: options.secureDesktop.ownerSid,
-              label: options.secureDesktop.enrollment.label,
-              deviceId: options.secureDesktop.enrollment.deviceId,
+              workerIdentityPub: value.secureDesktopWorkerIdentity!,
+              keyId: value.secureDesktopEnrollment!.key.keyId,
+              version: value.secureDesktopEnrollment!.key.version,
+              algorithm: value.secureDesktopEnrollment!.key.algorithm,
+              publicKey: value.secureDesktopEnrollment!.key.publicKey,
+              presence: value.secureDesktopEnrollment!.key.presence,
+              keyProtection: value.secureDesktopEnrollment!.key.keyProtection,
+              attestation: value.secureDesktopEnrollment!.key.attestation,
+              attestationChain: value.secureDesktopEnrollment!.key.attestationChain,
+              mode: value.secureDesktopEnrollment!.mode,
+              ownerSid: value.secureDesktopOwnerSid!,
+              label: value.secureDesktopEnrollment!.label,
+              deviceId: value.secureDesktopEnrollment!.deviceId,
             }),
           ),
         },
