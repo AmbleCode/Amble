@@ -686,9 +686,11 @@ export function DotSettings({
                   />
                 </View>
                 {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
-                  <Text style={styles.muted}>
-                    {t("botsActions.spaceNotLinked", { code: "SONG_PAGES_SPACE_NOT_LINKED" })}
-                  </Text>
+                  <SpaceLinkRow
+                    spaceId={item.id}
+                    serverId={resolveDotComputerServerId(dot, data.chats, data.runsOn)}
+                    linkSpace={actions.linkSpace}
+                  />
                 )}
               </View>
             ))}
@@ -830,7 +832,7 @@ export function DotSettings({
   );
 }
 
-/** Identity-led new-conversation layout; configuration lives in its dialog. */
+/** OpenDots' identity-led new-conversation layout; configuration lives in its dialog. */
 export function Specialists({
   data,
   actions,
@@ -850,7 +852,7 @@ export function Specialists({
   const source = dot ? (data.taskSources?.[dot.id] ?? "") : "";
   const browserId = useWorkingAgentBrowserId(workspace);
   const [creatingBot, setCreatingBot] = useState(false);
-  const [createSession, setCreateSession] = useState(0);
+  const [, setCreateSession] = useState(0);
   const newBot = useCallback(() => {
     setCreateSession((session) => session + 1);
     setCreatingBot(true);
@@ -1007,6 +1009,63 @@ export function Specialists({
         spaces={data.spaces}
         defaultPolicy={data.policy}
       />
+    </View>
+  );
+}
+
+/**
+ * A ticked Space that has no computer yet. The Bot's chats can only reach pages of Spaces linked
+ * to the computer the Bot runs on, so the notice carries the link itself instead of sending the
+ * person to Space settings: one press links this Space to that computer. The button states the
+ * destination, and linking still sends only the Space name and description.
+ */
+function SpaceLinkRow({
+  spaceId,
+  serverId,
+  linkSpace,
+}: {
+  spaceId: string;
+  serverId: string | null;
+  linkSpace?: (spaceId: string, serverId: string) => Promise<void>;
+}) {
+  const { t } = useTranslation();
+  const styles = useChordsStyles();
+  const [state, setState] = useState<"idle" | "linking" | "failed">("idle");
+  const handleLink = useCallback(async () => {
+    if (!linkSpace || !serverId) return;
+    setState("linking");
+    try {
+      await linkSpace(spaceId, serverId);
+      setState("idle");
+    } catch {
+      setState("failed");
+    }
+  }, [linkSpace, serverId, spaceId]);
+  return (
+    <View style={styles.section}>
+      <Text style={styles.muted}>
+        {t("botsActions.spaceNotLinked", { code: "SONG_PAGES_SPACE_NOT_LINKED" })}
+      </Text>
+      {linkSpace && serverId ? (
+        <View style={styles.between}>
+          <Button
+            loading={state === "linking"}
+            onPress={handleLink}
+            size="sm"
+            testID={`link-space-${spaceId}`}
+            variant="outline"
+          >
+            {t("Link Space")}
+          </Button>
+        </View>
+      ) : null}
+      {state === "failed" ? (
+        <Text style={styles.muted}>
+          {t(
+            "Could not link this Space. Check the computer connection and retry. DOTS_HOST_LINK_FAILED",
+          )}
+        </Text>
+      ) : null}
     </View>
   );
 }
