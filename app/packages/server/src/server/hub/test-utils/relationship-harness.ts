@@ -1452,6 +1452,7 @@ export class HubRelationshipHarness {
         ...createTestAgentClients(),
         codex: this.codex,
       },
+      providerOverrides: { codex: { enabled: true }, claude: { enabled: true } },
       agentStoragePath: path.join(this.paseoHome, "agents"),
       relayEnabled: false,
       relayEndpoint: "relay.lyrestudio.net:443",
