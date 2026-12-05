@@ -1362,6 +1362,11 @@ describe("executeAutomationCommand", () => {
         skipIfUnhandled: true,
       },
       {
+        type: "char",
+        keyCode: "\r",
+        skipIfUnhandled: true,
+      },
+      {
         type: "keyUp",
         keyCode: "Enter",
         skipIfUnhandled: true,

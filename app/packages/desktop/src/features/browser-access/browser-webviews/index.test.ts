@@ -1,6 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-profile.js";
+import {
+  PASEO_BROWSER_PROFILE_PARTITION,
+  isPaseoBrowserProfilePartition,
+} from "../../browser-profile.js";
 import { getHostBrowserProxyPartition } from "../../browser-proxy/partition.js";
 import {
   getPaseoBrowserIdForWebContents,
@@ -123,9 +126,8 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-remote",
       webContentsId: guest.id,
       sender: renderer,
-      partition: hostPartition,
-      sessionFromPartition: (partition) => (partition === hostPartition ? proxiedSession : {}),
-      isAllowedHostSession: (session) => session === proxiedSession,
+      profileSession: proxiedSession,
+      isAllowedSession: (session) => session === proxiedSession,
       findWebContents: () => guest,
     });
 
@@ -137,9 +139,19 @@ describe("browser webview attachment", () => {
   test("admits only complete lowercase named profile partitions on allowed URLs", () => {
     const valid = "persist:paseo-profile-work";
     for (const partition of [valid, `persist:paseo-profile-${"a".repeat(48)}`]) {
-      expect(isPaseoBrowserWebviewAttach({ src: "about:blank", partition })).toBe(true);
+      expect(
+        isPaseoBrowserWebviewAttach(
+          { src: "about:blank", partition },
+          isPaseoBrowserProfilePartition,
+        ),
+      ).toBe(true);
     }
-    expect(isPaseoBrowserWebviewAttach({ src: "file:///tmp/local", partition: valid })).toBe(false);
+    expect(
+      isPaseoBrowserWebviewAttach(
+        { src: "file:///tmp/local", partition: valid },
+        isPaseoBrowserProfilePartition,
+      ),
+    ).toBe(false);
     for (const partition of [
       undefined,
       "persist:paseo-profile-default",
@@ -164,8 +176,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: renderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
-      sessionFromPartition: () => profileSession,
+      profileSession,
       findWebContents: () => guest,
     });
 
@@ -186,8 +197,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: claimant,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
-      sessionFromPartition: () => profileSession,
+      profileSession,
       findWebContents: () => guest,
     });
 
@@ -205,8 +215,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-a",
       webContentsId: guest.id,
       sender: renderer,
-      partition: "persist:paseo-profile-work",
-      sessionFromPartition: () => profileSession,
+      profileSession,
       findWebContents: () => guest,
     });
 
@@ -230,8 +239,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-second",
       webContentsId: secondGuest.id,
       sender: secondRenderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
-      sessionFromPartition: () => profileSession,
+      profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
     registerAttachedPaseoBrowser({
@@ -239,8 +247,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-first",
       webContentsId: firstGuest.id,
       sender: firstRenderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
-      sessionFromPartition: () => profileSession,
+      profileSession,
       findWebContents: (id) => guests.get(id) ?? null,
     });
 
@@ -266,8 +273,7 @@ describe("browser webview attachment", () => {
         workspaceId: "workspace-shared",
         webContentsId: guest.id,
         sender: renderer,
-        partition: PASEO_BROWSER_PROFILE_PARTITION,
-        sessionFromPartition: () => profileSession,
+        profileSession,
         findWebContents: () => guest,
       });
     }
@@ -290,8 +296,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-cleanup",
       webContentsId: guest.id,
       sender: renderer,
-      partition: PASEO_BROWSER_PROFILE_PARTITION,
-      sessionFromPartition: () => profileSession,
+      profileSession,
       findWebContents: () => guest,
     });
 
