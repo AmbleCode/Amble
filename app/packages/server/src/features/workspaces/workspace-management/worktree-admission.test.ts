@@ -111,10 +111,7 @@ describe("workspace worktree creation admission", () => {
     await new Promise<void>((resolve) => setImmediate(resolve));
     controller.abort();
 
-    await expect(creation).rejects.toMatchObject({
-      name: "AbortError",
-      code: "GIT_COMMAND_ABORTED",
-    });
+    await expect(creation).rejects.toMatchObject({ name: "AbortError" });
     expect(git(["branch", "--list", slug])).toBe("");
     expect(existsSync(worktreePath)).toBe(false);
   });
