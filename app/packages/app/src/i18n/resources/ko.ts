@@ -235,6 +235,7 @@ export const ko: TranslationResources = {
     clientCommands: {
       archiveAgent: "현재 에이전트 보관",
       freshDraft: "이 에이전트를 보관하고 새 초안을 시작합니다",
+      sendLater: "이 메시지를 특정 시간이나 사용량 회복 시점에 보내기",
     },
     github: {
       searching: "검색 중...",
@@ -349,6 +350,17 @@ export const ko: TranslationResources = {
     emptyTitle: "대기 중인 항목이 없습니다",
     emptyDescription: "시간이나 사용량 회복을 기다리는 채팅이 여기에 표시됩니다.",
     loadFailed: "대기 중인 채팅을 불러오지 못했습니다",
+  },
+  sendLater: {
+    title: "나중에 보내기",
+    cancel: "취소",
+    submit: "예약",
+    scheduling: "예약 중...",
+    whenLabel: "언제",
+    whenHint: "지연(2h, 45m), 시각(9:30 pm) 또는 reset.",
+    whenPlaceholder: "2h, 9:30 pm 또는 reset",
+    whenInvalid: "2h, 9:30 pm 또는 reset을 사용하세요.",
+    open: "나중에 보내기",
   },
   agentList: {
     fallbackTitle: "새 세션",

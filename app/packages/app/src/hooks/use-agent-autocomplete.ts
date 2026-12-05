@@ -176,6 +176,7 @@ const CLIENT_COMMAND_ICONS = {
   "side-question": "command",
   "toggle-pet": "command",
   "hatch-pet": "command",
+  "send-later": "command",
 } as const satisfies Record<ClientSlashCommand["kind"], AutocompleteOption["icon"]>;
 
 interface CommandOptionContext {

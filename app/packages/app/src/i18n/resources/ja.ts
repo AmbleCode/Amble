@@ -237,6 +237,7 @@ export const ja: TranslationResources = {
     clientCommands: {
       archiveAgent: "現在のエージェントをアーカイブ",
       freshDraft: "このエージェントをアーカイブして新しい下書きを開始",
+      sendLater: "このメッセージを指定時刻または利用枠の回復時に送信",
     },
     github: {
       searching: "検索中...",
@@ -353,6 +354,17 @@ export const ja: TranslationResources = {
     emptyTitle: "待機中のものはありません",
     emptyDescription: "時間または利用枠の回復を待っているチャットがここに表示されます。",
     loadFailed: "待機中のチャットを読み込めませんでした",
+  },
+  sendLater: {
+    title: "後で送信",
+    cancel: "キャンセル",
+    submit: "予約",
+    scheduling: "予約中...",
+    whenLabel: "いつ",
+    whenHint: "遅延（2h、45m）、時刻（9:30 pm）、または reset。",
+    whenPlaceholder: "2h、9:30 pm、reset",
+    whenInvalid: "2h、9:30 pm、reset のいずれかを使用してください。",
+    open: "後で送信",
   },
   agentList: {
     fallbackTitle: "新しいセッション",

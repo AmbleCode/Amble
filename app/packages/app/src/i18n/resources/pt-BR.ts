@@ -236,6 +236,7 @@ export const ptBR: TranslationResources = {
     clientCommands: {
       archiveAgent: "Arquivar o agente atual",
       freshDraft: "Arquivar este agente e iniciar um novo rascunho",
+      sendLater: "Agendar esta mensagem para um horário ou quando o uso voltar",
     },
     github: {
       searching: "Buscando...",
@@ -352,6 +353,17 @@ export const ptBR: TranslationResources = {
     emptyTitle: "Nada em espera",
     emptyDescription: "Conversas esperando um horário ou o retorno do uso aparecem aqui.",
     loadFailed: "Não foi possível carregar as conversas em espera",
+  },
+  sendLater: {
+    title: "Enviar mais tarde",
+    cancel: "Cancelar",
+    submit: "Agendar",
+    scheduling: "Agendando...",
+    whenLabel: "Quando",
+    whenHint: "Um atraso (2h, 45m), um horário (9:30 pm) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm ou reset",
+    whenInvalid: "Use 2h, 9:30 pm ou reset.",
+    open: "Enviar mais tarde",
   },
   agentList: {
     fallbackTitle: "Nova sessão",

@@ -237,6 +237,7 @@ export const ru: TranslationResources = {
     clientCommands: {
       archiveAgent: "Архивировать текущего агента",
       freshDraft: "Архивировать этого агента и создать новый черновик",
+      sendLater: "Отправить это сообщение в заданное время или когда вернётся лимит",
     },
     github: {
       searching: "Идет поиск...",
@@ -352,6 +353,17 @@ export const ru: TranslationResources = {
     emptyTitle: "Ничего не ожидает",
     emptyDescription: "Здесь появляются чаты, ожидающие времени или возврата лимита.",
     loadFailed: "Не удалось загрузить ожидающие чаты",
+  },
+  sendLater: {
+    title: "Отправить позже",
+    cancel: "Отмена",
+    submit: "Запланировать",
+    scheduling: "Планирование...",
+    whenLabel: "Когда",
+    whenHint: "Задержка (2h, 45m), время (9:30 pm) или reset.",
+    whenPlaceholder: "2h, 9:30 pm или reset",
+    whenInvalid: "Используйте 2h, 9:30 pm или reset.",
+    open: "Отправить позже",
   },
   agentList: {
     fallbackTitle: "Новая сессия",
