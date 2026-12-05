@@ -5,6 +5,11 @@ name: Full test suites
 # uploaded as run artifacts.
 on:
   workflow_dispatch:
+    inputs:
+      only:
+        description: 'Optional suite-name prefix to run alone (e.g. app-browser); empty runs every suite'
+        required: false
+        default: ''
   push:
     branches: ['release/**']
 
@@ -24,6 +29,9 @@ env:
 jobs:
   suite:
     name: ${{ matrix.suite }}
+    # A manual run may name one suite group (for example app-browser) to verify it without waiting
+    # behind every other suite. Pushes and empty inputs still run the whole matrix.
+    if: ${{ github.event_name != 'workflow_dispatch' || inputs.only == '' || startsWith(matrix.suite, inputs.only) }}
     # Playwright's Chromium does not support the ubuntu-latest image (26.04) yet.
     runs-on: ubuntu-24.04
     timeout-minutes: 90
