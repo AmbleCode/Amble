@@ -1263,16 +1263,36 @@ describe("ScheduleService", () => {
       const savedRun = (await service.inspect(schedule.id)).runs[0]!;
 
       expect(steerOrReplace).toHaveBeenCalledTimes(1);
-      expect(steerOrReplace.mock.calls[0]).toEqual([
-        agent.id,
-        expect.stringContaining(`Schedule fired (id=${schedule.id}, run=`),
+      const [calledAgentId, promptArg, optionsArg] = steerOrReplace.mock.calls[0]!;
+      expect(calledAgentId).toBe(agent.id);
+      expect(promptArg).toEqual([
+        { type: "text", text: expect.stringContaining(`Schedule fired (id=${schedule.id}, run=`) },
         {
-          ...(taskMode ? { taskMode } : {}),
-          goalUserRequest: false,
-          clientMessageId: scheduleRunClientMessageId(schedule.id, savedRun.id),
+          type: "text",
+          mimeType: "text/plain",
+          title: "Deferral details",
+          text: expect.any(String),
         },
-        expect.any(ForegroundPromptStart),
       ]);
+      const details = JSON.parse(
+        (promptArg as Array<{ type: string; text: string }>)[1]!.text,
+      ) as Record<string, unknown>;
+      expect(details).toMatchObject({
+        version: 1,
+        scheduleId: schedule.id,
+        runId: savedRun.id,
+        messageId: scheduleRunClientMessageId(schedule.id, savedRun.id),
+        trigger: "manual",
+        usageWindowResetsAt: null,
+      });
+      expect(details.sentAt).toBe(savedRun.startedAt);
+      expect(details.lateByMs).toBe(0);
+      expect(optionsArg).toEqual({
+        ...(taskMode ? { taskMode } : {}),
+        goalUserRequest: false,
+        clientMessageId: scheduleRunClientMessageId(schedule.id, savedRun.id),
+      });
+      expect(steerOrReplace.mock.calls[0]![3]).toBeInstanceOf(ForegroundPromptStart);
     },
   );
 
@@ -1391,15 +1411,32 @@ describe("ScheduleService", () => {
     await service.runOnce(created.id);
     await service.runOnce(created.id);
     expect(runAgent).toHaveBeenCalledTimes(2);
+    const scheduledText = (call: unknown[]): string => {
+      const blocks = call[1] as Array<{ type: string; text: string; mimeType?: string }>;
+      return blocks[0]!.text;
+    };
     for (const call of runAgent.mock.calls) {
-      expect(call).toEqual([expect.any(String), prompt, { taskMode: "plan" }]);
+      expect(call[0]).toEqual(expect.any(String));
+      expect(scheduledText(call)).toBe(prompt);
+      const blocks = call[1] as Array<{ type: string; text: string }>;
+      expect(JSON.parse(blocks[1]!.text)).toMatchObject({
+        scheduleId: created.id,
+        trigger: "manual",
+      });
+      expect(call[2]).toMatchObject({
+        taskMode: "plan",
+        clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
+      });
     }
     expect(createAgent.mock.calls.every(([config]) => config.modeId === "default")).toBe(true);
     const debugPrompt = buildTaskModePrompt({ text: "Review the project", mode: "debug" });
     await service.update({ id: created.id, taskMode: "debug", newAgentConfig: { modeId: "plan" } });
     await service.runOnce(created.id);
-    expect(runAgent).toHaveBeenLastCalledWith(expect.any(String), debugPrompt, {
+    const lastCall = runAgent.mock.calls.at(-1)!;
+    expect(scheduledText(lastCall)).toBe(debugPrompt);
+    expect(lastCall[2]).toMatchObject({
       taskMode: "debug",
+      clientMessageId: expect.stringMatching(/^lyre\.schedule-run:/),
     });
     expect(createAgent.mock.calls.at(-1)?.[0].modeId).toBe("plan");
     await service.update({ id: created.id, name: "Renamed" });
@@ -2102,7 +2139,13 @@ describe("ScheduleService", () => {
 
     expect(createdInputs).toHaveLength(1);
     expect(createdInputs[0].initialPrompt).toBeUndefined();
-    expect(runPrompts).toEqual(["/compact"]);
+    expect(runPrompts).toHaveLength(1);
+    const blocks = runPrompts[0] as Array<{ type: string; text: string }>;
+    expect(blocks[0]).toEqual({ type: "text", text: "/compact" });
+    expect(JSON.parse(blocks[1]!.text)).toMatchObject({
+      scheduleId: created.id,
+      trigger: "schedule",
+    });
     const inspected = await service.inspect(created.id);
     expect(inspected.runs[0]).toMatchObject({
       status: "succeeded",
@@ -2467,15 +2510,27 @@ describe("ScheduleService", () => {
       private turnCount = 0;
       private readonly subscribers = new Set<(event: AgentStreamEvent) => void>();
 
-      async run(prompt: AgentPromptInput, _options?: AgentRunOptions): Promise<AgentRunResult> {
+      private textOf(prompt: AgentPromptInput): string {
+        if (typeof prompt === "string") return prompt;
+        return prompt
+          .flatMap((block) =>
+            block.type === "text" && !("mimeType" in block) ? [block.text] : [],
+          )
+          .join("\n");
+      }
+
+      async run(prompt: AgentPromptInput, options?: AgentRunOptions): Promise<AgentRunResult> {
         const turnId = `run-${++this.turnCount}`;
-        const textPrompt = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
         this.emit({ type: "turn_started", provider: this.provider, turnId });
         this.emit({
           type: "timeline",
           provider: this.provider,
           turnId,
-          item: { type: "user_message", text: textPrompt },
+          item: {
+            type: "user_message",
+            text: this.textOf(prompt),
+            ...(options?.clientMessageId ? { clientMessageId: options.clientMessageId } : {}),
+          },
         });
         this.emit({
           type: "timeline",
@@ -2496,16 +2551,22 @@ describe("ScheduleService", () => {
         };
       }
 
-      async startTurn(prompt: AgentPromptInput): Promise<{ turnId: string }> {
+      async startTurn(
+        prompt: AgentPromptInput,
+        options?: AgentRunOptions,
+      ): Promise<{ turnId: string }> {
         const turnId = `turn-${++this.turnCount}`;
-        const textPrompt = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
         setImmediate(() => {
           this.emit({ type: "turn_started", provider: this.provider, turnId });
           this.emit({
             type: "timeline",
             provider: this.provider,
             turnId,
-            item: { type: "user_message", text: textPrompt },
+            item: {
+              type: "user_message",
+              text: this.textOf(prompt),
+              ...(options?.clientMessageId ? { clientMessageId: options.clientMessageId } : {}),
+            },
           });
           this.emit({
             type: "timeline",
