@@ -242,6 +242,9 @@ export interface BrowserEnvironment {
 }
 
 function pathFor(platform: PlatformName): typeof path.posix {
+  // A simulated environment (tests, previews) names real files on this host, so the host's path
+  // rules join it. Only a process that really runs on Windows needs Windows separators.
+  if (platform !== process.platform) return path as typeof path.posix;
   return platform === "win32" ? (path.win32 as typeof path.posix) : path.posix;
 }
 

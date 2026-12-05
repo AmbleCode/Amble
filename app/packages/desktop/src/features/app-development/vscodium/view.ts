@@ -32,18 +32,20 @@ function remotePath(target: string): string {
   return rooted.replace(/^\/([A-Za-z]):/, (_match, drive: string) => `/${drive.toLowerCase()}:`);
 }
 
+function isAbsoluteTarget(target: string): boolean {
+  // A Windows path is still absolute on a POSIX host (the embedded workbench is per-project,
+  // and the tests and remote sessions must normalize it the same way everywhere).
+  return path.isAbsolute(target) || /^[A-Za-z]:[\\/]/.test(target) || /^\\\\[^\\]/.test(target);
+}
+
 function isInsideFolder(folder: string, file: string): boolean {
-  const relative = path.relative(folder, file);
-  return (
-    relative !== "" &&
-    !relative.startsWith(`..${path.sep}`) &&
-    relative !== ".." &&
-    !path.isAbsolute(relative)
-  );
+  const parent = remotePath(folder).replace(/\/+$/, "");
+  const child = remotePath(file);
+  return child !== parent && child.startsWith(`${parent}/`);
 }
 
 function openFilePayload(origin: string, file: IdeViewFile): string {
-  if (!path.isAbsolute(file.path)) throw new Error("TOOL_RUNTIME_SOURCE");
+  if (!isAbsoluteTarget(file.path)) throw new Error("TOOL_RUNTIME_SOURCE");
   if (!Number.isFinite(file.lineStart) && file.lineStart !== undefined)
     throw new Error("TOOL_RUNTIME_SOURCE");
   const line = file.lineStart && file.lineStart > 0 ? Math.floor(file.lineStart) : null;
@@ -59,7 +61,7 @@ function openFilePayload(origin: string, file: IdeViewFile): string {
 
 /** Builds the exact workbench URL for a folder, optionally revealing one file. */
 export function buildIdeViewUrl(origin: string, folder: string, file?: IdeViewFile): string {
-  if (!path.isAbsolute(folder)) throw new Error("TOOL_RUNTIME_SOURCE");
+  if (!isAbsoluteTarget(folder)) throw new Error("TOOL_RUNTIME_SOURCE");
   if (file && !isInsideFolder(folder, file.path)) throw new Error("TOOL_RUNTIME_SOURCE");
   const url = new URL(origin);
   url.searchParams.set("folder", remotePath(folder));
