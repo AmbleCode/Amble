@@ -12,6 +12,16 @@ import { z } from "zod";
 
 const Id = z.string().min(1).max(200);
 
+/** An https address with no user info, so a client never opens anything else from the catalogue. */
+function isHttpsUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
 export const ConnectorAuthKindSchema = z.enum(["oauth2", "api-key", "bearer-token"]);
 export type ConnectorAuthKind = z.infer<typeof ConnectorAuthKindSchema>;
 
@@ -82,6 +92,19 @@ export const ConnectorDefinitionSchema = z.object({
   apiKey: ConnectorApiKeySchema.nullable(),
   /** Risk/kind hints for ADR-0160. A hint can only make a tool stricter, never safer. */
   kindHints: z.array(ConnectorRiskKindSchema).min(1).max(8),
+  /**
+   * COMPAT(connectorCatalogHints): added 2026-12-05. Optional so an older host parses; a client
+   * falls back to its own lists when absent. Remove after 2027-12-05.
+   * Position in the Popular row: 1 is first. Absent means the app is not suggested.
+   */
+  featuredRank: z.number().int().min(1).max(100).optional(),
+  /** Where the person creates the OAuth application the vendor requires. Absent: docsUrl. */
+  consoleUrl: z
+    .string()
+    .max(500)
+    .url()
+    .refine(isHttpsUrl, "consoleUrl must be an https URL without credentials")
+    .optional(),
 });
 export type ConnectorDefinition = z.infer<typeof ConnectorDefinitionSchema>;
 
@@ -111,6 +134,17 @@ export const ConnectorAccountSummarySchema = z.object({
   keySaved: z.boolean(),
   /** True when the registry entry was created by this feature and may be removed on delete. */
   managedServer: z.boolean(),
+  /**
+   * COMPAT(connectorOauthOptions): added 2026-12-05. A client must gate on
+   * `server_info.features.connectorOauthOptions`. Remove the gate after 2027-12-05.
+   * The OAuth client ID the person entered, kept while sign-in is open or has not finished. It is
+   * not a secret. The client secret is never part of this summary.
+   */
+  clientId: z.string().max(500).optional(),
+  /** The host can start sign-in again with the client it kept, so nothing needs retyping. */
+  clientReusable: z.boolean().optional(),
+  /** The fixed loopback port the last sign-in asked for. Absent: the host picked a free port. */
+  callbackPort: z.number().int().min(1024).max(65535).optional(),
 });
 export type ConnectorAccountSummary = z.infer<typeof ConnectorAccountSummarySchema>;
 
@@ -167,6 +201,14 @@ export const ConnectorsAccountRequestSchema = z.object({
   /** Only for a connector whose vendor requires the client's own OAuth application. */
   clientId: z.string().min(1).max(500).optional(),
   clientSecret: z.string().min(1).max(2000).optional(),
+  /**
+   * COMPAT(connectorOauthOptions): see the account summary. A fixed loopback port for the
+   * sign-in return address. Absent: the host picks a free port. A busy port is an error; the
+   * host never falls back to another one.
+   */
+  callbackPort: z.number().int().min(1024).max(65535).optional(),
+  /** Sign in with the client the host kept instead of a typed one. Needs no clientId. */
+  reuseClient: z.boolean().optional(),
 });
 
 export const ConnectorsAccountResponseSchema = z.object({

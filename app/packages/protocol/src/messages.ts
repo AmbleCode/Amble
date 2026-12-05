@@ -6038,6 +6038,11 @@ export const ServerInfoStatusPayloadSchema = z
         connectorAgentApps: z.boolean().optional(),
         // COMPAT(connectorTools): ADR-0334. Owner-only tool list of one connected app.
         connectorTools: z.boolean().optional(),
+        // COMPAT(connectorOauthOptions): optional fixed sign-in return port, a kept OAuth client
+        // ID and catalogue hints (featured rank, console link). A client sends the port and the
+        // reuse flag only when this is set, so an older host never silently ignores them.
+        // Remove after 2027-12-05.
+        connectorOauthOptions: z.boolean().optional(),
         // COMPAT(scheduleRunCancellation): explicit captured-run cancellation only.
         // Absent/false peers receive no new RPC. Keep omission through 2027-10-18
         // and while the supported previous-host floor still requires it.
