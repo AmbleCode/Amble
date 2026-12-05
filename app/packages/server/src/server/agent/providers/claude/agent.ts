@@ -6085,29 +6085,7 @@ class ClaudeAgentSession implements AgentSession {
     events: AgentStreamEvent[],
   ): void {
     if (message.subtype === "init") {
-      const sessionUpdate = this.handleSystemMessage(message);
-      if (this.claudeSessionId) {
-        this.runtimeInspection.observeClaudeInit(
-          message,
-          this.claudeSessionId,
-          this.inspectionLaunch,
-        );
-        events.push(this.runtimeInspectionEvent());
-      }
-      if (sessionUpdate.notice) {
-        events.push({
-          type: "timeline",
-          provider: "claude",
-          item: sessionUpdate.notice,
-        });
-      }
-      if (sessionUpdate.threadStartedSessionId) {
-        events.push({
-          type: "thread_started",
-          provider: "claude",
-          sessionId: sessionUpdate.threadStartedSessionId,
-        });
-      }
+      this.appendInitSystemEvents(message, events);
       return;
     }
     if (this.runtimeInspection.observeClaudeHook(message, this.claudeSessionId)) {
@@ -6177,6 +6155,33 @@ class ClaudeAgentSession implements AgentSession {
     if (message.subtype === "notification") {
       this.appendNotificationEvents(message, events);
       return;
+    }
+  }
+
+  // The init message reports who the session is before any transcript arrives.
+  private appendInitSystemEvents(message: SDKSystemMessage, events: AgentStreamEvent[]): void {
+    const sessionUpdate = this.handleSystemMessage(message);
+    if (this.claudeSessionId) {
+      this.runtimeInspection.observeClaudeInit(
+        message,
+        this.claudeSessionId,
+        this.inspectionLaunch,
+      );
+      events.push(this.runtimeInspectionEvent());
+    }
+    if (sessionUpdate.notice) {
+      events.push({
+        type: "timeline",
+        provider: "claude",
+        item: sessionUpdate.notice,
+      });
+    }
+    if (sessionUpdate.threadStartedSessionId) {
+      events.push({
+        type: "thread_started",
+        provider: "claude",
+        sessionId: sessionUpdate.threadStartedSessionId,
+      });
     }
   }
 
