@@ -2235,15 +2235,15 @@ export class DaemonClientCore extends AmbleClientRpc {
       void this.openConnectionAttempt("STALE_CONNECT_ON_FOREGROUND");
       return true;
     }
+    if (!verify && beforeSocket) {
+      // A plain foreground call supersedes a lookup that has not reached the socket yet.
+      void this.openConnectionAttempt("CONNECT_REQUEST");
+      return true;
+    }
     if (this.connectionState.status === "connecting") return true;
     if (!this.connectPromise) return false;
     if (verify && attemptInFlight) {
       // A young credential lookup or chunk load is shared with the foreground check.
-      return true;
-    }
-    if (!verify && beforeSocket) {
-      // A plain foreground call supersedes a lookup that has not reached the socket yet.
-      void this.openConnectionAttempt("CONNECT_REQUEST");
       return true;
     }
     this.attemptConnect();
@@ -7387,12 +7387,10 @@ export class DaemonClientCore extends AmbleClientRpc {
         });
       if (payload.error) throw new Error(payload.error);
       const { normalizeUsageReportWire } = await import("@getpaseo/protocol/messages");
-      const reports = payload.reports.map(
-        (entry): UsageReportEntry => ({
-          ...entry,
-          report: normalizeUsageReportWire(entry.report),
-        }),
-      );
+      const reports = payload.reports.map((entry): UsageReportEntry => ({
+        ...entry,
+        report: normalizeUsageReportWire(entry.report),
+      }));
       // The final response is authoritative, including saved account metadata.
       for (const report of reports) onReport?.(report);
       return { requestId: payload.requestId, reports };
