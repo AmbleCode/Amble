@@ -1343,6 +1343,10 @@ const SEND_AGENT_MESSAGE_TIMEOUT_MS = 150_000;
 const RECENT_PROVIDER_SESSIONS_TIMEOUT_MS = 100_000;
 const PUSH_TOKEN_REVOCATION_TIMEOUT_MS = 2_000;
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000;
+// An app coming back to the foreground replaces a connect attempt that has been in flight this
+// long (including a credential lookup that never resolved). A younger attempt is left alone so a
+// resume during a normal handshake does not restart it.
+const FOREGROUND_STALE_ATTEMPT_MS = 3_000;
 const DEFAULT_LIVENESS_TIMEOUT_MS = 5000;
 const LIVENESS_HEARTBEAT_INTERVAL_MS = 10_000;
 // The ping is an E2EE-channel message the relay cannot answer, so every beat wakes the host and
@@ -1671,6 +1675,7 @@ export class DaemonClientCore extends AmbleClientRpc {
   private connectTimeout: ReturnType<typeof setTimeout> | null = null;
   private connectAttempt: AbortController | null = null;
   private connectDeadlineAt: number | null = null;
+  private connectAttemptStartedAt = 0;
   private pendingGenericTransportErrorTimeout: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempt = 0;
   // First failed relay upgrade that read as "relay waking" (502/503/504); cleared on connect.
@@ -1865,6 +1870,13 @@ export class DaemonClientCore extends AmbleClientRpc {
     this.connectAttempt?.abort();
     const attempt = new AbortController();
     this.connectAttempt = attempt;
+    this.connectAttemptStartedAt = Date.now();
+    // The app sees "connecting" while credentials and lazy chunks load; the socket deadline
+    // starts after the resolved auth so a slow lookup does not consume the handshake's time.
+    this.updateConnectionState(
+      { status: "connecting", attempt: this.reconnectAttempt },
+      { event: "CONNECT_REQUEST" },
+    );
     // Retire the old transport before credential lookup can yield: a socket from the previous
     // attempt must not deliver frames into this one.
     this.disposeTransport(
@@ -2192,8 +2204,22 @@ export class DaemonClientCore extends AmbleClientRpc {
     if (!this.shouldReconnect) {
       this.shouldReconnect = true;
     }
+    // A foreground check is also a fresh start: the next drop retries at the base delay instead
+    // of continuing the background backoff (iOS suspends timers, so the count can be misleading).
+    if (options?.verify) this.reconnectAttempt = 0;
     if (this.connectionState.status === "connected") {
       if (options?.verify) return this.verifyConnectionOnForeground();
+      return;
+    }
+    // A plain foreground call supersedes an attempt that has not reached the socket yet
+    // (credential lookup or chunk loading), so its stale result cannot win.
+    if (
+      !options?.verify &&
+      this.connectPromise &&
+      this.connectAttempt !== null &&
+      this.transport === null
+    ) {
+      void this.openConnectionAttempt("CONNECT_REQUEST");
       return;
     }
     if (this.connectionState.status === "connecting") {
@@ -2203,16 +2229,30 @@ export class DaemonClientCore extends AmbleClientRpc {
         !options?.verify ||
         this.connectDeadlineAt === null ||
         Date.now() < this.connectDeadlineAt
-      )
+      ) {
+        if (options?.verify && this.isForegroundStaleAttempt()) {
+          void this.openConnectionAttempt("STALE_CONNECT_ON_FOREGROUND");
+        }
         return;
+      }
       this.expireConnectAttempt();
     }
     if (this.connectPromise) {
+      if (options?.verify && this.connectAttempt !== null && !this.isForegroundStaleAttempt())
+        return;
       this.attemptConnect();
       return;
     }
     void this.connect().catch((error: unknown) =>
       this.logger.debug({ err: error }, "Connection attempt ended"),
+    );
+  }
+
+  /** True when an in-flight attempt is old enough that a foreground check should replace it. */
+  private isForegroundStaleAttempt(): boolean {
+    return (
+      this.connectAttempt !== null &&
+      Date.now() - this.connectAttemptStartedAt >= FOREGROUND_STALE_ATTEMPT_MS
     );
   }
 
@@ -6716,7 +6756,9 @@ export class DaemonClientCore extends AmbleClientRpc {
         requestId,
       },
       responseType: "file.upload.response",
-      timeout: FILE_UPLOAD_TIMEOUT_MS,
+      // The upload's own deadline starts when the last frame is sent (onSent below): a slow uplink
+      // can spend longer than an RPC wait streaming chunks and must not be abandoned meanwhile.
+      timeout: 0,
       options: { skipQueue: true },
     });
     let responseDeadline: ReturnType<typeof setTimeout> | null = null;
@@ -6733,7 +6775,7 @@ export class DaemonClientCore extends AmbleClientRpc {
         },
         send: async (frame) => {
           if (uploadTransport?.sendAsync) await uploadTransport.sendAsync(frame);
-          else this.sendBinaryFrame(frame);
+          else await this.sendBinaryFrame(frame);
         },
         // Without bufferedAmount backpressure (React Native / Android OkHttp), a correlated
         // ping/pong confirms each window drained before the outbound queue can overflow.
@@ -8830,6 +8872,9 @@ export class DaemonClientCore extends AmbleClientRpc {
     // Attempt now instead of after the backoff delay. Failures of that attempt back off as usual.
     immediate?: boolean;
   }): void {
+    // One failed attempt consumes one backoff step. An error followed by the same transport's
+    // close must not arm the retry twice and double the delay.
+    if (this.reconnectTimeout !== null && this.connectAttempt === null) return;
     this.connectAttempt?.abort();
     this.connectAttempt = null;
     this.resetConnectTimeout();
