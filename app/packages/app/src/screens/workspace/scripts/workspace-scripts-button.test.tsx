@@ -161,34 +161,31 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeSnapshot: () => ({ activeConnection: null }),
 }));
 
-vi.mock("@/stores/session-store", () => ({
-  useSessionStore: <T,>(
-    selector: (state: {
-      sessions: Record<
-        string,
-        {
-          serverInfo?: {
-            features?: { tunnelProviders?: boolean; workspaceScriptTunnels?: boolean };
-          };
-          workspaces?: Map<string, unknown>;
-        }
-      >;
-    }) => T,
-  ) =>
-    selector({
-      sessions: {
-        "test-server": {
-          serverInfo: {
-            features: {
-              tunnelProviders: true,
-              workspaceScriptTunnels: sessionStateMock.supportsTunnels,
-            },
+vi.mock("@/stores/session-store", () => {
+  const state = () => ({
+    sessions: {
+      "test-server": {
+        serverInfo: {
+          features: {
+            tunnelProviders: true,
+            workspaceScriptTunnels: sessionStateMock.supportsTunnels,
           },
-          workspaces: new Map(),
         },
+        workspaces: new Map(),
+        agentStreamTail: new Map(),
+        agentStreamHead: new Map(),
       },
-    }),
-}));
+    },
+  });
+  return {
+    // Readers outside React (draft-store attachment GC) call getState, so the mock keeps the
+    // store's full surface instead of only the hook. Both read the mutable fixture per call.
+    useSessionStore: Object.assign(
+      <T,>(selector: (value: ReturnType<typeof state>) => T) => selector(state()),
+      { getState: state },
+    ),
+  };
+});
 
 vi.mock("@/contexts/toast-context", () => ({
   useToast: () => ({ show: vi.fn(), error: vi.fn(), copied: copiedToastMock }),
