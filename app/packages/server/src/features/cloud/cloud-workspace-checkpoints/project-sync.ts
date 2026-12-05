@@ -176,6 +176,11 @@ interface Runner {
  */
 export class CloudProjectSync {
   private readonly runners = new Map<string, Runner>();
+  /**
+   * Every tick still running, including one whose runner already left `runners` because the tick
+   * revoked it. `close` waits for these, so no consent write lands after the engine closed.
+   */
+  private readonly ticks = new Set<Promise<void>>();
   private readonly timings: ProjectSyncTimings;
   private closed = false;
   constructor(private readonly options: CloudProjectSyncOptions) {
@@ -376,6 +381,8 @@ export class CloudProjectSync {
   async close(): Promise<void> {
     this.closed = true;
     await Promise.allSettled([...this.runners.values()].map((runner) => this.stopRunner(runner)));
+    // A tick that revoked its own runner is no longer in `runners` but may still be writing.
+    await Promise.allSettled([...this.ticks]);
   }
 
   private runnerFor(workspaceId: string, cloudComputerId?: string): Runner | undefined {
@@ -439,9 +446,13 @@ export class CloudProjectSync {
           runner.dirty = true; // The running tick reschedules when it sees this.
           return;
         }
-        runner.running = this.tick(runner).finally(() => {
+        const running = this.tick(runner).finally(() => {
           runner.running = null;
         });
+        runner.running = running;
+        this.ticks.add(running);
+        const forget = () => this.ticks.delete(running);
+        void running.then(forget, forget);
       },
       Math.max(delayMs, spacing, 0),
     );
