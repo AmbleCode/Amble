@@ -256,7 +256,7 @@ export async function startTestDaemon(options?: {
     env: {
       ...Object.fromEntries(
         Object.entries(options?.baseEnv ?? process.env).filter(
-          ([key]) => !key.startsWith("PASEO_"),
+          ([key]) => !/^(?:AMBLE|LYRE|PASEO)_/.test(key),
         ),
       ),
       ...TEST_DAEMON_ENV_DEFAULTS,
@@ -371,7 +371,7 @@ export async function runPaseoCli(
     const proc = spawn(process.execPath, [TSX_ENTRY, cliSrcPath, ...args], {
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+          Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|LYRE|PASEO)_/.test(key)),
         ),
         ...TEST_DAEMON_ENV_DEFAULTS,
         PASEO_HOME: ctx.paseoHome,

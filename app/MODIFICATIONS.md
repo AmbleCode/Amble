@@ -948,6 +948,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/import.ts`
 - `packages/cli/src/commands/agent/index.ts`
 - `packages/cli/src/commands/agent/inspect.ts`
+- `packages/cli/src/commands/agent/logs-json.test.ts`
 - `packages/cli/src/commands/agent/logs.ts`
 - `packages/cli/src/commands/agent/ls.test.ts`
 - `packages/cli/src/commands/agent/ls.ts`

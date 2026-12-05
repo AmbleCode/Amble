@@ -2884,7 +2884,6 @@ f6bb031e9d52786d244da2294b30e61008af9d4b62eb00948a2e18424524dcb0  app/packages/a
 3920b785bbdb8ece286e5a21eb993e573f2a8d05a8318049b6c45776f3de7c26  app/packages/cli/src/commands/agent/detach.ts
 1907a7e0aa998bfca5f729bfa2703527b38628e711b227c89269f7ae2b71c555  app/packages/cli/src/commands/agent/display-model.ts
 82d54a543706ae5e99ca49d321661423b94660369002f501f292aaa627a0d4ff  app/packages/cli/src/commands/agent/import.test.ts
-a053ca291ac737497c4d054bd1ebe499a585461da736fb2ad059fd4de8769ba8  app/packages/cli/src/commands/agent/logs-json.test.ts
 d92193b6c390daa3b5e26bdd54de697e8d96b18a0514dd1727aec327db5d6047  app/packages/cli/src/commands/agent/logs.test.ts
 7ebc1ca17cd52b9fd5542095f0a4ca06d23a215e9774066c4955b345b9c47919  app/packages/cli/src/commands/agent/send.test.ts
 5b1f511d8ee8439860951362fe270ab83e37fbe11681ca1731a3c30c6d721dd8  app/packages/cli/src/commands/agent/update.test.ts

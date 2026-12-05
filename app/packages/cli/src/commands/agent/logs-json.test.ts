@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -18,6 +19,9 @@ describe("paseo logs JSON output", () => {
     host = `127.0.0.1:${daemon.port}`;
     const client = await connectToDaemon({ target: { kind: "endpoint", host } });
     try {
+      // A fresh daemon enables only providers it finds installed on the host. This test needs an
+      // idle agent row and never runs a prompt, so enable the bundled provider explicitly.
+      await client.patchDaemonConfig({ providers: { claude: { enabled: true } } });
       // Creating an idle agent needs no inference or external provider connection.
       const agent = await client.createAgent({
         provider: "claude",
