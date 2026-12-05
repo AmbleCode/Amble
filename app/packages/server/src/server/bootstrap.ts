@@ -4383,7 +4383,14 @@ async function assemblePaseoDaemon({
               waitForResume: (agentId) =>
                 restartRecovery.waitForResume(agentId, new AbortController().signal),
             });
-            void startPluginsInBackground({
+            // Provider discovery and restored agents depend on the plugin providers. Start the
+            // plugin load after the listener accepts clients, then wait so a client that connects
+            // after start sees the shipped catalogue complete.
+            await finishSubscriptions.start();
+            await changeRequestWatches.start();
+            await listeners.apply(config.listen);
+            wsServer.beginAcceptingConnections();
+            await startPluginsInBackground({
               start: () => pluginRuntime.start(),
               afterLoad: () => {
                 providerSnapshotManager.settlePluginProviders();
@@ -4391,10 +4398,6 @@ async function assemblePaseoDaemon({
               },
               logger,
             });
-            await finishSubscriptions.start();
-            await changeRequestWatches.start();
-            await listeners.apply(config.listen);
-            wsServer.beginAcceptingConnections();
             // Bind failures are surfaced in owner-LAN state instead of a silent
             // `active: false`. EACCES/EPERM/EADDRINUSE most often mean a host
             // firewall or another process is holding the port.
