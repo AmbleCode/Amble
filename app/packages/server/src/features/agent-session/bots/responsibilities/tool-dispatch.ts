@@ -6,6 +6,7 @@ import type { BotsResponsibilitiesService } from "./service.js";
 // gateway; ordinary tools retain their existing permission owners.
 const continuationMutators = new Set([
   "create_heartbeat",
+  "schedule_message",
   "delete_heartbeat",
   "create_schedule",
   "update_schedule",

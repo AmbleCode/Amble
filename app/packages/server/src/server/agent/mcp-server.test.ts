@@ -7083,6 +7083,331 @@ describe("create_heartbeat MCP tool", () => {
   });
 });
 
+describe("schedule_message MCP tool", () => {
+  const logger = createTestLogger();
+
+  function callerAgentManager() {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      lifecycle: "idle",
+      currentModeId: "build",
+      availableModes: [],
+      config: { title: "Parent agent", model: "gpt-5.4" },
+    } as ManagedAgent);
+    return { agentManager, agentStorage };
+  }
+
+  it("schedules a one-shot message for the caller after a delay", async () => {
+    const { agentManager, agentStorage } = callerAgentManager();
+    const create = vi.fn(async (input: CreateScheduleInput) => createStoredSchedule(input));
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { create, list: async () => [] } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    await invokeToolWithParsedInput(registeredTool(server, "schedule_message"), {
+      message: "Check the deploy",
+      delay: "2h",
+    });
+
+    expect(create).toHaveBeenCalledOnce();
+    const input = create.mock.calls[0]![0];
+    expect(input).toMatchObject({
+      prompt: "Check the deploy",
+      target: { type: "agent", agentId: "parent-agent" },
+      name: "Scheduled message",
+      maxRuns: 1,
+    });
+    expect(input.cadence.type).toBe("at");
+    const at = Date.parse((input.cadence as { at: string }).at);
+    expect(at - Date.now()).toBeGreaterThan(119 * 60_000);
+    expect(at - Date.now()).toBeLessThan(121 * 60_000);
+  });
+
+  it("waits on the caller's own connection when asked to run at reset", async () => {
+    const { agentManager, agentStorage } = callerAgentManager();
+    const create = vi.fn(async (input: CreateScheduleInput) => createStoredSchedule(input));
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { create, list: async () => [] } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    await invokeToolWithParsedInput(registeredTool(server, "schedule_message"), {
+      message: "Resume after reset",
+      reset: true,
+    });
+
+    expect(create.mock.calls[0]![0].cadence).toMatchObject({
+      type: "atReset",
+      connectionId: "codex",
+    });
+    expect(create.mock.calls[0]![0].target).toEqual({
+      type: "agent",
+      agentId: "parent-agent",
+    });
+  });
+
+  it("refuses to schedule for another agent", async () => {
+    const { agentManager, agentStorage } = callerAgentManager();
+    const create = vi.fn(async (input: CreateScheduleInput) => createStoredSchedule(input));
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { create, list: async () => [] } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    await expect(
+      registeredTool(server, "schedule_message").handler({
+        message: "Check the deploy",
+        delay: "1h",
+        agentId: "other-agent",
+      }),
+    ).rejects.toThrow("schedule_message can only act for the calling agent");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("requires an agent-scoped session", async () => {
+    const { agentManager, agentStorage } = createTestDeps();
+    const create = vi.fn();
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { create, list: async () => [] } as unknown as ScheduleService,
+      logger,
+    });
+
+    await expect(
+      registeredTool(server, "schedule_message").handler({
+        message: "Check the deploy",
+        delay: "1h",
+      }),
+    ).rejects.toThrow("schedule_message requires an agent-scoped session");
+    expect(create).not.toHaveBeenCalled();
+  });
+
+  it("caps the caller's pending schedules", async () => {
+    const { agentManager, agentStorage } = callerAgentManager();
+    const pending = Array.from({ length: 20 }, () =>
+      createStoredSchedule({
+        prompt: "pending",
+        cadence: { type: "at", at: "2026-04-12T00:00:00.000Z" },
+        target: { type: "agent", agentId: "parent-agent" },
+      }),
+    );
+    const create = vi.fn(async (input: CreateScheduleInput) => createStoredSchedule(input));
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { create, list: async () => pending } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    await expect(
+      registeredTool(server, "schedule_message").handler({
+        message: "One too many",
+        delay: "1h",
+      }),
+    ).rejects.toThrow("20 pending schedules");
+    expect(create).not.toHaveBeenCalled();
+  });
+});
+
+describe("list_scheduled_messages MCP tool", () => {
+  const logger = createTestLogger();
+
+  it("lists only the caller's active schedules, soonest first", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      config: { title: "Parent agent" },
+    } as ManagedAgent);
+    const later = {
+      ...createStoredSchedule({
+        prompt: "later",
+        cadence: { type: "at", at: "2026-04-12T00:00:00.000Z" },
+        target: { type: "agent", agentId: "parent-agent" },
+      }),
+      id: "later",
+      nextRunAt: "2026-04-12T00:00:00.000Z",
+    };
+    const sooner = {
+      ...createStoredSchedule({
+        prompt: "sooner",
+        cadence: { type: "at", at: "2026-04-11T12:00:00.000Z" },
+        target: { type: "agent", agentId: "parent-agent" },
+      }),
+      id: "sooner",
+      nextRunAt: "2026-04-11T12:00:00.000Z",
+    };
+    const otherAgent = createStoredSchedule({
+      prompt: "other",
+      cadence: { type: "at", at: "2026-04-11T09:00:00.000Z" },
+      target: { type: "agent", agentId: "other-agent" },
+    });
+    const completed = {
+      ...createStoredSchedule({
+        prompt: "done",
+        cadence: { type: "at", at: "2026-04-10T09:00:00.000Z" },
+        target: { type: "agent", agentId: "parent-agent" },
+      }),
+      id: "completed",
+      status: "completed" as const,
+    };
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: {
+        list: async () => [later, completed, otherAgent, sooner],
+      } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    const response = await registeredTool(server, "list_scheduled_messages").handler({});
+
+    expect(
+      (response.structuredContent.messages as Array<{ id: string }>).map((message) => message.id),
+    ).toEqual(["sooner", "later"]);
+  });
+
+  it("refuses another agent's list", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      config: { title: "Parent agent" },
+    } as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { list: async () => [] } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    await expect(
+      registeredTool(server, "list_scheduled_messages").handler({ agentId: "other-agent" }),
+    ).rejects.toThrow("list_scheduled_messages can only act for the calling agent");
+  });
+});
+
+describe("get_usage_status MCP tool", () => {
+  const logger = createTestLogger();
+
+  it("reads the caller's windows and next reset without fetching", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      config: { title: "Parent agent", model: "gpt-5.4" },
+    } as ManagedAgent);
+    const now = Date.now();
+    const fiveHour = new Date(now + 5 * 3_600_000).toISOString();
+    const weekly = new Date(now + 3 * 86_400_000).toISOString();
+    const usageStatus = vi.fn(async () => [
+      {
+        id: "five_hour",
+        label: "5-hour",
+        usedPct: 80,
+        remainingPct: 20,
+        resetsAt: fiveHour,
+      },
+      { id: "weekly", label: "Weekly", resetsAt: weekly },
+    ]);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      usageStatus,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    const response = await registeredTool(server, "get_usage_status").handler({});
+    expect(usageStatus).toHaveBeenCalledWith("parent-agent");
+    expect(response.structuredContent).toMatchObject({
+      connectionId: "codex",
+      model: "gpt-5.4",
+      resetsAt: fiveHour,
+      windows: [
+        { id: "five_hour", label: "5-hour", usedPct: 80, remainingPct: 20 },
+        { id: "weekly", label: "Weekly" },
+      ],
+    });
+  });
+
+  it("refuses another agent and hides when the host has no usage source", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      config: { title: "Parent agent" },
+    } as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      callerAgentId: "parent-agent",
+      logger,
+    });
+
+    await expect(
+      registeredTool(server, "get_usage_status").handler({ agentId: "other-agent" }),
+    ).rejects.toThrow("get_usage_status can only act for the calling agent");
+    await expect(registeredTool(server, "get_usage_status").handler({})).rejects.toThrow(
+      "Usage status is unavailable on this host.",
+    );
+  });
+});
+
+describe("schedule_message policy", () => {
+  it("respects a provider tool denylist", async () => {
+    const { agentManager, agentStorage, spies } = createTestDeps();
+    spies.agentManager.getAgent.mockReturnValue({
+      id: "parent-agent",
+      provider: "codex",
+      cwd: REPO_CWD,
+      config: { title: "Parent agent" },
+    } as ManagedAgent);
+    const server = await createAgentMcpServer({
+      agentManager,
+      agentStorage,
+      providerSnapshotManager: createOpenCodeManager().manager,
+      scheduleService: { list: async () => [] } as unknown as ScheduleService,
+      callerAgentId: "parent-agent",
+      paseoToolPolicy: { enabled: true, disabledTools: ["schedule_message"] },
+      logger: createTestLogger(),
+    });
+
+    expect(lookupTool(server, "schedule_message")).toBeUndefined();
+    expect(lookupTool(server, "list_scheduled_messages")).toBeDefined();
+  });
+});
+
 describe("heartbeat ownership MCP tools", () => {
   const logger = createTestLogger();
 
