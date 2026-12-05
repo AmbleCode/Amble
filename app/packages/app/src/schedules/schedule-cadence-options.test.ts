@@ -16,6 +16,15 @@ describe("schedule cadence form options", () => {
     ]);
   });
 
+  it("keeps a usage-reset cadence as it is", () => {
+    const reset = {
+      type: "atReset" as const,
+      connectionId: "p0",
+      anchorResetsAt: "2026-07-02T00:00:00.000Z",
+    };
+    expect(normalizeScheduleFormCadence(reset, "Europe/Madrid")).toEqual(reset);
+  });
+
   it("maps interval cadences to cron cadences for the form", () => {
     expect(
       normalizeScheduleFormCadence({ type: "every", everyMs: 60_000 }, "Europe/Madrid"),
