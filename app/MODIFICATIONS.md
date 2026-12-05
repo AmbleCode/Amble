@@ -854,6 +854,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/subagents/track-presentation.ts`
 - `packages/app/src/subagents/track.tsx`
 - `packages/app/src/subagents/use-open-agent-tab-labels.ts`
+- `packages/app/src/sync/sync.test.tsx`
 - `packages/app/src/terminal/native-renderer/font.native.ts`
 - `packages/app/src/terminal/runtime/terminal-connection-status.ts`
 - `packages/app/src/terminal/runtime/terminal-font.ts`

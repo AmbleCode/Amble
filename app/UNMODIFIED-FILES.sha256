@@ -2495,7 +2495,6 @@ d538c96b04ac3c87d5191d6c26123b35ac07fb91d0c6b1f6c85633e4320cc99b  app/packages/a
 46a1e4e40779770101f79f95f0b94fe439316e8017b8db880335c04567577aed  app/packages/app/src/sync/host-store.ts
 1c336ca47d6cce7ed80cd21e4eb33dc77f37cfe97f9d1200806867b70be1c487  app/packages/app/src/sync/index.ts
 09276949279c53347b04cb83177c81e077f4c8eb16c72f935d10179455cceb6a  app/packages/app/src/sync/react.ts
-22f541e10e073d69f430f170e6bd6a126e59e519eecb7d6f8101ab38bdb9f13f  app/packages/app/src/sync/sync.test.tsx
 95cd5c9551177158f6748f92155acbbc938db53409eae9d6e35f9c08c6399f75  app/packages/app/src/terminal/character-widths.ts
 8d651b474a8009f5cd7af719ee2cfe5594092720b79e39f8984190168ae616ea  app/packages/app/src/terminal/drop/terminal-file-drop.test.ts
 72a972feaf944e3eb99d79d922bb80e3f7cf87338a5fa8fc62eb7a1c1196c108  app/packages/app/src/terminal/drop/terminal-file-drop.ts
