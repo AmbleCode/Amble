@@ -1833,6 +1833,9 @@ export async function createPaseoDaemon(
       ),
   });
   let chatUnloadWork: ChatUnloadWork | undefined;
+  const usageResets = new UsageResetResolver({
+    usageSource: ({ agentId }) => pluginRuntime.cachedAgentUsageWindows(agentId),
+  });
   const agentManager: AgentManager = new AgentManager({
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
@@ -1849,9 +1852,7 @@ export async function createPaseoDaemon(
     providerDefinitions: initialAgentManagerState.providerDefinitions,
     registry: agentStorage,
     ambleRouting: ambleRouting.coordinator.withAccounts(credentialPool.runtime),
-    usageResets: new UsageResetResolver({
-      usageSource: ({ agentId }) => pluginRuntime.cachedAgentUsageWindows(agentId),
-    }),
+    usageResets,
     credentialPoolBridge: credentialPool.runtime,
     appendSystemPrompt: config.appendSystemPrompt,
     onWorkspaceStateMayHaveChanged: ({ cwd }) => {
@@ -2415,6 +2416,7 @@ export async function createPaseoDaemon(
     archiveWorkspace: archiveScheduleWorkspaceExternal,
     runTarget: botRunTarget,
     admitDueRun: (schedule) => autoRestart.service.admitDueRun(schedule),
+    resolveReset: (input) => usageResets.resolve(input),
   });
   const autoRestart = createAutoRestart({
     home: config.paseoHome,

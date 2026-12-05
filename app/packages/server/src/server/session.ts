@@ -2568,6 +2568,8 @@ export class Session {
       emit: (message) => this.emit(message),
     });
     this.scheduleSession = new ScheduleSession({
+      supportsAt: () => this.supports(CLIENT_CAPS.scheduleAt),
+      supportsAtReset: () => this.supports(CLIENT_CAPS.scheduleAtReset),
       captureRunCancellation: () => this.captureScheduleRunCancellation(),
       host: { emit: (msg) => this.emit(msg) },
       scheduleService,

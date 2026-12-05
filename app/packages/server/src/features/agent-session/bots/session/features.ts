@@ -74,6 +74,9 @@ export function botsSessionFeatureFlags(session: {
       session.supports?.(CLIENT_CAPS.songConnectionsV2) === true &&
       session.supports?.(CLIENT_CAPS.songSourceRules) === true,
     scheduleAt: session.supports?.(CLIENT_CAPS.scheduleAt) === true,
+    scheduleAtReset:
+      session.supports?.(CLIENT_CAPS.scheduleAt) === true &&
+      session.supports?.(CLIENT_CAPS.scheduleAtReset) === true,
     // COMPAT(botRunTarget): a scheduled Bot run may name this computer or Amble Cloud. A host
     // with no waker and no Cloud identity never offers the choice, so no run can be skipped by it.
     botRunTarget:

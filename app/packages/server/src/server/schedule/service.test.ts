@@ -5095,3 +5095,144 @@ describe("ScheduleService", () => {
     expect(getAgent).not.toHaveBeenCalled();
   });
 });
+
+describe("ScheduleService atReset cadence", () => {
+  let tempDir: string;
+  let agentStorage: AgentStorage;
+  let now: Date;
+  const HOUR = 3_600_000;
+  const AGENT = "44444444-4444-4444-8444-444444444444";
+
+  beforeEach(async () => {
+    tempDir = await mkdtemp(join(tmpdir(), "schedule-reset-test-"));
+    await mkdir(join(tempDir, "agents"), { recursive: true });
+    agentStorage = new AgentStorage(join(tempDir, "agents"), createTestLogger());
+    await agentStorage.initialize();
+    now = new Date("2026-02-01T00:00:00.000Z");
+  });
+
+  afterEach(async () => {
+    await agentStorage.flush();
+    await rm(tempDir, { recursive: true, force: true });
+  });
+
+  function serviceWith(resolveReset: ScheduleServiceOptions["resolveReset"], runner: () => void) {
+    return createScheduleService({
+      paseoHome: tempDir,
+      logger: createTestLogger(),
+      agentManager: new AgentManager({ logger: createTestLogger() }),
+      agentStorage,
+      providerSnapshotManager: NO_UNATTENDED_SCHEDULE_POLICY,
+      now: () => now,
+      resolveReset,
+      runner: async () => {
+        runner();
+        return { agentId: AGENT, output: "sent" };
+      },
+    });
+  }
+
+  async function createResetSchedule(service: ScheduleService, anchor: number) {
+    return service.create({
+      prompt: "Ship the release",
+      cadence: {
+        type: "atReset",
+        connectionId: "p0",
+        anchorResetsAt: new Date(anchor).toISOString(),
+      },
+      target: { type: "agent", agentId: AGENT },
+    });
+  }
+
+  test("holds an unknown reset instead of firing at the anchor", async () => {
+    let resolved: number | null = null;
+    let runs = 0;
+    const service = serviceWith(
+      async () => null,
+      () => {
+        runs += 1;
+      },
+    );
+    const created = await createResetSchedule(service, now.getTime() + HOUR);
+    expect(created.nextRunAt).toBe(new Date(now.getTime() + HOUR).toISOString());
+
+    now = new Date(now.getTime() + 2 * HOUR);
+    await service.tick();
+    expect(runs).toBe(0);
+    expect((await service.inspect(created.id)).status).toBe("active");
+
+    resolved = now.getTime() + HOUR;
+    const target = resolved;
+    const service2 = serviceWith(
+      async () => ({ resetsAt: target, source: "live-window" }),
+      () => {
+        runs += 1;
+      },
+    );
+    await service2.tick();
+    expect(runs).toBe(0);
+    expect((await service2.inspect(created.id)).nextRunAt).toBe(new Date(target).toISOString());
+
+    now = new Date(target + 1_000);
+    await service2.tick();
+    expect(runs).toBe(1);
+    expect((await service2.inspect(created.id)).status).toBe("completed");
+  });
+
+  test("follows a materially later end as a rollover", async () => {
+    const resolved = now.getTime() + 5 * HOUR;
+    let runs = 0;
+    const service = serviceWith(
+      async () => ({ resetsAt: resolved, source: "live-window" }),
+      () => {
+        runs += 1;
+      },
+    );
+    const created = await createResetSchedule(service, now.getTime() + 3 * HOUR);
+
+    await service.tick();
+    expect((await service.inspect(created.id)).nextRunAt).toBe(new Date(resolved).toISOString());
+    expect(runs).toBe(0);
+
+    now = new Date(resolved + 1_000);
+    await service.tick();
+    expect(runs).toBe(1);
+  });
+
+  test("follows an earlier revision and fires then", async () => {
+    const resolved = now.getTime() + HOUR;
+    let runs = 0;
+    const service = serviceWith(
+      async () => ({ resetsAt: resolved, source: "usage-source" }),
+      () => {
+        runs += 1;
+      },
+    );
+    const created = await createResetSchedule(service, now.getTime() + 3 * HOUR);
+
+    await service.tick();
+    expect((await service.inspect(created.id)).nextRunAt).toBe(new Date(resolved).toISOString());
+
+    now = new Date(resolved + 1_000);
+    await service.tick();
+    expect(runs).toBe(1);
+  });
+
+  test("requires a chat as the target", async () => {
+    const service = serviceWith(
+      async () => null,
+      () => undefined,
+    );
+    await expect(
+      service.create({
+        prompt: "No chat",
+        cadence: {
+          type: "atReset",
+          connectionId: "p0",
+          anchorResetsAt: new Date(now.getTime() + HOUR).toISOString(),
+        },
+        target: { type: "new-agent", config: { provider: "mock", cwd: tempDir } },
+      }),
+    ).rejects.toThrow("SCHEDULE_ATRESET_AGENT_TARGET_REQUIRED");
+  });
+});

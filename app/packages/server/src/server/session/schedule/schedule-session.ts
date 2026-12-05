@@ -2,6 +2,7 @@
 import type pino from "pino";
 import type { SessionInboundMessage, SessionOutboundMessage } from "../../messages.js";
 import type { ScheduleService } from "../../schedule/service.js";
+import { isInterruptedScheduleRun } from "../../../features/routing/auto-restart/index.js";
 import type { CapturedScheduleCancellationAuthority } from "./cancellation-authority.js";
 export {
   captureScheduleCancellationAuthority,
@@ -15,6 +16,7 @@ export interface ScheduleSessionHost {
 
 export interface ScheduleSessionOptions {
   supportsAt?: () => boolean;
+  supportsAtReset?: () => boolean;
   captureRunCancellation?: () => CapturedScheduleCancellationAuthority;
   host: ScheduleSessionHost;
   scheduleService: ScheduleService;
@@ -27,6 +29,7 @@ export class ScheduleSession {
   private readonly logger: pino.Logger;
   private readonly captureRunCancellation: ScheduleSessionOptions["captureRunCancellation"];
   private readonly supportsAt: () => boolean;
+  private readonly supportsAtReset: () => boolean;
 
   constructor(options: ScheduleSessionOptions) {
     this.host = options.host;
@@ -34,12 +37,20 @@ export class ScheduleSession {
     this.logger = options.logger;
     this.captureRunCancellation = options.captureRunCancellation;
     this.supportsAt = options.supportsAt ?? (() => false);
+    this.supportsAtReset = options.supportsAtReset ?? (() => options.supportsAt?.() === true);
+  }
+
+  private supportsCadence(cadence: { type: string }): boolean {
+    if (cadence.type === "at") return this.supportsAt();
+    if (cadence.type === "atReset") return this.supportsAtReset();
+    return true;
   }
 
   private async assertCompatibleSchedule(id: string): Promise<void> {
-    if (this.supportsAt()) return;
+    if (this.supportsAt() && this.supportsAtReset()) return;
     const schedule = await this.scheduleService.inspect(id);
-    if (schedule.cadence.type === "at") throw new Error("SCHEDULE_AT_UNSUPPORTED");
+    if (!this.supportsCadence(schedule.cadence))
+      throw new Error(`SCHEDULE_${schedule.cadence.type.toUpperCase()}_UNSUPPORTED`);
   }
 
   private toScheduleSummary(
@@ -48,8 +59,11 @@ export class ScheduleSession {
     SessionOutboundMessage,
     { type: "schedule/list/response" }
   >["payload"]["schedules"][number] {
-    const { runs: _runs, ...summary } = schedule;
-    return summary;
+    const { runs, ...summary } = schedule;
+    const last = runs[runs.length - 1];
+    return last && isInterruptedScheduleRun(last)
+      ? { ...summary, lastRunInterrupted: true }
+      : summary;
   }
 
   private emitScheduleRpcError(
@@ -90,6 +104,8 @@ export class ScheduleSession {
     try {
       if (request.cadence.type === "at" && !this.supportsAt())
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
+      if (request.cadence.type === "atReset" && !this.supportsAtReset())
+        throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
       const target =
         request.target.type === "self"
           ? { type: "agent" as const, agentId: request.target.agentId }
@@ -128,7 +144,7 @@ export class ScheduleSession {
         payload: {
           requestId: request.requestId,
           schedules: schedules
-            .filter((schedule) => schedule.cadence.type !== "at" || this.supportsAt())
+            .filter((schedule) => this.supportsCadence(schedule.cadence))
             .map((schedule) => this.toScheduleSummary(schedule)),
           error: null,
         },
@@ -143,8 +159,8 @@ export class ScheduleSession {
   ): Promise<void> {
     try {
       const schedule = await this.scheduleService.inspect(request.scheduleId);
-      if (schedule.cadence.type === "at" && !this.supportsAt())
-        throw new Error("SCHEDULE_AT_UNSUPPORTED");
+      if (!this.supportsCadence(schedule.cadence))
+        throw new Error(`SCHEDULE_${schedule.cadence.type.toUpperCase()}_UNSUPPORTED`);
       this.host.emit({
         type: "schedule/inspect/response",
         payload: {
@@ -296,6 +312,8 @@ export class ScheduleSession {
       await this.assertCompatibleSchedule(request.scheduleId);
       if (request.cadence?.type === "at" && !this.supportsAt())
         throw new Error("SCHEDULE_AT_UNSUPPORTED");
+      if (request.cadence?.type === "atReset" && !this.supportsAtReset())
+        throw new Error("SCHEDULE_ATRESET_UNSUPPORTED");
       const schedule = await this.scheduleService.update({
         id: request.scheduleId,
         ...(request.name !== undefined ? { name: request.name } : {}),

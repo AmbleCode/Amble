@@ -56,6 +56,7 @@ function cadenceLabel(cadence: StoredSchedule["cadence"]): string {
     return cadence.timezone ? `${cadence.expression} (${cadence.timezone})` : cadence.expression;
   if (cadence.type === "every")
     return `every ${Math.max(1, Math.round(cadence.everyMs / 60_000))} min`;
+  if (cadence.type === "atReset") return "when usage resets";
   return `once at ${cadence.at}`;
 }
 

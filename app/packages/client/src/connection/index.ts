@@ -149,6 +149,7 @@ export const DEFAULT_CLIENT_CAPABILITIES = {
   [CLIENT_CAPS.songTeachRecorder]: true,
   [CLIENT_CAPS.songTeachDrafts]: true,
   [CLIENT_CAPS.scheduleAt]: true,
+  [CLIENT_CAPS.scheduleAtReset]: true,
   [CLIENT_CAPS.botRunTarget]: true,
   [CLIENT_CAPS.songRuntimeCallEnded]: true,
   [CLIENT_CAPS.agentActiveTurnBehaviors]: true,
