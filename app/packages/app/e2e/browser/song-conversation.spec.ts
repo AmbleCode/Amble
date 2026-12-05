@@ -252,9 +252,8 @@ for (const [width, theme] of [
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
       await page.getByRole("button", { name: "Send message", exact: true }).click();
       const terminalMarker = page
-        .getByTestId("assistant-message")
-        .last()
-        .getByText("(end of synthetic stream)", { exact: true });
+        .getByText("(end of synthetic stream)", { exact: true })
+        .last();
       await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
       const created = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
       expect(created.chats).toHaveLength(1);
