@@ -34,6 +34,11 @@ afterEach(async () => {
   for (const step of cleanups.splice(0).toReversed()) await step();
 });
 
+// The first DaemonClient connection loads the protocol codec on demand, and Vite charges that
+// first transform to whichever test connects first. Pay it during collection so a cold worker
+// does not spend a test's timeout on module loading.
+await startAgentQueueDaemon().then((daemon) => daemon.close());
+
 /** Puts `client` behind the app's host runtime, as a paired host would be. */
 async function addHost(client: DaemonClient): Promise<void> {
   const runtime = getHostRuntimeStore();
