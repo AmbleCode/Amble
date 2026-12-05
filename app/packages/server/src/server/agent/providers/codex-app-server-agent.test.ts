@@ -9183,13 +9183,17 @@ describe("Codex app-server provider", () => {
 
   test("reports only a child's server-reported reroute model for its current native turn", async () => {
     const session = createSession({ model: "requested-parent" });
-    const store = new ProviderSubagentStore();
+    const store = new ProviderSubagentStore(new AgentTimeline());
+    const applied: Promise<unknown>[] = [];
     session.subscribe((event) => {
       if (event.type === "provider_subagent")
-        store.apply("managed-parent", event.provider, event.event);
+        applied.push(store.apply("managed-parent", event.provider, event.event));
     });
-    const notify = async (method: string, params: unknown) =>
-      asInternals(session).handleNotification(method, params);
+    const notify = async (method: string, params: unknown) => {
+      await asInternals(session).handleNotification(method, params);
+      // The store writes through the async timeline; settle before asserting.
+      await Promise.all(applied.splice(0));
+    };
     await notify("item/completed", {
       threadId: "test-thread",
       item: {
@@ -9202,20 +9206,20 @@ describe("Codex app-server provider", () => {
         agentsStates: {},
       },
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toBeUndefined();
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toBeUndefined();
     await notify("thread/started", { thread: { id: "child", model: "configured-child" } });
     await notify("turn/started", {
       threadId: "child",
       turn: { id: "native-1", model: "extra-model" },
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toBeNull();
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toBeNull();
     await notify("model/rerouted", {
       threadId: "child",
       turnId: "native-1",
       fromModel: "requested-child",
       toModel: "actual-child",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toEqual({
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toEqual({
       modelId: "actual-child",
       turnId: "native-1",
     });
@@ -9234,20 +9238,20 @@ describe("Codex app-server provider", () => {
       turnId: "native-1",
       toModel: "actual-unrelated",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel?.modelId).toBe("actual-child");
-    expect(store.get("managed-parent", "sibling")?.reportedModel).toBeUndefined();
-    expect(store.get("managed-parent", "test-thread")).toBeNull();
-    expect(store.get("managed-parent", "unrelated")).toBeNull();
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe("actual-child");
+    expect((await store.get("managed-parent", "sibling"))?.reportedModel).toBeUndefined();
+    expect(await store.get("managed-parent", "test-thread")).toBeNull();
+    expect(await store.get("managed-parent", "unrelated")).toBeNull();
     // Duplicate turn announcements preserve the same report; a new turn clears it.
     await notify("turn/started", { threadId: "child", turn: { id: "native-1" } });
-    expect(store.get("managed-parent", "child")?.reportedModel?.modelId).toBe("actual-child");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe("actual-child");
     await notify("turn/started", { threadId: "child", turn: { id: "native-2" } });
     await notify("model/rerouted", {
       threadId: "child",
       turnId: "native-1",
       toModel: "stale-model",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toBeNull();
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toBeNull();
     await notify("turn/completed", {
       threadId: "child",
       turn: { id: "native-1", status: "completed" },
@@ -9257,7 +9261,7 @@ describe("Codex app-server provider", () => {
       turnId: "native-2",
       toModel: "actual-next",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel).toEqual({
+    expect((await store.get("managed-parent", "child"))?.reportedModel).toEqual({
       modelId: "actual-next",
       turnId: "native-2",
     });
@@ -9270,26 +9274,32 @@ describe("Codex app-server provider", () => {
       turnId: "native-2",
       toModel: "late-model",
     });
-    expect(store.get("managed-parent", "child")?.reportedModel?.modelId).toBe("actual-next");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe("actual-next");
   });
 
   test("replays a turn-bound report buffered before proven child registration", async () => {
     const session = createSession();
-    const store = new ProviderSubagentStore();
+    const store = new ProviderSubagentStore(new AgentTimeline());
+    const applied: Promise<unknown>[] = [];
     session.subscribe((event) => {
-      if (event.type === "provider_subagent") store.apply("parent", event.provider, event.event);
+      if (event.type === "provider_subagent")
+        applied.push(store.apply("parent", event.provider, event.event));
     });
-    await asInternals(session).handleNotification("turn/started", {
+    const notify = async (method: string, params: unknown) => {
+      await asInternals(session).handleNotification(method, params);
+      await Promise.all(applied.splice(0));
+    };
+    await notify("turn/started", {
       threadId: "child",
       turn: { id: "native-turn" },
     });
-    await asInternals(session).handleNotification("model/rerouted", {
+    await notify("model/rerouted", {
       threadId: "child",
       turnId: "native-turn",
       toModel: "actual-child",
     });
-    expect(store.list("parent")).toEqual([]);
-    await asInternals(session).handleNotification("item/completed", {
+    expect(await store.list("parent")).toEqual([]);
+    await notify("item/completed", {
       threadId: "test-thread",
       item: {
         type: "subAgentActivity",
@@ -9299,7 +9309,7 @@ describe("Codex app-server provider", () => {
         agentPath: "child",
       },
     });
-    expect(store.get("parent", "child")?.reportedModel).toEqual({
+    expect((await store.get("parent", "child"))?.reportedModel).toEqual({
       modelId: "actual-child",
       turnId: "native-turn",
     });

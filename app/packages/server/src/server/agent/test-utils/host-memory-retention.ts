@@ -82,7 +82,7 @@ if (mode === "calibration") {
       })
     : undefined;
   const timeline = database
-    ? new AgentTimeline(new SqliteTimelineBackend(database))
+    ? new AgentTimeline(new SqliteTimelineBackend(database), undefined, true)
     : new AgentTimeline();
   let clock = 0;
   const sessionRefs: WeakRef<AgentSession>[] = [];

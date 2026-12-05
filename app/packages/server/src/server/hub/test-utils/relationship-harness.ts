@@ -9,7 +9,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import { Writable } from "node:stream";
 import pino from "pino";
-import { WebSocket } from "ws";
+import { WebSocket, type RawData } from "ws";
 import { Client as McpSdkClient } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import type {
@@ -640,7 +640,16 @@ export class HubRelationshipHarness {
     const responses: SessionOutboundMessage[] = [];
     for (const message of messages) {
       socket.send(JSON.stringify({ type: "session", message }));
-      responses.push((await this.nextSocketEnvelope(socket)).message);
+      responses.push(
+        (
+          await this.nextSocketEnvelope(
+            socket,
+            (candidate) =>
+              (candidate as { payload?: { requestId?: unknown } }).payload?.requestId ===
+              message.requestId,
+          )
+        ).message,
+      );
     }
     await this.closeClaimedCliSocket(socket);
     return responses;
@@ -1579,16 +1588,35 @@ export class HubRelationshipHarness {
     return process;
   }
 
-  private nextSocketEnvelope(socket: WebSocket): Promise<{ message: SessionOutboundMessage }> {
+  private nextSocketEnvelope(
+    socket: WebSocket,
+    accept?: (message: SessionOutboundMessage) => boolean,
+  ): Promise<{ message: SessionOutboundMessage }> {
     return new Promise((resolve, reject) => {
-      socket.once("message", (data) => {
+      const onMessage = (data: RawData) => {
+        let parsed: { message: SessionOutboundMessage };
         try {
-          resolve(JSON.parse(data.toString()) as { message: SessionOutboundMessage });
+          parsed = JSON.parse(data.toString()) as { message: SessionOutboundMessage };
         } catch (error) {
+          cleanup();
           reject(error);
+          return;
         }
-      });
-      socket.once("error", reject);
+        // The daemon may announce unrelated state between a request and its response.
+        if (accept && !accept(parsed.message)) return;
+        cleanup();
+        resolve(parsed);
+      };
+      const onError = (error: Error) => {
+        cleanup();
+        reject(error);
+      };
+      const cleanup = () => {
+        socket.off("message", onMessage);
+        socket.off("error", onError);
+      };
+      socket.on("message", onMessage);
+      socket.once("error", onError);
     });
   }
 

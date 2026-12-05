@@ -410,7 +410,8 @@ test.each(["files", "both"] as const)(
     expect(session.recordedRewinds).toEqual(
       mode === "files" ? [] : [{ mode: "conversation", messageId: "message-1" }],
     );
-    expect(session.historyReadCount).toBe(mode === "files" ? 0 : 1);
+    // ADR-0413: rewind resolves and retires rows in the owned timeline; it does not reread provider history.
+    expect(session.historyReadCount).toBe(0);
   },
 );
 

@@ -238,13 +238,13 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     const tailscaleIp = "127.0.0.2";
     const carrierNatIp = "100.127.255.254";
     const dependencies = {
+      allowExtraListeners: true,
       getTailscaleNetwork: () => ({
         addresses: [tailscaleIp],
         otherAddresses: new Set([carrierNatIp]),
       }),
     };
     const original = await createTestPaseoDaemon({ ...dependencies, cleanup: false });
-      allowExtraListeners: true,
     const oldAddress = `${tailscaleIp}:${original.port}`;
     const first = new DaemonClient({ url: `ws://127.0.0.1:${original.port}/ws` });
     const configPath = path.join(original.paseoHome, "config.json");
@@ -318,8 +318,11 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
   });
 
   test("reload changes only the extra TCP listeners without replacing the main endpoint", async () => {
-    const daemon = await createTestPaseoDaemon({ relayEnabled: false, hostnames: [] });
+    const daemon = await createTestPaseoDaemon({
       allowExtraListeners: true,
+      relayEnabled: false,
+      hostnames: [],
+    });
     const local = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });
     const address = `127.0.0.2:${daemon.port}`;
     const configPath = path.join(daemon.paseoHome, "config.json");
@@ -590,6 +593,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
           mcp: { enabled: false, injectIntoAgents: false },
           git: { maxProcessesPerSecond: 5, maxProcessConcurrency: 1 },
           relay: { ...initialPersisted.daemon.relay, enabled: true },
+          previewIdle: { localMinutes: 5, relayMinutes: 30 },
         },
         app: { baseUrl: "https://after.example.test" },
         agents: {
@@ -887,7 +891,8 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       });
       await vi.waitFor(() => {
         expect(scriptUpdates.at(-1)?.scripts[0]).toMatchObject({
-          proxyUrl: "https://live-demo.trycloudflare.com",
+          // The local proxy still serves the preview; the tunnel is its public link.
+          proxyUrl: expect.stringMatching(/^http:\/\/.+\.localhost:\d+$/),
           tunnel: {
             state: "ready",
             url: "https://live-demo.trycloudflare.com",
@@ -903,7 +908,7 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
       emitTunnelEvent?.({ type: "reconnecting", reason: "network switch" });
       await vi.waitFor(() => {
         expect(scriptUpdates.at(-1)?.scripts[0]).toMatchObject({
-          proxyUrl: null,
+          proxyUrl: expect.stringMatching(/^http:\/\/.+\.localhost:\d+$/),
           tunnel: {
             state: "reconnecting",
             url: "https://live-demo.trycloudflare.com",

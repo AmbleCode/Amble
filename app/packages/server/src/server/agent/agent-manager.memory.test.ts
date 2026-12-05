@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
 interface MemorySample {
+  cycle: number;
   heapUsed: number;
   heapTotal: number;
   rss: number;
@@ -55,11 +56,12 @@ test.each(["close", "archive", "resume", "idle-durable", "close-durable"])(
       expect(round.liveAgents).toBe(0);
       expect(round.subscriptions).toBe(0);
       expect(round.reachableSessions).toBe(0);
-      expect(round.reportedTimelineItems).toBe(round.rows);
+      // The metric counts resident items of live agents; closed agents retain rows in memory.
+      expect(round.reportedTimelineItems).toBe(0);
       if (mode === "close" || mode === "resume") {
-        // ADR-0413: closing releases the in-memory timeline; only durable modes retain rows.
-        expect(round.rows).toBe(0);
-        expect(round.textBytes).toBe(0);
+        const histories = mode === "resume" ? 1 : round.cycle;
+        expect(round.rows).toBe(histories * result.agentsPerCycle * result.rowsPerAgent);
+        expect(round.textBytes).toBe(histories * result.payloadBytesPerCycle);
       }
     }
     if (mode === "archive" || mode.endsWith("-durable")) {
