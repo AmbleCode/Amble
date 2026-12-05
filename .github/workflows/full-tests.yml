@@ -5,6 +5,11 @@ name: Full test suites
 # uploaded as run artifacts.
 on:
   workflow_dispatch:
+    inputs:
+      browser_file:
+        description: 'Diagnostic: run one app browser test file alone (empty runs the matrix)'
+        required: false
+        default: ''
   push:
     branches: ['release/**']
 
@@ -93,7 +98,10 @@ jobs:
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Run suite
+        if: ${{ !inputs.browser_file || matrix.suite == 'app-browser-1' }}
         shell: bash
+        env:
+          BROWSER_FILE: ${{ inputs.browser_file }}
         run: |
           set -uo pipefail
           mkdir -p "$REPORTS"
@@ -125,7 +133,12 @@ jobs:
               n=${SUITE##*-}
               # Name each finished file, so a timeout still shows where the run stopped.
               export VITEST_REPORTER=verbose
-              run "$SUITE" packages/app --project browser --shard="$n/$APP_BROWSER_SHARDS" --maxWorkers=1 ;;
+              if [ -n "${BROWSER_FILE:-}" ]; then
+                # Diagnostic: isolate one file on CI. No shard, so the file actually runs.
+                run "$SUITE" packages/app --project browser "$BROWSER_FILE" --maxWorkers=1
+              else
+                run "$SUITE" packages/app --project browser --shard="$n/$APP_BROWSER_SHARDS" --maxWorkers=1
+              fi ;;
             cli)
               run cli-unit packages/cli src --maxWorkers=2
               (cd packages/cli && npm run test:local) || failed=1 ;;
