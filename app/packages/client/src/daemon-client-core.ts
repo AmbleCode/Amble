@@ -7387,10 +7387,12 @@ export class DaemonClientCore extends AmbleClientRpc {
         });
       if (payload.error) throw new Error(payload.error);
       const { normalizeUsageReportWire } = await import("@getpaseo/protocol/messages");
-      const reports = payload.reports.map((entry): UsageReportEntry => ({
-        ...entry,
-        report: normalizeUsageReportWire(entry.report),
-      }));
+      const reports = payload.reports.map(
+        (entry): UsageReportEntry => ({
+          ...entry,
+          report: normalizeUsageReportWire(entry.report),
+        }),
+      );
       // The final response is authoritative, including saved account metadata.
       for (const report of reports) onReport?.(report);
       return { requestId: payload.requestId, reports };
