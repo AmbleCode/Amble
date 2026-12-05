@@ -1759,8 +1759,12 @@ function ExpandableBadgeLabelRow({
   isLoading,
 }: ExpandableBadgeLabelRowProps) {
   const measuring = useLabelMeasurements(isLoading);
+  const isCompact = useIsCompactFormFactor();
   return (
-    <View style={expandableBadgeStylesheet.labelRow} onLayout={measuring.onRowLayout}>
+    <View
+      style={[expandableBadgeStylesheet.labelRow, isCompact && expandableBadgeStylesheet.labelRowStacked]}
+      onLayout={measuring.onRowLayout}
+    >
       <Text style={labelStyle} numberOfLines={1} onLayout={measuring.onLabelLayout}>
         {label}
       </Text>

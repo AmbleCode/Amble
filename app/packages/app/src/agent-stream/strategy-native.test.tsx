@@ -13,9 +13,11 @@ vi.mock("@/performance/native-trace", () => ({
   nativePerformanceTrace: { isEnabled: () => true },
   traceInstant: diagnostic.trace,
 }));
-vi.mock("react-native", async () => {
+vi.mock("react-native", async (importOriginal) => {
+  const actual = await importOriginal<Record<string, unknown>>();
   const ReactModule = await import("react");
   return {
+    ...actual,
     FlatList: ReactModule.forwardRef((props: { data: Array<{ text: string }> }, ref) => {
       ReactModule.useImperativeHandle(ref, () => ({
         getScrollResponder: () => ({ getInnerViewNode: () => 17 }),
@@ -36,6 +38,7 @@ vi.mock("react-native-unistyles", async (importOriginal) => ({
   withUnistyles: (component: unknown) => component,
 }));
 vi.mock("@/components/ui/loading-spinner", () => ({ LoadingSpinner: () => null }));
+vi.mock("@/components/ui/button", () => ({ Button: () => null }));
 vi.mock("@/keyboard/shift", () => ({
   useKeyboardStreamInset: () => ({ contentInset: null, contentContainerPaddingBottom: 0 }),
 }));

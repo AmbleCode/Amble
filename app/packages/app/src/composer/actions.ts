@@ -542,6 +542,11 @@ export function openComposerAttachment(input: OpenComposerAttachmentInput): void
     input.openWorkspaceAttachment({ attachment: input.attachment });
     return;
   }
+  if (input.attachment.kind === "agent_attachment") {
+    const wire = input.attachment.attachment;
+    if ("url" in wire && typeof wire.url === "string") input.openExternalUrl(wire.url);
+    return;
+  }
   input.openExternalUrl(input.attachment.item.url);
 }
 

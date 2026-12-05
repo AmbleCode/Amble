@@ -100,18 +100,22 @@ const ROW = { width: 320, height: 48 };
  * own measurement callback is invoked through that.
  */
 function measureLabelRow(container: HTMLElement): HTMLElement {
+  let row: HTMLElement | null = null;
   for (const node of Array.from(container.querySelectorAll("*"))) {
     const handler = (node as unknown as Record<string, unknown>).__reactLayoutHandler;
-    if (typeof handler === "function") {
-      act(() => {
-        (handler as (event: unknown) => void)({
-          nativeEvent: { layout: { x: 0, y: 0, ...ROW } },
-        });
+    if (typeof handler !== "function") continue;
+    act(() => {
+      (handler as (event: unknown) => void)({
+        nativeEvent: { layout: { x: 0, y: 0, ...ROW } },
       });
-      return node as HTMLElement;
-    }
+    });
+    const element = node as HTMLElement;
+    if (!row && element.style.flexDirection) row = element;
   }
-  throw new Error("the label row never asked to be measured");
+  if (!row) {
+    throw new Error("the label row never asked to be measured");
+  }
+  return row;
 }
 
 function renderLoadingBadge(compact: boolean) {

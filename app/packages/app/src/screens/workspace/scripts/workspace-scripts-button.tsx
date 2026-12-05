@@ -33,6 +33,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MENU_ITEM_HEIGHT } from "@/components/ui/menu/menu-geometry";
 import { openExternalUrl } from "@/utils/open-external-url";
+import { stripUrlProtocol } from "@/utils/workspace-script-links";
 import { openServiceUrl } from "@/utils/open-service-url";
 import type { WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
@@ -46,12 +47,20 @@ import {
   ViewOpenDot,
   WorkspaceOpenAppMenuItem,
 } from "@/features/navigation/product-navigation";
-import { ExitCodeBadge, routeLabelKey, ScriptIcon } from "./script-marks";
+import { ExitCodeBadge, ScriptIcon } from "./script-marks";
 import { scriptToneColorMapping } from "./script-status";
 import { TunnelProvidersPage } from "./tunnel-picker-page";
 import type { WorkspaceScriptActions } from "./use-workspace-script-actions";
 
-type RowActionIcon = "copy" | "fix" | "open" | "restart" | "start" | "stop" | "terminal";
+type RowActionIcon =
+  | "copy"
+  | "external"
+  | "fix"
+  | "open"
+  | "restart"
+  | "start"
+  | "stop"
+  | "terminal";
 
 interface WorkspaceScriptsButtonProps {
   actions: WorkspaceScriptActions;
@@ -68,6 +77,7 @@ interface WorkspaceScriptsButtonProps {
 
 const ThemedPlay = withUnistyles(Play);
 const ThemedSquareTerminal = withUnistyles(SquareTerminal);
+const ThemedExternalLink = withUnistyles(ExternalLink);
 const ThemedChevronDown = withUnistyles(ChevronDown);
 const ThemedChevronRight = withUnistyles(ChevronRight);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
@@ -120,6 +130,8 @@ function RowActionIconElement({
   switch (icon) {
     case "copy":
       return <ThemedCopy size={11} uniProps={colorMapping} />;
+    case "external":
+      return <ThemedExternalLink size={12} uniProps={colorMapping} />;
     case "fix":
       return <ThemedWandSparkles size={12} uniProps={colorMapping} />;
     case "open":
@@ -703,6 +715,27 @@ export function WorkspaceScriptsButton({
   const triggerPlayMapping = scriptToneColorMapping(hasAnyRunning ? "running" : "idle");
   const shownName = (selected ?? scripts[0])?.scriptName ?? "";
   const triggerLabel = shownName.length > 14 ? `${shownName.slice(0, 13)}…` : shownName;
+
+  const tunnelPages = useMemo<MenuPageDefinition[]>(
+    () =>
+      actions.supportsTunnels
+        ? scripts
+            .filter(
+              (script) =>
+                script.type === "service" &&
+                script.lifecycle === "running" &&
+                script.port !== null &&
+                !script.tunnel &&
+                !actions.isOpeningTunnel(script.scriptName),
+            )
+            .map((script) => ({
+              id: tunnelPageId(script.scriptName),
+              title: t("workspace.scripts.tunnel.title"),
+              content: <TunnelProvidersPage script={script} actions={actions} />,
+            }))
+        : [],
+    [actions, scripts, t],
+  );
 
   return (
     <View style={styles.row}>

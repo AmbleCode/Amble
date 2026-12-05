@@ -340,11 +340,8 @@ function usageFailureMessages(entry: UsageReportEntry, t: TFunction, now: number
   return [usageProblemText(report, t, now)];
 }
 
-function usageProblemText(
-  report: Exclude<UsageReport, { status: "not_fetched" }>,
-  t: TFunction,
-  now: number,
-): string {
+function usageProblemText(report: UsageReport, t: TFunction, now: number): string {
+  if (report.status === "not_fetched") return "";
   if (report.status === "error") {
     const retry = report.retryAt ? formatRetryLabel(report.retryAt, now, t) : null;
     return retry ? `${report.error} ${retry}` : report.error;

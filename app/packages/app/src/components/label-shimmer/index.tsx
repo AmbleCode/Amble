@@ -4,6 +4,7 @@ import MaskedView from "@react-native-masked-view/masked-view";
 import Svg, { Defs, Rect, Stop, LinearGradient as SvgLinearGradient } from "react-native-svg";
 import { useIndicatorMotion } from "@/components/indicator-motion";
 import { sharedIndicatorClock, useRunningClock } from "@/components/indicator-motion/clock";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { type LabelShimmerProps, getRowSweep, getShimmerCycle } from "./sweep";
 
 export { useLabelMeasurements } from "./measurements";
@@ -34,6 +35,10 @@ const styles = StyleSheet.create({
   maskRow: {
     flexDirection: "row",
     alignItems: "center",
+  },
+  maskColumn: {
+    flexDirection: "column",
+    alignItems: "flex-start",
   },
   band: {
     position: "absolute",
@@ -70,6 +75,7 @@ export const LabelShimmer = memo(function LabelShimmer({
   useRunningClock(sharedIndicatorClock, motion === "moving" && measured);
 
   const { durationMs, steps } = getShimmerCycle(label, secondaryLabel);
+  const isCompact = useIsCompactFormFactor();
   const { peakWidth, fromX, toX } = getRowSweep(rowSize.width);
   const { width, height } = rowSize;
 
@@ -96,7 +102,10 @@ export const LabelShimmer = memo(function LabelShimmer({
   );
   const maskElement = useMemo(
     () => (
-      <View pointerEvents="none" style={[styles.maskRow, { width, height }]}>
+      <View
+        pointerEvents="none"
+        style={[styles.maskRow, isCompact && styles.maskColumn, { width, height }]}
+      >
         <Text style={[labelStyle, MASK_TEXT]} numberOfLines={1}>
           {label}
         </Text>

@@ -191,7 +191,7 @@ import type { PromptTaskMode as PromptTaskModeId } from "@getpaseo/protocol/task
 import { resolveComposerInputMode, type ComposerInputMode } from "@/composer/input-mode";
 import { useIsInputLive } from "./input/use-input-live";
 import { resolveActiveSendBehavior } from "./input/state";
-import { selectHostFeature } from "@/runtime/host-features";
+import { useHostFeature } from "@/runtime/host-features";
 import { useKeyboardActionHandler } from "@/hooks/use-keyboard-action-handler";
 import type { KeyboardActionDefinition } from "@/keyboard/keyboard-action-dispatcher";
 import type { MessageInputKeyboardActionKind } from "@/keyboard/actions";
@@ -631,8 +631,8 @@ function renderComposerAttachmentPill(args: RenderComposerAttachmentPillArgs): R
         key={`agent-attachment:${index}`}
         onOpen={() => onOpen(attachment)}
         onRemove={() => onRemove(index)}
-        openAccessibilityLabel={labels.openGithub}
-        removeAccessibilityLabel={labels.removeGithub}
+        openAccessibilityLabel={labels.openGithub(wire.type, "")}
+        removeAccessibilityLabel={labels.removeGithub(wire.type, "")}
         disabled={disabled}
       >
         <AttachmentLabel title={wire.type} subtitle={subtitle} />
@@ -2203,10 +2203,11 @@ function ComposerContentImpl({
     }
     return false;
   });
+  const hostHasMessageQueue = useHostFeature(serverId, "agentMessageQueue");
   const activeSendBehavior = resolveActiveSendBehavior(
     appSettings.sendBehavior,
     hasPendingPermission,
-    selectHostFeature(serverId, "agentMessageQueue"),
+    hostHasMessageQueue,
   );
   const hasAgent = agentState.status !== null;
 
