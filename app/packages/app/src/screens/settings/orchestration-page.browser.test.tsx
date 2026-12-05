@@ -147,7 +147,11 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("lucide-react-native", async () => {
-  const actual = await vi.importActual<Record<string, unknown>>("lucide-react-native");
+  // The real package's react-native entry pulls react-native-svg's Flow sources, which the
+  // browser runner cannot parse. Read the shared stand-in and take the web glyphs the page paints.
+  const actual = await vi.importActual<Record<string, unknown>>(
+    "../../../test-stubs/lucide-react-native",
+  );
   const web = await import("lucide-react");
   return {
     ...actual,
