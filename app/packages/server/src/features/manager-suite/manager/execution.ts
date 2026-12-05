@@ -23,6 +23,7 @@ import type {
 import type { ManagerExecutionFailureReceipt } from "./native-evidence/index.js";
 import { ManagerStore, type StoredManagerTask } from "./store.js";
 import { ManagerError } from "./errors.js";
+import { prepareReviewWithRetry } from "./review-preparation.js";
 import { managerDigest } from "./digest.js";
 import { progressTask, requireTask } from "./task-mutations.js";
 import { managerGraphGroups } from "./graph.js";
@@ -3880,9 +3881,11 @@ export class ManagerExecutionController {
       );
       return;
     }
-    const packet = context
-      ? await this.ports.prepareExecutionReviewObjective!(task, attemptId, authority, context)
-      : await this.ports.prepareReviewObjective!(task, attemptId, authority);
+    const packet = await prepareReviewWithRetry(() =>
+      context
+        ? this.ports.prepareExecutionReviewObjective!(task, attemptId, authority, context)
+        : this.ports.prepareReviewObjective!(task, attemptId, authority),
+    );
     await this.validate(task, authority);
     this.current(authority);
     if (allocation.hostId !== this.store.hostId) {
@@ -3970,9 +3973,11 @@ export class ManagerExecutionController {
     const context = this.reviewContext(task);
     if (context && !this.ports.qualifyExecutionReview)
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-    const review = context
-      ? await this.ports.qualifyExecutionReview!({ ...input, executionContext: context })
-      : await this.ports.qualifyReview(input);
+    const review = await prepareReviewWithRetry(() =>
+      context
+        ? this.ports.qualifyExecutionReview!({ ...input, executionContext: context })
+        : this.ports.qualifyReview(input),
+    );
     if (
       review.attemptId !== queued.id ||
       review.resultRevision !== task.resultRevision ||

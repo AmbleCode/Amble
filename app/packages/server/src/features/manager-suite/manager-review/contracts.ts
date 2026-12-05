@@ -113,8 +113,8 @@ export interface ManagerReviewPorts {
 }
 export class ManagerReviewError extends Error {
   readonly code = "MANAGER_REVIEW_REQUIRED";
-  constructor() {
-    super("MANAGER_REVIEW_REQUIRED");
+  constructor(cause?: unknown) {
+    super("MANAGER_REVIEW_REQUIRED", cause === undefined ? undefined : { cause });
     this.name = "ManagerReviewError";
   }
 }

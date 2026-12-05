@@ -6,6 +6,8 @@ const messages: Partial<Record<ManagerErrorCode, string>> = {
   MANAGER_INVALID_REQUEST: "This request is invalid or already belongs to a different operation.",
   MANAGER_EXECUTION_UNCERTAIN:
     "Manager conversation allocation requires inspection. No replacement was created.",
+  MANAGER_REVIEW_UNAVAILABLE:
+    "Review preparation did not complete after three attempts. The approved work is retained; retry inspection.",
   MANAGER_ACCESS_DENIED: "Manager access is unavailable or changed.",
   MANAGER_PROVIDER_UNSUPPORTED:
     "This provider is unavailable for the requested Manager role. Check Agent software and Amble tools on this computer, or choose another configured provider. Saved work is retained.",
@@ -13,8 +15,14 @@ const messages: Partial<Record<ManagerErrorCode, string>> = {
 };
 
 export class ManagerError extends Error {
-  constructor(readonly code: ManagerErrorCode) {
-    super(`${code}: ${messages[code] ?? "Manager operation is unavailable."}`);
+  constructor(
+    readonly code: ManagerErrorCode,
+    cause?: unknown,
+  ) {
+    super(
+      `${code}: ${messages[code] ?? "Manager operation is unavailable."}`,
+      cause === undefined ? undefined : { cause },
+    );
     this.name = "ManagerError";
   }
 }
