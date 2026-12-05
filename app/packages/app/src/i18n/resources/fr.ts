@@ -214,6 +214,7 @@ export const fr: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archiver l’agent actuel",
       freshDraft: "Archiver cet agent et démarrer un nouveau brouillon",
+      sendLater: "Programmer ce message pour une heure ou le retour de l’usage",
     },
     github: {
       searching: "Recherche…",
@@ -328,6 +329,17 @@ export const fr: TranslationResources = {
     emptyDescription:
       "Les discussions qui attendent une heure ou le retour de l’usage apparaissent ici.",
     loadFailed: "Impossible de charger les discussions en attente",
+  },
+  sendLater: {
+    title: "Envoyer plus tard",
+    cancel: "Annuler",
+    submit: "Programmer",
+    scheduling: "Programmation...",
+    whenLabel: "Quand",
+    whenHint: "Un délai (2h, 45m), une heure (9:30 pm) ou reset.",
+    whenPlaceholder: "2h, 9:30 pm ou reset",
+    whenInvalid: "Utilisez 2h, 9:30 pm ou reset.",
+    open: "Envoyer plus tard",
   },
   agentList: {
     fallbackTitle: "Nouvelle session",

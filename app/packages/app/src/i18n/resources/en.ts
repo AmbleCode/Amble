@@ -209,6 +209,7 @@ export const en = {
     clientCommands: {
       archiveAgent: "Archive the current agent",
       freshDraft: "Archive this agent and start a fresh draft",
+      sendLater: "Queue this message for a time or for when usage resets",
     },
     github: {
       searching: "Searching...",
@@ -321,6 +322,17 @@ export const en = {
     emptyTitle: "Nothing is waiting",
     emptyDescription: "Chats waiting for a time or for usage to return appear here.",
     loadFailed: "Could not load waiting chats",
+  },
+  sendLater: {
+    title: "Send later",
+    cancel: "Cancel",
+    submit: "Schedule",
+    scheduling: "Scheduling...",
+    whenLabel: "When",
+    whenHint: "A delay (2h, 45m), a time (9:30 pm) or reset.",
+    whenPlaceholder: "2h, 9:30 pm or reset",
+    whenInvalid: "Use 2h, 9:30 pm or reset.",
+    open: "Send later",
   },
   agentList: {
     fallbackTitle: "New session",

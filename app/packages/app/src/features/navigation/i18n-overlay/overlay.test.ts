@@ -101,6 +101,8 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "sharedChat",
   "waiting",
   "sidebar.sections.waiting",
+  "sendLater",
+  "composer.clientCommands.sendLater",
   "productHelp.developerNoteTitle",
   "productHelp.developerNote",
   "productHelp.sendComments",

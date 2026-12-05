@@ -211,6 +211,7 @@ export const zhCN: TranslationResources = {
     clientCommands: {
       archiveAgent: "归档当前 Agent",
       freshDraft: "归档此 Agent 并开始新的草稿",
+      sendLater: "按指定时间或用量恢复时发送此消息",
     },
     github: {
       searching: "正在搜索...",
@@ -322,6 +323,17 @@ export const zhCN: TranslationResources = {
     emptyTitle: "没有等待中的内容",
     emptyDescription: "等待时间或用量恢复的聊天会显示在这里。",
     loadFailed: "无法加载等待中的聊天",
+  },
+  sendLater: {
+    title: "稍后发送",
+    cancel: "取消",
+    submit: "安排",
+    scheduling: "正在安排...",
+    whenLabel: "何时",
+    whenHint: "延迟（2h、45m）、时间（9:30 pm）或 reset。",
+    whenPlaceholder: "2h、9:30 pm 或 reset",
+    whenInvalid: "请使用 2h、9:30 pm 或 reset。",
+    open: "稍后发送",
   },
   agentList: {
     fallbackTitle: "新会话",

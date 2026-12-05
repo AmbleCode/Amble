@@ -213,6 +213,7 @@ export const es: TranslationResources = {
     clientCommands: {
       archiveAgent: "Archivar el agente actual",
       freshDraft: "Archive este agente y comience un nuevo borrador",
+      sendLater: "Programa este mensaje para una hora o cuando vuelva el uso",
     },
     github: {
       searching: "Búsqueda...",
@@ -327,6 +328,17 @@ export const es: TranslationResources = {
     emptyTitle: "No hay nada en espera",
     emptyDescription: "Aquí aparecen los chats que esperan una hora o que vuelva el uso.",
     loadFailed: "No se pudieron cargar los chats en espera",
+  },
+  sendLater: {
+    title: "Enviar más tarde",
+    cancel: "Cancelar",
+    submit: "Programar",
+    scheduling: "Programando...",
+    whenLabel: "Cuándo",
+    whenHint: "Un retraso (2h, 45m), una hora (9:30 pm) o reset.",
+    whenPlaceholder: "2h, 9:30 pm o reset",
+    whenInvalid: "Usa 2h, 9:30 pm o reset.",
+    open: "Enviar más tarde",
   },
   agentList: {
     fallbackTitle: "Nueva sesión",
