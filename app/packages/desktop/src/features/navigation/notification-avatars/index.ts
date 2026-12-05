@@ -44,8 +44,8 @@ export function notificationSenderIcon(
   store?: NotificationAvatarFiles,
 ): Electron.NativeImage | null {
   if (!sender) return null;
-  const files = store ?? avatarFiles();
-  const file = files.picturePath(sender.profile);
+  const storeFiles = store ?? avatarFiles();
+  const file = storeFiles.picturePath(sender.profile);
   if (!file) return null;
   const image = nativeImage.createFromPath(file);
   return image.isEmpty() ? null : image;

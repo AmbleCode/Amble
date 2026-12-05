@@ -2198,51 +2198,56 @@ export class DaemonClientCore extends AmbleClientRpc {
     if (this.isClosingOrDisposed()) {
       return;
     }
-    if (!this.shouldReconnect) {
-      this.shouldReconnect = true;
-    }
+    this.shouldReconnect = true;
     // A foreground check is also a fresh start: the next drop retries at the base delay instead
     // of continuing the background backoff (iOS suspends timers, so the count can be misleading).
-    if (options?.verify) this.reconnectAttempt = 0;
+    const verify = options?.verify === true;
+    if (verify) this.reconnectAttempt = 0;
     if (this.connectionState.status === "connected") {
-      if (options?.verify) return this.verifyConnectionOnForeground();
-      return;
+      return verify ? this.verifyConnectionOnForeground() : undefined;
     }
-    // A plain foreground call supersedes an attempt that has not reached the socket yet
-    // (credential lookup or chunk loading), so its stale result cannot win.
-    if (
-      !options?.verify &&
-      this.connectPromise &&
-      this.connectAttempt !== null &&
-      this.transport === null
-    ) {
-      void this.openConnectionAttempt("CONNECT_REQUEST");
-      return;
-    }
-    if (this.connectionState.status === "connecting") {
-      // iOS can suspend timers while a handshake is in flight. Check wall time
-      // on return instead of waiting out the old timer's remaining execution time.
-      if (
-        !options?.verify ||
-        this.connectDeadlineAt === null ||
-        Date.now() < this.connectDeadlineAt
-      ) {
-        if (options?.verify && this.isForegroundStaleAttempt()) {
-          void this.openConnectionAttempt("STALE_CONNECT_ON_FOREGROUND");
-        }
-        return;
-      }
-      this.expireConnectAttempt();
-    }
-    if (this.connectPromise) {
-      if (options?.verify && this.connectAttempt !== null && !this.isForegroundStaleAttempt())
-        return;
-      this.attemptConnect();
-      return;
-    }
+    if (this.reconcileConnectAttempt(verify)) return;
     void this.connect().catch((error: unknown) =>
       this.logger.debug({ err: error }, "Connection attempt ended"),
     );
+  }
+
+  /**
+   * Settles what a call does with a connect attempt already in progress. Returns true when the
+   * attempt was shared, replaced or expired (so no new connect starts), false to start one.
+   */
+  private reconcileConnectAttempt(verify: boolean): boolean {
+    // iOS can suspend timers while a handshake is in flight, so wall time, not the timer, decides.
+    if (
+      this.connectionState.status === "connecting" &&
+      this.connectDeadlineAt !== null &&
+      Date.now() >= this.connectDeadlineAt
+    ) {
+      this.expireConnectAttempt();
+    }
+    const attemptInFlight = this.connectAttempt !== null;
+    const beforeSocket = attemptInFlight && this.transport === null;
+    if (
+      verify &&
+      this.isForegroundStaleAttempt() &&
+      (this.connectionState.status === "connecting" || beforeSocket)
+    ) {
+      void this.openConnectionAttempt("STALE_CONNECT_ON_FOREGROUND");
+      return true;
+    }
+    if (this.connectionState.status === "connecting") return true;
+    if (!this.connectPromise) return false;
+    if (verify && attemptInFlight) {
+      // A young credential lookup or chunk load is shared with the foreground check.
+      return true;
+    }
+    if (!verify && beforeSocket) {
+      // A plain foreground call supersedes a lookup that has not reached the socket yet.
+      void this.openConnectionAttempt("CONNECT_REQUEST");
+      return true;
+    }
+    this.attemptConnect();
+    return true;
   }
 
   /** True when an in-flight attempt is old enough that a foreground check should replace it. */
@@ -8873,7 +8878,7 @@ export class DaemonClientCore extends AmbleClientRpc {
   }): void {
     // One failed attempt consumes one backoff step. An error followed by the same transport's
     // close must not arm the retry twice and double the delay.
-    if (this.reconnectTimeout !== null && this.connectAttempt === null) return;
+    if (this.isRetryAlreadyArmed()) return;
     this.connectAttempt?.abort();
     this.connectAttempt = null;
     this.resetConnectTimeout();
@@ -9057,6 +9062,11 @@ export class DaemonClientCore extends AmbleClientRpc {
       },
     );
   }
+  /** True when a retry is armed for an attempt that has already ended. */
+  private isRetryAlreadyArmed(): boolean {
+    return this.reconnectTimeout !== null && this.connectAttempt === null;
+  }
+
   private armReconnectTimer(): void {
     const attempt = this.reconnectAttempt;
     const baseDelay = this.config.reconnect?.baseDelayMs ?? DEFAULT_RECONNECT_BASE_DELAY_MS;

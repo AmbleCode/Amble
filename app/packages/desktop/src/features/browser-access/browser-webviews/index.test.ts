@@ -116,7 +116,6 @@ describe("browser webview attachment", () => {
   });
 
   test("registers a guest attached to an allowed host proxy session", () => {
-    const hostPartition = getHostBrowserProxyPartition("remote-host-a");
     const proxiedSession = {};
     const renderer = new FakeRenderer(9);
     const guest = new FakeBrowserGuest(901, renderer, proxiedSession);
