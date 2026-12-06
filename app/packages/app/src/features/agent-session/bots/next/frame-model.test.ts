@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SharedLocation } from "../kit/compat/expo-router/locations";
-import { FRAME_TABS, frameRoute, frameWidth, ROUTINE_VIEWS } from "./frame-model";
+import { FRAME_TABS, frameRoute, frameWidth, newBotIsOpen, ROUTINE_VIEWS } from "./frame-model";
 
 const at = (view: SharedLocation["view"], params: Record<string, string> = {}): SharedLocation => ({
   view,
@@ -22,6 +22,12 @@ describe("the new Bots layout", () => {
       ["Chats", "conversations"],
       ["Needs you", "notifications"],
     ]);
+  });
+
+  it("keeps New Bot on the stack while it is the top, and not once a Bot is opened", () => {
+    expect(newBotIsOpen([at("bots"), at("new-bot")])).toBe(true);
+    expect(newBotIsOpen([at("bots")])).toBe(false);
+    expect(newBotIsOpen([at("bots"), at("bot", { botId: "writer" })])).toBe(false);
   });
 
   it("opens what a shared screen asks for in its place", () => {

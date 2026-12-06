@@ -36,7 +36,7 @@ export async function readBotsDocument(
 }
 
 /** A Bot's chats, newest first. */
-export function chatsOf(document: BotsDocument, botId: string): SongChat[] {
+export function chatsOf(document: Pick<BotsDocument, "chats">, botId: string): SongChat[] {
   return document.chats
     .filter((chat) => chat.dotId === botId)
     .sort((a, b) => b.createdAt - a.createdAt);

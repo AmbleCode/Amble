@@ -12,11 +12,13 @@ import { page } from "vitest/browser";
 import { lightTheme, type Theme } from "@/styles/theme";
 import { sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { dotsRepository } from "../device-store";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { reportSessionChanged } from "../seams/auth";
 import { bindSeamHost, type SeamClient } from "../seams/host";
 import { ROSTER_KEY, setKeyStoreForTests } from "../seams/storage";
 import { BotsFrame } from "./frame";
+import { leaveNewBot, nameStartedBot } from "./new-bot";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -84,7 +86,10 @@ let saved: Record<string, string> = {};
 let hostBots: { id: string; name: string; instructions: string; spaceId: null }[] = [];
 let cleanup: (() => Promise<void>) | null = null;
 
-beforeEach(() => {
+beforeEach(async () => {
+  // New Bot makes a Bot in the device's store, as it is on a loaded screen.
+  leaveNewBot();
+  await dotsRepository.load();
   saved = {};
   hostBots = [
     { id: "writer", name: "Writer", instructions: "Drafts and edits.", spaceId: null },
@@ -125,6 +130,7 @@ beforeEach(() => {
     serverId: "host",
     client: client as unknown as SeamClient,
     botOrder: () => ["writer", "scout"],
+    nameNewBot: nameStartedBot,
   });
   reportSessionChanged();
 });
@@ -258,17 +264,17 @@ describe("the Bots list in the new layout", () => {
       .toBeVisible();
   });
 
-  it("opens Amble's New Bot from the list's New Bot button", async () => {
+  it("opens New Bot from the list's New Bot button", async () => {
     await mount(device());
     await page.getByRole("button", { name: "New Bot" }).click();
-    await expect.element(page.getByText("Give this bot a name to create it.")).toBeVisible();
+    await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
   });
 
-  it("opens Amble's New Bot from Home's Bot selector when there are no Bots", async () => {
+  it("opens New Bot from Home's Bot selector when there are no Bots", async () => {
     hostBots = [];
     await mount(device({ dots: [] }));
     await page.getByTestId("song-bot-selector-new").click();
-    await expect.element(page.getByText("Give this bot a name to create it.")).toBeVisible();
+    await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
   });
 
   it("says when the device holds as many Bots as it can, and opens no New Bot", async () => {
@@ -278,6 +284,87 @@ describe("the Bots list in the new layout", () => {
       .element(page.getByText("Bot limit reached. Delete a bot before adding another.").first())
       .toBeVisible();
     await page.getByRole("button", { name: "New Bot" }).click();
-    expect(page.getByText("Give this bot a name to create it.").query()).toBeNull();
+    expect(page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
+  });
+});
+
+describe("New Bot in the new layout", () => {
+  const savedDots = () => dotsRepository.getSnapshot().data.dots;
+  const unnamed = () => savedDots().filter((bot) => bot.name === "");
+  it("makes one unnamed Bot with no access when it opens, and shows the naming fields", async () => {
+    await mount(device());
+    const before = savedDots().length;
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
+    await expect.element(page.getByPlaceholder("Research")).toBeVisible();
+    await expect.element(page.getByPlaceholder("Finds and sums up what's out there")).toBeVisible();
+    await expect.element(page.getByRole("button", { name: "Create" })).toBeDisabled();
+    expect(savedDots()).toHaveLength(before + 1);
+    const made = savedDots().at(-1)!;
+    expect(made.name).toBe("");
+    // It holds no access: no Space, computer, profile or capability settings.
+    expect(made.spaceId).toBeNull();
+    expect(made.policy).toBeUndefined();
+    expect(made.computerBinding).toBeUndefined();
+    expect(made.authorizedSpaceIds).toBeUndefined();
+    expect(made.profileBinding ?? null).toBeNull();
+  });
+
+  it("opening New Bot again while it is open does not make a second Bot", async () => {
+    await mount(device());
+    const before = savedDots().length;
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
+    await page.getByRole("button", { name: "New Bot" }).first().click();
+    expect(savedDots()).toHaveLength(before + 1);
+  });
+
+  it("names that Bot with the name, title line and instructions, then opens it", async () => {
+    await mount(device());
+    const before = savedDots().length;
+    const unnamedBefore = unnamed().length;
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await page.getByPlaceholder("Research").fill("  Planner ");
+    await page.getByPlaceholder("Finds and sums up what's out there").fill("Plans launches");
+    await page
+      .getByPlaceholder("How it should work, what to check first, what to leave alone.")
+      .fill("Keep it short.");
+    await page.getByRole("button", { name: "Create" }).click();
+    await expect.poll(() => page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
+    // The same Bot was named: no second one, nothing sent to the host's Bots document.
+    expect(savedDots()).toHaveLength(before + 1);
+    expect(unnamed()).toHaveLength(unnamedBefore);
+    const named = savedDots().at(-1)!;
+    expect(named).toMatchObject({
+      name: "Planner",
+      identity: "Plans launches",
+      instructions: "Keep it short.",
+      spaceId: null,
+    });
+    expect(named.policy).toBeUndefined();
+    expect(named.computerBinding).toBeUndefined();
+    expect(page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
+  });
+
+  it("keeps the unnamed Bot when it is closed, and the next New Bot starts another", async () => {
+    await mount(device());
+    const before = savedDots().length;
+    const unnamedBefore = unnamed().length;
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await page.getByTestId("bots-next-new-bot-close").click();
+    expect(page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
+    expect(savedDots()).toHaveLength(before + 1);
+    expect(unnamed()).toHaveLength(unnamedBefore + 1);
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
+    expect(savedDots()).toHaveLength(before + 2);
+  });
+
+  it("390px: New Bot takes the phone's screen with a Close", async () => {
+    await mount(device(), 390);
+    await page.getByRole("button", { name: "New Bot" }).click();
+    await expect.element(page.getByTestId("bots-next-new-bot-place")).toBeVisible();
+    await page.getByTestId("bots-next-new-bot-close").click();
+    expect(page.getByTestId("bots-next-new-bot-place").query()).toBeNull();
   });
 });

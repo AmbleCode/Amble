@@ -60,6 +60,7 @@
     "mobile/app/(tabs)/(notifications)/_layout.tsx",
     "mobile/app/(tabs)/(notifications)/notifications.tsx",
     "mobile/app/approvals.tsx",
+    "mobile/app/new-bot.tsx",
     "mobile/app/routine.tsx",
     "mobile/app/routines.tsx",
     "mobile/src/api/generated/model/actionAuthorization.ts",

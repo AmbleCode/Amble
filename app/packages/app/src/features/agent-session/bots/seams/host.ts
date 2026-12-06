@@ -96,6 +96,25 @@ export interface SeamHost {
    * screen cannot run a routine, so a run never starts without the person's yes.
    */
   confirmRoutineRun?: (routine: { id: string; name: string }) => Promise<boolean>;
+  /**
+   * Names the Bot the frame started when New Bot opened (an unnamed device Bot with no access).
+   * Only the name, the title line and the instructions are given; the Bot's access is not part of
+   * it. Without it a shared New Bot screen makes the Bot on the host as a whole Bots document.
+   */
+  nameNewBot?: (fields: SeamNewBotFields) => Promise<SeamNamedBot>;
+}
+
+/** What the person typed on New Bot. */
+export interface SeamNewBotFields {
+  name: string;
+  /** What it does, in a line; empty when left out. */
+  title: string;
+  instructions: string;
+}
+
+/** The Bot New Bot named. */
+export interface SeamNamedBot extends SeamNewBotFields {
+  id: string;
 }
 
 let bound: SeamHost | null = null;
@@ -124,6 +143,7 @@ export function bindSeamHost(host: SeamHost | null): void {
         ...(host.questions ? { questions: host.questions } : {}),
         ...(host.botOrder ? { botOrder: host.botOrder } : {}),
         ...(host.confirmRoutineRun ? { confirmRoutineRun: host.confirmRoutineRun } : {}),
+        ...(host.nameNewBot ? { nameNewBot: host.nameNewBot } : {}),
         ...(host.removeBot
           ? {
               removeBot: Object.freeze({

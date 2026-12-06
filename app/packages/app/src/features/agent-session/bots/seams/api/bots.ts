@@ -22,7 +22,14 @@ import type {
   UpdateBotResponse,
 } from "../../upstream/base/mobile/src/api/generated/model";
 import { ApiError, declined, fromHostError, notAvailable, outcomeUnknown } from "../errors";
-import { currentSeamHost, hostChanged, requireHost, sendToHost } from "../host";
+import {
+  currentSeamHost,
+  hostChanged,
+  requireHost,
+  sendToHost,
+  type SeamHost,
+  type SeamNewBotFields,
+} from "../host";
 import { spendBotDeleteConfirmation, type BotDeleteConfirmation } from "../person";
 import { principal } from "../principal";
 import { orderBots } from "../order";
@@ -58,7 +65,7 @@ export function stripAuthority<T extends object>(
 }
 
 /** A host Bot in the shared screens' shape. Authority fields stay on the host and are not read. */
-export function toBot(bot: SongBot, document: BotsDocument, roster: Roster): Bot {
+export function toBot(bot: SongBot, document: Pick<BotsDocument, "chats">, roster: Roster): Bot {
   const { canManage } = principal();
   const lastChat = chatsOf(document, bot.id)[0];
   return {
@@ -180,7 +187,10 @@ function editsOf(fields: Partial<BotFields>): Partial<SongBot> {
   return edits;
 }
 
-/** A new Bot with the name, title line and instructions given; it has no access to anything. */
+/**
+ * A new Bot with the name, title line and instructions given; it has no access to anything. When
+ * the frame started the Bot as New Bot opened, that Bot is named instead and no second one is made.
+ */
 export async function createBot(
   _organizationId: string,
   request: CreateBotRequest,
@@ -189,6 +199,14 @@ export async function createBot(
   const { identity, ...edits } = editsOf(
     stripAuthority({ ...request, roleDescription: undefined }),
   );
+  const host = currentSeamHost();
+  if (host?.nameNewBot) {
+    return nameStartedBot(host.nameNewBot, {
+      name: edits.name ?? "",
+      title: identity ?? "",
+      instructions: edits.instructions ?? "",
+    });
+  }
   const bot: SongBot = {
     id: newId(),
     name: edits.name ?? "",
@@ -201,6 +219,22 @@ export async function createBot(
     bots: [...current.bots, bot],
   }));
   return botResponse(document, bot.id);
+}
+
+/** Names the Bot New Bot started with what the person typed; nothing else about it is sent. */
+async function nameStartedBot(
+  name: NonNullable<SeamHost["nameNewBot"]>,
+  fields: SeamNewBotFields,
+): Promise<BotResponse> {
+  const named = await name(fields);
+  const bot: SongBot = {
+    id: named.id,
+    name: named.name,
+    instructions: named.instructions,
+    spaceId: null,
+    ...(named.title ? { identity: named.title } : {}),
+  };
+  return { bot: toBot(bot, { chats: [] }, await readRoster()) };
 }
 
 /**

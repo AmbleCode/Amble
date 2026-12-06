@@ -216,6 +216,8 @@ interface FakeOptions {
   /** What the host lists as pending; by default each question above, as a question. */
   pending?: PendingRequest[];
   removeBot?: SeamHost["removeBot"];
+  /** The frame's naming of the Bot New Bot started. */
+  nameNewBot?: SeamHost["nameNewBot"];
   /** More chats in the host's Bots document. */
   chats?: SongChat[];
   serverId?: string;
@@ -394,6 +396,7 @@ function fakeHost(options: FakeOptions = {}) {
     agents: () => [],
     questions: () => options.questions ?? [],
     ...(options.removeBot ? { removeBot: options.removeBot } : {}),
+    ...(options.nameNewBot ? { nameNewBot: options.nameNewBot } : {}),
   };
   bindSeamHost(host);
   const saved = () =>
@@ -890,6 +893,46 @@ describe("Bot changes", () => {
         endpoint: "https://example.com",
       } as Parameters<typeof bots.createBot>[1]),
     ).rejects.toMatchObject({ status: 501, code: "NOT_AVAILABLE_IN_AMBLE" });
+  });
+
+  it("name the Bot New Bot started instead of making another, sending only what was typed", async () => {
+    const name = vi.fn(async (fields: { name: string; title: string; instructions: string }) => ({
+      id: "started",
+      ...fields,
+    }));
+    const { saved } = fakeHost({ nameNewBot: name });
+    const { bot } = await bots.createBot("", {
+      name: "  Planner ",
+      title: " Plans ",
+      roleDescription: "Plans",
+      visibility: "private",
+      instructions: "Be brief.",
+      ...({
+        authorizedSpaceIds: ["space"],
+        spaceId: "space",
+        policy: { research: true },
+      } as object),
+    } as Parameters<typeof bots.createBot>[1]);
+    // Only the three typed fields reach the frame; the host's Bots document is not written.
+    expect(name).toHaveBeenCalledOnce();
+    expect(name).toHaveBeenCalledWith({
+      name: "Planner",
+      title: "Plans",
+      instructions: "Be brief.",
+    });
+    expect(saved()).toHaveLength(0);
+    expect(bot).toMatchObject({ id: "started", name: "Planner", title: "Plans" });
+    // A Bot Amble does not run is still refused before anything is named.
+    await expect(
+      bots.createBot("", {
+        name: "Remote",
+        title: "",
+        roleDescription: "",
+        visibility: "private",
+        endpoint: "https://example.com",
+      } as Parameters<typeof bots.createBot>[1]),
+    ).rejects.toMatchObject({ status: 501, code: "NOT_AVAILABLE_IN_AMBLE" });
+    expect(name).toHaveBeenCalledOnce();
   });
 
   it("apply a change once more to a newer document, and report a second clash", async () => {

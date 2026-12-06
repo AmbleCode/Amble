@@ -47,6 +47,11 @@ export type FrameRoute =
 /** The shared screens that make up the routines place. */
 export const ROUTINE_VIEWS = new Set<SharedView>(["routines", "routine", "routine-form"]);
 
+/** Whether New Bot is the top of the shared stack: it stays there and the frame draws its place. */
+export function newBotIsOpen(stack: readonly SharedLocation[]): boolean {
+  return stack.at(-1)?.view === "new-bot";
+}
+
 /** Whether the routines list, a routine or its form is the top of the shared stack. */
 export function routinesAreOpen(stack: readonly SharedLocation[]): boolean {
   const top = stack.at(-1);
@@ -60,7 +65,7 @@ const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
 /**
  * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
  * tabs; a Bot's page opens that Bot beside its chat; a Bot's setup opens that Bot with its Bot
- * panel (Amble's long settings form); New Bot opens Amble's New Bot; the routines list, a routine
+ * panel (Amble's long settings form); New Bot stays on the stack and is drawn as its own place; the routines list, a routine
  * and its form stay on the stack and are drawn as the routines place; Needs you
  * (under any of its names) opens at the request it was asked for; anything the layout does not
  * show yet says so instead of drawing a dead screen.

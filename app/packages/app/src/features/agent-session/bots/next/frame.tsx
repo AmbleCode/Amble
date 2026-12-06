@@ -23,7 +23,6 @@ import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
-import { generateDraftId } from "@/stores/draft-keys";
 import { EmptyState, Notice } from "../kit/components";
 import { buttonGlyph } from "../kit/components/icon";
 import {
@@ -35,13 +34,10 @@ import {
   type SharedView,
 } from "../kit/compat/expo-router";
 import { NativeTabs } from "../kit/compat/expo-router/native-tabs";
-import { addDot } from "../actions";
-import { CreateBotSheet, type CreateBotHost, type CreateBotValues } from "../create-bot";
-import { dotsRepository as repository } from "../device-store";
+import type { CreateBotHost } from "../create-bot";
 import { MascotChoiceProvider } from "../mascot-choice";
 import { MascotStatusProvider } from "../mascot-status";
-import { rememberBotRunSchedule } from "../run-schedule";
-import { KINDS, readKindsAgain } from "../seams/live";
+import { readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
@@ -56,12 +52,15 @@ import {
   BOTS_COLUMN_WIDTH,
   FRAME_TABS,
   frameRoute,
+  newBotIsOpen,
   routinesAreOpen,
   frameWidth,
   RIGHT_PANE_WIDTH,
   type FrameRoute,
   type FrameWidth,
 } from "./frame-model";
+import { leaveNewBot, startNewBot } from "./new-bot";
+import { NewBotPlace } from "./new-bot-place";
 import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
 
@@ -438,7 +437,6 @@ function FrameBody({
   const [botId, setBotId] = useState<string | null>(linkedBotId);
   const [chatPushed, setChatPushed] = useState(Boolean(linkedBotId));
   const [notice, setNotice] = useState("");
-  const [creating, setCreating] = useState(false);
   /** Home beside the column, and the request its Needs you opened at; null shows the Bot. */
   const [home, setHome] = useState<{ requestId: string | null } | null>(null);
   /** Text Home's Continue put in a Bot's chat, once, unsent. */
@@ -462,8 +460,6 @@ function FrameBody({
   const chatRequestSequence = useRef(0);
   /** The chat each Bot's place shows, so the panel's chat list and computer follow it. */
   const [shownDrafts, setShownDrafts] = useState<Readonly<Record<string, string | null>>>({});
-  const [createSession, setCreateSession] = useState(0);
-  const queries = useQueryClient();
   const dotCount = useRef(data.dots.length);
   dotCount.current = data.dots.length;
   useEffect(() => {
@@ -483,9 +479,25 @@ function FrameBody({
   // Where a shared screen asked to go: the frame opens it in its place and keeps the tab's root.
   useEffect(() => {
     const route = frameRoute(stack);
+    // Any place but New Bot leaves the Bot it made as it is: a later New Bot makes another.
+    if (route.kind !== "new-bot") leaveNewBot();
     if (route.kind === "stay") return;
     // The routines list, a routine and its form stay on the stack: the place draws them.
     if (route.kind === "routines") return;
+    // New Bot stays on the stack too. Opening it makes the unnamed Bot the screen names, unless the
+    // device already holds as many Bots as it can.
+    if (route.kind === "new-bot") {
+      if (dotCount.current >= BOT_LIMIT) {
+        sharedNavigation.reset(stack[0]);
+        setNotice(t("Bot limit reached. Delete a bot before adding another."));
+      } else if (!startNewBot()) {
+        sharedNavigation.reset(stack[0]);
+        setNotice(t("The Bot could not be made. Try again."));
+      } else {
+        setNotice("");
+      }
+      return;
+    }
     if (route.kind === "tab") {
       sharedNavigation.reset({ view: route.view, params: {} });
       return;
@@ -511,13 +523,6 @@ function FrameBody({
         panelSequence.current += 1;
         setPanel({ dotId: route.botId, key: panelSequence.current });
       }
-    } else if (route.kind === "new-bot") {
-      if (dotCount.current >= BOT_LIMIT) {
-        setNotice(t("Bot limit reached. Delete a bot before adding another."));
-      } else {
-        setCreateSession((session) => session + 1);
-        setCreating(true);
-      }
     } else {
       setNotice(t("This part is not in the new layout yet."));
     }
@@ -528,10 +533,14 @@ function FrameBody({
   const tab = stack[0]?.view ?? "bots";
   const toCurrent = useCallback(() => openInCurrent(), [openInCurrent]);
   const back = useCallback(() => setChatPushed(false), []);
-  // Anything that goes somewhere else leaves the routines place, which lives on the shared stack.
+  // Anything that goes somewhere else leaves the routines and New Bot places, which live on the
+  // shared stack. A Bot New Bot made and nobody named stays, as today's New Bot leaves it.
   const leaveRoutines = useCallback(() => {
     const { stack: shared } = sharedNavigation.getState();
-    if (routinesAreOpen(shared) && shared[0]) sharedNavigation.reset(shared[0]);
+    if ((routinesAreOpen(shared) || newBotIsOpen(shared)) && shared[0]) {
+      sharedNavigation.reset(shared[0]);
+    }
+    leaveNewBot();
   }, []);
   const showBot = useCallback(
     (id: string) => {
@@ -626,19 +635,6 @@ function FrameBody({
     () => <NeedsYouScreen hostId={hostId} loading={loading} params={homeParams} />,
     [homeParams, hostId, loading],
   );
-  const closeCreate = useCallback(() => setCreating(false), []);
-  // New Bot as the current layout makes one: a device Bot with no access, then its chat.
-  const createBot = useCallback(
-    (initial: CreateBotValues) => {
-      const id = generateDraftId();
-      if (!repository.change((current) => addDot(current, id, initial))) return;
-      if (initial.runSchedule) void rememberBotRunSchedule(id, initial.runSchedule);
-      setCreating(false);
-      showBot(id);
-      void queries.invalidateQueries({ queryKey: KINDS.bots });
-    },
-    [showBot, queries],
-  );
   const column: ColumnProps = {
     hostId,
     loading,
@@ -648,18 +644,6 @@ function FrameBody({
     notify: setNotice,
     openHome,
   };
-  // Mounted once New Bot is first asked for, as the sheet needs the app's sheet host.
-  const sheet = createSession > 0 && (
-    <CreateBotSheet
-      key={createSession}
-      visible={creating}
-      onClose={closeCreate}
-      create={createBot}
-      hosts={hosts}
-      spaces={data.spaces}
-      defaultPolicy={data.policy}
-    />
-  );
   const shownNotice = notice || rosterNotice;
   const noticeRow = shownNotice ? (
     <View style={styles.notice}>
@@ -709,6 +693,8 @@ function FrameBody({
   );
   const backToChat = <BackToChat onPress={closePanel} />;
   const routinesOpen = routinesAreOpen(stack);
+  const newBotOpen = newBotIsOpen(stack);
+  const newBotPlace = <NewBotPlace close={leaveRoutines} />;
   const routinesPlace = (
     <RoutinesPlace
       stack={stack}
@@ -734,11 +720,11 @@ function FrameBody({
 
   // A phone: the routines place, a pushed chat, or the tabs, in that order.
   const compactBody = () => {
-    if (routinesOpen) {
+    if (routinesOpen || newBotOpen) {
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
           {noticeRow}
-          <View style={styles.fill}>{routinesPlace}</View>
+          <View style={styles.fill}>{newBotOpen ? newBotPlace : routinesPlace}</View>
         </View>
       );
     }
@@ -756,12 +742,12 @@ function FrameBody({
           <TabBody tab={tab} params={stack[0]?.params} {...column} message={homeMessage} />
         </View>
         <FrameTabs hostId={hostId} loading={loading} />
-        {sheet}
       </View>
     );
   };
   // Beside the column: the routines place, Home, or the Bot's chat takes the chat's place.
   const mainPlace = () => {
+    if (newBotOpen) return <View style={styles.place}>{newBotPlace}</View>;
     if (routinesOpen) return <View style={styles.place}>{routinesPlace}</View>;
     if (home || !dot) {
       return (
@@ -787,7 +773,6 @@ function FrameBody({
         {mainPlace()}
         {size === "wide" ? <RightPane>{besideChat()}</RightPane> : null}
       </View>
-      {sheet}
     </View>
   );
   return size === "compact" ? compactBody() : besideBody();
