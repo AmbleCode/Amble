@@ -20,7 +20,6 @@ import { bindSeamHost, type SeamClient, type SeamQuestion } from "../seams/host"
 import { PERSON_PRESS_REQUIRED, takePersonPress } from "../seams/person";
 import { setKeyStoreForTests } from "../seams/storage";
 import { BotsFrame } from "./frame";
-import { takeHomeMessage } from "./home-handoff";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -89,6 +88,23 @@ vi.mock("../mascot", async () => {
 });
 vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 vi.mock("../bot-look-picker", () => ({ BotLookPicker: () => null }));
+// The composer itself is proved by its own files; here only Home's hand-off of its text matters.
+vi.mock("../start-composer", () => ({
+  BotsStartComposer: (props: { dot: { name: string }; textRequest?: { text: string } }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-start-composer" },
+      props.dot.name,
+      props.textRequest
+        ? React.createElement(
+            "span",
+            { "data-testid": "fake-text-request" },
+            props.textRequest.text,
+          )
+        : null,
+    ),
+}));
+vi.mock("../conversation-panel", () => ({ BotsConversationPanel: () => null }));
 
 const WRITER_AGENT = "11111111-1111-4111-8111-111111111111";
 const SCOUT_AGENT = "22222222-2222-4222-8222-222222222222";
@@ -416,7 +432,10 @@ describe("Needs you in the new layout", () => {
     // Home's message box answers nothing either: it opens a chat, it does not send.
     await page.getByTestId("song-home-input").fill("@Scout Try the corner store");
     await page.getByTestId("song-home-continue").click();
-    expect(takeHomeMessage("scout")).toBe("Try the corner store");
+    // The message is in Scout's composer, unsent, and nothing was answered.
+    await expect
+      .element(page.getByTestId("fake-text-request"))
+      .toHaveTextContent("Try the corner store");
     expect(answered()).toEqual([]);
   });
 

@@ -2,7 +2,7 @@ import { ChordsQuickActions, useChordsBotScope } from "./extensions/index";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Text, View, type ScrollView as NativeScrollView } from "react-native";
 import { withUnistyles } from "react-native-unistyles";
-import { Globe, MoreHorizontal, Link2, X, Trash2 } from "lucide-react-native";
+import { Globe, MoreHorizontal, Trash2 } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Button } from "@/components/ui/button";
@@ -50,6 +50,7 @@ import type { SongPageReview, SongPage } from "@getpaseo/protocol/song-pages";
 import { useChordsStyles } from "./styles";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
+import { BotsComposerSource } from "./composer-source-row";
 import type { BotsChatSyncPorts } from "./chat-sync";
 import type { BotsPersonFactsPort } from "./person-memory/panel";
 import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
@@ -65,57 +66,6 @@ const DeleteBotIcon = withUnistyles(Trash2, (theme) => ({
   color: theme.colors.foregroundMuted,
   size: theme.iconSize.md,
 }));
-
-function BotsComposerSource({ value, onChange }: { value: string; onChange(value: string): void }) {
-  const styles = useChordsStyles();
-  const { t } = useTranslation();
-  const compact = useIsCompactFormFactor();
-  const [open, setOpen] = useState(Boolean(value));
-  const toggle = useCallback(() => setOpen((current) => !current), []);
-  const remove = useCallback(() => {
-    onChange("");
-    setOpen(false);
-  }, [onChange]);
-  const removeButton = useMemo(
-    () => (
-      <Button
-        size={compact ? "md" : "sm"}
-        variant="ghost"
-        leftIcon={X}
-        accessibilityLabel={t("Remove source")}
-        onPress={remove}
-      />
-    ),
-    [remove, t, compact],
-  );
-  return (
-    <View style={styles.section}>
-      {open || value ? (
-        <Field label={t("Source")} trailing={removeButton}>
-          <FormTextInput
-            accessibilityLabel={t("Source page URL")}
-            initialValue={value}
-            maxLength={2048}
-            onChangeText={onChange}
-            autoCapitalize="none"
-            keyboardType="url"
-            placeholder="https://example.com/page"
-          />
-        </Field>
-      ) : (
-        <Button
-          size={compact ? "md" : "sm"}
-          variant="ghost"
-          leftIcon={Link2}
-          accessibilityLabel={t("Add source page link")}
-          onPress={toggle}
-        >
-          {t("Source")}
-        </Button>
-      )}
-    </View>
-  );
-}
 
 export type SpecialistSettingsGroup =
   | "models"

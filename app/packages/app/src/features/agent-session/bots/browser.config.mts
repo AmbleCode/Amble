@@ -13,6 +13,8 @@ const files = [
   "bot-chat-send.browser.test.tsx",
   "create-bot-schedule.browser.test.tsx",
   "start-composer.browser.test.tsx",
+  "conversation-header-controls.browser.test.tsx",
+  "conversation-export-control.browser.test.tsx",
   "library-drawer-shots.browser.test.tsx",
   "project-board/panel.browser.test.tsx",
   "sharing/sharing.browser.test.tsx",
@@ -47,6 +49,7 @@ const files = [
   "kit/compat/compat.browser.test.tsx",
   "next/frame.browser.test.tsx",
   "next/bots-list.browser.test.tsx",
+  "next/chat.browser.test.tsx",
   "next/needs-you.browser.test.tsx",
 ];
 export default defineConfig({

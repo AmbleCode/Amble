@@ -1,0 +1,417 @@
+// A Bot's chat in the new Bots layout (`DESIGN.md` §2, §5): the chat's own header (the Bot's face,
+// name and what it is doing, then New chat, its computer and its settings), then Amble's canonical
+// chat. Before a chat is sent, that is the same start composer the current layout uses; once a
+// conversation exists, it is the canonical agent panel with the app's queue, Stop and transcript.
+// The chat body, drafts, creation, recovery and host authority keep their existing owners.
+import { ArrowLeft, Monitor, PanelRight, Plus } from "lucide-react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { View } from "react-native";
+import { StyleSheet } from "react-native-unistyles";
+import { useFetchQuery } from "@/data/query";
+import { Button } from "@/components/ui/button";
+import { useSessionStore } from "@/stores/session-store";
+import { useShallow } from "zustand/react/shallow";
+import {
+  getHostRuntimeStore,
+  isHostRuntimeConnected,
+  useHostRuntimeConnectionStatuses,
+} from "@/runtime/host-runtime";
+import {
+  saveAgentModelDraftIntent,
+  saveAgentProfileDraftIntent,
+} from "@/agent-profiles/draft-intent";
+import { buildNewWorkspaceDraftKey } from "@/stores/draft-keys";
+import { flushDraftPersistStorage, useDraftStore } from "@/stores/draft-store";
+import type { NewWorkspaceConversationDestination } from "@/screens/new-workspace-screen";
+import { BotsConversationPanel, type BotsConversationSelection } from "../conversation-panel";
+import { BotFace, Text } from "../kit/components";
+import { buttonGlyph } from "../kit/components/icon";
+import { botsColor } from "../kit/tokens";
+import { chatToOpen } from "../bot-dock/data";
+import { validBotsSource } from "../composer-source";
+import { prepareDotChat } from "../handoff";
+import type { Dot, DotChat, DotsData, Page } from "../model";
+import { BotsStartComposer } from "../start-composer";
+import { BotsComposerSource } from "../composer-source-row";
+import { makeBotsDraftPolicy, saveBotsDraftContext, saveBotsDraftPolicy } from "../draft-policy";
+import { prepareBotsCreationDraft } from "../creation-receipts";
+import { dotsRepository as repository } from "../device-store";
+import { loadAttention } from "../seams/api/attention";
+import { KINDS } from "../seams/live";
+import { botStatusOf, type BotWaiting } from "./bot-status";
+import type { FrameWidth } from "./frame-model";
+
+const BACK = buttonGlyph(ArrowLeft);
+const ComputerIcon = buttonGlyph(Monitor);
+const SettingsIcon = buttonGlyph(PanelRight);
+
+/** As many Bots as one device holds. */
+const CHAT_LIMIT = 512;
+
+/** The agents with a turn running right now, as `serverId:agentId`, from every loaded host. */
+function useRunningAgents(): ReadonlySet<string> {
+  const running = useSessionStore(
+    useShallow((state) =>
+      Object.entries(state.sessions).flatMap(([serverId, session]) =>
+        [...session.agents.values()]
+          .filter((agent) => agent.status === "running")
+          .map((agent) => `${serverId}:${agent.id}`),
+      ),
+    ),
+  );
+  return useMemo(() => new Set(running), [running]);
+}
+
+/** What waits on the person, per Bot, from the host's Needs you. */
+function useWaiting(enabled: boolean): ReadonlyMap<string, BotWaiting> {
+  const { data } = useFetchQuery({
+    dataShape: "list",
+    staleTimeMs: 0,
+    queryKey: [...KINDS.needsYou, "by-bot"],
+    queryFn: loadAttention,
+    enabled,
+  });
+  return useMemo(
+    () =>
+      new Map(
+        (enabled ? (data ?? []) : []).map((row) => [
+          row.botId,
+          { approvals: row.approvals.length, questions: row.questions.length },
+        ]),
+      ),
+    [data, enabled],
+  );
+}
+
+function botName(dot: Dot, fallback: string): string {
+  return dot.name.trim() || fallback;
+}
+
+/** The Bot's newest chat the canonical agent panel can open, when its computer knows the workspace. */
+function savedChat(data: DotsData, dotId: string): DotChat | undefined {
+  return chatToOpen(
+    data.chats.filter((chat) => chat.dotId === dotId && chat.agentId && chat.serverId),
+    dotId,
+    null,
+  );
+}
+
+function selectionOf(data: DotsData, dotId: string): BotsConversationSelection | null {
+  const chat = savedChat(data, dotId);
+  if (!chat?.agentId || !chat.serverId || !chat.workspaceId) return null;
+  return {
+    dotId,
+    draftId: chat.draftId,
+    serverId: chat.serverId,
+    workspaceId: chat.workspaceId,
+    target: { kind: "agent", agentId: chat.agentId },
+  };
+}
+
+/** The computer a Bot's next chat starts on, as the current layout chooses it. */
+function startServerId(dot: Dot, hostId: string | null): string {
+  return (
+    dot.modelBinding?.serverId ??
+    dot.profileBinding?.serverId ??
+    dot.computerBinding?.serverId ??
+    hostId ??
+    ""
+  );
+}
+
+/**
+ * Prepare the Bot's composer draft exactly as the current layout does: the reviewed Bot request,
+ * the model or profile intent, the instructions and the draft's text, then the Bot's held draft id.
+ * Called before the composer accepts a Send; a throw leaves the composer saying why.
+ */
+async function prepareFrameChat(dot: Dot, task: string, draftId: string): Promise<void> {
+  if (dot.composerDraftId === draftId) {
+    await repository.flush();
+    return;
+  }
+  await prepareDotChat(
+    { dot, task, allowEmptyTask: true, allowUnnamedDot: true },
+    {
+      createId: () => draftId,
+      saveSong: () => repository.flush(),
+      preparePolicy: async (id) => {
+        await prepareBotsCreationDraft(id, dot.id);
+        const intent = makeBotsDraftPolicy(repository.getSnapshot().data, dot, id);
+        if (intent) await saveBotsDraftPolicy(intent);
+      },
+      prepareModel: async (id, binding) => {
+        await saveAgentModelDraftIntent({ draftId: id, ...binding });
+      },
+      prepareProfile: async (id, binding) => {
+        const runtime = getHostRuntimeStore();
+        const client = runtime.getClient(binding.serverId);
+        if (!client || !isHostRuntimeConnected(runtime.getSnapshot(binding.serverId)))
+          throw new Error("DOTS_PROFILE_UNAVAILABLE");
+        const { config } = await client.getDaemonConfig();
+        const profile = config.agentProfiles?.find((entry) => entry.id === binding.profileId);
+        if (!profile) throw new Error("DOTS_PROFILE_UNAVAILABLE");
+        await saveAgentProfileDraftIntent({ draftId: id, serverId: binding.serverId, profile });
+      },
+      saveDraft: async ({ draftId: id, text, instructions }) => {
+        await saveBotsDraftContext(id, instructions);
+        const draftKey = buildNewWorkspaceDraftKey(id);
+        if (await useDraftStore.getState().hydrateDraftInput({ draftKey })) return;
+        useDraftStore.getState().saveDraftInput({
+          draftKey,
+          draft: { text, attachments: [] },
+        });
+        await flushDraftPersistStorage();
+      },
+      recordDraft: async (id) => {
+        if (
+          !repository.change((current) => ({
+            ...current,
+            dots: current.dots.map((row) =>
+              row.id === dot.id ? { ...row, composerDraftId: id } : row,
+            ),
+          }))
+        )
+          throw new Error("DOTS_SAVE_REQUIRED");
+        await repository.flush();
+      },
+      openDraft: () => undefined,
+    },
+  );
+}
+
+export interface BotsChatProps {
+  data: DotsData;
+  /** The Bot whose chat fills this place. */
+  dot: Dot;
+  /** The host the shared screens read from, or null when none that keeps Bots is connected. */
+  hostId: string | null;
+  /** The width the frame laid out for. */
+  size: FrameWidth;
+  /** The host's first list of agents has not arrived yet: status is not claimed until it does. */
+  loading?: boolean;
+  /** Phones push a chat over the tabs; this goes back to the list. */
+  onBack?(): void;
+  /** Opens the current layout, where the settings and computer panes still live. */
+  openInCurrent(botId?: string): void;
+  /** Text Home asked to place in this Bot's composer, once, unsent. */
+  textRequest?: { key: string; text: string };
+  onTextRequestApplied?(key: string): void;
+}
+
+/**
+ * One Bot's chat: its header, then the canonical composer or agent panel. The panel is keyed by
+ * the draft it shows, as in the current layout, so a new chat starts from a clean editor while an
+ * open chat keeps its own caret and fullscreen state.
+ */
+export function BotsChat({
+  data,
+  dot,
+  hostId,
+  size,
+  loading = false,
+  onBack,
+  openInCurrent,
+  textRequest,
+  onTextRequestApplied,
+}: BotsChatProps) {
+  const { t } = useTranslation();
+  const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
+    selectionOf(data, dot.id),
+  );
+  // A message from Home starts a new chat for this Bot, as the current layout's Home does; it is
+  // placed in the composer, never sent.
+  useEffect(() => {
+    if (textRequest) setSelection(null);
+  }, [textRequest]);
+  const running = useRunningAgents();
+  const waiting = useWaiting(Boolean(hostId) && !loading);
+  const status = useMemo(() => {
+    const isRunning = (chat: DotChat) =>
+      Boolean(chat.serverId && chat.agentId && running.has(`${chat.serverId}:${chat.agentId}`));
+    return botStatusOf({
+      botId: dot.id,
+      name: botName(dot, t("Unnamed bot")),
+      waiting: waiting.get(dot.id),
+      chats: data.chats,
+      running: isRunning,
+    });
+  }, [data.chats, dot, running, t, waiting]);
+  const source = data.taskSources?.[dot.id] ?? "";
+  const connections = useHostRuntimeConnectionStatuses([startServerId(dot, hostId)]);
+  const available =
+    !dot.profileBinding ||
+    !!dot.modelBinding ||
+    connections.get(dot.profileBinding.serverId) === "online";
+  const disabled = !dot.name.trim() || data.chats.length >= CHAT_LIMIT || !validBotsSource(source);
+  const isCurrentChat = useCallback(() => true, []);
+  const getSnapshot = useCallback(() => repository.getSnapshot(), []);
+  const saveSong = useCallback(() => repository.flush(), []);
+  const changeText = useCallback(
+    (text: string) =>
+      void repository.change((snapshot) => ({
+        ...snapshot,
+        tasks: { ...snapshot.tasks, [dot.id]: text },
+      })),
+    [dot.id],
+  );
+  const changeSource = useCallback(
+    (text: string) =>
+      void repository.change((snapshot) => ({
+        ...snapshot,
+        taskSources: { ...snapshot.taskSources, [dot.id]: text },
+      })),
+    [dot.id],
+  );
+  const prepareChat = useCallback(
+    (owner: Dot, task: string, _page: Page | null, composer?: { draftId: string }) => {
+      if (!composer) return undefined;
+      return prepareFrameChat(owner, task, composer.draftId);
+    },
+    [],
+  );
+  const openSettings = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
+  const newChat = useCallback(() => setSelection(null), []);
+  const receiveStartDestination = useCallback(
+    (dotId: string, draftId: string, destination: NewWorkspaceConversationDestination) => {
+      const target = destination.target;
+      if (target.kind !== "draft" && target.kind !== "agent") return;
+      setSelection({
+        dotId,
+        draftId,
+        serverId: destination.serverId,
+        workspaceId: destination.workspaceId,
+        target,
+      });
+    },
+    [],
+  );
+  const receivePanelDestination = useCallback(
+    (destination: NewWorkspaceConversationDestination) => {
+      const target = destination.target;
+      if (target.kind !== "draft" && target.kind !== "agent") return;
+      setSelection((current) =>
+        current
+          ? {
+              ...current,
+              serverId: destination.serverId,
+              workspaceId: destination.workspaceId,
+              target,
+            }
+          : current,
+      );
+    },
+    [],
+  );
+  const closeChat = useCallback(() => setSelection(null), []);
+  const openCurrent = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
+  const header = useMemo(
+    () => <BotsComposerSource value={source} onChange={changeSource} />,
+    [changeSource, source],
+  );
+  return (
+    <View style={styles.root} testID="bots-next-chat">
+      <View style={styles.header} testID="bots-next-chat-header">
+        {onBack ? (
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={BACK}
+            onPress={onBack}
+            accessibilityLabel={t("Back")}
+            testID="bots-next-chat-back"
+          />
+        ) : null}
+        <BotFace seed={dot.id} name={botName(dot, t("Unnamed bot"))} size={32} />
+        <View style={styles.names}>
+          <Text variant="heading" numberOfLines={1}>
+            {botName(dot, t("Unnamed bot"))}
+          </Text>
+          <Text tone="muted" numberOfLines={1} testID="bots-next-chat-status">
+            {status.line}
+          </Text>
+        </View>
+        <View style={styles.actions} testID="bots-next-chat-actions">
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={Plus}
+            onPress={newChat}
+            accessibilityLabel={t("New chat")}
+            testID="bots-next-chat-new"
+          >
+            {size === "compact" ? null : t("New chat")}
+          </Button>
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={ComputerIcon}
+            onPress={openCurrent}
+            accessibilityLabel={t("Open computer")}
+            testID="bots-next-chat-computer"
+          />
+          <Button
+            size="sm"
+            variant="ghost"
+            leftIcon={SettingsIcon}
+            onPress={openCurrent}
+            accessibilityLabel={t("Bot settings")}
+            testID="bots-next-chat-settings"
+          />
+        </View>
+      </View>
+      {selection ? (
+        <BotsConversationPanel
+          key={selection.draftId}
+          selection={selection}
+          active
+          isCurrent={isCurrentChat}
+          onDestination={receivePanelDestination}
+          onClose={closeChat}
+          openWorkspace={openCurrent}
+          botName={dot.name}
+          readAloud={dot.readAloud === true}
+          voice={dot.voice}
+        />
+      ) : (
+        <View style={styles.fill}>
+          <BotsStartComposer
+            key={dot.id}
+            dot={dot}
+            page={null}
+            header={header}
+            disabled={disabled}
+            available={available}
+            prepareChat={prepareChat}
+            getSnapshot={getSnapshot}
+            change={repository.change}
+            saveSong={saveSong}
+            onDestination={receiveStartDestination}
+            isCurrent={isCurrentChat}
+            onChangeText={changeText}
+            onOpenSettings={openSettings}
+            hideModelControls={false}
+            textRequest={textRequest}
+            onTextRequestApplied={onTextRequestApplied}
+          />
+        </View>
+      )}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create((theme) => ({
+  root: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: botsColor(theme, "background") },
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: theme.spacing[2],
+    paddingHorizontal: theme.spacing[3],
+    paddingVertical: theme.spacing[2],
+    borderBottomWidth: theme.borderWidth[1],
+    borderBottomColor: botsColor(theme, "border"),
+  },
+  names: { flex: 1, minWidth: 0 },
+  actions: { flexDirection: "row", alignItems: "center", gap: theme.spacing[1] },
+  fill: { flex: 1, minHeight: 0 },
+}));

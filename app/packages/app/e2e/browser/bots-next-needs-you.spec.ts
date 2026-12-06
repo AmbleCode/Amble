@@ -175,9 +175,10 @@ test("Home in the new layout opens the chosen Bot's chat with the message ready,
   await expect(home.getByTestId("song-home-continue")).toBeEnabled();
   await home.getByTestId("song-home-continue").click();
 
-  // The Bot's own composer has the message, unsent, and the new layout has stepped aside.
-  await expect(page.getByTestId("bots-next-frame-wide")).toHaveCount(0, { timeout: 45_000 });
+  // The new layout's own chat has the message, unsent.
+  await expect(page.getByTestId("bots-next-frame-wide")).toBeVisible({ timeout: 45_000 });
   const composer = page
+    .getByTestId("bots-next-chat")
     .getByRole("textbox", { name: "Message agent...", exact: true })
     .filter({ visible: true });
   await expect(composer).toHaveValue("Draft the launch note", { timeout: 45_000 });

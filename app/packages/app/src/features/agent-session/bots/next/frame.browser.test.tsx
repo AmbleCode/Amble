@@ -14,7 +14,6 @@ import { SharedScreenTheme } from "../kit/compat/uniwind";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
-import { takeHomeMessage } from "./home-handoff";
 
 const appearance = vi.hoisted(() => ({ mode: "light" as "light" | "dark" }));
 
@@ -73,6 +72,31 @@ vi.mock("react-i18next", () => {
 vi.mock("../mascot", () => ({
   DotMascot: ({ identity, size }: { identity: string; size?: number }) =>
     React.createElement("div", { "data-testid": `pet-${identity}`, style: { width: size } }),
+}));
+// The frame's chat body is proved by its own suites; here only that the frame places it, and the
+// composer's text, matters.
+vi.mock("../start-composer", () => ({
+  BotsStartComposer: (props: { dot: { name: string }; textRequest?: { text: string } }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-start-composer" },
+      React.createElement("span", null, props.dot.name),
+      props.textRequest
+        ? React.createElement(
+            "span",
+            { "data-testid": "fake-text-request" },
+            props.textRequest.text,
+          )
+        : null,
+    ),
+}));
+vi.mock("../conversation-panel", () => ({
+  BotsConversationPanel: (props: { selection: { target: { kind: string } | null } }) =>
+    React.createElement(
+      "div",
+      { "data-testid": "fake-conversation-panel" },
+      props.selection.target?.kind ?? "none",
+    ),
 }));
 
 let cleanup: (() => Promise<void>) | null = null;
@@ -222,7 +246,8 @@ describe("the new Bots layout", () => {
     ).toBeNull();
     await page.getByTestId("bots-next-turn-off").click();
     expect(turnOff).toHaveBeenCalledTimes(1);
-    await page.getByTestId("bots-next-open-chat").click();
+    // The chat's own header still opens where this Bot's settings live until that pane lands here.
+    await page.getByTestId("bots-next-chat-settings").click();
     expect(openInCurrent).toHaveBeenCalledWith("writer");
   });
 
@@ -255,12 +280,13 @@ describe("the new Bots layout", () => {
       await input.fill("@Writer Draft the launch note");
       await expect.element(page.getByTestId("song-home-continue")).toBeEnabled();
       await page.getByTestId("song-home-continue").click();
-      expect(openInCurrent).toHaveBeenCalledTimes(1);
-      expect(openInCurrent).toHaveBeenCalledWith("writer");
-      // The message waits for that Bot's composer, once, and for no other Bot.
-      expect(takeHomeMessage("scout")).toBeNull();
-      expect(takeHomeMessage("writer")).toBe("Draft the launch note");
-      expect(takeHomeMessage("writer")).toBeNull();
+      // The chat opens here, with the message in its composer and nothing sent.
+      expect(openInCurrent).not.toHaveBeenCalled();
+      await expect.element(page.getByTestId("bots-next-chat")).toBeVisible();
+      await expect
+        .element(page.getByTestId("fake-text-request"))
+        .toHaveTextContent("Draft the launch note");
+      await expect.element(page.getByTestId("fake-start-composer")).toBeVisible();
     });
   }
 

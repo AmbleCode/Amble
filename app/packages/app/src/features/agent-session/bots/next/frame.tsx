@@ -5,7 +5,7 @@
 // column, Home (the message box, then Needs you) takes the chat's place while no Bot is open, and
 // opens from the column's foot or a notification's link; on a phone the message box leads the Bots
 // tab and Needs you is its own tab.
-import { ArrowLeft, Bell, PanelRight } from "lucide-react-native";
+import { Bell, PanelRight } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,8 +16,7 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useIsCompactFormFactor } from "@/constants/layout";
 import type { Theme } from "@/styles/theme";
 import { generateDraftId } from "@/stores/draft-keys";
-import { BotFace, EmptyState, Notice, Text } from "../kit/components";
-import { buttonGlyph } from "../kit/components/icon";
+import { EmptyState, Notice } from "../kit/components";
 import {
   router,
   sharedNavigation,
@@ -35,10 +34,10 @@ import { MascotStatusProvider } from "../mascot-status";
 import { rememberBotRunSchedule } from "../run-schedule";
 import { KINDS, readKindsAgain } from "../seams/live";
 import { AnswerInChat, useNeedsYouCount, useSharedNeedsYou } from "./answer-in-chat";
+import { BotsChat } from "./chat";
 import { BotTilesProvider } from "./bot-tiles";
 import { HiddenBots } from "./hidden-bots";
 import { BotsHome, HomeMessage } from "./home";
-import { handHomeMessage } from "./home-handoff";
 import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
 import {
@@ -51,7 +50,6 @@ import {
 } from "./frame-model";
 import { SHARED_SCREENS } from "./screens";
 
-const BACK = buttonGlyph(ArrowLeft);
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
   color: botsColor(theme, "muted-foreground"),
 }));
@@ -75,10 +73,6 @@ export interface BotsFrameProps {
   turnOff(): void;
   /** Shows the current layout for this app session, opening `botId` there. */
   openInCurrent(botId?: string): void;
-}
-
-function botName(dot: Dot, fallback: string): string {
-  return dot.name.trim() || fallback;
 }
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
@@ -290,43 +284,6 @@ function HostNeedsYou({
   );
 }
 
-/** The chat place: the Bot shown. */
-function ChatPlace({
-  dot,
-  openInCurrent,
-  onBack,
-}: {
-  dot: Dot;
-  openInCurrent(botId?: string): void;
-  onBack?: () => void;
-}) {
-  const { t } = useTranslation();
-  const open = useCallback(() => openInCurrent(dot.id), [dot.id, openInCurrent]);
-  return (
-    <View style={styles.chat} testID="bots-next-chat">
-      {onBack ? (
-        <View style={styles.bar}>
-          <Button size="sm" variant="ghost" leftIcon={BACK} onPress={onBack}>
-            {t("Back")}
-          </Button>
-        </View>
-      ) : null}
-      <View style={styles.chatIntro}>
-        <BotFace seed={dot.id} name={botName(dot, t("Unnamed bot"))} size={64} />
-        <Text variant="heading" numberOfLines={1}>
-          {botName(dot, t("Unnamed bot"))}
-        </Text>
-        <Text tone="muted" style={styles.center}>
-          {t("Chats with this Bot open in the current layout for now.")}
-        </Text>
-        <Button variant="outline" onPress={open} testID="bots-next-open-chat">
-          {t("Open this Bot's chat")}
-        </Button>
-      </View>
-    </View>
-  );
-}
-
 /** The right pane: one thing beside the chat at a time. */
 function RightPane() {
   const { t } = useTranslation();
@@ -413,6 +370,13 @@ function FrameBody({
   const [creating, setCreating] = useState(false);
   /** Home beside the column, and the request its Needs you opened at; null shows the Bot. */
   const [home, setHome] = useState<{ requestId: string | null } | null>(null);
+  /** Text Home's Continue put in a Bot's chat, once, unsent. */
+  const [textRequest, setTextRequest] = useState<{
+    dotId: string;
+    key: string;
+    text: string;
+  } | null>(null);
+  const textRequestSequence = useRef(0);
   const [createSession, setCreateSession] = useState(0);
   const queries = useQueryClient();
   const dotCount = useRef(data.dots.length);
@@ -480,15 +444,18 @@ function FrameBody({
   }, []);
   const openHome = useCallback(() => setHome({ requestId: null }), []);
   const closeHome = useCallback(() => setHome(null), []);
-  // Continue on Home: the Bot's chat, with the message ready in its composer and nothing sent.
-  // Until this layout has its own chat, that is the Bot's chat in the current layout.
-  const continueTo = useCallback(
-    (id: string, text: string) => {
-      handHomeMessage(id, text);
-      openInCurrent(id);
-    },
-    [openInCurrent],
-  );
+  // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
+  // nothing sent. The request is applied once, after the composer's draft has loaded.
+  const continueTo = useCallback((id: string, text: string) => {
+    textRequestSequence.current += 1;
+    setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text });
+    setBotId(id);
+    setChatPushed(true);
+    setHome(null);
+  }, []);
+  const consumeTextRequest = useCallback((key: string) => {
+    setTextRequest((current) => (current?.key === key ? null : current));
+  }, []);
   // New bot from Home's Bot selector goes where the list's own New Bot goes.
   const newBot = useCallback(() => router.push("/new-bot"), []);
   const homeParams = useMemo(
@@ -544,11 +511,26 @@ function FrameBody({
     </View>
   ) : null;
 
+  const chatPlace = (target: Dot, onBack?: () => void) => (
+    <BotsChat
+      key={target.id}
+      data={data}
+      dot={target}
+      hostId={hostId}
+      loading={loading}
+      size={size}
+      onBack={onBack}
+      openInCurrent={openInCurrent}
+      textRequest={textRequest?.dotId === target.id ? textRequest : undefined}
+      onTextRequestApplied={consumeTextRequest}
+    />
+  );
+
   if (size === "compact") {
     if (chatPushed && dot) {
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
-          <ChatPlace dot={dot} openInCurrent={openInCurrent} onBack={back} />
+          {chatPlace(dot, back)}
         </View>
       );
     }
@@ -581,7 +563,7 @@ function FrameBody({
             needsYou={homeNeedsYou}
           />
         ) : (
-          <ChatPlace dot={dot} openInCurrent={openInCurrent} />
+          chatPlace(dot)
         )}
         {size === "wide" ? <RightPane /> : null}
       </View>
@@ -651,24 +633,6 @@ const styles = StyleSheet.create((theme) => ({
   },
   notice: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
   message: { paddingHorizontal: theme.spacing[3], paddingTop: theme.spacing[3] },
-  chat: { flex: 1, minWidth: 0, minHeight: 0, backgroundColor: botsColor(theme, "background") },
-  bar: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[2],
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-    borderBottomWidth: theme.borderWidth[1],
-    borderBottomColor: botsColor(theme, "border"),
-  },
-  chatIntro: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    gap: theme.spacing[3],
-    paddingHorizontal: theme.spacing[8],
-  },
-  center: { textAlign: "center" },
   right: {
     width: RIGHT_PANE_WIDTH,
     minHeight: 0,
