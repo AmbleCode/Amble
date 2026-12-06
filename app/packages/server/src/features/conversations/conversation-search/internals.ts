@@ -161,11 +161,12 @@ export function createConversationSearch<R extends RecordWithVisibility>(
       void Promise.resolve()
         .then<T | typeof expired>(() => (settled || !active() ? expired : operation()))
         .then((value) => {
-          if (settled) return;
+          if (settled) return undefined;
           if (now() >= Math.min(until, requestDeadline)) {
             truncated = true;
             finish(expired);
           } else finish(active() ? value : expired);
+          return undefined;
         }, fail);
     });
   }

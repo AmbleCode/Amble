@@ -67,6 +67,7 @@ function Thumb({ api, asset }: { api: EditorApi; asset: VideoAsset }) {
     setUri(null);
     void thumbnail(asset).then((value) => {
       if (!cancelled) setUri(value);
+      return undefined;
     });
     return () => {
       cancelled = true;

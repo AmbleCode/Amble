@@ -94,8 +94,11 @@ export function createNativeVideoControl(input: {
               closed.sessionId === response.sessionId
             )
               timedOutOpenRequestId = undefined;
+            return undefined;
           })
-          .catch(() => {});
+          .catch(() => {
+            return undefined;
+          });
       }
     }
   });

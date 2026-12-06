@@ -386,6 +386,7 @@ export function createBotsSessionHandler(ports: {
       },
       (error) => {
         if (!signal.aborted && allows(feature)) reply(null, failure(error, prefix));
+        return undefined;
       },
     );
   }
@@ -782,6 +783,7 @@ export function createBotsSessionHandler(ports: {
                 type: "song.specialists.response",
                 payload: { requestId: message.requestId, result, error: null },
               });
+            return undefined;
           },
           (error: unknown) => {
             const code = SongSpecialistsErrorSchema.safeParse(
@@ -796,6 +798,7 @@ export function createBotsSessionHandler(ports: {
                   error: code.success ? code.data : "SONG_SPECIALISTS_UNAVAILABLE",
                 },
               });
+            return undefined;
           },
         );
       }

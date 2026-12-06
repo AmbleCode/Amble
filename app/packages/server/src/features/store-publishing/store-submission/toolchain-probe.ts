@@ -43,10 +43,12 @@ export function probeToolchainOnce<T extends { ok: boolean }>(
     (probeResult) => {
       entry.settled = true;
       entry.expiresAt = now() + (probeResult.ok ? TOOL_FOUND_TTL_MS : TOOL_MISSING_TTL_MS);
+      return undefined;
     },
     () => {
       entry.settled = true;
       entry.expiresAt = 0;
+      return undefined;
     },
   );
   return result;

@@ -80,6 +80,7 @@ async function host(kind: "legacy-only" | "updated" | "v2-only") {
     opening.then(
       (channel) => {
         send = (data) => channel.send(data);
+        return undefined;
       },
       () => socket.terminate(),
     );

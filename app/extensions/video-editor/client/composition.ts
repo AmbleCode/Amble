@@ -236,6 +236,7 @@ export class CompositionEngine {
     this.sources.set(key, pending);
     void pending.catch(() => {
       if (this.sources.get(key) === pending) this.sources.delete(key);
+      return undefined;
     });
     return pending;
   }
@@ -350,6 +351,7 @@ export class CompositionEngine {
           this.autoplayMuted = true;
           video.muted = true;
           void video.play().catch(() => undefined);
+          return undefined;
         });
       }
     }
@@ -444,7 +446,7 @@ export class CompositionEngine {
     for (const [assetId, pending] of this.sources) {
       if (assetId.includes("#") || this.connected.has(assetId)) continue;
       void pending.then((source) => {
-        if (!source.video || this.connected.has(assetId)) return;
+        if (!source.video || this.connected.has(assetId)) return undefined;
         const node = context.createMediaElementSource(source.video);
         buildAudioChain({
           context,
@@ -455,6 +457,7 @@ export class CompositionEngine {
           options: { captured: true },
         });
         this.connected.set(assetId, node);
+        return undefined;
       });
     }
   }

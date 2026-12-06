@@ -37,9 +37,11 @@ function PresetPreview({ preset, path }: { preset: DesignPresetSummary; path: st
       .getPreset({ ...data.scope, kind: preset.kind, id: preset.id, path })
       .then((result) => {
         if (live) setState({ status: "ready", html: result.file?.content ?? "" });
+        return undefined;
       })
       .catch(() => {
         if (live) setState({ status: "failed" });
+        return undefined;
       });
     return () => {
       live = false;

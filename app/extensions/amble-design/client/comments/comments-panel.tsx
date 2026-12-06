@@ -237,9 +237,10 @@ function CommentsBody() {
   function submit() {
     if (!pending) return;
     void api.add(text, pending.target).then((ok) => {
-      if (!ok) return;
+      if (!ok) return undefined;
       setPending(null);
       setText("");
+      return undefined;
     });
   }
 

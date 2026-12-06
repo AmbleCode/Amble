@@ -224,10 +224,11 @@ export async function serveHostedWebSocket(
     }
     writes = writes
       .then(async () => {
-        if (finished) return;
+        if (finished) return undefined;
         await sendBytes(bytes);
         pendingBytes -= bytes.length;
         if (ack && !finished) port.postMessage({ type: "sent", bytes: ack });
+        return undefined;
       })
       .catch(() => finish());
   };
@@ -401,6 +402,7 @@ export async function serveHostedWebSocket(
             await channel!.send(
               JSON.stringify({ type: "lyre.preview.credit", bytes: data.byteLength }),
             );
+          return undefined;
         })
         .catch(() => finish());
     });

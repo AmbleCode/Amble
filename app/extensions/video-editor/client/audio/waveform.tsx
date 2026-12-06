@@ -71,10 +71,11 @@ export function useAssetPeaks(assetId: string): { peaks: Float32Array; asset: Vi
     let live = true;
     let retry: ReturnType<typeof setTimeout> | undefined;
     void request.promise.then((peaks) => {
-      if (!live) return;
+      if (!live) return undefined;
       if (peaks) setLoaded({ key, peaks });
       // A failed decode (host busy, media not ready) is tried again a few times, then left.
       else if (attempt < 3) retry = setTimeout(() => setAttempt(attempt + 1), 1200);
+      return undefined;
     });
     return () => {
       live = false;

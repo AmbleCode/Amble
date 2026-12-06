@@ -48,7 +48,7 @@ export function mountRtcPreview(
       .then((binding) => {
         if (!binding || socket.destroyed) {
           socket.destroy();
-          return;
+          return undefined;
         }
         try {
           sockets.handleUpgrade(req, socket, head, (ws) => {
@@ -60,6 +60,7 @@ export function mountRtcPreview(
           binding.release();
           socket.destroy();
         }
+        return undefined;
       })
       .catch(() => socket.destroy());
   };

@@ -250,6 +250,7 @@ export async function streamHostedHttp(
           await channel.send(
             JSON.stringify({ type: "lyre.preview.credit", bytes: data.byteLength }),
           );
+        return undefined;
       })
       .catch((error) => finish(error instanceof Error ? error : new Error("PREVIEW_FRAME_DENIED")));
   });
@@ -257,6 +258,7 @@ export async function streamHostedHttp(
     void pending.then(() => {
       if (phase === "close-body") finish();
       else if (phase !== "done") finish(new Error("PREVIEW_DISCONNECTED"));
+      return undefined;
     });
   });
   const abort = () => finish(new Error("PREVIEW_DISCONNECTED"));

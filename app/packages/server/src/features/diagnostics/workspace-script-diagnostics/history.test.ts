@@ -45,6 +45,7 @@ describe("workspace script execution history", () => {
     let drained = false;
     const previousCapture = history.waitForPrevious("ws", "check").then(() => {
       drained = true;
+      return undefined;
     });
     const exactRead = history.waitFor(failedId).then(() => history.get("ws", failedId));
     expect(drained).toBe(false);

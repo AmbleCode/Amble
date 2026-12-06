@@ -332,6 +332,7 @@ export function CaptionsTool({ api }: ToolPanelProps) {
                     if (!file) return setNote("No caption file was read (cancelled or over 1 MB).");
                     setNote(`Importing ${file.name}`);
                     importText(file.text);
+                    return undefined;
                   },
                 );
               }}

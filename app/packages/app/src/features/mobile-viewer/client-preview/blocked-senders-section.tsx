@@ -22,12 +22,14 @@ export function BlockedSendersSection() {
     void sharedAppBlocks
       .list()
       .then((next) => {
-        if (generation.current !== revision) return;
+        if (generation.current !== revision) return undefined;
         setSenders(next);
         setFailed(false);
+        return undefined;
       })
       .catch(() => {
         if (generation.current === revision) setFailed(true);
+        return undefined;
       });
   }, []);
   useEffect(() => {

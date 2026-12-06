@@ -99,6 +99,7 @@ export function createBotPlacementService(ports: BotPlacementPorts): BotPlacemen
     locks.set(botId, tail);
     void tail.then(() => {
       if (locks.get(botId) === tail) locks.delete(botId);
+      return undefined;
     });
     return run;
   }

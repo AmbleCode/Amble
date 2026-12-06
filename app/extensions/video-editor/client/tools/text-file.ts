@@ -30,6 +30,7 @@ export function pickTextFile(accept: string): Promise<{ name: string; text: stri
             }
           ).TextDecoder;
           resolve(Decoder ? { name: file.name, text: new Decoder("utf-8").decode(buffer) } : null);
+          return undefined;
         })
         .catch(() => resolve(null));
     });

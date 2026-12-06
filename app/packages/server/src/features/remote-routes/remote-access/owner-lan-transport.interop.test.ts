@@ -96,6 +96,7 @@ async function echo(port: number, pinned: string, open: Open, timeoutMs = 4000) 
       }).then((created) => {
         channel = created;
         ping();
+        return undefined;
       }, reject);
     });
   } finally {

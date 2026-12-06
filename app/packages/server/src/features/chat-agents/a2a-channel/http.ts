@@ -15,8 +15,9 @@ export function createA2ARoutes(service: () => A2AService | undefined, timeoutMs
       return;
     }
     void current.handleCard().then((result) => {
-      if (response.destroyed) return;
+      if (response.destroyed) return undefined;
       response.status(result.status).type(result.contentType).send(result.body);
+      return undefined;
     });
   };
   router.get("/.well-known/agent-card.json", card);

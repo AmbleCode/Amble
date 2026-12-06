@@ -541,10 +541,12 @@ export class AgentRemoteDesktopService {
         (value) => {
           clearTimeout(timer);
           resolve(value);
+          return undefined;
         },
         (error: unknown) => {
           clearTimeout(timer);
           reject(error);
+          return undefined;
         },
       );
     });
