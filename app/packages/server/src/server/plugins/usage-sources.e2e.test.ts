@@ -865,7 +865,20 @@ export default function contribute(server) {
 
   const openCodeClient = new OpenCodeV2AgentClient({
     logger: createTestLogger(),
-    settings: { env: { HOME: home, XDG_DATA_HOME: dataHome } },
+    // Explicit provider environment: the launch env's OPENCODE_DB would otherwise point at the
+    // host's own database instead of this fixture's.
+    settings: {
+      env: {
+        HOME: home,
+        XDG_DATA_HOME: dataHome,
+        OPENCODE_DB: path.join(openCodeDir, "opencode.db"),
+        // Clear the host's saved OpenCode account profile so it cannot rewrite the fixture roots.
+        LYRE_OPENCODE_ACCOUNT_HOME: "",
+        LYRE_OPENCODE_ACCOUNT_SERVICE: "",
+        LYRE_DIRECT_OPENCODE_PROVIDER: "",
+        LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+      },
+    },
     runtime: harness.runtime,
   });
 
