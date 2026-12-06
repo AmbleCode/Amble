@@ -27,6 +27,29 @@ const renderingPanels = [
     builtin: true,
     files: { extensions: ["pdf"] },
   },
+  {
+    // The office reader owns its bytes, so the host's text/binary classification does not matter.
+    id: "builtin:office",
+    builtin: true,
+    files: { extensions: ["doc", "docx", "odt", "rtf", "ppt", "pptx", "odp"] },
+  },
+  {
+    id: "builtin:apple",
+    builtin: true,
+    files: { extensions: ["pages", "key", "keynote"] },
+  },
+  {
+    id: "builtin:spreadsheet",
+    builtin: true,
+    files: {
+      extensions: ["xlsx", "xls", "xlsm", "xlsb", "numbers", "ods", "csv", "tsv"],
+    },
+  },
+  {
+    id: "builtin:ebook",
+    builtin: true,
+    files: { extensions: ["epub"] },
+  },
 ] as const satisfies readonly FilePanelCandidate[];
 
 /**
