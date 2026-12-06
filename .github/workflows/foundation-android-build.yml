@@ -84,6 +84,8 @@ jobs:
           cd "$STAGE/app"
           npm ci --include=dev --ignore-scripts --no-audit --no-fund > "$EVIDENCE_ROOT/install.log" 2>&1
           npm run postinstall > "$EVIDENCE_ROOT/patches.log" 2>&1
+          # The frozen-source check requires the locked source-map tooling, as the macOS and Windows lanes prepare it.
+          npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts --no-audit --no-fund --workspaces=false > "$EVIDENCE_ROOT/source-map-tooling.log" 2>&1
           node node_modules/esbuild/install.js
           node packages/app/node_modules/esbuild/install.js
           node packages/server/node_modules/esbuild/install.js

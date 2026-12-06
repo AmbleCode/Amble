@@ -39,6 +39,9 @@ test('Android build resolves staged dependencies and signing probes run before c
     build,
     /NODE_PATH: \$\{\{ env\.STAGE \}\}\/app\/node_modules\s+run: node scripts\/foundation-non-apple-release\.mjs android-build/,
   );
+  // The frozen-source check fails without the locked source-map tooling the other lanes prepare.
+  const tooling = build.indexOf('npm ci --prefix ../scripts/lib/source-map-policy/tooling --ignore-scripts');
+  assert.ok(tooling > 0 && tooling < build.indexOf('foundation-non-apple-release.mjs android-build'));
   const workflow = readFileSync(
     new URL('../.github/workflows/mobile-release.yml', import.meta.url),
     'utf8',
