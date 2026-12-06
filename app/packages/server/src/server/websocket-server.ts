@@ -39,7 +39,8 @@ import {
   waitForQueuedRunStart,
 } from "./agent/agent-prompt.js";
 import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
-import { loadAgentHistory } from "./agent/agent-loading.js";
+import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
+import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
 import { HOST_ROUTE_OPCODE } from "@getpaseo/protocol/binary-frames/index";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
@@ -1054,6 +1055,16 @@ export class VoiceAssistantWebSocketServer {
         if (!record) return "deleted";
         return record.archivedAt ? "archived" : "active";
       },
+      verifyModeActor: createQueuedModeActorVerifier({
+        agentManager,
+        loadCaller: (callerAgentId) =>
+          ensureUnarchivedAgentLoaded(callerAgentId, {
+            agentManager,
+            agentStorage,
+            logger: this.logger,
+            purpose: "history",
+          }),
+      }),
       readHistory: async (agentId) => {
         // Saved history is read without opening the provider, so it also reads when the
         // provider cannot be opened.

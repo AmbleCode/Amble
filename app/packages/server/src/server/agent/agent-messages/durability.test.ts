@@ -1,7 +1,9 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, onTestFinished, test } from "vitest";
+import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import { openDaemonDatabase, type DaemonDatabase } from "../../database/index.js";
 import { AgentTurnStartRejectedError } from "../agent-prompt.js";
@@ -12,10 +14,13 @@ import {
   createSqliteAgentMessageQueueStore,
   MAX_AGENT_QUEUE_DEPTH,
   projectAgentMessages,
+  QUEUED_MODE_ACTOR_UNVERIFIED,
   type AgentMessageDelivery,
   type AgentMessageQueueStore,
 } from "./index.js";
 
+const planner: ModeChangeActor = { kind: "agent", callerAgentId: "planner" };
+const owner: ModeChangeActor = { kind: "owner-connection" };
 const peer = { kind: "agent-message" as const, agentId: "worker" };
 
 async function createHome(): Promise<string> {
@@ -48,6 +53,7 @@ interface DaemonOptions {
   refuseStart?: () => boolean;
   history?: Record<string, AgentTimelineItem[]>;
   status?: Record<string, "active" | "archived" | "deleted">;
+  verifyModeActor?: Parameters<typeof createAgentMessageDelivery>[0]["verifyModeActor"];
 }
 
 /** The real store, with a way to wait until every write the delivery asked for has finished. */
@@ -82,7 +88,13 @@ function trackWrites(store: AgentMessageQueueStore) {
 function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
   const database = openQueueDatabase(paseoHome);
   const { store, settle } = trackWrites(createSqliteAgentMessageQueueStore(database));
-  const sent: Array<{ ids: readonly string[]; behavior: string; prompt: AgentPromptInput }> = [];
+  const sent: Array<{
+    ids: readonly string[];
+    behavior: string;
+    prompt: AgentPromptInput;
+    sessionMode?: string;
+    modeActor?: ModeChangeActor;
+  }> = [];
   const withdrawn: string[] = [];
   const errors: unknown[] = [];
   const timers = new Set<() => void>();
@@ -107,6 +119,7 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
     },
     recipientStatus: async (recipientId) => options.status?.[recipientId] ?? "active",
     readHistory: async (recipientId) => options.history?.[recipientId] ?? [],
+    verifyModeActor: options.verifyModeActor,
     dispatch: async (request) => {
       if (!request.admit()) throw new Error("The prompt was not admitted");
       if (options.refuseStart?.()) throw new AgentTurnStartRejectedError("no turn");
@@ -114,6 +127,8 @@ function openDaemon(paseoHome: string, options: DaemonOptions = {}) {
         ids: request.messageIds,
         behavior: request.activeTurnBehavior,
         prompt: request.prompt,
+        sessionMode: request.sessionMode,
+        modeActor: request.modeActor,
       });
       if (options.neverAnswers) await new Promise<never>(() => {});
       running = true;
@@ -470,10 +485,12 @@ test("splitting an urgent release persists the urgency downgrade so a restart wa
   const first = openDaemon(home, { running: true });
   const planned = await queue(first.delivery, "plan-1", {
     sessionMode: "plan",
+    modeActor: owner,
     activeTurnBehavior: "queue",
   });
   await queue(first.delivery, "direct-1", {
     sessionMode: "bypassPermissions",
+    modeActor: owner,
     activeTurnBehavior: "interrupt",
   });
   await expect(planned.dispatched).resolves.toBe("turn_started");
@@ -496,4 +513,182 @@ test("splitting an urgent release persists the urgency downgrade so a restart wa
   await second.endTurn();
   expect(second.sent.map(({ ids }) => ids)).toEqual([["direct-1"]]);
   await second.delivery.close();
+});
+
+
+/** The message a restart found in the store, as a person would see it in the queue. */
+async function queuedIds(daemon: ReturnType<typeof openDaemon>): Promise<string[]> {
+  return (await daemon.saved("parent")).map(({ id }) => id);
+}
+
+test("the actor that asked for a mode change is saved, and a restart runs the change as that actor", async () => {
+  const home = await createHome();
+  const first = openDaemon(home, { running: true });
+  await queue(first.delivery, "plan-it", { sessionMode: "plan", modeActor: owner });
+  await first.delivery.close();
+  const [saved] = await first.store.listByRecipient("parent");
+  expect(saved).toMatchObject({ id: "plan-it", sessionMode: "plan", modeActor: owner });
+
+  const verified: unknown[] = [];
+  const second = openDaemon(home, {
+    verifyModeActor: (input) => {
+      verified.push(input);
+      return true;
+    },
+  });
+  await second.delivery.start();
+  await second.settle();
+  await second.tick();
+  expect(second.sent).toMatchObject([{ ids: ["plan-it"], sessionMode: "plan", modeActor: owner }]);
+  expect(verified).toEqual([{ actor: owner, recipientId: "parent", sessionMode: "plan" }]);
+  expect(second.errors).toEqual([]);
+  await second.delivery.close();
+});
+
+test("a restored mode change is checked again when it dispatches, not only when it was restored", async () => {
+  const home = await createHome();
+  const first = openDaemon(home, { running: true });
+  await queue(first.delivery, "plan-it", { sessionMode: "plan", modeActor: planner });
+  await first.delivery.close();
+
+  let planned = true;
+  const second = openDaemon(home, { verifyModeActor: () => planned });
+  let resumed!: () => void;
+  const resume = new Promise<void>((resolve) => {
+    resumed = resolve;
+  });
+  await second.delivery.start({ waitForResume: () => resume });
+  await second.settle();
+  // The calling agent is archived after the restart, before the message would run.
+  planned = false;
+  resumed();
+  await second.settle();
+  await second.tick();
+  await second.endTurn();
+
+  expect(second.sent).toEqual([]);
+  expect(await queuedIds(second)).toEqual(["plan-it"]);
+  expect(second.errors).toMatchObject([{ code: QUEUED_MODE_ACTOR_UNVERIFIED }]);
+  await second.delivery.close();
+});
+
+test("a restored mode change whose actor cannot be validated is held, never run and never dropped", async () => {
+  const home = await createHome();
+  const first = openDaemon(home, { running: true });
+  // An actor-less mode change is what a row saved without one looks like after the restart.
+  await queue(first.delivery, "plan-it", { sessionMode: "plan" });
+  await queue(first.delivery, "behind", { text: "after the plan" });
+  await first.delivery.close();
+
+  const second = openDaemon(home);
+  await second.delivery.start();
+  await second.settle();
+  await second.tick();
+  await second.endTurn();
+  await second.tick();
+
+  expect(second.sent).toEqual([]);
+  expect(await queuedIds(second)).toEqual(["plan-it", "behind"]);
+  expect(second.errors).toMatchObject([{ code: QUEUED_MODE_ACTOR_UNVERIFIED }]);
+  expect(second.delivery.hasPending("parent")).toBe(false);
+  expect(await second.delivery.list("parent")).toMatchObject({ held: true });
+  await second.delivery.close();
+
+  // Still there, still held, after another restart. Nothing is lost by waiting.
+  const third = openDaemon(home);
+  await third.delivery.start();
+  await third.settle();
+  await third.tick();
+  expect(third.sent).toEqual([]);
+  expect(await queuedIds(third)).toEqual(["plan-it", "behind"]);
+  await third.delivery.close();
+});
+
+test("withdrawing the held message releases what waited behind it, and a person's prompt does not wait", async () => {
+  const home = await createHome();
+  const first = openDaemon(home, { running: true });
+  await queue(first.delivery, "plan-it", { sessionMode: "plan" });
+  await queue(first.delivery, "behind", { text: "after the plan" });
+  await first.delivery.close();
+
+  const second = openDaemon(home);
+  await second.delivery.start();
+  await second.settle();
+  await second.tick();
+  expect(second.sent).toEqual([]);
+
+  let prompt: AgentPromptInput = "";
+  await second.delivery.sendDirect(
+    { recipientId: "parent", prompt: "continue", messageId: "person" },
+    async (joined) => {
+      prompt = joined.prompt;
+      return { disposition: "turn_started" as const, started: Promise.resolve() };
+    },
+  );
+  await second.settle();
+  expect(String(prompt)).not.toContain("plan-it");
+  expect(String(prompt)).not.toContain("behind");
+  expect(await queuedIds(second)).toEqual(["plan-it", "behind"]);
+
+  await expect(second.delivery.withdraw("parent", "plan-it")).resolves.toMatchObject({
+    status: "withdrawn",
+  });
+  await second.endTurn();
+  await second.tick();
+  expect(second.ids()).toEqual([["behind"]]);
+  expect(await queuedIds(second)).toEqual([]);
+  await second.delivery.close();
+});
+
+test("without a verifier the owner and the host are accepted after a restart and an agent is not", async () => {
+  const home = await createHome();
+  const first = openDaemon(home, { running: true });
+  await queue(first.delivery, "by-owner", {
+    recipientId: "owned",
+    sessionMode: "plan",
+    modeActor: owner,
+  });
+  await queue(first.delivery, "by-host", {
+    recipientId: "hosted",
+    sessionMode: "plan",
+    modeActor: { kind: "internal" },
+  });
+  await queue(first.delivery, "by-agent", {
+    recipientId: "agented",
+    sessionMode: "plan",
+    modeActor: planner,
+  });
+  await first.delivery.close();
+
+  const second = openDaemon(home);
+  await second.delivery.start();
+  await second.settle();
+  await second.tick();
+  expect(second.sent.map((dispatch) => dispatch.ids[0]).sort()).toEqual(["by-host", "by-owner"]);
+  expect(await second.store.listByRecipient("agented")).toMatchObject([{ id: "by-agent" }]);
+  await second.delivery.close();
+});
+
+test("a mode change queued behind a boundary keeps the actor that asked for it", async () => {
+  const daemon = openDaemon(await createHome(), { running: true });
+  await queue(daemon.delivery, "first", { sessionMode: "plan", modeActor: planner });
+  const result = await daemon.delivery.sendDirect(
+    {
+      recipientId: "parent",
+      prompt: "then build",
+      messageId: "direct",
+      sessionMode: "build",
+      modeActor: owner,
+    },
+    async () => ({ disposition: "turn_started" as const, started: Promise.resolve() }),
+  );
+  expect(result).toMatchObject({ disposition: "queued" });
+  await daemon.settle();
+  await daemon.endTurn();
+  await daemon.tick();
+  expect(daemon.sent).toMatchObject([
+    { ids: ["first"], sessionMode: "plan", modeActor: planner },
+    { ids: ["direct"], sessionMode: "build", modeActor: owner },
+  ]);
+  await daemon.delivery.close();
 });

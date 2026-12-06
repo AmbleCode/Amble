@@ -1347,7 +1347,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/agent-manager.ts`
 - `packages/server/src/server/agent/agent-mcp.e2e.test.ts`
 - `packages/server/src/server/agent/agent-messages/delivery.ts`
+- `packages/server/src/server/agent/agent-messages/durability.test.ts`
 - `packages/server/src/server/agent/agent-messages/envelope.test.ts`
+- `packages/server/src/server/agent/agent-messages/index.ts`
+- `packages/server/src/server/agent/agent-messages/internal/queue-state.ts`
+- `packages/server/src/server/agent/agent-messages/internal/sqlite-store.ts`
+- `packages/server/src/server/agent/agent-messages/internal/store-contract.test.ts`
+- `packages/server/src/server/agent/agent-messages/store.ts`
 - `packages/server/src/server/agent/agent-metrics.ts`
 - `packages/server/src/server/agent/agent-owner.ts`
 - `packages/server/src/server/agent/agent-projections.ts`

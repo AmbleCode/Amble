@@ -4377,16 +4377,10 @@ e27f1e3acbc2e64d7c242dd709237ca3061772728eb322c4de287b836b4d2bf0  app/packages/s
 5f51e8a6daa31cfe394d878e1aaf28cf16a4aa65d58d78ad084786fe575e5823  app/packages/server/src/server/agent/agent-archive.test.ts
 334ba5eac5dd225c996ba2fe788a1ffb297af70b3f2694d9fad2280ed39ddd2f  app/packages/server/src/server/agent/agent-archive.ts
 0ea0eb540f9a97c8cf9e2634b798702830a29b6161ac99fd89aab2ff7bc2b832  app/packages/server/src/server/agent/agent-messages/delivery.test.ts
-fbeddf724cf46958ab5dcaa8bae529aff50a1340edd0150764c7597d3b8a5a1d  app/packages/server/src/server/agent/agent-messages/durability.test.ts
 f94898ab9ada7ea2d2a9f53ad7496ae4f049661328dd12ed01d31724a65eb7a6  app/packages/server/src/server/agent/agent-messages/envelope.ts
 38240b396d1f9a3a8e80c50954136feeea4975f459b794f08adfaa850583bfb6  app/packages/server/src/server/agent/agent-messages/guidance.ts
-7482eb3508abb45e41fc11b17f7ed09518682edc4f72c290374bedca6d2e651e  app/packages/server/src/server/agent/agent-messages/index.ts
 abaa90512108a1c8fa303e425403567e978c2eb192b02ee6d16059f4d5035ea4  app/packages/server/src/server/agent/agent-messages/internal/memory-store.ts
-1ce2efaa6581d0f8f94b8bec12587999622cf8c3d0389984e990f9ca051dd469  app/packages/server/src/server/agent/agent-messages/internal/queue-state.ts
-8edf954be45e0243edc11e8cd4b78b9f83a25c2e5cbae92aa29a07bdaa3e5620  app/packages/server/src/server/agent/agent-messages/internal/sqlite-store.ts
-d820c2afe8b255c59bf49de710e48c7289c4f33332e903c8919b9eb5d006084c  app/packages/server/src/server/agent/agent-messages/internal/store-contract.test.ts
 393c7059690983d790acc625115ae838c883be0e1eac7e69c69d49e013db4efb  app/packages/server/src/server/agent/agent-messages/internal/submitted.ts
-296656d8f0f14132a9d6e997844bf7d3d0bfac3f69db7efccd45cf5d196f3f9a  app/packages/server/src/server/agent/agent-messages/store.ts
 8a9a985db19842afca1e375623264d2a7213520790d8d6c70059f771217da3fa  app/packages/server/src/server/agent/agent-metrics.test.ts
 a4e93151da875bcd16a0cb38289af9369630f7d36b76bd06a46e0ddd766365f3  app/packages/server/src/server/agent/agent-projections.test.ts
 307d734d13f93f62117fbd9177a7c13c3cc1cbb071763e667ad4b0bfab563746  app/packages/server/src/server/agent/agent-prompt.test.ts

@@ -1,5 +1,7 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttachment, QueuedProviderSwitch } from "@getpaseo/protocol/messages";
 import type { DaemonDatabase, SchemaModule, WriteSql } from "../../../database/index.js";
+import type { ModeChangeActor } from "../../../../features/agent-session/agent-mode-guard/index.js";
 import type { AgentPromptSource } from "../envelope.js";
 import {
   MAX_AGENT_QUEUE_DEPTH,
@@ -54,10 +56,19 @@ CREATE TABLE agent_message_queue_items (
 );
 `;
 
+/**
+ * Adds the mode-guard actor that asked for `session_mode_json`. Additive and nullable: rows
+ * saved before it read as having no actor, and a daemon that knows only version 1 still reads
+ * and writes the table.
+ */
+const SCHEMA_V2 = `
+ALTER TABLE agent_message_queue_items ADD COLUMN mode_actor_json TEXT;
+`;
+
 /** The agent message queue store's schema in the daemon database. */
 export const agentMessageQueueSchema: SchemaModule = {
   name: "agent_message_queues",
-  migrations: [{ up: (sql) => sql.exec(SCHEMA_V1) }],
+  migrations: [{ up: (sql) => sql.exec(SCHEMA_V1) }, { up: (sql) => sql.exec(SCHEMA_V2) }],
 };
 
 interface QueueItemRow {
@@ -69,6 +80,7 @@ interface QueueItemRow {
   attachments_json: string;
   source_json: string | null;
   session_mode_json: string | null;
+  mode_actor_json: string | null;
   provider_switch_json: string | null;
   unarchive: number;
   clear_pending_permissions: number;
@@ -81,7 +93,7 @@ interface QueueItemRow {
 
 const ITEM_COLUMNS =
   "recipient_id, id_json, seq, enqueued_at, text_json, attachments_json, source_json, " +
-  "session_mode_json, provider_switch_json, unarchive, clear_pending_permissions, urgency, held, " +
+  "session_mode_json, mode_actor_json, provider_switch_json, unarchive, clear_pending_permissions, urgency, held, " +
   "state, dispatch_attempted_at, fingerprint_json";
 
 function encodeText(value: string): string {
@@ -90,6 +102,24 @@ function encodeText(value: string): string {
 
 function decodeText(value: string): string {
   return JSON.parse(value) as string;
+}
+
+/**
+ * An actor that does not parse, or names a kind this daemon does not know, reads as no actor.
+ * A restored message with a mode change and no actor is held, so a bad value cannot widen what runs.
+ */
+function decodeModeActor(value: string | null): ModeChangeActor | undefined {
+  if (value === null) return undefined;
+  try {
+    const parsed = JSON.parse(value) as { kind?: unknown; callerAgentId?: unknown } | null;
+    if (parsed?.kind === "owner-connection") return { kind: "owner-connection" };
+    if (parsed?.kind === "internal") return { kind: "internal" };
+    if (parsed?.kind === "agent" && typeof parsed.callerAgentId === "string" && parsed.callerAgentId)
+      return { kind: "agent", callerAgentId: parsed.callerAgentId };
+  } catch {
+    // Reads as no actor.
+  }
+  return undefined;
 }
 
 function deserializeRow(row: QueueItemRow): PersistedQueuedMessage {
@@ -110,6 +140,8 @@ function deserializeRow(row: QueueItemRow): PersistedQueuedMessage {
   if (row.session_mode_json !== null) {
     record.sessionMode = decodeText(row.session_mode_json);
   }
+  const modeActor = decodeModeActor(row.mode_actor_json);
+  if (modeActor) record.modeActor = modeActor;
   if (row.provider_switch_json !== null) {
     record.providerSwitch = JSON.parse(row.provider_switch_json) as QueuedProviderSwitch;
   }
@@ -198,6 +230,9 @@ function buildInsertedRecord(input: {
   if (message.sessionMode !== undefined) {
     record.sessionMode = message.sessionMode;
   }
+  if (message.modeActor !== undefined) {
+    record.modeActor = { ...message.modeActor };
+  }
   if (message.providerSwitch !== undefined) {
     record.providerSwitch = structuredClone(message.providerSwitch);
   }
@@ -211,7 +246,7 @@ function insertQueueRow(input: { sql: WriteSql; record: PersistedQueuedMessage }
   const { sql, record } = input;
   sql.run(
     `INSERT INTO agent_message_queue_items (${ITEM_COLUMNS}) ` +
-      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     record.recipientId,
     encodeText(record.id),
     record.seq,
@@ -220,6 +255,7 @@ function insertQueueRow(input: { sql: WriteSql; record: PersistedQueuedMessage }
     JSON.stringify(record.attachments),
     record.source === null ? null : JSON.stringify(record.source),
     record.sessionMode === undefined ? null : encodeText(record.sessionMode),
+    record.modeActor === undefined ? null : JSON.stringify(record.modeActor),
     record.providerSwitch === undefined ? null : JSON.stringify(record.providerSwitch),
     record.unarchive ? 1 : 0,
     record.clearPendingPermissions ? 1 : 0,

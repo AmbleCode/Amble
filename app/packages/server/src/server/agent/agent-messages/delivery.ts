@@ -87,11 +87,14 @@ interface Admitted extends QueuedContent {
   reject(error: unknown): void;
   beforeDispatch?: () => void;
   onDispatch?: (disposition: PromptDispatchDisposition) => void;
+  /** Read back from the store after a restart. Its mode actor is checked again before it runs. */
+  restored?: boolean;
   /**
-   * Amble: who asked for `sessionMode`. Kept in memory only, so a message restored after a
-   * restart has none and its mode change fails closed at dispatch.
+   * The actor that asked for this message's mode change cannot be validated any more. The
+   * message stays queued and saved, and it and what follows it wait for the owner (withdraw it
+   * and send it again). It never runs on its own and is never discarded.
    */
-  modeActor?: ModeChangeActor;
+  needsReapproval?: boolean;
 }
 /** A queued message with the provider prompt it becomes. */
 interface Ready {
@@ -174,6 +177,18 @@ interface JoinedPrompt {
   modeActor?: ModeChangeActor;
   unarchive: boolean;
 }
+/** A restored message asks for a mode change whose actor can no longer be validated. */
+export const QUEUED_MODE_ACTOR_UNVERIFIED = "QUEUED_MODE_ACTOR_UNVERIFIED";
+export class QueuedModeActorUnverifiedError extends Error {
+  readonly code = QUEUED_MODE_ACTOR_UNVERIFIED;
+  constructor(sessionMode: string) {
+    super(
+      `${QUEUED_MODE_ACTOR_UNVERIFIED}: A queued message asks for mode '${sessionMode}', but who ` +
+        "asked can no longer be confirmed. It is held. Withdraw it and send it again to approve it.",
+    );
+    this.name = "QueuedModeActorUnverifiedError";
+  }
+}
 /** The messages an error concerns. */
 type ErrorContext = Pick<DispatchRequest, "recipientId" | "messageIds">;
 interface Dependencies {
@@ -183,6 +198,16 @@ interface Dependencies {
   paseoHome?: string;
   /** What startup recovery may do with a recipient's saved messages. Absent: active. */
   recipientStatus?: (recipientId: string) => Promise<"active" | "archived" | "deleted">;
+  /**
+   * Whether the actor saved with a restored message may still ask for its mode change. Checked
+   * before the message dispatches. Absent: only the owner and the host itself are accepted, and
+   * an agent actor is not. A throw counts as not accepted.
+   */
+  verifyModeActor?: (input: {
+    actor: ModeChangeActor;
+    recipientId: string;
+    sessionMode: string;
+  }) => boolean | Promise<boolean>;
   /** The recipient's history, to tell which interrupted dispatches already reached it. */
   readHistory?: (recipientId: string) => Promise<readonly AgentTimelineItem[]>;
   /** A message reached its recipient. Resolves before the message leaves the store. */
@@ -316,9 +341,18 @@ const uploadedImagesOf = (batch: Ready[]): UploadedImage[] =>
 const messagesOf = (batch: Ready[]): Admitted[] => batch.map(({ message }) => message);
 const idsOf = (messages: Admitted[]): string[] => messages.map((message) => message.id);
 
-/** What precedes the first provider switch: the part meant for the current provider. */
+/**
+ * What precedes the first provider switch or the first message that waits for the owner: the
+ * part that may go now.
+ */
 function beforeSwitch(messages: Admitted[]): Admitted[] {
-  const index = messages.findIndex((message) => message.providerSwitch);
+  const index = messages.findIndex((message) => message.providerSwitch || message.needsReapproval);
+  return index < 0 ? messages : messages.slice(0, index);
+}
+
+/** What precedes the first message that waits for the owner to approve it again. */
+function beforeHeldForOwner(messages: Admitted[]): Admitted[] {
+  const index = messages.findIndex((message) => message.needsReapproval);
   return index < 0 ? messages : messages.slice(0, index);
 }
 
@@ -500,7 +534,11 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
 
   const isRunning = (recipientId: string): boolean =>
     Boolean(dependencies.isRunning?.(recipientId));
-  const isHeld = (recipientId: string): boolean => inboxes.get(recipientId)?.phase === "held";
+  /** A Stop held the queue, or its next message waits for the owner to approve it again. */
+  const isHeld = (recipientId: string): boolean => {
+    const inbox = inboxes.get(recipientId);
+    return inbox?.phase === "held" || inbox?.messages[0]?.needsReapproval === true;
+  };
 
   function report(error: unknown, recipientId: string, messageIds: readonly string[] = []): void {
     dependencies.onError(error, { recipientId, messageIds });
@@ -684,11 +722,52 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     await removed;
   }
 
+  /**
+   * A restored message that changes the mode runs only if its saved actor is still valid. Nothing
+   * else is checked here: the guard still runs when the mode is set. A message that fails is held
+   * for the owner, and it stays held.
+   */
+  async function modeActorStands(recipientId: string, message: Admitted): Promise<boolean> {
+    if (message.needsReapproval) return false;
+    if (!message.restored || message.sessionMode === undefined) return true;
+    const actor = message.modeActor;
+    let valid = false;
+    if (actor) {
+      try {
+        valid = dependencies.verifyModeActor
+          ? await dependencies.verifyModeActor({
+              actor,
+              recipientId,
+              sessionMode: message.sessionMode,
+            })
+          : actor.kind !== "agent";
+      } catch {
+        valid = false;
+      }
+    }
+    if (valid) return true;
+    holdForReapproval(message);
+    return false;
+  }
+
+  function holdForReapproval(message: Admitted): void {
+    if (message.needsReapproval) return;
+    message.needsReapproval = true;
+    report(
+      new QueuedModeActorUnverifiedError(message.sessionMode ?? ""),
+      message.recipientId,
+      [message.id],
+    );
+    changed(message.recipientId);
+  }
+
   /** The saved messages of a batch that are still queued, as the prompts they become. */
   async function prepare(recipientId: string, batch: Admitted[]): Promise<Ready[]> {
     await Promise.allSettled(batch.map((message) => message.saved));
     const ready: Ready[] = [];
     for (const message of batch.filter(isQueued)) {
+      // A message the owner has to approve again stops the batch: nothing behind it jumps ahead.
+      if (!(await modeActorStands(recipientId, message))) break;
       try {
         const resolved = await resolveAgentPrompt({
           paseoHome: dependencies.paseoHome,
@@ -722,6 +801,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
   function rest(recipientId: string): void {
     const inbox = inboxes.get(recipientId);
     if (closed || !inbox || inbox.advancing || inbox.phase !== "waiting") return;
+    if (inbox.messages[0]?.needsReapproval) return;
     inbox.cancelTimer();
     inbox.cancelTimer = schedule(QUIET_MS, () => attempt(recipientId));
   }
@@ -831,7 +911,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
   ): Promise<boolean> {
     const last = ahead.findLastIndex(isUrgent);
     if (last < 0) return false;
-    const released = ahead.slice(0, last + 1).filter(isQueued);
+    const released = beforeHeldForOwner(ahead.slice(0, last + 1)).filter(isQueued);
     const [first] = released;
     if (!first) return false;
     // Only releasing the switch itself replaces the running turn with it.
@@ -879,7 +959,12 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     if (running()) await offerOutOfBand(recipientId, beforeSwitch(ahead), stopped, running);
     // Later mode groups stay queued for the turn ends that follow.
     if (waiting() && !isRunning(recipientId))
-      await deliver(recipientId, modeGroups(ahead.filter(isQueued))[0] ?? [], true, stopped);
+      await deliver(
+        recipientId,
+        modeGroups(beforeHeldForOwner(ahead).filter(isQueued))[0] ?? [],
+        true,
+        stopped,
+      );
   }
 
   /**
@@ -908,6 +993,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
   function attempt(recipientId: string): void {
     const inbox = inboxes.get(recipientId);
     if (closed || !inbox || inbox.phase === "held" || inbox.restoring) return;
+    if (inbox.messages[0]?.needsReapproval) return;
     inbox.cancelTimer();
     inbox.cancelCap();
     inbox.phase = "waiting";
@@ -1034,6 +1120,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         attachments: item.attachments,
         source: item.source,
         sessionMode: item.sessionMode,
+        ...(item.modeActor ? { modeActor: item.modeActor } : {}),
         providerSwitch: item.providerSwitch,
         unarchive: item.unarchive,
         clearPendingPermissions: item.clearPendingPermissions,
@@ -1184,6 +1271,9 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
           receiptFor(recipientId, record.urgency ?? "queue", record.source),
         );
         item.persisted = true;
+        item.restored = true;
+        // A saved mode change with no actor can never be confirmed.
+        if (item.sessionMode !== undefined && !item.modeActor) holdForReapproval(item);
         return item;
       },
     );
@@ -1248,6 +1338,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         attachments,
         source,
         sessionMode: message.sessionMode,
+        ...(message.modeActor ? { modeActor: message.modeActor } : {}),
         providerSwitch: message.providerSwitch,
         unarchive: message.unarchive !== false,
         clearPendingPermissions: message.clearPendingPermissions === true,
@@ -1258,7 +1349,6 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     );
     item.beforeDispatch = message.beforeDispatch;
     item.onDispatch = message.onDispatch;
-    item.modeActor = message.modeActor;
     // Admit into memory first so a lazy attachment resolver still preserves exact queue order.
     if (item.state === "queued") admit(item, insertBeforeId);
     item.saved = save(item, insertBeforeId, resolveAttachments);
@@ -1410,6 +1500,8 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
         if (message) withdrawFromInbox(message);
         holdIfNothingReopensIt(recipientId);
         changed(recipientId);
+        // What waited behind a message held for the owner goes on without it.
+        if (message?.needsReapproval) attempt(recipientId);
         await announceWithdrawn(recipientId, messageId);
       }
       // The provider admitted it and the store already let it go.
@@ -1458,6 +1550,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
       void write(store.remove(recipientId, ids), recipientId, ids);
       for (const id of ids) void announceWithdrawn(recipientId, id);
       holdIfNothingReopensIt(recipientId);
+      if (withdrawn.some((message) => message.needsReapproval)) attempt(recipientId);
       return withdrawn.length;
     },
     onChange(listener) {
@@ -1474,7 +1567,7 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
     },
     hasPending(recipientId) {
       const inbox = inboxes.get(recipientId);
-      return inbox !== undefined && inbox.phase !== "held";
+      return inbox !== undefined && !isHeld(recipientId);
     },
     async waitForDispatch(recipientId, signal) {
       signal.throwIfAborted();
