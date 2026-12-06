@@ -1,4 +1,4 @@
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   createAgentEngineeringLearning,
   type LearningProjectAccess,
@@ -82,7 +82,7 @@ export function createChordsMemoryBinding(
         agent.archived ||
         agent.internal ||
         !agent.workspaceId ||
-        !readSongAgentDescriptor(agent.labels)
+        !readBotAgentDescriptor(agent.labels)
       )
         return null;
       const placement = await capture(agent.workspaceId);

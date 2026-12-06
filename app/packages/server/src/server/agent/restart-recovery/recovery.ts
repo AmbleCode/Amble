@@ -1,6 +1,6 @@
 import type { StoredAgentRecord } from "../agent-storage.js";
 import type { AgentInitializationAdmission } from "../agent-manager.js";
-import { RESTART_RECOVERY_FAILED, RESTART_RECOVERY_PROMPT } from "./contracts.js";
+import { RESTART_RECOVERY_FAILED } from "./contracts.js";
 import type { RestartRecoveryGuard } from "./authorization.js";
 import { createRestartRecoveryInitialization } from "./composition.js";
 import { denyRestartPlacement } from "./placement.js";
@@ -17,6 +17,8 @@ export interface RestartRecoveryDependencies {
   isRunning(id: string): boolean;
   restore(id: string, initializationAdmission: AgentInitializationAdmission): Promise<void>;
   authorize(record: StoredAgentRecord): Promise<RestartRecoveryGuard>;
+  /** The prompt to continue with, read when each agent continues so a changed setting applies. */
+  prompt(): string;
   continue(id: string, prompt: string, admission: RestartRecoveryAdmission): Promise<void>;
   failed(id: string, code: string): Promise<void>;
   warn(id: string, code: string): void;
@@ -115,7 +117,7 @@ export class AgentRestartRecovery {
       latestGuard();
     };
     assertCurrent();
-    await this.dependencies.continue(candidate.id, RESTART_RECOVERY_PROMPT, {
+    await this.dependencies.continue(candidate.id, this.dependencies.prompt(), {
       assertCanRun: assertCurrent,
       assertAdmissionCurrent: async () => {
         assertCurrent();

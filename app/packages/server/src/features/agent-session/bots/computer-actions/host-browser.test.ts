@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { BotsComputerTarget } from "@getpaseo/protocol/song-computer";
+import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
 import { BotsComputerService } from "./service.js";
 import type {
   BotsComputerAccess,
@@ -113,7 +113,7 @@ describe("host browser (daemon-owned headless) source", () => {
     const f = fixture();
     const status = await f.service.request(f.owner, { ...target, action: "host_browser_status" });
     expect(status).toMatchObject({
-      type: "song_computer_host_browser",
+      type: "bot_computer_host_browser",
       available: true,
       code: null,
     });
@@ -143,7 +143,7 @@ describe("host browser (daemon-owned headless) source", () => {
       const status = await f.service.request(f.owner, { ...target, action: "host_browser_status" });
       expect(status).toMatchObject({
         available: false,
-        code: "SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE",
+        code: "BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE",
       });
       await expect(
         f.service.request(f.owner, {
@@ -215,7 +215,7 @@ describe("host browser (daemon-owned headless) source", () => {
     });
     await expect(
       f.service.request(f.owner, { ...target, action: "grant_host_browser", expectedRevision: 0 }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE" });
     expect(f.closed()).toEqual([tab]);
   });
 
@@ -223,17 +223,17 @@ describe("host browser (daemon-owned headless) source", () => {
     const f = fixture();
     await expect(
       f.service.request(f.agent, { ...target, action: "grant_host_browser", expectedRevision: 0 }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_DENIED" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_DENIED" });
     await expect(
       f.service.request(f.owner, {
         ...target,
         workspaceId: "other",
         action: "host_browser_status",
       }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_DENIED" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_DENIED" });
     await expect(
       f.service.request(f.owner, { ...target, action: "grant_host_browser", expectedRevision: 5 }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_CONFLICT" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_CONFLICT" });
     expect(f.state()?.grants ?? []).toHaveLength(0);
   });
 
@@ -243,7 +243,7 @@ describe("host browser (daemon-owned headless) source", () => {
     });
     await expect(
       f.service.request(f.owner, { ...target, action: "grant_host_browser", expectedRevision: 0 }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE" });
     expect(f.state()).toBeNull();
   });
 
@@ -251,7 +251,7 @@ describe("host browser (daemon-owned headless) source", () => {
     const f = fixture();
     await expect(
       f.service.request(f.owner, { ...target, action: "grant_host_browser", expectedRevision: 3 }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_CONFLICT" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_CONFLICT" });
     expect(f.opened()).toBe(0);
     const failing = fixture();
     failing.failSave();
@@ -279,6 +279,6 @@ describe("host browser (daemon-owned headless) source", () => {
         snapshotId: "33333333-3333-4333-8333-333333333333",
         ref: "@e1",
       }),
-    ).rejects.toMatchObject({ code: "SONG_COMPUTER_STALE_SNAPSHOT" });
+    ).rejects.toMatchObject({ code: "BOT_COMPUTER_STALE_SNAPSHOT" });
   });
 });

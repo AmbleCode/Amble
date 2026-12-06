@@ -5,7 +5,7 @@ import { useTranslation } from "react-i18next";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { DotsData } from "../model";
-import { BotsSettingsContent } from "../song-settings";
+import { BotsSettingsContent } from "../bot-settings";
 import { BotsActivityPage, type BotsScheduleLoader } from "./activity-page";
 import { BotsMemoriesPage, type BotsMemoryLoader } from "./memories-page";
 import type { BotsPersonFactsPort } from "../person-memory/panel";
@@ -93,7 +93,7 @@ export function BotsUtilityPage({
       desktopMaxWidth={640}
       desktopHeight="85%"
       snapPoints={SNAP_POINTS}
-      testID={`song-utility-${kind}`}
+      testID={`bot-utility-${kind}`}
     >
       <View style={styles.column}>
         {kind === "activity" && (

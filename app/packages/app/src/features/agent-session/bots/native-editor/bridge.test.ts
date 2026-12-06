@@ -142,7 +142,7 @@ describe("offline Bots document bridge", () => {
       expect(html).toContain(directive);
     expect(html).not.toContain(page.content);
     expect(() => createEditorHtml("</script>", "a".repeat(43) + "=", token)).toThrow(
-      "SONG_EDITOR_SCRIPT_INVALID",
+      "BOT_EDITOR_SCRIPT_INVALID",
     );
   });
 });

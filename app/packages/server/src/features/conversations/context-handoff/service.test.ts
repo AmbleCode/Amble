@@ -101,13 +101,13 @@ function fixture(options: { reuseChat?: boolean } = {}) {
     listAgents: vi.fn(() => Array.from(agents.values(), (agent) => ({ ...agent }))),
     hasInFlightRun: vi.fn(() => false),
     steerAgentRun: vi.fn(
-      async (_id: string, _text: unknown, options?: AgentRunOptions): Promise<SteerResult> => {
-        options?.assertCanRun?.();
+      async (_id: string, _text: unknown, runOptions?: AgentRunOptions): Promise<SteerResult> => {
+        runOptions?.assertCanRun?.();
         return { status: "unavailable" as const };
       },
     ),
-    runAgent: vi.fn(async (id: string, text: unknown, options?: AgentRunOptions) => {
-      options?.assertCanRun?.();
+    runAgent: vi.fn(async (id: string, text: unknown, runOptions?: AgentRunOptions) => {
+      runOptions?.assertCanRun?.();
       if (id !== source.id || String(text).includes("Continue the user's task from this handoff"))
         emit({ type: "turn_started", provider: "codex", turnId: "continuing" }, id);
       return result();
@@ -129,7 +129,7 @@ function fixture(options: { reuseChat?: boolean } = {}) {
       async (
         config: ManagedAgent["config"],
         id: string,
-        options: {
+        createOptions: {
           labels: Record<string, string>;
           owner?: ManagedAgent["owner"];
           workspaceId?: string;
@@ -139,9 +139,9 @@ function fixture(options: { reuseChat?: boolean } = {}) {
           ...source,
           id,
           config,
-          labels: options.labels,
-          owner: options.owner,
-          workspaceId: options.workspaceId,
+          labels: createOptions.labels,
+          owner: createOptions.owner,
+          workspaceId: createOptions.workspaceId,
           session: {},
           lastUsage: undefined,
         } as ManagedAgent;
@@ -149,12 +149,14 @@ function fixture(options: { reuseChat?: boolean } = {}) {
         return { ...successor };
       },
     ),
-    updateAgentMetadata: vi.fn(async (id: string, options: { labels: Record<string, string> }) => {
-      const agent = agents.get(id)!;
-      agent.labels = { ...agent.labels, ...options.labels };
-      for (const listener of listeners) listener({ type: "agent_state", agent: { ...agent } });
-      return { ...agent };
-    }),
+    updateAgentMetadata: vi.fn(
+      async (id: string, metadataOptions: { labels: Record<string, string> }) => {
+        const agent = agents.get(id)!;
+        agent.labels = { ...agent.labels, ...metadataOptions.labels };
+        for (const listener of listeners) listener({ type: "agent_state", agent: { ...agent } });
+        return { ...agent };
+      },
+    ),
   };
   const dependencies: ContextHandoffDependencies = {
     manager: manager as unknown as ContextHandoffDependencies["manager"],

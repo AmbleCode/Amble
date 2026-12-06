@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import AsyncStorage from "@/storage/legacy-key-storage";
@@ -9,10 +9,10 @@ import { resolveBotRunSchedule, runScheduleHost, saveBotRunSchedule } from "./sy
 export const botRunSchedules = createBotRunSchedules(AsyncStorage);
 
 /** Saves the person's choice for a Bot, here and on every connected computer that keeps them. */
-export function rememberBotRunSchedule(dotId: string, runSchedule: SongRunSchedule): Promise<void> {
+export function rememberBotRunSchedule(dotId: string, runSchedule: BotRunSchedule): Promise<void> {
   const hosts = Object.entries(useSessionStore.getState().sessions).flatMap(
     ([serverId, session]) => {
-      if (session.serverInfo?.features?.songChatCreation !== true) return [];
+      if (session.serverInfo?.features?.botChatCreation !== true) return [];
       const client = getHostRuntimeStore().getClient(serverId);
       return client ? [runScheduleHost(client)] : [];
     },
@@ -22,7 +22,7 @@ export function rememberBotRunSchedule(dotId: string, runSchedule: SongRunSchedu
 
 interface Loaded {
   key: string;
-  value: SongRunSchedule | undefined;
+  value: BotRunSchedule | undefined;
   failed: boolean;
 }
 
@@ -41,7 +41,7 @@ export function useBotRunSchedule(dotId: string | undefined, serverId: string) {
     if (!dotId) return;
     const load = async () => {
       const client = getHostRuntimeStore().getClient(serverId);
-      if (!client) throw new Error("SONG_RUN_SCHEDULE_UNAVAILABLE");
+      if (!client) throw new Error("BOT_RUN_SCHEDULE_UNAVAILABLE");
       return resolveBotRunSchedule({
         dotId,
         local: botRunSchedules,

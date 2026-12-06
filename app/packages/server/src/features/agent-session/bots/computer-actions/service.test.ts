@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { BotsComputerTarget } from "@getpaseo/protocol/song-computer";
+import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
 import { BotsComputerService } from "./service.js";
 import { createBotsComputerBrowserGuard } from "./guard.js";
 import type { BotsComputerAccess, BotsComputerPorts, BotsComputerState } from "./contracts.js";
@@ -100,12 +100,12 @@ function fixture(options: { audit?: BotsComputerPorts["audit"] } = {}) {
       },
     },
     beginOperation: async () => {
-      if (paused) throw new Error("SONG_RUNTIME_PAUSED");
+      if (paused) throw new Error("BOT_RUNTIME_PAUSED");
       return {
         revision: runtimeRevision,
         signal: abort.signal,
         assertCurrent: async () => {
-          if (paused || abort.signal.aborted) throw new Error("SONG_RUNTIME_PAUSED");
+          if (paused || abort.signal.aborted) throw new Error("BOT_RUNTIME_PAUSED");
         },
         release: vi.fn(),
       };
@@ -156,27 +156,27 @@ function fixture(options: { audit?: BotsComputerPorts["audit"] } = {}) {
     },
   };
 }
-describe("Music specialist browser authority", () => {
+describe("Bot specialist browser authority", () => {
   it("selection without explicit grant cannot execute", async () => {
     const f = fixture();
-    await expect(f.snapshot()).rejects.toThrow("SONG_COMPUTER_DENIED");
+    await expect(f.snapshot()).rejects.toThrow("BOT_COMPUTER_DENIED");
     expect(f.broker.execute).not.toHaveBeenCalled();
   });
   it("agent cannot issue owner grants", async () => {
     const f = fixture();
     await expect(
       f.service.request(f.agent, { ...target, action: "grant", browserId, expectedRevision: 0 }),
-    ).rejects.toThrow("SONG_COMPUTER_DENIED");
+    ).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
   it("host browser policy is still required for grants", async () => {
     const f = fixture();
     f.enable(false);
-    await expect(f.grant()).rejects.toThrow("SONG_COMPUTER_BROWSER_DISABLED");
+    await expect(f.grant()).rejects.toThrow("BOT_COMPUTER_BROWSER_DISABLED");
   });
   it("grant is constrained to the current canonical workspace and tab", async () => {
     const f = fixture();
     f.moveWorkspace("elsewhere");
-    await expect(f.grant()).rejects.toThrow("SONG_COMPUTER_DENIED");
+    await expect(f.grant()).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
   it("accepts a fresh snapshot once, forwards exact workspace and redacts journal", async () => {
     const f = fixture();
@@ -204,7 +204,7 @@ describe("Music specialist browser authority", () => {
         snapshotId: snapshot.snapshotId!,
         ref: "@e1",
       }),
-    ).rejects.toThrow("SONG_COMPUTER_STALE_SNAPSHOT");
+    ).rejects.toThrow("BOT_COMPUTER_STALE_SNAPSHOT");
   });
   it("audits page-changing actions by name only, before they run, and skips reads", async () => {
     const order: string[] = [];
@@ -252,7 +252,7 @@ describe("Music specialist browser authority", () => {
     const f = fixture({
       audit: {
         startRun: vi.fn(async () => {
-          throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+          throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
         }),
         failRun: vi.fn(async () => {}),
       },
@@ -279,7 +279,7 @@ describe("Music specialist browser authority", () => {
         key: "Enter",
         snapshotId: "11111111-1111-4111-8111-111111111111",
       }),
-    ).rejects.toThrow("SONG_COMPUTER_STALE_SNAPSHOT");
+    ).rejects.toThrow("BOT_COMPUTER_STALE_SNAPSHOT");
     const result = await f.snapshot();
     await f.service.action(f.agent, target, {
       action: "scroll",
@@ -298,7 +298,7 @@ describe("Music specialist browser authority", () => {
         ref: "@e1",
         snapshotId: result.snapshotId!,
       }),
-    ).rejects.toThrow("SONG_COMPUTER_STALE_SNAPSHOT");
+    ).rejects.toThrow("BOT_COMPUTER_STALE_SNAPSHOT");
   });
   it("rechecks the real snapshot before input and rejects changed pages", async () => {
     const f = fixture();
@@ -311,7 +311,7 @@ describe("Music specialist browser authority", () => {
         ref: "@e1",
         snapshotId: result.snapshotId!,
       }),
-    ).rejects.toThrow("SONG_COMPUTER_STALE_SNAPSHOT");
+    ).rejects.toThrow("BOT_COMPUTER_STALE_SNAPSHOT");
     expect(
       vi.mocked(f.broker.execute).mock.calls.some(([input]) => input.command.command === "click"),
     ).toBe(false);
@@ -355,7 +355,7 @@ describe("Music specialist browser authority", () => {
       if (ending === "pause") f.pause();
       else await f.service.request(f.owner, { ...target, action: "revoke", expectedRevision: 1 });
       release();
-      await expect(pending).rejects.toThrow("SONG_COMPUTER_CANCELLED");
+      await expect(pending).rejects.toThrow("BOT_COMPUTER_CANCELLED");
       expect(
         vi.mocked(f.broker.execute).mock.calls.some(([input]) => input.command.command === "click"),
       ).toBe(false);
@@ -372,7 +372,7 @@ describe("Music specialist browser authority", () => {
         ref: "@e1",
         snapshotId: result.snapshotId!,
       }),
-    ).rejects.toThrow("SONG_COMPUTER_DENIED");
+    ).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
   it("pause and resume invalidate an otherwise fresh snapshot", async () => {
     const f = fixture();
@@ -385,7 +385,7 @@ describe("Music specialist browser authority", () => {
         ref: "@e1",
         snapshotId: result.snapshotId!,
       }),
-    ).rejects.toThrow("SONG_COMPUTER_STALE_SNAPSHOT");
+    ).rejects.toThrow("BOT_COMPUTER_STALE_SNAPSHOT");
   });
   it.each([
     { serverId: "other" },
@@ -397,7 +397,7 @@ describe("Music specialist browser authority", () => {
     await f.grant();
     await expect(
       f.service.action(f.agent, { ...target, ...change }, { action: "snapshot" }),
-    ).rejects.toThrow("SONG_COMPUTER_DENIED");
+    ).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
   it("revocation retains deny record and rejects stale grant edits", async () => {
     const f = fixture();
@@ -411,8 +411,8 @@ describe("Music specialist browser authority", () => {
         .journal.filter((item) => item.actor === "owner")
         .map((item) => item.action),
     ).toEqual(["grant", "revoke"]);
-    await expect(f.snapshot()).rejects.toThrow("SONG_COMPUTER_DENIED");
-    await expect(f.grant()).rejects.toThrow("SONG_COMPUTER_CONFLICT");
+    await expect(f.snapshot()).rejects.toThrow("BOT_COMPUTER_DENIED");
+    await expect(f.grant()).rejects.toThrow("BOT_COMPUTER_CONFLICT");
   });
   it("status disables an obsolete binding while retaining its exact edit revision", async () => {
     const f = fixture();
@@ -438,13 +438,13 @@ describe("Music specialist browser authority", () => {
         await f.service.request(f.owner, { ...target, action: "revoke", expectedRevision: 1 });
       }
     });
-    await expect(f.snapshot()).rejects.toThrow("SONG_COMPUTER_CANCELLED");
+    await expect(f.snapshot()).rejects.toThrow("BOT_COMPUTER_CANCELLED");
   });
   it("pause interrupts automation without altering grants or native viewer authority", async () => {
     const f = fixture();
     await f.grant();
     f.pause();
-    await expect(f.snapshot()).rejects.toThrow("SONG_COMPUTER_PAUSED");
+    await expect(f.snapshot()).rejects.toThrow("BOT_COMPUTER_PAUSED");
     expect(f.state().grants[0].enabled).toBe(true);
     expect(f.state().journal.at(-1)?.status).toBe("interrupted");
   });
@@ -454,7 +454,7 @@ describe("Music specialist browser authority", () => {
     f.intercept(async () => {
       f.authorize(false);
     });
-    await expect(f.snapshot()).rejects.toThrow("SONG_COMPUTER_DENIED");
+    await expect(f.snapshot()).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
   it("bounds the redacted journal and keeps canonical status monotonic", async () => {
     const f = fixture();
@@ -486,17 +486,17 @@ describe("raw browser tool bypass fence", () => {
     };
     const guard = createBotsComputerBrowserGuard(broker, async () => true);
     await guard.execute({
-      agentId: "song-agent",
+      agentId: "bot-agent",
       command: { command: "list_view_targets", args: {} },
     });
     await guard.execute({
-      agentId: "song-agent",
+      agentId: "bot-agent",
       command: { command: "focus_view", args: { targetId: "view" } },
     });
     expect(broker.execute).toHaveBeenCalledTimes(2);
     expect(
       await guard.execute({
-        agentId: "song-agent",
+        agentId: "bot-agent",
         command: {
           command: "focus_view",
           args: { targetId: "view", url: "https://example.test/" },
@@ -505,12 +505,12 @@ describe("raw browser tool bypass fence", () => {
     ).toMatchObject({ ok: false, error: { code: "browser_denied" } });
     expect(broker.execute).toHaveBeenCalledTimes(2);
   });
-  it("blocks every enrolled Music agent whether its automation grant is absent, enabled or revoked", async () => {
+  it("blocks every enrolled Bot agent whether its automation grant is absent, enabled or revoked", async () => {
     const broker = { execute: vi.fn() };
-    const guard = createBotsComputerBrowserGuard(broker, async (id) => id === "song-agent");
+    const guard = createBotsComputerBrowserGuard(broker, async (id) => id === "bot-agent");
     for (const _grant of [null, true, false]) {
       const result = await guard.execute({
-        agentId: "song-agent",
+        agentId: "bot-agent",
         command: { command: "list_tabs", args: {} },
       });
       expect(result).toMatchObject({ ok: false, error: { code: "browser_denied" } });

@@ -403,6 +403,7 @@ test.each([390, 1024])(
 );
 
 const teamsEntry = builtExtensions.find((item) => item.id === "amble-teams")!;
+const TEAMS_PANEL = <TeamsActionPanel serverId="test-host" />;
 function TeamsDetail() {
   const subtitle = useTeamsSubtitle();
   return (
@@ -415,7 +416,7 @@ function TeamsDetail() {
       onBack={() => undefined}
       showBack={false}
       heading={false}
-      panel={<TeamsActionPanel serverId="test-host" />}
+      panel={TEAMS_PANEL}
     />
   );
 }

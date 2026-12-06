@@ -4,10 +4,10 @@ import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsLearningSetup } from "./learning";
 import type {
-  SongLearningConfiguration,
-  SongLearningRequest,
-  SongLearningResult,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningConfiguration,
+  BotLearningRequest,
+  BotLearningResult,
+} from "@getpaseo/protocol/bot-learning";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
 
@@ -69,14 +69,14 @@ const target = {
 
 function harness(initial: { configured: boolean; enabled: boolean }) {
   let enabled = initial.enabled;
-  const configuration: SongLearningConfiguration = {
+  const configuration: BotLearningConfiguration = {
     dotId: "dot",
     revision: 1,
     learningAgentId: initial.configured ? "learner" : null,
     model: initial.configured ? { provider: "mock", model: "learning-model" } : null,
     scheduleId: initial.configured ? "schedule" : null,
   };
-  const request = vi.fn(async (_server: string, input: SongLearningRequest) => {
+  const request = vi.fn(async (_server: string, input: BotLearningRequest) => {
     if (input.action !== "status") throw Error("unexpected request");
     return {
       type: "status",
@@ -85,7 +85,7 @@ function harness(initial: { configured: boolean; enabled: boolean }) {
       schedule: configuration.scheduleId
         ? { id: "schedule", enabled, nextRunAt: enabled ? "2026-11-23T09:00:00Z" : null }
         : null,
-    } as SongLearningResult;
+    } as BotLearningResult;
   });
   const setScheduleEnabled = vi.fn(async (_target: unknown, _id: string, next: boolean) => {
     enabled = next;

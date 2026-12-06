@@ -18,7 +18,10 @@ const videoEditorTag = videoEditor.releaseTag!;
 const videoEditorBase = `https://github.com/AmbleCode/amble-releases/releases/download/${videoEditorTag}/`;
 const videoEditorName = `${videoEditor.id}-${videoEditor.version}.zip`;
 
-const taggedExtensions = builtExtensions.filter((entry) => entry.releaseTag);
+// A held product publishes no download, so release discovery skips it.
+const taggedExtensions = builtExtensions.filter(
+  (entry) => entry.releaseTag && entry.status !== "held",
+);
 
 function release(includeTagged = true) {
   const names = [

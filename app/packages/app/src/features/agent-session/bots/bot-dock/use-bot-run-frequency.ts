@@ -63,7 +63,7 @@ export function useBotRunFrequency(input: {
   const { serverId, agentId, active, chat, dot, task, onManage } = input;
   const client = useHostRuntimeClient(serverId);
   const connected = useHostRuntimeIsConnected(serverId);
-  const supported = useHostFeature(serverId, "songRuntime");
+  const supported = useHostFeature(serverId, "botRuntime");
   const [phase, setPhase] = useState<LoadPhase>("loading");
   const [schedules, setSchedules] = useState<ScheduleSummary[]>([]);
   const [pending, setPending] = useState(false);
@@ -162,7 +162,7 @@ export function useBotRunFrequency(input: {
           return;
         }
         const target = botsConversationTarget(chat, dot);
-        if (!target) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+        if (!target) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
         const runtime = getHostRuntimeStore();
         const validated = await validateBotsConversationTarget(target, {
           getClient: (id) => runtime.getClient(id),
@@ -170,7 +170,7 @@ export function useBotRunFrequency(input: {
           isCurrent,
         });
         await prepareBotsSchedule(target, { validate: async () => validated });
-        if (!isCurrent()) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+        if (!isCurrent()) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
         // The draft task is empty once a chat is under way, so a preset never needs it: the schedule
         // is created with a default prompt instead of bouncing the person to the Create schedule form.
         const created = await client.scheduleCreate({

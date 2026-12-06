@@ -89,7 +89,7 @@ function ScopedSkillEffectiveness({
   );
 }
 
-/** Song workspace identity is resolved from canonical host state, never inferred from its page ID. */
+/** Bot workspace identity is resolved from canonical host state, never inferred from its page ID. */
 export function PublishedSkillEffectiveness({
   serverId,
   workspaceId,

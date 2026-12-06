@@ -71,10 +71,11 @@ describe("device-local verification journal", () => {
   it("bounds each scope, the complete journal and serialized size without touching processes or files", () => {
     const rows = Array.from({ length: MAX_RUNS + 20 }, (_, i) => verificationFixture(i + 1));
     expect(boundVerificationRuns(rows)).toHaveLength(MAX_RUNS_PER_SCOPE);
-    const manyScopes = rows.map((row, index) => ({
-      ...row,
-      scope: { ...row.scope, workspaceId: `workspace-${index}` },
-    }));
+    const manyScopes = rows.map((row, index) =>
+      Object.assign({}, row, {
+        scope: Object.assign({}, row.scope, { workspaceId: `workspace-${index}` }),
+      }),
+    );
     const bounded = boundVerificationRuns(manyScopes);
     expect(bounded).toHaveLength(MAX_RUNS);
     expect(JSON.stringify({ version: 1, entries: bounded }).length).toBeLessThanOrEqual(

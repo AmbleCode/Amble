@@ -1,6 +1,6 @@
 import { describe, expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsPagesService, type BotsPagesAccess } from "../pages/index.js";
 import {
@@ -13,7 +13,7 @@ import {
 import { parseTrackerPage, renderTrackerPage } from "./tracker.js";
 
 const label = (dotId: string) => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,
@@ -38,7 +38,7 @@ interface Variant {
   members?: string[];
 }
 
-function documentFor(variant: Variant): SongBotDocument {
+function documentFor(variant: Variant): BotDocument {
   const space = variant.projectSpace === false ? null : "space-m";
   const authorized = variant.authorized === false ? [] : ["space-m"];
   return {
@@ -83,7 +83,7 @@ function documentFor(variant: Variant): SongBotDocument {
         agentId: "rimuru",
       },
     ],
-  } as unknown as SongBotDocument;
+  } as unknown as BotDocument;
 }
 
 async function fixture(variant: Variant = {}) {
@@ -534,7 +534,7 @@ describe("the tracker tools", () => {
     ).rejects.toThrow("CHORDS_TRACKER_INVALID");
     const revoked = tools(f, async () => false);
     await expect(revoked.get("get_project_tracker")!.handler({}, {})).rejects.toThrow(
-      "SONG_AGENT_SETUP_DENIED",
+      "BOT_AGENT_SETUP_DENIED",
     );
   });
 });

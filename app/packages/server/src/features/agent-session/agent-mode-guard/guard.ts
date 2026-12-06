@@ -41,11 +41,12 @@ export interface GuardModeState {
 
 export class AgentModeEscalationError extends Error {
   readonly code = AGENT_MODE_ESCALATION_DENIED;
-  constructor(requested: string) {
+  constructor(requested: string, reason?: string) {
     super(
-      `${AGENT_MODE_ESCALATION_DENIED}: An agent cannot grant '${requested}' because it asks for ` +
-        "fewer approvals than the calling agent's own mode and the target's current mode. " +
-        "Ask the person to change it in Amble.",
+      `${AGENT_MODE_ESCALATION_DENIED}: An agent cannot grant '${requested}' because ` +
+        (reason ??
+          "it asks for fewer approvals than the calling agent's own mode and the target's current mode") +
+        ". Ask the person to change it in Amble.",
     );
     this.name = "AgentModeEscalationError";
   }

@@ -172,18 +172,20 @@ async function serveRequest(viewer: Viewer, raw: unknown, port: MessagePort) {
   viewer.requests.add(controller);
   let pulls = 0;
   let wake: (() => void) | undefined;
-  port.onmessage = ({ data }) => {
+  port.addEventListener("message", ({ data }) => {
     if (data?.type === "cancel") controller.abort();
     if (data?.type === "pull" && pulls < 2) {
       pulls++;
       wake?.();
     }
-  };
+  });
   const waitForPull = async () => {
-    while (pulls === 0 && !controller.signal.aborted)
+    while (!controller.signal.aborted) {
+      if (pulls > 0) break;
       await new Promise<void>((resolve) => {
         wake = resolve;
       });
+    }
     wake = undefined;
     controller.signal.throwIfAborted();
     pulls--;
@@ -355,7 +357,7 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
       viewer.port?.close();
       const channel = new MessageChannel();
       viewer.port = channel.port1;
-      channel.port1.onmessage = (message) => {
+      channel.port1.addEventListener("message", (message) => {
         if (viewer.closed || viewer.port !== channel.port1) return;
         if (message.data?.type === "lyre.preview.cookie-write" && message.ports.length === 0) {
           const { raw, url } = message.data;
@@ -377,7 +379,7 @@ export function createHostedStudioBridge(): RemoteStudioBridge {
         if (message.data?.type === "lyre.preview.websocket")
           void serveSocket(viewer, message.data, message.ports[0]);
         else void serveRequest(viewer, message.data, message.ports[0]);
-      };
+      });
       viewer.frame.contentWindow?.postMessage({ type: "lyre.preview.bind" }, viewer.origin, [
         channel.port2,
       ]);

@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongLiveBrowserResult,
-  SongLiveControlState,
-  SongLiveFrame,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserResult,
+  BotLiveControlState,
+  BotLiveFrame,
+} from "@getpaseo/protocol/bot-live-browser";
 import type { ComputerActivityRow } from "./computer-activity";
 import { botsComputerPaneResources } from "../../../../i18n/resources/bots-computer-pane";
 import { BotsComputerPane, type BotsComputerPaneProps } from "./computer-pane";
@@ -29,7 +29,7 @@ vi.mock("./use-bot-terminal", () => ({ useBotTerminal: () => botTerminal.current
 vi.mock("./bot-terminal-view", () => ({
   BotTerminalView: (props: { terminalId: string; typing: boolean }) => (
     <div
-      data-testid="song-computer-pane-terminal-view"
+      data-testid="bot-computer-pane-terminal-view"
       data-terminal={props.terminalId}
       data-typing={String(props.typing)}
     >
@@ -38,7 +38,7 @@ vi.mock("./bot-terminal-view", () => ({
   ),
 }));
 vi.mock("../mascot", () => ({
-  DotMascot: () => <span data-testid="song-mascot" style={{ width: 20, height: 20 }} />,
+  DotMascot: () => <span data-testid="bot-mascot" style={{ width: 20, height: 20 }} />,
 }));
 vi.mock("@/desktop/browser/pane", () => ({
   BrowserPane: () => <div data-testid="real-browser-tab">Browser tab</div>,
@@ -89,14 +89,14 @@ translate.t = (key, params) => {
 
 const PIXEL =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
-const frame: SongLiveFrame = {
+const frame: BotLiveFrame = {
   frameId: 1,
   dataBase64: PIXEL,
   mimeType: "image/png",
   width: 160,
   height: 100,
 };
-const botState = (patch: Partial<SongLiveControlState> = {}): SongLiveControlState => ({
+const botState = (patch: Partial<BotLiveControlState> = {}): BotLiveControlState => ({
   botId: "bot1",
   holder: "bot",
   heldBy: null,
@@ -106,8 +106,8 @@ const botState = (patch: Partial<SongLiveControlState> = {}): SongLiveControlSta
   ...patch,
 });
 
-function fakePorts(initial: Partial<SongLiveBrowserResult> = {}) {
-  let current: SongLiveBrowserResult = {
+function fakePorts(initial: Partial<BotLiveBrowserResult> = {}) {
+  let current: BotLiveBrowserResult = {
     state: botState(),
     heldByYou: false,
     interactive: true,
@@ -207,7 +207,7 @@ test("no chat yet is its own state with an empty Activity and no action", async 
   await expect
     .element(page.getByText("Nothing yet. Start a chat and the Bot’s actions appear here."))
     .toBeVisible();
-  expect(document.querySelector('[data-testid="song-computer-pane-action"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-computer-pane-action"]')).toBeNull();
   await shot("empty-desktop", 420);
 });
 
@@ -248,7 +248,7 @@ test("the Bot has control; Take control shows the finishing state, then You have
   await expect.element(page.getByText("The Bot has control.", { exact: true })).toBeVisible();
   await expect.element(page.getByText("Research Bot", { exact: true })).toBeVisible();
   await expect.poll(() => ports.screenshot.mock.calls.length).toBeGreaterThan(0);
-  expect(document.querySelectorAll('[data-testid="song-computer-pane-activity-row"]')).toHaveLength(
+  expect(document.querySelectorAll('[data-testid="bot-computer-pane-activity-row"]')).toHaveLength(
     3,
   );
   await expect.element(page.getByText("Exit 1", { exact: true })).toBeVisible();
@@ -302,7 +302,7 @@ test("a recovery request keeps the one emphasized action", async () => {
 
 test("a denied or revoked screen names the problem and offers settings", async () => {
   const denied = fakePorts();
-  denied.ports.state.mockRejectedValue(new Error("SONG_LIVE_DENIED"));
+  denied.ports.state.mockRejectedValue(new Error("BOT_LIVE_DENIED"));
   await mount({ ports: denied.ports, onOpenSettings: vi.fn() });
   await expect.element(page.getByText("Screen access denied", { exact: true })).toBeVisible();
   await expect
@@ -311,7 +311,7 @@ test("a denied or revoked screen names the problem and offers settings", async (
   await cleanup?.();
 
   const revoked = fakePorts();
-  revoked.ports.state.mockRejectedValue(new Error("SONG_LIVE_REVOKED"));
+  revoked.ports.state.mockRejectedValue(new Error("BOT_LIVE_REVOKED"));
   const onOpenSettings = vi.fn();
   await mount({ ports: revoked.ports, onOpenSettings });
   await expect.element(page.getByText("Browser access is off", { exact: true })).toBeVisible();
@@ -329,7 +329,7 @@ test("a failed load offers Try again and re-reads the host", async () => {
 });
 
 const terminalView = () =>
-  document.querySelector<HTMLElement>('[data-testid="song-computer-pane-terminal-view"]');
+  document.querySelector<HTMLElement>('[data-testid="bot-computer-pane-terminal-view"]');
 const openTerminalTab = () => page.getByRole("button", { name: "Terminal", exact: true }).click();
 
 test("the Terminal tab shows the Bot's terminal watch-only while the Bot has control", async () => {
@@ -338,7 +338,7 @@ test("the Terminal tab shows the Bot's terminal watch-only while the Bot has con
   // The pane opens on Screen, which reads frames; count only what the Terminal tab itself asks for.
   await expect.element(page.getByText("The Bot has control.", { exact: true })).toBeVisible();
   await openTerminalTab();
-  await expect.element(page.getByTestId("song-computer-pane-terminal-view")).toBeVisible();
+  await expect.element(page.getByTestId("bot-computer-pane-terminal-view")).toBeVisible();
   ports.state.mockClear();
   ports.screenshot.mockClear();
   await expect.element(page.getByText("The Bot has control.", { exact: true })).toBeVisible();
@@ -387,7 +387,7 @@ test("the Terminal tab says when the Bot has no terminal yet, and offers no cont
   await openTerminalTab();
   await expect.element(page.getByText("No terminal yet", { exact: true })).toBeVisible();
   expect(terminalView()).toBeNull();
-  expect(document.querySelector('[data-testid="song-computer-pane-action"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-computer-pane-action"]')).toBeNull();
   await shot("terminal-none-desktop", 420);
 });
 
@@ -432,7 +432,7 @@ test("the Terminal tab is honest when the computer is offline, has no chat or ha
     .element(page.getByText("Taking control is unavailable", { exact: true }))
     .toBeVisible();
   expect(terminalView()?.dataset.typing).toBe("false");
-  expect(document.querySelector('[data-testid="song-computer-pane-action"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-computer-pane-action"]')).toBeNull();
 });
 
 test("the Terminal tab keeps the Activity list under it", async () => {
@@ -442,7 +442,7 @@ test("the Terminal tab keeps the Activity list under it", async () => {
   ];
   await mount({ ports });
   await openTerminalTab();
-  expect(document.querySelectorAll('[data-testid="song-computer-pane-activity-row"]')).toHaveLength(
+  expect(document.querySelectorAll('[data-testid="bot-computer-pane-activity-row"]')).toHaveLength(
     1,
   );
 });
@@ -452,7 +452,7 @@ test("a long Bot name stays on one line in the chip and keeps its full name for 
     "Quarterly competitive research and pricing analysis assistant for the enterprise accounts team";
   const { ports } = fakePorts();
   await mount({ ports, botName: name }, 320);
-  const chip = document.querySelector('[data-testid="song-computer-pane-chip"]') as HTMLElement;
+  const chip = document.querySelector('[data-testid="bot-computer-pane-chip"]') as HTMLElement;
   expect(chip.getAttribute("aria-label")).toBe(`Bot: ${name}`);
   expect(chip.getBoundingClientRect().width).toBeLessThanOrEqual(320);
   await shot("long-name-compact", 320);
@@ -464,11 +464,11 @@ test("Activity shows five rows and the rest on request", async () => {
     row({ id: `r${index}`, target: `https://example.com/${index}` }),
   );
   await mount({ ports });
-  expect(document.querySelectorAll('[data-testid="song-computer-pane-activity-row"]')).toHaveLength(
+  expect(document.querySelectorAll('[data-testid="bot-computer-pane-activity-row"]')).toHaveLength(
     5,
   );
   await page.getByRole("button", { name: "Show all 8", exact: true }).click();
-  expect(document.querySelectorAll('[data-testid="song-computer-pane-activity-row"]')).toHaveLength(
+  expect(document.querySelectorAll('[data-testid="bot-computer-pane-activity-row"]')).toHaveLength(
     8,
   );
 });
@@ -479,10 +479,10 @@ test("on a phone only the Activity shows: no Computer panel, tabs, screen or Tak
   await expect
     .element(page.getByText("Nothing yet. Commands the Bot runs and files it reads appear here."))
     .toBeVisible();
-  expect(document.querySelector('[data-testid="song-computer-pane"]')).toBeNull();
-  expect(document.querySelector('[data-testid="song-computer-pane-tab-screen"]')).toBeNull();
-  expect(document.querySelector('[data-testid="song-computer-pane-action"]')).toBeNull();
-  expect(document.querySelector('[data-testid="song-live-browser"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-computer-pane"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-computer-pane-tab-screen"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-computer-pane-action"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-live-browser"]')).toBeNull();
   expect(ports.state).not.toHaveBeenCalled();
   await shot("activity-only-phone", 360);
 });
@@ -508,7 +508,7 @@ test("pressing an Activity row scrolls the conversation to that tool call", asyn
     activityRows.current = [row({ id: "tool-7" }), row({ id: "tool-6" })];
     await mount({ ports: null });
     const rows = document.querySelectorAll<HTMLElement>(
-      '[data-testid="song-computer-pane-activity-row"]',
+      '[data-testid="bot-computer-pane-activity-row"]',
     );
     await act(async () => rows[1]!.click());
     expect(scroll).toHaveBeenCalledWith("tool-6");
@@ -530,13 +530,13 @@ function desktopPort() {
 test("the Screen tab shows the Bot's cloud desktop, even when the Bot has no browser", async () => {
   const port = desktopPort();
   await mount({ ports: null, hasBrowser: false, cloudDesktop: { supported: true, port } });
-  await expect.element(page.getByTestId("song-cloud-desktop")).toBeVisible();
-  await expect.element(page.getByTestId("song-computer-pane-tab-screen")).toBeEnabled();
+  await expect.element(page.getByTestId("bot-cloud-desktop")).toBeVisible();
+  await expect.element(page.getByTestId("bot-computer-pane-tab-screen")).toBeEnabled();
   expect(port.ensure).toHaveBeenCalledTimes(1);
   await shot("cloud-desktop-compact-pane", 420);
   await cleanup?.();
   await mount({ ports: null, hasBrowser: false, cloudDesktop: { supported: true, port } }, 900);
-  await expect.element(page.getByTestId("song-cloud-desktop")).toBeVisible();
+  await expect.element(page.getByTestId("bot-cloud-desktop")).toBeVisible();
   await shot("cloud-desktop-wide-pane", 960);
 });
 
@@ -550,6 +550,6 @@ test("a hidden pane makes no cloud desktop request", async () => {
 test("a host without the cloud desktop shows no desktop section and requests nothing", async () => {
   const port = desktopPort();
   await mount({ ports: null, cloudDesktop: { supported: false, port } });
-  expect(document.querySelector('[data-testid="song-cloud-desktop"]')).toBeNull();
+  expect(document.querySelector('[data-testid="bot-cloud-desktop"]')).toBeNull();
   expect(port.ensure).not.toHaveBeenCalled();
 });

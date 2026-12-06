@@ -60,7 +60,9 @@ export function createFileGitStatusSource(ports: FileGitStatusSourcePorts) {
       .finally(() => {
         if (reads.get(cwd) === flight) reads.delete(cwd);
       })
-      .catch(() => {});
+      .catch(() => {
+        return undefined;
+      });
     return flight;
   }
   function refreshTarget(target: Target): Promise<FileGitStatusSnapshot> {
@@ -92,7 +94,9 @@ export function createFileGitStatusSource(ports: FileGitStatusSourcePorts) {
         // Continuous edits cannot starve bootstrap or run unbounded immediate reads.
         if (current(target) && target.dirty) changed(target);
       })
-      .catch(() => {});
+      .catch(() => {
+        return undefined;
+      });
     return flight;
   }
   function changed(target: Target) {
@@ -101,7 +105,9 @@ export function createFileGitStatusSource(ports: FileGitStatusSourcePorts) {
     if (target.flight || target.timer) return;
     target.timer = setTimeout(() => {
       target.timer = null;
-      void refreshTarget(target).catch(() => {});
+      void refreshTarget(target).catch(() => {
+        return undefined;
+      });
     }, 150);
   }
   function observe(target: Target): Promise<void> {
@@ -110,6 +116,7 @@ export function createFileGitStatusSource(ports: FileGitStatusSourcePorts) {
       .then((watch) => {
         if (!current(target)) watch.unsubscribe();
         else target.stop = () => watch.unsubscribe();
+        return undefined;
       });
     return target.watch;
   }
@@ -172,7 +179,9 @@ export function createFileGitStatusSource(ports: FileGitStatusSourcePorts) {
         .finally(() => {
           if (oneShots.get(cwd) === flight) oneShots.delete(cwd);
         })
-        .catch(() => {});
+        .catch(() => {
+          return undefined;
+        });
       return flight;
     },
     dispose() {

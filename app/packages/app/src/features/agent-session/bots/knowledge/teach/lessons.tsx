@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
-import type { SongTeachDraft, SongTeachDraftSummary } from "@getpaseo/protocol/song-live-browser";
+import type { BotTeachDraft, BotTeachDraftSummary } from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { styles } from "../styles";
 import { TeachLessonReview, useRecordedSteps } from "../../teach-recorder";
@@ -9,8 +9,8 @@ import { prepareTeachRequest } from "./model";
 
 /** Owner-only durable lessons on the host (ADR-0162). Bound to one host and one Bot by the panel. */
 export interface TeachLessonPort {
-  list(): Promise<SongTeachDraftSummary[]>;
-  get(draftId: string): Promise<SongTeachDraft>;
+  list(): Promise<BotTeachDraftSummary[]>;
+  get(draftId: string): Promise<BotTeachDraft>;
   delete(draftId: string): Promise<void>;
 }
 
@@ -35,9 +35,9 @@ export function TeachLessons({
 }) {
   const { t } = useTranslation();
   const recorded = useRecordedSteps(dotId ?? "");
-  const [drafts, setDrafts] = useState<SongTeachDraftSummary[] | null>(null);
+  const [drafts, setDrafts] = useState<BotTeachDraftSummary[] | null>(null);
   const [draftError, setDraftError] = useState<string | null>(null);
-  const [reviewDraft, setReviewDraft] = useState<SongTeachDraft | null>(null);
+  const [reviewDraft, setReviewDraft] = useState<BotTeachDraft | null>(null);
   const refreshDrafts = useCallback(async () => {
     if (!teach) return;
     try {
@@ -45,16 +45,16 @@ export function TeachLessons({
       setDraftError(null);
     } catch (error) {
       setDraftError(
-        error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+        error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
           ? error.message
-          : "SONG_TEACH_STORAGE_UNAVAILABLE",
+          : "BOT_TEACH_STORAGE_UNAVAILABLE",
       );
     }
   }, [teach]);
   useEffect(() => {
     void refreshDrafts();
   }, [refreshDrafts]);
-  const memoryDraft = useMemo<SongTeachDraft | null>(() => {
+  const memoryDraft = useMemo<BotTeachDraft | null>(() => {
     if (!recorded || !dotId) return null;
     return {
       id: recorded.draftId ?? `memory-${dotId}`,
@@ -76,9 +76,9 @@ export function TeachLessons({
         setDraftError(null);
       } catch (error) {
         setDraftError(
-          error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+          error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
             ? error.message
-            : "SONG_TEACH_DRAFT_NOT_FOUND",
+            : "BOT_TEACH_DRAFT_NOT_FOUND",
         );
       }
     },
@@ -94,9 +94,9 @@ export function TeachLessons({
         await teach.delete(draftId);
       } catch (error) {
         const code =
-          error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+          error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
             ? error.message
-            : "SONG_TEACH_DELETE_FAILED";
+            : "BOT_TEACH_DELETE_FAILED";
         setDraftError(code);
         notify(
           t("botsTeach.lessonDeleteFailed", {
@@ -122,7 +122,7 @@ export function TeachLessons({
   const closeReview = useCallback(() => setReviewDraft(null), []);
   const publishReviewed = useCallback(
     async ({ title, text }: { title: string; text: string }) => {
-      if (!addContext) throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+      if (!addContext) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
       await addContext(
         prepareTeachRequest({
           mode: "steps",
@@ -196,7 +196,7 @@ function LessonRow({
   onOpen,
   onDelete,
 }: {
-  lesson: SongTeachDraftSummary;
+  lesson: BotTeachDraftSummary;
   disabled: boolean;
   onOpen(draftId: string): void;
   onDelete(draftId: string): void;

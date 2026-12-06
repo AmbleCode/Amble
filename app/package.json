@@ -1,6 +1,6 @@
 {
   "name": "paseo",
-  "version": "0.18.1",
+  "version": "0.19.0-beta.1",
   "private": true,
   "description": "Amble: voice-controlled development environment for local AI coding agents",
   "keywords": [
@@ -101,7 +101,7 @@
     "web": "npm run web --workspace=@getpaseo/app",
     "dev:desktop": "cross-env PASEO_LISTEN=127.0.0.1:6768 npm run dev --workspace=@getpaseo/desktop",
     "dev:win:desktop": "npm run dev:win --workspace=@getpaseo/desktop",
-    "build:desktop": "node scripts/check-desktop-build-prerequisites.mjs && npm run build:app-deps:clean && node scripts/export-desktop.mjs --max-workers 2 && npm run build --workspace=@getpaseo/desktop --",
+    "build:desktop": "node scripts/check-desktop-build-prerequisites.mjs && npm run build:app-deps:clean && node scripts/export-desktop.mjs --max-workers 2 && node scripts/precompress-assets.mjs packages/app/dist && npm run build --workspace=@getpaseo/desktop --",
     "db:query": "npm run db:query --workspace=@getpaseo/server --",
     "cli": "./scripts/dev-home.sh npx tsx packages/cli/src/index.js",
     "version": "npm run version:sync-internal && npm run fdroid:changelogs && npm run release:prepare && git add -A",
@@ -212,6 +212,9 @@
     "vite": {
       "postcss": "^8.5.33"
     }
+  },
+  "engines": {
+    "node": ">=22.16.0"
   },
   "allowScripts": {
     "dtrace-provider@0.8.8": true,

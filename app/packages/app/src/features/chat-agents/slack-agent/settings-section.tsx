@@ -399,11 +399,12 @@ export function SlackPromptAppForm({
       ? "Connected"
       : "Saved, not connected"
     : "Not set up";
+  const labelAccessory = useMemo(() => <StatusBadge label={status} />, [status]);
   return (
     <View style={styles.form}>
       <SettingsRow
         label="Code prompts in Slack"
-        labelAccessory={<StatusBadge label={status} />}
+        labelAccessory={labelAccessory}
         hint="Optional. Use your own Slack app so one-time codes go into a private form instead of the chat. The code still passes through Slack servers. In your app, turn on Socket Mode, Interactivity and the chat:write scope, then invite it to the channel."
         stackOnCompact
       />

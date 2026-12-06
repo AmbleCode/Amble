@@ -5,7 +5,7 @@ import type {
   BotCuratorArchived,
   BotCuratorCandidate,
   BotCuratorSettings,
-} from "@getpaseo/protocol/song-bot-curator";
+} from "@getpaseo/protocol/bot-curator";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { SettingsRow } from "@/components/settings";
@@ -33,9 +33,9 @@ export function BotCuratorPanel({ client }: { client: BotsHermesClient }) {
     setError("");
     try {
       const [settingsResult, preview, archivedResult] = await Promise.all([
-        client.songBotCurator({ action: "get_settings" }),
-        client.songBotCurator({ action: "preview" }),
-        client.songBotCurator({ action: "list_archived" }),
+        client.botCurator({ action: "get_settings" }),
+        client.botCurator({ action: "preview" }),
+        client.botCurator({ action: "list_archived" }),
       ]);
       if (settingsResult.type === "settings") setSettings(settingsResult.settings);
       if (preview.type === "preview") {
@@ -61,7 +61,7 @@ export function BotCuratorPanel({ client }: { client: BotsHermesClient }) {
       setBusy(true);
       setError("");
       try {
-        const result = await client.songBotCurator({ action: "save_settings", enabled });
+        const result = await client.botCurator({ action: "save_settings", enabled });
         if (result.type === "settings") setSettings(result.settings);
       } catch {
         setError(t("botCurator.unavailable"));
@@ -77,7 +77,7 @@ export function BotCuratorPanel({ client }: { client: BotsHermesClient }) {
     setError("");
     setNotice("");
     try {
-      const result = await client.songBotCurator({ action: "run" });
+      const result = await client.botCurator({ action: "run" });
       if (result.type === "run")
         setNotice(t("botCurator.proposed", { count: result.proposed.length }));
       await load();
@@ -93,7 +93,7 @@ export function BotCuratorPanel({ client }: { client: BotsHermesClient }) {
       const next = !(pinned[candidate.skillName] ?? candidate.pinned);
       setPinned((current) => ({ ...current, [candidate.skillName]: next }));
       try {
-        await client.songBotCurator({
+        await client.botCurator({
           action: next ? "pin" : "unpin",
           skillName: candidate.skillName,
           projectId: candidate.projectId,
@@ -114,7 +114,7 @@ export function BotCuratorPanel({ client }: { client: BotsHermesClient }) {
       setError("");
       setNotice("");
       try {
-        await client.songBotCurator({ action: "request_restore", proposalId });
+        await client.botCurator({ action: "request_restore", proposalId });
         setNotice(t("botCurator.restoreQueued"));
         await load();
       } catch {

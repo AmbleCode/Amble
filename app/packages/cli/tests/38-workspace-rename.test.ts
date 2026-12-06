@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert";
 import { basename } from "node:path";
@@ -69,7 +70,10 @@ async function verifyWorkspaceCallerContext() {
       background: true,
     });
     // Creation without a prompt stays idle; this visibility test runs no provider turn.
-    const parent = await parentWorkspace.agents.create({ config: { provider: "claude/haiku" } });
+    // `mock` is the built-in dev fixture, available without a vendor CLI.
+    const parent = await parentWorkspace.agents.create({
+      config: { provider: "mock/five-minute-stream" },
+    });
     const cases = [
       { caller: parent.id, background: undefined, expected: true },
       { caller: parent.id, background: false, expected: false },

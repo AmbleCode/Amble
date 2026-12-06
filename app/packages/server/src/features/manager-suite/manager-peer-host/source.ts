@@ -78,6 +78,39 @@ const NativeReply = z
       .optional(),
   })
   .strict();
+
+/** A remote capture answers for five seconds unless a finished terminal only needs its identity. */
+export const MANAGER_PEER_CAPTURE_WINDOW_MS = 5_000;
+
+/**
+ * The freshness guard for a native observation. `full` is the ordinary guard for running
+ * state. `identity` keeps the same binding/lease/epoch check but not the age, so a caller
+ * that is reading a terminal which already finished can accept an older observation; a
+ * finished turn cannot change. Identity failures are never relaxed.
+ */
+export function createManagerPeerObservationGuard(
+  assertCurrent: () => void,
+  observedAt: number,
+  now: () => number = Date.now,
+): { full: (() => void) & { assertAge(): void }; identity: () => void } {
+  const assertAge = () => {
+    const at = now();
+    if (at < observedAt || at >= observedAt + MANAGER_PEER_CAPTURE_WINDOW_MS)
+      throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
+  };
+  const identity = () => {
+    assertCurrent();
+  };
+  const full = Object.assign(
+    () => {
+      identity();
+      assertAge();
+    },
+    { assertAge },
+  );
+  return { full, identity };
+}
+
 /** Source owns no foreign queue. Native peer receipts and actual output bytes compose the existing controller. */
 export function createManagerPeerSource(ports: {
   hostId: string;
@@ -117,20 +150,14 @@ export function createManagerPeerSource(ports: {
     observedAt: number,
     assertObservationCurrent?: () => void,
   ) => {
-    const assertAge = () => {
-      if (Date.now() < observedAt || Date.now() >= observedAt + 5000)
-        throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
-    };
-    const full = () => {
-      assertCurrent();
-      assertAge();
-    };
+    const guard = createManagerPeerObservationGuard(assertCurrent, observedAt);
+    const { full } = guard;
     if (assertObservationCurrent)
       nativeObservations.set(full, () => {
         assertObservationCurrent();
-        assertAge();
+        full.assertAge();
       });
-    return full;
+    return guard;
   };
   function current(binding: ManagerPeerBinding) {
     if (closed) throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
@@ -287,18 +314,14 @@ export function createManagerPeerSource(ports: {
           ...(remaining === undefined ? {} : { runningDeadline: started + remaining }),
         },
       };
-      const assertCurrent = dataGuard(
-        response.assertCurrent,
-        started,
-        response.assertObservationCurrent,
-      );
+      const guard = dataGuard(response.assertCurrent, started, response.assertObservationCurrent);
       snapshots.set(link.binding.grantId, {
         value: normalized,
-        assertCurrent,
+        assertCurrent: guard.full,
       });
-      return { ...response, assertCurrent };
+      return { ...response, assertCurrent: guard.full, assertTerminalCurrent: guard.identity };
     }
-    return response;
+    return { ...response, assertTerminalCurrent: response.assertCurrent };
   }
   function transportRequest(
     link: ManagerPeerLink,
@@ -325,6 +348,7 @@ export function createManagerPeerSource(ports: {
     return {
       snapshot,
       assertCurrent: response.assertCurrent,
+      assertTerminalCurrent: response.assertTerminalCurrent ?? response.assertCurrent,
       captureAdaptation(input, authority, admission) {
         if (
           snapshot.binding.sourceTaskId !== input.task.id ||
@@ -357,15 +381,15 @@ export function createManagerPeerSource(ports: {
       if (!link) throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
       const observedAt = Date.now();
       const response = await connections.request(link, requestId, payload);
-      const assertCurrent = dataGuard(
+      const guard = dataGuard(
         response.assertCurrent,
         observedAt,
         response.assertObservationCurrent,
       );
       return {
         result: response.result,
-        assertCurrent,
-        assertObservationCurrent: nativeObservations.get(assertCurrent),
+        assertCurrent: guard.full,
+        assertObservationCurrent: nativeObservations.get(guard.full),
       };
     },
     assertBindingCurrent: (binding) => {
@@ -475,6 +499,17 @@ export function createManagerPeerSource(ports: {
     );
     if (!output || output.sizeBytes > maxBytes)
       throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
+    // A producer output captured earlier is immutable at the revision the finished turn produced.
+    // Verify the current metadata against that snapshot and reuse its bytes instead of reading
+    // them again through an observation whose freshness window may have passed.
+    const captured = bytes.get(managerPeerOutputCacheKey(task, ref));
+    if (
+      captured &&
+      captured.revision === output.revision &&
+      createHash("sha256").update(captured.bytes).digest("hex") === output.digest &&
+      managerPeerDigest(captured.binding) === managerPeerDigest(link.binding)
+    )
+      return captured;
     const actual = await outputReader.read(link.binding, output, {
       requestId: `bytes:${randomUUID()}`,
       signal: authority.signal,
@@ -1297,11 +1332,16 @@ export function createManagerPeerSource(ports: {
       const task = boundTasks.get(authority);
       assertManagerPeerOutputAllocation(task, ref);
       const link = linkFor({ task, ...ref });
-      return assertManagerPeerOutputCapture(
-        bytes.get(managerPeerOutputCacheKey(task, ref)),
-        link.binding,
-        maxBytes,
-      );
+      // A producer output captured for the finished turn is verified by its recorded digest and
+      // revision at the inspection fence; reuse that snapshot instead of requiring a live
+      // channel lease merely to read the same immutable bytes again.
+      const captured = bytes.get(managerPeerOutputCacheKey(task, ref));
+      if (captured) {
+        if (managerPeerDigest(captured.binding) !== managerPeerDigest(link.binding))
+          throw new ManagerPeerError("MANAGER_PEER_REVOKED");
+        return captured;
+      }
+      return assertManagerPeerOutputCapture(undefined, link.binding, maxBytes);
     },
     dependencies: async (
       input: { task: ManagerTask; dependencies: ManagerRemoteInput["dependencies"] },

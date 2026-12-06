@@ -16,10 +16,11 @@ vi.mock("@getpaseo/server/daemon-files", () => ({
   readLocalCredentialForTarget: mocks.localCredential,
 }));
 vi.mock("./client-id.js", () => ({ getOrCreateCliClientId: mocks.identity }));
-// The command line builds its client through the lean entry point.
+// The command line builds its client through the lean entry point, attaching the
+// Amble RPC layer on demand.
 vi.mock("@getpaseo/client/node/lean", () => ({
   parseHostTarget: () => ({}),
-  createLeanHostClient: (_host: string, config: Record<string, unknown>) => {
+  createLeanRpcHostClient: async (_host: string, config: Record<string, unknown>) => {
     mocks.configs.push(config);
     return { connect: async () => {}, close: async () => {} };
   },

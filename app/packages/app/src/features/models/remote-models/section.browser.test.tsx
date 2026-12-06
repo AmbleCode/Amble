@@ -160,6 +160,8 @@ vi.mock("@/runtime/host-runtime", () => ({
     connectionStatus: fixture.state.offline.has(serverId) ? "offline" : "online",
     client: fixture.clients.get(serverId) ?? null,
   }),
+  useHostRuntimeConnectionStatus: (serverId: string) =>
+    fixture.state.offline.has(serverId) ? "offline" : "online",
   useHosts: () => [
     { serverId: "execution", label: "Execution host" },
     ...(fixture.state.pairedSource

@@ -26,12 +26,12 @@ export function createViewerDesktopSocket(connectionId: string): TransportWebSoc
     },
     once: emitter.once.bind(emitter),
     on: emitter.on.bind(emitter),
-    send: (data, callback) => {
-      if (!channel || state !== 1) return callback(new Error("PREVIEW_DESKTOP_DISCONNECTED"));
+    send: (data, deliver) => {
+      if (!channel || state !== 1) return deliver(new Error("PREVIEW_DESKTOP_DISCONNECTED"));
       const payload = typeof data === "string" ? data : Uint8Array.from(data).buffer;
       void channel.send(payload).then(
-        () => callback(),
-        () => callback(new Error("PREVIEW_DESKTOP_DISCONNECTED")),
+        () => deliver(),
+        () => deliver(new Error("PREVIEW_DESKTOP_DISCONNECTED")),
       );
     },
     close,

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { SongLiveBrowserResult } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveBrowserResult } from "@getpaseo/protocol/bot-live-browser";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useAppVisible } from "@/hooks/use-app-visible";
 import { useHostFeature } from "@/runtime/host-features";
@@ -10,7 +10,7 @@ export const DRIVING_POLL_MS = 1_500;
 export const WATCHING_POLL_MS = 3_000;
 export const FAILED_POLL_MS = 10_000;
 
-export type AgentBrowserView = Pick<SongLiveBrowserResult, "frame" | "paused"> & {
+export type AgentBrowserView = Pick<BotLiveBrowserResult, "frame" | "paused"> & {
   browserId: string;
 };
 
@@ -47,7 +47,7 @@ export function useAgentBrowserView(serverId: string, agentId: string): AgentBro
       let wait = FAILED_POLL_MS;
       try {
         const client = getHostRuntimeStore().getClient(serverId);
-        const result = await client?.songLiveBrowser({ action: "preview", botId: agentId });
+        const result = await client?.botLiveBrowser({ action: "preview", botId: agentId });
         if (result) {
           view = result.preview
             ? { browserId: result.preview.browserId, frame: result.frame, paused: result.paused }

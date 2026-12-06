@@ -7,7 +7,7 @@ export async function readBotsDraftData(): Promise<BotsDraftData> {
   const { ready, data } = dotsRepository.getSnapshot();
   if (!ready)
     throw new Error(
-      "Your Bots could not be read on this device, so nothing was sent. SONG_DRAFT_BOTS_DATA_UNAVAILABLE",
+      "Your Bots could not be read on this device, so nothing was sent. BOT_DRAFT_BOTS_DATA_UNAVAILABLE",
     );
   return data;
 }

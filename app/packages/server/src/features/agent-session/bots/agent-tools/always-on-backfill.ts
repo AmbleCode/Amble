@@ -1,6 +1,6 @@
 import { promises as fs } from "node:fs";
 import path from "node:path";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { writeJsonFileAtomic } from "../../../../server/atomic-file.js";
 import {
   ALWAYS_ON_OPT_OUT_LABEL,
@@ -58,7 +58,7 @@ export interface AlwaysOnCandidate {
 
 export interface AlwaysOnBackfillPorts {
   marker: AlwaysOnMarkerStore;
-  /** Every stored agent that carries the Chords/Song descriptor and is enrolled. */
+  /** Every stored agent that carries the Chords/Bot descriptor and is enrolled. */
   candidates(): Promise<AlwaysOnCandidate[]>;
   /** False while the Chords runtime is paused or unavailable. */
   runtimeRunning(): Promise<boolean>;
@@ -73,7 +73,7 @@ export interface AlwaysOnBackfillResult {
 }
 
 /**
- * Give every legacy enrolled Song/Chords bot the default always-on schedule once. Schedules
+ * Give every legacy enrolled Bot/Chords bot the default always-on schedule once. Schedules
  * are created without running (the first run is the next cron slot). While the runtime is
  * paused nothing is created; the next start retries. Never throws.
  */
@@ -167,7 +167,7 @@ export function startAlwaysOnBackfill(input: {
     candidates: async () => {
       const found: AlwaysOnCandidate[] = [];
       for (const agent of await input.listAgents()) {
-        const descriptor = readSongAgentDescriptor(agent.labels);
+        const descriptor = readBotAgentDescriptor(agent.labels);
         if (!descriptor || !(await input.isEnrolled(agent.id))) continue;
         // The backfill only ever adds the hourly run, so a Bot set to anything else is left alone,
         // as is one whose saved choice cannot be read.

@@ -74,6 +74,7 @@ vi.mock("lucide-react-native", async () => {
   return { ...original, ...Object.fromEntries(icons) };
 });
 vi.mock("react-native-svg", () => ({
+  default: (props: Record<string, unknown>) => createElement("svg", props),
   Svg: (props: Record<string, unknown>) => createElement("svg", props),
   Path: (props: Record<string, unknown>) => createElement("path", props),
   Rect: (props: Record<string, unknown>) => createElement("rect", props),

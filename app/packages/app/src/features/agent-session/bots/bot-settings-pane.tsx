@@ -31,7 +31,7 @@ export function BotSettingsToggle({ open, toggle }: { open: boolean; toggle(): v
           accessibilityLabel={label}
           accessibilityState={open ? EXPANDED : COLLAPSED}
           onPress={toggle}
-          testID="song-bot-settings-toggle"
+          testID="bot-settings-toggle"
         />
       </TooltipTrigger>
       <TooltipContent side="bottom">

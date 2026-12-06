@@ -114,11 +114,13 @@ const observation = (refs: string[], nextCursor?: string) => ({
 let root: Root;
 let container: HTMLDivElement;
 let client: QueryClient;
+const SAFE_INSETS = { top: 0, left: 0, right: 0, bottom: 0 };
+const SAFE_FRAME = { x: 0, y: 0, width: 1100, height: 750 };
 function render() {
   root.render(
     <QueryClientProvider client={client}>
-      <SafeAreaInsetsContext.Provider value={{ top: 0, left: 0, right: 0, bottom: 0 }}>
-        <SafeAreaFrameContext.Provider value={{ x: 0, y: 0, width: 1100, height: 750 }}>
+      <SafeAreaInsetsContext.Provider value={SAFE_INSETS}>
+        <SafeAreaFrameContext.Provider value={SAFE_FRAME}>
           <ReviewBaseSelector
             serverId="host"
             workspaceId="work"

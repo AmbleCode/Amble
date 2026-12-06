@@ -1,4 +1,5 @@
 import { z } from "zod";
+import type { AmbleRegisterTool } from "../../agent-tools/amble-tool-metadata/index.js";
 import { OpenWorkflowArgsSchema } from "@getpaseo/protocol/browser-automation/workflows";
 import type { RegisterBrowserToolsOptions } from "../../../server/browser-tools/tools.js";
 import type { BrowserToolsResponsePayload } from "../../../server/browser-tools/errors.js";
@@ -32,8 +33,9 @@ function getCapabilityUi(payload: BrowserToolsResponsePayload) {
 }
 
 export function registerAgentWorkflowDiscoveryTools(
-  options: Omit<RegisterBrowserToolsOptions, "broker"> & {
+  options: Omit<RegisterBrowserToolsOptions, "broker" | "registerTool"> & {
     broker?: RegisterBrowserToolsOptions["broker"];
+    registerTool: AmbleRegisterTool;
   },
 ): void {
   for (const operation of ["get_capabilities", "open_workflow"] as const) {

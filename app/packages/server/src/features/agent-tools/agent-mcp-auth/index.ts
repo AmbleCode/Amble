@@ -12,6 +12,12 @@ export {
 export interface AgentMcpAuthDeps {
   /** Disabled endpoints answer 404 before any credential is read. */
   enabled(): boolean;
+  /**
+   * An endpoint that stays reachable while disabled. Upstream delivers a voice-only speak tool to
+   * a running voice session on this computer even when MCP injection is off; only the loopback
+   * request of an agent with active voice tools may ask for that.
+   */
+  reachableWhenDisabled?(req: Request): boolean;
   password: string | undefined;
   /** Daemon-run root; per-agent capabilities are derived from it. */
   capabilityRoot: string;
@@ -63,7 +69,7 @@ export function createAgentMcpAuthMiddleware(deps: AgentMcpAuthDeps): RequestHan
     return authorized;
   };
   return (req: Request, res: Response, next: NextFunction) => {
-    if (!deps.enabled()) {
+    if (!deps.enabled() && !deps.reachableWhenDisabled?.(req)) {
       res.status(404).json({ error: "Agent MCP endpoint disabled" });
       return;
     }

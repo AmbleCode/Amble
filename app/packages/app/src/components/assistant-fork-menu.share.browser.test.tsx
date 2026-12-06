@@ -3,7 +3,9 @@ import { createRoot, type Root } from "react-dom/client";
 import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
+
+void i18n;
 import { page, userEvent } from "vitest/browser";
 import { AssistantForkMenu } from "./assistant-fork-menu";
 

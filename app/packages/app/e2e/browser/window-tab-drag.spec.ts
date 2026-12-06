@@ -28,8 +28,10 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
   >();
   const emit = (target: Page, name: string, value: unknown) =>
     target.evaluate(
-      ({ eventName, name, value }) =>
-        window.dispatchEvent(new CustomEvent(eventName, { detail: { name, value } })),
+      ({ eventName: innerEventName, name: innerName, value: innerValue }) =>
+        window.dispatchEvent(
+          new CustomEvent(innerEventName, { detail: { name: innerName, value: innerValue } }),
+        ),
       { eventName, name, value },
     );
   let child: Page | undefined;
@@ -89,7 +91,7 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
       },
     );
     await target.addInitScript(
-      ({ token, eventName }) => {
+      ({ token: innerToken, eventName: innerEventName }) => {
         const call = (action: string, value: unknown) =>
           (
             window as unknown as { tabWindowAction(action: string, value: unknown): Promise<never> }
@@ -110,22 +112,22 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
                 const detail = (event as CustomEvent).detail;
                 if (detail.name === name) handler(detail.value);
               };
-              window.addEventListener(eventName, listener);
-              return () => window.removeEventListener(eventName, listener);
+              window.addEventListener(innerEventName, listener);
+              return () => window.removeEventListener(innerEventName, listener);
             },
           },
           window: {
-            detachedTabToken: token,
+            detachedTabToken: innerToken,
             prepareTabDrag: (value) => call("prepare", value),
             dropTab: (value) => call("drop", value),
-            endTabDrag: (token) => call("end", { token }),
+            endTabDrag: (actionToken) => call("end", { token: actionToken }),
             transferTabs: (value) => call("transfer", value),
             acknowledgeTabs: (value) => call("receipt", value),
             tabTransfersReady: async () => undefined,
             openDetachedTab: (value) => call("detach", value),
             reattachTabs: (value) => call("reattach", value),
-            cancelDetachedTab: (token) => call("cancel", { token }),
-            completeDetachedTab: (token) => call("complete", { token }),
+            cancelDetachedTab: (actionToken) => call("cancel", { token: actionToken }),
+            completeDetachedTab: (actionToken) => call("complete", { token: actionToken }),
             getCurrentWindow: () => ({
               close: () => call("close", null),
               isFullscreen: async () => false,
@@ -162,12 +164,12 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
         .filter({ visible: true })
         .first();
       await expect(chip).toHaveAttribute("draggable", "true");
-      const payload = await chip.evaluate((element, dragType) => {
+      const payload = await chip.evaluate((element, innerDragType) => {
         const dataTransfer = new DataTransfer();
         element.dispatchEvent(
           new DragEvent("dragstart", { bubbles: true, cancelable: true, dataTransfer }),
         );
-        return dataTransfer.getData(dragType);
+        return dataTransfer.getData(innerDragType);
       }, dragType);
       expect(payload).not.toBe("");
       await destination
@@ -175,9 +177,9 @@ test("tabs move both ways between existing windows and retain unsent drafts", as
         .filter({ visible: true })
         .first()
         .evaluate(
-          (element, { payload, dragType }) => {
+          (element, { payload: innerPayload, dragType: innerDragType }) => {
             const dataTransfer = new DataTransfer();
-            dataTransfer.setData(dragType, payload);
+            dataTransfer.setData(innerDragType, innerPayload);
             const rect = element.getBoundingClientRect();
             const event = {
               bubbles: true,

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { randomUUID } from "node:crypto";
 import { readFileSync, writeFileSync, rmSync, readdirSync } from "node:fs";
@@ -65,6 +66,7 @@ const TEST_MODES: AgentMode[] = [
   { id: "full-access", label: "Full access", description: "No prompts" },
   { id: "auto", label: "Auto", description: "Ask/allow based on policy" },
   { id: "always-ask", label: "Always Ask", description: "Always prompt" },
+  { id: "plan", label: "Plan", description: "Read-only planning" },
 ];
 
 interface Deferred<T> {
@@ -77,6 +79,7 @@ interface FakeAgentSessionOptions {
   providerName: string;
   config: AgentSessionConfig;
   supportsMcpServers?: boolean;
+  capabilities?: Partial<AgentCapabilityFlags>;
   sessionId?: string;
   memoryMarker?: string | null;
   closeSession?: () => Promise<void>;
@@ -98,6 +101,8 @@ export interface TestAgentClientOptions {
   onInterrupt?: () => void;
   beforeSetMode?: (modeId: string) => Promise<void>;
   supportsMcpServers?: boolean;
+  /** Capability overrides merged over the fake client's defaults. */
+  capabilities?: Partial<AgentCapabilityFlags>;
   historyEvents?: readonly AgentStreamEvent[];
 }
 
@@ -381,6 +386,7 @@ class FakeAgentSession implements AgentSession {
     this.capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: options.supportsMcpServers === true,
+      ...options.capabilities,
     };
     this.providerName = options.providerName;
     this.config = options.config;
@@ -1299,6 +1305,7 @@ class FakeAgentClient implements AgentClient {
     this.capabilities = {
       ...TEST_CAPABILITIES,
       supportsMcpServers: options.supportsMcpServers === true,
+      ...options.capabilities,
     };
   }
 
@@ -1311,6 +1318,7 @@ class FakeAgentClient implements AgentClient {
       providerName: this.provider,
       config: { ...config },
       supportsMcpServers: this.options.supportsMcpServers,
+      capabilities: this.options.capabilities,
       closeSession: this.options.closeSession,
       onStartTurn: this.options.onStartTurn,
       beforeTurnComplete: this.options.beforeTurnComplete,

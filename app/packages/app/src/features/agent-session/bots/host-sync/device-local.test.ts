@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { SongBotDocumentSchema } from "@getpaseo/protocol/song-bots";
+import { BotDocumentSchema } from "@getpaseo/protocol/bots";
 import { emptyDotsData, readDotsData } from "../model";
 import {
   acceptableToComputer,
@@ -45,7 +45,7 @@ describe("device-only fields never travel", () => {
     expect(sent.bots[0]).not.toHaveProperty("readAloud");
     expect(sent.bots[0]).not.toHaveProperty("voice");
     expect(sent.chats[0]).not.toHaveProperty("archivedAt");
-    expect(SongBotDocumentSchema.safeParse(sent).success).toBe(true);
+    expect(BotDocumentSchema.safeParse(sent).success).toBe(true);
     // The device copy itself is untouched.
     expect(data.dots[0]).toMatchObject({ readAloud: true, voice: "Zira" });
   });
@@ -101,7 +101,7 @@ describe("what is sent never points at rows the computer does not have", () => {
       serverId: "host",
       owns: () => true,
     });
-    expect(SongBotDocumentSchema.safeParse(sent).success).toBe(true);
+    expect(BotDocumentSchema.safeParse(sent).success).toBe(true);
     expect(sent.projects).toEqual([{ id: "p", name: "P", spaceId: null, dotIds: ["shared-bot"] }]);
     expect(sent.chats.map((row) => row.draftId)).toEqual(["c-shared"]);
     expect(sent.bots[0]).toMatchObject({ spaceId: "shared" });

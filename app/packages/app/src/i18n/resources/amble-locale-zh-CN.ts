@@ -74,7 +74,7 @@ export const zhCNLocalePorted = {
     recovery: "如果需要帮助",
     englishDetails: "详细指南目前以英语提供。现有的翻译回答仍然可用。",
     categories: {
-      song: "Music与Spaces",
+      bot: "Bots与Spaces",
       start: "开始使用",
       connections: "计算机与访问权限",
       projects: "项目与工作区",
@@ -86,7 +86,7 @@ export const zhCNLocalePorted = {
       recovery: "故障排除与支持",
     },
     articles: {
-      song: {
+      bot: {
         title: "Start a Bot specialist conversation",
         text: "Bots are Amble's always-on agents: give a task to an agent and it splits up the work and handles it automatically in the background. The Bots page is also Amble's specialist and document view. A specialist keeps its identity, instructions and authorized references separate from the task you type.",
         steps: [
@@ -98,7 +98,7 @@ export const zhCNLocalePorted = {
         recovery:
           "If the selected model, computer or grant is unavailable, follow its setup or access guidance. Switching specialists preserves drafts and does not stop work already running on the host.",
       },
-      "song-settings": {
+      "bot-settings": {
         title: "Configure a specialist and its tools",
         text: "Specialist settings define guidance and preferred destinations. Device preferences are not host permissions, and choosing a model does not run it.",
         steps: [
@@ -121,7 +121,7 @@ export const zhCNLocalePorted = {
         recovery:
           "If saving fails, keep the editor open and use its retry, export or conflict recovery. A visible local page is not proof that a computer has received it.",
       },
-      "song-pages": {
+      "bot-pages": {
         title: "Link a Space and share a page",
         text: "Linking a Space creates empty Space metadata on the selected computer. Only an explicit Share transfers a page; local drafts and computer versions can then differ.",
         steps: [
@@ -133,7 +133,7 @@ export const zhCNLocalePorted = {
         recovery:
           "Refresh preserves dirty local drafts. An offline or denied read is not evidence that a shared page was deleted. Reconnect or ask the owner, then inspect current versions before overwriting.",
       },
-      "song-knowledge": {
+      "bot-knowledge": {
         title: "Review memories and learning proposals",
         text: "Bots' Memories & research utility shows authorized knowledge for the selected conversation. Memories and learning preferences are ceilings; the host owns actual access and execution.",
         steps: [
@@ -145,7 +145,7 @@ export const zhCNLocalePorted = {
         recovery:
           "For stale revisions, access loss or an uncertain write, preserve the draft and inspect current host state before retrying. Enabling learning later does not retroactively enroll earlier conversation history.",
       },
-      "song-research": {
+      "bot-research": {
         title: "Run or prepare Bots research",
         text: "Research keeps the question, cited source records, limitations and actual outcome with the selected conversation. Opening Research starts no model, search service or monitoring.",
         steps: [
@@ -759,7 +759,6 @@ export const zhCNLocalePorted = {
   retiredHostedModel: {
     label: "模型不可用",
     reason: "Amble 不再提供托管模型。请选择其他提供商或模型以继续。",
-    notice: "您保存的 Amble 托管模型已不再提供。将改用您的默认提供商。",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:
@@ -1263,8 +1262,6 @@ export const zhCNLocalePorted = {
       addIssueOrPr: "添加 issue 或 PR",
       addIssueOrPr_mr: "添加 issue 或 MR",
       dropImagesHere: "将图片拖放到这里",
-      editQueuedMessage: "编辑排队消息",
-      sendQueuedMessageNow: "立即发送排队消息",
       openImage: "打开图片附件",
       removeImage: "移除图片附件",
       openGithub: "打开 {{kind}} {{number}}",
@@ -1992,7 +1989,6 @@ export const zhCNLocalePorted = {
     },
     scripts: {
       actions: {
-        chooseUrl: "选择 URL",
         copyUrl: "复制 URL",
         openService: "查看服务",
         restart: "重启",
@@ -2007,11 +2003,6 @@ export const zhCNLocalePorted = {
         stopScript: "停止 {{scriptName}}",
         restartScript: "重启 {{scriptName}}",
         copyUrl: "复制 {{scriptName}} 的 URL",
-        chooseUrl: "选择 {{scriptName}} 的 URL",
-      },
-      routes: {
-        public: "反向代理",
-        direct: "直接地址",
       },
       states: {
         startFailed: "启动 {{scriptName}} 失败",
@@ -3102,11 +3093,6 @@ export const zhCNLocalePorted = {
         useSsl: "使用 SSL",
         connectionUri: "连接 URI",
       },
-      advanced: {
-        label: "高级",
-        show: "显示高级选项",
-        hide: "隐藏高级选项",
-      },
       passwordVisibility: {
         show: "显示密码",
         hide: "隐藏密码",
@@ -3301,6 +3287,10 @@ export const zhCNLocalePorted = {
         builtin: {
           image: "图片",
           pdf: "PDF",
+          office: "Office 文档",
+          apple: "Apple 文档",
+          spreadsheet: "电子表格",
+          ebook: "电子书",
           source: "源代码",
         },
       },

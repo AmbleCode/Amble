@@ -260,7 +260,7 @@ export function createBotsAutoReviewAct(ports: BotsAutoReviewActPorts): BotsAuto
       try {
         setting = await effective(botId);
       } catch {
-        throw new BotsAutoReviewActError("SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE");
       }
       if (!ports.log) return { ...empty, setting };
       try {
@@ -308,17 +308,17 @@ export function createBotsAutoReviewAct(ports: BotsAutoReviewActPorts): BotsAuto
           recent,
         };
       } catch {
-        throw new BotsAutoReviewActError("SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE");
       }
     },
     async enable(botId, limits) {
-      if (!SAFE_ID.test(botId)) throw new BotsAutoReviewActError("SONG_COMPUTER_INVALID");
+      if (!SAFE_ID.test(botId)) throw new BotsAutoReviewActError("BOT_COMPUTER_INVALID");
       const parsed = ActLimitsSchema.safeParse(limits);
       if (!parsed.success || parsed.data.maxPerDay < parsed.data.maxPerHour)
-        throw new BotsAutoReviewActError("SONG_COMPUTER_INVALID");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_INVALID");
       // Enabling needs the sign-off and an audit trail; without either it does not turn on.
       if (!(await readActSignoff(ports.directory)) || !ports.log)
-        throw new BotsAutoReviewActError("SONG_COMPUTER_DENIED");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_DENIED");
       const at = Math.max(0, Math.trunc(now()));
       try {
         await store.put(botId, { ...parsed.data, enabledAt: at });
@@ -327,14 +327,14 @@ export function createBotsAutoReviewAct(ports: BotsAutoReviewActPorts): BotsAuto
           throw new Error("AUDIT");
         }
       } catch {
-        throw new BotsAutoReviewActError("SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE");
       }
       revoked.delete(botId);
       reenabled.add(botId);
       streak.delete(botId);
     },
     async disable(botId) {
-      if (!SAFE_ID.test(botId)) throw new BotsAutoReviewActError("SONG_COMPUTER_INVALID");
+      if (!SAFE_ID.test(botId)) throw new BotsAutoReviewActError("BOT_COMPUTER_INVALID");
       // In force first, in memory, then on disk, then the trail.
       const at = Math.max(0, Math.trunc(now()));
       revoked.add(botId);
@@ -343,7 +343,7 @@ export function createBotsAutoReviewAct(ports: BotsAutoReviewActPorts): BotsAuto
       try {
         await store.remove(botId);
       } catch {
-        throw new BotsAutoReviewActError("SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE");
       } finally {
         await audit(botId, "disabled", at).catch(() => false);
       }
@@ -356,7 +356,7 @@ export function createBotsAutoReviewAct(ports: BotsAutoReviewActPorts): BotsAuto
       try {
         await store.clear();
       } catch {
-        throw new BotsAutoReviewActError("SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE");
+        throw new BotsAutoReviewActError("BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE");
       } finally {
         await audit("*", "killed", Math.max(0, Math.trunc(now()))).catch(() => false);
       }

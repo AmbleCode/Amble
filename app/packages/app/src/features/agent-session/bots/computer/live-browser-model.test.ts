@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongLiveControlState } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveControlState } from "@getpaseo/protocol/bot-live-browser";
 import {
   computerPaneRailWidth,
   frameUnavailable,
@@ -11,7 +11,7 @@ import {
   TAKEOVER_PANE_WIDTH,
 } from "./live-browser-model";
 
-const base: SongLiveControlState = {
+const base: BotLiveControlState = {
   botId: "b",
   holder: "bot",
   heldBy: null,

@@ -67,9 +67,9 @@ describe("tracking state", () => {
     expect(trackingStateKey(base)).toBe("stateActive");
   });
   it("maps host error codes to a plain failure", () => {
-    expect(classifyTrackingError(new Error("SONG_TRACKING_DENIED"))).toBe("errDenied");
-    expect(classifyTrackingError(new Error("SONG_TRACKING_LIMIT"))).toBe("errLimit");
-    expect(classifyTrackingError(new Error("SONG_TRACKING_UNAVAILABLE"))).toBe("unavailable");
+    expect(classifyTrackingError(new Error("BOT_TRACKING_DENIED"))).toBe("errDenied");
+    expect(classifyTrackingError(new Error("BOT_TRACKING_LIMIT"))).toBe("errLimit");
+    expect(classifyTrackingError(new Error("BOT_TRACKING_UNAVAILABLE"))).toBe("unavailable");
     expect(classifyTrackingError(new Error("boom"))).toBe("errFailed");
   });
   it("labels only the preset intervals", () => {

@@ -1,12 +1,4 @@
-import {
-  act,
-  createElement,
-  useMemo,
-  useCallback,
-  useState,
-  type ElementType,
-  type PropsWithChildren,
-} from "react";
+import { act, createElement, useMemo, useCallback, useState, type ElementType } from "react";
 import { createRoot } from "react-dom/client";
 import { afterAll, afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -112,14 +104,17 @@ vi.mock("@/features/app-development/app-preview", async () => ({
   ...(await import("./expanded-controls")),
   ...(await import("./presentation")),
 }));
-vi.mock("react-i18next", () => {
+vi.mock("react-i18next", async (importOriginal) => {
   const labels: Record<string, string> = {
     "workspace.browser.controls.back": "Back",
     "workspace.browser.controls.forward": "Forward",
     "workspace.browser.controls.refresh": "Reload preview",
     "workspace.browser.devices.label": "Preview dimensions",
   };
-  return { useTranslation: () => ({ t: (key: string) => labels[key] ?? key }) };
+  return {
+    ...(await importOriginal<typeof import("react-i18next")>()),
+    useTranslation: () => ({ t: (key: string) => labels[key] ?? key }),
+  };
 });
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
 vi.mock("react-native-unistyles", async () => {

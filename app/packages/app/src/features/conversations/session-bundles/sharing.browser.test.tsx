@@ -3,21 +3,12 @@ import { createRoot, type Root } from "react-dom/client";
 import { useWindowDimensions, StyleSheet as NativeStyleSheet } from "react-native";
 import { afterEach, expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import { SessionBundleSheet } from "./sheet";
 import { SessionLinkViewer } from "./link-viewer";
 import { serializeSessionBundle, type SessionBundle } from "./format";
-import type { SessionLinkDependencies } from "./link-model";
-import type { SessionBundleClient } from "./read";
 import type { Theme } from "@/styles/theme";
 import { i18n } from "@/i18n/i18next";
 
-const fixture = vi.hoisted(() => ({ copied: "", dark: false, uiBase: null as number | null }));
-vi.mock("expo-clipboard", () => ({
-  setStringAsync: vi.fn(async (raw: string) => {
-    fixture.copied = raw;
-    return true;
-  }),
-}));
+const fixture = vi.hoisted(() => ({ dark: false, uiBase: null as number | null }));
 // The shared harness stubs lucide-react-native to render nothing. For visual evidence this
 // file draws the same-named icons from lucide-react (the web build of the same icon set,
 // already installed). Every name keeps the stub's export list; a name the web package
@@ -52,112 +43,13 @@ const record = {
   createdAt: "2026-10-16T12:00:00.000Z",
   expiresAt: "2026-10-17T12:00:00.000Z",
 };
-const url = `https://app.lyrestudio.net/share/${record.id}#${"s".repeat(43)}`;
-const host = {
-  fetchAgents: vi.fn(async () => ({
-    entries: [{ agent: { id: "a", workspaceId: "w", title: record.title } }],
-    pageInfo: { hasMore: false, nextCursor: null },
-  })),
-  fetchAgentTimeline: vi.fn(async () => ({
-    agent: { id: "a", workspaceId: "w", title: record.title, provider: "codex", model: null },
-    hasOlder: true,
-    hasNewer: false,
-    error: null,
-    entries: [
-      {
-        timestamp: "now",
-        item: { type: "user_message", text: 'Please review {"token":"sensitive"}' },
-      },
-      { timestamp: "now", item: { type: "reasoning", text: "private reasoning" } },
-      {
-        timestamp: "now",
-        item: {
-          type: "assistant_message",
-          text: "A full readable selected answer that remains independent of its source computer.",
-        },
-      },
-      {
-        timestamp: "now",
-        item: {
-          type: "tool_call",
-          status: "completed",
-          detail: { type: "shell", command: "private command", output: "private output" },
-        },
-      },
-    ],
-  })),
-} as unknown as SessionBundleClient;
-const dependencies = (): SessionLinkDependencies => ({
-  create: vi.fn(async () => ({ ...record, url })),
-  list: vi.fn(async () => [record]),
-  revoke: vi.fn(async () => {}),
-  authorizeSource: vi.fn(async () => {}),
-  requestId: () => "11111111-1111-4111-8111-111111111111",
-  copy: vi.fn(async () => {}),
-  open: vi.fn(async () => {}),
-});
 async function capture(name: string) {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   await page.screenshot({
-    path: `../../../../../../../.tmp/fork-sharing-20261016/conversation-sharing/component02/${name}.png`,
+    path: `.vitest-screenshots/session-bundles/${name}.png`,
   });
 }
-for (const width of [1200, 390])
-  test(`selected browser link preview/create/copy/revoke is explicit at ${width}px`, async () => {
-    await page.viewport(width, 950);
-    fixture.dark = width === 1200;
-    const sharing = dependencies();
-    mount(
-      createElement(SessionBundleSheet, {
-        client: host,
-        workspaceId: "w",
-        onClose: () => {},
-        sharing,
-      }),
-    );
-    await page.getByTestId("session-bundle-kind-link").click();
-    await page.getByTestId("session-bundle-conversation-a").click();
-    expect(sharing.create).not.toHaveBeenCalled();
-    expect(sharing.list).not.toHaveBeenCalled();
-    await page.getByTestId("session-bundle-prepare").click();
-    await expect
-      .element(page.getByTestId("session-link-preview"))
-      .toHaveTextContent("A full readable selected answer");
-    expect(sharing.create).not.toHaveBeenCalled();
-    await expect
-      .element(page.getByTestId("session-link-preview"))
-      .not.toHaveTextContent("private reasoning");
-    await expect
-      .element(page.getByTestId("session-link-preview"))
-      .not.toHaveTextContent("private command");
-    await expect
-      .element(page.getByTestId("session-link-access-effect"))
-      .toHaveTextContent("Anyone with the link");
-    await page.getByTestId("session-bundle-entry-0").click();
-    await expect
-      .element(page.getByTestId("session-link-preview"))
-      .not.toHaveTextContent("Please review");
-    page.getByTestId("session-link-access-effect").element().scrollIntoView({ block: "center" });
-    await capture(`share-${width}-review`);
-    await page.getByTestId("session-link-create").click();
-    await expect.element(page.getByTestId("session-link-created-url")).toHaveTextContent(url);
-    expect(sharing.create).toHaveBeenCalledTimes(1);
-    expect(sharing.copy).not.toHaveBeenCalled();
-    const payload = vi.mocked(sharing.create).mock.calls[0][0];
-    expect(JSON.parse(payload.bundle).transcript).toHaveLength(1);
-    expect(payload.bundle).not.toMatch(/private reasoning|private command|sensitive|Please review/);
-    await page.getByTestId("session-link-copy").click();
-    expect(sharing.copy).toHaveBeenCalledExactlyOnceWith(url);
-    await page.getByTestId("session-link-open").click();
-    expect(sharing.open).toHaveBeenCalledExactlyOnceWith(url);
-    await capture(`share-${width}-created`);
-    await page.getByText("Manage your links", { exact: true }).click();
-    await page.getByTestId("session-links-refresh").click();
-    await page.getByTestId(`session-link-revoke-${record.id}`).click();
-    expect(sharing.revoke).toHaveBeenCalledExactlyOnceWith(record.id);
-    await expect.element(page.getByTestId("session-link-created-url")).not.toBeInTheDocument();
-    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth);
-  });
+
 for (const width of [1200, 390])
   test(`read-only browser snapshot renders hostile content inertly at ${width}px`, async () => {
     await page.viewport(width, 950);

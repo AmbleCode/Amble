@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
-import { SONG_PET_MAX_SHEET_BYTES } from "@getpaseo/protocol/song-pets";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
+import { BOT_PET_MAX_SHEET_BYTES } from "@getpaseo/protocol/bot-pets";
 import { z } from "zod";
 import { ensureValidJson } from "../../../../server/json-utils.js";
 import {
@@ -14,7 +14,7 @@ import { isSheetGrid, readSheetSize } from "./sheet.js";
 
 type Register = (
   name: string,
-  config: Omit<PaseoToolDefinition, "name" | "handler">,
+  config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
   handler: PaseoToolDefinition["handler"],
 ) => void;
 
@@ -68,13 +68,13 @@ export function registerAddPetToolInScope(
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Handler inputs are schema-validated by the tool catalog.
     async (input: any) => {
-      if (!callerAgentId) throw new Error("SONG_PETS_DENIED");
+      if (!callerAgentId) throw new Error("BOT_PETS_DENIED");
       const caller = port.resolveCaller();
-      if (caller?.id !== callerAgentId || !caller.cwd) throw new Error("SONG_PETS_DENIED");
-      if (readSongAgentDescriptor(caller.labels) || !(await port.authorize(callerAgentId)))
-        throw new Error("SONG_PETS_DENIED");
+      if (caller?.id !== callerAgentId || !caller.cwd) throw new Error("BOT_PETS_DENIED");
+      if (readBotAgentDescriptor(caller.labels) || !(await port.authorize(callerAgentId)))
+        throw new Error("BOT_PETS_DENIED");
       const { resolved, info } = await resolveSendableSourceFile(caller.cwd, input.path);
-      if (info.size > SONG_PET_MAX_SHEET_BYTES)
+      if (info.size > BOT_PET_MAX_SHEET_BYTES)
         throw new PaseoToolInputError("A pet sheet must be 4 MiB or smaller.");
       const lower = resolved.toLowerCase();
       const mime = lower.endsWith(".png")
@@ -105,7 +105,7 @@ export function registerAddPetToolInScope(
         );
         return { content: [], structuredContent: ensureValidJson(result) };
       } catch (error) {
-        if (error instanceof BotsPetsError) throw new Error(error.code);
+        if (error instanceof BotsPetsError) throw new Error(error.code, { cause: error });
         throw error;
       }
     },

@@ -1,12 +1,12 @@
 import { createHash, randomUUID } from "node:crypto";
 import { describe, expect, test, vi } from "vitest";
 import {
-  canonicalSongResponsibilityRequest,
-  SongResponsibilityControlSchema,
-  SongResponsibilityControlReceiptSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilityReport,
-} from "@getpaseo/protocol/song-responsibilities";
+  canonicalBotResponsibilityRequest,
+  BotResponsibilityControlSchema,
+  BotResponsibilityControlReceiptSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilityReport,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { BotsResponsibilitiesService } from "./service.js";
 import {
   BotsResponsibilityError as Fault,
@@ -24,7 +24,7 @@ const target = {
 };
 const now = Date.parse("2026-10-20T01:00:00Z");
 class SourceAccessDenied extends Error {
-  readonly code = "SONG_CONNECTIONS_EXPIRED";
+  readonly code = "BOT_CONNECTIONS_EXPIRED";
 }
 function gate() {
   let resolve!: () => void;
@@ -51,11 +51,11 @@ function fixture() {
     }
   >();
   const assertCurrent = () => {
-    if (!allowed) throw new Fault("SONG_RESPONSIBILITY_DENIED");
+    if (!allowed) throw new Fault("BOT_RESPONSIBILITY_DENIED");
   };
   const assertAuthorityCurrent = () => {
     assertCurrent();
-    if (!originalAllowed) throw new Fault("SONG_RESPONSIBILITY_DENIED");
+    if (!originalAllowed) throw new Fault("BOT_RESPONSIBILITY_DENIED");
   };
   const owner: BotsResponsibilityAccess = {
     ownerId: "owner",
@@ -138,7 +138,7 @@ function fixture() {
     },
   };
   let service = new BotsResponsibilitiesService(ports);
-  const create: Extract<SongResponsibilitiesRequest, { action: "create" }> = {
+  const create: Extract<BotResponsibilitiesRequest, { action: "create" }> = {
     action: "create",
     requestId: "1",
     target,
@@ -235,9 +235,9 @@ test("due preflight defers without waiting for an owner pause holding the runtim
 });
 
 const report = (
-  kind: SongResponsibilityReport["kind"] = "quiet",
+  kind: BotResponsibilityReport["kind"] = "quiet",
   summary = "Unchanged",
-): SongResponsibilityReport => ({
+): BotResponsibilityReport => ({
   kind,
   summary,
   progress: "Checked",
@@ -270,15 +270,15 @@ const reviewedSource = () => ({
   expiresAt: now + 86400000,
   seal: "b".repeat(64),
 });
-const requestDigest = (request: SongResponsibilitiesRequest) =>
-  createHash("sha256").update(canonicalSongResponsibilityRequest(request)).digest("hex");
+const requestDigest = (request: BotResponsibilitiesRequest) =>
+  createHash("sha256").update(canonicalBotResponsibilityRequest(request)).digest("hex");
 
-describe("durable Music responsibility admission", () => {
+describe("durable Bot responsibility admission", () => {
   test("definite capacity rejection before write does not poison unrelated owner reads", async () => {
     const f = fixture(),
       save = f.ports.persistence.save;
     f.ports.persistence.save = async () => {
-      throw new Fault("SONG_RESPONSIBILITY_LIMIT");
+      throw new Fault("BOT_RESPONSIBILITY_LIMIT");
     };
     await expect(f.save()).rejects.toThrow("LIMIT");
     expect(await f.service.execute(f.owner, { action: "snapshot", target })).toMatchObject({
@@ -327,7 +327,7 @@ describe("durable Music responsibility admission", () => {
     f.ports.persistence.save = save;
     f.restart();
     const expectedDigest = createHash("sha256")
-      .update(canonicalSongResponsibilityRequest(request))
+      .update(canonicalBotResponsibilityRequest(request))
       .digest("hex");
     expect(
       await f.service.execute(f.owner, {
@@ -374,7 +374,7 @@ describe("durable Music responsibility admission", () => {
     f.restart();
     f.ports.assertSources = async (_access, saved) => {
       expect(saved.sourceCeiling).toEqual([source]);
-      throw new Fault("SONG_RESPONSIBILITY_STALE");
+      throw new Fault("BOT_RESPONSIBILITY_STALE");
     };
     expect(await f.service.beforeClaim("owner", record.scheduleId!)).toBe("defer");
     expect(f.stored()!.records[0].sourceCeiling).toEqual([source]);
@@ -410,7 +410,7 @@ describe("durable Music responsibility admission", () => {
     const f = fixture();
     await f.save();
     const expectedDigest = createHash("sha256")
-      .update(canonicalSongResponsibilityRequest(f.create))
+      .update(canonicalBotResponsibilityRequest(f.create))
       .digest("hex");
     expect(
       await f.service.execute(f.owner, {
@@ -550,7 +550,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
         baseCheck();
         return () => {
           baseCheck();
-          if (!sourceCurrent) throw new Fault("SONG_RESPONSIBILITY_STALE");
+          if (!sourceCurrent) throw new Fault("BOT_RESPONSIBILITY_STALE");
         };
       };
       await f.save();
@@ -608,7 +608,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
     );
     f.revokeOriginal();
     f.ports.assertSources = async () => {
-      throw new Fault("SONG_RESPONSIBILITY_STALE");
+      throw new Fault("BOT_RESPONSIBILITY_STALE");
     };
     expect(guard).not.toThrow();
     controller.abort();
@@ -647,7 +647,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
     });
     if (second.type !== "responsibility") throw new Error("result");
     f.ports.assertSources = async (_access, saved) => {
-      if (saved.id === record.id) throw new SourceAccessDenied("SONG_CONNECTIONS_EXPIRED");
+      if (saved.id === record.id) throw new SourceAccessDenied("BOT_CONNECTIONS_EXPIRED");
     };
     f.restart();
     const controls = await f.service.execute(f.owner, {
@@ -663,7 +663,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
           revision: 1,
           status: "recovery_required",
           desiredState: "active",
-          code: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          code: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         },
         {
           id: second.record.id,
@@ -679,7 +679,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
     expect(JSON.stringify(controls)).not.toContain("private-");
     if (controls.type !== "controls") throw new Error("result");
     expect(
-      SongResponsibilityControlSchema.safeParse({
+      BotResponsibilityControlSchema.safeParse({
         ...controls.controls[0],
         objective: "private",
       }).success,
@@ -728,11 +728,11 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
           revision: 2,
           status: action === "pause" ? "paused" : "complete",
           desiredState: action === "pause" ? "paused" : "complete",
-          code: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          code: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         },
         nextRequestId: "3",
       });
-      expect(SongResponsibilityControlReceiptSchema.safeParse({ ...receipt, record }).success).toBe(
+      expect(BotResponsibilityControlReceiptSchema.safeParse({ ...receipt, record }).success).toBe(
         false,
       );
       f.restart();
@@ -775,7 +775,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
     const f = fixture(),
       record = await f.save();
     f.ports.assertSources = async () => {
-      throw new Fault("SONG_RESPONSIBILITY_STALE");
+      throw new Fault("BOT_RESPONSIBILITY_STALE");
     };
     const pause = {
       action: "pause" as const,
@@ -876,7 +876,7 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
     f.ports.assertSources = async () => {
       started.resolve();
       await held.promise;
-      throw new Fault("SONG_RESPONSIBILITY_STALE");
+      throw new Fault("BOT_RESPONSIBILITY_STALE");
     };
     const read = f.service.execute(f.owner, {
       action: "control_snapshot",
@@ -890,12 +890,12 @@ describe("restricted owner controls and immutable cleanup receipts", () => {
 
   test.each([
     new Error("unclassified storage failure"),
-    new Error("SONG_RESPONSIBILITY_DENIED"),
-    Object.assign(new Error("SONG_CONNECTIONS_EXPIRED"), {
-      code: "SONG_CONNECTIONS_EXPIRED",
+    new Error("BOT_RESPONSIBILITY_DENIED"),
+    Object.assign(new Error("BOT_CONNECTIONS_EXPIRED"), {
+      code: "BOT_CONNECTIONS_EXPIRED",
     }),
-    new Fault("SONG_RESPONSIBILITY_UNAVAILABLE"),
-    new Fault("SONG_RESPONSIBILITY_CONFLICT"),
+    new Fault("BOT_RESPONSIBILITY_UNAVAILABLE"),
+    new Fault("BOT_RESPONSIBILITY_CONFLICT"),
   ])("never redacts an unclassified or integrity failure into success: %s", async (error) => {
     const f = fixture(),
       record = await f.save();
@@ -1011,12 +1011,12 @@ describe("current-run outcomes and durable selective updates", () => {
       sourceGranted = true;
     f.ports.assertSources = async (_access, _record, baseCheck) => {
       baseCheck();
-      if (!sourceGranted) throw new Fault("SONG_RESPONSIBILITY_DENIED");
+      if (!sourceGranted) throw new Fault("BOT_RESPONSIBILITY_DENIED");
       const observedEpoch = metadataEpoch;
       return () => {
         baseCheck();
-        if (!sourceGranted) throw new Fault("SONG_RESPONSIBILITY_DENIED");
-        if (observedEpoch !== metadataEpoch) throw new Fault("SONG_RESPONSIBILITY_STALE");
+        if (!sourceGranted) throw new Fault("BOT_RESPONSIBILITY_DENIED");
+        if (observedEpoch !== metadataEpoch) throw new Fault("BOT_RESPONSIBILITY_STALE");
       };
     };
     const { record, lease } = await f.begin();
@@ -1077,7 +1077,7 @@ describe("current-run outcomes and durable selective updates", () => {
       baseCheck();
       return () => {
         baseCheck();
-        if (!sourceGranted) throw new Fault("SONG_RESPONSIBILITY_DENIED");
+        if (!sourceGranted) throw new Fault("BOT_RESPONSIBILITY_DENIED");
       };
     };
     const { lease } = await f.begin();
@@ -1126,7 +1126,7 @@ describe("current-run outcomes and durable selective updates", () => {
           baseCheck();
           if (!sourceCurrent) {
             if (change === "unexpected") throw unexpected;
-            throw new Fault("SONG_RESPONSIBILITY_STALE");
+            throw new Fault("BOT_RESPONSIBILITY_STALE");
           }
         };
       };
@@ -1190,7 +1190,7 @@ describe("current-run outcomes and durable selective updates", () => {
       baseCheck();
       return () => {
         baseCheck();
-        if (!sourceCurrent) throw new Fault("SONG_RESPONSIBILITY_STALE");
+        if (!sourceCurrent) throw new Fault("BOT_RESPONSIBILITY_STALE");
       };
     };
     f.ports.persistence.save = async (...args) => {
@@ -1228,7 +1228,7 @@ describe("current-run outcomes and durable selective updates", () => {
       baseCheck();
       return () => {
         baseCheck();
-        if (!sourceCurrent) throw new Fault("SONG_RESPONSIBILITY_STALE");
+        if (!sourceCurrent) throw new Fault("BOT_RESPONSIBILITY_STALE");
       };
     };
     const request = {
@@ -1341,14 +1341,14 @@ describe("current-run outcomes and durable selective updates", () => {
       report: report("meaningful", "Current source result"),
     });
     expect(f.stored()!.outbox.map((row) => row.phase)).toEqual(["blocked", "delivered"]);
-    expect(f.stored()!.outbox[0].blockedCode).toBe("SONG_RESPONSIBILITY_STALE");
+    expect(f.stored()!.outbox[0].blockedCode).toBe("BOT_RESPONSIBILITY_STALE");
     expect(f.delivered.size).toBe(1);
   });
   test("model coverage flag cannot bypass host-observed incomplete source receipt", async () => {
     const f = fixture(),
       { record } = await f.begin();
     f.ports.assertReport = async () => {
-      throw new Fault("SONG_RESPONSIBILITY_INVALID");
+      throw new Fault("BOT_RESPONSIBILITY_INVALID");
     };
     await expect(
       f.service.report(f.self, {

@@ -1,4 +1,4 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { COORDINATOR_DOT_PREFIX } from "../bot-escalation/index.js";
 
 /** A project's Coordinator, resolved by the host from the owner's Bots document. */
@@ -8,7 +8,7 @@ export interface CoordinatorIdentity {
   projectId: string;
 }
 
-type DocumentView = Pick<SongBotDocument, "projects" | "chats">;
+type DocumentView = Pick<BotDocument, "projects" | "chats">;
 
 /**
  * Which project a Coordinator coordinates, or null when the agent is not a Coordinator.

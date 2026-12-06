@@ -1,5 +1,5 @@
 import { getParentAgentIdFromLabels } from "@getpaseo/protocol/agent-labels";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { ChatVisibilityIntent } from "@/stores/workspace-layout-store";
 import { buildWorkspaceTabPersistenceKey } from "@/workspace-tabs/model";
 
@@ -101,7 +101,7 @@ export function startHostChatSync(deps: HostChatSyncDependencies): () => void {
     const visible =
       local?.visible ??
       readVisibility(agent) ??
-      (getParentAgentIdFromLabels(agent.labels) && !readSongAgentDescriptor(agent.labels)
+      (getParentAgentIdFromLabels(agent.labels) && !readBotAgentDescriptor(agent.labels)
         ? undefined
         : true);
     if (visible !== undefined) deps.apply({ workspaceKey, agentId: agent.id, visible });

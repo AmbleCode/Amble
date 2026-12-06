@@ -5,8 +5,8 @@
 export function createServerInfoSessionStub<T extends object>(overrides: T) {
   const known = {
     getHostSourceId: () => "host",
-    allowsSongPages: () => false,
-    allowsSongCapability: () => false,
+    allowsBotPages: () => false,
+    allowsBotCapability: () => false,
     allowsScheduleRunCancellation: () => false,
     allowsCloudCheckpoints: () => false,
     ...overrides,

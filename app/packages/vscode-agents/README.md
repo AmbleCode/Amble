@@ -26,4 +26,4 @@ authoritative. **Open Studio Tools** reaches files, terminals, previews,
 publishing, schedules, settings and other existing workflows. **Open Remote
 Desktop** retains the capable host's capture/input authority.
 
-**Preview release.** Version 0.2.3 is an early public release and works together with Amble (`lyrestudio.amble-studio`), which VS Code installs automatically. Report problems to support@lyrestudio.net. Full guide: https://www.amblecode.com/docs/vscode-and-editor-extensions.html
+**Preview release.** Version 0.2.4 is an early public release and works together with Amble (`lyrestudio.amble-studio`), which VS Code installs automatically. Report problems to support@lyrestudio.net. Full guide: https://www.amblecode.com/docs/vscode-and-editor-extensions.html

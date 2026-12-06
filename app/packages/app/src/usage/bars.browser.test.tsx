@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -97,7 +98,8 @@ it("keeps an exhausted quota red when a failed refresh removes its forecast", ()
     ),
   );
   expect(container.textContent).toBe("Session100% used");
-  const fill = container.firstElementChild!.children[1].firstElementChild!;
+  // The row leads with its pin highlight layer, then the label row, the meter and the datapoints.
+  const fill = container.firstElementChild!.children[2].firstElementChild!;
   expect(getComputedStyle(fill).backgroundColor).toBe("rgb(185, 28, 28)");
 });
 
@@ -140,7 +142,7 @@ it.each([
   );
 
   const row = container.firstElementChild!;
-  const [label, track, datapoints] = row.children;
+  const [, label, track, datapoints] = row.children;
   expect(label.textContent).toBe(`Session${usageWindow.usedPct}% used`);
   expect(datapoints.textContent).toMatch(/^resets in [^·]+\s· [^·]+$/);
   expect(getComputedStyle(track.firstElementChild!).backgroundColor).toBe(color);

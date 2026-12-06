@@ -14,11 +14,11 @@ import {
 
 type EditorWindow = Window & {
   ReactNativeWebView?: { postMessage(value: string): void };
-  __lyreSongEditor?: { receive(configuration: EditorConfiguration): void };
+  __lyreBotEditor?: { receive(configuration: EditorConfiguration): void };
 };
 const editorWindow = window as EditorWindow;
-const mount = document.getElementById("song-editor");
-if (!mount) throw new Error("SONG_EDITOR_MOUNT_MISSING");
+const mount = document.getElementById("bot-editor");
+if (!mount) throw new Error("BOT_EDITOR_MOUNT_MISSING");
 const session = mount.dataset.session;
 let configuration: EditorConfiguration | null = null;
 let sequence = 0;
@@ -40,7 +40,7 @@ function change(next: string) {
   if (next.length > EDITOR_MAX_CONTENT) {
     emit({
       type: "notice",
-      message: "This edit exceeds 100,000 characters. (SONG_EDITOR_TOO_LARGE)",
+      message: "This edit exceeds 100,000 characters. (BOT_EDITOR_TOO_LARGE)",
     });
     paint();
     return;
@@ -66,8 +66,8 @@ style.textContent = `${documentEditorCss}
 html, body { margin: 0; padding: 0; background: var(--dots-surface); color: var(--dots-foreground); }
 body { padding: 4px; box-sizing: border-box; }
 .lyre-dots-document button { min-width: 44px; min-height: 44px; touch-action: manipulation; }
-.song-source { box-sizing: border-box; width: 100%; min-height: 360px; resize: vertical; background: var(--dots-surface); color: var(--dots-foreground); border: 1px solid var(--dots-border); padding: 8px; font-family: var(--dots-mono-family); font-size: var(--dots-font-size); line-height: 1.6; }
-.song-source-reason { font-family: var(--dots-font-family); font-size: var(--dots-small-size); color: var(--dots-muted); }
+.bot-source { box-sizing: border-box; width: 100%; min-height: 360px; resize: vertical; background: var(--dots-surface); color: var(--dots-foreground); border: 1px solid var(--dots-border); padding: 8px; font-family: var(--dots-mono-family); font-size: var(--dots-font-size); line-height: 1.6; }
+.bot-source-reason { font-family: var(--dots-font-family); font-size: var(--dots-small-size); color: var(--dots-muted); }
 `;
 document.head.append(style);
 function applyTheme(theme: EditorConfiguration["theme"]) {
@@ -90,14 +90,14 @@ function Document({ current }: { current: EditorConfiguration }) {
   return (
     <div className="amble-dots-document">
       {!safety.supported && (
-        <p className="song-source-reason" role="status">
+        <p className="bot-source-reason" role="status">
           {safety.reason}
         </p>
       )}
       {current.source || !safety.supported ? (
         <textarea
           aria-label="Page content"
-          className="song-source"
+          className="bot-source"
           maxLength={EDITOR_MAX_CONTENT}
           value={current.content}
           spellCheck={false}
@@ -124,7 +124,7 @@ function paint() {
       />,
     );
 }
-editorWindow.__lyreSongEditor = {
+editorWindow.__lyreBotEditor = {
   receive(next) {
     if (
       next?.version !== 1 ||

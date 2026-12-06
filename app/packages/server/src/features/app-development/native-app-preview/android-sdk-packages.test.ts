@@ -84,16 +84,19 @@ test("reviewed host pins offer every selected SDK package without crossing CPU o
       expect(status).toHaveLength(5);
       for (const item of status) {
         expect(item.state).toBe("missing");
-        const pin = ANDROID_REVIEWED_SDK_PINS.find(
+        const reviewPin = ANDROID_REVIEWED_SDK_PINS.find(
           (entry) =>
             entry.packageId === item.id &&
             entry.supportedHosts.some(
-              (host) =>
-                host.platform === candidate.platform &&
-                host.architecture === candidate.architecture,
+              (supportedHost) =>
+                supportedHost.platform === candidate.platform &&
+                supportedHost.architecture === candidate.architecture,
             ),
         );
-        expect(item.offer).toMatchObject({ sha256: pin?.sha256, sourceUrl: pin?.sourceUrl });
+        expect(item.offer).toMatchObject({
+          sha256: reviewPin?.sha256,
+          sourceUrl: reviewPin?.sourceUrl,
+        });
       }
       const image = status.find((item) => item.id.startsWith("system-images;"))!;
       expect(image.licenseId).toBe(

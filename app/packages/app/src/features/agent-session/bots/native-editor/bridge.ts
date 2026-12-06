@@ -69,9 +69,9 @@ export function editorLinkKind(href: string): "page" | "external" | null {
   if (/^\/?#\/spaces\/[^/?#]+(?:\/pages\/[^/?#]+)?$/u.test(href)) return "page";
   if (href.startsWith("/dots?")) {
     try {
-      const url = new URL(href, "https://song.invalid");
+      const url = new URL(href, "https://bot.invalid");
       if (
-        url.origin === "https://song.invalid" &&
+        url.origin === "https://bot.invalid" &&
         url.pathname === "/dots" &&
         (url.searchParams.get("space") || url.searchParams.get("specialist"))
       )
@@ -94,7 +94,7 @@ export function editorInjection(configuration: EditorConfiguration): string {
     .replace(/</g, "\\u003c")
     .replace(/\u2028/g, "\\u2028")
     .replace(/\u2029/g, "\\u2029");
-  return `window.__lyreSongEditor?.receive(${json});true;`;
+  return `window.__lyreBotEditor?.receive(${json});true;`;
 }
 function validEventPayload(
   value: Record<string, unknown>,

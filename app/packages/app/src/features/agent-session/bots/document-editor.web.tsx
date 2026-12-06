@@ -117,7 +117,7 @@ function DocumentEditorView({
       if (next.length <= 100000) onChange(next);
       else {
         sourceInput.current?.replaceText(page.content);
-        onNotice("This edit exceeds 100,000 characters. (SONG_EDITOR_TOO_LARGE)");
+        onNotice("This edit exceeds 100,000 characters. (BOT_EDITOR_TOO_LARGE)");
       }
     },
     [page.content, onChange, onNotice],

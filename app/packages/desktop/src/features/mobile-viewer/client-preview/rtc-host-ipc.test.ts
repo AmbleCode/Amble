@@ -969,7 +969,7 @@ test("the owner desktop starts the IDE for the daemon's folder and attaches its 
   });
   expect(JSON.stringify(owner.sent)).not.toContain("secret");
 
-  const open = (port: number, id: string) => ({
+  const openRequest = (port: number, id: string) => ({
     type: "preview.render.engine.open.request",
     requestId: `open-${id}`,
     renderId: id.repeat(32),
@@ -977,7 +977,7 @@ test("the owner desktop starts the IDE for the daemon's folder and attaches its 
     width: 800,
     height: 600,
   });
-  await command(PREVIEW_RTC_FORWARD_COMMAND)({ sender: owner }, open(4300, "a"));
+  await command(PREVIEW_RTC_FORWARD_COMMAND)({ sender: owner }, openRequest(4300, "a"));
   expect(vi.mocked(openRenderedBrowser).mock.calls.at(-1)![0]).toMatchObject({
     port: 4300,
     engineCookie: { name: "vscode-tkn", value: "secret" },
@@ -985,7 +985,7 @@ test("the owner desktop starts the IDE for the daemon's folder and attaches its 
   expect(ide.retain).toHaveBeenCalledOnce();
   expect(release).not.toHaveBeenCalled();
 
-  await command(PREVIEW_RTC_FORWARD_COMMAND)({ sender: owner }, open(4999, "b"));
+  await command(PREVIEW_RTC_FORWARD_COMMAND)({ sender: owner }, openRequest(4999, "b"));
   expect(vi.mocked(openRenderedBrowser).mock.calls.at(-1)![0]).not.toHaveProperty("engineCookie");
   expect(ide.retain).toHaveBeenCalledOnce();
 

@@ -1,9 +1,10 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { PluginListing } from "@getpaseo/protocol/plugin-registry";
+import { preloadMarkdownParser } from "@/components/markdown/parser-ready";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { SearchField } from "@/components/ui/search-field";
@@ -36,6 +37,9 @@ export function PluginGalleryPage({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useHostFeature(serverId, "pluginManagement");
+  useEffect(() => {
+    preloadMarkdownParser();
+  }, []);
   useInstalledPlugins();
   const plugins = useLivePluginList(serverId);
   useSectionContentReport("plugins", pluginListState(plugins));

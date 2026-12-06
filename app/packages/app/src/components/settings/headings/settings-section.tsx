@@ -71,7 +71,11 @@ export function SettingsSection({
         <View style={styles.header}>
           <View style={styles.titleRow}>
             {leading}
-            {heading ? <Text style={settingsStyles.sectionHeaderTitle}>{title}</Text> : null}
+            {heading ? (
+              <Text accessibilityRole="header" style={settingsStyles.sectionHeaderTitle}>
+                {title}
+              </Text>
+            ) : null}
             {info ? (
               <SettingsInfoTip
                 title={title}

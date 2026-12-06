@@ -1,5 +1,5 @@
 // Amble presentation of Paseito's Apache-2.0 suggestion/progress additions.
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -28,6 +28,31 @@ interface SuggestionEditor {
   suggestion?: { artifact: ReplacementSuggestion; endLineInput: string; rangeValid: boolean };
 }
 
+function suggestionState(
+  editor: SuggestionEditor | null,
+  snapshot: StructuredReviewSnapshot | null,
+) {
+  const suggestion = editor?.suggestion;
+  const artifact = suggestion?.artifact;
+  const rangeValid = suggestion?.rangeValid ?? false;
+  const status = artifact ? getSuggestionStatus(artifact, snapshot) : "current";
+  const tooLong = artifact ? artifact.replacement.length > MAX_REPLACEMENT_LENGTH : false;
+  const canSave =
+    Boolean(suggestion) &&
+    rangeValid &&
+    !tooLong &&
+    (Boolean(editor?.commentId) || status === "current");
+  return {
+    suggestion,
+    artifact,
+    rangeValid,
+    endLineInput: suggestion?.endLineInput ?? "",
+    status,
+    tooLong,
+    canSave,
+  };
+}
+
 export function ReplacementSuggestionSheet({
   editor,
   snapshot,
@@ -51,12 +76,29 @@ export function ReplacementSuggestionSheet({
 }) {
   const { t } = useTranslation();
   const compact = useIsCompactFormFactor();
-  if (!enabled || !editor?.suggestion) return null;
-  const { artifact, rangeValid, endLineInput } = editor.suggestion;
-  const status = getSuggestionStatus(artifact, snapshot);
-  const tooLong = artifact.replacement.length > MAX_REPLACEMENT_LENGTH;
-  const canSave = rangeValid && !tooLong && (Boolean(editor.commentId) || status === "current");
+  const { suggestion, artifact, rangeValid, endLineInput, status, tooLong, canSave } =
+    suggestionState(editor, snapshot);
   const size = compact ? "md" : "sm";
+  const footer = useMemo(
+    () => (
+      <View style={styles.actions}>
+        <Button size={size} variant="secondary" onPress={onCancel}>
+          {t("common.actions.cancel")}
+        </Button>
+        <Button
+          size={size}
+          variant="default"
+          onPress={onSave}
+          disabled={!canSave}
+          testID="replacement-suggestion-save"
+        >
+          {t("workspaceChrome.review.structured.save")}
+        </Button>
+      </View>
+    ),
+    [size, onCancel, onSave, canSave, t],
+  );
+  if (!enabled || !suggestion || !artifact || !editor) return null;
   return (
     <AdaptiveModalSheet
       visible
@@ -71,22 +113,7 @@ export function ReplacementSuggestionSheet({
         ),
       }}
       snapPoints={SUGGESTION_SNAP_POINTS}
-      footer={
-        <View style={styles.actions}>
-          <Button size={size} variant="secondary" onPress={onCancel}>
-            {t("common.actions.cancel")}
-          </Button>
-          <Button
-            size={size}
-            variant="default"
-            onPress={onSave}
-            disabled={!canSave}
-            testID="replacement-suggestion-save"
-          >
-            {t("workspaceChrome.review.structured.save")}
-          </Button>
-        </View>
-      }
+      footer={footer}
     >
       <View style={styles.form}>
         <Text style={styles.note} testID="replacement-suggestion-status">

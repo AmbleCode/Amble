@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { emptyDotsData, type DotsData } from "../model";
 import { botsScheduleAgentKeys, withoutBotsSchedules } from "./index";
 
-describe("songScheduleAgentKeys", () => {
+describe("botScheduleAgentKeys", () => {
   it("names each saved Bots conversation by computer and agent", () => {
     const data = {
       ...emptyDotsData(),
@@ -21,7 +21,7 @@ describe("songScheduleAgentKeys", () => {
   });
 
   it("hides only schedules aimed at a Bot conversation", () => {
-    const music = { id: "a", serverId: "host-a", target: { type: "agent", agentId: "agent-1" } };
+    const bot = { id: "a", serverId: "host-a", target: { type: "agent", agentId: "agent-1" } };
     const otherHost = {
       id: "b",
       serverId: "host-b",
@@ -30,11 +30,11 @@ describe("songScheduleAgentKeys", () => {
     const plain = { id: "c", serverId: "host-a", target: { type: "agent", agentId: "agent-9" } };
     const fresh = { id: "d", serverId: "host-a", target: { type: "new-agent" } };
     const keys = new Set(["host-a:agent-1"]);
-    expect(withoutBotsSchedules([music, otherHost, plain, fresh], keys).map((s) => s.id)).toEqual([
+    expect(withoutBotsSchedules([bot, otherHost, plain, fresh], keys).map((s) => s.id)).toEqual([
       "b",
       "c",
       "d",
     ]);
-    expect(withoutBotsSchedules([music], new Set()).length).toBe(1);
+    expect(withoutBotsSchedules([bot], new Set()).length).toBe(1);
   });
 });

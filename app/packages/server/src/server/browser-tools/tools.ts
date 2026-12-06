@@ -18,6 +18,7 @@ interface CallerAgentContext {
 
 export interface RegisterBrowserToolsOptions {
   registerTool: (
+    // Modified by Amble: the catalog also registers Amble's view-focus tools through this callback.
     name: string,
     config: PaseoToolConfig,
     handler: (

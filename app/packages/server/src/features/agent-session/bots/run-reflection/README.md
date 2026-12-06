@@ -1,9 +1,9 @@
-# song-run-reflection
+# bot-run-reflection
 
 Public entry: `index.ts`. After a Chords bot run settles, the host may start one
 bounded "worth saving?" turn so the bot can call the existing `propose_bot_learning`
 with real run evidence. This is **proposal-only**: owner review stays with the
-song-learning reviewed publication. The service has no approve, publish, install,
+bot-learning reviewed publication. The service has no approve, publish, install,
 promote or trust operation, and the reflection prompt tells the bot it cannot approve.
 
 - `decision.ts` is pure: config resolution, eligibility, dedupe/rate limits, prompt text.
@@ -26,6 +26,6 @@ Mounted 2026-11-05 (`docs/implementation/chords-reflection-mount-20261105.md`):
   when no row carries the run), and delivery as one ordinary turn through the run audit
   (initiator `agent`, source `reflection:<run>`, action `reflection.deliver`) and turn admission.
 - `ledger-file.ts` is the durable, atomic, bounded dedupe and rate-limit ledger
-  (`<paseoHome>/song/run-reflection/ledger.json`).
-- `settings.ts` is the owner-only `song.run-reflection` get/set RPC over `daemon.chordsRunReflection`.
-- Default off. `server_info.features.songRunReflection` is true only while this is mounted.
+  (`<paseoHome>/bot/run-reflection/ledger.json`).
+- `settings.ts` is the owner-only `bot.run-reflection` get/set RPC over `daemon.chordsRunReflection`.
+- Default off. `server_info.features.botRunReflection` is true only while this is mounted.

@@ -102,6 +102,7 @@ export {
   storedRestartRecovery,
   RESTART_RECOVERY_FAILED,
   RESTART_RECOVERY_PROMPT,
+  resolveRestartRecoveryPrompt,
   type RestartRecovery,
 } from "./contracts.js";
 export {

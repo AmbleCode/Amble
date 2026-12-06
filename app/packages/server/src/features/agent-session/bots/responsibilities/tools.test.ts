@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { expect, test, vi } from "vitest";
 import {
-  SongResponsibilitiesRequestSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibilitiesResult,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequestSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibilitiesResult,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import type { BotsResponsibilitiesService } from "./service.js";
 import type { BotsResponsibilityAccess } from "./contracts.js";
@@ -32,7 +32,7 @@ function fixture() {
     authorize: async () => true,
     assertCurrent: vi.fn(),
   };
-  const result: SongResponsibilitiesResult = {
+  const result: BotResponsibilitiesResult = {
     type: "responsibility",
     nextRequestId: "2",
     record: {
@@ -95,8 +95,8 @@ test("registered self-create advertises creation fields and dispatches the exact
   expect(tool.inputSchema).toBeInstanceOf(z.ZodType);
   const schema = tool.inputSchema as z.ZodType;
   expect(schema.parse(input)).toEqual(input);
-  const request: SongResponsibilitiesRequest = { action: "create", target, ...input };
-  expect(SongResponsibilitiesRequestSchema.parse(request)).toEqual(request);
+  const request: BotResponsibilitiesRequest = { action: "create", target, ...input };
+  expect(BotResponsibilitiesRequestSchema.parse(request)).toEqual(request);
   expect(await tool.handler(input, {})).toEqual({
     content: [{ type: "text", text: JSON.stringify(f.result) }],
     structuredContent: f.result,
@@ -116,13 +116,13 @@ test("registered self-create checks the retained source fence after its final aw
       sourceCurrent = false;
     });
     return () => {
-      if (!sourceCurrent) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+      if (!sourceCurrent) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
     };
   });
   const result = await f.tools.get("create_bot_responsibility")!.handler(input, {});
   expect(result).toMatchObject({
     isError: true,
-    content: [{ type: "text", text: "SONG_RESPONSIBILITY_STALE" }],
+    content: [{ type: "text", text: "BOT_RESPONSIBILITY_STALE" }],
   });
   expect(result.structuredContent).toBeUndefined();
   expect(JSON.stringify(result)).not.toContain(input.objective);
@@ -140,7 +140,7 @@ test("registered self-create observes cancellation after final async proof befor
     .handler(input, { signal: controller.signal });
   expect(result).toMatchObject({
     isError: true,
-    content: [{ type: "text", text: "SONG_RESPONSIBILITY_DENIED" }],
+    content: [{ type: "text", text: "BOT_RESPONSIBILITY_DENIED" }],
   });
   expect(f.finalCheck).not.toHaveBeenCalled();
   expect(result.structuredContent).toBeUndefined();
@@ -162,7 +162,7 @@ test.each([
     expect((tool.inputSchema as z.ZodType).safeParse(raw).success).toBe(false);
     expect(await tool.handler(raw, {})).toMatchObject({
       isError: true,
-      content: [{ type: "text", text: "SONG_RESPONSIBILITY_INVALID" }],
+      content: [{ type: "text", text: "BOT_RESPONSIBILITY_INVALID" }],
     });
     expect(f.executeSelf).not.toHaveBeenCalled();
     expect(f.assertSelfDelivery).not.toHaveBeenCalled();

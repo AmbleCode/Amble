@@ -76,10 +76,10 @@ const MAX_SOURCES = 8;
 const MAX_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 const isDigest = (value: string) => /^[a-f0-9]{64}$/.test(value);
 const invalid = (): never => {
-  throw new BotsResponsibilityError("SONG_RESPONSIBILITY_INVALID");
+  throw new BotsResponsibilityError("BOT_RESPONSIBILITY_INVALID");
 };
 const stale = (): never => {
-  throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+  throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
 };
 export function assertSourceRulePolicy(policy: SourceRulePolicy): void {
   if (

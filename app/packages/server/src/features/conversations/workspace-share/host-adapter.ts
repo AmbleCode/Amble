@@ -217,7 +217,10 @@ export function createWorkspaceShareHost(
         logger,
       });
       const context = await projectionContext(agentManager, agentStorage, agentId);
-      const { rows, epoch } = agentManager.fetchTimeline(agentId, { direction: "tail", limit: 0 });
+      const { rows, epoch } = await agentManager.fetchTimeline(agentId, {
+        direction: "tail",
+        limit: 0,
+      });
       const last = rows.reduce((max, row) => Math.max(max, row.seq), -1);
       return {
         items: foldItems(rows.flatMap((row) => toGuestItem(row.item, context) ?? [])),

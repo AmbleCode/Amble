@@ -1,8 +1,8 @@
-﻿import React, { act } from "react";
+import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
-import type { SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import { BotsPersonaStatus, BotsPersonaStatusView } from "./persona";
 import { BotsConversationPersona } from "../persona/index";
 import { ACTIVITY_NOT_CHECKED_LABEL, type BotsPersonaObservation } from "./persona-state";
@@ -78,7 +78,7 @@ test.each([
       agents: ["idle"],
       callActive: false,
     };
-    let result: SongRuntimeResult = {
+    let result: BotRuntimeResult = {
       paused: false,
       revision: 1,
       updatedAt: 1,
@@ -128,7 +128,7 @@ test.each([
       for (const listener of listeners) listener();
     });
     await expect.element(page.getByText("Working", { exact: true })).toBeVisible();
-    const mascot = container.querySelector('[data-testid="song-persona-mascot"]')!;
+    const mascot = container.querySelector('[data-testid="bot-persona-mascot"]')!;
     await vi.waitFor(() =>
       expect(Math.abs(new DOMMatrix(getComputedStyle(mascot).transform).m42)).toBeGreaterThan(0.1),
     );
@@ -150,7 +150,7 @@ test.each([
       expect(Math.abs(new DOMMatrix(getComputedStyle(mascot).transform).m42)).toBeLessThan(0.01),
     );
     await page.screenshot({
-      path: `../../../../../../../../output/song-persona-centering-20261025/persona-${width}.png`,
+      path: `../../../../../../../../output/bot-persona-centering-20261025/persona-${width}.png`,
       element: container,
     });
     await act(async () => root.render(<BotsPersonaStatus {...props} compact showName={false} />));
@@ -178,7 +178,7 @@ test.each([
   [1440, true],
   [390, false],
   [390, true],
-] as const)("conversation centers the Song identity at %ipx (dark: %s)", async (width, dark) => {
+] as const)("conversation centers the Bot identity at %ipx (dark: %s)", async (width, dark) => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   fixture.dark = dark;
   fixture.allowed = true;
@@ -239,7 +239,7 @@ test.each([
   const checkCentered = () => {
     const bounds = container.getBoundingClientRect();
     const identity = container
-      .querySelector('[data-testid="song-persona-status"]')!
+      .querySelector('[data-testid="bot-persona-status"]')!
       .getBoundingClientRect();
     expect(
       Math.abs(identity.left + identity.width / 2 - bounds.left - bounds.width / 2),
@@ -250,7 +250,7 @@ test.each([
   };
   checkCentered();
   await page.screenshot({
-    path: `../../../../../../../output/song-persona-centering-20261025/conversation-${width}-${dark ? "dark" : "light"}.png`,
+    path: `../../../../../../../output/bot-persona-centering-20261025/conversation-${width}-${dark ? "dark" : "light"}.png`,
     element: container,
   });
   fixture.snapshot = {
@@ -307,7 +307,7 @@ test("activity not checked is a quiet icon with a tooltip and keeps the bot cent
     exact: true,
   });
   await expect.element(trigger).toBeVisible();
-  const mascot = container.querySelector('[data-testid="song-persona-mascot"]')!;
+  const mascot = container.querySelector('[data-testid="bot-persona-mascot"]')!;
   const bounds = container.getBoundingClientRect();
   const mascotBounds = mascot.getBoundingClientRect();
   expect(

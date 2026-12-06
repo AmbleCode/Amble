@@ -30,10 +30,10 @@ const test = base.extend<
 >({
   fakeStoreToolchain: [
     // eslint-disable-next-line no-empty-pattern -- Playwright parses the first parameter by destructuring.
-    async ({}, use) => {
+    async ({}, runFixture) => {
       const toolchain = createFakeStoreToolchain();
       try {
-        await use(toolchain);
+        await runFixture(toolchain);
       } finally {
         toolchain.dispose();
       }
@@ -41,8 +41,8 @@ const test = base.extend<
     { scope: "worker" },
   ],
   e2eDaemonEnvironment: [
-    async ({ fakeStoreToolchain }, use) => {
-      await use({
+    async ({ fakeStoreToolchain }, runFixture) => {
+      await runFixture({
         PATH: fakeStoreToolchain.pathValue,
         ANDROID_HOME: fakeStoreToolchain.androidHome,
         // resolveFastlane returns the bundled copy when LYRE_TOOLCHAIN_DIR is truthy, so an

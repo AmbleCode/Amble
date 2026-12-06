@@ -9,7 +9,7 @@ it("reserves once across service reconstruction and stores no query or result", 
   try {
     await new FileBotsResearchAdmissions(dir).reserve("owner", runId);
     await expect(new FileBotsResearchAdmissions(dir).reserve("owner", runId)).rejects.toThrow(
-      "SONG_RESEARCH_RUN_ALREADY_USED",
+      "BOT_RESEARCH_RUN_ALREADY_USED",
     );
     const [owner] = await readdir(dir);
     const [file] = await readdir(path.join(dir, owner));
@@ -25,15 +25,15 @@ it("rejects malformed identity and non-directory/symlink metadata without resett
     const file = path.join(dir, "saved");
     await writeFile(file, "preserve");
     await expect(new FileBotsResearchAdmissions(file).reserve("owner", runId)).rejects.toThrow(
-      "SONG_RESEARCH_UNAVAILABLE",
+      "BOT_RESEARCH_UNAVAILABLE",
     );
     await expect(
       new FileBotsResearchAdmissions(dir).reserve("../owner", "../../../escape"),
-    ).rejects.toThrow("SONG_RESEARCH_DENIED");
+    ).rejects.toThrow("BOT_RESEARCH_DENIED");
     const link = path.join(dir, "linked");
     await symlink(dir, link, "junction");
     await expect(new FileBotsResearchAdmissions(link).reserve("owner", runId)).rejects.toThrow(
-      "SONG_RESEARCH_UNAVAILABLE",
+      "BOT_RESEARCH_UNAVAILABLE",
     );
     expect(await readFile(file, "utf8")).toBe("preserve");
   } finally {

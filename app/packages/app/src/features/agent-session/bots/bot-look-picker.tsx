@@ -47,7 +47,7 @@ function IconTile({
       accessibilityState={selected ? SELECTED : UNSELECTED}
       onPress={press}
       style={style}
-      testID={id ? `song-icon-${id}` : "song-icon-automatic"}
+      testID={id ? `bot-icon-${id}` : "bot-icon-automatic"}
     >
       {children}
     </PressHighlight>
@@ -75,7 +75,7 @@ export function BotLookPicker({
   const orbLook = useBotLook().id === "orb";
   return (
     <View style={styles.outer}>
-      <View style={styles.root} testID="song-icon-picker">
+      <View style={styles.root} testID="bot-icon-picker">
         <DotMascot identity={dotId} choice={choice} look="pet" />
         {/* A phone has no room for the anchored popover: it ran under the status bar and did not
             scroll. The sheet stays below it and scrolls. */}
@@ -84,7 +84,7 @@ export function BotLookPicker({
             accessibilityRole="button"
             accessibilityLabel={t("Change icon")}
             style={styles.trigger}
-            testID="song-icon-picker-toggle"
+            testID="bot-icon-picker-toggle"
           >
             <Palette size={16} color={styles.paletteColor.color} />
           </DropdownMenuTrigger>
@@ -95,7 +95,7 @@ export function BotLookPicker({
             maxHeight={MENU_HEIGHT}
             scrollable
             sheetTitle={t("Change icon")}
-            testID="song-icon-choices"
+            testID="bot-icon-choices"
           >
             <View style={styles.grid}>
               <IconTile id={null} label={t("Automatic")} selected={!choice} choose={onChange}>
@@ -118,7 +118,7 @@ export function BotLookPicker({
         </DropdownMenu>
       </View>
       {orbLook ? (
-        <Text style={styles.note} testID="song-icon-orb-note">
+        <Text style={styles.note} testID="bot-icon-orb-note">
           {t("botsPets.look.pickerNote", {
             defaultValue:
               "Bots show as orbs on this device. This pet appears when the look is set to Pet in Bots settings.",

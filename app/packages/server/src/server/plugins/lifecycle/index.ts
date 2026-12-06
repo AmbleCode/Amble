@@ -237,6 +237,7 @@ export function describeHookWorkspace(workspace: PersistedWorkspaceRecord): Plug
     cwd: workspace.cwd,
     name: workspace.title,
     archivedAt: workspace.archivedAt,
+    untrusted: Boolean(workspace.untrustedSource),
     metadata: workspace.metadata,
   };
 }
@@ -282,21 +283,21 @@ export function publishAgentStream(
     lifecycle.emit("agent.turn.after", {
       agent,
       turnId: event.turnId ?? null,
-      timeline: turnTimeline(),
+      timeline: projectEndedTurnTimeline(turnTimeline()),
       outcome: { kind: "completed" },
     });
   } else if (event.type === "turn_failed") {
     lifecycle.emit("agent.turn.after", {
       agent,
       turnId: event.turnId ?? null,
-      timeline: turnTimeline(),
+      timeline: projectEndedTurnTimeline(turnTimeline()),
       outcome: { kind: "failed", error: { message: event.error, code: event.code } },
     });
   } else if (event.type === "turn_canceled") {
     lifecycle.emit("agent.turn.after", {
       agent,
       turnId: event.turnId ?? null,
-      timeline: turnTimeline(),
+      timeline: projectEndedTurnTimeline(turnTimeline()),
       outcome: { kind: "canceled", reason: event.reason },
     });
   } else if (event.type === "permission_requested") {
@@ -308,6 +309,30 @@ export function publishAgentStream(
       resolution: event.resolution,
     });
   }
+}
+
+const SYSTEM_ERROR_PREFIX = "[System Error]";
+
+/**
+ * A failed turn records its system error as its own assistant message after the provider's
+ * last message. Hooks read one assistant message for that turn, so fold a trailing system
+ * error into the message it follows rather than handing them two messages for one failure.
+ */
+export function projectEndedTurnTimeline(items: readonly AgentTimelineItem[]): AgentTimelineItem[] {
+  const projected: AgentTimelineItem[] = [];
+  for (const item of items) {
+    const previous = projected.at(-1);
+    if (
+      item.type === "assistant_message" &&
+      item.text.startsWith(SYSTEM_ERROR_PREFIX) &&
+      previous?.type === "assistant_message"
+    ) {
+      projected[projected.length - 1] = { ...previous, text: previous.text + item.text };
+      continue;
+    }
+    projected.push(item);
+  }
+  return projected;
 }
 
 type SessionOpenRequest = z.infer<(typeof beforeSchemas)["agent.open.before"]>;

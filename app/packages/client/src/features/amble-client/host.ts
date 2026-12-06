@@ -80,3 +80,11 @@ export abstract class AmbleClientHost {
   protected readonly desktopBitrateSessions = new Map<string, DaemonTransport>();
   protected readonly desktopBitrateUpdates = new Map<string, DesktopBitrateUpdate>();
 }
+
+// COMPAT(usageAgentScope): added with ADR-0058, remove after 2027-04-30. The
+// protocol beta is assigned at integration; beta.107 is claimed by a branch
+// still in flight. Without it a host ignores agentId and answers with every report,
+// so a client must keep resolving the report id itself. See ADR-0058.
+export function supportsUsageAgentScope(features: ServerInfoStatusPayload["features"]): boolean {
+  return features?.usageAgentScope === true;
+}

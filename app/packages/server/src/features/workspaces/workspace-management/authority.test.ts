@@ -1,4 +1,4 @@
-﻿import { expect, test, vi } from "vitest";
+import { expect, test, vi } from "vitest";
 import type { ProjectRegistry, WorkspaceRegistry } from "../../../server/workspace-registry.js";
 import { createWorkspaceManagementAuthority } from "./authority.js";
 

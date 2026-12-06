@@ -20,6 +20,7 @@ import {
   createRestartRecoveryAuthorization,
   createRestartRecoveryContinuation,
   type RestartRecoveryGuard,
+  RESTART_RECOVERY_PROMPT,
 } from "./index.js";
 
 function deferred() {
@@ -124,6 +125,7 @@ test.each(["unchanged", "retarget", "workspace-archive", "project-archive"])(
       list: () => storage.listAll(),
       get: (id) => storage.get(id),
       isRunning: (id) => manager.hasInFlightRun(id),
+      prompt: () => RESTART_RECOVERY_PROMPT,
       restore: async (id, initializationAdmission) => {
         await ensureUnarchivedAgentLoaded(id, {
           agentManager: manager,

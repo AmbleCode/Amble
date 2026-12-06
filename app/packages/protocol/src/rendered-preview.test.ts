@@ -71,7 +71,7 @@ test("IDE engine request carries only a folder and its answer a loopback port an
     type: "preview.render.engine.ide.request",
     requestId: "req",
     renderId,
-    folder: "C:\Users\dev\project",
+    folder: "C:Usersdevproject",
   };
   expect(RenderedPreviewEngineDaemonMessageSchema.safeParse(request).success).toBe(true);
   expect(

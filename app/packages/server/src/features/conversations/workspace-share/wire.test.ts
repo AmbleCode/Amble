@@ -34,7 +34,7 @@ test("the running computer shares an ordinary chat and refuses a Bot or service 
 
     // A chat made a Bot's in the app is enrolled and carries no descriptor.
     const bot = await chat();
-    await ctx.client.songRuntime({ action: "enroll_agent", agentId: bot.id, dotId: "dot-1" });
+    await ctx.client.botRuntime({ action: "enroll_agent", agentId: bot.id, dotId: "dot-1" });
     await expect(inspect(bot.id)).resolves.toEqual({ eligible: false, code: MANAGED });
 
     const service = await chat();

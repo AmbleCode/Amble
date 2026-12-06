@@ -3,12 +3,12 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongConnectionCatalog,
-  SongConnectionSnapshot,
-  SongConnectionStandingEntry,
-  SongConnectionsRequest,
-  SongConnectionsResult,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionCatalog,
+  BotConnectionSnapshot,
+  BotConnectionStandingEntry,
+  BotConnectionsRequest,
+  BotConnectionsResult,
+} from "@getpaseo/protocol/bot-connections";
 import { botsStandingResources } from "../../../../i18n/resources/bots-standing";
 import { BotsConnectionsPanel, type BotsConnectionsPanelPorts } from "./panel";
 import { emptyDotsData } from "../model";
@@ -62,7 +62,7 @@ vi.mock("react-i18next", () => ({
 }));
 
 const target = { agentId: "agent", dotId: "dot", workspaceId: "workspace" };
-const entry = (patch: Partial<SongConnectionStandingEntry>): SongConnectionStandingEntry => ({
+const entry = (patch: Partial<BotConnectionStandingEntry>): BotConnectionStandingEntry => ({
   id: "s1",
   scope: "always",
   serverName: "mail",
@@ -75,11 +75,11 @@ const entry = (patch: Partial<SongConnectionStandingEntry>): SongConnectionStand
 });
 
 function fixture(
-  initial: SongConnectionStandingEntry[] | "unavailable" | "unsupported",
-  turnOff?: (request: SongConnectionsRequest) => Promise<void>,
+  initial: BotConnectionStandingEntry[] | "unavailable" | "unsupported",
+  turnOff?: (request: BotConnectionsRequest) => Promise<void>,
 ) {
   let entries = Array.isArray(initial) ? initial : [];
-  const catalog: SongConnectionCatalog = {
+  const catalog: BotConnectionCatalog = {
     serverName: "mail",
     revision: 1,
     configRevision: "b".repeat(64),
@@ -97,7 +97,7 @@ function fixture(
       },
     ],
   };
-  const snapshot = (): SongConnectionSnapshot => ({
+  const snapshot = (): BotConnectionSnapshot => ({
     target,
     binding: { ...target, pageBindingRevision: 1, revision: 1, managed: true },
     currentPageBindingRevision: 1,
@@ -124,9 +124,9 @@ function fixture(
         ? { standing: { entries: [], unavailable: true } }
         : { standing: { entries } }),
   });
-  const requests: SongConnectionsRequest[] = [];
+  const requests: BotConnectionsRequest[] = [];
   const request = vi.fn(
-    async (_server: string, input: SongConnectionsRequest): Promise<SongConnectionsResult> => {
+    async (_server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
       requests.push(input);
       if (input.action === "snapshot") return { type: "snapshot", snapshot: snapshot() };
       if (input.action === "read_catalog") return { type: "catalog", catalog };
@@ -135,7 +135,7 @@ function fixture(
         entries = entries.filter((row) => row.id !== input.standingId);
         return { type: "snapshot", snapshot: snapshot() };
       }
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
   const dot = { id: "dot", name: "Mail specialist", instructions: "", spaceId: "space" };
@@ -270,7 +270,7 @@ test.each([1440, 390])(
       await expect.element(page.getByTestId("standing-unavailable")).toBeVisible();
       expect(document.querySelector('[data-testid="standing-empty"]')).toBeNull();
       expect(document.querySelector('[data-testid="standing-unavailable"]')?.textContent).toContain(
-        "SONG_CONNECTIONS_UNAVAILABLE",
+        "BOT_CONNECTIONS_UNAVAILABLE",
       );
     } finally {
       await broken.unmount();
@@ -309,10 +309,10 @@ test("turning off shows a pending state and a second press is not possible", asy
 });
 
 test.each([
-  ["SONG_CONNECTIONS_DENIED", "Only the owner can change what is allowed without asking."],
+  ["BOT_CONNECTIONS_DENIED", "Only the owner can change what is allowed without asking."],
   [
-    "SONG_CONNECTIONS_UNAVAILABLE",
-    "This could not be turned off (SONG_CONNECTIONS_UNAVAILABLE). It is still allowed.",
+    "BOT_CONNECTIONS_UNAVAILABLE",
+    "This could not be turned off (BOT_CONNECTIONS_UNAVAILABLE). It is still allowed.",
   ],
 ])("a refused turn off keeps the answer and says why (%s)", async (code, message) => {
   const f = fixture([entry({ id: "a" })], async () => {

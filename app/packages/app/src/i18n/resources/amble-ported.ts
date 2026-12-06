@@ -414,7 +414,7 @@ export const enPorted = {
     ambleTools: {
       computerUse: {
         label: "Computer use",
-        hint: "Agents can read and operate desktop apps on this computer. On Windows the app list does not confine them.",
+        hint: "Agents can read and operate the allowed desktop apps on this computer. Amble itself and its approval prompts are always refused.",
         on: "On",
         off: "Off",
         loading: "Checking...",
@@ -425,11 +425,11 @@ export const enPorted = {
           "The bundled Open Computer Use helper is missing from this installation. Reinstall or update Amble, then try again.",
         confirmTitle: "Turn on computer use?",
         confirmMessage:
-          "Agents will be able to click and type in apps on this computer. Add only apps you are comfortable with. On Windows a name also matches window titles, so agents can reach apps you did not list, including Amble, and can then answer approval prompts.",
+          "Agents will be able to click and type in the apps you add on this computer. Add only apps you are comfortable with. Amble itself and its approval prompts can never be controlled. Stop withdraws control for every agent on this computer.",
         confirmAction: "Turn on",
         allowlistLabel: "Allowed applications",
         allowlistHint:
-          "One app name per line. On Windows a name also matches window titles, so it can reach other apps, including Amble.",
+          "One app name per line, as the app list reports it. A name matches a running application, never a window title.",
         allowlistPlaceholder: "TextEdit\nGoogle Chrome",
         allowlistPlaceholderWindows: "Notepad\nGoogle Chrome",
         allowlistPlaceholderOther: "Google Chrome",

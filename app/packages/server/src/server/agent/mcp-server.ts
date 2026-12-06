@@ -7,7 +7,7 @@ import type {
 } from "@modelcontextprotocol/server";
 
 import { addModelVisibleStructuredContent } from "./tools/paseo-tool-serialization.js";
-import { hideMusicBrowserToolsFromOrdinaryAgent } from "../../features/agent-session/bots/computer-actions/index.js";
+import { hideBotBrowserToolsFromOrdinaryAgent } from "../../features/agent-session/bots/computer-actions/index.js";
 import { createPaseoToolCatalog, type PaseoToolHostDependencies } from "./tools/paseo-tools.js";
 import type { PaseoToolResult } from "./tools/types.js";
 
@@ -30,9 +30,9 @@ function toMcpToolResult(result: PaseoToolResult): CallToolResult {
 }
 
 export async function createAgentMcpServer(options: AgentMcpServerOptions): Promise<McpServer> {
-  const catalog = await hideMusicBrowserToolsFromOrdinaryAgent(
+  const catalog = await hideBotBrowserToolsFromOrdinaryAgent(
     createPaseoToolCatalog(options),
-    options.songComputer,
+    options.botComputer,
     options.callerAgentId,
   );
   const server = new McpServer({

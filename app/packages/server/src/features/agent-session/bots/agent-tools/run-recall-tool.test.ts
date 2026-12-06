@@ -1,12 +1,12 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { ChordsRunRecallError } from "../run-recall/index.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
 
 const botLabels = {
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId: "dot-a",
     name: "A",
@@ -66,7 +66,7 @@ test("a caller that is not a live Bot is denied before any search", async () => 
   const search = vi.fn(async () => RESULT);
   const tools = register("owner-agent", { search } as never);
   await expect(tools.get("search_bot_history")!.handler({ query: "x" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
   expect(search).not.toHaveBeenCalled();
 });

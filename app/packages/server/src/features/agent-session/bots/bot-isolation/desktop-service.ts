@@ -1,17 +1,14 @@
-import type {
-  SongBotDesktopRequest,
-  SongBotDesktopResult,
-} from "@getpaseo/protocol/song-bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
 import type { BotDesktopSessionPort } from "./desktop-session.js";
 
 export class BotDesktopDeniedError extends Error {
   constructor() {
-    super("SONG_BOT_DESKTOP_DENIED");
+    super("BOT_DESKTOP_DENIED");
   }
 }
 
 /**
- * Wire dispatcher for `song.bot-desktop.request`. Owner access is checked before any port call.
+ * Wire dispatcher for `bot.bot-desktop.request`. Owner access is checked before any port call.
  * Gate reasons come back as results, never as thrown provider errors; no endpoint or token
  * from the port crosses the wire (only the short-lived takeover URL from `open`).
  */
@@ -19,8 +16,8 @@ export function createBotDesktopService(port: BotDesktopSessionPort) {
   return {
     async execute(
       access: { ownerAllowed(): boolean },
-      request: SongBotDesktopRequest,
-    ): Promise<SongBotDesktopResult> {
+      request: BotDesktopRequest,
+    ): Promise<BotDesktopResult> {
       if (!access.ownerAllowed()) throw new BotDesktopDeniedError();
       switch (request.action) {
         case "ensure": {
@@ -58,7 +55,7 @@ export function createBotDesktopService(port: BotDesktopSessionPort) {
 
 function toWire(
   status: Awaited<ReturnType<BotDesktopSessionPort["status"]>>,
-): Extract<SongBotDesktopResult, { kind: "status" }>["status"] {
+): Extract<BotDesktopResult, { kind: "status" }>["status"] {
   if (status.state === "running") return { state: "running", sessionId: status.sessionId };
   if (status.state === "starting") return { state: "starting" };
   return {

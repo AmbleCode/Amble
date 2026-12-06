@@ -1,5 +1,5 @@
 import { expect, it, vi } from "vitest";
-import type { SongPage } from "@getpaseo/protocol/song-pages";
+import type { BotPage } from "@getpaseo/protocol/bot-pages";
 import { emptyDotsData, readDotsData, type DotsData } from "../model";
 import { botsSavedPageResult, botsTimelineComputerRoute } from "./model";
 import { openBotsTimelinePage } from "./open-page";
@@ -42,7 +42,7 @@ function data(): DotsData {
     ],
   };
 }
-const page: SongPage = {
+const page: BotPage = {
   id: "page",
   spaceId: "remote-space",
   title: "Saved research",

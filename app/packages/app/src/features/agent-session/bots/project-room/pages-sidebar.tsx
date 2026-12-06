@@ -36,7 +36,7 @@ function PageRow({
       accessibilityState={selected ? SELECTED : UNSELECTED}
       onPress={press}
       style={[styles.row, selected && styles.rowSelected]}
-      testID={`song-project-page-${page.id}`}
+      testID={`bot-project-page-${page.id}`}
     >
       <View style={styles.rowIcon}>
         <MutedFileText />
@@ -90,7 +90,7 @@ export function ProjectPagesList({
   }, [data, project, query]);
   const count = pages.length;
   return (
-    <View style={styles.root} testID="song-project-pages">
+    <View style={styles.root} testID="bot-project-pages">
       <View style={styles.header}>
         <Button
           size="sm"
@@ -98,7 +98,7 @@ export function ProjectPagesList({
           leftIcon={ArrowLeft}
           accessibilityLabel={t("Back to project settings")}
           onPress={back}
-          testID="song-project-pages-back"
+          testID="bot-project-pages-back"
         />
         <View style={styles.headerText}>
           <Text style={styles.eyebrow} numberOfLines={1}>

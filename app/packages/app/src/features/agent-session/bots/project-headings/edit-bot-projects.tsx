@@ -122,7 +122,7 @@ export function EditBotProjects({
     <SettingsDisclosureRow
       title={t("Projects")}
       description={joined.length ? joined.join(", ") : t("botsHeadings.none")}
-      testID="song-settings-projects"
+      testID="bot-settings-projects"
     >
       <RetainedPanelActivity active={visible}>
         <View style={styles.body}>

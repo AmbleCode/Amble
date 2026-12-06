@@ -1,8 +1,8 @@
-import type { SongBotMemorySourceView } from "@getpaseo/protocol/song-bot-memory-source";
+import type { BotMemorySourceView } from "@getpaseo/protocol/bot-memory-source";
 import type {
-  SongConnectionCatalog,
-  SongConnectionMonitorOperation,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionCatalog,
+  BotConnectionMonitorOperation,
+} from "@getpaseo/protocol/bot-connections";
 
 export const MEMORY_SOURCE_DURATIONS = [30, 90, 365] as const;
 const DAY_MS = 86_400_000;
@@ -20,7 +20,7 @@ export interface MemoryOperationChoice {
  * What may be offered for app memory: enabled resources, and enabled tools the server marks
  * read-only with Ask first off. The computer checks the same and the operation's name again.
  */
-export function eligibleOperations(catalog: SongConnectionCatalog | null): MemoryOperationChoice[] {
+export function eligibleOperations(catalog: BotConnectionCatalog | null): MemoryOperationChoice[] {
   if (!catalog?.enabled) return [];
   const resources = (catalog.resources ?? [])
     .filter((row) => row.enabled)
@@ -58,7 +58,7 @@ export function parseArguments(text: string): Record<string, unknown> | null {
 export function captureOperation(
   choice: MemoryOperationChoice,
   argumentsText: string,
-): SongConnectionMonitorOperation | null {
+): BotConnectionMonitorOperation | null {
   if (choice.operation.kind === "resource") return choice.operation;
   const args = parseArguments(argumentsText);
   return args ? { ...choice.operation, arguments: args } : null;
@@ -75,8 +75,8 @@ export type MemorySourceStatusKey =
   | "statusNeedsReview"
   | "statusMemoryOff";
 
-export function statusKey(view: Pick<SongBotMemorySourceView, "status">): MemorySourceStatusKey {
-  const keys: Record<SongBotMemorySourceView["status"], MemorySourceStatusKey> = {
+export function statusKey(view: Pick<BotMemorySourceView, "status">): MemorySourceStatusKey {
+  const keys: Record<BotMemorySourceView["status"], MemorySourceStatusKey> = {
     ok: "statusOk",
     waiting: "statusWaiting",
     failed: "statusFailed",
@@ -90,7 +90,7 @@ export type MemorySourceSaveFailure = "notEligible" | "limit" | "saveFailed";
 
 export function saveFailure(error: unknown): MemorySourceSaveFailure {
   const message = error instanceof Error ? error.message : String(error);
-  if (message.includes("SONG_MEMORY_SOURCE_NOT_ELIGIBLE")) return "notEligible";
-  if (message.includes("SONG_MEMORY_SOURCE_LIMIT")) return "limit";
+  if (message.includes("BOT_MEMORY_SOURCE_NOT_ELIGIBLE")) return "notEligible";
+  if (message.includes("BOT_MEMORY_SOURCE_LIMIT")) return "limit";
   return "saveFailed";
 }

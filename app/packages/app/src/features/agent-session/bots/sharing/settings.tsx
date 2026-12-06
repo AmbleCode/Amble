@@ -14,7 +14,7 @@ type SharingState = ReturnType<typeof useBotsSharingSettings>;
 // "developer" audience is read as Full Access only and rewritten on the next save; remove after
 // 2027-05-16.
 function AudienceFields(_props: { state: SharingState }) {
-  return <OwnerOnlyAccess testID="song-sharing-owner-only" />;
+  return <OwnerOnlyAccess testID="bot-sharing-owner-only" />;
 }
 
 export function BotsSpecialistSharing({

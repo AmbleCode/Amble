@@ -1,8 +1,8 @@
-import { SongPageSchema, type SongPage } from "@getpaseo/protocol/song-pages";
+import { BotPageSchema, type BotPage } from "@getpaseo/protocol/bot-pages";
 import { PageSchema, type Page } from "../model";
 
 export interface BotsPageConflictPorts {
-  readPage(page: Page): Promise<SongPage>;
+  readPage(page: Page): Promise<BotPage>;
   /** Fresh host revision and unchanged local draft must be checked by the canonical action before replacement. */
   loadReviewed(page: Page, expectedRemoteRevision: number): Promise<void>;
   current(page: Page): boolean;
@@ -10,7 +10,7 @@ export interface BotsPageConflictPorts {
 }
 export interface BotsPageConflictState {
   local: Page | null;
-  remote: SongPage | null;
+  remote: BotPage | null;
   preservedDraft: Page | null;
   status: "idle" | "loading" | "ready" | "applying" | "applied" | "error";
   code: string | null;
@@ -33,7 +33,7 @@ const key = (page: Page | null) =>
 const hostSpace = (page: Page) =>
   (page.pendingShare ?? page.sharedBase ?? page.pendingDelete)?.spaceId;
 const diagnostic = (error: unknown) =>
-  error instanceof Error && /^(?:DOTS|SONG_PAGES)_[A-Z_]+$/.test(error.message)
+  error instanceof Error && /^(?:DOTS|BOT_PAGES)_[A-Z_]+$/.test(error.message)
     ? error.message
     : "DOTS_PAGE_REVIEW_FAILED";
 
@@ -66,7 +66,7 @@ export function createBotsPageConflictReview(ports: BotsPageConflictPorts) {
     publish({ local, remote: null, reviewId: request, status: "loading", code: null });
     try {
       if (!current() || !hostSpace(local)) throw new Error("DOTS_HOST_SCOPE_DENIED");
-      const parsed = SongPageSchema.safeParse(await ports.readPage(local));
+      const parsed = BotPageSchema.safeParse(await ports.readPage(local));
       if (!visible || request !== sequence) return;
       if (!ports.current(local)) throw new Error("DOTS_PAGE_REVIEW_CHANGED");
       if (

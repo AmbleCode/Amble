@@ -25,11 +25,12 @@ export async function prepareAssistRpc(options: {
       structuredContent: ensureValidJson({
         success: true,
         disposition: result.disposition,
-        answer: result.answer,
+        answer: "answer" in result ? result.answer : undefined,
         status: params.agentManager.getAgent(params.agentId)?.lifecycle ?? "idle",
       }),
     };
-    if (result.assertOutputCurrent) options.retain(response, result.assertOutputCurrent);
+    if ("assertOutputCurrent" in result && result.assertOutputCurrent)
+      options.retain(response, result.assertOutputCurrent);
     return { response };
   }
   let behavior = options.activeTurnBehavior;

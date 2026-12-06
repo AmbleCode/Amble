@@ -1,4 +1,4 @@
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { Agent } from "@/stores/session-store";
 import { topLevelAgentActivityBucket } from "@/utils/top-level-agent-activity";
 import { workspaceAgentStatus } from "@/utils/workspace-agent-activity";
@@ -20,7 +20,7 @@ export function selectFinishedAgentTabs<T extends Pick<WorkspaceTab, "tabId" | "
     const agent = input.agents.get(tab.target.agentId);
     if (!agent || agent.archivedAt || agent.workspaceId !== input.workspaceId) return false;
     // A Bot is dropped once all its chats are archived, so bulk archiving leaves Bot chats alone.
-    if (readSongAgentDescriptor(agent.labels)) return false;
+    if (readBotAgentDescriptor(agent.labels)) return false;
     const status = workspaceAgentStatus(agent);
     if (status !== "idle" && status !== "closed") return false;
     if (input.hasQueuedMessages(agent.id)) return false;

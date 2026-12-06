@@ -1,5 +1,5 @@
 import { expect, onTestFinished, test, vi } from "vitest";
-import type { SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 import { createBotsPersonaModel } from "./persona-model";
 import {
   botsPersonaHostStatus,
@@ -7,7 +7,7 @@ import {
   type BotsPersonaObservation,
 } from "./persona-state";
 
-const running: SongRuntimeResult = {
+const running: BotRuntimeResult = {
   paused: false,
   revision: 1,
   updatedAt: 1,
@@ -89,10 +89,10 @@ test("observation starts only when visible and leaves no timer or subscription b
 test("late old-connection status cannot change a new authorization scope", async () => {
   let observation = { ...host };
   let listener = () => {};
-  let resolve!: (result: SongRuntimeResult) => void;
+  let resolve!: (result: BotRuntimeResult) => void;
   const request = vi.fn(
     () =>
-      new Promise<SongRuntimeResult>((done) => {
+      new Promise<BotRuntimeResult>((done) => {
         resolve = done;
       }),
   );

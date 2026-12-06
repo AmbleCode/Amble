@@ -47,7 +47,7 @@ function spawnObservedPluginProcess(onMessage: (message: unknown) => void) {
   const setup = `import { register } from "node:module"; register(${JSON.stringify(loaderUrl)});`;
   const child = fork(new URL("./plugin-process.ts", import.meta.url), [], {
     execArgv: [
-      "--experimental-strip-types",
+      "--experimental-transform-types",
       "--import",
       `data:text/javascript,${encodeURIComponent(setup)}`,
     ],
@@ -352,7 +352,7 @@ register(${JSON.stringify(guardUrl)});`;
         spawnChild: () =>
           fork(new URL("./plugin-process.ts", import.meta.url), [], {
             execArgv: [
-              "--experimental-strip-types",
+              "--experimental-transform-types",
               "--import",
               `data:text/javascript,${encodeURIComponent(setup)}`,
             ],
@@ -2320,6 +2320,7 @@ const exampleDaemonVersions: Record<string, string> = {
   "sidebar-views": "0.16.0",
   notifications: "0.18.0-beta.1",
   "tunnel-provider": "0.18.0-beta.1",
+  "workspace-layout": "0.18.3",
 };
 
 it.each(examples)("builds and loads the %s plugin example", async (example) => {

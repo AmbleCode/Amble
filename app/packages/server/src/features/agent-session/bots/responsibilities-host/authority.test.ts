@@ -30,9 +30,9 @@ test("local reviewer cannot replace the original stored principal with owner aut
   });
   expect(resolved.snapshot.executionPlacement).toMatch(/^[a-f0-9]{64}$/);
   f.revoke();
-  expect(resolved.assertCurrent).toThrow("SONG_RESPONSIBILITY_DENIED");
+  expect(resolved.assertCurrent).toThrow("BOT_RESPONSIBILITY_DENIED");
   await expect(f.authority.resolve(f.access, target)).rejects.toMatchObject({
-    code: "SONG_RESPONSIBILITY_DENIED",
+    code: "BOT_RESPONSIBILITY_DENIED",
   });
   expect(f.principal.mock.calls.every(([id]) => id === "original-device")).toBe(true);
 });
@@ -41,7 +41,7 @@ test("canonical restart placement denial becomes a typed private-access denial",
   const f = setup();
   vi.spyOn(f.ports.authority.workspaces, "get").mockResolvedValue(null);
   await expect(f.authority.resolve(f.access, target)).rejects.toMatchObject({
-    code: "SONG_RESPONSIBILITY_DENIED",
+    code: "BOT_RESPONSIBILITY_DENIED",
   });
 });
 
@@ -72,7 +72,7 @@ test("native rechecks preserve storage failures and type only canonical restart 
   const changed = f.context();
   changed.launchConfig = { ...changed.launchConfig, model: "unreviewed" };
   expect(() => resolved.initializationAdmission.assertCurrent(changed)).toThrow(
-    "SONG_RESPONSIBILITY_DENIED",
+    "BOT_RESPONSIBILITY_DENIED",
   );
 });
 test.each([
@@ -134,7 +134,7 @@ test.each(["workspaces", "projects"] as const)(
     const f = setup();
     f.ports.authority[registry].capturePlacement = undefined;
     await expect(f.authority.resolve(f.access, target)).rejects.toMatchObject({
-      code: "SONG_RESPONSIBILITY_DENIED",
+      code: "BOT_RESPONSIBILITY_DENIED",
     });
     expect(f.ports.schedules.reserveResponsibilityWake).not.toHaveBeenCalled();
   },

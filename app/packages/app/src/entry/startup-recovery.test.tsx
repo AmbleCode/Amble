@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import React, { act } from "react";
+import React, { act, type PropsWithChildren } from "react";
 import { createRoot } from "react-dom/client";
 import { JSDOM } from "jsdom";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -10,17 +10,17 @@ const native = vi.hoisted(() => ({ registerRootComponent: vi.fn(), hide: vi.fn()
 vi.mock("expo", () => ({ registerRootComponent: native.registerRootComponent }));
 vi.mock("expo-splash-screen", () => ({ hide: native.hide }));
 vi.mock("react-native", async () => {
-  const React = await import("react");
+  const ReactModule = await import("react");
   return {
     View: ({
       children,
       onLayout,
       testID,
-    }: React.PropsWithChildren<{ onLayout?: () => void; testID?: string }>) => {
-      React.useEffect(() => onLayout?.(), [onLayout]);
-      return React.createElement("div", { "data-testid": testID }, children);
+    }: PropsWithChildren<{ onLayout?: () => void; testID?: string }>) => {
+      ReactModule.useEffect(() => onLayout?.(), [onLayout]);
+      return ReactModule.createElement("div", { "data-testid": testID }, children);
     },
-    Text: ({ children }: React.PropsWithChildren) => React.createElement("span", null, children),
+    Text: ({ children }: PropsWithChildren) => ReactModule.createElement("span", null, children),
   };
 });
 

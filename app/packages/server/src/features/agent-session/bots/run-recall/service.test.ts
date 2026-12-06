@@ -34,7 +34,7 @@ function setup(options: { requestMs?: number } = {}) {
   const state = { allowed: true, exists: true, paused: false, runtimeFault: false };
   const assertRuntimeRunning = vi.fn(async () => {
     if (state.paused)
-      throw Object.assign(new Error("SONG_RUNTIME_PAUSED"), { code: "SONG_RUNTIME_PAUSED" });
+      throw Object.assign(new Error("BOT_RUNTIME_PAUSED"), { code: "BOT_RUNTIME_PAUSED" });
     if (state.runtimeFault) throw new Error("boom");
   });
   const authorizeBot = vi.fn(async (id: string) => id === BOT && state.allowed);

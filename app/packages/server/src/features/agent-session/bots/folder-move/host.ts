@@ -85,7 +85,7 @@ export async function keepEarlierBotsFolder(paseoHome: string): Promise<void> {
   const needed = Object.values(journal.bots).some(
     (entry) => entry.state === "moved" || entry.state === "switching",
   );
-  if (needed) await mkdir(path.join(paseoHome, "song", "Chords"), { recursive: true, mode: 0o700 });
+  if (needed) await mkdir(path.join(paseoHome, "bot", "Chords"), { recursive: true, mode: 0o700 });
 }
 
 export interface StartupMoveDeps {
@@ -110,7 +110,7 @@ export function startupMovePorts(deps: StartupMoveDeps): MovePorts {
     deps.logger.child({ module: "bot-folder-move" }),
   );
   const responsibilities = new FileBotsResponsibilityPersistence(
-    path.join(deps.paseoHome, "song", "responsibilities"),
+    path.join(deps.paseoHome, "bot", "responsibilities"),
   );
   return {
     workspaces: {

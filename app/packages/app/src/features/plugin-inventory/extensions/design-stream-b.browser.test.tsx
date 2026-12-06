@@ -192,26 +192,41 @@ function installHandlers() {
     return commentsState({ commentId: id });
   };
   fixture.handlers.update_design_comment = (input) => {
-    const { commentId, text, expectedRevision } = input as Record<string, any>;
+    const { commentId, text, expectedRevision } = input as {
+      commentId: string;
+      text: string;
+      expectedRevision: number;
+    };
     commentChanged(expectedRevision);
     store.comments.find((comment) => comment.id === commentId)!.text = text;
     return commentsState();
   };
   fixture.handlers.resolve_design_comment = (input) => {
-    const { commentId, resolved, expectedRevision } = input as Record<string, any>;
+    const { commentId, resolved, expectedRevision } = input as {
+      commentId: string;
+      resolved: boolean;
+      expectedRevision: number;
+    };
     commentChanged(expectedRevision);
     const comment = store.comments.find((item) => item.id === commentId)!;
     comment.status = resolved ? "resolved" : "open";
     return commentsState();
   };
   fixture.handlers.delete_design_comment = (input) => {
-    const { commentId, expectedRevision } = input as Record<string, any>;
+    const { commentId, expectedRevision } = input as {
+      commentId: string;
+      expectedRevision: number;
+    };
     commentChanged(expectedRevision);
     store.comments = store.comments.filter((comment) => comment.id !== commentId);
     return commentsState();
   };
   fixture.handlers.patch_design_tweaks = (input) => {
-    const { artifactId, values, expectedRevision } = input as Record<string, any>;
+    const { artifactId, values, expectedRevision } = input as {
+      artifactId: string;
+      values: Record<string, unknown>;
+      expectedRevision: number;
+    };
     store.patches.push({ artifactId, values, expectedRevision });
     if (store.failNextPatch) {
       store.failNextPatch = false;

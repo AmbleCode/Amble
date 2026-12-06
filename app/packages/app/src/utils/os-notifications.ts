@@ -1,12 +1,20 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { Asset } from "expo-asset";
 import { getDesktopHost } from "@/desktop/host";
 import { parseNotificationOpenTarget, WEB_NOTIFICATION_CLICK_EVENT } from "@/notification-open";
 import { isNative } from "@/constants/platform";
+import {
+  browserNotificationAvatar,
+  senderTitle,
+  type NotificationSender,
+} from "@/features/navigation/notification-avatars";
 
 interface OsNotificationPayload {
   title: string;
   body?: string;
   data?: Record<string, unknown>;
+  /** Amble: the Bot this is from; its picture replaces the app icon where the device keeps one. */
+  sender?: NotificationSender;
 }
 
 export interface WebNotificationClickDetail {
@@ -21,19 +29,11 @@ let permissionRequest: Promise<boolean> | null = null;
 let notificationIconUrl: string | null | undefined;
 
 function getDesktopNotificationSender():
-  | ((payload: {
-      title: string;
-      body?: string;
-      data?: Record<string, unknown>;
-    }) => Promise<boolean>)
+  | ((payload: OsNotificationPayload) => Promise<boolean>)
   | null {
   const sendNotification = getDesktopHost()?.notification?.sendNotification;
   return typeof sendNotification === "function"
-    ? (sendNotification as (payload: {
-        title: string;
-        body?: string;
-        data?: Record<string, unknown>;
-      }) => Promise<boolean>)
+    ? (sendNotification as (payload: OsNotificationPayload) => Promise<boolean>)
     : null;
 }
 
@@ -156,11 +156,17 @@ export async function sendOsNotification(payload: OsNotificationPayload): Promis
   if (NotificationConstructor) {
     const granted = await ensureNotificationPermission();
     if (granted) {
-      const notification = new NotificationConstructor(payload.title, {
-        body: payload.body,
-        data: payload.data,
-        icon: getWebNotificationIconUrl(),
-      }) as WebNotificationInstance;
+      const sender = payload.sender;
+      const notification = new NotificationConstructor(
+        sender ? senderTitle(sender, payload.title) : payload.title,
+        {
+          body: payload.body,
+          data: payload.data,
+          icon:
+            (sender ? browserNotificationAvatar(sender.profile) : null) ??
+            getWebNotificationIconUrl(),
+        },
+      ) as WebNotificationInstance;
       if (hasNotificationClickTarget(payload.data)) {
         attachWebClickHandler(notification, payload.data);
       }

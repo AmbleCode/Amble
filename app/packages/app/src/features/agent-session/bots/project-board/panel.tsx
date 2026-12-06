@@ -89,7 +89,7 @@ function ProjectRow({
   return (
     <View
       style={[styles.projectRow, selected && styles.projectRowSelected]}
-      testID={`song-project-${project.id}`}
+      testID={`bot-project-${project.id}`}
     >
       <PressHighlight
         accessibilityRole="button"
@@ -211,7 +211,7 @@ export function ProjectBoard(props: ProjectBoardProps) {
           <Text style={styles.muted}>{t("Project limit reached (64)")}</Text>
         )}
         {projects.length ? (
-          <View style={styles.projectList} testID="song-project-list">
+          <View style={styles.projectList} testID="bot-project-list">
             {projects.map((entry) => (
               <ProjectRow
                 key={entry.id}
@@ -273,7 +273,7 @@ function OrgChartRoot({
     if (coordinator) editDot(coordinator.id);
   }, [coordinator, editDot]);
   return (
-    <View style={styles.orgRoot} testID="song-project-org-coordinator">
+    <View style={styles.orgRoot} testID="bot-project-org-coordinator">
       <DotMascot identity={coordinator?.id ?? project.id} small />
       <View style={styles.textColumn}>
         <Text style={styles.text}>{name}</Text>
@@ -346,7 +346,7 @@ function OrgChartBot({
   );
   const hasTaskTarget = !!(latestChat?.agentId && latestChat.serverId && latestChat.workspaceId);
   return (
-    <View style={styles.orgEntry} testID={`song-project-org-bot-${dot.id}`}>
+    <View style={styles.orgEntry} testID={`bot-project-org-bot-${dot.id}`}>
       <View style={[styles.assignment, styles.orgMember]}>
         <DotMascot identity={dot.id} small />
         <View style={styles.textColumn}>
@@ -440,7 +440,7 @@ function BotPickerRow({
       disabled={!active}
       onPress={press}
       style={rowStyle}
-      testID={`song-project-picker-bot-${dot.id}`}
+      testID={`bot-project-picker-bot-${dot.id}`}
     >
       <DotMascot identity={dot.id} small />
       <View style={styles.textColumn}>
@@ -517,7 +517,7 @@ function BotPicker({
   );
   const members = data.dots.filter((dot) => project.dotIds.includes(dot.id));
   return (
-    <View style={styles.detail} testID="song-project-bot-picker">
+    <View style={styles.detail} testID="bot-project-bot-picker">
       <View style={styles.between}>
         <Text accessibilityRole="header" style={styles.title}>
           {t("Add bots")}
@@ -535,7 +535,7 @@ function BotPicker({
         onChangeText={setQuery}
       />
       {!!members.length && (
-        <View style={styles.chipRow} testID="song-project-picker-members">
+        <View style={styles.chipRow} testID="bot-project-picker-members">
           {members.map((dot) => (
             <MemberChip key={dot.id} dot={dot} active={active} onToggle={toggle} />
           ))}

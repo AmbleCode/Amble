@@ -96,9 +96,7 @@ const RewindTrigger = memo(function RewindTrigger({
             testID={`${testID}-trigger`}
           >
             {({ hovered, open }) => (
-              <>
-                <ThemedUndo size={16} uniProps={hovered || open ? foreground : muted} />
-              </>
+              <ThemedUndo size={16} uniProps={hovered || open ? foreground : muted} />
             )}
           </DropdownMenuTrigger>
         </View>

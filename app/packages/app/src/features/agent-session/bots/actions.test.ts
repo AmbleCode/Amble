@@ -19,7 +19,7 @@ import {
   setComputerBinding,
 } from "./actions";
 import { emptyDotsData, readDotsData, type DotsData } from "./model";
-import type { SongPage, SongPagesRequest, SongPagesResult } from "@getpaseo/protocol/song-pages";
+import type { BotPage, BotPagesRequest, BotPagesResult } from "@getpaseo/protocol/bot-pages";
 
 function fixture() {
   const data = addDot(addPage(addSpace(emptyDotsData(), "s"), "p", "s", null, 1), "d", {
@@ -32,7 +32,7 @@ function fixture() {
     dots: [{ ...data.dots[0], spaceId: "s" }],
   };
 }
-const remote: SongPage = {
+const remote: BotPage = {
   id: "p",
   spaceId: "s",
   parentId: null,
@@ -135,7 +135,7 @@ test("cannot share child content until its parent was explicitly shared", () => 
 function workflowFixture() {
   let data: DotsData = fixture();
   const request = vi.fn(
-    async (_serverId: string, _request: SongPagesRequest): Promise<SongPagesResult> => {
+    async (_serverId: string, _request: BotPagesRequest): Promise<BotPagesResult> => {
       throw new Error("unavailable");
     },
   );

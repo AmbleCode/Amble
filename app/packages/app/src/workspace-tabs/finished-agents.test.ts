@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { Agent } from "@/stores/session-store";
 import type { WorkspaceTab } from "./model";
 import { closeFinishedAgentTabs, selectFinishedAgentTabs } from "./finished-agents";
@@ -97,7 +97,7 @@ describe("finished agent views", () => {
       instructions: "Help",
       createdAt: 0,
     };
-    const labels = { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) };
+    const labels = { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) };
     expect(select([agent("bot", { labels }), agent("done")])).toEqual([tab("done")]);
   });
 

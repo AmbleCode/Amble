@@ -9,7 +9,7 @@
 //   GET  /                takeover page; requires a valid ?t= takeover token
 //
 // The takeover token is `<expiresAtMs>.<hmac>` minted by the host from the same derived token
-// (see song-bot-isolation-fly/desktop-token.ts). It is bot-scoped and short-lived.
+// (see bot-isolation-fly/desktop-token.ts). It is bot-scoped and short-lived.
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { execFile, spawn } from "node:child_process";
 import { promisify } from "node:util";

@@ -1,7 +1,7 @@
-# Song public research sources
+# Bot public research sources
 
-`registerSongResearchToolsInScope` composes the canonical Amble gateway, current
-Song Knowledge policy and `integrations/public-pages`. It creates no agent/model,
+`registerBotResearchToolsInScope` composes the canonical Amble gateway, current
+Bot Knowledge policy and `integrations/public-pages`. It creates no agent/model,
 runtime or new wire API. `read_bot_public_sources` reads one to five explicit URLs
 in sequence, under a30-second overall bound, deduplicates final source URLs, reports
 partial/failed reads and rechecks the exact current binding/policy before delivery.
@@ -36,6 +36,6 @@ Focused tool/broker tests cover denial before parse, wrong actor/target, strict
 bounded queries, registered service selection, cancellation and late lease cleanup,
 binding/policy/config changes, partial/empty sources and held real MCP initialize
 revocation with zero subsequent `tools/call`. Input-bound results live in
-`output/song-parity-team-20261019/computer/agent-search-*.json`.
+`output/bot-parity-team-20261019/computer/agent-search-*.json`.
 No live provider, external request, package/dependency change or service is started
 by importing or registering this module.

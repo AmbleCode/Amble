@@ -120,7 +120,7 @@ describe("event trigger management messages (ADR-0184)", () => {
     const old = ServerInfoStatusPayloadSchema.parse({
       status: "server_info",
       serverId: "earlier-host",
-      features: { songTracking: true },
+      features: { botTracking: true },
     });
     expect(old.features?.eventTriggers).toBeUndefined();
     expect(

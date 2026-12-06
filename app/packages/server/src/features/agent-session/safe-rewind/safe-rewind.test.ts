@@ -370,10 +370,17 @@ test.each(["files", "both"] as const)(
       fetchCatalog: async () => ({ models: [], modes: [] }),
       isAvailable: async () => true,
     };
-    const manager = new AgentManager({ clients: { claude: client }, logger: createTestLogger() });
+    const manager = new AgentManager({
+      clients: { claude: client },
+      providerDefinitions: { claude: { enabled: true } },
+      logger: createTestLogger(),
+    });
     const agent = await manager.createAgent({ provider: "claude", cwd: root }, undefined, {
       workspaceId: "workspace",
     });
+    // ADR-0413: the owned timeline resolves rewind targets; import the provider's history first.
+    await manager.hydrateTimelineFromProvider(agent.id, { force: true });
+    session.historyReadCount = 0;
     const actor = {};
     const authorize = async () => true;
     const preview = await manager.previewRewind(agent.id, "message-1", mode, actor, authorize);
@@ -403,7 +410,8 @@ test.each(["files", "both"] as const)(
     expect(session.recordedRewinds).toEqual(
       mode === "files" ? [] : [{ mode: "conversation", messageId: "message-1" }],
     );
-    expect(session.historyReadCount).toBe(mode === "files" ? 0 : 1);
+    // ADR-0413: rewind resolves and retires rows in the owned timeline; it does not reread provider history.
+    expect(session.historyReadCount).toBe(0);
   },
 );
 

@@ -4,20 +4,20 @@ import { expect, onTestFinished, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import { BotsSlackToolsReview, type BotsSlackToolsPorts } from "./index";
 import { emptyDotsData, type Dot } from "../model";
-import type {
-  SongSlackToolsRequest,
-  SongSlackToolsResult,
-} from "@getpaseo/protocol/song-slack-tools";
+import type { BotSlackToolsRequest, BotSlackToolsResult } from "@getpaseo/protocol/bot-slack-tools";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 const fixture = vi.hoisted(() => ({ mode: "light", allowed: true }));
 vi.mock("../access", () => ({ useDotsAccess: () => (fixture.allowed ? "allowed" : "viewer") }));
 vi.mock("../host-capabilities", () => ({
-  requestSongSlackTools: () => {
+  requestBotsSlackTools: () => {
     throw new Error("Injected ports required");
   },
-  supportsSongSlackTools: () => false,
+  supportsBotsSlackTools: () => false,
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const theme = () => (fixture.mode === "dark" ? darkTheme : lightTheme);
@@ -79,7 +79,7 @@ const data = {
     },
   ],
 };
-const initial: SongSlackToolsResult = {
+const initial: BotSlackToolsResult = {
   binding: null,
   grant: null,
   available: true,
@@ -94,7 +94,7 @@ async function mount(width = 320) {
   fixture.mode = width === 320 ? "dark" : "light";
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   await page.viewport(width, 900);
-  const request = vi.fn(async (_host: string, input: SongSlackToolsRequest) =>
+  const request = vi.fn(async (_host: string, input: BotSlackToolsRequest) =>
     input.action === "inspect"
       ? initial
       : {
@@ -177,7 +177,7 @@ test.each([320, 1440])(
     expect(f.review.mock.calls[0]![0]).toContain("new private Slack threads only");
     expect(f.container.scrollWidth).toBeLessThanOrEqual(width);
     await page.screenshot({
-      path: `../../../../../../../../output/song-parity-team-20261019/runtime/slack-review-${width}.png`,
+      path: `../../../../../../../../output/bot-parity-team-20261019/runtime/slack-review-${width}.png`,
     });
   },
 );

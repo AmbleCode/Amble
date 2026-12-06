@@ -113,15 +113,16 @@ describe("feature registry", () => {
     expect(() =>
       validateEditorDocument({
         ...document,
-        clips: document.clips.map((clip) => ({
-          ...clip,
-          keyframes: {
-            opacity: [
-              { t: 1, value: 0, easing: "linear" as const },
-              { t: 1, value: 1, easing: "linear" as const },
-            ],
-          },
-        })),
+        clips: document.clips.map((clip) =>
+          Object.assign({}, clip, {
+            keyframes: {
+              opacity: [
+                { t: 1, value: 0, easing: "linear" as const },
+                { t: 1, value: 1, easing: "linear" as const },
+              ],
+            },
+          }),
+        ),
       }),
     ).toThrow("VIDEO_EDITOR_KEYFRAME_ORDER");
   });
@@ -244,7 +245,7 @@ describe("feature operation dispatch", () => {
     const base = withClip();
     const sped = {
       ...base,
-      clips: base.clips.map((clip) => ({ ...clip, speed: 2 })),
+      clips: base.clips.map((clip) => Object.assign({}, clip, { speed: 2 })),
     } as EditorDocument;
     const hook = {
       ...fake,
@@ -268,7 +269,7 @@ describe("feature operation dispatch", () => {
     const base = withClip();
     const sped = {
       ...base,
-      clips: base.clips.map((clip) => ({ ...clip, speed: 3 })),
+      clips: base.clips.map((clip) => Object.assign({}, clip, { speed: 3 })),
     } as EditorDocument;
     // 10s at 3x needs 30 source seconds; the asset has 20.
     expect(() => validateEditorDocument(sped)).toThrow("VIDEO_EDITOR_MEDIA_RANGE");

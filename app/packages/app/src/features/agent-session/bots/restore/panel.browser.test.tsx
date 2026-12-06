@@ -111,7 +111,7 @@ test.each([
       await click("Download current Bots backup");
       expect(saveFileToDevice).toHaveBeenCalledWith(
         expect.any(Uint8Array),
-        "song-backup.json",
+        "bot-backup.json",
         expect.objectContaining({ mimeType: "application/json" }),
       );
       const bytes = vi.mocked(saveFileToDevice).mock.calls.at(-1)![0];

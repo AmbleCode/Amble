@@ -1,9 +1,9 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import {
-  canonicalSongResponsibilityRequest,
-  type SongResponsibilitiesResult,
-} from "@getpaseo/protocol/song-responsibilities";
+  canonicalBotResponsibilityRequest,
+  type BotResponsibilitiesResult,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { createResponsibilityModel, ResponsibilityNotAdmittedError } from "./model";
 import { responsibilityIntentDigest } from "./draft";
 import {
@@ -90,7 +90,7 @@ it("persists immutable canonical request identity and exact model before host di
     const saved = JSON.parse([...f.values.values()][0]);
     expect(saved.pending.request).toEqual(input);
     expect(saved.pending.digest).toBe(
-      createHash("sha256").update(canonicalSongResponsibilityRequest(input)).digest("hex"),
+      createHash("sha256").update(canonicalBotResponsibilityRequest(input)).digest("hex"),
     );
     expect(input).toMatchObject({
       action: "create",
@@ -180,7 +180,7 @@ it("keeps retired uncertain requests blocked for manual inspection", async () =>
   f.execute.mockRejectedValueOnce(new Error("unknown"));
   await f.model.submitReview();
   f.execute.mockImplementation(
-    async (input): Promise<SongResponsibilitiesResult> =>
+    async (input): Promise<BotResponsibilitiesResult> =>
       input.action === "control_snapshot"
         ? { type: "controls", controls: [], nextRequestId: "999" }
         : { type: "recovery", status: "retired", record: null, nextRequestId: "999" },
@@ -196,11 +196,11 @@ it("preserves definite host denial separately from uncertain writes", async () =
   const f = make();
   await ready(f);
   await fill(f);
-  f.execute.mockRejectedValueOnce(new ResponsibilityNotAdmittedError("SONG_RESPONSIBILITY_DENIED"));
+  f.execute.mockRejectedValueOnce(new ResponsibilityNotAdmittedError("BOT_RESPONSIBILITY_DENIED"));
   await f.model.submitReview();
   expect(f.model.getSnapshot()).toMatchObject({
     pending: null,
-    error: "SONG_RESPONSIBILITY_DENIED",
+    error: "BOT_RESPONSIBILITY_DENIED",
     editor: "new",
   });
 });
@@ -214,7 +214,7 @@ it("does not dispatch when pre-dispatch durable journal acknowledgement fails", 
   await f.model.submitReview();
   expect(f.execute).toHaveBeenCalledTimes(before);
   expect(f.model.getSnapshot().pending).not.toBeNull();
-  expect(f.model.getSnapshot().draftError).toBe("SONG_RESPONSIBILITY_DRAFT_WRITE_FAILED");
+  expect(f.model.getSnapshot().draftError).toBe("BOT_RESPONSIBILITY_DRAFT_WRITE_FAILED");
 });
 
 it("does not dispatch a confirmation after revoke and regrant of the same target", async () => {
@@ -254,7 +254,7 @@ it("drops same-route old confirmation after hide and reopen", async () => {
 
 it("drops late snapshots and rejects foreign canonical response targets", async () => {
   const f = make();
-  let finish!: (value: SongResponsibilitiesResult) => void;
+  let finish!: (value: BotResponsibilitiesResult) => void;
   f.execute.mockImplementation(
     () =>
       new Promise((resolve) => {
@@ -274,7 +274,7 @@ it("drops late snapshots and rejects foreign canonical response targets", async 
     nextRequestId: "1",
   });
   f.model.setActive(true);
-  await vi.waitFor(() => expect(f.model.getSnapshot().error).toBe("SONG_RESPONSIBILITY_DENIED"));
+  await vi.waitFor(() => expect(f.model.getSnapshot().error).toBe("BOT_RESPONSIBILITY_DENIED"));
   expect(f.model.getSnapshot().records).toEqual([]);
 });
 
@@ -404,7 +404,7 @@ it("matches the host canonical digest independent of JSON argument key order", (
     budget: record().budget,
   };
   expect(responsibilityIntentDigest(intent)).toBe(
-    createHash("sha256").update(canonicalSongResponsibilityRequest(intent)).digest("hex"),
+    createHash("sha256").update(canonicalBotResponsibilityRequest(intent)).digest("hex"),
   );
 });
 
@@ -441,7 +441,7 @@ it("retains unsaved edits through state controls and requires explicit reload of
   await f.model.changeState(record().id, "pause");
   expect(f.model.getSnapshot().form.name).toBe("Unsaved edited name");
   f.model.review();
-  expect(f.model.getSnapshot().error).toContain("SONG_RESPONSIBILITY_REVISION_CHANGED");
+  expect(f.model.getSnapshot().error).toContain("BOT_RESPONSIBILITY_REVISION_CHANGED");
   const current = record({ revision: 2, desiredState: "paused", status: "paused" });
   f.execute.mockImplementation(async (input) => snapshotResult(input, [current], "3")!);
   await f.model.reloadSavedVersion();
@@ -510,5 +510,5 @@ it("accepts host-canonical JSON key order while refusing changed argument scope"
   });
   await f.model.captureSource();
   expect(f.model.getSnapshot().form.sources).toEqual([exact]);
-  expect(f.model.getSnapshot().error).toBe("SONG_RESPONSIBILITY_DENIED");
+  expect(f.model.getSnapshot().error).toBe("BOT_RESPONSIBILITY_DENIED");
 });

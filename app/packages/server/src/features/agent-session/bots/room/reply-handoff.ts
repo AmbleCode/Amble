@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { BotHandoffError } from "../bot-escalation/handoff-policy.js";
 import { coordinatorForAgent } from "../coordinator/identity.js";
 import { parseReplyMentions, type MentionCandidate, type ReplyMention } from "./mentions.js";
@@ -11,7 +11,7 @@ export const ROOM_MENTION_RATE_MAX = 10;
 export const ROOM_MENTION_RATE_WINDOW_MS = 10 * 60_000;
 const SEEN_MAX = 500;
 
-type DocumentView = Pick<SongBotDocument, "bots" | "projects" | "chats">;
+type DocumentView = Pick<BotDocument, "bots" | "projects" | "chats">;
 
 export interface ReplyHandoffDeps {
   readDocument(): Promise<DocumentView>;
@@ -113,7 +113,7 @@ export function createReplyHandoff(deps: ReplyHandoffDeps) {
     const self = agents.find((agent) => agent.agentId === agentId && !agent.archived);
     if (!self) return candidates;
     const senderBot =
-      readSongAgentDescriptor(self.labels)?.dotId ?? coordinatorForAgent(document, agentId)?.dotId;
+      readBotAgentDescriptor(self.labels)?.dotId ?? coordinatorForAgent(document, agentId)?.dotId;
     if (!senderBot) return candidates;
     for (const projectId of roomsOfBot(document, senderBot)) {
       const room = resolveRoom(document, agents, projectId);

@@ -19,12 +19,11 @@ const SLACK_TOKEN_PATTERN = /^xox[bp]-/u;
 export type IntegrationConnectionErrorCode = "invalid_token";
 
 export class IntegrationConnectionError extends Error {
-  constructor(
-    public readonly code: IntegrationConnectionErrorCode,
-    message: string,
-  ) {
+  public readonly code: IntegrationConnectionErrorCode;
+  constructor(code: IntegrationConnectionErrorCode, message: string) {
     super(message);
     this.name = "IntegrationConnectionError";
+    this.code = code;
   }
 }
 

@@ -4,11 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { Check } from "lucide-react-native";
-import {
-  AdaptiveModalSheet,
-  FULL_SHEET_SNAP_POINTS,
-  SheetFooter,
-} from "@/components/adaptive-modal-sheet";
+import { AdaptiveModalSheet, SheetFooter } from "@/components/adaptive-modal-sheet";
 import { AmbleLogo } from "@/features/navigation/branding";
 import { Button } from "@/components/ui/button";
 import { PressHighlight } from "@/components/ui/press-highlight";

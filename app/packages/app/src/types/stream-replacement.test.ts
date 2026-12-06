@@ -17,7 +17,7 @@ function activity(seq: number, text = `Work ${seq}`): StreamItem {
     messageId: `activity-${seq}`,
     text,
     timestamp: new Date(seq),
-    timelineCursor: { epoch: "epoch", seq },
+    timelineCursor: { epoch: "epoch", seq, anchorSeq: seq },
   };
 }
 
@@ -97,7 +97,10 @@ describe("local prompt position when returning to a conversation", () => {
   });
 
   it("does not carry positional anchors across a destructive epoch replacement", () => {
-    const newerEpoch = { ...activity(2), timelineCursor: { epoch: "new-epoch", seq: 2 } };
+    const newerEpoch = {
+      ...activity(2),
+      timelineCursor: { epoch: "new-epoch", seq: 2, anchorSeq: 2 },
+    };
     const input = {
       previousTail: [prompt, activity(2)],
       canonical: [newerEpoch],
@@ -118,7 +121,7 @@ describe("local prompt position when returning to a conversation", () => {
       messageId: "legacy-provider-id",
       text: prompt.text,
       timestamp: new Date(1),
-      timelineCursor: { epoch: "epoch", seq: 1 },
+      timelineCursor: { epoch: "epoch", seq: 1, anchorSeq: 1 },
     });
     const result = replace({
       previousTail: refreshed.tail,
@@ -203,7 +206,7 @@ describe("local prompt position when returning to a conversation", () => {
       expect(prompts[0]).toMatchObject({
         id: prompt.id,
         attachments: prompt.attachments,
-        timelineCursor: { epoch: "epoch", seq: 1 },
+        timelineCursor: { epoch: "epoch", seq: 1, anchorSeq: 1 },
       });
       expect(older.tail[0]).toBe(prompts[0]);
     },

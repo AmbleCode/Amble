@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
+import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import { CodexBackgroundInventory } from "./codex/background-inventory.js";
 // Autonomous steering contains work by derrickzhde, Apache-2.0. Modified by Amble.
@@ -108,6 +109,9 @@ import {
   type ProviderCatalog,
   type ProviderRefreshContext,
   type ResolveAgentDefaultModeInput,
+  type ConversationRewindCut,
+  type ConversationRewindResult,
+  RewindNotAppliedError,
 } from "../agent-sdk-types.js";
 import { importSessionFromPersistence } from "../provider-session-import.js";
 import { keySwitchErrorDiagnostic } from "../key-switch-diagnostics.js";
@@ -187,7 +191,6 @@ import {
   buildBinaryDiagnosticRows,
   buildCommandResolutionDiagnosticRows,
   readCommandVersionOutput,
-  resolveBinaryVersion,
 } from "./diagnostic-utils.js";
 import {
   compareWithLatestRelease,
@@ -205,10 +208,12 @@ import {
 } from "../provider-notices.js";
 import type { WorkspaceGitService } from "../../workspace-git-service.js";
 import {
+  applyCodexMcpToolApproval,
   applyCodexToolPolicy,
   CodexProviderOptionsSchema,
   type CodexProviderOptions,
 } from "./codex/options.js";
+import { PASEO_MCP_SERVER_NAME } from "../runtime-mcp-config.js";
 
 function assertChildWithPipes(
   child: ChildProcess,
@@ -426,6 +431,7 @@ interface CodexAppServerAgentDeps {
     extends: string;
   };
   customCodexConfig?: CodexCustomProviderConfig | null;
+  voiceToolsEnabled?: boolean;
   // The CODEX_HOME the session's app-server runs with; prompts and skills are read from it.
   codexHome?: string;
   _createCodexClient?: (
@@ -2368,6 +2374,7 @@ async function projectCodexThreadHistory(
   },
 ): Promise<void> {
   const { timeline, subAgentsByThreadId } = projection;
+  const promptIds = new SyntheticPromptIds();
   for await (const row of params.rows) {
     const { item } = row;
     if (updateHistoricalCollabAgentCalls(timeline, subAgentsByThreadId, item)) {
@@ -2392,7 +2399,12 @@ async function projectCodexThreadHistory(
         continue;
       }
     }
-    for (const timelineItem of await threadItemToTimelineEntries(item, { cwd: params.cwd })) {
+    for (const projectedItem of await threadItemToTimelineEntries(item, { cwd: params.cwd })) {
+      // Older Codex threads can return a user message without an id; sync needs one.
+      const timelineItem: AgentTimelineItem =
+        projectedItem.type === "user_message" && !projectedItem.messageId
+          ? { ...projectedItem, messageId: promptIds.next(row.turnId ?? "codex-thread") }
+          : projectedItem;
       const timestamp =
         readCodexHistoryTimestamp(item) ?? readCodexHistoryRowTimestamp(row, timelineItem);
       const settledTimelineItem =
@@ -3936,6 +3948,9 @@ export class CodexAppServerAgentSession implements AgentSession {
   private stagedHistory: CodexThreadHistory | null = null;
   // Collects provider subagent events emitted while a thread history read rebuilds routes.
   private historySubagentEvents: AgentStreamEvent[] | null = null;
+  // A completion that lands while a child history is in flight must survive the rebuild.
+  private historyReadInFlight = false;
+  private liveSubAgentOutcomes = new Map<string, ToolCallTimelineItem["status"]>();
   // A resumed thread's earlier turns and sub-agents are known only after reading its history.
   private historyIndexed = true;
   private accountHistory: CodexAccountHistoryEntry[] = [];
@@ -5045,26 +5060,70 @@ export class CodexAppServerAgentSession implements AgentSession {
     });
     this.assertAccountRecoveryActive(recovery);
     const { timeline, subAgentRoutes } = history;
-    const children = await this.loadPersistedSubAgentHistories(
-      client,
-      subAgentRoutes,
-      fallbackClient,
-      recovery,
-    );
-    this.assertAccountRecoveryActive(recovery);
-    // All asynchronous reads finish before replacing any canonical history or
-    // child cache. Cancellation cannot expose a half-hydrated child graph.
+    // The parent read already names each child. Register those routes before the child
+    // histories load, so a completion that lands while one is still being read settles its
+    // card immediately instead of waiting for the slower read to finish.
+    this.historyReadInFlight = true;
+    this.liveSubAgentOutcomes.clear();
+    const providerSubagentEvents: AgentStreamEvent[] = [];
     this.subAgentCallsByCallId.clear();
     this.subAgentCallIdByChildThreadId.clear();
     this.subAgentTurnByChildThreadId.clear();
-    this.pendingSubAgentNotificationsByThreadId.clear();
-    const providerSubagentEvents: AgentStreamEvent[] = [];
-    this.historySubagentEvents = providerSubagentEvents;
-    try {
-      this.replayPersistedSubAgentHistories(children);
-    } finally {
-      this.historySubagentEvents = null;
+    for (const route of subAgentRoutes) {
+      const item = route.entry.item;
+      if (item.type !== "tool_call") continue;
+      this.registerSubAgentToolCall({
+        timelineItem: item,
+        rawItem: { agentThreadId: route.childThreadId },
+        childThreadIds: [route.childThreadId],
+        parentCallId: null,
+        parentSubagentId: null,
+        deferUpsert: true,
+      });
     }
+    try {
+      const children = await this.loadPersistedSubAgentHistories(
+        client,
+        subAgentRoutes,
+        fallbackClient,
+        recovery,
+      );
+      this.assertAccountRecoveryActive(recovery);
+      // All asynchronous reads finish before replacing any canonical history or
+      // child cache. Cancellation cannot expose a half-hydrated child graph.
+      this.subAgentCallsByCallId.clear();
+      this.subAgentCallIdByChildThreadId.clear();
+      this.subAgentTurnByChildThreadId.clear();
+      this.historySubagentEvents = providerSubagentEvents;
+      try {
+        this.replayPersistedSubAgentHistories(children);
+        // The stored child can still report an older status; the completion observed
+        // while its history was loading already won.
+        for (const [callId, status] of this.liveSubAgentOutcomes) {
+          this.emitSubAgentActivityUpdate(callId, status);
+        }
+        // A live completion can arrive while its child history is still being read.
+        // Its route exists only now, so replay the buffered notification instead of
+        // letting the completed child fall back to the older persisted status.
+        await this.replayPendingSubAgentNotifications(
+          children.map((child) => child.route.childThreadId),
+        );
+      } finally {
+        this.historySubagentEvents = null;
+      }
+    } finally {
+      this.historyReadInFlight = false;
+      this.liveSubAgentOutcomes.clear();
+    }
+    // The root timeline entry is the card clients already render; keep it with the settled state.
+    for (const route of subAgentRoutes) {
+      const item = route.entry.item;
+      if (item.type !== "tool_call") continue;
+      const state = this.subAgentCallsByCallId.get(item.callId);
+      if (state) route.entry.item = state.toolCall;
+    }
+    // Anything left names a thread this history did not register.
+    this.pendingSubAgentNotificationsByThreadId.clear();
     this.resetCodexUserMessageTurns();
     for (const entry of timeline) {
       if (entry.item.type === "tool_call" && entry.item.name === "request_user_input_async") {
@@ -6631,6 +6690,11 @@ export class CodexAppServerAgentSession implements AgentSession {
           : { index, turnId: this.userMessageProviderTurnIds.get(messageId) ?? null };
       },
       count: () => this.userMessageTurnIds.length,
+      list: () =>
+        this.userMessageTurnIds.map((messageId) => ({
+          messageId,
+          turnId: this.userMessageProviderTurnIds.get(messageId) ?? null,
+        })),
     };
   }
 
@@ -7235,47 +7299,73 @@ export class CodexAppServerAgentSession implements AgentSession {
       : null;
   }
 
-  async revertConversation(input: { messageId: string }): Promise<void> {
-    await this.connect();
-    if (!this.client) {
-      throw new Error("Codex client is not initialized");
+  async revertConversation(input: { messageId: string }): Promise<ConversationRewindResult> {
+    let threadBefore: string | null;
+    let client: CodexAppServerClient;
+    try {
+      await this.connect();
+      if (!this.client) {
+        throw new Error("Codex client is not initialized");
+      }
+      if (this.currentThreadId) {
+        await this.ensureThreadLoaded();
+      } else {
+        await this.ensureThread();
+      }
+      await this.ensureHistoryIndexed();
+      threadBefore = this.currentThreadId;
+      client = this.client;
+    } catch (error) {
+      throw RewindNotAppliedError.from(error);
     }
-    if (this.currentThreadId) {
-      await this.ensureThreadLoaded();
-    } else {
-      await this.ensureThread();
-    }
-    await this.ensureHistoryIndexed();
 
-    await revertCodexConversation({
-      client: this.client,
-      threadId: this.currentThreadId,
-      messageId: input.messageId,
-      cwd: this.config.cwd ?? null,
-      model: this.config.model ?? null,
-      serviceTier: this.serviceTier,
-      modelProvider: this.deps.customCodexConfig?.model_provider,
-      config: this.buildCodexInnerConfig(),
-      developerInstructions: this.threadDeveloperInstructions(),
-      userMessageTurns: this.codexUserMessageTurns(),
-      threadRollbackAvailable: this.threadRollbackAvailable,
-      setThreadId: async (threadId) => {
-        this.inspectionSessionGeneration++;
-        this.runtimeInspection.clear();
-        await this.instructionSnapshot.apply(
-          threadId,
-          this.client!.request.bind(this.client),
-          this.supportsInstructionSnapshots,
-        );
-        this.currentThreadId = threadId;
-        // Codex writes a forked thread's rollout when it forks it, even before any turn.
-        this.savedThreadId = threadId;
-        this.cancelStaleMcpElicitations();
-        this.cachedRuntimeInfo = null;
-        this.stagedHistory = await this.readThreadHistory(this.client);
-        this.reconcileAsyncQuestionsAfterRewind(this.stagedHistory.timeline);
-      },
-    });
+    // The rewind forks; the thread it started from stays as it was. It happened once this session
+    // continues the fork.
+    let failure: unknown = null;
+    let cut: ConversationRewindCut | null = null;
+    try {
+      cut = await revertCodexConversation({
+        client,
+        threadId: threadBefore,
+        messageId: input.messageId,
+        cwd: this.config.cwd ?? null,
+        model: this.config.model ?? null,
+        serviceTier: this.serviceTier,
+        modelProvider: this.deps.customCodexConfig?.model_provider,
+        config: this.buildCodexInnerConfig(),
+        developerInstructions: this.threadDeveloperInstructions(),
+        userMessageTurns: this.codexUserMessageTurns(),
+        threadRollbackAvailable: this.threadRollbackAvailable,
+        setThreadId: async (threadId) => {
+          this.inspectionSessionGeneration++;
+          this.runtimeInspection.clear();
+          await this.instructionSnapshot.apply(
+            threadId,
+            client.request.bind(client),
+            this.supportsInstructionSnapshots,
+          );
+          this.currentThreadId = threadId;
+          // Codex writes a forked thread's rollout when it forks it, even before any turn.
+          this.savedThreadId = threadId;
+          this.cancelStaleMcpElicitations();
+          this.cachedRuntimeInfo = null;
+          this.stagedHistory = await this.readThreadHistory(client);
+          this.reconcileAsyncQuestionsAfterRewind(this.stagedHistory.timeline);
+        },
+      });
+    } catch (error) {
+      failure = error;
+    }
+    if (this.currentThreadId === threadBefore) {
+      throw RewindNotAppliedError.from(
+        failure ?? new Error("Codex did not switch to the rewound thread"),
+      );
+    }
+    if (failure) {
+      this.logger.warn({ err: failure }, "Codex rewound the conversation but failed afterwards");
+    }
+    // A failure after the switch leaves what the fork kept unreported; the resumed history shows it.
+    return cut ?? { kind: "unreported" };
   }
 
   private hasPendingInterruptWork(): boolean {
@@ -8263,7 +8353,8 @@ export class CodexAppServerAgentSession implements AgentSession {
       // a whole table only when a server name contains `.`, which Codex's
       // `path.split('.')` cannot address as a single segment.
       const hasDottedServerName = mcpEntries.some(([name]) => name.includes("."));
-      if (hasDottedServerName) {
+      // The Manager adapter rewrites the whole table, so it must receive one.
+      if (this.config.managerCoordinator || hasDottedServerName) {
         const mcpServers: Record<string, CodexMcpServerConfig> = {};
         for (const [name, serverConfig] of mcpEntries) {
           mcpServers[name] = toCodexMcpConfig(serverConfig);
@@ -8275,7 +8366,10 @@ export class CodexAppServerAgentSession implements AgentSession {
         }
       }
     }
-    const configured = applyCodexToolPolicy(innerConfig, this.config.toolPolicy);
+    let configured = applyCodexToolPolicy(innerConfig, this.config.toolPolicy);
+    if (this.deps.voiceToolsEnabled && this.config.mcpServers?.[PASEO_MCP_SERVER_NAME]) {
+      configured = applyCodexMcpToolApproval(configured, PASEO_MCP_SERVER_NAME, "speak");
+    }
     return Object.keys(configured).length > 0 ? configured : null;
   }
 
@@ -8908,6 +9002,13 @@ export class CodexAppServerAgentSession implements AgentSession {
     // is re-sent only when its status or label changes.
     const cardChanged = !isDeepStrictEqual(nextToolCall, state.toolCall);
     state.toolCall = nextToolCall;
+    if (
+      this.historyReadInFlight &&
+      status !== undefined &&
+      isTerminalSubAgentStatus(resolvedStatus)
+    ) {
+      this.liveSubAgentOutcomes.set(callId, resolvedStatus);
+    }
     for (const childThreadId of state.childThreadIds) {
       this.emitProviderSubagentUpsert(childThreadId, state, resolvedStatus);
     }
@@ -10518,16 +10619,23 @@ export class CodexAppServerAgentClient implements AgentClient {
   private async readInstalledCodex(signal: AbortSignal): Promise<InstalledCodex> {
     const installed = await this.resolveInstalledCommand();
     if (!installed) return { status: "not_installed" };
-    const output = await readCommandVersionOutput({
-      command: installed.command,
-      args: [...installed.args, "--version"],
-      env: this.runtimeSettings?.env,
-      signal,
-    });
+    const output = await this.readLaunchVersion(installed, signal);
     return {
       status: "installed",
       version: readCodexVersionLabel(output),
     };
+  }
+
+  private readLaunchVersion(
+    launch: CodexAppServerLaunchPrefix,
+    signal?: AbortSignal,
+  ): Promise<string> {
+    return readCommandVersionOutput({
+      command: launch.command,
+      args: [...launch.args, "--version"],
+      env: this.runtimeSettings?.env,
+      signal,
+    });
   }
 
   /** The command a session would launch, or null when Codex is not installed. */
@@ -10632,7 +10740,7 @@ export class CodexAppServerAgentClient implements AgentClient {
       this.goalsEnabledPromise = (async () => {
         try {
           const launchPrefix = await resolveCodexLaunchPrefix(this.runtimeSettings);
-          const versionOutput = await resolveBinaryVersion(launchPrefix.command);
+          const versionOutput = await this.readLaunchVersion(launchPrefix);
           const enabled = codexVersionAtLeast(versionOutput, CODEX_GOALS_MIN_VERSION);
           this.logger.trace(
             {
@@ -10664,7 +10772,7 @@ export class CodexAppServerAgentClient implements AgentClient {
     try {
       const launchPrefix = await resolveCodexLaunchPrefix(this.runtimeSettings);
       signal?.throwIfAborted();
-      const versionOutput = await resolveBinaryVersion(launchPrefix.command, signal);
+      const versionOutput = await this.readLaunchVersion(launchPrefix, signal);
       signal?.throwIfAborted();
       const enabled = codexVersionAtLeast(versionOutput, CODEX_AUTO_REVIEW_MIN_VERSION);
       this.logger.trace(
@@ -10802,7 +10910,11 @@ export class CodexAppServerAgentClient implements AgentClient {
                 environment: home ? { ...environment, CODEX_HOME: home } : environment,
               },
             ),
-          { ...this.sessionDeps(launchContext?.env), environment },
+          {
+            ...this.sessionDeps(launchContext?.env),
+            environment,
+            ...(launchContext?.voiceToolsEnabled ? { voiceToolsEnabled: true } : {}),
+          },
           options?.persistSession === false,
           goalsEnabled,
           autoReviewEnabled,
@@ -10873,7 +10985,11 @@ export class CodexAppServerAgentClient implements AgentClient {
                 environment: home ? { ...environment, CODEX_HOME: home } : environment,
               },
             ),
-          { ...this.sessionDeps(launchContext?.env), environment },
+          {
+            ...this.sessionDeps(launchContext?.env),
+            environment,
+            ...(launchContext?.voiceToolsEnabled ? { voiceToolsEnabled: true } : {}),
+          },
           false,
           goalsEnabled,
           autoReviewEnabled,

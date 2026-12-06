@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import { Pressable, Text, View, type PressableStateCallbackType } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { ChevronDown } from "lucide-react-native";
@@ -9,6 +17,17 @@ import { PanelVisibilityProvider, usePanelVisible } from "./panel-visibility";
 
 const ThemedChevron = withUnistyles(ChevronDown);
 const chevronColor = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
+
+const PlainDisclosureContext = createContext(false);
+
+/**
+ * Draws every `SettingsDisclosureRow` under it as a plain row on the surface behind it: no border,
+ * no fill, a chevron at the end. For panes whose content sits on the pane background rather than
+ * in cards. Behaviour, test IDs and accessibility are unchanged.
+ */
+export function SettingsDisclosurePlain({ children }: { children: ReactNode }) {
+  return <PlainDisclosureContext.Provider value>{children}</PlainDisclosureContext.Provider>;
+}
 
 /**
  * A collapsed settings group. The title row states the owner and what it covers;
@@ -43,6 +62,7 @@ export function SettingsDisclosureRow({
   // Respect the containing tab: a disclosure that is open inside a hidden panel
   // must not report its owners visible. Only the intersection is visible.
   const parentVisible = usePanelVisible();
+  const plain = useContext(PlainDisclosureContext);
 
   useEffect(() => {
     setVisited((previous) => previous || open);
@@ -65,15 +85,16 @@ export function SettingsDisclosureRow({
   const headerStyle = useCallback(
     ({ pressed, hovered }: PressableStateCallbackType & { hovered?: boolean }) => [
       styles.header,
+      plain && styles.headerPlain,
       (hovered || pressed) && styles.headerActive,
     ],
-    [],
+    [plain],
   );
   const accessibilityState = useMemo(() => ({ expanded: open }), [open]);
   const webExpandedProps = isWeb ? { "aria-expanded": open } : undefined;
 
   return (
-    <View style={styles.card} testID={testID}>
+    <View style={plain ? undefined : styles.card} testID={testID}>
       <Pressable
         {...webExpandedProps}
         accessibilityRole="button"
@@ -114,6 +135,9 @@ const styles = StyleSheet.create((theme: Theme) => ({
     gap: theme.spacing[3],
     paddingHorizontal: theme.spacing[4],
     paddingVertical: theme.spacing[4],
+  },
+  headerPlain: {
+    borderRadius: theme.borderRadius.lg,
   },
   headerActive: {
     backgroundColor: theme.colors.surface2,

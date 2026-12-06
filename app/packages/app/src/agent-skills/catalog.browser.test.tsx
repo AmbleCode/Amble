@@ -181,7 +181,8 @@ vi.mock("@/runtime/host-runtime", () => {
     useHostRuntimeIsConnected: () => state.connected,
   };
 });
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
   useHostFeature: (_serverId: string, feature: string) =>
     feature === "projectSkillCatalog" ? state.projectSupported : state.supported,
 }));

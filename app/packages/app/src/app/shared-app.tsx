@@ -122,19 +122,21 @@ export default function SharedAppRoute() {
         })),
       )
         .then((states) => {
-          if (!active || captured !== revision) return;
+          if (!active || captured !== revision) return undefined;
           setBlocked(
             new Set(states.filter((entry) => entry.safety?.blocked).map((entry) => entry.id)),
           );
           setSafetyFailed(false);
           setApps(saved);
           setReady(true);
+          return undefined;
         })
         .catch(() => {
           if (active && captured === revision) {
             setSafetyFailed(true);
             setReady(true);
           }
+          return undefined;
         });
     };
     refresh();

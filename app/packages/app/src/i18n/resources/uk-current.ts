@@ -308,7 +308,7 @@ export const ukCurrent = {
     addFolderTitle: "Додати проєкт",
     addFolderMessage: "Додати цю папку до Проєктів? {{path}}",
   },
-  musicBots: {
+  bots: {
     newBot: "Новий бот",
     deleteBot: "Видалити бота",
     hostBrowserUnavailable:

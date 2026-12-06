@@ -51,7 +51,7 @@ function useSavedRequest(draftId: string | undefined) {
     else
       void Promise.all([repository.load(draftId), repository.choseOrdinary(draftId)]).then(
         ([value, ordinaryChosen]) => settle({ value, ordinaryChosen, error: null }),
-        () => settle({ ...empty, error: "SONG_DRAFT_POLICY_UNAVAILABLE" }),
+        () => settle({ ...empty, error: "BOT_DRAFT_POLICY_UNAVAILABLE" }),
       );
     return () => {
       alive = false;
@@ -139,8 +139,8 @@ function describeDraft(input: {
 }) {
   const { draftId, saved, judged, refreshed } = input;
   let error = saved.current ? saved.error : null;
-  if (refreshed.failed) error ??= "SONG_DRAFT_POLICY_UNAVAILABLE";
-  if (draftId && input.dataFailed) error ??= "SONG_DRAFT_BOTS_DATA_UNAVAILABLE";
+  if (refreshed.failed) error ??= "BOT_DRAFT_POLICY_UNAVAILABLE";
+  if (draftId && input.dataFailed) error ??= "BOT_DRAFT_BOTS_DATA_UNAVAILABLE";
   let problem: "missing" | "unlinked" | null = null;
   if (judged?.standing === "missing") problem = "missing";
   if (refreshed.unlinked) problem = "unlinked";

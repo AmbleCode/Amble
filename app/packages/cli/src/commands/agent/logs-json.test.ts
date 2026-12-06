@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { mkdir, mkdtemp } from "node:fs/promises";
 import { resolve } from "node:path";
@@ -19,8 +20,9 @@ describe("paseo logs JSON output", () => {
     const client = await connectToDaemon({ target: { kind: "endpoint", host } });
     try {
       // Creating an idle agent needs no inference or external provider connection.
+      // `mock` is the built-in dev fixture, available without a vendor CLI.
       const agent = await client.createAgent({
-        provider: "claude",
+        provider: "mock",
         cwd: daemon.workDir,
         title: "JSON logs",
       });

@@ -30,6 +30,31 @@ export interface BotsKnowledgeHostPorts {
   ): Promise<boolean>;
 }
 
+export interface BotsThreadStampSources {
+  agents: {
+    getAgent(agentId: string): unknown;
+    readCommittedTimeline(agentId: string): Promise<{ epoch: string; sequence: number }>;
+    getTimelineHead(agentId: string): Promise<{ epoch: string; seq: number } | null>;
+  };
+}
+
+/**
+ * Reads where a conversation's history stands when it is first connected to a Bot. A loaded agent
+ * answers from the quiesced snapshot of its one timeline (ADR-0413); an agent that is not loaded is
+ * read straight from the timeline head, which never launches or resumes a provider. A conversation
+ * with no history yet starts at sequence 0.
+ */
+export function createBotsThreadStampReader(sources: BotsThreadStampSources) {
+  return async (agentId: string): Promise<{ epoch: string; sequence: number }> => {
+    if (sources.agents.getAgent(agentId)) {
+      const stamp = await sources.agents.readCommittedTimeline(agentId);
+      return { epoch: stamp.epoch, sequence: stamp.sequence };
+    }
+    const head = await sources.agents.getTimelineHead(agentId);
+    return head ? { epoch: head.epoch, sequence: head.seq } : { epoch: "", sequence: 0 };
+  };
+}
+
 /** Narrow composition of host-owned page grants, canonical history and the existing skill catalog. */
 export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
   const check = async (access: BotsKnowledgeAccess, agentId: string) => {
@@ -38,13 +63,13 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
       !(await ports.authorizeAgent(agentId)) ||
       (access.actor === "agent" && access.agentId !== agentId)
     )
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
   };
   const project = async (access: BotsKnowledgeAccess, agentId: string, requested?: string) => {
     await check(access, agentId);
     const actual = await ports.resolveAgentProject(agentId);
     if (requested && actual?.projectId !== requested)
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
     await check(access, agentId);
     return requested ? actual : undefined;
   };
@@ -57,7 +82,7 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
     expected: SkillCatalogProject | undefined,
   ) => {
     if (!sameProject(await project(access, agentId, requested), expected))
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
   };
   const skills: BotsKnowledgeSkills | undefined = ports.skills
     ? {
@@ -68,7 +93,7 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
           const rows = await ports.skills!.listCatalog(actual ? [actual] : []);
           await check(access, agentId);
           if (!sameProject(actual, await ports.resolveAgentProject(agentId)))
-            throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+            throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           await check(access, agentId);
           return rows
             .filter(
@@ -93,11 +118,11 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
           };
         },
         save: async (access, agentId, id, content, expectedRevision, projectId) => {
-          if (access.actor !== "owner") throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+          if (access.actor !== "owner") throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           const scope = await project(access, agentId, projectId);
           const before = await ports.skills!.readCatalog(id, scope);
           if (!before?.editable || (before.projectId ?? undefined) !== projectId)
-            throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+            throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           await recheckProject(access, agentId, projectId, scope);
           const result = await ports.skills!.saveCatalog(id, content, expectedRevision, scope);
           await recheckProject(access, agentId, projectId, scope);

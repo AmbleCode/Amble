@@ -51,7 +51,7 @@ export function BotsPersonaMascot({
     return () => cancelAnimation(offset);
   }, [active, retained, reduced, state, offset]);
   return (
-    <AnimatedView testID="song-persona-mascot" style={[motion, state === "paused" && pausedStyle]}>
+    <AnimatedView testID="bot-persona-mascot" style={[motion, state === "paused" && pausedStyle]}>
       <DotMascot
         identity={dotId}
         small={small}

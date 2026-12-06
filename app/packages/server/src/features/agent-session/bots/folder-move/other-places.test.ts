@@ -14,7 +14,7 @@ import {
   codexHomeKey,
   createCodexContinuationResolver,
 } from "../../../../server/agent/providers/codex/continuation.js";
-import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/song-bot-directory.js";
+import { botWorkspaceName } from "../../../../server/session/workspace-provisioning/bot-directory.js";
 import { fileJournalStore } from "./journal.js";
 import * as places from "./other-places/index.js";
 
@@ -95,8 +95,8 @@ describe("only the host's own Amble folder is believed", () => {
     const forged = path.join(root, "some-project");
     const cwd = path.join(forged, "Bots", NAME);
     await mkdir(cwd, { recursive: true });
-    await mkdir(path.join(forged, "song", "Chords"), { recursive: true });
-    await folderLink(unrelated, path.join(forged, "song", "Chords", NAME));
+    await mkdir(path.join(forged, "bot", "Chords"), { recursive: true });
+    await folderLink(unrelated, path.join(forged, "bot", "Chords", NAME));
     await journalSaysMoved(forged);
 
     await expectRefused(await savedIn(unrelated), cwd);
@@ -105,7 +105,7 @@ describe("only the host's own Amble folder is believed", () => {
   test("a look-alike tree gains nothing even with a real folder in it", async () => {
     const forged = path.join(root, "some-project");
     const cwd = path.join(forged, "Bots", NAME);
-    const other = path.join(forged, "song", "Chords", NAME);
+    const other = path.join(forged, "bot", "Chords", NAME);
     await mkdir(cwd, { recursive: true });
     await mkdir(other, { recursive: true });
     await journalSaysMoved(forged);
@@ -116,7 +116,7 @@ describe("only the host's own Amble folder is believed", () => {
 
 describe("the Bot's other folder is never reached through a link", () => {
   const current = () => path.join(home, "Bots", NAME);
-  const earlier = () => path.join(home, "song", "Chords", NAME);
+  const earlier = () => path.join(home, "bot", "Chords", NAME);
 
   beforeEach(async () => {
     await mkdir(current(), { recursive: true });
@@ -131,9 +131,9 @@ describe("the Bot's other folder is never reached through a link", () => {
   });
 
   test("a folder above the kept original replaced by a link", async () => {
-    await mkdir(path.join(home, "song"), { recursive: true });
+    await mkdir(path.join(home, "bot"), { recursive: true });
     await mkdir(path.join(unrelated, NAME));
-    await folderLink(unrelated, path.join(home, "song", "Chords"));
+    await folderLink(unrelated, path.join(home, "bot", "Chords"));
 
     await expectRefused(await savedIn(path.join(unrelated, NAME)), current());
   });

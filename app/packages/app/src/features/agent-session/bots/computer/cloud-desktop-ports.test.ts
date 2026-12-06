@@ -32,7 +32,7 @@ describe("bot cloud desktop port", () => {
       kind: "preview",
       frame: null,
     }));
-    await expect(port.status()).rejects.toThrow("SONG_BOT_DESKTOP_UNAVAILABLE");
+    await expect(port.status()).rejects.toThrow("BOT_DESKTOP_UNAVAILABLE");
     const request = async () => ({ kind: "preview" as const, frame: null });
     expect(getBotCloudDesktopPort("s", "b", request)).toBe(
       getBotCloudDesktopPort("s", "b", request),

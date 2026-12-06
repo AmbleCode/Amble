@@ -293,6 +293,15 @@ describe("native subscription lifecycle", () => {
     expect(f.changed).toHaveBeenLastCalledWith("ready");
     expect(f.controller.failureCode).toBe("STORE_APPLE_TRANSACTION_LOOKUP_UNAUTHORIZED");
   });
+  it("reports a restored receipt that belongs to another account", async () => {
+    const f = fixture();
+    vi.mocked(f.backend.verify).mockRejectedValueOnce({ code: "STORE_PURCHASE_MISMATCH" });
+    await f.controller.restore();
+    // Restore is the person's request, unlike a receipt replayed at launch.
+    expect(f.changed).toHaveBeenLastCalledWith("failed");
+    expect(f.controller.failureCode).toBe("STORE_PURCHASE_MISMATCH");
+    expect(f.native.finish).toHaveBeenCalledOnce();
+  });
   it("does not retain raw provider errors as a diagnostic code", async () => {
     const f = fixture();
     vi.mocked(f.backend.verify).mockRejectedValueOnce({ code: "receipt contents or credentials" });

@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
@@ -28,7 +29,8 @@ try {
   assert.strictEqual(configured.exitCode, 0, configured.stderr);
 
   console.log("Test 1: `paseo` runs blocking onboarding without implicit relay pairing");
-  const onboard = await $`PASEO_HOME=${paseoHome} PASEO_PAIRING_QR=0 npx paseo`.nothrow();
+  const onboard =
+    await $`PASEO_HOME=${paseoHome} PASEO_PAIRING_QR=0 npx paseo --no-relay`.nothrow();
 
   assert.strictEqual(
     onboard.exitCode,
@@ -45,13 +47,13 @@ try {
     onboard.stdout.includes("CLI quick reference"),
     "onboard output should include CLI quick reference",
   );
-  assert(onboard.stdout.includes("paseo --help"), "onboard output should include --help shortcut");
-  assert(onboard.stdout.includes("paseo ls"), "onboard output should include ls shortcut");
+  assert(onboard.stdout.includes("amble --help"), "onboard output should include --help shortcut");
+  assert(onboard.stdout.includes("amble ls"), "onboard output should include ls shortcut");
   assert(
-    onboard.stdout.includes(`paseo run --home ${JSON.stringify(paseoHome)} "your prompt"`),
+    onboard.stdout.includes(`amble run --home ${JSON.stringify(paseoHome)} "your prompt"`),
     "onboard output should include a run shortcut for the selected home",
   );
-  assert(onboard.stdout.includes("paseo status"), "onboard output should include status shortcut");
+  assert(onboard.stdout.includes("amble status"), "onboard output should include status shortcut");
   assert(
     onboard.stdout.includes(join(paseoHome, "daemon.log")),
     "onboard output should include daemon log path",
@@ -65,7 +67,7 @@ try {
 
   console.log("Test 2: --no-relay suppresses pairing for an already-running daemon");
   const enableRelay =
-    await $`PASEO_HOME=${paseoHome} npx paseo daemon pair --home ${paseoHome} --relay`.nothrow();
+    await $`PASEO_HOME=${paseoHome} npx paseo daemon pair --home ${paseoHome} --relay --full-host --device-name test-device`.nothrow();
   assert.strictEqual(enableRelay.exitCode, 0, `relay enable should succeed: ${enableRelay.stderr}`);
   assert(enableRelay.stdout.includes("#offer="), "relay enable should produce a pairing offer");
 

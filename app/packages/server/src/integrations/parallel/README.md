@@ -9,7 +9,7 @@ limitations for partial search/extraction. It does not fetch returned URLs local
 An optional asynchronous current-authority callback is forwarded to both fixed
 read calls and checked between search and extraction. Existing callers can omit it.
 
-The existing `integrations/song-mcp.callSongParallelReadTool` owns registered
+The existing `integrations/bot-mcp.callBotParallelReadTool` owns registered
 authentication and transport. It accepts only the exact HTTPS Parallel endpoint
 and the two fixed read tools, refuses redirects/SSE/retries, bounds one HTTP
 response to 256 KiB and the request lifetime to 512 KiB, and accepts at most 128 KiB

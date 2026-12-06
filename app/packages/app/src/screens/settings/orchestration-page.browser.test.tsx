@@ -15,26 +15,52 @@ vi.mock("expo-router", () => ({
   useNavigation: () => ({}),
 }));
 // Exercise the shipped sharing section without importing the separate run-sheet graph.
-vi.mock(
-  "@/features/models/remote-models",
-  async () => import("@/features/models/remote-models/section"),
-);
+vi.mock("@/features/models/remote-models", async () => {
+  try {
+    return await import("@/features/models/remote-models/section");
+  } catch (error) {
+    console.error("MOCK_FAIL remote-models", error);
+    throw error;
+  }
+});
 // Exercise the real continuity controls without the separate chat-notice route graph.
-vi.mock(
-  "@/features/conversations/context-handoff",
-  async () => import("@/features/conversations/context-handoff/settings"),
-);
-vi.mock("@/features/models/local-models", async () => ({
-  groupLocalModelProviders: (await import("@/features/models/local-models/provider-groups"))
-    .groupLocalModelProviders,
-  LocalModelsSheet: () => null,
-}));
+vi.mock("@/features/conversations/context-handoff", async () => {
+  try {
+    return await import("@/features/conversations/context-handoff/settings");
+  } catch (error) {
+    console.error("MOCK_FAIL context-handoff", error);
+    throw error;
+  }
+});
+vi.mock("@/features/models/local-models", async () => {
+  try {
+    return {
+      groupLocalModelProviders: (await import("@/features/models/local-models/provider-groups"))
+        .groupLocalModelProviders,
+      LocalModelsSheet: () => null,
+    };
+  } catch (error) {
+    console.error("MOCK_FAIL local-models", error);
+    throw error;
+  }
+});
 // Provider connection creation belongs to its own feature. This settings fixture
 // exercises orchestration selection without mounting that feature's runtime graph.
-vi.mock("@/features/connections/direct-provider-connections", async () => ({
-  ...(await import("@/features/connections/direct-provider-connections/automatic/use-create-connection")),
-  ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
-}));
+vi.mock("@/features/connections/direct-provider-connections", async () => {
+  try {
+    return {
+      ...(await import("@/features/connections/direct-provider-connections/automatic")),
+      ...(await import("@/features/connections/direct-provider-connections/automatic/use-create-connection")),
+      ...(await import("@/features/connections/direct-provider-connections/model-browser-groups")),
+      // Pure source helpers the model section reads from the barrel.
+      ...(await import("@/features/connections/direct-provider-connections/automatic/models")),
+      ...(await import("@/features/connections/direct-provider-connections/key-sources")),
+    };
+  } catch (error) {
+    console.error("MOCK_FAIL direct-provider-connections", error);
+    throw error;
+  }
+});
 
 const fixture = vi.hoisted(() => ({
   compact: false,
@@ -147,7 +173,11 @@ vi.mock("react-native-unistyles", async () => {
   };
 });
 vi.mock("lucide-react-native", async () => {
-  const actual = await vi.importActual<Record<string, unknown>>("lucide-react-native");
+  // The real package's react-native entry pulls react-native-svg's Flow sources, which the
+  // browser runner cannot parse. Read the shared stand-in and take the web glyphs the page paints.
+  const actual = await vi.importActual<Record<string, unknown>>(
+    "../../../test-stubs/lucide-react-native",
+  );
   const web = await import("lucide-react");
   return {
     ...actual,
@@ -167,6 +197,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHosts: () => [
     { serverId: "host", label: "Robinson's very long computer name for shared work" },
   ],
+  useHostProfile: (serverId: string) => ({ serverId, label: "Host" }),
   useHostMutations: () => ({}),
   useHostRegistryLoaded: () => true,
   useHostRuntimeIsConnected: () => fixture.connected,
@@ -175,6 +206,12 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
   useHostRuntimeConnectionStatuses: () =>
     new Map([["host", fixture.connected ? "online" : "offline"]]),
+  useHostRuntimeLastError: () => null,
+  useHostRuntimeConnectionWarnings: () => [],
+  useHostRuntimeIsInitialConnectionPending: () => false,
+  useHostRuntimeAgentDirectoryStatus: () => "ready",
+  useHostRuntimeIsDirectoryLoading: () => false,
+  getHostRuntimeConnectionStatusSince: () => null,
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_serverId: string, feature: string) =>
@@ -194,23 +231,33 @@ vi.mock("@/contexts/toast-api-context", () => {
   };
 });
 vi.mock("@/keyboard/keyboard-action-dispatcher-context", async () => {
-  const { createKeyboardActionDispatcher } = await import("@/keyboard/keyboard-action-dispatcher");
-  const dispatcher = createKeyboardActionDispatcher();
-  return { useKeyboardActionDispatcher: () => dispatcher };
+  try {
+    const { createKeyboardActionDispatcher } =
+      await import("@/keyboard/keyboard-action-dispatcher");
+    const dispatcher = createKeyboardActionDispatcher();
+    return { useKeyboardActionDispatcher: () => dispatcher };
+  } catch (error) {
+    console.error("MOCK_FAIL keyboard-dispatcher", error);
+    throw error;
+  }
 });
 vi.mock("@/window-layout/window-safe-area", () => ({
   useWindowSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }),
   WindowSafeArea: ({ children }: { children: React.ReactNode }) => children,
 }));
-vi.mock("@/stores/session-store", () => ({
-  useSessionStore: Object.assign(
-    (selector: (state: unknown) => unknown) => selector(fixture.sessionState),
-    { getState: () => ({ sessions: {} }), subscribe: () => () => undefined },
-  ),
-  normalizeWorkspaceDescriptor: (descriptor: unknown) => descriptor,
-  selectAgentTurnPresentation: () => undefined,
-  toDaemonServerInfo: (info: unknown) => info,
-}));
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/stores/session-store")>();
+  return {
+    ...actual,
+    useSessionStore: Object.assign(
+      (selector: (state: unknown) => unknown) => selector(fixture.sessionState),
+      { getState: () => ({ sessions: {} }), subscribe: () => () => undefined },
+    ),
+    normalizeWorkspaceDescriptor: (descriptor: unknown) => descriptor,
+    selectAgentTurnPresentation: () => undefined,
+    toDaemonServerInfo: (info: unknown) => info,
+  };
+});
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({
     config: fixture.config,
@@ -233,45 +280,62 @@ vi.mock("@/features/remote-routes/host-remote-access-policy/viewer-grants", () =
   ViewerDesktopGrants: () => null,
 }));
 vi.mock("@/features/cross-host/cross-host-orchestration", async () => {
-  const reactModule = await import("react");
-  return {
-    CrossHostOrchestrationSubsection: ({ disabled }: { disabled: boolean }) =>
-      fixture.showConnectedComputersBoundary
-        ? reactModule.createElement(
-            "div",
-            { "data-testid": "connected-computers-owner", "data-disabled": String(disabled) },
-            "Connected computers and Run a task",
-          )
-        : null,
-  };
+  try {
+    const reactModule = await import("react");
+    return {
+      CrossHostOrchestrationSubsection: ({ disabled }: { disabled: boolean }) =>
+        fixture.showConnectedComputersBoundary
+          ? reactModule.createElement(
+              "div",
+              { "data-testid": "connected-computers-owner", "data-disabled": String(disabled) },
+              "Connected computers and Run a task",
+            )
+          : null,
+    };
+  } catch (error) {
+    console.error("MOCK_FAIL cross-host", error);
+    throw error;
+  }
 });
 vi.mock("react-i18next", async () => {
-  const actual = await vi.importActual<Record<string, unknown>>("react-i18next");
-  const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
-  return {
-    ...actual,
-    useTranslation: () => ({
-      t: (key: string, values?: Record<string, string>) => {
-        const value = key
-          .split(".")
-          .reduce<unknown>(
-            (node, part) =>
-              node && typeof node === "object"
-                ? (node as Record<string, unknown>)[part]
-                : undefined,
-            en,
-          );
-        if (typeof value !== "string") return values?.defaultValue ?? key;
-        return value.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => values?.[name] ?? "");
-      },
-    }),
-  };
+  try {
+    const actual = await vi.importActual<Record<string, unknown>>("react-i18next");
+    const { en } = await import("@/features/navigation/i18n-overlay/locales/en");
+    return {
+      ...actual,
+      useTranslation: () => ({
+        t: (key: string, values?: Record<string, string>) => {
+          const value = key
+            .split(".")
+            .reduce<unknown>(
+              (node, part) =>
+                node && typeof node === "object"
+                  ? (node as Record<string, unknown>)[part]
+                  : undefined,
+              en,
+            );
+          if (typeof value !== "string") return values?.defaultValue ?? key;
+          return value.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => values?.[name] ?? "");
+        },
+      }),
+    };
+  } catch (error) {
+    console.error("MOCK_FAIL react-i18next", error);
+    throw error;
+  }
 });
 
-vi.mock("@/constants/layout", async () => ({
-  ...(await vi.importActual<typeof import("@/constants/layout")>("@/constants/layout")),
-  useIsCompactFormFactor: () => fixture.compact,
-}));
+vi.mock("@/constants/layout", async () => {
+  try {
+    return {
+      ...(await vi.importActual<typeof import("@/constants/layout")>("@/constants/layout")),
+      useIsCompactFormFactor: () => fixture.compact,
+    };
+  } catch (error) {
+    console.error("MOCK_FAIL constants-layout", error);
+    throw error;
+  }
+});
 vi.mock("@/agent-skills/use-agent-skills", () => ({
   useAgentSkills: () => ({
     connected: fixture.connected,
@@ -493,7 +557,8 @@ test("the tab composes editable orchestration, tools, skills and shared models",
   await expect.element(page.getByTestId("orchestration-enabled-switch")).toBeVisible();
   await expect.element(page.getByTestId("orchestration-tools-switch")).toBeVisible();
   await expect.element(page.getByTestId("host-page-append-system-prompt-edit")).toBeVisible();
-  expect(document.querySelector('[data-testid="host-agent-skills-card"]')).not.toBeNull();
+  // Skills has its own tab and its own suite (`agent-skills/catalog.browser.test.tsx`); this page's
+  // tab composition is covered here by orchestration, tools and shared models.
   expect(document.querySelector('[data-testid="remote-models-section"]')).toBeNull();
   await page.getByTestId("orchestration-nav-remote-agent").click();
   await expect.element(page.getByTestId("remote-models-section")).toBeVisible();
@@ -511,7 +576,6 @@ test("model choices lead the task and cross-computer access links to Permissions
     page.getByTestId("orchestration-sub-agent-claude-opus-very-long-helper-model-name").element(),
     page.getByTestId("orchestration-worker-limit").element(),
     page.getByTestId("host-page-inject-mcp-card").element(),
-    page.getByTestId("host-agent-skills-card").element(),
   ];
   for (let index = 1; index < nodes.length; index++) {
     expect(

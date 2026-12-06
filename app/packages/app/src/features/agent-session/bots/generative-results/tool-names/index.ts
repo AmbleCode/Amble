@@ -1,4 +1,4 @@
-import { isGenerativeResultTool } from "@getpaseo/protocol/song-generative-results";
+import { isGenerativeResultTool } from "@getpaseo/protocol/bot-generative-results";
 
 /**
  * Whether a tool call is one of a Bot's drawing calls (ADR-0347), under whatever server prefix the

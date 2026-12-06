@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { SongLiveBrowserResultSchema } from "@getpaseo/protocol/song-live-browser";
+import { BotLiveBrowserResultSchema } from "@getpaseo/protocol/bot-live-browser";
 import { BotsLiveBrowserHost, LiveBrowserControl, type LiveBrowserAccess } from "./index.js";
 
 const owner: LiveBrowserAccess = { principalId: "dev-1", ownerAllowed: () => true };
@@ -43,12 +43,12 @@ describe("agent browser preview request", () => {
     expect(view).toHaveBeenCalledWith("agent-a");
     expect(result.preview).toEqual(PREVIEW);
     expect(result.frame).toEqual(FRAME);
-    expect(SongLiveBrowserResultSchema.safeParse(result).success).toBe(true);
+    expect(BotLiveBrowserResultSchema.safeParse(result).success).toBe(true);
   });
 
   it("refuses anyone who is not an Owner before reading the browser", async () => {
     const { request, view } = setup();
-    await expect(request(viewer)).rejects.toMatchObject({ code: "SONG_LIVE_DENIED" });
+    await expect(request(viewer)).rejects.toMatchObject({ code: "BOT_LIVE_DENIED" });
     expect(view).not.toHaveBeenCalled();
   });
 

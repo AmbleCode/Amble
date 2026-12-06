@@ -38,10 +38,12 @@ export function SharedAppSafety({
         .then((value) => {
           if (active.current && generation.current === revision && reads === request)
             setSender(value);
+          return undefined;
         })
         .catch(() => {
           if (active.current && generation.current === revision && reads === request)
             setError(true);
+          return undefined;
         });
     };
     read();

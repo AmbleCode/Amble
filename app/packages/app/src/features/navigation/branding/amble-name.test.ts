@@ -22,6 +22,8 @@ const heldFiles = new Map([
 // break saved files, settings keys or callers, so they are not visible copy.
 const identifierPatterns = [
   /\binPaseo\b/g,
+  // The link menu's translation key; its English text is "Open in Amble".
+  /\bopenInPaseo\b/g,
   /\bisPaseoOwnedWorktree\b/g,
   /\bgetPaseoClient\b/g,
   /\bPaseoCalls\b/g,

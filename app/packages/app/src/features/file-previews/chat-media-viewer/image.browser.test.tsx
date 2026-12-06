@@ -19,6 +19,7 @@ vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: () => null,
   getHostRuntimeStore: () => ({ getSnapshot: () => null }),
   useHostRuntimeIsConnected: () => true,
+  useHostRuntimeConnectionStatus: () => "online",
 }));
 vi.mock("@/stores/session-store", () => ({
   useSessionStore: (select: (state: unknown) => unknown) =>

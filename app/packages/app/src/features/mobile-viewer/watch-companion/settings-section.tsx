@@ -31,8 +31,11 @@ function useWatchStatus(module: NativeWatchModule) {
         .getStatus()
         .then((value) => {
           if (active) setStatus(value);
+          return undefined;
         })
-        .catch(() => {});
+        .catch(() => {
+          return undefined;
+        });
     };
     load();
     const subscription = module.addListener("onStatus", (value) => {

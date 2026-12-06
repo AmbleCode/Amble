@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { AMBLE_TOOL_METADATA } from "../../agent-tools/amble-tool-metadata/index.js";
 import { ManagerInputSchema, type ManagerInput } from "@getpaseo/protocol/manager";
 import type {
   PaseoToolCatalog,
@@ -54,6 +55,7 @@ export function createManagerToolCatalog(
     tools.set(name, {
       name,
       description,
+      ...AMBLE_TOOL_METADATA,
       inputSchema: schema,
       handler: async (value, delivery) => {
         if (!ports || !callerAgentId) throw new ManagerError("MANAGER_UNAVAILABLE");

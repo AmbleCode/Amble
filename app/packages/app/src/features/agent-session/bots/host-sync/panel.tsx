@@ -45,7 +45,7 @@ function HostRow({ serverId, name }: { serverId: string; name: string }) {
   const link = useHostLinks((state) => state.links[serverId]);
   if (link?.kind !== "linked") return null;
   return (
-    <View testID={`song-host-link-${serverId}`}>
+    <View testID={`bot-host-link-${serverId}`}>
       <LinkedControls controller={link.controller} name={name} />
     </View>
   );
@@ -56,7 +56,7 @@ export function BotsHostSync() {
   const hosts = useHosts();
   if (hosts.length === 0) return null;
   return (
-    <View testID="song-host-sync">
+    <View testID="bot-host-sync">
       {hosts.map((host) => (
         <HostRow key={host.serverId} serverId={host.serverId} name={hostDisplayName(host)} />
       ))}

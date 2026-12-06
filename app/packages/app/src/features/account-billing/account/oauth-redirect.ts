@@ -232,7 +232,7 @@ export function readNativeCallback(
         error.message === "ACCOUNT_OAUTH_PROVIDER_FAILED")
     )
       throw error;
-    throw new Error("ACCOUNT_RESPONSE_INVALID");
+    throw new Error("ACCOUNT_RESPONSE_INVALID", { cause: error });
   }
 }
 

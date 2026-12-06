@@ -93,7 +93,7 @@ describe("standing answers list and Turn off", () => {
 
   it("an unreadable list throws instead of listing nothing", async () => {
     const { answers } = store({ version: 1, always: "corrupt" });
-    await expect(answers.list(owner)).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
-    await expect(answers.revoke("x", owner)).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+    await expect(answers.list(owner)).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
+    await expect(answers.revoke("x", owner)).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
   });
 });

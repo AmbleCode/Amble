@@ -1,4 +1,4 @@
-import type { SongRuntimeResult } from "@getpaseo/protocol/song-runtime";
+import type { BotRuntimeResult } from "@getpaseo/protocol/bot-runtime";
 
 export interface BotsPersonaTarget {
   hostId: string;
@@ -30,7 +30,7 @@ export interface BotsPersonaSnapshot {
   label: string;
 }
 
-function pausedLabel(host: BotsPersonaObservation, result: SongRuntimeResult): string {
+function pausedLabel(host: BotsPersonaObservation, result: BotRuntimeResult): string {
   if (result.durability !== "confirmed") return "Paused · change not saved";
   if (result.cleanup.some((entry) => entry.outcome === "failed"))
     return "Paused · computer cleanup needs attention";
@@ -42,7 +42,7 @@ function pausedLabel(host: BotsPersonaObservation, result: SongRuntimeResult): s
 
 export function botsPersonaHostStatus(
   host: BotsPersonaObservation,
-  result: SongRuntimeResult | null,
+  result: BotRuntimeResult | null,
   failed = false,
 ): BotsPersonaHostStatus {
   const status = (state: BotsPersonaHostStatus["state"], label: string) => ({

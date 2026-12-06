@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { Text } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { BotImportDraft } from "@getpaseo/protocol/song-bot-import";
+import type { BotImportDraft } from "@getpaseo/protocol/bot-import";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
 import { settingsStyles } from "@/styles/settings";
@@ -30,7 +30,7 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
     setError("");
     setDraft(null);
     try {
-      const result = await client.songBotImport({ action: "preview", json: text });
+      const result = await client.botImport({ action: "preview", json: text });
       if (result.type === "draft") setDraft(result.draft);
     } catch {
       setError(t("botImport.invalid"));

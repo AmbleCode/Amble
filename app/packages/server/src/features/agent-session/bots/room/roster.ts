@@ -1,5 +1,5 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { COORDINATOR_DOT_PREFIX } from "../bot-escalation/index.js";
 
 /**
@@ -19,7 +19,7 @@ export interface RoomAgentRecord {
   archived?: boolean;
 }
 
-type DocumentView = Pick<SongBotDocument, "bots" | "projects" | "chats">;
+type DocumentView = Pick<BotDocument, "bots" | "projects" | "chats">;
 
 export interface RoomMember {
   botId: string;
@@ -69,7 +69,7 @@ export function resolveRoom(
       .sort((a, b) => b.createdAt - a.createdAt)
       .map((chat) => chat.agentId as string);
     const labelled = agents
-      .filter((agent) => !agent.archived && readSongAgentDescriptor(agent.labels)?.dotId === botId)
+      .filter((agent) => !agent.archived && readBotAgentDescriptor(agent.labels)?.dotId === botId)
       .map((agent) => agent.agentId);
     const agentIds: string[] = [];
     // The Bot's own labelled agent comes first, then conversations the Bots document links to it.
@@ -77,7 +77,7 @@ export function resolveRoom(
       if (agentIds.includes(agentId)) continue;
       const record = live.get(agentId);
       if (!record) continue;
-      const owner = readSongAgentDescriptor(record.labels)?.dotId;
+      const owner = readBotAgentDescriptor(record.labels)?.dotId;
       if (owner !== undefined && owner !== botId) continue;
       agentIds.push(agentId);
       if (agentIds.length >= ROOM_AGENTS_PER_BOT) break;

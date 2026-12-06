@@ -45,7 +45,9 @@ export function createAgentAssists(
         : null;
     },
     recent: async (id) =>
-      manager.fetchTimeline(id, { direction: "tail", limit: 80 }).rows.map((row) => row.item),
+      (await manager.fetchTimeline(id, { direction: "tail", limit: 80 })).rows.map(
+        (row) => row.item,
+      ),
   });
   const principalId = (callerAgentId?: string, explicit?: string) => {
     if (explicit) return explicit;

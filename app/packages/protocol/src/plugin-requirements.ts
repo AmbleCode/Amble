@@ -14,7 +14,7 @@ export function validatePluginRequirements(requirements: PluginRequirements | un
       "PLUGIN_PRODUCT_REQUIREMENTS_INVALID: requirements.lyre must be an npm semver range.",
     );
   }
-  for (const key of ["paseo", "amble"] as const) {
+  for (const key of ["paseo", "amble", "app"] as const) {
     const range = requirements?.[key];
     if (range !== undefined && (!range.trim() || validRange(range) === null)) {
       throw new Error(
@@ -41,8 +41,10 @@ interface PluginCompatibilityInput {
 export function assertPluginCompatibility(input: PluginCompatibilityInput): void {
   validatePluginRequirements(input.requirements);
   assertPluginProductCompatibility(input);
+  // `requirements.app` splits the plugin's requirements: `paseo` then applies to the daemon only.
+  const appRange = input.runtime === "app" ? input.requirements?.app : undefined;
   // COMPAT(plugin-requirements): added in v0.8.0-beta.1; remove after 2027-03-07 once pre-0.8 plugins and catalogs are unsupported. The legacy range excludes 0.8 prereleases and their stable core.
-  const declared = declaredRuntimeRange(input.requirements);
+  const declared = appRange ?? declaredRuntimeRange(input.requirements);
   const range = declared ?? "<0.8.0";
   const version = input.version ? parse(input.version) : null;
   if (!version) {
@@ -57,7 +59,7 @@ export function assertPluginCompatibility(input: PluginCompatibilityInput): void
       ? "This plugin has no requirements.paseo and targets the foundation before 0.8. Ask its author to migrate it and declare a compatible requirements.paseo range."
       : `Use a compatible plugin version or update the ${input.runtime}.`;
   throw new Error(
-    `Plugin "${input.id}" requires runtime ${range}. Your ${input.runtime} is ${input.version}. ${action} Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-compatibility`,
+    `Plugin "${input.id}" requires ${appRange === undefined ? "runtime" : "app runtime"} ${range}. Your ${input.runtime} is ${input.version}. ${action} Help: https://www.amblecode.com/docs/troubleshooting.html#plugin-compatibility`,
   );
 }
 

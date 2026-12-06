@@ -1,5 +1,5 @@
 import AsyncStorage from "@/storage/legacy-key-storage";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { isIdentityOnlyBotsDraft } from "./model";
 import type { BotsDraftPolicyStorage } from "./repository";
 import { createBotsSendReviews } from "./review-repository";
@@ -19,7 +19,7 @@ export function createLockedBotsCreationLoader(
   return async (
     draftId: string | undefined,
     serverId: string,
-  ): Promise<SongCreationIntent | undefined> => {
+  ): Promise<BotCreationIntent | undefined> => {
     if (!draftId) return undefined;
     const policy = await assertBotsDraftSendable(storage, {
       draftId,
@@ -30,7 +30,7 @@ export function createLockedBotsCreationLoader(
     const review = await reviews.load(draftId, serverId);
     if (review?.locked) return review.intent;
     if (isIdentityOnlyBotsDraft(policy)) return undefined;
-    throw new Error("SONG_CREATION_REVIEW_REQUIRED");
+    throw new Error("BOT_CREATION_REVIEW_REQUIRED");
   };
 }
 export const loadLockedBotsCreation = createLockedBotsCreationLoader(

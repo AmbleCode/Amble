@@ -1,8 +1,11 @@
 import { FocusViewArgsSchema } from "@getpaseo/protocol/browser-automation/view-focus";
+import type { AmbleRegisterTool } from "../../agent-tools/amble-tool-metadata/index.js";
 import type { RegisterBrowserToolsOptions } from "../../../server/browser-tools/tools.js";
 
 /** Reuses the existing authenticated, opt-in UI transport and tool policy. */
-export function registerViewFocusTools(options: RegisterBrowserToolsOptions): void {
+export function registerViewFocusTools(
+  options: Omit<RegisterBrowserToolsOptions, "registerTool"> & { registerTool: AmbleRegisterTool },
+): void {
   for (const operation of ["list_view_targets", "focus_view"] as const) {
     options.registerTool(
       operation,

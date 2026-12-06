@@ -1,4 +1,4 @@
-# Song reviewed learning delivery
+# Bot reviewed learning delivery
 
 Public entry: `index.ts`. The feature owns metadata, independent canonical learner
 configuration and immutable published-skill snapshots. It creates no agent,
@@ -31,11 +31,11 @@ Absent/empty companions preserve original publication digests and snapshots.
 Knowledge collection uses `isConfiguredCollector` through the knowledge-host
 adapter, which additionally verifies each source's current page grant and
 revision. Only originally enrolled, explicitly archived evidence is eligible.
-Collection does not approve or publish its results. Current whole-Song pause is
+Collection does not approve or publish its results. Current whole-Bot pause is
 injected by the runtime owner.
 
 Implementation, retention map and evidence:
-`docs/implementation/song-parity-learning-20261019.md`.
+`docs/implementation/bot-parity-learning-20261019.md`.
 
 The host-only fourth `prepareTurn` argument binds canonical run identity in the
 existing immutable snapshot record. Wire actions cannot supply that token and

@@ -1,11 +1,11 @@
 import { z } from "zod";
-import { SongConnectionMonitorSourceSchema } from "@getpaseo/protocol/song-connections";
+import { BotConnectionMonitorSourceSchema } from "@getpaseo/protocol/bot-connections";
 import {
-  SONG_BOT_MEMORY_SOURCE_MAX_BYTES,
-  SongBotMemorySourceStatusSchema,
-  type SongBotMemorySourceError,
-} from "@getpaseo/protocol/song-bot-memory-source";
-import type { SongConnectionMonitorSource } from "@getpaseo/protocol/song-connections";
+  BOT_MEMORY_SOURCE_MAX_BYTES,
+  BotMemorySourceStatusSchema,
+  type BotMemorySourceError,
+} from "@getpaseo/protocol/bot-memory-source";
+import type { BotConnectionMonitorSource } from "@getpaseo/protocol/bot-connections";
 import type { BotsConnectionsAccess } from "../connections/contracts.js";
 import type { BotsRunAuditWriter } from "../run-audit/contracts.js";
 
@@ -21,12 +21,12 @@ export const StoredMemorySourceSchema = z.strictObject({
   agentId: z.string().min(1).max(200),
   /** Distinguishes a replaced choice from the one a read in flight started with. */
   generation: z.string().min(1).max(100),
-  source: SongConnectionMonitorSourceSchema,
-  status: SongBotMemorySourceStatusSchema,
+  source: BotConnectionMonitorSourceSchema,
+  status: BotMemorySourceStatusSchema,
   attemptedAt: z.number().int().nonnegative().nullable(),
   copiedAt: z.number().int().nonnegative().nullable(),
   truncated: z.boolean(),
-  text: z.string().max(SONG_BOT_MEMORY_SOURCE_MAX_BYTES).nullable(),
+  text: z.string().max(BOT_MEMORY_SOURCE_MAX_BYTES).nullable(),
 });
 export const MemorySourceStateSchema = z.strictObject({
   version: z.literal(1),
@@ -42,7 +42,7 @@ export interface MemorySourcePersistence {
 }
 
 export class BotsMemorySourceError extends Error {
-  constructor(readonly code: SongBotMemorySourceError) {
+  constructor(readonly code: BotMemorySourceError) {
     super(code);
     this.name = "BotsMemorySourceError";
   }
@@ -54,12 +54,12 @@ export interface MemorySourcePorts {
   connections: {
     assertOwnerReadSource(
       access: BotsConnectionsAccess,
-      source: SongConnectionMonitorSource,
+      source: BotConnectionMonitorSource,
       signal?: AbortSignal,
     ): Promise<unknown>;
     readOwnerSource(
       access: BotsConnectionsAccess,
-      source: SongConnectionMonitorSource,
+      source: BotConnectionMonitorSource,
       signal?: AbortSignal,
     ): Promise<{ text: string; isError: boolean; truncated: boolean }>;
   };

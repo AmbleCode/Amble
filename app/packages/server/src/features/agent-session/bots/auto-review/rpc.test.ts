@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import type { SongComputerAutoReviewRequest } from "@getpaseo/protocol/song-computer";
+import type { BotComputerAutoReviewRequest } from "@getpaseo/protocol/bot-computer";
 import { createBotsAutoReviewRpc, type BotsAutoReviewRpcAccess } from "./rpc.js";
 import type { BotsAutoReviewService } from "./service.js";
 import type { ReviewStatus } from "./contracts.js";
@@ -85,21 +85,21 @@ function rpc(service: BotsAutoReviewService, scope = true) {
 describe("auto-review RPC", () => {
   test("an agent, a Viewer and an unauthorized caller are refused before the service", async () => {
     const { service, calls } = fake();
-    const request = { action: "autoreview_read", ...target } as SongComputerAutoReviewRequest;
+    const request = { action: "autoreview_read", ...target } as BotComputerAutoReviewRequest;
     for (const access of [
       { ...owner, actor: "agent" as const },
       { ...owner, ownerId: "viewer" },
       { ...owner, authorize: async () => false },
     ])
-      await expect(rpc(service).execute(access, request)).rejects.toThrow("SONG_COMPUTER_DENIED");
+      await expect(rpc(service).execute(access, request)).rejects.toThrow("BOT_COMPUTER_DENIED");
     expect(calls).toEqual([]);
   });
 
   test("a different Bot scope is refused before the service", async () => {
     const { service, calls } = fake();
-    const request = { action: "autoreview_read", ...target } as SongComputerAutoReviewRequest;
+    const request = { action: "autoreview_read", ...target } as BotComputerAutoReviewRequest;
     await expect(rpc(service, false).execute(owner, request)).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     expect(calls).toEqual([]);
   });
@@ -111,7 +111,7 @@ describe("auto-review RPC", () => {
       ...target,
       maxPerHour: 5,
       maxPerDay: 20,
-    } as SongComputerAutoReviewRequest;
+    } as BotComputerAutoReviewRequest;
     const result = await rpc(service).execute(owner, request);
     expect(result).toMatchObject({ signedOff: false, setting: null, shadow: null, used: null });
     expect("mode" in result).toBe(false);
@@ -120,7 +120,7 @@ describe("auto-review RPC", () => {
 
   test("a previous-release kill still turns smart review off", async () => {
     const { service, calls } = fake();
-    const request = { action: "autoreview_kill", ...target } as SongComputerAutoReviewRequest;
+    const request = { action: "autoreview_kill", ...target } as BotComputerAutoReviewRequest;
     await rpc(service).execute(owner, request);
     expect(calls).toEqual(["kill"]);
   });
@@ -133,14 +133,14 @@ describe("auto-review RPC", () => {
       provider: "claude",
       model: "m",
       acknowledgement: "I understand.",
-    } as SongComputerAutoReviewRequest);
+    } as BotComputerAutoReviewRequest);
     expect(first).toMatchObject({ mode: "manual", enabled: false, setting: null });
     expect(calls).toEqual(["enable:claude/m"]);
     const second = await rpc(service).execute(owner, {
       action: "autoreview_guidance_check",
       ...target,
       text: "Ask before money.",
-    } as SongComputerAutoReviewRequest);
+    } as BotComputerAutoReviewRequest);
     expect(second).toMatchObject({
       outcome: "guidance_checked",
       reading: { ok: true },

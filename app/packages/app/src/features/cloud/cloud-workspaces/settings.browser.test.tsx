@@ -301,8 +301,8 @@ test("opens the custom form ready to create once availability has loaded", async
     .toBeVisible();
   await page.getByRole("button", { name: "Add cloud computer", exact: true }).click();
   await expect.element(page.getByText("New cloud computer", { exact: true })).toBeVisible();
-  expect(container!.textContent).not.toContain("Refresh cloud availability before creating");
-  const review = [...container!.querySelectorAll("button")].find((item) =>
+  expect(document.body.textContent).not.toContain("Refresh cloud availability before creating");
+  const review = [...document.querySelectorAll("button")].find((item) =>
     item.textContent?.includes("Review and create"),
   );
   expect(review?.hasAttribute("disabled")).toBe(false);
@@ -313,10 +313,9 @@ test("adds a custom cloud computer through the reviewed form", async () => {
   await openMore();
   await expect.element(page.getByRole("button", { name: "Connect", exact: true })).toBeVisible();
   await page.getByRole("button", { name: "Add cloud computer", exact: true }).click();
-  await expect.element(page.getByText("New cloud computer", { exact: true })).toBeVisible();
-  expect(container!.querySelector('[data-testid="cloud-create-name"]')).not.toBeNull();
-  expect(container!.querySelector('[data-testid="cloud-create-variables"]')).not.toBeNull();
-  expect(container!.querySelector('[data-testid="cloud-create-secrets"]')).not.toBeNull();
+  await expect.element(page.getByTestId("cloud-create-name")).toBeVisible();
+  expect(document.querySelector('[data-testid="cloud-create-variables"]')).not.toBeNull();
+  expect(document.querySelector('[data-testid="cloud-create-secrets"]')).not.toBeNull();
   expect(request.mock.calls.some(([input]) => input.action === "create")).toBe(false);
 });
 
@@ -978,3 +977,23 @@ test("explains a refused change in words, without calling the cloud unavailable"
   expect(container!.textContent).not.toContain("CLOUD_CONFLICT");
   expect(container!.textContent).not.toContain("Cloud status unavailable");
 });
+
+// Design evidence for the 2026-12-03 redesign: the full panel at four widths in both themes. Vite's
+// fs allow list keeps writes inside the app; the folder is copied to the evidence root after the run.
+const REDESIGN_EVIDENCE = ".vitest-screenshots/bots-cloud-redesign-20261203";
+for (const theme of ["dark", "light"]) {
+  for (const width of [1200, 1024, 800, 390]) {
+    test(`capture cloud panel ${theme} ${width}`, async () => {
+      await mount({
+        width,
+        theme,
+        github: [{ installationId: 7, login: "amble-labs", connectedAt: "2026-11-01T00:00:00Z" }],
+      });
+      await expect.element(page.getByTestId("cloud-run-switch")).toBeVisible();
+      await page.screenshot({
+        path: `${REDESIGN_EVIDENCE}/cloud-panel-${width}-${theme}.png`,
+        fullPage: true,
+      });
+    });
+  }
+}

@@ -4,14 +4,15 @@ import { describe, test } from "vitest";
 import { generateSamples, toInputJsonSchema } from "./sample-generator.js";
 
 /**
- * Regenerates tests/fixtures/compat/pre-paseo-*.json.gz from a previous release's protocol
- * source. Skipped unless COMPAT_OLD_SRC points at a directory containing that release's
- * `messages.ts` (and its imports), for example:
+ * Regenerates tests/fixtures/compat/previous-release-*.json.gz from the previous release's
+ * protocol source (release 0.2.3, tag `amble-v0.2.3`). Skipped unless COMPAT_OLD_SRC points at a
+ * directory containing that release's `messages.ts` (and its imports), for example:
  *
- *   git archive <ref> app/packages/protocol/src | tar -x -C app/packages/protocol/.compat-old --strip-components=3
+ *   git archive amble-v0.2.3 app/packages/protocol/src | tar -x -C app/packages/protocol/.compat-old --strip-components=3
  *   COMPAT_OLD_SRC=.compat-old/src npx vitest run src/compat/snapshot.generate.test.ts
  *
- * The extracted directory must live under packages/protocol so `zod` resolves.
+ * The extracted directory must live under packages/protocol so `zod` resolves. Delete the
+ * extracted release's own test files first; vitest would otherwise collect them.
  */
 const source = process.env.COMPAT_OLD_SRC;
 
@@ -37,11 +38,11 @@ describe.skipIf(!source)("regenerate previous-release compatibility fixtures", (
     const out = new URL("../../tests/fixtures/compat/", import.meta.url);
     mkdirSync(out, { recursive: true });
     writeFileSync(
-      new URL("pre-paseo-samples.json.gz", out),
+      new URL("previous-release-samples.json.gz", out),
       gzipSync(JSON.stringify(samples), { level: 9 }),
     );
     writeFileSync(
-      new URL("pre-paseo-schemas.json.gz", out),
+      new URL("previous-release-schemas.json.gz", out),
       gzipSync(
         JSON.stringify({
           inbound: toInputJsonSchema(old.SessionInboundMessageSchema),

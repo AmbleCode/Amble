@@ -35,7 +35,7 @@ export async function stageWorkOnIt(
       hasTarget: (value) => hasBotsComposerTarget(dotsRepository.getSnapshot().data, value),
       getClient: (id) => runtime.getClient(id),
       isConnected: (id) => isHostRuntimeConnected(runtime.getSnapshot(id)),
-      saveSong: () => dotsRepository.flush(),
+      saveBot: () => dotsRepository.flush(),
       hydrate: async (value) => {
         await useDraftStore.getState().hydrateDraftInput({ draftKey: buildDraftStoreKey(value) });
       },
