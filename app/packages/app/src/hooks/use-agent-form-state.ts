@@ -22,6 +22,7 @@ import { OptimisticFormPreferences } from "@/create-agent-preferences/optimistic
 import { applyAgentProfilePreferences } from "@/create-agent-preferences/preferences";
 import { useProvidersSnapshot } from "./use-providers-snapshot";
 import { useRetiredHostedModelNotice } from "@/features/models/retired-hosted-models";
+import { useRetiredModelRemapNotice } from "@/features/models/model-retirement-notice";
 import { useDraftKeyOrder } from "@/features/connections/direct-provider-connections/computer-order/index";
 import { useHostFeature } from "@/runtime/host-features";
 import { withConnectionSwitchingSelection } from "@getpaseo/protocol/connection-switching";
@@ -44,6 +45,7 @@ import {
   type FormState,
   type ProviderModelsByProvider,
   hasRetiredHostedReference,
+  remapRetiredModelId,
 } from "@/provider-selection/resolve-agent-form";
 import { openAgentForm, type AgentFormCatalog } from "@/provider-selection/agent-form-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
@@ -621,6 +623,16 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
     ? providerDefinitionMap.get(formState.provider)
     : undefined;
   const effectiveModel = resolveEffectiveModel(availableModels, formState.model);
+  const savedModelReference =
+    initialValues?.model?.trim() ||
+    (formState.provider ? preferences.providerPreferences?.[formState.provider]?.model : "") ||
+    "";
+  const modelRemap = remapRetiredModelId(availableModels, savedModelReference);
+  useRetiredModelRemapNotice(
+    isCreateFlow && !isPreferencesLoading && modelRemap.from
+      ? { from: modelRemap.from, to: modelRemap.modelId }
+      : null,
+  );
   const availableThinkingOptionsRaw = effectiveModel?.thinkingOptions;
   const availableThinkingOptions = useMemo(
     () => availableThinkingOptionsRaw ?? [],

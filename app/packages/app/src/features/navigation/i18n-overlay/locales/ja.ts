@@ -20,6 +20,7 @@ import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
 import { connectionUsageResources } from "@/i18n/resources/connection-usage";
+import { modelCatalogueResources } from "@/i18n/resources/model-catalogue";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
@@ -34,6 +35,7 @@ export const jaDelta = {
   botsHeadings: botsHeadingsResources.ja,
   replySpeed: replySpeedResources.ja,
   connectionUsage: connectionUsageResources.ja,
+  modelCatalogue: modelCatalogueResources.ja,
   reactions: messageReactionsResources.ja,
   computerControl: computerControlResources.ja,
   appBadge: appBadgeResources.ja,

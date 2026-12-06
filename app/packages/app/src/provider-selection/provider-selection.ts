@@ -5,6 +5,7 @@ import type {
   AgentMode,
   AgentModelDefinition,
   AgentProvider,
+  ModelCostTier,
   ProviderSnapshotEntry,
 } from "@getpaseo/protocol/agent-types";
 import type { AgentProviderDefinition } from "@getpaseo/protocol/provider-manifest";
@@ -44,6 +45,10 @@ export interface ProviderSelectionModelRow {
   legacy?: boolean;
   /** Recorded usage for this model, when the host reported it. */
   usage?: ProviderSelectorUsage;
+  /** Relative price of a turn, when the provider said. */
+  costTier?: ModelCostTier;
+  /** ISO time the provider stops serving this model. */
+  retiresAt?: string;
 }
 
 function buildModelRowKey(provider: string, modelId: string): string {
@@ -114,6 +119,8 @@ function buildModelRows(
     description: model.description ?? model.id,
     isDefault: model.isDefault,
     ...(model.legacy ? { legacy: true } : {}),
+    ...(model.costTier ? { costTier: model.costTier } : {}),
+    ...(model.retiresAt ? { retiresAt: model.retiresAt } : {}),
   }));
 }
 

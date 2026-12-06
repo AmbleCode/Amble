@@ -702,6 +702,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/projects/workspace-structure.ts`
 - `packages/app/src/provider-selection/provider-selection.test.ts`
 - `packages/app/src/provider-selection/provider-selection.ts`
+- `packages/app/src/provider-selection/resolve-agent-form.test.ts`
 - `packages/app/src/provider-selection/resolve-agent-form.ts`
 - `packages/app/src/provider-settings/internal/provider-models.tsx`
 - `packages/app/src/provider-usage/copy.ts`

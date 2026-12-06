@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import {
   resolveAgentForm,
@@ -8,6 +9,7 @@ import {
   buildProviderDefinitionMap,
   buildProviderDefinitionMapForStatuses,
   resolveDefaultModel,
+  remapRetiredModelId,
   INITIAL_USER_MODIFIED,
   PENDING_AGENT_FORM_RESOLUTION,
   type AgentFormReducerState,
@@ -202,6 +204,53 @@ describe("model aliases", () => {
 
     expect(resolved.model).toBe("gpt-5.3-codex-legacy");
     expect(resolved.thinkingOptionId).toBe("medium");
+  });
+});
+
+describe("a saved model the provider has retired", () => {
+  const RETIRING: AgentModelDefinition[] = [
+    {
+      provider: "codex",
+      id: "old-model",
+      label: "Old",
+      retiresAt: "2026-01-01T00:00:00Z",
+      replacement: "new-model",
+    },
+    { provider: "codex", id: "new-model", label: "New", isDefault: true },
+    { provider: "codex", id: "stranded", label: "Stranded", retiresAt: "2026-01-01T00:00:00Z" },
+  ];
+
+  it("resolves to the replacement from a saved preference", () => {
+    const resolved = resolveFormState(
+      undefined,
+      { provider: "codex", providerPreferences: { codex: { model: "old-model" } } },
+      RETIRING,
+      INITIAL_USER_MODIFIED,
+      makeState().form,
+      codexProviderMap,
+    );
+    expect(resolved.model).toBe("new-model");
+  });
+
+  it("resolves to the replacement from initial values such as a schedule or profile", () => {
+    const resolved = resolveFormState(
+      { provider: "codex", model: "old-model" },
+      { provider: "codex" },
+      RETIRING,
+      INITIAL_USER_MODIFIED,
+      makeState().form,
+      codexProviderMap,
+    );
+    expect(resolved.model).toBe("new-model");
+  });
+
+  it("keeps a retired model that has no replacement, so the choice stays visible", () => {
+    expect(remapRetiredModelId(RETIRING, "stranded")).toEqual({ modelId: "stranded" });
+    expect(remapRetiredModelId(RETIRING, "new-model")).toEqual({ modelId: "new-model" });
+    expect(remapRetiredModelId(RETIRING, "old-model")).toEqual({
+      modelId: "new-model",
+      from: "old-model",
+    });
   });
 });
 

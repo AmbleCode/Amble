@@ -2160,7 +2160,6 @@ a520d569c15895b2a321e4f2edb9de38395e15801e3e9b1185d16d94f3d2bbd2  app/packages/a
 ef3afea6ba0852cfaec649f2f31b594063430e3a613243ad7057ad3231abf82d  app/packages/app/src/provider-selection/model-catalog.ts
 f9bb02d86c00737864acdc32f2fdaf1cd26ced84479c62be7e26294c3b5cf4b7  app/packages/app/src/provider-selection/model-curation.test.ts
 1adbad841ba917aeb39840e5de38eb44b824bf3b6bbfa32f72cf99d583301ce0  app/packages/app/src/provider-selection/model-curation.ts
-5565fdb3719f2401129272232832a57e102ce8cc8361da1fb4041ce61854373d  app/packages/app/src/provider-selection/resolve-agent-form.test.ts
 5d384d4873d8c84edccef130ebe51d6a8d35ca4e036f4a92d186aa1d31c74ce0  app/packages/app/src/provider-settings/index.ts
 0c61ec90f66ff29304a2fb3cfa2c3d2ea27dfb1ce1c72caa83aa1e26b317d5b1  app/packages/app/src/provider-settings/internal/add-provider-sheet.tsx
 6d37b636eae66d8103f87f904a8646cc20d92a66e29fda6d5033106240e2aaf8  app/packages/app/src/provider-settings/internal/detail-sections.test.ts
