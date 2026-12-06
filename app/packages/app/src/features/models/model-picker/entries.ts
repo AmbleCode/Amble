@@ -7,7 +7,10 @@ import {
   providerFamily,
 } from "@/features/connections/direct-provider-connections";
 import { automaticKeySource } from "@/features/connections/direct-provider-connections";
-import type { ProviderSelectorProvider } from "@/provider-selection/provider-selection";
+import type {
+  ProviderSelectorProvider,
+  ProviderSelectorUsage,
+} from "@/provider-selection/provider-selection";
 
 /**
  * The rail and accordion list one entry per provider. Amble groups saved keys, accounts and
@@ -50,13 +53,17 @@ function presentEntry(
 export function buildPickerEntries(
   providers: ProviderSelectorProvider[],
   notCheckedReason: string,
+  usageText?: (usage: ProviderSelectorUsage | undefined) => string | null,
 ): PickerEntries {
   const grouped = groupBrowserProviders(providers);
   const details = new Map<string, EntryDetail>();
   const entries = grouped.rows.map((row) => {
     const connections = grouped.connectionCounts.get(row.id);
     const keys = grouped.keyCounts.get(row.id);
-    if (connections !== undefined) {
+    const usage = usageText?.(row.usage);
+    if (usage) {
+      details.set(row.id, { kind: "status", text: usage });
+    } else if (connections !== undefined) {
       details.set(row.id, { kind: "connections", count: connections });
     } else if (keys !== undefined) {
       details.set(row.id, { kind: "keys", count: keys });

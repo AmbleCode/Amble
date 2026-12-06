@@ -2,6 +2,7 @@ import type { Locator, Page } from "@playwright/test";
 import { expect, test } from "../support/fixtures";
 import { composerLocator, expectComposerVisible } from "../support/helpers/composer";
 import { openAgentRoute, seedMockAgentWorkspace } from "../support/helpers/mock-agent";
+import { openModelPicker } from "../support/helpers/agent-profiles";
 import { installUsageReportsFixture } from "../support/helpers/usage-reports";
 import type { UsageReportEntry } from "@getpaseo/protocol/messages";
 
@@ -476,6 +477,46 @@ test("an older host without agent scope still resolves the agent's account", asy
       true,
     );
     expect(usage.listRequests().some((request) => request.agentId === session.agentId)).toBe(false);
+  } finally {
+    await session.cleanup();
+  }
+});
+
+test("the model picker says when a model is back and how much its connection used", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const backAt = new Date(Date.now() + 2 * 3_600_000).toISOString();
+  const usage = await installUsageReportsFixture(page, {
+    lists: [[]],
+    routingConnections: [
+      { providerId: "mock", usedPct: 87, backAt: null },
+      { providerId: "mock", modelId: "ten-second-stream", usedPct: null, backAt },
+    ],
+  });
+  const session = await seedMockAgentWorkspace({
+    repoPrefix: "usage-composer-back-at-",
+    title: "Back at in the picker",
+    initialPrompt: "emit 1 coalesced agent stream update",
+  });
+  try {
+    await openAgentRoute(page, session);
+    await expectComposerVisible(page);
+    await openModelPicker(page);
+    const picker = page.getByTestId("combobox-desktop-container");
+    // The model the provider reported a limit for says when it is back; the others do not.
+    const limited = picker.getByTestId("model-row-mock-ten-second-stream");
+    await expect(limited).toContainText(/Back at \d{1,2}[:.]\d{2}/);
+    await expect(
+      picker.locator('[data-testid^="model-row-mock-"]').filter({ hasText: "Back at" }),
+    ).toHaveCount(1);
+    // The connection's other models show the connection's own share.
+    const other = picker.getByTestId("model-row-mock-one-minute-stream");
+    await expect(other).toContainText("87% used");
+    await expect(other).not.toContainText("Back at");
+    // Both lines come from the recorded reading; nothing forced a refresh.
+    expect(usage.listRequests().every((request) => request.forceRefresh === false)).toBe(true);
   } finally {
     await session.cleanup();
   }

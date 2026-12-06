@@ -3,7 +3,12 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { settingsStyles } from "@/styles/settings";
-import { formatWaitingClock, formatWaitingCountdown, type WaitingRow } from "./model";
+import {
+  formatWaitingClock,
+  formatWaitingCountdown,
+  isAutoRestartSchedule,
+  type WaitingRow,
+} from "./model";
 
 export interface WaitingRowActions {
   onCancel: () => void;
@@ -13,10 +18,16 @@ export interface WaitingRowActions {
   onSendAgain: () => void;
 }
 
-function waitingWhenText(row: WaitingRow, clock: string | null): string {
-  if (row.schedule.cadence.type === "atReset") return "When usage resets";
+/**
+ * A row waiting on usage says when the connection is back: an automatic continuation, or a message
+ * sent when usage resets once the host knows that time. A message set for a time keeps the time.
+ */
+function waitingWhenText(row: WaitingRow, clock: string | null, now: number): string {
   if (row.kind === "not-sent") return `Was due ${clock ?? "earlier"}`;
-  return clock ?? "Waiting";
+  if (row.schedule.cadence.type === "atReset")
+    return clock && Date.parse(row.at) > now ? `Back at ${clock}` : "When usage resets";
+  if (!clock) return "Waiting";
+  return isAutoRestartSchedule(row.schedule) ? `Back at ${clock}` : clock;
 }
 
 /**
@@ -43,9 +54,9 @@ export function WaitingRowView({
   pending?: boolean;
 }): ReactElement {
   const reset = row.schedule.cadence.type === "atReset";
-  const clock = reset ? null : formatWaitingClock(row.at, locale);
+  const clock = formatWaitingClock(row.at, locale);
   const countdown = row.kind === "waiting" && !reset ? formatWaitingCountdown(row.at, now) : null;
-  const parts = [waitingWhenText(row, clock), row.account, row.serverName].filter(
+  const parts = [waitingWhenText(row, clock, now), row.account, row.serverName].filter(
     (part): part is string => Boolean(part),
   );
   const label = `${row.title}, ${parts[0]}`;
