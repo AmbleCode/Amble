@@ -465,13 +465,18 @@
     {
       "id": "R37",
       "title": "Starter tour fills the draft",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": [
         "bots:starter-tour/starter-tour.browser.test.tsx",
         "bots:starter-tour/model.test.ts"
       ],
-      "missing": "The new layout does not mount the starter tour."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/chat.tsx", "has": "../start-composer" },
+        { "file": "bots:start-composer.tsx", "has": "StarterTour" }
+      ],
+      "caveat": "The tour is part of the start composer the new chat mounts for a Bot with no chats. Its suites drive it; no new-layout test presses a starter."
     },
     {
       "id": "R38",
