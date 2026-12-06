@@ -16,6 +16,16 @@ function quote(name: string): string {
   return `"${name.replace(/"/g, '""')}"`;
 }
 
+/** Appends rows until one cannot be read. False when the scan stopped on a damaged page. */
+function readRows(iterable: Iterable<Row>, into: Row[]): boolean {
+  try {
+    for (const row of iterable) into.push({ ...row });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * Reads every row it can from the copy of an unreadable database into the new one, table by
  * table, in the order the new schema created them (so parents precede children). A page that
@@ -69,11 +79,7 @@ export function salvageTables(input: { source: string; target: DaemonDatabase })
           `SELECT ${usable.map(quote).join(", ")} FROM ${quote(table)}`,
         );
         // One row at a time, so rows before a damaged page are still kept.
-        try {
-          for (const row of statement.iterate() as Iterable<Row>) rows.push({ ...row });
-        } catch {
-          counts.unreadable++;
-        }
+        if (!readRows(statement.iterate() as Iterable<Row>, rows)) counts.unreadable++;
       } catch {
         counts.unreadable++;
         continue;

@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, statSync, unlinkSync, writeFileSync } from "node:fs";
+import { copyFile, stat, unlink, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
 import type { Logger } from "pino";
 import {
@@ -33,18 +33,19 @@ function isUnreadableFile(error: DatabaseOpenError): boolean {
  * Copies the file and its sidecars aside, checks each copy is the same size, and only then removes
  * the originals so a new database can take the path. Nothing is removed unless its copy is complete.
  */
-function copyAside(path: string, stamp: string): string {
+async function copyAside(path: string, stamp: string): Promise<string> {
   const target = `${path}.corrupt-${stamp}`;
-  const copied: Array<[string, string]> = [];
+  const copied: string[] = [];
   for (const suffix of SIDECAR_SUFFIXES) {
     const from = `${path}${suffix}`;
-    if (!existsSync(from)) continue;
-    copyFileSync(from, `${target}${suffix}`);
-    if (statSync(`${target}${suffix}`).size !== statSync(from).size)
+    const original = await stat(from).catch(() => null);
+    if (!original) continue;
+    await copyFile(from, `${target}${suffix}`);
+    if ((await stat(`${target}${suffix}`)).size !== original.size)
       throw new Error(`The copy of ${from} is incomplete`);
-    copied.push([from, `${target}${suffix}`]);
+    copied.push(from);
   }
-  for (const [from] of copied) unlinkSync(from);
+  for (const from of copied) await unlink(from);
   return target;
 }
 
@@ -82,24 +83,24 @@ function noticeText(input: {
  * still fails the open: a newer version's schema, a locked file, a missing `node:sqlite`, a failed
  * migration.
  */
-export function openDaemonDatabaseOrQuarantine(input: {
+export async function openDaemonDatabaseOrQuarantine(input: {
   path: string;
   modules: readonly SchemaModule[];
   logger: Logger;
   open?: typeof openDaemonDatabase;
   now?: () => Date;
-}): { database: DaemonDatabase; quarantined?: QuarantinedDatabase } {
+}): Promise<{ database: DaemonDatabase; quarantined?: QuarantinedDatabase }> {
   const open = input.open ?? openDaemonDatabase;
   try {
     return { database: open(input) };
   } catch (error) {
     if (!(error instanceof DatabaseOpenError) || !isUnreadableFile(error)) throw error;
     const stamp = (input.now?.() ?? new Date()).toISOString().replace(/[:.]/g, "-");
-    const quarantinedTo = copyAside(input.path, stamp);
+    const quarantinedTo = await copyAside(input.path, stamp);
     const database = open(input);
     const salvage = salvageTables({ source: quarantinedTo, target: database });
     const noticePath = join(dirname(input.path), `DATABASE-RECOVERED-${stamp}.txt`);
-    writeFileSync(noticePath, noticeText({ path: input.path, quarantinedTo, salvage }), {
+    await writeFile(noticePath, noticeText({ path: input.path, quarantinedTo, salvage }), {
       mode: 0o600,
     });
     input.logger.error(

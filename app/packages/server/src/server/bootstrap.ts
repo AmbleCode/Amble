@@ -980,7 +980,7 @@ export async function createPaseoDaemon(
     );
   });
   await mkdir(config.paseoHome, { recursive: true });
-  const { database } = openDaemonDatabaseOrQuarantine({
+  const { database } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
     modules: [timelineSchema, agentMessageQueueSchema],
     logger: rootLogger.child({ module: "database" }),

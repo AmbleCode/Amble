@@ -21,10 +21,10 @@ const homes: string[] = [];
 
 afterEach(async () => {
   for (const database of databases.splice(0)) database.close();
-  await Promise.all(homes.splice(0).map((home) => rm(home, { recursive: true, force: true })));
+  await Promise.all(homes.splice(0).map((dir) => rm(dir, { recursive: true, force: true })));
 });
 
-async function home(): Promise<string> {
+async function makeHome(): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), "paseo-db-recovery-"));
   homes.push(dir);
   return dir;
@@ -57,9 +57,13 @@ const queued = {
 
 describe("opening the daemon database with recovery", () => {
   test("a host with no database file starts cleanly and quarantines nothing", async () => {
-    const dir = await home();
+    const dir = await makeHome();
     const path = join(dir, "paseo.db");
-    const opened = openDaemonDatabaseOrQuarantine({ path, modules, logger: createTestLogger() });
+    const opened = await openDaemonDatabaseOrQuarantine({
+      path,
+      modules,
+      logger: createTestLogger(),
+    });
     databases.push(opened.database);
     expect(opened.quarantined).toBeUndefined();
     expect(existsSync(path)).toBe(true);
@@ -67,13 +71,13 @@ describe("opening the daemon database with recovery", () => {
   });
 
   test("a file that is not a database is kept untouched, a new one is created and a notice says so", async () => {
-    const dir = await home();
+    const dir = await makeHome();
     const path = join(dir, "paseo.db");
     const garbage = "this is not a sqlite file, it is some text long enough to be read";
     writeFileSync(path, garbage);
     const { errors, logger } = recordingLogger();
 
-    const opened = openDaemonDatabaseOrQuarantine({
+    const opened = await openDaemonDatabaseOrQuarantine({
       path,
       modules,
       logger,
@@ -98,7 +102,7 @@ describe("opening the daemon database with recovery", () => {
   });
 
   test("rows that can still be read are copied into the new database", async () => {
-    const dir = await home();
+    const dir = await makeHome();
     const path = join(dir, "paseo.db");
     const original = openDaemonDatabase({ path, modules, logger: createTestLogger() });
     const originalStore = createSqliteAgentMessageQueueStore(original);
@@ -113,7 +117,7 @@ describe("opening the daemon database with recovery", () => {
 
     // The first open reports damage, as SQLite does for a corrupt file; the file itself is intact.
     let attempts = 0;
-    const opened = openDaemonDatabaseOrQuarantine({
+    const opened = await openDaemonDatabaseOrQuarantine({
       path,
       modules,
       logger: recordingLogger().logger,
@@ -139,10 +143,10 @@ describe("opening the daemon database with recovery", () => {
     ["a newer schema", (path: string) => new DatabaseSchemaTooNewError(path, "queue", 9, 2)],
     ["a locked file", (path: string) => new DatabaseOpenError(path, { errcode: 5 })],
   ])("%s is not treated as damage and is not moved", async (_name, failure) => {
-    const dir = await home();
+    const dir = await makeHome();
     const path = join(dir, "paseo.db");
     writeFileSync(path, "keep me");
-    expect(() =>
+    await expect(
       openDaemonDatabaseOrQuarantine({
         path,
         modules,
@@ -151,7 +155,7 @@ describe("opening the daemon database with recovery", () => {
           throw failure(request.path);
         },
       }),
-    ).toThrow();
+    ).rejects.toThrow();
     expect(readFileSync(path, "utf8")).toBe("keep me");
     expect(readdirSync(dir)).toEqual(["paseo.db"]);
   });
