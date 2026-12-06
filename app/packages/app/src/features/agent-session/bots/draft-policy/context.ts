@@ -8,7 +8,7 @@ const ContextSchema = z.strictObject({
 
 /** Kept apart from access policy: reference snapshots grant no capabilities. */
 export function createBotsDraftContextRepository(storage: BotsDraftPolicyStorage) {
-  const keyFor = (draftId: string) => `amble-song-draft-context-v1:${encodeURIComponent(draftId)}`;
+  const keyFor = (draftId: string) => `amble-bot-draft-context-v1:${encodeURIComponent(draftId)}`;
   return {
     async save(draftId: string, instructions: string) {
       const parsed = ContextSchema.safeParse({ draftId, instructions });

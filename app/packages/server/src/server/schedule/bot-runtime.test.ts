@@ -16,7 +16,7 @@ const BOT_AGENT = "11111111-1111-4111-8111-111111111111";
 const OTHER_AGENT = "22222222-2222-4222-8222-222222222222";
 
 async function fixture() {
-  const home = await mkdtemp(join(tmpdir(), "amble-song-schedule-"));
+  const home = await mkdtemp(join(tmpdir(), "amble-bot-schedule-"));
   const logger = createTestLogger();
   let now = new Date("2026-10-19T00:00:00.000Z");
   let paused = true;

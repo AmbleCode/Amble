@@ -401,12 +401,12 @@ test.each([360, 1200])(
     const ids = [...mounted.container.querySelectorAll('[data-testid^="bot-responsibility-"]')].map(
       (node) => node.getAttribute("data-testid"),
     );
-    expect(ids.filter((id) => id !== "song-responsibility-form")).toEqual([
-      "song-responsibility-attention",
-      "song-responsibility-running",
-      "song-responsibility-scheduled",
-      "song-responsibility-paused",
-      "song-responsibility-completed",
+    expect(ids.filter((id) => id !== "bot-responsibility-form")).toEqual([
+      "bot-responsibility-attention",
+      "bot-responsibility-running",
+      "bot-responsibility-scheduled",
+      "bot-responsibility-paused",
+      "bot-responsibility-completed",
     ]);
     await expect.element(input).toHaveValue("Retain this unsaved task");
     await page

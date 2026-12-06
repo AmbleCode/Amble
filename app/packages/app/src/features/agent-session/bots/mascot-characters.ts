@@ -14,7 +14,7 @@ import botRose from "../../../../assets/dots/bot-rose.png";
 import botTeal from "../../../../assets/dots/bot-teal.png";
 import botButter from "../../../../assets/dots/bot-butter.png";
 import botLilac from "../../../../assets/dots/bot-lilac.png";
-import musicCoral from "../../../../assets/dots/bot-coral.png";
+import botCoral from "../../../../assets/dots/bot-coral.png";
 import botSky from "../../../../assets/dots/bot-sky.png";
 import botSlate from "../../../../assets/dots/bot-slate.png";
 import botLime from "../../../../assets/dots/bot-lime.png";
@@ -34,6 +34,7 @@ import creatureStone from "../../../../assets/dots/creature-stone.png";
 import creatureBlackCat from "../../../../assets/dots/creature-black-cat.png";
 import creatureRam from "../../../../assets/dots/creature-ram.png";
 import creaturePenguin from "../../../../assets/dots/creature-penguin.png";
+import { PERSISTED_PET_CHARACTER_IDS } from "@getpaseo/protocol/bots-compat-aliases";
 import { MASCOT_POOL, COMMON_COUNT, RARE_COUNT, pickMascot } from "./mascot-pick";
 
 // The four MIT-licensed originals (Copyright (c) Atai Barkai) first, then three sets of eight Amble plush characters.
@@ -54,7 +55,7 @@ const retainedCommonCharacters = [
   botTeal,
   botButter,
   botLilac,
-  musicCoral,
+  botCoral,
   botSky,
   botSlate,
   botLime,
@@ -102,14 +103,7 @@ const COMMON_IDS = [
   "office-sky",
   "office-slate",
   "office-lime",
-  "music-rose",
-  "music-teal",
-  "music-butter",
-  "music-lilac",
-  "music-coral",
-  "music-sky",
-  "music-slate",
-  "music-lime",
+  ...PERSISTED_PET_CHARACTER_IDS,
   "maker-sky",
   "photo-teal",
   "design-lilac",

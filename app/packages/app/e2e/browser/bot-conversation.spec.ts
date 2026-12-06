@@ -298,7 +298,7 @@ for (const [width, theme] of [
       const context = await page.evaluate(
         (draftId) =>
           JSON.parse(
-            localStorage.getItem(`amble-song-draft-context-v1:${encodeURIComponent(draftId)}`)!,
+            localStorage.getItem(`amble-bot-draft-context-v1:${encodeURIComponent(draftId)}`)!,
           ),
         created.chats[0].draftId,
       );

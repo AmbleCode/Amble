@@ -11,7 +11,7 @@ export const BotsCreationReceiptSchema = z.strictObject({
 export type BotsCreationReceipt = z.infer<typeof BotsCreationReceiptSchema>;
 const keyFor = (draftId: string) => {
   if (!draftId.trim() || draftId.length > 120) throw new Error("BOT_CREATION_RECEIPT_INVALID");
-  return `amble-song-creation-receipt-v1:${encodeURIComponent(draftId)}`;
+  return `amble-bot-creation-receipt-v1:${encodeURIComponent(draftId)}`;
 };
 function parse(value: string, draftId: string) {
   if (value.length > 4096) throw new Error("BOT_CREATION_RECEIPT_INVALID");

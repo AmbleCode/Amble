@@ -17,7 +17,7 @@ const queues = new WeakMap<BotsDraftPolicyStorage, Map<string, Promise<unknown>>
 const keyFor = (draftId: string, serverId: string) => {
   if (!draftId.trim() || draftId.length > 120 || !serverId.trim() || serverId.length > 200)
     throw new Error("BOT_CREATION_REVIEW_INVALID");
-  return `amble-song-send-review-v1:${encodeURIComponent(draftId)}:${encodeURIComponent(serverId)}`;
+  return `amble-bot-send-review-v1:${encodeURIComponent(draftId)}:${encodeURIComponent(serverId)}`;
 };
 const parse = (raw: string, draftId: string, serverId: string) => {
   if (new TextEncoder().encode(raw).length > 131072) throw new Error("BOT_CREATION_REVIEW_INVALID");

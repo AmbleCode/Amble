@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { FileBotsLearningPersistence } from "./index.js";
 
 it("retains isolated atomic metadata, never replaces corrupt bytes, and bounds reads", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-song-learning-"));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-learning-"));
   try {
     const store = new FileBotsLearningPersistence(path.join(temporary, "metadata"));
     expect(await store.load("owner")).toBeNull();

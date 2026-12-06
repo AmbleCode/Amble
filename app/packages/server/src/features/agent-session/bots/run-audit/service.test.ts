@@ -14,13 +14,13 @@ import {
 const roots: string[] = [];
 afterEach(async () => {
   for (const directory of roots.splice(0)) {
-    if (!path.basename(directory).startsWith("amble-song-run-audit-test-"))
+    if (!path.basename(directory).startsWith("amble-bot-run-audit-test-"))
       throw new Error("Unexpected test cleanup target");
     await rm(directory, { recursive: true, force: true });
   }
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-run-audit-test-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-run-audit-test-"));
   roots.push(directory);
   let clock = 1000;
   const make = () =>

@@ -38,7 +38,7 @@ import { FileBotsConnectionsPersistence, BotsConnectionsService } from "../conne
  * Source-enabled cases use a scripted transport, never an external account.
  * No scheduler start(), daemon, listener or provider transport. */
 async function integrationFixture(localOwner = false, connectedSources = false) {
-  const home = await mkdtemp(join(tmpdir(), "amble-song-host-integration-"));
+  const home = await mkdtemp(join(tmpdir(), "amble-bot-host-integration-"));
   const logger = createTestLogger();
   const cwd = join(home, "workspace");
   await mkdir(cwd);
@@ -159,7 +159,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     await timeline.close();
     if (
       dirname(home) !== resolve(tmpdir()) ||
-      !basename(home).startsWith("amble-song-host-integration-")
+      !basename(home).startsWith("amble-bot-host-integration-")
     )
       throw new Error("Invalid temporary integration target");
     await rm(home, { recursive: true, force: true });

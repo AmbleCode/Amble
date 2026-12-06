@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { randomBytes } from "node:crypto";
 import { mkdir, readFile, readdir, rm } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
@@ -285,7 +286,10 @@ export class ScheduleStore {
     schedule: Omit<StoredSchedule, "id">,
     assertCurrent: () => void,
   ): Promise<StoredSchedule> {
-    if (!/^song-responsibility-[a-f0-9-]{36}$/.test(id) || !/^[a-f0-9]{64}$/.test(digest))
+    if (
+      !new RegExp("^" + RESPONSIBILITY_ID_PREFIX + "[a-f0-9-]{36}$").test(id) ||
+      !/^[a-f0-9]{64}$/.test(digest)
+    )
       throw new Error("SCHEDULE_RESERVATION_INVALID");
     return this.serializeScheduleMutation(id, async () => {
       await this.ensureDir();

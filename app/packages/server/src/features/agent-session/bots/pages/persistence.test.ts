@@ -12,7 +12,7 @@ afterEach(async () => {
 
 describe("Bot host metadata persistence", () => {
   it("persists isolated hashed owners and restores links/reviews across service recreation", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-song-pages-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-pages-"));
     directories.push(directory);
     const persistence = new FileBotsPagesPersistence(directory);
     const owner: BotsPagesAccess = {
@@ -51,7 +51,7 @@ describe("Bot host metadata persistence", () => {
   });
 
   it("preserves invalid JSON bytes and refuses writes instead of silently resetting", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-song-pages-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-pages-"));
     directories.push(directory);
     const owner: BotsPagesAccess = {
       ownerId: "owner",

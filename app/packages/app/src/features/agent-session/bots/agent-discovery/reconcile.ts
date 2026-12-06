@@ -1,3 +1,4 @@
+import { IMPORTED_CHAT_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { DotsData } from "../model";
 
@@ -10,7 +11,7 @@ export interface DiscoveredBotsAgent {
   model: string | null;
 }
 
-const IMPORTED_PREFIX = "host-song-";
+const IMPORTED_PREFIX = IMPORTED_CHAT_ID_PREFIX;
 
 /**
  * One imported chat per agent. Older builds named an imported chat after how many chats the device

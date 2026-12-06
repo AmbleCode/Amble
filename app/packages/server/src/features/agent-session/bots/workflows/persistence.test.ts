@@ -15,7 +15,7 @@ const record: BotsSlackRetirement = {
   revision: 1,
 };
 function fixture() {
-  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-song-workflows-"));
+  const directory = mkdtempSync(path.join(os.tmpdir(), "amble-bot-workflows-"));
   directories.push(directory);
   return { directory, persistence: new FileBotsWorkflowsPersistence(directory) };
 }

@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { FileBotsKnowledgePersistence, BotsKnowledgeService } from "./index.js";
 
 it("atomically retains isolated metadata, rejects corrupt bytes without reset, and bounds disk reads", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-song-knowledge-"));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-knowledge-"));
   try {
     const directory = path.join(temporary, "metadata");
     const persistence = new FileBotsKnowledgePersistence(directory);

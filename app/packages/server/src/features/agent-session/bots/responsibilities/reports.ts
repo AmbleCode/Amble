@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import type { BotResponsibilityReport } from "@getpaseo/protocol/bot-responsibilities";
 import {
   BotsResponsibilityError as Fault,
@@ -49,7 +50,7 @@ export function applyReport(
   const attention =
     report.kind !== "quiet" &&
     (report.kind !== "meaningful" || record.lastMeaningfulDigest !== meaningfulDigest);
-  const updateId = `song-responsibility-${record.id}-${requestId}`;
+  const updateId = `${RESPONSIBILITY_ID_PREFIX}${record.id}-${requestId}`;
   reserveOutboxSlot(state);
   state.outbox.push({
     id: updateId,

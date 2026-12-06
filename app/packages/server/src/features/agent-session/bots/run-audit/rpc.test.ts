@@ -14,7 +14,7 @@ afterEach(async () => {
   for (const directory of roots.splice(0)) await rm(directory, { recursive: true, force: true });
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-run-audit-rpc-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-run-audit-rpc-"));
   roots.push(directory);
   const audit = new BotsRunAuditService(new FileBotsRunAuditPersistence(directory));
   for (let i = 0; i < 5; i += 1) {

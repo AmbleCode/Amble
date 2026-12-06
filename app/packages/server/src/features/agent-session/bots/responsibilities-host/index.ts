@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type {
   BotResponsibilitiesRequest,
@@ -113,7 +114,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   };
   ports.schedules.setResponsibilityAdmission(unavailable);
   const remember = (schedule: StoredSchedule, runId: string) => {
-    if (!schedule.id.startsWith("song-responsibility-") || schedule.target.type !== "agent")
+    if (!schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX) || schedule.target.type !== "agent")
       throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
     runByAgent.set(schedule.target.agentId, {
       scheduleId: schedule.id,
@@ -167,7 +168,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
         {
           ownerId: access.ownerId,
           actor: "owner",
-          callerId: "song-responsibility-host",
+          callerId: "bot-responsibility-host",
           authorize: access.authorize,
         },
         record.sourceCeiling,
@@ -189,7 +190,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
             ownerId: access.ownerId,
             actor: access.actor,
             agentId: access.agentId,
-            callerId: access.actor === "agent" ? access.agentId! : "song-responsibility-host",
+            callerId: access.actor === "agent" ? access.agentId! : "bot-responsibility-host",
             authorize: access.authorize,
           },
           context,
@@ -206,7 +207,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
                   ownerId: access.ownerId,
                   actor: access.actor,
                   agentId: access.agentId,
-                  callerId: access.actor === "agent" ? access.agentId! : "song-responsibility-host",
+                  callerId: access.actor === "agent" ? access.agentId! : "bot-responsibility-host",
                   authorize: access.authorize,
                 },
                 context,
@@ -218,7 +219,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
                   ownerId: access.ownerId,
                   actor: access.actor,
                   agentId: access.agentId,
-                  callerId: access.actor === "agent" ? access.agentId! : "song-responsibility-host",
+                  callerId: access.actor === "agent" ? access.agentId! : "bot-responsibility-host",
                   authorize: access.authorize,
                 },
                 receipt,
@@ -236,7 +237,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
         const schedule = await ports.schedules.inspect(id);
         assertOpen();
         if (
-          !schedule.id.startsWith("song-responsibility-") ||
+          !schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX) ||
           schedule.target.type !== "agent" ||
           schedule.cadence.type !== "at"
         )
@@ -261,7 +262,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
           if (
             scope.scheduleId !== scheduleId ||
             scope.runId !== runId ||
-            !scheduleId.startsWith("song-responsibility-")
+            !scheduleId.startsWith(RESPONSIBILITY_ID_PREFIX)
           )
             throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
           return { assertCurrent: assertOpen };
@@ -291,7 +292,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   // Seed only the observed/recovering identity per agent, so this map is bounded by agent count,
   // rather than accumulating every historical wake. No original schedule prompt is replayed.
   for (const schedule of await ports.schedules.list()) {
-    if (!schedule.id.startsWith("song-responsibility-") || schedule.target.type !== "agent")
+    if (!schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX) || schedule.target.type !== "agent")
       continue;
     const record = await ports.storage.get(schedule.target.agentId);
     const observed = ports.manager.getCurrentForegroundRun(

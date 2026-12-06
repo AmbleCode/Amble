@@ -14,7 +14,7 @@ const MAX_DRAFT_CHARACTERS = 256_000;
 const storageWrites = new WeakMap<ResponsibilityStorage, Map<string, Promise<void>>>();
 const keyFor = (scope: string) => {
   if (!scope || scope.length > 8192) throw new Error("BOT_RESPONSIBILITY_DRAFT_INVALID");
-  return `amble-song-responsibility-draft-v1:${encodeURIComponent(scope)}`;
+  return `amble-bot-responsibility-draft-v1:${encodeURIComponent(scope)}`;
 };
 
 /** Inject the existing device store. Importing this module performs no reads or writes. */

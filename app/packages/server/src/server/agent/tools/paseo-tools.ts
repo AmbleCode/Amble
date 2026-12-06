@@ -1,4 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import { reportFailedAgentMessage } from "../../../features/agent-session/agent-message-failure/index.js";
 import {
@@ -1532,7 +1533,7 @@ function createToolCatalog(
     const port = options.botAgentSetups;
     if (!callerAgentId || !port) return false;
     // Responsibility wakes keep their dedicated control owner; never expose them here.
-    if (schedule.id.startsWith("song-responsibility-")) return false;
+    if (schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX)) return false;
     const targetAgentId = schedule.target.agentId;
     const target = agentManager.getAgent(targetAgentId) ?? (await agentStorage.get(targetAgentId));
     if (!readBotAgentDescriptor(target?.labels)) return false;

@@ -194,7 +194,7 @@ test.each([
   [
     "cannot read its request",
     async (storage: ReturnType<typeof memory>) =>
-      storage.setItem("amble-song-draft-policy-v1:draft", "{"),
+      storage.setItem("amble-bot-draft-policy-v1:draft", "{"),
   ],
 ])("a composer draft is only saved again when this device %s", async (_name, seed) => {
   await expect(resumed(seed)).resolves.toBe(dot);

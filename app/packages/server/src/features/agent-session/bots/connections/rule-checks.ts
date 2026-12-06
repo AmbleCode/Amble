@@ -1,3 +1,4 @@
+import { SOURCE_SNAPSHOT_HASH_DOMAIN } from "@getpaseo/protocol/bots-compat-aliases";
 import { createHash, createHmac } from "node:crypto";
 import { z } from "zod";
 import type { BotConnectionContentResult } from "@getpaseo/protocol/bot-connections";
@@ -121,7 +122,7 @@ export function ruleResultEligible(
 }
 export function ruleResultFingerprint(secret: string, result: BotConnectionContentResult) {
   return createHmac("sha256", secret)
-    .update("amble-song-source-snapshot-v1\0")
+    .update(SOURCE_SNAPSHOT_HASH_DOMAIN)
     .update(
       botsJson(
         {

@@ -21,7 +21,7 @@ const CacheSchema = z.strictObject({
   tracked: z.strictObject({ bots: ids, spaces: ids, projects: ids, chats: ids }),
   migrated: z.boolean(),
 });
-const storageKey = (serverId: string) => `amble-music-host-sync-v1:${serverId}`;
+const storageKey = (serverId: string) => `amble-bot-host-sync-v1:${serverId}`;
 
 function storagePorts(serverId: string, repository: DotsRepository) {
   const key = storageKey(serverId);

@@ -9,7 +9,7 @@ afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-computer-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-computer-"));
   directories.push(directory);
   return { directory, store: new FileBotsComputerPersistence(directory) };
 }

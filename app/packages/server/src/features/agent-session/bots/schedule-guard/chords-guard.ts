@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type { ScheduleCadence, StoredSchedule } from "@getpaseo/protocol/schedule/types";
@@ -22,7 +23,7 @@ import type { BotsRunAuditService } from "../run-audit/index.js";
 import { writeJsonFileAtomic } from "../../../../server/atomic-file.js";
 import { computeNextRunAt } from "../../../../server/schedule/cron.js";
 
-const RESPONSIBILITY_PREFIX = "song-responsibility-";
+const RESPONSIBILITY_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
 /** Who asked for a manual run. Supplied by host code, never by a tool argument or prompt. */
 export type ManualRunInitiator = "person" | "agent" | "webhook";

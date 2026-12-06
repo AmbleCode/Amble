@@ -7,10 +7,10 @@ export interface BotsDraftPolicyStorage {
 }
 const keyFor = (id: string) => {
   if (!id.trim() || id.length > 120) throw new Error("BOT_DRAFT_POLICY_INVALID");
-  return `amble-song-draft-policy-v1:${encodeURIComponent(id)}`;
+  return `amble-bot-draft-policy-v1:${encodeURIComponent(id)}`;
 };
 /** The person's choice to send this Bot draft as an ordinary chat from this device. */
-const ordinaryKeyFor = (id: string) => `amble-song-draft-ordinary-v1:${encodeURIComponent(id)}`;
+const ordinaryKeyFor = (id: string) => `amble-bot-draft-ordinary-v1:${encodeURIComponent(id)}`;
 const queues = new WeakMap<BotsDraftPolicyStorage, Map<string, Promise<unknown>>>();
 export function mutateBotsDraftStorage<T>(
   storage: BotsDraftPolicyStorage,

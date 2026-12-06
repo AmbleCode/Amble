@@ -1,3 +1,4 @@
+import { IMPORTED_CHAT_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { AgentSubscriber } from "../../../../server/agent/agent-manager.js";
 import type { PageBindingSync } from "./page-binding-sync.js";
@@ -28,7 +29,7 @@ export interface SpaceAccessFollowPorts {
 }
 
 /** `draftId` prefix of chats the app copied from agent labels (app `agent-discovery/reconcile.ts`). */
-const LABEL_IMPORT_PREFIX = "host-song-";
+const LABEL_IMPORT_PREFIX = IMPORTED_CHAT_ID_PREFIX;
 
 const authorizedOf = (bot: BotDocument["bots"][number]) =>
   bot.authorizedSpaceIds ?? (bot.spaceId ? [bot.spaceId] : []);

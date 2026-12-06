@@ -290,6 +290,7 @@ import { SentAttachmentArchive } from "./agent/sent-attachment-archive.js";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { toNodeHandler } from "@modelcontextprotocol/node";
 import type { Logger } from "pino";
+import { migrateLegacyBotsData } from "../features/agent-session/bots/legacy-data-migration.js";
 import { createBotsComposition } from "../features/agent-session/bots/composition/index.js";
 import {
   agentsAtWork,
@@ -979,6 +980,8 @@ export async function createPaseoDaemon(
     );
   });
   await mkdir(config.paseoHome, { recursive: true });
+  // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
+  await migrateLegacyBotsData(config.paseoHome, logger);
   const database = openDaemonDatabase({
     path: path.join(config.paseoHome, "paseo.db"),
     modules: [timelineSchema, agentMessageQueueSchema],

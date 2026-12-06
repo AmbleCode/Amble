@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { randomUUID } from "node:crypto";
 import type { BotsConnectionRuleCheckResult } from "../connections/index.js";
 import { hash, canonical } from "./digest.js";
@@ -318,7 +319,7 @@ export class BotsResponsibilitiesService {
     record.reportedWakeId = null;
     const id = this.ports.newId?.() ?? randomUUID();
     record.nextWakeAt = at;
-    record.scheduleId = `song-responsibility-${id}`;
+    record.scheduleId = `${RESPONSIBILITY_ID_PREFIX}${id}`;
     record.activeWake = {
       id,
       revision: record.revision,
@@ -1699,7 +1700,7 @@ export class BotsResponsibilitiesService {
     record: StoredResponsibility,
     runId: string,
   ) {
-    const id = `song-responsibility-recovery-${record.activeWake!.id}`;
+    const id = `${RESPONSIBILITY_ID_PREFIX}recovery-${record.activeWake!.id}`;
     if (state.outbox.some((row) => row.id === id)) return;
     reserveOutboxSlot(state);
     const report = {

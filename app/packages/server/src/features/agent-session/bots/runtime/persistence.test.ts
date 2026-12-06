@@ -12,7 +12,7 @@ afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-runtime-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-runtime-"));
   directories.push(directory);
   const persistence = new FileBotsRuntimePersistence(directory);
   const file = (kind: string) =>

@@ -1,3 +1,4 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import { randomUUID } from "node:crypto";
 import type { Logger } from "pino";
 import type {
@@ -15,7 +16,7 @@ import type { StartAgentRunOptions } from "../../../../server/agent/agent-prompt
 import type { ManualRunInitiator, ScheduleChordsGuard } from "./chords-guard.js";
 import { routineChecklist, type RoutineChecklist } from "../routine-checklist/index.js";
 
-const RESPONSIBILITY_SCHEDULE_PREFIX = "song-responsibility-";
+const RESPONSIBILITY_SCHEDULE_PREFIX = RESPONSIBILITY_ID_PREFIX;
 
 /**
  * COMPAT(chordsScheduleGuard): a skipped missed window is kept in run history as a `failed` entry

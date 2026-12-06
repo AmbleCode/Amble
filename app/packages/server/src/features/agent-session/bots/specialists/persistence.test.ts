@@ -13,7 +13,7 @@ afterEach(async () => {
   }
 });
 test("shared definitions survive a new service; malformed saved bytes remain untouched", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-song-sharing-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "amble-bot-sharing-"));
   roots.push(root);
   const persistence = new FileBotsSpecialistsPersistence(root);
   const access = { role: "owner" as const, current: () => true, allowsProject: async () => true };

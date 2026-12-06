@@ -24,7 +24,7 @@ function gate() {
 }
 async function placementFixture() {
   const f = fixture();
-  const home = await mkdtemp(join(tmpdir(), "amble-song-host-placement-"));
+  const home = await mkdtemp(join(tmpdir(), "amble-bot-host-placement-"));
   const replacement = join(home, "replacement");
   await mkdir(replacement);
   let held: { entered: ReturnType<typeof gate>; write: ReturnType<typeof gate> } | undefined;
@@ -116,7 +116,7 @@ async function placementFixture() {
     f.runtime.dispose();
     if (
       dirname(home) !== resolve(tmpdir()) ||
-      !basename(home).startsWith("amble-song-host-placement-")
+      !basename(home).startsWith("amble-bot-host-placement-")
     )
       throw new Error("Invalid placement fixture target");
     await rm(home, { recursive: true, force: true });

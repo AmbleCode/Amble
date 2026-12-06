@@ -12,7 +12,7 @@ export interface BotsCreationCompletion {
 }
 const keyFor = (draftId: string) => {
   if (!draftId.trim() || draftId.length > 120) throw new Error("BOT_CREATION_DRAFT_MISMATCH");
-  return `amble-song-prepared-draft-v1:${encodeURIComponent(draftId)}`;
+  return `amble-bot-prepared-draft-v1:${encodeURIComponent(draftId)}`;
 };
 
 /** Local bookkeeping must never turn an already-created canonical agent into a failed provider attempt. */

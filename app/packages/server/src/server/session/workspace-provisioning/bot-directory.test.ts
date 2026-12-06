@@ -14,7 +14,7 @@ afterEach(async () => {
   for (const root of roots.splice(0)) await rm(root, { recursive: true, force: true });
 });
 async function fixture() {
-  const root = await realpath(await mkdtemp(join(tmpdir(), "amble-song-bot-test-")));
+  const root = await realpath(await mkdtemp(join(tmpdir(), "amble-bot-bot-test-")));
   roots.push(root);
   return root;
 }

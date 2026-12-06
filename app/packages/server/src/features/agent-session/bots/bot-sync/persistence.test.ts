@@ -10,14 +10,14 @@ afterEach(async () => {
     // Only remove exact directories issued by mkdtemp in this test process.
     if (
       path.dirname(directory) !== path.resolve(os.tmpdir()) ||
-      !path.basename(directory).startsWith("amble-song-bots-test-")
+      !path.basename(directory).startsWith("amble-bot-bots-test-")
     )
       throw new Error("Unexpected test cleanup target");
     await rm(directory, { recursive: true, force: true });
   }
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-bots-test-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-bots-test-"));
   temporaryRoots.push(directory);
   const persistence = new FileBotsPersistence(directory);
   return { directory, persistence, service: new BotsService(persistence) };

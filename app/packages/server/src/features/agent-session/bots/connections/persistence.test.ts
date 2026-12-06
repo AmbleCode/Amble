@@ -10,14 +10,14 @@ afterEach(async () => {
     const expectedParent = path.resolve(tmpdir()) + path.sep;
     if (
       !resolved.startsWith(expectedParent) ||
-      !path.basename(resolved).startsWith("amble-song-connections-")
+      !path.basename(resolved).startsWith("amble-bot-connections-")
     )
       throw new Error("Unsafe test cleanup path");
     await rm(resolved, { recursive: true, force: true });
   }
 });
 it("persists immutable reservations independently of active snapshots and rejects replaced scope", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-connections-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-connections-"));
   directories.push(directory);
   const persistence = new FileBotsConnectionsPersistence(directory);
   const target = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
@@ -33,7 +33,7 @@ it("persists immutable reservations independently of active snapshots and reject
   expect(names[0]).toMatch(/^managed-[a-f0-9]{64}\.json$/);
 });
 it("retains corrupt reservation bytes, throws rather than unmanaged fallback, and leaves unrelated IDs independent", async () => {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-connections-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-connections-"));
   directories.push(directory);
   const persistence = new FileBotsConnectionsPersistence(directory);
   await persistence.reserve("owner", { agentId: "agent", workspaceId: "workspace", dotId: "dot" });

@@ -646,7 +646,7 @@ it("preserves arbitrary acknowledgement writer uncertainty without reporting a c
 it("real guarded file persistence denies revocation during staging and preserves exact original bytes", async () => {
   const f = await ruleFixture();
   const baseline = f.getState();
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-guarded-ack-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-guarded-ack-"));
   try {
     const persistence = new FileBotsConnectionsPersistence(directory);
     await persistence.save("owner", baseline);

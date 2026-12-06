@@ -45,7 +45,7 @@ function closedReview(
   };
 }
 async function fixture(overrides: Partial<BotsPagesState> = {}) {
-  const directory = await mkdtemp(path.join(tmpdir(), "amble-song-archive-"));
+  const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-archive-"));
   directories.push(directory);
   const persistence = new FileBotsPagesPersistence(directory);
   const state: BotsPagesState = {

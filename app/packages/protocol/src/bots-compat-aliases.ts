@@ -683,3 +683,48 @@ export const BOT_BROWSER_TOOL_NAME_PATTERN = "(?:bot_browser|music_browser)";
 
 /** The former prefix of a Bot browser tool, which agent catalogs still resolve (see the tool table). */
 export const LEGACY_BOT_BROWSER_TOOL_PREFIX = "music_browser_";
+
+/**
+ * COMPAT(botsStorageNames): identifiers that 0.2.3 persisted or exchanged and that cannot be
+ * rewritten per peer, so they keep their spelling. Each is used through its constant.
+ */
+
+/** Prefix of the schedule and update ids of a Bot responsibility. 0.2.3 hosts guard schedules by it. */
+export const RESPONSIBILITY_ID_PREFIX = "song-responsibility-";
+
+/** Prefix of a chat id the app imported from an agent label; saved chat lists carry it. */
+export const IMPORTED_CHAT_ID_PREFIX = "host-song-";
+
+/** Domain separator of the connection source snapshot digest; stored digests were made with it. */
+export const SOURCE_SNAPSHOT_HASH_DOMAIN = "amble-song-source-snapshot-v1\0";
+
+/** The directory of Bots data under the host home that 0.2.3 wrote; read once, see the migration. */
+export const LEGACY_BOTS_DATA_DIRECTORY = "song";
+
+/** Pet character ids saved in Bot documents on every device; the art set keeps its original ids. */
+export const PERSISTED_PET_CHARACTER_IDS = [
+  "music-rose",
+  "music-teal",
+  "music-butter",
+  "music-lilac",
+  "music-coral",
+  "music-sky",
+  "music-slate",
+  "music-lime",
+] as const;
+
+/**
+ * Device storage key bases renamed in 0.2.4 (current base: the base 0.2.3 wrote under
+ * `amble-<base>` and 0.1.11 under `lyre-<base>`).
+ */
+export const PREVIOUS_STORAGE_KEY_BASES: Readonly<Record<string, string>> = {
+  "bot-creation-receipt-v1": "song-creation-receipt-v1",
+  "bot-draft-context-v1": "song-draft-context-v1",
+  "bot-draft-ordinary-v1": "song-draft-ordinary-v1",
+  "bot-draft-policy-v1": "song-draft-policy-v1",
+  "bot-host-sync-v1": "music-host-sync-v1",
+  "bot-prepared-draft-v1": "song-prepared-draft-v1",
+  "bot-responsibility-draft-v1": "song-responsibility-draft-v1",
+  "bot-runtime-v1": "song-runtime-v1",
+  "bot-send-review-v1": "song-send-review-v1",
+};

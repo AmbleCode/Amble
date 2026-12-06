@@ -24,7 +24,7 @@ const receipt: BotsAgentSetupReceipt = {
 };
 
 test("exact private setup receipts survive service recreation; invalid keys, corrupt and oversized files deny", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-setup-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-setup-"));
   try {
     const store = new FileBotsAgentSetupPersistence(directory);
     expect(await store.load(key)).toBeNull();
@@ -42,7 +42,7 @@ test("exact private setup receipts survive service recreation; invalid keys, cor
 });
 
 test("a linked receipt directory cannot import or replace another location's data", async () => {
-  const root = await mkdtemp(path.join(os.tmpdir(), "amble-song-linked-"));
+  const root = await mkdtemp(path.join(os.tmpdir(), "amble-bot-linked-"));
   try {
     const real = path.join(root, "real");
     const linked = path.join(root, "linked");
