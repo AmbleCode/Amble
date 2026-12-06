@@ -1,4 +1,36 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
+
+// Async chunks a host connection waits on before the app can show it as Connected. Metro compiles
+// an async chunk on its first request, and the protocol validator alone can take over a minute
+// cold, so without this the first test's host reads Offline until the chunk lands.
+const CONNECTION_CHUNKS = ["packages/protocol/dist/validation/ws-outbound"];
+
+/**
+ * Split-bundle URLs a dev bundle names for its async imports (`/dir/module.bundle?...`). Metro
+ * joins them with the host's path separator, so Windows hosts write backslashes.
+ * @param {string} bundle
+ */
+function asyncChunkUrls(bundle) {
+  return [...bundle.matchAll(/"((?:\/|\\\\)[^"]*?\.bundle\?[^"]*)"/g)].map((match) =>
+    String(JSON.parse(`"${match[1]}"`)).replaceAll("\\", "/"),
+  );
+}
+
+/**
+ * @param {URL} url
+ * @param {number} timeoutMs
+ */
+async function compile(url, timeoutMs) {
+  const response = await fetch(url, { signal: AbortSignal.timeout(timeoutMs) });
+  const text = await response.text();
+  if (!response.ok) {
+    throw new Error(
+      `Metro bundle warmup failed for ${url.pathname}: HTTP ${response.status}\n${text.slice(0, 3000)}`,
+    );
+  }
+  return text;
+}
+
 /** @param {number} port */
 export async function warmMetro(port) {
   // Modified by Amble: allow bounded cold-start warmup on slower Windows development hosts.
@@ -18,16 +50,18 @@ export async function warmMetro(port) {
   if (scriptSources.length === 0) {
     throw new Error("Metro document warmup found no scripts to compile");
   }
+  /** @type {Set<string>} */
+  const chunks = new Set();
   for (const source of scriptSources) {
     const scriptUrl = new URL(source, origin);
     if (scriptUrl.origin !== origin) continue;
-    const response = await fetch(scriptUrl, { signal: AbortSignal.timeout(timeoutMs) });
-    if (!response.ok) {
-      const detail = (await response.text()).slice(0, 3000);
-      throw new Error(
-        `Metro bundle warmup failed for ${scriptUrl.pathname}: HTTP ${response.status}\n${detail}`,
-      );
+    for (const chunk of asyncChunkUrls(await compile(scriptUrl, timeoutMs))) chunks.add(chunk);
+  }
+  for (const name of CONNECTION_CHUNKS) {
+    const chunk = [...chunks].find((url) => url.startsWith(`/${name}.bundle?`));
+    if (!chunk) {
+      throw new Error(`Metro warmup found no async chunk for ${name} in the app bundle`);
     }
-    await response.arrayBuffer();
+    await compile(new URL(chunk, origin), timeoutMs);
   }
 }
