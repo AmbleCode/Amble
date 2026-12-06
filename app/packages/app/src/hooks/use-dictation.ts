@@ -642,6 +642,9 @@ export function useDictation(options: UseDictationOptions): UseDictationResult {
             : null;
         reconnectPendingRef.current = true;
         connectionRevisionRef.current++;
+        // The open stream belonged to the old session. Keep its segments and drop the stream, so
+        // a recording still in progress replays them on the new session once access is fresh.
+        sender?.resetStreamForReplay();
         wakeDelivery();
       } else if (reconnectPendingRef.current) {
         disconnectedInfo = serverId
