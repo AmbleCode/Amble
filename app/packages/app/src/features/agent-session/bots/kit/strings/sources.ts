@@ -351,6 +351,7 @@ export const SOURCES = [
   "Space",
   "New Space",
   "More in the current layout",
+  "Projects",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

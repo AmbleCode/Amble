@@ -646,10 +646,15 @@
     {
       "id": "R51",
       "title": "Task overview",
-      "status": "not-covered",
-      "basis": "",
-      "tests": ["bots:task-overview/index.browser.test.tsx", "bots:tasks-reveal.browser.test.tsx"],
-      "missing": "The task overview is a panel of the current layout. The new Activity place lists running chats and schedules, with no task list."
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:task-overview/index.browser.test.tsx",
+        "bots:tasks-reveal.browser.test.tsx",
+        "bots:next/projects.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "The overview shows in a project's settings in the Projects place, one card per assigned Bot. Its Bots' tasks open that Bot's routines."
     },
     {
       "id": "R52",
@@ -681,7 +686,7 @@
       "status": "not-covered",
       "basis": "",
       "tests": ["bots:board-list-model.test.ts", "bots:project-headings/model.test.ts"],
-      "missing": "The project board and headings are not in the new layout."
+      "missing": "The Projects place lists projects and opens a Bot, Space or settings from them, but the board list that mixes Bots, team chats and projects in one hand-ordered list is not in the new layout."
     },
     {
       "id": "R55",
@@ -977,7 +982,7 @@
         "bots:project-headings/model.test.ts",
         "bots:project-headings/folded-store.test.ts"
       ],
-      "missing": "Project headings and their fold state are not in the new layout."
+      "missing": "Project headings with their fold state and menu are not in the new layout's Bots list; the Projects place shows each project as a row instead."
     },
     {
       "id": "R79",

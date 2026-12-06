@@ -374,4 +374,5 @@ export const zhCN: Readonly<Record<Source, string>> = {
   Space: "空间",
   "New Space": "新建空间",
   "More in the current layout": "更多内容在当前布局中",
+  Projects: "项目",
 };

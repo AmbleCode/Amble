@@ -782,6 +782,8 @@ function FrameBody({
       hosts={hosts ?? NO_HOSTS}
       openChat={openBotChat}
       notify={setNotice}
+      showBotPanel={showBotPanel}
+      showRoutines={showRoutines}
     />
   ) : null;
   const column: ColumnProps = {

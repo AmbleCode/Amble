@@ -384,4 +384,5 @@ export const ko: Readonly<Record<Source, string>> = {
   Space: "스페이스",
   "New Space": "새 스페이스",
   "More in the current layout": "나머지는 현재 레이아웃에서",
+  Projects: "프로젝트",
 };

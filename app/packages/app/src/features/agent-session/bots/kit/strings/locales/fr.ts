@@ -396,4 +396,5 @@ export const fr: Readonly<Record<Source, string>> = {
   Space: "Espace",
   "New Space": "Nouvel espace",
   "More in the current layout": "Plus dans la disposition actuelle",
+  Projects: "Projets",
 };

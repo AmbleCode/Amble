@@ -13,18 +13,19 @@ import { restoreDot } from "../actions";
 import { BotsCallPanel } from "../call-panel";
 import { dotsRepository } from "../device-store";
 import type { DotChat, DotsData } from "../model";
+import { ProjectsPlace } from "./projects-place";
 import { SpacesPlace } from "./spaces-place";
 import { BotsUtilityPage } from "../utility-pages";
 import { loadBotsMemories, loadBotsSchedules, PERSON_FACTS_PORT } from "../utility-pages/ports";
-import type { DotsWorkspaceActions } from "../dot-home";
+import type { DotsWorkspaceActions, SpecialistSettingsGroup } from "../dot-home";
 
-export type AmbleTool = "activity" | "memories" | "spaces" | "call";
+export type AmbleTool = "activity" | "memories" | "spaces" | "projects" | "call";
 
 /** The rows of the list, in order; the call row only shows with a Bot in view. */
 export function ambleToolRows(hasBot: boolean): readonly (AmbleTool | "settings" | "current")[] {
   return hasBot
-    ? ["activity", "memories", "spaces", "call", "settings", "current"]
-    : ["activity", "memories", "spaces", "settings", "current"];
+    ? ["activity", "memories", "projects", "spaces", "call", "settings", "current"]
+    : ["activity", "memories", "projects", "spaces", "settings", "current"];
 }
 
 export interface AmbleToolsProps {
@@ -43,6 +44,10 @@ export interface AmbleToolsProps {
   hosts: readonly { serverId: string; label: string; available?: boolean }[];
   /** Shows a chat a page started in its Bot's place. */
   openChat(chat: DotChat): void;
+  /** The Bot's settings panel, at one part of it. */
+  showBotPanel(botId: string, group?: SpecialistSettingsGroup): void;
+  /** One Bot's routines. */
+  showRoutines(botId: string): void;
   /** Says something in the frame's notice row. */
   notify(message: string): void;
 }
@@ -60,6 +65,8 @@ export function AmbleTools({
   hosts,
   openChat,
   notify,
+  showBotPanel,
+  showRoutines,
 }: AmbleToolsProps) {
   const { t } = useBotsStrings();
   const [menu, setMenu] = useState(false);
@@ -102,6 +109,35 @@ export function AmbleTools({
   const header = useMemo(() => ({ title: t("Amble tools") }), [t]);
   const callHeader = useMemo(() => ({ title: t("Live call") }), [t]);
   const spacesHeader = useMemo(() => ({ title: t("Spaces") }), [t]);
+  const projectsHeader = useMemo(() => ({ title: t("Projects") }), [t]);
+  // A project's settings, routines or shared room open in the place that shows them, so the sheet
+  // leaves first.
+  const openPanel = useCallback(
+    (id: string, group?: SpecialistSettingsGroup) => {
+      setTool(null);
+      showBotPanel(id, group);
+    },
+    [showBotPanel],
+  );
+  const openRoutines = useCallback(
+    (id: string) => {
+      setTool(null);
+      showRoutines(id);
+    },
+    [showRoutines],
+  );
+  const openShared = useCallback(() => {
+    setTool(null);
+    openInCurrent();
+  }, [openInCurrent]);
+  const showSpace = useCallback((spaceId: string) => {
+    dotsRepository.change((current) => ({
+      ...current,
+      selectedSpaceId: spaceId,
+      selectedPageId: null,
+    }));
+    setTool("spaces");
+  }, []);
   const openSpaceChat = useCallback(
     (chat: DotChat) => {
       setTool(null);
@@ -115,6 +151,7 @@ export function AmbleTools({
     call: dot ? t("Call {{name}}", { name: dot.name || t("Specialist") }) : t("Live call"),
     settings: t("Bots settings, runtime and sharing"),
     spaces: t("Spaces"),
+    projects: t("Projects"),
     current: t("More in the current layout"),
   };
   const run = (row: AmbleTool | "settings" | "current") => {
@@ -164,6 +201,27 @@ export function AmbleTools({
           loadMemories={loadBotsMemories}
           personFacts={PERSON_FACTS_PORT}
         />
+      ) : null}
+      {tool === "projects" ? (
+        <AdaptiveModalSheet
+          visible
+          onClose={closeTool}
+          header={projectsHeader}
+          desktopMaxWidth={720}
+          desktopHeight="90%"
+          snapPoints={SNAP_POINTS}
+          testID="bots-next-amble-projects"
+        >
+          <ProjectsPlace
+            data={data}
+            showBot={openBot}
+            showBotPanel={openPanel}
+            showRoutines={openRoutines}
+            showSpace={showSpace}
+            openChat={openSpaceChat}
+            openInCurrent={openShared}
+          />
+        </AdaptiveModalSheet>
       ) : null}
       {tool === "spaces" ? (
         <AdaptiveModalSheet

@@ -63,7 +63,7 @@ describe("the parity list", () => {
   });
 
   it("keeps the gaps the status file records as not in the new layout", () => {
-    const stillOpen = ["R51", "R54", "R78"];
+    const stillOpen = ["R54", "R78"];
     for (const id of stillOpen) expect(row(manifest, id).status, id).toBe("not-covered");
   });
 

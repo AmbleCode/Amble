@@ -380,4 +380,5 @@ export const ar: Readonly<Record<Source, string>> = {
   Space: "مساحة",
   "New Space": "مساحة جديدة",
   "More in the current layout": "المزيد في التخطيط الحالي",
+  Projects: "المشاريع",
 };

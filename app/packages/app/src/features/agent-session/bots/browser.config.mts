@@ -57,6 +57,7 @@ const files = [
   "next/apps.browser.test.tsx",
   "next/tool-review.browser.test.tsx",
   "next/knowledge.browser.test.tsx",
+  "next/projects.browser.test.tsx",
   "next/spaces.browser.test.tsx",
   "next/activity.browser.test.tsx",
   "next/chats.browser.test.tsx",

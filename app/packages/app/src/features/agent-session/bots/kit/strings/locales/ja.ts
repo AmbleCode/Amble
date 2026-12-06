@@ -389,4 +389,5 @@ export const ja: Readonly<Record<Source, string>> = {
   Space: "スペース",
   "New Space": "新しいスペース",
   "More in the current layout": "その他は現在のレイアウトで",
+  Projects: "プロジェクト",
 };

@@ -391,4 +391,5 @@ export const ptBR: Readonly<Record<Source, string>> = {
   Space: "Espaço",
   "New Space": "Novo Espaço",
   "More in the current layout": "Mais no layout atual",
+  Projects: "Projetos",
 };

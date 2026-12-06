@@ -34,6 +34,9 @@ vi.mock("react-i18next", () => {
 vi.mock("./spaces-place", () => ({
   SpacesPlace: () => React.createElement("div", { "data-testid": "fake-spaces-place" }),
 }));
+vi.mock("./projects-place", () => ({
+  ProjectsPlace: () => React.createElement("div", { "data-testid": "fake-projects-place" }),
+}));
 vi.mock("@/components/adaptive-modal-sheet", () => ({
   AdaptiveTextInput: () => null,
   AdaptiveModalSheet: (props: {
@@ -109,6 +112,8 @@ async function mount(botId: string | null) {
     hosts: [],
     openChat: vi.fn(),
     notify: vi.fn(),
+    showBotPanel: vi.fn(),
+    showRoutines: vi.fn(),
   };
   await act(async () => root.render(<AmbleTools data={dataWith()} botId={botId} {...calls} />));
   cleanup = async () => {
@@ -123,12 +128,20 @@ describe("Amble's tools in the new layout", () => {
     expect(ambleToolRows(true)).toEqual([
       "activity",
       "memories",
+      "projects",
       "spaces",
       "call",
       "settings",
       "current",
     ]);
-    expect(ambleToolRows(false)).toEqual(["activity", "memories", "spaces", "settings", "current"]);
+    expect(ambleToolRows(false)).toEqual([
+      "activity",
+      "memories",
+      "projects",
+      "spaces",
+      "settings",
+      "current",
+    ]);
   });
 
   it("opens Scheduled & activity and Memories & research on the shared reads", async () => {
@@ -174,6 +187,14 @@ describe("Amble's tools in the new layout", () => {
     await page.getByTestId("bots-next-open-amble-tools").click();
     await page.getByTestId("bots-next-amble-tool-spaces").click();
     await expect.element(page.getByTestId("fake-spaces-place")).toBeInTheDocument();
+    expect(calls.openInCurrent).not.toHaveBeenCalled();
+  });
+
+  it("opens Projects in place, and not in the current layout", async () => {
+    const calls = await mount("writer");
+    await page.getByTestId("bots-next-open-amble-tools").click();
+    await page.getByTestId("bots-next-amble-tool-projects").click();
+    await expect.element(page.getByTestId("fake-projects-place")).toBeInTheDocument();
     expect(calls.openInCurrent).not.toHaveBeenCalled();
   });
 

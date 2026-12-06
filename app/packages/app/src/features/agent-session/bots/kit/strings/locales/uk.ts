@@ -391,4 +391,5 @@ export const uk: Readonly<Record<Source, string>> = {
   Space: "Простір",
   "New Space": "Новий простір",
   "More in the current layout": "Ще в поточному макеті",
+  Projects: "Проєкти",
 };
