@@ -53,6 +53,23 @@ zone. A time without a zone is in the computer's zone, which is also the zone sh
 the reported reset itself, also for an account whose cooldown the credential pool holds, and
 whether that account can run now is still decided by the cooldown.
 
+## Notifications
+
+Four moments also reach the person outside the chat, through the same push and in-app owners as an
+agent that needs attention. Delivery follows their notification settings, per-workspace mutes and
+whether they are already looking at the chat; nothing here adds a setting or bypasses one.
+
+| Moment                                                        | Sent as                   | Default                  |
+| ------------------------------------------------------------- | ------------------------- | ------------------------ |
+| The chat is waiting, with the time it will continue           | needs attention (`error`) | on                       |
+| The continuation was sent                                     | news (`finished`)         | off, like finished chats |
+| A continuation was not sent because the host stopped mid-send | needs attention           | on                       |
+| Auto Restart stopped after 5 continuations in a row           | needs attention           | on                       |
+
+The wording is fixed by the host. It never carries the chat's title, a message, or an account name.
+Amble has no quiet-hours setting, so none applies. A chat that is not loaded when the host starts
+cannot show the Not sent notification; it still shows Not sent in the Waiting list.
+
 ## When it is cancelled
 
 A message from the person, a completed turn, a manual account or provider switch, leaving routing

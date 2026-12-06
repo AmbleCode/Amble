@@ -9917,6 +9917,34 @@ test("browser help raises one permission attention with generic text and clears 
   expect(manager.getAgent(agent.id)?.attention.requiresAttention).toBe(false);
 });
 
+test("announceAttention sends one host-worded notice and leaves the chat's attention alone", async () => {
+  const workdir = mkdtempSync(join(tmpdir(), "agent-manager-announce-"));
+  const storage = new AgentStorage(join(workdir, "agents"), logger);
+  const events: Array<{
+    reason: string;
+    attentionTimestamp: Date | null;
+    notice?: { title: string; body: string };
+  }> = [];
+  const manager = new AgentManager({
+    clients: { codex: new TestAgentClient() },
+    registry: storage,
+    logger,
+    onAgentAttention: ({ reason, notice, attentionTimestamp }) =>
+      events.push({ reason, notice, attentionTimestamp }),
+  });
+  const agent = await manager.createAgent({ provider: "codex", cwd: workdir }, undefined, {
+    workspaceId: undefined,
+  });
+
+  manager.announceAttention(agent.id, "error", { title: "Title", body: "Body" });
+  manager.announceAttention("missing-agent", "error", { title: "Other", body: "Other" });
+
+  expect(events).toEqual([
+    { reason: "error", attentionTimestamp: null, notice: { title: "Title", body: "Body" } },
+  ]);
+  expect(manager.getAgent(agent.id)?.attention.requiresAttention).toBe(false);
+});
+
 test("clearAgentAttention on errored agent stays cleared until a new error transition", async () => {
   const workdir = mkdtempSync(join(tmpdir(), "agent-manager-attention-error-"));
   const storagePath = join(workdir, "agents");

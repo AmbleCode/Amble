@@ -30,6 +30,16 @@ export interface AutoRestartSchedules {
   delete(id: string): Promise<void>;
 }
 
+/**
+ * What the person is told outside the chat. The host words it; it never carries message text.
+ * `waiting` and `continued` are news; `not-sent` and `stopped` ask the person to look.
+ */
+export type AutoRestartAlert =
+  | { kind: "waiting"; when: string }
+  | { kind: "continued" }
+  | { kind: "not-sent" }
+  | { kind: "stopped"; attempts: number };
+
 export interface AutoRestartRequest {
   agentId: string;
   /** The connection the chat is left on. */
@@ -75,6 +85,8 @@ export interface AutoRestartServiceOptions {
     agentId: string,
   ) => Promise<readonly ContinuationChildFacts[]> | readonly ContinuationChildFacts[];
   notify(agentId: string, level: "info" | "warning", message: string): Promise<unknown>;
+  /** A push or in-app notification for the person; delivery follows their notification settings. */
+  alert?(agentId: string, alert: AutoRestartAlert): void;
   logger: Pick<Logger, "warn">;
   now?: () => number;
   timeZone?: string;
@@ -91,6 +103,8 @@ export class AutoRestartService implements AutoRestartPort {
   private readonly lanes = new Map<string, Promise<unknown>>();
   /** Bumped synchronously by every cancel, so work already queued sees it. */
   private readonly generations = new Map<string, number>();
+  /** Not-sent continuations already announced by this process, so a tick never repeats one. */
+  private readonly announcedNotSent = new Set<string>();
 
   constructor(private readonly options: AutoRestartServiceOptions) {
     this.now = options.now ?? Date.now;
@@ -176,6 +190,7 @@ export class AutoRestartService implements AutoRestartPort {
           attempts: state.attempts + 1,
           pending: { ...state.pending, sent: true },
         });
+      if (!state.pending.sent) this.alert(agentId, { kind: "continued" });
       return true;
     } catch (error) {
       this.options.logger.warn({ agentId, err: error }, "agent.auto_restart_check_failed");
@@ -238,8 +253,11 @@ export class AutoRestartService implements AutoRestartPort {
       if (schedule.status === "active" && pending?.scheduleId === schedule.id) {
         live.add(agentId);
       } else if (!isNotSentAutoRestart(schedule)) {
-        // A not-sent continuation stays for the owner; the loop below clears its association.
         await this.options.schedules.delete(schedule.id);
+      } else if (!this.announcedNotSent.has(schedule.id)) {
+        // A not-sent continuation stays for the owner; the loop below clears its association.
+        this.announcedNotSent.add(schedule.id);
+        this.alert(agentId, { kind: "not-sent" });
       }
     }
     for (const agentId of this.options.store.pendingChats()) {
@@ -276,6 +294,7 @@ export class AutoRestartService implements AutoRestartPort {
         "warning",
         `${AUTO_RESTART_DIAGNOSTIC_CODES.STOPPED}: This chat was continued ${attempts} times in a row and hit a limit each time, so Auto Restart stopped. Send a message to continue.`,
       );
+      this.alert(agentId, { kind: "stopped", attempts });
       return;
     }
     if (!current()) return;
@@ -307,6 +326,7 @@ export class AutoRestartService implements AutoRestartPort {
       "info",
       `${AUTO_RESTART_NAME_PREFIX}${summary}. Choose Cancel above the message box to stop it.`,
     );
+    this.alert(agentId, { kind: "waiting", when });
   }
 
   /** Every continuation of this chat except one being sent right now. */
@@ -320,6 +340,15 @@ export class AutoRestartService implements AutoRestartPort {
       )
         continue;
       await this.options.schedules.delete(schedule.id);
+    }
+  }
+
+  /** Never throws and never waits: a notification must not hold up or fail a continuation. */
+  private alert(agentId: string, alert: AutoRestartAlert): void {
+    try {
+      this.options.alert?.(agentId, alert);
+    } catch (error) {
+      this.options.logger.warn({ agentId, err: error }, "agent.auto_restart_alert_failed");
     }
   }
 

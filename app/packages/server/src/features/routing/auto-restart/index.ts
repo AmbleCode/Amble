@@ -1,4 +1,9 @@
-export { createAutoRestart, type AutoRestartHost, type AutoRestartHostPorts } from "./host.js";
+export {
+  createAutoRestart,
+  describeAutoRestartAlert,
+  type AutoRestartHost,
+  type AutoRestartHostPorts,
+} from "./host.js";
 export {
   chooseRestart,
   MINIMUM_DELAY_MS,
@@ -29,6 +34,7 @@ export {
   AUTO_RESTART_DIAGNOSTIC_CODES,
   AutoRestartService,
   MAX_CONSECUTIVE_RESTARTS,
+  type AutoRestartAlert,
   type AutoRestartPort,
   type AutoRestartRequest,
   type AutoRestartSchedules,
