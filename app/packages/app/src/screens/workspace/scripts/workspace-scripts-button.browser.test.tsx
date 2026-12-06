@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { i18n } from "@/i18n/i18next";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";

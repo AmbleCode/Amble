@@ -13,7 +13,10 @@ import { AssistantFileLinkResolverProvider } from "./provider";
 const calls = vi.hoisted(() => ({ external: vi.fn(), open: vi.fn() }));
 vi.mock("@/utils/open-external-url", () => ({ openExternalUrl: calls.external }));
 vi.mock("@/hooks/use-file-download", () => ({ useFileDownload: () => vi.fn() }));
-vi.mock("@/hooks/use-is-local-daemon", () => ({ useIsLocalDaemon: () => false }));
+vi.mock("@/hooks/use-is-local-daemon", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/use-is-local-daemon")>()),
+  useIsLocalDaemon: () => false,
+}));
 vi.mock("@/workspace/desktop-open-targets", () => ({
   useDesktopOpenTargets: () => ({ targets: [], isAvailable: false }),
   openDesktopTarget: vi.fn(),

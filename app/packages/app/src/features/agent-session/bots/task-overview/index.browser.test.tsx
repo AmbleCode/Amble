@@ -235,10 +235,13 @@ test.each([360, 1200])("empty and busy bot task cards stay actionable at %ipx", 
 });
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
-vi.mock("react-i18next", () => {
+vi.mock("react-i18next", async (importOriginal) => {
   const t = (key: string, values?: Record<string, unknown>) =>
     key.replace(/\{\{(\w+)\}\}/g, (_match, name: string) => String(values?.[name] ?? name));
-  return { useTranslation: () => ({ t }) };
+  return {
+    ...(await importOriginal<typeof import("react-i18next")>()),
+    useTranslation: () => ({ t }),
+  };
 });
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");

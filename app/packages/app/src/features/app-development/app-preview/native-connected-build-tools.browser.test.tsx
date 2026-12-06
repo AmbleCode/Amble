@@ -72,7 +72,9 @@ vi.mock("@/stores/workspace-layout-store", () => ({
   useWorkspaceLayoutStore: { getState: () => ({ openTab: vi.fn(), focusTab: vi.fn() }) },
 }));
 vi.mock("./native-preview-toolbar", () => ({ NativePreviewToolbar: () => null }));
-vi.mock("@/features/mobile-viewer/client-preview", () => ({
+vi.mock("@/features/mobile-viewer/client-preview", async () => ({
+  // The pair-link intake is the real hook; only the bridges are replaced.
+  ...(await import("@/features/mobile-viewer/client-preview/pair-link-intake")),
   getNativeSimulatorBridge: () => undefined,
   getClientPreviewBridge: () => undefined,
   connectSimulatorBridge: vi.fn(),
