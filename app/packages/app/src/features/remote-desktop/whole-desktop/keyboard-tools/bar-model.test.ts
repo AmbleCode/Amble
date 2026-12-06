@@ -85,7 +85,9 @@ describe("desktop key bar rows", () => {
       fontScale: 1,
       canToggleKeyboard: true,
     });
-    expect(ids(rows.slice(0, -1))).toEqual(terminalIds(TERMINAL_VIRTUAL_KEYBOARD_THREE_COLUMN_ROWS));
+    expect(ids(rows.slice(0, -1))).toEqual(
+      terminalIds(TERMINAL_VIRTUAL_KEYBOARD_THREE_COLUMN_ROWS),
+    );
     expect(ids(rows.slice(-1))).toEqual([["desktop-key-meta", "desktop-key-tools"]]);
   });
 
@@ -182,7 +184,8 @@ function barController() {
     getSender: () => send,
     isActive: () => state.active,
   });
-  const events = () => send.mock.calls.map(([event]) => `${event.key}:${event.down ? "down" : "up"}`);
+  const events = () =>
+    send.mock.calls.map(([event]) => `${event.key}:${event.down ? "down" : "up"}`);
   return { controller, send, state, events };
 }
 
@@ -191,12 +194,7 @@ describe("bar presses through the shared controller", () => {
     const { controller, events } = barController();
     expect(controller.toggleModifier(remoteModifierFor("ctrl"))).toBe(true);
     expect(controller.press(remoteKeyFor(TERMINAL_VIRTUAL_KEY_BUTTONS.up))).toBe("queued");
-    expect(events()).toEqual([
-      "Control:down",
-      "ArrowUp:down",
-      "ArrowUp:up",
-      "Control:up",
-    ]);
+    expect(events()).toEqual(["Control:down", "ArrowUp:down", "ArrowUp:up", "Control:up"]);
     expect(controller.getSelection()).toEqual([]);
     controller.press(remoteKeyFor(TERMINAL_VIRTUAL_KEY_BUTTONS.tab));
     expect(events().slice(4)).toEqual(["Tab:down", "Tab:up"]);

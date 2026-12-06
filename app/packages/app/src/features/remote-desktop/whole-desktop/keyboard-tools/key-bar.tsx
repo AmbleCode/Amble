@@ -3,7 +3,10 @@ import { Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-n
 import { useTranslation } from "react-i18next";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
 import { VirtualKeyBar, VirtualKeyButton, KeyboardToggleKey } from "@/components/virtual-key-bar";
-import { desktopKeyBarResources, type DesktopKeyBarStrings } from "@/i18n/resources/desktop-key-bar";
+import {
+  desktopKeyBarResources,
+  type DesktopKeyBarStrings,
+} from "@/i18n/resources/desktop-key-bar";
 import { createKeyboardToolsController, keyboardToolsAdmitted } from "./controller";
 import {
   REMOTE_PASTE_KEY,
@@ -97,11 +100,7 @@ function KeyBarView(props: BarViewProps) {
   const { disabled, selection, onKey, onModifier } = props;
   const modifierLabel = useCallback(
     (modifier: KeyboardToolModifier) =>
-      text(
-        modifier === "Control"
-          ? "ctrl"
-          : (modifier.toLowerCase() as "alt" | "shift" | "meta"),
-      ),
+      text(modifier === "Control" ? "ctrl" : (modifier.toLowerCase() as "alt" | "shift" | "meta")),
     [text],
   );
   const renderControl = (control: DesktopKeyBarControl) => {
@@ -180,11 +179,7 @@ function KeyBarView(props: BarViewProps) {
     ? text("pending", { keys: selection.map(modifierLabel).join(" + ") })
     : "";
   return (
-    <View
-      accessibilityRole="toolbar"
-      accessibilityLabel={text("name")}
-      testID="desktop-key-bar"
-    >
+    <View accessibilityRole="toolbar" accessibilityLabel={text("name")} testID="desktop-key-bar">
       {!!props.feedback && (
         <Text style={styles.feedback} accessibilityLiveRegion="polite">
           {props.feedback}
@@ -197,7 +192,11 @@ function KeyBarView(props: BarViewProps) {
         onRowsLayout={onLayout}
         testID="desktop-key-bar-keys"
       />
-      <Text style={styles.announce} accessibilityLiveRegion="polite" testID="desktop-key-bar-pending">
+      <Text
+        style={styles.announce}
+        accessibilityLiveRegion="polite"
+        testID="desktop-key-bar-pending"
+      >
         {pending}
       </Text>
     </View>

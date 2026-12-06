@@ -1757,7 +1757,8 @@ function DesktopViewerForHost({
     return {
       ...current,
       generation: currentGeneration,
-      ready: current.ready && Boolean(input?.admitted()) && currentGeneration === current.generation,
+      ready:
+        current.ready && Boolean(input?.admitted()) && currentGeneration === current.generation,
     };
   }, []);
   const sendKeyboardKey = useCallback<KeyboardToolSender>(

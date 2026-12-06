@@ -20,7 +20,8 @@ export const desktopKeyBarResources = {
     pending: "Next key: {{keys}}",
     paste: "Paste",
     pasteLabel: "Paste on the computer",
-    pasteHint: "Sends the computer's paste shortcut. It pastes the computer's clipboard, not this device's.",
+    pasteHint:
+      "Sends the computer's paste shortcut. It pastes the computer's clipboard, not this device's.",
     more: "More",
     tools: "Keyboard tools",
     toolsHint: "Function keys, Home, End, Delete and shortcuts.",
@@ -74,12 +75,12 @@ export const desktopKeyBarResources = {
     shift: "Mayús",
     meta: "Meta",
     modifierHint: "Se aplica solo a la siguiente tecla.",
-    metaHint:
-      "Tecla Windows en Windows, Comando en un Mac. Se aplica solo a la siguiente tecla.",
+    metaHint: "Tecla Windows en Windows, Comando en un Mac. Se aplica solo a la siguiente tecla.",
     pending: "Siguiente tecla: {{keys}}",
     paste: "Pegar",
     pasteLabel: "Pegar en el equipo",
-    pasteHint: "Envía el atajo de pegar del equipo. Pega el portapapeles del equipo, no el de este dispositivo.",
+    pasteHint:
+      "Envía el atajo de pegar del equipo. Pega el portapapeles del equipo, no el de este dispositivo.",
     more: "Más",
     tools: "Herramientas de teclado",
     toolsHint: "Teclas de función, Inicio, Fin, Supr y atajos.",
@@ -111,15 +112,15 @@ export const desktopKeyBarResources = {
     pending: "Touche suivante : {{keys}}",
     paste: "Coller",
     pasteLabel: "Coller sur l’ordinateur",
-    pasteHint: "Envoie le raccourci de collage de l’ordinateur. Il colle le presse-papiers de l’ordinateur, pas celui de cet appareil.",
+    pasteHint:
+      "Envoie le raccourci de collage de l’ordinateur. Il colle le presse-papiers de l’ordinateur, pas celui de cet appareil.",
     more: "Plus",
     tools: "Outils de clavier",
     toolsHint: "Touches de fonction, Début, Fin, Suppr et raccourcis.",
     showKeyboard: "Afficher le clavier",
     hideKeyboard: "Masquer le clavier",
     needsControl: "Prenez le contrôle pour utiliser la barre de clavier.",
-    needsConnection:
-      "La barre de clavier est disponible lorsque le bureau est connecté et prêt.",
+    needsConnection: "La barre de clavier est disponible lorsque le bureau est connecté et prêt.",
     sendFailed: "La saisie au clavier n’a pas pu être envoyée. Reconnectez-vous et réessayez.",
     sendDenied:
       "La barre de clavier n’est pas disponible. Vérifiez la connexion et l’autorisation de contrôle.",
@@ -142,7 +143,8 @@ export const desktopKeyBarResources = {
     pending: "次のキー: {{keys}}",
     paste: "貼り付け",
     pasteLabel: "コンピュータに貼り付け",
-    pasteHint: "コンピュータの貼り付けショートカットを送信します。このデバイスではなく、コンピュータのクリップボードを貼り付けます。",
+    pasteHint:
+      "コンピュータの貼り付けショートカットを送信します。このデバイスではなく、コンピュータのクリップボードを貼り付けます。",
     more: "その他",
     tools: "キーボードツール",
     toolsHint: "ファンクションキー、Home、End、Delete、ショートカット。",
@@ -171,7 +173,8 @@ export const desktopKeyBarResources = {
     pending: "다음 키: {{keys}}",
     paste: "붙여넣기",
     pasteLabel: "컴퓨터에 붙여넣기",
-    pasteHint: "컴퓨터의 붙여넣기 단축키를 보냅니다. 이 기기가 아니라 컴퓨터의 클립보드를 붙여넣습니다.",
+    pasteHint:
+      "컴퓨터의 붙여넣기 단축키를 보냅니다. 이 기기가 아니라 컴퓨터의 클립보드를 붙여넣습니다.",
     more: "더보기",
     tools: "키보드 도구",
     toolsHint: "기능 키, Home, End, Delete 및 단축키.",
@@ -196,19 +199,20 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "Vale apenas para a próxima tecla.",
-    metaHint:
-      "Tecla Windows no Windows, Command em um Mac. Vale apenas para a próxima tecla.",
+    metaHint: "Tecla Windows no Windows, Command em um Mac. Vale apenas para a próxima tecla.",
     pending: "Próxima tecla: {{keys}}",
     paste: "Colar",
     pasteLabel: "Colar no computador",
-    pasteHint: "Envia o atalho de colar do computador. Cola a área de transferência do computador, não a deste dispositivo.",
+    pasteHint:
+      "Envia o atalho de colar do computador. Cola a área de transferência do computador, não a deste dispositivo.",
     more: "Mais",
     tools: "Ferramentas de teclado",
     toolsHint: "Teclas de função, Home, End, Delete e atalhos.",
     showKeyboard: "Mostrar teclado",
     hideKeyboard: "Ocultar teclado",
     needsControl: "Assuma o controle para usar a barra de teclado.",
-    needsConnection: "A barra de teclado fica disponível quando a área de trabalho está conectada e pronta.",
+    needsConnection:
+      "A barra de teclado fica disponível quando a área de trabalho está conectada e pronta.",
     sendFailed: "Não foi possível enviar a entrada do teclado. Reconecte e tente de novo.",
     sendDenied:
       "A barra de teclado não está disponível. Verifique a conexão e a permissão de controle.",
@@ -227,12 +231,12 @@ export const desktopKeyBarResources = {
     shift: "Shift",
     meta: "Meta",
     modifierHint: "Действует только на следующую клавишу.",
-    metaHint:
-      "Клавиша Windows в Windows, Command на Mac. Действует только на следующую клавишу.",
+    metaHint: "Клавиша Windows в Windows, Command на Mac. Действует только на следующую клавишу.",
     pending: "Следующая клавиша: {{keys}}",
     paste: "Вставить",
     pasteLabel: "Вставить на компьютере",
-    pasteHint: "Отправляет сочетание для вставки на компьютере. Вставляется буфер обмена компьютера, а не этого устройства.",
+    pasteHint:
+      "Отправляет сочетание для вставки на компьютере. Вставляется буфер обмена компьютера, а не этого устройства.",
     more: "Ещё",
     tools: "Инструменты клавиатуры",
     toolsHint: "Функциональные клавиши, Home, End, Delete и сочетания клавиш.",
@@ -261,7 +265,8 @@ export const desktopKeyBarResources = {
     pending: "Наступна клавіша: {{keys}}",
     paste: "Вставити",
     pasteLabel: "Вставити на комп’ютері",
-    pasteHint: "Надсилає комбінацію для вставлення на комп’ютері. Вставляється буфер обміну комп’ютера, а не цього пристрою.",
+    pasteHint:
+      "Надсилає комбінацію для вставлення на комп’ютері. Вставляється буфер обміну комп’ютера, а не цього пристрою.",
     more: "Ще",
     tools: "Інструменти клавіатури",
     toolsHint: "Функціональні клавіші, Home, End, Delete і комбінації клавіш.",
@@ -269,7 +274,8 @@ export const desktopKeyBarResources = {
     hideKeyboard: "Сховати клавіатуру",
     needsControl: "Перейміть керування, щоб користуватися панеллю клавіатури.",
     needsConnection: "Панель клавіатури доступна, коли робочий стіл підключено й готово.",
-    sendFailed: "Не вдалося надіслати введення з клавіатури. Підключіться знову й повторіть спробу.",
+    sendFailed:
+      "Не вдалося надіслати введення з клавіатури. Підключіться знову й повторіть спробу.",
     sendDenied: "Панель клавіатури недоступна. Перевірте з’єднання та дозвіл на керування.",
   },
   "zh-CN": {

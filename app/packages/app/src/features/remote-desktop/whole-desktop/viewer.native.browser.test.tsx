@@ -2679,7 +2679,9 @@ describe("docked key bar", () => {
       ])
         await expect.element(barButton(name)).toBeVisible();
       // The Keyboard tools button the bar replaces is not shown twice.
-      expect(page.getByRole("button", { name: "Keyboard tools", exact: true }).elements()).toHaveLength(1);
+      expect(
+        page.getByRole("button", { name: "Keyboard tools", exact: true }).elements(),
+      ).toHaveLength(1);
       await page.screenshot({
         path: "../../../../../../../output/remote-desktop-key-bar-20261206/phone-390.png",
       });
@@ -2718,12 +2720,7 @@ describe("docked key bar", () => {
       fixture.input.mockClear();
       await tap("Escape");
       await tap("Left arrow");
-      expect(keyEvents()).toEqual([
-        "Escape:down",
-        "Escape:up",
-        "ArrowLeft:down",
-        "ArrowLeft:up",
-      ]);
+      expect(keyEvents()).toEqual(["Escape:down", "Escape:up", "ArrowLeft:down", "ArrowLeft:up"]);
       // Direct text, scroll and pointer stay with their existing owners.
       expect(fixture.input.mock.calls.every(([, event]) => event.kind === "key")).toBe(true);
     } finally {

@@ -1843,9 +1843,7 @@ export function DesktopViewer({
             </View>
           )}
           <DesktopKeyboardTools
-            visible={
-              keyBar.enabled && control && live && active && foreground && !fullscreenActive
-            }
+            visible={keyBar.enabled && control && live && active && foreground && !fullscreenActive}
             admission={keyboardAdmission}
             getAdmission={getKeyboardAdmission}
             sendKey={sendKeyboardKey}

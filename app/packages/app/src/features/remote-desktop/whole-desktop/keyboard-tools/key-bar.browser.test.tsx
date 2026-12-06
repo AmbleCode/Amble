@@ -92,8 +92,7 @@ async function tap(name: string) {
   const node = button(name).element() as HTMLElement;
   await act(async () => node.click());
 }
-const sent = () =>
-  send.mock.calls.map(([event]) => `${event.key}:${event.down ? "down" : "up"}`);
+const sent = () => send.mock.calls.map(([event]) => `${event.key}:${event.down ? "down" : "up"}`);
 
 describe("docked key bar", () => {
   test.each([
@@ -109,7 +108,9 @@ describe("docked key bar", () => {
     await render();
     const keys = page.getByTestId("desktop-key-bar-keys").element();
     const rowTops = new Set(
-      [...keys.querySelectorAll("button")].map((node) => Math.round(node.getBoundingClientRect().top)),
+      [...keys.querySelectorAll("button")].map((node) =>
+        Math.round(node.getBoundingClientRect().top),
+      ),
     );
     expect(rowTops.size).toBe(rows);
     for (const node of keys.querySelectorAll("button")) {
@@ -164,7 +165,11 @@ describe("docked key bar", () => {
   });
 
   test.each([
-    ["view only or no control grant", { controlAllowed: false }, "Take control to use the keyboard bar."],
+    [
+      "view only or no control grant",
+      { controlAllowed: false },
+      "Take control to use the keyboard bar.",
+    ],
     [
       "a lost connection",
       { connected: false },
@@ -180,21 +185,26 @@ describe("docked key bar", () => {
       { generation: null },
       "The keyboard bar is available when the desktop is connected and ready.",
     ],
-  ] as const)("%s disables every key, says why and sends nothing", async (_name, change, reason) => {
-    admission = { ...admission, ...change };
-    await page.viewport(390, 600);
-    await render();
-    await expect.element(page.getByText(reason, { exact: true })).toBeVisible();
-    const keys = [...page.getByTestId("desktop-key-bar-keys").element().querySelectorAll("button")];
-    expect(keys.length).toBeGreaterThan(10);
-    for (const node of keys) {
-      expect((node as HTMLButtonElement).disabled).toBe(true);
-      await act(async () => (node as HTMLElement).click());
-    }
-    expect(send).not.toHaveBeenCalled();
-    expect(openTools).not.toHaveBeenCalled();
-    expect(toggleKeyboard).not.toHaveBeenCalled();
-  });
+  ] as const)(
+    "%s disables every key, says why and sends nothing",
+    async (_name, change, reason) => {
+      admission = { ...admission, ...change };
+      await page.viewport(390, 600);
+      await render();
+      await expect.element(page.getByText(reason, { exact: true })).toBeVisible();
+      const keys = [
+        ...page.getByTestId("desktop-key-bar-keys").element().querySelectorAll("button"),
+      ];
+      expect(keys.length).toBeGreaterThan(10);
+      for (const node of keys) {
+        expect((node as HTMLButtonElement).disabled).toBe(true);
+        await act(async () => (node as HTMLElement).click());
+      }
+      expect(send).not.toHaveBeenCalled();
+      expect(openTools).not.toHaveBeenCalled();
+      expect(toggleKeyboard).not.toHaveBeenCalled();
+    },
+  );
 
   test("losing the grant after a modifier is chosen sends nothing and clears the modifier", async () => {
     await page.viewport(390, 600);
@@ -203,7 +213,13 @@ describe("docked key bar", () => {
     admission = { ...admission, controlAllowed: false };
     await tap("Tab");
     expect(send).not.toHaveBeenCalled();
-    await expect.element(page.getByText("The keyboard bar is unavailable. Check the connection and control permission.")).toBeVisible();
+    await expect
+      .element(
+        page.getByText(
+          "The keyboard bar is unavailable. Check the connection and control permission.",
+        ),
+      )
+      .toBeVisible();
     expect(onError).toHaveBeenCalledTimes(1);
     expect(button("Shift").element().getAttribute("aria-selected")).toBe("false");
   });
