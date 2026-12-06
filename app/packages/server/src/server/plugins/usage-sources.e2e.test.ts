@@ -865,6 +865,8 @@ export default function contribute(server) {
 
   const openCodeClient = new OpenCodeV2AgentClient({
     logger: createTestLogger(),
+    // The fixture runtime replaces the CLI; the host must not probe for an installed binary.
+    isOpenCodeAvailable: async () => true,
     // Explicit provider environment: the launch env's OPENCODE_DB would otherwise point at the
     // host's own database instead of this fixture's.
     settings: {
