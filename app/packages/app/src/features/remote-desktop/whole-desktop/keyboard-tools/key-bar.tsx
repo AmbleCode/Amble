@@ -1,8 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { Text, View, useWindowDimensions, type LayoutChangeEvent } from "react-native";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { VirtualKeyBar, VirtualKeyButton, KeyboardToggleKey } from "@/components/virtual-key-bar";
+import { StyleSheet } from "react-native-unistyles";
+import {
+  KeyboardToggleKey,
+  VirtualKeyBar,
+  VirtualKeyButton,
+  VirtualKeyRow,
+} from "@/components/virtual-key-bar";
 import {
   desktopKeyBarResources,
   type DesktopKeyBarStrings,
@@ -78,10 +83,65 @@ interface BarViewProps {
   onToggleKeyboard: () => void;
 }
 
+function RemoteKey({
+  id,
+  button,
+  label,
+  disabled,
+  onKey,
+}: {
+  id: string;
+  button: { key: string; label: string };
+  label: string;
+  disabled: boolean;
+  onKey: (key: KeyboardToolKey) => void;
+}) {
+  const onPress = useCallback(() => onKey(remoteKeyFor(button)), [onKey, button]);
+  return (
+    <VirtualKeyButton
+      label={button.label}
+      accessibilityLabel={label}
+      testID={id}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  );
+}
+
+function RemoteModifier({
+  id,
+  modifier,
+  label,
+  hint,
+  selected,
+  disabled,
+  onModifier,
+}: {
+  id: string;
+  modifier: KeyboardToolModifier;
+  label: string;
+  hint: string;
+  selected: boolean;
+  disabled: boolean;
+  onModifier: (modifier: KeyboardToolModifier) => void;
+}) {
+  const onPress = useCallback(() => onModifier(modifier), [onModifier, modifier]);
+  return (
+    <VirtualKeyButton
+      label={label}
+      accessibilityLabel={label}
+      accessibilityHint={hint}
+      testID={id}
+      selected={selected}
+      disabled={disabled}
+      onPress={onPress}
+    />
+  );
+}
+
 /** Draws the shared key bar; what each press does is decided by its owner. */
 function KeyBarView(props: BarViewProps) {
   const text = useKeyBarText();
-  const { theme } = useUnistyles();
   const { fontScale } = useWindowDimensions();
   const [width, setWidth] = useState(0);
   const onLayout = useCallback((event: LayoutChangeEvent) => {
@@ -106,33 +166,30 @@ function KeyBarView(props: BarViewProps) {
   const renderControl = (control: DesktopKeyBarControl) => {
     const id = getDesktopKeyBarControlId(control);
     switch (control.type) {
-      case "key": {
-        const label = text(KEY_LABEL[control.button.id] ?? "enter");
+      case "key":
         return (
-          <VirtualKeyButton
+          <RemoteKey
             key={id}
-            label={control.button.label}
-            accessibilityLabel={label}
-            testID={id}
+            id={id}
+            button={control.button}
+            label={text(KEY_LABEL[control.button.id] ?? "enter")}
             disabled={disabled}
-            onPress={() => onKey(remoteKeyFor(control.button))}
+            onKey={onKey}
           />
         );
-      }
       case "modifier":
       case "meta": {
         const modifier = control.type === "meta" ? "Meta" : remoteModifierFor(control.modifier);
-        const label = modifierLabel(modifier);
         return (
-          <VirtualKeyButton
+          <RemoteModifier
             key={id}
-            label={label}
-            accessibilityLabel={label}
-            accessibilityHint={text(modifier === "Meta" ? "metaHint" : "modifierHint")}
-            testID={id}
+            id={id}
+            modifier={modifier}
+            label={modifierLabel(modifier)}
+            hint={text(modifier === "Meta" ? "metaHint" : "modifierHint")}
             selected={selection.includes(modifier)}
             disabled={disabled}
-            onPress={() => onModifier(modifier)}
+            onModifier={onModifier}
           />
         );
       }
@@ -152,7 +209,6 @@ function KeyBarView(props: BarViewProps) {
         return (
           <KeyboardToggleKey
             key={id}
-            iconColor={theme.colors.foregroundMuted}
             isKeyboardVisible={props.keyboardVisible}
             onToggle={props.onToggleKeyboard}
             showLabel={text("showKeyboard")}
@@ -185,13 +241,13 @@ function KeyBarView(props: BarViewProps) {
           {props.feedback}
         </Text>
       )}
-      <VirtualKeyBar
-        rows={rows}
-        getControlId={getDesktopKeyBarControlId}
-        renderControl={renderControl}
-        onRowsLayout={onLayout}
-        testID="desktop-key-bar-keys"
-      />
+      <VirtualKeyBar onRowsLayout={onLayout} testID="desktop-key-bar-keys">
+        {rows.map((row) => (
+          <VirtualKeyRow key={row.map(getDesktopKeyBarControlId).join(":")}>
+            {row.map(renderControl)}
+          </VirtualKeyRow>
+        ))}
+      </VirtualKeyBar>
       <Text
         style={styles.announce}
         accessibilityLiveRegion="polite"

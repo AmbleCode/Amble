@@ -116,14 +116,16 @@ describe("desktop key bar rows", () => {
   });
 
   test("every control has a distinct id that cannot collide with the terminal's", () => {
-    const all = [390, 320, 820].flatMap((availableWidth) =>
-      resolveDesktopKeyBarRows({ availableWidth, fontScale: 1, canToggleKeyboard: true }).map(
-        (row) => ids([row])[0],
-      ),
-    );
-    for (const row of all) {
-      expect(new Set(row).size).toBe(row.length);
-      for (const id of row) expect(id.startsWith("desktop-key-")).toBe(true);
+    for (const availableWidth of [390, 320, 820]) {
+      const rows = resolveDesktopKeyBarRows({
+        availableWidth,
+        fontScale: 1,
+        canToggleKeyboard: true,
+      });
+      for (const row of ids(rows)) {
+        expect(new Set(row).size).toBe(row.length);
+        expect(row.every((id) => id.startsWith("desktop-key-"))).toBe(true);
+      }
     }
   });
 });

@@ -79,7 +79,12 @@ import { useSessionStore } from "@/stores/session-store";
 import { toXtermTheme } from "@/utils/to-xterm-theme";
 import TerminalEmulator, { type TerminalEmulatorHandle } from "./terminal-emulator";
 import { TerminalFloatingCopyAction, TerminalPasteAction } from "./terminal-copy-paste-actions";
-import { KeyboardToggleKey, VirtualKeyBar, VirtualKeyButton } from "./virtual-key-bar";
+import {
+  KeyboardToggleKey,
+  VirtualKeyBar,
+  VirtualKeyButton,
+  VirtualKeyRow,
+} from "./virtual-key-bar";
 import {
   createTerminalResizeDebouncer,
   type TerminalResizeRequest,
@@ -1137,7 +1142,6 @@ export function TerminalPane({
     hasSelection,
     isNative,
   });
-  const keyboardToggleIconColor = theme.colors.foregroundMuted;
 
   const renderVirtualKeyboardControl = (control: TerminalVirtualKeyboardControl) => {
     const controlId = getTerminalVirtualKeyboardControlId(control);
@@ -1173,7 +1177,6 @@ export function TerminalPane({
         return (
           <KeyboardToggleKey
             key={controlId}
-            iconColor={keyboardToggleIconColor}
             isKeyboardVisible={isKeyboardToggleVisible}
             onToggle={handleKeyboardToggle}
             showLabel="Show keyboard"
@@ -1284,13 +1287,16 @@ export function TerminalPane({
 
       {showVirtualKeyBar ? (
         <VirtualKeyBar
-          rows={virtualKeyboardRows}
-          getControlId={getTerminalVirtualKeyboardControlId}
-          renderControl={renderVirtualKeyboardControl}
           onRowsLayout={handleKeyBarLayout}
           testID="terminal-virtual-keyboard"
           rowsTestID={isNative && !isMobile ? "terminal-virtual-keyboard-native-wide" : undefined}
-        />
+        >
+          {virtualKeyboardRows.map((row) => (
+            <VirtualKeyRow key={row.map(getTerminalVirtualKeyboardControlId).join(":")}>
+              {row.map(renderVirtualKeyboardControl)}
+            </VirtualKeyRow>
+          ))}
+        </VirtualKeyBar>
       ) : null}
     </Animated.View>
   );

@@ -1,12 +1,7 @@
-import { useCallback, useMemo, type ReactNode } from "react";
-import {
-  Pressable,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type PressableStateCallbackType,
-} from "react-native";
-import { StyleSheet } from "react-native-unistyles";
+import { useMemo, type ReactNode } from "react";
+import { Text, View, type LayoutChangeEvent } from "react-native";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
+import { PressHighlight } from "@/components/ui/press-highlight";
 import { Keyboard as KeyboardIcon, KeyboardOff as KeyboardOffIcon } from "lucide-react-native";
 
 /**
@@ -16,7 +11,9 @@ import { Keyboard as KeyboardIcon, KeyboardOff as KeyboardOffIcon } from "lucide
 const KEY_BAR_MAX_WIDTH = 880;
 
 export interface VirtualKeyButtonProps {
-  label: ReactNode;
+  /** Text drawn on the key; an icon key passes it as children instead. */
+  label?: string;
+  children?: ReactNode;
   accessibilityLabel: string;
   accessibilityHint?: string;
   testID: string;
@@ -28,6 +25,7 @@ export interface VirtualKeyButtonProps {
 
 export function VirtualKeyButton({
   label,
+  children,
   accessibilityLabel,
   accessibilityHint,
   testID,
@@ -35,12 +33,11 @@ export function VirtualKeyButton({
   selected,
   disabled = false,
 }: VirtualKeyButtonProps) {
-  const pressableStyle = useCallback(
-    ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
+  const style = useMemo(
+    () => [
       styles.keyButton,
       selected && styles.keyButtonActive,
       disabled && styles.keyButtonDisabled,
-      (Boolean(hovered) || pressed) && !disabled && styles.keyButtonHovered,
     ],
     [selected, disabled],
   );
@@ -56,7 +53,7 @@ export function VirtualKeyButton({
     [selected, disabled],
   );
   return (
-    <Pressable
+    <PressHighlight
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityRole="button"
@@ -64,16 +61,23 @@ export function VirtualKeyButton({
       disabled={disabled}
       testID={testID}
       onPress={onPress}
-      style={pressableStyle}
+      style={style}
+      highlightStyle={styles.keyButtonHovered}
     >
-      {typeof label === "string" ? <Text style={textStyle}>{label}</Text> : label}
-    </Pressable>
+      {label === undefined ? children : <Text style={textStyle}>{label}</Text>}
+    </PressHighlight>
   );
 }
 
+const ThemedKeyboardIcon = withUnistyles(KeyboardIcon, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+const ThemedKeyboardOffIcon = withUnistyles(KeyboardOffIcon, (theme) => ({
+  color: theme.colors.foregroundMuted,
+}));
+
 export interface KeyboardToggleKeyProps {
   isKeyboardVisible: boolean;
-  iconColor: string;
   onToggle: () => void;
   showLabel: string;
   hideLabel: string;
@@ -83,54 +87,49 @@ export interface KeyboardToggleKeyProps {
 
 export function KeyboardToggleKey({
   isKeyboardVisible,
-  iconColor,
   onToggle,
   showLabel,
   hideLabel,
   testID,
   disabled,
 }: KeyboardToggleKeyProps) {
-  const Icon = isKeyboardVisible ? KeyboardOffIcon : KeyboardIcon;
-  const icon = useMemo(() => <Icon color={iconColor} size={16} />, [Icon, iconColor]);
+  const icon = isKeyboardVisible ? (
+    <ThemedKeyboardOffIcon size={16} />
+  ) : (
+    <ThemedKeyboardIcon size={16} />
+  );
   return (
     <VirtualKeyButton
-      label={icon}
       accessibilityLabel={isKeyboardVisible ? hideLabel : showLabel}
       testID={testID}
       onPress={onToggle}
       disabled={disabled}
-    />
+    >
+      {icon}
+    </VirtualKeyButton>
   );
 }
 
-export interface VirtualKeyBarProps<Control> {
-  rows: readonly (readonly Control[])[];
-  getControlId: (control: Control) => string;
-  renderControl: (control: Control) => ReactNode;
+export interface VirtualKeyBarProps {
+  /** One `VirtualKeyRow` per row. */
+  children: ReactNode;
   onRowsLayout?: (event: LayoutChangeEvent) => void;
   testID?: string;
   rowsTestID?: string;
 }
 
-export function VirtualKeyBar<Control>({
-  rows,
-  getControlId,
-  renderControl,
-  onRowsLayout,
-  testID,
-  rowsTestID,
-}: VirtualKeyBarProps<Control>) {
+export function VirtualKeyBar({ children, onRowsLayout, testID, rowsTestID }: VirtualKeyBarProps) {
   return (
     <View style={styles.keyboardContainer} testID={testID}>
       <View style={styles.keyboardRows} onLayout={onRowsLayout} testID={rowsTestID}>
-        {rows.map((row) => (
-          <View key={row.map(getControlId).join(":")} style={styles.keyboardRow}>
-            {row.map(renderControl)}
-          </View>
-        ))}
+        {children}
       </View>
     </View>
   );
+}
+
+export function VirtualKeyRow({ children }: { children: ReactNode }) {
+  return <View style={styles.keyboardRow}>{children}</View>;
 }
 
 const styles = StyleSheet.create((theme) => ({
