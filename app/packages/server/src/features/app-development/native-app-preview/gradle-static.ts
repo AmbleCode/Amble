@@ -456,6 +456,52 @@ function digitsAt(tokens: Token[], start: number): number | null {
     : null;
 }
 
+function releaseCompileSdk(tokens: Token[], index: number): number | null {
+  // compileSdk { version = release(36) }
+  const release = tokens.findIndex(
+    (entry, offset) =>
+      offset > index &&
+      offset < index + 12 &&
+      entry.kind === "word" &&
+      entry.value === "release" &&
+      tokens[offset + 1]?.value === "(",
+  );
+  return release >= 0 ? digitsAt(tokens, release + 2) : null;
+}
+
+function catalogCompileSdk(
+  tokens: Token[],
+  cursor: number,
+  catalogVersions: ReadonlyMap<string, string> | undefined,
+): number | null {
+  // compileSdk = libs.versions.<name>.get().toInt()
+  const words: string[] = [];
+  let next = cursor;
+  while (tokens[next]?.kind === "word" || tokens[next]?.value === ".") {
+    if (tokens[next]!.kind === "word") words.push(tokens[next]!.value);
+    next++;
+    // Empty call parentheses, as in `.get().toInt()`.
+    if (tokens[next]?.value === "(" && tokens[next + 1]?.value === ")") next += 2;
+  }
+  const [catalog, section, ...name] = words;
+  const tail = name.slice(-2);
+  const converted = tail[0] === "get" && ["toInt", "toInteger"].includes(tail[1] ?? "");
+  if (!catalog || section !== "versions" || !converted) return null;
+  const value = catalogVersions?.get(name.slice(0, -2).join(".").replace(/[-_]/gu, "."));
+  return value && /^\d{1,3}$/u.test(value) ? Number(value) || null : null;
+}
+
+function declaredCompileSdk(
+  tokens: Token[],
+  index: number,
+  catalogVersions: ReadonlyMap<string, string> | undefined,
+): number | null {
+  let cursor = index + 1;
+  if (tokens[cursor]?.value === "=" || tokens[cursor]?.value === "(") cursor++;
+  if (tokens[index + 1]?.value === "{") return releaseCompileSdk(tokens, index);
+  return digitsAt(tokens, cursor) ?? catalogCompileSdk(tokens, cursor, catalogVersions);
+}
+
 /**
  * The compileSdk a module declares as a literal or as a plain version-catalog string, read without
  * running Gradle. Anything computed, conditional or unresolved returns null so the caller falls back
@@ -468,52 +514,15 @@ export function staticCompileSdk(
   const tokens = tokenizeGradle(source);
   if (!tokens) return null;
   const found = new Set<number>();
-  for (let index = 0; index < tokens.length; index++) {
-    const token = tokens[index];
+  tokens.forEach((token, index) => {
     if (
-      token?.kind !== "word" ||
+      token.kind !== "word" ||
       (token.value !== "compileSdk" && token.value !== "compileSdkVersion")
     )
-      continue;
-    let cursor = index + 1;
-    if (tokens[cursor]?.value === "=" || tokens[cursor]?.value === "(") cursor++;
-    const direct = digitsAt(tokens, cursor);
-    if (direct !== null) {
-      found.add(direct);
-      continue;
-    }
-    // compileSdk { version = release(36) }
-    if (tokens[index + 1]?.value === "{") {
-      const release = tokens.findIndex(
-        (entry, offset) =>
-          offset > index &&
-          offset < index + 12 &&
-          entry.kind === "word" &&
-          entry.value === "release" &&
-          tokens[offset + 1]?.value === "(",
-      );
-      const inner = release >= 0 ? digitsAt(tokens, release + 2) : null;
-      if (inner !== null) found.add(inner);
-      continue;
-    }
-    // compileSdk = libs.versions.<name>.get().toInt()
-    const words: string[] = [];
-    let next = cursor;
-    while (tokens[next]?.kind === "word" || tokens[next]?.value === ".") {
-      if (tokens[next]!.kind === "word") words.push(tokens[next]!.value);
-      next++;
-      // Empty call parentheses, as in `.get().toInt()`.
-      if (tokens[next]?.value === "(" && tokens[next + 1]?.value === ")") next += 2;
-    }
-    const [catalog, section, ...name] = words;
-    const tail = name.slice(-2);
-    const converted = tail[0] === "get" && ["toInt", "toInteger"].includes(tail[1] ?? "");
-    if (catalog && section === "versions" && converted) {
-      const value = catalogVersions?.get(name.slice(0, -2).join(".").replace(/[-_]/gu, "."));
-      const number = value && /^\d{1,3}$/u.test(value) ? Number(value) : null;
-      if (number) found.add(number);
-    }
-  }
+      return;
+    const value = declaredCompileSdk(tokens, index, catalogVersions);
+    if (value !== null) found.add(value);
+  });
   return found.size === 1 ? [...found][0]! : null;
 }
 

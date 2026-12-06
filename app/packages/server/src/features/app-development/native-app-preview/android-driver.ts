@@ -140,23 +140,46 @@ export function createSystemAndroidPreviewDriver(options: {
       ? managed
       : undefined;
   };
-  const sdk = async () => {
+  const hasPlatform = async (root: string, api: number) =>
+    (await exists(path.join(root, "platforms", `android-${api}`, "android.jar"))) ||
+    (await exists(path.join(root, "platforms", `android-${api}.0`, "android.jar")));
+  const missingPlatformRequirements = async (
+    root: string | undefined,
+    api: number | undefined,
+  ): Promise<NativePreviewRequirement[]> =>
+    api && root && !(await hasPlatform(root, api))
+      ? [
+          {
+            id: "android-sdk-platform",
+            label: `Android SDK platform ${api}`,
+            status: "missing",
+            detail: `This project compiles against Android platform ${api}, which is not installed. Amble can install it into its own Android SDK after you read and accept the Android SDK licence.`,
+          },
+        ]
+      : [];
+  /** The first complete SDK, preferring one that already holds the platform the project compiles against. */
+  const sdk = async (requiredPlatform?: number) => {
     const managed = await ownedLocation(await options.managedAndroidSdkRoot?.());
     const candidates = [
       ...androidSdkCandidates(baseEnvironment, platform),
       ...(managed ? [managed] : []),
     ];
+    const complete: string[] = [];
     for (const candidate of candidates) {
       const canonical = await realpath(candidate).catch(() => null);
       if (
         canonical &&
+        !complete.includes(canonical) &&
         (await exists(
           path.join(canonical, "platform-tools", platform === "win32" ? "adb.exe" : "adb"),
         ))
       )
-        return canonical;
+        complete.push(canonical);
     }
-    return undefined;
+    if (requiredPlatform)
+      for (const candidate of complete)
+        if (await hasPlatform(candidate, requiredPlatform)) return candidate;
+    return complete[0];
   };
   const managedCommandTools = async (): Promise<string | undefined> => {
     if (!options.commandLineToolsRoot) return undefined;
@@ -267,7 +290,8 @@ export function createSystemAndroidPreviewDriver(options: {
       // An unrelated platform's optional installer must not gate an iOS/web project.
       if (!structure.targets.length) return { targets: [], requirements: [], setupRequired: false };
       const inventory = await selections(input);
-      const sdkRoot = await sdk();
+      const requiredPlatform = inventory.selections[0]?.compileSdk;
+      const sdkRoot = await sdk(requiredPlatform);
       const watch =
         supportsWearos && input.includeWearos
           ? await watchChoices(input, inventory, sdkRoot)
@@ -311,6 +335,7 @@ export function createSystemAndroidPreviewDriver(options: {
             512,
           ),
         });
+      requirements.push(...(await missingPlatformRequirements(sdkRoot, requiredPlatform)));
       if (watch) for (const item of requirements) item.platform = "android";
       const watches = watch?.watches ?? [];
       const watchSetup = watches.length
@@ -341,7 +366,9 @@ export function createSystemAndroidPreviewDriver(options: {
     async launch(input) {
       if (!input.authorize() || input.signal.aborted) throw new Error("NATIVE_TARGET_DENIED");
       const inventory = await selections(input);
-      const sdkRoot = await sdk();
+      const sdkRoot = await sdk(
+        inventory.selections.find((entry) => selectionId(entry) === input.targetId)?.compileSdk,
+      );
       const watch = await selectedWatch(input, inventory, sdkRoot);
       const selection = selectedApplication(input, inventory.selections, watch);
       const commandLineToolsRoot = await managedCommandTools();
