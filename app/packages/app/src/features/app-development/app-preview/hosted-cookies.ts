@@ -19,6 +19,13 @@ const MAX_COOKIES = 180;
 const MAX_COOKIE_BYTES = 4096;
 const TOKEN = /^[!#$%&'*+.^_`|~0-9a-zA-Z-]+$/;
 
+function hasControlCharacter(value: string): boolean {
+  return Array.from(value).some((character) => {
+    const code = character.charCodeAt(0);
+    return code <= 0x1f || code === 0x7f;
+  });
+}
+
 function defaultPath(pathname: string): string {
   const slash = pathname.lastIndexOf("/");
   return slash <= 0 ? "/" : pathname.slice(0, slash);
@@ -58,13 +65,19 @@ export function createHostedCookieJar(viewerOrigin: string, now: () => number = 
 
   function store(raw: string, requestUrl: string, fromDocument: boolean): boolean {
     const url = sameViewer(requestUrl);
-    if (raw.length > MAX_COOKIE_BYTES || /[\r\n\0]/.test(raw)) return false;
+    if (
+      raw.length > MAX_COOKIE_BYTES ||
+      raw.includes("\r") ||
+      raw.includes("\n") ||
+      raw.includes("\0")
+    )
+      return false;
     const [pair, ...rawAttributes] = raw.split(";");
     const equal = pair?.indexOf("=") ?? -1;
     if (equal <= 0) return false;
     const name = pair!.slice(0, equal).trim();
     const value = pair!.slice(equal + 1).trim();
-    if (!TOKEN.test(name) || /[\x00-\x1f\x7f;]/.test(value)) return false;
+    if (!TOKEN.test(name) || hasControlCharacter(value) || value.includes(";")) return false;
     const attributes = new Map<string, string>();
     for (const part of rawAttributes) {
       const separator = part.indexOf("=");

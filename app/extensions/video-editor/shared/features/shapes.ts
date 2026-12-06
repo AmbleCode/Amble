@@ -97,7 +97,12 @@ const emojiText = z
   .string()
   .min(1)
   .max(16)
-  .regex(/^[^\u0000-\u001f\u007f<>&"]+$/u);
+  .refine((value) =>
+    Array.from(value).every((character) => {
+      const code = character.charCodeAt(0);
+      return code >= 0x20 && code !== 0x7f && !'<>&"'.includes(character);
+    }),
+  );
 
 /** Fields every shape has once stored. */
 export const shapeStyleSchema = z

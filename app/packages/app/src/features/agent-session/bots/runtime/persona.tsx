@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { Pressable, Text, View } from "react-native";
-import { StyleSheet, useUnistyles } from "react-native-unistyles";
+import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { CircleHelp } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import { useRetainedPanelActive } from "@/components/retained-panel";
+import { mutedIconColorMapping } from "@/components/ui/icon-color";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useVoiceOptional } from "@/contexts/voice-context";
 import { useAppVisible } from "@/hooks/use-app-visible";
@@ -88,8 +89,9 @@ function AllowedBotsPersonaStatus({
   );
 }
 
+const ThemedCircleHelp = withUnistyles(CircleHelp, mutedIconColorMapping);
+
 function ActivityStatusBadge({ label, showName }: { label: string; showName: boolean }) {
-  const { theme } = useUnistyles();
   return (
     <View
       style={[styles.statusBadge, showName ? styles.statusBadgeOverlay : styles.statusBadgeBeside]}
@@ -103,7 +105,7 @@ function ActivityStatusBadge({ label, showName }: { label: string; showName: boo
             hitSlop={8}
             style={styles.statusButton}
           >
-            <CircleHelp size={ICON_SIZE.sm} color={theme.colors.foregroundMuted} />
+            <ThemedCircleHelp size={ICON_SIZE.sm} />
           </Pressable>
         </TooltipTrigger>
         <TooltipContent side="top" align="center" offset={8}>

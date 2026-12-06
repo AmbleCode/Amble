@@ -203,12 +203,15 @@ export async function serveHostedWebSocket(
   let timeout = setTimeout(() => finish(), 15_000);
   const sendBytes = async (bytes: Uint8Array) => {
     if (!channel) throw new Error("PREVIEW_DISCONNECTED");
-    for (let offset = 0; offset < bytes.length && !finished; offset += PREVIEW_FRAME_BYTES) {
+    for (let offset = 0; offset < bytes.length; offset += PREVIEW_FRAME_BYTES) {
+      if (finished) return;
       const part = bytes.slice(offset, offset + PREVIEW_FRAME_BYTES);
-      while (!finished && outgoing + part.length > PREVIEW_CREDIT_WINDOW)
+      while (outgoing + part.length > PREVIEW_CREDIT_WINDOW) {
+        if (finished) return;
         await new Promise<void>((resolve) => {
           wakeCredit = resolve;
         });
+      }
       wakeCredit = undefined;
       if (finished) return;
       outgoing += part.length;
@@ -233,7 +236,8 @@ export async function serveHostedWebSocket(
       .catch(() => finish());
   };
   const consumeFrames = () => {
-    while (!finished && input.length >= 2) {
+    while (input.length >= 2) {
+      if (finished) break;
       const first = input[0]!;
       const second = input[1]!;
       if (first & 0x70 || second & 0x80) throw new Error("PREVIEW_FRAME_DENIED");
@@ -358,7 +362,13 @@ export async function serveHostedWebSocket(
     const digest = await crypto.subtle.digest("SHA-1", encoder.encode(`${key}${MAGIC}`));
     expectedAccept = btoa(String.fromCharCode(...new Uint8Array(digest)));
     const cookie = options.cookieForRequest(cookieUrl);
-    if (cookie.length > 8192 || /[\r\n\0]/.test(cookie)) throw new Error("PREVIEW_ACCESS_DENIED");
+    if (
+      cookie.length > 8192 ||
+      cookie.includes("\r") ||
+      cookie.includes("\n") ||
+      cookie.includes("\0")
+    )
+      throw new Error("PREVIEW_ACCESS_DENIED");
     const request = [
       `GET ${url.pathname}${url.search} HTTP/1.1`,
       "Host: localhost",

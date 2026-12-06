@@ -52,13 +52,26 @@ function indexOf(bytes: Uint8Array, needle: Uint8Array) {
 }
 
 function requestBytes(input: HostedHttpRequest) {
-  if (!/^[A-Z]{1,12}$/.test(input.method) || !/^\/[^\x00-\x20\x7f]*$/.test(input.path))
+  if (
+    !/^[A-Z]{1,12}$/.test(input.method) ||
+    !input.path.startsWith("/") ||
+    Array.from(input.path).some((character) => {
+      const code = character.charCodeAt(0);
+      return code <= 0x20 || code === 0x7f;
+    })
+  )
     throw new Error("PREVIEW_ACCESS_DENIED");
   if ((input.body?.byteLength ?? 0) > MAX_REQUEST_BODY_BYTES)
     throw new Error("PREVIEW_BUFFER_LIMIT");
   const headers = input.headers.flatMap(([rawName, value]) => {
     const name = rawName.toLowerCase();
-    if (!/^[a-z0-9-]{1,80}$/.test(name) || /[\r\n\0]/.test(value) || value.length > 8192)
+    if (
+      !/^[a-z0-9-]{1,80}$/.test(name) ||
+      value.includes("\r") ||
+      value.includes("\n") ||
+      value.includes("\0") ||
+      value.length > 8192
+    )
       throw new Error("PREVIEW_ACCESS_DENIED");
     if (
       [
@@ -80,7 +93,12 @@ function requestBytes(input: HostedHttpRequest) {
     return [`${name}: ${value}`];
   });
   if (input.cookie) {
-    if (input.cookie.length > 8192 || /[\r\n\0]/.test(input.cookie))
+    if (
+      input.cookie.length > 8192 ||
+      input.cookie.includes("\r") ||
+      input.cookie.includes("\n") ||
+      input.cookie.includes("\0")
+    )
       throw new Error("PREVIEW_ACCESS_DENIED");
     headers.push(`cookie: ${input.cookie}`);
   }
@@ -142,7 +160,8 @@ export async function streamHostedHttp(
   };
   const feed = async (frame: Uint8Array) => {
     buffer = joined(buffer, frame);
-    while (!finished) {
+    for (;;) {
+      if (finished) break;
       if (phase === "headers") {
         const end = indexOf(buffer, encoder.encode("\r\n\r\n"));
         if ((end < 0 && buffer.length > MAX_HEADER_BYTES) || end > MAX_HEADER_BYTES)
@@ -264,9 +283,11 @@ export async function streamHostedHttp(
   const abort = () => finish(new Error("PREVIEW_DISCONNECTED"));
   signal?.addEventListener("abort", abort, { once: true });
   try {
-    for (let offset = 0; offset < outbound.length && !finished; offset += PREVIEW_FRAME_BYTES) {
+    for (let offset = 0; offset < outbound.length; offset += PREVIEW_FRAME_BYTES) {
+      if (finished) break;
       const chunk = outbound.slice(offset, offset + PREVIEW_FRAME_BYTES);
-      while (!finished && sentUncredited + chunk.length > PREVIEW_CREDIT_WINDOW) {
+      while (sentUncredited + chunk.length > PREVIEW_CREDIT_WINDOW) {
+        if (finished) break;
         await new Promise<void>((resolve) => {
           wakeCredit = resolve;
         });

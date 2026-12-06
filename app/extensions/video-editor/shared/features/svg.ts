@@ -213,9 +213,19 @@ interface SvgNode {
   children: SvgNode[];
 }
 
+function squashUnsafeCharacters(value: string): string {
+  let output = "";
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code <= 0x1f || code === 0x7f || /\s/u.test(character)) continue;
+    output += character;
+  }
+  return output;
+}
+
 /** True when a raw value could smuggle code or a remote reference. */
 function hostileValue(value: string): boolean {
-  const squashed = value.replace(/[\s\u0000-\u001f\u007f]+/g, "").toLowerCase();
+  const squashed = squashUnsafeCharacters(value).toLowerCase();
   if (/javascript:|vbscript:|data:|expression\(|@import|&|\\/.test(squashed)) return true;
   const urls = squashed.match(/url\(/g)?.length ?? 0;
   if (urls === 0) return false;

@@ -831,9 +831,11 @@ export function attachFileDrop(
       drag.preventDefault();
       const list = drag.dataTransfer?.files;
       const files: DomFile[] = [];
-      for (let index = 0; list && index < list.length; index += 1) {
-        const file = list.item(index);
-        if (file) files.push(file);
+      if (list) {
+        for (let index = 0; index < list.length; index += 1) {
+          const file = list.item(index);
+          if (file) files.push(file);
+        }
       }
       if (files.length > 0) handlers.onFiles(files);
     }),

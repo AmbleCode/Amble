@@ -179,9 +179,7 @@ function fitsWire(entry: RawEntry): boolean {
     entry.args.length <= 100 &&
     entry.args.every((arg) => arg.length <= 2000) &&
     formatPublishCommand(entry.command, entry.args).length <= 2000 &&
-    ![entry.id, entry.label, entry.command, ...entry.args].some((part) =>
-      UNSAFE_REVIEW_TEXT.test(part),
-    )
+    ![entry.id, entry.label, entry.command, ...entry.args].some(hasUnsafeReviewCharacter)
   );
 }
 
@@ -242,11 +240,22 @@ function invalidScript(message: string): never {
  * The command is shown to the Owner before it is saved, so a value that can reorder the
  * rendered line is refused rather than escaped in one client only.
  */
-const UNSAFE_REVIEW_TEXT =
-  /[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F-\u009F\u200B-\u200F\u2028-\u202E\u2066-\u2069\uFEFF]/u;
+function hasUnsafeReviewCharacter(value: string): boolean {
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    if (code <= 0x08 || code === 0x0b || code === 0x0c || (code >= 0x0e && code <= 0x1f))
+      return true;
+    if (code >= 0x7f && code <= 0x9f) return true;
+    if (code >= 0x200b && code <= 0x200f) return true;
+    if (code >= 0x2028 && code <= 0x202e) return true;
+    if (code >= 0x2066 && code <= 0x2069) return true;
+    if (code === 0xfeff) return true;
+  }
+  return false;
+}
 
 function assertReviewableText(parts: readonly string[]): void {
-  if (parts.some((part) => UNSAFE_REVIEW_TEXT.test(part)))
+  if (parts.some(hasUnsafeReviewCharacter))
     invalidScript("A command cannot contain control or bidirectional text.");
 }
 
@@ -372,7 +381,7 @@ export function readSuggestedVersionBump(
   const args = Array.isArray(candidate.args)
     ? candidate.args.filter((value): value is string => typeof value === "string")
     : [];
-  if ([command, ...args].some((part) => UNSAFE_REVIEW_TEXT.test(part))) return null;
+  if ([command, ...args].some(hasUnsafeReviewCharacter)) return null;
   return { command, args, credentials: candidate.credentials === true };
 }
 

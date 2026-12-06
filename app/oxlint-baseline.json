@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 1058,
+  "total": 1018,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint-plugin-react(no-array-index-key)": 1,
@@ -93,14 +93,8 @@
     "extensions/amble-design/shared/pptx.test.ts": {
       "eslint(max-nested-callbacks)": 1
     },
-    "extensions/amble-design/shared/pptx.ts": {
-      "eslint(no-control-regex)": 1
-    },
     "extensions/amble-design/shared/tweaks.ts": {
       "eslint(complexity)": 2
-    },
-    "extensions/amble-design/shared/zip.ts": {
-      "eslint(no-control-regex)": 1
     },
     "extensions/amble-notebooks/client/index.tsx": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
@@ -131,9 +125,6 @@
     },
     "extensions/video-editor/client/composition.ts": {
       "eslint(complexity)": 1
-    },
-    "extensions/video-editor/client/dom.ts": {
-      "eslint(no-unmodified-loop-condition)": 1
     },
     "extensions/video-editor/client/export/dialog-model.ts": {
       "eslint(complexity)": 1
@@ -235,8 +226,7 @@
       "eslint(max-nested-callbacks)": 3
     },
     "extensions/video-editor/shared/features/shapes.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-control-regex)": 1
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/shared/features/silence.test.ts": {
       "eslint(max-nested-callbacks)": 10
@@ -244,13 +234,9 @@
     "extensions/video-editor/shared/features/stream-e.test.ts": {
       "eslint(max-nested-callbacks)": 1
     },
-    "extensions/video-editor/shared/features/subtitle-formats.ts": {
-      "eslint(no-control-regex)": 1
-    },
     "extensions/video-editor/shared/features/svg.ts": {
       "eslint(complexity)": 2,
-      "eslint(max-depth)": 5,
-      "eslint(no-control-regex)": 1
+      "eslint(max-depth)": 5
     },
     "extensions/video-editor/shared/features/text-animation.ts": {
       "eslint(complexity)": 1
@@ -401,9 +387,6 @@
       "eslint(complexity)": 2,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
-    "packages/app/src/entry/startup-error.ts": {
-      "eslint(no-control-regex)": 1
-    },
     "packages/app/src/features/account-billing/account/computer-picker/tile.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -500,7 +483,6 @@
     },
     "packages/app/src/features/agent-session/bots/runtime/persona.tsx": {
       "eslint(complexity)": 1,
-      "eslint(no-restricted-imports)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/agent-session/bots/screen.tsx": {
@@ -519,17 +501,13 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-bridge.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-unmodified-loop-condition)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-cookies.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-control-regex)": 2
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-http.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-control-regex)": 3,
-      "eslint(no-unmodified-loop-condition)": 3
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-rendered-bridge.test.ts": {
       "eslint(max-nested-callbacks)": 2
@@ -541,9 +519,7 @@
       "eslint(complexity)": 2
     },
     "packages/app/src/features/app-development/app-preview/hosted-websocket.ts": {
-      "eslint(complexity)": 4,
-      "eslint(no-control-regex)": 1,
-      "eslint(no-unmodified-loop-condition)": 3
+      "eslint(complexity)": 4
     },
     "packages/app/src/features/app-development/app-preview/mobile-development.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -649,7 +625,6 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/host-presence/hosts/host-connection-card.tsx": {
-      "eslint(no-restricted-imports)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/knowledge-and-memory/setup-import/form-parts.tsx": {
@@ -698,9 +673,6 @@
     },
     "packages/app/src/features/mobile-viewer/client-preview/simulator-view.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/mobile-viewer/watch-companion/command.ts": {
-      "eslint(no-control-regex)": 1
     },
     "packages/app/src/features/mobile-viewer/watch-companion/controller.ts": {
       "eslint(complexity)": 3
@@ -892,9 +864,6 @@
     "packages/app/src/features/workspaces/file-git-status/use-status.ts": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/workspaces/terminal-appearance/appearance.ts": {
-      "eslint(no-control-regex)": 1
-    },
     "packages/app/src/features/workspaces/terminal-appearance/settings/font-picker.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -1021,8 +990,7 @@
       "eslint(complexity)": 1
     },
     "packages/desktop/e2e/native-remote-desktop-check.mjs": {
-      "eslint(complexity)": 1,
-      "eslint(no-unsafe-finally)": 1
+      "eslint(complexity)": 1
     },
     "packages/desktop/e2e/native-remote-desktop-fixture.cjs": {
       "eslint(max-nested-callbacks)": 1
@@ -1065,12 +1033,6 @@
     },
     "packages/protocol/src/compat/schema-compat.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/protocol/src/deployment-target.ts": {
-      "eslint(no-control-regex)": 1
-    },
-    "packages/protocol/src/preview-navigation.ts": {
-      "eslint(no-control-regex)": 1
     },
     "packages/server/src/features/agent-learning/git-history-skills/proposals.ts": {
       "eslint(complexity)": 2
@@ -1135,9 +1097,6 @@
     "packages/server/src/features/agent-session/bots/run-recall/service.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/features/agent-session/bots/run-reflection/decision.ts": {
-      "eslint(no-control-regex)": 1
-    },
     "packages/server/src/features/agent-session/bots/run-reflection/ledger-file.ts": {
       "paseo(no-sync-io)": 9
     },
@@ -1167,10 +1126,6 @@
     },
     "packages/server/src/features/app-development/native-app-preview/android-video-access-units.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/features/app-development/native-app-preview/android-video.ts": {
-      "eslint(no-control-regex)": 1,
-      "eslint(no-unsafe-finally)": 1
     },
     "packages/server/src/features/app-development/native-app-preview/control-session.ts": {
       "eslint(complexity)": 1
@@ -1236,9 +1191,6 @@
       "eslint(complexity)": 1,
       "eslint(max-depth)": 5
     },
-    "packages/server/src/features/cross-host/cross-host-agent-bridge/owner-routes.ts": {
-      "oxc(no-async-endpoint-handlers)": 4
-    },
     "packages/server/src/features/events-and-schedules/event-responsibilities/persistence.ts": {
       "paseo(no-sync-io)": 5
     },
@@ -1287,9 +1239,6 @@
     "packages/server/src/features/manager-suite/manager-peer-host/links-store.ts": {
       "paseo(no-sync-io)": 4
     },
-    "packages/server/src/features/manager-suite/manager-peer-transport/transport.test.ts": {
-      "eslint(no-unsafe-finally)": 1
-    },
     "packages/server/src/features/manager-suite/manager-peer/store.ts": {
       "paseo(no-sync-io)": 4
     },
@@ -1307,9 +1256,6 @@
     },
     "packages/server/src/features/mobile-viewer/client-preview/viewer-app-selection.ts": {
       "paseo(no-sync-io)": 7
-    },
-    "packages/server/src/features/models/local-model/managed-model.test.ts": {
-      "eslint(no-unmodified-loop-condition)": 1
     },
     "packages/server/src/features/models/model-lending/daily-counter.ts": {
       "paseo(no-sync-io)": 1
@@ -1414,9 +1360,6 @@
     "packages/server/src/features/remote-routes/remote-access/owner-overlay-store.ts": {
       "paseo(no-sync-io)": 1
     },
-    "packages/server/src/features/routing/ai-gateway/probe.ts": {
-      "eslint(no-control-regex)": 1
-    },
     "packages/server/src/features/routing/amble-routing/coordinator.ts": {
       "eslint(complexity)": 1
     },
@@ -1440,9 +1383,6 @@
     },
     "packages/server/src/features/store-publishing/store-submission/publish-cwd.ts": {
       "paseo(no-sync-io)": 1
-    },
-    "packages/server/src/features/store-publishing/store-submission/publish-scripts.ts": {
-      "eslint(no-control-regex)": 1
     },
     "packages/server/src/features/voice/managed-voice/guest-ledger.ts": {
       "paseo(no-sync-io)": 3
@@ -1481,8 +1421,7 @@
       "eslint(max-nested-callbacks)": 2
     },
     "packages/server/src/integrations/ag-ui/run-processor.ts": {
-      "eslint(complexity)": 1,
-      "eslint(no-control-regex)": 1
+      "eslint(complexity)": 1
     },
     "packages/server/src/integrations/chat-platforms/nextcloud-talk.ts": {
       "eslint(complexity)": 1
@@ -1498,9 +1437,6 @@
     },
     "packages/server/src/server/agent/agent-manager.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/server/agent/key-switch-diagnostics.ts": {
-      "eslint(no-unmodified-loop-condition)": 1
     },
     "packages/server/src/server/agent/multitask-team/task-queue-store.ts": {
       "paseo(no-sync-io)": 4

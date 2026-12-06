@@ -100,13 +100,22 @@ export function evaluateLimits(
 
 const fmt = (value: number | null, unit = "") => (value === null ? "unknown" : `${value}${unit}`);
 
+function replaceControlCharacters(value: string): string {
+  let output = "";
+  for (const character of value) {
+    const code = character.codePointAt(0) ?? 0;
+    output += code <= 0x1f || code === 0x7f ? " " : character;
+  }
+  return output;
+}
+
 /** Pure prompt builder. Cites only facts the host verified; absent metrics read `unknown`. */
 export function buildReflectionPrompt(
   event: RunCompletedEvent,
   metrics: RunMetrics,
   maxChars: number,
 ): string {
-  const summary = (metrics.toolSummary ?? "unknown").replace(/[\u0000-\u001f\u007f]+/g, " ").trim();
+  const summary = replaceControlCharacters(metrics.toolSummary ?? "unknown").trim();
   const seconds = metrics.durationMs === null ? null : Math.round(metrics.durationMs / 1000);
   const text = [
     "Run reflection (host-prepared, optional).",

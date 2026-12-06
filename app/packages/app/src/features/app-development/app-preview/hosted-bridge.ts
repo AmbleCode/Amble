@@ -180,10 +180,12 @@ async function serveRequest(viewer: Viewer, raw: unknown, port: MessagePort) {
     }
   });
   const waitForPull = async () => {
-    while (pulls === 0 && !controller.signal.aborted)
+    while (!controller.signal.aborted) {
+      if (pulls > 0) break;
       await new Promise<void>((resolve) => {
         wake = resolve;
       });
+    }
     wake = undefined;
     controller.signal.throwIfAborted();
     pulls--;
