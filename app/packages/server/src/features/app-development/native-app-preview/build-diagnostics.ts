@@ -130,7 +130,11 @@ function diagnostic(line: string): Candidate | undefined {
     return { severity: level, message: safeMessage(plain[2]!, level) };
   }
   // Gradle prints these as plain problem lines. The platform number and path are never exposed.
-  if (/^>?\s*Failed to find target with hash string 'android-[^']{1,40}'/u.test(line))
+  // A dependency that needs a newer compileSdk than the managed platform is the same refusal.
+  if (
+    /^>?\s*Failed to find target with hash string 'android-[^']{1,40}'/u.test(line) ||
+    /^\s*\d+\.\s+Dependency '[^']{1,200}' requires libraries and applications that\s*$/u.test(line)
+  )
     return { severity: "error", message: "A required Android SDK platform is not installed." };
   if (
     /^>?\s*Failed to install the following Android SDK packages as some licen[cs]es have not been accepted/u.test(
