@@ -15,8 +15,8 @@
  * Page text is masked for credential-shaped strings before anything is hashed, compared or kept.
  * No network, storage, timer or authority here.
  */
-import type { SongTrackingCondition, SongTrackingOutcome } from "@getpaseo/protocol/song-tracking";
-import { SONG_TRACKING_SUMMARY_MAX } from "@getpaseo/protocol/song-tracking";
+import type { BotTrackingCondition, BotTrackingOutcome } from "@getpaseo/protocol/bot-tracking";
+import { BOT_TRACKING_SUMMARY_MAX } from "@getpaseo/protocol/bot-tracking";
 import { maskCredentials } from "../run-audit/redact.js";
 import {
   compareTrackedPage,
@@ -61,7 +61,7 @@ export function maskPageText(text: string): string {
  * A short masked excerpt for a result or a note: spaces collapsed, one line per source line, cut at
  * `max`. Never the whole page.
  */
-export function boundedExcerpt(text: string, max = SONG_TRACKING_SUMMARY_MAX): string {
+export function boundedExcerpt(text: string, max = BOT_TRACKING_SUMMARY_MAX): string {
   const clean = maskPageText(text).split(/\r?\n/).map(collapse).filter(Boolean).join("\n");
   return clean.length > max ? `${clean.slice(0, max - 1)}…` : clean;
 }
@@ -105,7 +105,7 @@ export interface TrackingMemory {
 
 export interface CheckDecision {
   outcome: Extract<
-    SongTrackingOutcome,
+    BotTrackingOutcome,
     "baseline" | "unchanged" | "quiet" | "matched" | "still_matched" | "not_matched"
   >;
   shouldNotify: boolean;
@@ -117,7 +117,7 @@ export interface CheckDecision {
 
 /** One check's decision. `pageText` is raw reader text; masking happens here. */
 export function decideCheck(
-  condition: SongTrackingCondition,
+  condition: BotTrackingCondition,
   memory: TrackingMemory,
   pageText: string,
 ): CheckDecision {
@@ -177,7 +177,7 @@ export function decideCheck(
 }
 
 /** For `contains`, the text around the match; otherwise the start of the page (240 characters). */
-function excerptAround(text: string, condition: SongTrackingCondition): string {
+function excerptAround(text: string, condition: BotTrackingCondition): string {
   if (condition.kind !== "contains") return text;
   const at = text.toLowerCase().indexOf(collapse(condition.text).toLowerCase());
   return at <= 80 ? text : `…${text.slice(at - 80)}`;

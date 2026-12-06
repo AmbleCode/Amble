@@ -213,7 +213,7 @@ test.each([360, 1200])("empty and busy bot task cards stay actionable at %ipx", 
         await expect.element(page.getByText("Active tasks · 6", { exact: true })).toBeVisible();
         await expect.element(page.getByText("3 more tasks", { exact: true })).toBeVisible();
         expect(
-          container.querySelectorAll('[data-testid="song-responsibilities-panel"]'),
+          container.querySelectorAll('[data-testid="bot-responsibilities-panel"]'),
         ).toHaveLength(1);
       } else {
         await expect.element(page.getByText("Give this bot a task", { exact: true })).toBeVisible();

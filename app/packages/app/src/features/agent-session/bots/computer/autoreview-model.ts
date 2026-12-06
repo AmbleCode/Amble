@@ -1,9 +1,9 @@
 import type {
-  SongComputerAutoReviewRequest,
-  SongComputerAutoReviewResult,
-  SongComputerLegacyAutoReviewResult,
-  SongComputerTarget,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerAutoReviewRequest,
+  BotComputerAutoReviewResult,
+  BotComputerLegacyAutoReviewResult,
+  BotComputerTarget,
+} from "@getpaseo/protocol/bot-computer";
 
 /**
  * The Owner's auto-review setting (ADR-0160 Part B). Pure transport: the host decides everything
@@ -11,11 +11,11 @@ import type {
  * This only asks and shows the answer. An older host rejects the actions, which hides the control.
  */
 export type AutoReviewStatus = Pick<
-  SongComputerAutoReviewResult,
+  BotComputerAutoReviewResult,
   "mode" | "enabled" | "setting" | "models" | "guidance" | "chainOk" | "recent"
 > & {
-  reading: SongComputerAutoReviewResult["reading"];
-  replay: SongComputerAutoReviewResult["replay"];
+  reading: BotComputerAutoReviewResult["reading"];
+  replay: BotComputerAutoReviewResult["replay"];
 };
 export interface BotAutoReviewPort {
   load(): Promise<AutoReviewStatus>;
@@ -33,7 +33,7 @@ export interface BotAutoReviewPort {
 }
 
 /** An older host answers an action it does not know with its own protocol failure; that hides the control. */
-export const AUTOREVIEW_UNSUPPORTED = "SONG_COMPUTER_UNSUPPORTED";
+export const AUTOREVIEW_UNSUPPORTED = "BOT_COMPUTER_UNSUPPORTED";
 export const AUTOREVIEW_ACK =
   "I understand that a model I chose may allow ordinary Bot actions without asking me, that it may deny a dangerous action, that every automatic decision is recorded, and that any error, timeout or unclear answer asks me instead.";
 export const AUTOREVIEW_GUIDANCE_MAX = 2000;
@@ -43,21 +43,19 @@ export const AUTOREVIEW_REPLAY_DEFAULT = 25;
 function failure(error: unknown): Error {
   const message = error instanceof Error ? error.message : "";
   if (/^(Unknown request|Invalid message)/i.test(message)) return new Error(AUTOREVIEW_UNSUPPORTED);
-  return /^(SONG_|BOT_)[A-Z_]+$/.test(message)
-    ? new Error(message)
-    : new Error("SONG_COMPUTER_UNAVAILABLE");
+  return /^BOT_[A-Z_]+$/.test(message) ? new Error(message) : new Error("BOT_COMPUTER_UNAVAILABLE");
 }
 
 export function createBotAutoReviewPort(
-  target: SongComputerTarget,
+  target: BotComputerTarget,
   request: (
-    request: SongComputerAutoReviewRequest,
-  ) => Promise<SongComputerAutoReviewResult | SongComputerLegacyAutoReviewResult>,
+    request: BotComputerAutoReviewRequest,
+  ) => Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult>,
 ): BotAutoReviewPort {
-  const send = async (body: SongComputerAutoReviewRequest): Promise<AutoReviewStatus> => {
+  const send = async (body: BotComputerAutoReviewRequest): Promise<AutoReviewStatus> => {
     try {
       const result = await request(body);
-      if (result.type !== "song_computer_autoreview") throw new Error("SONG_COMPUTER_UNAVAILABLE");
+      if (result.type !== "bot_computer_autoreview") throw new Error("BOT_COMPUTER_UNAVAILABLE");
       if (!("mode" in result)) throw new Error(AUTOREVIEW_UNSUPPORTED);
       const { mode, enabled, setting, models, guidance, chainOk, recent, reading, replay } = result;
       return { mode, enabled, setting, models, guidance, chainOk, recent, reading, replay };

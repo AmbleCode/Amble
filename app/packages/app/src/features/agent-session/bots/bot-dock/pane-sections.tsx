@@ -138,7 +138,7 @@ function TrackingSectionTitle({ serverId }: { serverId: string }) {
   const { t } = useTranslation();
   const shown = useSessionStore(
     (state) =>
-      state.sessions[serverId]?.serverInfo?.features?.songTracking === true &&
+      state.sessions[serverId]?.serverInfo?.features?.botTracking === true &&
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
   );
   if (!shown) return null;

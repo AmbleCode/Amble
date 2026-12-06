@@ -2,11 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import type {
-  SongLearningModel,
-  SongLearningRequest,
-  SongLearningResult,
-  SongPublishedSkill,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningModel,
+  BotLearningRequest,
+  BotLearningResult,
+  BotPublishedSkill,
+} from "@getpaseo/protocol/bot-learning";
 import { Button } from "@/components/ui/button";
 import { SelectField } from "@/components/ui/select-field";
 import { Switch } from "@/components/ui/switch";
@@ -17,14 +17,14 @@ import { botToolRef } from "../bot-tool-names";
 import { learningLoadFailureMessage } from "./learning-failure";
 import { PublishedSkillEffectiveness } from "@/features/agent-learning/skill-effectiveness";
 
-export const SONG_DISTILLATION_TASK = `Read ${botToolRef("read_bot_learning_evidence", "read_song_learning_evidence")} for this specialist. Use only its currently eligible, explicitly archived captures. Compare the original sources and limitations, and propose a concise reusable memory or complete SKILL.md with ${botToolRef("propose_bot_learning", "propose_song_learning")} using the exact capture IDs and current generation. Propose at most three items, and skip anything already saved or already proposed. Never include passwords, keys or tokens. Do not approve, publish, install or change any permission. If evidence is insufficient, report that and stop. Every proposal requires owner review.`;
+export const BOT_DISTILLATION_TASK = `Read ${botToolRef("read_bot_learning_evidence")} for this specialist. Use only its currently eligible, explicitly archived captures. Compare the original sources and limitations, and propose a concise reusable memory or complete SKILL.md with ${botToolRef("propose_bot_learning")} using the exact capture IDs and current generation. Propose at most three items, and skip anything already saved or already proposed. Never include passwords, keys or tokens. Do not approve, publish, install or change any permission. If evidence is insufficient, report that and stop. Every proposal requires owner review.`;
 export interface BotsLearningPanelPorts {
-  request(serverId: string, request: SongLearningRequest): Promise<SongLearningResult>;
+  request(serverId: string, request: BotLearningRequest): Promise<BotLearningResult>;
   supports(serverId: string): boolean;
   /** Canonical authorized same-specialist agents and their actual configured models. */
   listAgents?(
     target: BotsKnowledgeTarget,
-  ): Promise<Array<{ id: string; label: string; model: SongLearningModel }>>;
+  ): Promise<Array<{ id: string; label: string; model: BotLearningModel }>>;
   listSchedules?(
     target: BotsKnowledgeTarget,
     learningAgentId: string,
@@ -44,7 +44,7 @@ export interface BotsLearningPanelPorts {
     enabled: boolean,
   ): Promise<void>;
 }
-type Status = Extract<SongLearningResult, { type: "status" }>;
+type Status = Extract<BotLearningResult, { type: "status" }>;
 export function BotsLearningSetup({
   target,
   ports,
@@ -68,7 +68,7 @@ export function BotsLearningSetup({
   translate.current = t;
   const [status, setStatus] = useState<Status | null>(null);
   const [agents, setAgents] = useState<
-    Array<{ id: string; label: string; model: SongLearningModel }>
+    Array<{ id: string; label: string; model: BotLearningModel }>
   >([]);
   const [schedules, setSchedules] = useState<Array<{ id: string; label: string }>>([]);
   const [agentId, setAgentId] = useState("");
@@ -92,7 +92,7 @@ export function BotsLearningSetup({
       });
       const options = (await latest.current.listAgents?.(target)) ?? [];
       if (ticket !== generation.current || !enabled.current) return;
-      if (result.type !== "status") throw new Error("SONG_LEARNING_UNAVAILABLE");
+      if (result.type !== "status") throw new Error("BOT_LEARNING_UNAVAILABLE");
       setStatus(result);
       setAgents(options.filter((row) => row.id !== target.agentId));
     } catch (error) {
@@ -181,7 +181,7 @@ export function BotsLearningSetup({
         scheduleId: selectedScheduleId || null,
       });
       if (!enabled.current) return;
-      if (result.type !== "configuration") throw new Error("SONG_LEARNING_UNAVAILABLE");
+      if (result.type !== "configuration") throw new Error("BOT_LEARNING_UNAVAILABLE");
       setStatus({ ...status, configuration: result.configuration });
       setDirty(false);
       notify(t("Learning setup saved."));
@@ -190,7 +190,7 @@ export function BotsLearningSetup({
       if (enabled.current)
         notify(
           t(
-            "Learning setup was not confirmed. Refresh before retrying. (SONG_LEARNING_UNAVAILABLE)",
+            "Learning setup was not confirmed. Refresh before retrying. (BOT_LEARNING_UNAVAILABLE)",
           ),
         );
     } finally {
@@ -211,16 +211,16 @@ export function BotsLearningSetup({
   ]);
   const prepare = useCallback(() => {
     void ports
-      .prepareAgent?.(target, SONG_DISTILLATION_TASK)
+      .prepareAgent?.(target, BOT_DISTILLATION_TASK)
       .catch(() =>
-        notify(t("Could not prepare a learning conversation. (SONG_LEARNING_UNAVAILABLE)")),
+        notify(t("Could not prepare a learning conversation. (BOT_LEARNING_UNAVAILABLE)")),
       );
   }, [ports, target, notify, t]);
   const reviewSchedule = useCallback(() => {
     if (selectedAgentId)
       void ports
-        .reviewSchedule?.(target, selectedAgentId, SONG_DISTILLATION_TASK)
-        .catch(() => notify(t("Could not open schedule review. (SONG_LEARNING_UNAVAILABLE)")));
+        .reviewSchedule?.(target, selectedAgentId, BOT_DISTILLATION_TASK)
+        .catch(() => notify(t("Could not open schedule review. (BOT_LEARNING_UNAVAILABLE)")));
   }, [ports, target, selectedAgentId, notify, t]);
   const learningReady =
     !!status?.configuration.learningAgentId &&
@@ -308,13 +308,13 @@ interface LearningSetupFieldsProps {
   target: BotsKnowledgeTarget;
   ports: BotsLearningPanelPorts;
   status: Status | null;
-  agents: Array<{ id: string; label: string; model: SongLearningModel }>;
+  agents: Array<{ id: string; label: string; model: BotLearningModel }>;
   schedules: Array<{ id: string; label: string }>;
   selectedAgentId: string;
   selectedScheduleId: string;
   agentDisplay: { label: string };
   scheduleDisplay: { label: string };
-  model: SongLearningModel | null | undefined;
+  model: BotLearningModel | null | undefined;
   confirm(input: {
     title: string;
     message: string;
@@ -510,7 +510,7 @@ function PublishedSkills({
         await refresh();
       } catch {
         notify(
-          t("Withdrawal was not confirmed. Refresh before retrying. (SONG_LEARNING_UNAVAILABLE)"),
+          t("Withdrawal was not confirmed. Refresh before retrying. (BOT_LEARNING_UNAVAILABLE)"),
         );
       }
     },
@@ -546,7 +546,7 @@ function PublishedSkill({
   active,
   withdraw,
 }: {
-  skill: SongPublishedSkill;
+  skill: BotPublishedSkill;
   active: boolean;
   withdraw(id: string, digest: string): Promise<void>;
 }) {

@@ -127,7 +127,7 @@ describe("ADR-0319 curator service", () => {
   it("refuses to run while the setting is off", async () => {
     const f = fixture();
     f.setEnabled(false);
-    await expect(f.service.run()).rejects.toMatchObject({ code: "SONG_BOT_CURATOR_DENIED" });
+    await expect(f.service.run()).rejects.toMatchObject({ code: "BOT_CURATOR_DENIED" });
   });
 
   it("refuses a Viewer before parsing", async () => {
@@ -135,6 +135,6 @@ describe("ADR-0319 curator service", () => {
     const rpc = createBotsCuratorRpc(f.service);
     await expect(
       rpc.execute({ ownerAllowed: () => false }, { action: "run" }),
-    ).rejects.toMatchObject({ code: "SONG_BOT_CURATOR_DENIED" });
+    ).rejects.toMatchObject({ code: "BOT_CURATOR_DENIED" });
   });
 });

@@ -15,7 +15,7 @@ export interface BotsLearnerOwners {
   validateCheaperChoice(access: LearningAccess, learner: LearningModel): Promise<boolean>;
 }
 
-/** Reuse Song's configured canonical learner; requests cannot replace its provider or model. */
+/** Reuse Bot's configured canonical learner; requests cannot replace its provider or model. */
 export function createBotsLearnerValidator(
   owners: BotsLearnerOwners,
 ): (

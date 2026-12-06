@@ -1,4 +1,4 @@
-import type { SongBotDesktopRequest } from "@getpaseo/protocol/song-bot-desktop";
+import type { BotDesktopRequest } from "@getpaseo/protocol/bot-desktop";
 
 /**
  * How long the client waits for one bot-desktop request. Starting a desktop waits on the provider:
@@ -9,6 +9,6 @@ import type { SongBotDesktopRequest } from "@getpaseo/protocol/song-bot-desktop"
 export const BOT_DESKTOP_START_TIMEOUT_MS = 120_000;
 export const BOT_DESKTOP_READ_TIMEOUT_MS = 30_000;
 
-export function botDesktopTimeoutMs(action: SongBotDesktopRequest["action"]): number {
+export function botDesktopTimeoutMs(action: BotDesktopRequest["action"]): number {
   return action === "ensure" ? BOT_DESKTOP_START_TIMEOUT_MS : BOT_DESKTOP_READ_TIMEOUT_MS;
 }

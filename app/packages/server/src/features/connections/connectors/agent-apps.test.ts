@@ -92,7 +92,7 @@ function manager(overrides: Partial<ConnectorAgentManagerView> = {}): ConnectorA
     getAgent: () => ({ provider: "claude", config: {} }),
     isManagerCoordinator: () => false,
     isRemoteModelProvider: () => false,
-    isSongNativeMcpSuppressed: async () => false,
+    isBotNativeMcpSuppressed: async () => false,
     ...overrides,
   };
 }
@@ -105,7 +105,7 @@ describe("agents that never receive the computer's app servers", () => {
       "a remote-inference agent",
       { getAgent: () => ({ provider: "claude", config: { remoteInference: true } }) },
     ],
-    ["a Bots-managed agent", { isSongNativeMcpSuppressed: async () => true }],
+    ["a Bots-managed agent", { isBotNativeMcpSuppressed: async () => true }],
   ] as const)("%s is withheld", async (_, overrides) => {
     const port = connectorAgentLaunchPort(manager(overrides as Partial<ConnectorAgentManagerView>));
     await expect(port.withholdsHostServers("a1")).resolves.toBe(true);

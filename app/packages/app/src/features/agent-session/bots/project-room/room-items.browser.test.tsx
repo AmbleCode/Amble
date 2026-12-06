@@ -153,7 +153,7 @@ test.each(WIDTHS)(
   async (width) => {
     reset();
     const container = await mount(width);
-    await expect.element(page.getByTestId("song-project-items")).toBeVisible();
+    await expect.element(page.getByTestId("bot-project-items")).toBeVisible();
     const text = container.textContent ?? "";
     expect(text).toContain("From Scout's check-in on Launch brief");
     expect(text).toContain("Reply to Dana");
@@ -171,8 +171,8 @@ test.each(WIDTHS)(
 test("Work on it stages into that Bot's own conversation, and Hide removes the item", async () => {
   reset();
   const container = await mount(1440);
-  await expect.element(page.getByTestId("song-project-item-sb")).toBeVisible();
-  const row = container.querySelector('[data-testid="song-project-item-sb"]')!;
+  await expect.element(page.getByTestId("bot-project-item-sb")).toBeVisible();
+  const row = container.querySelector('[data-testid="bot-project-item-sb"]')!;
   const buttons = [...row.querySelectorAll('[role="button"]')] as HTMLElement[];
   await act(async () => buttons.find((b) => b.textContent === "Work on it")!.click());
   await expect.element(page.getByText(/Added to your message box/)).toBeVisible();
@@ -185,9 +185,9 @@ test("Work on it stages into that Bot's own conversation, and Hide removes the i
   });
   await act(async () => buttons.find((b) => b.textContent === "Hide")!.click());
   await vi.waitFor(() =>
-    expect(container.querySelector('[data-testid="song-project-item-sb"]')).toBeNull(),
+    expect(container.querySelector('[data-testid="bot-project-item-sb"]')).toBeNull(),
   );
-  expect(container.querySelector('[data-testid="song-project-item-sa"]')).not.toBeNull();
+  expect(container.querySelector('[data-testid="bot-project-item-sa"]')).not.toBeNull();
 });
 
 test("a host that refuses the schedule read lists nothing", async () => {

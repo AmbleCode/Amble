@@ -78,7 +78,7 @@ vi.mock("@/stores/session-store", () => ({
           agentDetails: new Map(),
           serverInfo: {
             permissions: fixture.owner ? ["daemon.manage"] : [],
-            features: { songBotIsolation: fixture.isolation },
+            features: { botIsolation: fixture.isolation },
           },
         },
       },

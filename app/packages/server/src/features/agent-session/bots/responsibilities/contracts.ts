@@ -1,12 +1,12 @@
 import { z } from "zod";
 import {
-  SongResponsibilitySchema,
-  SongResponsibilityTargetSchema,
-  SongResponsibilityReportSchema,
-  type SongResponsibility,
-  type SongResponsibilityTarget,
-  type SongResponsibilityReport,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitySchema,
+  BotResponsibilityTargetSchema,
+  BotResponsibilityReportSchema,
+  type BotResponsibility,
+  type BotResponsibilityTarget,
+  type BotResponsibilityReport,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { ScheduleRunOn } from "@getpaseo/protocol/schedule/types";
 import type { AgentInitializationAdmission } from "../../../../server/agent/agent-manager.js";
 import type {
@@ -64,19 +64,19 @@ export type BotsSourceRuleCheckpoint = z.infer<typeof sourceRuleCheckpoint>;
 export class BotsResponsibilityError extends Error {
   constructor(
     readonly code:
-      | "SONG_RESPONSIBILITY_DENIED"
-      | "SONG_RESPONSIBILITY_INVALID"
-      | "SONG_RESPONSIBILITY_CONFLICT"
-      | "SONG_RESPONSIBILITY_STALE"
-      | "SONG_RESPONSIBILITY_LIMIT"
-      | "SONG_RESPONSIBILITY_RETIRED"
-      | "SONG_RESPONSIBILITY_UNKNOWN"
-      | "SONG_RESPONSIBILITY_UNAVAILABLE"
-      | "SONG_RESPONSIBILITY_DEFERRED"
-      | "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+      | "BOT_RESPONSIBILITY_DENIED"
+      | "BOT_RESPONSIBILITY_INVALID"
+      | "BOT_RESPONSIBILITY_CONFLICT"
+      | "BOT_RESPONSIBILITY_STALE"
+      | "BOT_RESPONSIBILITY_LIMIT"
+      | "BOT_RESPONSIBILITY_RETIRED"
+      | "BOT_RESPONSIBILITY_UNKNOWN"
+      | "BOT_RESPONSIBILITY_UNAVAILABLE"
+      | "BOT_RESPONSIBILITY_DEFERRED"
+      | "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
   ) {
     super(code);
-    this.name = "SongResponsibilityError";
+    this.name = "BotResponsibilityError";
   }
 }
 /** Authenticated composition supplies these callbacks. RPC/tool arguments never contain them. */
@@ -97,7 +97,7 @@ export const BotsResponsibilityAuthoritySchema = z.strictObject({
   ownerId: id,
   principalId: id,
   kind: z.literal("durable_owner"),
-  target: SongResponsibilityTargetSchema,
+  target: BotResponsibilityTargetSchema,
   provider: id,
   model: id.nullable(),
   /** Stable exact approved project/placement identity, never an inferred current directory. */
@@ -105,7 +105,7 @@ export const BotsResponsibilityAuthoritySchema = z.strictObject({
   grantRevision: id,
 });
 export type BotsResponsibilityAuthority = z.infer<typeof BotsResponsibilityAuthoritySchema>;
-export const StoredResponsibilitySchema = SongResponsibilitySchema.extend({
+export const StoredResponsibilitySchema = BotResponsibilitySchema.extend({
   authority: BotsResponsibilityAuthoritySchema,
   pendingNextWakeAt: z.iso.datetime({ offset: true }).nullable(),
   reportedWakeId: id.nullable(),
@@ -135,7 +135,7 @@ export const BotsResponsibilityStateSchema = z.strictObject({
         digest,
         recordId: id,
         actor: id,
-        target: SongResponsibilityTargetSchema,
+        target: BotResponsibilityTargetSchema,
         status: z.enum(["prepared", "committed"]),
         /** Cleanup provenance permits a redacted receipt without disclosing a private record. */
         controlAction: z.enum(["pause", "complete"]).optional(),
@@ -150,7 +150,7 @@ export const BotsResponsibilityStateSchema = z.strictObject({
         revision: counter,
         runId: id,
         digest,
-        report: SongResponsibilityReportSchema,
+        report: BotResponsibilityReportSchema,
         attention: z.boolean(),
         phase: z.enum(["pending", "blocked", "delivered"]),
         blockedCode: z.string().max(100).optional(),
@@ -186,9 +186,9 @@ export interface BotsResponsibilityWakeContext {
   wakeId: string;
   scheduleId: string;
   runId: string;
-  target: SongResponsibilityTarget;
+  target: BotResponsibilityTarget;
   expiresAt: number;
-  sources: SongResponsibility["sourceCeiling"];
+  sources: BotResponsibility["sourceCeiling"];
   rule?: BotsConnectionRuleContext;
   /** Current responsibility/run/original authority. The gateway intersects sources separately. */
   authorize(): Promise<boolean>;
@@ -212,7 +212,7 @@ export interface BotsResponsibilityPorts {
   /** Existing owner/principal/placement/native initialization owner. No providers start here. */
   resolveAuthority(
     access: BotsResponsibilityAccess,
-    target: SongResponsibilityTarget,
+    target: BotResponsibilityTarget,
   ): Promise<{
     snapshot: BotsResponsibilityAuthority;
     assertCurrent(): void;
@@ -224,15 +224,15 @@ export interface BotsResponsibilityPorts {
    * fence may be retained; it never calls the returned source guard. */
   assertSources(
     access: BotsResponsibilityAccess,
-    record: SongResponsibility,
+    record: BotResponsibility,
     assertCurrent: () => void,
   ): Promise<void | (() => void)>;
   /** Host-owned actual current-wake source receipts. A model's coverage flag/evidence is not proof. */
   assertReport(
     access: BotsResponsibilityAccess,
-    record: SongResponsibility,
+    record: BotResponsibility,
     context: BotsResponsibilityWakeContext,
-    report: SongResponsibilityReport,
+    report: BotResponsibilityReport,
     assertCurrent: () => void,
   ): Promise<void>;
   /** Only installed host composition can supply the receipt-backed rule gateway. */
@@ -271,14 +271,14 @@ export interface BotsResponsibilityPorts {
   };
   /** Current canonical foreground run. Never use last run or a caller-supplied run identity. */
   currentRun(agentId: string): { runId: string } | null;
-  targetForAgent(agentId: string): Promise<SongResponsibilityTarget | null>;
+  targetForAgent(agentId: string): Promise<BotResponsibilityTarget | null>;
   readiness(agentId: string): Promise<"ready" | "busy" | "pending_input" | "unavailable">;
   delivery: {
     /** Existing inert history append + attention/preferences owner, idempotent by exact update id/digest.
      * Must invoke both fences after every await and at each committed history/attention boundary.
      * Lost acknowledgments reconcile committed rows, never generate another prompt/update identity. */
     deliver(
-      record: SongResponsibility,
+      record: BotResponsibility,
       update: BotsResponsibilityUpdate,
       assertAdmissionCurrent: () => Promise<void>,
       assertCurrent: () => void,
@@ -291,12 +291,12 @@ export interface BotsResponsibilityReportRequest {
   id: string;
   expectedRevision: number;
   requestId: string;
-  report: SongResponsibilityReport;
+  report: BotResponsibilityReport;
 }
 /** Model tool result, not a new owner RPC result or a private persistence representation. */
 export interface BotsSourceRuleCheckResult {
   type: "source_check";
-  record: SongResponsibility;
+  record: BotResponsibility;
   checkId: string;
   decision: "initial-baseline" | "unchanged" | "changed";
   triggerId: string | null;

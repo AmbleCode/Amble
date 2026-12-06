@@ -475,7 +475,7 @@ test('candidate audit requires payload, exact legal bytes and unsigned EXE check
   };
   assert.equal(auditCandidate(f.stage, deps).artifacts.length, 4);
   assert.equal(checks.length, 2);
-  // The newly integrated Song editor's own license is mandatory and source-byte bound.
+  // The newly integrated Bot editor's own license is mandatory and source-byte bound.
   const openDotsLicense = join(packagedLegal, 'OpenDots-LICENSE.txt');
   writeFileSync(openDotsLicense, 'changed OpenDots license');
   assert.throws(() => auditCandidate(f.stage, deps), /legal bytes differ/);

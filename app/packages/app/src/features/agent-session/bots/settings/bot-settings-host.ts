@@ -7,11 +7,11 @@ import { useSessionStore } from "@/stores/session-store";
  * rows only when it is true. An older computer sends none of them and the pane looks as it did.
  */
 export const BOT_SETTINGS_CAPABILITIES = {
-  pause: "songBotPause",
-  notifications: "songBotNotifications",
-  activity: "songBotActivity",
-  reset: "songBotReset",
-  grants: "songBotGrants",
+  pause: "botPause",
+  notifications: "botNotifications",
+  activity: "botActivity",
+  reset: "botReset",
+  grants: "botGrants",
 } as const;
 
 export interface BotSettingsCapabilities {

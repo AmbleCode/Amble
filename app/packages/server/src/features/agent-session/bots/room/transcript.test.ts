@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { formatAgentMessage } from "../../../../server/agent/agent-messages/index.js";
 import type { AgentTimelineItem } from "../../../../server/agent/agent-sdk-types.js";
 import {
@@ -12,7 +12,7 @@ import {
 } from "./transcript.js";
 
 const label = (dotId: string) => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,
@@ -21,7 +21,7 @@ const label = (dotId: string) => ({
   }),
 });
 const bot = (id: string, name: string) =>
-  ({ id, name, instructions: "i", spaceId: null }) as unknown as SongBotDocument["bots"][number];
+  ({ id, name, instructions: "i", spaceId: null }) as unknown as BotDocument["bots"][number];
 const chat = (dotId: string, agentId: string, createdAt = 1) =>
   ({
     draftId: `d-${agentId}`,
@@ -32,9 +32,9 @@ const chat = (dotId: string, agentId: string, createdAt = 1) =>
     serverId: "host",
     workspaceId: "w",
     agentId,
-  }) as unknown as SongBotDocument["chats"][number];
+  }) as unknown as BotDocument["chats"][number];
 
-function document(): Pick<SongBotDocument, "bots" | "projects" | "chats"> {
+function document(): Pick<BotDocument, "bots" | "projects" | "chats"> {
   return {
     bots: [
       bot("coordinator-p", "Coordinator"),

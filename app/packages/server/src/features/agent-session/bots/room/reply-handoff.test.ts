@@ -2,14 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import { coordinatorHandoffScope } from "../bot-escalation/index.js";
 import { createChordsBotHardening } from "../agent-tools/hardening.js";
 import { ROOM_MENTION_RATE_MAX, createReplyHandoff } from "./reply-handoff.js";
 
 const label = (dotId: string) => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,
@@ -29,8 +29,8 @@ const agents = [
   { agentId: "ui-stray", labels: {}, title: "Unlinked chat" },
 ];
 const bot = (id: string, name: string) =>
-  ({ id, name, instructions: "i", spaceId: null }) as unknown as SongBotDocument["bots"][number];
-const doc: Pick<SongBotDocument, "bots" | "projects" | "chats"> = {
+  ({ id, name, instructions: "i", spaceId: null }) as unknown as BotDocument["bots"][number];
+const doc: Pick<BotDocument, "bots" | "projects" | "chats"> = {
   bots: [
     bot("coordinator-p1", "Coordinator"),
     bot("dot-a", "Ann"),
@@ -70,7 +70,7 @@ const doc: Pick<SongBotDocument, "bots" | "projects" | "chats"> = {
       workspaceId: "w",
       agentId: "ui-scout",
     },
-  ] as SongBotDocument["chats"],
+  ] as BotDocument["chats"],
 };
 
 function fixture(

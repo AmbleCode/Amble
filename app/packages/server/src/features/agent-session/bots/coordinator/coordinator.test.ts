@@ -1,6 +1,6 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsAgentSetupService } from "../agent-tools/setup.js";
@@ -14,7 +14,7 @@ import {
 } from "./index.js";
 
 const label = (dotId: string, instructions = "x") => ({
-  [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+  [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
     version: 1,
     dotId,
     name: dotId,
@@ -37,7 +37,7 @@ function chat(draftId: string, dotId: string, agentId: string, workspaceId: stri
   };
 }
 
-function document(): SongBotDocument {
+function document(): BotDocument {
   return {
     version: 1,
     bots: [
@@ -99,7 +99,7 @@ function document(): SongBotDocument {
       chat("c4", "coordinator-project-gone", "orphan-coord", "ws-chats"),
       chat("c5", "dot-writer", "agent-writer", "ws"),
     ],
-  } as unknown as SongBotDocument;
+  } as unknown as BotDocument;
 }
 
 const agents: TeamAgent[] = [
@@ -252,7 +252,7 @@ test("get_project_team is refused for anyone who is not a Coordinator", async ()
 test("get_project_team rechecks owner authority and fails when it ends", async () => {
   const h = harness({ authorize: async () => false });
   await expect(h.tools("rimuru").get("get_project_team")!.handler({}, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
 });
 
@@ -261,27 +261,27 @@ test("a Coordinator is a Bot caller and never holds owner authority over Bots or
   const tools = h.tools("rimuru");
   // Owner-only tools refuse it, exactly as they refuse a descriptor bot.
   await expect(tools.get("remove_bot")!.handler({ botId: "dot-writer" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
   await expect(
     tools.get("manage_bots_space")!.handler({ action: "create", name: "New" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   // Staffing stays with the person: a Coordinator proposes roles and never creates a bot.
   await expect(
     tools
       .get("create_bot")!
       .handler({ requestId: "r1", title: "New", instructions: "i", initialPrompt: "go" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   // A Space grant on assign_bot is refused for a Bot caller.
   await expect(
     tools
       .get("assign_bot")!
       .handler({ agentId: "agent-writer", authorizeSpaceIds: ["space-o"] }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   // An ordinary agent keeps owner authority (unchanged behavior).
   const owner = h.tools("stranger");
   await expect(owner.get("remove_bot")!.handler({ botId: "dot-writer" }, {})).rejects.not.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
 });
 

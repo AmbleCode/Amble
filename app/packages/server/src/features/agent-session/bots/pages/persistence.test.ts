@@ -10,9 +10,9 @@ afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
 });
 
-describe("Music host metadata persistence", () => {
+describe("Bot host metadata persistence", () => {
   it("persists isolated hashed owners and restores links/reviews across service recreation", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-song-pages-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-pages-"));
     directories.push(directory);
     const persistence = new FileBotsPagesPersistence(directory);
     const owner: BotsPagesAccess = {
@@ -51,7 +51,7 @@ describe("Music host metadata persistence", () => {
   });
 
   it("preserves invalid JSON bytes and refuses writes instead of silently resetting", async () => {
-    const directory = await mkdtemp(path.join(tmpdir(), "amble-song-pages-"));
+    const directory = await mkdtemp(path.join(tmpdir(), "amble-bot-pages-"));
     directories.push(directory);
     const owner: BotsPagesAccess = {
       ownerId: "owner",
@@ -74,7 +74,7 @@ describe("Music host metadata persistence", () => {
         name: "Other",
         description: "",
       }),
-    ).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    ).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     expect(await readFile(target, "utf8")).toBe("{broken");
     expect(await readdir(directory)).toHaveLength(1);
   });

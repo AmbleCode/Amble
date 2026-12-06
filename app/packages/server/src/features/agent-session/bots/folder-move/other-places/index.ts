@@ -14,7 +14,7 @@ export const noOtherBotFolders: OtherBotFolders = async () => [];
 
 const SWITCHED = new Set(["switching", "moved", "moved_back"]);
 const BOTS = ["Bots"];
-const EARLIER = ["song", "Chords"];
+const EARLIER = ["bot", "Chords"];
 
 const same = (left: string, right: string) =>
   process.platform === "win32" ? left.toLowerCase() === right.toLowerCase() : left === right;

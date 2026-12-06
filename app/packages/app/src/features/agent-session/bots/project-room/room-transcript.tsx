@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react-native";
 import { Text, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { RoomTranscriptEntry } from "@getpaseo/protocol/song-room-transcript";
+import type { RoomTranscriptEntry } from "@getpaseo/protocol/bot-room-transcript";
 import { Button } from "@/components/ui/button";
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import type { BotsProject, DotsData } from "../model";
@@ -59,7 +59,7 @@ function Entry({ entry }: { entry: RoomTranscriptEntry }) {
   if (entry.kind === "handoff") {
     const to = entry.toBotName?.trim() || tx(t, "unknownBot");
     return (
-      <View style={styles.card} testID={`song-room-entry-${entry.id}`}>
+      <View style={styles.card} testID={`bot-room-entry-${entry.id}`}>
         <EntryHeader title={tx(t, "handoff", { from: bot, to })} at={at} icon />
         <Text selectable style={styles.quote}>
           {entry.text}
@@ -70,7 +70,7 @@ function Entry({ entry }: { entry: RoomTranscriptEntry }) {
   }
   if (entry.kind === "notice") {
     return (
-      <View style={[styles.card, styles.noticeCard]} testID={`song-room-entry-${entry.id}`}>
+      <View style={[styles.card, styles.noticeCard]} testID={`bot-room-entry-${entry.id}`}>
         <EntryHeader title={tx(t, "notice", { bot })} at={at} />
         <Text selectable style={styles.body}>
           {entry.text}
@@ -80,7 +80,7 @@ function Entry({ entry }: { entry: RoomTranscriptEntry }) {
   }
   const owner = entry.kind === "owner";
   return (
-    <View style={[styles.card, owner && styles.ownerCard]} testID={`song-room-entry-${entry.id}`}>
+    <View style={[styles.card, owner && styles.ownerCard]} testID={`bot-room-entry-${entry.id}`}>
       <EntryHeader title={owner ? tx(t, "youTo", { bot }) : bot} at={at} />
       <Text selectable style={styles.body}>
         {entry.text}
@@ -119,7 +119,7 @@ function OlderRow({ model }: { model: RoomTranscriptModel }) {
         variant="outline"
         onPress={model.loadOlder}
         disabled={model.loadingOlder}
-        testID="song-room-transcript-older"
+        testID="bot-room-transcript-older"
       >
         {model.loadingOlder ? tx(t, "olderLoading") : tx(t, "older")}
       </Button>
@@ -153,7 +153,7 @@ export function RoomTranscriptPanel({ model }: { model: RoomTranscriptModel }) {
   const { t } = useTranslation();
   const shown = useMemo(() => chronological(model.entries), [model.entries]);
   return (
-    <View style={styles.root} testID="song-room-transcript">
+    <View style={styles.root} testID="bot-room-transcript">
       <View style={styles.titleRow}>
         <Text style={styles.title} accessibilityRole="header">
           {tx(t, "title")}
@@ -163,7 +163,7 @@ export function RoomTranscriptPanel({ model }: { model: RoomTranscriptModel }) {
           variant="ghost"
           onPress={model.refresh}
           disabled={model.phase === "loading"}
-          testID="song-room-transcript-refresh"
+          testID="bot-room-transcript-refresh"
         >
           {tx(t, "refresh")}
         </Button>

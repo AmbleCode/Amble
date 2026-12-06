@@ -48,7 +48,7 @@ import {
   type HostRuntimeConnectionStatus,
 } from "@/runtime/host-runtime";
 import { useHostFeature, useHostFeatureMap } from "@/runtime/host-features";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import {
   loadBotsDraftContext,
   useBotsChatCreation,
@@ -463,7 +463,7 @@ async function createMultiplicityWorkspace(input: {
 interface CreateChatAgentInput {
   payload: MessagePayload;
   /** A Bot chat's reviewed request (ADR-0360); absent for every other chat. */
-  song?: SongCreationIntent;
+  bot?: BotCreationIntent;
   /**
    * The Bot's saved first-message context, read after the pre-submit hook wrote it. It rides with
    * the message as one text attachment; absent for every ordinary chat.
@@ -613,7 +613,7 @@ export async function createWorkspaceChatAgent(
   let navigated = false;
   const delivery: { outcome: SubmitOutcome } = { outcome: "background" };
   const initialAgent: NonNullable<CreateWorkspaceRequestOptions["agent"]> = {
-    ...(input.song ? { song: input.song } : {}),
+    ...(input.bot ? { bot: input.bot } : {}),
     config: {
       provider,
       cwd,
@@ -1588,7 +1588,7 @@ export function NewWorkspaceScreen({
         }
 
         setPendingAction("chat");
-        const song = await botsChat.prepare();
+        const bot = await botsChat.prepare();
         const backgroundContext = await loadConversationContext({
           beforeSubmit,
           draftId: creationIdentity.draftId,
@@ -1596,7 +1596,7 @@ export function NewWorkspaceScreen({
         });
         const outcome = await runCreateChatAgent({
           backgroundContext,
-          ...(song ? { song } : {}),
+          ...(bot ? { bot } : {}),
           payload,
           composerState,
           forkDraftSetup,

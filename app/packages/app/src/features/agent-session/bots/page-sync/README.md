@@ -1,11 +1,11 @@
-# Song visible page reconciliation
+# Bot visible page reconciliation
 
 Public entry: `index.ts`. The controller owns read-only refresh scheduling for the
 currently visible explicitly linked Space. It does not send device drafts to a
 computer. Existing repository autosave, guarded Share/Load/Delete, page export and
 host authorization retain their owners.
 
-`useSongPageSync` receives the actual selected `{spaceId,serverId,hostSpaceId}`,
+`useBotPageSync` receives the actual selected `{spaceId,serverId,hostSpaceId}`,
 route/app visibility, connected capability availability and injected
 `reconcileSpace`. Hidden/offline views own no polling timer. Selection changes
 invalidate late responses and each read has an exact current-target callback.
@@ -20,10 +20,10 @@ local text or changing parent links. A denial or network error is never deletion
 knowledge. The full computer/Space/workspace association and newer read token are
 rechecked after awaits.
 
-`flushSongPageBeforeLeaving` waits for the repository then reads its actual status.
+`flushBotPageBeforeLeaving` waits for the repository then reads its actual status.
 A resolved flush that retains error/conflict does not authorize leaving. The UI
 owner must consume this boolean before navigation and retain its existing draft
 export/retry/review actions.
 
 Selected tests and limitations are recorded in
-`docs/implementation/song-parity-page-sync-20261019.md`.
+`docs/implementation/bot-parity-page-sync-20261019.md`.

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { SongConnectionsRequestSchema } from "@getpaseo/protocol/song-connections";
+import { BotConnectionsRequestSchema } from "@getpaseo/protocol/bot-connections";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsConnectionsError, type BotsConnectionsAccess } from "./contracts.js";
 import type { BotsConnectionsService } from "./service.js";
@@ -33,9 +33,9 @@ export function registerBotsConnectionToolsInScope(
     },
     async (raw) => {
       try {
-        if (!caller) throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+        if (!caller) throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
         if (!z.strictObject({}).safeParse(raw).success)
-          throw new BotsConnectionsError("SONG_CONNECTIONS_INVALID");
+          throw new BotsConnectionsError("BOT_CONNECTIONS_INVALID");
         const access = await port.resolveAccess(caller);
         if (
           !access ||
@@ -43,7 +43,7 @@ export function registerBotsConnectionToolsInScope(
           access.agentId !== caller ||
           access.callerId !== caller
         )
-          throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+          throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
         await port.service.monitorEffectState(access);
         const delivery = await port.resolveAccess(caller);
         if (
@@ -53,7 +53,7 @@ export function registerBotsConnectionToolsInScope(
           delivery.callerId !== caller ||
           delivery.ownerId !== access.ownerId
         )
-          throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+          throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
         const structuredContent = await port.service.monitorEffectState(delivery);
         return {
           content: [{ type: "text", text: JSON.stringify(structuredContent) }],
@@ -61,7 +61,7 @@ export function registerBotsConnectionToolsInScope(
         };
       } catch (error) {
         const code =
-          error instanceof BotsConnectionsError ? error.code : "SONG_CONNECTIONS_UNAVAILABLE";
+          error instanceof BotsConnectionsError ? error.code : "BOT_CONNECTIONS_UNAVAILABLE";
         return {
           content: [{ type: "text", text: code }],
           structuredContent: { code },
@@ -140,9 +140,9 @@ export function registerBotsConnectionToolsInScope(
       { description: definition.description, inputSchema: definition.schema },
       async (raw, context) => {
         try {
-          if (!caller) throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+          if (!caller) throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
           const input = definition.schema.safeParse(raw);
-          if (!input.success) throw new BotsConnectionsError("SONG_CONNECTIONS_INVALID");
+          if (!input.success) throw new BotsConnectionsError("BOT_CONNECTIONS_INVALID");
           const access = await port.resolveAccess(caller);
           if (
             !access ||
@@ -150,9 +150,9 @@ export function registerBotsConnectionToolsInScope(
             access.agentId !== caller ||
             access.callerId !== caller
           )
-            throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+            throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
           const target = await port.service.agentTarget(access);
-          const request = SongConnectionsRequestSchema.parse({
+          const request = BotConnectionsRequestSchema.parse({
             ...input.data,
             action: definition.action,
             target,
@@ -167,7 +167,7 @@ export function registerBotsConnectionToolsInScope(
             deliveryAccess.callerId !== caller ||
             deliveryAccess.ownerId !== access.ownerId
           )
-            throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+            throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
           const guard = await port.service.assertDelivery(
             deliveryAccess,
             request,
@@ -183,7 +183,7 @@ export function registerBotsConnectionToolsInScope(
           return reply;
         } catch (error) {
           const code =
-            error instanceof BotsConnectionsError ? error.code : "SONG_CONNECTIONS_UNAVAILABLE";
+            error instanceof BotsConnectionsError ? error.code : "BOT_CONNECTIONS_UNAVAILABLE";
           return {
             content: [{ type: "text", text: code }],
             structuredContent: { code },

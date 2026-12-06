@@ -3,10 +3,10 @@ import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
 import type {
-  SongLiveBrowserResult,
-  SongLiveFrame,
-  SongLiveControlState,
-} from "@getpaseo/protocol/song-live-browser";
+  BotLiveBrowserResult,
+  BotLiveFrame,
+  BotLiveControlState,
+} from "@getpaseo/protocol/bot-live-browser";
 import type { LiveBrowserPorts, LiveFrameUpdate } from "./live-browser";
 import { BotsComputerActionCard } from "./timeline-card";
 
@@ -57,7 +57,7 @@ vi.mock("react-native-unistyles", async () => {
 const PIXEL =
   "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
-function waitingState(): SongLiveControlState {
+function waitingState(): BotLiveControlState {
   return {
     botId: "bot1",
     holder: "bot",
@@ -73,7 +73,7 @@ function waitingState(): SongLiveControlState {
   };
 }
 
-const frame: SongLiveFrame = {
+const frame: BotLiveFrame = {
   frameId: 1,
   dataBase64: PIXEL,
   mimeType: "image/png",
@@ -89,7 +89,7 @@ const HELP_DETAIL = {
 };
 
 function ports(): LiveBrowserPorts {
-  const result: SongLiveBrowserResult = {
+  const result: BotLiveBrowserResult = {
     state: waitingState(),
     heldByYou: false,
     interactive: true,

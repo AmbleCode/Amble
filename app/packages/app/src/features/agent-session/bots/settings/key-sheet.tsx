@@ -44,7 +44,7 @@ export default function BotKeySheet({
     void model.clearKey(provider.id).then(() => onClose());
   }, [model, onClose, provider.id]);
   return (
-    <AdaptiveModalSheet visible onClose={onClose} header={header} testID="song-settings-key-sheet">
+    <AdaptiveModalSheet visible onClose={onClose} header={header} testID="bot-settings-key-sheet">
       <View style={styles.form}>
         <Text style={settingsStyles.rowHint}>
           {t(
@@ -59,7 +59,7 @@ export default function BotKeySheet({
             secureTextEntry
             autoCapitalize="none"
             autoCorrect={false}
-            testID="song-settings-key-input"
+            testID="bot-settings-key-input"
           />
         </Field>
         <View style={styles.actions}>

@@ -8,7 +8,7 @@ const projects = base.test?.projects as Array<{
 }>;
 export default defineConfig({
   ...base,
-  cacheDir: path.resolve(__dirname, "../../../../../../../../output/song-tracking/vite-cache"),
+  cacheDir: path.resolve(__dirname, "../../../../../../../../output/bot-tracking/vite-cache"),
   optimizeDeps: {
     ...base.optimizeDeps,
     entries: [path.resolve(__dirname, "panel.browser.test.tsx")],

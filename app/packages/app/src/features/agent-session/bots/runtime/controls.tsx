@@ -80,8 +80,7 @@ export function BotsRuntimeControls({
       setFailure(null);
       void model.setPaused(paused).catch((error: unknown) => {
         setFailure({
-          code:
-            error instanceof Error && error.message ? error.message : "SONG_RUNTIME_UNAVAILABLE",
+          code: error instanceof Error && error.message ? error.message : "BOT_RUNTIME_UNAVAILABLE",
           preflight: error instanceof BotsRuntimePreflightError,
         });
       });
@@ -96,7 +95,7 @@ export function BotsRuntimeControls({
   const disabled =
     !visible || snapshot.busy || !snapshot.ready || snapshot.storageError || !snapshot.hosts.length;
   return (
-    <View style={styles.root} testID="song-runtime-controls">
+    <View style={styles.root} testID="bot-runtime-controls">
       <Text style={styles.title}>{t("Bots activity")}</Text>
       <Text style={styles.muted}>
         {t("Pause turns, calls, tools and scheduled work. Interrupted work is kept for review.")}
@@ -133,7 +132,7 @@ export function BotsRuntimeControls({
                 "Bots activity was not changed: a linked Bots conversation could not be re-enrolled before the request was sent.",
               )
             : t("Bots activity could not be saved. Retry before closing this device.")}{" "}
-          ({failure?.code ?? "SONG_RUNTIME_UNAVAILABLE"})
+          ({failure?.code ?? "BOT_RUNTIME_UNAVAILABLE"})
         </Text>
       )}
       <View style={styles.actions}>

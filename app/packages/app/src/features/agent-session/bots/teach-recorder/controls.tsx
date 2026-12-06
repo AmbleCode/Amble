@@ -2,14 +2,14 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { SongLiveBrowserResult } from "@getpaseo/protocol/song-live-browser";
+import type { BotLiveBrowserResult } from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import type { TeachRecorderStop } from "../computer/live-browser";
 import { clearRecordedSteps, keepRecordedSteps, useRecordedSteps } from "./model";
 
-const HOST_CODE = /^SONG_[A-Z_]+$/;
+const HOST_CODE = /^BOT_[A-Z_]+$/;
 const codeOf = (error: unknown): string =>
-  error instanceof Error && HOST_CODE.test(error.message) ? error.message : "SONG_LIVE_UNAVAILABLE";
+  error instanceof Error && HOST_CODE.test(error.message) ? error.message : "BOT_LIVE_UNAVAILABLE";
 
 export interface TeachRecorderPort {
   start(): Promise<void>;
@@ -31,7 +31,7 @@ export function TeachRecorderControls({
 }: {
   dotId: string;
   recorder: TeachRecorderPort | undefined;
-  result: SongLiveBrowserResult | null;
+  result: BotLiveBrowserResult | null;
   refresh(): unknown;
 }) {
   const { t } = useTranslation();

@@ -846,7 +846,7 @@ export function DotsWorkspace({
           />
         ) : null,
       breadcrumb: destination ? (
-        <Text style={styles.breadcrumb} numberOfLines={1} testID="song-current-title">
+        <Text style={styles.breadcrumb} numberOfLines={1} testID="bot-current-title">
           {roomProject?.name.trim() || t(destination === "bots" ? "Bots" : "Projects")}
         </Text>
       ) : (
@@ -1380,7 +1380,7 @@ function WorkspaceMain({
     return (
       <View
         style={styles.main}
-        testID="song-restoring"
+        testID="bot-restoring"
         accessibilityRole="progressbar"
         accessibilityLabel={t("Opening conversation…")}
       >
@@ -1530,7 +1530,7 @@ function WorkspaceBreadcrumb({ data }: { data: DotsData }) {
       ? `${space?.name || t("Spaces")} / ${page?.title || t("Pages")}`
       : dotLabel;
   const title = (
-    <Text style={styles.breadcrumb} numberOfLines={1} testID="song-current-title">
+    <Text style={styles.breadcrumb} numberOfLines={1} testID="bot-current-title">
       {label}
     </Text>
   );

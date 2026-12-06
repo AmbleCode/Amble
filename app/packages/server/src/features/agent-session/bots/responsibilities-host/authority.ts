@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import type { SongAgentBinding } from "@getpaseo/protocol/song-pages";
-import type { SongResponsibilityTarget } from "@getpaseo/protocol/song-responsibilities";
+import type { BotAgentBinding } from "@getpaseo/protocol/bot-pages";
+import type { BotResponsibilityTarget } from "@getpaseo/protocol/bot-responsibilities";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import type {
@@ -46,7 +46,7 @@ export interface ResponsibilityAuthorityPorts {
   generation(agentId: string): number;
 }
 const denied = () => {
-  throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+  throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
 };
 function rethrowAuthorizationError(error: unknown): never {
   // These are the existing remote-access/restart admission denial contracts.
@@ -122,7 +122,7 @@ export function createResponsibilityAuthority(ports: ResponsibilityAuthorityPort
   async function binding(
     access: BotsResponsibilityAccess,
     agentId: string,
-  ): Promise<SongAgentBinding | null> {
+  ): Promise<BotAgentBinding | null> {
     const check = () => {
       ports.assertOpen();
       access.assertCurrent();
@@ -253,7 +253,7 @@ export function createResponsibilityAuthority(ports: ResponsibilityAuthorityPort
       initializationAdmission,
     };
   };
-  async function targetForAgent(agentId: string): Promise<SongResponsibilityTarget | null> {
+  async function targetForAgent(agentId: string): Promise<BotResponsibilityTarget | null> {
     const record = await ports.storage.get(agentId);
     if (!record || record.id !== agentId || !record.workspaceId) return null;
     assertOriginal(record);

@@ -14,7 +14,7 @@ export function useBotAccess(serverId: string): {
 } {
   const connected = useHostRuntimeIsConnected(serverId);
   const supported = useSessionStore(
-    (store) => store.sessions[serverId]?.serverInfo?.features?.songBotAccess === true,
+    (store) => store.sessions[serverId]?.serverInfo?.features?.botAccess === true,
   );
   let availability: BotAccessAvailability = "ready";
   if (!connected) availability = "offline";

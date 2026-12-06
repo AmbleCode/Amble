@@ -19,7 +19,7 @@ export function selectBotsDeviceBrowsers(
 }
 
 /**
- * COMPAT(songHostBrowser): offered only when the chat host advertises a daemon-owned headless
+ * COMPAT(botHostBrowser): offered only when the chat host advertises a daemon-owned headless
  * browser. Availability here is capability only; the host's launch probe runs on grant.
  */
 export function selectBotsHostBrowser(supported: boolean): BotsComputerSourceChoice[] {

@@ -65,41 +65,41 @@ afterEach(() => {
 });
 
 test("a bot without an animated pet has no pet settings", () => {
-  expect(byId(mount(undefined), "song-pet-settings")).toBeNull();
-  expect(byId(mount("creature-fox"), "song-pet-settings")).toBeNull();
-  expect(byId(mount(petChoiceId("not-on-the-list")), "song-pet-settings")).toBeNull();
+  expect(byId(mount(undefined), "bot-pet-settings")).toBeNull();
+  expect(byId(mount("creature-fox"), "bot-pet-settings")).toBeNull();
+  expect(byId(mount(petChoiceId("not-on-the-list")), "bot-pet-settings")).toBeNull();
 });
 
 test("showing the pet reveals wandering and size, and each control changes its preference", () => {
   const node = mount(PET);
-  expect(byId(node, "song-pet-floating")).not.toBeNull();
-  expect(byId(node, "song-pet-roam")).toBeNull();
-  press(byId(node, "song-pet-floating"));
+  expect(byId(node, "bot-pet-floating")).not.toBeNull();
+  expect(byId(node, "bot-pet-roam")).toBeNull();
+  press(byId(node, "bot-pet-floating"));
   expect(usePetPrefsStore.getState().floating).toBe(true);
-  expect(byId(node, "song-pet-roam")).not.toBeNull();
-  press(byId(node, "song-pet-roam"));
+  expect(byId(node, "bot-pet-roam")).not.toBeNull();
+  press(byId(node, "bot-pet-roam"));
   expect(usePetPrefsStore.getState().roam).toBe(true);
-  press(byId(node, "song-pet-larger"));
+  press(byId(node, "bot-pet-larger"));
   expect(usePetPrefsStore.getState().scale).toBeCloseTo(1.1);
-  expect(byId(node, "song-pet-size")?.textContent).toBe("110%");
-  press(byId(node, "song-pet-smaller"));
-  press(byId(node, "song-pet-smaller"));
+  expect(byId(node, "bot-pet-size")?.textContent).toBe("110%");
+  press(byId(node, "bot-pet-smaller"));
+  press(byId(node, "bot-pet-smaller"));
   expect(usePetPrefsStore.getState().scale).toBeCloseTo(0.9);
 });
 
 test("the size stepper stops at its limits", () => {
   usePetPrefsStore.setState({ floating: true, scale: 2.5 });
   const node = mount(PET);
-  expect(isDisabled(byId(node, "song-pet-larger"))).toBe(true);
-  expect(isDisabled(byId(node, "song-pet-smaller"))).toBe(false);
+  expect(isDisabled(byId(node, "bot-pet-larger"))).toBe(true);
+  expect(isDisabled(byId(node, "bot-pet-smaller"))).toBe(false);
   setPrefs({ scale: 0.5 });
-  expect(isDisabled(byId(node, "song-pet-smaller"))).toBe(true);
-  expect(isDisabled(byId(node, "song-pet-larger"))).toBe(false);
+  expect(isDisabled(byId(node, "bot-pet-smaller"))).toBe(true);
+  expect(isDisabled(byId(node, "bot-pet-larger"))).toBe(false);
 });
 
 test("the desktop switch appears only in the desktop app", () => {
   usePetPrefsStore.setState({ floating: true });
-  expect(byId(mount(PET), "song-pet-popped")).toBeNull();
+  expect(byId(mount(PET), "bot-pet-popped")).toBeNull();
   Object.assign(window, {
     ambleDesktop: {
       petOverlay: {
@@ -110,10 +110,10 @@ test("the desktop switch appears only in the desktop app", () => {
     },
   });
   const node = mount(PET);
-  expect(byId(node, "song-pet-popped")).not.toBeNull();
-  press(byId(node, "song-pet-popped"));
+  expect(byId(node, "bot-pet-popped")).not.toBeNull();
+  press(byId(node, "bot-pet-popped"));
   expect("bot" in usePetPrefsStore.getState().pinned).toBe(true);
   // The desktop pin does not depend on the in-window pet being shown.
   setPrefs({ floating: false });
-  expect(byId(node, "song-pet-popped")).not.toBeNull();
+  expect(byId(node, "bot-pet-popped")).not.toBeNull();
 });

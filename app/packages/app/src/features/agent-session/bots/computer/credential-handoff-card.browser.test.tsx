@@ -74,10 +74,10 @@ test("the credential hand-off card offers the two Owner answers and tells the Bo
     />,
   );
   try {
-    await expect.element(page.getByTestId("song-credential-handoff-card")).toBeVisible();
+    await expect.element(page.getByTestId("bot-credential-handoff-card")).toBeVisible();
     await page.getByRole("button", { name: "botsHandoffCard.did", exact: true }).click();
     expect(answer).toHaveBeenCalledWith("did");
-    await expect.element(page.getByTestId("song-credential-handoff-sent")).toBeVisible();
+    await expect.element(page.getByTestId("bot-credential-handoff-sent")).toBeVisible();
   } finally {
     await unmount();
   }

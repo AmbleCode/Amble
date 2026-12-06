@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type {
-  SongComputerPolicyRequest,
-  SongComputerPolicyResult,
-} from "@getpaseo/protocol/song-computer";
+  BotComputerPolicyRequest,
+  BotComputerPolicyResult,
+} from "@getpaseo/protocol/bot-computer";
 import { RULES_UNSUPPORTED, createBotComputerRulesPort } from "./rules-port";
 import { checkAddress } from "./rules-model";
 
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "/work" };
-const result = (patch: Partial<SongComputerPolicyResult>): SongComputerPolicyResult => ({
-  type: "song_computer_policy",
+const result = (patch: Partial<BotComputerPolicyResult>): BotComputerPolicyResult => ({
+  type: "bot_computer_policy",
   target,
   outcome: "read",
   ...patch,
@@ -18,9 +18,7 @@ const policy = {
   rules: [{ effect: "deny" as const, kinds: ["navigate" as const], pattern: "evil.com" }],
 };
 
-function portWith(
-  reply: (request: SongComputerPolicyRequest) => Promise<SongComputerPolicyResult>,
-) {
+function portWith(reply: (request: BotComputerPolicyRequest) => Promise<BotComputerPolicyResult>) {
   const request = vi.fn(reply);
   return { request, port: createBotComputerRulesPort(target, request) };
 }
@@ -57,9 +55,9 @@ describe("computer rules port", () => {
 
   it("an answer that is not the expected one is unavailable, never a saved rule", async () => {
     const { port } = portWith(async () => result({ outcome: "read", policy }));
-    await expect(port.save({ rules: [] }, 0)).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
+    await expect(port.save({ rules: [] }, 0)).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
     await expect(port.check({ kind: "navigate", url: "https://a.com/" })).rejects.toThrow(
-      "SONG_COMPUTER_UNAVAILABLE",
+      "BOT_COMPUTER_UNAVAILABLE",
     );
   });
 
@@ -94,13 +92,13 @@ describe("computer rules port", () => {
       await expect(port.load()).rejects.toThrow(RULES_UNSUPPORTED);
     }
     const denied = portWith(async () => {
-      throw new Error("SONG_COMPUTER_DENIED");
+      throw new Error("BOT_COMPUTER_DENIED");
     });
-    await expect(denied.port.load()).rejects.toThrow("SONG_COMPUTER_DENIED");
+    await expect(denied.port.load()).rejects.toThrow("BOT_COMPUTER_DENIED");
     const odd = portWith(async () => {
       throw new Error("socket closed at 10.0.0.2");
     });
-    await expect(odd.port.load()).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
+    await expect(odd.port.load()).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
   });
 });
 

@@ -182,7 +182,7 @@ export function classifyFailure(error: unknown): { kind: Failure; code: string }
   let text = "";
   if (error instanceof Error) text = error.message;
   else if (typeof error === "string") text = error;
-  const code = /\b(?:EVENT_TRIGGER|SONG)_[A-Z_]+\b/.exec(text)?.[0] ?? "EVENT_TRIGGER_UNAVAILABLE";
+  const code = /\b(?:EVENT_TRIGGER|BOT)_[A-Z_]+\b/.exec(text)?.[0] ?? "EVENT_TRIGGER_UNAVAILABLE";
   return { kind: KNOWN[code] ?? "failed", code };
 }
 

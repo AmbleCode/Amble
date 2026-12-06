@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { OwnerApprovalService } from "../owner-approvals/index.js";
 import { createResumeRuntimeApplier, type ChordsRuntimeControl } from "./control.js";
@@ -11,7 +11,7 @@ const bot = {
   status: "idle",
   provider: "codex",
   labels: {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId: "dot-a",
       name: "A",
@@ -29,7 +29,7 @@ function fixture(initiallyPaused: boolean) {
     status: async () => ({ ...state }),
     setPaused: async ({ paused, expectedRevision }) => {
       calls.push(`set:${paused}:${expectedRevision}`);
-      if (expectedRevision !== state.revision) throw new Error("SONG_RUNTIME_CONFLICT");
+      if (expectedRevision !== state.revision) throw new Error("BOT_RUNTIME_CONFLICT");
       state.paused = paused;
       state.revision += 1;
       return { ...state };
@@ -121,7 +121,7 @@ describe("Chords runtime control tools", () => {
       ["set_bots_runtime_paused", { paused: false }],
       ["get_bots_approval", { approvalId: "x" }],
     ] as const) {
-      await expect(run(tools.get(name), input)).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+      await expect(run(tools.get(name), input)).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     }
     expect(f.calls).toEqual([]);
     expect(await f.approvals.listPending()).toEqual([]);

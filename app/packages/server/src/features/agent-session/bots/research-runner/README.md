@@ -1,6 +1,6 @@
-# Dedicated Song research
+# Dedicated Bot research
 
-`BotsResearchRunner.request` composes current Song knowledge/page authority,
+`BotsResearchRunner.request` composes current Bot knowledge/page authority,
 the runtime's bounded operation lease, the registered read-only Parallel MCP
 broker and `remote-models.completeSourceInference`. It does not create a provider,
 credential store, tool-capable agent, scheduler or orchestration runtime.
@@ -31,7 +31,7 @@ No sources or invalid citations produce no fabricated successful capture.
 work. A used ID cannot run again after process restart or an uncertain response.
 Admission files contain only an opaque hash and a version marker. The private
 metadata directory refuses symlinks/invalid paths and is bounded to 512 records
-per owner; a full admission store reports `SONG_RESEARCH_LIMIT`, never silently
+per owner; a full admission store reports `BOT_RESEARCH_LIMIT`, never silently
 forgets replay history. No automatic retry/fallback or quota reset occurs.
 
 Focused tests exercise actual search/extract-to-native-no-tool execution with a

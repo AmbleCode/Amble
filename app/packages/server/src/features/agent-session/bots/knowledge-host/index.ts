@@ -63,13 +63,13 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
       !(await ports.authorizeAgent(agentId)) ||
       (access.actor === "agent" && access.agentId !== agentId)
     )
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
   };
   const project = async (access: BotsKnowledgeAccess, agentId: string, requested?: string) => {
     await check(access, agentId);
     const actual = await ports.resolveAgentProject(agentId);
     if (requested && actual?.projectId !== requested)
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
     await check(access, agentId);
     return requested ? actual : undefined;
   };
@@ -82,7 +82,7 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
     expected: SkillCatalogProject | undefined,
   ) => {
     if (!sameProject(await project(access, agentId, requested), expected))
-      throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+      throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
   };
   const skills: BotsKnowledgeSkills | undefined = ports.skills
     ? {
@@ -93,7 +93,7 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
           const rows = await ports.skills!.listCatalog(actual ? [actual] : []);
           await check(access, agentId);
           if (!sameProject(actual, await ports.resolveAgentProject(agentId)))
-            throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+            throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           await check(access, agentId);
           return rows
             .filter(
@@ -118,11 +118,11 @@ export function createBotsKnowledgeHost(ports: BotsKnowledgeHostPorts) {
           };
         },
         save: async (access, agentId, id, content, expectedRevision, projectId) => {
-          if (access.actor !== "owner") throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+          if (access.actor !== "owner") throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           const scope = await project(access, agentId, projectId);
           const before = await ports.skills!.readCatalog(id, scope);
           if (!before?.editable || (before.projectId ?? undefined) !== projectId)
-            throw new BotsKnowledgeError("SONG_KNOWLEDGE_DENIED");
+            throw new BotsKnowledgeError("BOT_KNOWLEDGE_DENIED");
           await recheckProject(access, agentId, projectId, scope);
           const result = await ports.skills!.saveCatalog(id, content, expectedRevision, scope);
           await recheckProject(access, agentId, projectId, scope);

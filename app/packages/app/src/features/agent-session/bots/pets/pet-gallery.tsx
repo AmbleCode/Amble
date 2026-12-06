@@ -38,7 +38,7 @@ const PetTile = memo(function PetTile({
       accessibilityState={selected ? SELECTED : UNSELECTED}
       onPress={press}
       style={style}
-      testID={`song-pet-${pet.slug}`}
+      testID={`bot-pet-${pet.slug}`}
     >
       <AnimatedPet spritesheetUrl={pet.spritesheetUrl} state="idle" size={40} still />
     </PressHighlight>
@@ -69,7 +69,7 @@ export function PetGallery({
   const clearAccessibilityLabel = t("Clear search");
   const chosen = usePet(choice);
   return (
-    <View style={styles.root} testID="song-pet-gallery">
+    <View style={styles.root} testID="bot-pet-gallery">
       <Text style={styles.heading}>{t("Animated pets")}</Text>
       <PetImport choice={choice} onChoose={onChoose} />
       <SearchField
@@ -79,10 +79,10 @@ export function PetGallery({
         clearAccessibilityLabel={clearAccessibilityLabel}
         size="sm"
         style={styles.search}
-        testID="song-pet-search"
+        testID="bot-pet-search"
       />
       {chosen && !("custom" in chosen) ? (
-        <Text style={styles.note} testID="song-pet-credit">
+        <Text style={styles.note} testID="bot-pet-credit">
           {t("{{name}} by {{creator}}", { name: chosen.displayName, creator: chosen.creator })}
         </Text>
       ) : null}
@@ -102,7 +102,7 @@ export function PetGallery({
           accessibilityRole="button"
           onPress={more}
           style={styles.more}
-          testID="song-pet-more"
+          testID="bot-pet-more"
         >
           <Text style={styles.note}>{t("Show more")}</Text>
         </PressHighlight>

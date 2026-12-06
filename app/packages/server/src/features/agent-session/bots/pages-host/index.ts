@@ -60,7 +60,7 @@ export function createBotsPagesHost(ports: BotsPagesHostPorts) {
     onBindingChanged: ports.onBindingChanged,
     readConversation: async (access, agentId, signal) => {
       if (signal?.aborted || !(await access.authorize()) || !(await authorizeAgent(agentId)))
-        throw new BotsPagesError("SONG_PAGES_DENIED");
+        throw new BotsPagesError("BOT_PAGES_DENIED");
       const timeline = await ports.readTimeline(agentId);
       const messages: Array<{ role: string; text: string }> = [];
       let length = 0;
@@ -71,11 +71,11 @@ export function createBotsPagesHost(ports: BotsPagesHostPorts) {
         if (!role || typeof row.item.text !== "string") continue;
         length += row.item.text.length;
         if (length > 100000 || messages.length >= 10000)
-          throw new BotsPagesError("SONG_PAGES_LIMIT");
+          throw new BotsPagesError("BOT_PAGES_LIMIT");
         messages.push({ role, text: row.item.text });
       }
       if (signal?.aborted || !(await access.authorize()) || !(await authorizeAgent(agentId)))
-        throw new BotsPagesError("SONG_PAGES_DENIED");
+        throw new BotsPagesError("BOT_PAGES_DENIED");
       return { epoch: timeline.epoch, sequence: timeline.sequence, messages };
     },
   });

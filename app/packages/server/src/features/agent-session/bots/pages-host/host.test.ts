@@ -5,7 +5,7 @@ import path from "node:path";
 import { createBotsPagesHost, type BotsAgentScope } from "./index.js";
 
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-host-test-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-host-test-"));
   let owner = true;
   let workspace = true;
   let scope: BotsAgentScope = {
@@ -119,7 +119,7 @@ test("exports committed user/assistant text only as a reviewed proposal", async 
         title: "Denied",
         parentId: null,
       }),
-    ).rejects.toThrow("SONG_PAGES_DENIED");
+    ).rejects.toThrow("BOT_PAGES_DENIED");
     expect(f.readTimeline).toHaveBeenCalledTimes(1);
   } finally {
     await f.dispose();

@@ -1,7 +1,7 @@
 # Chords bot isolation
 
 Public entry: `index.ts`. Decides **where** a Chords bot runs: its own Amble Cloud
-computer, a local container, or the host (the current hidden `song/Chords/bot-*`
+computer, a local container, or the host (the current hidden `bot/Chords/bot-*`
 workspace). It places; it does not create agents, schedules or workspaces itself.
 
 ## Rules
@@ -35,14 +35,14 @@ BACKEND_ERROR`. Only a host provisioning failure returns `HOST_PROVISION_FAILED`
 
 ## Ports (no globals, no import-time effects)
 
-`createSongBotPlacementService({ readIsolationPreference, isolatedBackends, hostBackend,
+`createBotPlacementService({ readIsolationPreference, isolatedBackends, hostBackend,
 now, extraEnvAllowList? })`; backends via `createCloudBackend(gates, runtime)`,
 `createContainerBackend(probe, runtime)`, `createHostBackend(workspacePort)`.
 `BotComputeRuntimePort` (ensure/stop/reset/list) is where real Fly/Docker adapters plug
 in; `fake-runtime.ts` is the in-memory implementation used by tests. No Docker or Fly
 calls exist here.
 
-## Wiring (done in `bootstrap.ts` / `song-agent-tools/hardening.ts`)
+## Wiring (done in `bootstrap.ts` / `bot-agent-tools/hardening.ts`)
 
 Only the host backend can take a launch today: no cloud runtime adapter or host entitlement
 reader exists, so the cloud backend reports `NO_ENTITLEMENT`/`NO_RUNTIME` and bots stay on the
@@ -51,7 +51,7 @@ host. A host record is re-placed at each start; only isolated placements are reu
 1. Setting `chordsBotsOnOwnComputer: boolean` (default `true`; absent = true) in host
    settings, edited in Settings > Performance as a device-local switch. Pass
    `readIsolationPreference` reading it.
-2. Host backend `provision` = existing `createSongBotWorkspace` owner.
+2. Host backend `provision` = existing `createBotWorkspace` owner.
 3. Cloud gates: Cloud entitlement owner, local Web Access setting (unreadable => off),
    cloud budget/admission, session revocation. Call `service.revoke("amble-cloud")` when
    any of them reports ended authority.
@@ -59,6 +59,6 @@ host. A host record is re-placed at each start; only isolated placements are reu
    `placement.workspaceId` (host) or `placement.endpoint` (isolated).
 5. Agent manager calls `setBusy(botId, true/false)` around bot turns; a timer owned by
    bootstrap calls `suspendIdle`; call `reconcile()` once at startup.
-6. Advertise `server_info.features.songBotIsolation: true` (optional, additive; constant
-   `SONG_BOT_ISOLATION_FEATURE`). Older clients ignore it; older hosts omit it and the
+6. Advertise `server_info.features.botBotIsolation: true` (optional, additive; constant
+   `BOT_ISOLATION_FEATURE`). Older clients ignore it; older hosts omit it and the
    Performance switch should be hidden or disabled with an explanation.

@@ -153,7 +153,7 @@ export function registerChordsControlTools(input: {
     {
       title: "Read Bots runtime",
       description:
-        "Read whether Bots are paused on this computer. While paused, every Bot turn, call, tool and scheduled run is refused with SONG_RUNTIME_PAUSED. Reading changes nothing. Not available to Bots.",
+        "Read whether Bots are paused on this computer. While paused, every Bot turn, call, tool and scheduled run is refused with BOT_RUNTIME_PAUSED. Reading changes nothing. Not available to Bots.",
       inputSchema: z.strictObject({}),
     },
     async () => {

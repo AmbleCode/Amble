@@ -29,7 +29,7 @@ const base = {
   hostStatus: online,
 };
 
-describe("resolveSongStartup", () => {
+describe("resolveBotStartup", () => {
   it("never shows the intro before a saved conversation has opened", () => {
     expect(resolveBotsStartup({ ...base, data: data([chat]) })).toBe("pending");
   });

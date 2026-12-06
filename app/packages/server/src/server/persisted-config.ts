@@ -226,7 +226,7 @@ const FeatureOwnerOverlaySchema = z
   })
   .strict();
 
-// COMPAT(songRunReflection): added 2026-11-05. Default OFF; absence reads as off. Values are not
+// COMPAT(botRunReflection): added 2026-11-05. Default OFF; absence reads as off. Values are not
 // range-checked here so an out-of-range number can never make the whole config unreadable: the
 // reflection service clamps (resolveConfig) and the owner RPC validates on write.
 const ChordsRunReflectionSchema = z
@@ -242,7 +242,7 @@ const ChordsRunReflectionSchema = z
   .strict();
 
 // ADR-0319: Bot working-file checkpoints. Default OFF; absence reads as off. Written only through
-// the owner-only song.bot-checkpoints RPC.
+// the owner-only bot.bot-checkpoints RPC.
 const BotCheckpointsSchema = z
   .object({
     enabled: z.boolean().optional(),
@@ -480,8 +480,8 @@ export const PersistedConfigSchema = z
           .optional(),
         autoArchiveAfterMerge: z.boolean().optional(),
         ownerLan: OwnerLanConfigSchema.optional(),
-        // COMPAT(songRunReflection): host-owned; written only by the owner-only
-        // song.run-reflection RPC, never by the paired-client config patch.
+        // COMPAT(botRunReflection): host-owned; written only by the owner-only
+        // bot.run-reflection RPC, never by the paired-client config patch.
         chordsRunReflection: ChordsRunReflectionSchema.optional(),
         // COMPAT(botCheckpoints, botCurator, ADR-0319): host-owned, owner-RPC-only settings.
         botCheckpoints: BotCheckpointsSchema.optional(),

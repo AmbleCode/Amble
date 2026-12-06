@@ -51,18 +51,18 @@ function ConnectedConnection({
   if (model.phase !== "ready" || !provider) return null;
   const saved = provider.hasCredential;
   return (
-    <SettingsSection title={t("Connection")} testID="song-settings-connection">
+    <SettingsSection title={t("Connection")} testID="bot-settings-connection">
       <PaneRows>
         <SettingsRow
           label={t("Endpoint")}
           hint={connectionSummary({ host: provider.host, hasKey: saved })}
-          testID="song-settings-endpoint"
+          testID="bot-settings-endpoint"
         />
         <SettingsDetailRow
           label={t("Key")}
           summary={saved ? t("A key is set") : t("No key is set")}
           onPress={openKey}
-          testID="song-settings-key"
+          testID="bot-settings-key"
         />
       </PaneRows>
       {open ? (

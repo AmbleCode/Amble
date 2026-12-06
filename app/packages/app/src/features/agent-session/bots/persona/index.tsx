@@ -85,7 +85,7 @@ function AllowedConversationPersona({
   const dot = snapshot.data.dots.find((row) => row.id === chat?.dotId);
   const targets = useMemo(() => [{ hostId: serverId, agentIds: [agentId] }], [serverId, agentId]);
   return snapshot.ready && dot ? (
-    <View style={styles.conversation} testID="song-conversation-persona">
+    <View style={styles.conversation} testID="bot-conversation-persona">
       <BotsPersonaStatus dotId={dot.id} name={dot.name} targets={targets} active={active} compact />
     </View>
   ) : null;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { OwnerApprovalService } from "../owner-approvals/index.js";
 import { createBotsComputerPolicyHost } from "../computer-policy/service.js";
@@ -14,7 +14,7 @@ const bot = {
   status: "idle",
   provider: "codex",
   labels: {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId: "dot-a",
       name: "A",

@@ -921,7 +921,7 @@ export interface AgentLaunchContext {
   /** Host-derived, runtime-only native MCP policy. Never persist or accept from a profile. */
   mcpIsolation?: "amble-only";
   /** Host-private reviewed Slack profile, never accepted from persisted configuration. */
-  songSlackTools?: true;
+  botSlackTools?: true;
   /** Launch-only instructions contributed by plugins. */
   appendSystemPrompt?: string[];
   /** Launch-only plugin MCP servers and their owners; never persisted. */
@@ -1019,7 +1019,7 @@ export interface AgentSession {
   setGoalMode?(input: AgentGoalModeChange, assertCanChange: () => Promise<void>): Promise<void>;
   /** Rechecks the adapter current final native options. Capability flags are not this proof. */
   verifyNativeMcpIsolation?(isolation: "amble-only"): Promise<boolean>;
-  verifySongSlackToolProfile?(): Promise<boolean>;
+  verifyBotSlackToolProfile?(): Promise<boolean>;
   /** Persist the session's current handle immediately after an interactive resume. */
   readonly persistenceUpdatedOnResume?: boolean;
   usageSession?(): AgentUsageSession | null;

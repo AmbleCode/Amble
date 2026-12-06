@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import type {
-  SharedSongSpecialist,
-  SongSpecialistsRequest,
-} from "@getpaseo/protocol/song-specialists";
+  SharedBotSpecialist,
+  BotSpecialistsRequest,
+} from "@getpaseo/protocol/bot-specialists";
 import type { Dot } from "../model";
 import {
   sharingMutation,
@@ -26,11 +26,11 @@ export function useBotsSharingSettings(
   const [audience, setAudience] = useState<"owner" | "developer">("owner");
   const [projectId, setProjectId] = useState("");
   const [projects, setProjects] = useState<Array<{ id: string; name: string }>>([]);
-  const [record, setRecord] = useState<SharedSongSpecialist | null>(null);
+  const [record, setRecord] = useState<SharedBotSpecialist | null>(null);
   const [canManage, setCanManage] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
-  const pending = useRef<SongSpecialistsRequest | null>(null);
+  const pending = useRef<BotSpecialistsRequest | null>(null);
   const epoch = useRef(0);
   const available =
     active && parentActive && hosts.some((host) => host.serverId === serverId && host.available);

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  SONG_REVIEW_WAIT_TIMEOUT_MS,
+  BOT_REVIEW_WAIT_TIMEOUT_MS,
   BotsPagesService,
   type BotsPagesAccess,
   type BotsPagesPorts,
@@ -72,7 +72,7 @@ async function fixture(extra: Partial<BotsPagesPorts> = {}) {
   return { service, owner, agent, review, decide, barrier, persistence, records, waiting, release };
 }
 
-describe("actual bounded Music review wait", () => {
+describe("actual bounded Bot review wait", () => {
   it.each(["approve", "decline"] as const)(
     "keeps the tool promise unsettled until exact owner %s, without holding the metadata lane",
     async (decision) => {
@@ -95,7 +95,7 @@ describe("actual bounded Music review wait", () => {
           expectedDigest: "0".repeat(64),
           decision,
         }),
-      ).rejects.toThrow("SONG_PAGES_REVIEW_CHANGED");
+      ).rejects.toThrow("BOT_PAGES_REVIEW_CHANGED");
       expect(settled).toBe(false);
       await f.decide(decision);
       expect((await pending).decision).toBe(decision === "approve" ? "approved" : "declined");
@@ -131,9 +131,9 @@ describe("actual bounded Music review wait", () => {
       .waitForReview(f.agent, f.review.id, f.review.digest, controller.signal)
       .catch((error: unknown) => error);
     await f.barrier();
-    await vi.advanceTimersByTimeAsync(SONG_REVIEW_WAIT_TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(BOT_REVIEW_WAIT_TIMEOUT_MS);
     expect(await pending).toMatchObject({
-      code: "SONG_PAGES_REVIEW_TIMEOUT",
+      code: "BOT_PAGES_REVIEW_TIMEOUT",
       reviewId: f.review.id,
       digest: f.review.digest,
     });
@@ -155,9 +155,9 @@ describe("actual bounded Music review wait", () => {
       await save(key, value);
       throw new Error("Unknown outcome");
     };
-    await expect(f.decide("approve")).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.decide("approve")).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     f.persistence.save = save;
-    await vi.advanceTimersByTimeAsync(SONG_REVIEW_WAIT_TIMEOUT_MS);
+    await vi.advanceTimersByTimeAsync(BOT_REVIEW_WAIT_TIMEOUT_MS);
     expect((await pending).decision).toBe("approved");
     const pages = await f.service.execute(f.owner, { action: "list_pages", spaceId: "space" });
     expect(pages.type === "pages" && pages.pages).toHaveLength(1);
@@ -190,9 +190,7 @@ describe("actual bounded Music review wait", () => {
       if (reason === "dispose") f.service.dispose();
       expect(await pending).toMatchObject({
         code:
-          reason === "signal" || reason === "dispose"
-            ? "SONG_PAGES_CANCELLED"
-            : "SONG_PAGES_DENIED",
+          reason === "signal" || reason === "dispose" ? "BOT_PAGES_CANCELLED" : "BOT_PAGES_DENIED",
       });
       expect(f.release).toHaveBeenCalledOnce();
       expect(vi.getTimerCount()).toBe(0);
@@ -204,13 +202,13 @@ describe("actual bounded Music review wait", () => {
     const f = await fixture();
     vi.useFakeTimers();
     await expect(f.service.waitForReview(f.agent, f.review.id, "0".repeat(64))).rejects.toThrow(
-      "SONG_PAGES_REVIEW_CHANGED",
+      "BOT_PAGES_REVIEW_CHANGED",
     );
     const pending = Array.from({ length: 16 }, () =>
       f.service.waitForReview(f.agent, f.review.id, f.review.digest).catch(captureWaitError),
     );
     await expect(f.service.waitForReview(f.agent, f.review.id, f.review.digest)).rejects.toThrow(
-      "SONG_PAGES_LIMIT",
+      "BOT_PAGES_LIMIT",
     );
     f.service.dispose();
     const results = await Promise.all(pending);
@@ -247,7 +245,7 @@ describe("actual bounded Music review wait", () => {
       expectedRevision: 2,
     });
     await expect(f.service.waitForReview(f.agent, f.review.id, f.review.digest)).rejects.toThrow(
-      "SONG_PAGES_DENIED",
+      "BOT_PAGES_DENIED",
     );
   });
 });

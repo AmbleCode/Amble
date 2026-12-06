@@ -85,7 +85,7 @@ export function RunFrequencySection({
 
   const cardStyle = usePaneCardStyle(styles.card, styles.plain);
   return (
-    <View style={cardStyle} testID="song-settings-run-frequency">
+    <View style={cardStyle} testID="bot-settings-run-frequency">
       {model.multiple ? (
         <View style={styles.multiple}>
           <Text style={styles.title}>{t("Run frequency")}</Text>
@@ -95,7 +95,7 @@ export function RunFrequencySection({
             variant="outline"
             style={styles.manage}
             onPress={onManage}
-            testID="song-settings-manage-schedules"
+            testID="bot-settings-manage-schedules"
           >
             {t("Manage schedules")}
           </Button>
@@ -114,8 +114,8 @@ export function RunFrequencySection({
             disabled={disabled}
             hint={hint}
             error={model.error}
-            testID="song-settings-run-frequency-select"
-            triggerTestID="song-settings-run-frequency-trigger"
+            testID="bot-settings-run-frequency-select"
+            triggerTestID="bot-settings-run-frequency-trigger"
           />
           {model.value === "custom" ? (
             <Button
@@ -123,7 +123,7 @@ export function RunFrequencySection({
               variant="ghost"
               style={styles.manage}
               onPress={onManage}
-              testID="song-settings-run-frequency-manage"
+              testID="bot-settings-run-frequency-manage"
             >
               {t("Edit custom schedule")}
             </Button>

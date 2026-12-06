@@ -48,7 +48,7 @@ export const BotFolderJournalSchema = z.strictObject({
 });
 export type BotFolderJournal = z.infer<typeof BotFolderJournalSchema>;
 
-export const journalDirectory = (home: string) => path.join(home, "song", "bot-folders");
+export const journalDirectory = (home: string) => path.join(home, "bot", "bot-folders");
 export const journalFile = (home: string) => path.join(journalDirectory(home), "moves.json");
 
 export interface JournalStore {

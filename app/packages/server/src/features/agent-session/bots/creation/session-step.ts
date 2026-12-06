@@ -1,14 +1,11 @@
 import { randomUUID } from "node:crypto";
-import {
-  SongCreationIntentSchema,
-  type SongCreationIntent,
-} from "@getpaseo/protocol/song-creation";
-import type { SongConnectionTarget } from "@getpaseo/protocol/song-connections";
+import { BotCreationIntentSchema, type BotCreationIntent } from "@getpaseo/protocol/bot-creation";
+import type { BotConnectionTarget } from "@getpaseo/protocol/bot-connections";
 import type { BotsOwnerAccess, BotsSessionServices } from "../session/index.js";
 
 /** The parts of a create request this step reads. */
 export interface BotsCreationRequest {
-  song?: SongCreationIntent;
+  bot?: BotCreationIntent;
   /** An id chosen by the client; a Bot chat's id is chosen by this host. */
   agentId?: string;
   callerAgentId?: string;
@@ -51,7 +48,7 @@ export interface BotsCreationPlan {
 
 /**
  * The host step between a Bot chat started in the app and its first prompt (restored from 0.1.11,
- * ADR-0360). A request with `song` is an explicit Owner workflow: it is refused, never downgraded to an
+ * ADR-0360). A request with `bot` is an explicit Owner workflow: it is refused, never downgraded to an
  * ordinary chat, when the host or connection cannot run it, or when an agent, another computer or a
  * Manager task asked for it.
  */
@@ -59,7 +56,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
   const allowed = (signal = ports.signal()) =>
     !!ports.services() && ports.allowed() && !signal.aborted;
   const deny = (): never => {
-    throw new Error("SONG_CREATION_DENIED");
+    throw new Error("BOT_CREATION_DENIED");
   };
   return {
     /**
@@ -73,7 +70,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
     }): void {
       const agent = request.agent;
       if (
-        agent?.song &&
+        agent?.bot &&
         (!allowed() ||
           agent.agentId ||
           request.callerAgentId ||
@@ -103,7 +100,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
       agentId: string | undefined,
       workspaceId: string,
     ): BotsCreationPlan | null {
-      if (!request.song) return null;
+      if (!request.bot) return null;
       // The requesting connection's signal, held for this creation: the session can only name it
       // while it is handling the request, and the checks below may run later.
       const signal = ports.signal();
@@ -120,8 +117,8 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
         request.taskMode === "manager"
       )
         deny();
-      const intent = SongCreationIntentSchema.parse(request.song);
-      const target: SongConnectionTarget = {
+      const intent = BotCreationIntentSchema.parse(request.bot);
+      const target: BotConnectionTarget = {
         agentId: agentId ?? randomUUID(),
         workspaceId,
         dotId: intent.dotId,
@@ -158,7 +155,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
             // so it is recorded.
             await ports.discard(createdId).catch((err: unknown) => {
               ports.logger.error(
-                { err, agentId: createdId, code: "SONG_CREATION_ARCHIVE_FAILED" },
+                { err, agentId: createdId, code: "BOT_CREATION_ARCHIVE_FAILED" },
                 "A Bot chat that could not be connected could not be archived",
               );
             });

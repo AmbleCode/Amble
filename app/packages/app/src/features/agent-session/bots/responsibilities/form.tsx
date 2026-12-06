@@ -95,7 +95,7 @@ export function ResponsibilityForm(
     [state.form.runOn, t],
   );
   return (
-    <View style={styles.editorCard} testID="song-responsibility-form">
+    <View style={styles.editorCard} testID="bot-responsibility-form">
       <View style={styles.section}>
         <Text style={styles.heading}>
           {state.editor === "new" ? t("New responsibility") : t("Edit responsibility")}

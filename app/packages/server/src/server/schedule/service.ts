@@ -526,8 +526,8 @@ export class ScheduleService {
   }
 
   /** Trusted host composition; no schedule record can supply its own authority. */
-  setSongAdmission(admission: (agentId: string) => Promise<"run" | "defer" | "ordinary">): void {
-    this.botsCoordinator.setSongAdmission(admission);
+  setBotAdmission(admission: (agentId: string) => Promise<"run" | "defer" | "ordinary">): void {
+    this.botsCoordinator.setBotAdmission(admission);
   }
 
   /**
@@ -539,8 +539,8 @@ export class ScheduleService {
     this.botsCoordinator.setChordsGuard(guard);
   }
 
-  setSongWakeObserver(observer: ScheduleBotsWakeObserver): void {
-    this.botsCoordinator.setSongWakeObserver(observer);
+  setBotWakeObserver(observer: ScheduleBotsWakeObserver): void {
+    this.botsCoordinator.setBotWakeObserver(observer);
   }
   private readonly store: ScheduleStore;
 
@@ -1140,7 +1140,7 @@ export class ScheduleService {
       throw new ScheduleBusyError("SCHEDULE_RUN_IN_PROGRESS", `Schedule ${id} is already running`);
     }
     // After authorization, so a busy answer never discloses state to an
-    // unauthorized caller; before any run record or Song retry signal.
+    // unauthorized caller; before any run record or Bot retry signal.
     if (this.targetBusy(schedule)) throw targetBusyError(schedule);
     const placement = await this.decideRunTarget(schedule, now.toISOString());
     if (placement.kind !== "local") {
@@ -1148,8 +1148,8 @@ export class ScheduleService {
       return this.inspect(id);
     }
     await this.botsCoordinator.observeWake(schedule, "manual");
-    if (!(await this.botsCoordinator.allowsSongDispatch(schedule)))
-      throw new Error("SONG_RUNTIME_PAUSED");
+    if (!(await this.botsCoordinator.allowsBotDispatch(schedule)))
+      throw new Error("BOT_RUNTIME_PAUSED");
     await this.runSchedule(schedule, now, {
       manual: true,
       authorize,
@@ -1415,7 +1415,7 @@ export class ScheduleService {
         updated.nextRunAt &&
         !isUnstartedSingleRunForExistingAgent(updated) &&
         new Date(updated.nextRunAt).getTime() <= now.getTime() &&
-        (await this.botsCoordinator.allowsSongDispatch(updated))
+        (await this.botsCoordinator.allowsBotDispatch(updated))
       ) {
         let nextRunAt = computeNextRunAt(updated.cadence, new Date(updated.nextRunAt));
         while (nextRunAt.getTime() <= now.getTime()) {
@@ -1487,7 +1487,7 @@ export class ScheduleService {
     if (
       error instanceof ScheduleBusyError ||
       error instanceof ScheduleDeferredError ||
-      (error instanceof Error && error.message === "SONG_RESPONSIBILITY_DEFERRED")
+      (error instanceof Error && error.message === "BOT_RESPONSIBILITY_DEFERRED")
     ) {
       await this.botsCoordinator.handleRunDeferred(scheduleWithRun, runId);
       await this.store.update(scheduleWithRun.id, (current) => {
@@ -1635,7 +1635,7 @@ ${options.eventContext}`,
 
       // A busy or paused deferral keeps the cursor overdue; it is never a missed window.
       if (
-        !(await this.botsCoordinator.allowsSongDispatch(schedule)) ||
+        !(await this.botsCoordinator.allowsBotDispatch(schedule)) ||
         !(await this.botsCoordinator.allowsDueDispatch(schedule))
       ) {
         this.botsCoordinator.noteDeferred(schedule);
@@ -1691,8 +1691,8 @@ ${options.eventContext}`,
     runningRun: ScheduleRun,
   ): Promise<StoredSchedule> {
     const updated = await this.store.update(scheduleId, async (schedule) => {
-      if (!(await this.botsCoordinator.allowsSongDispatch(schedule)))
-        throw new Error("SONG_RUNTIME_PAUSED");
+      if (!(await this.botsCoordinator.allowsBotDispatch(schedule)))
+        throw new Error("BOT_RUNTIME_PAUSED");
       return { ...schedule, updatedAt: runningRun.startedAt, runs: [...schedule.runs, runningRun] };
     });
     return requireSchedule(updated, scheduleId);

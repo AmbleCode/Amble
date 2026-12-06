@@ -139,7 +139,7 @@ test.each([1440, 390])("loads the saved rules and shows them in order (%ipx)", a
 test("an older computer says the rules are not available there, not that loading failed", async () => {
   const { port } = fakePort({
     load: async () => {
-      throw new Error("SONG_COMPUTER_UNSUPPORTED");
+      throw new Error("BOT_COMPUTER_UNSUPPORTED");
     },
   });
   const view = await mount(port, 1440);
@@ -156,13 +156,13 @@ test("an older computer says the rules are not available there, not that loading
 test("a failed load keeps its code and offers no check", async () => {
   const { port } = fakePort({
     load: async () => {
-      throw new Error("SONG_COMPUTER_DENIED");
+      throw new Error("BOT_COMPUTER_DENIED");
     },
   });
   const view = await mount(port, 390);
   try {
     await expect
-      .element(page.getByText("Computer rules could not be loaded. SONG_COMPUTER_DENIED"))
+      .element(page.getByText("Computer rules could not be loaded. BOT_COMPUTER_DENIED"))
       .toBeVisible();
     expect(document.querySelector('[data-testid="rules-check-run"]')).toBeNull();
   } finally {
@@ -176,7 +176,7 @@ test.each([1440, 390])(
     let recorded = false;
     const { port } = fakePort({
       load: async () => {
-        if (!recorded) throw new Error("SONG_COMPUTER_NOT_SET_UP");
+        if (!recorded) throw new Error("BOT_COMPUTER_NOT_SET_UP");
         return policy;
       },
     });
@@ -184,7 +184,7 @@ test.each([1440, 390])(
     try {
       const alert = page.getByRole("alert");
       await expect.element(alert).toHaveTextContent("Start a new chat with this Bot");
-      await expect.element(alert).toHaveTextContent("SONG_COMPUTER_NOT_SET_UP");
+      await expect.element(alert).toHaveTextContent("BOT_COMPUTER_NOT_SET_UP");
       expect(document.body.textContent).not.toContain("could not be loaded");
       expect(document.querySelector('[data-testid="rules-check-run"]')).toBeNull();
       noOverflow(width);
@@ -260,11 +260,11 @@ test("Try a site: default, not-an-address and failed are different answers", asy
     await expect
       .element(page.getByTestId("rules-check-why"))
       .toHaveTextContent("not a web address");
-    next = new Error("SONG_COMPUTER_DENIED");
+    next = new Error("BOT_COMPUTER_DENIED");
     await page.getByTestId("rules-check-run").click();
     await expect
       .element(page.getByTestId("rules-check-failed"))
-      .toHaveTextContent("The check could not run (SONG_COMPUTER_DENIED).");
+      .toHaveTextContent("The check could not run (BOT_COMPUTER_DENIED).");
     expect(document.querySelector('[data-testid="rules-check-result"]')).toBeNull();
   } finally {
     await view.unmount();
@@ -353,7 +353,7 @@ test.each([1440, 390])(
 test("a save that fails keeps the edits and says which code failed", async () => {
   const { port } = fakePort({
     save: async () => {
-      throw new Error("SONG_COMPUTER_DENIED");
+      throw new Error("BOT_COMPUTER_DENIED");
     },
   });
   const view = await mount(port, 1440);

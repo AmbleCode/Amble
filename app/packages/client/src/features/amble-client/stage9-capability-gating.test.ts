@@ -27,11 +27,11 @@ const AUTOREVIEW_REQUEST = {};
 
 const cases = [
   {
-    method: "songRoomTranscript",
-    flag: "songRoomTranscript",
-    unavailable: "SONG_ROOM_TRANSCRIPT_UNAVAILABLE",
+    method: "botRoomTranscript",
+    flag: "botRoomTranscript",
+    unavailable: "BOT_ROOM_TRANSCRIPT_UNAVAILABLE",
     request: TRANSCRIPT_REQUEST,
-    sentType: "song.room-transcript.request",
+    sentType: "bot.room-transcript.request",
   },
   {
     method: "eventTriggers",
@@ -41,11 +41,11 @@ const cases = [
     sentType: "event.triggers.manage.request",
   },
   {
-    method: "songComputerAutoReview",
-    flag: "songComputerActions",
-    unavailable: "SONG_COMPUTER_UNAVAILABLE",
+    method: "botComputerAutoReview",
+    flag: "botComputerActions",
+    unavailable: "BOT_COMPUTER_UNAVAILABLE",
     request: AUTOREVIEW_REQUEST,
-    sentType: "song.computer.request",
+    sentType: "bot.computer.request",
   },
 ] as const;
 
@@ -76,7 +76,7 @@ describe.each(cases)("$method capability gating", (c) => {
 });
 
 describe("requests reach a host that advertises the flag", () => {
-  for (const c of cases.filter((entry) => entry.method !== "songComputerAutoReview")) {
+  for (const c of cases.filter((entry) => entry.method !== "botComputerAutoReview")) {
     it(`${c.method} sends ${c.sentType} and surfaces the host's error code`, async () => {
       const { self, send } = fakeClient(
         { [c.flag]: true },
@@ -89,18 +89,18 @@ describe("requests reach a host that advertises the flag", () => {
     });
   }
 
-  it("songRoomTranscript refuses an invalid request before sending", async () => {
-    const { self, send } = fakeClient({ songRoomTranscript: true });
+  it("botRoomTranscript refuses an invalid request before sending", async () => {
+    const { self, send } = fakeClient({ botRoomTranscript: true });
     await expect(
-      proto.songRoomTranscript.call(self, { action: "read", projectId: "" }),
+      proto.botRoomTranscript.call(self, { action: "read", projectId: "" }),
     ).rejects.toThrow();
     expect(send).not.toHaveBeenCalled();
   });
 
-  it("songRoomTranscript treats an empty answer as unavailable", async () => {
-    const { self } = fakeClient({ songRoomTranscript: true }, { error: null, result: null });
-    await expect(proto.songRoomTranscript.call(self, TRANSCRIPT_REQUEST)).rejects.toThrow(
-      "SONG_ROOM_TRANSCRIPT_UNAVAILABLE",
+  it("botRoomTranscript treats an empty answer as unavailable", async () => {
+    const { self } = fakeClient({ botRoomTranscript: true }, { error: null, result: null });
+    await expect(proto.botRoomTranscript.call(self, TRANSCRIPT_REQUEST)).rejects.toThrow(
+      "BOT_ROOM_TRANSCRIPT_UNAVAILABLE",
     );
   });
 });

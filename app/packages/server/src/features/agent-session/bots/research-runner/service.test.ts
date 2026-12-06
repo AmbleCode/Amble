@@ -1,13 +1,13 @@
 import { expect, it, vi } from "vitest";
 import type { AgentClient, AgentSession } from "../../../../server/agent/agent-sdk-types.js";
-import type { SongKnowledgeSnapshot, SongResearchCapture } from "@getpaseo/protocol/song-knowledge";
-import type { SongResearchRequest } from "@getpaseo/protocol/song-research";
+import type { BotKnowledgeSnapshot, BotResearchCapture } from "@getpaseo/protocol/bot-knowledge";
+import type { BotResearchRequest } from "@getpaseo/protocol/bot-research";
 import { BotsResearchRunner, type BotsResearchRunnerPorts } from "./index.js";
 import { BotsKnowledgeService, type BotsKnowledgeState } from "../knowledge/index.js";
 
 const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 const runId = "11111111-1111-4111-8111-111111111111";
-const request: Extract<SongResearchRequest, { action: "run" }> = {
+const request: Extract<BotResearchRequest, { action: "run" }> = {
   ...target,
   action: "run",
   runId,
@@ -31,7 +31,7 @@ function fixture() {
   const pause = new AbortController();
   let allowed = true;
   let configurationRevision = "config1";
-  const snapshot: SongKnowledgeSnapshot = {
+  const snapshot: BotKnowledgeSnapshot = {
     generation: 0,
     binding: {
       agentId: target.agentId,
@@ -113,7 +113,7 @@ function fixture() {
   const execute = vi.fn(
     async (
       _access: unknown,
-      input: { action: string; draft?: SongResearchCapture["draft"]; requestId?: string },
+      input: { action: string; draft?: BotResearchCapture["draft"]; requestId?: string },
     ) => {
       if (input.action === "snapshot")
         return { type: "snapshot", snapshot: structuredClone(snapshot) };
@@ -153,7 +153,7 @@ function fixture() {
     beginOperation: async (_agentId, signal) => ({
       signal: AbortSignal.any([pause.signal, ...(signal ? [signal] : [])]),
       assertCurrent: async () => {
-        if (pause.signal.aborted) throw new Error("SONG_RUNTIME_PAUSED");
+        if (pause.signal.aborted) throw new Error("BOT_RUNTIME_PAUSED");
       },
       release: vi.fn(),
     }),
@@ -165,7 +165,7 @@ function fixture() {
       assertAuthorized,
     }),
     reserveRun: vi.fn(async (_owner, id) => {
-      if (used.has(id)) throw new Error("SONG_RESEARCH_RUN_ALREADY_USED");
+      if (used.has(id)) throw new Error("BOT_RESEARCH_RUN_ALREADY_USED");
       used.add(id);
     }),
   };
@@ -221,7 +221,7 @@ it("runs real search/extract, then canonical independent no-tool inference, then
     },
   });
   await expect(f.service.request(f.access, request)).rejects.toThrow(
-    "SONG_RESEARCH_RUN_ALREADY_USED",
+    "BOT_RESEARCH_RUN_ALREADY_USED",
   );
   expect(f.session.run).toHaveBeenCalledOnce();
 });
@@ -253,10 +253,10 @@ it.each([
 it("admits owner before parsing and denies current research policy", async () => {
   const f = fixture();
   f.revoke();
-  await expect(f.service.request(f.access, null)).rejects.toThrow("SONG_RESEARCH_DENIED");
+  await expect(f.service.request(f.access, null)).rejects.toThrow("BOT_RESEARCH_DENIED");
   const g = fixture();
   g.snapshot.binding!.policy.research = false;
-  await expect(g.service.request(g.access, request)).rejects.toThrow("SONG_RESEARCH_CHANGED");
+  await expect(g.service.request(g.access, request)).rejects.toThrow("BOT_RESEARCH_CHANGED");
   expect(g.searchCall).not.toHaveBeenCalled();
 });
 it.each(["pause", "binding", "configuration", "owner"] as const)(
@@ -290,7 +290,7 @@ it("rejects fabricated citation indices before saving a capture", async () => {
     timeline: [],
   });
   await expect(f.service.request(f.access, request)).rejects.toThrow(
-    "SONG_RESEARCH_GROUNDING_INVALID",
+    "BOT_RESEARCH_GROUNDING_INVALID",
   );
   expect(f.execute.mock.calls.some((call) => call[1].action === "record_research")).toBe(false);
 });

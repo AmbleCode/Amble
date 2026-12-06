@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { emptyDotsData } from "../model";
 import { createDotsRepository } from "../repository";
 import { observeArchivedBots } from "./archived-observer";
@@ -38,7 +38,7 @@ const entry = (dotId: string, archivedAt: string | null, id = `${dotId}-${archiv
     id,
     archivedAt,
     labels: {
-      [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
         dotId,
         name: dotId,
@@ -67,7 +67,7 @@ async function run(
   state.links = { computer: linked(["current"]) };
   let stored: string | null = JSON.stringify({
     ...emptyDotsData(),
-    hostSongImports: Object.keys(imported).map((id) => JSON.stringify(["computer", id])),
+    hostBotImports: Object.keys(imported).map((id) => JSON.stringify(["computer", id])),
     dots: ["current", "archived", "used", "new"].map((id) => ({
       id,
       name: id,

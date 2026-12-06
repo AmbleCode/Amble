@@ -827,7 +827,7 @@
     "packages/cli/src/commands/cloud/index.test.ts": {
       "eslint(max-nested-callbacks)": 3
     },
-    "packages/client/src/features/amble-client/rpc-settings-song-tools.ts": {
+    "packages/client/src/features/amble-client/rpc-settings-bot-tools.ts": {
       "eslint(complexity)": 1
     },
     "packages/client/src/native-preview/video.ts": {
@@ -1357,7 +1357,7 @@
     "packages/server/src/server/service-proxy.ts": {
       "eslint(complexity)": 1
     },
-    "packages/server/src/server/session/workspace-provisioning/song-bot-directory.ts": {
+    "packages/server/src/server/session/workspace-provisioning/bot-directory.ts": {
       "paseo(no-sync-io)": 1
     },
     "packages/server/src/server/speech/providers/local/sherpa/model-downloader.ts": {

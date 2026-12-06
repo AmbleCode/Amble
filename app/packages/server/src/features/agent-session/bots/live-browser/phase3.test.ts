@@ -47,7 +47,7 @@ describe("help request (agent: I need you)", () => {
     await c.take("bot1", "dev-1");
     await c.release("bot1", "dev-1");
     expect((await pending).status).toBe("handed_back");
-    expect(() => c.assertBotMayAct("bot1", "input")).toThrow("SONG_LIVE_SNAPSHOT_REQUIRED");
+    expect(() => c.assertBotMayAct("bot1", "input")).toThrow("BOT_LIVE_SNAPSHOT_REQUIRED");
   });
 
   it("an unhandled request stops that step at 10 minutes with exactly one notice", async () => {
@@ -123,7 +123,7 @@ describe("help request (agent: I need you)", () => {
     const second = help.request("bot2", initiator, "y", ctl.signal);
     await Promise.resolve();
     ctl.abort();
-    await expect(second).rejects.toThrow("SONG_LIVE_UNAVAILABLE");
+    await expect(second).rejects.toThrow("BOT_LIVE_UNAVAILABLE");
   });
 });
 
@@ -220,9 +220,9 @@ describe("RPC host", () => {
   it("checks Owner before parsing, then validates", async () => {
     const h = host();
     const denied = { principalId: "x", ownerAllowed: () => false };
-    await expect(h.host.request(denied, { junk: 1 }, "s")).rejects.toThrow("SONG_LIVE_DENIED");
+    await expect(h.host.request(denied, { junk: 1 }, "s")).rejects.toThrow("BOT_LIVE_DENIED");
     await expect(h.host.request(owner, { action: "nope" }, "s")).rejects.toThrow(
-      "SONG_LIVE_INVALID",
+      "BOT_LIVE_INVALID",
     );
   });
 
@@ -250,10 +250,10 @@ describe("RPC host", () => {
     const revoked = host({ granted: false });
     await expect(
       revoked.host.request(owner, { action: "stored_frame", botId: "bot1", at: 1 }, "s"),
-    ).rejects.toThrow("SONG_LIVE_REVOKED");
+    ).rejects.toThrow("BOT_LIVE_REVOKED");
     await expect(
       revoked.host.request(owner, { action: "screenshot", botId: "bot1" }, "s"),
-    ).rejects.toThrow("SONG_LIVE_REVOKED");
+    ).rejects.toThrow("BOT_LIVE_REVOKED");
   });
 });
 
@@ -297,7 +297,7 @@ describe("wiring", () => {
     });
     // No live_frame/live_input: a person could look but not act, so the Bot must not wait.
     expect(wiring.helpAvailable()).toBe(false);
-    expect(() => wiring.requestHelp("bot1", "Sign in")).toThrow("SONG_LIVE_UNAVAILABLE");
+    expect(() => wiring.requestHelp("bot1", "Sign in")).toThrow("BOT_LIVE_UNAVAILABLE");
     // Nothing was left waiting for a person whose view cannot open.
     expect(wiring.control.get("bot1").request).toBeNull();
   });
@@ -327,7 +327,7 @@ describe("wiring", () => {
     });
     await expect(
       wiring.host.request(owner, { action: "screenshot", botId: "bot1" }, "s"),
-    ).rejects.toThrow("SONG_LIVE_REVOKED");
+    ).rejects.toThrow("BOT_LIVE_REVOKED");
     expect(execute).not.toHaveBeenCalled();
   });
 });

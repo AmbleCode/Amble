@@ -1,9 +1,10 @@
+import { RESPONSIBILITY_ID_PREFIX } from "@getpaseo/protocol/bots-compat-aliases";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type {
-  SongResponsibilitiesRequest,
-  SongResponsibilitiesResult,
-  SongResponsibilityTarget,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesRequest,
+  BotResponsibilitiesResult,
+  BotResponsibilityTarget,
+} from "@getpaseo/protocol/bot-responsibilities";
 import type { AgentManager } from "../../../../server/agent/agent-manager.js";
 import type { AgentStorage, StoredAgentRecord } from "../../../../server/agent/agent-storage.js";
 import { scheduleRunClientMessageId } from "../../../../server/schedule/live-run-cancellation.js";
@@ -42,11 +43,11 @@ export interface BotsResponsibilitiesHostPorts {
   schedules: ResponsibilityScheduleService;
   delivery: BotsResponsibilityPorts["delivery"];
   persistence?: BotsResponsibilityPersistence;
-  diagnostic?(code: "SONG_RESPONSIBILITY_RECOVERY_UNAVAILABLE"): void;
+  diagnostic?(code: "BOT_RESPONSIBILITY_RECOVERY_UNAVAILABLE"): void;
 }
 const sameSourceTarget = (
-  a: Pick<SongResponsibilityTarget, "agentId" | "workspaceId" | "dotId">,
-  b: SongResponsibilityTarget,
+  a: Pick<BotResponsibilityTarget, "agentId" | "workspaceId" | "dotId">,
+  b: BotResponsibilityTarget,
 ) => a.agentId === b.agentId && a.workspaceId === b.workspaceId && a.dotId === b.dotId;
 const retainedGoal = (record: Pick<StoredAgentRecord, "managedGoal"> | null) =>
   !!record?.managedGoal && record.managedGoal.goal.status !== "complete";
@@ -62,14 +63,14 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   >();
   const activeLeases = new Set<{ release(): void }>();
   const assertOpen = () => {
-    if (disposed) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_UNAVAILABLE");
+    if (disposed) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_UNAVAILABLE");
   };
   const assertBackgroundClear = async (agentId: string) => {
     const stored = await ports.storage.get(agentId);
     assertOpen();
-    if (!stored) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+    if (!stored) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
     if (retainedGoal(stored) || ports.manager.hasPendingBackgroundWork(agentId))
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DEFERRED");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DEFERRED");
   };
   const authority = createResponsibilityAuthority({
     ...ports,
@@ -100,7 +101,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
       authorize: async () => current() && (await access.authorize()),
       assertCurrent: () => {
         assertOpen();
-        if (!current()) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+        if (!current()) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
       },
     };
   };
@@ -108,13 +109,13 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   const unavailable = {
     beforeClaim: async () => "defer" as const,
     begin: async () => {
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_UNAVAILABLE");
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_UNAVAILABLE");
     },
   };
   ports.schedules.setResponsibilityAdmission(unavailable);
   const remember = (schedule: StoredSchedule, runId: string) => {
-    if (!schedule.id.startsWith("song-responsibility-") || schedule.target.type !== "agent")
-      throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+    if (!schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX) || schedule.target.type !== "agent")
+      throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
     runByAgent.set(schedule.target.agentId, {
       scheduleId: schedule.id,
       runId,
@@ -138,7 +139,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
       const resolved = await authority.resolve(access, target);
       const assertCurrent = () => {
         resolved.assertCurrent();
-        if (signal?.aborted) throw new BotsRuntimeError("SONG_RUNTIME_CANCELLED");
+        if (signal?.aborted) throw new BotsRuntimeError("BOT_RUNTIME_CANCELLED");
       };
       assertCurrent();
       return { ...resolved, assertCurrent };
@@ -148,19 +149,17 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
     isPrivateAccessDenial: (error) =>
       (error instanceof BotsConnectionsError &&
         [
-          "SONG_CONNECTIONS_DENIED",
-          "SONG_CONNECTIONS_CHANGED",
-          "SONG_CONNECTIONS_EXPIRED",
-          "SONG_CONNECTIONS_AUTHENTICATION",
-          "SONG_CONNECTIONS_APPROVAL_REQUIRED",
+          "BOT_CONNECTIONS_DENIED",
+          "BOT_CONNECTIONS_CHANGED",
+          "BOT_CONNECTIONS_EXPIRED",
+          "BOT_CONNECTIONS_AUTHENTICATION",
+          "BOT_CONNECTIONS_APPROVAL_REQUIRED",
         ].includes(error.code)) ||
       (error instanceof BotsRuntimeError &&
-        ["SONG_RUNTIME_DENIED", "SONG_RUNTIME_PAUSED", "SONG_RUNTIME_CANCELLED"].includes(
-          error.code,
-        )),
+        ["BOT_RUNTIME_DENIED", "BOT_RUNTIME_PAUSED", "BOT_RUNTIME_CANCELLED"].includes(error.code)),
     assertSources: async (access, record, check) => {
       if (record.sourceCeiling.some((source) => !sameSourceTarget(source.target, record.target)))
-        throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+        throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
       await ports.runtime.assertAgentAllowed(record.target.agentId, access.ownerId);
       check();
       if (record.sourceCeiling.length === 0) return;
@@ -169,7 +168,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
         {
           ownerId: access.ownerId,
           actor: "owner",
-          callerId: "song-responsibility-host",
+          callerId: "bot-responsibility-host",
           authorize: access.authorize,
         },
         record.sourceCeiling,
@@ -184,14 +183,14 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
         record.target.serverId !== ports.serverId ||
         !sameSourceTarget(context.target, record.target)
       )
-        throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+        throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
       if (report.coverage?.complete && record.sourceCeiling.length > 0) {
         await ports.connections.assertMonitorCoverage(
           {
             ownerId: access.ownerId,
             actor: access.actor,
             agentId: access.agentId,
-            callerId: access.actor === "agent" ? access.agentId! : "song-responsibility-host",
+            callerId: access.actor === "agent" ? access.agentId! : "bot-responsibility-host",
             authorize: access.authorize,
           },
           context,
@@ -208,7 +207,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
                   ownerId: access.ownerId,
                   actor: access.actor,
                   agentId: access.agentId,
-                  callerId: access.actor === "agent" ? access.agentId! : "song-responsibility-host",
+                  callerId: access.actor === "agent" ? access.agentId! : "bot-responsibility-host",
                   authorize: access.authorize,
                 },
                 context,
@@ -220,7 +219,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
                   ownerId: access.ownerId,
                   actor: access.actor,
                   agentId: access.agentId,
-                  callerId: access.actor === "agent" ? access.agentId! : "song-responsibility-host",
+                  callerId: access.actor === "agent" ? access.agentId! : "bot-responsibility-host",
                   authorize: access.authorize,
                 },
                 receipt,
@@ -238,7 +237,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
         const schedule = await ports.schedules.inspect(id);
         assertOpen();
         if (
-          !schedule.id.startsWith("song-responsibility-") ||
+          !schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX) ||
           schedule.target.type !== "agent" ||
           schedule.cadence.type !== "at"
         )
@@ -263,9 +262,9 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
           if (
             scope.scheduleId !== scheduleId ||
             scope.runId !== runId ||
-            !scheduleId.startsWith("song-responsibility-")
+            !scheduleId.startsWith(RESPONSIBILITY_ID_PREFIX)
           )
-            throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+            throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
           return { assertCurrent: assertOpen };
         });
         assertOpen();
@@ -293,7 +292,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   // Seed only the observed/recovering identity per agent, so this map is bounded by agent count,
   // rather than accumulating every historical wake. No original schedule prompt is replayed.
   for (const schedule of await ports.schedules.list()) {
-    if (!schedule.id.startsWith("song-responsibility-") || schedule.target.type !== "agent")
+    if (!schedule.id.startsWith(RESPONSIBILITY_ID_PREFIX) || schedule.target.type !== "agent")
       continue;
     const record = await ports.storage.get(schedule.target.agentId);
     const observed = ports.manager.getCurrentForegroundRun(
@@ -309,7 +308,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   try {
     await service.flushOutbox("owner");
   } catch {
-    ports.diagnostic?.("SONG_RESPONSIBILITY_RECOVERY_UNAVAILABLE");
+    ports.diagnostic?.("BOT_RESPONSIBILITY_RECOVERY_UNAVAILABLE");
   }
   ports.schedules.setResponsibilityAdmission({
     beforeClaim: (schedule) => {
@@ -324,24 +323,24 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
     begin: async (schedule, runId) => {
       assertOpen();
       if (schedule.target.type !== "agent")
-        throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+        throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
       const agentId = schedule.target.agentId;
       const base = ownerAccess("owner");
       const target = await authority.targetForAgent(agentId);
-      if (!base || !target) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+      if (!base || !target) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
       const originalAuthority = await authority.resolve(base, target);
       const original = await ports.storage.get(agentId);
       originalAuthority.assertCurrent();
-      if (!original) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+      if (!original) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
       const principalId =
         original.restartRecovery?.principalId ??
         (original.owner?.kind === "device" ? original.owner.principalId : undefined);
       if ((principalId ?? "local-owner") !== originalAuthority.snapshot.principalId)
-        throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+        throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
       const runtime = await ports.runtime.beginAgentOperation(agentId, "turn");
       if (turnSignals.has(agentId)) {
         runtime.release();
-        throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DEFERRED");
+        throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DEFERRED");
       }
       turnSignals.set(agentId, runtime.signal);
       const forgetSignal = () => {
@@ -356,10 +355,9 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
         originalAuthority.assertCurrent();
         const check = () => {
           assertOpen();
-          if (runtime.signal.aborted)
-            throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+          if (runtime.signal.aborted) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
           if (ports.manager.hasPendingBackgroundWork(agentId))
-            throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DEFERRED");
+            throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DEFERRED");
           lease.assertCanRun();
         };
         const combined = {
@@ -434,15 +432,12 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
   return {
     service,
     tools,
-    execute: (
-      access: BotsOwnerAccess,
-      request: SongResponsibilitiesRequest,
-      signal?: AbortSignal,
-    ) => service.execute(adapt(access, signal), request),
+    execute: (access: BotsOwnerAccess, request: BotResponsibilitiesRequest, signal?: AbortSignal) =>
+      service.execute(adapt(access, signal), request),
     assertDelivery: (
       access: BotsOwnerAccess,
-      request: SongResponsibilitiesRequest,
-      result: SongResponsibilitiesResult,
+      request: BotResponsibilitiesRequest,
+      result: BotResponsibilitiesResult,
       signal?: AbortSignal,
     ) => service.assertDelivery(adapt(access, signal), request, result, signal),
     async monitorContext(agentId: string) {
@@ -450,7 +445,7 @@ export async function createBotsResponsibilitiesHost(ports: BotsResponsibilities
       const context = await service.monitorContext(agentId);
       assertOpen();
       if (!context && currentRun(agentId))
-        throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+        throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
       return context;
     },
     mayReplayCommittedReport: (agentId: string, input: unknown) =>

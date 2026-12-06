@@ -328,113 +328,101 @@ import {
 } from "./owner-account-transfer.js";
 import { ProviderKeysRequestSchema, ProviderKeysResponseSchema } from "./provider-keys.js";
 import { ProviderPoolRequestSchema, ProviderPoolResponseSchema } from "./credential-pool.js";
-import { SongPagesSessionRequestSchema, SongPagesSessionResponseSchema } from "./song-pages.js";
-import { SongBotsSessionRequestSchema, SongBotsSessionResponseSchema } from "./song-bots.js";
+import { BotPagesSessionRequestSchema, BotPagesSessionResponseSchema } from "./bot-pages.js";
+import { BotsSessionRequestSchema, BotsSessionResponseSchema } from "./bots.js";
 import {
-  SongPetsChangedMessageSchema,
-  SongPetsSessionRequestSchema,
-  SongPetsSessionResponseSchema,
-} from "./song-pets.js";
+  BotPetsChangedMessageSchema,
+  BotPetsSessionRequestSchema,
+  BotPetsSessionResponseSchema,
+} from "./bot-pets.js";
 import {
-  SongTrackingSessionRequestSchema,
-  SongTrackingSessionResponseSchema,
-} from "./song-tracking.js";
+  BotTrackingSessionRequestSchema,
+  BotTrackingSessionResponseSchema,
+} from "./bot-tracking.js";
 import {
   AgUiProvidersSessionRequestSchema,
   AgUiProvidersSessionResponseSchema,
 } from "./ag-ui-providers.js";
 import {
-  SongRoomTranscriptSessionRequestSchema,
-  SongRoomTranscriptSessionResponseSchema,
-} from "./song-room-transcript.js";
+  BotRoomTranscriptSessionRequestSchema,
+  BotRoomTranscriptSessionResponseSchema,
+} from "./bot-room-transcript.js";
 import {
   EventTriggersSessionRequestSchema,
   EventTriggersSessionResponseSchema,
 } from "./event-triggers.js";
 import {
-  SongRunAuditSessionRequestSchema,
-  SongRunAuditSessionResponseSchema,
-} from "./song-run-audit.js";
+  BotRunAuditSessionRequestSchema,
+  BotRunAuditSessionResponseSchema,
+} from "./bot-run-audit.js";
 // COMPAT(botCheckpoints, ADR-0319): additive owner-only Bot working-file checkpoints.
 import {
   BotCheckpointsSessionRequestSchema,
   BotCheckpointsSessionResponseSchema,
-} from "./song-bot-checkpoints.js";
+} from "./bot-checkpoints.js";
 import {
-  SongBotMemorySourceSessionRequestSchema,
-  SongBotMemorySourceSessionResponseSchema,
-} from "./song-bot-memory-source.js";
+  BotMemorySourceSessionRequestSchema,
+  BotMemorySourceSessionResponseSchema,
+} from "./bot-memory-source.js";
 // COMPAT(botCurator, ADR-0319): additive owner-only deterministic Bot skill curator.
+import { BotCuratorSessionRequestSchema, BotCuratorSessionResponseSchema } from "./bot-curator.js";
+// COMPAT(botImport, ADR-0319): additive owner-only Bot package preview.
+import { BotImportSessionRequestSchema, BotImportSessionResponseSchema } from "./bot-import.js";
 import {
-  BotCuratorSessionRequestSchema,
-  BotCuratorSessionResponseSchema,
-} from "./song-bot-curator.js";
-// COMPAT(songBotImport, ADR-0319): additive owner-only Bot package preview.
+  BotSpecialistsSessionRequestSchema,
+  BotSpecialistsSessionResponseSchema,
+  BotAccountSpecialistsSessionRequestSchema,
+  BotAccountSpecialistsSessionResponseSchema,
+} from "./bot-specialists.js";
 import {
-  BotImportSessionRequestSchema,
-  BotImportSessionResponseSchema,
-} from "./song-bot-import.js";
+  BotKnowledgeSessionRequestSchema,
+  BotKnowledgeSessionResponseSchema,
+} from "./bot-knowledge.js";
+import { BotWorkflowsCallRequestSchema, BotWorkflowsCallResponseSchema } from "./bot-workflows.js";
 import {
-  SongSpecialistsSessionRequestSchema,
-  SongSpecialistsSessionResponseSchema,
-  SongAccountSpecialistsSessionRequestSchema,
-  SongAccountSpecialistsSessionResponseSchema,
-} from "./song-specialists.js";
+  BotConnectionsSessionRequestSchema,
+  BotConnectionsSessionResponseSchema,
+} from "./bot-connections.js";
+import { BotCreationIntentSchema } from "./bot-creation.js";
 import {
-  SongKnowledgeSessionRequestSchema,
-  SongKnowledgeSessionResponseSchema,
-} from "./song-knowledge.js";
-import {
-  SongWorkflowsCallRequestSchema,
-  SongWorkflowsCallResponseSchema,
-} from "./song-workflows.js";
-import {
-  SongConnectionsSessionRequestSchema,
-  SongConnectionsSessionResponseSchema,
-} from "./song-connections.js";
-import { SongCreationIntentSchema } from "./song-creation.js";
-import {
-  SongResponsibilitiesSessionRequestSchema,
-  SongResponsibilitiesSessionResponseSchema,
-} from "./song-responsibilities.js";
+  BotResponsibilitiesSessionRequestSchema,
+  BotResponsibilitiesSessionResponseSchema,
+} from "./bot-responsibilities.js";
 
 import {
-  SongRuntimeCallRequestSchema,
-  SongRuntimeCallResponseSchema,
-  SongRuntimeCallEndedSchema,
-} from "./song-runtime.js";
+  BotRuntimeCallRequestSchema,
+  BotRuntimeCallResponseSchema,
+  BotRuntimeCallEndedSchema,
+} from "./bot-runtime.js";
 import {
-  SongLearningSessionRequestSchema,
-  SongLearningSessionResponseSchema,
-} from "./song-learning.js";
-import { SongComputerCallRequestSchema, SongComputerCallResponseSchema } from "./song-computer.js";
+  BotLearningSessionRequestSchema,
+  BotLearningSessionResponseSchema,
+} from "./bot-learning.js";
+import { BotComputerCallRequestSchema, BotComputerCallResponseSchema } from "./bot-computer.js";
 import {
-  SongLiveBrowserCallRequestSchema,
-  SongLiveBrowserCallResponseSchema,
-} from "./song-live-browser.js";
+  BotLiveBrowserCallRequestSchema,
+  BotLiveBrowserCallResponseSchema,
+} from "./bot-live-browser.js";
+import { BotDesktopCallRequestSchema, BotDesktopCallResponseSchema } from "./bot-desktop.js";
 import {
-  SongBotDesktopCallRequestSchema,
-  SongBotDesktopCallResponseSchema,
-} from "./song-bot-desktop.js";
+  BotOwnerApprovalsCallRequestSchema,
+  BotOwnerApprovalsCallResponseSchema,
+} from "./bot-owner-approvals.js";
+// COMPAT(botChordsMemory): additive Chords bot Memory owner review messages.
 import {
-  SongOwnerApprovalsCallRequestSchema,
-  SongOwnerApprovalsCallResponseSchema,
-} from "./song-owner-approvals.js";
-// COMPAT(songChordsMemory): additive Chords bot Memory owner review messages.
+  BotChordsMemoryCallRequestSchema,
+  BotChordsMemoryCallResponseSchema,
+} from "./bot-chords-memory.js";
+// COMPAT(botRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
 import {
-  SongChordsMemoryCallRequestSchema,
-  SongChordsMemoryCallResponseSchema,
-} from "./song-chords-memory.js";
-// COMPAT(songRunReflection): owner setting RPC for end-of-run reflection (2026-11-05 mount slice).
+  BotRunReflectionCallRequestSchema,
+  BotRunReflectionCallResponseSchema,
+} from "./bot-run-reflection.js";
+import { BotResearchCallRequestSchema, BotResearchCallResponseSchema } from "./bot-research.js";
 import {
-  SongRunReflectionCallRequestSchema,
-  SongRunReflectionCallResponseSchema,
-} from "./song-run-reflection.js";
-import { SongResearchCallRequestSchema, SongResearchCallResponseSchema } from "./song-research.js";
-import {
-  SongSlackToolsCallRequestSchema,
-  SongSlackToolsCallResponseSchema,
-} from "./song-slack-tools.js";
+  BotSlackToolsCallRequestSchema,
+  BotSlackToolsCallResponseSchema,
+} from "./bot-slack-tools.js";
 import {
   LocalModelInspectRequestSchema,
   LocalModelInspectResponseSchema,
@@ -830,7 +818,7 @@ export const MutableDaemonConfigSchema = z
     metadataGeneration: MutableMetadataGenerationConfigSchema.default({ providers: [] }),
     autoArchiveAfterMerge: z.boolean().default(false),
     enableTerminalAgentHooks: z.boolean().default(false),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     chordsBotsOnOwnComputer: z.boolean().optional(),
     // Absent on older hosts; presence advertises automatic provider CLI updates.
     autoUpdateProviderClis: z.boolean().optional(),
@@ -843,7 +831,7 @@ export const MutableDaemonConfigSchema = z
     // Optional presence advertises host-owned chat cleanup/performance preferences.
     autoArchiveFinishedSubagents: z.boolean().optional(),
     loadOnlyVisibleChats: z.boolean().optional(),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     autoUnloadHiddenChats: z.boolean().optional(),
     hiddenChatUnloadGraceMinutes: z.number().int().min(1).max(1440).optional(),
     unloadChatsUnderMemoryPressure: z.boolean().optional(),
@@ -907,13 +895,13 @@ export const MutableDaemonConfigPatchSchema = z
     metadataGeneration: MutableMetadataGenerationConfigPatchSchema.optional(),
     autoArchiveAfterMerge: z.boolean().optional(),
     enableTerminalAgentHooks: z.boolean().optional(),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     chordsBotsOnOwnComputer: z.boolean().optional(),
     autoUpdateProviderClis: z.boolean().optional(),
     autoContextHandoff: z.boolean().optional(),
     autoArchiveFinishedSubagents: z.boolean().optional(),
     loadOnlyVisibleChats: z.boolean().optional(),
-    // COMPAT(songBotIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
+    // COMPAT(botIsolation): optional; absent hosts neither show nor receive the setting. Absent means on.
     autoUnloadHiddenChats: z.boolean().optional(),
     hiddenChatUnloadGraceMinutes: z.number().int().min(1).max(1440).optional(),
     unloadChatsUnderMemoryPressure: z.boolean().optional(),
@@ -3278,8 +3266,8 @@ export type CreateAgentWorktreeTarget = z.infer<typeof CreateAgentWorktreeTarget
 export const CreateAgentRequestMessageSchema = z.object({
   /** Applies to the initial prompt only, independently of reasoning effort. */
   reasoningSummary: z.enum(["auto", "none"]).optional(),
-  /** Explicit owner-reviewed Song intent; absent preserves ordinary creation. */
-  song: SongCreationIntentSchema.optional(),
+  /** Explicit owner-reviewed Bot intent; absent preserves ordinary creation. */
+  bot: BotCreationIntentSchema.optional(),
   type: z.literal("create_agent_request"),
   confirmRemoteAgent: z.boolean().optional(),
   // A newer target host checks its own orchestration policy for this explicit
@@ -5430,34 +5418,34 @@ export const SessionInboundMessageSchema = z.discriminatedUnion("type", [
   OwnerAccountTransferRequestSchema,
   ProviderKeysRequestSchema,
   ProviderPoolRequestSchema,
-  SongPagesSessionRequestSchema,
-  SongBotsSessionRequestSchema,
-  SongPetsSessionRequestSchema,
-  SongTrackingSessionRequestSchema,
+  BotPagesSessionRequestSchema,
+  BotsSessionRequestSchema,
+  BotPetsSessionRequestSchema,
+  BotTrackingSessionRequestSchema,
   AgUiProvidersSessionRequestSchema,
-  SongRoomTranscriptSessionRequestSchema,
+  BotRoomTranscriptSessionRequestSchema,
   EventTriggersSessionRequestSchema,
-  SongRunAuditSessionRequestSchema,
+  BotRunAuditSessionRequestSchema,
   BotCheckpointsSessionRequestSchema, // COMPAT(botCheckpoints, ADR-0319)
-  SongBotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
+  BotMemorySourceSessionRequestSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionRequestSchema, // COMPAT(botCurator, ADR-0319)
-  BotImportSessionRequestSchema, // COMPAT(songBotImport, ADR-0319)
-  SongSpecialistsSessionRequestSchema,
-  SongKnowledgeSessionRequestSchema,
-  SongAccountSpecialistsSessionRequestSchema,
-  SongWorkflowsCallRequestSchema,
-  SongRuntimeCallRequestSchema,
-  SongLearningSessionRequestSchema,
-  SongComputerCallRequestSchema,
-  SongLiveBrowserCallRequestSchema,
-  SongBotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
-  SongOwnerApprovalsCallRequestSchema,
-  SongChordsMemoryCallRequestSchema,
-  SongRunReflectionCallRequestSchema, // COMPAT(songRunReflection)
-  SongResearchCallRequestSchema,
-  SongSlackToolsCallRequestSchema,
-  SongConnectionsSessionRequestSchema,
-  SongResponsibilitiesSessionRequestSchema,
+  BotImportSessionRequestSchema, // COMPAT(botImport, ADR-0319)
+  BotSpecialistsSessionRequestSchema,
+  BotKnowledgeSessionRequestSchema,
+  BotAccountSpecialistsSessionRequestSchema,
+  BotWorkflowsCallRequestSchema,
+  BotRuntimeCallRequestSchema,
+  BotLearningSessionRequestSchema,
+  BotComputerCallRequestSchema,
+  BotLiveBrowserCallRequestSchema,
+  BotDesktopCallRequestSchema, // COMPAT(botCloudDesktop)
+  BotOwnerApprovalsCallRequestSchema,
+  BotChordsMemoryCallRequestSchema,
+  BotRunReflectionCallRequestSchema, // COMPAT(botRunReflection)
+  BotResearchCallRequestSchema,
+  BotSlackToolsCallRequestSchema,
+  BotConnectionsSessionRequestSchema,
+  BotResponsibilitiesSessionRequestSchema,
   PromptRefinementCancelSchema,
   PromptRefinementRequestSchema,
   AmbleRoutingUsageGetRequestSchema,
@@ -6241,43 +6229,43 @@ export const ServerInfoStatusPayloadSchema = z
         // Absent/false peers receive no new RPC. Keep omission through 2027-10-18
         // and while the supported previous-host floor still requires it.
         scheduleRunCancellation: z.boolean().optional(),
-        // COMPAT(songPages): optional owner-scoped Song page store and exact agent grants.
-        // Missing peers keep device-only pages; they receive no Song RPC.
-        songPages: z.boolean().optional(),
-        // COMPAT(songBotSync): owner-only metadata sync; absent hosts retain local data through 2027-10-31.
-        songBotSync: z.boolean().optional(),
-        // COMPAT(songPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
+        // COMPAT(botPages): optional owner-scoped Bot page store and exact agent grants.
+        // Missing peers keep device-only pages; they receive no Bot RPC.
+        botPages: z.boolean().optional(),
+        // COMPAT(botSync): owner-only metadata sync; absent hosts retain local data through 2027-10-31.
+        botSync: z.boolean().optional(),
+        // COMPAT(botPetLibrary): owner-only host library of imported Bot sprite sheets and the synced
         // Bot `mascot` choice. Absent hosts keep imported pets on the importing device.
-        songPetLibrary: z.boolean().optional(),
-        // COMPAT(songBotLook): the global Bot look is stored on this computer (owner decision
+        botPetLibrary: z.boolean().optional(),
+        // COMPAT(botLook): the global Bot look is stored on this computer (owner decision
         // 2026-11-25, ADR-0175 rewritten). Absent hosts keep the look on the device cache and are
         // never sent a look action.
-        songBotLook: z.boolean().optional(),
-        // COMPAT(songTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
-        songTracking: z.boolean().optional(),
+        botLook: z.boolean().optional(),
+        // COMPAT(botTracking, ADR-0179): Owner-only page Trackings. Absent hosts show no Tracking.
+        botTracking: z.boolean().optional(),
         // COMPAT(agUiProviders, ADR-0183): Owner-only AG-UI endpoints. Absent hosts show no panel.
         agUiProviders: z.boolean().optional(),
-        // COMPAT(songRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
-        songRoomTranscript: z.boolean().optional(),
+        // COMPAT(botRoomTranscript, ADR-0186): Owner-only attributed Project room transcript. Absent hosts show none.
+        botRoomTranscript: z.boolean().optional(),
         // COMPAT(eventTriggers, ADR-0184): Owner-only event triggers. Absent hosts keep the Tasks hand-off.
         eventTriggers: z.boolean().optional(),
-        // COMPAT(songBotIsolation): optional; absent hosts run Chords bots on the host and the
+        // COMPAT(botIsolation): optional; absent hosts run Chords bots on the host and the
         // Performance switch is disabled with an explanation. Older clients ignore it.
-        songBotIsolation: z.boolean().optional(),
+        botIsolation: z.boolean().optional(),
         // COMPAT(botCloudDesktop): optional; set only by a host with a real desktop-session adapter.
         // Absent hosts show a truthful unavailable state and receive no desktop request.
         botCloudDesktop: z.boolean().optional(),
-        // COMPAT(songRunAudit): optional; absent hosts keep no Chords run audit.
-        songRunAudit: z.boolean().optional(),
+        // COMPAT(botRunAudit): optional; absent hosts keep no Chords run audit.
+        botRunAudit: z.boolean().optional(),
         // COMPAT(botRunAuditAsk, ADR-0348): optional; absent hosts cannot answer a question.
         botRunAuditAsk: z.boolean().optional(),
-        // COMPAT(songRunRecall): optional; absent hosts have no search_chords_history tool, so peers
+        // COMPAT(botRunRecall): optional; absent hosts have no search_chords_history tool, so peers
         // report it unavailable. Keep through 2027-11-04 and while the host floor requires it.
-        songRunRecall: z.boolean().optional(),
-        // COMPAT(songRunReflection): optional; absent hosts offer no end-of-run reflection.
-        songRunReflection: z.boolean().optional(),
+        botRunRecall: z.boolean().optional(),
+        // COMPAT(botRunReflection): optional; absent hosts offer no end-of-run reflection.
+        botRunReflection: z.boolean().optional(),
         // COMPAT(botCheckpoints, ADR-0319): optional; absent hosts keep no Bot file checkpoints.
-        songBotCheckpoints: z.boolean().optional(),
+        botCheckpoints: z.boolean().optional(),
         // COMPAT(botDailyCopies, ADR-0319): optional; absent hosts keep no daily Bot copies.
         botDailyCopies: z.boolean().optional(),
         // COMPAT(botMemorySource, ADR-0349): optional; absent hosts keep no memory from apps.
@@ -6285,58 +6273,60 @@ export const ServerInfoStatusPayloadSchema = z
         // COMPAT(chatBotTarget, ADR-0350): optional; absent hosts cannot send chat to a Bot.
         chatBotTarget: z.boolean().optional(),
         // COMPAT(botCurator, ADR-0319): optional; absent hosts offer no Bot skill curator.
-        songBotCurator: z.boolean().optional(),
-        // COMPAT(songBotImport, ADR-0319): optional; absent hosts cannot preview a Bot package.
-        songBotImport: z.boolean().optional(),
-        // COMPAT(songLiveBrowser): optional; absent hosts keep the static screenshot card (ADR-0103).
-        songLiveBrowser: z.boolean().optional(),
-        // COMPAT(songLiveBrowserHelpCancel): optional; absent hosts cannot end a waiting help
+        botCurator: z.boolean().optional(),
+        // COMPAT(botImport, ADR-0319): optional; absent hosts cannot preview a Bot package.
+        botImport: z.boolean().optional(),
+        // COMPAT(botLiveBrowser): optional; absent hosts keep the static screenshot card (ADR-0103).
+        botLiveBrowser: z.boolean().optional(),
+        // COMPAT(botLiveBrowserHelpCancel): optional; absent hosts cannot end a waiting help
         // request without taking control, so the card offers no Cancel button.
-        songLiveBrowserHelpCancel: z.boolean().optional(),
+        botLiveBrowserHelpCancel: z.boolean().optional(),
         // COMPAT(agentBrowserPreview): optional; absent hosts show no browser preview (ADR-0362).
         agentBrowserPreview: z.boolean().optional(),
         // COMPAT(botLiveBrowserGeneration): optional; true only when the host and this client both
         // support the control generation on live-browser state and hand-back (ADR-0167).
         botLiveBrowserGeneration: z.boolean().optional(),
-        // COMPAT(songTeachRecorder): optional; true only when the host can record an Owner-held take-control
+        // COMPAT(botTeachRecorder): optional; true only when the host can record an Owner-held take-control
         // session and this client understands the result (ADR-0182).
-        songTeachRecorder: z.boolean().optional(),
-        // COMPAT(songTeachDrafts, ADR-0162): optional; true only when the host keeps Owner-only recorded
+        botTeachRecorder: z.boolean().optional(),
+        // COMPAT(botTeachDrafts, ADR-0162): optional; true only when the host keeps Owner-only recorded
         // lessons and this client understands the draft list/get/delete results.
-        songTeachDrafts: z.boolean().optional(),
-        // COMPAT(songOwnerApprovals): optional; absent hosts offer no agent-prepared Chords changes (ADR-0108).
-        songOwnerApprovals: z.boolean().optional(),
-        // COMPAT(songChordsMemory): optional; absent hosts mount no Chords bot Memory tools.
-        songChordsMemory: z.boolean().optional(),
-        // COMPAT(songHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
-        songHostBrowser: z.boolean().optional(),
-        songSpecialists: z.boolean().optional(),
-        songAccountSpecialists: z.boolean().optional(),
-        // COMPAT(Song): absent peers receive no new capability RPC or creation intent.
-        songKnowledge: z.boolean().optional(),
-        songWorkflows: z.boolean().optional(),
-        songConnections: z.boolean().optional(),
-        songConnectionsV2: z.boolean().optional(),
-        // COMPAT(songBotAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
-        songBotAccess: z.boolean().optional(),
-        songResponsibilities: z.boolean().optional(),
-        songSourceRules: z.boolean().optional(),
+        botTeachDrafts: z.boolean().optional(),
+        // COMPAT(botOwnerApprovals): optional; absent hosts offer no agent-prepared Chords changes (ADR-0108).
+        botOwnerApprovals: z.boolean().optional(),
+        // COMPAT(botChordsMemory): optional; absent hosts mount no Chords bot Memory tools.
+        botChordsMemory: z.boolean().optional(),
+        // COMPAT(botHostBrowser): optional; absent hosts offer no daemon-owned headless bot browser.
+        botHostBrowser: z.boolean().optional(),
+        botSpecialists: z.boolean().optional(),
+        botAccountSpecialists: z.boolean().optional(),
+        // COMPAT(Bot): absent peers receive no new capability RPC or creation intent.
+        botKnowledge: z.boolean().optional(),
+        botWorkflows: z.boolean().optional(),
+        botConnections: z.boolean().optional(),
+        botConnectionsV2: z.boolean().optional(),
+        // COMPAT(botAccess, ADR-0360): optional; absent hosts offer no computer-wide Bot settings.
+        botAccess: z.boolean().optional(),
+        botResponsibilities: z.boolean().optional(),
+        botSourceRules: z.boolean().optional(),
+        // COMPAT(botsWireNames): true on every 0.2.4 host; a client that does not see it sends the 0.2.3 names.
+        botsWireNames: z.boolean().optional(),
         scheduleAt: z.boolean().optional(),
         // COMPAT(botRunTarget): optional; true only when this host and client both
         // understand a scheduled run's `runOn` placement. Remove after 2027-11-25
         // and once the supported peer floor advertises it.
         botRunTarget: z.boolean().optional(),
-        songCreation: z.boolean().optional(),
-        // COMPAT(songChatCreation, ADR-0360): added in v0.2.3. The host connects a new Bot chat named
-        // by `song` before its first prompt and creates its chosen run schedule. Hosts that advertise
-        // only `songCreation` drop `song`, so clients send it only with this flag.
-        songChatCreation: z.boolean().optional(),
-        // COMPAT(Song parity): never send these RPCs without the peer's individual flag.
-        songRuntime: z.boolean().optional(),
-        songLearning: z.boolean().optional(),
-        songComputerActions: z.boolean().optional(),
-        songResearch: z.boolean().optional(),
-        songSlackTools: z.boolean().optional(),
+        botCreation: z.boolean().optional(),
+        // COMPAT(botChatCreation, ADR-0360): added in v0.2.3. The host connects a new Bot chat named
+        // by `bot` before its first prompt and creates its chosen run schedule. Hosts that advertise
+        // only `botCreation` drop `bot`, so clients send it only with this flag.
+        botChatCreation: z.boolean().optional(),
+        // COMPAT(Bot parity): never send these RPCs without the peer's individual flag.
+        botRuntime: z.boolean().optional(),
+        botLearning: z.boolean().optional(),
+        botComputerActions: z.boolean().optional(),
+        botResearch: z.boolean().optional(),
+        botSlackTools: z.boolean().optional(),
         // COMPAT(mcpAppsReadOnly): optional owner-only declared MCP resource browser; absent hosts expose no mcp.apps.* RPC.
         mcpAppsReadOnly: z.boolean().optional(),
         // COMPAT(toolConnectionDiagnostics): optional owner-only saved-connection probe; absent hosts expose no tool.diagnostics.* RPC.
@@ -11002,36 +10992,36 @@ type SessionOutboundMessageOptions = [
   typeof OwnerAccountTransferResponseSchema,
   typeof ProviderKeysResponseSchema,
   typeof ProviderPoolResponseSchema,
-  typeof SongPagesSessionResponseSchema,
-  typeof SongBotsSessionResponseSchema,
-  typeof SongPetsSessionResponseSchema,
-  typeof SongPetsChangedMessageSchema,
-  typeof SongTrackingSessionResponseSchema,
+  typeof BotPagesSessionResponseSchema,
+  typeof BotsSessionResponseSchema,
+  typeof BotPetsSessionResponseSchema,
+  typeof BotPetsChangedMessageSchema,
+  typeof BotTrackingSessionResponseSchema,
   typeof AgUiProvidersSessionResponseSchema,
-  typeof SongRoomTranscriptSessionResponseSchema,
+  typeof BotRoomTranscriptSessionResponseSchema,
   typeof EventTriggersSessionResponseSchema,
-  typeof SongRunAuditSessionResponseSchema,
+  typeof BotRunAuditSessionResponseSchema,
   typeof BotCheckpointsSessionResponseSchema,
-  typeof SongBotMemorySourceSessionResponseSchema,
+  typeof BotMemorySourceSessionResponseSchema,
   typeof BotCuratorSessionResponseSchema,
   typeof BotImportSessionResponseSchema,
-  typeof SongSpecialistsSessionResponseSchema,
-  typeof SongKnowledgeSessionResponseSchema,
-  typeof SongAccountSpecialistsSessionResponseSchema,
-  typeof SongWorkflowsCallResponseSchema,
-  typeof SongRuntimeCallResponseSchema,
-  typeof SongRuntimeCallEndedSchema,
-  typeof SongLearningSessionResponseSchema,
-  typeof SongComputerCallResponseSchema,
-  typeof SongLiveBrowserCallResponseSchema,
-  typeof SongBotDesktopCallResponseSchema,
-  typeof SongOwnerApprovalsCallResponseSchema,
-  typeof SongChordsMemoryCallResponseSchema,
-  typeof SongRunReflectionCallResponseSchema,
-  typeof SongResearchCallResponseSchema,
-  typeof SongSlackToolsCallResponseSchema,
-  typeof SongConnectionsSessionResponseSchema,
-  typeof SongResponsibilitiesSessionResponseSchema,
+  typeof BotSpecialistsSessionResponseSchema,
+  typeof BotKnowledgeSessionResponseSchema,
+  typeof BotAccountSpecialistsSessionResponseSchema,
+  typeof BotWorkflowsCallResponseSchema,
+  typeof BotRuntimeCallResponseSchema,
+  typeof BotRuntimeCallEndedSchema,
+  typeof BotLearningSessionResponseSchema,
+  typeof BotComputerCallResponseSchema,
+  typeof BotLiveBrowserCallResponseSchema,
+  typeof BotDesktopCallResponseSchema,
+  typeof BotOwnerApprovalsCallResponseSchema,
+  typeof BotChordsMemoryCallResponseSchema,
+  typeof BotRunReflectionCallResponseSchema,
+  typeof BotResearchCallResponseSchema,
+  typeof BotSlackToolsCallResponseSchema,
+  typeof BotConnectionsSessionResponseSchema,
+  typeof BotResponsibilitiesSessionResponseSchema,
   typeof PromptRefinementResponseSchema,
   typeof AmbleRoutingUsageGetResponseSchema,
   typeof AmbleRoutingListSaveResponseSchema,
@@ -11642,36 +11632,36 @@ export const SessionOutboundMessageSchema: z.ZodDiscriminatedUnion<
   OwnerAccountTransferResponseSchema,
   ProviderKeysResponseSchema,
   ProviderPoolResponseSchema,
-  SongPagesSessionResponseSchema,
-  SongBotsSessionResponseSchema,
-  SongPetsSessionResponseSchema,
-  SongPetsChangedMessageSchema,
-  SongTrackingSessionResponseSchema,
+  BotPagesSessionResponseSchema,
+  BotsSessionResponseSchema,
+  BotPetsSessionResponseSchema,
+  BotPetsChangedMessageSchema,
+  BotTrackingSessionResponseSchema,
   AgUiProvidersSessionResponseSchema,
-  SongRoomTranscriptSessionResponseSchema,
+  BotRoomTranscriptSessionResponseSchema,
   EventTriggersSessionResponseSchema,
-  SongRunAuditSessionResponseSchema,
+  BotRunAuditSessionResponseSchema,
   BotCheckpointsSessionResponseSchema, // COMPAT(botCheckpoints, ADR-0319)
-  SongBotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
+  BotMemorySourceSessionResponseSchema, // COMPAT(botMemorySource, ADR-0349)
   BotCuratorSessionResponseSchema, // COMPAT(botCurator, ADR-0319)
-  BotImportSessionResponseSchema, // COMPAT(songBotImport, ADR-0319)
-  SongSpecialistsSessionResponseSchema,
-  SongKnowledgeSessionResponseSchema,
-  SongAccountSpecialistsSessionResponseSchema,
-  SongWorkflowsCallResponseSchema,
-  SongRuntimeCallResponseSchema,
-  SongRuntimeCallEndedSchema,
-  SongLearningSessionResponseSchema,
-  SongComputerCallResponseSchema,
-  SongLiveBrowserCallResponseSchema,
-  SongBotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
-  SongOwnerApprovalsCallResponseSchema,
-  SongChordsMemoryCallResponseSchema,
-  SongRunReflectionCallResponseSchema, // COMPAT(songRunReflection)
-  SongResearchCallResponseSchema,
-  SongSlackToolsCallResponseSchema,
-  SongConnectionsSessionResponseSchema,
-  SongResponsibilitiesSessionResponseSchema,
+  BotImportSessionResponseSchema, // COMPAT(botImport, ADR-0319)
+  BotSpecialistsSessionResponseSchema,
+  BotKnowledgeSessionResponseSchema,
+  BotAccountSpecialistsSessionResponseSchema,
+  BotWorkflowsCallResponseSchema,
+  BotRuntimeCallResponseSchema,
+  BotRuntimeCallEndedSchema,
+  BotLearningSessionResponseSchema,
+  BotComputerCallResponseSchema,
+  BotLiveBrowserCallResponseSchema,
+  BotDesktopCallResponseSchema, // COMPAT(botCloudDesktop)
+  BotOwnerApprovalsCallResponseSchema,
+  BotChordsMemoryCallResponseSchema,
+  BotRunReflectionCallResponseSchema, // COMPAT(botRunReflection)
+  BotResearchCallResponseSchema,
+  BotSlackToolsCallResponseSchema,
+  BotConnectionsSessionResponseSchema,
+  BotResponsibilitiesSessionResponseSchema,
   PromptRefinementResponseSchema,
   AmbleRoutingUsageGetResponseSchema,
   AmbleRoutingListSaveResponseSchema,
@@ -12731,6 +12721,7 @@ export const WSHelloMessageSchema = z.object({
       [CLIENT_CAPS.pluginTimelineItems]: z.boolean().optional(),
       [CLIENT_CAPS.timelineProviderSwitches]: z.boolean().optional(),
       [CLIENT_CAPS.usageNotFetched]: z.boolean().optional(),
+      [CLIENT_CAPS.botsWireNames]: z.boolean().optional(),
       [CLIENT_CAPS.backgroundAgents]: z.boolean().optional(),
       [CLIENT_CAPS.workspaceCleanupOriginReasons]: z.boolean().optional(),
       [CLIENT_CAPS.browserHost]: BrowserAutomationHostCapabilitySchema.optional(),

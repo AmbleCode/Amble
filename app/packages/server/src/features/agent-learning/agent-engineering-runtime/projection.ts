@@ -178,7 +178,7 @@ function readCanonicalRequest(page: NativeRuntimeTarget["page"], foregroundId: s
 function readNativeBinding(
   ports: EngineeringRuntimePorts,
   scope: NativeRuntimeTarget["scope"],
-  nativeRun: ReturnType<EngineeringRuntimePorts["manager"]["getSongRunIdentity"]>,
+  nativeRun: ReturnType<EngineeringRuntimePorts["manager"]["getBotRunIdentity"]>,
   selection: ReturnType<typeof readCanonicalRequest>,
 ) {
   const accepted =
@@ -201,7 +201,7 @@ export async function readNativeRuntimeTarget(
   const page = await ports.manager.fetchTimeline(agent.id, { direction: "tail", limit: 64 });
   if (page.rows.length > 64) throw new Error("AGENT_ENGINEERING_TIMELINE_LIMIT");
   const foreground = ports.manager.getCurrentForegroundRun(agent.id);
-  const nativeRun = ports.manager.getSongRunIdentity(agent.id);
+  const nativeRun = ports.manager.getBotRunIdentity(agent.id);
   const goal = readRuntimeGoal(agent);
   const foregroundId = foreground?.clientMessageId ?? null;
   const selection = readCanonicalRequest(page, foregroundId);

@@ -101,7 +101,7 @@ function ActivityStatusBadge({ label, showName }: { label: string; showName: boo
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={label}
-            testID="song-persona-activity-status"
+            testID="bot-persona-activity-status"
             hitSlop={8}
             style={styles.statusButton}
           >
@@ -144,7 +144,7 @@ export function BotsPersonaStatusView({
   const showContent = statusTextShown && (showName || !notChecked || snapshot.hosts.length > 1);
   return (
     <View
-      testID="song-persona-status"
+      testID="bot-persona-status"
       style={[styles.root, compact && styles.compact]}
       accessibilityLabel={statusTextShown || notChecked ? undefined : `${name}: ${label}`}
     >

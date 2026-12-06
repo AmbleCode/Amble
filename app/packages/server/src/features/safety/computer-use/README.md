@@ -51,12 +51,12 @@ because it is read-only and is how an agent names the app it wants to ask for.
 macOS and Linux keep their established name matching: their runtimes resolve bundle and application
 names, and the window-title confusion above is specific to the Windows runtime.
 
-The tools use `desktop_*`, including `desktop_request_app_access`. Music's existing
+The tools use `desktop_*`, including `desktop_request_app_access`. Bot's existing
 `computer_*` browser tools keep their names and grants. The catalog rejects duplicate
 registrations; production logs the collision and keeps the first handler. The desktop
 names were corrected before release, so there are no aliases for the colliding names.
 Provider `paseoTools.disabledTools` uses exact names: `desktop_click` disables desktop
-clicks, while `computer_click` continues to target Music browser clicks.
+clicks, while `computer_click` continues to target Bot browser clicks.
 
 ## Adding an app
 

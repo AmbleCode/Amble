@@ -65,7 +65,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
   const grantActive = async (botId: string) => (await deps.grant(botId))?.active === true;
   const control = new LiveBrowserControl({
     audit: deps.audit,
-    store: new FileHoldStore(path.join(deps.paseoHome, "song", "live-browser", "holds.json")),
+    store: new FileHoldStore(path.join(deps.paseoHome, "bot", "live-browser", "holds.json")),
     grantActive: (botId) => grantActive(botId).catch(() => false),
   });
   // Watches the one broker both `browser_*` tools and Bot computer actions use, so the view can
@@ -81,9 +81,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
       return current ? { browserId: current.browserId, workspaceId: current.workspaceId } : null;
     },
   });
-  const frames = new FileLiveFrameStore(
-    path.join(deps.paseoHome, "song", "live-browser", "frames"),
-  );
+  const frames = new FileLiveFrameStore(path.join(deps.paseoHome, "bot", "live-browser", "frames"));
   const recordFrame = createLiveFrameRecorder({
     store: frames,
     capture: (botId) => channel.screenshot(botId),
@@ -105,7 +103,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     supported: () => channel.secretSafe && deps.broker.supportsCommand("evaluate"),
     async evaluate(botId, functionSource) {
       const grant = await deps.grant(botId);
-      if (!grant?.active) throw new LiveBrowserError("SONG_LIVE_REVOKED");
+      if (!grant?.active) throw new LiveBrowserError("BOT_LIVE_REVOKED");
       const result = await deps.broker.execute({
         agentId: botId,
         workspaceId: grant.workspaceId,
@@ -115,7 +113,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
         },
       });
       if (!result.ok || result.result.command !== "evaluate")
-        throw new LiveBrowserError("SONG_LIVE_RECORD_UNAVAILABLE");
+        throw new LiveBrowserError("BOT_LIVE_RECORD_UNAVAILABLE");
       return result.result.resultJson;
     },
   });
@@ -137,7 +135,7 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     control,
     session,
     host,
-    /** Wrap the broker given to the Song computer service so human control refuses bot actions. */
+    /** Wrap the broker given to the Bot computer service so human control refuses bot actions. */
     gate: (broker: Pick<BrowserToolsBroker, "execute">) =>
       createLiveBrowserControlGate(
         broker,
@@ -198,8 +196,8 @@ export function createBotsLiveBrowserWiring(deps: BotsLiveBrowserWiringDeps) {
     init: () => control.init(),
     requestHelp: (botId: string, reason: string, signal?: AbortSignal) => {
       // No interactive channel: refuse now rather than leave the Bot waiting ten minutes for a
-      // person whose view cannot open. The tool reports SONG_LIVE_UNAVAILABLE and stops this step.
-      if (!api.helpAvailable()) throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+      // person whose view cannot open. The tool reports BOT_LIVE_UNAVAILABLE and stops this step.
+      if (!api.helpAvailable()) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
       return help.request(botId, deps.initiator(botId), reason, signal);
     },
     /** Grant revoked or bot paused. */

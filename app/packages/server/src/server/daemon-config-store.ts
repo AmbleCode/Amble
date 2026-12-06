@@ -909,8 +909,8 @@ export class DaemonConfigStore {
   }
 
   /**
-   * COMPAT(songRunReflection): host-owned Chords end-of-run reflection setting. Default OFF;
-   * absence reads as off. Written only through the owner-only `song.run-reflection` RPC and not
+   * COMPAT(botRunReflection): host-owned Chords end-of-run reflection setting. Default OFF;
+   * absence reads as off. Written only through the owner-only `bot.run-reflection` RPC and not
    * part of the client-mutable patch surface.
    */
   public getChordsRunReflection(): ChordsRunReflectionRecord | undefined {
@@ -927,7 +927,7 @@ export class DaemonConfigStore {
 
   /**
    * ADR-0319: host-owned Bot checkpoint setting. Default OFF; written only by the owner-only
-   * `song.bot-checkpoints` RPC, never by the paired-client config patch.
+   * `bot.bot-checkpoints` RPC, never by the paired-client config patch.
    */
   public getBotCheckpoints(): BotCheckpointRecord | undefined {
     return this.readPersisted().daemon?.botCheckpoints;

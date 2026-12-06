@@ -196,7 +196,7 @@ export class FileLiveFrameStore implements LiveFrameStore {
 
 export interface LiveFrameRecorderPorts {
   store: LiveFrameStore;
-  /** Must throw (SONG_LIVE_PAUSED) rather than return pixels while a secret field is focused. */
+  /** Must throw (BOT_LIVE_PAUSED) rather than return pixels while a secret field is focused. */
   capture(botId: string): Promise<LiveFrame>;
   /** True while a person holds control, recovery is pending, or capture cannot be secret-safe. */
   captureBlocked(botId: string): boolean;
@@ -213,7 +213,7 @@ export function createLiveFrameRecorder(ports: LiveFrameRecorderPorts) {
       if (ports.captureBlocked(botId)) return;
       await ports.store.save(botId, frame);
     } catch {
-      ports.log?.({ code: "SONG_LIVE_FRAME_NOT_STORED", botId });
+      ports.log?.({ code: "BOT_LIVE_FRAME_NOT_STORED", botId });
     }
   };
 }

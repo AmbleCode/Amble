@@ -3,7 +3,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
-import type { SongTeachDraft } from "@getpaseo/protocol/song-live-browser";
+import type { BotTeachDraft } from "@getpaseo/protocol/bot-live-browser";
 import { Button } from "@/components/ui/button";
 import { Field, FormTextInput } from "@/components/ui/form-field";
 import { describeStepText, reviewSteps, stepsToText, type ReviewStep } from "./model";
@@ -22,7 +22,7 @@ export function TeachLessonReview({
   onClose,
   notify,
 }: {
-  draft: Pick<SongTeachDraft, "id" | "title" | "steps" | "truncated">;
+  draft: Pick<BotTeachDraft, "id" | "title" | "steps" | "truncated">;
   onPublish(input: { title: string; text: string }): Promise<void>;
   onDelete?(): Promise<void>;
   onClose(): void;
@@ -54,9 +54,9 @@ export function TeachLessonReview({
       );
     } catch (error) {
       const code =
-        error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+        error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
           ? error.message
-          : "SONG_KNOWLEDGE_UNAVAILABLE";
+          : "BOT_KNOWLEDGE_UNAVAILABLE";
       notify(
         t("botsTeach.reviewFailed", {
           defaultValue: "Could not prepare the request. ({{code}})",
@@ -75,9 +75,9 @@ export function TeachLessonReview({
       onClose();
     } catch (error) {
       const code =
-        error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+        error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
           ? error.message
-          : "SONG_TEACH_DELETE_FAILED";
+          : "BOT_TEACH_DELETE_FAILED";
       notify(
         t("botsTeach.reviewDeleteFailed", {
           defaultValue: "Could not delete the lesson. ({{code}})",

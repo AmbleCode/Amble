@@ -1,7 +1,7 @@
-# Song runtime
+# Bot runtime
 
 `index.ts` exposes durable host-owned pause authority. `BotsRuntimeService` inhibits
-Song-bound agent dispatch, tools, calls, learning and computer automation through
+Bot-bound agent dispatch, tools, calls, learning and computer automation through
 injected current-membership checks. Ordinary Amble agents and manual viewing keep
 their existing owners. Construction starts no inference, process or timer.
 
@@ -29,8 +29,8 @@ acknowledges the explicit change. Resume does not replay interrupted work.
 Owner-only session and outgoing authorization remain with the composition layer.
 App-only and delegated developer sessions must not be offered global pause RPCs.
 
-The canonical scheduler calls `createSongScheduleAdmission` before serialized due
-claim/manual history append. Song pause, foreground work, provider initialization
+The canonical scheduler calls `createBotScheduleAdmission` before serialized due
+claim/manual history append. Bot pause, foreground work, provider initialization
 and pending permissions defer a wake. A deferred task retains its due cursor and
 run budget, including during restart recovery. The scheduler never steers or
 replaces a foreground turn that arrives after that check. Existing admission for

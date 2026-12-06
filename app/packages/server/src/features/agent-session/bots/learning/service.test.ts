@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 import { learningHash, publishedSkillDigest, publicationFiles } from "./bundle.js";
 import type {
-  SongLearningRequest,
-  SongLearningResult,
-  SongLearningModel,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningRequest,
+  BotLearningResult,
+  BotLearningModel,
+} from "@getpaseo/protocol/bot-learning";
 import {
   BotsKnowledgeService,
   type BotsKnowledgeAccess,
@@ -61,7 +61,7 @@ function fixture() {
     }),
   };
   const validateLearningAgent = vi.fn(
-    async (_access: BotsKnowledgeAccess, agentId: string, model: SongLearningModel) =>
+    async (_access: BotsKnowledgeAccess, agentId: string, model: BotLearningModel) =>
       agentId === "learner" && model.provider === "mock" && model.model === "learning",
   );
   const readSchedule = vi.fn(async (_access: BotsKnowledgeAccess, id: string, agentId: string) =>
@@ -70,7 +70,7 @@ function fixture() {
       : null,
   );
   const assertRuntimeAllowed = vi.fn(async () => {
-    if (!runtimeAllowed) throw new BotsLearningError("SONG_LEARNING_DENIED");
+    if (!runtimeAllowed) throw new BotsLearningError("BOT_LEARNING_DENIED");
   });
   const service = new BotsLearningService({
     knowledge: { service: knowledge, resolveAccess },
@@ -81,7 +81,7 @@ function fixture() {
     newId: () => `learning-${++serial}`,
     now: () => 200,
   });
-  const run = (request: SongLearningRequest | unknown, access = owner, signal?: AbortSignal) =>
+  const run = (request: BotLearningRequest | unknown, access = owner, signal?: AbortSignal) =>
     service.execute(access, request, signal);
   const policy = { research: true, memory: true, learning: true, skillDelivery: true };
   const bind = (patch = {}, expectedRevision = 0, agentId = "agent") =>
@@ -132,9 +132,9 @@ function fixture() {
     const p = await proposal();
     return run({ action: "publish", agentId: "agent", proposalId: p.id, expectedDigest: p.digest });
   };
-  const result = <T extends SongLearningResult["type"]>(value: SongLearningResult, type: T) => {
+  const result = <T extends BotLearningResult["type"]>(value: BotLearningResult, type: T) => {
     expect(value.type).toBe(type);
-    return value as Extract<SongLearningResult, { type: T }>;
+    return value as Extract<BotLearningResult, { type: T }>;
   };
   return {
     service,
@@ -169,7 +169,7 @@ function fixture() {
   };
 }
 
-describe("Music reviewed publication and snapshot delivery", () => {
+describe("Bot reviewed publication and snapshot delivery", () => {
   it("invalidates publication mutation proofs before a deferred withdrawal commit completes", async () => {
     const f = fixture();
     await f.bind();
@@ -231,10 +231,10 @@ describe("Music reviewed publication and snapshot delivery", () => {
     expect(await f.service.readRunDeliveryMetadata(f.owner, "agent", "different-run")).toEqual([]);
     await expect(
       f.run({ action: "prepare_delivery", agentId: "agent", runToken: "client-forged" }),
-    ).rejects.toThrow("SONG_LEARNING_INVALID");
+    ).rejects.toThrow("BOT_LEARNING_INVALID");
     await expect(
       f.service.readRunDeliveryMetadata(f.agent, "agent", "canonical-run-token"),
-    ).rejects.toThrow("SONG_LEARNING_DENIED");
+    ).rejects.toThrow("BOT_LEARNING_DENIED");
     await f.run({
       action: "withdraw",
       agentId: "agent",
@@ -270,19 +270,19 @@ describe("Music reviewed publication and snapshot delivery", () => {
     expect(preview.files[0]!.content).toBe(p.content);
     expect(f.persistence.save).not.toHaveBeenCalled();
     await expect(f.run({ action: "publish", ...request })).rejects.toThrow(
-      "SONG_LEARNING_REVIEW_CHANGED",
+      "BOT_LEARNING_REVIEW_CHANGED",
     );
     await expect(
       f.run({ action: "publish", ...request, expectedBundleDigest: "0".repeat(64) }),
-    ).rejects.toThrow("SONG_LEARNING_REVIEW_CHANGED");
+    ).rejects.toThrow("BOT_LEARNING_REVIEW_CHANGED");
     await expect(f.run({ action: "preview_publication", ...request }, f.agent)).rejects.toThrow(
-      "SONG_LEARNING_DENIED",
+      "BOT_LEARNING_DENIED",
     );
     const publish = { action: "publish", ...request, expectedBundleDigest: preview.bundleDigest };
     const skill = f.result(await f.run(publish), "published").skill;
     expect(skill.files?.[0]?.content).toBe(files[0]!.content);
     expect(await f.run(publish)).toEqual({ type: "published", skill });
-    await expect(f.run({ ...publish, files: [] })).rejects.toThrow("SONG_LEARNING_REVIEW_CHANGED");
+    await expect(f.run({ ...publish, files: [] })).rejects.toThrow("BOT_LEARNING_REVIEW_CHANGED");
     const snapshot = await f.service.prepareTurn(f.agent, "agent");
     const read = {
       action: "read_skill_file",
@@ -296,7 +296,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
       p.content,
     );
     await expect(f.run({ ...read, path: "references/absent.md" }, f.agent)).rejects.toThrow(
-      "SONG_LEARNING_NOT_FOUND",
+      "BOT_LEARNING_NOT_FOUND",
     );
     await f.run({
       action: "withdraw",
@@ -304,7 +304,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
       skillId: skill.id,
       expectedDigest: skill.digest,
     });
-    await expect(f.run(read, f.agent)).rejects.toThrow("SONG_LEARNING_NOT_FOUND");
+    await expect(f.run(read, f.agent)).rejects.toThrow("BOT_LEARNING_NOT_FOUND");
   });
   it("denies traversal, path collisions, binary/unpaired text and byte ceilings before publication writes", async () => {
     const f = fixture();
@@ -329,7 +329,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
       "SKILL.md",
       "skill.MD",
     ])
-      await expect(preview([{ path, content: "text" }])).rejects.toThrow("SONG_LEARNING_INVALID");
+      await expect(preview([{ path, content: "text" }])).rejects.toThrow("BOT_LEARNING_INVALID");
     for (const files of [
       [
         { path: "A.md", content: "a" },
@@ -343,14 +343,14 @@ describe("Music reviewed publication and snapshot delivery", () => {
       [{ path: "invalid.txt", content: "\ud800" }],
       [{ path: "large.md", content: "界".repeat(8001) }],
     ])
-      await expect(preview(files)).rejects.toThrow("SONG_LEARNING_INVALID");
+      await expect(preview(files)).rejects.toThrow("BOT_LEARNING_INVALID");
     await expect(
       preview(
         Array.from({ length: 3 }, (_, i) => ({ path: `file-${i}.md`, content: "x".repeat(24000) })),
       ),
-    ).rejects.toThrow("SONG_LEARNING_LIMIT");
+    ).rejects.toThrow("BOT_LEARNING_LIMIT");
     expect(f.persistence.save).not.toHaveBeenCalled();
-    expect(() => publicationFiles("界".repeat(8001))).toThrow("SONG_LEARNING_INVALID");
+    expect(() => publicationFiles("界".repeat(8001))).toThrow("BOT_LEARNING_INVALID");
   });
   it("preserves legacy digests for absent/empty companions and rejects durable companion tampering", async () => {
     const f = fixture();
@@ -393,22 +393,22 @@ describe("Music reviewed publication and snapshot delivery", () => {
     });
     f.corruptFile();
     await expect(f.run({ action: "status", agentId: "agent" })).rejects.toThrow(
-      "SONG_LEARNING_UNAVAILABLE",
+      "BOT_LEARNING_UNAVAILABLE",
     );
     expect(f.persistence.save).toHaveBeenCalledTimes(1);
   });
   it("authenticates before parsing or loading and denies arbitrary or foreign targets", async () => {
     const f = fixture();
     f.revoke();
-    await expect(f.run({ invalid: true })).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.run({ invalid: true })).rejects.toThrow("BOT_LEARNING_DENIED");
     expect(f.persistence.load).not.toHaveBeenCalled();
     const g = fixture();
     await g.bind();
     await expect(g.run({ action: "status", agentId: "agent", ownerId: "foreign" })).rejects.toThrow(
-      "SONG_LEARNING_INVALID",
+      "BOT_LEARNING_INVALID",
     );
     await expect(g.run({ action: "status", agentId: "learner" }, g.agent)).rejects.toThrow(
-      "SONG_LEARNING_DENIED",
+      "BOT_LEARNING_DENIED",
     );
   });
   it("never lets an agent publish or publish an unapproved/changed proposal", async () => {
@@ -421,12 +421,12 @@ describe("Music reviewed publication and snapshot delivery", () => {
       proposalId: pending.id,
       expectedDigest: pending.digest,
     };
-    await expect(f.run(req)).rejects.toThrow("SONG_LEARNING_DENIED");
-    await expect(f.run(req, f.agent)).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.run(req)).rejects.toThrow("BOT_LEARNING_DENIED");
+    await expect(f.run(req, f.agent)).rejects.toThrow("BOT_LEARNING_DENIED");
     const approved = await f.proposal();
     await expect(
       f.run({ ...req, proposalId: approved.id, expectedDigest: "0".repeat(64) }),
-    ).rejects.toThrow("SONG_LEARNING_REVIEW_CHANGED");
+    ).rejects.toThrow("BOT_LEARNING_REVIEW_CHANGED");
     expect(f.persistence.save).not.toHaveBeenCalled();
   });
   it("publishes exact approved bytes once and isolates other specialists", async () => {
@@ -497,7 +497,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
         },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_LEARNING_INVALID");
+    ).rejects.toThrow("BOT_LEARNING_INVALID");
     expect(snapshot!.skills).toHaveLength(1);
   });
   it("fails closed on stale binding, disabled delivery, pause, cancellation and revoked caller", async () => {
@@ -512,16 +512,16 @@ describe("Music reviewed publication and snapshot delivery", () => {
       skillId: skill.id,
     };
     await f.bind({}, 1);
-    await expect(f.run(req, f.agent)).rejects.toThrow("SONG_LEARNING_STALE_SNAPSHOT");
+    await expect(f.run(req, f.agent)).rejects.toThrow("BOT_LEARNING_STALE_SNAPSHOT");
     await f.bind({ skillDelivery: false }, 2);
-    await expect(f.run(req, f.agent)).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.run(req, f.agent)).rejects.toThrow("BOT_LEARNING_DENIED");
     await expect(f.run(req, f.agent, AbortSignal.abort())).rejects.toThrow(
-      "SONG_LEARNING_CANCELLED",
+      "BOT_LEARNING_CANCELLED",
     );
     f.pause();
-    await expect(f.run(req, f.agent)).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.run(req, f.agent)).rejects.toThrow("BOT_LEARNING_DENIED");
     f.revoke();
-    await expect(f.run(req, f.agent)).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.run(req, f.agent)).rejects.toThrow("BOT_LEARNING_DENIED");
   });
   it("withdrawal immediately revokes issued snapshots and cannot be undone by retry publication", async () => {
     const f = fixture();
@@ -546,7 +546,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
         { action: "load_skill", agentId: "agent", snapshotId: snapshot!.id, skillId: skill.id },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_LEARNING_NOT_FOUND");
+    ).rejects.toThrow("BOT_LEARNING_NOT_FOUND");
     expect(f.result(await f.run(publish), "published").skill.withdrawn).toBe(true);
   });
   it("rejects malformed durable publication without resetting bytes", async () => {
@@ -556,7 +556,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
     f.corrupt();
     const writes = f.persistence.save.mock.calls.length;
     await expect(f.run({ action: "status", agentId: "agent" })).rejects.toThrow(
-      "SONG_LEARNING_UNAVAILABLE",
+      "BOT_LEARNING_UNAVAILABLE",
     );
     expect(f.persistence.save).toHaveBeenCalledTimes(writes);
   });
@@ -573,14 +573,14 @@ describe("Music reviewed publication and snapshot delivery", () => {
       scheduleId: "schedule",
     };
     await expect(f.run({ ...req, learningAgentId: "agent" })).rejects.toThrow(
-      "SONG_LEARNING_DENIED",
+      "BOT_LEARNING_DENIED",
     );
     await expect(f.run({ ...req, model: { provider: "mock", model: "wrong" } })).rejects.toThrow(
-      "SONG_LEARNING_DENIED",
+      "BOT_LEARNING_DENIED",
     );
-    await expect(f.run({ ...req, scheduleId: "other" })).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.run({ ...req, scheduleId: "other" })).rejects.toThrow("BOT_LEARNING_DENIED");
     expect(f.result(await f.run(req), "configuration").configuration.model).toEqual(req.model);
-    await expect(f.run(req)).rejects.toThrow("SONG_LEARNING_CONFLICT");
+    await expect(f.run(req)).rejects.toThrow("BOT_LEARNING_CONFLICT");
     const status = f.result(await f.run({ action: "status", agentId: "agent" }), "status");
     expect(status.schedule?.enabled).toBe(true);
     expect(
@@ -604,7 +604,7 @@ describe("Music reviewed publication and snapshot delivery", () => {
         model: { provider: "mock", model: "learning" },
         scheduleId: null,
       }),
-    ).rejects.toThrow("SONG_LEARNING_DENIED");
+    ).rejects.toThrow("BOT_LEARNING_DENIED");
     expect(f.persistence.save).not.toHaveBeenCalled();
   });
   it("denies stale owner policy before publication and denies before preparing a provider turn", async () => {
@@ -619,8 +619,8 @@ describe("Music reviewed publication and snapshot delivery", () => {
         proposalId: proposal.id,
         expectedDigest: proposal.digest,
       }),
-    ).rejects.toThrow("SONG_LEARNING_DENIED");
-    await expect(f.service.prepareTurn(f.agent, "agent")).rejects.toThrow("SONG_LEARNING_DENIED");
+    ).rejects.toThrow("BOT_LEARNING_DENIED");
+    await expect(f.service.prepareTurn(f.agent, "agent")).rejects.toThrow("BOT_LEARNING_DENIED");
     expect(f.persistence.save).not.toHaveBeenCalled();
   });
   it("retains owner inspection and skill withdrawal while paused; provider-turn admission still denies", async () => {
@@ -642,6 +642,6 @@ describe("Music reviewed publication and snapshot delivery", () => {
         "published",
       ).skill.withdrawn,
     ).toBe(true);
-    await expect(f.service.prepareTurn(f.owner, "agent")).rejects.toThrow("SONG_LEARNING_DENIED");
+    await expect(f.service.prepareTurn(f.owner, "agent")).rejects.toThrow("BOT_LEARNING_DENIED");
   });
 });

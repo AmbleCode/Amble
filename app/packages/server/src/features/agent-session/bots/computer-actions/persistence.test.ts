@@ -9,7 +9,7 @@ afterEach(async () => {
     await rm(directory, { recursive: true, force: true });
 });
 async function fixture() {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-song-computer-"));
+  const directory = await mkdtemp(path.join(os.tmpdir(), "amble-bot-computer-"));
   directories.push(directory);
   return { directory, store: new FileBotsComputerPersistence(directory) };
 }
@@ -23,7 +23,7 @@ it("atomically retains bounded metadata, hashes owner paths and leaves invalid b
   expect(files[0]).toMatch(/^[a-f0-9]{64}\.json$/);
   const file = path.join(directory, files[0]!);
   await writeFile(file, "invalid bytes");
-  await expect(store.load("owner")).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
+  await expect(store.load("owner")).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
   expect(await readFile(file, "utf8")).toBe("invalid bytes");
 });
 it("refuses symlinked metadata directories", async () => {
@@ -32,6 +32,6 @@ it("refuses symlinked metadata directories", async () => {
   directories.push(link);
   await symlink(directory, link, process.platform === "win32" ? "junction" : "dir");
   await expect(new FileBotsComputerPersistence(link).load("owner")).rejects.toThrow(
-    "SONG_COMPUTER_UNAVAILABLE",
+    "BOT_COMPUTER_UNAVAILABLE",
   );
 });

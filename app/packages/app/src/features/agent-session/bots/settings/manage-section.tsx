@@ -80,14 +80,14 @@ export function BotManageSection({
     <SettingsDisclosureRow
       title={t("Manage")}
       description={summary || t("Pin, hide, duplicate or reset this Bot")}
-      testID="song-settings-manage"
+      testID="bot-settings-manage"
     >
       <SettingsRow
         label={t("Pinned")}
         hint={
           pinned ? t("At the top of your Bots list.") : t("Keep it at the top of your Bots list.")
         }
-        testID="song-settings-pinned"
+        testID="bot-settings-pinned"
       >
         <Switch accessibilityLabel={t("Pinned")} value={pinned} onValueChange={setPinned} />
       </SettingsRow>
@@ -98,7 +98,7 @@ export function BotManageSection({
             ? t("Under Hidden on your Bots list. Its chats stay readable.")
             : t("Take it off your Bots list. Nothing is deleted.")
         }
-        testID="song-settings-hidden"
+        testID="bot-settings-hidden"
       >
         <Switch accessibilityLabel={t("Hidden")} value={hidden} onValueChange={setHidden} />
       </SettingsRow>
@@ -111,7 +111,7 @@ export function BotManageSection({
               })
             : t("Make your own copy. Its grants and conversations are not copied.")
         }
-        testID="song-settings-duplicate"
+        testID="bot-settings-duplicate"
       >
         <Button variant="outline" onPress={onDuplicate}>
           {t("Duplicate")}
@@ -123,7 +123,7 @@ export function BotManageSection({
           hint={planText ?? t("Delete your conversations with it and its scheduled work.")}
           error={reset.failure ?? undefined}
           layout="stacked"
-          testID="song-settings-reset"
+          testID="bot-settings-reset"
         >
           <Button variant="outline" disabled={reset.pending} onPress={review}>
             {reset.plan ? t("Delete and reset") : t("Review what it deletes")}

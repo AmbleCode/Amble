@@ -34,7 +34,7 @@ export interface BotsStartComposerProps {
   prepareChat: DotsWorkspaceActions["prepareChat"];
   getSnapshot(): DotsSnapshot;
   change: DotsWorkspaceActions["change"];
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   onDestination(
     dotId: string,
     draftId: string,
@@ -58,7 +58,7 @@ function botsComposerSettingsGroup(
   error: { message: string } | null | undefined,
 ): SpecialistSettingsGroup | null {
   if (!available || error?.message === "DOTS_PROFILE_UNAVAILABLE") return "models";
-  if (error?.message === "SONG_CREATION_HOST_LINK_REQUIRED") return "spaces";
+  if (error?.message === "BOT_CREATION_HOST_LINK_REQUIRED") return "spaces";
   return null;
 }
 
@@ -72,7 +72,7 @@ export function BotsStartComposer({
   prepareChat,
   getSnapshot,
   change,
-  saveSong: saveBots,
+  saveBot: saveBots,
   onDestination,
   isCurrent,
   onChangeText,
@@ -124,7 +124,7 @@ export function BotsStartComposer({
   );
   const [tabIds] = useState(() => [draftId]);
   const initialized = useFetchQuery({
-    queryKey: ["song-start-composer", draftId],
+    queryKey: ["bot-start-composer", draftId],
     queryFn: async () => {
       const owner = await botsComposerDraftOwner(dot, draftId);
       await prepareChat(owner, getSnapshot().data.tasks[dotId] ?? "", page, {
@@ -214,9 +214,9 @@ export function BotsStartComposer({
   else if (initialized.isError) {
     const code = initialized.error.message;
     notice = t("Could not load the composer. Your task is saved. DOTS_COMPOSER_UNAVAILABLE");
-    if (code === "SONG_CREATION_HOST_LINK_REQUIRED")
+    if (code === "BOT_CREATION_HOST_LINK_REQUIRED")
       notice = t(
-        "Link an authorized Space to a computer or turn off optional capabilities in specialist settings. SONG_CREATION_HOST_LINK_REQUIRED",
+        "Link an authorized Space to a computer or turn off optional capabilities in specialist settings. BOT_CREATION_HOST_LINK_REQUIRED",
       );
     else if (code === "DOTS_PROFILE_UNAVAILABLE")
       notice = t(
@@ -244,7 +244,7 @@ export function BotsStartComposer({
     );
   return (
     <ComposerPurposeProvider purpose="assistant" hideModelControls={hideModelControls}>
-      <WorkspaceComposerEditingSessionsProvider workspaceKey={`song:${draftId}`} tabIds={tabIds}>
+      <WorkspaceComposerEditingSessionsProvider workspaceKey={`bot:${draftId}`} tabIds={tabIds}>
         <ComposerEditingScope tabId={draftId} targetKey={draftId}>
           <MentionSuggestions bots={mention.suggestions} pick={mention.pick} />
           {offerStarters && <StarterTour disabled={disabled} pick={pickStarter} />}

@@ -93,7 +93,7 @@ import { prepareBotsLearningDraft } from "./learning-draft";
 import type { BotsKnowledgeTarget } from "./knowledge";
 import { BotsRestorePanel } from "./restore";
 import { flushBotsPageBeforeLeaving } from "./page-sync";
-import { useBotsRestoring } from "./use-song-restoring";
+import { useBotsRestoring } from "./use-bot-restoring";
 import { botsRestoreKey } from "./startup-view";
 import { useBotsKnowledgeReviews } from "./knowledge-reviews";
 import { RetainedPanel } from "@/components/retained-panel";
@@ -320,8 +320,8 @@ function DotsScreenContent() {
   const mainActive = focused && (activePanel === null || !mobile);
   const hosts = useHosts();
   const hostIds = hosts.map((host) => host.serverId);
-  const hostFeatures = useHostFeatureMap(hostIds, "songPages");
-  const runtimeFeatures = useHostFeatureMap(hostIds, "songRuntime");
+  const hostFeatures = useHostFeatureMap(hostIds, "botPages");
+  const runtimeFeatures = useHostFeatureMap(hostIds, "botRuntime");
   const hostConnections = useHostRuntimeConnectionStatuses(hostIds);
   const runtimeHosts = useMemo(() => {
     const data = snapshot.data;
@@ -651,7 +651,7 @@ function DotsScreenContent() {
           hasTarget: (value) => hasBotsComposerTarget(repository.getSnapshot().data, value),
           getClient: (serverId) => runtime.getClient(serverId),
           isConnected: (serverId) => isHostRuntimeConnected(runtime.getSnapshot(serverId)),
-          saveSong: saveBots,
+          saveBot: saveBots,
           hydrate: async (value) => {
             await useDraftStore
               .getState()
@@ -733,7 +733,7 @@ function DotsScreenContent() {
             { chat, ...continuation },
             {
               ...ops,
-              saveSong: saveBots,
+              saveBot: saveBots,
               stage: async ({ serverId, agentId, text }) => {
                 const draftKey = buildDraftStoreKey({ serverId, agentId });
                 await useDraftStore.getState().hydrateDraftInput({ draftKey });
@@ -1175,7 +1175,7 @@ function DotsScreenContent() {
           page={page}
           getSnapshot={repository.getSnapshot}
           change={repository.change}
-          saveSong={saveBots}
+          saveBot={saveBots}
           isCurrent={startComposerIsCurrent}
           onDestination={receiveStartDestination}
           textRequest={composerTextRequest?.dotId === dot.id ? composerTextRequest : undefined}
@@ -1209,7 +1209,7 @@ function DotsScreenContent() {
           },
           {
             createId: () => composer?.draftId ?? generateDraftId(),
-            saveSong: saveBots,
+            saveBot: saveBots,
             preparePolicy: async (draftId) => {
               await prepareBotsCreationDraft(draftId, dot.id);
               const intent = makeBotsDraftPolicy(selected, dot, draftId);
@@ -1357,9 +1357,9 @@ function DotsScreenContent() {
           .then(() => undefined)
           .catch((error: unknown) => {
             if (composer) throw error;
-            if (error instanceof Error && error.message === "SONG_CREATION_HOST_LINK_REQUIRED")
+            if (error instanceof Error && error.message === "BOT_CREATION_HOST_LINK_REQUIRED")
               say(
-                "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared. SONG_CREATION_HOST_LINK_REQUIRED",
+                "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared. BOT_CREATION_HOST_LINK_REQUIRED",
               );
             else if (error instanceof Error && error.message === "DOTS_SOURCE_INVALID")
               say(
@@ -1432,7 +1432,7 @@ function DotsScreenContent() {
       supports: supportsBotsPages,
       save: saveBots,
       exportConversation: (chat, spaceId) => {
-        if (!exportActionRef.current) throw Error("SONG_PAGES_UNAVAILABLE");
+        if (!exportActionRef.current) throw Error("BOT_PAGES_UNAVAILABLE");
         return exportActionRef.current(chat, spaceId);
       },
       isCurrent: (chat) => {
@@ -1834,7 +1834,7 @@ function DotsScreenContent() {
                     setActivePanel={setActivePanel}
                     openPanel={openPanel}
                     addContext={addContext}
-                    saveSong={saveBots}
+                    saveBot={saveBots}
                     say={say}
                     knowledgeReviews={knowledgeReviews}
                     startNewConversation={startNewConversation}
@@ -1916,7 +1916,7 @@ interface RetainedBotsPanelProps {
     text: string,
     marker?: string,
   ): ReturnType<typeof stageBotsConversationContext>;
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   say(message: string): void;
   knowledgeReviews: ReturnType<typeof useBotsKnowledgeReviews>;
   /** Shows the Bot's empty start composer. Sends nothing. */
@@ -1930,7 +1930,7 @@ function RetainedBotsPanel({
   setActivePanel,
   openPanel,
   addContext,
-  saveSong: saveBots,
+  saveBot: saveBots,
   say,
   knowledgeReviews,
   startNewConversation,
@@ -1962,7 +1962,7 @@ function RetainedBotsPanel({
       await prepareBotsLearningDraft(
         { data: repository.getSnapshot().data, target, task },
         {
-          saveSong: saveBots,
+          saveBot: saveBots,
           createId: generateDraftId,
           prepareCreation: prepareBotsCreationDraft,
           savePolicy: saveBotsDraftPolicy,
@@ -2058,7 +2058,7 @@ function RetainedBotsPanel({
             botId: target.agentId,
             draftId,
           });
-          if (!result.teachDraft) throw new Error("SONG_TEACH_DRAFT_NOT_FOUND");
+          if (!result.teachDraft) throw new Error("BOT_TEACH_DRAFT_NOT_FOUND");
           return result.teachDraft;
         },
         delete: async (target, draftId) => {
@@ -2119,7 +2119,7 @@ function RetainedBotsPanel({
       supports: supportsBotsConnections,
       supportsSources: (serverId) =>
         getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features
-          ?.songConnectionsV2 === true,
+          ?.botConnectionsV2 === true,
       confirm: confirmDialog,
       appMemory: { supports: supportsBotsAppMemory, request: requestBotsAppMemory },
       manageTools: (serverId) => {
@@ -2172,7 +2172,7 @@ function RetainedBotsPanel({
               result: fresh.action.result,
             },
           )}`,
-          `[song-connection-receipt:${fresh.action.id}:${fresh.action.digest}]`,
+          `[bot-connection-receipt:${fresh.action.id}:${fresh.action.digest}]`,
         );
         say(
           "Tool receipt added to the existing unsent conversation draft. Open the conversation to review and send.",
@@ -2273,7 +2273,7 @@ function RetainedBotsPanel({
           title={header.title}
           onBack={close}
           fill={panel.kind === "call"}
-          testID={`song-panel-${panel.kind}`}
+          testID={`bot-panel-${panel.kind}`}
         >
           {content}
         </BotsPageFrame>

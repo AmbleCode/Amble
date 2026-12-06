@@ -41,6 +41,7 @@ import {
 import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { loadAgentHistory } from "./agent/agent-loading.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
+import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
 import { HOST_ROUTE_OPCODE } from "@getpaseo/protocol/binary-frames/index";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
@@ -815,8 +816,8 @@ export class VoiceAssistantWebSocketServer {
   private harnessExperiments: SessionOptions["harnessExperiments"];
   /** Lent-model limits are removed with the principal's last permission. */
   private modelLending: { removePrincipal(principalId: string): void } | undefined;
-  private songPages: SessionOptions["songPages"];
-  private songCapabilities: BotsSessionServices | undefined;
+  private botPages: SessionOptions["botPages"];
+  private botCapabilities: BotsSessionServices | undefined;
   private slackAgent: SessionOptions["slackAgent"];
   private skillProposals: SessionOptions["skillProposals"];
   private channelAgent: SessionOptions["channelAgent"];
@@ -1745,7 +1746,7 @@ export class VoiceAssistantWebSocketServer {
    */
   private hostAddonsFeature(): { hostAddons: HostAddonId[] } {
     const addons: HostAddonId[] = [];
-    if (this.songCapabilities?.bots) addons.push(HOST_ADDONS.bots);
+    if (this.botCapabilities?.bots) addons.push(HOST_ADDONS.bots);
     const nativeDesktop =
       this.streamControlPlane !== undefined &&
       this.streamControlPlane !== null &&
@@ -2020,12 +2021,12 @@ export class VoiceAssistantWebSocketServer {
     this.a2a = service;
   }
 
-  public setSongCapabilities(services: BotsSessionServices): void {
-    this.songCapabilities = services;
+  public setBotCapabilities(services: BotsSessionServices): void {
+    this.botCapabilities = services;
   }
 
-  public setSongPages(service: NonNullable<SessionOptions["songPages"]>): void {
-    this.songPages = service;
+  public setBotPages(service: NonNullable<SessionOptions["botPages"]>): void {
+    this.botPages = service;
   }
 
   public setModelLending(service: { removePrincipal(principalId: string): void }): void {
@@ -2907,8 +2908,8 @@ export class VoiceAssistantWebSocketServer {
       ambleRouting: this.ambleRouting,
       credentialPool: this.credentialPool,
       harnessExperiments: this.harnessExperiments,
-      songPages: this.songPages,
-      songCapabilities: this.songCapabilities,
+      botPages: this.botPages,
+      botCapabilities: this.botCapabilities,
       slackAgent: this.slackAgent,
       skillProposals: this.skillProposals,
       channelAgent: this.channelAgent,
@@ -3504,7 +3505,7 @@ export class VoiceAssistantWebSocketServer {
         crossHostAgentSafeSend: true,
         multitaskUnlimitedConcurrency: true,
         notificationPreferences: true,
-        // The Bots/Music capability flags. Without them clients treat this computer as "Update
+        // The Bots/Bot capability flags. Without them clients treat this computer as "Update
         // Amble for Bots sync" and hide pets, specialists, connections and the rest.
         ...botsSessionFeatureFlags(session),
         ...remoteModelHostFeatures(this.providerSnapshotManager),
@@ -4477,7 +4478,8 @@ export class VoiceAssistantWebSocketServer {
         return;
       }
 
-      const parsed = JSON.parse(buffer.toString());
+      // COMPAT(botsWireNames): a 0.2.3 peer spells Bots messages with their former names.
+      const parsed = botsWireToCurrent(JSON.parse(buffer.toString()));
       if (
         rejectPreparseFrame({
           parsed,

@@ -5,7 +5,7 @@ Source prototype for v0.2.0; validation and installed acceptance are pending.
 The public entry registers `list_extensions` and `call_extension` in the existing
 Amble tool catalog. The bootstrap injects the existing PluginService and original
 Session authority; this feature constructs neither a runtime nor a second agent.
-Provider policies, native/compact catalog delivery, Manager and restricted Song
+Provider policies, native/compact catalog delivery, Manager and restricted Bot
 catalogs retain their existing owners. Voice-only catalogs omit these tools.
 
 `defineRpc({ name, input, output, agent: { description, title? } })` explicitly

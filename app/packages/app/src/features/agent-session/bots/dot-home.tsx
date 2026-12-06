@@ -60,13 +60,13 @@ import {
   type BotsProvenance,
   type BotsProject,
 } from "./model";
-import type { SongPageReview, SongPage } from "@getpaseo/protocol/song-pages";
+import type { BotPageReview, BotPage } from "@getpaseo/protocol/bot-pages";
 import { useChordsStyles } from "./styles";
 import { BotsPolicyControls } from "./capability-controls";
 import { validBotsSource } from "./composer-source";
 import type { BotsChatSyncPorts } from "./chat-sync";
 import type { BotsPersonFactsPort } from "./person-memory/panel";
-import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
 import type { BotsPageRefreshResult } from "./actions";
 import {
@@ -220,18 +220,18 @@ export interface DotsWorkspaceActions {
   importHostSpaces?(serverId: string): Promise<void>;
   sharePage?(page: Page): Promise<void>;
   loadLatestPage?(page: Page, expectedRemoteRevision?: number): Promise<void>;
-  readLatestPage?(page: Page): Promise<SongPage>;
+  readLatestPage?(page: Page): Promise<BotPage>;
   canReplacePage?(page: Page): boolean;
   deleteHostPage?(page: Page): Promise<void>;
   refreshSpace?(spaceId: string): Promise<void>;
   reconcileSpace?(spaceId: string, isCurrent: () => boolean): Promise<BotsPageRefreshResult | null>;
-  loadReviews?(spaceId: string): Promise<readonly SongPageReview[]>;
+  loadReviews?(spaceId: string): Promise<readonly BotPageReview[]>;
   decideReview?(
     binding: BotsHostBinding,
-    review: SongPageReview,
+    review: BotPageReview,
     decision: "approve" | "decline",
-  ): Promise<SongPageReview>;
-  exportConversation?(chat: DotChat, spaceId: string): Promise<SongPageReview>;
+  ): Promise<BotPageReview>;
+  exportConversation?(chat: DotChat, spaceId: string): Promise<BotPageReview>;
   grantChatPages?(chat: DotChat, dot: Dot, mode: "read" | "write"): Promise<void>;
   setSpaceAccess?(dot: Dot, spaceId: string, enabled: boolean): Promise<void>;
   deleteSpecialist?(dot: Dot): Promise<void>;
@@ -244,7 +244,7 @@ export interface DotsWorkspaceActions {
   /** Reads one computer's schedules for Scheduled & activity; null when it cannot answer. */
   loadSchedules?(serverId: string): Promise<ScheduleSummary[] | null>;
   /** Reads one conversation's saved memories for the Memories & research overview; null when it cannot answer. */
-  loadMemories?(serverId: string, agentId: string): Promise<SongSpecialistMemory[] | null>;
+  loadMemories?(serverId: string, agentId: string): Promise<BotSpecialistMemory[] | null>;
   /** The Owner's shared person-level facts on a computer; absent where the app cannot reach one. */
   personFacts?: BotsPersonFactsPort;
   renderRuntimeControls?(): ReactNode;
@@ -310,7 +310,7 @@ function DotSettingsFooter({
           {t("Done")}
         </Button>
         <ToolbarButton
-          label={t("musicBots.deleteBot", { defaultValue: "Delete bot" })}
+          label={t("bots.deleteBot", { defaultValue: "Delete bot" })}
           onPress={remove}
           disabled={busy}
           style={styles.botDeleteButton}
@@ -587,7 +587,7 @@ export function DotSettings({
       title={t("Models & profiles")}
       description={modelSummary}
       initiallyOpen={revealGroup === "models"}
-      testID="song-settings-models"
+      testID="bot-settings-models"
     >
       <SettingsGroupActivity>
         <View style={styles.section}>
@@ -622,7 +622,7 @@ export function DotSettings({
         title={t("Computer")}
         description={computerHint}
         initiallyOpen={revealGroup === "computer"}
-        testID="song-settings-computer"
+        testID="bot-settings-computer"
       >
         <SettingsGroupActivity>
           <View style={styles.section}>
@@ -643,7 +643,7 @@ export function DotSettings({
         </SettingsGroupActivity>
       </SettingsDisclosureRow>
     ) : (
-      <SettingsRow label={t("Computer")} hint={computerHint} testID="song-settings-computer" />
+      <SettingsRow label={t("Computer")} hint={computerHint} testID="bot-settings-computer" />
     );
   const openConnections = useCallback(() => {
     if (!botServerId) return;
@@ -652,7 +652,7 @@ export function DotSettings({
   }, [botServerId, close]);
   const openComputerSection = useCallback(() => showGroup("computer"), [showGroup]);
   const identitySection = (
-    <SettingsSection title={t("This Bot")} heading={false} testID="song-settings-identity">
+    <SettingsSection title={t("This Bot")} heading={false} testID="bot-settings-identity">
       {placement !== "embedded" && (
         <BotLookPicker dotId={dot.id} choice={dot.mascot} onChange={handlers.mascot} />
       )}
@@ -663,7 +663,7 @@ export function DotSettings({
             !dot.name.trim() ? t("Give this specialist a name before preparing a chat.") : undefined
           }
           layout="stacked"
-          testID="song-settings-name"
+          testID="bot-settings-name"
         >
           <FormTextInput
             accessibilityLabel={t("Specialist name")}
@@ -677,7 +677,7 @@ export function DotSettings({
           label={t("Title")}
           hint={t("What this Bot is for, in one line.")}
           layout="stacked"
-          testID="song-settings-title"
+          testID="bot-settings-title"
         >
           <FormTextInput
             accessibilityLabel={t("Title")}
@@ -689,7 +689,7 @@ export function DotSettings({
         <SettingsRow
           label={t("Role and instructions")}
           layout="stacked"
-          testID="song-settings-instructions"
+          testID="bot-settings-instructions"
         >
           <FormTextInput
             accessibilityLabel={t("Specialist instructions")}
@@ -704,7 +704,7 @@ export function DotSettings({
           <SettingsDisclosureRow
             title={t("Appearance")}
             description={t("Its pet, and how it behaves on this device")}
-            testID="song-settings-appearance"
+            testID="bot-settings-appearance"
           >
             <SettingsGroupActivity>
               <PetSettings choice={dot.mascot} botId={dot.id} />
@@ -719,7 +719,7 @@ export function DotSettings({
       title={t("Spaces")}
       description={spacesDescription}
       initiallyOpen={revealGroup === "spaces"}
-      testID="song-settings-spaces"
+      testID="bot-settings-spaces"
     >
       <SettingsGroupActivity>
         <View style={styles.section}>
@@ -750,7 +750,7 @@ export function DotSettings({
               {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
                 <Text style={styles.muted}>
                   {t("botsActions.spaceNotLinked", {
-                    code: "SONG_PAGES_SPACE_NOT_LINKED",
+                    code: "BOT_PAGES_SPACE_NOT_LINKED",
                   })}
                 </Text>
               )}
@@ -780,7 +780,7 @@ export function DotSettings({
         voiceLabel: voiceDisplay.label,
         ring,
       })}
-      testID="song-settings-voice"
+      testID="bot-settings-voice"
     >
       <SettingsRow
         label={t("Read answers aloud")}
@@ -791,7 +791,7 @@ export function DotSettings({
                 "Reading aloud is not available on this device. Use the Amble desktop app or a browser.",
               )
         }
-        testID="song-settings-read-aloud"
+        testID="bot-settings-read-aloud"
       >
         <Switch
           accessibilityLabel={t("Read answers aloud")}
@@ -821,7 +821,7 @@ export function DotSettings({
         {identitySection}
         <BotStatusSection capabilities={capabilities} port={tools?.settingsHost} />
         {actions.renderSharingControls?.(dot, visible)}
-        <SettingsSection title={t("Permissions")} testID="song-settings-permissions">
+        <SettingsSection title={t("Permissions")} testID="bot-settings-permissions">
           <SettingsCard>
             <View style={cardContent.inset}>
               <BotsPolicyControls data={data} actions={actions} dot={dot} heading={false} />
@@ -832,7 +832,7 @@ export function DotSettings({
               label={t("Computer rules")}
               hint={t("What this Bot may do on its computer, and what it must ask first.")}
               onPress={openComputerSection}
-              testID="song-settings-rules"
+              testID="bot-settings-rules"
             />
             {botServerId ? (
               <SettingsDetailRow
@@ -841,19 +841,19 @@ export function DotSettings({
                   "Ask every time, always allow or never, for the apps this computer offers.",
                 )}
                 onPress={openConnections}
-                testID="song-settings-bot-connections"
+                testID="bot-settings-bot-connections"
               />
             ) : null}
           </PaneRows>
         </SettingsSection>
-        <SettingsSection title={t("Where it runs")} testID="song-settings-runs">
+        <SettingsSection title={t("Where it runs")} testID="bot-settings-runs">
           <PaneRows>
             {modelsRow}
             {computerRow}
           </PaneRows>
         </SettingsSection>
         <BotConnectionSection dot={dot} serverId={botServerId} />
-        <SettingsSection title={t("What it works on")} testID="song-settings-context">
+        <SettingsSection title={t("What it works on")} testID="bot-settings-context">
           <PaneRows>
             {spacesRow}
             <EditBotProjects
@@ -867,12 +867,12 @@ export function DotSettings({
                 label={t("Memories & research")}
                 hint={t("What it remembers, what it learned, and where it reads from.")}
                 onPress={(tools.memories ?? tools.research) as () => void}
-                testID="song-settings-memories-open"
+                testID="bot-settings-memories-open"
               />
             )}
           </PaneRows>
         </SettingsSection>
-        <SettingsSection title={t("When it runs without you")} testID="song-settings-routines">
+        <SettingsSection title={t("When it runs without you")} testID="bot-settings-routines">
           <PaneRows>
             <View style={cardContent.inset}>
               <BotRunScheduleSetting
@@ -887,12 +887,12 @@ export function DotSettings({
             </View>
           </PaneRows>
         </SettingsSection>
-        <SettingsSection title={t("How it speaks")} testID="song-settings-voice-section">
+        <SettingsSection title={t("How it speaks")} testID="bot-settings-voice-section">
           <PaneRows>{voiceRow}</PaneRows>
         </SettingsSection>
         {connectedSections ? (
-          <View ref={tasksRef} collapsable={false} testID="song-settings-tasks-group">
-            <SettingsSection title={t("Chats and schedules")} testID="song-settings-chats">
+          <View ref={tasksRef} collapsable={false} testID="bot-settings-tasks-group">
+            <SettingsSection title={t("Chats and schedules")} testID="bot-settings-chats">
               {connectedSections}
             </SettingsSection>
           </View>
@@ -917,8 +917,8 @@ export function DotSettings({
       <SettingsSidebarShell
         title={t("Bot settings")}
         closeLabel={t("Close bot settings")}
-        testID="song-bot-settings-pane"
-        closeTestID="song-bot-settings-close"
+        testID="bot-settings-pane"
+        closeTestID="bot-settings-close"
         close={close}
         footer={footer}
         scrollRef={scrollRef}
@@ -1036,7 +1036,7 @@ export function Specialists({
             {t("Create a bot and tell it what to do. Add a computer, Space or schedule later.")}
           </Text>
           <View style={styles.row}>
-            <Button onPress={newBot}>{t("musicBots.newBot", { defaultValue: "New bot" })}</Button>
+            <Button onPress={newBot}>{t("bots.newBot", { defaultValue: "New bot" })}</Button>
           </View>
         </View>
         <CreateBotSheet
@@ -1051,7 +1051,7 @@ export function Specialists({
       </>
     );
   return (
-    <View key={dot.id} style={styles.conversationLanding} testID="song-conversation-landing">
+    <View key={dot.id} style={styles.conversationLanding} testID="bot-conversation-landing">
       <View style={styles.persona}>
         {actions.renderPersona ? actions.renderPersona(dot) : <DotMascot identity={dot.id} />}
         <Text style={styles.heroTitle} accessibilityRole="header">

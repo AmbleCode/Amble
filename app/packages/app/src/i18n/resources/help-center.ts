@@ -15,7 +15,7 @@ export const helpCenterEnglish = {
     connections: "Computers & access",
     projects: "Projects & workspaces",
     agents: "AI & Agents",
-    song: "Bots & Spaces",
+    bot: "Bots & Spaces",
     apps: "Previews, sharing & publishing",
     files: "Files, Git & terminals",
     activity: "Activity & schedules",
@@ -23,7 +23,7 @@ export const helpCenterEnglish = {
     recovery: "Troubleshooting & support",
   },
   articles: {
-    song: {
+    bot: {
       title: "Start a Bot specialist conversation",
       text: "Bots are Amble's always-on agents: give a task to an agent and it splits up the work and handles it automatically in the background. The Bots page is also Amble's specialist and document view. A specialist keeps its identity, instructions and authorized references separate from the task you type.",
       steps: [
@@ -35,7 +35,7 @@ export const helpCenterEnglish = {
       recovery:
         "If the selected model, computer or grant is unavailable, follow its setup or access guidance. Switching specialists preserves drafts and does not stop work already running on the host.",
     },
-    "song-settings": {
+    "bot-settings": {
       title: "Configure a specialist and its tools",
       text: "Specialist settings define guidance and preferred destinations. Device preferences are not host permissions, and choosing a model does not run it.",
       steps: [
@@ -58,7 +58,7 @@ export const helpCenterEnglish = {
       recovery:
         "If saving fails, keep the editor open and use its retry, export or conflict recovery. A visible local page is not proof that a computer has received it.",
     },
-    "song-pages": {
+    "bot-pages": {
       title: "Link a Space and share a page",
       text: "Linking a Space creates empty Space metadata on the selected computer. Only an explicit Share transfers a page; local drafts and computer versions can then differ.",
       steps: [
@@ -70,7 +70,7 @@ export const helpCenterEnglish = {
       recovery:
         "Refresh preserves dirty local drafts. An offline or denied read is not evidence that a shared page was deleted. Reconnect or ask the owner, then inspect current versions before overwriting.",
     },
-    "song-knowledge": {
+    "bot-knowledge": {
       title: "Review memories and learning proposals",
       text: "Bots' Memories & research utility shows authorized knowledge for the selected conversation. Memories and learning preferences are ceilings; the host owns actual access and execution.",
       steps: [
@@ -82,7 +82,7 @@ export const helpCenterEnglish = {
       recovery:
         "For stale revisions, access loss or an uncertain write, preserve the draft and inspect current host state before retrying. Enabling learning later does not retroactively enroll earlier conversation history.",
     },
-    "song-research": {
+    "bot-research": {
       title: "Run or prepare Bots research",
       text: "Research keeps the question, cited source records, limitations and actual outcome with the selected conversation. Opening Research starts no model, search service or monitoring.",
       steps: [
@@ -669,7 +669,7 @@ const translatedChrome = {
     recovery: "إذا احتجت إلى مساعدة",
     englishDetails: "الأدلة التفصيلية متاحة حاليًا بالإنجليزية. تبقى الإجابات المترجمة الحالية متاحة.",
     categories: {
-      song: "Bots وSpaces",
+      bot: "Bots وSpaces",
       start: "بدء الاستخدام",
       connections: "أجهزة الكمبيوتر والوصول",
       projects: "المشاريع ومساحات العمل",
@@ -693,7 +693,7 @@ const translatedChrome = {
     englishDetails:
       "Las guías detalladas están disponibles en inglés. Se conservan las respuestas traducidas existentes.",
     categories: {
-      song: "Bots y Spaces",
+      bot: "Bots y Spaces",
       start: "Primeros pasos",
       connections: "Ordenadores y acceso",
       projects: "Proyectos y espacios de trabajo",
@@ -717,7 +717,7 @@ const translatedChrome = {
     englishDetails:
       "Les guides détaillés sont actuellement en anglais. Les réponses déjà traduites restent disponibles.",
     categories: {
-      song: "Bots et Spaces",
+      bot: "Bots et Spaces",
       start: "Premiers pas",
       connections: "Ordinateurs et accès",
       projects: "Projets et espaces de travail",
@@ -741,7 +741,7 @@ const translatedChrome = {
     englishDetails:
       "詳細ガイドは現在英語で提供されています。既存の翻訳済み回答も引き続き利用できます。",
     categories: {
-      song: "BotsとSpaces",
+      bot: "BotsとSpaces",
       start: "はじめに",
       connections: "コンピュータとアクセス",
       projects: "プロジェクトとワークスペース",
@@ -765,7 +765,7 @@ const translatedChrome = {
     englishDetails:
       "상세 가이드는 현재 영어로 제공됩니다. 기존에 번역된 답변도 계속 사용할 수 있습니다.",
     categories: {
-      song: "Bots 및 Spaces",
+      bot: "Bots 및 Spaces",
       start: "시작하기",
       connections: "컴퓨터 및 접근",
       projects: "프로젝트 및 작업 공간",
@@ -789,7 +789,7 @@ const translatedChrome = {
     englishDetails:
       "Os guias detalhados estão em inglês no momento. As respostas já traduzidas continuam disponíveis.",
     categories: {
-      song: "Bots e Spaces",
+      bot: "Bots e Spaces",
       start: "Primeiros passos",
       connections: "Computadores e acesso",
       projects: "Projetos e espaços de trabalho",
@@ -814,7 +814,7 @@ const translatedChrome = {
     englishDetails:
       "Подробные руководства пока доступны на английском. Существующие переведённые ответы сохранены.",
     categories: {
-      song: "Bots и Spaces",
+      bot: "Bots и Spaces",
       start: "Начало работы",
       connections: "Компьютеры и доступ",
       projects: "Проекты и рабочие пространства",
@@ -839,7 +839,7 @@ const translatedChrome = {
     englishDetails:
       "Докладні посібники наразі доступні англійською. Наявні перекладені відповіді залишаються доступними.",
     categories: {
-      song: "Bots і Spaces",
+      bot: "Bots і Spaces",
       start: "Початок роботи",
       connections: "Комп’ютери й доступ",
       projects: "Проєкти й робочі простори",
@@ -862,7 +862,7 @@ const translatedChrome = {
     recovery: "如果需要帮助",
     englishDetails: "详细指南目前以英语提供。现有的翻译回答仍然可用。",
     categories: {
-      song: "Bots与Spaces",
+      bot: "Bots与Spaces",
       start: "开始使用",
       connections: "计算机与访问权限",
       projects: "项目与工作区",

@@ -1,21 +1,21 @@
 import { z } from "zod";
 import {
-  SongLearningConfigurationSchema,
-  SongPublishedSkillSchema,
-  SongSkillDeliverySnapshotSchema,
-  type SongLearningModel,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningConfigurationSchema,
+  BotPublishedSkillSchema,
+  BotSkillDeliverySnapshotSchema,
+  type BotLearningModel,
+} from "@getpaseo/protocol/bot-learning";
 import type { BotsKnowledgeAccess, BotsKnowledgeToolPort } from "../knowledge/index.js";
 
 export const BotsLearningStateSchema = z.strictObject({
   version: z.literal(1),
-  configurations: z.array(SongLearningConfigurationSchema).max(512),
-  skills: z.array(SongPublishedSkillSchema).max(512),
+  configurations: z.array(BotLearningConfigurationSchema).max(512),
+  skills: z.array(BotPublishedSkillSchema).max(512),
   // Published versions are immutable and retained after withdrawal; snapshots store references,
   // avoiding copying up to 1.5 MB of definitions on every admitted turn.
   snapshots: z
     .array(
-      SongSkillDeliverySnapshotSchema.omit({ skills: true }).extend({
+      BotSkillDeliverySnapshotSchema.omit({ skills: true }).extend({
         skillIds: z.array(z.string().min(1).max(120)).max(64),
         /** Host-only canonical admission token. Never accepted from wire actions or included in delivery digests. */
         runToken: z.string().min(1).max(200).optional(),
@@ -35,7 +35,7 @@ export interface BotsLearningPorts {
   validateLearningAgent?(
     access: BotsKnowledgeAccess,
     agentId: string,
-    model: SongLearningModel,
+    model: BotLearningModel,
   ): Promise<boolean>;
   /** Existing schedule owner: return only a schedule targeting this exact admitted learning agent. */
   readSchedule?(
@@ -47,24 +47,24 @@ export interface BotsLearningPorts {
     enabled: boolean;
     nextRunAt: string | null;
   } | null>;
-  /** Host-owned durable Song pause/authority check. No request can supply this callback. */
+  /** Host-owned durable Bot pause/authority check. No request can supply this callback. */
   assertRuntimeAllowed?(agentId: string, ownerId: string): Promise<void>;
   now?(): number;
   newId?(): string;
 }
 export type BotsLearningFailure =
-  | "SONG_LEARNING_DENIED"
-  | "SONG_LEARNING_INVALID"
-  | "SONG_LEARNING_UNAVAILABLE"
-  | "SONG_LEARNING_CONFLICT"
-  | "SONG_LEARNING_REVIEW_CHANGED"
-  | "SONG_LEARNING_NOT_FOUND"
-  | "SONG_LEARNING_STALE_SNAPSHOT"
-  | "SONG_LEARNING_LIMIT"
-  | "SONG_LEARNING_CANCELLED";
+  | "BOT_LEARNING_DENIED"
+  | "BOT_LEARNING_INVALID"
+  | "BOT_LEARNING_UNAVAILABLE"
+  | "BOT_LEARNING_CONFLICT"
+  | "BOT_LEARNING_REVIEW_CHANGED"
+  | "BOT_LEARNING_NOT_FOUND"
+  | "BOT_LEARNING_STALE_SNAPSHOT"
+  | "BOT_LEARNING_LIMIT"
+  | "BOT_LEARNING_CANCELLED";
 export class BotsLearningError extends Error {
   constructor(readonly code: BotsLearningFailure) {
     super(code);
-    this.name = "SongLearningError";
+    this.name = "BotLearningError";
   }
 }

@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 
 // The combobox pulls @floating-ui/react-native, which requires the native react-native entry.
 vi.mock("@/components/ui/combobox", () => ({ Combobox: () => null, ComboboxItem: () => null }));
-import type { SongSpecialistMemory } from "@getpaseo/protocol/song-knowledge";
+import type { BotSpecialistMemory } from "@getpaseo/protocol/bot-knowledge";
 import type { ProjectMemoryModel } from "@/features/knowledge-and-memory/project-memory";
 import { finishBotsMemoryStaging, runBotsReviewOperation } from "./activity";
 
@@ -21,7 +21,7 @@ test("closing and reopening the same key cannot dispatch an old guarded apply", 
   epoch++;
   epoch++; // close, then reopen the same target
   finish("same-client");
-  await expect(pending).rejects.toThrow("SONG_KNOWLEDGE_REVIEW_CHANGED");
+  await expect(pending).rejects.toThrow("BOT_KNOWLEDGE_REVIEW_CHANGED");
   expect(apply).not.toHaveBeenCalled();
   await expect(
     runBotsReviewOperation(
@@ -44,7 +44,7 @@ test("an operation result cannot appear as current after disconnect/reconnect", 
       async () => "client",
       write,
     ),
-  ).rejects.toThrow("SONG_KNOWLEDGE_REVIEW_CHANGED");
+  ).rejects.toThrow("BOT_KNOWLEDGE_REVIEW_CHANGED");
   expect(write).toHaveBeenCalledOnce();
 });
 
@@ -54,7 +54,7 @@ const memory = {
   text: "Keep the original decision",
   revision: 2,
   origin: { dotId: "dot", agentId: "agent", createdAt: 1 },
-} as SongSpecialistMemory;
+} as BotSpecialistMemory;
 function fixture() {
   let state = {
     active: true,
@@ -91,7 +91,7 @@ test("reopening retries a failed initial brief load and stages the original revi
     f.fail();
   });
   await expect(finishBotsMemoryStaging(f.staging, () => true)).rejects.toThrow(
-    "SONG_KNOWLEDGE_PROJECT_UNAVAILABLE",
+    "BOT_KNOWLEDGE_PROJECT_UNAVAILABLE",
   );
   expect(f.staging.pending).toBe(true);
   await finishBotsMemoryStaging(f.staging, () => true);

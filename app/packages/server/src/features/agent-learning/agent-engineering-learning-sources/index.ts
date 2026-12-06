@@ -16,14 +16,14 @@ import type {
 import type { AgentTimelineRow } from "../../../server/agent/agent-manager.js";
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 export interface AgentEngineeringLearningSourcesPorts {
-  agents: Pick<AgentManager, "getAgent" | "readCommittedTimeline" | "getSongRunIdentity">;
+  agents: Pick<AgentManager, "getAgent" | "readCommittedTimeline" | "getBotRunIdentity">;
   learning?: Pick<
     BotsLearningService,
     "readPublishedVersion" | "inspectDeliveryMetadata" | "readRunDeliveryMetadata"
   > &
     Partial<Pick<BotsLearningService, "readPublishedVersionProof">>;
   skills: Pick<OrchestrationSkills, "readCatalogConfiguration">;
-  songAccess(access: LearningProjectAccess, agentId: string): Promise<BotsKnowledgeAccess | null>;
+  botAccess(access: LearningProjectAccess, agentId: string): Promise<BotsKnowledgeAccess | null>;
   authorizeAgent(access: LearningProjectAccess, agentId: string): Promise<boolean>;
   agentIds(access: LearningProjectAccess): Promise<string[]>;
   catalogProject(access: LearningProjectAccess): Promise<SkillCatalogProject>;
@@ -77,7 +77,7 @@ type DeliveryMetadata = Awaited<
 type SkillObservations = Map<string, LearningRunSource["skills"][number]>;
 function selectedTurnId(
   run: LearningRunLookup,
-  native: ReturnType<AgentManager["getSongRunIdentity"]>,
+  native: ReturnType<AgentManager["getBotRunIdentity"]>,
 ) {
   return run.nativeTurnId ?? (native?.runToken === run.nativeRunToken ? native?.turnId : null);
 }
@@ -85,7 +85,7 @@ function sameRunBinding(
   before: LearningRunLookup,
   after: LearningRunLookup | null,
   turnId: string,
-  live: ReturnType<AgentManager["getSongRunIdentity"]>,
+  live: ReturnType<AgentManager["getBotRunIdentity"]>,
 ) {
   if (
     !after ||
@@ -180,12 +180,12 @@ export function createAgentEngineeringLearningSources(ports: AgentEngineeringLea
       if (ids.length > 512) throw new Error("SKILL_EFFECTIVENESS_LIMIT");
       for (const id of ids) {
         if (!(await ports.authorizeAgent(access, id))) continue;
-        const song = await ports.songAccess(access, id);
+        const bot = await ports.botAccess(access, id);
         await current(access);
-        if (!song) continue;
+        if (!bot) continue;
         let skill;
         try {
-          skill = await ports.learning.readPublishedVersion(song, id, version.id);
+          skill = await ports.learning.readPublishedVersion(bot, id, version.id);
         } catch {
           await current(access);
           continue;
@@ -236,14 +236,14 @@ export function createAgentEngineeringLearningSources(ports: AgentEngineeringLea
     skills: SkillObservations,
   ) => {
     const agentId = run.record.scope.agentId;
-    const nativeTurnId = selectedTurnId(run, ports.agents.getSongRunIdentity(agentId));
+    const nativeTurnId = selectedTurnId(run, ports.agents.getBotRunIdentity(agentId));
     if (nativeTurnId) {
       const timeline = await ports.agents.readCommittedTimeline(agentId);
       await current(access);
       for (const row of timeline.rows) inspectLoadedRow(row, nativeTurnId, snapshots, skills);
       const after = await ports.run(access, runId);
       await current(access);
-      if (!sameRunBinding(run, after, nativeTurnId, ports.agents.getSongRunIdentity(agentId)))
+      if (!sameRunBinding(run, after, nativeTurnId, ports.agents.getBotRunIdentity(agentId)))
         throw new Error("SKILL_EFFECTIVENESS_EVIDENCE_CHANGED");
     }
   };
@@ -328,12 +328,12 @@ export function createAgentEngineeringLearningSources(ports: AgentEngineeringLea
         const selected = await agent(access, id);
         if (!selected) continue;
         const agentCurrent = captureAgentCurrent(selected, () => ports.agents.getAgent(id));
-        const song = await ports.songAccess(access, id);
+        const bot = await ports.botAccess(access, id);
         await current(access);
-        if (!song) continue;
+        if (!bot) continue;
         let proof: Awaited<ReturnType<BotsLearningService["readPublishedVersionProof"]>>;
         try {
-          proof = await learning.readPublishedVersionProof(song, id, version.id);
+          proof = await learning.readPublishedVersionProof(bot, id, version.id);
         } catch {
           await current(access);
           continue;
@@ -372,7 +372,7 @@ export function createAgentEngineeringLearningSources(ports: AgentEngineeringLea
       const agentId = run.record.scope.agentId;
       const selected = await agent(access, agentId);
       if (!selected) return null;
-      const owner = await ports.songAccess(access, agentId);
+      const owner = await ports.botAccess(access, agentId);
       if (!owner) return null;
       const snapshots = await ports.learning.readRunDeliveryMetadata(
         owner,

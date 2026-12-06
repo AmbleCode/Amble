@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
+import type { BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { emptyDotsData, type Dot, type DotsData } from "../model";
 import { createLockedBotsCreationLoader } from "./locked-creation";
 import { makeBotsDraftPolicy } from "./model";
@@ -50,7 +50,7 @@ const withDot = (change: Partial<Dot>): DotsData => ({ ...data, dots: [{ ...dot,
 const judge = (current: DotsData, saved = stored, draftId = "draft") =>
   judgeBotsDraft({ data: current, draftId, stored: saved, ordinaryChosen: false });
 
-const intent: SongCreationIntent = {
+const intent: BotCreationIntent = {
   draftId: "draft",
   dotId: "researcher",
   spaceIds: ["space"],
@@ -149,14 +149,14 @@ test("an identity-only draft is not sent as an ordinary chat after capabilities 
   ).resolves.toBeUndefined();
   await expect(
     createLockedBotsCreationLoader(storage, async () => data)("draft", "computer"),
-  ).rejects.toThrow("SONG_CREATION_REVIEW_CHANGED");
+  ).rejects.toThrow("BOT_CREATION_REVIEW_CHANGED");
 });
 
 test("Bots data that cannot be read stops the send", async () => {
   const send = createLockedBotsCreationLoader(memory(), async () => {
-    throw new Error("SONG_DRAFT_BOTS_DATA_UNAVAILABLE");
+    throw new Error("BOT_DRAFT_BOTS_DATA_UNAVAILABLE");
   });
-  await expect(send("draft", "computer")).rejects.toThrow("SONG_DRAFT_BOTS_DATA_UNAVAILABLE");
+  await expect(send("draft", "computer")).rejects.toThrow("BOT_DRAFT_BOTS_DATA_UNAVAILABLE");
 });
 
 test("continuing without Bot tools stays an ordinary chat", async () => {
@@ -194,7 +194,7 @@ test.each([
   [
     "cannot read its request",
     async (storage: ReturnType<typeof memory>) =>
-      storage.setItem("amble-song-draft-policy-v1:draft", "{"),
+      storage.setItem("amble-bot-draft-policy-v1:draft", "{"),
   ],
 ])("a composer draft is only saved again when this device %s", async (_name, seed) => {
   await expect(resumed(seed)).resolves.toBe(dot);

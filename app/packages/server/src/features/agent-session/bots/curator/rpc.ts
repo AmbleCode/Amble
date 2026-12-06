@@ -2,7 +2,7 @@ import {
   BotCuratorRequestSchema,
   type BotCuratorRequest,
   type BotCuratorResult,
-} from "@getpaseo/protocol/song-bot-curator";
+} from "@getpaseo/protocol/bot-curator";
 import { BotCuratorError } from "./contracts.js";
 import type { BotsCuratorService } from "./service.js";
 
@@ -48,11 +48,11 @@ export function createBotsCuratorRpc(service: BotsCuratorService) {
 
   return {
     async execute(access: { ownerAllowed(): boolean }, raw: unknown): Promise<BotCuratorResult> {
-      if (!access.ownerAllowed()) throw new BotCuratorError("SONG_BOT_CURATOR_DENIED");
+      if (!access.ownerAllowed()) throw new BotCuratorError("BOT_CURATOR_DENIED");
       const parsed = BotCuratorRequestSchema.safeParse(raw);
-      if (!parsed.success) throw new BotCuratorError("SONG_BOT_CURATOR_INVALID");
+      if (!parsed.success) throw new BotCuratorError("BOT_CURATOR_INVALID");
       const result = await run(parsed.data);
-      if (!access.ownerAllowed()) throw new BotCuratorError("SONG_BOT_CURATOR_DENIED");
+      if (!access.ownerAllowed()) throw new BotCuratorError("BOT_CURATOR_DENIED");
       return result;
     },
   };

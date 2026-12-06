@@ -39,7 +39,7 @@ public-pages address policy (`isPublicPageAddress`, `publicPageWait`) rather tha
 | ------------------------------------------ | --------------------------------------------------------------------------------------------- |
 | `integrations/mcp-diagnostics/http.ts`     | `fetch` -> admitted fetch; optional `network` argument                                        |
 | `features/mcp/mcp-apps/service.ts`         | admitted fetch; optional `deps.network`                                                       |
-| `integrations/song-mcp/sources.ts`         | admitted fetch; optional trailing `network` argument                                          |
+| `integrations/bot-mcp/sources.ts`          | admitted fetch; optional trailing `network` argument                                          |
 | `server/agent/providers/omp/mcp-bridge.ts` | HTTP and SSE transports use admitted fetch; stdio env filtered; connect-failure logs redacted |
 
 ## Owner-configured servers keep working
@@ -68,7 +68,7 @@ address for the listed host or host:port).
 | ---------------------------------------------------------------- | --------------------------------------------------------------------------------- |
 | `mcp-diagnostics` (`readHttpToolCatalog`)                        | Yes: the registered config URL under host authorization                           |
 | `mcp-apps`                                                       | Yes: `resolveServer` reads the host-owned selected registry                       |
-| `song-mcp`                                                       | Yes: registered connection config                                                 |
+| `bot-mcp`                                                        | Yes: registered connection config                                                 |
 | OMP bridge (`OmpMcpBridge`)                                      | Each server's own URL from the session `mcpServers`; see the producer trace below |
 | Agent-supplied URLs (tool arguments, page/fetch URLs, redirects) | No: they get the normal policy                                                    |
 

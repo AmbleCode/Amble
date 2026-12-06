@@ -1,5 +1,5 @@
 /** Channel tools cannot create agents, shells, schedules, approvals or unrestricted network calls. */
-export const SONG_SLACK_TOOL_NAMES = new Set([
+export const BOT_SLACK_TOOL_NAMES = new Set([
   "list_authorized_spaces",
   "list_space_pages",
   "read_space_page",
@@ -40,11 +40,11 @@ interface Options {
 export function applyBotsSlackToolProfile<T extends Options>(options: T, enabled: boolean): T {
   if (!enabled) return options;
   const gateway = options.mcpServers?.amble;
-  if (!gateway) throw new Error("SONG_SLACK_TOOLS_GATEWAY_UNAVAILABLE");
+  if (!gateway) throw new Error("BOT_SLACK_TOOLS_GATEWAY_UNAVAILABLE");
   return {
     ...options,
     tools: [],
-    allowedTools: [...SONG_SLACK_TOOL_NAMES].map((name) => `mcp__amble__${name}`),
+    allowedTools: [...BOT_SLACK_TOOL_NAMES].map((name) => `mcp__amble__${name}`),
     mcpServers: { amble: gateway },
     strictMcpConfig: true,
     settingSources: [],
@@ -58,7 +58,7 @@ export function applyBotsSlackToolProfile<T extends Options>(options: T, enabled
   };
 }
 export function verifyBotsSlackToolProfile(options: Options): boolean {
-  const allowed = new Set([...SONG_SLACK_TOOL_NAMES].map((name) => `mcp__amble__${name}`));
+  const allowed = new Set([...BOT_SLACK_TOOL_NAMES].map((name) => `mcp__amble__${name}`));
   return (
     Array.isArray(options.tools) &&
     options.tools.length === 0 &&

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { BotsPageToolPort } from "../pages/index.js";
 import { BotsPagesError } from "../pages/index.js";
 import { COORDINATOR_ONLY_ERROR, coordinatorForAgent } from "./identity.js";
@@ -15,7 +15,7 @@ import {
   type TrackerOperation,
 } from "./tracker.js";
 
-type DocumentView = Pick<SongBotDocument, "bots" | "projects" | "spaces" | "chats">;
+type DocumentView = Pick<BotDocument, "bots" | "projects" | "spaces" | "chats">;
 
 export interface TrackerPorts {
   readDocument(): Promise<DocumentView>;
@@ -39,9 +39,9 @@ const SPACE_NEEDED = (reason: string) =>
 function pagesFailure(error: unknown): never {
   if (error instanceof TrackerError) throw error;
   if (error instanceof BotsPagesError) {
-    if (error.code === "SONG_PAGES_CONFLICT") throw new TrackerError("CHORDS_TRACKER_CONFLICT");
-    if (error.code === "SONG_PAGES_LIMIT") throw new TrackerError("CHORDS_TRACKER_FULL");
-    if (error.code === "SONG_PAGES_DENIED" || error.code === "SONG_PAGES_NOT_FOUND")
+    if (error.code === "BOT_PAGES_CONFLICT") throw new TrackerError("CHORDS_TRACKER_CONFLICT");
+    if (error.code === "BOT_PAGES_LIMIT") throw new TrackerError("CHORDS_TRACKER_FULL");
+    if (error.code === "BOT_PAGES_DENIED" || error.code === "BOT_PAGES_NOT_FOUND")
       throw SPACE_NEEDED("pages are not shared with this conversation");
   }
   throw error;
@@ -132,7 +132,7 @@ export function createProjectTracker(ports: TrackerPorts) {
       );
       const liveAgents = agents.filter((agent) => !agent.archived);
       const botOf = (agentId: string) => {
-        const dotId = readSongAgentDescriptor(
+        const dotId = readBotAgentDescriptor(
           liveAgents.find((agent) => agent.agentId === agentId)?.labels,
         )?.dotId;
         return dotId && members.has(dotId) ? dotId : null;
@@ -149,7 +149,7 @@ export function createProjectTracker(ports: TrackerPorts) {
         member: (botId) => members.get(botId) ?? null,
         botOfAgent: botOf,
         agentOfBot: (botId) =>
-          liveAgents.find((agent) => readSongAgentDescriptor(agent.labels)?.dotId === botId)
+          liveAgents.find((agent) => readBotAgentDescriptor(agent.labels)?.dotId === botId)
             ?.agentId ?? null,
       });
       const content = renderTrackerPage(entries);
@@ -200,7 +200,7 @@ export function createProjectTracker(ports: TrackerPorts) {
       const target = agents.find(
         (agent) => agent.agentId === input.targetAgentId && !agent.archived,
       );
-      const ownerBotId = readSongAgentDescriptor(target?.labels)?.dotId ?? null;
+      const ownerBotId = readBotAgentDescriptor(target?.labels)?.dotId ?? null;
       if (!ownerBotId || !project.dotIds.includes(ownerBotId)) return false;
       const existing = page.entries.find((entry) => entry.handoffId === input.assignmentId);
       const title = input.task.replace(/\s+/g, " ").trim().slice(0, 160) || "Handed-off piece";

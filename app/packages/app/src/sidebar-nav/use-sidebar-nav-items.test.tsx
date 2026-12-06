@@ -6,7 +6,7 @@ import type { SidebarNavPreference } from "./model";
 
 interface FixtureSettings {
   managerViewEnabled?: boolean;
-  songEnabled?: boolean;
+  botEnabled?: boolean;
   sidebarNavItems: SidebarNavPreference[];
   sidebarFooterItems: SidebarNavPreference[];
 }
@@ -54,9 +54,9 @@ function itemKeys(items: readonly { key: string }[]) {
   return items.map((item) => item.key);
 }
 
-test("Bots is always listed and a retained saved songEnabled value is ignored", async () => {
+test("Bots is always listed and a retained saved botEnabled value is ignored", async () => {
   for (const botsEnabled of [true, false]) {
-    state.settings.songEnabled = botsEnabled;
+    state.settings.botEnabled = botsEnabled;
     const { result } = renderHook(() => useSidebarNavItems("header"));
     expect(itemKeys(result.current.items)).toContain("dots");
     await act(async () => result.current.setVisible("dots", false));

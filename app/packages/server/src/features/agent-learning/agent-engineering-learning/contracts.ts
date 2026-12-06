@@ -55,7 +55,7 @@ export interface AgentEngineeringLearningPorts {
     sourceRevision: string;
     resultRevision: string;
   } | null>;
-  /** Immutable Song publication or an actually retained catalog revision; no invented history. */
+  /** Immutable Bot publication or an actually retained catalog revision; no invented history. */
   readPublication(
     access: LearningProjectAccess,
     skill: SkillVersion,
@@ -89,7 +89,7 @@ export interface AgentEngineeringLearningPorts {
     ): Promise<void>;
   };
   /**
-   * COMPAT(songChordsMemory): optional. When present, the proposal owner also gets project-scope
+   * COMPAT(botChordsMemory): optional. When present, the proposal owner also gets project-scope
    * `memoryChanges` ports (bot Memory proposals applied by an owner decision). Absent: unchanged.
    */
   botMemory?: BotMemoryPorts;

@@ -28,7 +28,7 @@ function ports(overrides: Partial<BotsChatDeletePorts> = {}): BotsChatDeletePort
   };
 }
 
-describe("deleteSongChat", () => {
+describe("deleteBotChat", () => {
   test("cancels running work before removing the link", async () => {
     const p = ports();
     await expect(deleteBotsChat(chat(), p)).resolves.toBe(true);

@@ -49,7 +49,7 @@ export interface AgentCaller {
   ownerLevel: boolean;
   /** A host-run project agent (not an external or remote-peer caller). */
   hostRun: boolean;
-  /** A Bots/Song-managed agent. ADR-0109 #6: refused. */
+  /** A Bots/Bot-managed agent. ADR-0109 #6: refused. */
   botManaged: boolean;
   /**
    * Arrived over a relayed (metered) connection, for example from an agent on another computer. Such a session needs a

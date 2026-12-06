@@ -19,7 +19,7 @@ reuses the existing decision identity and preserves its original origin.
 
 `AgentEngineeringLearningPorts` is the narrow host composition boundary. The
 Session injects current registered project access and original-principal grants;
-AgentManager supplies exact selected message and run records; Song/catalog owns
+AgentManager supplies exact selected message and run records; Bot/catalog owns
 immutable publication lookup. Verification receipts and usage stay with
 run-evidence; self-reported success is never promoted to a passing check. Missing
 model/cost/coverage remains unknown. The optional evaluator requires actual

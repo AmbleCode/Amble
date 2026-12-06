@@ -4,11 +4,11 @@
  */
 import { afterEach, describe, expect, test, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
-import { SongBotMemorySourceResultSchema } from "@getpaseo/protocol/song-bot-memory-source";
+import { BotMemorySourceResultSchema } from "@getpaseo/protocol/bot-memory-source";
 import type {
-  SongConnectionMonitorSource,
-  SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionMonitorSource,
+  BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   type BotsConnectionsAccess,
@@ -24,7 +24,7 @@ import {
   type MemorySourcePorts,
 } from "./index.js";
 
-const target: SongConnectionTarget = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
+const target: BotConnectionTarget = { agentId: "agent", workspaceId: "workspace", dotId: "dot" };
 const connections: BotsConnectionsService[] = [];
 const memories: BotsMemorySourceService[] = [];
 afterEach(async () => {
@@ -46,7 +46,7 @@ const TOOLS = [
 async function fixture(options: { audit?: BotsRunAuditWriter } = {}) {
   let now = 1_000_000;
   let state: BotsConnectionsState | null = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   let botLive = true;
   let memoryOn = true;
   let qualified = true;
@@ -182,8 +182,8 @@ async function fixture(options: { audit?: BotsRunAuditWriter } = {}) {
   let ownerNow = true;
   const session = { authorize: async () => ownerNow };
   const execute = async (request: Parameters<BotsMemorySourceService["execute"]>[1]) =>
-    SongBotMemorySourceResultSchema.parse(await memory.execute(session, request)).source;
-  const set = (source: SongConnectionMonitorSource) =>
+    BotMemorySourceResultSchema.parse(await memory.execute(session, request)).source;
+  const set = (source: BotConnectionMonitorSource) =>
     execute({ action: "set", agentId: "agent", source });
   return {
     service,
@@ -273,7 +273,7 @@ describe("choosing a source", () => {
     const f = await fixture();
     const source = await f.capture({ tool });
     await expect(f.set(source)).rejects.toMatchObject({
-      code: "SONG_MEMORY_SOURCE_NOT_ELIGIBLE",
+      code: "BOT_MEMORY_SOURCE_NOT_ELIGIBLE",
     });
     expect(f.call).not.toHaveBeenCalled();
     expect(f.saved()?.sources ?? []).toEqual([]);
@@ -287,7 +287,7 @@ describe("choosing a source", () => {
       operation: { kind: "tool" as const, name: "send_message", arguments: {} },
     };
     await expect(f.set(forged)).rejects.toMatchObject({
-      code: "SONG_MEMORY_SOURCE_NOT_ELIGIBLE",
+      code: "BOT_MEMORY_SOURCE_NOT_ELIGIBLE",
     });
     expect(f.call).not.toHaveBeenCalled();
   });
@@ -296,7 +296,7 @@ describe("choosing a source", () => {
     const f = await fixture();
     const source = await f.capture({ tool: "list_messages" });
     await expect(f.execute({ action: "set", agentId: "other-bot", source })).rejects.toMatchObject({
-      code: "SONG_MEMORY_SOURCE_INVALID",
+      code: "BOT_MEMORY_SOURCE_INVALID",
     });
     expect(f.call).not.toHaveBeenCalled();
   });
@@ -306,7 +306,7 @@ describe("choosing a source", () => {
     const source = await f.capture({ tool: "list_messages" });
     f.unqualify();
     await expect(f.set(source)).rejects.toMatchObject({
-      code: "SONG_MEMORY_SOURCE_NOT_ELIGIBLE",
+      code: "BOT_MEMORY_SOURCE_NOT_ELIGIBLE",
     });
     expect(f.call).not.toHaveBeenCalled();
   });
@@ -322,7 +322,7 @@ describe("choosing a source", () => {
       { action: "remove" as const, agentId: "agent" },
     ])
       await expect(f.execute(request)).rejects.toMatchObject({
-        code: "SONG_MEMORY_SOURCE_DENIED",
+        code: "BOT_MEMORY_SOURCE_DENIED",
       });
     expect(f.call).not.toHaveBeenCalled();
     expect(f.saved()).toBeNull();
@@ -342,7 +342,7 @@ describe("choosing a source", () => {
         },
         source,
       ),
-    ).rejects.toMatchObject({ code: "SONG_CONNECTIONS_DENIED" });
+    ).rejects.toMatchObject({ code: "BOT_CONNECTIONS_DENIED" });
     expect(f.call).not.toHaveBeenCalled();
   });
 
@@ -371,7 +371,7 @@ describe("choosing a source", () => {
       version: 1,
       sources: Array.from({ length: MEMORY_SOURCE_MAX_BOTS }, (_, index) => row(index) as never),
     });
-    await expect(f.set(source)).rejects.toMatchObject({ code: "SONG_MEMORY_SOURCE_LIMIT" });
+    await expect(f.set(source)).rejects.toMatchObject({ code: "BOT_MEMORY_SOURCE_LIMIT" });
   });
 });
 

@@ -13,7 +13,7 @@ export function botsRestoreKey(chat: Pick<DotChat, "dotId" | "draftId">): string
 }
 
 /**
- * Decides, synchronously from the saved Music links, what the selected specialist shows.
+ * Decides, synchronously from the saved Bot links, what the selected specialist shows.
  * A specialist that already has a saved conversation never flashes the empty-start intro
  * while its conversation opens; the intro appears only once that open has settled without
  * a conversation, the person closed it, or its computer is known to be unreachable.

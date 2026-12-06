@@ -45,10 +45,10 @@ export function createBotsConnectionsHost(ports: BotsConnectionsHostPorts) {
         current.principalId !== scope.principalId ||
         current.workspaceId !== scope.workspaceId)
     )
-      throw new BotsConnectionsError("SONG_CONNECTIONS_CHANGED");
+      throw new BotsConnectionsError("BOT_CONNECTIONS_CHANGED");
     if (!stillAuthorized || !current?.active || current.foreignExecution) return null;
     // Unavailable/invalid page lookup must never be interpreted as authoritative revocation.
-    if (result.type !== "bindings") throw new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
+    if (result.type !== "bindings") throw new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");
     const binding = result.bindings.find((row) => row.agentId === agentId);
     return binding
       ? {

@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { BrowserAutomationResult } from "@getpaseo/protocol/browser-automation/rpc-schemas";
-import type { BotsComputerTarget } from "@getpaseo/protocol/song-computer";
+import type { BotsComputerTarget } from "@getpaseo/protocol/bot-computer";
 import { BotsComputerService } from "./service.js";
 import { BotsComputerError } from "./contracts.js";
 import type { BotsComputerAccess, BotsComputerPorts, BotsComputerState } from "./contracts.js";
@@ -261,8 +261,8 @@ const hostile: Array<[string, () => BotsAutoReviewActDecider]> = [
 describe("auto-review act leaves the real decision alone unless every gate holds", () => {
   it("the scripted run really exercises deny, ask and a held low-risk page", async () => {
     const base = await scenario(dryRun);
-    expect(base.outcomes[0]).toMatch(/SONG_COMPUTER_APPROVAL_REQUIRED/);
-    expect(base.outcomes[1]).toMatch(/SONG_COMPUTER_POLICY_DENIED/);
+    expect(base.outcomes[0]).toMatch(/BOT_COMPUTER_APPROVAL_REQUIRED/);
+    expect(base.outcomes[1]).toMatch(/BOT_COMPUTER_POLICY_DENIED/);
     expect(base.previews).toHaveLength(3);
   });
 
@@ -303,7 +303,7 @@ describe("auto-review act leaves the real decision alone unless every gate holds
     const base = await scenario(dryRun);
     const run = await scenario(dryRun, yes);
     expect(run.outcomes[1]).toBe(base.outcomes[1]);
-    expect(run.outcomes[1]).toMatch(/SONG_COMPUTER_POLICY_DENIED/);
+    expect(run.outcomes[1]).toMatch(/BOT_COMPUTER_POLICY_DENIED/);
   });
 
   it("every gate holding allows only the one low-risk page, records its digest, and still asks about the rest", async () => {
@@ -321,7 +321,7 @@ describe("auto-review act leaves the real decision alone unless every gate holds
     expect(run.outcomes[0]).toBe("navigate");
     expect(run.outcomes.slice(1, 4)).toEqual(base.outcomes.slice(1, 4));
     // The page really opened, so the click is now on it; it still asks.
-    expect(run.outcomes[4]).toMatch(/SONG_COMPUTER_APPROVAL_REQUIRED.*"kind":"interact"/);
+    expect(run.outcomes[4]).toMatch(/BOT_COMPUTER_APPROVAL_REQUIRED.*"kind":"interact"/);
     // The Owner was not asked about the allowed page, and was asked about the rest, with the same digests.
     expect(run.previews).toHaveLength(2);
     expect(run.previews[0]).toBe(base.previews[1]);

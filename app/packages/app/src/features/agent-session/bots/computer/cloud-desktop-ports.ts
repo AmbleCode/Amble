@@ -1,17 +1,14 @@
-import type {
-  SongBotDesktopRequest,
-  SongBotDesktopResult,
-} from "@getpaseo/protocol/song-bot-desktop";
+import type { BotDesktopRequest, BotDesktopResult } from "@getpaseo/protocol/bot-desktop";
 import type { BotCloudDesktopPort, BotDesktopStatus } from "./cloud-desktop-model";
 
-type Request = (request: SongBotDesktopRequest) => Promise<SongBotDesktopResult>;
+type Request = (request: BotDesktopRequest) => Promise<BotDesktopResult>;
 
-function expectKind<K extends SongBotDesktopResult["kind"]>(
-  result: SongBotDesktopResult,
+function expectKind<K extends BotDesktopResult["kind"]>(
+  result: BotDesktopResult,
   kind: K,
-): Extract<SongBotDesktopResult, { kind: K }> {
-  if (result.kind !== kind) throw new Error("SONG_BOT_DESKTOP_UNAVAILABLE");
-  return result as Extract<SongBotDesktopResult, { kind: K }>;
+): Extract<BotDesktopResult, { kind: K }> {
+  if (result.kind !== kind) throw new Error("BOT_DESKTOP_UNAVAILABLE");
+  return result as Extract<BotDesktopResult, { kind: K }>;
 }
 
 /** Binds the host request function to one bot. Holds no credentials or endpoints. */

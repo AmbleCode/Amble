@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import type { ProviderSnapshotManager } from "../../../../server/agent/provider-snapshot-manager.js";
 import type { DaemonConfigStore } from "../../../../server/daemon-config-store.js";
-import { callBotsParallelReadTool } from "../../../../integrations/song-mcp/index.js";
+import { callBotsParallelReadTool } from "../../../../integrations/bot-mcp/index.js";
 import { createConfiguredSourceWorker } from "../../../models/remote-models/index.js";
 import type { BotsResearchRunnerPorts } from "../research-runner/index.js";
 
@@ -46,7 +46,7 @@ export function createBotsResearchConfiguration(ports: {
       providers: allowed,
       wait: true,
     });
-    if (!current(expected)) throw new Error("SONG_RESEARCH_CHANGED");
+    if (!current(expected)) throw new Error("BOT_RESEARCH_CHANGED");
     const models = entries
       .filter((entry) => entry.enabled && entry.status === "ready" && entry.provider.length <= 200)
       .flatMap((entry) =>
@@ -72,11 +72,11 @@ export function createBotsResearchConfiguration(ports: {
     call: async (tool, args, check, signal, authorize) => {
       const assertCurrent = () => {
         check();
-        if (!current(expected)) throw new Error("SONG_RESEARCH_CHANGED");
+        if (!current(expected)) throw new Error("BOT_RESEARCH_CHANGED");
       };
       assertCurrent();
       const config = ports.store.get().mcp?.servers?.[server];
-      if (!config) throw new Error("SONG_RESEARCH_SEARCH_UNAVAILABLE");
+      if (!config) throw new Error("BOT_RESEARCH_SEARCH_UNAVAILABLE");
       return callBotsParallelReadTool(
         structuredClone(config),
         tool,

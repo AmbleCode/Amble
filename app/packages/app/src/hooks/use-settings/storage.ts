@@ -141,7 +141,7 @@ export interface AppSettings {
   /** Device-local experimental visibility of account Fork notices. */
   showAccountHandoffMessages: boolean;
   /** Retained and ignored since 2026-11-15: Bots is always on. Saved values still parse. */
-  songEnabled: boolean;
+  botEnabled: boolean;
   /** Device-local switch for the estimated token-rate label in agent tab tooltips. Off by default. */
   agentTelemetryEnabled: boolean;
   sendShortcut: SendShortcut;
@@ -211,7 +211,7 @@ export const DEFAULT_CLIENT_SETTINGS: AppSettings = {
   managerViewEnabled: false,
   compareImplementationsEnabled: false,
   showAccountHandoffMessages: false,
-  songEnabled: true,
+  botEnabled: true,
   agentTelemetryEnabled: false,
   sendShortcut: "enter",
   filePanelAssociations: {},
@@ -339,7 +339,7 @@ const StoredAppSettingsSchema = z
     managerViewEnabled: z.boolean().catch(false),
     compareImplementationsEnabled: z.boolean().catch(false),
     showAccountHandoffMessages: z.boolean().catch(false),
-    songEnabled: z.boolean().catch(true),
+    botEnabled: z.boolean().catch(true),
     agentTelemetryEnabled: z.boolean().catch(false),
     sendShortcut: z.enum(["enter", "mod-enter"]).catch("enter"),
     filePanelAssociations: z.record(z.string(), z.string()).catch({}),

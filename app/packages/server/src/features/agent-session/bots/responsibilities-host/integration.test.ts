@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, resolve } from "node:path";
 import { expect, onTestFailed, onTestFinished, test, vi } from "vitest";
 import {
-  SongResponsibilitiesResultSchema,
-  type SongResponsibility,
-} from "@getpaseo/protocol/song-responsibilities";
+  BotResponsibilitiesResultSchema,
+  type BotResponsibility,
+} from "@getpaseo/protocol/bot-responsibilities";
 import { AgentManager } from "../../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../../server/agent/agent-storage.js";
 import { AgentTimeline } from "../../../../server/agent/timeline/index.js";
@@ -38,7 +38,7 @@ import { FileBotsConnectionsPersistence, BotsConnectionsService } from "../conne
  * Source-enabled cases use a scripted transport, never an external account.
  * No scheduler start(), daemon, listener or provider transport. */
 async function integrationFixture(localOwner = false, connectedSources = false) {
-  const home = await mkdtemp(join(tmpdir(), "amble-song-host-integration-"));
+  const home = await mkdtemp(join(tmpdir(), "amble-bot-host-integration-"));
   const logger = createTestLogger();
   const cwd = join(home, "workspace");
   await mkdir(cwd);
@@ -110,7 +110,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     },
   });
   onTestFailed(() => {
-    console.error("SONG_HOST_INTEGRATION_STAGE", {
+    console.error("BOT_HOST_INTEGRATION_STAGE", {
       stages,
       starts: starts.mock.calls.length,
       pending: pending.size,
@@ -159,7 +159,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     await timeline.close();
     if (
       dirname(home) !== resolve(tmpdir()) ||
-      !basename(home).startsWith("amble-song-host-integration-")
+      !basename(home).startsWith("amble-bot-host-integration-")
     )
       throw new Error("Invalid temporary integration target");
     await rm(home, { recursive: true, force: true });
@@ -231,7 +231,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
   });
   runtime = new BotsRuntimeService({
     persistence: new FileBotsRuntimePersistence(join(home, "runtime")),
-    isSongAgent: async (_ownerId, id) => id === agent.id,
+    isBotAgent: async (_ownerId, id) => id === agent.id,
   });
   await runtime.enrollAgent(owner, agent.id, "dot");
   let now = new Date();
@@ -256,7 +256,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
       (await observe("delivery.readCommitted", () => manager.readCommittedTimeline(id))).rows,
     append: (id, item) => observe("delivery.append", () => manager.appendTimelineItem(id, item)),
     attention: (id, input) =>
-      observe("delivery.attention", () => manager.raiseSongResponsibilityAttention(id, input)),
+      observe("delivery.attention", () => manager.raiseBotResponsibilityAttention(id, input)),
   });
   const noSource = vi.fn(async () => {
     throw new Error("Source-free task must not use Connections authority");
@@ -266,7 +266,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     return { permissions: ["daemon.manage", "automation.manage", "workspace.write"] };
   });
   const sourceTarget = { agentId: agent.id, dotId: "dot", workspaceId: "workspace" };
-  let source: import("@getpaseo/protocol/song-connections").SongConnectionMonitorSource | undefined;
+  let source: import("@getpaseo/protocol/bot-connections").BotConnectionMonitorSource | undefined;
   if (connectedSources) {
     // Scripted source transport and native attestation. These are test ports,
     // not evidence of a configured external account or a real provider adapter.
@@ -418,9 +418,9 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
           providerSnapshotManager: createProviderSnapshotManagerStub().manager,
           logger,
           callerAgentId: agent.id,
-          songRuntime: runtime,
-          songResponsibilities: host.tools,
-          songConnections: {
+          botRuntime: runtime,
+          botResponsibilities: host.tools,
+          botConnections: {
             service: connections,
             resolveAccess: async (id) => {
               if (id !== agent.id) return null;
@@ -436,7 +436,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
                 : null;
             },
           },
-          assertSongResponsibilityToolDispatch: (id, name, input) =>
+          assertBotResponsibilityToolDispatch: (id, name, input) =>
             assertBotsResponsibilityToolDispatch(host!, id, name, input),
         })
       : null;
@@ -688,7 +688,7 @@ test("a real canonical rule wake commits quiet baselines and one changed reactio
       ).toEqual(done.structuredContent);
       await expect(
         catalog.executeTool("report_bot_responsibility", { ...report, requestId: "3" }),
-      ).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+      ).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
     }
   });
   for (let index = 0; index < 3; index++) {
@@ -765,7 +765,7 @@ test("ambiguous legacy local guards deny durable admission only while their sess
         nextWakeAt: new Date(Date.now() + 60000).toISOString(),
         budget: { maxWakes: 1, expiresAt: new Date(Date.now() + 3600000).toISOString() },
       }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_DENIED");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_DENIED");
     expect(await f.schedules.list()).toEqual([]);
     observedActiveDenial = true;
   });
@@ -797,7 +797,7 @@ test("qualified local owner self-creates once during its guarded active turn and
   });
   expect(durableLocalOwner).toBe(true);
   expect(f.agent.owner).toBeUndefined();
-  let created: SongResponsibility | undefined;
+  let created: BotResponsibility | undefined;
   let reportResult: PaseoToolResult | undefined;
   const createInput = {
     requestId: "1",
@@ -833,7 +833,7 @@ test("qualified local owner self-creates once during its guarded active turn and
       expect((await f.storage.get(f.agent.id))?.restartRecovery?.principalId).toBeUndefined();
       const first = await callSelf("create_bot_responsibility", createInput);
       expect(first.isError).not.toBe(true);
-      const result = SongResponsibilitiesResultSchema.parse(first.structuredContent);
+      const result = BotResponsibilitiesResultSchema.parse(first.structuredContent);
       if (result.type !== "responsibility") throw new Error("Missing self-created responsibility");
       created = result.record;
       expect(await callSelf("create_bot_responsibility", createInput)).toEqual(first);

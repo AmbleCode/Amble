@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createDotsRepository } from "../repository";
 import { observeHostBotsAgents } from "./observer";
 
@@ -47,9 +47,9 @@ async function fixture(
     provider: "codex",
     model: "chosen",
     labels: {
-      [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
         version: 1,
-        dotId: "song",
+        dotId: "bot",
         name: "Researcher",
         instructions: "Draft only",
         createdAt: 1,

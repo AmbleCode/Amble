@@ -36,7 +36,7 @@ test("choosing a starter hands its request to the composer and sends nothing", a
   const buttons = container.querySelectorAll('[role="button"]');
   expect(buttons).toHaveLength(STARTER_SUGGESTIONS.length);
   expect(container.textContent).toContain("Browse Google Maps");
-  const browser = container.querySelector('[data-testid="song-starter-browser"]') as HTMLElement;
+  const browser = container.querySelector('[data-testid="bot-starter-browser"]') as HTMLElement;
   await act(async () => browser.click());
   expect(pick).toHaveBeenCalledTimes(1);
   expect(pick).toHaveBeenCalledWith(STARTER_SUGGESTIONS[1]?.message);
@@ -44,7 +44,7 @@ test("choosing a starter hands its request to the composer and sends nothing", a
 
 test("a disabled composer leaves the starters inert", async () => {
   const { container, pick } = await mount(true);
-  const search = container.querySelector('[data-testid="song-starter-search"]') as HTMLElement;
+  const search = container.querySelector('[data-testid="bot-starter-search"]') as HTMLElement;
   await act(async () => search.click());
   expect(pick).not.toHaveBeenCalled();
 });

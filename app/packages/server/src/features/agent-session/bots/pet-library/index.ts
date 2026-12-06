@@ -9,7 +9,7 @@ export { isSheetGrid, readSheetSize } from "./sheet.js";
 export {
   BotsPetsService,
   BotsPetsError,
-  SONG_PETS_MAX_REQUEST_BYTES,
+  BOT_PETS_MAX_REQUEST_BYTES,
   type BotsPetsAccess,
   type BotsPetsStore,
 } from "./service.js";

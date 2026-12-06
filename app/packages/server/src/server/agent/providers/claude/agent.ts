@@ -556,7 +556,7 @@ type ClaudeImportDescriptorResult =
 
 interface ClaudeAgentSessionOptions {
   mcpIsolation?: "amble-only";
-  songSlackTools?: true;
+  botSlackTools?: true;
   historyOnly?: boolean;
   continuationPath?: string;
   continuationHome?: string;
@@ -1792,7 +1792,7 @@ export function readEventIdentifiers(message: SDKMessage): EventIdentifiers {
 
 export class ClaudeAgentClient implements AgentClient {
   assertNativeMcpIsolation(isolation: NonNullable<AgentLaunchContext["mcpIsolation"]>): void {
-    if (isolation !== "amble-only") throw new Error("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+    if (isolation !== "amble-only") throw new Error("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
   }
   private readonly resolveContinuation?: ClaudeContinuationResolver;
   private readonly discoverModels: typeof discoverClaudeModels;
@@ -1898,7 +1898,7 @@ export class ClaudeAgentClient implements AgentClient {
       runtimeSettings: this.runtimeSettings,
       agentId: launchContext?.agentId,
       mcpIsolation: launchContext?.mcpIsolation,
-      songSlackTools: launchContext?.songSlackTools,
+      botSlackTools: launchContext?.botSlackTools,
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
       persistSession: options?.persistSession,
@@ -1956,7 +1956,7 @@ export class ClaudeAgentClient implements AgentClient {
       handle,
       agentId: launchContext?.agentId,
       mcpIsolation: launchContext?.mcpIsolation,
-      songSlackTools: launchContext?.songSlackTools,
+      botSlackTools: launchContext?.botSlackTools,
       launchEnv: launchContext?.env,
       wrap: launchContext?.wrap,
       logger: this.logger,
@@ -2694,8 +2694,8 @@ class ClaudeAgentSession implements AgentSession {
       Object.values(options.agents ?? {}).every((agent) => !agent.mcpServers?.length)
     );
   }
-  async verifySongSlackToolProfile(): Promise<boolean> {
-    if (!this.songSlackTools || this.mcpIsolation !== "amble-only" || this.closed) return false;
+  async verifyBotSlackToolProfile(): Promise<boolean> {
+    if (!this.botSlackTools || this.mcpIsolation !== "amble-only" || this.closed) return false;
     const options = await this.buildOptions(this.currentMode);
     return !this.closed && verifyBotsSlackToolProfile(options);
   }
@@ -2711,7 +2711,7 @@ class ClaudeAgentSession implements AgentSession {
 
   private readonly config: ClaudeAgentConfig;
   private readonly mcpIsolation?: "amble-only";
-  private readonly songSlackTools?: true;
+  private readonly botSlackTools?: true;
   private readonly launchEnv?: Record<string, string>;
   private readonly wrap?: AgentLaunchContext["wrap"];
   private readonly agentId?: string;
@@ -2897,7 +2897,7 @@ class ClaudeAgentSession implements AgentSession {
 
   constructor(config: ClaudeAgentConfig, options: ClaudeAgentSessionOptions) {
     this.mcpIsolation = options.mcpIsolation;
-    this.songSlackTools = options.songSlackTools;
+    this.botSlackTools = options.botSlackTools;
     this.historyOnly = options.historyOnly === true;
     this.continuationPath = options.continuationPath;
     this.continuationHome = options.continuationHome;
@@ -4875,7 +4875,7 @@ class ClaudeAgentSession implements AgentSession {
         this.applyManagerOptions(configured, appendedSystemPrompt),
         this.mcpIsolation === "amble-only",
       ),
-      this.songSlackTools === true && this.mcpIsolation === "amble-only",
+      this.botSlackTools === true && this.mcpIsolation === "amble-only",
     );
     // Restricted profiles intentionally discard ambient rules and hooks. Apply
     // aliases only to ordinary sessions with a proven built-in server.

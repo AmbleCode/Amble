@@ -30,7 +30,7 @@ export function createBotsResponsibilityDelivery(ports: BotsResponsibilityUpdate
       const agentId = record.target.agentId;
       const work = async () => {
         const check = () => {
-          if (disposed) throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+          if (disposed) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
           assertCurrent();
         };
         const recheck = async () => {
@@ -43,9 +43,9 @@ export function createBotsResponsibilityDelivery(ports: BotsResponsibilityUpdate
           await recheck();
         }
         const message = `${update.report.summary}\n\n[Bots update ${update.id}:${update.digest}]`;
-        // Rows written before the Song to Music to Bots renames carry a former marker.
+        // Rows written before the Bot to Bot to Bots renames carry a former marker.
         const formerMessages = new Set(
-          ["[Music update ", "[Song update "].map((marker) =>
+          ["[Bot update ", "[Bot update "].map((marker) =>
             message.replace("[Bots update ", marker),
           ),
         );
@@ -69,7 +69,7 @@ export function createBotsResponsibilityDelivery(ports: BotsResponsibilityUpdate
           await recheck();
           rows = await ports.readCommitted(agentId);
           await recheck();
-          if (!contains()) throw new Error("SONG_RESPONSIBILITY_UNKNOWN");
+          if (!contains()) throw new Error("BOT_RESPONSIBILITY_UNKNOWN");
         }
         if (update.attention) {
           await recheck();

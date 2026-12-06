@@ -11,7 +11,7 @@
     {
       "id": "workflow-discovery",
       "intent": "Find this session's actual tools and open the exact Publish, Share app, native preview, Remote Desktop or review controls.",
-      "availability": "Current caller catalog and negotiated connected UI owners; live original caller/project authority, client generation and exact target binding. Opening is presentation only. Manager/Music/voice restrictions remain. Direct file download is not registered.",
+      "availability": "Current caller catalog and negotiated connected UI owners; live original caller/project authority, client generation and exact target binding. Opening is presentation only. Manager/Bot/voice restrictions remain. Direct file download is not registered.",
       "tools": ["get_capabilities", "open_workflow"]
     },
     {
@@ -53,7 +53,7 @@
       ]
     },
     {
-      "id": "song-agents",
+      "id": "bot-agents",
       "intent": "Create or discover a reusable Bot, read its Project and Space assignment, create a project or change its membership, check project status, assign it to existing Bots Projects and Spaces, or remove it from Bots.",
       "availability": "Agent-scoped full owner only; canonical creation/model/permission/pause/schedule owners. An owner agent may manage any project and assignment; a Bot may create a project, manage a project it belongs to, and add or remove only Bots it can already access. Space creation, Space association and Space grants stay owner-only: authorizing a Space or setting a default Space is prepared and waits for the owner to approve it in Bots settings. Project membership grants no Space, model, browser or host access. They use the host-owned Bots document and only existing Projects and Spaces; a canonical bot with no document row yet is adopted on first assignment, while an existing saved row is never overwritten. Removing from Bots keeps the canonical agent and history. Reuse setup request IDs after unknown results. Connected apps and source monitoring retain separate grants.",
       "tools": [
@@ -167,7 +167,7 @@
     {
       "id": "permissions",
       "intent": "Inspect and respond to existing provider permission requests.",
-      "availability": "Actual pending request and host/provider rules; cannot manufacture user approval for Manager, Music actions, store releases or OS consent.",
+      "availability": "Actual pending request and host/provider rules; cannot manufacture user approval for Manager, Bot actions, store releases or OS consent.",
       "tools": ["list_pending_permissions", "respond_to_permission"]
     },
     {
@@ -264,9 +264,9 @@
       ]
     },
     {
-      "id": "song-pages",
+      "id": "bot-pages",
       "intent": "Find an authorized Space, read/edit a page or request/recover owner page review.",
-      "availability": "Exact canonical Music conversation and explicit Space grants; revision and review IDs; no automatic save after timeout/decline.",
+      "availability": "Exact canonical Bot conversation and explicit Space grants; revision and review IDs; no automatic save after timeout/decline.",
       "tools": [
         "create_space_page",
         "edit_space_page",
@@ -278,7 +278,7 @@
       ]
     },
     {
-      "id": "song-knowledge",
+      "id": "bot-knowledge",
       "intent": "Read/record actual research, recall enabled memories or propose learning for review.",
       "availability": "Current canonical binding and grants; records are reported evidence, proposals do not publish/install knowledge or skills.",
       "tools": [
@@ -291,13 +291,13 @@
       ]
     },
     {
-      "id": "song-research",
+      "id": "bot-research",
       "intent": "Search eligible public sources or read explicit public URLs.",
       "availability": "Research permission; search requires a configured search service; bounded static public text, no private logged-in browser.",
       "tools": ["read_bot_public_sources", "search_bot_public_sources"]
     },
     {
-      "id": "song-connections",
+      "id": "bot-connections",
       "intent": "Discover a connected service tool, inspect its schema, prepare/review/run an action or recover its result.",
       "availability": "Per-conversation enabled servers/tools, current grants and independent Ask first policy. Resource preparation requires an owner-enabled exact URI; monitor effect state requires the active host responsibility. Preparation does not run a source; unknown outcomes must not be replayed.",
       "tools": [
@@ -312,9 +312,9 @@
       ]
     },
     {
-      "id": "song-responsibilities",
+      "id": "bot-responsibilities",
       "intent": "Read or save authorized responsibilities, check reviewed sources and report or reserve their bounded follow-up.",
-      "availability": "Optional host responsibility port and exact canonical Music caller with current owner/project authority. Source checks require an already reviewed host rule, current wake identity and bounded budget; metadata visibility does not grant execution or approval. Uncertain checks and external effects must not be replayed.",
+      "availability": "Optional host responsibility port and exact canonical Bot caller with current owner/project authority. Source checks require an already reviewed host rule, current wake identity and bounded budget; metadata visibility does not grant execution or approval. Uncertain checks and external effects must not be replayed.",
       "tools": [
         "check_bot_responsibility_sources",
         "create_bot_responsibility",
@@ -324,24 +324,24 @@
       ]
     },
     {
-      "id": "song-skills",
+      "id": "bot-skills",
       "intent": "Load a published reviewed skill or its exact companion file.",
       "availability": "Turn-admitted immutable snapshot and current grants; reading is not filesystem/execution/installation authority.",
       "tools": ["copilotkit_load_skill", "copilotkit_read_skill_file"]
     },
     {
-      "id": "song-browser",
+      "id": "bot-browser",
       "intent": "Use an exact browser tab explicitly granted to the specialist.",
-      "availability": "Canonical Music binding, exact tab and fresh one-use snapshot receipt for input; not native desktop/files/terminal authority.",
+      "availability": "Canonical Bot binding, exact tab and fresh one-use snapshot receipt for input; not native desktop/files/terminal authority.",
       "tools": [
-        "music_browser_click",
-        "music_browser_key",
-        "music_browser_navigate",
-        "music_browser_read",
-        "music_browser_screenshot",
-        "music_browser_scroll",
-        "music_browser_snapshot",
-        "music_browser_type"
+        "bot_browser_click",
+        "bot_browser_key",
+        "bot_browser_navigate",
+        "bot_browser_read",
+        "bot_browser_screenshot",
+        "bot_browser_scroll",
+        "bot_browser_snapshot",
+        "bot_browser_type"
       ]
     }
   ],
@@ -361,7 +361,7 @@
       ]
     },
     {
-      "id": "song-slack",
+      "id": "bot-slack",
       "tools": [
         "copilotkit_load_skill",
         "copilotkit_read_skill_file",
@@ -391,7 +391,7 @@
       "tools": ["speak"]
     }
   ],
-  "dynamicTools": "Provider-native tools, installed trusted plugins, configured external MCP servers and approved Music connection leaves vary by installation. Discover their live catalogs; this file does not install, enable or grant them.",
+  "dynamicTools": "Provider-native tools, installed trusted plugins, configured external MCP servers and approved Bot connection leaves vary by installation. Discover their live catalogs; this file does not install, enable or grant them.",
   "providerDefinitions": [
     {
       "id": "managed-files",
@@ -436,7 +436,7 @@
         "desktop_set_value",
         "desktop_request_app_access"
       ],
-      "availability": "Off by default; present only when the owner enables Computer use for this computer. Each call must name an app on the allowlist; desktop_request_app_access asks the person to allow one more. The person can Stop your control from the chat: the call returns COMPUTER_USE_STOPPED, and your next desktop action asks them again. Separate from the Music computer_* browser tools; not Music or remote-desktop authority."
+      "availability": "Off by default; present only when the owner enables Computer use for this computer. Each call must name an app on the allowlist; desktop_request_app_access asks the person to allow one more. The person can Stop your control from the chat: the call returns COMPUTER_USE_STOPPED, and your next desktop action asks them again. Separate from the Bot computer_* browser tools; not Bot or remote-desktop authority."
     },
     {
       "id": "remote-desktop-view",

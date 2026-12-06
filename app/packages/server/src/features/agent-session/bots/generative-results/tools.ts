@@ -3,7 +3,7 @@ import {
   GENERATIVE_RESULT_SHOWN,
   type GenerativeResultEnvelope,
   type GenerativeResultTool,
-} from "@getpaseo/protocol/song-generative-results";
+} from "@getpaseo/protocol/bot-generative-results";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 
 /**
@@ -12,7 +12,7 @@ import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.j
  * returns them. It writes nothing, reads nothing and starts nothing; the app draws the card from
  * the result after checking it again.
  */
-export const GENERATIVE_RESULT_INVALID = "SONG_GENERATIVE_RESULT_INVALID";
+export const GENERATIVE_RESULT_INVALID = "BOT_GENERATIVE_RESULT_INVALID";
 const DETAIL_MAX = 400;
 
 type Register = (

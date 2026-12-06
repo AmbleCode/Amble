@@ -1,28 +1,25 @@
 import { z } from "zod";
 import {
-  SongBotDocumentSchema,
-  SongBotsRequestSchema,
-  SongBotsResultSchema,
-  type SongBotsResult,
-} from "@getpaseo/protocol/song-bots";
+  BotDocumentSchema,
+  BotsRequestSchema,
+  BotsResultSchema,
+  type BotsResult,
+} from "@getpaseo/protocol/bots";
 import {
   ChordsBotAssignmentError,
   removeChordsBotFromDocument,
 } from "../agent-tools/management.js";
 
-export const SONG_BOTS_MAX_BYTES = 4 * 1024 * 1024;
+export const BOTS_MAX_BYTES = 4 * 1024 * 1024;
 /** This service owns the document pair only; the global look has its own service and action. */
-export type BotsDocumentResult = Extract<
-  SongBotsResult,
-  { type: "document" | "conflict" | "removed" }
->;
+export type BotsDocumentResult = Extract<BotsResult, { type: "document" | "conflict" | "removed" }>;
 /** Real removal hook: delete the removed Bot's schedules before the document change is saved. */
 export interface BotsScheduleRemovalPort {
   deleteForDot(dotId: string): Promise<{ deleted: number }>;
 }
 export const BotsStateSchema = z.strictObject({
   generation: z.number().int().safe().nonnegative(),
-  document: SongBotDocumentSchema,
+  document: BotDocumentSchema,
 });
 export type BotsState = z.infer<typeof BotsStateSchema>;
 export interface BotsPersistence {
@@ -35,20 +32,20 @@ export interface BotsAccess {
 }
 export class BotsError extends Error {
   readonly code:
-    | "SONG_BOTS_DENIED"
-    | "SONG_BOTS_INVALID"
-    | "SONG_BOTS_LIMIT"
-    | "SONG_BOTS_UNAVAILABLE"
-    | "SONG_BOTS_NOT_SYNCED"
-    | "SONG_BOTS_REMOVAL_FAILED";
+    | "BOTS_DENIED"
+    | "BOTS_INVALID"
+    | "BOTS_LIMIT"
+    | "BOTS_UNAVAILABLE"
+    | "BOTS_NOT_SYNCED"
+    | "BOTS_REMOVAL_FAILED";
   constructor(
     code:
-      | "SONG_BOTS_DENIED"
-      | "SONG_BOTS_INVALID"
-      | "SONG_BOTS_LIMIT"
-      | "SONG_BOTS_UNAVAILABLE"
-      | "SONG_BOTS_NOT_SYNCED"
-      | "SONG_BOTS_REMOVAL_FAILED",
+      | "BOTS_DENIED"
+      | "BOTS_INVALID"
+      | "BOTS_LIMIT"
+      | "BOTS_UNAVAILABLE"
+      | "BOTS_NOT_SYNCED"
+      | "BOTS_REMOVAL_FAILED",
   ) {
     super(code);
     this.code = code;
@@ -80,7 +77,7 @@ export class BotsService {
       } catch {
         /* An unreadable live role is denied. */
       }
-      if (!allowed) throw new BotsError("SONG_BOTS_DENIED");
+      if (!allowed) throw new BotsError("BOTS_DENIED");
     };
     // Authenticate before touching even the shape of a supplied payload.
     try {
@@ -96,11 +93,11 @@ export class BotsService {
         try {
           bytes = Buffer.byteLength(JSON.stringify(input));
         } catch {
-          throw new BotsError("SONG_BOTS_INVALID");
+          throw new BotsError("BOTS_INVALID");
         }
-        if (bytes > SONG_BOTS_MAX_BYTES) throw new BotsError("SONG_BOTS_LIMIT");
-        const parsed = SongBotsRequestSchema.safeParse(input);
-        if (!parsed.success) throw new BotsError("SONG_BOTS_INVALID");
+        if (bytes > BOTS_MAX_BYTES) throw new BotsError("BOTS_LIMIT");
+        const parsed = BotsRequestSchema.safeParse(input);
+        if (!parsed.success) throw new BotsError("BOTS_INVALID");
         const raw = await this.persistence.load();
         assertCurrent();
         const saved = BotsStateSchema.safeParse(
@@ -110,17 +107,17 @@ export class BotsService {
           },
         );
         // Corruption is unavailable; never replace it with an empty authoritative store.
-        if (!saved.success) throw new BotsError("SONG_BOTS_UNAVAILABLE");
+        if (!saved.success) throw new BotsError("BOTS_UNAVAILABLE");
         let state = saved.data;
         const request = parsed.data;
         if (request.action === "save") {
           if (request.expectedGeneration !== state.generation)
             return { type: "conflict", generation: state.generation };
-          if (state.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("SONG_BOTS_LIMIT");
+          if (state.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("BOTS_LIMIT");
           const previous = state;
           state = { generation: state.generation + 1, document: request.document };
-          if (Buffer.byteLength(JSON.stringify(state)) > SONG_BOTS_MAX_BYTES)
-            throw new BotsError("SONG_BOTS_LIMIT");
+          if (Buffer.byteLength(JSON.stringify(state)) > BOTS_MAX_BYTES)
+            throw new BotsError("BOTS_LIMIT");
           assertCurrent();
           await this.persistence.save(state, assertCurrent);
           changed = { previous, next: state };
@@ -128,45 +125,45 @@ export class BotsService {
         } else if (request.action === "remove") {
           if (request.expectedGeneration !== state.generation)
             return { type: "conflict", generation: state.generation };
-          if (state.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("SONG_BOTS_LIMIT");
+          if (state.generation === Number.MAX_SAFE_INTEGER) throw new BotsError("BOTS_LIMIT");
           let document = state.document;
           try {
             // A missing row is not a removal: nothing is deleted, including old schedules.
             document = removeChordsBotFromDocument(state.document, request.botId);
           } catch (error) {
             if (error instanceof ChordsBotAssignmentError && error.code === "CHORDS_BOT_NOT_SYNCED")
-              throw new BotsError("SONG_BOTS_NOT_SYNCED");
-            throw new BotsError("SONG_BOTS_INVALID");
+              throw new BotsError("BOTS_NOT_SYNCED");
+            throw new BotsError("BOTS_INVALID");
           }
           let deletedSchedules = 0;
           try {
             deletedSchedules = (await this.schedules?.deleteForDot(request.botId))?.deleted ?? 0;
           } catch {
             // Keep the Bot row so the removal can be retried; no success is reported.
-            throw new BotsError("SONG_BOTS_REMOVAL_FAILED");
+            throw new BotsError("BOTS_REMOVAL_FAILED");
           }
           assertCurrent();
           const previous = state;
           state = { generation: state.generation + 1, document };
-          if (Buffer.byteLength(JSON.stringify(state)) > SONG_BOTS_MAX_BYTES)
-            throw new BotsError("SONG_BOTS_LIMIT");
+          if (Buffer.byteLength(JSON.stringify(state)) > BOTS_MAX_BYTES)
+            throw new BotsError("BOTS_LIMIT");
           await this.persistence.save(state, assertCurrent);
           changed = { previous, next: state };
           assertCurrent();
-          return SongBotsResultSchema.parse({
+          return BotsResultSchema.parse({
             type: "removed",
             ...state,
             deletedSchedules,
           }) as BotsDocumentResult;
         }
         // Strict projection prevents extra persisted keys (credentials or runtime state) escaping.
-        return SongBotsResultSchema.parse({
+        return BotsResultSchema.parse({
           type: "document",
           ...state,
         }) as BotsDocumentResult;
       } catch (error) {
         if (error instanceof BotsError) throw error;
-        throw new BotsError("SONG_BOTS_UNAVAILABLE");
+        throw new BotsError("BOTS_UNAVAILABLE");
       }
     });
     this.tail = run.catch(() => {});

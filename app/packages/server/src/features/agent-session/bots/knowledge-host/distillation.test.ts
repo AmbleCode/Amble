@@ -7,7 +7,7 @@ import type { BotsKnowledgeAccess } from "../knowledge/index.js";
 import type { BotsPagesService } from "../pages/index.js";
 
 it("configured collection rechecks the current source page grant/revision instead of trusting archived state", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-song-distill-host-"));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-distill-host-"));
   try {
     let sourceRevision = 1;
     let sourceSpaces = ["space"];

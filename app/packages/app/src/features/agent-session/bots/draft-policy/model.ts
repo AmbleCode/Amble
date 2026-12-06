@@ -1,8 +1,5 @@
 import { z } from "zod";
-import {
-  SongCreationIntentSchema,
-  type SongCreationIntent,
-} from "@getpaseo/protocol/song-creation";
+import { BotCreationIntentSchema, type BotCreationIntent } from "@getpaseo/protocol/bot-creation";
 import { authorizedSpaceIdsOf, effectiveBotsPolicy, type Dot, type DotsData } from "../model";
 
 const id = z.string().min(1).max(120);
@@ -15,7 +12,7 @@ export const BotsDraftPolicySchema = z.strictObject({
     .array(z.strictObject({ localId: id, serverId: id, spaceId: id, name: z.string().max(160) }))
     .max(64),
   defaultLocalSpaceId: id.nullable(),
-  policy: SongCreationIntentSchema.shape.policy,
+  policy: BotCreationIntentSchema.shape.policy,
   managedConnections: z.boolean().optional(),
 });
 export type BotsDraftPolicy = z.infer<typeof BotsDraftPolicySchema>;
@@ -38,7 +35,7 @@ export function makeBotsDraftPolicy(
   const policy = effectiveBotsPolicy(data, dot);
   if (!spaces.length) {
     if (policy.research || policy.memory || policy.learning || policy.connectedApps)
-      throw new Error("SONG_CREATION_HOST_LINK_REQUIRED");
+      throw new Error("BOT_CREATION_HOST_LINK_REQUIRED");
   }
   return BotsDraftPolicySchema.parse({
     version: 1,
@@ -71,13 +68,13 @@ export function botsCreationForHost(
   snapshot: BotsDraftPolicy,
   serverId: string,
   mode: "read" | "write",
-): SongCreationIntent {
+): BotCreationIntent {
   const spaces = snapshot.spaces.filter((space) => space.serverId === serverId);
   if (!spaces.length && !isIdentityOnlyBotsDraft(snapshot))
-    throw new Error("SONG_CREATION_HOST_LINK_REQUIRED");
+    throw new Error("BOT_CREATION_HOST_LINK_REQUIRED");
   const ids = [...new Set(spaces.map((space) => space.spaceId))];
   const defaultSpace = spaces.find((space) => space.localId === snapshot.defaultLocalSpaceId);
-  return SongCreationIntentSchema.parse({
+  return BotCreationIntentSchema.parse({
     draftId: snapshot.draftId,
     dotId: snapshot.dotId,
     spaceIds: ids,

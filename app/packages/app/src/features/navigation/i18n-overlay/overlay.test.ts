@@ -46,7 +46,7 @@ import { mergeResources } from "./merge";
 // editQueuedMessage/sendQueuedMessageNow now come from workspace-chrome; pairing.direct.advanced
 // and workspace.scripts chooseUrl/routes no longer have a caller), so those were dropped and
 // every locale now has the same key set as English.
-// Re-pinned 2026-12-05 after removing the last Song/Music wording from the ja and zh-CN help
+// Re-pinned 2026-12-05 after removing the last Bot/Bot wording from the ja and zh-CN help
 // categories (both now say Bots) and adding the Files-tab office, Apple, spreadsheet and e-book
 // reader labels. Those four new leaves are excluded below as newer Amble keys. The en and other
 // locale pins also refreshed the drift that was already present on origin/main; the served text
@@ -55,16 +55,16 @@ import { mergeResources } from "./merge";
 // carries the computer-control, Bots and help-center wording from the confinement and known-issue
 // areas, on top of the reviewed changes above. Every other locale kept its pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "690aeb4c0ca5062e335a91cd9196cf752111196eb24481d2869bdf31bcc2afbd",
-  en: "fb5a77f0deb426435afe7b8fb4a18f394d8697d9f0466979f2ff4d103eb743cc",
-  es: "a7e6cd6bf1924f026e027aed2e00de5baa08431900f80f1c6cf0c7d7afc89e4b",
-  fr: "88b473c76c3fb07a7e0ce66e0767570f0f901d4401b55accb143f2c9b30fa41c",
-  ja: "6a3ba1c3b3ebac82dc8442875f5f4c2ba3b4099d6d27c5e6d32dd30e19af4499",
-  ko: "d01e2caf53d7eff54c461e420f11516c6f44b67a2c07cf23ee433804b3d62e7f",
-  "pt-BR": "d47eb13d5f93220bf04363d5b3bb98d7091ec5121188fad5ca3b3bcbd16a3343",
-  ru: "1c64bd1415fd447d5ab3b1db81632bb49c7252b30b70c0bdbfe2ed31e030fbe1",
-  "zh-CN": "aba824053bd4ff1be30eec1ec0bc116fd3d4699a264e74adbe1988c80c0b36f3",
-  uk: "ba825c6cf25e905d9a3e6de611978c51662ec252ed4d6631ca68870c499b4d57",
+  ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
+  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
+  es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
+  fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
+  ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
+  ko: "061e8c57fb5ad590a42a621d386321583ebddd059c04ea41ce673531e34a52d5",
+  "pt-BR": "3f8ca47d6578beebc87aa8c3277fcd8af3f7bea3f150837046fac1a396f5b227",
+  ru: "8976e9c2fb51ca23cdd710755e01797fa9531be28d3b857d701157f12b5c2204",
+  "zh-CN": "3341f5dc6a1daa01d1dffb5a1a66c269f246a353998959e5aaadfce7650afc99",
+  uk: "92f15beea2e7a1bec4367b9239877f70230783ec5f4eda3f1449e690e10ece4a",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
