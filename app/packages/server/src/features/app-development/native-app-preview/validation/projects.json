@@ -86,9 +86,10 @@
       "id": "compose-samples-monorepo",
       "name": "android/compose-samples (JetNews)",
       "url": "https://github.com/android/compose-samples",
-      "sha": "924e1b5587f54f1a8b48c39aee0f30c2f503f97d",
+      "sha": "92b8fe465467c002bf0ec2b5a8e3e9f1e3eb3e11",
       "license": "Apache-2.0",
       "subdir": "JetNews",
+      "pinNote": "Pinned to the last commit before the project moved to compileSdk 37; Amble installs Android platform 36.",
       "platforms": ["android"],
       "categories": ["monorepo", "kotlin", "gradle"],
       "why": "One app inside a repository of independent apps. Exercises a workspace rooted at a subdirectory of a monorepo."

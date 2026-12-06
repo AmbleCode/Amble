@@ -20,6 +20,7 @@ const ProjectSchema = z
     platforms: z.array(z.enum(["android", "ios"])).min(1),
     categories: z.array(z.string().min(1)).min(1),
     install: z.enum(["node", "yarn-workspace-root"]).optional(),
+    pinNote: z.string().min(10).optional(),
     why: z.string().min(10),
   })
   .strict();

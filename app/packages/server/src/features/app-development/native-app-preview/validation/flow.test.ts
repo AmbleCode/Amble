@@ -209,6 +209,32 @@ describe("launch", () => {
     ]);
   });
 
+it("reports a missing SDK platform as a refusal naming the preview's fixed message", () => {
+    const failed = state("failed", [{ step: "build", status: "failed", durationMs: 80000 }], {
+      code: "ANDROID_BUILD_FAILED",
+      buildDiagnostics: {
+        stage: "preparing",
+        completedUnits: 0,
+        sequence: 1,
+        truncated: false,
+        issues: [{ severity: "error", message: "A required Android SDK platform is not installed." }],
+      },
+    });
+    const stages = launchStages(
+      { stages: stagesFromTimeline(failed), state: failed, failureCode: "ANDROID_BUILD_FAILED" },
+      [],
+    );
+    expect(stages).toEqual([
+      {
+        stage: "build",
+        status: "refused",
+        ms: 80000,
+        detail:
+          "code ANDROID_BUILD_FAILED; diagnostics: A required Android SDK platform is not installed.",
+      },
+    ]);
+  });
+
   it("stops waiting at the harness deadline and says so", async () => {
     let clock = 0;
     const { client } = scripted([{ ok: true, state: state("building") }]);
