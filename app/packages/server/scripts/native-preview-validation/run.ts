@@ -176,6 +176,7 @@ async function main(): Promise<void> {
       } | void>,
     ): Promise<T | undefined> => {
       const began = Date.now();
+      const logStart = daemonLog.length;
       process.stderr.write(`[${project.id}] ${stage}...\n`);
       try {
         const out = (await work()) ?? {};
@@ -186,7 +187,14 @@ async function main(): Promise<void> {
           stage,
           status: "fail",
           ms: Date.now() - began,
-          error: error instanceof Error ? error.message : String(error),
+          error: [
+            error instanceof Error ? error.message : String(error),
+            daemonLog.length > logStart
+              ? `daemon log: ${daemonLog.slice(logStart).slice(-3).join(" | ")}`
+              : "",
+          ]
+            .filter(Boolean)
+            .join("; "),
         });
         return undefined;
       } finally {
