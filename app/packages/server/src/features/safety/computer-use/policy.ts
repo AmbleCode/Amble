@@ -65,8 +65,9 @@ export interface ComputerUseDecision {
  *
  * The typed name is checked before the helper is contacted, so a disabled switch
  * or an unlisted name never spawns a session. The check is exact after
- * normalization. It does not confine the call on Windows: the pinned helper also
- * matches window titles, so a listed name can reach another app (ADR-0398).
+ * normalization. On Windows the service then resolves the name to a running
+ * process and sends only that pid to the helper, so a name that also matches a
+ * window title cannot reach another app.
  */
 export function decideComputerUseCall(
   settings: ComputerUseSettings,

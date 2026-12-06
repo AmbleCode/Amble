@@ -1701,6 +1701,7 @@ async function assemblePaseoDaemon({
           isRefusedBot: (agentId) => isBotsManagedAgent(agentId),
           switchedOn,
         }),
+      onBotSwitchedOff: (agentId) => computerUse.withdrawAgentAccess(agentId),
       saveSettings: (settings) => daemonConfigStore.saveComputerUse(settings),
     }),
   );

@@ -591,6 +591,11 @@ async function startUnsharedDaemon(recovering: boolean): Promise<DesktopDaemonSt
         LYRE_CLI: getBundledCliShimPath(),
         PASEO_CLI: getBundledCliShimPath(),
         LYRE_APP_VERSION: resolveDesktopAppVersion(),
+        // The daemon refuses computer control of this window and its approval cards. The pid and
+        // executable are what identify them; the product process name alone is not enough in a
+        // development build whose executable is a generic runtime.
+        AMBLE_DESKTOP_PID: String(process.pid),
+        AMBLE_DESKTOP_EXE: process.execPath,
         ...(fastlaneToolchainDir ? { LYRE_TOOLCHAIN_DIR: fastlaneToolchainDir } : {}),
       },
       mode: "managed",

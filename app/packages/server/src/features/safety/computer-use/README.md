@@ -19,25 +19,37 @@ MCP registry as a shortcut; that path bypasses every check below.
 
 ## The boundary
 
-| Layer                             | Owner                     | Effect                                                                                                                                                        |
-| --------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `daemon.computerUse.enabled`      | host-local owner route    | Off by default. Denies the next call, does not stop a running helper.                                                                                         |
-| `daemon.computerUse.appAllowlist` | host-local owner route    | Every app-scoped tool must name a listed app. The typed name is matched exactly after case/space normalization. It does not confine Windows calls: see below. |
-| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/mcp/agents?callerAgentId=…`. One helper session per agent.                                                                 |
-| Project/device authority          | existing catalog dispatch | The normal Amble tool dispatch applies before this feature runs.                                                                                              |
+| Layer                             | Owner                     | Effect                                                                                                     |
+| --------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `daemon.computerUse.enabled`      | host-local owner route    | Off by default. Denies the next call, does not stop a running helper.                                      |
+| `daemon.computerUse.appAllowlist` | host-local owner route    | Every app-scoped tool must name a listed app. Windows calls are bound to that app's process id; see below. |
+| Caller identity                   | built-in `lyre` catalog   | Tools are only reachable through `/mcp/agents?callerAgentId=…`. One helper session per agent.              |
+| Project/device authority          | existing catalog dispatch | The normal Amble tool dispatch applies before this feature runs.                                           |
 
-## What the app list does not enforce (Windows)
+## App identity (Windows)
 
-The list is checked against the name an agent types. The pinned helper then resolves that name
-against process names **and window titles**, taking the first window that matches. So an allowed or
-approved name can reach an app nobody approved, including Amble itself. An agent that reaches Amble,
-or is allowed Amble, can answer Amble's approval prompts, including requests for more apps. The
-approval card shows the typed name, which need not be the app that is then reached. An independent
-security review found this on 2026-11-30; the owner decided to ship v0.2.3 without a fix
-(ADR-0398). macOS and Linux matching was not reviewed.
+The pinned helper resolves a typed name against process names **and window titles**, taking the
+first window that matches. Left alone that lets an allowlisted name reach an app nobody approved,
+including Amble. Amble therefore never sends an approved name to the helper for an app-scoped call.
+It first reads the helper's own running-app list, matches the allowlisted name against **process
+names only**, and sends the process id. The helper pins the action to that pid and window
+(`expected_pid` / `windowHandle`), so a later title change cannot move it. A name that only matches
+a window title is refused with `COMPUTER_USE_APP_NOT_RUNNING`; an unreadable inventory refuses with
+`COMPUTER_USE_APP_IDENTITY_UNAVAILABLE`. A call for an app that is not running is refused rather
+than resolved by title.
 
-`desktop_list_apps` needs no listing because it reads only names, and its result
-appends the allowlist so the model cannot believe an unlisted app is usable.
+Amble's own processes are never targets. The daemon pid, the desktop pid and executable passed at
+launch, and the product and helper process names (`Amble`, `open-computer-use`) are refused by name
+and by pid with `COMPUTER_USE_APP_PROTECTED`. The approval cards are drawn by the desktop window, so
+computer control cannot answer them, including the agent's own request for more apps. An app-access
+request that names Amble is refused before a card appears.
+
+`desktop_list_apps` needs no identity check because it only reads names, and its result appends the
+allowlist so the model cannot believe an unlisted app is usable. It stays available after Stop
+because it is read-only and is how an agent names the app it wants to ask for.
+
+macOS and Linux keep their established name matching: their runtimes resolve bundle and application
+names, and the window-title confusion above is specific to the Windows runtime.
 
 The tools use `desktop_*`, including `desktop_request_app_access`. Music's existing
 `computer_*` browser tools keep their names and grants. The catalog rejects duplicate
@@ -48,8 +60,8 @@ clicks, while `computer_click` continues to target Music browser clicks.
 
 ## Adding an app
 
-Two paths are meant to write the allowlist, and both are meant to end at an owner. On Windows an agent
-that reaches Amble can get round both (see above), as can one able to run commands on this computer.
+Two paths are meant to write the allowlist, and both end at an owner. An agent able to run commands
+on this computer can still edit the file or call the helper directly; see "What remains" below.
 
 - **Settings > Computer use.** Type names, or **Browse apps** to tick installed ones
   (`GET /api/computer-use/apps`, `app-discovery.ts`). Browse only edits the draft; **Save** is
@@ -96,28 +108,43 @@ runs and for 60 seconds after one (`control.ts`). The chat shows a pill in the c
 bar, with Stop inside it (`app/src/features/safety/computer-use/control-line.tsx`), through
 `computer.control.get` and `computer.control.stop` (`session.ts`).
 
-Stop answers the action in flight `COMPUTER_USE_STOPPED`, closes the helper session, withdraws any
-waiting card and leaves the turn running. The next app-scoped action asks the person again, even for
-an allowlisted app, and only an Owner's Allow resumes, for that app alone (not enforced on Windows,
-see below). It covers the agent's subagents at any depth (`agent-parent.ts` reads the parent label),
-not detached agents or other agents it sends work to. The state is in memory.
+Stop answers the action in flight `COMPUTER_USE_STOPPED`, ends every helper session, withdraws
+every waiting card and leaves the turn running. It **revokes the host grant**: every agent's later
+app-scoped action is refused, not only the agent whose line was pressed. That covers an agent the
+stopped one never started, a detached agent, a caller on another computer, and a card left open
+from before the Stop. The next app-scoped action asks the person again, even for an allowlisted app,
+and only an Owner's Allow resumes, for that application alone. `desktop_list_apps` stays available
+because it is read-only and names what to ask for. The state is in memory, so a host restart ends
+every grant with the sessions.
 
-On Windows, Stop and its one-app Allow are not enforced against an agent that can reach Amble,
-because [an allowed app name also matches window titles](#what-the-app-list-does-not-enforce-windows):
-an agent no Stop covers, or one allowed a single app, may reach Amble and answer its cards. To be
-sure, turn computer use off and stop other agents; an agent that can run commands can still get
-around that.
+## What remains
+
+- A process that can run commands can start the helper directly, edit the allowlist file, or drive
+  Windows another way. The `desktop_*` tools refuse it; the operating system does not.
+- Identity is the Windows process name, not a path, signature or publisher. An executable that
+  copies an approved app's name is that same identity to the helper; the allowlist is a list of
+  applications the owner trusts, not an attestation of the binary.
+- The grant is host-wide, because "this agent's copy" was exactly the gap: an agent could reach the
+  desktop through a path the stopped line did not own. Other agents using this computer therefore
+  also have to be allowed again after a Stop.
+- macOS and Linux do not have the Windows process-id binding. Their helpers resolve bundle and
+  application names and were not the reviewed issue.
+- Helper sessions are per agent and memory-only, so a second daemon on the same desktop is a second
+  boundary; only one daemon owns this computer's computer-use switch.
+- A daemon started outside the desktop (for example a foreground CLI run) has no desktop pid, so
+  protection falls back to the product process name. A development Electron build whose process is
+  `electron` is only identified when the desktop launches the daemon and passes its pid.
 
 ## Bots (ADR-0398)
 
 A Bot set up for connected accounts is refused these tools, except one the local Owner switched on
 for this Windows computer (Settings > Computer use, or `POST /api/computer-use/bots`; kept in
-`computer-use-bots.json`). It then follows the same switch and app list as any other agent, Amble
-included, with the Windows limit above. There is no Take over yet.
+`computer-use-bots.json`). It then follows the same switch, app identity and Stop rules as any other
+agent; Amble is never a target. There is no Take over yet.
 
 The switch gates only these tools. A Bot that can run commands could edit the file, call the local
-route or drive Windows another way. Switching it off refuses its next call; a call already running
-finishes.
+route or drive Windows another way. Switching it off withdraws any app-access card it has open and
+refuses its next call; a call already running finishes.
 
 A Bot without connected accounts is an ordinary agent under ADR-0109 and needs no switch.
 
@@ -172,6 +199,7 @@ the bare letter on Windows; `desktop_scroll` needs `element_index` and `directio
 | File                 | Role                                                                                        |
 | -------------------- | ------------------------------------------------------------------------------------------- |
 | `settings.ts`        | Shape, defaults, normalization, app matching. Pure.                                         |
+| `app-identity.ts`    | Running-app parsing, process-id resolution, Amble's own identities. Pure.                   |
 | `policy.ts`          | Tool table and the allowlist decision. Pure. Throws typed `ComputerUseError`.               |
 | `ocu-transport.ts`   | Launch resolution and the MCP stdio session.                                                |
 | `service.ts`         | Per-agent sessions, policy application, audit log, disposal.                                |
@@ -186,9 +214,13 @@ the bare letter on Windows; `desktop_scroll` needs `element_index` and `directio
 
 ## Verification
 
-`policy.test.ts` covers the decision table, `settings.test.ts` normalization bounds, and
-`service.test.ts` drives a fake transport to prove: disabled refuses before any
-transport is created, an unlisted app refuses, sessions are reused per agent, one
-agent's session is not shared with another, and `list_apps` carries the allowlist note.
-None of this proves installed-helper behavior, real desktop permissions or provider
-tool delivery; those need a live run on each platform.
+`policy.test.ts` covers the decision table, `settings.test.ts` normalization bounds,
+`app-identity.test.ts` the Windows process resolution (a title-only name, Amble's pid and name,
+`.exe`, several instances), and `service.test.ts` drives a fake transport to prove: disabled
+refuses before any transport is created, an unlisted app refuses, an approved Windows name is sent
+as a pid and a title-only name never reaches the helper, Amble and the approval card are refused,
+sessions are reused per agent, one agent's session is not shared with another, and `list_apps`
+carries the allowlist note. `control.test.ts` proves Stop refuses a detached agent and a caller on
+another computer, and `bot-access.test.ts` proves switching a Bot off withdraws its waiting card.
+None of this proves installed-helper behaviour, real desktop permissions or provider tool delivery;
+those need a live run on each platform.

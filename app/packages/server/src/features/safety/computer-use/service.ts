@@ -3,7 +3,19 @@ import {
   ComputerUseAppAccessRequests,
   type AppAccessEvent,
   type AppAccessResult,
+  type AppAccessUnavailableReason,
 } from "./access-requests.js";
+import {
+  isOwnedDesktopAppName,
+  normalizeDesktopAppName,
+  parseRunningDesktopApps,
+  readOcuText,
+  resolveDesktopAppTarget,
+  resolveOwnedDesktopIdentity,
+  type DesktopAppRefusal,
+  type OwnedDesktopIdentity,
+  type RunningDesktopApp,
+} from "./app-identity.js";
 import { ComputerControlState, type ComputerControlAction } from "./control.js";
 import { ComputerUseError } from "./errors.js";
 import {
@@ -78,6 +90,10 @@ export interface ComputerUseServiceDependencies {
   createTransport?: OcuTransportFactory;
   /** Test seam. Defaults to PATH/`LYRE_COMPUTER_USE_PATH` detection. */
   resolveLaunch?: () => ReturnType<typeof resolveOcuLaunch>;
+  /** Test seam. Defaults to this process's platform. */
+  platform?: NodeJS.Platform;
+  /** Test seam. Defaults to Amble's own pids and process names on this computer. */
+  ownedIdentity?: () => OwnedDesktopIdentity;
   now?: () => number;
 }
 
@@ -87,7 +103,14 @@ export const COMPUTER_USE_MAX_SESSIONS = 8;
 const MAX_AGENT_ANCESTORS = 32;
 
 const STOPPED_MESSAGE =
-  "The person stopped computer control for this agent or the agent that started it. Do not retry or reach the app another way. Tell them what is unfinished; your next desktop action asks them again.";
+  "The person stopped computer control on this computer. Do not retry or reach an app another way. Tell them what is unfinished; your next desktop action asks them again.";
+const PROTECTED_MESSAGE =
+  "Amble's own windows, processes and approval prompts cannot be controlled by an agent. Do not try another way to reach Amble.";
+const ACCESS_REFUSAL_REASONS: Partial<Record<DesktopAppRefusal, AppAccessUnavailableReason>> = {
+  owned_by_amble: "protected_app",
+  title_only: "not_an_application",
+  unidentified: "invalid_app",
+};
 
 interface BoundSession {
   transport: OcuTransport;
@@ -112,9 +135,13 @@ export class ComputerUseService {
   /** Prompts that let an agent ask the local owner to allowlist one app. */
   readonly accessRequests: ComputerUseAppAccessRequests;
   private readonly control: ComputerControlState;
+  private readonly platform: NodeJS.Platform;
+  private readonly ownedIdentity: () => OwnedDesktopIdentity;
 
   constructor(private readonly dependencies: ComputerUseServiceDependencies) {
     this.logger = dependencies.logger.child({ module: "computer-use" });
+    this.platform = dependencies.platform ?? process.platform;
+    this.ownedIdentity = dependencies.ownedIdentity ?? (() => resolveOwnedDesktopIdentity());
     this.control = new ComputerControlState(() => this.now());
     this.accessRequests = new ComputerUseAppAccessRequests({
       readSettings: dependencies.readSettings,
@@ -159,7 +186,8 @@ export class ComputerUseService {
 
   /**
    * Enforce the host policy, then call the helper. The call never reaches the
-   * desktop when the switch is off or the app is not allowlisted.
+   * desktop when the switch is off, the app is not allowlisted, the name is Amble's own, or the
+   * person's Stop revoked the host grant.
    */
   async call(callerAgentId: string, name: string, input: unknown): Promise<ComputerUseResult> {
     this.assertUsable();
@@ -173,8 +201,13 @@ export class ComputerUseService {
     await this.assertAgentAllowed(callerAgentId);
     let settings = this.dependencies.readSettings();
     let decision = decideComputerUseCall(settings, name, input);
+    let callInput = input;
+    let controlApp: string | null = null;
+    let controlPid: number | null = null;
+    let authorizedAt = 0;
 
     if (decision.app) {
+      this.assertNotOwned(decision.app);
       await this.trackAncestors(callerAgentId);
       if (this.control.isStopped(callerAgentId, decision.app)) {
         await this.askToContinue(callerAgentId, decision.app);
@@ -182,16 +215,36 @@ export class ComputerUseService {
         this.assertUsable();
         settings = this.dependencies.readSettings();
         decision = decideComputerUseCall(settings, name, input);
+        if (decision.app) this.assertNotOwned(decision.app);
         // A newer Stop than the one just answered still holds.
         if (decision.app && this.control.isStopped(callerAgentId, decision.app))
           throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
       }
+      // Resolve the approved name to a process on Windows, and only ever send that identity to
+      // the helper. A name the helper would match against a window title never reaches it.
+      const resolvedName = decision.app;
+      if (!resolvedName) {
+        throw new ComputerUseError(
+          "COMPUTER_USE_INPUT_INVALID",
+          `${name} requires an "app" naming one of the allowlisted applications.`,
+        );
+      }
+      const target = await this.resolveTarget(callerAgentId, resolvedName, input);
+      if (this.control.isStopped(callerAgentId, target.app)) {
+        await this.closeSession(callerAgentId);
+        throw new ComputerUseError("COMPUTER_USE_STOPPED", STOPPED_MESSAGE);
+      }
+      // The level checked above; a Stop landing before `begin` still stops this action.
+      authorizedAt = this.control.stopLevel(callerAgentId);
+      controlApp = target.app;
+      controlPid = target.pid;
+      callInput = target.input;
     }
 
-    const action = decision.app ? this.control.begin(callerAgentId, decision.app) : null;
+    const action = controlApp ? this.control.begin(callerAgentId, controlApp, authorizedAt) : null;
     let result: unknown;
     try {
-      result = await this.callHelper(callerAgentId, decision.ocuTool, input, action);
+      result = await this.callHelper(callerAgentId, decision.ocuTool, callInput, action);
     } finally {
       action?.end();
     }
@@ -199,8 +252,11 @@ export class ComputerUseService {
     if (decision.ocuTool === "list_apps") {
       return withAllowlistNote(result, settings.appAllowlist);
     }
+    if (controlApp && controlPid !== null) {
+      assertResultIdentity(result, controlApp, controlPid);
+    }
     this.logger.info(
-      { tool: decision.ocuTool, app: decision.app, agentId: callerAgentId },
+      { tool: decision.ocuTool, app: controlApp, agentId: callerAgentId },
       "computer-use call completed",
     );
     return normalizeResult(result);
@@ -213,9 +269,11 @@ export class ComputerUseService {
   }
 
   /**
-   * The person's Stop, for this agent and the agents it started. Anything they have in flight is
-   * answered stopped, their helper sessions end, and their next actions ask the person again.
-   * False when none of them ever acted here.
+   * The person's Stop. It revokes the host grant, so every agent's later action is refused, not
+   * only the agent whose line was pressed: a detached agent, a caller on another computer and an
+   * app-access card left open all lose the grant with it. Everything in flight is answered
+   * stopped, every helper session ends, and an Owner Allow starts one application again.
+   * False when nothing on this host has acted.
    */
   async stopControl(callerAgentId: string): Promise<boolean> {
     const covered = this.control.stop(callerAgentId);
@@ -224,15 +282,97 @@ export class ComputerUseService {
       { agentId: callerAgentId, agents: covered.length },
       "computer-use control stopped by the person",
     );
-    for (const agentId of covered) this.accessRequests.dispose(agentId);
+    this.accessRequests.disposeAll();
+    const agents = new Set([...covered, ...this.sessions.keys()]);
     await Promise.all(
-      covered.map((agentId) =>
+      [...agents].map((agentId) =>
         this.closeSession(agentId).catch((error) => {
           this.logger.warn({ error }, "computer-use session close after stop failed");
         }),
       ),
     );
     return true;
+  }
+
+  /** Withdraw an agent's waiting app-access card, for example when its Bot is switched off. */
+  withdrawAgentAccess(callerAgentId: string): void {
+    this.accessRequests.dispose(callerAgentId);
+  }
+
+  /**
+   * Resolve the approved name to the process the helper will act on. On Windows the helper's own
+   * running-app list supplies process identities; the call is then rewritten to the pid, so no
+   * window title is ever consulted. Other platforms keep their established name matching.
+   */
+  private async resolveTarget(
+    callerAgentId: string,
+    app: string,
+    input: unknown,
+  ): Promise<{ app: string; input: unknown; pid: number | null }> {
+    if (this.platform !== "win32") return { app, input, pid: null };
+    const running = await this.listRunningApps(callerAgentId);
+    if (!running) {
+      throw new ComputerUseError(
+        "COMPUTER_USE_APP_IDENTITY_UNAVAILABLE",
+        "Amble could not read the running applications on this computer, so the action was refused. Try again, or tell the person the computer-use helper is not answering.",
+      );
+    }
+    const target = resolveDesktopAppTarget({
+      requested: app,
+      running,
+      owned: this.ownedIdentity(),
+    });
+    if (!target.ok) throw desktopTargetError(target.reason, app);
+    return {
+      app: target.name,
+      input: { ...normalizeArguments(input), app: String(target.pid) },
+      pid: target.pid,
+    };
+  }
+
+  /** The running applications as the helper lists them, or null when the answer is unusable. */
+  private async listRunningApps(callerAgentId: string): Promise<RunningDesktopApp[] | null> {
+    const session = await this.sessionFor(callerAgentId);
+    const raw = await session.transport.callTool("list_apps", {});
+    const text = readOcuText(raw);
+    return text === null ? null : parseRunningDesktopApps(text);
+  }
+
+  /** Amble's own windows and processes are never a target, whatever the allowlist says. */
+  private assertNotOwned(app: string): void {
+    if (isOwnedDesktopAppName(app, this.ownedIdentity())) {
+      throw new ComputerUseError("COMPUTER_USE_APP_PROTECTED", PROTECTED_MESSAGE);
+    }
+  }
+
+  /**
+   * Refuse an app-access request that names Amble or only a window title, so the card cannot
+   * invite the owner to allow something no computer-control call could ever target.
+   */
+  private async inspectAccessRequest(
+    callerAgentId: string,
+    app: string,
+  ): Promise<AppAccessResult | null> {
+    if (isOwnedDesktopAppName(app, this.ownedIdentity())) {
+      return { status: "unavailable", app, reason: "protected_app" };
+    }
+    if (this.platform !== "win32") return null;
+    let running: RunningDesktopApp[] | null;
+    try {
+      running = await this.listRunningApps(callerAgentId);
+    } catch {
+      // The request itself grants nothing; the call it enables still resolves the identity.
+      return null;
+    }
+    if (!running) return null;
+    const target = resolveDesktopAppTarget({
+      requested: app,
+      running,
+      owned: this.ownedIdentity(),
+    });
+    if (target.ok) return null;
+    const reason = ACCESS_REFUSAL_REASONS[target.reason] ?? null;
+    return reason ? { status: "unavailable", app, reason } : null;
   }
 
   /** Records the agents that started this one, nearest first. */
@@ -302,6 +442,8 @@ export class ComputerUseService {
     await this.assertAgentAllowed(callerAgentId);
     // So a Stop above this agent also withdraws the question it is waiting on.
     await this.trackAncestors(callerAgentId);
+    const refusal = await this.inspectAccessRequest(callerAgentId, input.app);
+    if (refusal) return refusal;
     return this.accessRequests.request({ agentId: callerAgentId, ...input });
   }
 
@@ -397,6 +539,54 @@ export class ComputerUseService {
   }
 }
 
+const RESULT_IDENTITY = /^App=(.*) \(pid (\d+)\)$/m;
+
+/**
+ * The helper answers an app query with `App=<name> (pid N)`. The pid is what Amble pinned, but a
+ * process that exited between the running-app list and the call makes the helper fall through to
+ * its window-title path. Refuse a result that names a different process instead of handing it to
+ * the model, even though the action itself also carries `expected_pid`.
+ */
+function assertResultIdentity(raw: unknown, app: string, pid: number): void {
+  // An error result is a failure; its message is safe and the caller may act on it.
+  const text = readOcuText(raw);
+  if (text === null) return;
+  const match = RESULT_IDENTITY.exec(text);
+  if (
+    match &&
+    Number(match[2]) === pid &&
+    normalizeDesktopAppName(match[1] ?? "") === normalizeDesktopAppName(app)
+  ) {
+    return;
+  }
+  throw new ComputerUseError(
+    "COMPUTER_USE_APP_IDENTITY_UNAVAILABLE",
+    `The application changed while the action was being sent, so the result was refused. Call desktop_get_app_state again.`,
+  );
+}
+
+function desktopTargetError(reason: DesktopAppRefusal, requested: string): ComputerUseError {
+  switch (reason) {
+    case "owned_by_amble":
+      return new ComputerUseError("COMPUTER_USE_APP_PROTECTED", PROTECTED_MESSAGE);
+    case "title_only":
+      return new ComputerUseError(
+        "COMPUTER_USE_APP_NOT_RUNNING",
+        `"${requested}" matches a window title, not a running application. Window titles are not applications; call desktop_list_apps and use an application name it reports.`,
+      );
+    case "not_running":
+      return new ComputerUseError(
+        "COMPUTER_USE_APP_NOT_RUNNING",
+        `"${requested}" is not a running application on this computer. Call desktop_list_apps and use an application name it reports; opening the app first is what makes it controllable.`,
+      );
+    default:
+      return new ComputerUseError(
+        "COMPUTER_USE_APP_IDENTITY_UNAVAILABLE",
+        `Amble could not tell which application "${requested}" is, so the action was refused.`,
+      );
+  }
+}
+
 /** Forward the model's arguments unchanged; the helper validates its own fields. */
 function normalizeArguments(input: unknown): Record<string, unknown> {
   if (typeof input !== "object" || input === null || Array.isArray(input)) return {};
@@ -435,6 +625,12 @@ function withAllowlistNote(raw: unknown, appAllowlist: string[]): ComputerUseRes
     appAllowlist.length === 0
       ? "No applications are allowlisted on this computer, so every app-scoped tool will be refused."
       : `Allowlisted applications: ${appAllowlist.join(", ")}. Do not control apps that are not in this list.`;
-  result.content = [...result.content, { type: "text", text: `${note} ${REQUEST_ACCESS_HINT}` }];
+  result.content = [
+    ...result.content,
+    {
+      type: "text",
+      text: `${note} Amble itself and its approval prompts can never be controlled. ${REQUEST_ACCESS_HINT}`,
+    },
+  ];
   return result;
 }

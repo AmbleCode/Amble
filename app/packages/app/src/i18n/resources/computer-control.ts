@@ -7,7 +7,7 @@ export const computerControlResources = {
     stopAction: "Stop controlling {{app}} on {{computer}}",
     stopActionNoComputer: "Stop controlling {{app}}",
     stop: "Stop",
-    hint: "Stops this agent controlling your computer. Its next desktop action asks you again.",
+    hint: "Stops computer control on this computer. Every agent's next desktop action asks you again.",
     failed: "Couldn’t stop it. Try again.",
   },
   ar: {
