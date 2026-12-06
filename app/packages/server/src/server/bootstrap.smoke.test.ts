@@ -431,6 +431,29 @@ describe("paseo daemon bootstrap", { timeout: 120_000 }, () => {
     }
   });
 
+  test("grants credentialed CORS only to an exact allowed origin", async () => {
+    const daemonHandle = await createTestPaseoDaemon({
+      corsAllowedOrigins: ["*", "https://app.example.test"],
+    });
+    try {
+      const url = `http://127.0.0.1:${daemonHandle.port}/api/health`;
+      const allowed = await fetch(url, { headers: { Origin: "https://app.example.test" } });
+      expect(allowed.headers.get("access-control-allow-origin")).toBe("https://app.example.test");
+      expect(allowed.headers.get("access-control-allow-credentials")).toBe("true");
+      for (const origin of [
+        "https://app.example.test.attacker.example",
+        "https://unlisted.example",
+        "*",
+      ]) {
+        const response = await fetch(url, { headers: { Origin: origin } });
+        expect(response.headers.get("access-control-allow-origin")).toBeNull();
+        expect(response.headers.get("access-control-allow-credentials")).toBeNull();
+      }
+    } finally {
+      await daemonHandle.close();
+    }
+  });
+
   test("advertises the Bots host add-on in server_info", async () => {
     const daemonHandle = await createTestPaseoDaemon();
     const client = new DaemonClient({ url: `ws://127.0.0.1:${daemonHandle.port}/ws` });
