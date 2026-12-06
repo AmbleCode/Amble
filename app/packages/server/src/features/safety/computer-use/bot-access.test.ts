@@ -48,8 +48,7 @@ function serviceFor(platform: NodeJS.Platform, enabled = true, appAllowlist = ["
           };
         }
         return {
-          content:
-            platform === "win32" ? [{ type: "text", text: "App=Notepad (pid 48172)" }] : [],
+          content: platform === "win32" ? [{ type: "text", text: "App=Notepad (pid 48172)" }] : [],
         };
       },
       close: async () => {},

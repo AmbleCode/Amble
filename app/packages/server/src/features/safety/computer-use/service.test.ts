@@ -189,11 +189,13 @@ describe("ComputerUseService", () => {
       {
         platform: "win32",
         running: "Notepad -- Notepad [running, pid=48172, window=formats.ts - Notepad]",
-        actionResult: "App=Amble (pid 16636)\nWindow: \"Notepad — Amble\"",
+        actionResult: 'App=Amble (pid 16636)\nWindow: "Notepad — Amble"',
       },
     );
     expect(
-      await codeOf(() => harness.service.call("agent-1", "desktop_get_app_state", { app: "Notepad" })),
+      await codeOf(() =>
+        harness.service.call("agent-1", "desktop_get_app_state", { app: "Notepad" }),
+      ),
     ).toBe("COMPUTER_USE_APP_IDENTITY_UNAVAILABLE");
   });
 

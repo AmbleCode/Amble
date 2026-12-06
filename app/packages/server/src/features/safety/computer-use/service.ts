@@ -241,9 +241,7 @@ export class ComputerUseService {
       callInput = target.input;
     }
 
-    const action = controlApp
-      ? this.control.begin(callerAgentId, controlApp, authorizedAt)
-      : null;
+    const action = controlApp ? this.control.begin(callerAgentId, controlApp, authorizedAt) : null;
     let result: unknown;
     try {
       result = await this.callHelper(callerAgentId, decision.ocuTool, callInput, action);
