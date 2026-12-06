@@ -247,11 +247,12 @@ export async function launchAndWait(
 }
 
 /** Converts a launch outcome into matrix stages, marking the failing stage with exact text. */
-/** Fixed build messages that mean the machine, not the project, lacks something the person can install. */
-const ENVIRONMENT_MESSAGES = new Set<string>([
-  "A required Android SDK platform is not installed.",
-  "Android SDK licences have not been accepted.",
-]);
+/**
+ * The wire carries one fixed message for a Gradle build that cannot resolve its SDK platform or
+ * licences (adding a new one would break clients of the previous release). On Android that
+ * message means the machine lacks something the person can install, so it is a refusal.
+ */
+const ENVIRONMENT_MESSAGE = "Build configuration could not be resolved.";
 
 export function launchStages(outcome: LaunchOutcome, daemonLog: string[]): StageResult[] {
   const stages = [...outcome.stages];
@@ -277,9 +278,10 @@ export function launchStages(outcome: LaunchOutcome, daemonLog: string[]): Stage
     "build";
   const refused =
     isRefusalCode(outcome.failureCode) ||
-    (outcome.state?.buildDiagnostics?.issues ?? []).some((issue) =>
-      ENVIRONMENT_MESSAGES.has(issue.message),
-    );
+    (outcome.failureCode.startsWith("ANDROID_") &&
+      (outcome.state?.buildDiagnostics?.issues ?? []).some(
+        (issue) => issue.message === ENVIRONMENT_MESSAGE,
+      ));
   const existing = stages.findIndex((entry) => entry.stage === stage);
   const failed: StageResult = {
     stage,

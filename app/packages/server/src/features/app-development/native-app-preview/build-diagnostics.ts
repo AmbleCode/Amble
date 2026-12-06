@@ -135,13 +135,13 @@ function diagnostic(line: string): Candidate | undefined {
     /^>?\s*Failed to find target with hash string 'android-[^']{1,40}'/u.test(line) ||
     /^\s*\d+\.\s+Dependency '[^']{1,200}' requires libraries and applications that\s*$/u.test(line)
   )
-    return { severity: "error", message: "A required Android SDK platform is not installed." };
+    return { severity: "error", message: "Build configuration could not be resolved." };
   if (
     /^>?\s*Failed to install the following Android SDK packages as some licen[cs]es have not been accepted/u.test(
       line,
     )
   )
-    return { severity: "error", message: "Android SDK licences have not been accepted." };
+    return { severity: "error", message: "Build configuration could not be resolved." };
   if (
     /^(?:Undefined symbols? for architecture|ld: (?:symbol\(s\) not found|library .+ not found|framework .+ not found))/u.test(
       line,

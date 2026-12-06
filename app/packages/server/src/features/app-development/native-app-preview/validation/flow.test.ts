@@ -215,9 +215,7 @@ describe("launch", () => {
         completedUnits: 0,
         sequence: 1,
         truncated: false,
-        issues: [
-          { severity: "error", message: "A required Android SDK platform is not installed." },
-        ],
+        issues: [{ severity: "error", message: "Build configuration could not be resolved." }],
       },
     });
     const stages = launchStages(
@@ -230,7 +228,7 @@ describe("launch", () => {
         status: "refused",
         ms: 80000,
         detail:
-          "code ANDROID_BUILD_FAILED; diagnostics: A required Android SDK platform is not installed.; steps: build=failed",
+          "code ANDROID_BUILD_FAILED; diagnostics: Build configuration could not be resolved.; steps: build=failed",
       },
     ]);
   });
