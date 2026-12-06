@@ -84,7 +84,9 @@ describe("opening the daemon database with recovery", () => {
     const quarantined = opened.quarantined!;
     expect(readFileSync(quarantined.quarantinedTo, "utf8")).toBe(garbage);
     expect(quarantined.salvage).toEqual({ opened: false, tables: {} });
-    expect(readFileSync(quarantined.noticePath, "utf8")).toContain("Nothing in the file could be read");
+    expect(readFileSync(quarantined.noticePath, "utf8")).toContain(
+      "Nothing in the file could be read",
+    );
     expect(readFileSync(quarantined.noticePath, "utf8")).toContain(quarantined.quarantinedTo);
     expect(errors).toMatchObject([{ code: DAEMON_DATABASE_RECOVERED }]);
 
@@ -100,7 +102,12 @@ describe("opening the daemon database with recovery", () => {
     const path = join(dir, "paseo.db");
     const original = openDaemonDatabase({ path, modules, logger: createTestLogger() });
     const originalStore = createSqliteAgentMessageQueueStore(original);
-    await originalStore.enqueue({ ...queued, id: "one", sessionMode: "plan", modeActor: { kind: "owner-connection" } });
+    await originalStore.enqueue({
+      ...queued,
+      id: "one",
+      sessionMode: "plan",
+      modeActor: { kind: "owner-connection" },
+    });
     await originalStore.enqueue({ ...queued, id: "two", text: "second" });
     original.close();
 

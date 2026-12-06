@@ -114,7 +114,11 @@ function decodeModeActor(value: string | null): ModeChangeActor | undefined {
     const parsed = JSON.parse(value) as { kind?: unknown; callerAgentId?: unknown } | null;
     if (parsed?.kind === "owner-connection") return { kind: "owner-connection" };
     if (parsed?.kind === "internal") return { kind: "internal" };
-    if (parsed?.kind === "agent" && typeof parsed.callerAgentId === "string" && parsed.callerAgentId)
+    if (
+      parsed?.kind === "agent" &&
+      typeof parsed.callerAgentId === "string" &&
+      parsed.callerAgentId
+    )
       return { kind: "agent", callerAgentId: parsed.callerAgentId };
   } catch {
     // Reads as no actor.

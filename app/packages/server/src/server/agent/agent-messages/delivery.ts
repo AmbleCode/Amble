@@ -753,11 +753,9 @@ export function createAgentMessageDelivery(dependencies: Dependencies): AgentMes
   function holdForReapproval(message: Admitted): void {
     if (message.needsReapproval) return;
     message.needsReapproval = true;
-    report(
-      new QueuedModeActorUnverifiedError(message.sessionMode ?? ""),
-      message.recipientId,
-      [message.id],
-    );
+    report(new QueuedModeActorUnverifiedError(message.sessionMode ?? ""), message.recipientId, [
+      message.id,
+    ]);
     changed(message.recipientId);
   }
 

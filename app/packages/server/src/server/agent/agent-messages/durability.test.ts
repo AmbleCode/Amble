@@ -515,7 +515,6 @@ test("splitting an urgent release persists the urgency downgrade so a restart wa
   await second.delivery.close();
 });
 
-
 /** The message a restart found in the store, as a person would see it in the queue. */
 async function queuedIds(daemon: ReturnType<typeof openDaemon>): Promise<string[]> {
   return (await daemon.saved("parent")).map(({ id }) => id);

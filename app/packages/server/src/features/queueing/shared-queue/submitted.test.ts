@@ -54,7 +54,9 @@ describe("a dispatch that throws after the prompt was handed over", () => {
     const dispatch = vi.fn().mockRejectedValue(new Error("the provider closed the stream"));
     try {
       publish(queue);
-      await expect(queue.send(selected, dispatch)).rejects.toThrow("the provider closed the stream");
+      await expect(queue.send(selected, dispatch)).rejects.toThrow(
+        "the provider closed the stream",
+      );
       expect(queue.snapshot().entries).toEqual([expect.objectContaining({ id: "message" })]);
     } finally {
       queue.close();
