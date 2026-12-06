@@ -247,6 +247,16 @@ test("Gradle's missing SDK platform and unaccepted licence lines become fixed me
     { severity: "error", message: "Android SDK licences have not been accepted." },
   ]);
   expect(JSON.stringify(state)).not.toContain("android-35");
+  const g = fixture();
+  g.push(
+    "  1.  Dependency 'androidx.navigation3:navigation3-ui-android:1.2.0-alpha04' requires libraries and applications that\n           depend on it to compile against version 37 or later of the\n",
+    "stderr",
+  );
+  await g.collector.finish();
+  expect(g.collector.snapshot().issues).toEqual([
+    { severity: "error", message: "A required Android SDK platform is not installed." },
+  ]);
+  g.collector.dispose();
   expect(JSON.stringify(state)).not.toContain("Someone");
   f.collector.dispose();
 });
