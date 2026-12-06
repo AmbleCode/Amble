@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { LYRE_ROUTING_PROVIDER_ID } from "@getpaseo/protocol/amble-routing";
 import { AmbleRoutingSettingsAction, RoutingPickerView } from "@/features/routing/amble-routing";
+import { connectionUsageLabel } from "@/usage/connection-usage";
 import {
   selectAutomaticKeys,
   type AutomaticKeySelection,
@@ -1127,7 +1128,11 @@ export function ModelRow({
     [row.iconProvider, row.iconServerId, row.iconSourceServerId, row.provider, serverId],
   );
 
-  const description = showProviderLabel ? buildProviderQualifiedDescription(row) : row.description;
+  const baseDescription = showProviderLabel
+    ? buildProviderQualifiedDescription(row)
+    : row.description;
+  const usage = connectionUsageLabel(row.usage, Date.now(), t);
+  const description = [baseDescription, usage].filter(Boolean).join(" · ") || undefined;
   const primary = profiledRows[profiledRows.length - 1];
 
   const handleCreateProfile = useCallback(() => {

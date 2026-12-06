@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { page } from "vitest/browser";
 import { i18n } from "@/i18n/i18next";
 import { WaitingRowView } from "./waiting-row";
-import type { WaitingRow } from "./model";
+import { AUTO_RESTART_PROMPT, type WaitingRow } from "./model";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
 
@@ -91,6 +91,49 @@ describe("waiting row", () => {
     expect(element.textContent).toContain("Fix the parser");
     expect(element.textContent).toContain(`${clock} · Gemini Key · This computer`);
     expect(element.textContent).toContain("in 12m");
+  });
+
+  it("says when the account is back for a continuation waiting on usage", () => {
+    const value = row({ schedule: { ...row().schedule, prompt: AUTO_RESTART_PROMPT } });
+    const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(
+      new Date(value.at),
+    );
+    expect(render(value).textContent).toContain(`Back at ${clock} · Gemini Key`);
+  });
+
+  it("keeps the plain time for a message set for a time", () => {
+    const value = row({
+      account: null,
+      schedule: { ...row().schedule, name: "Send later: Fix the parser" },
+    });
+    const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(
+      new Date(value.at),
+    );
+    const text = render(value).textContent ?? "";
+    expect(text).toContain(`${clock} · This computer`);
+    expect(text).not.toContain("Back at");
+  });
+
+  it("says when usage is back for a reset message once the time is known", () => {
+    const reset = row({
+      account: null,
+      at: "2026-12-04T21:40:00.000Z",
+      schedule: {
+        ...row().schedule,
+        name: "Send later: Fix the parser",
+        cadence: {
+          type: "atReset",
+          connectionId: "claude",
+          anchorResetsAt: "2026-12-04T21:40:00.000Z",
+        },
+      },
+    });
+    const clock = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(
+      new Date(reset.at),
+    );
+    expect(render(reset).textContent).toContain(`Back at ${clock}`);
+    const passed = { ...reset, at: "2026-12-04T20:40:00.000Z" };
+    expect(render(passed).textContent).toContain("When usage resets");
   });
 
   it("offers send now, ten more minutes, edit and cancel", () => {

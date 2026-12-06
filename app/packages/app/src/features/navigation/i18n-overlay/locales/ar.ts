@@ -19,6 +19,7 @@ import { watchCompanionResources } from "@/i18n/resources/watch-companion";
 import { voicePreviewResources } from "@/i18n/resources/voice-preview";
 import { botsHeadingsResources } from "@/i18n/resources/bots-headings";
 import { replySpeedResources } from "@/i18n/resources/reply-speed";
+import { connectionUsageResources } from "@/i18n/resources/connection-usage";
 import { messageReactionsResources } from "@/i18n/resources/message-reactions";
 import { computerControlResources } from "@/i18n/resources/computer-control";
 import { appBadgeResources } from "@/i18n/resources/app-badge";
@@ -32,6 +33,7 @@ export const arDelta = {
   voicePreview: voicePreviewResources.ar,
   botsHeadings: botsHeadingsResources.ar,
   replySpeed: replySpeedResources.ar,
+  connectionUsage: connectionUsageResources.ar,
   reactions: messageReactionsResources.ar,
   computerControl: computerControlResources.ar,
   appBadge: appBadgeResources.ar,

@@ -42,6 +42,8 @@ export interface ProviderSelectionModelRow {
   iconSourceServerId?: string;
   /** A previous release, folded behind the current models. */
   legacy?: boolean;
+  /** Recorded usage for this model, when the host reported it. */
+  usage?: ProviderSelectorUsage;
 }
 
 function buildModelRowKey(provider: string, modelId: string): string {
@@ -73,6 +75,15 @@ export interface ProviderSelectorProvider {
   iconSourceServerId?: string;
   /** User-picked model IDs, in display order. Absent means the user picked none. */
   shownModels?: readonly string[];
+  /** Recorded usage for this connection, when the host has one. */
+  usage?: ProviderSelectorUsage;
+}
+
+/** The share a saved connection has used, when it is usable again, and when it may run out. */
+export interface ProviderSelectorUsage {
+  usedPct: number | null;
+  backAt: string | null;
+  runsOutAt?: string | null;
 }
 
 export interface ProviderSelectionState {

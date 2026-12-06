@@ -79,6 +79,7 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "shareIn",
   "botsHeadings",
   "replySpeed",
+  "connectionUsage",
   "reactions",
   "computerControl",
   "agentBrowserPreview",

@@ -23,6 +23,7 @@ import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import { type ProviderSelectorProvider } from "@/provider-selection/provider-selection";
 import { filterSelectableModels } from "@/provider-selection/model-catalog";
+import { applyConnectionUsage, useConnectionUsage } from "@/usage/connection-usage";
 import { useSessionStore } from "@/stores/session-store";
 import { useProvidersSnapshot } from "@/hooks/use-providers-snapshot";
 import { resolveProviderDefinition } from "@/utils/provider-definitions";
@@ -1141,18 +1142,23 @@ export const AgentControls = memo(function AgentControls({
     () => buildAgentProviderModels(displayProvider, models),
     [displayProvider, models],
   );
+  const connectionUsage = useConnectionUsage(serverId);
   const agentModelSelectorProviders = useMemo(
     () =>
-      buildAgentModelSelectorProviders({
-        selectedEntry: snapshotSelectedEntry,
-        definitions: agentProviderDefinitions,
-        models: agentProviderModels,
-        continueEntries: snapshotEntries,
-        continueSupported,
-      }),
+      applyConnectionUsage(
+        buildAgentModelSelectorProviders({
+          selectedEntry: snapshotSelectedEntry,
+          definitions: agentProviderDefinitions,
+          models: agentProviderModels,
+          continueEntries: snapshotEntries,
+          continueSupported,
+        }),
+        connectionUsage,
+      ),
     [
       agentProviderDefinitions,
       agentProviderModels,
+      connectionUsage,
       continueSupported,
       snapshotEntries,
       snapshotSelectedEntry,

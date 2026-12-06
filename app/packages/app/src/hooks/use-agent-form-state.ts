@@ -47,6 +47,7 @@ import {
 } from "@/provider-selection/resolve-agent-form";
 import { openAgentForm, type AgentFormCatalog } from "@/provider-selection/agent-form-store";
 import { useHostRuntimeIsConnected } from "@/runtime/host-runtime";
+import { applyConnectionUsage, useConnectionUsage } from "@/usage/connection-usage";
 import type { MaterializedAgentProfile } from "@/agent-profiles";
 
 export type { FormInitialValues } from "@/provider-selection/resolve-agent-form";
@@ -334,16 +335,27 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
   );
   useSyncHostHiddenModels(serverId || null);
   const hiddenModelsByScope = useModelVisibilityStore((state) => state.hiddenByScope);
+  const connectionUsage = useConnectionUsage(serverId);
   const snapshotModelSelectorProviders = useMemo(() => {
-    const providers = buildSelectableProviderSelectorProviders(snapshotEntries, {
-      isConnected,
-      selectedProvider: formState.provider || null,
-    });
+    const providers = applyConnectionUsage(
+      buildSelectableProviderSelectorProviders(snapshotEntries, {
+        isConnected,
+        selectedProvider: formState.provider || null,
+      }),
+      connectionUsage,
+    );
     if (!serverId) return providers;
     return filterHiddenModelRows(providers, (provider, modelId) =>
       isModelHidden(hiddenModelsByScope, serverId, provider, modelId),
     );
-  }, [hiddenModelsByScope, snapshotEntries, isConnected, serverId, formState.provider]);
+  }, [
+    connectionUsage,
+    hiddenModelsByScope,
+    snapshotEntries,
+    isConnected,
+    serverId,
+    formState.provider,
+  ]);
   const snapshotSelectedEntry = useMemo(
     () =>
       formState.provider
