@@ -10,6 +10,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
+import { homeIsMissing, seedTestEnvironment } from "./seed-test-env.mjs";
+
 const appRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
 const SERVICES = {
@@ -91,7 +93,11 @@ function gitBash(env) {
 export function serviceCommand(name, env, platform = process.platform) {
   const service = SERVICES[name];
   if (platform !== "win32") {
-    return { command: "bash", args: [path.join(appRoot, service.script)], env: serviceEnvironment(name, env) };
+    return {
+      command: "bash",
+      args: [path.join(appRoot, service.script)],
+      env: serviceEnvironment(name, env),
+    };
   }
   if (service.windowsScript) {
     // The Windows desktop launcher manages its own home under `.dev` and refuses a custom home
@@ -101,7 +107,10 @@ export function serviceCommand(name, env, platform = process.platform) {
       for (const key of Object.keys(clean)) if (INHERITED_INSTALL_ENV.test(key)) delete clean[key];
     }
     if (env.PASEO_PORT) clean.EXPO_PORT = env.PASEO_PORT;
-    applyServicePorts({ ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "", PASEO_HOME: "" }) }, env.PASEO_WORKTREE_PATH || appRoot);
+    applyServicePorts(
+      { ...env, ...(env.AMBLE_DEV_KEEP_ENV ? {} : { AMBLE_HOME: "", PASEO_HOME: "" }) },
+      env.PASEO_WORKTREE_PATH || appRoot,
+    );
     return {
       command: "powershell.exe",
       args: [
@@ -121,7 +130,31 @@ export function serviceCommand(name, env, platform = process.platform) {
       `The ${name} dev service needs Git for Windows (bash.exe), which was not found. Install Git for Windows or run it from a bash shell.`,
     );
   }
-  return { command: bash, args: [path.join(appRoot, service.script)], env: serviceEnvironment(name, env) };
+  return {
+    command: bash,
+    args: [path.join(appRoot, service.script)],
+    env: serviceEnvironment(name, env),
+  };
+}
+
+/**
+ * A first run starts with the example projects, Bots and chats. Only a home that does not exist yet
+ * is seeded: an existing home is never reseeded implicitly (use `npm run dev:seed`), a custom home
+ * is the person's own, and `AMBLE_DEV_NO_SEED=1` keeps the first run empty.
+ */
+export function seedFirstRun(env, root = appRoot, seed = seedTestEnvironment) {
+  if (env.AMBLE_DEV_NO_SEED === "1" || env.AMBLE_HOME || env.LYRE_HOME || env.PASEO_HOME)
+    return false;
+  const base = env.PASEO_WORKTREE_PATH || root;
+  const homes = ["amble-home", "paseo-home"].map((name) => path.join(base, ".dev", name));
+  if (!homes.every(homeIsMissing)) return false;
+  try {
+    seed({ home: homes[0] }, { root: base, env });
+    return true;
+  } catch (error) {
+    console.error(`Skipped the example data: ${error.message}`);
+    return false;
+  }
 }
 
 function main() {
@@ -133,12 +166,14 @@ function main() {
     console.error(error.message);
     process.exit(1);
   }
+  if (name === "daemon" || name === "desktop") seedFirstRun(process.env);
   const child = spawn(plan.command, plan.args, {
     cwd: appRoot,
     env: plan.replaceEnv ? plan.env : { ...process.env, ...plan.env },
     stdio: "inherit",
   });
-  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"]) process.on(signal, () => child.kill(signal));
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"])
+    process.on(signal, () => child.kill(signal));
   child.on("error", (error) => {
     console.error(`Could not start the ${name} dev service: ${error.message}`);
     process.exit(1);
