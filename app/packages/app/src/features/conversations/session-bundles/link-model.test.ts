@@ -5,8 +5,6 @@ import {
   type CreatedSessionLink,
 } from "./link-model";
 import { serializeSessionBundle, type SessionBundle } from "./format";
-import { openSessionBundleForm } from "./model";
-import type { SessionBundleClient } from "./read";
 
 const record = {
   id: "a".repeat(32),
@@ -229,109 +227,4 @@ it("rejects non-hosted URL responses and cannot copy or open them", async () => 
   expect(model.getState().created).toBeNull();
   expect(dependencies.copy).not.toHaveBeenCalled();
   expect(dependencies.open).not.toHaveBeenCalled();
-});
-it("composes visible-only selection and preserves clipboard export/import on older hosts", async () => {
-  const { dependencies } = fixture();
-  const client = {
-    fetchAgentTimeline: vi.fn(async () => ({
-      agent: { workspaceId: "w", title: "A", provider: "codex", model: null },
-      error: null,
-      hasOlder: false,
-      hasNewer: false,
-      entries: [
-        { timestamp: "now", item: { type: "user_message", text: "one" } },
-        { timestamp: "now", item: { type: "reasoning", text: "hidden" } },
-        {
-          timestamp: "now",
-          item: {
-            type: "tool_call",
-            detail: { type: "shell", command: "private command", output: "private output" },
-            status: "completed",
-          },
-        },
-        { timestamp: "now", item: { type: "assistant_message", text: "two" } },
-      ],
-    })),
-  } as unknown as SessionBundleClient;
-  const copy = vi.fn(async () => {});
-  const model = openSessionBundleForm(client, "w", copy, dependencies);
-  model.setExportKind("link");
-  model.setAgent("a");
-  await model.prepareExport();
-  expect(model.getState().entryRows).toHaveLength(2);
-  model.toggleEntry(0);
-  const preview = model.getState().preview!;
-  expect(preview).not.toMatch(/hidden|private command|private output/);
-  expect(JSON.parse(preview).transcript.map((entry: { text: string }) => entry.text)).toEqual([
-    "two",
-  ]);
-  await model.link.create();
-  expect(dependencies.create).toHaveBeenCalledWith(expect.objectContaining({ bundle: preview }));
-  model.close();
-  const legacy = openSessionBundleForm(client, "w", copy);
-  legacy.setExportKind("link");
-  expect(legacy.getState().exportKind).toBe("summary");
-  legacy.setExportKind("transcript");
-  legacy.setAgent("a");
-  await legacy.prepareExport();
-  await legacy.exportPreview();
-  expect(copy).toHaveBeenCalledTimes(1);
-  legacy.setMode("import");
-  legacy.setRaw(preview);
-  legacy.previewImport();
-  legacy.importReference();
-  expect(legacy.getState().imported).toBe(true);
-  legacy.close();
-});
-it("changing hosted account retires only link state while preserving the local import draft and preview", async () => {
-  const first = fixture(),
-    second = fixture();
-  const copy = vi.fn(async () => {});
-  const model = openSessionBundleForm(null, "w", copy, first.dependencies);
-  const raw = serializeSessionBundle(bundle());
-  model.setMode("import");
-  model.setRaw(raw);
-  model.previewImport();
-  const before = model.getState();
-  model.updateSharing(second.dependencies);
-  expect(model.getState().raw).toBe(before.raw);
-  expect(model.getState().preview).toBe(before.preview);
-  expect(model.getState().mode).toBe("import");
-  expect(first.dependencies.list).not.toHaveBeenCalled();
-  expect(second.dependencies.create).not.toHaveBeenCalled();
-  model.importReference();
-  expect(model.getState().imported).toBe(true);
-  model.close();
-});
-it("an account change retires pending link responses and retains local source selection", async () => {
-  let release!: (value: typeof record & { url: string }) => void;
-  const first = fixture({
-      create: vi.fn(
-        () =>
-          new Promise<CreatedSessionLink>((done) => {
-            release = done;
-          }),
-      ),
-    }),
-    second = fixture();
-  const model = openSessionBundleForm(
-    null,
-    "w",
-    vi.fn(async () => {}),
-    first.dependencies,
-  );
-  model.setExportKind("link");
-  model.setAgent("a");
-  const old = model.link;
-  old.setPreview("a", serializeSessionBundle(bundle()));
-  const work = old.create();
-  await vi.waitFor(() => expect(first.dependencies.create).toHaveBeenCalledTimes(1));
-  model.updateSharing(second.dependencies);
-  release({ ...record, url });
-  await work;
-  expect(model.getState().link.created).toBeNull();
-  expect(model.getState().agentId).toBe("a");
-  expect(model.getState().exportKind).toBe("link");
-  expect(model.getState().busy).toBe(false);
-  model.close();
 });

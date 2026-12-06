@@ -23,7 +23,7 @@ import { BottomSheetModalProvider } from "@gorhom/bottom-sheet";
 import { PortalProvider } from "@gorhom/portal";
 import { LucideProvider } from "lucide-react-native";
 import * as Linking from "expo-linking";
-import { Stack, useNavigationContainerRef, usePathname, useRouter } from "expo-router";
+import { Stack, useNavigationContainerRef, usePathname, useRouter, type Href } from "expo-router";
 import {
   createContext,
   type ReactNode,
@@ -848,7 +848,7 @@ function OfferLinkListener() {
       if (isWeb && url.includes("#offer=")) {
         const hash = url.slice(url.indexOf("#"));
         if (typeof window !== "undefined" && window.location?.pathname !== "/join") {
-          router.replace(`/join${hash}`);
+          router.replace(`/join${hash}` as Href);
         }
         return;
       }
