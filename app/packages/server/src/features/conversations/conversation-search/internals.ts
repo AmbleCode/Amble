@@ -262,41 +262,45 @@ export function createConversationSearch<R extends RecordWithVisibility>(
         if (cached && cached.isCurrent()) {
           reading = false;
           readable = true;
-          const unmatched = new Set(
-            tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate)),
-          );
-          for (const row of cached.snapshot.rows) {
-            if (
-              !current() ||
-              now() >= deadline ||
-              rows >= limits.rows ||
-              bytes >= limits.textBytes
-            ) {
-              truncated = true;
-              break;
+          const scanCachedRows = () => {
+            const unmatched = new Set(
+              tokens.filter((token) => !matchesAgentHistoryQuery(token, candidate)),
+            );
+            for (const row of cached.snapshot.rows) {
+              if (
+                !current() ||
+                now() >= deadline ||
+                rows >= limits.rows ||
+                bytes >= limits.textBytes
+              ) {
+                truncated = true;
+                break;
+              }
+              rows++;
+              if (row.item.type !== "user_message" && row.item.type !== "assistant_message")
+                continue;
+              const text = row.item.text;
+              const length = Buffer.byteLength(text, "utf8");
+              if (bytes + length > limits.textBytes) {
+                truncated = true;
+                break;
+              }
+              bytes += length;
+              const lower = text.toLowerCase();
+              const found = tokens.filter((token) => lower.includes(token));
+              for (const token of found) unmatched.delete(token);
+              if (!contentMatch && found.length)
+                contentMatch = {
+                  source: row.item.type === "user_message" ? "user" : "assistant",
+                  snippet: snippet(text, found[0]),
+                  cachedAt: cached.cachedAt,
+                  timestamp: row.timestamp,
+                  seq: row.seq,
+                };
             }
-            rows++;
-            if (row.item.type !== "user_message" && row.item.type !== "assistant_message") continue;
-            const text = row.item.text;
-            const length = Buffer.byteLength(text, "utf8");
-            if (bytes + length > limits.textBytes) {
-              truncated = true;
-              break;
-            }
-            bytes += length;
-            const lower = text.toLowerCase();
-            const found = tokens.filter((token) => lower.includes(token));
-            for (const token of found) unmatched.delete(token);
-            if (!contentMatch && found.length)
-              contentMatch = {
-                source: row.item.type === "user_message" ? "user" : "assistant",
-                snippet: snippet(text, found[0]),
-                cachedAt: cached.cachedAt,
-                timestamp: row.timestamp,
-                seq: row.seq,
-              };
-          }
-          contentMatches = unmatched.size === 0;
+            return unmatched.size === 0;
+          };
+          contentMatches = scanCachedRows();
           valid = cached.isCurrent;
           const identity = JSON.stringify(
             resolveAgentHistoryCacheIdentity(cached.record, projectId),

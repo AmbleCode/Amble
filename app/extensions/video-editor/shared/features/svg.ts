@@ -411,23 +411,26 @@ function parseTree(source: string): { root: SvgNode; nodes: number } {
       node = { name: CANONICAL[local] ?? local, attributes: [], children: [] };
       const kept = new Map<string, string>();
       const allow = (allowed ?? []) as readonly string[];
+      const collectStyle = (value: string) => {
+        for (const declaration of value.split(";")) {
+          const colon = declaration.indexOf(":");
+          if (colon === -1) continue;
+          const property = declaration.slice(0, colon).trim().toLowerCase();
+          if (!STYLE_PROPS.has(property)) continue;
+          if (
+            allow.includes(property) ||
+            (property === "stop-color" && allow.includes("stop-color"))
+          )
+            kept.set(property, checkAttribute(local, property, declaration.slice(colon + 1)));
+        }
+      };
+      const addId = (value: string) => {
+        if (ids.has(value)) invalid("Duplicate id.");
+        ids.add(value);
+      };
       // Inline style first so explicit attributes... lose to it as in CSS.
       for (const [attributeName, value] of attributes) {
-        if (attributeName.toLowerCase() === "style" && local !== "svg") {
-          for (const declaration of value.split(";")) {
-            const colon = declaration.indexOf(":");
-            if (colon === -1) continue;
-            const property = declaration.slice(0, colon).trim().toLowerCase();
-            if (!STYLE_PROPS.has(property)) continue;
-            const mapped = property;
-            if (
-              allow.includes(mapped) ||
-              (mapped === "stop-color" && allow.includes("stop-color"))
-            ) {
-              kept.set(mapped, checkAttribute(local, mapped, declaration.slice(colon + 1)));
-            }
-          }
-        }
+        if (attributeName.toLowerCase() === "style" && local !== "svg") collectStyle(value);
       }
       for (const [attributeName, value] of attributes) {
         if (!allow.includes(attributeName)) continue;
@@ -435,10 +438,7 @@ function parseTree(source: string): { root: SvgNode; nodes: number } {
         kept.set(attributeName, checkAttribute(local, attributeName, value));
       }
       for (const [attributeName, value] of kept) {
-        if (attributeName === "id") {
-          if (ids.has(value)) invalid("Duplicate id.");
-          ids.add(value);
-        }
+        if (attributeName === "id") addId(value);
         const reference = URL_REF.exec(value);
         if (reference) refs.push(reference[1]!);
         node.attributes.push([attributeName, value]);

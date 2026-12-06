@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 887,
+  "total": 854,
   "files": {
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
@@ -47,12 +47,10 @@
       "eslint(complexity)": 2
     },
     "extensions/amble-design/shared/design-md.ts": {
-      "eslint(complexity)": 3,
-      "eslint(max-depth)": 4
+      "eslint(complexity)": 3
     },
     "extensions/amble-design/shared/design-tokens.ts": {
-      "eslint(complexity)": 3,
-      "eslint(max-depth)": 7
+      "eslint(complexity)": 2
     },
     "extensions/amble-design/shared/direct-edit.ts": {
       "eslint(complexity)": 2
@@ -99,8 +97,7 @@
       "eslint(complexity)": 1
     },
     "extensions/video-editor/client/export/fast-export.ts": {
-      "eslint(complexity)": 1,
-      "eslint(max-depth)": 4
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/export/mp4-export.test.ts": {
       "eslint(max-nested-callbacks)": 1
@@ -141,12 +138,8 @@
     "extensions/video-editor/client/media/recorder.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/video-editor/client/media/use-media-actions.ts": {
-      "eslint(max-depth)": 1
-    },
     "extensions/video-editor/client/media/webm-duration.ts": {
-      "eslint(complexity)": 1,
-      "eslint(max-depth)": 5
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/preview/handles.tsx": {
       "eslint(complexity)": 1
@@ -188,8 +181,7 @@
       "eslint(max-nested-callbacks)": 1
     },
     "extensions/video-editor/shared/features/svg.ts": {
-      "eslint(complexity)": 2,
-      "eslint(max-depth)": 5
+      "eslint(complexity)": 2
     },
     "extensions/video-editor/shared/features/text-animation.ts": {
       "eslint(complexity)": 1
@@ -1038,10 +1030,6 @@
     },
     "packages/server/src/features/conversations/context-handoff/service.ts": {
       "eslint(complexity)": 1
-    },
-    "packages/server/src/features/conversations/conversation-search/internals.ts": {
-      "eslint(complexity)": 1,
-      "eslint(max-depth)": 5
     },
     "packages/server/src/features/events-and-schedules/event-responsibilities/persistence.ts": {
       "paseo(no-sync-io)": 5
