@@ -65,7 +65,7 @@ function summaryOf(t: TFunction, row: BotThingRow, computer: string): string {
     case "conversations":
       return row.chats === 1 ? t("1 chat") : t("{{count}} chats", { count: row.chats ?? 0 });
     case "routines":
-      return t("Schedule and check-ins");
+      return t("Schedules, check-ins, responsibilities and tracked pages");
     case "apps":
       return row.on ? t("Connected apps on") : t("Connected apps off");
     case "computer":
@@ -84,19 +84,22 @@ function BotThingItem({
   computer,
   reveal,
   openInCurrent,
+  showRoutines,
 }: {
   row: BotThingRow;
   dotId: string;
   computer: string;
   reveal(group: SpecialistSettingsGroup): void;
   openInCurrent(botId?: string): void;
+  showRoutines(botId: string): void;
 }) {
   const { t } = useTranslation();
   const { target } = row;
   const press = useCallback(() => {
     if (target.kind === "group") reveal(target.group);
+    else if (target.kind === "routines") showRoutines(dotId);
     else openInCurrent(dotId);
-  }, [dotId, openInCurrent, reveal, target]);
+  }, [dotId, openInCurrent, reveal, showRoutines, target]);
   return (
     <Row
       icon={ICONS[row.thing]}
@@ -115,12 +118,14 @@ function BotThings({
   hosts,
   reveal,
   openInCurrent,
+  showRoutines,
 }: {
   data: DotsData;
   dot: Dot;
   hosts: readonly FrameSettingsHost[];
   reveal(group: SpecialistSettingsGroup): void;
   openInCurrent(botId?: string): void;
+  showRoutines(botId: string): void;
 }) {
   const { t } = useTranslation();
   const rows = useMemo(() => botPanelRows({ dot, chats: data.chats }), [data.chats, dot]);
@@ -138,6 +143,7 @@ function BotThings({
           computer={computer}
           reveal={reveal}
           openInCurrent={openInCurrent}
+          showRoutines={showRoutines}
         />
       ))}
     </Rows>
@@ -159,6 +165,8 @@ export interface BotPanelProps {
   openChat(chat: DotChat): void;
   chatGone(dotId: string, draftId: string): void;
   openInCurrent(botId?: string): void;
+  /** Opens the routines place: every routine the Bots start by themselves, in one list. */
+  showRoutines(botId: string): void;
   notify(message: string): void;
   /** On a phone the chats list in the form is drawn for a narrow screen. */
   compact: boolean;
@@ -178,6 +186,7 @@ export function BotPanel({
   openChat,
   chatGone,
   openInCurrent,
+  showRoutines,
   notify,
   compact,
   top,
@@ -193,6 +202,7 @@ export function BotPanel({
     openChat,
     chatGone,
     openInCurrent,
+    showRoutines,
   });
   const lead = useMemo(
     () => (
@@ -202,9 +212,10 @@ export function BotPanel({
         hosts={hosts}
         reveal={reveal}
         openInCurrent={openInCurrent}
+        showRoutines={showRoutines}
       />
     ),
-    [data, dot, hosts, openInCurrent, reveal],
+    [data, dot, hosts, openInCurrent, reveal, showRoutines],
   );
   return (
     <View style={styles.root} testID="bots-next-bot-panel">

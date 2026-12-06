@@ -39,8 +39,19 @@ export type FrameRoute =
   | { kind: "open-bot"; botId: string }
   | { kind: "bot-panel"; botId: string }
   | { kind: "new-bot" }
+  /** The routines list, one routine, or the form that makes or changes one: shown in place. */
+  | { kind: "routines" }
   | { kind: "needs-you"; requestId: string | null }
   | { kind: "not-here"; view: SharedView };
+
+/** The shared screens that make up the routines place. */
+export const ROUTINE_VIEWS = new Set<SharedView>(["routines", "routine", "routine-form"]);
+
+/** Whether the routines list, a routine or its form is the top of the shared stack. */
+export function routinesAreOpen(stack: readonly SharedLocation[]): boolean {
+  const top = stack.at(-1);
+  return top !== undefined && ROUTINE_VIEWS.has(top.view);
+}
 
 const TAB_VIEWS = new Set<SharedView>(FRAME_TABS.map((tab) => tab.view));
 /** The other names Needs you goes by: a notification opens `approvals`, an older link `needs-you`. */
@@ -49,7 +60,8 @@ const NEEDS_YOU_VIEWS = new Set<SharedView>(["approvals", "needs-you"]);
 /**
  * The place a shared screen asked for, read from the top of the shared stack. A tab root switches
  * tabs; a Bot's page opens that Bot beside its chat; a Bot's setup opens that Bot with its Bot
- * panel (Amble's long settings form); New Bot opens Amble's New Bot; Needs you
+ * panel (Amble's long settings form); New Bot opens Amble's New Bot; the routines list, a routine
+ * and its form stay on the stack and are drawn as the routines place; Needs you
  * (under any of its names) opens at the request it was asked for; anything the layout does not
  * show yet says so instead of drawing a dead screen.
  */
@@ -66,5 +78,6 @@ export function frameRoute(stack: readonly SharedLocation[]): FrameRoute {
   if (top.view === "bot-setup" && top.params.botId)
     return { kind: "bot-panel", botId: top.params.botId };
   if (top.view === "new-bot") return { kind: "new-bot" };
+  if (ROUTINE_VIEWS.has(top.view)) return { kind: "routines" };
   return { kind: "not-here", view: top.view };
 }

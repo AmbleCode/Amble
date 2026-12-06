@@ -56,11 +56,13 @@ import {
   BOTS_COLUMN_WIDTH,
   FRAME_TABS,
   frameRoute,
+  routinesAreOpen,
   frameWidth,
   RIGHT_PANE_WIDTH,
   type FrameRoute,
   type FrameWidth,
 } from "./frame-model";
+import { RoutinesPlace } from "./routines";
 import { SHARED_SCREENS } from "./screens";
 
 const QuietSpinner = withUnistyles(LoadingSpinner, (theme: Theme) => ({
@@ -482,6 +484,8 @@ function FrameBody({
   useEffect(() => {
     const route = frameRoute(stack);
     if (route.kind === "stay") return;
+    // The routines list, a routine and its form stay on the stack: the place draws them.
+    if (route.kind === "routines") return;
     if (route.kind === "tab") {
       sharedNavigation.reset({ view: route.view, params: {} });
       return;
@@ -524,22 +528,38 @@ function FrameBody({
   const tab = stack[0]?.view ?? "bots";
   const toCurrent = useCallback(() => openInCurrent(), [openInCurrent]);
   const back = useCallback(() => setChatPushed(false), []);
-  const showBot = useCallback((id: string) => {
-    setBotId(id);
-    setChatPushed(true);
-    setHome(null);
+  // Anything that goes somewhere else leaves the routines place, which lives on the shared stack.
+  const leaveRoutines = useCallback(() => {
+    const { stack: shared } = sharedNavigation.getState();
+    if (routinesAreOpen(shared) && shared[0]) sharedNavigation.reset(shared[0]);
   }, []);
-  const openHome = useCallback(() => setHome({ requestId: null }), []);
+  const showBot = useCallback(
+    (id: string) => {
+      leaveRoutines();
+      setBotId(id);
+      setChatPushed(true);
+      setHome(null);
+    },
+    [leaveRoutines],
+  );
+  const openHome = useCallback(() => {
+    leaveRoutines();
+    setHome({ requestId: null });
+  }, [leaveRoutines]);
   const closeHome = useCallback(() => setHome(null), []);
   // Continue on Home: the Bot's chat in this layout, with the message ready in its composer and
   // nothing sent. The request is applied once, after the composer's draft has loaded.
-  const continueTo = useCallback((id: string, text: string) => {
-    textRequestSequence.current += 1;
-    setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text });
-    setBotId(id);
-    setChatPushed(true);
-    setHome(null);
-  }, []);
+  const continueTo = useCallback(
+    (id: string, text: string) => {
+      leaveRoutines();
+      textRequestSequence.current += 1;
+      setTextRequest({ dotId: id, key: `${id}:${textRequestSequence.current}`, text });
+      setBotId(id);
+      setChatPushed(true);
+      setHome(null);
+    },
+    [leaveRoutines],
+  );
   const consumeTextRequest = useCallback((key: string) => {
     setTextRequest((current) => (current?.key === key ? null : current));
   }, []);
@@ -553,6 +573,15 @@ function FrameBody({
     );
   }, []);
   const closePanel = useCallback(() => setPanel(null), []);
+  // Routines: every routine the Bots start by themselves, drawn from the shared stack. Beside the
+  // chat the Bot panel stays where it is; without a right pane it gives way to the list.
+  const showRoutines = useCallback(
+    (id: string) => {
+      if (size !== "wide") setPanel(null);
+      router.navigate({ pathname: "/routines", params: { botId: id } });
+    },
+    [size],
+  );
   const revealInPanel = useCallback((group: SpecialistSettingsGroup) => {
     panelSequence.current += 1;
     const key = panelSequence.current;
@@ -673,11 +702,23 @@ function FrameBody({
       openChat={openChatHere}
       chatGone={leaveChat}
       openInCurrent={openInCurrent}
+      showRoutines={showRoutines}
       notify={setNotice}
       top={top}
     />
   );
   const backToChat = <BackToChat onPress={closePanel} />;
+  const routinesOpen = routinesAreOpen(stack);
+  const routinesPlace = (
+    <RoutinesPlace
+      stack={stack}
+      data={data}
+      hostId={hostId}
+      botId={dot?.id ?? null}
+      openInCurrent={openInCurrent}
+      notify={setNotice}
+    />
+  );
   // Beside the chat: the shown Bot's panel, while no Home covers the chat.
   const besideChat = () => (dot && !home ? botPanel(dot) : null);
   // Without a right pane the chat stays mounted under the panel, so its drafts and caret are kept.
@@ -691,7 +732,16 @@ function FrameBody({
     );
   };
 
-  if (size === "compact") {
+  // A phone: the routines place, a pushed chat, or the tabs, in that order.
+  const compactBody = () => {
+    if (routinesOpen) {
+      return (
+        <View style={styles.root} testID={`bots-next-frame-${size}`}>
+          {noticeRow}
+          <View style={styles.fill}>{routinesPlace}</View>
+        </View>
+      );
+    }
     if (chatPushed && dot) {
       return (
         <View style={styles.root} testID={`bots-next-frame-${size}`}>
@@ -709,32 +759,38 @@ function FrameBody({
         {sheet}
       </View>
     );
-  }
-
-  return (
+  };
+  // Beside the column: the routines place, Home, or the Bot's chat takes the chat's place.
+  const mainPlace = () => {
+    if (routinesOpen) return <View style={styles.place}>{routinesPlace}</View>;
+    if (home || !dot) {
+      return (
+        <BotsHome
+          data={data}
+          hostId={hostId}
+          loading={loading}
+          showBot={showBot}
+          continueTo={continueTo}
+          newBot={newBot}
+          onClose={dot ? closeHome : undefined}
+          needsYou={homeNeedsYou}
+        />
+      );
+    }
+    return <View style={styles.place}>{chatWithPanel(dot)}</View>;
+  };
+  const besideBody = () => (
     <View style={styles.root} testID={`bots-next-frame-${size}`}>
       {noticeRow}
       <View style={styles.row}>
         <BotsColumn {...column} full={false} />
-        {home || !dot ? (
-          <BotsHome
-            data={data}
-            hostId={hostId}
-            loading={loading}
-            showBot={showBot}
-            continueTo={continueTo}
-            newBot={newBot}
-            onClose={dot ? closeHome : undefined}
-            needsYou={homeNeedsYou}
-          />
-        ) : (
-          <View style={styles.place}>{chatWithPanel(dot)}</View>
-        )}
+        {mainPlace()}
         {size === "wide" ? <RightPane>{besideChat()}</RightPane> : null}
       </View>
       {sheet}
     </View>
   );
+  return size === "compact" ? compactBody() : besideBody();
 }
 
 /** Once the host's first list arrives, what waits is read again from it, not kept from before. */

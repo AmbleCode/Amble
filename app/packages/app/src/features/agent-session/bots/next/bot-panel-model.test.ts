@@ -68,8 +68,9 @@ describe("the Bot panel's eight things", () => {
       target: { kind: "group", group: "conversations" },
       chats: 1,
     });
-    // Schedules and check-ins sit with the chats list in the form.
-    expect(rows[1]!.target).toEqual({ kind: "group", group: "conversations" });
+    // Routines are their own place: schedules, check-ins, responsibilities and tracked pages in
+    // one list (they used to sit with the chats list in the form).
+    expect(rows[1]!.target).toEqual({ kind: "routines" });
     // Memory and Activity are not in the new layout yet: they open the current one.
     expect(rows[2]!.target).toEqual({ kind: "current" });
     expect(rows[3]).toMatchObject({ thing: "apps", on: true });

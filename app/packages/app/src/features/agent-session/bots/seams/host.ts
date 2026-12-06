@@ -18,6 +18,10 @@ export const SEAM_CLIENT_METHODS = [
   "songOwnerApprovals",
   "songRuntime",
   "songKnowledge",
+  // Read only here: what a Bot's responsibilities and tracked pages say. Their changes are made in
+  // their own panels, never by a shared screen.
+  "songResponsibilities",
+  "songTracking",
   "scheduleList",
   "scheduleInspect",
   "scheduleCreate",
@@ -87,6 +91,11 @@ export interface SeamHost {
   removeBot?: SeamBotRemoval;
   /** This device's Bots order, first to last (the order a person dragged them into). */
   botOrder?: () => readonly string[];
+  /**
+   * Amble's own "Run this task now?" question for a routine, in its words. Without it a shared
+   * screen cannot run a routine, so a run never starts without the person's yes.
+   */
+  confirmRoutineRun?: (routine: { id: string; name: string }) => Promise<boolean>;
 }
 
 let bound: SeamHost | null = null;
@@ -114,6 +123,7 @@ export function bindSeamHost(host: SeamHost | null): void {
         ...(host.agents ? { agents: host.agents } : {}),
         ...(host.questions ? { questions: host.questions } : {}),
         ...(host.botOrder ? { botOrder: host.botOrder } : {}),
+        ...(host.confirmRoutineRun ? { confirmRoutineRun: host.confirmRoutineRun } : {}),
         ...(host.removeBot
           ? {
               removeBot: Object.freeze({

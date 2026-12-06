@@ -27,9 +27,13 @@ export const BOT_THINGS: readonly BotThing[] = [
   "activity",
 ];
 
-/** Where a thing is set: a group of the long form below, or the current layout for now. */
+/**
+ * Where a thing is set: a group of the long form below, the routines place (every routine the Bot
+ * starts by itself, in one list), or the current layout for now.
+ */
 export type BotThingTarget =
   | { kind: "group"; group: SpecialistSettingsGroup }
+  | { kind: "routines" }
   | { kind: "current" };
 
 export interface BotThingRow {
@@ -56,9 +60,7 @@ export function botPanelRows(input: { dot: Dot; chats: readonly DotChat[] }): Bo
     conversations: sent
       ? { thing: "conversations", target: { kind: "group", group: "conversations" }, chats }
       : null,
-    routines: sent
-      ? { thing: "routines", target: { kind: "group", group: "conversations" } }
-      : null,
+    routines: sent ? { thing: "routines", target: { kind: "routines" } } : null,
     memory: remembers ? { thing: "memory", target: { kind: "current" }, on: true } : null,
     skills: null,
     apps: {

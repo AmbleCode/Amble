@@ -57,3 +57,18 @@ export function frameBotRemoval(t: TFunction, notify: (message: string) => void)
     remove: (botId) => deleteBotLikeSettings(botId, notify),
   };
 }
+
+/**
+ * Amble's own "Run this task now?" question for a routine, in the words the schedule controls use:
+ * review the last run first; the saved instruction goes to the Bot's chat. True on yes.
+ */
+export function confirmRoutineRun(t: TFunction): () => Promise<boolean> {
+  return () =>
+    confirmDialog({
+      title: t("Run this task now?"),
+      message: t(
+        "Review the previous run and its effects before running again. Amble will send the saved instruction to this Bot's conversation.",
+      ),
+      confirmLabel: t("Run task"),
+    });
+}

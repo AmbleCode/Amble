@@ -47,6 +47,8 @@ export interface FrameBotSettingsInput {
   chatGone(dotId: string, draftId: string): void;
   /** Opens the current layout at this Bot, for the parts not in the new layout yet. */
   openInCurrent(botId?: string): void;
+  /** Opens the routines place for this Bot: its schedules, check-ins, responsibilities and pages. */
+  showRoutines(botId: string): void;
 }
 
 function client(serverId: string) {
@@ -89,7 +91,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
   tools: BotSettingsTools;
 } {
   const { data, dot, hosts, shownDraftId, active, compact, notify, openChat, chatGone } = input;
-  const { openInCurrent } = input;
+  const { openInCurrent, showRoutines } = input;
   const profileHost = useProfileHost(dot);
   const { profiles, isSupported: profilesSupported } = useAgentProfiles(profileHost.serverId);
   const modelScope = useRef({ dotId: dot.id, serverId: profileHost.serverId });
@@ -228,8 +230,12 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
           editDot: (_id, group) => {
             if (group) openSettings(group);
           },
-          // Schedules, tasks, memories and connections are still the current layout's panels.
-          openPanel: (_kind, dotId) => openInCurrent(dotId),
+          // Schedules and responsibilities are rows of the routines place; memories and
+          // connections are still the current layout's panels.
+          openPanel: (kind, dotId) => {
+            if (kind === "schedules" || kind === "responsibilities") showRoutines(dotId);
+            else openInCurrent(dotId);
+          },
           openChat,
           deleteChat,
           archiveChat,
@@ -261,6 +267,7 @@ export function useFrameBotSettings(input: FrameBotSettingsInput): {
       leaveToRoute,
       openChat,
       openInCurrent,
+      showRoutines,
       shownDraftId,
     ],
   );

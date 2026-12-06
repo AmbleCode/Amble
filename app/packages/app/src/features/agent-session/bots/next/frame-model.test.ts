@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { SharedLocation } from "../kit/compat/expo-router/locations";
-import { FRAME_TABS, frameRoute, frameWidth } from "./frame-model";
+import { FRAME_TABS, frameRoute, frameWidth, ROUTINE_VIEWS } from "./frame-model";
 
 const at = (view: SharedLocation["view"], params: Record<string, string> = {}): SharedLocation => ({
   view,
@@ -44,10 +44,15 @@ describe("the new Bots layout", () => {
       kind: "not-here",
       view: "bot-setup",
     });
-    expect(frameRoute([at("bots"), at("routines")])).toEqual({
-      kind: "not-here",
-      view: "routines",
+    // Routines are a place now: the list, one routine and the form over either stay on the stack.
+    expect(frameRoute([at("bots"), at("routines")])).toEqual({ kind: "routines" });
+    expect(frameRoute([at("bots"), at("routines"), at("routine", { routineId: "r1" })])).toEqual({
+      kind: "routines",
     });
+    expect(frameRoute([at("bots"), at("routines"), at("routine-form")])).toEqual({
+      kind: "routines",
+    });
+    expect(ROUTINE_VIEWS).toEqual(new Set(["routines", "routine", "routine-form"]));
     expect(frameRoute([at("bots"), at("bot")])).toEqual({ kind: "not-here", view: "bot" });
   });
 

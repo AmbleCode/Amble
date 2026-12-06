@@ -197,6 +197,7 @@ async function mount(
     openChat: vi.fn(),
     chatGone: vi.fn(),
     openInCurrent: vi.fn(),
+    showRoutines: vi.fn(),
     notify: vi.fn(),
   };
   await act(async () =>
@@ -310,6 +311,12 @@ describe("the Bot panel in the new layout", () => {
     expect(props.reveal).toHaveBeenLastCalledWith("capabilities");
     await page.getByTestId("bots-next-bot-thing-conversations").click();
     expect(props.reveal).toHaveBeenLastCalledWith("conversations");
+    expect(props.openInCurrent).not.toHaveBeenCalled();
+    // Routines is its own place, not a part of the form and not the current layout.
+    await page.getByTestId("bots-next-bot-thing-routines").click();
+    expect(props.showRoutines).toHaveBeenLastCalledWith("writer");
+    expect(props.reveal).toHaveBeenLastCalledWith("conversations");
+    expect(props.reveal).toHaveBeenCalledTimes(4);
     expect(props.openInCurrent).not.toHaveBeenCalled();
     await page.getByTestId("bots-next-bot-thing-memory").click();
     expect(props.openInCurrent).toHaveBeenLastCalledWith("writer");

@@ -26,7 +26,7 @@ import { HostBotLookProvider } from "../pets/look-store";
 import { reportSessionChanged } from "../seams/auth";
 import { bindSeamHost } from "../seams/host";
 import { KINDS, liveOptions, readKindsAgain, type Kind } from "../seams/live";
-import { frameBotRemoval } from "./bot-removal";
+import { confirmRoutineRun, frameBotRemoval } from "./bot-removal";
 import { BotsFrame } from "./frame";
 import { chooseFrameHost, deviceBotOrder, seamAgentsOf, seamQuestionsOf } from "./host-binding";
 import { leavePreviewForSession, setDeviceBotsLayout } from "./switch";
@@ -53,6 +53,7 @@ function useFrameHost(serverId: string | null) {
         seamQuestionsOf(session()?.pendingPermissions ?? new Map(), session()?.agents ?? new Map()),
       botOrder: () => deviceBotOrder(repository.getSnapshot().data),
       removeBot: frameBotRemoval(t, (message) => toast?.error(message)),
+      confirmRoutineRun: confirmRoutineRun(t),
     });
     reportSessionChanged();
     // What was read belongs to the host bound before: read it again from this one.

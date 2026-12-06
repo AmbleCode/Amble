@@ -1,11 +1,18 @@
 // A Bot's routines are the host's schedules that run in one of its chats. Schedules carry no Bot,
-// so they are joined to Bots through the agents the Bots document binds to their chats.
+// so they are joined to Bots through the agents the Bots document binds to their chats. The list
+// also shows the Bot's responsibilities and tracked pages, read from their own owners and shown
+// as rows that can be read but not changed here: each of those keeps its own controls (a
+// responsibility's durable request journal and confirmations, a tracked page's panel), so a
+// change to one is refused with where to make it.
 //
 // Changes use the same host schedule requests and the same guards as Amble's own schedule
 // controls: the chat is registered with the host's Bots runtime before a routine is made, resumed
 // or run; a run waits for the last one to end; and a change whose outcome is unknown blocks the
 // next one until the routine's runs have been read again.
 import type { ScheduleSummary, StoredSchedule } from "@getpaseo/protocol/schedule/types";
+import type { SongResponsibility } from "@getpaseo/protocol/song-responsibilities";
+import type { SongTracking } from "@getpaseo/protocol/song-tracking";
+import { isCheckInSchedule } from "../../check-ins/model";
 import { prepareBotsSchedule } from "../../amble-workflows/schedule-enrollment";
 import {
   validateBotsConversationTarget,
@@ -36,9 +43,18 @@ import {
   type SeamHost,
 } from "../host";
 import {
+  mask,
+  mergeRoutineRows,
+  refuseOtherOwners,
+  RESPONSIBILITY_PREFIX,
+  routineOwnerOf,
+  TRACKED_PAGE_PREFIX,
+} from "../routine-rows";
+import {
   botByAgent,
   chatAgentOnHost,
   chatsOf,
+  iso,
   page,
   readBotsDocument,
   type BotsDocument,
@@ -53,23 +69,42 @@ export function cadenceSentence(cadence: ScheduleSummary["cadence"]): string {
   return minutes % 60 === 0 ? `Every ${minutes / 60} hour(s)` : `Every ${minutes} minute(s)`;
 }
 
-function routineOf(schedule: ScheduleSummary, botId: string, document: BotsDocument): Routine {
+/** Whether the host says it understands where a scheduled run happens (this computer or Cloud). */
+function advertises(host: SeamHost, feature: string): boolean {
+  const features = host.client.getLastServerInfoMessage()?.features as
+    | Record<string, unknown>
+    | undefined;
+  return features?.[feature] === true;
+}
+
+function conversationOf(chat: SongChat | undefined, agentId: string | null) {
+  return {
+    id: chat?.draftId ?? agentId ?? "",
+    name: chat?.title ?? null,
+    title: chat?.title ?? null,
+    gone: !chat,
+  };
+}
+
+function routineOf(
+  schedule: ScheduleSummary,
+  botId: string,
+  document: BotsDocument,
+  runsOnCloud = false,
+): Routine {
   const agentId = schedule.target.type === "agent" ? schedule.target.agentId : null;
   const chat = document.chats.find((row) => row.agentId === agentId);
+  const when = cadenceSentence(schedule.cadence);
   return {
     id: schedule.id,
     botId,
-    schedule: cadenceSentence(schedule.cadence),
+    // Where it runs is said only when the host offers the choice and this one runs on Cloud.
+    schedule: runsOnCloud && schedule.runOn?.type === "cloud" ? `${when} on Amble Cloud` : when,
     cron: schedule.cadence.type === "cron" ? schedule.cadence.expression : "",
     timezone: schedule.cadence.type === "cron" ? (schedule.cadence.timezone ?? "") : "",
-    instruction: schedule.prompt,
-    title: schedule.name,
-    conversation: {
-      id: chat?.draftId ?? agentId ?? "",
-      name: chat?.title ?? null,
-      title: chat?.title ?? null,
-      gone: !chat,
-    },
+    instruction: mask(schedule.prompt),
+    title: schedule.name ? mask(schedule.name) : null,
+    conversation: conversationOf(chat, agentId),
     enabled: schedule.status === "active",
     nextRunAt: schedule.nextRunAt ?? "",
     lastRun: schedule.lastRunAt ? { status: null, at: schedule.lastRunAt } : null,
@@ -78,16 +113,168 @@ function routineOf(schedule: ScheduleSummary, botId: string, document: BotsDocum
   };
 }
 
+/** The chats on this host that have started, one per agent: where responsibilities and pages live. */
+function startedChats(document: BotsDocument, host: SeamHost): SongChat[] {
+  const seen = new Set<string>();
+  return document.chats.filter((chat) => {
+    if (chat.serverId !== host.serverId || !chat.workspaceId || !chat.agentId) return false;
+    if (seen.has(chat.agentId)) return false;
+    seen.add(chat.agentId);
+    return true;
+  });
+}
+
+function responsibilityRow(
+  chat: SongChat,
+  id: string,
+  record: SongResponsibility | null,
+  active: boolean,
+): Routine {
+  const agentId = chat.agentId ?? null;
+  return {
+    id: `${RESPONSIBILITY_PREFIX}${id}`,
+    botId: chat.dotId,
+    schedule: record ? "When it is due" : "Private to its conversation",
+    cron: "",
+    timezone: "",
+    instruction: record
+      ? mask(record.objective)
+      : "Its details are private to the conversation that made it.",
+    title: record ? mask(record.name) : "A responsibility",
+    conversation: conversationOf(chat, agentId),
+    enabled: active,
+    nextRunAt: record?.nextWakeAt ?? "",
+    lastRun: null,
+    goalId: null,
+    createdAt: record ? record.updatedAt : "",
+  };
+}
+
+/** The readable record in an owner's answer to a snapshot of one record. */
+function recordOf(
+  answer: { type: string; records?: SongResponsibility[]; record?: SongResponsibility | null },
+  id: string,
+): SongResponsibility | undefined {
+  if (answer.type === "snapshot") return answer.records?.find((entry) => entry.id === id);
+  return answer.type === "responsibility" ? (answer.record ?? undefined) : undefined;
+}
+
+/**
+ * What Bots' responsibilities say, read the way the responsibilities panel opens: the owner's
+ * minimal control list, then each record that is readable on its own. Nothing here creates, wakes
+ * or recovers anything. A chat whose owner cannot be read is left out, never guessed.
+ */
+async function readResponsibilities(
+  host: SeamHost,
+  document: BotsDocument,
+): Promise<{ row: Routine; scheduleId: string | null }[]> {
+  if (!advertises(host, "songResponsibilities")) return [];
+  const read = async (chat: SongChat) => {
+    const target = {
+      dotId: chat.dotId,
+      serverId: host.serverId,
+      workspaceId: chat.workspaceId ?? "",
+      agentId: chat.agentId ?? "",
+    };
+    try {
+      const controls = await askHost(
+        (client) => client.songResponsibilities({ action: "control_snapshot", target }),
+        host,
+      );
+      if (controls.type !== "controls") return [];
+      return await Promise.all(
+        controls.controls.map(async (control) => {
+          const active = control.desiredState === "active";
+          if (control.code) {
+            return { row: responsibilityRow(chat, control.id, null, active), scheduleId: null };
+          }
+          try {
+            const answer = await askHost(
+              (client) =>
+                client.songResponsibilities({ action: "snapshot", target, recordId: control.id }),
+              host,
+            );
+            const record = recordOf(answer, control.id);
+            return {
+              row: responsibilityRow(chat, control.id, record ?? null, active),
+              scheduleId: record?.scheduleId ?? null,
+            };
+          } catch {
+            return { row: responsibilityRow(chat, control.id, null, active), scheduleId: null };
+          }
+        }),
+      );
+    } catch {
+      return [];
+    }
+  };
+  return (await Promise.all(startedChats(document, host).map(read))).flat();
+}
+
+function trackedPageRow(chat: SongChat, tracking: SongTracking): Routine {
+  const minutes = tracking.intervalMinutes;
+  return {
+    id: `${TRACKED_PAGE_PREFIX}${tracking.id}`,
+    botId: chat.dotId,
+    schedule: minutes % 60 === 0 ? `Every ${minutes / 60} hour(s)` : `Every ${minutes} minute(s)`,
+    cron: "",
+    timezone: "",
+    instruction: mask(`Watches ${tracking.url}`),
+    title: mask(tracking.title || tracking.url),
+    conversation: conversationOf(chat, chat.agentId ?? null),
+    enabled: tracking.status === "active",
+    nextRunAt: iso(tracking.nextCheckAt) ?? "",
+    lastRun: null,
+    goalId: null,
+    createdAt: iso(tracking.createdAt) ?? "",
+  };
+}
+
+/** Pages a Bot's agent watches, read with the panel's own list request. */
+async function readTrackedPages(host: SeamHost, document: BotsDocument): Promise<Routine[]> {
+  if (!advertises(host, "songTracking")) return [];
+  const read = async (chat: SongChat) => {
+    const agentId = chat.agentId ?? "";
+    try {
+      const answer = await askHost(
+        (client) => client.songTracking({ action: "list", botId: agentId }),
+        host,
+      );
+      if (answer.type !== "list") return [];
+      return answer.trackings
+        .filter((entry) => entry.botId === agentId)
+        .map((entry) => trackedPageRow(chat, entry));
+    } catch {
+      return [];
+    }
+  };
+  return (await Promise.all(startedChats(document, host).map(read))).flat();
+}
+
 async function botRoutines(): Promise<Routine[]> {
+  const host = requireHost();
   const [{ document }, listed] = await Promise.all([
-    readBotsDocument(),
-    askHost((client) => client.scheduleList()),
+    readBotsDocument(host),
+    askHost((client) => client.scheduleList(), host),
   ]);
   if (listed.error) throw new ApiError(listed.error, 400, "SCHEDULE_LIST_FAILED");
   const bots = botByAgent(document);
-  return listed.schedules.flatMap((schedule) => {
+  const runOnShown = advertises(host, "botRunTarget");
+  const own = listed.schedules.flatMap((schedule) => {
     const botId = schedule.target.type === "agent" ? bots.get(schedule.target.agentId) : undefined;
-    return botId ? [routineOf(schedule, botId, document)] : [];
+    return botId ? [{ schedule, row: routineOf(schedule, botId, document, runOnShown) }] : [];
+  });
+  const [responsibilities, trackedPages] = await Promise.all([
+    readResponsibilities(host, document),
+    readTrackedPages(host, document),
+  ]);
+  return mergeRoutineRows({
+    schedules: own.map((entry) => entry.row),
+    checkInIds: new Set(
+      own.filter((entry) => isCheckInSchedule(entry.schedule)).map((entry) => entry.row.id),
+    ),
+    responsibilities,
+    trackedPages,
   });
 }
 
@@ -118,7 +305,7 @@ function runOf(run: StoredSchedule["runs"][number]): RoutineRun {
     status: run.status,
     startedAt: run.startedAt,
     finishedAt: run.endedAt,
-    error: run.error,
+    error: run.error ? mask(run.error) : run.error,
     source: "schedule",
   };
 }
@@ -129,6 +316,8 @@ export async function listRoutineRuns(
   routineId: string,
   params?: ListRoutineRunsParams,
 ): Promise<RoutineRunPage> {
+  // A responsibility or a tracked page has no schedule runs here: its own panel shows its history.
+  if (routineOwnerOf(routineId) !== "schedule") return { runs: [], nextCursor: null };
   // Reading the runs is the review an uncertain change waits for; only a change that was already
   // unknown when this read began is cleared by it.
   const key = scheduleKey(routineId);
@@ -218,12 +407,23 @@ async function changeRoutine<Result extends { error: string | null }>(
   }
   if (result.error || currentSeamHost() !== host) {
     uncertainSchedules.add(key);
-    throw outcomeUnknown(OUTCOME_UNKNOWN);
+    // The host's own words are shown, so a refusal (its limits on how often, how many, how soon)
+    // reads as the host wrote it. The change still counts as uncertain until its runs are read.
+    throw result.error ? uncertainWith(result.error) : outcomeUnknown(OUTCOME_UNKNOWN);
   }
   return result;
 }
 
+function uncertainWith(reason: string): ApiError {
+  return new ApiError(
+    `The computer answered: ${mask(reason)}. Check this routine's runs before trying again.`,
+    409,
+    OUTCOME_UNKNOWN,
+  );
+}
+
 function refuseWhileUncertain(routineId: string, host: SeamHost): void {
+  refuseOtherOwners(routineId);
   if (uncertainSchedules.has(scheduleKey(routineId, host))) throw outcomeUnknown(OUTCOME_UNKNOWN);
 }
 
