@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   MAX_AGENT_QUEUE_DEPTH,
   type EnqueueStoreInput,
@@ -48,6 +49,9 @@ export function cloneQueuedMessage(record: PersistedQueuedMessage): PersistedQue
   };
   if (record.sessionMode !== undefined) {
     cloned.sessionMode = record.sessionMode;
+  }
+  if (record.modeActor !== undefined) {
+    cloned.modeActor = { ...record.modeActor };
   }
   if (record.providerSwitch !== undefined) {
     cloned.providerSwitch = structuredClone(record.providerSwitch);
@@ -157,6 +161,7 @@ export function enqueueIntoQueue(
     held: input.held,
     state: "queued",
     ...(input.sessionMode !== undefined ? { sessionMode: input.sessionMode } : {}),
+    ...(input.modeActor !== undefined ? { modeActor: { ...input.modeActor } } : {}),
     ...(input.providerSwitch !== undefined
       ? { providerSwitch: structuredClone(input.providerSwitch) }
       : {}),

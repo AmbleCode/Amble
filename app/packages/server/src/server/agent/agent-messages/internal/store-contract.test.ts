@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { access, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -55,6 +56,7 @@ function makeInput(overrides: Partial<EnqueueStoreInput> = {}): EnqueueStoreInpu
     attachments: overrides.attachments ?? [],
     source: overrides.source === undefined ? null : overrides.source,
     ...(overrides.sessionMode !== undefined ? { sessionMode: overrides.sessionMode } : {}),
+    ...(overrides.modeActor ? { modeActor: overrides.modeActor } : {}),
     ...(overrides.providerSwitch ? { providerSwitch: overrides.providerSwitch } : {}),
     unarchive: overrides.unarchive ?? true,
     clearPendingPermissions: overrides.clearPendingPermissions ?? false,
@@ -101,6 +103,29 @@ describe.each(adapters)("AgentMessageQueueStore contract ($name)", (adapter) => 
     await store.revertDispatching("agent-1", ["m1"]);
 
     expect((await store.listAll()).map((item) => item.providerSwitch)).toEqual([providerSwitch]);
+  });
+
+  test("keeps the actor that asked for the mode change, through dispatch and a handback", async () => {
+    const { store } = await adapter.create();
+    const agentActor = { kind: "agent" as const, callerAgentId: "planner" };
+
+    await store.enqueue(makeInput({ id: "agent", sessionMode: "plan", modeActor: agentActor }));
+    await store.enqueue(
+      makeInput({ id: "owner", sessionMode: "plan", modeActor: { kind: "owner-connection" } }),
+    );
+    await store.enqueue(makeInput({ id: "none" }));
+    await store.markDispatching("agent-1", ["agent"], "2026-11-30T07:00:01.000Z");
+    await store.revertDispatching("agent-1", ["agent"]);
+
+    const saved = await store.listAll();
+    expect(saved.map((item) => [item.id, item.modeActor])).toEqual([
+      ["agent", agentActor],
+      ["owner", { kind: "owner-connection" }],
+      ["none", undefined],
+    ]);
+    // What the store returns is a copy: changing it cannot change who asked.
+    (saved[0]!.modeActor as { callerAgentId: string }).callerAgentId = "someone-else";
+    expect((await store.listAll())[0]!.modeActor).toEqual(agentActor);
   });
 
   test("enqueues items with monotonic per-recipient seq and lists them in order", async () => {
@@ -789,6 +814,83 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
     expect(fifth).toMatchObject({ status: "inserted", record: { id: "m5", seq: 5 } });
   });
 
+  test("keeps the mode actor across a restart, and reads an actor it cannot understand as none", async () => {
+    const home = await createTempHome();
+    const first = openQueueDatabase(home);
+    const store = createSqliteAgentMessageQueueStore(first);
+    const agentActor = { kind: "agent" as const, callerAgentId: "planner" };
+    await store.enqueue(makeInput({ id: "kept", sessionMode: "plan", modeActor: agentActor }));
+    await store.enqueue(makeInput({ id: "broken", sessionMode: "plan", modeActor: agentActor }));
+    await store.enqueue(makeInput({ id: "unknown", sessionMode: "plan", modeActor: agentActor }));
+    first.write((sql) => {
+      sql.run(
+        "UPDATE agent_message_queue_items SET mode_actor_json = ? WHERE id_json = ?",
+        "{not json",
+        JSON.stringify("broken"),
+      );
+      sql.run(
+        "UPDATE agent_message_queue_items SET mode_actor_json = ? WHERE id_json = ?",
+        JSON.stringify({ kind: "root" }),
+        JSON.stringify("unknown"),
+      );
+    });
+    first.close();
+
+    const restarted = createSqliteAgentMessageQueueStore(openQueueDatabase(home));
+    expect((await restarted.listAll()).map((item) => [item.id, item.modeActor])).toEqual([
+      ["kept", agentActor],
+      ["broken", undefined],
+      ["unknown", undefined],
+    ]);
+  });
+
+  test("migrates a database saved before the mode actor existed, once, keeping its messages", async () => {
+    const home = await createTempHome();
+    const [version1] = agentMessageQueueSchema.migrations;
+    const legacy = openDaemonDatabase({
+      path: join(home, "paseo.db"),
+      modules: [{ name: agentMessageQueueSchema.name, migrations: [version1!] }],
+      logger: createTestLogger(),
+    });
+    legacy.write((sql) => {
+      sql.run(
+        "INSERT INTO agent_message_queue_recipients (recipient_id, next_seq) VALUES (?, ?)",
+        "agent-1",
+        2,
+      );
+      sql.run(
+        "INSERT INTO agent_message_queue_items (recipient_id, id_json, seq, enqueued_at, text_json, " +
+          "attachments_json, session_mode_json, unarchive, clear_pending_permissions, held, state) " +
+          "VALUES (?, ?, 1, ?, ?, '[]', ?, 1, 0, 0, 'queued')",
+        "agent-1",
+        JSON.stringify("old"),
+        "2026-11-30T07:00:00.000Z",
+        JSON.stringify("saved before"),
+        JSON.stringify("plan"),
+      );
+    });
+    legacy.close();
+
+    for (const attempt of [1, 2]) {
+      const database = openQueueDatabase(home);
+      const store = createSqliteAgentMessageQueueStore(database);
+      expect(await store.listAll(), `open ${attempt}`).toMatchObject([
+        { id: "old", text: "saved before", sessionMode: "plan" },
+      ]);
+      expect((await store.listAll())[0]).not.toHaveProperty("modeActor");
+      expect(
+        database.read((sql) =>
+          sql.get<{ version: number }>(
+            "SELECT version FROM schema_versions WHERE module = ?",
+            agentMessageQueueSchema.name,
+          ),
+        ),
+      ).toEqual({ version: 2 });
+      database.close();
+      openDatabases.pop();
+    }
+  });
+
   test("registers agent_message_queues schema alongside timelineSchema and leaves empty recipients untouched", async () => {
     const home = await createTempHome();
     const database = openDaemonDatabase({
@@ -804,7 +906,7 @@ describe("createSqliteAgentMessageQueueStore persistence & schema", () => {
         "agent_message_queues",
       ),
     );
-    expect(version).toEqual({ version: 1, min_reader_version: 1 });
+    expect(version).toEqual({ version: 2, min_reader_version: 1 });
 
     const store = createSqliteAgentMessageQueueStore(database);
     expect(await store.listByRecipient("agent-1")).toEqual([]);

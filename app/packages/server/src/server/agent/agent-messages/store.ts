@@ -1,4 +1,6 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { AgentAttachment, QueuedProviderSwitch } from "@getpaseo/protocol/messages";
+import type { ModeChangeActor } from "../../../features/agent-session/agent-mode-guard/index.js";
 import type { AgentPromptSource } from "./envelope.js";
 
 /** Maximum number of persisted queued/dispatching messages allowed per recipient. */
@@ -16,6 +18,11 @@ export interface PersistedQueuedMessage {
   attachments: AgentAttachment[];
   source: AgentPromptSource | null;
   sessionMode?: string;
+  /**
+   * Who asked for `sessionMode`. Saved so a restart never loosens the mode guard: a restored
+   * message is checked against this actor again before it runs. Absent for rows saved without one.
+   */
+  modeActor?: ModeChangeActor;
   /** The recipient moves to this provider before the message runs there, alone. */
   providerSwitch?: QueuedProviderSwitch;
   unarchive: boolean;

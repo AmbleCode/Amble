@@ -387,7 +387,8 @@ import {
   timelineSchema,
   type AgentTimeline,
 } from "./agent/timeline/index.js";
-import { openDaemonDatabase, type DaemonDatabase } from "./database/index.js";
+import { type DaemonDatabase } from "./database/index.js";
+import { openDaemonDatabaseOrQuarantine } from "../features/queueing/database-recovery/index.js";
 import { AgentStorage } from "./agent/agent-storage.js";
 import { attachAgentStoragePersistence } from "./persistence-hooks.js";
 import { createAgentMcpServer } from "./agent/mcp-server.js";
@@ -982,7 +983,7 @@ export async function createPaseoDaemon(
   await mkdir(config.paseoHome, { recursive: true });
   // COMPAT(botsStorageNames): Bots data written by 0.2.3 is copied before any Bots store opens.
   await migrateLegacyBotsData(config.paseoHome, logger);
-  const database = openDaemonDatabase({
+  const { database } = await openDaemonDatabaseOrQuarantine({
     path: path.join(config.paseoHome, "paseo.db"),
     modules: [timelineSchema, agentMessageQueueSchema],
     logger: rootLogger.child({ module: "database" }),

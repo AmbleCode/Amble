@@ -39,7 +39,8 @@ import {
   waitForQueuedRunStart,
 } from "./agent/agent-prompt.js";
 import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
-import { loadAgentHistory } from "./agent/agent-loading.js";
+import { ensureUnarchivedAgentLoaded, loadAgentHistory } from "./agent/agent-loading.js";
+import { createQueuedModeActorVerifier } from "../features/agent-session/agent-mode-guard/index.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
 import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
 import { HOST_ROUTE_OPCODE } from "@getpaseo/protocol/binary-frames/index";
@@ -72,6 +73,10 @@ import {
   supportsVideoThumbnails,
 } from "../features/remote-desktop/video-thumbnails/index.js";
 import { SharedQueueStaging } from "../features/queueing/shared-queue/staging.js";
+import {
+  createSubmittedCheck,
+  sharedQueueMessageId,
+} from "../features/queueing/shared-queue/submitted.js";
 import { sendPromptToAgent } from "./agent/agent-prompt.js";
 import { buildAgentPrompt } from "./agent/prompt-attachments.js";
 import { getCachedHostMachineKind } from "./host-machine-kind.js";
@@ -1055,6 +1060,16 @@ export class VoiceAssistantWebSocketServer {
         if (!record) return "deleted";
         return record.archivedAt ? "archived" : "active";
       },
+      verifyModeActor: createQueuedModeActorVerifier({
+        agentManager,
+        loadCaller: (callerAgentId) =>
+          ensureUnarchivedAgentLoaded(callerAgentId, {
+            agentManager,
+            agentStorage,
+            logger: this.logger,
+            purpose: "history",
+          }),
+      }),
       readHistory: async (agentId) => {
         // Saved history is read without opening the provider, so it also reads when the
         // provider cannot be opened.
@@ -1152,7 +1167,7 @@ export class VoiceAssistantWebSocketServer {
       async (entry, notificationSource, payload) => {
         const agent = this.agentManager.getAgent(entry.agentId);
         if (!agent || agent.lifecycle !== "idle") return false;
-        const messageId = `shared:${entry.sourceId}:${entry.id}`;
+        const messageId = sharedQueueMessageId(entry);
         const queueAdmission = await prepareSharedQueueManagerPrompt({
           agentId: entry.agentId,
           messageId,
@@ -1205,6 +1220,15 @@ export class VoiceAssistantWebSocketServer {
             "Shared queue state was preserved for recovery",
           ),
       ),
+      createSubmittedCheck(async (agentId) => {
+        await loadAgentHistory(agentId, {
+          agentManager,
+          agentStorage,
+          logger: this.logger,
+          purpose: "history",
+        });
+        return agentManager.getTimeline(agentId);
+      }),
     );
     void this.sharedQueueStaging
       .initialize(this.sharedQueue.stagedPayloadKeys())
