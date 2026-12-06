@@ -3375,7 +3375,6 @@ ace8491261130dac6d6fc5b4976f673b1e2d74bab922a2a9d9b9e3de595b5e5a  app/packages/p
 324d890482f4e98f523ea041da2bf93929f0a9268a7d2890400319e1c6744cb1  app/packages/protocol/src/paseo-tool-call-detail.ts
 2c4629fa4c77729df34202420e47eeee940e06822f09edb28ad0a43cf72eae89  app/packages/protocol/src/paseo-tool-policy-config.test.ts
 c1cf6d078c668854b1c58ba31822e009b1497b38963c9516c4b6bcc3f6af97e6  app/packages/protocol/src/paseo-tool-presentation/agent-message.ts
-c517fb66443d10d3c0a3155006d83275c479a80f8bb82eda918eb5ff07c19525  app/packages/protocol/src/paseo-tool-presentation/detail-sections.test.ts
 b123658abea78060faee3a2a436fe7eacfd0acfb091e83b1f519874e659967e8  app/packages/protocol/src/paseo-tool-presentation/detail-sections.ts
 e6e5c85cb8734adb7344ade35fb954a373919c073e5fa45c530f8e7855e3d0a6  app/packages/protocol/src/paseo-tool-presentation/summary-text.ts
 28910a20c7c0c0a23da4e9770010ae7c7d5ea9b57e9858302bd2868b28a9e96c  app/packages/protocol/src/path-utils.test.ts
@@ -4621,7 +4620,6 @@ b65602c52205e9aa7b4d12ecef2fb214e05ee0795d02d6e70e8c1a7a10716ad7  app/packages/s
 74f7ed7fc8fa5e585388db2a60901192c6c38addbf6d5e57746b69e5d506b825  app/packages/server/src/server/agent/providers/omp/event-mapper.test.ts
 3bd79876cd65bbe2154802b858b14527c14bcb57b02367419244a5cef22b7913  app/packages/server/src/server/agent/providers/omp/event-mapper.ts
 4048b69bcb4df4c5d66c0f2256e3476282e515124909d5f9b24a6e29c68f976b  app/packages/server/src/server/agent/providers/omp/history-hooks.ts
-ca97aacfb55d3aa39af57347dae8c0db467727598e0e86128407d39a3e81b0fc  app/packages/server/src/server/agent/providers/omp/history-mapper.test.ts
 75f1839894286e634903b5d69778c7f1a1d7b3b65e84d58100e91c4c70f7af2e  app/packages/server/src/server/agent/providers/omp/history.e2e.test.ts
 23ba8add1456d740807c395ba09f0c4da3e9d66393c8dc567f1953f5e06e7a9a  app/packages/server/src/server/agent/providers/omp/history.ts
 9ca148c51b25cb0b0292e65d488a22675e23da9aee88ebe9b2a597e102e66737  app/packages/server/src/server/agent/providers/omp/host-tools.test.ts
@@ -4758,7 +4756,6 @@ d49afd60af5d57cd8ad85e25cea9dee701f7935c209f94cae495233e28c28d38  app/packages/s
 fea610d5b76fbbcf47fd95e546baadedbac0bb299dce0f6d78d0d707960bc41c  app/packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/fixtures/foreground.json
 85056fb66256bdcc1e7da64a4ee3a39d6f49c6c824154fcbdc641b73be2b6771  app/packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/index.test.ts
 c6411417e451670ae1d4205a6456896f07d24a08f876509288f14d50c15bf9fe  app/packages/server/src/server/agent/providers/pi/extensions/tintinweb-pi-subagents/index.ts
-22c6addd75ab29148248edb4fe0f09d1471cab5a8f04564d721906a487681d29  app/packages/server/src/server/agent/providers/pi/history-mapper.test.ts
 3d0fb16ca6dd0658e12e9f8d2ac5dadd7d5cd1d52f0cdf236f5f8a6a601c747d  app/packages/server/src/server/agent/providers/pi/history-mapper.ts
 d3611e533927cc9e7ce6a0eed13362118b98316b378f58eddc4d9613a09d10a9  app/packages/server/src/server/agent/providers/pi/metrics.ts
 f476d592a87ac7f16e4b5a68660935e9b65149fd95a04f36920e1e6e0509844b  app/packages/server/src/server/agent/providers/pi/rewind.ts

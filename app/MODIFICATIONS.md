@@ -1268,6 +1268,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/paseo-config-schema.ts`
 - `packages/protocol/src/paseo-tool-call-detail.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/catalog.ts`
+- `packages/protocol/src/paseo-tool-presentation/detail-sections.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/index.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/index.ts`
 - `packages/protocol/src/plugin-config.ts`
@@ -1417,6 +1418,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/omp/agent.ts`
 - `packages/server/src/server/agent/providers/omp/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/omp/form-question.ts`
+- `packages/server/src/server/agent/providers/omp/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/omp/host-tools.ts`
 - `packages/server/src/server/agent/providers/omp/html-form.ts`
 - `packages/server/src/server/agent/providers/omp/mcp-bridge.ts`
@@ -1476,6 +1478,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/pi/agent.ts`
 - `packages/server/src/server/agent/providers/pi/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/contract.ts`
+- `packages/server/src/server/agent/providers/pi/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/pi/metrics.test.ts`
 - `packages/server/src/server/agent/providers/provider-availability.test.ts`
 - `packages/server/src/server/agent/providers/provider-update-checks.test.ts`
