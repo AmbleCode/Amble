@@ -510,6 +510,7 @@ import type { PushNotifications } from "./push/index.js";
 import {
   archivePersistedWorkspaceRecord,
   archiveWorkspaceContents,
+  DirtyWorktreeArchiveError,
   unarchiveWorkspaceAgents,
 } from "./workspace-archive-service.js";
 import { renameCurrentBranch as renameCurrentBranchDefault } from "../utils/checkout-git.js";
@@ -13716,6 +13717,8 @@ export class Session {
             {
               scope: { kind: "workspace", workspaceId: existing.workspaceId },
               force: request.force,
+              confirmDiscardUncommittedChanges: request.confirmDiscardUncommittedChanges,
+              uncommittedChangesFingerprint: request.uncommittedChangesFingerprint,
               requestId: request.requestId,
               signal,
             },
@@ -13764,6 +13767,17 @@ export class Session {
           workspaceId: request.workspaceId,
           archivedAt: null,
           error: message,
+          ...(error instanceof DirtyWorktreeArchiveError
+            ? {
+                archiveRefusal: {
+                  code: "WORKSPACE_ARCHIVE_UNCOMMITTED_CHANGES" as const,
+                  count: error.count,
+                  paths: error.paths,
+                  fingerprint: error.fingerprint,
+                  statusCheckFailed: error.statusCheckFailed,
+                },
+              }
+            : {}),
         },
       });
     }

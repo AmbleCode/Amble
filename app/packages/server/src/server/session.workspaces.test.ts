@@ -15,6 +15,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   statSync,
@@ -6319,6 +6320,140 @@ test("archive_workspace_request archives a worktree-kind workspace and removes t
       | { payload: Record<string, unknown> }
       | undefined;
     expect(response?.payload.error).toBeNull();
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
+});
+
+test("archive_workspace_request returns the dirty-worktree refusal and accepts its fingerprint", async () => {
+  const tempDir = mkdtempSync(path.join(tmpdir(), "session-worktree-dirty-archive-"));
+  const repoDir = path.join(tempDir, "repo");
+  mkdirSync(repoDir, { recursive: true });
+  execFileSync("git", ["init", "-b", "main"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["config", "user.email", "test@getpaseo.local"], {
+    cwd: repoDir,
+    stdio: "pipe",
+  });
+  execFileSync("git", ["config", "user.name", "Paseo Test"], { cwd: repoDir, stdio: "pipe" });
+  execFileSync("git", ["-c", "commit.gpgsign=false", "commit", "--allow-empty", "-m", "initial"], {
+    cwd: repoDir,
+    stdio: "pipe",
+  });
+
+  const paseoHome = path.join(tempDir, ".paseo");
+  const worktree = await createWorktree({
+    cwd: repoDir,
+    worktreeSlug: "worktree-dirty-archive",
+    source: {
+      kind: "branch-off",
+      baseBranch: "main",
+      branchName: "worktree-dirty-archive",
+    },
+    paseoHome,
+  });
+  const draftPath = path.join(worktree.worktreePath, "draft.txt");
+  writeFileSync(draftPath, "keep this work");
+
+  const workspaceId = "ws-worktree-dirty-archive";
+  const workspace = createPersistedWorkspaceRecord({
+    workspaceId,
+    projectId: "proj-worktree-dirty-archive",
+    cwd: worktree.worktreePath,
+    kind: "worktree",
+    worktreeRoot: worktree.worktreePath,
+    mainRepoRoot: repoDir,
+    isPaseoOwnedWorktree: true,
+    displayName: "worktree-dirty-archive",
+    createdAt: "2026-03-01T12:00:00.000Z",
+    updatedAt: "2026-03-01T12:00:00.000Z",
+  });
+
+  const emitted: SessionOutboundMessage[] = [];
+  const session = createSessionForWorkspaceTests({
+    workspaceGitService: createNoopWorkspaceGitService({
+      getSnapshot: async (): Promise<WorkspaceGitRuntimeSnapshot> => ({
+        cwd: worktree.worktreePath,
+        git: {
+          isGit: true,
+          repoRoot: repoDir,
+          mainRepoRoot: repoDir,
+          currentBranch: "worktree-dirty-archive",
+          remoteUrl: null,
+          isPaseoOwnedWorktree: true,
+          isDirty: true,
+          baseRef: null,
+          aheadBehind: null,
+          aheadOfOrigin: null,
+          behindOfOrigin: null,
+          hasRemote: false,
+          diffStat: null,
+        },
+        forge: { featuresEnabled: false, pullRequest: null, error: null },
+      }),
+    }),
+  });
+  session.paseoHome = paseoHome;
+  session.emit = (message) => {
+    if (isSessionOutboundMessage(message)) emitted.push(message);
+  };
+  session.workspaceRegistry.get = async () => workspace;
+  session.workspaceRegistry.listAll = session.workspaceRegistry.listActive = async () => [
+    workspace,
+  ];
+  session.workspaceRegistry.archive = async (_id: string, archivedAt: string) => {
+    workspace.archivedAt = archivedAt;
+  };
+  session.projectRegistry.list = async () => [
+    createPersistedProjectRecord({
+      projectId: workspace.projectId,
+      rootPath: repoDir,
+      kind: "git",
+      displayName: "repo",
+      createdAt: "2026-03-01T12:00:00.000Z",
+      updatedAt: "2026-03-01T12:00:00.000Z",
+    }),
+  ];
+
+  try {
+    await session.handleMessage({
+      type: "archive_workspace_request",
+      workspaceId,
+      requestId: "req-dirty-refusal",
+    });
+
+    expect(workspace.archivedAt).toBeNull();
+    const refusal = emitted.find(
+      (message) => message.type === "archive_workspace_response",
+    ) as { payload: Record<string, unknown> } | undefined;
+    expect(refusal?.payload.error).toContain("uncommitted changes");
+    expect(refusal?.payload.archiveRefusal).toMatchObject({
+      code: "WORKSPACE_ARCHIVE_UNCOMMITTED_CHANGES",
+      count: 1,
+      paths: ["draft.txt"],
+      statusCheckFailed: false,
+    });
+    expect(typeof (refusal?.payload.archiveRefusal as { fingerprint?: unknown }).fingerprint).toBe(
+      "string",
+    );
+    expect(readFileSync(draftPath, "utf8")).toBe("keep this work");
+
+    emitted.length = 0;
+    await session.handleMessage({
+      type: "archive_workspace_request",
+      workspaceId,
+      requestId: "req-dirty-confirmed",
+      confirmDiscardUncommittedChanges: true,
+      uncommittedChangesFingerprint: (refusal?.payload.archiveRefusal as { fingerprint: string })
+        .fingerprint,
+    });
+
+    expect(workspace.archivedAt).toBeTruthy();
+    expect(existsSync(worktree.worktreePath)).toBe(false);
+    const confirmed = emitted.find((message) => message.type === "archive_workspace_response") as
+      | { payload: Record<string, unknown> }
+      | undefined;
+    expect(confirmed?.payload.error).toBeNull();
+    expect(confirmed?.payload.archiveRefusal).toBeUndefined();
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
