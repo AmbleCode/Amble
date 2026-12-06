@@ -92,7 +92,11 @@ export function chooseSelection(
   if (candidates.length === 0) {
     return { reason: `The preview found no ${platform} target in this project.` };
   }
-  const target = candidates[0];
+  // Prefer a standard phone simulator over device types the host may only half support.
+  const target =
+    (platform === "ios"
+      ? candidates.find((entry) => /iPhone 17 \//u.test(entry.label))
+      : undefined) ?? candidates[0];
   const debugVariants = target.variants.filter((variant) => /debug$/iu.test(variant));
   const variant = debugVariants.find((value) => value === "debug") ?? debugVariants[0];
   const hint = projectHint.toLowerCase();
@@ -114,6 +118,7 @@ const TIMELINE_STAGE: Partial<Record<string, ValidationStage>> = {
   boot: "boot",
   install: "install",
   launch: "launch",
+  "first-frame": "first-frame",
 };
 
 export interface LaunchOutcome {
