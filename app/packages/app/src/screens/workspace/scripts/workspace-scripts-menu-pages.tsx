@@ -43,8 +43,6 @@ const ThemedSquareTerminal = withUnistyles(SquareTerminal);
 const ThemedCopy = withUnistyles(Copy);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedSquare = withUnistyles(Square);
-const ThemedExternalLink = withUnistyles(ExternalLink);
-const ThemedRadio = withUnistyles(Radio);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });

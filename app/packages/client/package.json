@@ -46,6 +46,10 @@
       "types": "./dist/daemon-client.d.ts",
       "default": "./dist/daemon-client.js"
     },
+    "./internal/daemon-protocol-codec-lean": {
+      "types": "./dist/daemon-protocol-codec-lean.d.ts",
+      "default": "./dist/daemon-protocol-codec-lean.js"
+    },
     "./internal/daemon-client-core": {
       "types": "./dist/daemon-client-core.d.ts",
       "default": "./dist/daemon-client-core.js"

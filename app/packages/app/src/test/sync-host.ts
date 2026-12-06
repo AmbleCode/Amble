@@ -1,5 +1,5 @@
 import { DaemonClient } from "@getpaseo/client/internal/daemon-client";
-import { DaemonClientCore } from "@getpaseo/client/internal/daemon-client-core";
+import { leanProtocolCodec } from "@getpaseo/client/internal/daemon-protocol-codec-lean";
 import type { SyncTestHost } from "../../../server/src/server/sync/test-utils/host";
 
 // The daemon side of app sync tests is the server's own sync code: `handleSyncRequest` and its
@@ -38,8 +38,10 @@ export async function connectDaemonClient<TSession>(
   session: TSession,
   options: { validate?: boolean } = {},
 ): Promise<DaemonClient> {
-  const Client = options.validate === false ? DaemonClientCore : DaemonClient;
-  const client = new Client({
+  // `DaemonClient` validates against the strict codec by default; a test-only resource opts out
+  // with the lean codec and keeps the full client the app hosts expect.
+  const client = new DaemonClient({
+    ...(options.validate === false ? { protocolCodec: leanProtocolCodec } : {}),
     url: "ws://sync-test.invalid",
     clientId: "app-sync-test",
     transportFactory: host.transportFactory(session),

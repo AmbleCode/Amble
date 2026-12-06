@@ -735,27 +735,6 @@ export function WorkspaceScriptsButton({
   const shownName = (selected ?? scripts[0])?.scriptName ?? "";
   const triggerLabel = shownName.length > 14 ? `${shownName.slice(0, 13)}…` : shownName;
 
-  const tunnelPages = useMemo<MenuPageDefinition[]>(
-    () =>
-      actions.supportsTunnels
-        ? scripts
-            .filter(
-              (script) =>
-                script.type === "service" &&
-                script.lifecycle === "running" &&
-                script.port !== null &&
-                !script.tunnel &&
-                !actions.isOpeningTunnel(script.scriptName),
-            )
-            .map((script) => ({
-              id: tunnelPageId(script.scriptName),
-              title: t("workspace.scripts.tunnel.title"),
-              content: <TunnelProvidersPage script={script} actions={actions} />,
-            }))
-        : [],
-    [actions, scripts, t],
-  );
-
   return (
     <View style={styles.row}>
       <View style={styles.splitButton}>

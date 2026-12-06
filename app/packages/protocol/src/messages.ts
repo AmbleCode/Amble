@@ -10227,7 +10227,6 @@ export function toUsageReportWire(
       windows: report.windows.map(usageWindowForPreviousClient),
     };
   if (report.status === "error") return { ...report, windows: [] };
-  if (report.status === "not_fetched") return { status: "unavailable", windows: [], error: "" };
   return { ...report, windows: [], error: usageProblemForPreviousClient(report.problem) };
 }
 
