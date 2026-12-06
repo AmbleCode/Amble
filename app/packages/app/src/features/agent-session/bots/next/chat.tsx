@@ -230,7 +230,9 @@ async function prepareFrameChat(dot: Dot, task: string, draftId: string): Promis
 
 export type BotsChatRequest =
   | { key: string; action: "open"; chat: DotChat }
-  | { key: string; action: "leave"; draftId: string };
+  | { key: string; action: "leave"; draftId: string }
+  /** Shows the Bot's empty start composer; nothing is sent. */
+  | { key: string; action: "new" };
 
 export interface BotsChatProps {
   data: DotsData;
@@ -296,6 +298,8 @@ export function BotsChat({
     if (chatRequest.action === "open") {
       const next = selectionOfChat(chatRequest.chat);
       if (next && next.dotId === dot.id) setSelection(next);
+    } else if (chatRequest.action === "new") {
+      setSelection(null);
     } else {
       setSelection((current) => (current?.draftId === chatRequest.draftId ? null : current));
     }

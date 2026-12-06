@@ -724,6 +724,19 @@ function FrameBody({
       setChatRequest({ dotId, key: nextChatKey(), action: "leave", draftId }),
     [nextChatKey],
   );
+  // The Bot's empty start composer in its chat place, with nothing sent: where "learn from a new
+  // chat" lands.
+  const startChat = useCallback(
+    (id: string) => {
+      leaveRoutines();
+      setBotId(id);
+      setChatPushed(true);
+      setHome(null);
+      setPanel(null);
+      setChatRequest({ dotId: id, key: nextChatKey(), action: "new" });
+    },
+    [leaveRoutines, nextChatKey],
+  );
   const consumeChatRequest = useCallback((key: string) => {
     setChatRequest((current) => (current?.key === key ? null : current));
   }, []);
@@ -843,6 +856,7 @@ function FrameBody({
       openInCurrent={openInCurrent}
       showSettings={showAppSettings}
       notify={setNotice}
+      startChat={startChat}
     />
   );
   // Beside the chat: the shown Bot's panel, while no Home covers the chat.

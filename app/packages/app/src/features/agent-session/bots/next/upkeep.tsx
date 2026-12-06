@@ -31,6 +31,7 @@ import { botsColor } from "../kit/tokens";
 import type { Dot, DotsData } from "../model";
 import { scopeMemoriesTo } from "../seams/api/memory";
 import { SHARED_SCREENS } from "./screens";
+import { KnowledgePlace, type KnowledgeTab } from "./knowledge-place";
 import { ToolReview } from "./tool-review";
 
 const NO_PARAMS: Readonly<Record<string, string>> = {};
@@ -58,33 +59,33 @@ function ScopedMemory({ botId, children }: { botId: string | null; children: Rea
 /** Where "New skill" lands: skills change by proposal, so this says so and opens the review. */
 function SkillChangesNote({
   botId,
-  openInCurrent,
+  openLearning,
 }: {
   botId: string | null;
-  openInCurrent(botId?: string): void;
+  openLearning(botId: string): void;
 }) {
   const { t } = useBotsStrings();
-  const review = useCallback(() => openInCurrent(botId ?? undefined), [botId, openInCurrent]);
+  const review = useCallback(() => botId && openLearning(botId), [botId, openLearning]);
   const back = useCallback(() => router.back(), []);
   const actions = useMemo(
     () => (
       <View style={styles.actions}>
-        <Button onPress={review} testID="bots-next-skill-review">
-          {t("Review what Bots learned in the current layout")}
+        <Button onPress={review} disabled={!botId} testID="bots-next-skill-review">
+          {t("Review what Bots learned")}
         </Button>
         <Button variant="ghost" onPress={back} testID="bots-next-skill-back">
           {t("Back")}
         </Button>
       </View>
     ),
-    [back, review, t],
+    [back, botId, review, t],
   );
   return (
     <EmptyState
       icon={BookOpen}
       title={t("A Bot's skills change when it proposes one")}
       description={t(
-        "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.",
+        "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.",
       )}
       testID="bots-next-skill-changes"
       action={actions}
@@ -97,17 +98,17 @@ function ReviewLearned({
   botId,
   label,
   testID,
-  openInCurrent,
+  openLearning,
 }: {
   botId: string | null;
   label: string;
   testID: string;
-  openInCurrent(botId?: string): void;
+  openLearning(botId: string): void;
 }) {
-  const open = useCallback(() => openInCurrent(botId ?? undefined), [botId, openInCurrent]);
+  const open = useCallback(() => botId && openLearning(botId), [botId, openLearning]);
   return (
     <View style={styles.footerRow}>
-      <Button variant="ghost" size="sm" onPress={open} testID={testID}>
+      <Button variant="ghost" size="sm" onPress={open} disabled={!botId} testID={testID}>
         {label}
       </Button>
     </View>
@@ -118,20 +119,20 @@ function ReviewLearned({
 function SkillsFooter({
   hostId,
   botId,
-  openInCurrent,
+  openLearning,
 }: {
   hostId: string | null;
   botId: string | null;
-  openInCurrent(botId?: string): void;
+  openLearning(botId: string): void;
 }) {
   const { t } = useBotsStrings();
   return (
     <View style={styles.footer} testID="bots-next-skills-footer">
       <ReviewLearned
         botId={botId}
-        label={t("Review what Bots learned in the current layout")}
+        label={t("Review what Bots learned")}
         testID="bots-next-skills-review"
-        openInCurrent={openInCurrent}
+        openLearning={openLearning}
       />
       {hostId ? (
         <ScrollView style={styles.upkeep} testID="bots-next-skills-upkeep">
@@ -252,17 +253,17 @@ function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): 
 function SharedBody({
   top,
   forBot,
-  openInCurrent,
+  openLearning,
 }: {
   top: SharedLocation;
   forBot: string | null;
-  openInCurrent(botId?: string): void;
+  openLearning(botId: string): void;
 }) {
   const Screen = SHARED_SCREENS[top.view];
   if (top.view === "skill-form") {
     return (
       <SharedScreen location={top}>
-        <SkillChangesNote botId={forBot} openInCurrent={openInCurrent} />
+        <SkillChangesNote botId={forBot} openLearning={openLearning} />
       </SharedScreen>
     );
   }
@@ -292,6 +293,117 @@ export interface UpkeepPlaceProps {
   showSettings(botId: string): void;
   /** Says something in the frame's notice row. */
   notify(message: string): void;
+  /** Shows a Bot's empty start composer in its chat place. Sends nothing. */
+  startChat(botId: string): void;
+}
+
+/** What takes the place's body over. */
+type Overlay =
+  | { kind: "tools"; botId: string }
+  | { kind: "knowledge"; botId: string; tab: KnowledgeTab };
+
+/** The Bot's tool review or its memories and research, taking the place's body over. */
+function useOverlay(
+  top: SharedLocation,
+  data: DotsData,
+  props: Pick<UpkeepPlaceProps, "notify" | "startChat">,
+) {
+  const { t } = useBotsStrings();
+  const [overlay, setOverlay] = useState<Overlay | null>(null);
+  const openTools = useCallback((id: string) => setOverlay({ kind: "tools", botId: id }), []);
+  const openLearning = useCallback(
+    (id: string) => setOverlay({ kind: "knowledge", botId: id, tab: "learning" }),
+    [],
+  );
+  const openMemories = useCallback(
+    (id: string) => setOverlay({ kind: "knowledge", botId: id, tab: "memories" }),
+    [],
+  );
+  const end = useCallback(() => setOverlay(null), []);
+  // Leaving the place, or moving to another view of it, ends the overlay.
+  useEffect(() => setOverlay(null), [top.view]);
+  const bot = overlay ? data.dots.find((dot) => dot.id === overlay.botId) : undefined;
+  let body: ReactNode = null;
+  let heading: string | null = null;
+  if (bot && overlay?.kind === "tools") {
+    body = <ToolReview data={data} bot={bot} close={end} notify={props.notify} />;
+    heading = t("{{name}}'s tools", { name: bot.name });
+  } else if (bot && overlay?.kind === "knowledge") {
+    body = (
+      <KnowledgePlace
+        data={data}
+        bot={bot}
+        tab={overlay.tab}
+        close={end}
+        notify={props.notify}
+        startChat={props.startChat}
+      />
+    );
+    heading = t("{{name}}'s memories and research", { name: bot.name });
+  }
+  return { body, heading, openTools, openLearning, openMemories };
+}
+
+/** What sits under the place's body: the footer of the view being shown. */
+function UpkeepFooter({
+  top,
+  data,
+  bot,
+  forBot,
+  hostId,
+  openInCurrent,
+  showSettings,
+  overlay,
+}: {
+  top: SharedLocation;
+  data: DotsData;
+  bot: Dot | null;
+  forBot: string | null;
+  hostId: string | null;
+  openInCurrent(botId?: string): void;
+  showSettings(botId: string): void;
+  overlay: Pick<ReturnType<typeof useOverlay>, "openTools" | "openLearning" | "openMemories">;
+}) {
+  const { t } = useBotsStrings();
+  const reviewTools = useCallback(() => bot && overlay.openTools(bot.id), [bot, overlay]);
+  if (top.view === "skills")
+    return <SkillsFooter hostId={hostId} botId={forBot} openLearning={overlay.openLearning} />;
+  if (top.view === "plugins")
+    return (
+      <View style={styles.footer}>
+        <AppsFooter data={data} bot={bot} reviewTools={reviewTools} showSettings={showSettings} />
+      </View>
+    );
+  if (top.view === "bot-activity")
+    return (
+      <View style={styles.footer}>
+        <ActivityFooter bot={bot} openInCurrent={openInCurrent} />
+      </View>
+    );
+  if (top.view === "connections")
+    return (
+      <View style={styles.footer}>
+        <ConnectionsFooter />
+      </View>
+    );
+  if (top.view === "memory")
+    return (
+      <View style={styles.footer}>
+        <ReviewLearned
+          botId={forBot}
+          label={t("Memories & research")}
+          testID="bots-next-memory-research"
+          openLearning={overlay.openMemories}
+        />
+        <ReviewLearned
+          botId={forBot}
+          label={t("Review what this Bot learned")}
+          testID="bots-next-memory-review"
+          openLearning={overlay.openLearning}
+        />
+      </View>
+    );
+  return null;
 }
 
 export function UpkeepPlace({
@@ -302,63 +414,38 @@ export function UpkeepPlace({
   openInCurrent,
   showSettings,
   notify,
+  startChat,
 }: UpkeepPlaceProps) {
   const { t } = useBotsStrings();
   const top = stack.at(-1) ?? SKILLS;
   const forBot = top.params.botId ?? botId;
   const bot = data.dots.find((dot) => dot.id === forBot) ?? null;
-  // The Bot whose tools are being reviewed, while the Apps place shows that review instead.
-  const [reviewing, setReviewing] = useState<string | null>(null);
-  const reviewTools = useCallback(() => setReviewing(bot?.id ?? null), [bot?.id]);
-  const endReview = useCallback(() => setReviewing(null), []);
-  useEffect(() => {
-    if (top.view !== "plugins") setReviewing(null);
-  }, [top.view]);
-  const reviewOpen = top.view === "plugins" && bot !== null && reviewing === bot.id;
-  const body =
-    reviewOpen && bot ? (
-      <ToolReview data={data} bot={bot} close={endReview} notify={notify} />
-    ) : (
-      <SharedBody top={top} forBot={forBot} openInCurrent={openInCurrent} />
-    );
-  const heading =
-    reviewOpen && bot ? t("{{name}}'s tools", { name: bot.name }) : placeHeading(t, top.view, bot);
+  const overlay = useOverlay(top, data, { notify, startChat });
+  const covered = overlay.body !== null;
   return (
     <View style={styles.place} testID="bots-next-upkeep-place">
       <View style={styles.heading}>
         <Text variant="label" numberOfLines={1} testID="bots-next-upkeep-heading">
-          {heading}
+          {overlay.heading ?? placeHeading(t, top.view, bot)}
         </Text>
       </View>
-      <View style={styles.fill}>{body}</View>
-      {top.view === "skills" ? (
-        <SkillsFooter hostId={hostId} botId={forBot} openInCurrent={openInCurrent} />
-      ) : null}
-      {top.view === "plugins" && !reviewOpen ? (
-        <View style={styles.footer}>
-          <AppsFooter data={data} bot={bot} reviewTools={reviewTools} showSettings={showSettings} />
-        </View>
-      ) : null}
-      {top.view === "bot-activity" ? (
-        <View style={styles.footer}>
-          <ActivityFooter bot={bot} openInCurrent={openInCurrent} />
-        </View>
-      ) : null}
-      {top.view === "connections" ? (
-        <View style={styles.footer}>
-          <ConnectionsFooter />
-        </View>
-      ) : null}
-      {top.view === "memory" ? (
-        <View style={styles.footer}>
-          <ReviewLearned
-            botId={forBot}
-            label={t("Review what this Bot learned in the current layout")}
-            testID="bots-next-memory-review"
-            openInCurrent={openInCurrent}
-          />
-        </View>
-      ) : null}
+      <View style={styles.fill}>
+        {overlay.body ?? (
+          <SharedBody top={top} forBot={forBot} openLearning={overlay.openLearning} />
+        )}
+      </View>
+      {covered ? null : (
+        <UpkeepFooter
+          top={top}
+          data={data}
+          bot={bot}
+          forBot={forBot}
+          hostId={hostId}
+          openInCurrent={openInCurrent}
+          showSettings={showSettings}
+          overlay={overlay}
+        />
+      )}
     </View>
   );
 }

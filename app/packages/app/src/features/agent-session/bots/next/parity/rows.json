@@ -199,7 +199,7 @@
     {
       "id": "R14",
       "title": "Chats list: archive, delete, show archived",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:bot-dock/settings-pane.browser.test.tsx",
@@ -207,7 +207,7 @@
         "bots:chat-deletion.test.ts",
         "bots:next/bot-panel.browser.test.tsx"
       ],
-      "missing": "Archive and delete are reached through ports built for the new Bot panel. No test drives archive, delete or show archived there."
+      "missing": ""
     },
     {
       "id": "R15",
@@ -488,30 +488,42 @@
     {
       "id": "R39",
       "title": "Memories and research",
-      "status": "partial",
+      "status": "covered",
       "basis": "new-side",
       "tests": [
         "bots:next/upkeep.browser.test.tsx",
         "bots:knowledge/panel.browser.test.tsx",
-        "bots:knowledge/model.test.ts"
+        "bots:knowledge/model.test.ts",
+        "bots:next/knowledge.browser.test.tsx"
       ],
-      "missing": "Memory per Bot (list, add, delete) is in the new layout. The research rows and the Memories and research panel's research tabs are not."
+      "missing": "",
+      "caveat": "The panel's tabs (research, memories, learning) are Amble's own panel; its own suites drive each tab. The new layout's test proves the place opens for the Bot's newest chat, reads through the host's knowledge requests and goes nowhere else."
     },
     {
       "id": "R40",
       "title": "Person memory",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": ["bots:person-memory/panel.browser.test.tsx", "bots:person-memory/model.test.ts"],
-      "missing": "The person memory panel is not mounted in the new layout."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/amble-tools.tsx", "has": "PERSON_FACTS_PORT" },
+        { "file": "bots:utility-pages/memories-page.tsx", "has": "BotsPersonFacts" }
+      ],
+      "caveat": "Person memory is the Owner's own list on the Memories & research page the Amble tools sheet opens. No test drives it under the new frame."
     },
     {
       "id": "R41",
       "title": "Learning proposals review; skill delivery",
-      "status": "not-covered",
-      "basis": "",
-      "tests": ["bots:knowledge-reviews/model.test.ts", "bots:learning-draft.test.ts"],
-      "missing": "The learning review stays in the current layout. The Skills screen only offers a button to it."
+      "status": "covered",
+      "basis": "new-side",
+      "tests": [
+        "bots:knowledge-reviews/model.test.ts",
+        "bots:learning-draft.test.ts",
+        "bots:next/knowledge.browser.test.tsx"
+      ],
+      "missing": "",
+      "caveat": "Skills and Memory open the learning tab in place; the proposal decisions are the shared panel's own, proved by its suites."
     },
     {
       "id": "R42",
@@ -529,10 +541,15 @@
     {
       "id": "R43",
       "title": "Memory source per Bot",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": ["bots:memory-source/section.browser.test.tsx", "bots:memory-source/model.test.ts"],
-      "missing": "The memory source section is not mounted in the new layout."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/tool-review.tsx", "has": "BotsConnectionsPanel" },
+        { "file": "bots:connections/panel.tsx", "has": "BotAppMemorySection" }
+      ],
+      "caveat": "The memory source section is part of the connections panel the tool review mounts, and shows when the computer advertises it. No test drives it under the new frame."
     },
     {
       "id": "R44",
@@ -747,13 +764,20 @@
     {
       "id": "R63",
       "title": "Teach recorder",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": [
         "bots:teach-recorder/controls.browser.test.tsx",
         "bots:teach-recorder/review.browser.test.tsx"
       ],
-      "missing": "The teach recorder is not in the new layout."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/chat.tsx", "has": "../conversation-panel" },
+        { "file": "bots:conversation-panel.tsx", "has": "songTeachRecorder" },
+        { "file": "bots:computer/computer-pane.tsx", "has": "TeachRecorderControls" },
+        { "file": "bots:knowledge/panel.tsx", "has": "BotsTeachSection" }
+      ],
+      "caveat": "The recorder sits in the Watch pane the new chat mounts, and its lessons are reviewed in the knowledge panel now mounted. No test drives them under the new frame."
     },
     {
       "id": "R64",
@@ -1078,15 +1102,23 @@
     {
       "id": "R90",
       "title": "Teach a Bot, learn from chats, skill publication, knowledge cleanup",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "shared-owner",
       "tests": [
         "bots:knowledge/teach/section.browser.test.tsx",
         "bots:knowledge/learn-from-chats.browser.test.tsx",
         "bots:knowledge/skill-publication.browser.test.tsx",
         "bots:knowledge/cleanup.browser.test.tsx"
       ],
-      "missing": "Teaching, learning from chats, skill publication and knowledge cleanup are inside the Memories and research panel, which is not mounted in the new layout."
+      "missing": "",
+      "mounts": [
+        { "file": "bots:next/knowledge-place.tsx", "has": "BotsKnowledgePanel" },
+        { "file": "bots:knowledge/panel.tsx", "has": "BotsTeachSection" },
+        { "file": "bots:knowledge/panel.tsx", "has": "BotsSkillPublication" },
+        { "file": "bots:knowledge/panel.tsx", "has": "BotsKnowledgeCleanup" },
+        { "file": "bots:knowledge/panel.tsx", "has": "BotsLearningSetup" }
+      ],
+      "caveat": "Teach, learn from chats, skill publication and clean-up are sections of the panel the new layout now mounts. Their suites drive them; no new-layout test presses them."
     },
     {
       "id": "R91",

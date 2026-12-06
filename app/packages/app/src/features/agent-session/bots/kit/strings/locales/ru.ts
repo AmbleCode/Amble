@@ -233,13 +233,7 @@ export const ru: Readonly<Record<Source, string>> = {
   "Bots that offer it stop offering it.":
     "Боты, которые его предлагают, перестанут его предлагать.",
   "Use {0}": "Использовать {0}",
-  "Review what Bots learned in the current layout":
-    "Просмотреть, чему научились боты, в текущем макете",
-  "Review what this Bot learned in the current layout":
-    "Просмотреть, чему научился этот бот, в текущем макете",
   "A Bot's skills change when it proposes one": "Навыки бота меняются, когда он предлагает новый",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "Бот осваивает навык, предлагая его, а вы решаете, принять или отклонить. Предложения рассматриваются вместе с тем, чему научился бот, пока в текущем макете.",
   "What this Bot remembers": "Что помнит этот бот",
   "What this Bot knows how to do": "Что умеет этот бот",
   "{{name}}'s memory": "Память: {{name}}",
@@ -390,4 +384,9 @@ export const ru: Readonly<Record<Source, string>> = {
   "Load more": "Загрузить ещё",
   "Review each tool": "Проверить каждый инструмент",
   "{{name}}'s tools": "Инструменты: {{name}}",
+  "Review what Bots learned": "Просмотреть, чему научились боты",
+  "Review what this Bot learned": "Просмотреть, чему научился этот бот",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "Бот осваивает навык, предлагая его, а вы решаете, принять или отклонить. Предложения рассматриваются вместе с тем, чему научился бот.",
+  "{{name}}'s memories and research": "Память и исследования: {{name}}",
 };

@@ -218,10 +218,7 @@ export const SOURCES = [
   "Delete this skill?",
   "Bots that offer it stop offering it.",
   "Use {0}",
-  "Review what Bots learned in the current layout",
-  "Review what this Bot learned in the current layout",
   "A Bot's skills change when it proposes one",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.",
   "What this Bot remembers",
   "What this Bot knows how to do",
   "{{name}}'s memory",
@@ -347,6 +344,10 @@ export const SOURCES = [
   "Load more",
   "Review each tool",
   "{{name}}'s tools",
+  "Review what Bots learned",
+  "Review what this Bot learned",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.",
+  "{{name}}'s memories and research",
 ] as const;
 
 export type Source = (typeof SOURCES)[number];

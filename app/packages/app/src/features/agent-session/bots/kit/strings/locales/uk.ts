@@ -232,13 +232,7 @@ export const uk: Readonly<Record<Source, string>> = {
   "Delete this skill?": "Видалити цю навичку?",
   "Bots that offer it stop offering it.": "Боти, які її пропонують, перестануть її пропонувати.",
   "Use {0}": "Використовувати {0}",
-  "Review what Bots learned in the current layout":
-    "Переглянути, чого навчилися боти, у поточному макеті",
-  "Review what this Bot learned in the current layout":
-    "Переглянути, чого навчився цей бот, у поточному макеті",
   "A Bot's skills change when it proposes one": "Навички бота змінюються, коли він пропонує нову",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "Бот опановує навичку, пропонуючи її, а ви вирішуєте, прийняти чи відхилити. Пропозиції розглядаються разом із тим, чого навчився бот, поки що в поточному макеті.",
   "What this Bot remembers": "Що пам'ятає цей бот",
   "What this Bot knows how to do": "Що вміє цей бот",
   "{{name}}'s memory": "Пам'ять: {{name}}",
@@ -389,4 +383,9 @@ export const uk: Readonly<Record<Source, string>> = {
   "Load more": "Завантажити ще",
   "Review each tool": "Переглянути кожен інструмент",
   "{{name}}'s tools": "Інструменти: {{name}}",
+  "Review what Bots learned": "Переглянути, чого навчилися боти",
+  "Review what this Bot learned": "Переглянути, чого навчився цей бот",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "Бот опановує навичку, пропонуючи її, а ви вирішуєте, прийняти чи відхилити. Пропозиції розглядаються разом із тим, чого навчився бот.",
+  "{{name}}'s memories and research": "Пам’ять і дослідження: {{name}}",
 };

@@ -221,11 +221,7 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Delete this skill?": "删除此技能？",
   "Bots that offer it stop offering it.": "提供它的 Bot 将不再提供。",
   "Use {0}": "使用 {0}",
-  "Review what Bots learned in the current layout": "在当前布局中查看 Bot 学到的内容",
-  "Review what this Bot learned in the current layout": "在当前布局中查看此 Bot 学到的内容",
   "A Bot's skills change when it proposes one": "Bot 提出技能时，它的技能才会改变",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "Bot 通过提出技能来学习，由你决定批准或拒绝。提案会与 Bot 学到的内容一起审阅，目前在当前布局中进行。",
   "What this Bot remembers": "此 Bot 记住的内容",
   "What this Bot knows how to do": "此 Bot 会做的事",
   "{{name}}'s memory": "{{name}} 的记忆",
@@ -370,4 +366,9 @@ export const zhCN: Readonly<Record<Source, string>> = {
   "Load more": "加载更多",
   "Review each tool": "检查每个工具",
   "{{name}}'s tools": "{{name}} 的工具",
+  "Review what Bots learned": "查看 Bot 学到的内容",
+  "Review what this Bot learned": "查看这个 Bot 学到的内容",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "Bot 通过提出技能来学习，由你决定批准或拒绝。提案会与 Bot 学到的内容一起审阅。",
+  "{{name}}'s memories and research": "{{name}} 的记忆与研究",
 };

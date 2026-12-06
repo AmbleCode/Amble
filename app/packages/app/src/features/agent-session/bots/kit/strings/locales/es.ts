@@ -232,14 +232,8 @@ export const es: Readonly<Record<Source, string>> = {
   "Delete this skill?": "¿Eliminar esta habilidad?",
   "Bots that offer it stop offering it.": "Los Bots que la ofrecen dejan de ofrecerla.",
   "Use {0}": "Usar {0}",
-  "Review what Bots learned in the current layout":
-    "Revisar lo que aprendieron los Bots en el diseño actual",
-  "Review what this Bot learned in the current layout":
-    "Revisar lo que aprendió este Bot en el diseño actual",
   "A Bot's skills change when it proposes one":
     "Las habilidades de un Bot cambian cuando propone una",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "Un Bot aprende una habilidad proponiéndola, y a ti te toca aprobarla o rechazarla. Las propuestas se revisan junto con lo que aprendió el Bot, por ahora en el diseño actual.",
   "What this Bot remembers": "Lo que recuerda este Bot",
   "What this Bot knows how to do": "Lo que sabe hacer este Bot",
   "{{name}}'s memory": "Memoria de {{name}}",
@@ -389,4 +383,9 @@ export const es: Readonly<Record<Source, string>> = {
   "Load more": "Cargar más",
   "Review each tool": "Revisar cada herramienta",
   "{{name}}'s tools": "Herramientas de {{name}}",
+  "Review what Bots learned": "Revisar lo que aprendieron los Bots",
+  "Review what this Bot learned": "Revisar lo que aprendió este Bot",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "Un Bot aprende una habilidad proponiéndola, y a ti te toca aprobarla o rechazarla. Las propuestas se revisan junto con lo que aprendió el Bot.",
+  "{{name}}'s memories and research": "Recuerdos e investigación de {{name}}",
 };

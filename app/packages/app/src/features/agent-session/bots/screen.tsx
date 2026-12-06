@@ -51,19 +51,12 @@ import {
   getAllProviderModelRows,
 } from "@/provider-selection/provider-selection";
 import { requestBotsPages, supportsBotsPages } from "./host-pages";
-import {
-  requestBotsKnowledge,
-  supportsBotsKnowledge,
-  requestBotsTeachDraft,
-  supportsBotsTeachDrafts,
-  requestBotsResearch,
-  supportsBotsResearch,
-} from "./host-capabilities";
 import { makeBotsDraftPolicy, saveBotsDraftPolicy, saveBotsDraftContext } from "./draft-policy";
 import { archiveBotsChat } from "./chat-archive";
 import { deleteBotsChat } from "./chat-deletion";
 import { prepareBotsCreationDraft } from "./creation-receipts";
 import { BotsKnowledgePanel } from "./knowledge";
+import { useKnowledgeHost } from "./knowledge/host-ports";
 import { BotsPageFrame } from "./page-frame";
 import { BotsConnectionsPanel } from "./connections";
 import { buildConnectionsPanelPorts } from "./connections/host-ports";
@@ -86,11 +79,6 @@ import {
 } from "./computer/browser-view";
 import { BotsRuntimeSettings } from "./runtime-settings";
 import { BotsDotPersona } from "./persona/index";
-import { BotsResearchSetup } from "./research-setup";
-import { randomUUID } from "expo-crypto";
-import { useBotsLearningSetup } from "./learning-setup";
-import { prepareBotsLearningDraft } from "./learning-draft";
-import type { BotsKnowledgeTarget } from "./knowledge";
 import { BotsRestorePanel } from "./restore";
 import { flushBotsPageBeforeLeaving } from "./page-sync";
 import { useBotsRestoring } from "./use-song-restoring";
@@ -98,7 +86,6 @@ import { botsRestoreKey } from "./startup-view";
 import { useBotsKnowledgeReviews } from "./knowledge-reviews";
 import { RetainedPanel } from "@/components/retained-panel";
 import {
-  buildNewWorkspaceRoute,
   buildOpenProjectRoute,
   buildSessionsRoute,
   buildSettingsHostSectionRoute,
@@ -1891,162 +1878,19 @@ function RetainedBotsPanel({
     () => panelVisible.current && panelState.current === panel.key,
     [panelState, panel.key],
   );
-  const prepareLearning = useCallback(
-    async (target: BotsKnowledgeTarget, task: string) => {
-      await prepareBotsLearningDraft(
-        { data: repository.getSnapshot().data, target, task },
-        {
-          saveSong: saveBots,
-          createId: generateDraftId,
-          prepareCreation: prepareBotsCreationDraft,
-          savePolicy: saveBotsDraftPolicy,
-          isCurrent: () =>
-            currentPanel() && hasBotsComposerTarget(repository.getSnapshot().data, target),
-          saveDraft: async ({ draftId, text }) => {
-            useDraftStore.getState().saveDraftInput({
-              draftKey: buildNewWorkspaceDraftKey(draftId),
-              draft: { text, attachments: [] },
-            });
-            await flushDraftPersistStorage();
-          },
-          recordDraft: async (draftId, record) => {
-            if (
-              !repository.change((current) => ({
-                ...current,
-                chats: [
-                  ...current.chats,
-                  {
-                    draftId,
-                    dotId: record.dotId,
-                    pageId: null,
-                    title: "Learning",
-                    createdAt: Date.now(),
-                    serverId: null,
-                    workspaceId: null,
-                    agentId: null,
-                    policy: { ...record.policy, connectedApps: false },
-                  },
-                ],
-              }))
-            )
-              throw new Error("DOTS_SAVE_REQUIRED");
-            await saveBots();
-          },
-          openDraft: (draftId, serverId) => {
-            close();
-            router.push(buildNewWorkspaceRoute({ draftId, serverId }));
-          },
-        },
-      );
-    },
-    [saveBots, currentPanel, close],
-  );
-  const learningOptions = useMemo(
-    () => ({
-      getData: () => repository.getSnapshot().data,
-      current: currentPanel,
-      client: (serverId: string) => getHostRuntimeStore().getClient(serverId),
-      online: (serverId: string) =>
-        isHostRuntimeConnected(getHostRuntimeStore().getSnapshot(serverId)),
-      prepareAgent: prepareLearning,
-    }),
-    [currentPanel, prepareLearning],
-  );
-  const learning = useBotsLearningSetup(learningOptions);
-  const researchPorts = useMemo(
-    () => ({
-      supports: supportsBotsResearch,
-      request: requestBotsResearch,
-      createId: randomUUID,
-      manageSearchService: (target: { serverId: string }) => {
-        close();
-        router.push(buildSettingsHostSectionRoute(target.serverId, "mcp"));
-      },
-    }),
-    [close],
-  );
-  const knowledgePorts = useMemo<ComponentProps<typeof BotsKnowledgePanel>["ports"]>(
-    () => ({
-      request: requestBotsKnowledge,
-      supports: supportsBotsKnowledge,
-      createId: generateDraftId,
-      confirm: confirmDialog,
-      addContext: async (target, text) => {
-        await addContext(target, text);
-      },
-      prepareResearch: async (target, _dot, task) => {
-        await addContext(target, task);
-      },
-      teachLessons: {
-        supported: supportsBotsTeachDrafts,
-        list: async (target) => {
-          const result = await requestBotsTeachDraft(target.serverId, {
-            action: "teach_list",
-            botId: target.agentId,
-          });
-          return result.teachDrafts ?? [];
-        },
-        get: async (target, draftId) => {
-          const result = await requestBotsTeachDraft(target.serverId, {
-            action: "teach_get",
-            botId: target.agentId,
-            draftId,
-          });
-          if (!result.teachDraft) throw new Error("SONG_TEACH_DRAFT_NOT_FOUND");
-          return result.teachDraft;
-        },
-        delete: async (target, draftId) => {
-          await requestBotsTeachDraft(target.serverId, {
-            action: "teach_delete",
-            botId: target.agentId,
-            draftId,
-          });
-        },
-      },
-      startLearningConversation: async (_target, botDot) => {
-        // Enrollment is fixed when a conversation first binds, so the only way to learn is a new,
-        // empty conversation. It inherits the Bot's own policy; this never changes that policy.
-        const bot = data.dots.find((entry) => entry.id === botDot.id) ?? botDot;
-        if (!effectiveBotsPolicy(data, bot).learning) return "policy-off";
-        close();
-        startNewConversation(bot.id);
-        return "started";
-      },
-      reviewProjectMemory: knowledgeReviews.reviewProjectMemory,
-      prepareNewSkill: knowledgeReviews.prepareNewSkill,
-      learning: learning.ports,
-      renderResearch: (target, active, onCaptured) => (
-        <BotsResearchSetup
-          target={target}
-          active={active}
-          ports={researchPorts}
-          onCaptured={onCaptured}
-        />
-      ),
-      onPolicySaved: (target) => {
-        if (
-          panelState.current === panel.key &&
-          hasBotsComposerTarget(repository.getSnapshot().data, target)
-        )
-          say(
-            "Reviewed permissions saved for this exact conversation. Future chat defaults are unchanged.",
-          );
-      },
-    }),
-    [
-      addContext,
-      knowledgeReviews.reviewProjectMemory,
-      knowledgeReviews.prepareNewSkill,
-      data,
-      close,
-      startNewConversation,
-      learning.ports,
-      researchPorts,
-      panelState,
-      panel.key,
-      say,
-    ],
-  );
+  const isOpen = useCallback(() => panelState.current === panel.key, [panelState, panel.key]);
+  const knowledge = useKnowledgeHost({
+    data,
+    close,
+    current: currentPanel,
+    isOpen,
+    addContext,
+    saveBots,
+    say,
+    knowledgeReviews,
+    startNewConversation,
+  });
+  const knowledgePorts = knowledge.ports;
   const connectionPorts = useMemo<ComponentProps<typeof BotsConnectionsPanel>["ports"]>(
     () =>
       buildConnectionsPanelPorts({
@@ -2157,7 +2001,7 @@ function RetainedBotsPanel({
           {content}
         </BotsPageFrame>
       </RetainedPanel>
-      {learning.sheet}
+      {knowledge.learningSheet}
     </>
   );
 }

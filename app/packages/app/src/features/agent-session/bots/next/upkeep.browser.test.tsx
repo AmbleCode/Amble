@@ -424,10 +424,13 @@ describe("the Memory place", () => {
     });
   });
 
-  it("sends the review of what the Bot learned to the current layout", async () => {
+  it("opens the review of what the Bot learned in place, not in the current layout", async () => {
     await openPlace("memory");
     await page.getByTestId("bots-next-memory-review").click();
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
+    await expect
+      .element(page.getByTestId("bots-next-upkeep-heading"))
+      .toHaveTextContent("Writer's memories and research");
+    expect(openInCurrent).not.toHaveBeenCalled();
   });
 
   it("goes back to the chat", async () => {
@@ -468,8 +471,7 @@ describe("the Skills place", () => {
     expect(testId("bots-next-upkeep-place")!.textContent).toContain(
       "A Bot's skills change when it proposes one",
     );
-    await page.getByTestId("bots-next-skill-review").click();
-    expect(openInCurrent).toHaveBeenCalledWith("writer");
+    expect(openInCurrent).not.toHaveBeenCalled();
     expect(knowledgeWrites()).toEqual([]);
     await page.getByTestId("bots-next-skill-back").click();
     expect(testId("bots-next-skill-changes")).toBeNull();

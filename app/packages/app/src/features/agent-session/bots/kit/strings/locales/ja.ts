@@ -232,12 +232,7 @@ export const ja: Readonly<Record<Source, string>> = {
   "Delete this skill?": "このスキルを削除しますか？",
   "Bots that offer it stop offering it.": "このスキルを提供している Bot は提供しなくなります。",
   "Use {0}": "{0} を使う",
-  "Review what Bots learned in the current layout": "現在のレイアウトで Bot が学んだことを確認",
-  "Review what this Bot learned in the current layout":
-    "現在のレイアウトでこの Bot が学んだことを確認",
   "A Bot's skills change when it proposes one": "Bot のスキルは、Bot が提案したときに変わります",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に、現在は現在のレイアウトで確認します。",
   "What this Bot remembers": "この Bot が覚えていること",
   "What this Bot knows how to do": "この Bot ができること",
   "{{name}}'s memory": "{{name}} の記憶",
@@ -386,4 +381,9 @@ export const ja: Readonly<Record<Source, string>> = {
   "Load more": "さらに読み込む",
   "Review each tool": "各ツールを確認",
   "{{name}}'s tools": "{{name}} のツール",
+  "Review what Bots learned": "Bot が学んだことを確認",
+  "Review what this Bot learned": "この Bot が学んだことを確認",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "Bot はスキルを提案することで学び、承認するか辞退するかはあなたが決めます。提案は、Bot が学んだことと一緒に確認します。",
+  "{{name}}'s memories and research": "{{name}} の記憶とリサーチ",
 };

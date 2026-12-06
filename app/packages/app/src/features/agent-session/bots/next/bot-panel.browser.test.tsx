@@ -16,6 +16,11 @@ const owners = vi.hoisted(() => ({
   confirm: vi.fn(async () => false),
   deleteSpecialist: vi.fn(async () => undefined),
   setSpaceAccess: vi.fn(async () => undefined),
+  /** The chat archive and delete the panel's ports hand to their own owners. */
+  archiveChat: vi.fn(),
+  deleteChat: vi.fn(),
+  /** What the computer says about its agents (their archive state), as the chats list reads it. */
+  agents: [] as unknown[],
 }));
 
 vi.mock("lucide-react-native", async () => await import("lucide-react"));
@@ -80,8 +85,11 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 vi.mock("@/hooks/use-aggregated-agents", () => ({
-  useAggregatedAgents: () => ({ agents: [] }),
+  useAggregatedAgents: () => ({ agents: owners.agents }),
 }));
+// Archive and delete of a chat have their own suites; here, what the new panel's ports hand them.
+vi.mock("../chat-archive", () => ({ archiveBotsChat: owners.archiveChat }));
+vi.mock("../chat-deletion", () => ({ deleteBotsChat: owners.deleteChat }));
 // The run controls under the chats list have their own suites.
 vi.mock("../check-ins", () => ({
   useCheckIns: () => ({}),
@@ -162,6 +170,9 @@ afterEach(async () => {
   owners.confirm.mockReset();
   owners.confirm.mockImplementation(async () => false);
   owners.deleteSpecialist.mockClear();
+  owners.archiveChat.mockReset();
+  owners.deleteChat.mockReset();
+  owners.agents = [];
   store.changes = 0;
   vi.unstubAllGlobals();
 });
@@ -187,7 +198,12 @@ function device(patch: Partial<DotsData> = {}): DotsData {
 }
 
 async function mount(
-  input: { data?: DotsData; dot?: Dot; group?: "computer"; shownDraftId?: string | null } = {},
+  input: {
+    data?: DotsData;
+    dot?: Dot;
+    group?: "computer" | "conversations";
+    shownDraftId?: string | null;
+  } = {},
   width = 1440,
   mode: "light" | "dark" = "light",
 ) {
@@ -420,5 +436,63 @@ describe("the Bot panel in the new layout", () => {
     await page.getByRole("button", { name: "Delete bot" }).click();
     await expect.element(page.getByText("botsActions.deleteSpecialistFailed")).toBeVisible();
     expect(props.close).not.toHaveBeenCalled();
+  });
+
+  it("R14 lists the Bot's chats with archive, delete and show archived, through the panel's own ports", async () => {
+    const current = sentChat();
+    const older = sentChat({ draftId: "chat-2", title: "Old note", agentId: "agent-2" });
+    owners.agents = [
+      { id: "agent-1", serverId: "host", archivedAt: null },
+      { id: "agent-2", serverId: "host", archivedAt: new Date("2026-11-01T00:00:00.000Z") },
+    ];
+    // Archiving marks the chat on the device and leaves it if it is shown.
+    owners.archiveChat.mockImplementation(
+      async (
+        chat: DotChat,
+        deps: { markArchived(id: string): void; close(dotId: string, id: string): void },
+      ) => {
+        deps.markArchived(chat.draftId);
+        deps.close(chat.dotId, chat.draftId);
+        return true;
+      },
+    );
+    // Deleting removes the chat's links from the device and leaves it if it is shown.
+    owners.deleteChat.mockImplementation(
+      async (
+        chat: DotChat,
+        deps: { remove(id: string): void; close(dotId: string, id: string): void },
+      ) => {
+        deps.remove(chat.draftId);
+        deps.close(chat.dotId, chat.draftId);
+      },
+    );
+    const props = await mount({
+      data: device({ chats: [current, older] }),
+      group: "conversations",
+      shownDraftId: "chat-1",
+    });
+    await expect.element(page.getByTestId("song-settings-chats")).toBeVisible();
+    // The archived chat is hidden until asked for.
+    expect(testId("bot-chat-row-chat-2")).toBeNull();
+    await page.getByTestId("song-settings-toggle-archived").click();
+    await expect.element(page.getByTestId("bot-chat-row-chat-2")).toBeVisible();
+    await page.getByTestId("bot-chat-archive-chat-1").click();
+    await expect.poll(() => owners.archiveChat.mock.calls.length).toBe(1);
+    expect(owners.archiveChat.mock.calls[0]![0]).toMatchObject({ draftId: "chat-1" });
+    await expect.poll(() => props.chatGone.mock.calls.length).toBe(1);
+    expect(props.chatGone).toHaveBeenLastCalledWith("writer", "chat-1");
+    await expect
+      .poll(
+        () => (store.data as DotsData).chats.find((row) => row.draftId === "chat-1")?.archivedAt,
+      )
+      .toBeTruthy();
+    await page.getByTestId("bot-chat-delete-chat-2").click();
+    await expect.poll(() => owners.deleteChat.mock.calls.length).toBe(1);
+    expect(owners.deleteChat.mock.calls[0]![0]).toMatchObject({ draftId: "chat-2" });
+    expect(owners.deleteChat.mock.calls[0]![1]).toMatchObject({ confirm: owners.confirm });
+    await expect
+      .poll(() => (store.data as DotsData).chats.some((row) => row.draftId === "chat-2"))
+      .toBe(false);
+    expect(props.chatGone).toHaveBeenLastCalledWith("writer", "chat-2");
   });
 });

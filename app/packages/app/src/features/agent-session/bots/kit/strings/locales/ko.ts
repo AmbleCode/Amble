@@ -229,12 +229,7 @@ export const ko: Readonly<Record<Source, string>> = {
   "Delete this skill?": "이 스킬을 삭제할까요?",
   "Bots that offer it stop offering it.": "이 스킬을 제공하던 Bot은 더 이상 제공하지 않습니다.",
   "Use {0}": "{0} 사용",
-  "Review what Bots learned in the current layout": "현재 레이아웃에서 Bot이 학습한 내용 검토",
-  "Review what this Bot learned in the current layout":
-    "현재 레이아웃에서 이 Bot이 학습한 내용 검토",
   "A Bot's skills change when it proposes one": "Bot이 스킬을 제안하면 스킬이 바뀝니다",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토하며, 현재는 현재 레이아웃에서 진행합니다.",
   "What this Bot remembers": "이 Bot이 기억하는 내용",
   "What this Bot knows how to do": "이 Bot이 할 수 있는 일",
   "{{name}}'s memory": "{{name}}의 기억",
@@ -381,4 +376,9 @@ export const ko: Readonly<Record<Source, string>> = {
   "Load more": "더 보기",
   "Review each tool": "각 도구 검토",
   "{{name}}'s tools": "{{name}}의 도구",
+  "Review what Bots learned": "Bot이 학습한 내용 검토",
+  "Review what this Bot learned": "이 Bot이 학습한 내용 검토",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "Bot은 스킬을 제안하는 방식으로 배우며, 승인과 거절은 내가 결정합니다. 제안은 Bot이 학습한 내용과 함께 검토합니다.",
+  "{{name}}'s memories and research": "{{name}}의 기억과 리서치",
 };

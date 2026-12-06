@@ -225,11 +225,7 @@ export const ar: Readonly<Record<Source, string>> = {
   "Delete this skill?": "هل تريد حذف هذه المهارة؟",
   "Bots that offer it stop offering it.": "تتوقف Bots التي تقدمها عن تقديمها.",
   "Use {0}": "استخدام {0}",
-  "Review what Bots learned in the current layout": "مراجعة ما تعلّمته Bots في التخطيط الحالي",
-  "Review what this Bot learned in the current layout": "مراجعة ما تعلّمه هذا Bot في التخطيط الحالي",
   "A Bot's skills change when it proposes one": "تتغير مهارات Bot عندما يقترح مهارة",
-  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned, in the current layout for now.":
-    "يتعلّم Bot مهارة بأن يقترحها، وأنت من يوافق أو يرفض. تُراجَع الاقتراحات مع ما تعلّمه Bot، في التخطيط الحالي حالياً.",
   "What this Bot remembers": "ما يتذكره هذا Bot",
   "What this Bot knows how to do": "ما يعرف هذا Bot فعله",
   "{{name}}'s memory": "ذاكرة {{name}}",
@@ -376,4 +372,9 @@ export const ar: Readonly<Record<Source, string>> = {
   "Load more": "تحميل المزيد",
   "Review each tool": "مراجعة كل أداة",
   "{{name}}'s tools": "أدوات {{name}}",
+  "Review what Bots learned": "مراجعة ما تعلّمته الـ Bots",
+  "Review what this Bot learned": "مراجعة ما تعلّمه هذا الـ Bot",
+  "A Bot learns a skill by proposing it, and it is yours to approve or decline. Proposals are reviewed with what the Bot learned.":
+    "يتعلّم Bot مهارة بأن يقترحها، وأنت من يوافق أو يرفض. تُراجَع الاقتراحات مع ما تعلّمه Bot.",
+  "{{name}}'s memories and research": "ذكريات {{name}} وأبحاثه",
 };
