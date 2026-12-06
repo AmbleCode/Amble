@@ -7,16 +7,9 @@ import { useRetainedPanelActive } from "@/components/retained-panel";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { resolveTerminalAppearance } from "@/features/workspaces/terminal-appearance";
 import * as Clipboard from "expo-clipboard";
-import {
-  Pressable,
-  Text,
-  View,
-  type LayoutChangeEvent,
-  type PressableStateCallbackType,
-} from "react-native";
+import { Text, View, type LayoutChangeEvent } from "react-native";
 import Animated, { runOnJS, useAnimatedReaction } from "react-native-reanimated";
 import { StyleSheet, useUnistyles } from "react-native-unistyles";
-import { Keyboard as KeyboardIcon, KeyboardOff as KeyboardOffIcon } from "lucide-react-native";
 import type { TerminalKeyInput } from "@getpaseo/protocol/terminal-key-input";
 import {
   DEFAULT_TERMINAL_INPUT_MODE_STATE,
@@ -86,6 +79,7 @@ import { useSessionStore } from "@/stores/session-store";
 import { toXtermTheme } from "@/utils/to-xterm-theme";
 import TerminalEmulator, { type TerminalEmulatorHandle } from "./terminal-emulator";
 import { TerminalFloatingCopyAction, TerminalPasteAction } from "./terminal-copy-paste-actions";
+import { KeyboardToggleKey, VirtualKeyBar, VirtualKeyButton } from "./virtual-key-bar";
 import {
   createTerminalResizeDebouncer,
   type TerminalResizeRequest,
@@ -127,7 +121,6 @@ interface TerminalPaneProps {
 
 const TERMINAL_REFIT_DELAYS_MS = [0, 48, 144, 320];
 const TERMINAL_RESIZE_DEBOUNCE_MS = 100;
-const TERMINAL_KEY_BAR_MAX_WIDTH = 880;
 
 const MODIFIER_LABELS = {
   ctrl: "Ctrl",
@@ -171,101 +164,41 @@ function terminalScopeKey(input: { serverId: string; cwd: string }): string {
   return `${input.serverId}:${input.cwd}`;
 }
 
-interface ModifierButtonProps {
+interface TerminalModifierButtonProps {
   modifier: keyof ModifierState;
   active: boolean;
   onToggle: (modifier: keyof ModifierState) => void;
 }
 
-function ModifierButton({ modifier, active, onToggle }: ModifierButtonProps) {
+function TerminalModifierButton({ modifier, active, onToggle }: TerminalModifierButtonProps) {
   const handlePress = useCallback(() => onToggle(modifier), [onToggle, modifier]);
-  const pressableStyle = useCallback(
-    ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
-      styles.keyButton,
-      active && styles.keyButtonActive,
-      (Boolean(hovered) || pressed) && styles.keyButtonHovered,
-    ],
-    [active],
-  );
-  const textStyle = useMemo(
-    () => [styles.keyButtonText, active && styles.keyButtonTextActive],
-    [active],
-  );
-  const accessibilityState = useMemo(() => ({ selected: active }), [active]);
   return (
-    <Pressable
+    <VirtualKeyButton
+      label={MODIFIER_LABELS[modifier]}
       accessibilityLabel={MODIFIER_LABELS[modifier]}
-      accessibilityRole="button"
-      accessibilityState={accessibilityState}
       testID={`terminal-key-${modifier}`}
+      selected={active}
       onPress={handlePress}
-      style={pressableStyle}
-    >
-      <Text style={textStyle}>{MODIFIER_LABELS[modifier]}</Text>
-    </Pressable>
+    />
   );
 }
 
-interface VirtualKeyButtonProps {
+interface TerminalKeyButtonProps {
   id: string;
   label: string;
   keyValue: string;
   onSend: (key: string) => void;
 }
 
-function VirtualKeyButton({ id, label, keyValue, onSend }: VirtualKeyButtonProps) {
+function TerminalKeyButton({ id, label, keyValue, onSend }: TerminalKeyButtonProps) {
   const handlePress = useCallback(() => onSend(keyValue), [onSend, keyValue]);
-  const pressableStyle = useCallback(
-    ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
-      styles.keyButton,
-      (Boolean(hovered) || pressed) && styles.keyButtonHovered,
-    ],
-    [],
-  );
   return (
-    <Pressable
+    <VirtualKeyButton
+      label={label}
       accessibilityLabel={label}
-      accessibilityRole="button"
       testID={`terminal-key-${id}`}
       onPress={handlePress}
-      style={pressableStyle}
-    >
-      <Text style={styles.keyButtonText}>{label}</Text>
-    </Pressable>
-  );
-}
-
-interface KeyboardToggleButtonProps {
-  isKeyboardVisible: boolean;
-  iconColor: string;
-  onToggle: () => void;
-}
-
-function KeyboardToggleButton({
-  isKeyboardVisible,
-  iconColor,
-  onToggle,
-}: KeyboardToggleButtonProps) {
-  const label = isKeyboardVisible ? "Hide keyboard" : "Show keyboard";
-  const Icon = isKeyboardVisible ? KeyboardOffIcon : KeyboardIcon;
-  const pressableStyle = useCallback(
-    ({ hovered, pressed }: PressableStateCallbackType & { hovered?: boolean }) => [
-      styles.keyButton,
-      (Boolean(hovered) || pressed) && styles.keyButtonHovered,
-    ],
-    [],
-  );
-
-  return (
-    <Pressable
-      accessibilityLabel={label}
-      accessibilityRole="button"
-      testID="terminal-keyboard-toggle"
-      onPress={onToggle}
-      style={pressableStyle}
-    >
-      <Icon color={iconColor} size={16} />
-    </Pressable>
+    />
   );
 }
 
@@ -1211,7 +1144,7 @@ export function TerminalPane({
     switch (control.type) {
       case "key":
         return (
-          <VirtualKeyButton
+          <TerminalKeyButton
             key={controlId}
             id={control.button.id}
             label={control.button.label}
@@ -1221,7 +1154,7 @@ export function TerminalPane({
         );
       case "modifier":
         return (
-          <ModifierButton
+          <TerminalModifierButton
             key={controlId}
             modifier={control.modifier}
             active={modifiers[control.modifier]}
@@ -1238,11 +1171,14 @@ export function TerminalPane({
         ) : null;
       case "keyboardToggle":
         return (
-          <KeyboardToggleButton
+          <KeyboardToggleKey
             key={controlId}
             iconColor={keyboardToggleIconColor}
             isKeyboardVisible={isKeyboardToggleVisible}
             onToggle={handleKeyboardToggle}
+            showLabel="Show keyboard"
+            hideLabel="Hide keyboard"
+            testID="terminal-keyboard-toggle"
           />
         );
     }
@@ -1347,22 +1283,14 @@ export function TerminalPane({
       ) : null}
 
       {showVirtualKeyBar ? (
-        <View style={styles.keyboardContainer} testID="terminal-virtual-keyboard">
-          <View
-            style={styles.keyboardRows}
-            onLayout={handleKeyBarLayout}
-            testID={isNative && !isMobile ? "terminal-virtual-keyboard-native-wide" : undefined}
-          >
-            {virtualKeyboardRows.map((row) => (
-              <View
-                key={row.map(getTerminalVirtualKeyboardControlId).join(":")}
-                style={styles.keyboardRow}
-              >
-                {row.map(renderVirtualKeyboardControl)}
-              </View>
-            ))}
-          </View>
-        </View>
+        <VirtualKeyBar
+          rows={virtualKeyboardRows}
+          getControlId={getTerminalVirtualKeyboardControlId}
+          renderControl={renderVirtualKeyboardControl}
+          onRowsLayout={handleKeyBarLayout}
+          testID="terminal-virtual-keyboard"
+          rowsTestID={isNative && !isMobile ? "terminal-virtual-keyboard-native-wide" : undefined}
+        />
       ) : null}
     </Animated.View>
   );
@@ -1406,52 +1334,6 @@ const styles = StyleSheet.create((theme) => ({
   statusError: {
     color: theme.colors.destructive,
     fontSize: theme.fontSize.sm,
-  },
-  keyboardContainer: {
-    borderTopWidth: 1,
-    borderTopColor: theme.colors.border,
-    backgroundColor: theme.colors.surface0,
-    paddingHorizontal: theme.spacing[2],
-    paddingVertical: theme.spacing[2],
-  },
-  keyboardRows: {
-    gap: theme.spacing[1],
-    width: "100%",
-    maxWidth: TERMINAL_KEY_BAR_MAX_WIDTH,
-    alignSelf: "center",
-  },
-  keyboardRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: theme.spacing[1],
-  },
-  keyButton: {
-    flex: 1,
-    minWidth: 0,
-    height: 34,
-    borderRadius: theme.borderRadius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-    alignItems: "center",
-    justifyContent: "center",
-    paddingHorizontal: theme.spacing[1],
-    backgroundColor: theme.colors.surface1,
-  },
-  keyButtonHovered: {
-    backgroundColor: theme.colors.surface2,
-  },
-  keyButtonActive: {
-    borderColor: theme.colors.primary,
-    backgroundColor: theme.colors.surface2,
-  },
-  keyButtonText: {
-    color: theme.colors.foregroundMuted,
-    fontSize: theme.fontSize.base,
-    fontWeight: theme.fontWeight.medium,
-    textAlign: "center",
-  },
-  keyButtonTextActive: {
-    color: theme.colors.foreground,
   },
   centerState: {
     flex: 1,
