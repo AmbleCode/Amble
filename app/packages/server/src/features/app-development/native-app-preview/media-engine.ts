@@ -52,8 +52,9 @@ export class NativeMediaEngineBridge implements NativeMediaEngine {
       const requestId = randomBytes(16).toString("base64url");
       const ok = await new Promise<boolean>((resolve) => {
         let timer: ReturnType<typeof setTimeout>;
+        const stopTimer = () => clearTimeout(timer);
         const finish = (succeeded: boolean) => {
-          clearTimeout(timer);
+          stopTimer();
           cancellation.removeEventListener("abort", abort);
           signal.removeEventListener("abort", abort);
           this.pending.delete(requestId);

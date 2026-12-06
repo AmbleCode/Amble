@@ -156,10 +156,11 @@ export const runProbeCommand: ProbeRunner = (executable, args, { cwd, env, timeo
     let stdout = "";
     let timedOut = false;
     let settled = false;
+    const stopTimer = () => clearTimeout(timer);
     const finish = (code: number | null) => {
       if (settled) return;
       settled = true;
-      clearTimeout(timer);
+      stopTimer();
       resolve({ code, stdout, timedOut });
     };
     const child = spawn(executable, args, {

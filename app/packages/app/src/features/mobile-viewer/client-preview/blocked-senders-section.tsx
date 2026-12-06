@@ -21,9 +21,9 @@ export function BlockedSendersSection() {
     const revision = ++generation.current;
     void sharedAppBlocks
       .list()
-      .then((next) => {
+      .then((blocked) => {
         if (generation.current !== revision) return undefined;
-        setSenders(next);
+        setSenders(blocked);
         setFailed(false);
         return undefined;
       })

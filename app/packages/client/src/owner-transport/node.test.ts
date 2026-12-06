@@ -35,7 +35,10 @@ function wire(socket: WebSocket): Transport {
     onerror: null,
     send: (data) =>
       new Promise<void>((resolve, reject) =>
-        socket.send(data, (error) => (error ? reject(error) : resolve())),
+        socket.send(data, (error) => {
+          if (error) reject(error);
+          else resolve();
+        }),
       ),
     close: (code, reason) => socket.close(code, reason),
   };

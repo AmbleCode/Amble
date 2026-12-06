@@ -27,11 +27,13 @@ async function run(script, args) {
       shell: false,
     });
     child.once("error", reject);
-    child.once("exit", (code, signal) =>
-      code === 0
-        ? resolve()
-        : reject(new Error(`${path.basename(script)} failed (${signal ?? code})`)),
-    );
+    child.once("exit", (code, signal) => {
+      if (code === 0) {
+        resolve();
+        return;
+      }
+      reject(new Error(`${path.basename(script)} failed (${signal ?? code})`));
+    });
   });
 }
 
