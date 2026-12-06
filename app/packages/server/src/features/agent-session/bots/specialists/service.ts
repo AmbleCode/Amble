@@ -21,7 +21,7 @@ export class BotsSpecialistsService {
   constructor(private readonly persistence: BotsSpecialistsPersistence) {}
 
   private assertCurrent(access: BotsSpecialistsAccess) {
-    if (!access.current()) throw new BotsSpecialistsError("SONG_SPECIALISTS_DENIED");
+    if (!access.current()) throw new BotsSpecialistsError("BOT_SPECIALISTS_DENIED");
   }
   private async load(): Promise<BotsSpecialistsState> {
     try {
@@ -35,7 +35,7 @@ export class BotsSpecialistsService {
         throw new Error();
       return state;
     } catch {
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_UNAVAILABLE");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_UNAVAILABLE");
     }
   }
   private async nextRecord(
@@ -45,16 +45,16 @@ export class BotsSpecialistsService {
   ) {
     const current = state.records.find((row) => row.id === request.id);
     if ((current?.revision ?? 0) !== request.expectedRevision)
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_CONFLICT");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_CONFLICT");
     if (!current && state.records.length >= 256)
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_LIMIT");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_LIMIT");
     if (request.action === "unpublish") {
-      if (!current) throw new BotsSpecialistsError("SONG_SPECIALISTS_CONFLICT");
+      if (!current) throw new BotsSpecialistsError("BOT_SPECIALISTS_CONFLICT");
       return { ...current, revision: current.revision + 1, shared: false };
     }
     // The Developer role is retired (ADR-0146): a specialist cannot be shared to Developers.
     if (request.minimumRole === "developer")
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_DENIED");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_DENIED");
     return {
       id: request.id,
       name: request.name,
@@ -73,12 +73,12 @@ export class BotsSpecialistsService {
     const digest = createHash("sha256").update(JSON.stringify(request)).digest("hex");
     const receipt = state.receipts.find((row) => row.requestId === request.requestId);
     if (receipt) {
-      if (receipt.digest !== digest) throw new BotsSpecialistsError("SONG_SPECIALISTS_CONFLICT");
+      if (receipt.digest !== digest) throw new BotsSpecialistsError("BOT_SPECIALISTS_CONFLICT");
       return [receipt.record];
     }
     const next = await this.nextRecord(access, state, request);
     if (!Number.isSafeInteger(next.revision))
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_LIMIT");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_LIMIT");
     const updated = {
       ...state,
       records: [...state.records.filter((row) => row.id !== next.id), next],
@@ -91,7 +91,7 @@ export class BotsSpecialistsService {
       await this.persistence.save(updated);
     } catch (error) {
       if (error instanceof BotsSpecialistsError) throw error;
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_UNAVAILABLE");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_UNAVAILABLE");
     }
     return [next];
   }
@@ -111,10 +111,10 @@ export class BotsSpecialistsService {
   ): Promise<BotSpecialistsResult> {
     this.assertCurrent(access);
     const parsed = BotSpecialistsRequestSchema.safeParse(input);
-    if (!parsed.success) throw new BotsSpecialistsError("SONG_SPECIALISTS_INVALID");
+    if (!parsed.success) throw new BotsSpecialistsError("BOT_SPECIALISTS_INVALID");
     const request = parsed.data;
     if (access.role !== "owner" && request.action !== "list" && request.action !== "read")
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_DENIED");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_DENIED");
     const run = this.lane
       .catch(() => undefined)
       .then(async () => {

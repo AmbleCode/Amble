@@ -33,7 +33,7 @@ describe("bot pet library schemas", () => {
   it("requires a request id on the session message", () => {
     expect(
       BotPetsSessionRequestSchema.safeParse({
-        type: "song.pets.request",
+        type: "bot.pets.request",
         request: { action: "list" },
       }).success,
     ).toBe(false);

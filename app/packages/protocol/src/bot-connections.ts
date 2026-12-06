@@ -107,8 +107,8 @@ export const BotConnectionActionStatusSchema = z.enum([
   "unknown",
 ]);
 /**
- * COMPAT(songApprovalAnswers, ADR-0171): optional on the wire. A host sends these only to a client that
- * advertised `song_approval_answers`, and accepts `answer` only from one. `other` means not recognized,
+ * COMPAT(botApprovalAnswers, ADR-0171): optional on the wire. A host sends these only to a client that
+ * advertised `bot_approval_answers`, and accepts `answer` only from one. `other` means not recognized,
  * never safe.
  */
 export const BotConnectionActionKindSchema = z.enum([
@@ -168,8 +168,8 @@ export const BotConnectionActionSchema = BotConnectionActionSummarySchema.extend
   code: z.string().max(100).nullable(),
 });
 /**
- * COMPAT(songApprovalAnswers, ADR-0173): the Owner's standing answers for one Bot, optional on the wire.
- * Sent only to an Owner session whose client advertised `song_approval_answers_v1`; absent means the host
+ * COMPAT(botApprovalAnswers, ADR-0173): the Owner's standing answers for one Bot, optional on the wire.
+ * Sent only to an Owner session whose client advertised `bot_approval_answers_v1`; absent means the host
  * does not keep them or the client may not see them. `unavailable` means the saved list could not be read,
  * which is never shown as an empty list.
  */
@@ -317,7 +317,7 @@ export const BotConnectionsRequestSchema = z.discriminatedUnion("action", [
     answer: BotConnectionAnswerSchema.optional(),
   }),
   z.strictObject({ action: z.literal("retire_actions"), ...target, throughSequence: revision }),
-  // COMPAT(songApprovalAnswers, ADR-0173): turn one standing answer off. Owner only; answers with a snapshot.
+  // COMPAT(botApprovalAnswers, ADR-0173): turn one standing answer off. Owner only; answers with a snapshot.
   z.strictObject({ action: z.literal("revoke_standing"), ...target, standingId: id }),
 ]);
 export const BotConnectionsResultSchema = z.discriminatedUnion("type", [
@@ -347,8 +347,8 @@ export const BotConnectionsResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("unbound"), target: BotConnectionTargetSchema }),
 ]);
 /**
- * COMPAT(songBotAccess, ADR-0360): the Owner's Bot connection settings for a whole computer, on the
- * existing connections request. Only a client that saw `server_info.features.songBotAccess` sends
+ * COMPAT(botAccess, ADR-0360): the Owner's Bot connection settings for a whole computer, on the
+ * existing connections request. Only a client that saw `server_info.features.botAccess` sends
  * these actions, so a previous-release peer never receives the added result.
  */
 export const BotConnectionModeSchema = z.enum(["off", "ask", "allowed"]);
@@ -438,7 +438,7 @@ export const BotAccessResultSchema: z.ZodType<BotAccessResult, BotAccessResult> 
 export const isBotAccessRequest = (request: { action: string }): request is BotAccessRequest =>
   BotAccessRequestSchema.options.some((option) => option.shape.action.value === request.action);
 export const BotConnectionsSessionRequestSchema = z.strictObject({
-  type: z.literal("song.connections.request"),
+  type: z.literal("bot.connections.request"),
   requestId: z.string().min(1).max(200),
   request: z.union([BotConnectionsRequestSchema, BotAccessRequestSchema]),
 });
@@ -458,14 +458,14 @@ const BotConnectionsSessionResponsePayloadSchema: z.ZodType<
 });
 export interface BotConnectionsSessionResponseSchemaType extends z.ZodObject<
   {
-    type: z.ZodLiteral<"song.connections.response">;
+    type: z.ZodLiteral<"bot.connections.response">;
     payload: z.ZodType<BotConnectionsSessionResponsePayload, BotConnectionsSessionResponsePayload>;
   },
   z.core.$strict
 > {}
 export const BotConnectionsSessionResponseSchema: BotConnectionsSessionResponseSchemaType =
   z.strictObject({
-    type: z.literal("song.connections.response"),
+    type: z.literal("bot.connections.response"),
     payload: BotConnectionsSessionResponsePayloadSchema,
   });
 export type BotConnectionTarget = z.infer<typeof BotConnectionTargetSchema>;

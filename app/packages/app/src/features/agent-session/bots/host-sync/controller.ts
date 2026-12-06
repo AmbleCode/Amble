@@ -474,7 +474,7 @@ export function createHostSyncController(ports: {
           };
         } catch (error) {
           // A row that is already absent on this computer is a leftover copy, not a removal.
-          if (error instanceof Error && error.message.includes("SONG_BOTS_NOT_SYNCED"))
+          if (error instanceof Error && error.message.includes("BOTS_NOT_SYNCED"))
             return { removed: false, deletedSchedules: 0 };
           throw error;
         }

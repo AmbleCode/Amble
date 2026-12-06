@@ -66,7 +66,7 @@ it("rejects a response for another canonical workspace and retains no leaked rec
     type: "snapshot",
     snapshot: { ...snapshot(), target: { ...scope, workspaceId: "other" } },
   }));
-  expect(model.getSnapshot()).toMatchObject({ snapshot: null, error: "SONG_CONNECTIONS_DENIED" });
+  expect(model.getSnapshot()).toMatchObject({ snapshot: null, error: "BOT_CONNECTIONS_DENIED" });
 });
 it("drops late responses after leaving the exact target", async () => {
   let finish!: (result: BotConnectionsResult) => void;
@@ -139,7 +139,7 @@ it("keeps Unknown terminal and clears pending recovery without replay", async ()
       if (input.action === "read_action")
         return {
           type: "action",
-          action: { ...saved, status: "unknown", code: "SONG_CONNECTIONS_UNKNOWN" },
+          action: { ...saved, status: "unknown", code: "BOT_CONNECTIONS_UNKNOWN" },
         };
       throw new Error("network failure");
     },
@@ -177,7 +177,7 @@ it("rejects an action ID substituted by an adapter and sends no arguments during
     expectedDigest: saved.digest,
     decision: "approve",
   });
-  expect(model.getSnapshot().error).toBe("SONG_CONNECTIONS_DENIED");
+  expect(model.getSnapshot().error).toBe("BOT_CONNECTIONS_DENIED");
   expect(request.mock.calls[1]?.[1]).toEqual({
     action: "decide_action",
     target: scope,
@@ -336,11 +336,11 @@ it("recovers an exact pending ID without a previous action response before a sta
             tools: [],
           },
         };
-      if (input.action === "read_catalog") throw new Error("SONG_CONNECTIONS_CHANGED");
+      if (input.action === "read_catalog") throw new Error("BOT_CONNECTIONS_CHANGED");
       if (input.action === "read_action")
         return {
           type: "action",
-          action: { ...saved, status: "unknown", code: "SONG_CONNECTIONS_UNKNOWN" },
+          action: { ...saved, status: "unknown", code: "BOT_CONNECTIONS_UNKNOWN" },
         };
       throw new Error("lost response");
     },
@@ -372,7 +372,7 @@ it("recovers an exact pending ID without a previous action response before a sta
   expect(model.getSnapshot()).toMatchObject({
     pending: null,
     action: { id: saved.id, status: "unknown" },
-    error: "SONG_CONNECTIONS_CHANGED",
+    error: "BOT_CONNECTIONS_CHANGED",
   });
   expect(request.mock.calls.filter(([, input]) => input.action === "decide_action")).toHaveLength(
     1,
@@ -389,7 +389,7 @@ it("recovers and clears a fresh revoked target with exact metadata revisions des
           cleanup: { bindingRevision: 8, pageBindingRevision: 3 },
         };
       if (input.action === "cleanup_binding") return { type: "unbound", target: scope };
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
   const model = await ready(request);
@@ -427,13 +427,13 @@ it("rejects foreign cleanup metadata and does not retry a cleanup after a regran
           cleanup: { bindingRevision: 8, pageBindingRevision: 3 },
         };
       throw new Error(
-        input.action === "cleanup_binding" ? "SONG_CONNECTIONS_CHANGED" : "SONG_CONNECTIONS_DENIED",
+        input.action === "cleanup_binding" ? "BOT_CONNECTIONS_CHANGED" : "BOT_CONNECTIONS_DENIED",
       );
     },
   );
   const model = await ready(request);
   await model.recoverBinding();
-  expect(model.getSnapshot()).toMatchObject({ error: "SONG_CONNECTIONS_DENIED", recovery: null });
+  expect(model.getSnapshot()).toMatchObject({ error: "BOT_CONNECTIONS_DENIED", recovery: null });
   foreign = false;
   await model.recoverBinding();
   await model.execute({
@@ -442,7 +442,7 @@ it("rejects foreign cleanup metadata and does not retry a cleanup after a regran
     expectedRevision: 8,
     expectedPageBindingRevision: 3,
   });
-  expect(model.getSnapshot().error).toBe("SONG_CONNECTIONS_CHANGED");
+  expect(model.getSnapshot().error).toBe("BOT_CONNECTIONS_CHANGED");
   model.setActive(false);
   model.setActive(true);
   await vi.waitFor(() => expect(model.getSnapshot().busy).toBe(false));

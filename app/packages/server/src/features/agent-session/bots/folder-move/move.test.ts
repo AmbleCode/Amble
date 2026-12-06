@@ -410,7 +410,7 @@ describe("a switch that fails", () => {
     const load = w.ports.responsibilities.load;
     let broken = false;
     w.ports.responsibilities.load = async (creator) => {
-      if (broken) throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+      if (broken) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
       return load(creator);
     };
     const [outcome] = await run(w.ports, {
@@ -450,7 +450,7 @@ describe("a switch that fails", () => {
   test("a damaged approval store of this Bot keeps it before anything changes", async () => {
     const w = world();
     w.ports.responsibilities.load = async () => {
-      throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+      throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
     };
     const [outcome] = await run(w.ports);
     expect(outcome).toMatchObject({ state: "kept", reason: "could_not_switch" });
@@ -469,7 +469,7 @@ describe("a switch that fails", () => {
     } as unknown as StoredAgentRecord);
     const load = w.ports.responsibilities.load;
     w.ports.responsibilities.load = async (creator) => {
-      if (creator === `agent:${other}`) throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+      if (creator === `agent:${other}`) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
       return load(creator);
     };
     expect(await run(w.ports)).toEqual([{ folder: NAME, state: "moved" }]);

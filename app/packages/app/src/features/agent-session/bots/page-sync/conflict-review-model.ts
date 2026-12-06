@@ -33,7 +33,7 @@ const key = (page: Page | null) =>
 const hostSpace = (page: Page) =>
   (page.pendingShare ?? page.sharedBase ?? page.pendingDelete)?.spaceId;
 const diagnostic = (error: unknown) =>
-  error instanceof Error && /^(?:DOTS|SONG_PAGES)_[A-Z_]+$/.test(error.message)
+  error instanceof Error && /^(?:DOTS|BOT_PAGES)_[A-Z_]+$/.test(error.message)
     ? error.message
     : "DOTS_PAGE_REVIEW_FAILED";
 

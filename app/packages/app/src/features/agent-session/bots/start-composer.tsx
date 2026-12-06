@@ -58,7 +58,7 @@ function botsComposerSettingsGroup(
   error: { message: string } | null | undefined,
 ): SpecialistSettingsGroup | null {
   if (!available || error?.message === "DOTS_PROFILE_UNAVAILABLE") return "models";
-  if (error?.message === "SONG_CREATION_HOST_LINK_REQUIRED") return "spaces";
+  if (error?.message === "BOT_CREATION_HOST_LINK_REQUIRED") return "spaces";
   return null;
 }
 
@@ -214,9 +214,9 @@ export function BotsStartComposer({
   else if (initialized.isError) {
     const code = initialized.error.message;
     notice = t("Could not load the composer. Your task is saved. DOTS_COMPOSER_UNAVAILABLE");
-    if (code === "SONG_CREATION_HOST_LINK_REQUIRED")
+    if (code === "BOT_CREATION_HOST_LINK_REQUIRED")
       notice = t(
-        "Link an authorized Space to a computer or turn off optional capabilities in specialist settings. SONG_CREATION_HOST_LINK_REQUIRED",
+        "Link an authorized Space to a computer or turn off optional capabilities in specialist settings. BOT_CREATION_HOST_LINK_REQUIRED",
       );
     else if (code === "DOTS_PROFILE_UNAVAILABLE")
       notice = t(

@@ -89,7 +89,7 @@ export const BotComputerActionSchema = z.discriminatedUnion("action", [
 ]);
 export type BotComputerAction = z.infer<typeof BotComputerActionSchema>;
 export const BotComputerActionResultSchema = z.strictObject({
-  type: z.literal("song_computer_action"),
+  type: z.literal("bot_computer_action"),
   entry: BotComputerJournalEntrySchema,
   result: BrowserAutomationResultSchema,
   snapshotId: receipt.optional(),
@@ -106,7 +106,7 @@ export const BotComputerRequestSchema = z.discriminatedUnion("action", [
     action: z.literal("revoke"),
     expectedRevision: z.number().int().positive(),
   }),
-  // COMPAT(songHostBrowser): additive; sent only to hosts advertising features.songHostBrowser.
+  // COMPAT(botHostBrowser): additive; sent only to hosts advertising features.botHostBrowser.
   // Reports whether this host can run a daemon-owned headless browser (a real launch probe).
   BotComputerTargetSchema.extend({ action: z.literal("host_browser_status") }),
   // Opens a headless tab for this exact workspace and grants it, as one explicit owner action.
@@ -124,7 +124,7 @@ export const BotComputerStatusSchema = z.strictObject({
 });
 export type BotComputerStatus = z.infer<typeof BotComputerStatusSchema>;
 export const BotComputerHostBrowserStatusSchema = z.strictObject({
-  type: z.literal("song_computer_host_browser"),
+  type: z.literal("bot_computer_host_browser"),
   target: BotComputerTargetSchema,
   available: z.boolean(),
   code: z.string().max(80).nullable(),
@@ -132,7 +132,7 @@ export const BotComputerHostBrowserStatusSchema = z.strictObject({
 export type BotComputerHostBrowserStatus = z.infer<typeof BotComputerHostBrowserStatusSchema>;
 /**
  * COMPAT(botComputerPolicy, ADR-0173): the Owner's computer rules for one Bot, carried by the same
- * `song.computer.request` as the grant. Only a client that sends these actions receives the policy result,
+ * `bot.computer.request` as the grant. Only a client that sends these actions receives the policy result,
  * so older clients never see it; an older host answers with its own "unknown request" failure.
  * The fields are exactly what the host's engine has (`effect`, `kinds`, `pattern`, `defaultEffect`,
  * `preview`); a pattern's grammar is checked by the host, never trusted from here.
@@ -237,7 +237,7 @@ export const isBotComputerPolicyRequest = (request: {
   request?.action === "policy_what_if" ||
   request?.action === "policy_revoke_standing";
 export interface BotComputerPolicyResult {
-  type: "song_computer_policy";
+  type: "bot_computer_policy";
   target: z.infer<typeof BotComputerTargetSchema>;
   outcome: "read" | "saved" | "awaiting_owner_approval" | "conflict" | "check" | "what_if";
   /** Present only for `what_if`, which only the client that asked receives. */
@@ -261,7 +261,7 @@ export const BotComputerPolicyResultSchema: z.ZodType<
   BotComputerPolicyResult,
   BotComputerPolicyResult
 > = z.strictObject({
-  type: z.literal("song_computer_policy"),
+  type: z.literal("bot_computer_policy"),
   target: BotComputerTargetSchema,
   outcome: z.enum(["read", "saved", "awaiting_owner_approval", "conflict", "check", "what_if"]),
   whatIf: BotComputerWhatIfSchema.optional(),
@@ -279,8 +279,8 @@ export const BotComputerPolicyResultSchema: z.ZodType<
     .optional(),
 });
 /**
- * COMPAT(songComputerAutoReview, ADR-0185 → ADR-0160 Part B): the Owner's auto-review setting on the same
- * `song.computer.request`. Additive and optional: only a client that sends these actions receives the result, so
+ * COMPAT(botComputerAutoReview, ADR-0185 → ADR-0160 Part B): the Owner's auto-review setting on the same
+ * `bot.computer.request`. Additive and optional: only a client that sends these actions receives the result, so
  * older clients never see it; an older host answers with its own "Invalid message" failure and the client hides the
  * control.
  *
@@ -311,7 +311,7 @@ export const BotComputerAutoReviewRequestSchema = z.discriminatedUnion("action",
     model: z.string().min(1).max(500).optional(),
     guidance: z.string().max(AUTOREVIEW_GUIDANCE_MAX).optional(),
     acknowledgement: z.string().max(500).optional(),
-    /** COMPAT(songComputerAutoReview): previous-release fields. Ignored by this host. */
+    /** COMPAT(botComputerAutoReview): previous-release fields. Ignored by this host. */
     maxPerHour: z.number().int().min(1).max(AUTOREVIEW_LIMIT_PER_HOUR_MAX).optional(),
     maxPerDay: z.number().int().min(1).max(AUTOREVIEW_LIMIT_PER_DAY_MAX).optional(),
   }),
@@ -368,7 +368,7 @@ const AutoReviewReplayRowSchema = z.strictObject({
   reason: z.string().max(500),
 });
 export const BotComputerAutoReviewResultSchema = z.strictObject({
-  type: z.literal("song_computer_autoreview"),
+  type: z.literal("bot_computer_autoreview"),
   target: BotComputerTargetSchema,
   outcome: z.enum([
     "read",
@@ -433,7 +433,7 @@ export const BotComputerAutoReviewResultSchema = z.strictObject({
 export type BotComputerAutoReviewResult = z.infer<typeof BotComputerAutoReviewResultSchema>;
 /** Exactly the shape a previous-release client parses. Sent only to a previous-release enable request. */
 export const BotComputerLegacyAutoReviewResultSchema = z.strictObject({
-  type: z.literal("song_computer_autoreview"),
+  type: z.literal("bot_computer_autoreview"),
   target: BotComputerTargetSchema,
   outcome: z.enum(["read", "enabled", "disabled", "killed"]),
   signedOff: z.boolean(),
@@ -472,7 +472,7 @@ export type BotComputerLegacyAutoReviewResult = z.infer<
   typeof BotComputerLegacyAutoReviewResultSchema
 >;
 export const BotComputerCallRequestSchema = z.strictObject({
-  type: z.literal("song.computer.request"),
+  type: z.literal("bot.computer.request"),
   requestId: Id,
   request: z.union([
     BotComputerRequestSchema,
@@ -481,7 +481,7 @@ export const BotComputerCallRequestSchema = z.strictObject({
   ]),
 });
 export const BotComputerCallResponseSchema = z.strictObject({
-  type: z.literal("song.computer.response"),
+  type: z.literal("bot.computer.response"),
   payload: z.strictObject({
     requestId: Id,
     result: z

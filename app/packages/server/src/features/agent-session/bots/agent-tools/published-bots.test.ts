@@ -109,7 +109,7 @@ test("an unreadable record proves nothing, is not overwritten and does not stop 
   expect(result).toMatchObject({ state: "started", postCreate: "published" });
   expect(await bots.publishedDotId("child")).toBeNull();
   expect(await readFile(c.file, "utf8")).toBe("{corrupt");
-  expect(c.diagnose).toHaveBeenCalledWith("SONG_PUBLISHED_BOTS_UNAVAILABLE");
+  expect(c.diagnose).toHaveBeenCalledWith("BOT_PUBLISHED_BOTS_UNAVAILABLE");
 });
 
 test("a linked record is refused", async () => {
@@ -127,7 +127,7 @@ test("a linked record is refused", async () => {
   );
   const bots = await c.start();
   expect(await bots.publishedDotId("child")).toBeNull();
-  expect(c.diagnose).toHaveBeenCalledWith("SONG_PUBLISHED_BOTS_UNAVAILABLE");
+  expect(c.diagnose).toHaveBeenCalledWith("BOT_PUBLISHED_BOTS_UNAVAILABLE");
 });
 
 test("the record is bounded: a full one keeps what it has and reports the limit", async () => {
@@ -142,7 +142,7 @@ test("the record is bounded: a full one keeps what it has and reports the limit"
   await bots.setups.create("parent", input, ports("one-too-many"));
   expect(await bots.publishedDotId("one-too-many")).toBeNull();
   expect(await bots.publishedDotId("agent-0")).toBe("dot-0");
-  expect(c.diagnose).toHaveBeenCalledWith("SONG_PUBLISHED_BOTS_LIMIT");
+  expect(c.diagnose).toHaveBeenCalledWith("BOT_PUBLISHED_BOTS_LIMIT");
 });
 
 test("Bots created at the same moment are all recorded", async () => {

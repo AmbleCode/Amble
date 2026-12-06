@@ -51,7 +51,7 @@ describe("Bots knowledge client state", () => {
   it("retains an uncertain exact mutation and only retries those arguments without an automatic send", async () => {
     const request = vi.fn(
       async (_serverId: string, input: { action: string }): Promise<BotKnowledgeResult> => {
-        if (input.action === "save_memory") throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+        if (input.action === "save_memory") throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
         return { type: "snapshot", snapshot: snapshot() };
       },
     );
@@ -110,7 +110,7 @@ describe("Bots knowledge client state", () => {
         if (input.action === "snapshot")
           return { type: "snapshot", snapshot: { ...snapshot(), generation } };
         throw new Error(
-          input.generation !== generation ? "SONG_KNOWLEDGE_RETIRED" : "SONG_KNOWLEDGE_UNAVAILABLE",
+          input.generation !== generation ? "BOT_KNOWLEDGE_RETIRED" : "BOT_KNOWLEDGE_UNAVAILABLE",
         );
       },
     );
@@ -140,7 +140,7 @@ describe("Bots knowledge client state", () => {
     );
     await model.retry();
     expect(request).toHaveBeenLastCalledWith("computer", pending);
-    expect(model.getSnapshot().error).toBe("SONG_KNOWLEDGE_RETIRED");
+    expect(model.getSnapshot().error).toBe("BOT_KNOWLEDGE_RETIRED");
     expect(model.getSnapshot().pending).toEqual(pending);
   });
 
@@ -164,7 +164,7 @@ describe("Bots knowledge client state", () => {
     const model = createBotsKnowledgeModel(target, { request, isCurrent: () => true });
     await model.refresh();
     expect(model.getSnapshot().snapshot).toBeNull();
-    expect(model.getSnapshot().error).toBe("SONG_KNOWLEDGE_DENIED");
+    expect(model.getSnapshot().error).toBe("BOT_KNOWLEDGE_DENIED");
     await model.execute({ action: "snapshot", agentId: "foreign" });
     expect(request).toHaveBeenCalledTimes(1);
   });
@@ -314,14 +314,14 @@ describe("Bots knowledge client state", () => {
       "unavailable",
     );
     const reviewProjectMemory = vi.fn(async () => {
-      throw new Error("SONG_KNOWLEDGE_DENIED");
+      throw new Error("BOT_KNOWLEDGE_DENIED");
     });
     await expect(
       reviewBotsProjectMemory(target, memory, {
         reviewProjectMemory,
         projectMemory: previousProject,
       }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     expect(previousProject.getState().draft.text).toBe("Do not overwrite.");
   });
 });

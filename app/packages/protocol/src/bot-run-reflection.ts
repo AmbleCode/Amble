@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// COMPAT(songRunReflection): additive wire shapes for the owner's end-of-run reflection setting.
-// Hosts advertise server_info.features.songRunReflection only while the reflection service is
+// COMPAT(botRunReflection): additive wire shapes for the owner's end-of-run reflection setting.
+// Hosts advertise server_info.features.botRunReflection only while the reflection service is
 // mounted; older hosts never receive these frames and older clients never send them. Remove the
 // gate after 2027-11-05 once the supported host floor has the setting.
 
@@ -48,17 +48,17 @@ const Id = z
   .regex(/^[A-Za-z0-9_.:-]+$/);
 
 export const BotRunReflectionCallRequestSchema = z.strictObject({
-  type: z.literal("song.run-reflection.request"),
+  type: z.literal("bot.run-reflection.request"),
   requestId: Id,
   request: BotRunReflectionRequestSchema,
 });
 
 export const BotRunReflectionCallResponseSchema = z.strictObject({
-  type: z.literal("song.run-reflection.response"),
+  type: z.literal("bot.run-reflection.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotRunReflectionResultSchema.nullable(),
-    /** `SONG_RUN_REFLECTION_DENIED | _INVALID | _UNAVAILABLE`. */
+    /** `BOT_RUN_REFLECTION_DENIED | _INVALID | _UNAVAILABLE`. */
     error: z.string().max(160).nullable(),
   }),
 });

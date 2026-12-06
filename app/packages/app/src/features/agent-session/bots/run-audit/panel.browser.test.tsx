@@ -73,7 +73,7 @@ const entries = (list: BotsRunAuditEntry[], next: number | null = null): BotRunA
 let root: Root;
 let container: HTMLDivElement;
 const botsRunAudit = vi.fn<(request: BotRunAuditRequest) => Promise<BotRunAuditResult>>();
-const client = { songRunAudit: botsRunAudit };
+const client = { botRunAudit: botsRunAudit };
 async function show() {
   await act(async () => root.render(<RunAuditPanel client={client} />));
 }
@@ -158,7 +158,7 @@ test("empty states differ for no history and a filter with no match", async () =
 });
 
 test("unavailable shows Retry that only re-reads", async () => {
-  botsRunAudit.mockRejectedValueOnce(new Error("SONG_RUN_AUDIT_UNAVAILABLE"));
+  botsRunAudit.mockRejectedValueOnce(new Error("BOT_RUN_AUDIT_UNAVAILABLE"));
   botsRunAudit.mockResolvedValueOnce(entries([entry(1)]));
   await show();
   await expect.element(page.getByText("Could not read the activity log.")).toBeVisible();
@@ -168,7 +168,7 @@ test("unavailable shows Retry that only re-reads", async () => {
 });
 
 test("denied is stated without a retry", async () => {
-  botsRunAudit.mockRejectedValue(new Error("SONG_RUN_AUDIT_DENIED"));
+  botsRunAudit.mockRejectedValue(new Error("BOT_RUN_AUDIT_DENIED"));
   await show();
   await expect
     .element(page.getByText("Only the computer owner can read the activity log."))
@@ -275,7 +275,7 @@ test("a question the log cannot answer says so and leaves the rows alone", async
 
 test("a failed question keeps the words and says how to go on", async () => {
   botsRunAudit.mockImplementation(async (request) => {
-    if (request.action === "ask") throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+    if (request.action === "ask") throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     return request.action === "ask_models"
       ? { type: "models", models: [choice] }
       : entries([entry(1)]);

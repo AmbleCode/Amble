@@ -53,15 +53,15 @@ export interface BotsLearningPorts {
   newId?(): string;
 }
 export type BotsLearningFailure =
-  | "SONG_LEARNING_DENIED"
-  | "SONG_LEARNING_INVALID"
-  | "SONG_LEARNING_UNAVAILABLE"
-  | "SONG_LEARNING_CONFLICT"
-  | "SONG_LEARNING_REVIEW_CHANGED"
-  | "SONG_LEARNING_NOT_FOUND"
-  | "SONG_LEARNING_STALE_SNAPSHOT"
-  | "SONG_LEARNING_LIMIT"
-  | "SONG_LEARNING_CANCELLED";
+  | "BOT_LEARNING_DENIED"
+  | "BOT_LEARNING_INVALID"
+  | "BOT_LEARNING_UNAVAILABLE"
+  | "BOT_LEARNING_CONFLICT"
+  | "BOT_LEARNING_REVIEW_CHANGED"
+  | "BOT_LEARNING_NOT_FOUND"
+  | "BOT_LEARNING_STALE_SNAPSHOT"
+  | "BOT_LEARNING_LIMIT"
+  | "BOT_LEARNING_CANCELLED";
 export class BotsLearningError extends Error {
   constructor(readonly code: BotsLearningFailure) {
     super(code);

@@ -28,7 +28,7 @@ export interface BotsConnectionsPanelState {
 }
 export const botsConnectionsError = (error: unknown) => {
   const code = error instanceof Error ? error.message : "";
-  return /^SONG_CONNECTIONS_[A-Z_]{1,60}$/.test(code) ? code : "SONG_CONNECTIONS_UNAVAILABLE";
+  return /^BOT_CONNECTIONS_[A-Z_]{1,60}$/.test(code) ? code : "BOT_CONNECTIONS_UNAVAILABLE";
 };
 
 function connectionResultTarget(result: BotConnectionsResult): BotConnectionTarget | null {
@@ -84,24 +84,24 @@ export function createBotsConnectionsModel(
         resultTarget.workspaceId !== scope.workspaceId ||
         resultTarget.dotId !== scope.dotId)
     )
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if (
       "actionId" in input &&
       (result.type !== "action" ||
         result.action.id !== input.actionId ||
         ("expectedDigest" in input && result.action.digest !== input.expectedDigest))
     )
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if (
       result.type === "catalog" &&
       "serverName" in input &&
       result.catalog.serverName !== input.serverName
     )
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if ((input.action === "recover_binding") !== (result.type === "binding-recovery"))
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     if (input.action === "cleanup_binding" && result.type !== "unbound")
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     return result;
   };
   const apply = (result: BotConnectionsResult) => {

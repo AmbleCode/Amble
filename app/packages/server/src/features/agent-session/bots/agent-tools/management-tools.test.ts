@@ -299,10 +299,10 @@ test("a Chords bot may join a project but cannot grant a Space or remove a bot",
     asBot
       .get("assign_bot")!
       .handler({ agentId: "agent-researcher", authorizeSpaceIds: ["space-notes"] }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   await expect(
     asBot.get("remove_bot")!.handler({ agentId: "agent-researcher" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
 });
 
 test("assign_bot denies a revoked target before writing", async () => {
@@ -312,7 +312,7 @@ test("assign_bot denies a revoked target before writing", async () => {
     f.tools
       .get("assign_bot")!
       .handler({ agentId: "agent-researcher", addProjectIds: ["project-launch"] }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.store.write).not.toHaveBeenCalled();
 });
 
@@ -399,5 +399,5 @@ test("management tools stay denied when the caller is unbound", async () => {
     unbound
       .get("assign_bot")!
       .handler({ agentId: "agent-researcher", addProjectIds: ["project-launch"] }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
 });

@@ -68,11 +68,11 @@ export function registerAddPetToolInScope(
     },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- Handler inputs are schema-validated by the tool catalog.
     async (input: any) => {
-      if (!callerAgentId) throw new Error("SONG_PETS_DENIED");
+      if (!callerAgentId) throw new Error("BOT_PETS_DENIED");
       const caller = port.resolveCaller();
-      if (caller?.id !== callerAgentId || !caller.cwd) throw new Error("SONG_PETS_DENIED");
+      if (caller?.id !== callerAgentId || !caller.cwd) throw new Error("BOT_PETS_DENIED");
       if (readBotAgentDescriptor(caller.labels) || !(await port.authorize(callerAgentId)))
-        throw new Error("SONG_PETS_DENIED");
+        throw new Error("BOT_PETS_DENIED");
       const { resolved, info } = await resolveSendableSourceFile(caller.cwd, input.path);
       if (info.size > BOT_PET_MAX_SHEET_BYTES)
         throw new PaseoToolInputError("A pet sheet must be 4 MiB or smaller.");

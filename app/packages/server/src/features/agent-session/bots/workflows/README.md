@@ -9,7 +9,7 @@ after owner/daemon-management admission. It must recheck the active source befor
 delivering the result. Authorization precedes parsing and private-state reads.
 The service checks existing enabled Slack connection/channel grants and admits
 only the qualified tool-free Claude general-chat profile for an association.
-An optional negotiated `songSlackTools` review separately freezes a qualified
+An optional negotiated `botSlackTools` review separately freezes a qualified
 model and explicit page/knowledge/connected ceilings for future private threads.
 The public `bot-slack-tools` adapter composes these owners. Older strict replies
 and ordinary text-only binding retain their original shape.

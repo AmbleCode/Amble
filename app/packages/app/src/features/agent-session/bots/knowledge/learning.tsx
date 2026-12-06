@@ -17,7 +17,7 @@ import { botToolRef } from "../bot-tool-names";
 import { learningLoadFailureMessage } from "./learning-failure";
 import { PublishedSkillEffectiveness } from "@/features/agent-learning/skill-effectiveness";
 
-export const BOT_DISTILLATION_TASK = `Read ${botToolRef("read_bot_learning_evidence", "read_bot_learning_evidence")} for this specialist. Use only its currently eligible, explicitly archived captures. Compare the original sources and limitations, and propose a concise reusable memory or complete SKILL.md with ${botToolRef("propose_bot_learning", "propose_bot_learning")} using the exact capture IDs and current generation. Propose at most three items, and skip anything already saved or already proposed. Never include passwords, keys or tokens. Do not approve, publish, install or change any permission. If evidence is insufficient, report that and stop. Every proposal requires owner review.`;
+export const BOT_DISTILLATION_TASK = `Read ${botToolRef("read_bot_learning_evidence")} for this specialist. Use only its currently eligible, explicitly archived captures. Compare the original sources and limitations, and propose a concise reusable memory or complete SKILL.md with ${botToolRef("propose_bot_learning")} using the exact capture IDs and current generation. Propose at most three items, and skip anything already saved or already proposed. Never include passwords, keys or tokens. Do not approve, publish, install or change any permission. If evidence is insufficient, report that and stop. Every proposal requires owner review.`;
 export interface BotsLearningPanelPorts {
   request(serverId: string, request: BotLearningRequest): Promise<BotLearningResult>;
   supports(serverId: string): boolean;
@@ -92,7 +92,7 @@ export function BotsLearningSetup({
       });
       const options = (await latest.current.listAgents?.(target)) ?? [];
       if (ticket !== generation.current || !enabled.current) return;
-      if (result.type !== "status") throw new Error("SONG_LEARNING_UNAVAILABLE");
+      if (result.type !== "status") throw new Error("BOT_LEARNING_UNAVAILABLE");
       setStatus(result);
       setAgents(options.filter((row) => row.id !== target.agentId));
     } catch (error) {
@@ -181,7 +181,7 @@ export function BotsLearningSetup({
         scheduleId: selectedScheduleId || null,
       });
       if (!enabled.current) return;
-      if (result.type !== "configuration") throw new Error("SONG_LEARNING_UNAVAILABLE");
+      if (result.type !== "configuration") throw new Error("BOT_LEARNING_UNAVAILABLE");
       setStatus({ ...status, configuration: result.configuration });
       setDirty(false);
       notify(t("Learning setup saved."));
@@ -190,7 +190,7 @@ export function BotsLearningSetup({
       if (enabled.current)
         notify(
           t(
-            "Learning setup was not confirmed. Refresh before retrying. (SONG_LEARNING_UNAVAILABLE)",
+            "Learning setup was not confirmed. Refresh before retrying. (BOT_LEARNING_UNAVAILABLE)",
           ),
         );
     } finally {
@@ -213,14 +213,14 @@ export function BotsLearningSetup({
     void ports
       .prepareAgent?.(target, BOT_DISTILLATION_TASK)
       .catch(() =>
-        notify(t("Could not prepare a learning conversation. (SONG_LEARNING_UNAVAILABLE)")),
+        notify(t("Could not prepare a learning conversation. (BOT_LEARNING_UNAVAILABLE)")),
       );
   }, [ports, target, notify, t]);
   const reviewSchedule = useCallback(() => {
     if (selectedAgentId)
       void ports
         .reviewSchedule?.(target, selectedAgentId, BOT_DISTILLATION_TASK)
-        .catch(() => notify(t("Could not open schedule review. (SONG_LEARNING_UNAVAILABLE)")));
+        .catch(() => notify(t("Could not open schedule review. (BOT_LEARNING_UNAVAILABLE)")));
   }, [ports, target, selectedAgentId, notify, t]);
   const learningReady =
     !!status?.configuration.learningAgentId &&
@@ -510,7 +510,7 @@ function PublishedSkills({
         await refresh();
       } catch {
         notify(
-          t("Withdrawal was not confirmed. Refresh before retrying. (SONG_LEARNING_UNAVAILABLE)"),
+          t("Withdrawal was not confirmed. Refresh before retrying. (BOT_LEARNING_UNAVAILABLE)"),
         );
       }
     },

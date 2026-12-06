@@ -607,7 +607,7 @@ export function createPageActions(ops: {
       } catch (error) {
         // A page may be deleted after listing. Only the host's exact not-found result
         // is deletion knowledge; connection/denial/error outcomes keep the last-known state.
-        if (error instanceof Error && error.message === "SONG_PAGES_NOT_FOUND") continue;
+        if (error instanceof Error && error.message === "BOT_PAGES_NOT_FOUND") continue;
         throw error;
       }
       if (!current()) return null;

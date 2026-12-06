@@ -33,18 +33,18 @@ const emptyState = (): BotsPagesState => ({
 const pageResult = (value: BotPagesResult, changed = false) => ({ result: value, changed });
 
 function conversationText(messages: ReadonlyArray<{ role: string; text: string }>): string {
-  if (messages.length > 10000) fail("SONG_PAGES_LIMIT");
+  if (messages.length > 10000) fail("BOT_PAGES_LIMIT");
   const chunks: string[] = [];
   let size = 0;
   for (const message of messages) {
     if (!["user", "assistant"].includes(message.role) || !message.text.trim()) continue;
     const chunk = `## ${message.role === "user" ? "You" : "Assistant"}\n\n${message.text}`;
     size += chunk.length + (chunks.length ? 2 : 0);
-    if (size > 100000) fail("SONG_PAGES_LIMIT");
+    if (size > 100000) fail("BOT_PAGES_LIMIT");
     chunks.push(chunk);
   }
   const text = chunks.join("\n\n");
-  if (!text) fail("SONG_PAGES_EMPTY_HISTORY");
+  if (!text) fail("BOT_PAGES_EMPTY_HISTORY");
   return text;
 }
 
@@ -78,7 +78,7 @@ export class BotsPagesService {
     access: BotsPagesAccess | null,
     signal?: AbortSignal,
   ): Promise<BotsPagesAccess> {
-    if (this.closed || signal?.aborted) fail("SONG_PAGES_CANCELLED");
+    if (this.closed || signal?.aborted) fail("BOT_PAGES_CANCELLED");
     if (
       !access ||
       !access.ownerId ||
@@ -87,19 +87,18 @@ export class BotsPagesService {
       (access.actor === "agent" && !access.agentId) ||
       !(await access.authorize())
     )
-      fail("SONG_PAGES_DENIED");
-    if (this.closed || signal?.aborted) fail("SONG_PAGES_CANCELLED");
+      fail("BOT_PAGES_DENIED");
+    if (this.closed || signal?.aborted) fail("BOT_PAGES_CANCELLED");
     return access;
   }
 
   private owner(access: BotsPagesAccess) {
-    if (access.actor !== "owner") fail("SONG_PAGES_DENIED");
+    if (access.actor !== "owner") fail("BOT_PAGES_DENIED");
   }
 
   private async checkAgent(access: BotsPagesAccess, agentId: string, signal?: AbortSignal) {
     this.owner(access);
-    if (!access.authorizeAgent || !(await access.authorizeAgent(agentId)))
-      fail("SONG_PAGES_DENIED");
+    if (!access.authorizeAgent || !(await access.authorizeAgent(agentId))) fail("BOT_PAGES_DENIED");
     await this.check(access, signal);
   }
 
@@ -107,10 +106,10 @@ export class BotsPagesService {
     if (access.actor === "agent") {
       const binding = state.bindings.find((row) => row.agentId === access.agentId);
       if (!binding?.spaceIds.includes(spaceId) || (write && binding.mode !== "write"))
-        fail("SONG_PAGES_DENIED");
+        fail("BOT_PAGES_DENIED");
     }
     const space = state.spaces.find((row) => row.id === spaceId);
-    if (!space) fail("SONG_PAGES_NOT_FOUND");
+    if (!space) fail("BOT_PAGES_NOT_FOUND");
     return space;
   }
 
@@ -123,17 +122,17 @@ export class BotsPagesService {
   ) {
     this.space(state, access, spaceId, write);
     const page = state.pages.find((row) => row.spaceId === spaceId && row.id === pageId);
-    if (!page) fail("SONG_PAGES_NOT_FOUND");
+    if (!page) fail("BOT_PAGES_NOT_FOUND");
     return page;
   }
 
   private parent(state: BotsPagesState, spaceId: string, parentId: string | null, pageId?: string) {
     const visited = new Set(pageId ? [pageId] : []);
     while (parentId) {
-      if (visited.has(parentId)) fail("SONG_PAGES_INVALID");
+      if (visited.has(parentId)) fail("BOT_PAGES_INVALID");
       visited.add(parentId);
       const parent = state.pages.find((row) => row.id === parentId && row.spaceId === spaceId);
-      if (!parent) fail("SONG_PAGES_INVALID");
+      if (!parent) fail("BOT_PAGES_INVALID");
       parentId = parent.parentId;
     }
   }
@@ -142,17 +141,17 @@ export class BotsPagesService {
     const raw = await this.ports.persistence.load(access.ownerId);
     await this.check(access, signal);
     const parsed = BotsPagesStateSchema.safeParse(raw ?? emptyState());
-    if (!parsed.success) fail("SONG_PAGES_UNAVAILABLE");
+    if (!parsed.success) fail("BOT_PAGES_UNAVAILABLE");
     const state = parsed.data;
     for (const rows of [state.spaces, state.pages, state.reviews]) {
-      if (new Set(rows.map((row) => row.id)).size !== rows.length) fail("SONG_PAGES_UNAVAILABLE");
+      if (new Set(rows.map((row) => row.id)).size !== rows.length) fail("BOT_PAGES_UNAVAILABLE");
     }
     if (
       new Set(state.bindings.map((row) => row.agentId)).size !== state.bindings.length ||
       new Set(state.receipts.map((row) => row.requestId)).size !== state.receipts.length ||
       new Set(state.reviews.map((row) => row.requestId)).size !== state.reviews.length
     )
-      fail("SONG_PAGES_UNAVAILABLE");
+      fail("BOT_PAGES_UNAVAILABLE");
     try {
       for (const page of state.pages) {
         this.space(state, { ...access, actor: "owner" }, page.spaceId);
@@ -162,7 +161,7 @@ export class BotsPagesService {
       for (const review of state.reviews) {
         this.space(state, { ...access, actor: "owner" }, review.draft.spaceId);
         if (review.digest !== digest({ draft: review.draft, source: review.source }))
-          fail("SONG_PAGES_UNAVAILABLE");
+          fail("BOT_PAGES_UNAVAILABLE");
         if (
           review.decision === "approved" &&
           (!review.pageId ||
@@ -172,10 +171,10 @@ export class BotsPagesService {
                 (page) => page.id === review.pageId && page.spaceId === review.draft.spaceId,
               )))
         )
-          fail("SONG_PAGES_UNAVAILABLE");
+          fail("BOT_PAGES_UNAVAILABLE");
       }
     } catch {
-      fail("SONG_PAGES_UNAVAILABLE");
+      fail("BOT_PAGES_UNAVAILABLE");
     }
     await this.assertAgentCeiling(state, access);
     return state;
@@ -194,7 +193,7 @@ export class BotsPagesService {
           binding.spaceIds.length !== ceiling.spaceIds.length ||
           !binding.spaceIds.every((id) => ceiling.spaceIds.includes(id)))
       )
-        fail("SONG_PAGES_DENIED");
+        fail("BOT_PAGES_DENIED");
     }
   }
 
@@ -207,13 +206,13 @@ export class BotsPagesService {
       binding.spaceIds.some((id) => !state.spaces.some((space) => space.id === id)) ||
       (binding.defaultSpaceId !== null && !binding.spaceIds.includes(binding.defaultSpaceId))
     )
-      fail("SONG_PAGES_INVALID");
+      fail("BOT_PAGES_INVALID");
   }
 
   private source(state: BotsPagesState, access: BotsPagesAccess): BotPageSource | null {
     if (access.actor !== "agent") return null;
     const binding = state.bindings.find((row) => row.agentId === access.agentId);
-    if (!binding) fail("SONG_PAGES_DENIED");
+    if (!binding) fail("BOT_PAGES_DENIED");
     return {
       agentId: access.agentId!,
       kind: "agent",
@@ -260,10 +259,10 @@ export class BotsPagesService {
         review.source.agentId !== access.agentId ||
         review.source.dotId !== binding.dotId
       )
-        fail("SONG_PAGES_DENIED");
-    } else if (review.source !== null) fail("SONG_PAGES_DENIED");
+        fail("BOT_PAGES_DENIED");
+    } else if (review.source !== null) fail("BOT_PAGES_DENIED");
     if (review.digest !== digest({ draft, source: review.source }))
-      fail("SONG_PAGES_REVIEW_CHANGED");
+      fail("BOT_PAGES_REVIEW_CHANGED");
   }
 
   private async receipt(
@@ -296,7 +295,7 @@ export class BotsPagesService {
         : await archive?.review(access.ownerId, key));
     if (!review) return null;
     if (review.digest !== digest({ draft: review.draft, source: review.source }))
-      fail("SONG_PAGES_UNAVAILABLE");
+      fail("BOT_PAGES_UNAVAILABLE");
     // Deletion is authoritative active state; IDs cannot be reused after retirement.
     if (review.decision === "approved" && !state.pages.some((page) => page.id === review.pageId))
       return { ...review, deleted: true };
@@ -319,7 +318,7 @@ export class BotsPagesService {
     kind: "receipts" | "reviews" | "bindings",
   ) {
     const archive = this.ports.persistence.archive;
-    if (!archive) fail("SONG_PAGES_LIMIT");
+    if (!archive) fail("BOT_PAGES_LIMIT");
     if (kind === "receipts") {
       while (state.receipts.length >= 512) {
         const record = state.receipts[0]!;
@@ -334,14 +333,14 @@ export class BotsPagesService {
     } else if (kind === "reviews") {
       while (state.reviews.length >= 128) {
         const index = state.reviews.findIndex((review) => review.decision !== "pending");
-        if (index < 0) fail("SONG_PAGES_LIMIT");
+        if (index < 0) fail("BOT_PAGES_LIMIT");
         await archive.putReview(access.ownerId, state.reviews[index]!);
         state.reviews.splice(index, 1);
       }
     } else {
       while (state.bindings.length >= 512) {
         const index = state.bindings.findIndex((binding) => binding.spaceIds.length === 0);
-        if (index < 0) fail("SONG_PAGES_LIMIT");
+        if (index < 0) fail("BOT_PAGES_LIMIT");
         const binding = state.bindings[index]!;
         await archive.rememberBindingRevision(access.ownerId, binding.agentId, binding.revision);
         state.bindings.splice(index, 1);
@@ -376,7 +375,7 @@ export class BotsPagesService {
           const state = await this.load(current, signal);
           const review = await this.review(state, current, reviewId);
           if (!review || (current.actor === "agent" && review.source?.agentId !== current.agentId))
-            fail("SONG_PAGES_NOT_FOUND");
+            fail("BOT_PAGES_NOT_FOUND");
           this.space(state, current, review.draft.spaceId);
           if (current.actor === "agent" && review.source?.kind === "agent") {
             const binding = state.bindings.find((row) => row.agentId === current.agentId);
@@ -386,7 +385,7 @@ export class BotsPagesService {
               (review.decision === "pending" &&
                 (binding.mode !== "write" || binding.revision !== review.source.bindingRevision))
             )
-              fail("SONG_PAGES_DENIED");
+              fail("BOT_PAGES_DENIED");
           }
           await this.check(current, signal);
           return structuredClone(review);
@@ -399,10 +398,10 @@ export class BotsPagesService {
   async defaultSpace(access: BotsPagesAccess | null, signal?: AbortSignal): Promise<string> {
     return this.serial(async () => {
       const current = await this.check(access, signal);
-      if (current.actor !== "agent") fail("SONG_PAGES_DENIED");
+      if (current.actor !== "agent") fail("BOT_PAGES_DENIED");
       const state = await this.load(current, signal);
       const id = state.bindings.find((row) => row.agentId === current.agentId)?.defaultSpaceId;
-      if (!id) fail("SONG_PAGES_DENIED");
+      if (!id) fail("BOT_PAGES_DENIED");
       this.space(state, current, id);
       await this.check(current, signal);
       return id;
@@ -419,7 +418,7 @@ export class BotsPagesService {
       try {
         const current = await this.check(access, signal);
         const parsed = BotPagesRequestSchema.safeParse(input);
-        if (!parsed.success) fail("SONG_PAGES_INVALID");
+        if (!parsed.success) fail("BOT_PAGES_INVALID");
         const request = parsed.data;
         const state = await this.load(current, signal);
         admission = this.admitResponse(state, current);
@@ -429,7 +428,7 @@ export class BotsPagesService {
         if (changed) {
           const bounded = BotsPagesStateSchema.safeParse(state);
           if (!bounded.success || Buffer.byteLength(JSON.stringify(state)) > 64 * 1024 * 1024)
-            fail("SONG_PAGES_LIMIT");
+            fail("BOT_PAGES_LIMIT");
           // Invalidate before the write await: a lost write acknowledgement must
           // not let an older response assume the binding was unchanged.
           if (request.action === "bind_agent" && response.type === "binding") {
@@ -446,7 +445,7 @@ export class BotsPagesService {
         return { response, changed };
       } catch (error) {
         if (error instanceof BotsPagesError) throw error;
-        fail("SONG_PAGES_UNAVAILABLE");
+        fail("BOT_PAGES_UNAVAILABLE");
       }
     });
     return operation
@@ -465,11 +464,11 @@ export class BotsPagesService {
           // No await after this comparison: host authority can remain valid while
           // a different owner request replaces this exact Bot binding.
           if (admission && admission.currentRevision !== admission.revision)
-            fail("SONG_PAGES_DENIED");
+            fail("BOT_PAGES_DENIED");
           return response;
         } catch (error) {
           if (error instanceof BotsPagesError) throw error;
-          return fail("SONG_PAGES_UNAVAILABLE");
+          return fail("BOT_PAGES_UNAVAILABLE");
         }
       })
       .finally(() => {
@@ -487,12 +486,12 @@ export class BotsPagesService {
     await this.checkAgent(access, request.agentId, signal);
     this.validateBinding(state, request);
     const existing = state.bindings.find((row) => row.agentId === request.agentId);
-    if ((existing?.revision ?? 0) !== request.expectedRevision) fail("SONG_PAGES_CONFLICT");
+    if ((existing?.revision ?? 0) !== request.expectedRevision) fail("BOT_PAGES_CONFLICT");
     const previousRevision = Math.max(
       existing?.revision ?? 0,
       (await this.ports.persistence.archive?.bindingRevision(access.ownerId, request.agentId)) ?? 0,
     );
-    if (!Number.isSafeInteger(previousRevision + 1)) fail("SONG_PAGES_LIMIT");
+    if (!Number.isSafeInteger(previousRevision + 1)) fail("BOT_PAGES_LIMIT");
     if (!existing && state.bindings.length >= 512) await this.makeRoom(state, access, "bindings");
     const binding = {
       agentId: request.agentId,
@@ -518,15 +517,15 @@ export class BotsPagesService {
     const requestDigest = digest(request);
     const old = await this.receipt(state, access, request.requestId);
     if (old) {
-      if (old.digest !== requestDigest) fail("SONG_PAGES_CONFLICT");
+      if (old.digest !== requestDigest) fail("BOT_PAGES_CONFLICT");
       return result({ type: "receipt", receipt: old });
     }
     if (state.receipts.length >= 512) await this.makeRoom(state, access, "receipts");
     let page: BotPage;
     if (request.action === "create_page") {
-      if (state.pages.length >= 256) fail("SONG_PAGES_LIMIT");
+      if (state.pages.length >= 256) fail("BOT_PAGES_LIMIT");
       const pageId = request.pageId ?? this.newId();
-      if (await this.pageUsed(state, access, pageId)) fail("SONG_PAGES_CONFLICT");
+      if (await this.pageUsed(state, access, pageId)) fail("BOT_PAGES_CONFLICT");
       this.parent(state, request.spaceId, request.parentId, pageId);
       page = {
         id: pageId,
@@ -541,7 +540,7 @@ export class BotsPagesService {
       state.pages.push(page);
     } else {
       page = this.page(state, access, request.spaceId, request.pageId, true);
-      if (page.revision !== request.expectedRevision) fail("SONG_PAGES_CONFLICT");
+      if (page.revision !== request.expectedRevision) fail("BOT_PAGES_CONFLICT");
       if (request.action === "edit_page") {
         this.parent(state, request.spaceId, request.parentId, page.id);
         Object.assign(page, {
@@ -596,7 +595,7 @@ export class BotsPagesService {
     let text: string;
     if (request.action === "export_conversation") {
       await this.checkAgent(access, request.agentId, signal);
-      if (!this.ports.readConversation) fail("SONG_PAGES_UNAVAILABLE");
+      if (!this.ports.readConversation) fail("BOT_PAGES_UNAVAILABLE");
       // Recover an existing export without fetching a newer, different history snapshot.
       const existing = await this.review(state, access, request.requestId, true);
       if (existing) {
@@ -607,7 +606,7 @@ export class BotsPagesService {
           existing.draft.title !== request.title ||
           existing.draft.parentId !== request.parentId
         )
-          fail("SONG_PAGES_REVIEW_CHANGED");
+          fail("BOT_PAGES_REVIEW_CHANGED");
         return result({ type: "review", review: existing });
       }
       const history = await this.ports.readConversation(access, request.agentId, signal);
@@ -629,7 +628,7 @@ export class BotsPagesService {
     const existing = await this.review(state, access, request.requestId, true);
     if (existing) {
       if (request.action === "propose_page") this.proposalRetry(state, access, existing, draft);
-      else if (existing.digest !== digest({ draft, source })) fail("SONG_PAGES_REVIEW_CHANGED");
+      else if (existing.digest !== digest({ draft, source })) fail("BOT_PAGES_REVIEW_CHANGED");
       return result({ type: "review", review: existing });
     }
     if (request.action === "propose_page") source = this.source(state, access);
@@ -661,14 +660,14 @@ export class BotsPagesService {
     const result = (value: BotPagesResult, changed = false) => ({ result: value, changed });
     const review = await this.review(state, access, request.reviewId);
     if (!review || (access.actor === "agent" && review.source?.agentId !== access.agentId))
-      fail("SONG_PAGES_NOT_FOUND");
+      fail("BOT_PAGES_NOT_FOUND");
     this.space(state, access, review.draft.spaceId);
     if (request.action === "get_review") return result({ type: "review", review });
     this.owner(access);
-    if (review.digest !== request.expectedDigest) fail("SONG_PAGES_REVIEW_CHANGED");
+    if (review.digest !== request.expectedDigest) fail("BOT_PAGES_REVIEW_CHANGED");
     if (review.decision !== "pending") {
       if ((review.decision === "approved") !== (request.decision === "approve"))
-        fail("SONG_PAGES_CONFLICT");
+        fail("BOT_PAGES_CONFLICT");
       return result({ type: "review", review });
     }
     if (request.decision === "decline") review.decision = "declined";
@@ -689,13 +688,13 @@ export class BotsPagesService {
             binding.revision !== review.source.bindingRevision ||
             binding.dotId !== review.source.dotId
           )
-            fail("SONG_PAGES_DENIED");
+            fail("BOT_PAGES_DENIED");
         }
       }
-      if (state.pages.length >= 256) fail("SONG_PAGES_LIMIT");
+      if (state.pages.length >= 256) fail("BOT_PAGES_LIMIT");
       this.parent(state, review.draft.spaceId, review.draft.parentId);
       const pageId = this.newId();
-      if (await this.pageUsed(state, access, pageId)) fail("SONG_PAGES_CONFLICT");
+      if (await this.pageUsed(state, access, pageId)) fail("BOT_PAGES_CONFLICT");
       const page = {
         ...review.draft,
         id: pageId,
@@ -723,7 +722,7 @@ export class BotsPagesService {
         const existing = state.spaces.find((space) => space.id === request.spaceId);
         if (existing) {
           if (existing.name !== request.name || existing.description !== request.description)
-            fail("SONG_PAGES_CONFLICT");
+            fail("BOT_PAGES_CONFLICT");
           return pageResult({ type: "space", space: existing });
         }
         const space = { id: request.spaceId, name: request.name, description: request.description };

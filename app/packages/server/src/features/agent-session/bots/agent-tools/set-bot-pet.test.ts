@@ -38,7 +38,7 @@ function fixture(options: { libraryDown?: boolean; document?: BotDocument } = {}
   };
   const pets = {
     execute: vi.fn(async (access: { actor: string }, request: { action: string }) => {
-      if (options.libraryDown) throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+      if (options.libraryDown) throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
       expect(access.actor).toBe("owner");
       expect(request.action).toBe("list");
       return {
@@ -122,7 +122,7 @@ test("a Bot cannot change another Bot's pet", async () => {
     tools(f.port, "agent-b")
       .get("set_bot_pet")!
       .handler({ agentId: "agent-a", petId: "yoimiya" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.store.write).not.toHaveBeenCalled();
 });
 
@@ -149,7 +149,7 @@ test("an unreadable library fails closed with its own code", async () => {
     tools(f.port, "owner")
       .get("set_bot_pet")!
       .handler({ agentId: "agent-a", petId: "yoimiya" }, {}),
-  ).rejects.toThrow("SONG_PETS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_PETS_UNAVAILABLE");
   expect(f.store.write).not.toHaveBeenCalled();
 });
 
@@ -184,6 +184,6 @@ test("a caller that loses authority is denied", async () => {
     tools(f.port, "owner")
       .get("set_bot_pet")!
       .handler({ agentId: "agent-a", petId: "yoimiya" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.store.write).not.toHaveBeenCalled();
 });

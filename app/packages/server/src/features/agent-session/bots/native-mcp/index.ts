@@ -9,7 +9,7 @@ import type {
 export type BotsMcpIsolation = "amble-only";
 
 export function assertBotsNativeMcpClient(client: Pick<AgentClient, "assertNativeMcpIsolation">) {
-  if (!client.assertNativeMcpIsolation) throw new Error("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+  if (!client.assertNativeMcpIsolation) throw new Error("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
   client.assertNativeMcpIsolation("amble-only");
 }
 
@@ -56,7 +56,7 @@ export async function assertBotsManagedToolDispatch(
     input.agentId === callerAgentId
   )
     return;
-  throw new Error("SONG_CONNECTIONS_DELEGATION_UNAVAILABLE");
+  throw new Error("BOT_CONNECTIONS_DELEGATION_UNAVAILABLE");
 }
 
 /** Couples a durable host reservation to an exact filtered launch and live adapter. */
@@ -82,9 +82,9 @@ export class BotsNativeMcpAuthority {
   configureContext(config: AgentSessionConfig, context: AgentLaunchContext) {
     // A copied or unrelated config must not inherit another launch's intent.
     delete context.mcpIsolation;
-    delete context.songSlackTools;
+    delete context.botSlackTools;
     if (this.launches.has(config)) context.mcpIsolation = "amble-only";
-    if (this.launches.get(config)?.slack) context.songSlackTools = true;
+    if (this.launches.get(config)?.slack) context.botSlackTools = true;
   }
   async register(session: AgentSession, config: AgentSessionConfig): Promise<boolean> {
     this.sessions.delete(session);
@@ -137,7 +137,7 @@ export function isolateBotsClaudeMcp<
 >(options: T, enabled: boolean): T {
   if (!enabled) return options;
   const host = options.mcpServers?.amble;
-  if (!host) throw new Error("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
+  if (!host) throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   const agents = options.agents
     ? Object.fromEntries(
         Object.entries(options.agents).map(([name, agent]) => [name, { ...agent, mcpServers: [] }]),
@@ -161,5 +161,5 @@ export function isolateBotsClaudeMcp<
 
 /** Empty TOML maps merge with native settings; they do not prove Codex suppression. */
 export function assertBotsCodexMcpIsolation(isolation: BotsMcpIsolation | undefined): void {
-  if (isolation) throw new Error("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+  if (isolation) throw new Error("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
 }

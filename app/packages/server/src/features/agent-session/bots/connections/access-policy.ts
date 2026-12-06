@@ -41,7 +41,7 @@ export const botsAccessAsks = (policy: BotsAccessPolicy, dotId: string) =>
   policy.askEveryTime || policy.askBots.includes(dotId);
 
 const MAX_BYTES = 256 * 1024;
-const unavailable = () => new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
+const unavailable = () => new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");
 
 /** `<directory>/<owner digest>.json`, atomic temp and rename, 0600, symlink refusing. */
 export class FileBotsAccessPolicyPersistence implements BotsAccessPolicyPersistence {

@@ -135,7 +135,7 @@ function fixture(
         entries = entries.filter((row) => row.id !== input.standingId);
         return { type: "snapshot", snapshot: snapshot() };
       }
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
   const dot = { id: "dot", name: "Mail specialist", instructions: "", spaceId: "space" };
@@ -270,7 +270,7 @@ test.each([1440, 390])(
       await expect.element(page.getByTestId("standing-unavailable")).toBeVisible();
       expect(document.querySelector('[data-testid="standing-empty"]')).toBeNull();
       expect(document.querySelector('[data-testid="standing-unavailable"]')?.textContent).toContain(
-        "SONG_CONNECTIONS_UNAVAILABLE",
+        "BOT_CONNECTIONS_UNAVAILABLE",
       );
     } finally {
       await broken.unmount();
@@ -309,10 +309,10 @@ test("turning off shows a pending state and a second press is not possible", asy
 });
 
 test.each([
-  ["SONG_CONNECTIONS_DENIED", "Only the owner can change what is allowed without asking."],
+  ["BOT_CONNECTIONS_DENIED", "Only the owner can change what is allowed without asking."],
   [
-    "SONG_CONNECTIONS_UNAVAILABLE",
-    "This could not be turned off (SONG_CONNECTIONS_UNAVAILABLE). It is still allowed.",
+    "BOT_CONNECTIONS_UNAVAILABLE",
+    "This could not be turned off (BOT_CONNECTIONS_UNAVAILABLE). It is still allowed.",
   ],
 ])("a refused turn off keeps the answer and says why (%s)", async (code, message) => {
   const f = fixture([entry({ id: "a" })], async () => {

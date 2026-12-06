@@ -45,9 +45,9 @@ export function TeachLessons({
       setDraftError(null);
     } catch (error) {
       setDraftError(
-        error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+        error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
           ? error.message
-          : "SONG_TEACH_STORAGE_UNAVAILABLE",
+          : "BOT_TEACH_STORAGE_UNAVAILABLE",
       );
     }
   }, [teach]);
@@ -76,9 +76,9 @@ export function TeachLessons({
         setDraftError(null);
       } catch (error) {
         setDraftError(
-          error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+          error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
             ? error.message
-            : "SONG_TEACH_DRAFT_NOT_FOUND",
+            : "BOT_TEACH_DRAFT_NOT_FOUND",
         );
       }
     },
@@ -94,9 +94,9 @@ export function TeachLessons({
         await teach.delete(draftId);
       } catch (error) {
         const code =
-          error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+          error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
             ? error.message
-            : "SONG_TEACH_DELETE_FAILED";
+            : "BOT_TEACH_DELETE_FAILED";
         setDraftError(code);
         notify(
           t("botsTeach.lessonDeleteFailed", {
@@ -122,7 +122,7 @@ export function TeachLessons({
   const closeReview = useCallback(() => setReviewDraft(null), []);
   const publishReviewed = useCallback(
     async ({ title, text }: { title: string; text: string }) => {
-      if (!addContext) throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+      if (!addContext) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
       await addContext(
         prepareTeachRequest({
           mode: "steps",

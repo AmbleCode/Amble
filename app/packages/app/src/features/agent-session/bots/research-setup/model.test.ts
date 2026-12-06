@@ -44,5 +44,5 @@ it.each([
   { searchServer: "unregistered" },
   { queries: "" },
 ])("rejects unsaved/invalid/unauthorized research edits: %j", (change) => {
-  expect(() => prepareBotsResearchRun({ ...input, ...change })).toThrow("SONG_RESEARCH_INVALID");
+  expect(() => prepareBotsResearchRun({ ...input, ...change })).toThrow("BOT_RESEARCH_INVALID");
 });

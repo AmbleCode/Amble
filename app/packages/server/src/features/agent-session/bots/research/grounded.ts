@@ -43,13 +43,13 @@ export class BotsResearchError extends Error {
 /** Bounded one-shot research composition. No listener, scheduler, provider SDK, credentials or orchestration state. */
 export async function runBotsGroundedResearch(raw: unknown, ports: BotsGroundedResearchPorts) {
   const check = async () => {
-    if (ports.signal.aborted) throw new BotsResearchError("SONG_RESEARCH_CANCELLED");
+    if (ports.signal.aborted) throw new BotsResearchError("BOT_RESEARCH_CANCELLED");
     if (!(await publicPageWait(ports.authorize(), ports.signal)))
-      throw new BotsResearchError("SONG_RESEARCH_DENIED");
+      throw new BotsResearchError("BOT_RESEARCH_DENIED");
   };
   await check();
   const parsed = inputSchema.safeParse(raw);
-  if (!parsed.success) throw new BotsResearchError("SONG_RESEARCH_INVALID");
+  if (!parsed.success) throw new BotsResearchError("BOT_RESEARCH_INVALID");
   const input = parsed.data;
   let links = input.urls.map((url) => ({ url }));
   const limitations: string[] = [];
@@ -62,7 +62,7 @@ export async function runBotsGroundedResearch(raw: unknown, ports: BotsGroundedR
       )),
     ];
     await check();
-  } else if (!links.length) throw new BotsResearchError("SONG_RESEARCH_SEARCH_UNAVAILABLE");
+  } else if (!links.length) throw new BotsResearchError("BOT_RESEARCH_SEARCH_UNAVAILABLE");
   else
     limitations.push(
       "A dedicated topic-search source is not configured; only the supplied public URLs were read.",
@@ -89,7 +89,7 @@ export async function runBotsGroundedResearch(raw: unknown, ports: BotsGroundedR
       await check();
       failures.push({
         sourceIndex: failures.length + sources.length,
-        code: error instanceof BotsResearchError ? error.code : "SONG_RESEARCH_SOURCE_FAILED",
+        code: error instanceof BotsResearchError ? error.code : "BOT_RESEARCH_SOURCE_FAILED",
       });
     }
   }
@@ -105,11 +105,11 @@ export async function runBotsGroundedResearch(raw: unknown, ports: BotsGroundedR
     };
   let memories: string | null = null;
   if (input.includeMemories) {
-    if (!ports.readMemories) throw new BotsResearchError("SONG_RESEARCH_MEMORY_DENIED");
+    if (!ports.readMemories) throw new BotsResearchError("BOT_RESEARCH_MEMORY_DENIED");
     memories = await publicPageWait(ports.readMemories(), ports.signal);
     await check();
   }
-  if (!ports.ground) throw new BotsResearchError("SONG_RESEARCH_MODEL_UNAVAILABLE");
+  if (!ports.ground) throw new BotsResearchError("BOT_RESEARCH_MODEL_UNAVAILABLE");
   // Current permission is checked immediately before the canonical model owner is invoked.
   await check();
   const output = await publicPageWait(
@@ -122,7 +122,7 @@ export async function runBotsGroundedResearch(raw: unknown, ports: BotsGroundedR
   await check();
   const grounded = evidenceSchema.safeParse(output);
   if (!grounded.success || grounded.data.citations.some((index) => index > sources.length))
-    throw new BotsResearchError("SONG_RESEARCH_GROUNDING_INVALID");
+    throw new BotsResearchError("BOT_RESEARCH_GROUNDING_INVALID");
   return {
     outcome: failures.length ? ("partial" as const) : ("complete" as const),
     ...grounded.data,

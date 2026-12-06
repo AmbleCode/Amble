@@ -25,9 +25,9 @@ interface AgentObservation {
   archivedAt: string | null;
 }
 interface Features {
-  songResponsibilities: boolean;
-  songConnections: boolean;
-  songConnectionsV2: boolean;
+  botResponsibilities: boolean;
+  botConnections: boolean;
+  botConnectionsV2: boolean;
 }
 interface Client {
   fetchAgent: ReturnType<
@@ -35,7 +35,7 @@ interface Client {
       (input: { agentId: string; timeout: number }) => Promise<{ agent: AgentObservation }>
     >
   >;
-  songResponsibilities: ReturnType<
+  botResponsibilities: ReturnType<
     typeof vi.fn<(input: BotResponsibilitiesRequest) => Promise<BotResponsibilitiesResult>>
   >;
   getLastServerInfoMessage(): { features: Features };
@@ -189,9 +189,9 @@ function host(chat: DotChat, model: string, supported = true) {
     archivedAt: null,
   };
   const features: Features = {
-    songResponsibilities: supported,
-    songConnections: true,
-    songConnectionsV2: true,
+    botResponsibilities: supported,
+    botConnections: true,
+    botConnectionsV2: true,
   };
   let nextRequestId = 1;
   let loseCreateResponse = false;
@@ -261,7 +261,7 @@ function host(chat: DotChat, model: string, supported = true) {
   );
   const client: Client = {
     fetchAgent,
-    songResponsibilities: botsResponsibilities,
+    botResponsibilities: botsResponsibilities,
     getLastServerInfoMessage: () => ({ features }),
   };
   const runtime = { client, online: true, clientGeneration: 1, connectionEpoch: 1 };
@@ -277,7 +277,7 @@ function host(chat: DotChat, model: string, supported = true) {
     runtime,
     client,
     fetchAgent,
-    songResponsibilities: botsResponsibilities,
+    botResponsibilities: botsResponsibilities,
     records,
     loseNextCreateResponse: () => {
       loseCreateResponse = true;
@@ -452,10 +452,10 @@ test("inspects the selected host's canonical model and routes saves/navigation t
   await expect.element(page.getByText("Responsibility saved", { exact: true })).toBeVisible();
   expect(mounted.container.textContent).toContain("Test computer B");
   expect(a.fetchAgent).not.toHaveBeenCalled();
-  expect(a.songResponsibilities).not.toHaveBeenCalled();
+  expect(a.botResponsibilities).not.toHaveBeenCalled();
   expect(b.fetchAgent).toHaveBeenCalledWith({ agentId: chatB.agentId, timeout: 10_000 });
   expect(
-    b.songResponsibilities.mock.calls.find(([request]) => request.action === "create")![0],
+    b.botResponsibilities.mock.calls.find(([request]) => request.action === "create")![0],
   ).toMatchObject({
     target: {
       dotId: chatB.dotId,
@@ -489,8 +489,8 @@ test("a late canonical inspection from a previous host cannot mount its panel or
     .toBeVisible();
   await act(async () => finish({ agent: a.agent }));
   expect(mounted.container.textContent).not.toContain("PRIVATE-OLD-MODEL");
-  expect(a.songResponsibilities).not.toHaveBeenCalled();
-  expect(b.songResponsibilities).toHaveBeenCalledWith(
+  expect(a.botResponsibilities).not.toHaveBeenCalled();
+  expect(b.botResponsibilities).toHaveBeenCalledWith(
     expect.objectContaining({
       action: "control_snapshot",
       target: expect.objectContaining({ serverId: chatB.serverId }),
@@ -517,7 +517,7 @@ test("reopening the same route discards a held inspection from its earlier visib
   await act(async () => finish({ agent: { ...a.agent, model: "PRIVATE-OLD-INSPECTION" } }));
   expect(mounted.container.textContent).not.toContain("PRIVATE-OLD-INSPECTION");
   expect(
-    a.songResponsibilities.mock.calls.filter(([request]) => request.action === "control_snapshot"),
+    a.botResponsibilities.mock.calls.filter(([request]) => request.action === "control_snapshot"),
   ).toHaveLength(1);
 });
 
@@ -536,7 +536,7 @@ test("saved-link replacement during confirmation prevents dispatch through the r
   await vi.waitFor(() => expect(finish).toBeTypeOf("function"));
   environment.chats = [{ ...chatA, workspaceId: "replacement-workspace" }, chatB];
   await act(async () => finish(true));
-  expect(a.songResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
+  expect(a.botResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
     false,
   );
 });
@@ -557,10 +557,10 @@ test("lost dispatch acknowledgement survives composition unmount/reinspection wi
   await expect.element(page.getByText("Original request confirmed", { exact: true })).toBeVisible();
   expect(a.records).toHaveLength(1);
   expect(
-    a.songResponsibilities.mock.calls.filter(([request]) => request.action === "create"),
+    a.botResponsibilities.mock.calls.filter(([request]) => request.action === "create"),
   ).toHaveLength(1);
   expect(
-    a.songResponsibilities.mock.calls.find(([request]) => request.action === "recover")![0],
+    a.botResponsibilities.mock.calls.find(([request]) => request.action === "recover")![0],
   ).toMatchObject({ requestId: "1", expectedDigest: journal.pending.digest });
 });
 
@@ -571,9 +571,9 @@ test("a foreign or archived canonical inspection never exposes responsibility da
   });
   const mounted = await mount();
   await vi.waitFor(() =>
-    expect(mounted.container.textContent).toContain("SONG_RESPONSIBILITY_TARGET_UNAVAILABLE"),
+    expect(mounted.container.textContent).toContain("BOT_RESPONSIBILITY_TARGET_UNAVAILABLE"),
   );
-  expect(a.songResponsibilities).not.toHaveBeenCalled();
+  expect(a.botResponsibilities).not.toHaveBeenCalled();
   expect(mounted.container.querySelector('[aria-label="Responsibility name"]')).toBeNull();
 });
 
@@ -581,7 +581,7 @@ test("an older host receives no new RPC and shows update guidance for its existi
   const a = host(chatA, "canonical-model-A", false);
   const mounted = await mount();
   expect(a.fetchAgent).not.toHaveBeenCalled();
-  expect(a.songResponsibilities).not.toHaveBeenCalled();
+  expect(a.botResponsibilities).not.toHaveBeenCalled();
   expect(mounted.container.textContent).toMatch(/update|unsupported|unavailable/i);
   expect(mounted.container.textContent).not.toContain("Choose an existing Bots conversation");
 });
@@ -591,7 +591,7 @@ test("an initially offline execution computer is identified without treating its
   a.runtime.online = false;
   const mounted = await mount();
   expect(a.fetchAgent).not.toHaveBeenCalled();
-  expect(a.songResponsibilities).not.toHaveBeenCalled();
+  expect(a.botResponsibilities).not.toHaveBeenCalled();
   expect(mounted.container.textContent).toMatch(/offline/i);
   expect(mounted.container.textContent).toContain("Test computer A");
   expect(mounted.container.textContent).not.toContain(chatA.serverId);
@@ -606,7 +606,7 @@ test("a missing canonical cache still uses the freshly inspected model for exact
   await page.getByRole("button", { name: "Save responsibility", exact: true }).click();
   await expect.element(page.getByText("Responsibility saved", { exact: true })).toBeVisible();
   expect(
-    a.songResponsibilities.mock.calls.find(([request]) => request.action === "create")![0],
+    a.botResponsibilities.mock.calls.find(([request]) => request.action === "create")![0],
   ).toMatchObject({ expectedModel: "fresh-host-model" });
 });
 
@@ -628,7 +628,7 @@ test("a canonical model replacement during confirmation is caught synchronously 
     model: "replacement-model",
   });
   await act(async () => finish(true));
-  expect(a.songResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
+  expect(a.botResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
     false,
   );
 });
@@ -651,7 +651,7 @@ test("a same-client transport epoch replacement during confirmation does not dis
     connectionEpoch: a.runtime.connectionEpoch + 1,
   });
   await act(async () => finish(true));
-  expect(a.songResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
+  expect(a.botResponsibilities.mock.calls.some(([request]) => request.action === "create")).toBe(
     false,
   );
 });
@@ -681,7 +681,7 @@ test("workspace navigation receives a scope fence that cannot revive after a hel
 
 test("running responsibilities admit exact-stop only through the scoped existing owner with one confirmation", async () => {
   const a = host(chatA, "canonical-model-A");
-  await a.songResponsibilities({
+  await a.botResponsibilities({
     action: "create",
     requestId: "1",
     target: {
@@ -710,7 +710,7 @@ test("running responsibilities admit exact-stop only through the scoped existing
       phase: "admitted",
     },
   };
-  a.songResponsibilities.mockClear();
+  a.botResponsibilities.mockClear();
   environment.exactStop.mockImplementationOnce(async (input) => {
     expect(input.client).toBe(a.client);
     expect(input.isCurrent()).toBe(true);
@@ -739,7 +739,7 @@ test("running responsibilities admit exact-stop only through the scoped existing
   await vi.waitFor(() => expect(environment.exactStop).toHaveBeenCalledTimes(1));
   expect(environment.confirm).toHaveBeenCalledTimes(1);
   expect(
-    a.songResponsibilities.mock.calls.some(
+    a.botResponsibilities.mock.calls.some(
       ([request]) => !["snapshot", "control_snapshot"].includes(request.action),
     ),
   ).toBe(false);

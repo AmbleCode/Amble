@@ -52,9 +52,7 @@ export const requestPublicPage: PublicPageTransport = (target, signal) =>
     );
     request.once("error", () =>
       reject(
-        new PublicPageError(
-          signal.aborted ? "SONG_RESEARCH_CANCELLED" : "SONG_RESEARCH_UNAVAILABLE",
-        ),
+        new PublicPageError(signal.aborted ? "BOT_RESEARCH_CANCELLED" : "BOT_RESEARCH_UNAVAILABLE"),
       ),
     );
     request.end();

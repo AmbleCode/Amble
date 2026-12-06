@@ -148,14 +148,14 @@ describe("Owner-only enforcement", () => {
       { action: "remove", id: "t1" },
       { action: "request_sign_in", id: "t1" },
     ])
-      expect(await codeOf(h.service.execute(agent, request))).toBe("SONG_TRACKING_DENIED");
+      expect(await codeOf(h.service.execute(agent, request))).toBe("BOT_TRACKING_DENIED");
     expect(h.calls.public).toBe(0);
     expect(h.store.json).toBeNull();
   });
   test("a stale or Viewer-style access (current() false) is denied", async () => {
     const h = harness();
     const stale = { actor: "owner" as const, current: () => false };
-    expect(await codeOf(h.service.execute(stale, { action: "list" }))).toBe("SONG_TRACKING_DENIED");
+    expect(await codeOf(h.service.execute(stale, { action: "list" }))).toBe("BOT_TRACKING_DENIED");
   });
   test("authority lost mid-request refuses the reply", async () => {
     const h = harness();
@@ -163,7 +163,7 @@ describe("Owner-only enforcement", () => {
     const dying = { actor: "owner" as const, current: () => live };
     const pending = h.service.execute(dying, { action: "create", tracking: input() });
     live = false;
-    expect(await codeOf(pending)).toBe("SONG_TRACKING_DENIED");
+    expect(await codeOf(pending)).toBe("BOT_TRACKING_DENIED");
   });
   test("a Bot that is not the Owner's is refused", async () => {
     const h = harness();
@@ -171,15 +171,15 @@ describe("Owner-only enforcement", () => {
       await codeOf(
         h.service.execute(owner, { action: "create", tracking: input({ botId: "other" }) }),
       ),
-    ).toBe("SONG_TRACKING_DENIED");
+    ).toBe("BOT_TRACKING_DENIED");
   });
   test("an unknown request or extra field is invalid", async () => {
     const h = harness();
     expect(await codeOf(h.service.execute(owner, { action: "run_script" }))).toBe(
-      "SONG_TRACKING_INVALID",
+      "BOT_TRACKING_INVALID",
     );
     expect(await codeOf(h.service.execute(owner, { action: "list", password: "x" }))).toBe(
-      "SONG_TRACKING_INVALID",
+      "BOT_TRACKING_INVALID",
     );
   });
 });
@@ -208,7 +208,7 @@ describe("creating", () => {
             tracking: { ...input(), intervalMinutes },
           }),
         ),
-      ).toBe("SONG_TRACKING_INVALID");
+      ).toBe("BOT_TRACKING_INVALID");
     expect((await create(h, { intervalMinutes: 15 })).intervalMinutes).toBe(15);
   });
   test("addresses that are private, credentialed or credential-shaped are refused", async () => {
@@ -225,27 +225,27 @@ describe("creating", () => {
       expect(
         await codeOf(h.service.execute(owner, { action: "create", tracking: input({ url }) })),
         url,
-      ).toBe("SONG_TRACKING_INVALID");
+      ).toBe("BOT_TRACKING_INVALID");
   });
   test("the per-Bot and total limits hold", async () => {
     const h = harness();
     h.authorized.add("bot-2").add("bot-3");
     for (let i = 0; i < 10; i++) await create(h, { title: `a${i}` });
     expect(await codeOf(h.service.execute(owner, { action: "create", tracking: input() }))).toBe(
-      "SONG_TRACKING_LIMIT",
+      "BOT_TRACKING_LIMIT",
     );
     for (let i = 0; i < 10; i++) await create(h, { botId: "bot-2", title: `b${i}` });
     expect(
       await codeOf(
         h.service.execute(owner, { action: "create", tracking: input({ botId: "bot-3" }) }),
       ),
-    ).toBe("SONG_TRACKING_LIMIT");
+    ).toBe("BOT_TRACKING_LIMIT");
   });
   test("an unwritable store creates nothing", async () => {
     const h = harness();
     h.store.failSave = true;
     expect(await codeOf(h.service.execute(owner, { action: "create", tracking: input() }))).toBe(
-      "SONG_TRACKING_UNAVAILABLE",
+      "BOT_TRACKING_UNAVAILABLE",
     );
     expect(await list(h)).toEqual([]);
   });
@@ -254,9 +254,9 @@ describe("creating", () => {
     store.json = JSON.stringify({ version: 1, records: [{ id: "x" }] });
     const h = harness({}, store);
     expect(await codeOf(h.service.execute(owner, { action: "list" }))).toBe(
-      "SONG_TRACKING_UNAVAILABLE",
+      "BOT_TRACKING_UNAVAILABLE",
     );
-    expect(await codeOf(create(h))).toBe("SONG_TRACKING_UNAVAILABLE");
+    expect(await codeOf(create(h))).toBe("BOT_TRACKING_UNAVAILABLE");
     expect(store.json).toBe(JSON.stringify({ version: 1, records: [{ id: "x" }] }));
   });
 });
@@ -291,10 +291,10 @@ describe("a check", () => {
   test("the audit row names no page address, and a failed check adds a failed row", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_LIMIT");
+    h.page.text = publicError("BOT_RESEARCH_LIMIT");
     await check(h, id);
     expect(JSON.stringify(h.audit)).not.toContain("shop.example.org");
-    expect(h.failed).toEqual([{ runId: "run-1", reason: "SONG_RESEARCH_LIMIT" }]);
+    expect(h.failed).toEqual([{ runId: "run-1", reason: "BOT_RESEARCH_LIMIT" }]);
   });
   test("Resume checks right away, then every interval; missed windows run once", async () => {
     const h = harness();
@@ -327,7 +327,7 @@ describe("a check", () => {
     const first = check(h, id);
     await new Promise((resolve) => setTimeout(resolve, 10));
     expect((await list(h))[0]!.checking).toBe(true);
-    expect(await codeOf(check(h, id))).toBe("SONG_TRACKING_BUSY");
+    expect(await codeOf(check(h, id))).toBe("BOT_TRACKING_BUSY");
     release();
     await first;
     expect(h.calls.public).toBe(1);
@@ -379,7 +379,7 @@ describe("a check", () => {
     const row = await check(h, id);
     expect(row.type === "tracking" && row.tracking.lastResult).toMatchObject({
       outcome: "failed",
-      code: "SONG_TRACKING_DENIED",
+      code: "BOT_TRACKING_DENIED",
     });
     expect(h.calls.public).toBe(0);
   });
@@ -480,7 +480,7 @@ describe("alerts and recovery (monitor-recovery)", () => {
     const h = harness();
     const { id } = await create(h);
     await resume(h, id);
-    h.page.text = publicError("SONG_RESEARCH_LIMIT");
+    h.page.text = publicError("BOT_RESEARCH_LIMIT");
     for (let failure = 1; failure <= TRACKING_PAUSE_AFTER_FAILURES; failure++) {
       h.clock.now += 31 * 60_000;
       await h.service.tick();
@@ -513,7 +513,7 @@ describe("access order, logins and Needs sign-in", () => {
   test("a page that is not public tries an existing connection first", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_UNAVAILABLE");
+    h.page.text = publicError("BOT_RESEARCH_UNAVAILABLE");
     h.routes.connection = {
       kind: "text",
       page: { url: "https://shop.example.org/item", text: "Orders: 3" },
@@ -533,7 +533,7 @@ describe("access order, logins and Needs sign-in", () => {
   test("with no connection it uses the Bot's browser, and then skips the anonymous read", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_UNAVAILABLE");
+    h.page.text = publicError("BOT_RESEARCH_UNAVAILABLE");
     h.routes.browser = {
       kind: "text",
       page: { url: "https://shop.example.org/item", text: "Orders: 3" },
@@ -580,7 +580,7 @@ describe("access order, logins and Needs sign-in", () => {
   test("an expired sign-in in the Bot's browser is Needs sign-in; nothing is retried", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_UNAVAILABLE");
+    h.page.text = publicError("BOT_RESEARCH_UNAVAILABLE");
     h.routes.browser = {
       kind: "text",
       page: { url: "https://shop.example.org/item", text: "Orders" },
@@ -601,18 +601,18 @@ describe("access order, logins and Needs sign-in", () => {
   test("a page that is just unreadable is a failure, not a claim about sign-in", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_UNAVAILABLE");
+    h.page.text = publicError("BOT_RESEARCH_UNAVAILABLE");
     const result = await check(h, id);
     expect(result.type === "tracking" && result.tracking).toMatchObject({
       needsSignIn: false,
       failures: 1,
-      lastResult: { outcome: "failed", code: "SONG_RESEARCH_UNAVAILABLE" },
+      lastResult: { outcome: "failed", code: "BOT_RESEARCH_UNAVAILABLE" },
     });
   });
   test("a refused address is never handed to the browser", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_NETWORK_DENIED");
+    h.page.text = publicError("BOT_RESEARCH_NETWORK_DENIED");
     h.routes.browser = { kind: "text", page: { url: "https://shop.example.org/item", text: "x" } };
     await check(h, id);
     expect(h.calls.browser).toBe(0);
@@ -620,7 +620,7 @@ describe("access order, logins and Needs sign-in", () => {
   test("a wait on someone else (approval, busy browser) does not count as a failure", async () => {
     const h = harness();
     const { id } = await create(h);
-    h.page.text = publicError("SONG_RESEARCH_UNAVAILABLE");
+    h.page.text = publicError("BOT_RESEARCH_UNAVAILABLE");
     h.routes.connection = {
       kind: "error",
       code: "TRACKING_CONNECTION_APPROVAL_REQUIRED",
@@ -701,6 +701,6 @@ describe("remove", () => {
       id,
     });
     expect(await list(h)).toEqual([]);
-    expect(await codeOf(check(h, id))).toBe("SONG_TRACKING_NOT_FOUND");
+    expect(await codeOf(check(h, id))).toBe("BOT_TRACKING_NOT_FOUND");
   });
 });

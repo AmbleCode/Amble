@@ -78,7 +78,7 @@ describe("Bot passphrases", () => {
 
   test.each(COMMANDS)("are refused in a check-in offer: %s", (command) => {
     expect(() => offerCheckIn({ subject: "Backups", focus: command })).toThrow(
-      "SONG_CHECK_IN_OFFER_INVALID",
+      "BOT_CHECK_IN_OFFER_INVALID",
     );
   });
 
@@ -96,7 +96,7 @@ describe("Bot passphrases", () => {
 
   test("in an address are refused for page tracking", () => {
     expect(() => trackingUrl("https://example.com/page?passphrase=abc")).toThrow(
-      "SONG_TRACKING_INVALID",
+      "BOT_TRACKING_INVALID",
     );
   });
 });

@@ -9,7 +9,7 @@ export async function runBotsReviewOperation<C, T>(
   operation: (client: C) => Promise<T>,
 ) {
   const check = () => {
-    if (!current()) throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    if (!current()) throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
   };
   check();
   const client = await guard();
@@ -17,7 +17,7 @@ export async function runBotsReviewOperation<C, T>(
   const result = await operation(client);
   const after = await guard();
   check();
-  if (after !== client) throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+  if (after !== client) throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
   return result;
 }
 
@@ -30,7 +30,7 @@ export interface BotsMemoryStaging {
 export async function finishBotsMemoryStaging(staging: BotsMemoryStaging, current: () => boolean) {
   if (!staging.pending) return;
   const check = () => {
-    if (!current()) throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    if (!current()) throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
   };
   check();
   staging.model.setVisible(true);
@@ -38,13 +38,13 @@ export async function finishBotsMemoryStaging(staging: BotsMemoryStaging, curren
     await staging.model.load();
   check();
   const state = staging.model.getState();
-  if (state.status !== "ready" || state.busy) throw new Error("SONG_KNOWLEDGE_PROJECT_UNAVAILABLE");
+  if (state.status !== "ready" || state.busy) throw new Error("BOT_KNOWLEDGE_PROJECT_UNAVAILABLE");
   if (state.draft.id || state.draft.title || state.draft.text) {
     // Someone typed while loading: preserve that draft rather than silently replacing it.
     staging.pending = false;
     return;
   }
   if (!stageBotsMemoryInProjectBrief(staging.memory, staging.model))
-    throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
   staging.pending = false;
 }

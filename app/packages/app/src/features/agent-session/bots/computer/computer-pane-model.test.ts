@@ -51,13 +51,13 @@ describe("computerScreenModel", () => {
   it("names the host-refusal codes", () => {
     const failed = (errorCode: string | null) =>
       computerScreenModel(input({ result: null, failed: true, errorCode })).kind;
-    expect(failed("SONG_LIVE_DENIED")).toBe("denied");
-    expect(failed("SONG_LIVE_REVOKED")).toBe("no_grant");
-    expect(failed("SONG_CAPABILITY_UNAVAILABLE")).toBe("unsupported");
-    expect(failed("SONG_LIVE_UNAVAILABLE")).toBe("failed");
+    expect(failed("BOT_LIVE_DENIED")).toBe("denied");
+    expect(failed("BOT_LIVE_REVOKED")).toBe("no_grant");
+    expect(failed("BOT_CAPABILITY_UNAVAILABLE")).toBe("unsupported");
+    expect(failed("BOT_LIVE_UNAVAILABLE")).toBe("failed");
     expect(failed(null)).toBe("failed");
     expect(
-      computerScreenModel(input({ result: null, errorCode: "SONG_LIVE_REVOKED" })),
+      computerScreenModel(input({ result: null, errorCode: "BOT_LIVE_REVOKED" })),
     ).toMatchObject({ offerSettings: true });
     expect(computerScreenModel(input({ result: null, failed: true }))).toMatchObject({
       offerRetry: true,
@@ -173,7 +173,7 @@ describe("computerScreenModel", () => {
   it("offers the computer settings only where grants are the way forward", () => {
     expect(computerScreenModel(input({ supported: false, result: null })).hideSettings).toBe(true);
     expect(
-      computerScreenModel(input({ errorCode: "SONG_LIVE_REVOKED", result: null })).hideSettings,
+      computerScreenModel(input({ errorCode: "BOT_LIVE_REVOKED", result: null })).hideSettings,
     ).toBe(false);
   });
 });

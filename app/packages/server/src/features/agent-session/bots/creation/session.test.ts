@@ -169,7 +169,7 @@ async function fixture(
   const reserve = vi.fn(
     async (..._args: Parameters<NonNullable<BotsSessionServices["creation"]>["reserve"]>) => {
       events.push("reserve");
-      if (options.failAt === "reserve") throw new Error("SONG_CONNECTIONS_DENIED");
+      if (options.failAt === "reserve") throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
   const readThreadStamp = createBotsThreadStampReader({ agents: agentManager });
@@ -178,7 +178,7 @@ async function fixture(
     async (...args: Parameters<NonNullable<BotsSessionServices["creation"]>["admit"]>) => {
       events.push("admit");
       if (options.readStamp) stamps.push(await readThreadStamp(args[1].agentId));
-      if (options.failAt === "admit") throw new Error("SONG_CREATION_DENIED");
+      if (options.failAt === "admit") throw new Error("BOT_CREATION_DENIED");
     },
   );
   const emitted: SessionOutboundMessage[] = [];
@@ -227,7 +227,7 @@ async function fixture(
     tts: null,
     providerSnapshotManager: createProviderSnapshotManagerStub().manager,
     terminalManager: null,
-    songPages: { service: {} as never, authorizeAgent: async () => true },
+    botPages: { service: {} as never, authorizeAgent: async () => true },
     botCapabilities: (options.creation === false
       ? {}
       : { creation: { reserve, admit } }) as BotsSessionServices,
@@ -339,7 +339,7 @@ describe("a Bot chat that cannot be connected or archived", () => {
       services: () => ({
         reserve: async () => {},
         admit: async () => {
-          throw new Error("SONG_CREATION_CONNECT_FAILED");
+          throw new Error("BOT_CREATION_CONNECT_FAILED");
         },
       }),
       allowed: () => true,
@@ -352,12 +352,12 @@ describe("a Bot chat that cannot be connected or archived", () => {
       },
       logger: { error },
     }).plan({ bot: intent }, undefined, "workspace-one")!;
-    await expect(plan.admit(plan.agentId)).rejects.toThrow("SONG_CREATION_CONNECT_FAILED");
+    await expect(plan.admit(plan.agentId)).rejects.toThrow("BOT_CREATION_CONNECT_FAILED");
     expect(error).toHaveBeenCalledTimes(1);
     expect(error.mock.calls[0]?.[0]).toEqual({
       err: stuck,
       agentId: plan.agentId,
-      code: "SONG_CREATION_ARCHIVE_FAILED",
+      code: "BOT_CREATION_ARCHIVE_FAILED",
     });
   });
 });
@@ -393,7 +393,7 @@ describe("a new workspace whose first chat is a Bot chat", () => {
       { agent: { bot: intent, crossHostOrchestration: true }, source: chat },
     ],
   ])("is refused before the workspace is made for %s", (_name, allowed, request) => {
-    expect(() => step(allowed).assertWorkspace(request)).toThrow("SONG_CREATION_DENIED");
+    expect(() => step(allowed).assertWorkspace(request)).toThrow("BOT_CREATION_DENIED");
   });
 
   test("leaves an ordinary workspace alone", () => {

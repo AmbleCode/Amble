@@ -58,7 +58,7 @@ owner may inspect/export the exact preview before confirmation.
 Cleanup increments a monotonic creation generation. `record_research`,
 `save_memory` and `propose_learning` must carry the current generation; omission
 is accepted only in legacy generation zero. Old exact requests return
-`SONG_KNOWLEDGE_RETIRED` before they can recreate a deleted record. Tool guidance
+`BOT_KNOWLEDGE_RETIRED` before they can recreate a deleted record. Tool guidance
 requires freezing the generation with requestId, never silently upgrading a
 retired retry. The most recent cleanup receipt is retained for exact uncertain
 retry; earlier cleanup generations stay retired. All pruning is explicit review,
@@ -83,7 +83,7 @@ exact commands and integration limits.
 
 Every proposer, including a Bot calling `propose_bot_learning` on its own captures, gets the analyst's
 dedupe, the 10-unreviewed pending cap and the 3-per-30-minutes run limit. Refusals keep the wire code
-`SONG_KNOWLEDGE_LIMIT` for earlier clients and carry `reason` (`pending_cap` or `run_cap`); the tool
+`BOT_KNOWLEDGE_LIMIT` for earlier clients and carry `reason` (`pending_cap` or `run_cap`); the tool
 result adds `reason` and a plain `message`. A host without `readThreadStamp` refuses a learning-on
-`bind_policy` with `SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE` instead of silently recording a
+`bind_policy` with `BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE` instead of silently recording a
 never-enrolled binding; the app also reads an old binding with no epoch as "host cannot enroll".

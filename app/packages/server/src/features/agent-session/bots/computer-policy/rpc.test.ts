@@ -44,7 +44,7 @@ function fixture(
       ) => {
         const previous = saved.get(agentId);
         if (expectedRevision !== undefined && (previous?.revision ?? 0) !== expectedRevision)
-          throw new ComputerPolicyStoreError("SONG_COMPUTER_POLICY_CONFLICT");
+          throw new ComputerPolicyStoreError("BOT_COMPUTER_POLICY_CONFLICT");
         const next = parseComputerPolicy({ ...policy, revision: (previous?.revision ?? 0) + 1 })!;
         saved.set(agentId, next);
         return next;
@@ -125,9 +125,9 @@ describe("computer rules transport", () => {
         check("https://a.com/"),
         whatIf("https://a.com/"),
       ])
-        await expect(f.rpc.execute(access, request)).rejects.toThrow("SONG_COMPUTER_DENIED");
+        await expect(f.rpc.execute(access, request)).rejects.toThrow("BOT_COMPUTER_DENIED");
     await expect(f.rpc.execute(f.owner, { ...read(), serverId: "other-host" })).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     expect(f.store.get).not.toHaveBeenCalled();
     expect(f.store.set).not.toHaveBeenCalled();
@@ -141,9 +141,9 @@ describe("computer rules transport", () => {
       async () => ({ dotId: "dot", workspaceId: "/elsewhere" }),
     ]) {
       const f = fixture({ scope });
-      await expect(f.rpc.execute(f.owner, read())).rejects.toThrow("SONG_COMPUTER_DENIED");
+      await expect(f.rpc.execute(f.owner, read())).rejects.toThrow("BOT_COMPUTER_DENIED");
       await expect(f.rpc.execute(f.owner, write({ rules: [] }))).rejects.toThrow(
-        "SONG_COMPUTER_DENIED",
+        "BOT_COMPUTER_DENIED",
       );
       expect(f.store.get).not.toHaveBeenCalled();
     }
@@ -163,7 +163,7 @@ describe("computer rules transport", () => {
   it("a conversation with no Bot record says not set up, and reads or saves nothing", async () => {
     const f = fixture({ scope: async () => "not_set_up" });
     for (const request of [read(), write({ rules: [] }), check("https://a.com/")])
-      await expect(f.rpc.execute(f.owner, request)).rejects.toThrow("SONG_COMPUTER_NOT_SET_UP");
+      await expect(f.rpc.execute(f.owner, request)).rejects.toThrow("BOT_COMPUTER_NOT_SET_UP");
     expect(f.store.get).not.toHaveBeenCalled();
     expect(f.store.set).not.toHaveBeenCalled();
     expect(f.prepare).not.toHaveBeenCalled();
@@ -178,20 +178,16 @@ describe("computer rules transport", () => {
       },
     });
     const access = { ...f.owner, authorize: async () => current };
-    await expect(f.rpc.execute(access, read())).rejects.toThrow("SONG_COMPUTER_DENIED");
+    await expect(f.rpc.execute(access, read())).rejects.toThrow("BOT_COMPUTER_DENIED");
   });
 
   it("every refusal and failure logs its code and reason, never the rules", async () => {
     const diagnose = vi.fn();
     const cases: Array<[BotsComputerPolicyRpcPorts["scope"], string, string]> = [
-      [async () => null, "SONG_COMPUTER_DENIED", "conversation_unavailable"],
-      [async () => "not_set_up", "SONG_COMPUTER_NOT_SET_UP", "bot_not_set_up"],
-      [async () => ({ dotId: "x", workspaceId: "/work" }), "SONG_COMPUTER_DENIED", "other_bot"],
-      [
-        async () => ({ dotId: "dot", workspaceId: "/x" }),
-        "SONG_COMPUTER_DENIED",
-        "other_workspace",
-      ],
+      [async () => null, "BOT_COMPUTER_DENIED", "conversation_unavailable"],
+      [async () => "not_set_up", "BOT_COMPUTER_NOT_SET_UP", "bot_not_set_up"],
+      [async () => ({ dotId: "x", workspaceId: "/work" }), "BOT_COMPUTER_DENIED", "other_bot"],
+      [async () => ({ dotId: "dot", workspaceId: "/x" }), "BOT_COMPUTER_DENIED", "other_workspace"],
     ];
     for (const [scope, code, reason] of cases) {
       diagnose.mockClear();
@@ -210,10 +206,10 @@ describe("computer rules transport", () => {
     expect(diagnose).toHaveBeenLastCalledWith(
       expect.objectContaining({ reason: "other_computer" }),
     );
-    f.store.get.mockRejectedValue(new ComputerPolicyStoreError("SONG_COMPUTER_POLICY_UNAVAILABLE"));
+    f.store.get.mockRejectedValue(new ComputerPolicyStoreError("BOT_COMPUTER_POLICY_UNAVAILABLE"));
     await expect(f.rpc.execute(f.owner, read())).rejects.toThrow();
     expect(diagnose).toHaveBeenLastCalledWith(
-      expect.objectContaining({ code: "SONG_COMPUTER_POLICY_UNAVAILABLE", reason: "failed" }),
+      expect.objectContaining({ code: "BOT_COMPUTER_POLICY_UNAVAILABLE", reason: "failed" }),
     );
   });
 
@@ -233,7 +229,7 @@ describe("computer rules transport", () => {
     f.saved.set("agent-1", { revision: 1, rules: [deny("evil.com")] });
     const result = await f.rpc.execute(f.owner, write({ rules: [] }, 1));
     expect(result).toEqual({
-      type: "song_computer_policy",
+      type: "bot_computer_policy",
       target,
       outcome: "awaiting_owner_approval",
       approvalId: "approval-1",
@@ -265,11 +261,11 @@ describe("computer rules transport", () => {
     const f = fixture();
     for (const pattern of ["", "a*b.com", "https://a.com", "*.com", "a.com/*/x"])
       await expect(f.rpc.execute(f.owner, write({ rules: [deny(pattern)] }))).rejects.toThrow(
-        "SONG_COMPUTER_INVALID",
+        "BOT_COMPUTER_INVALID",
       );
     await expect(
       f.rpc.execute(f.owner, { ...write({ rules: [] }), policy: { rules: [], extra: 1 } } as never),
-    ).rejects.toThrow("SONG_COMPUTER_INVALID");
+    ).rejects.toThrow("BOT_COMPUTER_INVALID");
     expect(f.store.set).not.toHaveBeenCalled();
     expect(f.prepare).not.toHaveBeenCalled();
   });
@@ -279,18 +275,16 @@ describe("computer rules transport", () => {
     f.saved.set("agent-1", { revision: 1, rules: [deny("a.com")] });
     f.prepare.mockRejectedValueOnce(new Error("OWNER_APPROVAL_LIMIT"));
     await expect(f.rpc.execute(f.owner, write({ rules: [] }, 1))).rejects.toThrow(
-      "SONG_COMPUTER_LIMIT",
+      "BOT_COMPUTER_LIMIT",
     );
   });
 
   it("an unreadable store is unavailable, never no rules", async () => {
     const f = fixture();
-    f.store.get.mockRejectedValue(new ComputerPolicyStoreError("SONG_COMPUTER_POLICY_UNAVAILABLE"));
-    await expect(f.rpc.execute(f.owner, read())).rejects.toThrow(
-      "SONG_COMPUTER_POLICY_UNAVAILABLE",
-    );
+    f.store.get.mockRejectedValue(new ComputerPolicyStoreError("BOT_COMPUTER_POLICY_UNAVAILABLE"));
+    await expect(f.rpc.execute(f.owner, read())).rejects.toThrow("BOT_COMPUTER_POLICY_UNAVAILABLE");
     await expect(f.rpc.execute(f.owner, check("https://a.com/"))).rejects.toThrow(
-      "SONG_COMPUTER_POLICY_UNAVAILABLE",
+      "BOT_COMPUTER_POLICY_UNAVAILABLE",
     );
   });
 });
@@ -368,7 +362,7 @@ describe("would this be allowed", () => {
     ).toMatchObject({ decision: { effect: "deny", reason: "default" } });
     await expect(
       f.rpc.execute(f.owner, check("https://a.com/", { policy: { rules: [deny("*.com")] } })),
-    ).rejects.toThrow("SONG_COMPUTER_INVALID");
+    ).rejects.toThrow("BOT_COMPUTER_INVALID");
   });
 });
 
@@ -377,21 +371,21 @@ describe("wire and session", () => {
     for (const request of [read(), write({ rules: [] }), check("https://a.com/")])
       expect(
         BotComputerCallRequestSchema.safeParse({
-          type: "song.computer.request",
+          type: "bot.computer.request",
           requestId: "r1",
           request,
         }).success,
       ).toBe(true);
     expect(
       BotComputerCallRequestSchema.safeParse({
-        type: "song.computer.request",
+        type: "bot.computer.request",
         requestId: "r1",
         request: { action: "status", ...target },
       }).success,
     ).toBe(true);
     expect(
       BotComputerCallRequestSchema.safeParse({
-        type: "song.computer.request",
+        type: "bot.computer.request",
         requestId: "r1",
         request: { ...read(), policy: {} },
       }).success,
@@ -411,37 +405,37 @@ describe("wire and session", () => {
     return { session, emit };
   };
   const message = (request: BotComputerPolicyRequest) =>
-    ({ type: "song.computer.request", requestId: "r1", request }) as const;
+    ({ type: "bot.computer.request", requestId: "r1", request }) as const;
 
   it("a Viewer never reaches the rules: the service is not called", async () => {
     const execute = vi.fn();
     const { session } = handler({ owner: false, execute });
     for (const request of [read(), write({ rules: [] }), check("https://a.com/")])
-      await expect(session.dispatch(message(request))).rejects.toThrow("SONG_COMPUTER_DENIED");
+      await expect(session.dispatch(message(request))).rejects.toThrow("BOT_COMPUTER_DENIED");
     expect(execute).not.toHaveBeenCalled();
   });
 
   it("an Owner session routes policy actions to the rules service and replies on the same message", async () => {
-    const result = { type: "song_computer_policy", target, outcome: "read", policy: null };
+    const result = { type: "bot_computer_policy", target, outcome: "read", policy: null };
     const execute = vi.fn(async () => result);
     const { session, emit } = handler({ owner: true, execute });
     await session.dispatch(message(read()));
     expect(execute).toHaveBeenCalledOnce();
     expect(emit).toHaveBeenCalledWith({
-      type: "song.computer.response",
+      type: "bot.computer.response",
       payload: { requestId: "r1", result, error: null },
     });
   });
 
-  it("a failure reaches the client as its own SONG_COMPUTER code", async () => {
+  it("a failure reaches the client as its own BOT_COMPUTER code", async () => {
     const execute = vi.fn(async () => {
-      throw new Error("SONG_COMPUTER_INVALID");
+      throw new Error("BOT_COMPUTER_INVALID");
     });
     const { session, emit } = handler({ owner: true, execute });
     await session.dispatch(message(write({ rules: [] })));
     expect(emit).toHaveBeenCalledWith({
-      type: "song.computer.response",
-      payload: { requestId: "r1", result: null, error: "SONG_COMPUTER_INVALID" },
+      type: "bot.computer.response",
+      payload: { requestId: "r1", result: null, error: "BOT_COMPUTER_INVALID" },
     });
   });
 

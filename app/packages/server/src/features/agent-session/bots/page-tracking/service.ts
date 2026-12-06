@@ -46,12 +46,12 @@ export const TRACKING_TICK_MS = 60_000;
 export class TrackingError extends Error {
   constructor(
     readonly code:
-      | "SONG_TRACKING_DENIED"
-      | "SONG_TRACKING_INVALID"
-      | "SONG_TRACKING_LIMIT"
-      | "SONG_TRACKING_NOT_FOUND"
-      | "SONG_TRACKING_BUSY"
-      | "SONG_TRACKING_UNAVAILABLE",
+      | "BOT_TRACKING_DENIED"
+      | "BOT_TRACKING_INVALID"
+      | "BOT_TRACKING_LIMIT"
+      | "BOT_TRACKING_NOT_FOUND"
+      | "BOT_TRACKING_BUSY"
+      | "BOT_TRACKING_UNAVAILABLE",
   ) {
     super(code);
     this.name = "TrackingError";
@@ -95,14 +95,14 @@ export function trackingUrl(input: string): string {
   try {
     url = publicPageUrl(input.trim());
   } catch {
-    throw new TrackingError("SONG_TRACKING_INVALID");
+    throw new TrackingError("BOT_TRACKING_INVALID");
   }
   // The reader checks every address again when it resolves; a private literal is refused here too.
   if (/^[0-9.]+$/.test(url.hostname) && !isPublicPageAddress(url.hostname))
-    throw new TrackingError("SONG_TRACKING_INVALID");
+    throw new TrackingError("BOT_TRACKING_INVALID");
   for (const [name, value] of url.searchParams) {
     if (URL_SECRET_NAME.test(name) || maskCredentials(value) !== value || value.length > 120)
-      throw new TrackingError("SONG_TRACKING_INVALID");
+      throw new TrackingError("BOT_TRACKING_INVALID");
   }
   return url.href;
 }
@@ -134,7 +134,7 @@ export class BotsTrackingService {
     if (raw === null) return (this.state = { version: 1, records: [] });
     const parsed = TrackingStateSchema.safeParse(raw);
     // A damaged store is reported, never replaced with an empty list.
-    if (!parsed.success) fail("SONG_TRACKING_UNAVAILABLE");
+    if (!parsed.success) fail("BOT_TRACKING_UNAVAILABLE");
     return (this.state = parsed.data!);
   }
 
@@ -147,9 +147,9 @@ export class BotsTrackingService {
       try {
         await this.ports.store.save(draft);
       } catch (error) {
-        if (error instanceof Error && error.message === "SONG_TRACKING_LIMIT")
-          fail("SONG_TRACKING_LIMIT");
-        return fail("SONG_TRACKING_UNAVAILABLE");
+        if (error instanceof Error && error.message === "BOT_TRACKING_LIMIT")
+          fail("BOT_TRACKING_LIMIT");
+        return fail("BOT_TRACKING_UNAVAILABLE");
       }
       this.state = draft;
       return result;
@@ -180,12 +180,12 @@ export class BotsTrackingService {
   // -- Owner requests --------------------------------------------------------------------------
 
   async execute(access: TrackingOwnerAccess, raw: unknown): Promise<BotTrackingResult> {
-    if (access.actor !== "owner" || !access.current()) fail("SONG_TRACKING_DENIED");
+    if (access.actor !== "owner" || !access.current()) fail("BOT_TRACKING_DENIED");
     const parsed = BotTrackingRequestSchema.safeParse(raw);
-    if (!parsed.success) fail("SONG_TRACKING_INVALID");
+    if (!parsed.success) fail("BOT_TRACKING_INVALID");
     const request = parsed.data!;
     const assertOwner = () => {
-      if (!access.current()) fail("SONG_TRACKING_DENIED");
+      if (!access.current()) fail("BOT_TRACKING_DENIED");
     };
     switch (request.action) {
       case "list": {
@@ -203,7 +203,7 @@ export class BotsTrackingService {
       case "set_status": {
         const row = await this.mutate((records) => {
           const found = records.find((item) => item.id === request.id);
-          if (!found) return fail("SONG_TRACKING_NOT_FOUND");
+          if (!found) return fail("BOT_TRACKING_NOT_FOUND");
           found.revision += 1;
           found.status = request.status;
           if (request.status === "active") {
@@ -222,14 +222,14 @@ export class BotsTrackingService {
         await this.checkNow(request.id, assertOwner);
         const state = await this.load();
         const row = state.records.find((item) => item.id === request.id);
-        if (!row) return fail("SONG_TRACKING_NOT_FOUND");
+        if (!row) return fail("BOT_TRACKING_NOT_FOUND");
         assertOwner();
         return { type: "tracking", tracking: this.view(row) };
       }
       case "remove": {
         await this.mutate((records) => {
           const at = records.findIndex((item) => item.id === request.id);
-          if (at < 0) return fail("SONG_TRACKING_NOT_FOUND");
+          if (at < 0) return fail("BOT_TRACKING_NOT_FOUND");
           records.splice(at, 1);
           return undefined;
         });
@@ -240,8 +240,8 @@ export class BotsTrackingService {
       case "request_sign_in": {
         const state = await this.load();
         const row = state.records.find((item) => item.id === request.id);
-        if (!row) return fail("SONG_TRACKING_NOT_FOUND");
-        if (!(await this.ports.authorizeBot(row.botId))) fail("SONG_TRACKING_DENIED");
+        if (!row) return fail("BOT_TRACKING_NOT_FOUND");
+        if (!(await this.ports.authorizeBot(row.botId))) fail("BOT_TRACKING_DENIED");
         assertOwner();
         const status = this.ports.requestSignIn
           ? await this.ports
@@ -261,12 +261,12 @@ export class BotsTrackingService {
 
   private async create(input: BotTrackingInput, assertOwner: () => void): Promise<BotTracking> {
     const url = trackingUrl(input.url);
-    if (!(await this.ports.authorizeBot(input.botId))) fail("SONG_TRACKING_DENIED");
+    if (!(await this.ports.authorizeBot(input.botId))) fail("BOT_TRACKING_DENIED");
     assertOwner();
     const record = await this.mutate((records) => {
-      if (records.length >= BOT_TRACKING_MAX_TOTAL) fail("SONG_TRACKING_LIMIT");
+      if (records.length >= BOT_TRACKING_MAX_TOTAL) fail("BOT_TRACKING_LIMIT");
       if (records.filter((row) => row.botId === input.botId).length >= BOT_TRACKING_MAX_PER_BOT)
-        fail("SONG_TRACKING_LIMIT");
+        fail("BOT_TRACKING_LIMIT");
       const row: TrackingRecord = {
         id: this.newId(),
         botId: input.botId,
@@ -302,8 +302,8 @@ export class BotsTrackingService {
 
   private async checkNow(id: string, assertOwner: () => void): Promise<void> {
     const state = await this.load();
-    if (!state.records.some((row) => row.id === id)) fail("SONG_TRACKING_NOT_FOUND");
-    if (this.running.has(id)) fail("SONG_TRACKING_BUSY");
+    if (!state.records.some((row) => row.id === id)) fail("BOT_TRACKING_NOT_FOUND");
+    if (this.running.has(id)) fail("BOT_TRACKING_BUSY");
     assertOwner();
     await this.runCheck(id, "person");
   }
@@ -341,7 +341,7 @@ export class BotsTrackingService {
       else {
         try {
           if (!(await this.ports.authorizeBot(start.botId)))
-            outcome = { kind: "error", code: "SONG_TRACKING_DENIED", counts: true };
+            outcome = { kind: "error", code: "BOT_TRACKING_DENIED", counts: true };
           else {
             const read = await readTrackedPage(
               this.ports.access,
@@ -351,10 +351,10 @@ export class BotsTrackingService {
             // The Bot may have lost its authority while the page was being read.
             outcome = (await this.ports.authorizeBot(start.botId))
               ? read
-              : { kind: "error", code: "SONG_TRACKING_DENIED", counts: true };
+              : { kind: "error", code: "BOT_TRACKING_DENIED", counts: true };
           }
         } catch {
-          outcome = { kind: "error", code: "SONG_RESEARCH_UNAVAILABLE", counts: true };
+          outcome = { kind: "error", code: "BOT_RESEARCH_UNAVAILABLE", counts: true };
         }
       }
       const result = await this.commit(id, outcome);

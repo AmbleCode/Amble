@@ -32,11 +32,11 @@ const CALLER = "host-memory-source";
 
 /** Answers that mean the reviewed access no longer stands, as opposed to a read that failed. */
 const REVOKED = new Set([
-  "SONG_CONNECTIONS_DENIED",
-  "SONG_CONNECTIONS_CHANGED",
-  "SONG_CONNECTIONS_EXPIRED",
-  "SONG_CONNECTIONS_UNSUPPORTED",
-  "SONG_CONNECTIONS_INVALID",
+  "BOT_CONNECTIONS_DENIED",
+  "BOT_CONNECTIONS_CHANGED",
+  "BOT_CONNECTIONS_EXPIRED",
+  "BOT_CONNECTIONS_UNSUPPORTED",
+  "BOT_CONNECTIONS_INVALID",
 ]);
 const errorCode = (error: unknown): string =>
   typeof (error as { code?: unknown } | null)?.code === "string"
@@ -71,7 +71,7 @@ export class BotsMemorySourceService {
   ): Promise<BotMemorySourceResult> {
     await this.owner(session);
     const parsed = BotMemorySourceRequestSchema.safeParse(request);
-    if (!parsed.success) throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_INVALID");
+    if (!parsed.success) throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_INVALID");
     const input = parsed.data;
     if (input.action === "set") await this.set(session, input.agentId, input.source);
     else if (input.action === "read_now") await this.refresh(input.agentId);
@@ -164,7 +164,7 @@ export class BotsMemorySourceService {
 
   private async owner(session: { authorize(): Promise<boolean> }): Promise<void> {
     if (this.disposed || !(await session.authorize()))
-      throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_DENIED");
+      throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_DENIED");
   }
 
   private async allowed(agentId: string): Promise<boolean> {
@@ -187,7 +187,7 @@ export class BotsMemorySourceService {
     source: BotConnectionMonitorSource,
   ): Promise<void> {
     if (source.target.agentId !== agentId)
-      throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_INVALID");
+      throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_INVALID");
     try {
       // The connections owner checks the seal, every grant and that the operation only reads.
       await this.ports.connections.assertOwnerReadSource(
@@ -202,8 +202,8 @@ export class BotsMemorySourceService {
     } catch (error) {
       throw new BotsMemorySourceError(
         REVOKED.has(errorCode(error))
-          ? "SONG_MEMORY_SOURCE_NOT_ELIGIBLE"
-          : "SONG_MEMORY_SOURCE_UNAVAILABLE",
+          ? "BOT_MEMORY_SOURCE_NOT_ELIGIBLE"
+          : "BOT_MEMORY_SOURCE_UNAVAILABLE",
       );
     }
     if (this.inflight?.agentId === agentId) this.inflight.controller.abort();
@@ -211,7 +211,7 @@ export class BotsMemorySourceService {
       await this.owner(session);
       const others = sources.filter((row) => row.agentId !== agentId);
       if (others.length >= MEMORY_SOURCE_MAX_BOTS)
-        throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_LIMIT");
+        throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_LIMIT");
       return [
         ...others,
         {
@@ -338,7 +338,7 @@ export class BotsMemorySourceService {
     }
     const parsed = MemorySourceStateSchema.safeParse(raw);
     // An unreadable file is left as it is; nothing is read or delivered from it.
-    if (!parsed.success) throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_UNAVAILABLE");
+    if (!parsed.success) throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_UNAVAILABLE");
     this.state ??= parsed.data;
     return this.state;
   }

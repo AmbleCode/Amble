@@ -8,7 +8,7 @@ import type {
 import { classifyTrackingError, type TrackingFailure } from "./model";
 
 export interface TrackingClient {
-  songTracking(request: BotTrackingRequest): Promise<BotTrackingResult>;
+  botTracking(request: BotTrackingRequest): Promise<BotTrackingResult>;
 }
 
 export type TrackingPhase = "loading" | "ready" | "unavailable" | "denied" | "error";
@@ -52,7 +52,7 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
       if (!quiet) setPhase("loading");
       void (async () => {
         try {
-          const result = await client.songTracking({ action: "list", botId });
+          const result = await client.botTracking({ action: "list", botId });
           if (mine !== generation.current) return;
           if (result.type !== "list") {
             setPhase("error");
@@ -111,8 +111,8 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
   const create = useCallback(
     (input: BotTrackingInput) =>
       run("create", async () => {
-        const result = await client.songTracking({ action: "create", tracking: input });
-        if (result.type !== "tracking") throw new Error("SONG_TRACKING_UNAVAILABLE");
+        const result = await client.botTracking({ action: "create", tracking: input });
+        if (result.type !== "tracking") throw new Error("BOT_TRACKING_UNAVAILABLE");
         replace(result.tracking);
       }),
     [client, replace, run],
@@ -120,8 +120,8 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
   const setStatus = useCallback(
     async (id: string, status: "paused" | "active") => {
       await run(id, async () => {
-        const result = await client.songTracking({ action: "set_status", id, status });
-        if (result.type !== "tracking") throw new Error("SONG_TRACKING_UNAVAILABLE");
+        const result = await client.botTracking({ action: "set_status", id, status });
+        if (result.type !== "tracking") throw new Error("BOT_TRACKING_UNAVAILABLE");
         replace(result.tracking);
       });
     },
@@ -131,8 +131,8 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
     async (id: string) => {
       await run(id, async () => {
         setSignIn(null);
-        const result = await client.songTracking({ action: "check", id });
-        if (result.type !== "tracking") throw new Error("SONG_TRACKING_UNAVAILABLE");
+        const result = await client.botTracking({ action: "check", id });
+        if (result.type !== "tracking") throw new Error("BOT_TRACKING_UNAVAILABLE");
         replace(result.tracking);
       });
     },
@@ -141,8 +141,8 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
   const remove = useCallback(
     async (id: string) => {
       await run(id, async () => {
-        const result = await client.songTracking({ action: "remove", id });
-        if (result.type !== "removed") throw new Error("SONG_TRACKING_UNAVAILABLE");
+        const result = await client.botTracking({ action: "remove", id });
+        if (result.type !== "removed") throw new Error("BOT_TRACKING_UNAVAILABLE");
         setTrackings(without(result.id));
       });
     },
@@ -151,8 +151,8 @@ export function useTrackings(client: TrackingClient, botId: string): TrackingsMo
   const requestSignIn = useCallback(
     async (id: string) => {
       await run(id, async () => {
-        const result = await client.songTracking({ action: "request_sign_in", id });
-        if (result.type !== "sign_in") throw new Error("SONG_TRACKING_UNAVAILABLE");
+        const result = await client.botTracking({ action: "request_sign_in", id });
+        if (result.type !== "sign_in") throw new Error("BOT_TRACKING_UNAVAILABLE");
         setSignIn({ id: result.id, status: result.status });
       });
     },

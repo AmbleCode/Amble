@@ -54,18 +54,18 @@ export const BotSlackToolsResultSchema = z.strictObject({
   available: z.boolean(),
   errorCode: z
     .string()
-    .regex(/^SONG_SLACK_TOOLS_[A-Z_]+$/)
+    .regex(/^BOT_SLACK_TOOLS_[A-Z_]+$/)
     .nullable(),
 });
 export type BotSlackToolsResult = z.infer<typeof BotSlackToolsResultSchema>;
 
 export const BotSlackToolsCallRequestSchema = z.strictObject({
-  type: z.literal("song.slack-tools.request"),
+  type: z.literal("bot.slack-tools.request"),
   requestId: Id,
   request: BotSlackToolsRequestSchema,
 });
 export const BotSlackToolsCallResponseSchema = z.strictObject({
-  type: z.literal("song.slack-tools.response"),
+  type: z.literal("bot.slack-tools.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotSlackToolsResultSchema.nullable(),

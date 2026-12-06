@@ -7,7 +7,7 @@ The Specialist workflows page was retired on 2026-11-25. What remains here is sm
   (`botsWorkflowError`).
 - `schedule-enrollment.ts`: `prepareBotsSchedule` registers the exact conversation with the host
   Bot runtime (`enroll_agent`) before an explicit scheduling action. A missing host or client
-  capability throws `SONG_SCHEDULE_HOST_UPDATE_REQUIRED`; a result that is not `confirmed` blocks
+  capability throws `BOT_SCHEDULE_HOST_UPDATE_REQUIRED`; a result that is not `confirmed` blocks
   the action. Registration keeps pause, model and permission state. Creating a Bot schedule
   (Run frequency, check-ins, event triggers) and Resume or Run now in Scheduled & activity call it.
 - `exact-stop.ts` and `schedule-cancellation.ts`: `stopExactBotsScheduleRun` sends only

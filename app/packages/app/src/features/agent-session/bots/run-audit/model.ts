@@ -21,7 +21,7 @@ export type RunAuditReadError = "denied" | "unavailable";
 
 export function classifyAuditError(error: unknown): RunAuditReadError {
   const message = error instanceof Error ? error.message : String(error);
-  return message.includes("SONG_RUN_AUDIT_DENIED") ? "denied" : "unavailable";
+  return message.includes("BOT_RUN_AUDIT_DENIED") ? "denied" : "unavailable";
 }
 
 export function emptyStateKey(unattendedOnly: boolean): "none" | "filtered" {

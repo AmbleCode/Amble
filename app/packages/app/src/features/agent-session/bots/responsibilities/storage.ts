@@ -13,7 +13,7 @@ const MAX_DRAFT_CHARACTERS = 256_000;
 // lanes together even on platforms without browser-wide navigator.locks.
 const storageWrites = new WeakMap<ResponsibilityStorage, Map<string, Promise<void>>>();
 const keyFor = (scope: string) => {
-  if (!scope || scope.length > 8192) throw new Error("SONG_RESPONSIBILITY_DRAFT_INVALID");
+  if (!scope || scope.length > 8192) throw new Error("BOT_RESPONSIBILITY_DRAFT_INVALID");
   return `amble-song-responsibility-draft-v1:${encodeURIComponent(scope)}`;
 };
 
@@ -34,19 +34,19 @@ export function createResponsibilityDraftStore(
       await writes.get(key)?.catch(() => undefined);
       const raw = await storage.getItem(key);
       if (raw && raw.length > MAX_DRAFT_CHARACTERS)
-        throw new Error("SONG_RESPONSIBILITY_DRAFT_INVALID");
+        throw new Error("BOT_RESPONSIBILITY_DRAFT_INVALID");
       return raw;
     },
     write(scope, expected, next) {
       const key = keyFor(scope);
       if (next.length > MAX_DRAFT_CHARACTERS)
-        return Promise.reject(new Error("SONG_RESPONSIBILITY_DRAFT_LIMIT"));
+        return Promise.reject(new Error("BOT_RESPONSIBILITY_DRAFT_LIMIT"));
       const work = (writes.get(key) ?? Promise.resolve())
         .catch(() => undefined)
         .then(() =>
           lock(key, async () => {
             if ((await storage.getItem(key)) !== expected)
-              throw new Error("SONG_RESPONSIBILITY_DRAFT_CONFLICT");
+              throw new Error("BOT_RESPONSIBILITY_DRAFT_CONFLICT");
             await storage.setItem(key, next);
           }),
         );

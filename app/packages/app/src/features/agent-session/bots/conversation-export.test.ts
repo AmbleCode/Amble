@@ -179,7 +179,7 @@ test.each(["source", "space", "kind"])(
 );
 test("uncertain outcome is retained without replay, and opening Space only navigates", async () => {
   const f = fixture();
-  f.ports.exportConversation.mockRejectedValue(Error("SONG_PAGES_RESULT_UNCERTAIN"));
+  f.ports.exportConversation.mockRejectedValue(Error("BOT_PAGES_RESULT_UNCERTAIN"));
   f.model.open(chat);
   await f.model.prepare(chat);
   f.model.closeForm(chat);

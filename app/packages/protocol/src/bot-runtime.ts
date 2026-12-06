@@ -42,12 +42,12 @@ export const BotRuntimeRequestSchema = z.discriminatedUnion("action", [
 ]);
 export type BotRuntimeRequest = z.infer<typeof BotRuntimeRequestSchema>;
 export const BotRuntimeCallRequestSchema = z.strictObject({
-  type: z.literal("song.runtime.request"),
+  type: z.literal("bot.runtime.request"),
   requestId: Id,
   request: BotRuntimeRequestSchema,
 });
 export const BotRuntimeCallResponseSchema = z.strictObject({
-  type: z.literal("song.runtime.response"),
+  type: z.literal("bot.runtime.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotRuntimeResultSchema.nullable(),
@@ -57,7 +57,7 @@ export const BotRuntimeCallResponseSchema = z.strictObject({
 
 /** Exact enable-attempt identity; a late event cannot end a replacement call. */
 export const BotRuntimeCallEndedSchema = z.strictObject({
-  type: z.literal("song.runtime.call-ended"),
+  type: z.literal("bot.runtime.call-ended"),
   payload: z.strictObject({
     agentId: Id,
     requestId: Id,

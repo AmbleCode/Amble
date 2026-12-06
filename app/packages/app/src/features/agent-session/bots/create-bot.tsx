@@ -74,8 +74,8 @@ export function CreateBotSheet({
   const [mascot, setMascot] = useState<string | undefined>(undefined);
   const [runSchedule, setRunSchedule] = useState<BotRunSchedule>(DEFAULT_RUN_SCHEDULE);
   const [scheduleProblem, setScheduleProblem] = useState<string | null>(null);
-  const canSchedule = useHostFeature(serverId, "songChatCreation") === true;
-  const scheduleNeedsUpdate = useHostOutdatedFor(serverId, "songChatCreation", "daemon.manage");
+  const canSchedule = useHostFeature(serverId, "botChatCreation") === true;
+  const scheduleNeedsUpdate = useHostOutdatedFor(serverId, "botChatCreation", "daemon.manage");
   const canCreate = name.trim().length > 0 && !(canSchedule && scheduleProblem);
   const options = useMemo(
     () =>

@@ -36,14 +36,14 @@ export function createBotsInitialAdmission(ports: BotsCreationPorts) {
         !(await access.authorize()) ||
         !(await access.authorizeAgent?.(agentId))
       )
-        throw new Error("SONG_CREATION_DENIED");
+        throw new Error("BOT_CREATION_DENIED");
     };
     await check();
     const intent = BotCreationIntentSchema.parse(raw);
     const bindings = await ports.pages.execute(access, { action: "list_bindings" }, signal);
-    if (bindings.type !== "bindings") throw new Error("SONG_CREATION_UNAVAILABLE");
+    if (bindings.type !== "bindings") throw new Error("BOT_CREATION_UNAVAILABLE");
     let pageBinding = bindings.bindings.find((row) => row.agentId === agentId);
-    if (pageBinding && !samePages(pageBinding, intent)) throw new Error("SONG_CREATION_CONFLICT");
+    if (pageBinding && !samePages(pageBinding, intent)) throw new Error("BOT_CREATION_CONFLICT");
     if (!pageBinding) {
       await check();
       const bound = await ports.pages.execute(
@@ -59,17 +59,17 @@ export function createBotsInitialAdmission(ports: BotsCreationPorts) {
         },
         signal,
       );
-      if (bound.type !== "binding") throw new Error("SONG_CREATION_UNAVAILABLE");
+      if (bound.type !== "binding") throw new Error("BOT_CREATION_UNAVAILABLE");
       pageBinding = bound.binding;
     }
     const snapshot = await ports.knowledge.execute(access, { action: "snapshot", agentId }, signal);
-    if (snapshot.type !== "snapshot") throw new Error("SONG_CREATION_UNAVAILABLE");
+    if (snapshot.type !== "snapshot") throw new Error("BOT_CREATION_UNAVAILABLE");
     let policy = snapshot.snapshot.binding;
     if (
       policy &&
       (!samePolicy(policy, intent) || policy.pageBindingRevision !== pageBinding.revision)
     )
-      throw new Error("SONG_CREATION_CONFLICT");
+      throw new Error("BOT_CREATION_CONFLICT");
     if (!policy) {
       await check();
       const bound = await ports.knowledge.execute(
@@ -77,18 +77,18 @@ export function createBotsInitialAdmission(ports: BotsCreationPorts) {
         { action: "bind_policy", agentId, expectedRevision: 0, policy: intent.policy },
         signal,
       );
-      if (bound.type !== "binding") throw new Error("SONG_CREATION_UNAVAILABLE");
+      if (bound.type !== "binding") throw new Error("BOT_CREATION_UNAVAILABLE");
       policy = bound.binding;
     }
     // A stale/nonempty history cannot silently turn a requested enrollment into opt-out.
     if (intent.policy.learning && !policy.enrollment.enabled)
-      throw new Error("SONG_CREATION_NOT_ENROLLED");
+      throw new Error("BOT_CREATION_NOT_ENROLLED");
     await check();
     const current = await ports.pages.execute(access, { action: "list_bindings" }, signal);
     const exact =
       current.type === "bindings" && current.bindings.find((row) => row.agentId === agentId);
     if (!exact || exact.revision !== pageBinding.revision || !samePages(exact, intent))
-      throw new Error("SONG_CREATION_DENIED");
+      throw new Error("BOT_CREATION_DENIED");
     await check();
     return { binding: pageBinding, policy };
   };

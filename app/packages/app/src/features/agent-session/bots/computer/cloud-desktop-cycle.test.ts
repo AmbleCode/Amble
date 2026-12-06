@@ -87,7 +87,7 @@ describe("cloud desktop request cycle", () => {
       supported: true,
       online: true,
       status: null,
-      error: "SONG_COMPUTER_DESKTOP_UNAVAILABLE",
+      error: "BOT_COMPUTER_DESKTOP_UNAVAILABLE",
     });
     expect(view.kind).toBe("unreachable");
     expect(
@@ -107,7 +107,7 @@ describe("cloud desktop request cycle", () => {
     const { state, events } = recorder();
     const stop = startCloudDesktopCycle(port, events, { intervalMs: 2000 });
     await flush();
-    expect(state.error).toBe("SONG_COMPUTER_DESKTOP_UNAVAILABLE");
+    expect(state.error).toBe("BOT_COMPUTER_DESKTOP_UNAVAILABLE");
     await vi.advanceTimersByTimeAsync(2000);
     expect(state.status).toEqual(RUNNING);
     expect(state.error).toBeNull();

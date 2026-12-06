@@ -86,7 +86,7 @@ it("does not accept embedded credentials, query tokens, SSE or caller-selected n
   ]) {
     await expect(
       callBotsHttpTool(candidate, "send", {}, () => {}, new AbortController().signal),
-    ).rejects.toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+    ).rejects.toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   }
   expect(fetch).not.toHaveBeenCalled();
 });
@@ -98,20 +98,20 @@ it("uses real JSON Schema validation and excludes reference/regex schemas withou
     additionalProperties: false,
   });
   expect(() => assertBotsToolArguments(schema, { count: 2 })).not.toThrow();
-  expect(() => assertBotsToolArguments(schema, { count: "2" })).toThrow("SONG_CONNECTIONS_INVALID");
+  expect(() => assertBotsToolArguments(schema, { count: "2" })).toThrow("BOT_CONNECTIONS_INVALID");
   expect(() => assertBotsToolArguments(schema, { count: 2, unreviewed: true })).toThrow(
-    "SONG_CONNECTIONS_INVALID",
+    "BOT_CONNECTIONS_INVALID",
   );
   expect(() =>
     assertBotsToolArguments(
       JSON.stringify({ type: "object", $ref: "https://example.test/schema" }),
       {},
     ),
-  ).toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+  ).toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   expect(() =>
     assertBotsToolArguments(
       JSON.stringify({ type: "object", properties: { text: { pattern: "(a+)+$" } } }),
       {},
     ),
-  ).toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+  ).toThrow("BOT_CONNECTIONS_UNSUPPORTED");
 });

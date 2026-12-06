@@ -110,7 +110,7 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
     },
   });
   onTestFailed(() => {
-    console.error("SONG_HOST_INTEGRATION_STAGE", {
+    console.error("BOT_HOST_INTEGRATION_STAGE", {
       stages,
       starts: starts.mock.calls.length,
       pending: pending.size,
@@ -418,9 +418,9 @@ async function integrationFixture(localOwner = false, connectedSources = false) 
           providerSnapshotManager: createProviderSnapshotManagerStub().manager,
           logger,
           callerAgentId: agent.id,
-          songRuntime: runtime,
-          songResponsibilities: host.tools,
-          songConnections: {
+          botRuntime: runtime,
+          botResponsibilities: host.tools,
+          botConnections: {
             service: connections,
             resolveAccess: async (id) => {
               if (id !== agent.id) return null;
@@ -688,7 +688,7 @@ test("a real canonical rule wake commits quiet baselines and one changed reactio
       ).toEqual(done.structuredContent);
       await expect(
         catalog.executeTool("report_bot_responsibility", { ...report, requestId: "3" }),
-      ).rejects.toThrow("SONG_RESPONSIBILITY_STALE");
+      ).rejects.toThrow("BOT_RESPONSIBILITY_STALE");
     }
   });
   for (let index = 0; index < 3; index++) {
@@ -765,7 +765,7 @@ test("ambiguous legacy local guards deny durable admission only while their sess
         nextWakeAt: new Date(Date.now() + 60000).toISOString(),
         budget: { maxWakes: 1, expiresAt: new Date(Date.now() + 3600000).toISOString() },
       }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_DENIED");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_DENIED");
     expect(await f.schedules.list()).toEqual([]);
     observedActiveDenial = true;
   });

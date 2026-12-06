@@ -34,22 +34,22 @@ describe("ADR-0319 Bot import preview", () => {
     const service = new BotsImportService();
     expect(() => service.preview("{")).toThrow(BotImportError);
     expect(() => service.preview(JSON.stringify({ ...pkg, unexpected: true }))).toThrowError(
-      "SONG_BOT_IMPORT_INVALID",
+      "BOT_IMPORT_INVALID",
     );
   });
 
   it("bounds the package at 400 KB of UTF-8", () => {
     const service = new BotsImportService();
     const oversizedText = "a".repeat(400 * 1024 + 1);
-    expect(() => service.preview(oversizedText)).toThrowError("SONG_BOT_IMPORT_LIMIT");
+    expect(() => service.preview(oversizedText)).toThrowError("BOT_IMPORT_LIMIT");
     const huge = JSON.stringify({ ...pkg, bot: { name: "x", instructions: "a".repeat(410_000) } });
-    expect(() => service.preview(huge)).toThrowError("SONG_BOT_IMPORT_LIMIT");
+    expect(() => service.preview(huge)).toThrowError("BOT_IMPORT_LIMIT");
     // Under the byte bound, the schema's own length rules still apply.
     const tooLong = JSON.stringify({
       ...pkg,
       bot: { name: "x", instructions: "a".repeat(20_000) },
     });
-    expect(() => service.preview(tooLong)).toThrowError("SONG_BOT_IMPORT_INVALID");
+    expect(() => service.preview(tooLong)).toThrowError("BOT_IMPORT_INVALID");
   });
 
   it("matches credential names by boundary, not substrings", () => {
@@ -70,6 +70,6 @@ describe("ADR-0319 Bot import preview", () => {
     const rpc = createBotsImportRpc(service);
     await expect(
       rpc.execute({ ownerAllowed: () => false }, { action: "preview", json: "not json" }),
-    ).rejects.toMatchObject({ code: "SONG_BOT_IMPORT_DENIED" });
+    ).rejects.toMatchObject({ code: "BOT_IMPORT_DENIED" });
   });
 });

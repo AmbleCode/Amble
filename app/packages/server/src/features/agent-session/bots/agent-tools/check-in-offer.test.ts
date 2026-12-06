@@ -61,7 +61,7 @@ test("a Bot's offer is returned as an offer and creates nothing", async () => {
 
 test("a caller that is not a Bot is refused", async () => {
   await expect(offerTool("owner")!.handler({ subject: "x" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
 });
 
@@ -79,7 +79,7 @@ test("bad offers are refused with one code", () => {
     { subject: "ok", link: "not a url" },
     null,
   ];
-  for (const input of bad) expect(() => offerCheckIn(input)).toThrow("SONG_CHECK_IN_OFFER_INVALID");
+  for (const input of bad) expect(() => offerCheckIn(input)).toThrow("BOT_CHECK_IN_OFFER_INVALID");
 });
 
 test("an agent cannot name a schedule as a check-in, however it is spelled", () => {
@@ -95,7 +95,7 @@ test("an agent cannot name a schedule as a check-in, however it is spelled", () 
     expect(isCheckInScheduleName(name)).toBe(false);
   for (const tool of ["create_heartbeat", "create_schedule", "update_schedule"])
     expect(() => assertAgentMakesNoCheckIn("agent-a", tool, { name: "Check-in: Inbox" })).toThrow(
-      "SONG_CHECK_IN_DENIED",
+      "BOT_CHECK_IN_DENIED",
     );
   // Ordinary names, other tools, and the Owner (no agent caller) are untouched.
   expect(() =>
@@ -117,7 +117,7 @@ test("the host dispatch check refuses it before any handler runs", async () => {
       prompt: "p",
       cron: "0 9 * * *",
     }),
-  ).rejects.toThrow("SONG_CHECK_IN_DENIED");
+  ).rejects.toThrow("BOT_CHECK_IN_DENIED");
   expect(service.monitorContext).not.toHaveBeenCalled();
   await expect(
     assertBotsResponsibilityToolDispatch(service, "agent-a", "create_heartbeat", { name: "Daily" }),

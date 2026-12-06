@@ -18,7 +18,7 @@ type EditorWindow = Window & {
 };
 const editorWindow = window as EditorWindow;
 const mount = document.getElementById("bot-editor");
-if (!mount) throw new Error("SONG_EDITOR_MOUNT_MISSING");
+if (!mount) throw new Error("BOT_EDITOR_MOUNT_MISSING");
 const session = mount.dataset.session;
 let configuration: EditorConfiguration | null = null;
 let sequence = 0;
@@ -40,7 +40,7 @@ function change(next: string) {
   if (next.length > EDITOR_MAX_CONTENT) {
     emit({
       type: "notice",
-      message: "This edit exceeds 100,000 characters. (SONG_EDITOR_TOO_LARGE)",
+      message: "This edit exceeds 100,000 characters. (BOT_EDITOR_TOO_LARGE)",
     });
     paint();
     return;

@@ -87,20 +87,20 @@ export interface BotsKnowledgePorts {
   newId?: () => string;
 }
 export type BotsKnowledgeFailure =
-  | "SONG_KNOWLEDGE_DENIED"
-  | "SONG_KNOWLEDGE_INVALID"
-  | "SONG_KNOWLEDGE_CONFLICT"
-  | "SONG_KNOWLEDGE_NOT_FOUND"
-  | "SONG_KNOWLEDGE_LIMIT"
-  | "SONG_KNOWLEDGE_CANCELLED"
-  | "SONG_KNOWLEDGE_UNAVAILABLE"
-  | "SONG_KNOWLEDGE_REVIEW_CHANGED"
-  | "SONG_KNOWLEDGE_NOT_ENROLLED"
-  | "SONG_KNOWLEDGE_SKILLS_UNAVAILABLE"
-  | "SONG_KNOWLEDGE_RETIRED"
-  | "SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE";
+  | "BOT_KNOWLEDGE_DENIED"
+  | "BOT_KNOWLEDGE_INVALID"
+  | "BOT_KNOWLEDGE_CONFLICT"
+  | "BOT_KNOWLEDGE_NOT_FOUND"
+  | "BOT_KNOWLEDGE_LIMIT"
+  | "BOT_KNOWLEDGE_CANCELLED"
+  | "BOT_KNOWLEDGE_UNAVAILABLE"
+  | "BOT_KNOWLEDGE_REVIEW_CHANGED"
+  | "BOT_KNOWLEDGE_NOT_ENROLLED"
+  | "BOT_KNOWLEDGE_SKILLS_UNAVAILABLE"
+  | "BOT_KNOWLEDGE_RETIRED"
+  | "BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE";
 /**
- * Why a `SONG_KNOWLEDGE_LIMIT` refusal happened. The wire code stays `SONG_KNOWLEDGE_LIMIT` so earlier
+ * Why a `BOT_KNOWLEDGE_LIMIT` refusal happened. The wire code stays `BOT_KNOWLEDGE_LIMIT` so earlier
  * clients still treat it as a known rejection; tools report the reason and a plain next step.
  */
 export type BotsKnowledgeLimitReason = "pending_cap" | "run_cap";

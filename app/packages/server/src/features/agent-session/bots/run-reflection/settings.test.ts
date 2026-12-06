@@ -50,7 +50,7 @@ describe("run reflection owner setting", () => {
     const parse = vi.spyOn(BotRunReflectionRequestSchema, "safeParse");
     await expect(
       rpc.execute({ ownerAllowed: () => false }, { action: "set", enabled: true }),
-    ).rejects.toThrow("SONG_RUN_REFLECTION_DENIED");
+    ).rejects.toThrow("BOT_RUN_REFLECTION_DENIED");
     expect(parse).not.toHaveBeenCalled();
     expect(write).not.toHaveBeenCalled();
     parse.mockRestore();
@@ -61,7 +61,7 @@ describe("run reflection owner setting", () => {
     let calls = 0;
     await expect(
       rpc.execute({ ownerAllowed: () => ++calls < 2 }, { action: "set", enabled: true }),
-    ).rejects.toThrow("SONG_RUN_REFLECTION_DENIED");
+    ).rejects.toThrow("BOT_RUN_REFLECTION_DENIED");
     expect(write).not.toHaveBeenCalled();
   });
 
@@ -76,7 +76,7 @@ describe("run reflection owner setting", () => {
     "junk",
   ])("rejects an invalid request %j", async (request) => {
     const { rpc, write } = fixture();
-    await expect(rpc.execute(owner, request)).rejects.toThrow("SONG_RUN_REFLECTION_INVALID");
+    await expect(rpc.execute(owner, request)).rejects.toThrow("BOT_RUN_REFLECTION_INVALID");
     expect(write).not.toHaveBeenCalled();
   });
 
@@ -88,7 +88,7 @@ describe("run reflection owner setting", () => {
       },
     });
     await expect(rpc.execute(owner, { action: "set", enabled: true })).rejects.toThrow(
-      "SONG_RUN_REFLECTION_UNAVAILABLE",
+      "BOT_RUN_REFLECTION_UNAVAILABLE",
     );
   });
 

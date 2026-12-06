@@ -36,9 +36,9 @@ const THRESHOLD_KEYS = [
 ] as const satisfies readonly (keyof BotRunReflectionThresholds)[];
 
 export type BotsRunReflectionErrorCode =
-  | "SONG_RUN_REFLECTION_DENIED"
-  | "SONG_RUN_REFLECTION_INVALID"
-  | "SONG_RUN_REFLECTION_UNAVAILABLE";
+  | "BOT_RUN_REFLECTION_DENIED"
+  | "BOT_RUN_REFLECTION_INVALID"
+  | "BOT_RUN_REFLECTION_UNAVAILABLE";
 
 export class BotsRunReflectionError extends Error {
   constructor(readonly code: BotsRunReflectionErrorCode) {
@@ -76,9 +76,9 @@ export function createBotsRunReflectionRpc(store: ReflectionSettingsStore) {
       access: { ownerAllowed(): boolean },
       raw: unknown,
     ): Promise<BotRunReflectionResult> {
-      if (!access.ownerAllowed()) throw new BotsRunReflectionError("SONG_RUN_REFLECTION_DENIED");
+      if (!access.ownerAllowed()) throw new BotsRunReflectionError("BOT_RUN_REFLECTION_DENIED");
       const parsed = BotRunReflectionRequestSchema.safeParse(raw);
-      if (!parsed.success) throw new BotsRunReflectionError("SONG_RUN_REFLECTION_INVALID");
+      if (!parsed.success) throw new BotsRunReflectionError("BOT_RUN_REFLECTION_INVALID");
       const request = parsed.data;
       try {
         if (request.action === "get") return describeReflectionSettings(store.read());
@@ -96,12 +96,12 @@ export function createBotsRunReflectionRpc(store: ReflectionSettingsStore) {
           const check = BotRunReflectionThresholdsSchema.shape[key].safeParse(next[key]);
           if (next[key] !== undefined && !check.success) delete next[key];
         }
-        if (!access.ownerAllowed()) throw new BotsRunReflectionError("SONG_RUN_REFLECTION_DENIED");
+        if (!access.ownerAllowed()) throw new BotsRunReflectionError("BOT_RUN_REFLECTION_DENIED");
         store.write(next);
         return describeReflectionSettings(store.read());
       } catch (error) {
         if (error instanceof BotsRunReflectionError) throw error;
-        throw new BotsRunReflectionError("SONG_RUN_REFLECTION_UNAVAILABLE");
+        throw new BotsRunReflectionError("BOT_RUN_REFLECTION_UNAVAILABLE");
       }
     },
   };

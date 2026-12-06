@@ -1,7 +1,7 @@
 import type { BotRuntimeCallEndedPayload } from "@getpaseo/protocol/bot-runtime";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 
-type CallEnded = Extract<SessionOutboundMessage, { type: "song.runtime.call-ended" }>;
+type CallEnded = Extract<SessionOutboundMessage, { type: "bot.runtime.call-ended" }>;
 
 /** Each attached recipient negotiates independently; the emitter retains final authorization. */
 export function deliverBotsCallEnded(
@@ -13,7 +13,7 @@ export function deliverBotsCallEnded(
   },
   payload: BotRuntimeCallEndedPayload,
 ): void {
-  const message: CallEnded = { type: "song.runtime.call-ended", payload };
+  const message: CallEnded = { type: "bot.runtime.call-ended", payload };
   if (!ports.authorize(message)) return;
   let attached = false;
   for (const source of ports.sources) {

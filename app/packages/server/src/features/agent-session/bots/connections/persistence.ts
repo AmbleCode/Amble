@@ -17,12 +17,12 @@ const MAX_BYTES = 32 * 1024 * 1024;
 export class FileBotsConnectionsPersistence implements BotsConnectionsPersistence {
   constructor(private readonly directory: string) {}
   private file(ownerId: string) {
-    if (!ownerId || ownerId.length > 512) throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+    if (!ownerId || ownerId.length > 512) throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
     return path.join(this.directory, `${createHash("sha256").update(ownerId).digest("hex")}.json`);
   }
   private reservationFile(ownerId: string, agentId: string) {
     this.file(ownerId);
-    if (!agentId || agentId.length > 120) throw new BotsConnectionsError("SONG_CONNECTIONS_DENIED");
+    if (!agentId || agentId.length > 120) throw new BotsConnectionsError("BOT_CONNECTIONS_DENIED");
     return path.join(
       this.directory,
       `managed-${createHash("sha256")
@@ -35,7 +35,7 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
     try {
       const stat = await lstat(this.directory);
       if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
+        throw new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");
       return true;
     } catch (error) {
       if (!create && (error as NodeJS.ErrnoException).code === "ENOENT") return false;
@@ -67,14 +67,14 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
+      throw new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");
     }
   }
   async save(ownerId: string, state: BotsConnectionsState, assertCurrent?: () => void) {
     const file = this.file(ownerId);
     const bytes = JSON.stringify(state);
     if (Buffer.byteLength(bytes) > MAX_BYTES)
-      throw new BotsConnectionsError("SONG_CONNECTIONS_LIMIT");
+      throw new BotsConnectionsError("BOT_CONNECTIONS_LIMIT");
     await this.directoryExists(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);
     let guardedFailure: { error: unknown } | undefined;
@@ -138,7 +138,7 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
+      throw new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");
     }
   }
   async reserve(ownerId: string, target: BotConnectionTarget) {
@@ -146,7 +146,7 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
     const existing = await this.loadReservation(ownerId, target.agentId);
     if (existing) {
       if (JSON.stringify(existing) !== JSON.stringify(parsed))
-        throw new BotsConnectionsError("SONG_CONNECTIONS_CONFLICT");
+        throw new BotsConnectionsError("BOT_CONNECTIONS_CONFLICT");
       return;
     }
     await this.directoryExists(true);
@@ -160,10 +160,10 @@ export class FileBotsConnectionsPersistence implements BotsConnectionsPersistenc
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "EEXIST")
-        throw new BotsConnectionsError("SONG_CONNECTIONS_UNAVAILABLE");
+        throw new BotsConnectionsError("BOT_CONNECTIONS_UNAVAILABLE");
       const raced = await this.loadReservation(ownerId, target.agentId);
       if (JSON.stringify(raced) !== JSON.stringify(parsed))
-        throw new BotsConnectionsError("SONG_CONNECTIONS_CONFLICT");
+        throw new BotsConnectionsError("BOT_CONNECTIONS_CONFLICT");
     }
   }
 }

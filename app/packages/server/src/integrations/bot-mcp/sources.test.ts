@@ -153,7 +153,7 @@ it("denies changed authority after initialize before tools/call and never retrie
   });
   await expect(
     callBotsHttpTool(config, "read", {}, () => {}, new AbortController().signal),
-  ).rejects.toThrow("SONG_CONNECTIONS_AUTHENTICATION");
+  ).rejects.toThrow("BOT_CONNECTIONS_AUTHENTICATION");
   expect(attempts).toBe(1);
 });
 it("marks bounded partial resource catalogs and rejects URI expansion in resource results", async () => {
@@ -170,7 +170,7 @@ it("marks bounded partial resource catalogs and rejects URI expansion in resourc
   ).toBe(true);
   await expect(
     readBotsHttpResource(config, "device://status", () => {}, new AbortController().signal),
-  ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
 });
 it("publishes an honest transport/auth matrix and starts no native commands", () => {
   expect(botsMcpCapabilities(config)).toMatchObject({
@@ -189,7 +189,7 @@ it("publishes an honest transport/auth matrix and starts no native commands", ()
     expect(botsMcpCapabilities(unsupported)).toMatchObject({
       status: "unsupported",
       resources: false,
-      code: "SONG_CONNECTIONS_UNSUPPORTED",
+      code: "BOT_CONNECTIONS_UNSUPPORTED",
     });
 });
 

@@ -113,7 +113,7 @@ describe("Bot page tools in the existing Amble catalog", () => {
     f.agent.agentId = "other";
     expect(await f.call("list_authorized_spaces", {})).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_PAGES_DENIED" },
+      structuredContent: { code: "BOT_PAGES_DENIED" },
     });
   });
 
@@ -122,7 +122,7 @@ describe("Bot page tools in the existing Amble catalog", () => {
     registerBotsPageToolsInScope({ callerAgentId: "agent" }, f.port, f.register);
     expect(await f.call("list_authorized_spaces", { ownerId: "other" })).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_PAGES_INVALID" },
+      structuredContent: { code: "BOT_PAGES_INVALID" },
     });
     await f.service.execute(f.owner, {
       action: "bind_agent",
@@ -135,7 +135,7 @@ describe("Bot page tools in the existing Amble catalog", () => {
     });
     expect(await f.call("read_space_page", { id: "guessed", spaceId: "space" })).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_PAGES_DENIED" },
+      structuredContent: { code: "BOT_PAGES_DENIED" },
     });
     f.agent.authorize = async () => {
       throw new Error("Credential and path must not leak");
@@ -143,7 +143,7 @@ describe("Bot page tools in the existing Amble catalog", () => {
     const denied = await f.call("list_authorized_spaces", {});
     expect(denied).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_PAGES_UNAVAILABLE" },
+      structuredContent: { code: "BOT_PAGES_UNAVAILABLE" },
     });
     expect(JSON.stringify(denied)).not.toContain("Credential");
   });

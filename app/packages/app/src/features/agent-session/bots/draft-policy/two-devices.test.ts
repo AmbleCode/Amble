@@ -136,9 +136,9 @@ test.each([
   // The draft itself did sync.
   expect(phone.data().dots[0]?.composerDraftId).toBe("composer-draft");
   expect(phone.data().chats.map((chat) => chat.draftId)).toEqual(["learning-draft", "page-draft"]);
-  await expect(phone.send(draftId, "computer")).rejects.toThrow("SONG_CREATION_REQUEST_MISSING");
+  await expect(phone.send(draftId, "computer")).rejects.toThrow("BOT_CREATION_REQUEST_MISSING");
   // The preparing device still holds it back only until its choices are reviewed.
-  await expect(desktop.send(draftId, "computer")).rejects.toThrow("SONG_CREATION_REVIEW_REQUIRED");
+  await expect(desktop.send(draftId, "computer")).rejects.toThrow("BOT_CREATION_REVIEW_REQUIRED");
   // A draft that belongs to no Bot stays an ordinary chat on both.
   await expect(phone.send("ordinary-draft", "computer")).resolves.toBeUndefined();
   desktop.close();

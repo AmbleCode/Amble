@@ -8,7 +8,7 @@ enrollment, service configuration or inference.
 An explicit channel review freezes a qualified native Claude model, specialist,
 exact host Spaces/default, page mode, knowledge policy and connected-app ceiling
 for future private Slack threads. Text-only sharing keeps its existing profile.
-The optional negotiated `songSlackTools` RPC leaves older strict workflow replies
+The optional negotiated `botSlackTools` RPC leaves older strict workflow replies
 unchanged. Unsupported provider profiles are unavailable without model fallback.
 
 The workflow owner durably reserves exact private principal, canonical

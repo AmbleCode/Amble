@@ -30,7 +30,7 @@ export function BotImportPanel({ client }: { client: BotsHermesClient }) {
     setError("");
     setDraft(null);
     try {
-      const result = await client.songBotImport({ action: "preview", json: text });
+      const result = await client.botImport({ action: "preview", json: text });
       if (result.type === "draft") setDraft(result.draft);
     } catch {
       setError(t("botImport.invalid"));

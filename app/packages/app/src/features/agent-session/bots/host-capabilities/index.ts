@@ -18,15 +18,15 @@ import type { BotSlackToolsRequest } from "@getpaseo/protocol/bot-slack-tools";
 function supportsParity(
   serverId: string,
   flag:
-    | "songLearning"
-    | "songComputerActions"
-    | "songRuntime"
-    | "songResearch"
-    | "songSlackTools"
-    | "songLiveBrowser"
-    | "songTeachDrafts"
-    | "songOwnerApprovals"
-    | "songHostBrowser"
+    | "botLearning"
+    | "botComputerActions"
+    | "botRuntime"
+    | "botResearch"
+    | "botSlackTools"
+    | "botLiveBrowser"
+    | "botTeachDrafts"
+    | "botOwnerApprovals"
+    | "botHostBrowser"
     | "botCloudDesktop",
 ) {
   const runtime = getHostRuntimeStore();
@@ -37,28 +37,28 @@ function supportsParity(
     client.getLastServerInfoMessage()?.features?.[flag] === true
   );
 }
-export const supportsBotsLearning = (serverId: string) => supportsParity(serverId, "songLearning");
+export const supportsBotsLearning = (serverId: string) => supportsParity(serverId, "botLearning");
 export const supportsBotsComputer = (serverId: string) =>
-  supportsParity(serverId, "songComputerActions");
-// COMPAT(songLiveBrowser): absent hosts keep the static screenshot card.
+  supportsParity(serverId, "botComputerActions");
+// COMPAT(botLiveBrowser): absent hosts keep the static screenshot card.
 export const supportsBotsLiveBrowser = (serverId: string) =>
-  supportsParity(serverId, "songLiveBrowser");
-// COMPAT(songTeachDrafts, ADR-0162): absent hosts keep no recorded lessons and receive no draft actions.
+  supportsParity(serverId, "botLiveBrowser");
+// COMPAT(botTeachDrafts, ADR-0162): absent hosts keep no recorded lessons and receive no draft actions.
 export const supportsBotsTeachDrafts = (serverId: string) =>
-  supportsParity(serverId, "songTeachDrafts");
-// COMPAT(songOwnerApprovals): absent hosts have no agent-prepared Chords changes (ADR-0108).
+  supportsParity(serverId, "botTeachDrafts");
+// COMPAT(botOwnerApprovals): absent hosts have no agent-prepared Chords changes (ADR-0108).
 export const supportsBotsOwnerApprovals = (serverId: string) =>
-  supportsParity(serverId, "songOwnerApprovals");
-// COMPAT(songHostBrowser): absent hosts offer no daemon-owned headless bot browser.
+  supportsParity(serverId, "botOwnerApprovals");
+// COMPAT(botHostBrowser): absent hosts offer no daemon-owned headless bot browser.
 export const supportsBotsHostBrowser = (serverId: string) =>
-  supportsParity(serverId, "songHostBrowser");
+  supportsParity(serverId, "botHostBrowser");
 // COMPAT(botCloudDesktop): absent hosts have no bot cloud desktop and receive no request.
 export const supportsBotCloudDesktop = (serverId: string) =>
   supportsParity(serverId, "botCloudDesktop");
-export const supportsBotsRuntime = (serverId: string) => supportsParity(serverId, "songRuntime");
-export const supportsBotsResearch = (serverId: string) => supportsParity(serverId, "songResearch");
+export const supportsBotsRuntime = (serverId: string) => supportsParity(serverId, "botRuntime");
+export const supportsBotsResearch = (serverId: string) => supportsParity(serverId, "botResearch");
 export const supportsBotsSlackTools = (serverId: string) =>
-  supportsParity(serverId, "songSlackTools");
+  supportsParity(serverId, "botSlackTools");
 
 async function parityRequest<Result>(
   serverId: string,
@@ -69,42 +69,42 @@ async function parityRequest<Result>(
 ) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
-  if (!client || !supported(serverId)) throw new Error("SONG_CAPABILITY_UNAVAILABLE");
+  if (!client || !supported(serverId)) throw new Error("BOT_CAPABILITY_UNAVAILABLE");
   const result = await execute(client);
   if (runtime.getClient(serverId) !== client || !supported(serverId))
-    throw new Error("SONG_CAPABILITY_RESULT_UNCERTAIN");
+    throw new Error("BOT_CAPABILITY_RESULT_UNCERTAIN");
   return result;
 }
 export const requestBotsLearning = (serverId: string, request: BotLearningRequest) =>
-  parityRequest(serverId, supportsBotsLearning, (client) => client.songLearning(request));
+  parityRequest(serverId, supportsBotsLearning, (client) => client.botLearning(request));
 export const requestBotsComputer = (serverId: string, request: BotComputerRequest) =>
   parityRequest(serverId, supportsBotsComputer, (client) => client.botComputer(request));
 // COMPAT(botComputerPolicy, ADR-0173): an older host rejects the policy actions itself.
 export const requestBotsComputerPolicy = (serverId: string, request: BotComputerPolicyRequest) =>
   parityRequest(serverId, supportsBotsComputer, (client) => client.botComputerPolicy(request));
-// COMPAT(songComputerAutoReview, ADR-0185): an older host rejects these actions itself.
+// COMPAT(botComputerAutoReview, ADR-0185): an older host rejects these actions itself.
 export const requestBotsComputerAutoReview = (
   serverId: string,
   request: BotComputerAutoReviewRequest,
 ) =>
-  parityRequest(serverId, supportsBotsComputer, (client) => client.songComputerAutoReview(request));
+  parityRequest(serverId, supportsBotsComputer, (client) => client.botComputerAutoReview(request));
 export const requestBotsLiveBrowser = (serverId: string, request: BotLiveBrowserRequest) =>
-  parityRequest(serverId, supportsBotsLiveBrowser, (client) => client.songLiveBrowser(request));
-// COMPAT(songTeachDrafts, ADR-0162): draft actions are sent only to a host that advertises them.
+  parityRequest(serverId, supportsBotsLiveBrowser, (client) => client.botLiveBrowser(request));
+// COMPAT(botTeachDrafts, ADR-0162): draft actions are sent only to a host that advertises them.
 export const requestBotsTeachDraft = (serverId: string, request: BotLiveBrowserRequest) =>
-  parityRequest(serverId, supportsBotsTeachDrafts, (client) => client.songLiveBrowser(request));
+  parityRequest(serverId, supportsBotsTeachDrafts, (client) => client.botLiveBrowser(request));
 export const requestBotDesktop = (serverId: string, request: BotDesktopRequest) =>
   parityRequest(serverId, supportsBotCloudDesktop, (client) => client.botDesktop(request));
 export const requestBotsOwnerApprovals = (serverId: string, request: BotOwnerApprovalsRequest) =>
   parityRequest(serverId, supportsBotsOwnerApprovals, (client) =>
-    client.songOwnerApprovals(request),
+    client.botOwnerApprovals(request),
   );
 export const requestBotsRuntime = (serverId: string, request: BotRuntimeRequest) =>
-  parityRequest(serverId, supportsBotsRuntime, (client) => client.songRuntime(request));
+  parityRequest(serverId, supportsBotsRuntime, (client) => client.botRuntime(request));
 export const requestBotsResearch = (serverId: string, request: BotResearchRequest) =>
-  parityRequest(serverId, supportsBotsResearch, (client) => client.songResearch(request));
+  parityRequest(serverId, supportsBotsResearch, (client) => client.botResearch(request));
 export const requestBotsSlackTools = (serverId: string, request: BotSlackToolsRequest) =>
-  parityRequest(serverId, supportsBotsSlackTools, (client) => client.songSlackTools(request));
+  parityRequest(serverId, supportsBotsSlackTools, (client) => client.botSlackTools(request));
 
 export function supportsBotsKnowledge(serverId: string) {
   const runtime = getHostRuntimeStore();
@@ -112,7 +112,7 @@ export function supportsBotsKnowledge(serverId: string) {
   return (
     !!client &&
     isHostRuntimeConnected(runtime.getSnapshot(serverId)) &&
-    client.getLastServerInfoMessage()?.features?.songKnowledge === true
+    client.getLastServerInfoMessage()?.features?.botKnowledge === true
   );
 }
 export function supportsBotsConnections(serverId: string) {
@@ -121,26 +121,26 @@ export function supportsBotsConnections(serverId: string) {
   return (
     !!client &&
     isHostRuntimeConnected(runtime.getSnapshot(serverId)) &&
-    client.getLastServerInfoMessage()?.features?.songConnections === true
+    client.getLastServerInfoMessage()?.features?.botConnections === true
   );
 }
 export async function requestBotsKnowledge(serverId: string, request: BotKnowledgeAnyRequest) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
-  if (!client || !supportsBotsKnowledge(serverId)) throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
-  const result = await client.songKnowledge(request);
+  if (!client || !supportsBotsKnowledge(serverId)) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
+  const result = await client.botKnowledge(request);
   if (runtime.getClient(serverId) !== client || !supportsBotsKnowledge(serverId))
-    throw new Error("SONG_KNOWLEDGE_RESULT_UNCERTAIN");
+    throw new Error("BOT_KNOWLEDGE_RESULT_UNCERTAIN");
   return result;
 }
-/** COMPAT(songBotAccess, ADR-0360): computer-wide Bot connection settings. */
+/** COMPAT(botAccess, ADR-0360): computer-wide Bot connection settings. */
 export async function requestBotAccess(serverId: string, request: BotAccessRequest) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
   if (!client || !isHostRuntimeConnected(runtime.getSnapshot(serverId)))
-    throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
-  const result = await client.songBotAccess(request);
-  if (runtime.getClient(serverId) !== client) throw new Error("SONG_CONNECTIONS_UNKNOWN");
+    throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
+  const result = await client.botAccess(request);
+  if (runtime.getClient(serverId) !== client) throw new Error("BOT_CONNECTIONS_UNKNOWN");
   return result;
 }
 /** ADR-0349: the computer keeps memory from one connected app per Bot, and can seal a source. */
@@ -149,26 +149,24 @@ export function supportsBotsAppMemory(serverId: string) {
   return (
     supportsBotsConnections(serverId) &&
     features?.botMemorySource === true &&
-    features.songConnectionsV2 === true
+    features.botConnectionsV2 === true
   );
 }
 export async function requestBotsAppMemory(serverId: string, request: BotMemorySourceRequest) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
-  if (!client || !supportsBotsAppMemory(serverId))
-    throw new Error("SONG_MEMORY_SOURCE_UNAVAILABLE");
+  if (!client || !supportsBotsAppMemory(serverId)) throw new Error("BOT_MEMORY_SOURCE_UNAVAILABLE");
   const result = await client.botMemorySource(request);
   if (runtime.getClient(serverId) !== client || !supportsBotsAppMemory(serverId))
-    throw new Error("SONG_MEMORY_SOURCE_UNAVAILABLE");
+    throw new Error("BOT_MEMORY_SOURCE_UNAVAILABLE");
   return result;
 }
 export async function requestBotsConnections(serverId: string, request: BotConnectionsRequest) {
   const runtime = getHostRuntimeStore();
   const client = runtime.getClient(serverId);
-  if (!client || !supportsBotsConnections(serverId))
-    throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
-  const result = await client.songConnections(request);
+  if (!client || !supportsBotsConnections(serverId)) throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
+  const result = await client.botConnections(request);
   if (runtime.getClient(serverId) !== client || !supportsBotsConnections(serverId))
-    throw new Error("SONG_CONNECTIONS_UNKNOWN");
+    throw new Error("BOT_CONNECTIONS_UNKNOWN");
   return result;
 }

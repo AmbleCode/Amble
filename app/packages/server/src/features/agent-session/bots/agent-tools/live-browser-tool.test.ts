@@ -55,14 +55,14 @@ test("request_browser_help is a Chords-bot-only tool and passes only a bounded r
   expect(result.structuredContent).toMatchObject({ status: "handed_back" });
   expect(f.requestHelp).toHaveBeenCalledWith("bot-a", "CAPTCHA on login", signal);
 
-  await expect(tool.handler({ reason: "" }, {} as never)).rejects.toThrow("SONG_LIVE_INVALID");
+  await expect(tool.handler({ reason: "" }, {} as never)).rejects.toThrow("BOT_LIVE_INVALID");
   await expect(tool.handler({ reason: "x", botId: "other" }, {} as never)).rejects.toThrow(
-    "SONG_LIVE_INVALID",
+    "BOT_LIVE_INVALID",
   );
 
   const other = f.register({ callerAgentId: "not-a-bot", agentSchemas: true });
   await expect(
     other.get("request_browser_help")!.handler({ reason: "x" }, {} as never),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.register({ callerAgentId: "bot-a", agentSchemas: true, voiceOnly: true }).size).toBe(0);
 });

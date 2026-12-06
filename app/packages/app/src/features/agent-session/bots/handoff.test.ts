@@ -155,7 +155,7 @@ test("a failed immutable policy checkpoint never saves, records or opens a compo
         createId: () => "draft",
         saveBot: async () => {},
         preparePolicy: async () => {
-          throw new Error("SONG_DRAFT_POLICY_UNAVAILABLE");
+          throw new Error("BOT_DRAFT_POLICY_UNAVAILABLE");
         },
         prepareProfile,
         saveDraft,
@@ -163,7 +163,7 @@ test("a failed immutable policy checkpoint never saves, records or opens a compo
         openDraft,
       },
     ),
-  ).rejects.toThrow("SONG_DRAFT_POLICY_UNAVAILABLE");
+  ).rejects.toThrow("BOT_DRAFT_POLICY_UNAVAILABLE");
   expect(prepareProfile).not.toHaveBeenCalled();
   expect(saveDraft).not.toHaveBeenCalled();
   expect(recordDraft).not.toHaveBeenCalled();

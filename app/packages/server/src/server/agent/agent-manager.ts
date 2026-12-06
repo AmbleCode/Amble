@@ -6279,9 +6279,9 @@ export class AgentManager {
     const original = this.requireAgent(agentId);
     await input.assertAdmissionCurrent();
     input.assertCurrent();
-    if (this.agents.get(agentId) !== original) throw new Error("SONG_RESPONSIBILITY_STALE");
+    if (this.agents.get(agentId) !== original) throw new Error("BOT_RESPONSIBILITY_STALE");
     const key =
-      "lyre.song.attention." + createHash("sha256").update(input.responsibilityId).digest("hex");
+      "lyre.bots.attention." + createHash("sha256").update(input.responsibilityId).digest("hex");
     if (original.labels[key] === input.updateId) return;
     const previousLabel = original.labels[key];
     const previousAttention = original.attention;
@@ -6294,7 +6294,7 @@ export class AgentManager {
     const check = () => {
       assertCurrent.call(input);
       if (this.agents.get(agentId) !== original || original.internal)
-        throw new Error("SONG_RESPONSIBILITY_STALE");
+        throw new Error("BOT_RESPONSIBILITY_STALE");
     };
     await this.requireRegistry().applySnapshot(original, {
       guardedAttention: {
@@ -6313,7 +6313,7 @@ export class AgentManager {
     });
     await input.assertAdmissionCurrent();
     input.assertCurrent();
-    if (this.agents.get(agentId) !== original) throw new Error("SONG_RESPONSIBILITY_STALE");
+    if (this.agents.get(agentId) !== original) throw new Error("BOT_RESPONSIBILITY_STALE");
     this.emitState(original, { persist: false });
     this.broadcastAgentAttention(original, "finished");
   }
@@ -7299,7 +7299,7 @@ export class AgentManager {
       pendingRun.settledPromise,
       isCurrent,
     );
-    if (!isCurrent()) throw new Error("SONG_RUNTIME_CANCELLED");
+    if (!isCurrent()) throw new Error("BOT_RUNTIME_CANCELLED");
     this.assertAcceptingAgentRegistrations();
     options?.assertCanRun?.();
     return prepared;
@@ -9917,7 +9917,7 @@ export class AgentManager {
   ): Promise<void> {
     try {
       if (this.botNativeMcp && !(await this.botNativeMcp.register(session, launchConfig)))
-        throw new Error("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+        throw new Error("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
     } catch (error) {
       await this.closeUnregisteredSession(session);
       throw error;
@@ -12211,7 +12211,7 @@ export class AgentManager {
     this.botNativeMcp?.remember(agentId, launchConfig, botsLaunch.managed, botsLaunch.slackProfile);
     if (botsLaunch.managed) {
       if (!mcpProjection.runtimeServers.amble)
-        throw new Error("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
+        throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
       assertBotsNativeMcpClient(this.requireClient(storedConfig.provider));
     }
     this.assertPreparedManagerAvailable(storedConfig, mcpProjection);
@@ -12253,7 +12253,7 @@ export class AgentManager {
     const mergedExternal = projectMcpServers(merged.mcpServers).externalServers;
     if (!(mergedExternal.amble || mergedExternal.lyre) || !this.botNativeMcp) return;
     if ((await this.botNativeMcp.prepare(agentId, merged)).managed)
-      throw new Error("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
+      throw new Error("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   }
 
   /** Amble: the selected project's Design.md reaches the agent as guidance, never as authority. */

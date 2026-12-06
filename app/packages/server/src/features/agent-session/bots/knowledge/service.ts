@@ -91,14 +91,14 @@ export class BotsKnowledgeService {
       page.revision !== expected.pageBindingRevision ||
       !page.spaceIds.length
     )
-      fail("SONG_KNOWLEDGE_DENIED");
+      fail("BOT_KNOWLEDGE_DENIED");
   }
 
   private async check(
     access: BotsKnowledgeAccess | null,
     signal?: AbortSignal,
   ): Promise<BotsKnowledgeAccess> {
-    if (signal?.aborted) fail("SONG_KNOWLEDGE_CANCELLED");
+    if (signal?.aborted) fail("BOT_KNOWLEDGE_CANCELLED");
     if (
       !access ||
       !access.ownerId ||
@@ -107,21 +107,21 @@ export class BotsKnowledgeService {
       (access.actor === "agent" && !access.agentId) ||
       !(await access.authorize())
     )
-      fail("SONG_KNOWLEDGE_DENIED");
-    if (signal?.aborted) fail("SONG_KNOWLEDGE_CANCELLED");
+      fail("BOT_KNOWLEDGE_DENIED");
+    if (signal?.aborted) fail("BOT_KNOWLEDGE_CANCELLED");
     return access;
   }
 
   private owner(access: BotsKnowledgeAccess) {
-    if (access.actor !== "owner") fail("SONG_KNOWLEDGE_DENIED");
+    if (access.actor !== "owner") fail("BOT_KNOWLEDGE_DENIED");
   }
 
   private async scope(access: BotsKnowledgeAccess, agentId: string, signal?: AbortSignal) {
     await this.check(access, signal);
     if (access.actor === "agent") {
-      if (access.agentId !== agentId) fail("SONG_KNOWLEDGE_DENIED");
+      if (access.agentId !== agentId) fail("BOT_KNOWLEDGE_DENIED");
     } else if (!access.authorizeAgent || !(await access.authorizeAgent(agentId)))
-      fail("SONG_KNOWLEDGE_DENIED");
+      fail("BOT_KNOWLEDGE_DENIED");
     const binding = await this.ports.resolveBinding(access, agentId);
     await this.check(access, signal);
     if (
@@ -130,7 +130,7 @@ export class BotsKnowledgeService {
       !binding.dotId ||
       (access.actor === "agent" && !binding.spaceIds.length)
     )
-      fail("SONG_KNOWLEDGE_DENIED");
+      fail("BOT_KNOWLEDGE_DENIED");
     return binding;
   }
 
@@ -150,7 +150,7 @@ export class BotsKnowledgeService {
     binding: BotKnowledgeBinding | undefined,
     policy: "research" | "memory" | "learning" | "skillDelivery",
   ) {
-    if (!binding?.policy[policy]) fail("SONG_KNOWLEDGE_DENIED");
+    if (!binding?.policy[policy]) fail("BOT_KNOWLEDGE_DENIED");
     return binding;
   }
 
@@ -159,7 +159,7 @@ export class BotsKnowledgeService {
     await this.check(access, signal);
     const parsed = BotsKnowledgeStateSchema.safeParse(raw ?? empty());
     if (!parsed.success || Buffer.byteLength(JSON.stringify(parsed.data)) > 16 * 1024 * 1024)
-      fail("SONG_KNOWLEDGE_UNAVAILABLE");
+      fail("BOT_KNOWLEDGE_UNAVAILABLE");
     const state = parsed.data;
     if (
       (state.generation > 0 && !state.lastCleanup) ||
@@ -167,14 +167,14 @@ export class BotsKnowledgeService {
         (state.lastCleanup.generation !== state.generation ||
           state.lastCleanup.previousGeneration + 1 !== state.generation))
     )
-      fail("SONG_KNOWLEDGE_UNAVAILABLE");
+      fail("BOT_KNOWLEDGE_UNAVAILABLE");
     for (const rows of [
       state.bindings.map((row) => row.agentId),
       ...[state.captures, state.memories, state.proposals].map((records) =>
         records.map((row) => row.id),
       ),
     ]) {
-      if (new Set(rows).size !== rows.length) fail("SONG_KNOWLEDGE_UNAVAILABLE");
+      if (new Set(rows).size !== rows.length) fail("BOT_KNOWLEDGE_UNAVAILABLE");
     }
     for (const capture of state.captures)
       if (
@@ -185,7 +185,7 @@ export class BotsKnowledgeService {
           learningEligible: capture.learningEligible,
         })
       )
-        fail("SONG_KNOWLEDGE_UNAVAILABLE");
+        fail("BOT_KNOWLEDGE_UNAVAILABLE");
     for (const proposal of state.proposals)
       if (
         proposal.digest !==
@@ -197,7 +197,7 @@ export class BotsKnowledgeService {
           origin: proposal.origin,
         })
       )
-        fail("SONG_KNOWLEDGE_UNAVAILABLE");
+        fail("BOT_KNOWLEDGE_UNAVAILABLE");
     return state;
   }
 
@@ -205,7 +205,7 @@ export class BotsKnowledgeService {
     await this.check(access, signal);
     const parsed = BotsKnowledgeStateSchema.safeParse(state);
     if (!parsed.success || Buffer.byteLength(JSON.stringify(state)) > 16 * 1024 * 1024)
-      fail("SONG_KNOWLEDGE_LIMIT");
+      fail("BOT_KNOWLEDGE_LIMIT");
     await this.ports.persistence.save(access.ownerId, parsed.data);
     await this.check(access, signal);
   }
@@ -252,7 +252,7 @@ export class BotsKnowledgeService {
       try {
         const current = await this.check(access, signal);
         const parsed = BotKnowledgeRequestSchema.safeParse(input);
-        if (!parsed.success) fail("SONG_KNOWLEDGE_INVALID");
+        if (!parsed.success) fail("BOT_KNOWLEDGE_INVALID");
         const request = parsed.data;
         const pageBinding = await this.scope(current, request.agentId, signal);
         const state = await this.load(current, signal);
@@ -266,19 +266,19 @@ export class BotsKnowledgeService {
           request.action !== "bind_policy" &&
           current.actor === "agent"
         )
-          fail("SONG_KNOWLEDGE_DENIED");
+          fail("BOT_KNOWLEDGE_DENIED");
         const result = await this.apply(state, current, request, binding, pageBinding, signal);
         const finalBinding = await this.scope(current, request.agentId, signal);
         if (
           finalBinding.dotId !== pageBinding.dotId ||
           finalBinding.revision !== pageBinding.revision
         )
-          fail("SONG_KNOWLEDGE_DENIED");
+          fail("BOT_KNOWLEDGE_DENIED");
         await this.check(current, signal);
         return BotKnowledgeResultSchema.parse(result);
       } catch (error) {
         if (error instanceof BotsKnowledgeError) throw error;
-        return fail("SONG_KNOWLEDGE_UNAVAILABLE");
+        return fail("BOT_KNOWLEDGE_UNAVAILABLE");
       }
     });
     this.tail = operation.catch(() => undefined);
@@ -299,10 +299,10 @@ export class BotsKnowledgeService {
       JSON.stringify(binding.policy) === JSON.stringify(request.policy)
     )
       return { type: "binding", binding };
-    if ((binding?.revision ?? 0) !== request.expectedRevision) fail("SONG_KNOWLEDGE_CONFLICT");
-    if (binding && binding.dotId !== pageBinding.dotId) fail("SONG_KNOWLEDGE_DENIED");
+    if ((binding?.revision ?? 0) !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
+    if (binding && binding.dotId !== pageBinding.dotId) fail("BOT_KNOWLEDGE_DENIED");
     if (!pageBinding.spaceIds.length && Object.values(request.policy).some(Boolean))
-      fail("SONG_KNOWLEDGE_DENIED");
+      fail("BOT_KNOWLEDGE_DENIED");
     // An existing canonical conversation's enrollment is immutable, including an explicit opt-out.
     const stamp = await this.enrollmentStamp(access, binding, request);
     await currentScope();
@@ -332,7 +332,7 @@ export class BotsKnowledgeService {
   ): Promise<{ epoch: string; sequence: number } | null> {
     if (binding) return null;
     if (!this.ports.readThreadStamp) {
-      if (request.policy.learning) fail("SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE");
+      if (request.policy.learning) fail("BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE");
       return null;
     }
     return this.ports.readThreadStamp(access, request.agentId);
@@ -394,18 +394,18 @@ export class BotsKnowledgeService {
   ): Promise<BotKnowledgeResult> {
     const { state, access, commit, bound } = context;
     const approved = this.requirePolicy(bound(), "research");
-    if ((request.generation ?? 0) !== state.generation) fail("SONG_KNOWLEDGE_RETIRED");
+    if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
     // Teaching text is the Owner's words going into a model-written record: no credentials, bounded.
     if (isTaughtQuery(request.draft.query)) {
       if (draftHasCredential(request.draft) || request.draft.brief.length > TEACH_BRIEF_MAX)
-        fail("SONG_KNOWLEDGE_INVALID");
+        fail("BOT_KNOWLEDGE_INVALID");
     }
     const previous = state.captures.find(
       (row) => row.origin.agentId === request.agentId && row.requestId === request.requestId,
     );
     if (previous) {
       if (JSON.stringify(previous.draft) !== JSON.stringify(request.draft))
-        fail("SONG_KNOWLEDGE_CONFLICT");
+        fail("BOT_KNOWLEDGE_CONFLICT");
       return { type: "capture", capture: previous };
     }
     const origin = this.origin(access, approved);
@@ -420,7 +420,7 @@ export class BotsKnowledgeService {
       digest: hash({ draft: request.draft, origin, learningEligible }),
     };
     // Capture IDs are also exact retry receipts. Only reviewed, generation-retiring cleanup removes them.
-    if (state.captures.length >= 256) fail("SONG_KNOWLEDGE_LIMIT");
+    if (state.captures.length >= 256) fail("BOT_KNOWLEDGE_LIMIT");
     state.captures.push(capture);
     return commit({ type: "capture", capture });
   }
@@ -437,7 +437,7 @@ export class BotsKnowledgeService {
       !capture.archived &&
       state.captures.filter((row) => row.archived).length >= 64
     )
-      fail("SONG_KNOWLEDGE_LIMIT");
+      fail("BOT_KNOWLEDGE_LIMIT");
     capture.archived = request.archived;
     return commit({ type: "capture", capture });
   }
@@ -451,7 +451,7 @@ export class BotsKnowledgeService {
     if (access.actor === "agent") {
       this.requirePolicy(bound(), "research");
       if (capture.origin.agentId !== request.agentId && !capture.archived)
-        fail("SONG_KNOWLEDGE_DENIED");
+        fail("BOT_KNOWLEDGE_DENIED");
     }
     return { type: "capture", capture };
   }
@@ -463,7 +463,7 @@ export class BotsKnowledgeService {
     const { state, access, commit, own, bound } = context;
     this.owner(access);
     const approved = this.requirePolicy(bound(), "memory");
-    if ((request.generation ?? 0) !== state.generation) fail("SONG_KNOWLEDGE_RETIRED");
+    if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
     const previous = state.memories.find((row) => row.id === request.memoryId);
     if (previous) own(previous);
     if (
@@ -476,7 +476,7 @@ export class BotsKnowledgeService {
     )
       return { type: "memory", memory: previous };
     if ((previous?.revision ?? 0) !== request.expectedRevision || previous?.deleted)
-      fail("SONG_KNOWLEDGE_CONFLICT");
+      fail("BOT_KNOWLEDGE_CONFLICT");
     const memory = {
       id: request.memoryId,
       title: request.title,
@@ -513,7 +513,7 @@ export class BotsKnowledgeService {
           ([name, value]) => binding.policy[name as keyof typeof binding.policy] === value,
         ))
     )
-      fail("SONG_KNOWLEDGE_DENIED");
+      fail("BOT_KNOWLEDGE_DENIED");
   }
 
   private invalidateDotBindings(state: BotsKnowledgeState, dotId: string): void {
@@ -532,7 +532,7 @@ export class BotsKnowledgeService {
     const memory = own(state.memories.find((row) => row.id === request.memoryId));
     if (memory.deleted && memory.revision === request.expectedRevision + 1)
       return { type: "memory", memory };
-    if (memory.revision !== request.expectedRevision) fail("SONG_KNOWLEDGE_CONFLICT");
+    if (memory.revision !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
     this.invalidateDotBindings(state, memory.origin.dotId);
     memory.deleted = true;
     memory.enabled = false;
@@ -547,11 +547,11 @@ export class BotsKnowledgeService {
   ): Promise<BotKnowledgeResult> {
     const { state, access, commit, bound } = context;
     const approved = this.requirePolicy(bound(), "learning");
-    if ((request.generation ?? 0) !== state.generation) fail("SONG_KNOWLEDGE_RETIRED");
-    if (!approved.enrollment.enabled) fail("SONG_KNOWLEDGE_NOT_ENROLLED");
-    if (request.kind === "memory" && request.content.length > 4000) fail("SONG_KNOWLEDGE_INVALID");
+    if ((request.generation ?? 0) !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
+    if (!approved.enrollment.enabled) fail("BOT_KNOWLEDGE_NOT_ENROLLED");
+    if (request.kind === "memory" && request.content.length > 4000) fail("BOT_KNOWLEDGE_INVALID");
     if (new Set(request.captureIds).size !== request.captureIds.length)
-      fail("SONG_KNOWLEDGE_INVALID");
+      fail("BOT_KNOWLEDGE_INVALID");
     await this.validateLearningCaptures(context, request, approved);
     // Every proposer (the analyst, a taught proposal, and the Bot proposing directly from its own work)
     // gets the same dedupe, pending cap and run limit below; the Owner still approves every proposal.
@@ -563,7 +563,7 @@ export class BotsKnowledgeService {
       );
     });
     if (analyst && (hasCredential(request.title) || hasCredential(request.content)))
-      fail("SONG_KNOWLEDGE_INVALID");
+      fail("BOT_KNOWLEDGE_INVALID");
     const previous = state.proposals.find(
       (row) => row.origin.agentId === request.agentId && row.requestId === request.requestId,
     );
@@ -574,7 +574,7 @@ export class BotsKnowledgeService {
         previous.content !== request.content ||
         JSON.stringify(previous.captureIds) !== JSON.stringify(request.captureIds)
       )
-        fail("SONG_KNOWLEDGE_CONFLICT");
+        fail("BOT_KNOWLEDGE_CONFLICT");
       return { type: "proposal", proposal: previous };
     }
     {
@@ -597,12 +597,12 @@ ${row.content}`) === key,
             normalizeForDedupe(row.text) === normalizeForDedupe(request.content),
         )
       )
-        fail("SONG_KNOWLEDGE_CONFLICT");
+        fail("BOT_KNOWLEDGE_CONFLICT");
       const pending = sameDot.filter(
         (row) => row.decision === "pending" && row.origin.agentId === request.agentId,
       ).length;
-      if (pending >= LEARNING_PENDING_CAP) fail("SONG_KNOWLEDGE_LIMIT", "pending_cap");
-      if (!this.learningRuns.take(request.agentId)) fail("SONG_KNOWLEDGE_LIMIT", "run_cap");
+      if (pending >= LEARNING_PENDING_CAP) fail("BOT_KNOWLEDGE_LIMIT", "pending_cap");
+      if (!this.learningRuns.take(request.agentId)) fail("BOT_KNOWLEDGE_LIMIT", "run_cap");
     }
     const origin = this.origin(access, approved);
     const draft = {
@@ -660,7 +660,7 @@ ${row.content}`) === key,
         !["complete", "partial"].includes(capture.draft.status) ||
         !capture.draft.brief.trim()
       )
-        fail("SONG_KNOWLEDGE_DENIED");
+        fail("BOT_KNOWLEDGE_DENIED");
     }
   }
 
@@ -682,7 +682,7 @@ ${row.content}`) === key,
         page,
       );
       const approved = this.requirePolicy(binding, "learning");
-      if (!approved.enrollment.enabled) fail("SONG_KNOWLEDGE_NOT_ENROLLED");
+      if (!approved.enrollment.enabled) fail("BOT_KNOWLEDGE_NOT_ENROLLED");
       const captures: BotResearchCapture[] = [];
       for (const capture of state.captures) {
         if (
@@ -715,7 +715,7 @@ ${row.content}`) === key,
       }
       const fresh = await this.scope(access, agentId, signal);
       if (fresh.dotId !== page.dotId || fresh.revision !== page.revision)
-        fail("SONG_KNOWLEDGE_DENIED");
+        fail("BOT_KNOWLEDGE_DENIED");
       for (const capture of captures) {
         const source = state.bindings.find(
           (row) => row.agentId === capture.origin.agentId && row.dotId === page.dotId,
@@ -729,7 +729,7 @@ ${row.content}`) === key,
             source.pageBindingRevision,
           ))
         )
-          fail("SONG_KNOWLEDGE_DENIED");
+          fail("BOT_KNOWLEDGE_DENIED");
       }
       const bounded = boundEvidence(captures);
       return {
@@ -755,10 +755,10 @@ ${row.content}`) === key,
     const { state, access, commit, own, bound } = context;
     this.owner(access);
     const proposal = own(state.proposals.find((row) => row.id === request.proposalId));
-    if (proposal.digest !== request.expectedDigest) fail("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    if (proposal.digest !== request.expectedDigest) fail("BOT_KNOWLEDGE_REVIEW_CHANGED");
     const decision = request.decision === "approve" ? "approved" : "declined";
     if (proposal.decision !== "pending") {
-      if (proposal.decision !== decision) fail("SONG_KNOWLEDGE_CONFLICT");
+      if (proposal.decision !== decision) fail("BOT_KNOWLEDGE_CONFLICT");
       return { type: "proposal", proposal };
     }
     if (decision === "approved") {
@@ -792,7 +792,7 @@ ${row.content}`) === key,
   ): Promise<BotKnowledgeResult> {
     const { access, currentScope } = context;
     this.owner(access);
-    if (!this.ports.skills) fail("SONG_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
     const skills = await this.ports.skills.list(access, request.agentId);
     await currentScope();
     return { type: "skills", skills };
@@ -804,7 +804,7 @@ ${row.content}`) === key,
   ): Promise<BotKnowledgeResult> {
     const { access, currentScope } = context;
     this.owner(access);
-    if (!this.ports.skills) fail("SONG_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
     const skill = await this.ports.skills.read(
       access,
       request.agentId,
@@ -812,7 +812,7 @@ ${row.content}`) === key,
       request.projectId,
     );
     await currentScope();
-    if (!skill?.editable) fail("SONG_KNOWLEDGE_DENIED");
+    if (!skill?.editable) fail("BOT_KNOWLEDGE_DENIED");
     const { editable: _editable, ...detail } = skill;
     return { type: "skill", skill: detail };
   }
@@ -826,18 +826,17 @@ ${row.content}`) === key,
     const approved = this.requirePolicy(bound(), "skillDelivery");
     this.requirePolicy(approved, "learning");
     const proposal = own(state.proposals.find((row) => row.id === request.proposalId));
-    if (proposal.digest !== request.expectedDigest) fail("SONG_KNOWLEDGE_REVIEW_CHANGED");
-    if (proposal.kind !== "skill" || proposal.decision !== "approved")
-      fail("SONG_KNOWLEDGE_DENIED");
+    if (proposal.digest !== request.expectedDigest) fail("BOT_KNOWLEDGE_REVIEW_CHANGED");
+    if (proposal.kind !== "skill" || proposal.decision !== "approved") fail("BOT_KNOWLEDGE_DENIED");
     if (proposal.appliedSkill) {
       if (
         proposal.appliedSkill.id !== request.skillId ||
         proposal.appliedSkill.projectId !== (request.projectId ?? null)
       )
-        fail("SONG_KNOWLEDGE_CONFLICT");
+        fail("BOT_KNOWLEDGE_CONFLICT");
       return { type: "proposal", proposal };
     }
-    if (!this.ports.skills) fail("SONG_KNOWLEDGE_SKILLS_UNAVAILABLE");
+    if (!this.ports.skills) fail("BOT_KNOWLEDGE_SKILLS_UNAVAILABLE");
     const skill = await this.ports.skills.read(
       access,
       request.agentId,
@@ -845,11 +844,11 @@ ${row.content}`) === key,
       request.projectId,
     );
     await currentScope();
-    if (!skill?.editable) fail("SONG_KNOWLEDGE_DENIED");
+    if (!skill?.editable) fail("BOT_KNOWLEDGE_DENIED");
     // Uncertain external writes recover only by reading the exact immutable reviewed content.
     let actualRevision = skill.revision;
     if (skill.content !== proposal.content) {
-      if (skill.revision !== request.expectedRevision) fail("SONG_KNOWLEDGE_CONFLICT");
+      if (skill.revision !== request.expectedRevision) fail("BOT_KNOWLEDGE_CONFLICT");
       const saved = await this.ports.skills.save(
         access,
         request.agentId,
@@ -859,7 +858,7 @@ ${row.content}`) === key,
         request.projectId,
       );
       await currentScope();
-      if (saved.status !== "saved" || !saved.revision) fail("SONG_KNOWLEDGE_CONFLICT");
+      if (saved.status !== "saved" || !saved.revision) fail("BOT_KNOWLEDGE_CONFLICT");
       const actual = await this.ports.skills.read(
         access,
         request.agentId,
@@ -868,7 +867,7 @@ ${row.content}`) === key,
       );
       await currentScope();
       if (!actual || actual.content !== proposal.content || actual.revision !== saved.revision)
-        fail("SONG_KNOWLEDGE_CONFLICT");
+        fail("BOT_KNOWLEDGE_CONFLICT");
       actualRevision = actual.revision;
     }
     proposal.appliedSkill = {
@@ -887,7 +886,7 @@ ${row.content}`) === key,
     this.requirePolicy(bound(), "memory");
     // Exactly one way to select: explicit ids, or a keyword query over this Bot's own memories.
     if ((request.memoryIds === undefined) === (request.query === undefined))
-      fail("SONG_KNOWLEDGE_INVALID");
+      fail("BOT_KNOWLEDGE_INVALID");
     const byQuery = request.query !== undefined;
     const selected = byQuery
       ? rankMemories(
@@ -898,7 +897,7 @@ ${row.content}`) === key,
           request.limit ?? DEFAULT_RECALL_LIMIT,
         )
       : request.memoryIds!.map((id) => own(state.memories.find((row) => row.id === id)));
-    if (selected.some((row) => row.deleted || !row.enabled)) fail("SONG_KNOWLEDGE_DENIED");
+    if (selected.some((row) => row.deleted || !row.enabled)) fail("BOT_KNOWLEDGE_DENIED");
     return {
       type: "context",
       text: [
@@ -936,12 +935,12 @@ ${row.content}`) === key,
       state.lastCleanup.digest === request.expectedDigest
     )
       return { type: "cleanup-receipt", receipt: state.lastCleanup };
-    if (request.expectedGeneration !== state.generation) fail("SONG_KNOWLEDGE_RETIRED");
+    if (request.expectedGeneration !== state.generation) fail("BOT_KNOWLEDGE_RETIRED");
     const preview = this.cleanupPreview(state);
-    if (preview.digest !== request.expectedDigest) fail("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    if (preview.digest !== request.expectedDigest) fail("BOT_KNOWLEDGE_REVIEW_CHANGED");
     if (!preview.memories.length && !preview.proposals.length && !preview.captures.length)
-      fail("SONG_KNOWLEDGE_INVALID");
-    if (!Number.isSafeInteger(state.generation + 1)) fail("SONG_KNOWLEDGE_LIMIT");
+      fail("BOT_KNOWLEDGE_INVALID");
+    if (!Number.isSafeInteger(state.generation + 1)) fail("BOT_KNOWLEDGE_LIMIT");
     const memories = new Set(preview.memories.map((row) => row.id));
     const proposals = new Set(preview.proposals.map((row) => row.id));
     const captures = new Set(preview.captures.map((row) => row.id));
@@ -973,7 +972,7 @@ ${row.content}`) === key,
     const currentScope = async () => {
       const fresh = await this.scope(access, request.agentId, signal);
       if (fresh.dotId !== pageBinding.dotId || fresh.revision !== pageBinding.revision)
-        fail("SONG_KNOWLEDGE_DENIED");
+        fail("BOT_KNOWLEDGE_DENIED");
     };
     const commit = async (result: BotKnowledgeResult): Promise<BotKnowledgeResult> => {
       await currentScope();
@@ -981,7 +980,7 @@ ${row.content}`) === key,
       return result;
     };
     const own = <T extends { origin: BotKnowledgeOrigin }>(row: T | undefined): T => {
-      if (!row || row.origin.dotId !== pageBinding.dotId) fail("SONG_KNOWLEDGE_NOT_FOUND");
+      if (!row || row.origin.dotId !== pageBinding.dotId) fail("BOT_KNOWLEDGE_NOT_FOUND");
       return row;
     };
     const bound = () => {
@@ -991,7 +990,7 @@ ${row.content}`) === key,
         binding.pageBindingRevision !== pageBinding.revision ||
         !pageBinding.spaceIds.length
       )
-        fail("SONG_KNOWLEDGE_DENIED");
+        fail("BOT_KNOWLEDGE_DENIED");
       return binding;
     };
     const context: KnowledgeOperationContext = {

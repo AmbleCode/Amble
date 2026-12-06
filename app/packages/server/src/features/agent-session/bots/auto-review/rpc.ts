@@ -8,7 +8,7 @@ import { BotsAutoReviewError } from "./contracts.js";
 import type { BotsAutoReviewService } from "./service.js";
 
 /**
- * Owner session entry for auto-review, on the existing `song.computer.request`. Only the Owner
+ * Owner session entry for auto-review, on the existing `bot.computer.request`. Only the Owner
  * reaches it: the session's Owner gate, then the same checks here, before anything is read. An
  * agent, a Viewer or an unpaired caller is refused with nothing evaluated. There is no agent tool
  * for any of it. Turning it off is always allowed.
@@ -108,15 +108,15 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
         access.ownerId !== "owner" ||
         !(await access.authorize())
       )
-        return fail("SONG_COMPUTER_DENIED");
+        return fail("BOT_COMPUTER_DENIED");
       const parsed = BotComputerAutoReviewRequestSchema.safeParse(raw);
       if (!parsed.success) return fail("BOT_AUTOREVIEW_INVALID");
       const request = parsed.data;
-      if (request.serverId !== ports.serverId) return fail("SONG_COMPUTER_DENIED");
+      if (request.serverId !== ports.serverId) return fail("BOT_COMPUTER_DENIED");
       const scope = await ports.scope(access, request.agentId);
       if (!scope || scope.dotId !== request.dotId || scope.workspaceId !== request.workspaceId)
-        return fail("SONG_COMPUTER_DENIED");
-      if (signal?.aborted || !(await access.authorize())) return fail("SONG_COMPUTER_DENIED");
+        return fail("BOT_COMPUTER_DENIED");
+      if (signal?.aborted || !(await access.authorize())) return fail("BOT_COMPUTER_DENIED");
       const { serverId, agentId, dotId, workspaceId } = request;
       const target = { serverId, agentId, dotId, workspaceId };
       try {
@@ -126,7 +126,7 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
           if (request.action === "autoreview_disable" || request.action === "autoreview_kill")
             await ports.service.disable();
           return {
-            type: "song_computer_autoreview",
+            type: "bot_computer_autoreview",
             target,
             outcome: legacyOutcome(request.action),
             signedOff: false,
@@ -138,9 +138,9 @@ export function createBotsAutoReviewRpc(ports: BotsAutoReviewRpcPorts) {
         }
         const answer = await applyAction(ports.service, request);
         const status = await ports.service.status();
-        if (!(await access.authorize()) || signal?.aborted) return fail("SONG_COMPUTER_DENIED");
+        if (!(await access.authorize()) || signal?.aborted) return fail("BOT_COMPUTER_DENIED");
         return {
-          type: "song_computer_autoreview",
+          type: "bot_computer_autoreview",
           target,
           outcome: answer.outcome,
           mode: status.mode,

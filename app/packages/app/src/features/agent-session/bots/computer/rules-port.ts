@@ -12,9 +12,9 @@ import type {
 } from "./rules-model";
 
 /** The editor's `unsupported` state: the host does not know the policy actions (an older release). */
-export const RULES_UNSUPPORTED = "SONG_COMPUTER_UNSUPPORTED";
+export const RULES_UNSUPPORTED = "BOT_COMPUTER_UNSUPPORTED";
 /** The host has no record of this conversation as any Bot's, so there is nothing to put rules on. */
-export const RULES_NOT_SET_UP = "SONG_COMPUTER_NOT_SET_UP";
+export const RULES_NOT_SET_UP = "BOT_COMPUTER_NOT_SET_UP";
 
 /**
  * An older host answers an action it does not know with its own protocol failure ("Unknown request"
@@ -24,9 +24,7 @@ export const RULES_NOT_SET_UP = "SONG_COMPUTER_NOT_SET_UP";
 function failure(error: unknown): Error {
   const message = error instanceof Error ? error.message : "";
   if (/^(Unknown request|Invalid message)/i.test(message)) return new Error(RULES_UNSUPPORTED);
-  return /^SONG_[A-Z_]+$/.test(message)
-    ? new Error(message)
-    : new Error("SONG_COMPUTER_UNAVAILABLE");
+  return /^BOT_[A-Z_]+$/.test(message) ? new Error(message) : new Error("BOT_COMPUTER_UNAVAILABLE");
 }
 
 /**
@@ -40,13 +38,13 @@ export function createBotComputerRulesPort(
   const send = async (body: BotComputerPolicyRequest) => {
     try {
       const result = await request(body);
-      if (result.type !== "song_computer_policy") throw new Error("SONG_COMPUTER_UNAVAILABLE");
+      if (result.type !== "bot_computer_policy") throw new Error("BOT_COMPUTER_UNAVAILABLE");
       return result;
     } catch (error) {
       throw failure(error);
     }
   };
-  const unexpected = () => new Error("SONG_COMPUTER_UNAVAILABLE");
+  const unexpected = () => new Error("BOT_COMPUTER_UNAVAILABLE");
   return {
     async load() {
       const result = await send({ action: "policy_read", ...target });

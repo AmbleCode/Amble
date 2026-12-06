@@ -45,7 +45,7 @@ export function registerBotsLearningToolsInScope(
       },
       async (raw, context) => {
         try {
-          if (!agentId) throw new BotsLearningError("SONG_LEARNING_DENIED");
+          if (!agentId) throw new BotsLearningError("BOT_LEARNING_DENIED");
           const access = await port.knowledge.resolveAccess(agentId);
           if (
             !access ||
@@ -53,9 +53,9 @@ export function registerBotsLearningToolsInScope(
             access.agentId !== agentId ||
             !(await access.authorize())
           )
-            throw new BotsLearningError("SONG_LEARNING_DENIED");
+            throw new BotsLearningError("BOT_LEARNING_DENIED");
           const parsed = schema.safeParse(raw);
-          if (!parsed.success) throw new BotsLearningError("SONG_LEARNING_INVALID");
+          if (!parsed.success) throw new BotsLearningError("BOT_LEARNING_INVALID");
           const snapshotId = parsed.data.snapshot_id;
           await port.assertSnapshotCurrent(agentId, snapshotId);
           const request = file
@@ -74,8 +74,7 @@ export function registerBotsLearningToolsInScope(
             structuredContent,
           };
         } catch (error) {
-          const code =
-            error instanceof BotsLearningError ? error.code : "SONG_LEARNING_UNAVAILABLE";
+          const code = error instanceof BotsLearningError ? error.code : "BOT_LEARNING_UNAVAILABLE";
           return {
             content: [{ type: "text", text: code }],
             structuredContent: { code },

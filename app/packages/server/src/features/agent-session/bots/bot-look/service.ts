@@ -16,8 +16,8 @@ export interface BotLookAccess {
 }
 
 export class BotLookError extends Error {
-  readonly code: "SONG_BOTS_DENIED" | "SONG_BOTS_INVALID" | "SONG_BOTS_UNAVAILABLE";
-  constructor(code: "SONG_BOTS_DENIED" | "SONG_BOTS_INVALID" | "SONG_BOTS_UNAVAILABLE") {
+  readonly code: "BOTS_DENIED" | "BOTS_INVALID" | "BOTS_UNAVAILABLE";
+  constructor(code: "BOTS_DENIED" | "BOTS_INVALID" | "BOTS_UNAVAILABLE") {
     super(code);
     this.code = code;
   }
@@ -25,7 +25,7 @@ export class BotLookError extends Error {
 
 /**
  * The Owner-only service for the computer's global Bot look. Only the `look` and `set_look`
- * actions of the existing `song.bots.request` reach it; the document store is untouched.
+ * actions of the existing `bot.bots.request` reach it; the document store is untouched.
  * Authorization comes before parsing, a revoked request cannot publish a write, and one
  * serial writer owns the file.
  */
@@ -41,7 +41,7 @@ export class BotLookService {
       } catch {
         /* An unreadable live role is denied. */
       }
-      if (!allowed) throw new BotLookError("SONG_BOTS_DENIED");
+      if (!allowed) throw new BotLookError("BOTS_DENIED");
     };
     // Authenticate before touching even the shape of a supplied payload.
     try {
@@ -54,7 +54,7 @@ export class BotLookService {
       try {
         const parsed = BotsRequestSchema.safeParse(input);
         if (!parsed.success || (parsed.data.action !== "look" && parsed.data.action !== "set_look"))
-          throw new BotLookError("SONG_BOTS_INVALID");
+          throw new BotLookError("BOTS_INVALID");
         const request = parsed.data as Extract<BotsRequest, { action: "look" | "set_look" }>;
         if (request.action === "look") {
           const look = await this.persistence.load();
@@ -67,7 +67,7 @@ export class BotLookService {
         return BotsResultSchema.parse({ type: "look", look: request.look });
       } catch (error) {
         if (error instanceof BotLookError) throw error;
-        throw new BotLookError("SONG_BOTS_UNAVAILABLE");
+        throw new BotLookError("BOTS_UNAVAILABLE");
       }
     });
     this.tail = run.catch(() => {});

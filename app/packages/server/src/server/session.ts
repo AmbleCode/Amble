@@ -135,6 +135,7 @@ import {
 } from "../features/agent-session/bots/session/index.js";
 import { createBotsCreationStep } from "../features/agent-session/bots/creation/index.js";
 import { CLIENT_CAPS, type ClientCapability } from "@getpaseo/protocol/client-capabilities";
+import { botsWireToLegacy, currentCapabilityId } from "@getpaseo/protocol/bots-compat-aliases";
 import { formatPluginSourceReference } from "@getpaseo/protocol/plugin-source-reference";
 import { compatiblePluginCatalog } from "@getpaseo/protocol/plugin-requirements";
 import {
@@ -1098,7 +1099,7 @@ export interface SessionOptions {
   videoThumbnails?: import("../features/remote-desktop/video-thumbnails/index.js").VideoThumbnailCache;
   peerRuntime?: PeerRuntime;
   harnessExperiments?: import("../features/providers/harness-experiments/index.js").HarnessExperimentService;
-  songPages?: {
+  botPages?: {
     service: import("../features/agent-session/bots/pages/index.js").BotsPagesService;
     authorizeAgent(agentId: string): Promise<boolean>;
   };
@@ -1158,7 +1159,9 @@ function parseClientCapabilities(
   }
   const known = new Set<ClientCapability>(Object.values(CLIENT_CAPS));
   const result: ClientCapability[] = [];
-  for (const [key, value] of Object.entries(capabilities)) {
+  for (const [id, value] of Object.entries(capabilities)) {
+    // COMPAT(botsWireNames): a 0.2.3 client advertises the former capability ids.
+    const key = currentCapabilityId(id);
     if (value === true && known.has(key as ClientCapability)) {
       result.push(key as ClientCapability);
     }
@@ -2065,7 +2068,7 @@ export class Session {
   private readonly remoteModelsSession: RemoteModelsSession;
   private readonly workspaceManagementHost?: SessionOptions["workspaceManagement"];
   private workspaceManagementSession?: ReturnType<typeof createWorkspaceManagementSession>;
-  private readonly songPages: SessionOptions["songPages"];
+  private readonly botPages: SessionOptions["botPages"];
   private readonly scheduleService: SessionOptions["scheduleService"];
   private readonly botCapabilities: SessionOptions["botCapabilities"];
   private readonly botsCreation: ReturnType<typeof createBotsCreationStep>;
@@ -2767,7 +2770,7 @@ export class Session {
       managed: options.managedLocalModels,
       owner: this.sessionId,
     });
-    this.songPages = options.songPages;
+    this.botPages = options.botPages;
     this.scheduleService = options.scheduleService;
     this.botCapabilities = options.botCapabilities;
     this.botsCreation = createBotsCreationStep({
@@ -2805,7 +2808,7 @@ export class Session {
           },
         };
       },
-      authorizeAgent: async (id) => !!this.songPages && this.songPages.authorizeAgent(id),
+      authorizeAgent: async (id) => !!this.botPages && this.botPages.authorizeAgent(id),
       signal: () => this.delivery.requestSignal,
       emit: (message) => this.emit(message),
     });
@@ -5480,18 +5483,16 @@ export class Session {
 
   public allowsBotPages(): boolean {
     return (
-      !!this.songPages &&
-      (!this.isRemote || !!this.principalId) &&
-      this.allowsOwnerAccountTransfer()
+      !!this.botPages && (!this.isRemote || !!this.principalId) && this.allowsOwnerAccountTransfer()
     );
   }
 
   private dispatchBotPagesMessage(msg: SessionInboundMessage): Promise<void> | undefined {
-    if (msg.type !== "song.pages.request") return undefined;
+    if (msg.type !== "bot.pages.request") return undefined;
     const signal = this.delivery.requestSignal;
-    const service = this.songPages;
+    const service = this.botPages;
     const allowed = async () => !signal.aborted && this.allowsBotPages();
-    if (!service || !this.allowsBotPages()) return Promise.reject(new Error("SONG_PAGES_DENIED"));
+    if (!service || !this.allowsBotPages()) return Promise.reject(new Error("BOT_PAGES_DENIED"));
     return service.service
       .execute(
         {
@@ -5506,7 +5507,7 @@ export class Session {
       .then((result) => {
         if (!signal.aborted && this.allowsBotPages())
           this.emit({
-            type: "song.pages.response",
+            type: "bot.pages.response",
             payload: { requestId: msg.requestId, result },
           });
         return undefined;
@@ -15634,6 +15635,11 @@ export class Session {
     message: SessionOutboundMessage,
     source?: object,
   ): SessionOutboundMessage {
+    // COMPAT(botsWireNames): a peer that does not advertise the Bots names is sent the 0.2.3 names.
+    const hasBotsNames = source
+      ? this.supportsForSource(CLIENT_CAPS.botsWireNames, source)
+      : this.supports(CLIENT_CAPS.botsWireNames);
+    if (!hasBotsNames) message = botsWireToLegacy(message);
     // A git tools result is confirmed at the actual final send, after any time it spent queued
     // or retained: a result produced under an authority/registry epoch that has since changed is
     // replaced by the refresh-required error instead of being delivered.

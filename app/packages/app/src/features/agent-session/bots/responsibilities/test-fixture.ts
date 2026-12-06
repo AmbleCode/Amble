@@ -207,7 +207,7 @@ export function fixture(initialRecords: BotResponsibility[] = []) {
         type: "monitor-source",
         source: { ...source, operation: input.operation, expiresAt: input.expiresAt },
       };
-    throw new Error("SONG_CONNECTIONS_DENIED");
+    throw new Error("BOT_CONNECTIONS_DENIED");
   });
   const ports: ResponsibilityPorts = {
     execute,

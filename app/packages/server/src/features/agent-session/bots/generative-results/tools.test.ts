@@ -58,7 +58,7 @@ test("a Bot's chart comes back checked, and nothing else is returned or written"
 
 test("only a Bot may draw: an ordinary agent is refused before its arguments are read", async () => {
   await expect(tools("owner").get("show_table")!.handler({}, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
 });
 

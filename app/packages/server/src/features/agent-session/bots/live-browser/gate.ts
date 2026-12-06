@@ -68,11 +68,11 @@ export function createLiveBrowserControlGate(
 
 function describe(error: unknown): string {
   const code = error instanceof LiveBrowserError ? error.code : "";
-  if (code === "SONG_LIVE_HUMAN_HAS_CONTROL")
+  if (code === "BOT_LIVE_HUMAN_HAS_CONTROL")
     return "A person is controlling this browser. Wait for them to hand it back; do not retry.";
-  if (code === "SONG_LIVE_RECOVERY_REQUIRED")
+  if (code === "BOT_LIVE_RECOVERY_REQUIRED")
     return "A person must check this browser before the bot continues.";
-  if (code === "SONG_LIVE_SNAPSHOT_REQUIRED")
+  if (code === "BOT_LIVE_SNAPSHOT_REQUIRED")
     return "A person changed the page. Take a fresh snapshot before acting.";
   return "Browser control is unavailable.";
 }

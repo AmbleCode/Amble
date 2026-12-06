@@ -26,7 +26,7 @@ it("persists immutable reservations independently of active snapshots and reject
   expect(await restarted.loadReservation("owner", "agent")).toEqual(target);
   await expect(
     restarted.reserve("owner", { ...target, workspaceId: "replacement" }),
-  ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+  ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   expect(await restarted.loadReservation("owner", "unrelated")).toBeNull();
   const names = await readdir(directory);
   expect(names).toHaveLength(1);
@@ -40,7 +40,7 @@ it("retains corrupt reservation bytes, throws rather than unmanaged fallback, an
   const file = path.join(directory, (await readdir(directory))[0]!);
   await writeFile(file, "{broken", "utf8");
   await expect(persistence.loadReservation("owner", "agent")).rejects.toThrow(
-    "SONG_CONNECTIONS_UNAVAILABLE",
+    "BOT_CONNECTIONS_UNAVAILABLE",
   );
   expect(await readFile(file, "utf8")).toBe("{broken");
   expect(await persistence.loadReservation("owner", "normal")).toBeNull();

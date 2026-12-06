@@ -116,13 +116,13 @@ test("registered self-create checks the retained source fence after its final aw
       sourceCurrent = false;
     });
     return () => {
-      if (!sourceCurrent) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+      if (!sourceCurrent) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
     };
   });
   const result = await f.tools.get("create_bot_responsibility")!.handler(input, {});
   expect(result).toMatchObject({
     isError: true,
-    content: [{ type: "text", text: "SONG_RESPONSIBILITY_STALE" }],
+    content: [{ type: "text", text: "BOT_RESPONSIBILITY_STALE" }],
   });
   expect(result.structuredContent).toBeUndefined();
   expect(JSON.stringify(result)).not.toContain(input.objective);
@@ -140,7 +140,7 @@ test("registered self-create observes cancellation after final async proof befor
     .handler(input, { signal: controller.signal });
   expect(result).toMatchObject({
     isError: true,
-    content: [{ type: "text", text: "SONG_RESPONSIBILITY_DENIED" }],
+    content: [{ type: "text", text: "BOT_RESPONSIBILITY_DENIED" }],
   });
   expect(f.finalCheck).not.toHaveBeenCalled();
   expect(result.structuredContent).toBeUndefined();
@@ -162,7 +162,7 @@ test.each([
     expect((tool.inputSchema as z.ZodType).safeParse(raw).success).toBe(false);
     expect(await tool.handler(raw, {})).toMatchObject({
       isError: true,
-      content: [{ type: "text", text: "SONG_RESPONSIBILITY_INVALID" }],
+      content: [{ type: "text", text: "BOT_RESPONSIBILITY_INVALID" }],
     });
     expect(f.executeSelf).not.toHaveBeenCalled();
     expect(f.assertSelfDelivery).not.toHaveBeenCalled();

@@ -1,3 +1,4 @@
+import { BOT_BROWSER_TOOL_NAME_PATTERN, botsWireNamesDeep } from "@getpaseo/protocol/bots-compat-aliases";
 import { Image, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useCallback, useMemo, useState } from "react";
@@ -12,9 +13,9 @@ import { BotsLiveBrowserView, type LiveBrowserPorts } from "./live-browser";
 export type BotsComputerCardStatus = "executing" | "running" | "completed" | "failed" | "canceled";
 export type BotsCredentialHandoffAnswer = "did" | "decline";
 export function isBotsComputerTool(toolName: string): boolean {
-  return /(?:^|__|[.:/])(?:bot_browser|computer)_(?:navigate|read|snapshot|screenshot|click|type|key|scroll)$/.test(
-    toolName,
-  );
+  return new RegExp(
+    `(?:^|__|[.:/])(?:${BOT_BROWSER_TOOL_NAME_PATTERN}|computer)_(?:navigate|read|snapshot|screenshot|click|type|key|scroll)$`,
+  ).test(toolName);
 }
 export function isBotsBrowserHelpTool(toolName: string): boolean {
   return /(?:^|__|[.:/])request_browser_help$/.test(toolName);
@@ -40,7 +41,8 @@ export function botsComputerCardModel(
   detail?: ToolCallDetail,
 ) {
   if (!isBotsComputerTool(toolName)) return null;
-  const output = detail?.type === "unknown" ? unwrap(detail.output) : null;
+  // COMPAT(botsWireNames): a saved timeline holds the result as an older host wrote it.
+  const output = detail?.type === "unknown" ? botsWireNamesDeep(unwrap(detail.output), "current") : null;
   const result = BotComputerActionResultSchema.safeParse(output);
   let state = "Completed";
   if (status === "running" || status === "executing") state = "Working";
@@ -48,16 +50,16 @@ export function botsComputerCardModel(
   else if (status === "failed") state = "Needs attention";
   if (status === "completed" && output && typeof output === "object" && "code" in output) {
     const code = String(output.code);
-    if (code === "SONG_COMPUTER_PAUSED" || code === "SONG_COMPUTER_CANCELLED")
+    if (code === "BOT_COMPUTER_PAUSED" || code === "BOT_COMPUTER_CANCELLED")
       state = "Interrupted";
-    else if (/^SONG_COMPUTER_[A-Z_]+$/.test(code)) state = "Needs attention";
+    else if (/^BOT_COMPUTER_[A-Z_]+$/.test(code)) state = "Needs attention";
   }
   return {
     state,
     action: toolName
       .split(/__|[:/.]/)
       .pop()!
-      .replace(/^(?:bot_browser|computer)_/, ""),
+      .replace(new RegExp(`^(?:${BOT_BROWSER_TOOL_NAME_PATTERN}|computer)_`), ""),
     result: result.success ? result.data : null,
   };
 }
@@ -161,7 +163,7 @@ export function BotsComputerActionCard({
   /** Tells the Bot the Owner's answer to a credential hand-off. */
   onHandoffAnswer?(answer: BotsCredentialHandoffAnswer): Promise<void>;
   /**
-   * COMPAT(songLiveBrowser): present only when the host advertises the live view. Absent keeps
+   * COMPAT(botLiveBrowser): present only when the host advertises the live view. Absent keeps
    * the static card exactly as before.
    */
   live?: LiveBrowserPorts;
@@ -188,7 +190,7 @@ export function BotsComputerActionCard({
         setHandoffSent(answer);
       } catch (error) {
         setHandoffError(
-          error instanceof Error && error.message ? error.message : "SONG_UNAVAILABLE",
+          error instanceof Error && error.message ? error.message : "BOT_UNAVAILABLE",
         );
       } finally {
         setHandoffBusy(false);

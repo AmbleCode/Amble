@@ -29,7 +29,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
 
   private key(ownerId: string, kind: string, key: string) {
     if (!ownerId || ownerId.length > 512 || !id.safeParse(key).success)
-      throw new BotsPagesError("SONG_PAGES_INVALID");
+      throw new BotsPagesError("BOT_PAGES_INVALID");
     const fingerprint = hash(key);
     return [`${hash(ownerId)}.archive`, kind, fingerprint.slice(0, 2), `${fingerprint}.json`];
   }
@@ -39,7 +39,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
     if (raw === null) return null;
     const parsed = BotPageReceiptSchema.safeParse(raw);
     if (!parsed.success || parsed.data.requestId !== requestId)
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     return parsed.data;
   }
 
@@ -48,7 +48,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
     if (raw === null) return null;
     const parsed = BotPageReviewSchema.safeParse(raw);
     if (!parsed.success || parsed.data.id !== reviewId || parsed.data.decision === "pending")
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     return parsed.data;
   }
 
@@ -57,10 +57,10 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
     if (raw === null) return null;
     const parsed = reference.safeParse(raw);
     if (!parsed.success || parsed.data.requestId !== requestId)
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     const review = await this.review(ownerId, parsed.data.reviewId);
     if (!review || review.requestId !== requestId)
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     return review;
   }
 
@@ -73,7 +73,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
   }
 
   async putReview(ownerId: string, review: BotPageReview) {
-    if (review.decision === "pending") throw new BotsPagesError("SONG_PAGES_INVALID");
+    if (review.decision === "pending") throw new BotsPagesError("BOT_PAGES_INVALID");
     if (review.pageId) await this.rememberPage(ownerId, review.pageId, review.source);
     const value = BotPageReviewSchema.parse({ ...review, deleted: false });
     await this.files.write(this.key(ownerId, "reviews", review.id), value);
@@ -88,7 +88,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
     if (raw === null) return false;
     const parsed = pageFence.safeParse(raw);
     if (!parsed.success || parsed.data.pageId !== pageId)
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     return true;
   }
   async rememberPage(ownerId: string, pageId: string, source?: BotPageSource | null) {
@@ -104,7 +104,7 @@ export class FileBotsPagesArchive implements BotsPagesArchive {
     if (raw === null) return 0;
     const parsed = bindingFence.safeParse(raw);
     if (!parsed.success || parsed.data.agentId !== agentId)
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     return parsed.data.revision;
   }
   async rememberBindingRevision(ownerId: string, agentId: string, revision: number) {

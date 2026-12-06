@@ -315,7 +315,7 @@ test.each(scenarios)(
       expect(document.querySelector('[role="alert"]')).toBeNull();
       expect(retained!.textContent).not.toContain("Old result");
       expect(retained!.textContent).not.toContain("Private old RPC failure");
-      expect(retained!.textContent).not.toContain("SONG_COMPUTER_TARGET_CHANGED");
+      expect(retained!.textContent).not.toContain("BOT_COMPUTER_TARGET_CHANGED");
 
       phase = "recovered";
       await act(async () => freshDirectory.resolve(directory(selectedHost, "Fresh")));

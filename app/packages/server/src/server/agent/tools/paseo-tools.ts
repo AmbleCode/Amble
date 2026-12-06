@@ -360,7 +360,7 @@ export interface PaseoToolHostDependencies {
     memorySource?: BotsAgentToolsPort["memorySource"];
     /** ADR-0108 owner-agent Chords control; widening changes wait for an owner decision. */
     control?: BotsAgentToolsPort["control"];
-    /** COMPAT(songChordsMemory): Chords bot Memory tools; absent when the mount is off. */
+    /** COMPAT(botChordsMemory): Chords bot Memory tools; absent when the mount is off. */
     memory?: BotsAgentToolsPort["memory"];
   };
   chatUnloading?: UnloadAgentToolPort;
@@ -396,19 +396,19 @@ export interface PaseoToolHostDependencies {
   };
   semanticSearch?: SemanticSearchToolPort;
   chatShare?: ChatShareService;
-  songPages?: BotsPageToolPort;
-  songKnowledge?: BotsKnowledgeToolPort;
-  songResearch?: BotsResearchToolPort;
-  songConnections?: BotsConnectionToolPort;
-  songResponsibilities?: BotsResponsibilityToolPort;
+  botPages?: BotsPageToolPort;
+  botKnowledge?: BotsKnowledgeToolPort;
+  botResearch?: BotsResearchToolPort;
+  botConnections?: BotsConnectionToolPort;
+  botResponsibilities?: BotsResponsibilityToolPort;
   assertBotResponsibilityToolDispatch?(
     agentId: string,
     name: string,
     input: unknown,
   ): Promise<void>;
-  songLearning?: BotsLearningToolPort;
+  botLearning?: BotsLearningToolPort;
   botComputer?: BotsComputerToolPort;
-  songRuntime?: Pick<BotsRuntimeService, "assertAgentAllowed" | "beginAgentOperation">;
+  botRuntime?: Pick<BotsRuntimeService, "assertAgentAllowed" | "beginAgentOperation">;
   /** Private channel profile fence, independent of native model permission decisions. */
   assertBotSlackToolDispatch?: (agentId: string, name: string, input: unknown) => Promise<void>;
   agentMessages?: () => AgentMessageDelivery;
@@ -1231,7 +1231,7 @@ function createToolCatalog(
       outputSchema: config.outputSchema,
       handler: (async (input, context) => {
         const lease = callerAgentId
-          ? await options.songRuntime?.beginAgentOperation(callerAgentId, "tool", context.signal)
+          ? await options.botRuntime?.beginAgentOperation(callerAgentId, "tool", context.signal)
           : undefined;
         try {
           await assertResponsibilityDispatch(name, input);
@@ -1240,8 +1240,8 @@ function createToolCatalog(
             name,
             input,
             callerAgentId,
-            options.songConnections
-              ? (id) => options.songConnections!.service.isManaged("owner", id)
+            options.botConnections
+              ? (id) => options.botConnections!.service.isManaged("owner", id)
               : undefined,
           );
           if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
@@ -1276,7 +1276,7 @@ function createToolCatalog(
     ): Promise<PaseoToolResult> {
       if (callerAgentId && agentManager.isManagerCoordinator?.(callerAgentId))
         throw new ManagerError("MANAGER_ACCESS_DENIED");
-      if (callerAgentId) await options.songRuntime?.assertAgentAllowed(callerAgentId);
+      if (callerAgentId) await options.botRuntime?.assertAgentAllowed(callerAgentId);
       const tool = tools.get(name);
       if (!tool) {
         throw new PaseoToolInputError(`Amble tool not found: ${name}`);
@@ -2455,7 +2455,7 @@ function createToolCatalog(
               let provisionedWorkspaceId: string | undefined;
               let agentCreated = false;
               try {
-                if (!callerAgentId) throw new Error("SONG_AGENT_SETUP_DENIED");
+                if (!callerAgentId) throw new Error("BOT_AGENT_SETUP_DENIED");
                 assertIndividualCreationAllowed(agentManager, callerAgentId);
                 // Provider selection is the most common launch failure; check it before a
                 // hidden workspace exists so a bad provider cannot leave an orphan.
@@ -2496,25 +2496,25 @@ function createToolCatalog(
                   async ({ agentId }) => {
                     agentCreated = true;
                     const agent = agentManager.getAgent(agentId);
-                    if (!agent?.workspaceId) throw new Error("SONG_AGENT_SETUP_UNAVAILABLE");
+                    if (!agent?.workspaceId) throw new Error("BOT_AGENT_SETUP_UNAVAILABLE");
                     await onCreated({ agentId, workspaceId: agent.workspaceId });
                   },
                   () => {
-                    if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+                    if (signal?.aborted) throw new Error("BOT_AGENT_SETUP_CANCELLED");
                   },
                   false,
                   memoryText
                     ? `${descriptor.instructions}\n\n${memoryText}`
                     : descriptor.instructions,
                   async () => {
-                    if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+                    if (signal?.aborted) throw new Error("BOT_AGENT_SETUP_CANCELLED");
                     if (!(await port.authorize(callerAgentId)))
-                      throw new Error("SONG_AGENT_SETUP_DENIED");
-                    if (signal?.aborted) throw new Error("SONG_AGENT_SETUP_CANCELLED");
+                      throw new Error("BOT_AGENT_SETUP_DENIED");
+                    if (signal?.aborted) throw new Error("BOT_AGENT_SETUP_CANCELLED");
                   },
                 );
               } catch (error) {
-                // The setup service reports only SONG_AGENT_SETUP_INCOMPLETE; keep the cause.
+                // The setup service reports only BOT_AGENT_SETUP_INCOMPLETE; keep the cause.
                 childLogger.warn(
                   { dotId: descriptor.dotId, failure: describeSetupFailure(error) },
                   "Bots agent setup launch failed",
@@ -4837,32 +4837,32 @@ function createToolCatalog(
   );
   registerBotsPageToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.songPages,
+    options.botPages,
     registerTool,
   );
   registerBotsKnowledgeToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.songKnowledge,
+    options.botKnowledge,
     registerTool,
   );
   registerBotsResearchToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.songResearch,
+    options.botResearch,
     registerTool,
   );
   registerBotsConnectionToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.songConnections,
+    options.botConnections,
     registerTool,
   );
   registerBotsResponsibilityToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.songResponsibilities,
+    options.botResponsibilities,
     registerTool,
   );
   registerBotsLearningToolsInScope(
     { callerAgentId, agentSchemas: botsAgentSchemas, voiceOnly: options.voiceOnly },
-    options.songLearning,
+    options.botLearning,
     registerTool,
   );
   registerBotsComputerToolsInScope(

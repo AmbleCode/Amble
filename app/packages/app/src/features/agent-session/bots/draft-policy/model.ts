@@ -35,7 +35,7 @@ export function makeBotsDraftPolicy(
   const policy = effectiveBotsPolicy(data, dot);
   if (!spaces.length) {
     if (policy.research || policy.memory || policy.learning || policy.connectedApps)
-      throw new Error("SONG_CREATION_HOST_LINK_REQUIRED");
+      throw new Error("BOT_CREATION_HOST_LINK_REQUIRED");
   }
   return BotsDraftPolicySchema.parse({
     version: 1,
@@ -71,7 +71,7 @@ export function botsCreationForHost(
 ): BotCreationIntent {
   const spaces = snapshot.spaces.filter((space) => space.serverId === serverId);
   if (!spaces.length && !isIdentityOnlyBotsDraft(snapshot))
-    throw new Error("SONG_CREATION_HOST_LINK_REQUIRED");
+    throw new Error("BOT_CREATION_HOST_LINK_REQUIRED");
   const ids = [...new Set(spaces.map((space) => space.spaceId))];
   const defaultSpace = spaces.find((space) => space.localId === snapshot.defaultLocalSpaceId);
   return BotCreationIntentSchema.parse({

@@ -149,14 +149,14 @@ test("an identity-only draft is not sent as an ordinary chat after capabilities 
   ).resolves.toBeUndefined();
   await expect(
     createLockedBotsCreationLoader(storage, async () => data)("draft", "computer"),
-  ).rejects.toThrow("SONG_CREATION_REVIEW_CHANGED");
+  ).rejects.toThrow("BOT_CREATION_REVIEW_CHANGED");
 });
 
 test("Bots data that cannot be read stops the send", async () => {
   const send = createLockedBotsCreationLoader(memory(), async () => {
-    throw new Error("SONG_DRAFT_BOTS_DATA_UNAVAILABLE");
+    throw new Error("BOT_DRAFT_BOTS_DATA_UNAVAILABLE");
   });
-  await expect(send("draft", "computer")).rejects.toThrow("SONG_DRAFT_BOTS_DATA_UNAVAILABLE");
+  await expect(send("draft", "computer")).rejects.toThrow("BOT_DRAFT_BOTS_DATA_UNAVAILABLE");
 });
 
 test("continuing without Bot tools stays an ordinary chat", async () => {

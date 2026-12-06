@@ -63,13 +63,13 @@ describe("Teach a Bot draft", () => {
   ])("refuses credential-shaped text, never masks it: %s", (text) => {
     expect(teachDraftError(draft({ text }))).toBe("secret");
     expect(teachDraftError(draft({ title: text }))).toBe("secret");
-    expect(() => prepareTeachRequest(draft({ text }))).toThrow("SONG_TEACH_SECRET");
+    expect(() => prepareTeachRequest(draft({ text }))).toThrow("BOT_TEACH_SECRET");
   });
 
   it("refuses an invalid draft with a diagnostic code and builds nothing", () => {
-    expect(() => prepareTeachRequest(emptyTeachDraft())).toThrow("SONG_TEACH_TEXT_REQUIRED");
+    expect(() => prepareTeachRequest(emptyTeachDraft())).toThrow("BOT_TEACH_TEXT_REQUIRED");
     expect(() => prepareTeachRequest(draft({ text: "x".repeat(TEACH_TEXT_MAX + 1) }))).toThrow(
-      "SONG_TEACH_TEXT_TOO_LONG",
+      "BOT_TEACH_TEXT_TOO_LONG",
     );
   });
 });

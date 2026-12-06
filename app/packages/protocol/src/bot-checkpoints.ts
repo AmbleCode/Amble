@@ -101,22 +101,22 @@ export const BotCheckpointsResultSchema = z.discriminatedUnion("type", [
 ]);
 
 export const BotCheckpointsErrorSchema = z.enum([
-  "SONG_BOT_CHECKPOINTS_DENIED",
-  "SONG_BOT_CHECKPOINTS_INVALID",
-  "SONG_BOT_CHECKPOINTS_UNAVAILABLE",
-  "SONG_BOT_CHECKPOINTS_UNSAFE_ROOT",
-  "SONG_BOT_CHECKPOINTS_LIMIT",
-  "SONG_BOT_CHECKPOINTS_NOT_FOUND",
+  "BOT_CHECKPOINTS_DENIED",
+  "BOT_CHECKPOINTS_INVALID",
+  "BOT_CHECKPOINTS_UNAVAILABLE",
+  "BOT_CHECKPOINTS_UNSAFE_ROOT",
+  "BOT_CHECKPOINTS_LIMIT",
+  "BOT_CHECKPOINTS_NOT_FOUND",
 ]);
 
 export const BotCheckpointsSessionRequestSchema = z.strictObject({
-  type: z.literal("song.bot-checkpoints.request"),
+  type: z.literal("bot.bot-checkpoints.request"),
   requestId: z.string().min(1).max(200),
   request: BotCheckpointsRequestSchema,
 });
 
 export const BotCheckpointsSessionResponseSchema = z.strictObject({
-  type: z.literal("song.bot-checkpoints.response"),
+  type: z.literal("bot.bot-checkpoints.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotCheckpointsResultSchema.nullable(),

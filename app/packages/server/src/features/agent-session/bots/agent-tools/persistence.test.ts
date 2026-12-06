@@ -30,12 +30,12 @@ test("exact private setup receipts survive service recreation; invalid keys, cor
     expect(await store.load(key)).toBeNull();
     await store.save(key, receipt);
     expect(await new FileBotsAgentSetupPersistence(directory).load(key)).toEqual(receipt);
-    await expect(store.load("../escape")).rejects.toThrow("SONG_AGENT_SETUP_INVALID");
+    await expect(store.load("../escape")).rejects.toThrow("BOT_AGENT_SETUP_INVALID");
     await writeFile(path.join(directory, `${key}.json`), "{corrupt");
-    await expect(store.load(key)).rejects.toThrow("SONG_AGENT_SETUP_UNAVAILABLE");
-    await expect(store.save(key, receipt)).rejects.toThrow("SONG_AGENT_SETUP_UNAVAILABLE");
+    await expect(store.load(key)).rejects.toThrow("BOT_AGENT_SETUP_UNAVAILABLE");
+    await expect(store.save(key, receipt)).rejects.toThrow("BOT_AGENT_SETUP_UNAVAILABLE");
     await writeFile(path.join(directory, `${key}.json`), " ".repeat(128 * 1024 + 1));
-    await expect(store.load(key)).rejects.toThrow("SONG_AGENT_SETUP_UNAVAILABLE");
+    await expect(store.load(key)).rejects.toThrow("BOT_AGENT_SETUP_UNAVAILABLE");
   } finally {
     await rm(directory, { recursive: true, force: true });
   }
@@ -49,7 +49,7 @@ test("a linked receipt directory cannot import or replace another location's dat
     await mkdir(real);
     await symlink(real, linked, process.platform === "win32" ? "junction" : "dir");
     const store = new FileBotsAgentSetupPersistence(linked);
-    await expect(store.save(key, receipt)).rejects.toThrow("SONG_AGENT_SETUP_UNAVAILABLE");
+    await expect(store.save(key, receipt)).rejects.toThrow("BOT_AGENT_SETUP_UNAVAILABLE");
   } finally {
     await rm(root, { recursive: true, force: true });
   }

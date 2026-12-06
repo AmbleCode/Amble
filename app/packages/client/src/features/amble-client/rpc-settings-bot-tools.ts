@@ -170,14 +170,13 @@ import type { CorrelatedResponsePayload, SendMessageOptions } from "../../daemon
 import { AmbleClientStreamsGitRpc } from "./rpc-streams-git-publish.js";
 
 /**
- * The feature a Bots action needs beyond Bot sync, if any. COMPAT(songBotLook): an older host has no
- * computer look, so the app keeps its device cache. COMPAT(songChatCreation): it has no saved Bot run
+ * The feature a Bots action needs beyond Bot sync, if any. COMPAT(botLook): an older host has no
+ * computer look, so the app keeps its device cache. COMPAT(botChatCreation): it has no saved Bot run
  * schedules either.
  */
 function botsActionFeature(action: string) {
-  if (action === "look" || action === "set_look") return "songBotLook" as const;
-  if (action === "run_schedule" || action === "set_run_schedule")
-    return "songChatCreation" as const;
+  if (action === "look" || action === "set_look") return "botLook" as const;
+  if (action === "run_schedule" || action === "set_run_schedule") return "botChatCreation" as const;
   return null;
 }
 
@@ -997,24 +996,24 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async bots(
     request: import("@getpaseo/protocol/bots").BotsRequest,
   ): Promise<import("@getpaseo/protocol/bots").BotsResult> {
-    // COMPAT(songBotSync): absent/false hosts keep device-local Bot through 2027-10-31.
-    if (this.getLastServerInfoMessage()?.features?.songBotSync !== true)
-      throw new Error("SONG_BOTS_UNAVAILABLE");
+    // COMPAT(botSync): absent/false hosts keep device-local Bot through 2027-10-31.
+    if (this.getLastServerInfoMessage()?.features?.botSync !== true)
+      throw new Error("BOTS_UNAVAILABLE");
     const { BotsRequestSchema, BotsResultSchema, downgradeHostBrowserSources, downgradeMascots } =
       await import("@getpaseo/protocol/bots");
     const features = this.getLastServerInfoMessage()?.features;
     // An older host refuses these actions, so they are never sent to one.
     const needed = botsActionFeature(request.action);
-    if (needed && features?.[needed] !== true) throw new Error("SONG_BOTS_UNAVAILABLE");
-    // COMPAT(songHostBrowser): a host without the flag would reject the whole document.
-    // COMPAT(songPetLibrary): likewise for a bot carrying `mascot`.
+    if (needed && features?.[needed] !== true) throw new Error("BOTS_UNAVAILABLE");
+    // COMPAT(botHostBrowser): a host without the flag would reject the whole document.
+    // COMPAT(botPetLibrary): likewise for a bot carrying `mascot`.
     let document = request.action === "save" ? request.document : null;
-    if (document && features?.songHostBrowser !== true)
+    if (document && features?.botHostBrowser !== true)
       document = downgradeHostBrowserSources(document);
-    if (document && features?.songPetLibrary !== true) document = downgradeMascots(document);
+    if (document && features?.botPetLibrary !== true) document = downgradeMascots(document);
     const outbound = request.action === "save" && document ? { ...request, document } : request;
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.bots.response">({
-      message: { type: "song.bots.request", request: BotsRequestSchema.parse(outbound) },
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bots.response">({
+      message: { type: "bot.bots.request", request: BotsRequestSchema.parse(outbound) },
       timeout: 30000,
     });
     if (response.error) throw new Error(response.error);
@@ -1024,36 +1023,36 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botPets(
     request: import("@getpaseo/protocol/bot-pets").BotPetsRequest,
   ): Promise<import("@getpaseo/protocol/bot-pets").BotPetsResult> {
-    // COMPAT(songPetLibrary): absent/false hosts keep imported pets on the importing device.
-    if (this.getLastServerInfoMessage()?.features?.songPetLibrary !== true)
-      throw new Error("SONG_PETS_UNAVAILABLE");
+    // COMPAT(botPetLibrary): absent/false hosts keep imported pets on the importing device.
+    if (this.getLastServerInfoMessage()?.features?.botPetLibrary !== true)
+      throw new Error("BOT_PETS_UNAVAILABLE");
     const { BotPetsRequestSchema, BotPetsResultSchema } =
       await import("@getpaseo/protocol/bot-pets");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.pets.response">({
-      message: { type: "song.pets.request", request: BotPetsRequestSchema.parse(request) },
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.pets.response">({
+      message: { type: "bot.pets.request", request: BotPetsRequestSchema.parse(request) },
       timeout: 60000,
     });
     if (response.error) throw new Error(response.error);
     return BotPetsResultSchema.parse(response.result);
   }
 
-  async songTracking(
+  async botTracking(
     request: import("@getpaseo/protocol/bot-tracking").BotTrackingRequest,
   ): Promise<import("@getpaseo/protocol/bot-tracking").BotTrackingResult> {
-    // COMPAT(songTracking, ADR-0179): absent/false hosts keep no page Trackings.
-    if (this.getLastServerInfoMessage()?.features?.songTracking !== true)
-      throw new Error("SONG_TRACKING_UNAVAILABLE");
+    // COMPAT(botTracking, ADR-0179): absent/false hosts keep no page Trackings.
+    if (this.getLastServerInfoMessage()?.features?.botTracking !== true)
+      throw new Error("BOT_TRACKING_UNAVAILABLE");
     const { BotTrackingRequestSchema, BotTrackingResultsSchema } =
       await import("@getpaseo/protocol/bot-tracking");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.tracking.response">({
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.tracking.response">({
       message: {
-        type: "song.tracking.request",
+        type: "bot.tracking.request",
         request: BotTrackingRequestSchema.parse(request),
       },
       timeout: 60000,
     });
     if (response.error) throw new Error(response.error);
-    if (!response.result) throw new Error("SONG_TRACKING_UNAVAILABLE");
+    if (!response.result) throw new Error("BOT_TRACKING_UNAVAILABLE");
     return BotTrackingResultsSchema.parse(response.result);
   }
 
@@ -1079,24 +1078,24 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return AgUiProvidersResultSchema.parse(response.result);
   }
 
-  async songRoomTranscript(
+  async botRoomTranscript(
     request: import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptRequest,
   ): Promise<import("@getpaseo/protocol/bot-room-transcript").BotRoomTranscriptResult> {
-    // COMPAT(songRoomTranscript, ADR-0186): absent/false hosts keep no room transcript to read.
-    if (this.getLastServerInfoMessage()?.features?.songRoomTranscript !== true)
-      throw new Error("SONG_ROOM_TRANSCRIPT_UNAVAILABLE");
+    // COMPAT(botRoomTranscript, ADR-0186): absent/false hosts keep no room transcript to read.
+    if (this.getLastServerInfoMessage()?.features?.botRoomTranscript !== true)
+      throw new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE");
     const { BotRoomTranscriptRequestSchema, BotRoomTranscriptResultSchema } =
       await import("@getpaseo/protocol/bot-room-transcript");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.room-transcript.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.room-transcript.response">({
         message: {
-          type: "song.room-transcript.request",
+          type: "bot.room-transcript.request",
           request: BotRoomTranscriptRequestSchema.parse(request),
         },
         timeout: 30000,
       });
     if (response.error) throw new Error(response.error);
-    if (!response.result) throw new Error("SONG_ROOM_TRANSCRIPT_UNAVAILABLE");
+    if (!response.result) throw new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE");
     return BotRoomTranscriptResultSchema.parse(response.result);
   }
 
@@ -1122,21 +1121,21 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return EventTriggersResultSchema.parse(response.result);
   }
 
-  async songRunAudit(
+  async botRunAudit(
     request: import("@getpaseo/protocol/bot-run-audit").BotRunAuditRequest,
   ): Promise<import("@getpaseo/protocol/bot-run-audit").BotRunAuditResult> {
-    // COMPAT(songRunAudit): hosts without the flag keep no readable run audit.
-    if (this.getLastServerInfoMessage()?.features?.songRunAudit !== true)
-      throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+    // COMPAT(botRunAudit): hosts without the flag keep no readable run audit.
+    if (this.getLastServerInfoMessage()?.features?.botRunAudit !== true)
+      throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     // COMPAT(botRunAuditAsk, ADR-0348): an older host would reject the question as invalid.
     const asking = request.action === "ask" || request.action === "ask_models";
     if (asking && this.getLastServerInfoMessage()?.features?.botRunAuditAsk !== true)
-      throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+      throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
     const { BotRunAuditRequestSchema, BotRunAuditResultSchema } =
       await import("@getpaseo/protocol/bot-run-audit");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.run-audit.response">({
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.run-audit.response">({
       message: {
-        type: "song.run-audit.request",
+        type: "bot.run-audit.request",
         request: BotRunAuditRequestSchema.parse(request),
       },
       // A question waits for a model; the host gives up first, after a minute.
@@ -1146,18 +1145,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotRunAuditResultSchema.parse(response.result);
   }
 
-  async songRunReflection(
+  async botRunReflection(
     request: import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionRequest,
   ): Promise<import("@getpaseo/protocol/bot-run-reflection").BotRunReflectionResult> {
-    // COMPAT(songRunReflection): hosts without the flag have no reflection setting to read or write.
-    if (this.getLastServerInfoMessage()?.features?.songRunReflection !== true)
-      throw new Error("SONG_RUN_REFLECTION_UNAVAILABLE");
+    // COMPAT(botRunReflection): hosts without the flag have no reflection setting to read or write.
+    if (this.getLastServerInfoMessage()?.features?.botRunReflection !== true)
+      throw new Error("BOT_RUN_REFLECTION_UNAVAILABLE");
     const { BotRunReflectionRequestSchema, BotRunReflectionResultSchema } =
       await import("@getpaseo/protocol/bot-run-reflection");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.run-reflection.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.run-reflection.response">({
         message: {
-          type: "song.run-reflection.request",
+          type: "bot.run-reflection.request",
           request: BotRunReflectionRequestSchema.parse(request),
         },
         timeout: 30000,
@@ -1166,18 +1165,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotRunReflectionResultSchema.parse(response.result);
   }
 
-  async songBotCheckpoints(
+  async botCheckpoints(
     request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
   ): Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult> {
     // COMPAT(botCheckpoints, ADR-0319): absent hosts keep no Bot file checkpoints.
-    if (this.getLastServerInfoMessage()?.features?.songBotCheckpoints !== true)
-      throw new Error("SONG_BOT_CHECKPOINTS_UNAVAILABLE");
+    if (this.getLastServerInfoMessage()?.features?.botCheckpoints !== true)
+      throw new Error("BOT_CHECKPOINTS_UNAVAILABLE");
     const { BotCheckpointsRequestSchema, BotCheckpointsResultSchema } =
       await import("@getpaseo/protocol/bot-checkpoints");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.bot-checkpoints.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-checkpoints.response">({
         message: {
-          type: "song.bot-checkpoints.request",
+          type: "bot.bot-checkpoints.request",
           request: BotCheckpointsRequestSchema.parse(request),
         },
         timeout: 30000,
@@ -1191,13 +1190,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   ): Promise<import("@getpaseo/protocol/bot-memory-source").BotMemorySourceResult> {
     // COMPAT(botMemorySource, ADR-0349): absent hosts keep no memory from apps.
     if (this.getLastServerInfoMessage()?.features?.botMemorySource !== true)
-      throw new Error("SONG_MEMORY_SOURCE_UNAVAILABLE");
+      throw new Error("BOT_MEMORY_SOURCE_UNAVAILABLE");
     const { BotMemorySourceRequestSchema, BotMemorySourceResultSchema } =
       await import("@getpaseo/protocol/bot-memory-source");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.bot-memory-source.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-memory-source.response">({
         message: {
-          type: "song.bot-memory-source.request",
+          type: "bot.bot-memory-source.request",
           request: BotMemorySourceRequestSchema.parse(request),
         },
         // Saving and Read now wait for the app; the host gives up after 30 seconds per read.
@@ -1207,38 +1206,36 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotMemorySourceResultSchema.parse(response.result);
   }
 
-  async songBotCurator(
+  async botCurator(
     request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
   ): Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult> {
     // COMPAT(botCurator, ADR-0319): absent hosts offer no Bot skill curator.
-    if (this.getLastServerInfoMessage()?.features?.songBotCurator !== true)
-      throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+    if (this.getLastServerInfoMessage()?.features?.botCurator !== true)
+      throw new Error("BOT_CURATOR_UNAVAILABLE");
     const { BotCuratorRequestSchema, BotCuratorResultSchema } =
       await import("@getpaseo/protocol/bot-curator");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.bot-curator.response">(
-      {
-        message: {
-          type: "song.bot-curator.request",
-          request: BotCuratorRequestSchema.parse(request),
-        },
-        timeout: 30000,
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-curator.response">({
+      message: {
+        type: "bot.bot-curator.request",
+        request: BotCuratorRequestSchema.parse(request),
       },
-    );
+      timeout: 30000,
+    });
     if (response.error) throw new Error(response.error);
     return BotCuratorResultSchema.parse(response.result);
   }
 
-  async songBotImport(
+  async botImport(
     request: import("@getpaseo/protocol/bot-import").BotImportRequest,
   ): Promise<import("@getpaseo/protocol/bot-import").BotImportResult> {
-    // COMPAT(songBotImport, ADR-0319): absent hosts cannot preview a Bot package.
-    if (this.getLastServerInfoMessage()?.features?.songBotImport !== true)
-      throw new Error("SONG_BOT_IMPORT_UNAVAILABLE");
+    // COMPAT(botImport, ADR-0319): absent hosts cannot preview a Bot package.
+    if (this.getLastServerInfoMessage()?.features?.botImport !== true)
+      throw new Error("BOT_IMPORT_UNAVAILABLE");
     const { BotImportRequestSchema, BotImportResultSchema } =
       await import("@getpaseo/protocol/bot-import");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.bot-import.response">({
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-import.response">({
       message: {
-        type: "song.bot-import.request",
+        type: "bot.bot-import.request",
         request: BotImportRequestSchema.parse(request),
       },
       timeout: 30000,
@@ -1247,55 +1244,53 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotImportResultSchema.parse(response.result);
   }
 
-  async songPages(request: BotPagesRequest): Promise<BotPagesResult> {
-    if (this.getLastServerInfoMessage()?.features?.songPages !== true)
-      throw new Error("SONG_PAGES_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.pages.response">({
-      message: { type: "song.pages.request", request: BotPagesRequestSchema.parse(request) },
+  async botPages(request: BotPagesRequest): Promise<BotPagesResult> {
+    if (this.getLastServerInfoMessage()?.features?.botPages !== true)
+      throw new Error("BOT_PAGES_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.pages.response">({
+      message: { type: "bot.pages.request", request: BotPagesRequestSchema.parse(request) },
       timeout: 30000,
     });
     return BotPagesResultSchema.parse(response.result);
   }
 
-  async songSpecialists(request: BotSpecialistsRequest): Promise<BotSpecialistsResult> {
-    if (this.getLastServerInfoMessage()?.features?.songSpecialists !== true)
-      throw new Error("SONG_SPECIALISTS_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.specialists.response">(
-      {
-        message: {
-          type: "song.specialists.request",
-          request: BotSpecialistsRequestSchema.parse(request),
-        },
-        timeout: 30000,
+  async botSpecialists(request: BotSpecialistsRequest): Promise<BotSpecialistsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botSpecialists !== true)
+      throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.specialists.response">({
+      message: {
+        type: "bot.specialists.request",
+        request: BotSpecialistsRequestSchema.parse(request),
       },
-    );
+      timeout: 30000,
+    });
     if (response.error) throw new Error(response.error);
     return BotSpecialistsResultSchema.parse(response.result);
   }
 
-  async songAccountSpecialists(userId: string, request: BotSpecialistsRequest) {
-    if (this.getLastServerInfoMessage()?.features?.songAccountSpecialists !== true)
-      throw new Error("SONG_SPECIALISTS_UNAVAILABLE");
+  async botAccountSpecialists(userId: string, request: BotSpecialistsRequest) {
+    if (this.getLastServerInfoMessage()?.features?.botAccountSpecialists !== true)
+      throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.account-specialists.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.account-specialists.response">({
         message: {
-          type: "song.account-specialists.request",
+          type: "bot.account-specialists.request",
           ...BotAccountSpecialistsRequestSchema.parse({ userId, request }),
         },
         timeout: 30000,
       });
     if (response.error) throw new Error(response.error);
     const result = BotAccountSpecialistsResultSchema.parse(response.result);
-    if (result.userId !== userId) throw new Error("SONG_SPECIALISTS_DENIED");
+    if (result.userId !== userId) throw new Error("BOT_SPECIALISTS_DENIED");
     return result;
   }
 
-  async songKnowledge(request: BotKnowledgeAnyRequest): Promise<BotKnowledgeResult> {
-    if (this.getLastServerInfoMessage()?.features?.songKnowledge !== true)
-      throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.knowledge.response">({
+  async botKnowledge(request: BotKnowledgeAnyRequest): Promise<BotKnowledgeResult> {
+    if (this.getLastServerInfoMessage()?.features?.botKnowledge !== true)
+      throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.knowledge.response">({
       message: {
-        type: "song.knowledge.request",
+        type: "bot.knowledge.request",
         request: BotKnowledgeAnyRequestSchema.parse(request),
       },
       timeout: 30000,
@@ -1304,23 +1299,23 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotKnowledgeResultSchema.parse(response.result);
   }
 
-  async songResponsibilities(
+  async botResponsibilities(
     request: import("@getpaseo/protocol/bot-responsibilities").BotResponsibilitiesRequest,
   ): Promise<import("@getpaseo/protocol/bot-responsibilities").BotResponsibilitiesResult> {
-    if (this.getLastServerInfoMessage()?.features?.songResponsibilities !== true)
-      throw new Error("SONG_RESPONSIBILITY_UNSUPPORTED");
+    if (this.getLastServerInfoMessage()?.features?.botResponsibilities !== true)
+      throw new Error("BOT_RESPONSIBILITY_UNSUPPORTED");
     if (
       (request.action === "create" || request.action === "edit") &&
       request.sourceRule &&
-      this.getLastServerInfoMessage()?.features?.songSourceRules !== true
+      this.getLastServerInfoMessage()?.features?.botSourceRules !== true
     )
-      throw new Error("SONG_RESPONSIBILITY_UNSUPPORTED");
+      throw new Error("BOT_RESPONSIBILITY_UNSUPPORTED");
     const { BotResponsibilitiesRequestSchema, BotResponsibilitiesResultSchema } =
       await import("@getpaseo/protocol/bot-responsibilities");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.responsibilities.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.responsibilities.response">({
         message: {
-          type: "song.responsibilities.request",
+          type: "bot.responsibilities.request",
           request: BotResponsibilitiesRequestSchema.parse(request),
         },
         timeout: 30000,
@@ -1329,60 +1324,58 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotResponsibilitiesResultSchema.parse(response.result);
   }
 
-  async songRuntime(request: BotRuntimeRequest): Promise<BotRuntimeResult> {
-    if (this.getLastServerInfoMessage()?.features?.songRuntime !== true)
-      throw new Error("SONG_RUNTIME_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.runtime.response">({
-      message: { type: "song.runtime.request", request: BotRuntimeRequestSchema.parse(request) },
+  async botRuntime(request: BotRuntimeRequest): Promise<BotRuntimeResult> {
+    if (this.getLastServerInfoMessage()?.features?.botRuntime !== true)
+      throw new Error("BOT_RUNTIME_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.runtime.response">({
+      message: { type: "bot.runtime.request", request: BotRuntimeRequestSchema.parse(request) },
       timeout: 30000,
     });
     if (response.error) throw new Error(response.error);
     return BotRuntimeResultSchema.parse(response.result);
   }
 
-  async songResearch(request: BotResearchRequest): Promise<BotResearchResult> {
-    if (this.getLastServerInfoMessage()?.features?.songResearch !== true)
-      throw new Error("SONG_RESEARCH_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.research.response">({
-      message: { type: "song.research.request", request: BotResearchRequestSchema.parse(request) },
+  async botResearch(request: BotResearchRequest): Promise<BotResearchResult> {
+    if (this.getLastServerInfoMessage()?.features?.botResearch !== true)
+      throw new Error("BOT_RESEARCH_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.research.response">({
+      message: { type: "bot.research.request", request: BotResearchRequestSchema.parse(request) },
       timeout: request.action === "run" ? 210000 : 30000,
     });
     if (response.error) throw new Error(response.error);
     return BotResearchResultSchema.parse(response.result);
   }
 
-  async songLearning(request: BotLearningRequest): Promise<BotLearningResult> {
-    if (this.getLastServerInfoMessage()?.features?.songLearning !== true)
-      throw new Error("SONG_LEARNING_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.learning.response">({
-      message: { type: "song.learning.request", request: BotLearningRequestSchema.parse(request) },
+  async botLearning(request: BotLearningRequest): Promise<BotLearningResult> {
+    if (this.getLastServerInfoMessage()?.features?.botLearning !== true)
+      throw new Error("BOT_LEARNING_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.learning.response">({
+      message: { type: "bot.learning.request", request: BotLearningRequestSchema.parse(request) },
       timeout: 30000,
     });
     if (response.error) throw new Error(response.error);
     return BotLearningResultSchema.parse(response.result);
   }
 
-  async songSlackTools(request: BotSlackToolsRequest): Promise<BotSlackToolsResult> {
-    if (this.getLastServerInfoMessage()?.features?.songSlackTools !== true)
-      throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.slack-tools.response">(
-      {
-        message: {
-          type: "song.slack-tools.request",
-          request: BotSlackToolsRequestSchema.parse(request),
-        },
-        timeout: 30000,
+  async botSlackTools(request: BotSlackToolsRequest): Promise<BotSlackToolsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botSlackTools !== true)
+      throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.slack-tools.response">({
+      message: {
+        type: "bot.slack-tools.request",
+        request: BotSlackToolsRequestSchema.parse(request),
       },
-    );
+      timeout: 30000,
+    });
     if (response.error) throw new Error(response.error);
     return BotSlackToolsResultSchema.parse(response.result);
   }
 
   async botComputer(request: BotComputerRequest): Promise<BotComputerStatus> {
-    if (this.getLastServerInfoMessage()?.features?.songComputerActions !== true)
-      throw new Error("SONG_COMPUTER_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.computer.response">({
-      message: { type: "song.computer.request", request: BotComputerRequestSchema.parse(request) },
+    if (this.getLastServerInfoMessage()?.features?.botComputerActions !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
+      message: { type: "bot.computer.request", request: BotComputerRequestSchema.parse(request) },
       timeout: 30000,
     });
     if (response.error) throw new Error(response.error);
@@ -1394,11 +1387,11 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
    * An older host answers a policy action with its own "unknown request" failure, which rejects here.
    */
   async botComputerPolicy(request: BotComputerPolicyRequest): Promise<BotComputerPolicyResult> {
-    if (this.getLastServerInfoMessage()?.features?.songComputerActions !== true)
-      throw new Error("SONG_COMPUTER_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.computer.response">({
+    if (this.getLastServerInfoMessage()?.features?.botComputerActions !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
-        type: "song.computer.request",
+        type: "bot.computer.request",
         request: BotComputerPolicyRequestSchema.parse(request),
       },
       timeout: 30000,
@@ -1408,18 +1401,18 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   }
 
   /**
-   * COMPAT(songComputerAutoReview, ADR-0338): the Owner's auto-review setting on the existing computer request.
+   * COMPAT(botComputerAutoReview, ADR-0338): the Owner's auto-review setting on the existing computer request.
    * A previous-release host may answer `autoreview_read` with the old result shape; that parses here and the
    * control stays hidden. A host that does not know an action answers with its own failure, which rejects.
    */
-  async songComputerAutoReview(
+  async botComputerAutoReview(
     request: BotComputerAutoReviewRequest,
   ): Promise<BotComputerAutoReviewResult | BotComputerLegacyAutoReviewResult> {
-    if (this.getLastServerInfoMessage()?.features?.songComputerActions !== true)
-      throw new Error("SONG_COMPUTER_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.computer.response">({
+    if (this.getLastServerInfoMessage()?.features?.botComputerActions !== true)
+      throw new Error("BOT_COMPUTER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
-        type: "song.computer.request",
+        type: "bot.computer.request",
         request: BotComputerAutoReviewRequestSchema.parse(request),
       },
       timeout: 30000,
@@ -1433,11 +1426,11 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botHostBrowserStatus(
     target: Omit<Extract<BotComputerRequest, { action: "host_browser_status" }>, "action">,
   ): Promise<BotComputerHostBrowserStatus> {
-    if (this.getLastServerInfoMessage()?.features?.songHostBrowser !== true)
-      throw new Error("SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.computer.response">({
+    if (this.getLastServerInfoMessage()?.features?.botHostBrowser !== true)
+      throw new Error("BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
-        type: "song.computer.request",
+        type: "bot.computer.request",
         request: BotComputerRequestSchema.parse({ ...target, action: "host_browser_status" }),
       },
       timeout: 60000,
@@ -1449,11 +1442,11 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   async botGrantHostBrowser(
     target: Omit<Extract<BotComputerRequest, { action: "grant_host_browser" }>, "action">,
   ): Promise<BotComputerStatus> {
-    if (this.getLastServerInfoMessage()?.features?.songHostBrowser !== true)
-      throw new Error("SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.computer.response">({
+    if (this.getLastServerInfoMessage()?.features?.botHostBrowser !== true)
+      throw new Error("BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.computer.response">({
       message: {
-        type: "song.computer.request",
+        type: "bot.computer.request",
         request: BotComputerRequestSchema.parse({ ...target, action: "grant_host_browser" }),
       },
       timeout: 60000,
@@ -1462,13 +1455,13 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotComputerStatusSchema.parse(response.result);
   }
 
-  async songLiveBrowser(request: BotLiveBrowserRequest): Promise<BotLiveBrowserResult> {
-    if (this.getLastServerInfoMessage()?.features?.songLiveBrowser !== true)
-      throw new Error("SONG_LIVE_UNAVAILABLE");
-    const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.live-browser.response">({
+  async botLiveBrowser(request: BotLiveBrowserRequest): Promise<BotLiveBrowserResult> {
+    if (this.getLastServerInfoMessage()?.features?.botLiveBrowser !== true)
+      throw new Error("BOT_LIVE_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.live-browser.response">(
+      {
         message: {
-          type: "song.live-browser.request",
+          type: "bot.live-browser.request",
           // COMPAT(botLiveBrowserGeneration): a host without it rejects `expectedGeneration`.
           request: BotLiveBrowserRequestSchema.parse(
             this.getLastServerInfoMessage()?.features?.botLiveBrowserGeneration === true
@@ -1477,7 +1470,8 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
           ),
         },
         timeout: 30000,
-      });
+      },
+    );
     if (response.error) throw new Error(response.error);
     return BotLiveBrowserResultSchema.parse(response.result);
   }
@@ -1485,27 +1479,25 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
   // COMPAT(botCloudDesktop): sent only to hosts advertising features.botCloudDesktop.
   async botDesktop(request: BotDesktopRequest): Promise<BotDesktopResult> {
     if (this.getLastServerInfoMessage()?.features?.botCloudDesktop !== true)
-      throw new Error("SONG_BOT_DESKTOP_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.bot-desktop.response">(
-      {
-        message: {
-          type: "song.bot-desktop.request",
-          request: BotDesktopRequestSchema.parse(request),
-        },
-        timeout: botDesktopTimeoutMs(request.action),
+      throw new Error("BOT_DESKTOP_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.bot-desktop.response">({
+      message: {
+        type: "bot.bot-desktop.request",
+        request: BotDesktopRequestSchema.parse(request),
       },
-    );
+      timeout: botDesktopTimeoutMs(request.action),
+    });
     if (response.error) throw new Error(response.error);
     return BotDesktopResultSchema.parse(response.result);
   }
 
-  async songOwnerApprovals(request: BotOwnerApprovalsRequest): Promise<BotOwnerApprovalsResult> {
-    if (this.getLastServerInfoMessage()?.features?.songOwnerApprovals !== true)
-      throw new Error("SONG_OWNER_APPROVAL_UNAVAILABLE");
+  async botOwnerApprovals(request: BotOwnerApprovalsRequest): Promise<BotOwnerApprovalsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botOwnerApprovals !== true)
+      throw new Error("BOT_OWNER_APPROVAL_UNAVAILABLE");
     const response =
-      await this.sendNamespacedCorrelatedSessionRequest<"song.owner-approvals.response">({
+      await this.sendNamespacedCorrelatedSessionRequest<"bot.owner-approvals.response">({
         message: {
-          type: "song.owner-approvals.request",
+          type: "bot.owner-approvals.request",
           request: BotOwnerApprovalsRequestSchema.parse(request),
         },
         timeout: 30000,
@@ -1514,12 +1506,12 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotOwnerApprovalsResultSchema.parse(response.result);
   }
 
-  async songWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult> {
-    if (this.getLastServerInfoMessage()?.features?.songWorkflows !== true)
-      throw new Error("SONG_WORKFLOW_UNAVAILABLE");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.workflows.response">({
+  async botWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botWorkflows !== true)
+      throw new Error("BOT_WORKFLOW_UNAVAILABLE");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.workflows.response">({
       message: {
-        type: "song.workflows.request",
+        type: "bot.workflows.request",
         request: BotWorkflowsRequestSchema.parse(request),
       },
       timeout: 30000,
@@ -1527,41 +1519,37 @@ export abstract class AmbleClientSettingsBotRpc extends AmbleClientStreamsGitRpc
     return BotWorkflowsResultSchema.parse(response.result);
   }
 
-  async songConnections(request: BotConnectionsRequest): Promise<BotConnectionsResult> {
-    if (this.getLastServerInfoMessage()?.features?.songConnections !== true)
-      throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+  async botConnections(request: BotConnectionsRequest): Promise<BotConnectionsResult> {
+    if (this.getLastServerInfoMessage()?.features?.botConnections !== true)
+      throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
     if (
       (["capture_monitor_source", "set_resource", "prepare_resource"].includes(request.action) ||
         (request.action === "prepare_action" && request.effectSequence !== undefined)) &&
-      this.getLastServerInfoMessage()?.features?.songConnectionsV2 !== true
+      this.getLastServerInfoMessage()?.features?.botConnectionsV2 !== true
     )
-      throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.connections.response">(
-      {
-        message: {
-          type: "song.connections.request",
-          request: BotConnectionsRequestSchema.parse(request),
-        },
-        timeout: 65000,
+      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
+      message: {
+        type: "bot.connections.request",
+        request: BotConnectionsRequestSchema.parse(request),
       },
-    );
+      timeout: 65000,
+    });
     if (response.error) throw new Error(response.error);
     return BotConnectionsResultSchema.parse(response.result);
   }
 
-  /** COMPAT(songBotAccess, ADR-0360): computer-wide Bot settings on the connections request. */
-  async songBotAccess(request: BotAccessRequest): Promise<BotAccessResult> {
-    if (this.getLastServerInfoMessage()?.features?.songBotAccess !== true)
-      throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
-    const response = await this.sendNamespacedCorrelatedSessionRequest<"song.connections.response">(
-      {
-        message: {
-          type: "song.connections.request",
-          request: BotAccessRequestSchema.parse(request),
-        },
-        timeout: 30000,
+  /** COMPAT(botAccess, ADR-0360): computer-wide Bot settings on the connections request. */
+  async botAccess(request: BotAccessRequest): Promise<BotAccessResult> {
+    if (this.getLastServerInfoMessage()?.features?.botAccess !== true)
+      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
+    const response = await this.sendNamespacedCorrelatedSessionRequest<"bot.connections.response">({
+      message: {
+        type: "bot.connections.request",
+        request: BotAccessRequestSchema.parse(request),
       },
-    );
+      timeout: 30000,
+    });
     if (response.error) throw new Error(response.error);
     return BotAccessResultSchema.parse(response.result);
   }

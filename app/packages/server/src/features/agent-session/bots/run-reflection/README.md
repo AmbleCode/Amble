@@ -28,4 +28,4 @@ Mounted 2026-11-05 (`docs/implementation/chords-reflection-mount-20261105.md`):
 - `ledger-file.ts` is the durable, atomic, bounded dedupe and rate-limit ledger
   (`<paseoHome>/bot/run-reflection/ledger.json`).
 - `settings.ts` is the owner-only `bot.run-reflection` get/set RPC over `daemon.chordsRunReflection`.
-- Default off. `server_info.features.songRunReflection` is true only while this is mounted.
+- Default off. `server_info.features.botRunReflection` is true only while this is mounted.

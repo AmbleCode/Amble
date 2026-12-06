@@ -52,7 +52,7 @@ function fixture() {
   const beginOperation = vi.fn(async () => ({
     signal: controller.signal,
     assertCurrent: async () => {
-      if (controller.signal.aborted) throw new Error("SONG_RUNTIME_PAUSED");
+      if (controller.signal.aborted) throw new Error("BOT_RUNTIME_PAUSED");
     },
     release,
   }));
@@ -135,7 +135,7 @@ it("denies missing research permission, wrong actor and wrong target before pars
     });
     expect(await f.run(value)).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_RESEARCH_DENIED" },
+      structuredContent: { code: "BOT_RESEARCH_DENIED" },
     });
     expect(f.beginOperation).not.toHaveBeenCalled();
     expect(f.config).not.toHaveBeenCalled();
@@ -156,7 +156,7 @@ it("bounds objectives/queries and refuses arbitrary endpoints, keys and unavaila
     const f = fixture();
     expect(await f.run(value)).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_RESEARCH_INVALID" },
+      structuredContent: { code: "BOT_RESEARCH_INVALID" },
     });
     expect(f.call).not.toHaveBeenCalled();
     expect(f.release).toHaveBeenCalledOnce();
@@ -166,14 +166,14 @@ it("bounds objectives/queries and refuses arbitrary endpoints, keys and unavaila
     f.servers(names);
     expect(await f.run()).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_RESEARCH_SEARCH_UNAVAILABLE" },
+      structuredContent: { code: "BOT_RESEARCH_SEARCH_UNAVAILABLE" },
     });
     expect(f.search).not.toHaveBeenCalled();
   }
   const f = fixture();
   expect(await f.run({ ...input, searchServer: "https://unreviewed.example.org" })).toMatchObject({
     isError: true,
-    structuredContent: { code: "SONG_RESEARCH_SEARCH_UNAVAILABLE" },
+    structuredContent: { code: "BOT_RESEARCH_SEARCH_UNAVAILABLE" },
   });
 });
 
@@ -250,7 +250,7 @@ it("releases a late operation lease after caller cancellation without starting a
   controller.abort();
   expect(await pending).toMatchObject({
     isError: true,
-    structuredContent: { code: "SONG_RESEARCH_CANCELLED" },
+    structuredContent: { code: "BOT_RESEARCH_CANCELLED" },
   });
   releaseAdmission();
   await vi.waitFor(() => expect(f.release).toHaveBeenCalledOnce());
@@ -275,7 +275,7 @@ it("suppresses evidence after policy, exact binding, configuration, pause or cal
   caller.abort();
   expect(await f.run(input, caller.signal)).toMatchObject({
     isError: true,
-    structuredContent: { code: "SONG_RESEARCH_CANCELLED" },
+    structuredContent: { code: "BOT_RESEARCH_CANCELLED" },
   });
   expect(f.call).not.toHaveBeenCalled();
 });
@@ -285,7 +285,7 @@ it("reports no usable sources as failure and never fabricates a citation or save
   f.call.mockResolvedValue({ results: [] });
   expect(await f.run()).toMatchObject({
     isError: true,
-    structuredContent: { code: "SONG_RESEARCH_NO_SOURCES" },
+    structuredContent: { code: "BOT_RESEARCH_NO_SOURCES" },
   });
   expect(f.call).toHaveBeenCalledOnce();
   expect(f.execute.mock.calls.every(([, request]) => request.action === "snapshot")).toBe(true);

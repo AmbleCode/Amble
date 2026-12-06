@@ -78,8 +78,8 @@ describe("what app memory may offer", () => {
       "statusNeedsReview",
       "statusMemoryOff",
     ]);
-    expect(saveFailure(new Error("SONG_MEMORY_SOURCE_NOT_ELIGIBLE"))).toBe("notEligible");
-    expect(saveFailure(new Error("SONG_MEMORY_SOURCE_LIMIT"))).toBe("limit");
+    expect(saveFailure(new Error("BOT_MEMORY_SOURCE_NOT_ELIGIBLE"))).toBe("notEligible");
+    expect(saveFailure(new Error("BOT_MEMORY_SOURCE_LIMIT"))).toBe("limit");
     expect(saveFailure(new Error("timeout"))).toBe("saveFailed");
     expect(expiryFrom(1000, 30)).toBe(1000 + 30 * 86_400_000);
   });

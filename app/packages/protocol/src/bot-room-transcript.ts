@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// COMPAT(songRoomTranscript, ADR-0186): one attributed transcript for a Project room, read by the
+// COMPAT(botRoomTranscript, ADR-0186): one attributed transcript for a Project room, read by the
 // Owner from the room's Bots' own conversations. Optional and Owner-only. A host without the
 // feature advertises no flag and receives no request; a client without it never sends one. The
 // request names a project only: which Bots are in the room, which conversations are read and what
@@ -82,16 +82,16 @@ export type RoomTranscriptMember = z.infer<typeof RoomTranscriptMemberSchema>;
 export type BotRoomTranscriptResult = z.infer<typeof BotRoomTranscriptResultSchema>;
 
 export const BotRoomTranscriptSessionRequestSchema = z.strictObject({
-  type: z.literal("song.room-transcript.request"),
+  type: z.literal("bot.room-transcript.request"),
   requestId: z.string().min(1).max(200),
   request: BotRoomTranscriptRequestSchema,
 });
 export const BotRoomTranscriptSessionResponseSchema = z.strictObject({
-  type: z.literal("song.room-transcript.response"),
+  type: z.literal("bot.room-transcript.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotRoomTranscriptResultSchema.nullable(),
-    /** A SONG_ROOM_TRANSCRIPT_* code. Never carries message text. */
+    /** A BOT_ROOM_TRANSCRIPT_* code. Never carries message text. */
     error: z.string().max(80).nullable(),
   }),
 });

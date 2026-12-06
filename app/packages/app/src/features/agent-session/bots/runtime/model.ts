@@ -39,7 +39,7 @@ export interface BotsRuntimeSnapshot {
 
 function readIntent(raw: unknown): SavedIntent {
   if (raw === null || raw === undefined) return { version: 1, desiredPaused: null, pending: [] };
-  if (typeof raw !== "object") throw new Error("SONG_RUNTIME_UNAVAILABLE");
+  if (typeof raw !== "object") throw new Error("BOT_RUNTIME_UNAVAILABLE");
   const value = raw as Partial<SavedIntent>;
   if (
     value.version !== 1 ||
@@ -59,9 +59,9 @@ function readIntent(raw: unknown): SavedIntent {
           (!Number.isSafeInteger(entry.expectedRevision) || entry.expectedRevision < 0)),
     )
   )
-    throw new Error("SONG_RUNTIME_UNAVAILABLE");
+    throw new Error("BOT_RUNTIME_UNAVAILABLE");
   if (new Set(value.pending.map((entry) => entry.hostId)).size !== value.pending.length)
-    throw new Error("SONG_RUNTIME_UNAVAILABLE");
+    throw new Error("BOT_RUNTIME_UNAVAILABLE");
   return structuredClone(value as SavedIntent);
 }
 
@@ -83,18 +83,18 @@ export interface BotsRuntimeFailure {
   failure: "enroll" | "request";
 }
 
-const domainCode = /^SONG_(?:RUNTIME|CAPABILITY)_[A-Z0-9_]+$/;
+const domainCode = /^BOT_(?:RUNTIME|CAPABILITY)_[A-Z0-9_]+$/;
 
 function runtimeError(error: unknown): string {
   let code = "";
   if (error instanceof BotsRuntimePreflightError) code = error.code;
   else if (error instanceof Error) code = error.message;
-  return domainCode.test(code) ? code : "SONG_RUNTIME_UNAVAILABLE";
+  return domainCode.test(code) ? code : "BOT_RUNTIME_UNAVAILABLE";
 }
 
 /** Uncertain outcomes stay retryable; a definite rejection must not look pending. */
 const retryable = (code: string) =>
-  code === "SONG_RUNTIME_UNAVAILABLE" || code === "SONG_RUNTIME_CANCELLED";
+  code === "BOT_RUNTIME_UNAVAILABLE" || code === "BOT_RUNTIME_CANCELLED";
 
 /** Aggregates host acknowledgements without turning an offline computer green. */
 export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
@@ -142,7 +142,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
           supported: true,
           status: "pending",
           result: null,
-          error: "SONG_RUNTIME_OFFLINE",
+          error: "BOT_RUNTIME_OFFLINE",
           failure: null,
         });
   };
@@ -198,7 +198,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
     if (!host.supported) {
       update(host.hostId, {
         status: "unsupported",
-        error: "SONG_RUNTIME_UNSUPPORTED",
+        error: "BOT_RUNTIME_UNSUPPORTED",
         failure: null,
       });
       return null;
@@ -206,7 +206,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
     if (!host.online) {
       update(host.hostId, {
         status: pending ? "pending" : "unknown",
-        error: "SONG_RUNTIME_OFFLINE",
+        error: "BOT_RUNTIME_OFFLINE",
         failure: null,
       });
       return null;
@@ -219,7 +219,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
         if (pending.expectedRevision === null) {
           pending.expectedRevision = result.revision;
           await persist();
-          if (storageError) throw new Error("SONG_RUNTIME_UNAVAILABLE");
+          if (storageError) throw new Error("BOT_RUNTIME_UNAVAILABLE");
         }
         result = await ports.request(host.hostId, {
           action: "set_paused",
@@ -278,7 +278,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
     setHosts(next: BotsRuntimeHost[]) {
       if (disposed) return;
       if (next.length > 64 || new Set(next.map((host) => host.hostId)).size !== next.length)
-        throw new Error("SONG_RUNTIME_LIMIT");
+        throw new Error("BOT_RUNTIME_LIMIT");
       generation++;
       busy = false;
       hosts = next.map((host) => {
@@ -298,7 +298,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
     async setPaused(paused: boolean) {
       if (disposed || busy) return;
       await load();
-      if (storageError || !ready) throw new Error("SONG_RUNTIME_UNAVAILABLE");
+      if (storageError || !ready) throw new Error("BOT_RUNTIME_UNAVAILABLE");
       // A change already in flight owns the shared intent; a second click is not a
       // new request and must not duplicate it.
       if (disposed || busy) return;
@@ -315,7 +315,7 @@ export function createBotsRuntimeModel(ports: BotsRuntimeModelPorts) {
           expectedRevision: null,
         }));
         await persist();
-        if (storageError) throw new Error("SONG_RUNTIME_UNAVAILABLE");
+        if (storageError) throw new Error("BOT_RUNTIME_UNAVAILABLE");
         failures = await dispatch(token);
       } finally {
         if (!disposed && token === generation) {

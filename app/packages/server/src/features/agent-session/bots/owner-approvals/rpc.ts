@@ -9,8 +9,8 @@ import { OwnerApprovalError, type OwnerApprovalService } from "./service.js";
  * Owner-session entry for ADR-0108. `ownerAllowed` is the session's own owner check; no agent
  * tool reaches this, so approval cannot come from the agent that prepared the change.
  *
- * COMPAT(songApprovalAnswers, ADR-0160): the business kind, offered answers and target reach only a
- * client that advertised `song_approval_answers`, and `answer` is accepted only from one. A client
+ * COMPAT(botApprovalAnswers, ADR-0160): the business kind, offered answers and target reach only a
+ * client that advertised `bot_approval_answers`, and `answer` is accepted only from one. A client
  * without it gets the existing Approve/Decline card and its answer is refused unexecuted.
  */
 export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
@@ -61,9 +61,9 @@ export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
       try {
         return await run(access, request, options?.approvalAnswers === true);
       } catch (error) {
-        // The session reports `SONG_<FEATURE>_<CODE>` errors to the client unchanged.
+        // The session reports `BOT_<FEATURE>_<CODE>` errors to the client unchanged.
         if (error instanceof OwnerApprovalError)
-          throw new Error(`SONG_${error.code}`, { cause: error });
+          throw new Error(`BOT_${error.code}`, { cause: error });
         throw error;
       }
     },

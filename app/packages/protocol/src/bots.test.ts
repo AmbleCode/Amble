@@ -21,12 +21,12 @@ const document = {
 
 test("Bot metadata wire is additive and exact in both session unions", () => {
   const request = {
-    type: "song.bots.request",
+    type: "bot.bots.request",
     requestId: "one",
     request: { action: "save", expectedGeneration: 0, document },
   };
   const response = {
-    type: "song.bots.response",
+    type: "bot.bots.response",
     payload: {
       requestId: "one",
       result: { type: "document", generation: 1, document },
@@ -51,33 +51,33 @@ test("Bot metadata wire is additive and exact in both session unions", () => {
 
 test("the computer look is an optional action on the existing Bots pair", () => {
   const read = {
-    type: "song.bots.request",
+    type: "bot.bots.request",
     requestId: "look-read",
     request: { action: "look" },
   };
   const written = {
-    type: "song.bots.request",
+    type: "bot.bots.request",
     requestId: "look-write",
     request: { action: "set_look", look: "orb" },
   };
   expect(SessionInboundMessageSchema.parse(read)).toEqual(read);
   expect(SessionInboundMessageSchema.parse(written)).toEqual(written);
   const answer = {
-    type: "song.bots.response",
+    type: "bot.bots.response",
     payload: { requestId: "look-read", result: { type: "look", look: null }, error: null },
   };
   expect(SessionOutboundMessageSchema.parse(answer)).toEqual(answer);
   // The existing document actions keep their exact shape and do not carry the look.
   expect(
     BotsSessionRequestSchema.safeParse({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "save",
       request: { action: "save", expectedGeneration: 0, document },
     }).success,
   ).toBe(true);
   expect(
     BotsSessionRequestSchema.safeParse({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "look-read",
       request: { action: "look", document },
     }).success,
@@ -85,7 +85,7 @@ test("the computer look is an optional action on the existing Bots pair", () => 
   for (const look of ["", "pet".repeat(30), 7]) {
     expect(
       BotsSessionRequestSchema.safeParse({
-        type: "song.bots.request",
+        type: "bot.bots.request",
         requestId: "look-write",
         request: { action: "set_look", look },
       }).success,
@@ -95,14 +95,14 @@ test("the computer look is an optional action on the existing Bots pair", () => 
   const atLimit = "x".repeat(BOT_LOOK_MAX_LENGTH);
   expect(
     BotsSessionRequestSchema.safeParse({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "look-write",
       request: { action: "set_look", look: atLimit },
     }).success,
   ).toBe(true);
   expect(
     BotsSessionRequestSchema.safeParse({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "look-write",
       request: { action: "set_look", look: `${atLimit}x` },
     }).success,
@@ -115,9 +115,9 @@ test("old host capability omission remains accepted", () => {
   expect(old.success).toBe(true);
   const next = ServerInfoStatusPayloadSchema.safeParse({
     ...base,
-    features: { songBotSync: true },
+    features: { botSync: true },
   });
-  expect(next.success && next.data.features?.songBotSync).toBe(true);
+  expect(next.success && next.data.features?.botSync).toBe(true);
 });
 
 test("wire rejects private extras, excessive definitions and dangling assignments", () => {
@@ -133,7 +133,7 @@ test("wire rejects private extras, excessive definitions and dangling assignment
   ).toBe(false);
   expect(
     BotsSessionRequestSchema.safeParse({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "request",
       request: {
         action: "save",

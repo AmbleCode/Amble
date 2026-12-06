@@ -8,7 +8,7 @@ import {
 
 // Person-level facts and keyword recall are additive: nothing an older peer sends changes.
 const envelope = (request: unknown) => ({
-  type: "song.knowledge.request",
+  type: "bot.knowledge.request",
   requestId: "r1",
   request,
 });
@@ -77,7 +77,7 @@ test("the person-facts result parses and is rejected with extra fields", () => {
   ).toBe(false);
   expect(
     SessionOutboundMessageSchema.safeParse({
-      type: "song.knowledge.response",
+      type: "bot.knowledge.response",
       payload: { requestId: "r1", result, error: null },
     }).success,
   ).toBe(true);

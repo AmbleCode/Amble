@@ -125,7 +125,7 @@ describe("the live view follows the tab the Bot acts in", () => {
       command: { command: "snapshot", args: { browserId: "tab-other-workspace" } },
     } as never);
 
-    await expect(wiring.channel.screenshot("bot-1")).rejects.toThrow("SONG_LIVE_OTHER_WORKSPACE");
+    await expect(wiring.channel.screenshot("bot-1")).rejects.toThrow("BOT_LIVE_OTHER_WORKSPACE");
     // It never falls back to the granted tab and shows a page the Bot is not in.
     expect(commands.some((entry) => entry.command === "live_frame")).toBe(false);
   });

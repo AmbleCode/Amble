@@ -48,9 +48,9 @@ export interface TeachDraftStore {
 export class TeachDraftError extends Error {
   constructor(
     readonly code:
-      | "SONG_TEACH_DRAFT_NOT_FOUND"
-      | "SONG_TEACH_DELETE_FAILED"
-      | "SONG_TEACH_STORAGE_UNAVAILABLE",
+      | "BOT_TEACH_DRAFT_NOT_FOUND"
+      | "BOT_TEACH_DELETE_FAILED"
+      | "BOT_TEACH_STORAGE_UNAVAILABLE",
   ) {
     super(code);
     this.name = "TeachDraftError";
@@ -222,7 +222,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
   }
 
   private file(id: string): string {
-    if (!/^[a-f0-9]{16,64}$/.test(id)) throw new TeachDraftError("SONG_TEACH_DRAFT_NOT_FOUND");
+    if (!/^[a-f0-9]{16,64}$/.test(id)) throw new TeachDraftError("BOT_TEACH_DRAFT_NOT_FOUND");
     return path.join(this.dir, `${id}.json`);
   }
 
@@ -257,7 +257,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
       await fs.unlink(this.file(id));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return;
-      throw new TeachDraftError("SONG_TEACH_DELETE_FAILED");
+      throw new TeachDraftError("BOT_TEACH_DELETE_FAILED");
     }
   }
 
@@ -267,7 +267,7 @@ export class FileTeachDraftStore implements TeachDraftStore {
       entries = await fs.readdir(this.dir);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
-      throw new TeachDraftError("SONG_TEACH_STORAGE_UNAVAILABLE");
+      throw new TeachDraftError("BOT_TEACH_STORAGE_UNAVAILABLE");
     }
     const drafts: StoredDraft[] = [];
     for (const entry of entries) {

@@ -61,7 +61,7 @@ export function createBotsTurnAdmission<Prompt>(ports: {
   const active = new Map<string, ActiveTurn>();
   let disposed = false;
   const denied = () => {
-    throw new BotsLearningError("SONG_LEARNING_STALE_SNAPSHOT");
+    throw new BotsLearningError("BOT_LEARNING_STALE_SNAPSHOT");
   };
   const assertSnapshotCurrent = async (agentId: string, snapshotId: string) => {
     const turn = active.get(agentId);
@@ -73,14 +73,14 @@ export function createBotsTurnAdmission<Prompt>(ports: {
     assertRunning: (agentId) => ports.runtime.assertAgentAllowed(agentId),
     async prepare(agentId, token, prompt, settled, isCurrent) {
       active.get(agentId)?.retire();
-      if (disposed) throw new Error("SONG_RUNTIME_UNAVAILABLE");
+      if (disposed) throw new Error("BOT_RUNTIME_UNAVAILABLE");
       if (!(await ports.runtime.isBotAgent(agentId))) return prompt;
       const lease = await ports.runtime.beginAgentOperation(agentId, "turn");
       const abort = () => {
         if (isCurrent())
           void ports
             .stopIfCurrent(agentId, token)
-            .catch(() => ports.diagnostic("SONG_RUNTIME_STOP_FAILED"));
+            .catch(() => ports.diagnostic("BOT_RUNTIME_STOP_FAILED"));
       };
       const turn: ActiveTurn = {
         token,
@@ -101,19 +101,19 @@ export function createBotsTurnAdmission<Prompt>(ports: {
       );
       try {
         await lease.assertCurrent();
-        if (!isCurrent()) throw new Error("SONG_RUNTIME_CANCELLED");
+        if (!isCurrent()) throw new Error("BOT_RUNTIME_CANCELLED");
         let context: string | null = null;
         if (await ports.deliveryEnabled(agentId)) {
           const access = await ports.knowledge.resolveAccess(agentId);
-          if (!access) throw new Error("SONG_KNOWLEDGE_DENIED");
+          if (!access) throw new Error("BOT_KNOWLEDGE_DENIED");
           const snapshot = await ports.learning.prepareTurn(access, agentId, lease.signal, token);
-          if (!snapshot) throw new Error("SONG_LEARNING_UNAVAILABLE");
+          if (!snapshot) throw new Error("BOT_LEARNING_UNAVAILABLE");
           turn.snapshotId = snapshot.id;
           context = botsSkillDeliveryContext(snapshot);
         }
         await lease.assertCurrent();
         if (disposed || !isCurrent() || active.get(agentId) !== turn)
-          throw new Error("SONG_RUNTIME_CANCELLED");
+          throw new Error("BOT_RUNTIME_CANCELLED");
         return context ? ports.appendContext(prompt, context) : prompt;
       } catch (error) {
         turn.retire();

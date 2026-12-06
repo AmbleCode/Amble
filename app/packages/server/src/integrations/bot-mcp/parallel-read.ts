@@ -16,7 +16,7 @@ export async function callBotsParallelReadTool(
 ): Promise<unknown> {
   const check = () => {
     assertCurrent();
-    if (signal.aborted) throw new Error("SONG_RESEARCH_CANCELLED");
+    if (signal.aborted) throw new Error("BOT_RESEARCH_CANCELLED");
   };
   check();
   if (authorize) await authorize();
@@ -26,7 +26,7 @@ export async function callBotsParallelReadTool(
     config.url !== "https://search.parallel.ai/mcp" ||
     !["web_search", "web_fetch"].includes(name)
   )
-    throw new Error("SONG_RESEARCH_SEARCH_UNAVAILABLE");
+    throw new Error("BOT_RESEARCH_SEARCH_UNAVAILABLE");
   const url = new URL(config.url);
   let requests = 0;
   let calls = 0;
@@ -44,12 +44,12 @@ export async function callBotsParallelReadTool(
       if (authorize) await authorize();
       check();
       const address = input instanceof Request ? input.url : String(input);
-      if (address !== url.href || ++requests > 10) throw new Error("SONG_RESEARCH_SOURCE_FAILED");
+      if (address !== url.href || ++requests > 10) throw new Error("BOT_RESEARCH_SOURCE_FAILED");
       if (init?.body) {
-        if (typeof init.body !== "string") throw new Error("SONG_RESEARCH_SOURCE_FAILED");
+        if (typeof init.body !== "string") throw new Error("BOT_RESEARCH_SOURCE_FAILED");
         const message = JSON.parse(init.body);
         if (message.method === "tools/call" && ++calls > 1)
-          throw new Error("SONG_RESEARCH_SOURCE_FAILED");
+          throw new Error("BOT_RESEARCH_SOURCE_FAILED");
       }
       const response = await fetch(input, {
         ...init,
@@ -82,7 +82,7 @@ export async function callBotsParallelReadTool(
     check();
     if (authorize) await authorize();
     check();
-    if (result.isError) throw new Error("SONG_RESEARCH_SOURCE_FAILED");
+    if (result.isError) throw new Error("BOT_RESEARCH_SOURCE_FAILED");
     const raw =
       result.structuredContent ??
       JSON.parse(
@@ -94,8 +94,8 @@ export async function callBotsParallelReadTool(
     return JSON.parse(safe);
   } catch (error) {
     check();
-    if (error instanceof Error && /^SONG_RESEARCH_[A-Z_]+$/.test(error.message)) throw error;
-    throw new Error("SONG_RESEARCH_SOURCE_FAILED", { cause: error });
+    if (error instanceof Error && /^BOT_RESEARCH_[A-Z_]+$/.test(error.message)) throw error;
+    throw new Error("BOT_RESEARCH_SOURCE_FAILED", { cause: error });
   } finally {
     await client.close().catch(() => undefined);
     await transport.close().catch(() => undefined);

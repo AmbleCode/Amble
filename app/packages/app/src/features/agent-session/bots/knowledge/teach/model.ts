@@ -75,11 +75,11 @@ const WANT_LINE: Record<TeachWant, string> = {
 /** The one message staged into the Owner's unsent composer. Throws the error code on an invalid draft. */
 export function prepareTeachRequest(draft: TeachDraft): string {
   const error = teachDraftError(draft);
-  if (error) throw new Error(`SONG_TEACH_${error.toUpperCase()}`);
+  if (error) throw new Error(`BOT_TEACH_${error.toUpperCase()}`);
   const title = draft.title.trim() || "Taught by the Owner";
   const text = draft.text.trim();
-  const record = botToolRef("record_bot_research", "record_song_research");
-  const propose = botToolRef("propose_bot_learning", "propose_song_learning");
+  const record = botToolRef("record_bot_research");
+  const propose = botToolRef("propose_bot_learning");
   const how =
     draft.mode === "steps"
       ? "The Owner pasted the steps they took. Read them as a demonstration."

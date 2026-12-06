@@ -55,7 +55,7 @@ export function registerCoordinatorTools(options: {
     },
     async () => {
       const caller = callerAgentId();
-      if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const document = await port.readDocument();
       const identity = coordinatorForAgent(document, caller);
       if (!identity) throw new Error(COORDINATOR_ONLY_ERROR);
@@ -64,7 +64,7 @@ export function registerCoordinatorTools(options: {
         port.schedules ? port.schedules() : Promise.resolve([]),
       ]);
       // Recheck immediately before returning data.
-      if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const team = buildProjectTeam({ document, identity, agents, schedules });
       if (!team) throw new Error(COORDINATOR_ONLY_ERROR);
       return { content: [], structuredContent: team };
@@ -74,10 +74,10 @@ export function registerCoordinatorTools(options: {
   /** Owner authority is checked before and after every tracker read or write. */
   const guarded = async <T>(run: (caller: string) => Promise<T>) => {
     const caller = callerAgentId();
-    if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+    if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
     try {
       const result = await run(caller);
-      if (!(await authorize(caller))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(caller))) throw new Error("BOT_AGENT_SETUP_DENIED");
       return result;
     } catch (error) {
       if (error instanceof TrackerError) throw new Error(error.message, { cause: error });

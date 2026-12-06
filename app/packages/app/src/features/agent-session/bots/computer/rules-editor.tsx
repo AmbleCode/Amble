@@ -49,9 +49,9 @@ type Notice = {
 } | null;
 /** The host's or transport's own diagnostic code; never a guess at the cause. */
 const codeOf = (error: unknown) =>
-  error instanceof Error && /^(?:SONG_|BOT_)[A-Z_]+$/.test(error.message)
+  error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
     ? error.message
-    : "SONG_COMPUTER_UNAVAILABLE";
+    : "BOT_COMPUTER_UNAVAILABLE";
 const NOTICE_COPY = {
   saved: "Computer rules saved.",
   approval:
@@ -632,7 +632,7 @@ function RulesCheck({
       const code = error instanceof Error ? error.message : "";
       setState({
         phase: "failed",
-        code: /^SONG_[A-Z_]+$/.test(code) ? code : "SONG_COMPUTER_UNAVAILABLE",
+        code: /^BOT_[A-Z_]+$/.test(code) ? code : "BOT_COMPUTER_UNAVAILABLE",
       });
     }
   }, [typed, blocked, usesDraft, draft, saved, port, kind, stamp]);

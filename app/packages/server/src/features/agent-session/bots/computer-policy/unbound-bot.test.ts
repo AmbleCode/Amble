@@ -99,16 +99,16 @@ describe("Computer rules for a Bot chat with no Pages binding", () => {
     const { rpc, store } = await computer();
     const read = { action: "policy_read" as const, ...target };
     await expect(rpc.execute({ ...owner, actor: "agent" }, read)).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     await expect(rpc.execute(owner, { ...read, dotId: "other" })).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     await expect(rpc.execute(owner, { ...read, workspaceId: "other" })).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     await expect(rpc.execute(owner, { ...read, agentId: "stranger" })).rejects.toThrow(
-      "SONG_COMPUTER_NOT_SET_UP",
+      "BOT_COMPUTER_NOT_SET_UP",
     );
     expect(await store.get(target.agentId)).toBeNull();
   });

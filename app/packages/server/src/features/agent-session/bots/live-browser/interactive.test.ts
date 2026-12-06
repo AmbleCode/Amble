@@ -44,7 +44,7 @@ describe("control races", () => {
     const results = await Promise.allSettled([c.take("b", "dev-1"), c.take("b", "dev-2")]);
     expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
     const rejected = results.find((r) => r.status === "rejected") as PromiseRejectedResult;
-    expect((rejected.reason as Error).message).toBe("SONG_LIVE_HELD_BY_OTHER");
+    expect((rejected.reason as Error).message).toBe("BOT_LIVE_HELD_BY_OTHER");
     expect(c.get("b").heldBy).toBe("dev-1");
   });
 
@@ -56,7 +56,7 @@ describe("control races", () => {
         granted = false;
       },
     });
-    await expect(c.take("b", "dev-1")).rejects.toThrow("SONG_LIVE_REVOKED");
+    await expect(c.take("b", "dev-1")).rejects.toThrow("BOT_LIVE_REVOKED");
     expect(c.get("b").holder).toBe("bot");
   });
 
@@ -380,7 +380,7 @@ describe("Electron tab channel", () => {
     await flush();
     expect(frames).toHaveLength(0);
     expect(stream.paused?.()).toBe("secret");
-    await expect(channel.screenshot("bot")).rejects.toThrow("SONG_LIVE_PAUSED");
+    await expect(channel.screenshot("bot")).rejects.toThrow("BOT_LIVE_PAUSED");
     f.setPaused(false);
     await flush();
     expect(frames.length).toBeGreaterThan(0);
@@ -499,7 +499,7 @@ describe("wiring on a hold-only channel", () => {
     const access = { ...owner, supportsRecorder: () => true };
     await w.control.take("bot1", "dev-1", "s1");
     await expect(w.recorder.start(access, "s1", "bot1")).rejects.toThrow(
-      "SONG_LIVE_RECORD_UNAVAILABLE",
+      "BOT_LIVE_RECORD_UNAVAILABLE",
     );
     expect(execute).not.toHaveBeenCalled();
   });

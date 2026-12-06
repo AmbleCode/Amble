@@ -256,7 +256,7 @@ export function registerChordsStructureTools(options: {
     mutate: (document: BotDocument) => Result,
   ): Promise<Result & { generation: number }> {
     for (let attempt = 0; attempt < 2; attempt += 1) {
-      if (!(await authorize(callerId))) throw new Error("SONG_AGENT_SETUP_DENIED");
+      if (!(await authorize(callerId))) throw new Error("BOT_AGENT_SETUP_DENIED");
       const state = await store.read();
       const next = mutate(state.document);
       const saved = await store.write(state.generation, next.document);
@@ -283,13 +283,13 @@ export function registerChordsStructureTools(options: {
         identity.kind === "bot" &&
         (input.action === "set_space" || (input.action === "create" && input.spaceId))
       ) {
-        throw new Error("SONG_AGENT_SETUP_DENIED");
+        throw new Error("BOT_AGENT_SETUP_DENIED");
       }
       const saved = await write(identity.agentId, (document) => {
         if (identity.kind === "bot" && projectId) {
           const project = document.projects.find((row) => row.id === projectId);
           if (!project || !project.dotIds.includes(identity.dotId ?? "")) {
-            throw new Error("SONG_AGENT_SETUP_DENIED");
+            throw new Error("BOT_AGENT_SETUP_DENIED");
           }
         }
         const withRow =
@@ -338,7 +338,7 @@ export function registerChordsStructureTools(options: {
       const project = state.document.projects.find((row) => row.id === parsed.data.projectId);
       if (!project) throw new ChordsBotAssignmentError("CHORDS_BOT_PROJECT_NOT_FOUND");
       if (identity.kind === "bot" && !project.dotIds.includes(identity.dotId ?? "")) {
-        throw new Error("SONG_AGENT_SETUP_DENIED");
+        throw new Error("BOT_AGENT_SETUP_DENIED");
       }
       const accessible = new Map(
         (await listBots(identity.agentId)).map((row) => [row.agentId, row]),
@@ -455,14 +455,14 @@ export function registerChordsStructureTools(options: {
       if (identity.kind === "bot") {
         // A Bot may create Spaces and delete only the ones it created; never edit or grant.
         if (!creators || !botDotId || input.action === "update") {
-          throw new Error("SONG_AGENT_SETUP_DENIED");
+          throw new Error("BOT_AGENT_SETUP_DENIED");
         }
         const live = new Set((await store.read()).document.spaces.map((space) => space.id));
         const mine = Object.entries(await creators.read()).filter(
           ([spaceId, dotId]) => dotId === botDotId && live.has(spaceId),
         );
         if (input.action === "delete" && !mine.some(([spaceId]) => spaceId === input.spaceId)) {
-          throw new Error("SONG_AGENT_SETUP_DENIED");
+          throw new Error("BOT_AGENT_SETUP_DENIED");
         }
         if (input.action === "create" && mine.length >= MAX_BOT_CREATED_SPACES) {
           throw new ChordsBotAssignmentError("CHORDS_BOT_SPACE_LIMIT");

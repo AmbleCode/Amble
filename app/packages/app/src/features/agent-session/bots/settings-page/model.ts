@@ -24,9 +24,9 @@ export interface BotAccessState {
   error: string | null;
 }
 
-const UNAVAILABLE = "SONG_CONNECTIONS_UNAVAILABLE";
+const UNAVAILABLE = "BOT_CONNECTIONS_UNAVAILABLE";
 const code = (error: unknown) =>
-  error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message) ? error.message : UNAVAILABLE;
+  error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message) ? error.message : UNAVAILABLE;
 
 /** One computer's Bot settings for one mounted page. The computer owns every value shown. */
 export function createBotAccessModel(ports: {

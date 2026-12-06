@@ -102,8 +102,8 @@ function host(initial: Fact[] = [], behavior: { deny?: boolean; fail?: boolean }
     supported: () => true,
     request: async (_serverId, request) => {
       requests.push(request);
-      if (behavior.deny) throw new Error("SONG_KNOWLEDGE_DENIED");
-      if (behavior.fail) throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+      if (behavior.deny) throw new Error("BOT_KNOWLEDGE_DENIED");
+      if (behavior.fail) throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
       if (request.action === "person_save") {
         const previous = facts.find((row) => row.id === request.factId);
         const row: Fact = {
@@ -277,7 +277,7 @@ test("a refused write keeps the list and says why", async () => {
   const original = h.port.request;
   let refuse = false;
   h.port.request = async (serverId, request) => {
-    if (refuse && request.action === "person_save") throw new Error("SONG_KNOWLEDGE_LIMIT");
+    if (refuse && request.action === "person_save") throw new Error("BOT_KNOWLEDGE_LIMIT");
     return original(serverId, request);
   };
   const container = await mount(390, facts(h.port));

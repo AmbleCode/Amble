@@ -20,20 +20,20 @@ export class FileMemorySourcePersistence implements MemorySourcePersistence {
     try {
       const stat = await lstat(target);
       if (!stat.isFile() || stat.size > MAX_FILE_BYTES)
-        throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_UNAVAILABLE");
+        throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_UNAVAILABLE");
       const parsed: unknown = JSON.parse(await readFile(target, "utf8"));
-      if (parsed === null) throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_UNAVAILABLE");
+      if (parsed === null) throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_UNAVAILABLE");
       return parsed;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_UNAVAILABLE");
+      throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_UNAVAILABLE");
     }
   }
 
   async save(state: MemorySourceState): Promise<void> {
     const bytes = JSON.stringify(state);
     if (Buffer.byteLength(bytes) > MAX_FILE_BYTES)
-      throw new BotsMemorySourceError("SONG_MEMORY_SOURCE_LIMIT");
+      throw new BotsMemorySourceError("BOT_MEMORY_SOURCE_LIMIT");
     await writePrivateFileAtomic(path.join(this.directory, FILE_NAME), bytes);
   }
 }

@@ -26,9 +26,9 @@ export function createBotsRunAuditRpc(audit: BotsRunAuditService, asking?: BotsR
           nextBeforeSeq: entries.length >= limit && last ? last.seq : null,
         };
       }
-      if (!access.ownerAllowed()) throw new BotsRunAuditError("SONG_RUN_AUDIT_DENIED");
+      if (!access.ownerAllowed()) throw new BotsRunAuditError("BOT_RUN_AUDIT_DENIED");
       if (request.action === "ask_models" || request.action === "ask") {
-        if (!asking) throw new BotsRunAuditError("SONG_RUN_AUDIT_UNAVAILABLE");
+        if (!asking) throw new BotsRunAuditError("BOT_RUN_AUDIT_UNAVAILABLE");
         if (request.action === "ask_models")
           return { type: "models", models: (await asking.models(access)).slice(0, 2000) };
         return asking.ask(access, request);

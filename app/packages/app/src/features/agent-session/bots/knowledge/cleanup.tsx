@@ -38,7 +38,7 @@ export function BotsKnowledgeCleanup({
     void exportBotsKnowledge(
       "Bots closed records before cleanup",
       JSON.stringify(preview, null, 2),
-    ).catch(() => notify(t("Could not export cleanup records. (SONG_KNOWLEDGE_UNAVAILABLE)")));
+    ).catch(() => notify(t("Could not export cleanup records. (BOT_KNOWLEDGE_UNAVAILABLE)")));
   }, [preview, notify, t]);
   const remove = useCallback(async () => {
     if (

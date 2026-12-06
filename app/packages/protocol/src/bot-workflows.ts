@@ -80,11 +80,11 @@ export const BotWorkflowsResultSchema = z.strictObject({
 export type BotWorkflowsResult = z.infer<typeof BotWorkflowsResultSchema>;
 
 export const BotWorkflowsCallRequestSchema = z.strictObject({
-  type: z.literal("song.workflows.request"),
+  type: z.literal("bot.workflows.request"),
   requestId: Id,
   request: BotWorkflowsRequestSchema,
 });
 export const BotWorkflowsCallResponseSchema = z.strictObject({
-  type: z.literal("song.workflows.response"),
+  type: z.literal("bot.workflows.response"),
   payload: z.strictObject({ requestId: Id, result: BotWorkflowsResultSchema }),
 });

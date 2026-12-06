@@ -56,7 +56,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
   const allowed = (signal = ports.signal()) =>
     !!ports.services() && ports.allowed() && !signal.aborted;
   const deny = (): never => {
-    throw new Error("SONG_CREATION_DENIED");
+    throw new Error("BOT_CREATION_DENIED");
   };
   return {
     /**
@@ -155,7 +155,7 @@ export function createBotsCreationStep(ports: BotsCreationStepPorts) {
             // so it is recorded.
             await ports.discard(createdId).catch((err: unknown) => {
               ports.logger.error(
-                { err, agentId: createdId, code: "SONG_CREATION_ARCHIVE_FAILED" },
+                { err, agentId: createdId, code: "BOT_CREATION_ARCHIVE_FAILED" },
                 "A Bot chat that could not be connected could not be archived",
               );
             });

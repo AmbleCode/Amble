@@ -25,7 +25,7 @@ function host(document = emptyHostDocument()) {
     }
     if (input.action === "remove") {
       if (!state.document.bots.some((row) => row.id === input.botId))
-        throw new Error("SONG_BOTS_NOT_SYNCED");
+        throw new Error("BOTS_NOT_SYNCED");
       if (input.expectedGeneration !== state.generation)
         return { type: "conflict", generation: state.generation };
       const nextDocument = {

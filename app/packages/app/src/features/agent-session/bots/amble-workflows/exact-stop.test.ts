@@ -135,7 +135,7 @@ test.each(["feature", "method"])(
     if (missing === "feature") f.setAdvertised(false);
     else Object.defineProperty(f.client, "scheduleCancelRun", { value: undefined });
     await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-      "SONG_SCHEDULE_STOP_UNAVAILABLE",
+      "BOT_SCHEDULE_STOP_UNAVAILABLE",
     );
     expect(f.confirm).not.toHaveBeenCalled();
     expect(f.client.scheduleInspect).not.toHaveBeenCalled();
@@ -152,7 +152,7 @@ test.each([
   if (change.scheduleId) observed.id = change.scheduleId;
   f.observe(observed);
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    /SONG_SCHEDULE_(?:RUN_)?TARGET_CHANGED/,
+    /BOT_SCHEDULE_(?:RUN_)?TARGET_CHANGED/,
   );
   expect(f.confirm).not.toHaveBeenCalled();
   expect(f.client.scheduleCancelRun).not.toHaveBeenCalled();
@@ -167,7 +167,7 @@ test.each([{ startedAt: "2026-10-20T10:00:02Z" }, { scheduledFor: "2026-10-20T11
       return true;
     });
     await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-      "SONG_SCHEDULE_RUN_TARGET_CHANGED",
+      "BOT_SCHEDULE_RUN_TARGET_CHANGED",
     );
     expect(f.client.scheduleCancelRun).not.toHaveBeenCalled();
   },
@@ -179,7 +179,7 @@ test("current-client or visibility loss during confirmation prevents dispatch", 
     f.setCurrent(false);
     return true;
   });
-  await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow("SONG_WORKFLOW_TARGET_CHANGED");
+  await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow("BOT_WORKFLOW_TARGET_CHANGED");
   expect(f.client.scheduleCancelRun).not.toHaveBeenCalled();
 });
 
@@ -200,7 +200,7 @@ test("same-key hide/reopen during initial inspection cannot revive the captured 
   epochs.update("same", false);
   epochs.update("same", true);
   finish({ error: null, schedule: schedule() });
-  await expect(pending).rejects.toThrow("SONG_WORKFLOW_TARGET_CHANGED");
+  await expect(pending).rejects.toThrow("BOT_WORKFLOW_TARGET_CHANGED");
   expect(f.confirm).not.toHaveBeenCalled();
   expect(f.client.scheduleCancelRun).not.toHaveBeenCalled();
 });
@@ -212,7 +212,7 @@ test("capability revocation after review remains unavailable with no stop reques
     return true;
   });
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    "SONG_SCHEDULE_STOP_UNAVAILABLE",
+    "BOT_SCHEDULE_STOP_UNAVAILABLE",
   );
   expect(f.client.scheduleCancelRun).not.toHaveBeenCalled();
 });
@@ -221,7 +221,7 @@ test("a lost stop acknowledgement stays latched, then a new call inspects withou
   const f = fixture();
   f.client.scheduleCancelRun.mockRejectedValueOnce(new Error("lost after dispatch"));
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    "SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN",
+    "BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN",
   );
   const inspected = await stopExactBotsScheduleRun(f.options);
   expect(inspected.kind).toBe("inspected");
@@ -278,7 +278,7 @@ test.each([
   const f = fixture();
   f.client.scheduleCancelRun.mockResolvedValueOnce({ ...reply, ...change });
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    "SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN",
+    "BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN",
   );
   expect(f.latch.blocked(botsScheduleStopKey(target, "schedule", "run"))).toBe(true);
 });
@@ -290,7 +290,7 @@ test("a changed final receipt cannot become a successful stop observation", asyn
     return reply;
   });
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    "SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN",
+    "BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN",
   );
   expect(f.latch.blocked(botsScheduleStopKey(target, "schedule", "run"))).toBe(true);
 });
@@ -302,7 +302,7 @@ test("revocation after dispatch suppresses the saved receipt and retains the ins
     return reply;
   });
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    "SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN",
+    "BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN",
   );
   expect(f.client.scheduleInspect).toHaveBeenCalledTimes(2);
   expect(f.latch.blocked(botsScheduleStopKey(target, "schedule", "run"))).toBe(true);
@@ -350,7 +350,7 @@ test("shared receipt capacity blocks another request without evicting unrelated 
   const existing = latch.begin("other-original-run")!;
   f.options.latch = latch;
   await expect(stopExactBotsScheduleRun(f.options)).rejects.toThrow(
-    "SONG_SCHEDULE_STOP_INSPECTION_REQUIRED",
+    "BOT_SCHEDULE_STOP_INSPECTION_REQUIRED",
   );
   expect(f.client.scheduleCancelRun).not.toHaveBeenCalled();
   latch.finish("other-original-run", existing);

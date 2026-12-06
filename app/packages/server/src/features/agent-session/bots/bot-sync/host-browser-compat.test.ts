@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { z } from "zod";
 import { BotDocumentSchema, downgradeHostBrowserSources } from "@getpaseo/protocol/bots";
 
-// COMPAT(songHostBrowser): the computer-source union as older peers parse it (no host-browser).
+// COMPAT(botHostBrowser): the computer-source union as older peers parse it (no host-browser).
 const legacySource = z.discriminatedUnion("kind", [
   z.strictObject({ kind: z.literal("desktop"), screenId: z.string() }),
   z.strictObject({ kind: z.literal("host-app"), sourceId: z.string() }),

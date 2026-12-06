@@ -42,20 +42,20 @@ test("a registration after hello broadcasts botLiveBrowser true, leaving broadca
   const host = server([owner.entry, viewer.entry]);
 
   host.broadcastCapabilitiesUpdate(); // hello time: no browser host yet
-  expect(owner.published.at(-1)?.payload.features?.songLiveBrowser).toBe(false);
+  expect(owner.published.at(-1)?.payload.features?.botLiveBrowser).toBe(false);
 
   registered = true;
   host.broadcastCapabilitiesUpdate();
-  expect(owner.published.at(-1)?.payload.features?.songLiveBrowser).toBe(true);
+  expect(owner.published.at(-1)?.payload.features?.botLiveBrowser).toBe(true);
 
   registered = false;
   host.broadcastCapabilitiesUpdate();
-  expect(owner.published.at(-1)?.payload.features?.songLiveBrowser).toBe(false);
+  expect(owner.published.at(-1)?.payload.features?.botLiveBrowser).toBe(false);
 
   // The peer never gained the capability, and unchanged content is not re-sent.
   expect(viewer.published).toHaveLength(1);
   for (const message of viewer.published)
-    expect(message.payload.features?.songLiveBrowser).toBe(false);
+    expect(message.payload.features?.botLiveBrowser).toBe(false);
 });
 
 test("an unchanged capability is not re-sent", () => {

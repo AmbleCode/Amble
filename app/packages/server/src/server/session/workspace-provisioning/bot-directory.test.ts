@@ -126,14 +126,12 @@ test("dot identifiers cannot escape the host allocation root", async () => {
 });
 
 test("relative data roots and linked earlier folders fail closed", async () => {
-  await expect(provision("relative", "bot-one")).rejects.toThrow(
-    "SONG_BOT_WORKSPACE_CREATE_FAILED",
-  );
+  await expect(provision("relative", "bot-one")).rejects.toThrow("BOT_WORKSPACE_CREATE_FAILED");
   const root = await fixture();
   const outside = await fixture();
   await mkdir(join(outside, "Chords", botWorkspaceName("bot-one")), { recursive: true });
   await symlink(outside, join(root, "bot"), linkType);
-  await expect(provision(root, "bot-one")).rejects.toThrow("SONG_BOT_WORKSPACE_CREATE_FAILED");
+  await expect(provision(root, "bot-one")).rejects.toThrow("BOT_WORKSPACE_CREATE_FAILED");
 });
 
 test("only Bot storage is a host-internal project root", async () => {

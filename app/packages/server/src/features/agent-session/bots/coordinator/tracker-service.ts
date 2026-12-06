@@ -39,9 +39,9 @@ const SPACE_NEEDED = (reason: string) =>
 function pagesFailure(error: unknown): never {
   if (error instanceof TrackerError) throw error;
   if (error instanceof BotsPagesError) {
-    if (error.code === "SONG_PAGES_CONFLICT") throw new TrackerError("CHORDS_TRACKER_CONFLICT");
-    if (error.code === "SONG_PAGES_LIMIT") throw new TrackerError("CHORDS_TRACKER_FULL");
-    if (error.code === "SONG_PAGES_DENIED" || error.code === "SONG_PAGES_NOT_FOUND")
+    if (error.code === "BOT_PAGES_CONFLICT") throw new TrackerError("CHORDS_TRACKER_CONFLICT");
+    if (error.code === "BOT_PAGES_LIMIT") throw new TrackerError("CHORDS_TRACKER_FULL");
+    if (error.code === "BOT_PAGES_DENIED" || error.code === "BOT_PAGES_NOT_FOUND")
       throw SPACE_NEEDED("pages are not shared with this conversation");
   }
   throw error;

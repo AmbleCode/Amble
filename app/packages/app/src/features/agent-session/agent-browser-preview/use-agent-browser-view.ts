@@ -47,7 +47,7 @@ export function useAgentBrowserView(serverId: string, agentId: string): AgentBro
       let wait = FAILED_POLL_MS;
       try {
         const client = getHostRuntimeStore().getClient(serverId);
-        const result = await client?.songLiveBrowser({ action: "preview", botId: agentId });
+        const result = await client?.botLiveBrowser({ action: "preview", botId: agentId });
         if (result) {
           view = result.preview
             ? { browserId: result.preview.browserId, frame: result.frame, paused: result.paused }

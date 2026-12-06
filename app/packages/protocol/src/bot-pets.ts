@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// COMPAT(songPetLibrary): the host-owned library of sprite sheets a person imported for their Bots.
+// COMPAT(botPetLibrary): the host-owned library of sprite sheets a person imported for their Bots.
 // Optional and owner-only. Hosts without it advertise no flag and receive no request; clients
 // without it never see the new `mascot` Bot field (it is projected away).
 
@@ -58,20 +58,20 @@ export const BotPetsResultSchema = z.discriminatedUnion("type", [
 ]);
 
 export const BOT_PETS_ERRORS = [
-  "SONG_PETS_DENIED",
-  "SONG_PETS_INVALID",
-  "SONG_PETS_LIMIT",
-  "SONG_PETS_NOT_FOUND",
-  "SONG_PETS_UNAVAILABLE",
+  "BOT_PETS_DENIED",
+  "BOT_PETS_INVALID",
+  "BOT_PETS_LIMIT",
+  "BOT_PETS_NOT_FOUND",
+  "BOT_PETS_UNAVAILABLE",
 ] as const;
 
 export const BotPetsSessionRequestSchema = z.strictObject({
-  type: z.literal("song.pets.request"),
+  type: z.literal("bot.pets.request"),
   requestId: z.string().min(1).max(200),
   request: BotPetsRequestSchema,
 });
 export const BotPetsSessionResponseSchema = z.strictObject({
-  type: z.literal("song.pets.response"),
+  type: z.literal("bot.pets.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotPetsResultSchema.nullable(),
@@ -80,12 +80,12 @@ export const BotPetsSessionResponseSchema = z.strictObject({
 });
 
 /**
- * COMPAT(songPetsChanged, ADR-0189): sent unasked when the host's pet library changes (an agent's
+ * COMPAT(botPetsChanged, ADR-0189): sent unasked when the host's pet library changes (an agent's
  * add_pet, an import or a removal from any device). It carries nothing: the client reads the list
- * again. Only clients advertising `song_pets_changed_v1` receive it.
+ * again. Only clients advertising `bot_pets_changed_v1` receive it.
  */
 export const BotPetsChangedMessageSchema = z.strictObject({
-  type: z.literal("song.pets.changed"),
+  type: z.literal("bot.pets.changed"),
   payload: z.strictObject({}),
 });
 

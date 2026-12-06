@@ -181,7 +181,7 @@ test("the call button is disabled before the chat has an agent, or without conse
 }, 60_000);
 
 const OWNER_WITH_TRANSCRIPT = {
-  features: { songRoomTranscript: true },
+  features: { botRoomTranscript: true },
   permissions: ["daemon.manage"],
 };
 
@@ -203,7 +203,7 @@ test("no transcript button for another Bot, an older host or a session without O
   const cases: Array<[ServerInfoStub, boolean]> = [
     [OWNER_WITH_TRANSCRIPT, false],
     [{ features: {}, permissions: ["daemon.manage"] }, true],
-    [{ features: { songRoomTranscript: true }, permissions: ["workspace.read"] }, true],
+    [{ features: { botRoomTranscript: true }, permissions: ["workspace.read"] }, true],
     [null, true],
   ];
   for (const [serverInfo, coordinatesRoom] of cases) {

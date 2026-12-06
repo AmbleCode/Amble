@@ -61,7 +61,7 @@ export interface ScheduleChordsGuard {
   forget(scheduleId: string): Promise<void>;
   /**
    * Audit start row. Rejecting means the run must not start; an audit-store failure rejects
-   * with `SONG_RUN_AUDIT_UNAVAILABLE` and is not counted as a schedule failure.
+   * with `BOT_RUN_AUDIT_UNAVAILABLE` and is not counted as a schedule failure.
    */
   beforeRun(
     schedule: StoredSchedule,

@@ -33,7 +33,7 @@ test("shared definitions survive a new service; malformed saved bytes remain unt
   const file = path.join(root, "specialists.json");
   await writeFile(file, "{broken");
   await expect(reopened.execute(access, { action: "list" })).rejects.toThrow(
-    "SONG_SPECIALISTS_UNAVAILABLE",
+    "BOT_SPECIALISTS_UNAVAILABLE",
   );
   expect(await readFile(file, "utf8")).toBe("{broken");
 });

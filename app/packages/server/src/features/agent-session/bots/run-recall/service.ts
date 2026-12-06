@@ -22,7 +22,7 @@ export interface ChordsRunRecallDeps {
    */
   authorizeBot(botId: string): Promise<boolean>;
   /**
-   * Chords runtime pause (`songRuntime.assertOwnerRunning`). Rejects with code `SONG_RUNTIME_PAUSED`
+   * Chords runtime pause (`botRuntime.assertOwnerRunning`). Rejects with code `BOT_RUNTIME_PAUSED`
    * while paused; any other rejection also fails closed. Pause is a safety stop, so recall is
    * refused while it holds, and it is re-read with the authority checks.
    */
@@ -45,11 +45,11 @@ export interface ChordsRunRecall {
 async function assertStillRunning(deps: ChordsRunRecallDeps): Promise<void> {
   const cause = await deps.assertRuntimeRunning().then(
     () => null,
-    (error: unknown) => error ?? new Error("SONG_RUNTIME_UNAVAILABLE"),
+    (error: unknown) => error ?? new Error("BOT_RUNTIME_UNAVAILABLE"),
   );
   if (!cause) return;
   throw new ChordsRunRecallError(
-    (cause as { code?: unknown }).code === "SONG_RUNTIME_PAUSED"
+    (cause as { code?: unknown }).code === "BOT_RUNTIME_PAUSED"
       ? "CHORDS_RECALL_PAUSED"
       : "CHORDS_RECALL_DENIED",
   );
@@ -107,7 +107,7 @@ export function createChordsRunRecall(deps: ChordsRunRecallDeps): ChordsRunRecal
           deps.assertRuntimeRunning().then(
             () => "running" as const,
             (error: unknown) =>
-              (error as { code?: unknown } | null)?.code === "SONG_RUNTIME_PAUSED"
+              (error as { code?: unknown } | null)?.code === "BOT_RUNTIME_PAUSED"
                 ? ("paused" as const)
                 : ("denied" as const),
           ),

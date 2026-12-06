@@ -420,13 +420,13 @@ function OpenScheduleFormSheet({
   const validateSelectedAgentTarget = useCallback(async () => {
     if (initialAgentTarget && state.selectedAgentId === initialAgentTarget.agentId) {
       if (state.selectedServerId !== initialAgentTarget.serverId)
-        throw new Error("SONG_SCHEDULE_TARGET_CHANGED");
+        throw new Error("BOT_SCHEDULE_TARGET_CHANGED");
       const runtime = getHostRuntimeStore();
       const client = runtime.getClient(initialAgentTarget.serverId);
       if (!client || !isHostRuntimeConnected(runtime.getSnapshot(initialAgentTarget.serverId)))
-        throw new Error("SONG_SCHEDULE_HOST_UNAVAILABLE");
+        throw new Error("BOT_SCHEDULE_HOST_UNAVAILABLE");
       await validateInitialAgentTarget?.();
-      if (model.getState() !== state) throw new Error("SONG_SCHEDULE_DRAFT_CHANGED");
+      if (model.getState() !== state) throw new Error("BOT_SCHEDULE_DRAFT_CHANGED");
       const resolved = await client.fetchAgent({
         agentId: initialAgentTarget.agentId,
         timeout: 10000,
@@ -438,7 +438,7 @@ function OpenScheduleFormSheet({
         runtime.getClient(initialAgentTarget.serverId) !== client ||
         !isHostRuntimeConnected(runtime.getSnapshot(initialAgentTarget.serverId))
       )
-        throw new Error("SONG_SCHEDULE_TARGET_CHANGED");
+        throw new Error("BOT_SCHEDULE_TARGET_CHANGED");
       await validateInitialAgentTarget?.();
     }
   }, [initialAgentTarget, state, model, validateInitialAgentTarget]);
@@ -471,7 +471,7 @@ function OpenScheduleFormSheet({
     if (initialAgentTarget && state.selectedAgentId === initialAgentTarget.agentId)
       await validateSelectedAgentTarget();
     if (initialAgentTarget && model.getState() !== state)
-      throw new Error("SONG_SCHEDULE_DRAFT_CHANGED");
+      throw new Error("BOT_SCHEDULE_DRAFT_CHANGED");
     try {
       await createSchedule({
         ...buildSchedulePromptSubmission(state),
@@ -582,7 +582,7 @@ function OpenScheduleFormSheet({
   const blocker = scheduleFormBlocker(state);
   const footerNote =
     (uncertainCreation
-      ? "The schedule result is uncertain. Open Scheduled & activity before creating another schedule. (SONG_SCHEDULE_OUTCOME_UNKNOWN)"
+      ? "The schedule result is uncertain. Open Scheduled & activity before creating another schedule. (BOT_SCHEDULE_OUTCOME_UNKNOWN)"
       : null) ??
     timeError ??
     cadenceError ??

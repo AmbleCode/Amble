@@ -182,9 +182,7 @@ describe("Bot host research and reviewed learning", () => {
     expect(await f.run(save)).toEqual({ type: "memory", memory: first });
     expect(invalidateAgent).not.toHaveBeenCalled();
     expect(writes).toBe(1);
-    await expect(f.run({ ...save, expectedRevision: 7 })).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
-    );
+    await expect(f.run({ ...save, expectedRevision: 7 })).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
     expect(invalidateAgent).not.toHaveBeenCalled();
     await f.run({ ...save, agentId: "agent", expectedRevision: 1, text: "Owner replacement" });
     invalidateAgent.mockClear();
@@ -222,7 +220,7 @@ describe("Bot host research and reviewed learning", () => {
     });
     await f.bind({ ...enabled, research: false }, 1);
     invalidateAgent.mockClear();
-    await expect(f.bind(enabled, 9)).rejects.toThrow("SONG_KNOWLEDGE_CONFLICT");
+    await expect(f.bind(enabled, 9)).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
     expect(invalidateAgent).not.toHaveBeenCalled();
     const capture = result(await f.capture(), "capture").capture;
     const proposal = result(await f.propose([capture.id]), "proposal").proposal;
@@ -243,7 +241,7 @@ describe("Bot host research and reviewed learning", () => {
         expectedGeneration: preview.generation,
         expectedDigest: "0".repeat(64),
       }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_REVIEW_CHANGED");
     expect(invalidateAgent).not.toHaveBeenCalled();
     await f.run({
       action: "cleanup_closed_records",
@@ -254,10 +252,10 @@ describe("Bot host research and reviewed learning", () => {
   });
   it("authenticates before parsing or persistence and isolates owner records", async () => {
     const f = fixture();
-    await expect(f.run({ invalid: true }, null)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.run({ invalid: true }, null)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     expect(f.persistence.load).not.toHaveBeenCalled();
     await expect(f.run({ action: "snapshot", agentId: "foreign" })).rejects.toThrow(
-      "SONG_KNOWLEDGE_DENIED",
+      "BOT_KNOWLEDGE_DENIED",
     );
     await f.bind();
     await f.capture();
@@ -266,17 +264,17 @@ describe("Bot host research and reviewed learning", () => {
 
   it("defaults off, rejects forged authority fields and keeps agent management unavailable", async () => {
     const f = fixture();
-    await expect(f.capture()).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.capture()).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await expect(
       f.run({ action: "snapshot", agentId: "agent", ownerId: "foreign" }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
-    await expect(f.bind(enabled, 0, "foreign")).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
+    await expect(f.bind(enabled, 0, "foreign")).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await expect(
       f.run(
         { action: "bind_policy", agentId: "agent", policy: enabled, expectedRevision: 0 },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await f.bind();
     await expect(
       f.run(
@@ -291,23 +289,23 @@ describe("Bot host research and reviewed learning", () => {
         },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await expect(f.run({ action: "snapshot", agentId: "second" }, f.agent)).rejects.toThrow(
-      "SONG_KNOWLEDGE_DENIED",
+      "BOT_KNOWLEDGE_DENIED",
     );
   });
 
   it("uses policy CAS and current page bindings; revoked grants cannot be revived by old receipts", async () => {
     const f = fixture();
     await f.bind();
-    await expect(f.bind({ ...enabled, memory: false })).rejects.toThrow("SONG_KNOWLEDGE_CONFLICT");
+    await expect(f.bind({ ...enabled, memory: false })).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
     f.changePage();
-    await expect(f.capture()).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.capture()).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await f.bind(enabled, 1);
     await f.capture();
     f.emptyGrant();
-    await expect(f.bind(enabled, 2)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
-    await expect(f.capture("after-empty")).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.bind(enabled, 2)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
+    await expect(f.capture("after-empty")).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await f.bind({ research: false, memory: false, learning: false, skillDelivery: false }, 2);
   });
 
@@ -318,16 +316,16 @@ describe("Bot host research and reviewed learning", () => {
     expect(second.enrollment).toEqual(first.enrollment);
     expect(second.enrollment.enabled).toBe(false);
     const c = result(await f.capture(), "capture").capture;
-    await expect(f.propose([c.id])).rejects.toThrow("SONG_KNOWLEDGE_NOT_ENROLLED");
+    await expect(f.propose([c.id])).rejects.toThrow("BOT_KNOWLEDGE_NOT_ENROLLED");
     const older = fixture({ readThreadStamp: async () => ({ epoch: "old", sequence: 12 }) });
     expect(result(await older.bind(), "binding").binding.enrollment.enabled).toBe(false);
     f.reassign();
-    await expect(f.bind(enabled, 2)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.bind(enabled, 2)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   });
 
   it("fails loudly instead of silently skipping enrollment when the host cannot read thread state", async () => {
     const old = fixture({ readThreadStamp: undefined });
-    await expect(old.bind()).rejects.toThrow("SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE");
+    await expect(old.bind()).rejects.toThrow("BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE");
     // Nothing was bound, so a retry on an updated host can still enroll a new conversation.
     expect((await old.snapshot()).binding).toBeNull();
     // Learning off needs no stamp and still binds, so an older host keeps research and memory.
@@ -364,7 +362,7 @@ describe("Bot host research and reviewed learning", () => {
       { ...draft, status: "failed", errorCode: null },
     ])
       await expect(f.capture("invalid", changed as BotResearchDraft)).rejects.toThrow(
-        "SONG_KNOWLEDGE_INVALID",
+        "BOT_KNOWLEDGE_INVALID",
       );
     const failed = result(
       await f.capture("failed", {
@@ -387,7 +385,7 @@ describe("Bot host research and reviewed learning", () => {
       }),
       "capture",
     ).capture;
-    await expect(f.propose([cancelled.id])).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.propose([cancelled.id])).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   });
 
   it("reuses exact capture receipts and denies changed retries without creating duplicates", async () => {
@@ -396,7 +394,7 @@ describe("Bot host research and reviewed learning", () => {
     const first = await f.capture();
     expect(await f.capture()).toEqual(first);
     await expect(f.capture("capture", { ...draft, brief: "Changed" })).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
     expect((f.stores.get("owner") as BotsKnowledgeState).captures).toHaveLength(1);
   });
@@ -420,12 +418,10 @@ describe("Bot host research and reviewed learning", () => {
     ).memory;
     expect(edited.origin).toEqual(first.origin);
     expect(edited.origin.method).toBe("explicit-save");
-    await expect(f.run({ ...save, expectedRevision: 1 })).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
-    );
+    await expect(f.run({ ...save, expectedRevision: 1 })).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
     await expect(
       f.run({ action: "recall_memories", agentId: "agent", memoryIds: ["m"] }, f.agent),
-    ).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await f.run({ ...save, expectedRevision: 2, text: "Enabled again" });
     expect(
       result(
@@ -435,9 +431,7 @@ describe("Bot host research and reviewed learning", () => {
     ).toContain("Enabled again");
     await f.run({ action: "delete_memory", agentId: "agent", memoryId: "m", expectedRevision: 3 });
     expect((await f.snapshot()).memories).toEqual([]);
-    await expect(f.run({ ...save, expectedRevision: 4 })).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
-    );
+    await expect(f.run({ ...save, expectedRevision: 4 })).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
   });
 
   it("recalls this bot's enabled memories by keyword, best match first, and keeps id recall", async () => {
@@ -468,12 +462,12 @@ describe("Bot host research and reviewed learning", () => {
     expect(await recall({ query: "zebra" })).toContain("No enabled Bots memory matches");
     expect(await recall({ query: "sales", limit: 1 })).not.toContain('"id":"b"');
     // Exactly one selector, and exact-id recall is unchanged.
-    await expect(recall({})).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
+    await expect(recall({})).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
     await expect(recall({ query: "x1", memoryIds: ["a"] })).rejects.toThrow(
-      "SONG_KNOWLEDGE_INVALID",
+      "BOT_KNOWLEDGE_INVALID",
     );
     expect(await recall({ memoryIds: ["a"] })).toContain("Explicitly selected");
-    await expect(recall({ memoryIds: ["c"] })).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(recall({ memoryIds: ["c"] })).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   });
 
   it("keyword recall never reaches another bot's memories", async () => {
@@ -509,19 +503,19 @@ describe("Bot host research and reviewed learning", () => {
     const c = result(await f.capture(), "capture").capture;
     expect(c.learningEligible).toBe(false);
     await f.bind(enabled, 2);
-    await expect(f.propose([c.id])).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.propose([c.id])).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
   });
 
   it("requires exact evidence and review digest, saves approved memory once, and never revives deletion", async () => {
     const f = fixture();
     await f.bind();
     const c = result(await f.capture(), "capture").capture;
-    await expect(f.propose(["missing"])).rejects.toThrow("SONG_KNOWLEDGE_NOT_FOUND");
+    await expect(f.propose(["missing"])).rejects.toThrow("BOT_KNOWLEDGE_NOT_FOUND");
     const proposal = result(await f.propose([c.id]), "proposal").proposal;
     expect((await f.snapshot()).memories).toEqual([]);
-    await expect(f.decide(proposal, "approve", f.agent)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.decide(proposal, "approve", f.agent)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await expect(f.decide({ ...proposal, digest: "0".repeat(64) })).rejects.toThrow(
-      "SONG_KNOWLEDGE_REVIEW_CHANGED",
+      "BOT_KNOWLEDGE_REVIEW_CHANGED",
     );
     const saved = result(await f.decide(proposal), "proposal").proposal;
     expect((await f.snapshot()).memories).toHaveLength(1);
@@ -535,7 +529,7 @@ describe("Bot host research and reviewed learning", () => {
     await f.decide(proposal);
     expect((await f.snapshot()).memories).toEqual([]);
     await expect(f.propose([c.id], "propose", "memory", "Changed")).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
   });
 
@@ -561,7 +555,7 @@ describe("Bot host research and reviewed learning", () => {
     const narrowed = fixture({ agentCeiling: async () => ceiling });
     await narrowed.bind();
     await expect(narrowed.service.readLearningEvidence(narrowed.agent, "agent")).rejects.toThrow(
-      "SONG_KNOWLEDGE_DENIED",
+      "BOT_KNOWLEDGE_DENIED",
     );
     const matching = fixture({ agentCeiling: async () => ({ ...ceiling, policy: enabled }) });
     await matching.bind();
@@ -576,7 +570,7 @@ describe("Bot host research and reviewed learning", () => {
     const c = result(await f.capture(), "capture").capture;
     const proposal = result(await f.propose([c.id]), "proposal").proposal;
     await f.decide(proposal, "decline");
-    await expect(f.decide(proposal)).rejects.toThrow("SONG_KNOWLEDGE_CONFLICT");
+    await expect(f.decide(proposal)).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
     expect((await f.snapshot()).memories).toEqual([]);
   });
 
@@ -627,11 +621,11 @@ describe("Bot host research and reviewed learning", () => {
       skillId: "codex:existing",
       expectedRevision: revision,
     };
-    await expect(f.run(apply)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.run(apply)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     await f.decide(p);
     expect(skills.save).not.toHaveBeenCalled();
     await expect(f.run({ ...apply, expectedRevision: "c".repeat(64) })).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
     const applied = result(await f.run(apply), "proposal").proposal;
     expect(applied.appliedSkill?.revision).toBe("b".repeat(64));
@@ -648,15 +642,15 @@ describe("Bot host research and reviewed learning", () => {
       f.revoke();
       return structuredClone(f.stores.get("owner"));
     });
-    await expect(f.snapshot()).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(f.snapshot()).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     const cancelled = fixture();
     await cancelled.bind();
     await expect(
       cancelled.run({ action: "snapshot", agentId: "agent" }, cancelled.owner, AbortSignal.abort()),
-    ).rejects.toThrow("SONG_KNOWLEDGE_CANCELLED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_CANCELLED");
     const broken = fixture();
     broken.stores.set("owner", { invalid: true });
-    await expect(broken.bind()).rejects.toThrow("SONG_KNOWLEDGE_UNAVAILABLE");
+    await expect(broken.bind()).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
     expect(broken.persistence.save).not.toHaveBeenCalled();
     expect(broken.stores.get("owner")).toEqual({ invalid: true });
   });
@@ -691,9 +685,9 @@ describe("Bot host research and reviewed learning", () => {
         text: "Draft retained",
         enabled: true,
       }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_LIMIT");
+    ).rejects.toThrow("BOT_KNOWLEDGE_LIMIT");
     await expect(f.run({ action: "preview_cleanup", agentId: "agent" }, f.agent)).rejects.toThrow(
-      "SONG_KNOWLEDGE_DENIED",
+      "BOT_KNOWLEDGE_DENIED",
     );
     const preview = result(
       await f.run({ action: "preview_cleanup", agentId: "agent" }),
@@ -707,7 +701,7 @@ describe("Bot host research and reviewed learning", () => {
       expectedDigest: preview.digest,
     };
     await expect(f.run({ ...cleanup, expectedDigest: "0".repeat(64) })).rejects.toThrow(
-      "SONG_KNOWLEDGE_REVIEW_CHANGED",
+      "BOT_KNOWLEDGE_REVIEW_CHANGED",
     );
     const receipt = result(await f.run(cleanup), "cleanup-receipt").receipt;
     expect(receipt.removedMemories).toBe(128);
@@ -723,7 +717,7 @@ describe("Bot host research and reviewed learning", () => {
         text: "Reviewed memory",
         enabled: true,
       }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_RETIRED");
+    ).rejects.toThrow("BOT_KNOWLEDGE_RETIRED");
     await f.run({
       action: "save_memory",
       agentId: "agent",
@@ -752,7 +746,7 @@ describe("Bot host research and reviewed learning", () => {
     }
     await expect(
       f.propose([capture.id], "over-limit", "memory", "Over limit guidance"),
-    ).rejects.toThrow("SONG_KNOWLEDGE_LIMIT");
+    ).rejects.toThrow("BOT_KNOWLEDGE_LIMIT");
     const preview = result(
       await f.run({ action: "preview_cleanup", agentId: "agent" }),
       "cleanup-preview",
@@ -764,7 +758,7 @@ describe("Bot host research and reviewed learning", () => {
       expectedGeneration: preview.generation,
       expectedDigest: preview.digest,
     });
-    await expect(f.propose([capture.id], "closed-0")).rejects.toThrow("SONG_KNOWLEDGE_RETIRED");
+    await expect(f.propose([capture.id], "closed-0")).rejects.toThrow("BOT_KNOWLEDGE_RETIRED");
     const fresh = await f.run(
       {
         action: "propose_learning",
@@ -843,7 +837,7 @@ describe("Bot host research and reviewed learning", () => {
         "capture",
       ).capture,
     ).toEqual(protectedCapture);
-    await expect(f.decide(closedMemory)).rejects.toThrow("SONG_KNOWLEDGE_NOT_FOUND");
-    await expect(f.capture("closed-capture")).rejects.toThrow("SONG_KNOWLEDGE_RETIRED");
+    await expect(f.decide(closedMemory)).rejects.toThrow("BOT_KNOWLEDGE_NOT_FOUND");
+    await expect(f.capture("closed-capture")).rejects.toThrow("BOT_KNOWLEDGE_RETIRED");
   });
 });

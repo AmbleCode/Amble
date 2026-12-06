@@ -61,7 +61,7 @@ export interface LiveBrowserPorts {
   state(): Promise<BotLiveBrowserResult>;
   screenshot(signal: AbortSignal): Promise<LiveFrameUpdate>;
   take(): Promise<void>;
-  /** COMPAT(songLiveBrowserHelpCancel): the host can end a waiting request without take-over. */
+  /** COMPAT(botLiveBrowserHelpCancel): the host can end a waiting request without take-over. */
   cancel?(): Promise<void>;
   release(): Promise<void>;
   acknowledgeRecovery(): Promise<void>;
@@ -69,7 +69,7 @@ export interface LiveBrowserPorts {
   nextFrame(signal: AbortSignal): Promise<LiveFrameUpdate>;
   ackFrame(frameId: number): void;
   sendInput(event: LiveInputEvent): Promise<void>;
-  /** Teach-by-recording (ADR-0182). Present only when the host advertises `songTeachRecorder`. */
+  /** Teach-by-recording (ADR-0182). Present only when the host advertises `botTeachRecorder`. */
   recorder?: {
     start(): Promise<void>;
     /** Resolves with the redacted steps and, when the host keeps drafts, the new draft summary. */
@@ -77,7 +77,7 @@ export interface LiveBrowserPorts {
   };
 }
 
-/** COMPAT(songTeachDrafts, ADR-0162): `draft` is absent on a host that keeps no recorded lessons. */
+/** COMPAT(botTeachDrafts, ADR-0162): `draft` is absent on a host that keeps no recorded lessons. */
 export interface TeachRecorderStop {
   recorded: BotLiveRecorded;
   draft?: BotTeachDraftSummary;
@@ -91,7 +91,7 @@ const STATUS: Record<LiveViewKind, string> = {
   interrupted: "Control ended",
 };
 
-const HOST_CODE = /^SONG_[A-Z_]+$/;
+const HOST_CODE = /^BOT_[A-Z_]+$/;
 
 /** The host's diagnostic code carried by a rejected live-browser request, if any. */
 export function liveErrorCode(error: unknown): string | null {
@@ -345,7 +345,7 @@ export function BotsLiveBrowserView({
   const canCancel = !!ports.cancel && state.request?.status === "waiting";
   // The Bot switched to a browser in a workspace this grant does not cover. Showing the granted
   // tab would be a different page, so the view says what it cannot show and offers no take-over.
-  const otherBrowser = (live.errorCode ?? live.frameErrorCode) === "SONG_LIVE_OTHER_WORKSPACE";
+  const otherBrowser = (live.errorCode ?? live.frameErrorCode) === "BOT_LIVE_OTHER_WORKSPACE";
   return (
     <View style={styles.section} testID="bot-live-browser">
       <View style={styles.between}>

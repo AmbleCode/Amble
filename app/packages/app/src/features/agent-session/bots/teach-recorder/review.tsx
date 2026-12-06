@@ -54,9 +54,9 @@ export function TeachLessonReview({
       );
     } catch (error) {
       const code =
-        error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+        error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
           ? error.message
-          : "SONG_KNOWLEDGE_UNAVAILABLE";
+          : "BOT_KNOWLEDGE_UNAVAILABLE";
       notify(
         t("botsTeach.reviewFailed", {
           defaultValue: "Could not prepare the request. ({{code}})",
@@ -75,9 +75,9 @@ export function TeachLessonReview({
       onClose();
     } catch (error) {
       const code =
-        error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+        error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
           ? error.message
-          : "SONG_TEACH_DELETE_FAILED";
+          : "BOT_TEACH_DELETE_FAILED";
       notify(
         t("botsTeach.reviewDeleteFailed", {
           defaultValue: "Could not delete the lesson. ({{code}})",

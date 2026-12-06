@@ -14,7 +14,7 @@ const ignore = () => undefined;
 /** Edit Bot: how often this Bot's new chats run on their own. */
 export function BotRunScheduleSetting({ dotId, serverId }: { dotId: string; serverId: string }) {
   const { t } = useTranslation();
-  const supported = useHostFeature(serverId, "songChatCreation") === true;
+  const supported = useHostFeature(serverId, "botChatCreation") === true;
   const saved = useBotRunSchedule(supported ? dotId : undefined, serverId);
   // What the person is editing, which may not be savable yet.
   const [edit, setEdit] = useState<{ dotId: string; value: BotRunSchedule } | null>(null);
@@ -31,7 +31,7 @@ export function BotRunScheduleSetting({ dotId, serverId }: { dotId: string; serv
     return (
       <View style={styles.stack} testID="bot-run-schedule-setting">
         <Text accessibilityRole="alert" style={styles.note}>
-          {`${t("This Bot's saved schedule could not be read from this computer.")} (SONG_RUN_SCHEDULE_UNAVAILABLE)`}
+          {`${t("This Bot's saved schedule could not be read from this computer.")} (BOT_RUN_SCHEDULE_UNAVAILABLE)`}
         </Text>
         <Button variant="outline" size="sm" onPress={saved.retry}>
           {t("Retry")}

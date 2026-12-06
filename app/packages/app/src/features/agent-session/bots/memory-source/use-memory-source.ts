@@ -115,7 +115,7 @@ export function useBotAppMemory(
           source.serverName !== catalog.serverName ||
           source.operation.kind !== operation.kind
         )
-          throw new Error("SONG_MEMORY_SOURCE_NOT_ELIGIBLE");
+          throw new Error("BOT_MEMORY_SOURCE_NOT_ELIGIBLE");
         return latest.current.request(serverId, { action: "set", agentId, source });
       }, saveFailure),
     [change, serverId, agentId, workspaceId, dotId],

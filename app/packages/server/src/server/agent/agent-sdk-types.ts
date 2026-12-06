@@ -921,7 +921,7 @@ export interface AgentLaunchContext {
   /** Host-derived, runtime-only native MCP policy. Never persist or accept from a profile. */
   mcpIsolation?: "amble-only";
   /** Host-private reviewed Slack profile, never accepted from persisted configuration. */
-  songSlackTools?: true;
+  botSlackTools?: true;
   /** Launch-only instructions contributed by plugins. */
   appendSystemPrompt?: string[];
   /** Launch-only plugin MCP servers and their owners; never persisted. */

@@ -23,7 +23,7 @@ it("atomically retains bounded metadata, hashes owner paths and leaves invalid b
   expect(files[0]).toMatch(/^[a-f0-9]{64}\.json$/);
   const file = path.join(directory, files[0]!);
   await writeFile(file, "invalid bytes");
-  await expect(store.load("owner")).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
+  await expect(store.load("owner")).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
   expect(await readFile(file, "utf8")).toBe("invalid bytes");
 });
 it("refuses symlinked metadata directories", async () => {
@@ -32,6 +32,6 @@ it("refuses symlinked metadata directories", async () => {
   directories.push(link);
   await symlink(directory, link, process.platform === "win32" ? "junction" : "dir");
   await expect(new FileBotsComputerPersistence(link).load("owner")).rejects.toThrow(
-    "SONG_COMPUTER_UNAVAILABLE",
+    "BOT_COMPUTER_UNAVAILABLE",
   );
 });

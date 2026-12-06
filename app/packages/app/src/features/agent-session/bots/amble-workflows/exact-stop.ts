@@ -64,7 +64,7 @@ export async function stopExactBotsScheduleRun(
   const latch = options.latch ?? botsScheduleStopLatch;
   const key = botsScheduleStopKey(target, scheduleId, runId);
   const assertCurrent = () => {
-    if (!isCurrent()) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+    if (!isCurrent()) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
   };
   const stopMethod = () =>
     botsScheduleStopMethod(client, botsScheduleStopAdvertised(client.getLastServerInfoMessage()));
@@ -73,15 +73,15 @@ export async function stopExactBotsScheduleRun(
     const result = await client.scheduleInspect({ id: scheduleId });
     assertCurrent();
     if (result.error || !result.schedule || result.schedule.id !== scheduleId)
-      throw new Error("SONG_SCHEDULE_TARGET_CHANGED");
+      throw new Error("BOT_SCHEDULE_TARGET_CHANGED");
     const run = result.schedule.runs.find((entry) => entry.id === runId);
-    if (!run) throw new Error("SONG_SCHEDULE_RUN_UNAVAILABLE");
+    if (!run) throw new Error("BOT_SCHEDULE_RUN_UNAVAILABLE");
     assertBotsScheduleStopReceipt(result.schedule, run, target);
     return { schedule: result.schedule, run };
   };
 
   assertCurrent();
-  if (!stopMethod()) throw new Error("SONG_SCHEDULE_STOP_UNAVAILABLE");
+  if (!stopMethod()) throw new Error("BOT_SCHEDULE_STOP_UNAVAILABLE");
   // Snapshot only already-settled tokens. A request finishing during this read remains latched.
   const wasBlocked = latch.blocked(key);
   const inspectable = latch.snapshot().get(key);
@@ -98,7 +98,7 @@ export async function stopExactBotsScheduleRun(
   }
   const original = { ...first.run };
   assertBotsStoppableRun(first.schedule, original, target);
-  if (!stopMethod()) throw new Error("SONG_SCHEDULE_STOP_UNAVAILABLE");
+  if (!stopMethod()) throw new Error("BOT_SCHEDULE_STOP_UNAVAILABLE");
   if (
     !(await confirm({
       title: "Stop this run?",
@@ -114,10 +114,10 @@ export async function stopExactBotsScheduleRun(
   const latest = await inspect();
   assertBotsStoppableRun(latest.schedule, latest.run, target, original);
   const stop = stopMethod();
-  if (!stop) throw new Error("SONG_SCHEDULE_STOP_UNAVAILABLE");
+  if (!stop) throw new Error("BOT_SCHEDULE_STOP_UNAVAILABLE");
   assertCurrent();
   const write = latch.begin(key);
-  if (!write) throw new Error("SONG_SCHEDULE_STOP_INSPECTION_REQUIRED");
+  if (!write) throw new Error("BOT_SCHEDULE_STOP_INSPECTION_REQUIRED");
   try {
     const reply = await stop({ scheduleId, runId });
     latch.finish(key, write);
@@ -133,6 +133,6 @@ export async function stopExactBotsScheduleRun(
     };
   } catch {
     latch.finish(key, write);
-    throw new Error("SONG_SCHEDULE_STOP_OUTCOME_UNKNOWN");
+    throw new Error("BOT_SCHEDULE_STOP_OUTCOME_UNKNOWN");
   }
 }

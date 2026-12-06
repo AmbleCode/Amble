@@ -63,7 +63,7 @@ vi.mock("@/stores/session-store", () => {
           client: fixture.clientFor(serverId),
           serverInfo: {
             permissions: fixture.owner ? ["daemon.manage"] : [],
-            features: fixture.feature ? { songBotLook: true } : {},
+            features: fixture.feature ? { botLook: true } : {},
           },
         },
       ]),

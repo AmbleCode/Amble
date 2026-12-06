@@ -46,6 +46,6 @@ export function prepareBotsResearchRun(input: {
     ) ||
     !input.status.searchServers.some((row) => row.name === input.searchServer)
   )
-    throw new Error("SONG_RESEARCH_INVALID");
+    throw new Error("BOT_RESEARCH_INVALID");
   return parsed.data;
 }

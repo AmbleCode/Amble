@@ -107,20 +107,20 @@ export const BotCuratorResultSchema = z.discriminatedUnion("type", [
 ]);
 
 export const BotCuratorErrorSchema = z.enum([
-  "SONG_BOT_CURATOR_DENIED",
-  "SONG_BOT_CURATOR_INVALID",
-  "SONG_BOT_CURATOR_UNAVAILABLE",
-  "SONG_BOT_CURATOR_NOT_FOUND",
+  "BOT_CURATOR_DENIED",
+  "BOT_CURATOR_INVALID",
+  "BOT_CURATOR_UNAVAILABLE",
+  "BOT_CURATOR_NOT_FOUND",
 ]);
 
 export const BotCuratorSessionRequestSchema = z.strictObject({
-  type: z.literal("song.bot-curator.request"),
+  type: z.literal("bot.bot-curator.request"),
   requestId: z.string().min(1).max(200),
   request: BotCuratorRequestSchema,
 });
 
 export const BotCuratorSessionResponseSchema = z.strictObject({
-  type: z.literal("song.bot-curator.response"),
+  type: z.literal("bot.bot-curator.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotCuratorResultSchema.nullable(),

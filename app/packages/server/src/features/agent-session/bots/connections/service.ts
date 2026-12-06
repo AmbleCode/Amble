@@ -84,9 +84,9 @@ const validateArguments = (schema: string, args: Record<string, unknown>) => {
   } catch (error) {
     const code = error instanceof Error ? error.message : "";
     fail(
-      code === "SONG_CONNECTIONS_INVALID" || code === "SONG_CONNECTIONS_LIMIT"
+      code === "BOT_CONNECTIONS_INVALID" || code === "BOT_CONNECTIONS_LIMIT"
         ? code
-        : "SONG_CONNECTIONS_UNSUPPORTED",
+        : "BOT_CONNECTIONS_UNSUPPORTED",
     );
   }
 };
@@ -167,7 +167,7 @@ const catalogView = ({ dotId: _dot, tools, ...catalog }: StoredCatalog) => ({
 });
 async function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const abort = () => reject(new BotsConnectionsError("SONG_CONNECTIONS_UNKNOWN"));
+    const abort = () => reject(new BotsConnectionsError("BOT_CONNECTIONS_UNKNOWN"));
     signal.addEventListener("abort", abort, { once: true });
     if (signal.aborted) abort();
     void operation.then(resolve, reject).finally(() => signal.removeEventListener("abort", abort));
@@ -190,7 +190,7 @@ function assertCatalogSchema(inputSchema: string) {
   try {
     assertBotsToolArguments(inputSchema, {});
   } catch (error) {
-    if (!(error instanceof Error) || error.message !== "SONG_CONNECTIONS_INVALID") throw error;
+    if (!(error instanceof Error) || error.message !== "BOT_CONNECTIONS_INVALID") throw error;
   }
 }
 function discoveredCatalogTools(
@@ -277,7 +277,7 @@ function monitorReceiptGuard(state: BotsConnectionsState) {
       (floors.get(action.monitorEffect.responsibilityId) ?? -1) <= action.monitorEffect.sequence ||
       seen.has(key)
     )
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     seen.add(key);
   };
 }
@@ -296,8 +296,8 @@ function monitorEffectFor(
           sourceSeal: source.seal,
         }
       : undefined;
-  if (effect && (!sequence || !Number.isSafeInteger(sequence))) fail("SONG_CONNECTIONS_INVALID");
-  if (!monitor && sequence !== undefined) fail("SONG_CONNECTIONS_DENIED");
+  if (effect && (!sequence || !Number.isSafeInteger(sequence))) fail("BOT_CONNECTIONS_INVALID");
+  if (!monitor && sequence !== undefined) fail("BOT_CONNECTIONS_DENIED");
   return effect;
 }
 interface ValidatedMonitorSource {
@@ -354,8 +354,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       (access.actor === "agent" && (!access.agentId || access.callerId !== access.agentId)) ||
       !(await access.authorize())
     )
-      fail("SONG_CONNECTIONS_DENIED");
-    if (signal?.aborted) fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
+    if (signal?.aborted) fail("BOT_CONNECTIONS_DENIED");
     await this.checkMonitor(access);
   }
   private async checkMonitor(access: BotsConnectionsAccess) {
@@ -364,9 +364,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         ? await this.ports.monitorContext(access.agentId!)
         : access.monitor;
     if (access.monitor && (!current || !this.sameMonitor(access.monitor, current)))
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     if (current && (current.expiresAt <= this.now() || !(await current.authorize())))
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
   }
   private sameMonitor(a: BotsConnectionMonitorContext, b: BotsConnectionMonitorContext) {
     return (
@@ -383,11 +383,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (access.actor !== "agent" || !this.ports.monitorContext) return access;
     const monitor = await this.ports.monitorContext(access.agentId!);
     if (access.monitor && (!monitor || !this.sameMonitor(access.monitor, monitor)))
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     return monitor ? { ...access, monitor } : access;
   }
   private owner(access: BotsConnectionsAccess) {
-    if (!access || access.actor !== "owner") fail("SONG_CONNECTIONS_DENIED");
+    if (!access || access.actor !== "owner") fail("BOT_CONNECTIONS_DENIED");
   }
   private async target(
     access: BotsConnectionsAccess,
@@ -396,8 +396,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ) {
     await this.check(access, signal);
     if (access.actor === "agent" && access.agentId !== target.agentId)
-      fail("SONG_CONNECTIONS_DENIED");
-    if (!(await this.ports.authorizeAgent(target.agentId))) fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
+    if (!(await this.ports.authorizeAgent(target.agentId))) fail("BOT_CONNECTIONS_DENIED");
     const binding = await this.ports.getBinding(access.ownerId, target.agentId);
     const ceiling = await this.ports.agentCeiling?.(target.agentId);
     if (
@@ -408,9 +408,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         !binding.spaceIds.every((id) => ceiling.spaceIds.includes(id)) ||
         (access.actor === "agent" && !ceiling.connectedApps))
     )
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     if (!binding || !sameTarget(binding, target) || !binding.spaceIds.length)
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     await this.check(access, signal);
     return binding;
   }
@@ -422,7 +422,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     await this.check(access, signal);
     this.owner(access);
     const reserved = await this.ports.persistence.loadReservation(access.ownerId, target.agentId);
-    if (!reserved || !sameTarget(reserved, target)) fail("SONG_CONNECTIONS_DENIED");
+    if (!reserved || !sameTarget(reserved, target)) fail("BOT_CONNECTIONS_DENIED");
     await this.check(access, signal);
   }
   private async inactive(
@@ -438,7 +438,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private assertLoadedMetadata(state: BotsConnectionsState): void {
     if (state.nextSequence < 1 || state.retiredThrough >= state.nextSequence)
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     const uniqueKeys = [
       state.bindings.map((row) => row.agentId),
       state.specialists.map((row) => row.dotId),
@@ -449,7 +449,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       state.monitorCursors.map((row) => row.id),
     ];
     for (const keys of uniqueKeys)
-      if (new Set<string | number>(keys).size !== keys.length) fail("SONG_CONNECTIONS_UNAVAILABLE");
+      if (new Set<string | number>(keys).size !== keys.length) fail("BOT_CONNECTIONS_UNAVAILABLE");
     for (const recovery of state.cleanupRecoveries) this.assertCleanupRecovery(state, recovery);
     this.assertRuleMetadata(state);
     if (
@@ -457,11 +457,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       this.catalogCount(state) > 64 ||
       this.specialistCount(state) > 64
     )
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     let end = state.retiredThrough;
     for (const range of state.retiredRanges) {
       if (range.start <= end || range.start > range.end || range.end >= state.nextSequence)
-        fail("SONG_CONNECTIONS_UNAVAILABLE");
+        fail("BOT_CONNECTIONS_UNAVAILABLE");
       end = range.end;
     }
   }
@@ -476,7 +476,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       new Set(recovery.catalogs.map((row) => row.serverName)).size !== recovery.catalogs.length ||
       (recovery.specialist && recovery.specialist.dotId !== recovery.binding.dotId)
     )
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
   }
   private async load(ownerId: string): Promise<BotsConnectionsState> {
     const raw = await this.ports.persistence.load(ownerId);
@@ -496,7 +496,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         actions: [],
       },
     );
-    if (!parsed.success) fail("SONG_CONNECTIONS_UNAVAILABLE");
+    if (!parsed.success) fail("BOT_CONNECTIONS_UNAVAILABLE");
     const state = parsed.data;
     this.assertLoadedMetadata(state);
     let dirty = raw === null;
@@ -507,12 +507,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       ...state.cleanupRecoveries.map((row) => row.restoreRevision),
     );
     if (state.nextBindingRevision === undefined) {
-      if (bindingFloor >= Number.MAX_SAFE_INTEGER) fail("SONG_CONNECTIONS_LIMIT");
+      if (bindingFloor >= Number.MAX_SAFE_INTEGER) fail("BOT_CONNECTIONS_LIMIT");
       state.nextBindingRevision = bindingFloor + 1;
       dirty = true;
     }
     if (state.nextBindingRevision <= bindingFloor || state.nextBindingRevision < 1)
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     const checkMonitorReceipt = monitorReceiptGuard(state);
     for (const action of state.actions) {
       if (
@@ -522,17 +522,17 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         action.digest !== hash(frozen(action)) ||
         action.expiresAt !== action.createdAt + TTL
       )
-        fail("SONG_CONNECTIONS_UNAVAILABLE");
+        fail("BOT_CONNECTIONS_UNAVAILABLE");
       checkMonitorReceipt(action);
       if (action.status === "running" && !this.active.has(action.id)) {
         action.status = "unknown";
         action.result = null;
-        action.code = "SONG_CONNECTIONS_UNKNOWN";
+        action.code = "BOT_CONNECTIONS_UNKNOWN";
         dirty = true;
       }
       if (["pending", "ready"].includes(action.status) && action.expiresAt <= this.now()) {
         action.status = "expired";
-        action.code = "SONG_CONNECTIONS_EXPIRED";
+        action.code = "BOT_CONNECTIONS_EXPIRED";
         dirty = true;
       }
     }
@@ -563,14 +563,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private requireSettledCleanup(state: BotsConnectionsState, dotId: string) {
     if (state.cleanupRecoveries.some((row) => row.binding.dotId === dotId))
-      fail("SONG_CONNECTIONS_UNKNOWN");
+      fail("BOT_CONNECTIONS_UNKNOWN");
   }
   private restoreCleanup(
     state: BotsConnectionsState,
     recovery: BotsConnectionsState["cleanupRecoveries"][number],
   ) {
     if (state.bindings.some((row) => row.agentId === recovery.binding.agentId))
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     state.bindings.push({ ...recovery.binding, revision: recovery.restoreRevision });
     for (const catalog of recovery.catalogs)
       if (
@@ -603,10 +603,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       try {
         await this.save(access.ownerId, state);
       } catch {
-        fail("SONG_CONNECTIONS_UNKNOWN");
+        fail("BOT_CONNECTIONS_UNKNOWN");
       }
       await this.historicalOwner(access, recovery.binding, signal);
-      fail(outcome === "changed" ? "SONG_CONNECTIONS_CHANGED" : "SONG_CONNECTIONS_UNKNOWN");
+      fail(outcome === "changed" ? "BOT_CONNECTIONS_CHANGED" : "BOT_CONNECTIONS_UNKNOWN");
     }
     // The post-removal inactive proof completes cleanup. This write only retires its backup;
     // later Pages grants are new grants, not a reason to reinterpret this completed removal.
@@ -614,13 +614,13 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       await this.save(access.ownerId, state);
     } catch {
-      fail("SONG_CONNECTIONS_UNKNOWN");
+      fail("BOT_CONNECTIONS_UNKNOWN");
     }
   }
   private allocateBindingRevision(state: BotsConnectionsState) {
     const revision = state.nextBindingRevision;
     if (revision === undefined || revision >= Number.MAX_SAFE_INTEGER)
-      fail("SONG_CONNECTIONS_LIMIT");
+      fail("BOT_CONNECTIONS_LIMIT");
     state.nextBindingRevision = revision + 1;
     return revision;
   }
@@ -630,11 +630,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     for (const row of state.actions.filter((entry) => sameTarget(entry.target, binding))) {
       if (["pending", "ready"].includes(row.status)) {
         row.status = "declined";
-        row.code = "SONG_CONNECTIONS_DENIED";
+        row.code = "BOT_CONNECTIONS_DENIED";
       }
       if (row.status === "running") {
         row.status = "unknown";
-        row.code = "SONG_CONNECTIONS_UNKNOWN";
+        row.code = "BOT_CONNECTIONS_UNKNOWN";
         row.result = null;
       }
     }
@@ -658,15 +658,15 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       !Number.isSafeInteger(sequence) ||
       sequence < 1
     )
-      fail("SONG_CONNECTIONS_DENIED");
-    if (this.retired(state, sequence)) fail("SONG_CONNECTIONS_RETIRED");
+      fail("BOT_CONNECTIONS_DENIED");
+    if (this.retired(state, sequence)) fail("BOT_CONNECTIONS_RETIRED");
     const action = state.actions.find((row) => row.id === id);
-    if (!action || !sameTarget(action.target, target)) fail("SONG_CONNECTIONS_DENIED");
+    if (!action || !sameTarget(action.target, target)) fail("BOT_CONNECTIONS_DENIED");
     return action;
   }
   private caller(access: BotsConnectionsAccess, row: BotConnectionAction) {
     if (access.actor === "agent" && row.requestedBy !== access.callerId)
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
   }
   private config(
     state: Pick<BotsConnectionsState, "secret">,
@@ -674,7 +674,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     snapshot = this.ports.registrySnapshot(),
   ) {
     const config = snapshot.servers[name];
-    if (isAmbleMcpServerName(name) || !config) fail("SONG_CONNECTIONS_UNAVAILABLE");
+    if (isAmbleMcpServerName(name) || !config) fail("BOT_CONNECTIONS_UNAVAILABLE");
     const revision = createHmac("sha256", state.secret)
       .update(JSON.stringify([snapshot.revision, config]))
       .digest("hex");
@@ -684,7 +684,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const catalog = state.catalogs.find(
       (row) => row.dotId === target.dotId && row.serverName === serverName,
     );
-    if (!catalog) fail("SONG_CONNECTIONS_UNAVAILABLE");
+    if (!catalog) fail("BOT_CONNECTIONS_UNAVAILABLE");
     return catalog;
   }
   private sourceSeal(
@@ -709,7 +709,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ) {
     await this.connectionGrant(access, state, source.target);
     if (!(await this.ports.prelaunchMcpQualified?.(source.target.agentId)))
-      fail("SONG_CONNECTIONS_UNSUPPORTED");
+      fail("BOT_CONNECTIONS_UNSUPPORTED");
     const binding = await this.connectionGrant(access, state, source.target);
     await this.assertSourceGrant(access, state, source, binding);
   }
@@ -726,15 +726,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     this.owner(access);
     return this.serial(async () => {
       await this.check(access, signal);
-      if (access.monitor) fail("SONG_CONNECTIONS_INVALID");
+      if (access.monitor) fail("BOT_CONNECTIONS_INVALID");
       const parsed = BotConnectionMonitorSourceSchema.safeParse(source);
-      if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
+      if (!parsed.success) fail("BOT_CONNECTIONS_INVALID");
       const state = await this.load(access.ownerId);
       await this.assertPrelaunchSource(access, state, parsed.data);
       this.assertUnattendedRead(state, parsed.data);
       // ADR-0360: nobody is there to approve this read, so "ask every time" refuses it.
-      if (await this.asks(access.ownerId, parsed.data.target.dotId))
-        fail("SONG_CONNECTIONS_DENIED");
+      if (await this.asks(access.ownerId, parsed.data.target.dotId)) fail("BOT_CONNECTIONS_DENIED");
       await this.check(access, signal);
       return this.config(state, parsed.data.serverName).config;
     });
@@ -753,7 +752,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       (row) => row.name === name,
     );
     if (!tool?.readOnlyHint || !isBotsReadActionName(name) || needsApproval(tool))
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
   }
   /** ADR-0349: one mediated read of a reviewed operation, rechecked before and after the call. */
   async readOwnerSource(
@@ -764,7 +763,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const combined = AbortSignal.any([AbortSignal.timeout(30000), ...(signal ? [signal] : [])]);
     const config = await this.assertOwnerReadSource(access, source, combined);
     const check = () => {
-      if (this.disposed || combined.aborted) fail("SONG_CONNECTIONS_UNKNOWN");
+      if (this.disposed || combined.aborted) fail("BOT_CONNECTIONS_UNKNOWN");
     };
     const current = async () => {
       await this.assertOwnerReadSource(access, source, combined);
@@ -808,8 +807,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     signal?: AbortSignal,
   ) {
     const { seal, ...body } = BotConnectionMonitorSourceSchema.parse(source);
-    if (seal !== this.sourceSeal(state, body)) fail("SONG_CONNECTIONS_DENIED");
-    if (source.expiresAt <= this.now()) fail("SONG_CONNECTIONS_EXPIRED");
+    if (seal !== this.sourceSeal(state, body)) fail("BOT_CONNECTIONS_DENIED");
+    if (source.expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
     await this.assertServerAllowed(access.ownerId, source.serverName);
     const catalog = this.catalog(state, source.target, source.serverName);
     const current = this.config(state, source.serverName);
@@ -824,23 +823,23 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       catalog.configRevision !== source.configRevision ||
       current.revision !== source.configRevision
     )
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     if (botsMcpCapabilities(current.config).status !== "supported")
-      fail("SONG_CONNECTIONS_UNSUPPORTED");
+      fail("BOT_CONNECTIONS_UNSUPPORTED");
     if (source.operation.kind === "tool") {
       const operation = source.operation;
       const tool = catalog.tools.find((row) => row.name === operation.name && row.enabled);
-      if (!tool) fail("SONG_CONNECTIONS_DENIED");
+      if (!tool) fail("BOT_CONNECTIONS_DENIED");
       validateArguments(tool.inputSchema, operation.arguments);
     } else if (
       !catalog.resources?.some(
         (row) => row.uri === (source.operation as { uri: string }).uri && row.enabled,
       )
     )
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     await this.check(access, signal);
     if (this.config(state, source.serverName).revision !== source.configRevision)
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
   }
   private async monitorSource(
     access: BotsConnectionsAccess,
@@ -853,14 +852,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const context = access.monitor;
     if (!context) return undefined;
     if (context.expiresAt <= this.now() || !(await context.authorize()))
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     const source = context.sources.find(
       (row) =>
         sameTarget(row.target, target) &&
         row.serverName === serverName &&
         botsJson(row.operation) === botsJson(operation),
     );
-    if (!source) fail("SONG_CONNECTIONS_DENIED");
+    if (!source) fail("BOT_CONNECTIONS_DENIED");
     await this.assertSource(access, state, source, signal);
     return source;
   }
@@ -870,7 +869,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     input: Extract<BotConnectionsRequest, { action: "capture_monitor_source" }>,
   ) {
     const result = await this.execute(access, input);
-    if (result.type !== "monitor-source") fail("SONG_CONNECTIONS_INVALID");
+    if (result.type !== "monitor-source") fail("BOT_CONNECTIONS_INVALID");
     return result.source;
   }
   private sourceGuard(
@@ -890,20 +889,20 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     // The caller retains original/page/target authority through this supplied base fence.
     return () => {
       assertCurrent();
-      if (this.disposed) fail("SONG_CONNECTIONS_DENIED");
-      if (this.metadataGeneration !== generation) fail("SONG_CONNECTIONS_CHANGED");
+      if (this.disposed) fail("BOT_CONNECTIONS_DENIED");
+      if (this.metadataGeneration !== generation) fail("BOT_CONNECTIONS_CHANGED");
       const registry = this.ports.registrySnapshot();
-      if (registry.revision !== registryRevision) fail("SONG_CONNECTIONS_CHANGED");
+      if (registry.revision !== registryRevision) fail("BOT_CONNECTIONS_CHANGED");
       for (const source of sourceLimits) {
-        if (source.expiresAt <= this.now()) fail("SONG_CONNECTIONS_EXPIRED");
+        if (source.expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
         if (this.config(configKey, source.serverName, registry).revision !== source.configRevision)
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
       }
       assertCurrent();
-      if (this.disposed) fail("SONG_CONNECTIONS_DENIED");
-      if (this.metadataGeneration !== generation) fail("SONG_CONNECTIONS_CHANGED");
+      if (this.disposed) fail("BOT_CONNECTIONS_DENIED");
+      if (this.metadataGeneration !== generation) fail("BOT_CONNECTIONS_CHANGED");
       const now = this.now();
-      if (sourceLimits.some((source) => source.expiresAt <= now)) fail("SONG_CONNECTIONS_EXPIRED");
+      if (sourceLimits.some((source) => source.expiresAt <= now)) fail("BOT_CONNECTIONS_EXPIRED");
     };
   }
   /** Owner-only prelaunch capability. Never exposed through model/RPC requests or a bypass flag. */
@@ -916,8 +915,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     return this.serial(async () => {
       await this.check(access);
       assertCurrent();
-      if (access.monitor || !sources.length || sources.length > 32)
-        fail("SONG_CONNECTIONS_INVALID");
+      if (access.monitor || !sources.length || sources.length > 32) fail("BOT_CONNECTIONS_INVALID");
       const state = await this.load(access.ownerId);
       const generation = this.metadataGeneration;
       const registryRevision = this.ports.registrySnapshot().revision;
@@ -942,8 +940,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     return this.serial(async () => {
       await this.check(access);
       assertCurrent();
-      if (access.monitor || !sources.length || sources.length > 32)
-        fail("SONG_CONNECTIONS_INVALID");
+      if (access.monitor || !sources.length || sources.length > 32) fail("BOT_CONNECTIONS_INVALID");
       const state = await this.load(access.ownerId);
       for (const source of sources) {
         await this.assertSource(access, state, source);
@@ -958,7 +955,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     return this.serial(async () => {
       const monitored = { ...access, monitor: context };
       await this.check(monitored);
-      if (!context.sources.length || context.sources.length > 32) fail("SONG_CONNECTIONS_INVALID");
+      if (!context.sources.length || context.sources.length > 32) fail("BOT_CONNECTIONS_INVALID");
       const state = await this.load(access.ownerId);
       for (const source of context.sources) await this.assertSource(monitored, state, source);
       await this.check(monitored);
@@ -970,8 +967,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     source: BotConnectionMonitorSource,
     effectSequence: number,
   ) {
-    if (context.rule) fail("SONG_CONNECTIONS_DENIED");
-    if (!context.sources.some((row) => row.seal === source.seal)) fail("SONG_CONNECTIONS_DENIED");
+    if (context.rule) fail("BOT_CONNECTIONS_DENIED");
+    if (!context.sources.some((row) => row.seal === source.seal)) fail("BOT_CONNECTIONS_DENIED");
     const common = {
       target: source.target,
       serverName: source.serverName,
@@ -999,9 +996,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     return this.serial(async () => {
       await this.check(access);
       const context = access.monitor;
-      if (!context) fail("SONG_CONNECTIONS_DENIED");
+      if (!context) fail("BOT_CONNECTIONS_DENIED");
       const state = await this.load(access.ownerId);
-      if (!context.sources.length) fail("SONG_CONNECTIONS_DENIED");
+      if (!context.sources.length) fail("BOT_CONNECTIONS_DENIED");
       await this.usable(access, state, context.sources[0]!.target);
       const receipts = state.actions.filter(
         (row) => row.monitorEffect?.responsibilityId === context.responsibilityId,
@@ -1029,12 +1026,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     access = await this.monitorAccess({ ...access, monitor: context });
     return this.serial(async () => {
       await this.check(access);
-      if (context.sources.length > 32) fail("SONG_CONNECTIONS_INVALID");
+      if (context.sources.length > 32) fail("BOT_CONNECTIONS_INVALID");
       const state = await this.load(access.ownerId);
       for (const source of context.sources) {
         await this.assertSource(access, state, source);
         if (this.catalog(state, source.target, source.serverName).partial)
-          fail("SONG_CONNECTIONS_DENIED");
+          fail("BOT_CONNECTIONS_DENIED");
         const receipt = state.actions.find(
           (row) =>
             row.monitorEffect?.responsibilityId === context.responsibilityId &&
@@ -1048,7 +1045,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             !row.result.truncated &&
             !row.result.incomplete,
         );
-        if (!receipt) fail("SONG_CONNECTIONS_DENIED");
+        if (!receipt) fail("BOT_CONNECTIONS_DENIED");
         await this.exact(access, state, receipt);
       }
       await this.check(access);
@@ -1056,7 +1053,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private ruleIdentity(context: BotsConnectionMonitorContext): BotsConnectionRuleCheckIdentity {
     const parsed = RuleContextSchema.safeParse(context.rule);
-    if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
+    if (!parsed.success) fail("BOT_CONNECTIONS_INVALID");
     const rule = parsed.data;
     if (
       rule.deadlineAt > context.expiresAt ||
@@ -1066,7 +1063,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         (slot) => !context.sources.some((source) => source.seal === slot.sourceSeal),
       )
     )
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     return {
       responsibilityId: context.responsibilityId,
       revision: context.revision,
@@ -1090,7 +1087,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         botsJson(check.assignments.map(({ slot, sourceSeal }) => ({ slot, sourceSeal }))) !==
           botsJson(context.rule!.sourceSlots))
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     return check;
   }
   private assertRuleMetadata(state: BotsConnectionsState) {
@@ -1101,7 +1098,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         botsJson([check.check.responsibilityId, check.check.revision]),
         botsJson([check.check.responsibilityId, check.check.checkId]),
       ]) {
-        if (seen.has(key)) fail("SONG_CONNECTIONS_UNAVAILABLE");
+        if (seen.has(key)) fail("BOT_CONNECTIONS_UNAVAILABLE");
         seen.add(key);
       }
       const slots = new Set<string>();
@@ -1114,13 +1111,13 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           assignment.effectSequence < 1 ||
           (assignment.committedAt !== null && assignment.committedAt >= check.deadlineAt)
         )
-          fail("SONG_CONNECTIONS_UNAVAILABLE");
+          fail("BOT_CONNECTIONS_UNAVAILABLE");
         slots.add(assignment.slot);
         seals.add(assignment.sourceSeal);
         actions.add(assignment.actionId);
         const row = state.actions.find((action) => action.id === assignment.actionId);
         if (!row) {
-          if (!check.acknowledgement) fail("SONG_CONNECTIONS_UNAVAILABLE");
+          if (!check.acknowledgement) fail("BOT_CONNECTIONS_UNAVAILABLE");
           continue;
         }
         const effect = row.monitorEffect;
@@ -1133,25 +1130,25 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           effect.sourceSeal !== assignment.sourceSeal ||
           row.requestedBy !== check.requestedBy
         )
-          fail("SONG_CONNECTIONS_UNAVAILABLE");
+          fail("BOT_CONNECTIONS_UNAVAILABLE");
       }
     }
   }
   private pruneAcknowledgedRuleChecks(state: BotsConnectionsState) {
     if (state.ruleChecks.length < 128) return;
     const removable = state.ruleChecks.filter((row) => row.acknowledgement).slice(0, 64);
-    if (!removable.length) fail("SONG_CONNECTIONS_LIMIT");
+    if (!removable.length) fail("BOT_CONNECTIONS_LIMIT");
     for (const row of removable) {
       const cursor = state.monitorCursors.find((entry) => entry.id === row.check.responsibilityId);
-      if (!cursor) fail("SONG_CONNECTIONS_UNAVAILABLE");
+      if (!cursor) fail("BOT_CONNECTIONS_UNAVAILABLE");
       cursor.retiredRuleRevision = Math.max(cursor.retiredRuleRevision ?? 0, row.check.revision);
     }
     state.ruleChecks = state.ruleChecks.filter((row) => !removable.includes(row));
   }
   private assertRuleCollection(context: BotsConnectionMonitorContext, signal?: AbortSignal) {
     context.assertCurrent();
-    if (signal?.aborted) fail("SONG_CONNECTIONS_DENIED");
-    if (!context.rule || context.rule.deadlineAt <= this.now()) fail("SONG_CONNECTIONS_EXPIRED");
+    if (signal?.aborted) fail("BOT_CONNECTIONS_DENIED");
+    if (!context.rule || context.rule.deadlineAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
   }
   private async assignRuleCheck(
     access: BotsConnectionsAccess,
@@ -1164,14 +1161,13 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       const identity = this.ruleIdentity(context);
       const existing = this.storedRuleCheck(state, context);
       if (existing) {
-        if (existing.requestedBy !== access.callerId) fail("SONG_CONNECTIONS_DENIED");
+        if (existing.requestedBy !== access.callerId) fail("BOT_CONNECTIONS_DENIED");
         return structuredClone(existing);
       }
       const cursor = state.monitorCursors.find((row) => row.id === identity.responsibilityId);
-      if (identity.revision <= (cursor?.retiredRuleRevision ?? -1))
-        fail("SONG_CONNECTIONS_RETIRED");
+      if (identity.revision <= (cursor?.retiredRuleRevision ?? -1)) fail("BOT_CONNECTIONS_RETIRED");
       this.assertRuleCollection(context, signal);
-      if (context.rule!.deadlineAt - this.now() > 120_000) fail("SONG_CONNECTIONS_INVALID");
+      if (context.rule!.deadlineAt - this.now() > 120_000) fail("BOT_CONNECTIONS_INVALID");
       this.pruneAcknowledgedRuleChecks(state);
       const check: StoredRuleCheck = {
         check: identity,
@@ -1211,7 +1207,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             : { ...common, action: "prepare_resource", uri: source.operation.uri },
           signal,
         );
-        if (prepared.type !== "action") fail("SONG_CONNECTIONS_UNAVAILABLE");
+        if (prepared.type !== "action") fail("BOT_CONNECTIONS_UNAVAILABLE");
         check.assignments.push({
           slot: slot.slot,
           sourceSeal: slot.sourceSeal,
@@ -1243,7 +1239,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       !context.rule ||
       access.agentId !== access.callerId
     )
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     this.ruleIdentity(context);
     const assigned = await this.assignRuleCheck(access, context, signal);
     for (const assignment of assigned.assignments) {
@@ -1257,7 +1253,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         },
         signal,
       );
-      if (result.type !== "action") fail("SONG_CONNECTIONS_UNAVAILABLE");
+      if (result.type !== "action") fail("BOT_CONNECTIONS_UNAVAILABLE");
       if (["ready", "pending"].includes(result.action.status)) {
         this.assertRuleCollection(context, signal);
         result = await this.execute(
@@ -1272,7 +1268,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         );
       }
       if (result.type !== "action" || result.action.status !== "result")
-        fail("SONG_CONNECTIONS_UNKNOWN");
+        fail("BOT_CONNECTIONS_UNKNOWN");
     }
     return this.committedRuleObservations(access, context, signal);
   }
@@ -1285,7 +1281,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.check(access, signal);
       const state = await this.load(access.ownerId);
       const check = this.storedRuleCheck(state, context);
-      if (!check || check.requestedBy !== access.callerId) fail("SONG_CONNECTIONS_DENIED");
+      if (!check || check.requestedBy !== access.callerId) fail("BOT_CONNECTIONS_DENIED");
       const generation = this.metadataGeneration;
       const registryRevision = this.ports.registrySnapshot().revision;
       const observations: BotsConnectionRuleCheckResult["observations"][number][] = [];
@@ -1299,7 +1295,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           assignment.committedAt >= check.deadlineAt ||
           this.catalog(state, row.target, row.serverName).partial
         )
-          fail("SONG_CONNECTIONS_UNAVAILABLE");
+          fail("BOT_CONNECTIONS_UNAVAILABLE");
         const { monitor } = await this.exact(access, state, row, signal);
         const guard = this.actionSourceGuard(
           state,
@@ -1309,7 +1305,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           registryRevision,
           signal,
         );
-        if (!guard) fail("SONG_CONNECTIONS_DENIED");
+        if (!guard) fail("BOT_CONNECTIONS_DENIED");
         guard();
         observations.push({
           slot: assignment.slot,
@@ -1328,7 +1324,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       });
       const assertCurrent = () => {
         context.assertCurrent();
-        if (signal?.aborted) fail("SONG_CONNECTIONS_DENIED");
+        if (signal?.aborted) fail("BOT_CONNECTIONS_DENIED");
         for (const guard of retained) guard();
       };
       await this.check(access, signal);
@@ -1343,11 +1339,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ): Promise<void> {
     await this.check(rawAccess);
     const access = await this.monitorAccess(rawAccess);
-    if (access.actor === "agent" && !this.ports.monitorContext) fail("SONG_CONNECTIONS_DENIED");
+    if (access.actor === "agent" && !this.ports.monitorContext) fail("BOT_CONNECTIONS_DENIED");
     const committed = acknowledgement.assertCommitted;
-    if (typeof committed !== "function") fail("SONG_CONNECTIONS_DENIED");
+    if (typeof committed !== "function") fail("BOT_CONNECTIONS_DENIED");
     const assertCommitted = () => {
-      if (this.disposed) fail("SONG_CONNECTIONS_DENIED");
+      if (this.disposed) fail("BOT_CONNECTIONS_DENIED");
       committed.call(acknowledgement);
     };
     const parsed = RuleAcknowledgementSchema.safeParse({
@@ -1358,7 +1354,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       completionDigest: acknowledgement.completionDigest,
       observations: acknowledgement.observations,
     });
-    if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
+    if (!parsed.success) fail("BOT_CONNECTIONS_INVALID");
     const ack = parsed.data;
     const digest = ruleAcknowledgementDigest(ack);
     return this.serial(async () => {
@@ -1370,7 +1366,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         const floor =
           state.monitorCursors.find((row) => row.id === ack.check.responsibilityId)
             ?.retiredRuleRevision ?? -1;
-        fail(ack.check.revision <= floor ? "SONG_CONNECTIONS_RETIRED" : "SONG_CONNECTIONS_DENIED");
+        fail(ack.check.revision <= floor ? "BOT_CONNECTIONS_RETIRED" : "BOT_CONNECTIONS_DENIED");
       }
       if (
         access.actor === "agent" &&
@@ -1378,9 +1374,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           botsJson(this.ruleIdentity(access.monitor)) !== botsJson(check.check) ||
           check.requestedBy !== access.callerId)
       )
-        fail("SONG_CONNECTIONS_DENIED");
+        fail("BOT_CONNECTIONS_DENIED");
       if (check.acknowledgement) {
-        if (check.acknowledgement !== digest) fail("SONG_CONNECTIONS_CONFLICT");
+        if (check.acknowledgement !== digest) fail("BOT_CONNECTIONS_CONFLICT");
       } else {
         this.assertRuleAcknowledgement(state, check, ack.observations);
         await this.check(access);
@@ -1401,7 +1397,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       observations.length !== check.assignments.length ||
       new Set(observations.map((row) => row.slot)).size !== observations.length
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     for (const assignment of check.assignments) {
       const observation = observations.find((row) => row.slot === assignment.slot);
       const row = state.actions.find((entry) => entry.id === assignment.actionId);
@@ -1417,7 +1413,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         observation.effectSequence !== assignment.effectSequence ||
         observation.fingerprint !== ruleResultFingerprint(state.secret, row.result)
       )
-        fail("SONG_CONNECTIONS_CONFLICT");
+        fail("BOT_CONNECTIONS_CONFLICT");
     }
   }
   private async connectionGrant(
@@ -1441,10 +1437,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       !state.global.enabled ||
       !state.specialists.find((row) => row.dotId === target.dotId)?.enabled
     )
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     // Recheck after the reservation and page lookups; no native-session attestation in this layer.
     const latestPage = await this.target(access, target, signal);
-    if (latestPage.revision !== binding.pageBindingRevision) fail("SONG_CONNECTIONS_CHANGED");
+    if (latestPage.revision !== binding.pageBindingRevision) fail("BOT_CONNECTIONS_CHANGED");
     return binding;
   }
   private async usable(
@@ -1454,9 +1450,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     signal?: AbortSignal,
   ) {
     const binding = await this.connectionGrant(access, state, target, signal);
-    if (!(await this.ports.nativeMcpSuppressed(target.agentId))) fail("SONG_CONNECTIONS_DENIED");
+    if (!(await this.ports.nativeMcpSuppressed(target.agentId))) fail("BOT_CONNECTIONS_DENIED");
     const page = await this.target(access, target, signal);
-    if (page.revision !== binding.pageBindingRevision) fail("SONG_CONNECTIONS_CHANGED");
+    if (page.revision !== binding.pageBindingRevision) fail("BOT_CONNECTIONS_CHANGED");
     return binding;
   }
   private async exact(
@@ -1493,7 +1489,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       current.revision !== row.configRevision ||
       catalog.configRevision !== row.configRevision
     )
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     validateArguments(row.inputSchema, row.arguments);
     const monitor = await this.exactMonitor(access, state, row, signal);
     return { config: current.config, monitor };
@@ -1507,7 +1503,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     let monitored = access;
     if (row.monitorEffect && access.actor === "owner") {
       const monitor = await this.ports.monitorContext?.(row.target.agentId);
-      if (!monitor) fail("SONG_CONNECTIONS_DENIED");
+      if (!monitor) fail("BOT_CONNECTIONS_DENIED");
       monitored = { ...access, monitor };
     }
     const source = await this.monitorSource(
@@ -1529,8 +1525,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         row.monitorEffect.revision !== monitored.monitor.revision ||
         row.monitorEffect.wakeId !== monitored.monitor.wakeId)
     )
-      fail("SONG_CONNECTIONS_CHANGED");
-    if (access.monitor && !row.monitorEffect) fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_CHANGED");
+    if (access.monitor && !row.monitorEffect) fail("BOT_CONNECTIONS_DENIED");
     this.assertRuleAssignmentCurrent(state, row, monitored);
     return source && monitored.monitor ? { source, context: monitored.monitor } : undefined;
   }
@@ -1542,10 +1538,10 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const assigned = this.ruleAssignment(state, row);
     if (monitored.monitor?.rule) {
       const check = this.storedRuleCheck(state, monitored.monitor);
-      if (!assigned || !check || assigned.check !== check) fail("SONG_CONNECTIONS_DENIED");
+      if (!assigned || !check || assigned.check !== check) fail("BOT_CONNECTIONS_DENIED");
       if (row.status !== "result" && check.deadlineAt <= this.now())
-        fail("SONG_CONNECTIONS_EXPIRED");
-    } else if (assigned) fail("SONG_CONNECTIONS_DENIED");
+        fail("BOT_CONNECTIONS_EXPIRED");
+    } else if (assigned) fail("BOT_CONNECTIONS_DENIED");
   }
   private ruleAssignment(state: BotsConnectionsState, row: BotConnectionAction) {
     for (const check of state.ruleChecks) {
@@ -1561,11 +1557,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       raw = await this.ports.accessPolicy.load(ownerId);
     } catch {
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     }
     if (raw === null) return defaultBotsAccessPolicy();
     const parsed = BotsAccessPolicySchema.safeParse(raw);
-    if (!parsed.success) fail("SONG_CONNECTIONS_UNAVAILABLE");
+    if (!parsed.success) fail("BOT_CONNECTIONS_UNAVAILABLE");
     return parsed.data;
   }
   private async asks(ownerId: string, dotId: string) {
@@ -1573,17 +1569,17 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
   private async assertServerAllowed(ownerId: string, serverName: string) {
     if ((await this.accessPolicy(ownerId)).blockedServers.includes(serverName))
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
   }
   private async saveAccessPolicy(ownerId: string, next: BotsAccessPolicy) {
-    if (!this.ports.accessPolicy) fail("SONG_CONNECTIONS_UNSUPPORTED");
+    if (!this.ports.accessPolicy) fail("BOT_CONNECTIONS_UNSUPPORTED");
     const parsed = BotsAccessPolicySchema.safeParse({ ...next, revision: next.revision + 1 });
-    if (!parsed.success) fail("SONG_CONNECTIONS_LIMIT");
+    if (!parsed.success) fail("BOT_CONNECTIONS_LIMIT");
     this.invalidateSourceGuards();
     try {
       await this.ports.accessPolicy.save(ownerId, parsed.data);
     } catch {
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     }
     return parsed.data;
   }
@@ -1609,9 +1605,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ): Promise<BotAccessResult> {
     await this.check(access, signal);
     this.owner(access);
-    if (access.monitor) fail("SONG_CONNECTIONS_DENIED");
+    if (access.monitor) fail("BOT_CONNECTIONS_DENIED");
     const parsed = BotAccessRequestSchema.safeParse(raw);
-    if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
+    if (!parsed.success) fail("BOT_CONNECTIONS_INVALID");
     const request = parsed.data;
     return this.serial(async () => {
       await this.check(access, signal);
@@ -1619,7 +1615,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       let policy = await this.accessPolicy(access.ownerId);
       if (request.action !== "access_read") {
         if (request.expectedRevision !== this.accessRevision(state, policy))
-          fail("SONG_CONNECTIONS_CONFLICT");
+          fail("BOT_CONNECTIONS_CONFLICT");
         await this.check(access, signal);
         policy = await this.applyAccess(access.ownerId, state, policy, request);
       }
@@ -1738,7 +1734,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const catalog = state.catalogs.find(
       (row) => row.dotId === request.dotId && row.serverName === request.serverName,
     );
-    if (!catalog) fail("SONG_CONNECTIONS_UNAVAILABLE");
+    if (!catalog) fail("BOT_CONNECTIONS_UNAVAILABLE");
     if (catalog.enabled === request.enabled) return;
     catalog.enabled = request.enabled;
     catalog.revision++;
@@ -1760,7 +1756,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     const enabled = mode !== "off";
     let specialist = state.specialists.find((row) => row.dotId === dotId);
     if (!specialist) {
-      if (this.specialistCount(state) >= 64) fail("SONG_CONNECTIONS_LIMIT");
+      if (this.specialistCount(state) >= 64) fail("BOT_CONNECTIONS_LIMIT");
       specialist = { dotId, enabled: false, revision: 0 };
       state.specialists.push(specialist);
     }
@@ -1776,14 +1772,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   }
 
   async isManaged(ownerId: string, agentId: string) {
-    if (ownerId !== "owner") fail("SONG_CONNECTIONS_DENIED");
+    if (ownerId !== "owner") fail("BOT_CONNECTIONS_DENIED");
     return !!(await this.ports.persistence.loadReservation(ownerId, agentId));
   }
   async agentTarget(access: BotsConnectionsAccess): Promise<BotConnectionTarget> {
     await this.check(access);
-    if (access.actor !== "agent" || !access.agentId) fail("SONG_CONNECTIONS_DENIED");
+    if (access.actor !== "agent" || !access.agentId) fail("BOT_CONNECTIONS_DENIED");
     const binding = await this.ports.getBinding(access.ownerId, access.agentId);
-    if (!binding) fail("SONG_CONNECTIONS_DENIED");
+    if (!binding) fail("BOT_CONNECTIONS_DENIED");
     const target = {
       agentId: binding.agentId,
       dotId: binding.dotId,
@@ -1802,7 +1798,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         !(await access.authorize()) ||
         typeof access.authorizePreparedWorkspace !== "function"
       )
-        fail("SONG_CONNECTIONS_DENIED");
+        fail("BOT_CONNECTIONS_DENIED");
       const target = BotConnectionTargetSchema.parse(raw);
       const check = async () => {
         if (
@@ -1813,8 +1809,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           !(await access.authorize()) ||
           !(await access.authorizePreparedWorkspace(target))
         )
-          fail("SONG_CONNECTIONS_DENIED");
-        if (!(await access.authorize())) fail("SONG_CONNECTIONS_DENIED");
+          fail("BOT_CONNECTIONS_DENIED");
+        if (!(await access.authorize())) fail("BOT_CONNECTIONS_DENIED");
       };
       await check();
       this.invalidateSourceGuards();
@@ -1841,7 +1837,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         !sameTarget(reserved, enrollment) ||
         current.revision !== enrollment.pageBindingRevision
       )
-        fail("SONG_CONNECTIONS_DENIED");
+        fail("BOT_CONNECTIONS_DENIED");
       const state = await this.load(access.ownerId);
       const existing = state.bindings.find((row) => row.agentId === enrollment.agentId);
       if (existing) {
@@ -1849,9 +1845,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           !sameTarget(existing, enrollment) ||
           existing.pageBindingRevision !== enrollment.pageBindingRevision
         )
-          fail("SONG_CONNECTIONS_CONFLICT");
+          fail("BOT_CONNECTIONS_CONFLICT");
         const latest = await this.target(access, enrollment, signal);
-        if (latest.revision !== existing.pageBindingRevision) fail("SONG_CONNECTIONS_CHANGED");
+        if (latest.revision !== existing.pageBindingRevision) fail("BOT_CONNECTIONS_CHANGED");
         return existing;
       }
       this.requireSettledCleanup(state, enrollment.dotId);
@@ -1860,7 +1856,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         (!state.specialists.some((row) => row.dotId === enrollment.dotId) &&
           this.specialistCount(state) >= 64)
       )
-        fail("SONG_CONNECTIONS_LIMIT");
+        fail("BOT_CONNECTIONS_LIMIT");
       const binding = {
         agentId: enrollment.agentId,
         dotId: enrollment.dotId,
@@ -1880,7 +1876,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.target(access, enrollment, signal);
       await this.save(access.ownerId, state);
       const latest = await this.target(access, enrollment, signal);
-      if (latest.revision !== binding.pageBindingRevision) fail("SONG_CONNECTIONS_CHANGED");
+      if (latest.revision !== binding.pageBindingRevision) fail("BOT_CONNECTIONS_CHANGED");
       return binding;
     });
   }
@@ -1982,7 +1978,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     access = await this.monitorAccess(access);
     await this.check(access, signal);
     const parsed = BotConnectionsRequestSchema.safeParse(raw);
-    if (!parsed.success) fail("SONG_CONNECTIONS_INVALID");
+    if (!parsed.success) fail("BOT_CONNECTIONS_INVALID");
     const request = parsed.data;
     const dispatched = await this.dispatch(access, request, signal);
     const guard = await this.assertDelivery(access, request, dispatched, signal);
@@ -2033,18 +2029,18 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         (!sameTarget(result.snapshot.target, request.target) ||
           result.snapshot.currentPageBindingRevision !== page.revision)
       )
-        fail("SONG_CONNECTIONS_CHANGED");
+        fail("BOT_CONNECTIONS_CHANGED");
       if (result.type === "action") {
-        if (!sameTarget(result.action.target, request.target)) fail("SONG_CONNECTIONS_DENIED");
+        if (!sameTarget(result.action.target, request.target)) fail("BOT_CONNECTIONS_DENIED");
         this.caller(access, result.action);
         // Only an authorized owner's explicitly stale, result-free review may expose old arguments.
         const staleReview =
           access.actor === "owner" &&
           request.action === "read_action" &&
           result.action.result === null &&
-          result.action.code === "SONG_CONNECTIONS_CHANGED";
+          result.action.code === "BOT_CONNECTIONS_CHANGED";
         if (!staleReview && result.action.pageBindingRevision !== page.revision)
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
       }
       if (guard) guard();
       return guard;
@@ -2066,8 +2062,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         binding.pageBindingRevision !== result.cleanup.pageBindingRevision ||
         !(await this.inactive(access, request.target, signal)))
     )
-      fail("SONG_CONNECTIONS_CHANGED");
-    if (result.type === "unbound" && binding) fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
+    if (result.type === "unbound" && binding) fail("BOT_CONNECTIONS_CHANGED");
     if (request.action === "cleanup_binding") {
       const recovery = state.cleanupRecoveries.find((row) =>
         sameTarget(row.binding, request.target),
@@ -2077,7 +2073,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           recovery.binding.revision !== request.expectedRevision ||
           recovery.binding.pageBindingRevision !== request.expectedPageBindingRevision
         )
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
         await this.finishCleanup(access, state, recovery, signal);
       }
       // Repeated adapter gates on completed, result-free cleanup only require current owner/reservation.
@@ -2097,9 +2093,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       const row = this.action(state, request.target, result.action.id);
       this.caller(access, row);
       if (row.digest !== result.action.digest || row.status !== result.action.status)
-        fail("SONG_CONNECTIONS_CHANGED");
+        fail("BOT_CONNECTIONS_CHANGED");
       if (botsJson(row.monitorEffect ?? null) !== botsJson(result.action.monitorEffect ?? null))
-        fail("SONG_CONNECTIONS_CHANGED");
+        fail("BOT_CONNECTIONS_CHANGED");
       const { monitor } = await this.exact(access, state, row, signal);
       const guard = this.actionSourceGuard(
         state,
@@ -2114,7 +2110,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     } else {
       await this.usable(access, state, request.target, signal);
       if (result.type === "catalog" || result.type === "tool") {
-        if (!("serverName" in request)) fail("SONG_CONNECTIONS_DENIED");
+        if (!("serverName" in request)) fail("BOT_CONNECTIONS_DENIED");
         await this.assertServerAllowed(access.ownerId, request.serverName);
         const catalog = this.catalog(state, request.target, request.serverName);
         const revision =
@@ -2127,7 +2123,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           catalog.configRevision !== configRevision ||
           this.config(state, request.serverName).revision !== configRevision
         )
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
       }
     }
   }
@@ -2141,26 +2137,26 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ): BotsConnectionMonitorSourceGuard | undefined {
     if (!row.monitorEffect) return undefined;
     if (!monitor || typeof monitor.context.assertCurrent !== "function")
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     const effect = { ...row.monitorEffect };
     const context = monitor.context;
     const expiresAt = context.expiresAt;
     const rule = botsJson(context.rule ?? null);
     const collectionDeadline = row.status !== "result" ? context.rule?.deadlineAt : undefined;
     return this.sourceGuard(state, [monitor.source], generation, registryRevision, () => {
-      if (signal?.aborted) fail("SONG_CONNECTIONS_DENIED");
+      if (signal?.aborted) fail("BOT_CONNECTIONS_DENIED");
       context.assertCurrent();
-      if (expiresAt <= this.now()) fail("SONG_CONNECTIONS_EXPIRED");
-      if (botsJson(context.rule ?? null) !== rule) fail("SONG_CONNECTIONS_CHANGED");
+      if (expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
+      if (botsJson(context.rule ?? null) !== rule) fail("BOT_CONNECTIONS_CHANGED");
       if (collectionDeadline !== undefined && collectionDeadline <= this.now())
-        fail("SONG_CONNECTIONS_EXPIRED");
+        fail("BOT_CONNECTIONS_EXPIRED");
       if (
         context.responsibilityId !== effect.responsibilityId ||
         context.revision !== effect.revision ||
         context.wakeId !== effect.wakeId ||
         !context.sources.some((source) => source.seal === effect.sourceSeal)
       )
-        fail("SONG_CONNECTIONS_CHANGED");
+        fail("BOT_CONNECTIONS_CHANGED");
     });
   }
   private async validateActionSource(
@@ -2300,9 +2296,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       catalog.revision !== request.expectedCatalogRevision ||
       catalog.configRevision !== request.expectedConfigRevision
     )
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     if (request.expiresAt <= this.now() || request.expiresAt > this.now() + 366 * 86400000)
-      fail("SONG_CONNECTIONS_INVALID");
+      fail("BOT_CONNECTIONS_INVALID");
     if (
       request.operation.kind === "tool" &&
       containsBotsSecret(
@@ -2310,7 +2306,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         this.config(state, request.serverName).config,
       )
     )
-      fail("SONG_CONNECTIONS_INVALID");
+      fail("BOT_CONNECTIONS_INVALID");
     const body = {
       target: request.target,
       serverName: request.serverName,
@@ -2342,7 +2338,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       try {
         await this.save(access.ownerId, state);
       } catch {
-        fail("SONG_CONNECTIONS_UNKNOWN");
+        fail("BOT_CONNECTIONS_UNKNOWN");
       }
       await this.historicalOwner(access, request.target, signal);
     }
@@ -2374,11 +2370,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       binding.revision !== request.expectedRevision ||
       binding.pageBindingRevision !== request.expectedPageBindingRevision
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
-    if (!(await this.inactive(access, request.target, signal))) fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CONFLICT");
+    if (!(await this.inactive(access, request.target, signal))) fail("BOT_CONNECTIONS_CHANGED");
     await this.historicalOwner(access, request.target, signal);
-    if (!(await this.inactive(access, request.target, signal))) fail("SONG_CONNECTIONS_CHANGED");
-    if (state.cleanupRecoveries.length >= 16) fail("SONG_CONNECTIONS_LIMIT");
+    if (!(await this.inactive(access, request.target, signal))) fail("BOT_CONNECTIONS_CHANGED");
+    if (state.cleanupRecoveries.length >= 16) fail("BOT_CONNECTIONS_LIMIT");
     const rollbackRevision = this.allocateBindingRevision(state);
     const lastBinding = !state.bindings.some(
       (row) => row.agentId !== binding.agentId && row.dotId === binding.dotId,
@@ -2397,7 +2393,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     try {
       await this.save(access.ownerId, state);
     } catch {
-      fail("SONG_CONNECTIONS_UNKNOWN");
+      fail("BOT_CONNECTIONS_UNKNOWN");
     }
     // The common final delivery gate owns the post-save proof/compensation and backup retirement.
     return { type: "unbound", target: request.target };
@@ -2416,13 +2412,13 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       request.action === "set_global"
         ? state.global
         : state.specialists.find((row) => row.dotId === request.target.dotId);
-    if ((policy?.revision ?? 0) !== request.expectedRevision) fail("SONG_CONNECTIONS_CONFLICT");
+    if ((policy?.revision ?? 0) !== request.expectedRevision) fail("BOT_CONNECTIONS_CONFLICT");
     if (!policy) {
       if (
         this.specialistCount(state) >= 64 &&
         !state.cleanupRecoveries.some((row) => row.specialist?.dotId === request.target.dotId)
       )
-        fail("SONG_CONNECTIONS_LIMIT");
+        fail("BOT_CONNECTIONS_LIMIT");
       const specialist = { dotId: request.target.dotId, enabled: false, revision: 0 };
       state.specialists.push(specialist);
       policy = specialist;
@@ -2454,14 +2450,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       !binding ||
       binding.revision !== request.expectedRevision
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     binding.pageBindingRevision = page.revision;
     binding.revision = this.allocateBindingRevision(state);
     this.cancel([binding.agentId]);
     for (const row of state.actions.filter((entry) => sameTarget(entry.target, request.target))) {
       if (["pending", "ready"].includes(row.status)) {
         row.status = "declined";
-        row.code = "SONG_CONNECTIONS_CHANGED";
+        row.code = "BOT_CONNECTIONS_CHANGED";
       }
     }
   }
@@ -2479,7 +2475,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       !sameTarget(binding, request.target) ||
       binding.revision !== request.expectedRevision
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     this.dropBinding(state, binding);
     await this.historicalOwner(access, request.target, signal);
     await this.save(access.ownerId, state);
@@ -2495,14 +2491,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     await this.usable(access, state, request.target, signal);
     const catalog = this.catalog(state, request.target, request.serverName);
     if (this.config(state, request.serverName).revision !== catalog.configRevision)
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     // The Owner may still review a blocked or ask-first connection; a Bot is held to both.
     if (access.actor === "agent")
       await this.assertServerAllowed(access.ownerId, request.serverName);
     const asks =
       access.actor === "agent" && (await this.asks(access.ownerId, request.target.dotId));
     if (request.action === "read_catalog") {
-      if (access.actor === "agent" && !catalog.enabled) fail("SONG_CONNECTIONS_DENIED");
+      if (access.actor === "agent" && !catalog.enabled) fail("BOT_CONNECTIONS_DENIED");
       const view = catalogView(catalog);
       const scoped = access.monitor
         ? {
@@ -2539,9 +2535,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
             : view,
       };
     }
-    if (!catalog.enabled) fail("SONG_CONNECTIONS_DENIED");
+    if (!catalog.enabled) fail("BOT_CONNECTIONS_DENIED");
     const tool = catalog.tools.find((row) => row.name === request.toolName && row.enabled);
-    if (!tool) fail("SONG_CONNECTIONS_DENIED");
+    if (!tool) fail("BOT_CONNECTIONS_DENIED");
     if (
       access.monitor &&
       !access.monitor.sources.some(
@@ -2551,7 +2547,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           source.operation.name === request.toolName,
       )
     )
-      fail("SONG_CONNECTIONS_DENIED");
+      fail("BOT_CONNECTIONS_DENIED");
     const { inputSchema, approvalReviewed: _reviewed, ...view } = tool;
     return {
       type: "tool",
@@ -2569,15 +2565,15 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     _signal?: AbortSignal,
   ): Promise<void> {
     const catalog = this.catalog(state, request.target, request.serverName);
-    if (catalog.revision !== request.expectedRevision) fail("SONG_CONNECTIONS_CONFLICT");
+    if (catalog.revision !== request.expectedRevision) fail("BOT_CONNECTIONS_CONFLICT");
     if (request.action === "set_server") catalog.enabled = request.enabled;
     else if (request.action === "set_resource") {
       const resource = catalog.resources?.find((row) => row.uri === request.uri);
-      if (!resource) fail("SONG_CONNECTIONS_UNAVAILABLE");
+      if (!resource) fail("BOT_CONNECTIONS_UNAVAILABLE");
       resource.enabled = request.enabled;
     } else {
       const tool = catalog.tools.find((row) => row.name === request.toolName);
-      if (!tool) fail("SONG_CONNECTIONS_UNAVAILABLE");
+      if (!tool) fail("BOT_CONNECTIONS_UNAVAILABLE");
       tool.enabled = request.enabled;
       tool.requiresApproval = request.requiresApproval;
       tool.approvalReviewed = true;
@@ -2610,18 +2606,18 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           inputSchema: '{"type":"object","additionalProperties":false}',
         }
       : catalog.tools.find((row) => row.name === toolName);
-    if (!catalog.enabled || !tool?.enabled) fail("SONG_CONNECTIONS_DENIED");
+    if (!catalog.enabled || !tool?.enabled) fail("BOT_CONNECTIONS_DENIED");
     const requiresApproval = asks || (resourceUri ? false : needsApproval(tool));
     if (
       catalog.revision !== request.expectedCatalogRevision ||
       selected.revision !== request.expectedConfigRevision ||
       catalog.configRevision !== selected.revision
     )
-      fail("SONG_CONNECTIONS_CHANGED");
+      fail("BOT_CONNECTIONS_CHANGED");
     const args = JSON.parse(
       botsJson(request.action === "prepare_action" ? request.arguments : {}),
     ) as Record<string, unknown>;
-    if (containsBotsSecret(JSON.stringify(args), selected.config)) fail("SONG_CONNECTIONS_INVALID");
+    if (containsBotsSecret(JSON.stringify(args), selected.config)) fail("BOT_CONNECTIONS_INVALID");
     validateArguments(tool.inputSchema, args);
     return { catalog, selected, resourceUri, toolName, tool, requiresApproval, args };
   }
@@ -2654,7 +2650,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         botsJson(previous.monitorEffect) !== botsJson(monitorEffect) ||
         previous.resourceUri !== resourceUri
       )
-        fail("SONG_CONNECTIONS_CONFLICT");
+        fail("BOT_CONNECTIONS_CONFLICT");
       return previous;
     }
     const unresolved = state.actions.find(
@@ -2670,21 +2666,21 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     if (unresolved)
       fail(
         unresolved.status === "unknown"
-          ? "SONG_CONNECTIONS_UNKNOWN"
-          : "SONG_CONNECTIONS_APPROVAL_REQUIRED",
+          ? "BOT_CONNECTIONS_UNKNOWN"
+          : "BOT_CONNECTIONS_APPROVAL_REQUIRED",
       );
     let cursor = state.monitorCursors.find((row) => row.id === monitorEffect.responsibilityId);
     if (!cursor) {
-      if (state.monitorCursors.length >= 512) fail("SONG_CONNECTIONS_LIMIT");
+      if (state.monitorCursors.length >= 512) fail("BOT_CONNECTIONS_LIMIT");
       cursor = { id: monitorEffect.responsibilityId, nextSequence: 1 };
       state.monitorCursors.push(cursor);
     }
-    if (monitorEffect.sequence < cursor.nextSequence) fail("SONG_CONNECTIONS_RETIRED");
+    if (monitorEffect.sequence < cursor.nextSequence) fail("BOT_CONNECTIONS_RETIRED");
     if (
       monitorEffect.sequence !== cursor.nextSequence ||
       cursor.nextSequence >= Number.MAX_SAFE_INTEGER
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     cursor.nextSequence++;
     return undefined;
   }
@@ -2695,7 +2691,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     request: Extract<BotConnectionsRequest, { action: "prepare_action" | "prepare_resource" }>,
     signal?: AbortSignal,
   ): Promise<BotConnectionsResult> {
-    if (access.monitor?.rule) fail("SONG_CONNECTIONS_DENIED");
+    if (access.monitor?.rule) fail("BOT_CONNECTIONS_DENIED");
     const before = state.nextSequence;
     const result = await this.prepareStoredAction(access, state, request, signal);
     if (before !== state.nextSequence) {
@@ -2765,7 +2761,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       this.compactActions(state, compact);
     }
     if (state.actions.length >= 256 || state.nextSequence >= Number.MAX_SAFE_INTEGER)
-      fail("SONG_CONNECTIONS_LIMIT");
+      fail("BOT_CONNECTIONS_LIMIT");
     const sequence = state.nextSequence++;
     const createdAt = this.now();
     const action: BotConnectionAction = {
@@ -2831,7 +2827,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
   ): Promise<void> {
     this.owner(access);
     const standing = this.ports.standing;
-    if (!standing) fail("SONG_CONNECTIONS_UNSUPPORTED");
+    if (!standing) fail("BOT_CONNECTIONS_UNSUPPORTED");
     let removed;
     try {
       removed = await standing.revoke(request.standingId, {
@@ -2839,9 +2835,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         agentId: request.target.agentId,
       });
     } catch {
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     }
-    if (!removed) fail("SONG_CONNECTIONS_UNAVAILABLE");
+    if (!removed) fail("BOT_CONNECTIONS_UNAVAILABLE");
     try {
       await this.ports.audit?.startRun({
         botId: request.target.agentId,
@@ -2878,7 +2874,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     return standing.matches(this.standingKey(row));
   }
 
-  /** Display fields for a client that advertised `songApprovalAnswers`; never stored. */
+  /** Display fields for a client that advertised `botApprovalAnswers`; never stored. */
   private async annotate(result: BotConnectionsResult): Promise<BotConnectionsResult> {
     if (result.type !== "action") return result;
     const row = result.action;
@@ -2920,8 +2916,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
     this.caller(access, action);
     if (request.action === "decide_action") {
       // An answer other than a plain decline is meaningless here: standing answers only allow.
-      if (request.answer !== undefined) fail("SONG_CONNECTIONS_INVALID");
-      if (action.digest !== request.expectedDigest) fail("SONG_CONNECTIONS_CHANGED");
+      if (request.answer !== undefined) fail("BOT_CONNECTIONS_INVALID");
+      if (action.digest !== request.expectedDigest) fail("BOT_CONNECTIONS_CHANGED");
       if (["pending", "ready"].includes(action.status)) {
         action.status = "declined";
         action.decidedBy = access.callerId;
@@ -2930,7 +2926,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           await this.ports.reviewer
             ?.noteOwnerAnswer(denied.decisionId, "deny")
             .catch(() => undefined);
-      } else if (action.status !== "declined") fail("SONG_CONNECTIONS_CONFLICT");
+      } else if (action.status !== "declined") fail("BOT_CONNECTIONS_CONFLICT");
       await this.save(access.ownerId, state);
     }
     try {
@@ -2941,7 +2937,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       await this.target(access, request.target, signal);
       return {
         type: "action",
-        action: { ...action, result: null, code: "SONG_CONNECTIONS_CHANGED" },
+        action: { ...action, result: null, code: "BOT_CONNECTIONS_CHANGED" },
       };
     }
     return { type: "action", action };
@@ -2981,7 +2977,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           ruleActionPinned(state.ruleChecks, row.id),
       )
     )
-      fail("SONG_CONNECTIONS_CONFLICT");
+      fail("BOT_CONNECTIONS_CONFLICT");
     this.compactActions(state, removable);
     await this.historicalOwner(access, request.target, signal);
     await this.save(access.ownerId, state);
@@ -3004,11 +3000,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       const previous = state.catalogs.find(
         (row) => row.dotId === request.target.dotId && row.serverName === request.serverName,
       );
-      if ((previous?.revision ?? 0) !== request.expectedRevision) fail("SONG_CONNECTIONS_CONFLICT");
+      if ((previous?.revision ?? 0) !== request.expectedRevision) fail("BOT_CONNECTIONS_CONFLICT");
       return this.config(state, request.serverName);
     });
-    if (initial.config.type !== "http") fail("SONG_CONNECTIONS_UNSUPPORTED");
-    if (this.active.size >= 4) fail("SONG_CONNECTIONS_LIMIT");
+    if (initial.config.type !== "http") fail("BOT_CONNECTIONS_UNSUPPORTED");
+    if (this.active.size >= 4) fail("BOT_CONNECTIONS_LIMIT");
     const controller = new AbortController();
     const activeId = `discover:${randomUUID()}`;
     this.active.set(activeId, { agentId: request.target.agentId, controller });
@@ -3018,17 +3014,17 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       ...(signal ? [signal] : []),
     ]);
     const check = () => {
-      if (this.disposed || combined.aborted) fail("SONG_CONNECTIONS_DENIED");
+      if (this.disposed || combined.aborted) fail("BOT_CONNECTIONS_DENIED");
     };
     let finished = false;
     let monitoring = false;
     const current = () =>
       this.serial(async () => {
-        if (finished) fail("SONG_CONNECTIONS_DENIED");
+        if (finished) fail("BOT_CONNECTIONS_DENIED");
         const state = await this.load(access.ownerId);
         await this.usable(access, state, request.target, combined);
         if (this.config(state, request.serverName).revision !== initial.revision)
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
       });
     const timer = setInterval(() => {
       if (finished || monitoring) return;
@@ -3038,7 +3034,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         const state = await this.load(access.ownerId);
         await this.usable(access, state, request.target, combined);
         if (this.config(state, request.serverName).revision !== initial.revision)
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
       })
         .catch(() => {
           if (!finished) controller.abort();
@@ -3057,7 +3053,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         await this.usable(access, state, request.target, signal);
         check();
         if (this.config(state, request.serverName).revision !== initial.revision)
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
         const previous = state.catalogs.find(
           (row) => row.dotId === request.target.dotId && row.serverName === request.serverName,
         );
@@ -3071,7 +3067,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         );
         const resources = discoveredResources.resources;
         const partial = discoveredTools.partial || discoveredResources.partial;
-        if (!previous && this.catalogCount(state) >= 64) fail("SONG_CONNECTIONS_LIMIT");
+        if (!previous && this.catalogCount(state) >= 64) fail("BOT_CONNECTIONS_LIMIT");
         const catalog: StoredCatalog = {
           dotId: request.target.dotId,
           serverName: request.serverName,
@@ -3096,14 +3092,14 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         await this.usable(access, state, request.target, combined);
         check();
         if (this.config(state, request.serverName).revision !== initial.revision)
-          fail("SONG_CONNECTIONS_CHANGED");
+          fail("BOT_CONNECTIONS_CHANGED");
         return { type: "catalog", catalog: catalogView(catalog) };
       });
     } catch (error) {
       if (error instanceof BotsConnectionsError) throw error;
-      if (error instanceof Error && error.message === "SONG_CONNECTIONS_AUTHENTICATION")
-        fail("SONG_CONNECTIONS_AUTHENTICATION");
-      fail("SONG_CONNECTIONS_UNAVAILABLE");
+      if (error instanceof Error && error.message === "BOT_CONNECTIONS_AUTHENTICATION")
+        fail("BOT_CONNECTIONS_AUTHENTICATION");
+      fail("BOT_CONNECTIONS_UNAVAILABLE");
     } finally {
       finished = true;
       clearInterval(timer);
@@ -3167,7 +3163,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         ownerCanAnswer: true,
       });
       if (answer.verdict === "deny" && answer.code === "BOT_AUTOREVIEW_DENIED")
-        fail("SONG_CONNECTIONS_DENIED");
+        fail("BOT_CONNECTIONS_DENIED");
       if (answer.verdict === "deny") {
         // Keep the denial on the held action so its card offers only "Allow once" or decline,
         // and so the Owner's later answer can be recorded for replay.
@@ -3223,13 +3219,13 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       ownerCanAnswer: true,
       standingAvailable: !!this.ports.standing,
     });
-    if (gate.outcome === "deny") fail("SONG_CONNECTIONS_DENIED");
+    if (gate.outcome === "deny") fail("BOT_CONNECTIONS_DENIED");
     // The Owner's own decision is the answer to an ask; anything else needs a standing answer or a
     // reviewer approval. The reviewer is offered only a default ask, never an always-ask kind.
     if (gate.outcome === "ask" && request.action !== "decide_action") {
       const reviewed =
         gate.layer === "default_ask" && !asks ? await this.reviewAsk(access, row, state) : "ask";
-      if (reviewed !== "approve") fail("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+      if (reviewed !== "approve") fail("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     }
     // The Owner allowed a reviewer denial: record it, and never let it become a standing answer.
     const allowedAfterDenial =
@@ -3244,8 +3240,8 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       answer &&
       (asks || allowedAfterDenial || !this.ports.standing || !standingAllowed(this.kindOf(row)))
     )
-      fail("SONG_CONNECTIONS_DENIED");
-    if (this.active.size >= 4) fail("SONG_CONNECTIONS_LIMIT");
+      fail("BOT_CONNECTIONS_DENIED");
+    if (this.active.size >= 4) fail("BOT_CONNECTIONS_LIMIT");
     let auditRunId: string | null = null;
     if (this.ports.audit) {
       try {
@@ -3253,7 +3249,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           this.auditBinding(access, row, request, answer ?? allowedBy),
         );
       } catch {
-        fail("SONG_CONNECTIONS_UNAVAILABLE");
+        fail("BOT_CONNECTIONS_UNAVAILABLE");
       }
     }
     if (answer) await this.keepAnswer(answer, row, auditRunId);
@@ -3280,9 +3276,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           ?.failRun(auditRunId, "the answer could not be kept")
           .catch(() => undefined);
       fail(
-        error instanceof BotsStandingError && error.code === "SONG_CONNECTIONS_LIMIT"
-          ? "SONG_CONNECTIONS_LIMIT"
-          : "SONG_CONNECTIONS_UNAVAILABLE",
+        error instanceof BotsStandingError && error.code === "BOT_CONNECTIONS_LIMIT"
+          ? "BOT_CONNECTIONS_LIMIT"
+          : "BOT_CONNECTIONS_UNAVAILABLE",
       );
     }
   }
@@ -3301,11 +3297,11 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
       const state = await this.load(access.ownerId);
       const row = this.action(state, request.target, request.actionId);
       this.caller(access, row);
-      if (row.digest !== request.expectedDigest) fail("SONG_CONNECTIONS_CHANGED");
+      if (row.digest !== request.expectedDigest) fail("BOT_CONNECTIONS_CHANGED");
       const { config } = await this.exact(access, state, row, signal);
       if (!["pending", "ready"].includes(row.status))
         return { row, config, claimed: false as const };
-      if (row.expiresAt <= this.now()) fail("SONG_CONNECTIONS_EXPIRED");
+      if (row.expiresAt <= this.now()) fail("BOT_CONNECTIONS_EXPIRED");
       const auditRunId = await this.admit(access, row, request, state);
       const controller = new AbortController();
       this.active.set(row.id, { agentId: row.target.agentId, controller });
@@ -3315,7 +3311,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         await this.save(access.ownerId, state);
       } catch {
         this.active.delete(row.id);
-        fail("SONG_CONNECTIONS_UNAVAILABLE");
+        fail("BOT_CONNECTIONS_UNAVAILABLE");
       }
       return {
         row,
@@ -3344,7 +3340,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         if (finished) return;
         const state = await this.load(access.ownerId);
         const row = this.action(state, request.target, request.actionId);
-        if (row.status !== "running") fail("SONG_CONNECTIONS_CHANGED");
+        if (row.status !== "running") fail("BOT_CONNECTIONS_CHANGED");
         return this.validateActionSource(access, state, row, combined);
       });
     const current = () => {
@@ -3372,12 +3368,12 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         });
     }, 100);
     const checkLifecycle = () => {
-      if (this.disposed || combined.aborted) fail("SONG_CONNECTIONS_UNKNOWN");
+      if (this.disposed || combined.aborted) fail("BOT_CONNECTIONS_UNKNOWN");
     };
     const check = () => {
       checkLifecycle();
       if (prepared.row.monitorEffect) {
-        if (!dispatchGuard) fail("SONG_CONNECTIONS_CHANGED");
+        if (!dispatchGuard) fail("BOT_CONNECTIONS_CHANGED");
         dispatchGuard();
       }
     };
@@ -3434,7 +3430,7 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
           // A crash before this second marker save cannot invent timely committed coverage.
           checkLifecycle();
           const committedAt = this.now();
-          if (committedAt >= assigned.check.deadlineAt) fail("SONG_CONNECTIONS_EXPIRED");
+          if (committedAt >= assigned.check.deadlineAt) fail("BOT_CONNECTIONS_EXPIRED");
           assigned.assignment.committedAt = committedAt;
           await this.save(access.ownerId, state);
         }
@@ -3451,9 +3447,9 @@ export class BotsConnectionsService implements BotsConnectionRuleGateway {
         row.status = "unknown";
         row.result = null;
         row.code =
-          error instanceof Error && error.message === "SONG_CONNECTIONS_AUTHENTICATION"
-            ? "SONG_CONNECTIONS_AUTHENTICATION"
-            : "SONG_CONNECTIONS_UNKNOWN";
+          error instanceof Error && error.message === "BOT_CONNECTIONS_AUTHENTICATION"
+            ? "BOT_CONNECTIONS_AUTHENTICATION"
+            : "BOT_CONNECTIONS_UNKNOWN";
         if (prepared.auditRunId)
           await this.ports.audit?.failRun(prepared.auditRunId, row.code).catch(() => undefined);
         await this.save(access.ownerId, state);

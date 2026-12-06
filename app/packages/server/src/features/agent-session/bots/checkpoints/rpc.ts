@@ -55,7 +55,7 @@ export function createBotsCheckpointsRpc(service: BotsCheckpointsService) {
       case "show": {
         const shown = await service.show(request.botId, request.checkpointId);
         if (shown.checkpoint.trigger === "daily" && !request.includeDaily)
-          throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_NOT_FOUND");
+          throw new BotCheckpointsError("BOT_CHECKPOINTS_NOT_FOUND");
         return {
           type: "checkpoint",
           checkpoint: summary(shown.checkpoint),
@@ -80,11 +80,11 @@ export function createBotsCheckpointsRpc(service: BotsCheckpointsService) {
       access: { ownerAllowed(): boolean },
       raw: unknown,
     ): Promise<BotCheckpointsResult> {
-      if (!access.ownerAllowed()) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_DENIED");
+      if (!access.ownerAllowed()) throw new BotCheckpointsError("BOT_CHECKPOINTS_DENIED");
       const parsed = BotCheckpointsRequestSchema.safeParse(raw);
-      if (!parsed.success) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_INVALID");
+      if (!parsed.success) throw new BotCheckpointsError("BOT_CHECKPOINTS_INVALID");
       const result = await run(parsed.data);
-      if (!access.ownerAllowed()) throw new BotCheckpointsError("SONG_BOT_CHECKPOINTS_DENIED");
+      if (!access.ownerAllowed()) throw new BotCheckpointsError("BOT_CHECKPOINTS_DENIED");
       return result;
     },
   };

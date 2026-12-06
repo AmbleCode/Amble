@@ -30,7 +30,7 @@ export function createLockedBotsCreationLoader(
     const review = await reviews.load(draftId, serverId);
     if (review?.locked) return review.intent;
     if (isIdentityOnlyBotsDraft(policy)) return undefined;
-    throw new Error("SONG_CREATION_REVIEW_REQUIRED");
+    throw new Error("BOT_CREATION_REVIEW_REQUIRED");
   };
 }
 export const loadLockedBotsCreation = createLockedBotsCreationLoader(

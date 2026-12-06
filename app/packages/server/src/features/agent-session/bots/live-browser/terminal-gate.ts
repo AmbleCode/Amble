@@ -7,12 +7,12 @@ import type { LiveBrowserControl } from "./control.js";
  */
 const TERMINAL_INPUT_TOOLS = new Set(["send_terminal_keys", "kill_terminal"]);
 
-const REFUSAL: Partial<Record<LiveBrowserErrorCode, string>> & { SONG_LIVE_UNAVAILABLE: string } = {
-  SONG_LIVE_HUMAN_HAS_CONTROL:
+const REFUSAL: Partial<Record<LiveBrowserErrorCode, string>> & { BOT_LIVE_UNAVAILABLE: string } = {
+  BOT_LIVE_HUMAN_HAS_CONTROL:
     "A person is controlling this computer's terminal. Wait for them to hand it back; do not retry.",
-  SONG_LIVE_RECOVERY_REQUIRED:
+  BOT_LIVE_RECOVERY_REQUIRED:
     "A person must check this computer's terminal before the bot continues.",
-  SONG_LIVE_UNAVAILABLE: "Terminal control is unavailable.",
+  BOT_LIVE_UNAVAILABLE: "Terminal control is unavailable.",
 };
 
 export type BotsTerminalInputGate = (agentId: string, toolName: string) => Promise<void>;
@@ -35,7 +35,7 @@ export function createBotsTerminalInputGate(
       bot = await isBotAgent(agentId);
     } catch {
       throw new LiveBrowserError(
-        "SONG_LIVE_UNAVAILABLE",
+        "BOT_LIVE_UNAVAILABLE",
         "Terminal control could not be checked. Do not retry.",
       );
     }
@@ -44,8 +44,8 @@ export function createBotsTerminalInputGate(
       // A terminal has no snapshot to retake, so only the hold and recovery rules apply.
       control.assertBotMayAct(agentId, "observe");
     } catch (error) {
-      const code = error instanceof LiveBrowserError ? error.code : "SONG_LIVE_UNAVAILABLE";
-      throw new LiveBrowserError(code, REFUSAL[code] ?? REFUSAL.SONG_LIVE_UNAVAILABLE);
+      const code = error instanceof LiveBrowserError ? error.code : "BOT_LIVE_UNAVAILABLE";
+      throw new LiveBrowserError(code, REFUSAL[code] ?? REFUSAL.BOT_LIVE_UNAVAILABLE);
     }
   };
 }

@@ -64,7 +64,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
       if (result.ok && url) await Linking.openURL(url);
       else if (!result.ok)
         setError(result.reason === "NOT_RUNNING" ? D.notRunning : D.reason[result.reason]);
-      else setError("SONG_COMPUTER_DESKTOP_URL_REFUSED");
+      else setError("BOT_COMPUTER_DESKTOP_URL_REFUSED");
     } catch {
       setError(CLOUD_DESKTOP_UNAVAILABLE);
     } finally {

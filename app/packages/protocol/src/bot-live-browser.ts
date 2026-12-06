@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// COMPAT(songLiveBrowser): additive wire shapes for the Chords live browser view (ADR-0103).
-// Hosts advertise server_info.features.songLiveBrowser; older peers never send or receive these.
+// COMPAT(botLiveBrowser): additive wire shapes for the Chords live browser view (ADR-0103).
+// Hosts advertise server_info.features.botLiveBrowser; older peers never send or receive these.
 export const BotLiveHolderSchema = z.enum(["bot", "human"]);
 export const BotLiveRequestStatusSchema = z.enum([
   "waiting",
@@ -56,7 +56,7 @@ export const BotLiveBrowserRequestSchema = z.discriminatedUnion("action", [
   // features.agentBrowserPreview. Remove the gate no earlier than 2027-11-28.
   z.strictObject({ action: z.literal("preview"), ...Bot }),
   z.strictObject({ action: z.literal("take"), ...Bot }),
-  // COMPAT(songLiveBrowserHelpCancel): an Owner ends a waiting help request without taking
+  // COMPAT(botLiveBrowserHelpCancel): an Owner ends a waiting help request without taking
   // control, so the Bot stops waiting now. Older hosts reject the unknown action.
   z.strictObject({ action: z.literal("cancel"), ...Bot }),
   z.strictObject({
@@ -95,12 +95,12 @@ export const BotLiveBrowserRequestSchema = z.discriminatedUnion("action", [
       z.strictObject({ type: z.literal("text"), text: z.string().min(1).max(4096) }),
     ]),
   }),
-  // COMPAT(songTeachRecorder, ADR-0182): Owner-only, explicit, never automatic. Sent only to hosts that
-  // advertise features.songTeachRecorder; older hosts reject these actions as unknown.
+  // COMPAT(botTeachRecorder, ADR-0182): Owner-only, explicit, never automatic. Sent only to hosts that
+  // advertise features.botTeachRecorder; older hosts reject these actions as unknown.
   z.strictObject({ action: z.literal("record_start"), ...Bot }),
   z.strictObject({ action: z.literal("record_stop"), ...Bot }),
-  // COMPAT(songTeachDrafts, ADR-0162): Owner-only draft list, open and delete. Sent only to hosts that
-  // advertise features.songTeachDrafts; older hosts reject these actions as unknown.
+  // COMPAT(botTeachDrafts, ADR-0162): Owner-only draft list, open and delete. Sent only to hosts that
+  // advertise features.botTeachDrafts; older hosts reject these actions as unknown.
   z.strictObject({ action: z.literal("teach_list"), ...Bot }),
   z.strictObject({ action: z.literal("teach_get"), ...Bot, draftId: Id }),
   z.strictObject({ action: z.literal("teach_delete"), ...Bot, draftId: Id }),
@@ -109,12 +109,12 @@ export const BotLiveBrowserRequestSchema = z.discriminatedUnion("action", [
 ]);
 export type BotLiveBrowserRequest = z.infer<typeof BotLiveBrowserRequestSchema>;
 
-// COMPAT(songTeachRecorder, ADR-0182): one step the Owner took while holding control. Bounded text only:
+// COMPAT(botTeachRecorder, ADR-0182): one step the Owner took while holding control. Bounded text only:
 // never a field value from a sensitive input, a cookie, a token or a header.
 //
-// COMPAT(songTeachDrafts, ADR-0162): the step model follows the Puppeteer Replay / DevTools Recorder names
+// COMPAT(botTeachDrafts, ADR-0162): the step model follows the Puppeteer Replay / DevTools Recorder names
 // (`navigate`, `click`, `change`, `keydown`, `scroll`, `waitForElement`) where they overlap. It is a bounded
-// Amble subset, not a Replay document. Older clients advertising only `songTeachRecorder` receive the v1
+// Amble subset, not a Replay document. Older clients advertising only `botTeachRecorder` receive the v1
 // projection below, so `scroll`, `wait` and `selectors` never reach them.
 export const BOT_LIVE_RECORD_STEP_KINDS_V1 = [
   "navigate",
@@ -153,7 +153,7 @@ export const BotLiveRecordedStepSchema = z.strictObject({
   url: z.string().max(200).optional(),
   value: z.string().max(200).optional(),
   /**
-   * COMPAT(songTeachDrafts, ADR-0162): true when the Owner entered or chose an ordinary value.
+   * COMPAT(botTeachDrafts, ADR-0162): true when the Owner entered or chose an ordinary value.
    * The value itself is never kept; the review shows a parameter marker from `name`.
    */
   entered: z.boolean().optional(),
@@ -166,7 +166,7 @@ export const BotLiveRecordedStepSchema = z.strictObject({
 export type BotLiveRecordedStep = z.infer<typeof BotLiveRecordedStepSchema>;
 export const BOT_LIVE_RECORD_MAX_STEPS = 60;
 
-/** COMPAT(songTeachDrafts, ADR-0162): one Owner-only recorded lesson, held on the Owner's computer. */
+/** COMPAT(botTeachDrafts, ADR-0162): one Owner-only recorded lesson, held on the Owner's computer. */
 export const BotTeachDraftSummarySchema = z.strictObject({
   id: z.string().min(1).max(64),
   botId: z.string().min(1).max(160),
@@ -208,11 +208,11 @@ export const BotLiveBrowserResultSchema = z.strictObject({
   /** Set while capture is stopped because a password/secret field has focus. */
   paused: z.enum(["secret"]).nullable().optional(),
   frame: BotLiveFrameSchema.nullable(),
-  // COMPAT(songTeachRecorder, ADR-0182): present only for clients that advertise the capability. Older clients
+  // COMPAT(botTeachRecorder, ADR-0182): present only for clients that advertise the capability. Older clients
   // reject unknown keys, so hosts never send them.
   recording: BotLiveRecordingSchema.optional(),
   recorded: BotLiveRecordedSchema.optional(),
-  // COMPAT(songTeachDrafts, ADR-0162): Owner-only recorded lessons. Present only for clients that advertise
+  // COMPAT(botTeachDrafts, ADR-0162): Owner-only recorded lessons. Present only for clients that advertise
   // the drafts capability; older clients never receive these keys.
   teachDrafts: z.array(BotTeachDraftSummarySchema).max(64).optional(),
   teachDraft: BotTeachDraftSchema.optional(),
@@ -227,12 +227,12 @@ export const BotLiveBrowserResultSchema = z.strictObject({
 export type BotLiveBrowserResult = z.infer<typeof BotLiveBrowserResultSchema>;
 
 export const BotLiveBrowserCallRequestSchema = z.strictObject({
-  type: z.literal("song.live-browser.request"),
+  type: z.literal("bot.live-browser.request"),
   requestId: Id,
   request: BotLiveBrowserRequestSchema,
 });
 export const BotLiveBrowserCallResponseSchema = z.strictObject({
-  type: z.literal("song.live-browser.response"),
+  type: z.literal("bot.live-browser.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotLiveBrowserResultSchema.nullable(),
@@ -255,8 +255,8 @@ export function downgradeLiveBrowserRequest(request: BotLiveBrowserRequest): Bot
 }
 
 /**
- * COMPAT(songTeachRecorder, ADR-0182): peers that predate the recorder reject `recording` and `recorded`.
- * COMPAT(songTeachDrafts, ADR-0162): they also reject the draft keys.
+ * COMPAT(botTeachRecorder, ADR-0182): peers that predate the recorder reject `recording` and `recorded`.
+ * COMPAT(botTeachDrafts, ADR-0162): they also reject the draft keys.
  */
 export function downgradeLiveBrowserRecording(result: BotLiveBrowserResult): BotLiveBrowserResult {
   if (
@@ -279,7 +279,7 @@ export function downgradeLiveBrowserRecording(result: BotLiveBrowserResult): Bot
 }
 
 /**
- * COMPAT(songTeachRecorder, ADR-0182): a client that understands only the first recorder omits the
+ * COMPAT(botTeachRecorder, ADR-0182): a client that understands only the first recorder omits the
  * new step kinds and selector fields. Its strict step schema would otherwise reject them.
  */
 export function downgradeRecordedSteps(
@@ -294,7 +294,7 @@ export function downgradeRecordedSteps(
     });
 }
 
-/** COMPAT(songTeachRecorder, ADR-0182): same projection for the `recorded` reply. */
+/** COMPAT(botTeachRecorder, ADR-0182): same projection for the `recorded` reply. */
 export function downgradeRecorded(recorded: BotLiveRecorded): BotLiveRecorded {
   const steps = downgradeRecordedSteps(recorded.steps);
   const reason = recorded.reason === "navigated" ? "ended" : recorded.reason;

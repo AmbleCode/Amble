@@ -18,8 +18,8 @@ const READ_CONCURRENCY = 4;
 
 export class RoomTranscriptError extends Error {
   constructor(readonly code: "DENIED" | "INVALID" | "NOT_FOUND" | "UNAVAILABLE") {
-    // The session reports `SONG_<FEATURE>_<CODE>` errors to the client unchanged.
-    super(`SONG_ROOM_TRANSCRIPT_${code}`);
+    // The session reports `BOT_<FEATURE>_<CODE>` errors to the client unchanged.
+    super(`BOT_ROOM_TRANSCRIPT_${code}`);
     this.name = "RoomTranscriptError";
   }
 }

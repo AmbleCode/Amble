@@ -125,7 +125,7 @@ export function saveError(state: BotAccessState) {
   if (!state.error) return null;
   return {
     key:
-      state.error === "SONG_CONNECTIONS_CONFLICT"
+      state.error === "BOT_CONNECTIONS_CONFLICT"
         ? "botsSettings.conflict"
         : "botsSettings.saveFailed",
     code: state.error,

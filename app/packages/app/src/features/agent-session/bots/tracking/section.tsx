@@ -8,10 +8,10 @@ function TrackingConnected({ client, botId }: { client: TrackingClient; botId: s
   return <TrackingPanel model={model} botId={botId} />;
 }
 
-/** Owner-only. Renders nothing on a host that does not keep Trackings (COMPAT songTracking, ADR-0179). */
+/** Owner-only. Renders nothing on a host that does not keep Trackings (COMPAT botTracking, ADR-0179). */
 export function TrackingSection({ serverId, botId }: { serverId: string; botId: string }) {
   const supported = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.songTracking === true,
+    (state) => state.sessions[serverId]?.serverInfo?.features?.botTracking === true,
   );
   const isOwner = useSessionStore(
     (state) =>

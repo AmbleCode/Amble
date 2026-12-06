@@ -216,7 +216,7 @@ test.each([
         .toBe(true);
       await page.screenshot();
       await publish.click();
-      await expect.element(page.getByRole("alert")).toHaveTextContent("SONG_LEARNING_UNAVAILABLE");
+      await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_LEARNING_UNAVAILABLE");
       await expect.element(input).toHaveValue(draft);
       const failed = request.mock.calls.at(-1)![1];
       await page.getByRole("button", { name: "Close", exact: true }).first().click();

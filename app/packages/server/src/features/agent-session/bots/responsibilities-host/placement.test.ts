@@ -168,20 +168,20 @@ test.each([
     const mutation = f.mutate(scope, change);
     try {
       await pending.entered.promise;
-      expect(resolved.assertCurrent).toThrow("SONG_RESPONSIBILITY_DENIED");
+      expect(resolved.assertCurrent).toThrow("BOT_RESPONSIBILITY_DENIED");
       expect(() => resolved.initializationAdmission.assertCurrent(f.context())).toThrow(
-        "SONG_RESPONSIBILITY_DENIED",
+        "BOT_RESPONSIBILITY_DENIED",
       );
       await expect(f.authority.resolve(f.access, target)).rejects.toMatchObject({
-        code: "SONG_RESPONSIBILITY_DENIED",
+        code: "BOT_RESPONSIBILITY_DENIED",
       });
     } finally {
       pending.write.release();
       await mutation;
     }
-    expect(resolved.assertCurrent).toThrow("SONG_RESPONSIBILITY_DENIED");
+    expect(resolved.assertCurrent).toThrow("BOT_RESPONSIBILITY_DENIED");
     expect(() => resolved.initializationAdmission.assertCurrent(f.context())).toThrow(
-      "SONG_RESPONSIBILITY_DENIED",
+      "BOT_RESPONSIBILITY_DENIED",
     );
   },
 );
@@ -228,12 +228,12 @@ test.each(["workspace", "project"] as const)(
         expect(() => {
           guard();
           emit(result);
-        }).toThrow("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+        }).toThrow("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
       } finally {
         pending.write.release();
         await mutation;
       }
-      expect(guard).toThrow("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+      expect(guard).toThrow("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
       expect(emit).not.toHaveBeenCalled();
     } finally {
       host.dispose();

@@ -27,11 +27,11 @@ export interface BotsSpecialistsPersistence {
 export class BotsSpecialistsError extends Error {
   constructor(
     readonly code:
-      | "SONG_SPECIALISTS_DENIED"
-      | "SONG_SPECIALISTS_INVALID"
-      | "SONG_SPECIALISTS_CONFLICT"
-      | "SONG_SPECIALISTS_LIMIT"
-      | "SONG_SPECIALISTS_UNAVAILABLE",
+      | "BOT_SPECIALISTS_DENIED"
+      | "BOT_SPECIALISTS_INVALID"
+      | "BOT_SPECIALISTS_CONFLICT"
+      | "BOT_SPECIALISTS_LIMIT"
+      | "BOT_SPECIALISTS_UNAVAILABLE",
   ) {
     super(code);
     this.name = "BotSpecialistsError";

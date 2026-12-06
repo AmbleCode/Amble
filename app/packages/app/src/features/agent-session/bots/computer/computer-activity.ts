@@ -1,3 +1,4 @@
+import { BOT_BROWSER_TOOL_NAME_PATTERN } from "@getpaseo/protocol/bots-compat-aliases";
 import type { StreamItem } from "@/types/stream";
 import { botsComputerPaneKeys } from "./computer-pane-keys";
 import { botsComputerCardModel, isBotsComputerTool } from "./timeline-card";
@@ -54,7 +55,10 @@ const BROWSER_ACTIONS = new Set([
   "resize",
   "logs",
 ]);
-const BROWSER_TOOL = /(?:^|__|[.:/])(?:bot_browser|computer|browser)_([a-z_]+)$/;
+// COMPAT(botsWireNames): saved timelines carry the former browser tool prefix.
+const BROWSER_TOOL = new RegExp(
+  `(?:^|__|[.:/])(?:${BOT_BROWSER_TOOL_NAME_PATTERN}|computer|browser)_([a-z_]+)$`,
+);
 const HELP_TOOL = /(?:^|__|[.:/])request_browser_help$/;
 
 const L = botsComputerPaneKeys.activity.label;

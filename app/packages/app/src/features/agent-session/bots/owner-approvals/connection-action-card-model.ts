@@ -142,14 +142,14 @@ export function resolveConnectionCardState(input: {
   }
   if (!action) {
     if (readError)
-      return readError === "SONG_CONNECTIONS_UNAVAILABLE"
+      return readError === "BOT_CONNECTIONS_UNAVAILABLE"
         ? { kind: "offline" }
         : { kind: "failed", code: readError };
     return { kind: "checking" };
   }
   if (action.status === "pending") {
     if (action.expiresAt <= now) return { kind: "expired" };
-    if (action.code === "SONG_CONNECTIONS_CHANGED") return { kind: "failed", code: action.code };
+    if (action.code === "BOT_CONNECTIONS_CHANGED") return { kind: "failed", code: action.code };
     return {
       kind: "pending",
       action,

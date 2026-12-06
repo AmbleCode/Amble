@@ -240,7 +240,7 @@ export class ScheduleBotsCoordinator {
       return (await this.botAdmission(schedule.target.agentId)) !== "defer";
     } catch {
       this.host.logger.warn(
-        { code: "SONG_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
+        { code: "BOT_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
         "Bots scheduled work is deferred",
       );
       return false;
@@ -353,7 +353,7 @@ export class ScheduleBotsCoordinator {
     agentId: string,
   ): Promise<Pick<StartAgentRunOptions, "replaceRunning" | "activeTurnBehavior">> {
     const admission = await this.botAdmission?.(agentId);
-    if (admission === "defer") throw new Error("SONG_RUNTIME_PAUSED");
+    if (admission === "defer") throw new Error("BOT_RUNTIME_PAUSED");
     if (admission === undefined || admission === "ordinary") {
       return { replaceRunning: true, activeTurnBehavior: "steer" };
     }
@@ -374,7 +374,7 @@ export class ScheduleBotsCoordinator {
       else await observer.failed(agentId, outcome.failed);
     } catch (error) {
       this.host.logger.warn(
-        { err: error, code: "SONG_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
+        { err: error, code: "BOT_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
         "Bots wake outcome could not be recorded",
       );
     }

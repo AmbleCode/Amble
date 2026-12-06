@@ -142,7 +142,7 @@ export function OwnerApprovalCard({
         setAnswerChoice(answer ?? null);
         setDecided(result.outcome === "approved" ? "approved" : "declined");
       } catch (caught) {
-        setError(failureCode(caught, "SONG_OWNER_APPROVAL_UNAVAILABLE"));
+        setError(failureCode(caught, "BOT_OWNER_APPROVAL_UNAVAILABLE"));
         // A stale or expired request is gone from the host; show what it says now.
         void refresh();
       } finally {
@@ -164,7 +164,7 @@ export function OwnerApprovalCard({
   const askAgain = useCallback(async () => {
     const client = getHostRuntimeStore().getClient(serverId);
     if (!client) {
-      setError("SONG_CAPABILITY_UNAVAILABLE");
+      setError("BOT_CAPABILITY_UNAVAILABLE");
       return;
     }
     setAsked("sending");
@@ -178,7 +178,7 @@ export function OwnerApprovalCard({
       setAsked("sent");
     } catch (caught) {
       setAsked("idle");
-      setError(failureCode(caught, "SONG_ASK_AGAIN_FAILED"));
+      setError(failureCode(caught, "BOT_ASK_AGAIN_FAILED"));
     }
   }, [serverId, agentId]);
   const ask = useCallback(() => void askAgain(), [askAgain]);

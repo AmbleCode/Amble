@@ -21,16 +21,16 @@ export function BotsHermesSection({
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,
   );
   const checkpoints = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.songBotCheckpoints === true,
+    (state) => state.sessions[serverId]?.serverInfo?.features?.botCheckpoints === true,
   );
   const dailyCopies = useSessionStore(
     (state) => state.sessions[serverId]?.serverInfo?.features?.botDailyCopies === true,
   );
   const curator = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.songBotCurator === true,
+    (state) => state.sessions[serverId]?.serverInfo?.features?.botCurator === true,
   );
   const importPreview = useSessionStore(
-    (state) => state.sessions[serverId]?.serverInfo?.features?.songBotImport === true,
+    (state) => state.sessions[serverId]?.serverInfo?.features?.botImport === true,
   );
   const client = useHostRuntimeClient(serverId);
   if (!isOwner || !client) return null;

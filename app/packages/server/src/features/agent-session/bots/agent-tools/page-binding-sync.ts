@@ -6,7 +6,7 @@ import type { BotsPagesAccess, BotsPagesService } from "../pages/index.js";
  * Space page tools do not read the Bots document. They read the host Pages store: the Space has to
  * be linked to this computer, and the conversation needs its own binding (`bind_agent`). A grant
  * that only changes `authorizedSpaceIds` therefore leaves the conversation with
- * SONG_PAGES_DENIED and an empty `list_authorized_spaces`. This module carries an exact grant or
+ * BOT_PAGES_DENIED and an empty `list_authorized_spaces`. This module carries an exact grant or
  * revocation from the document into the Pages store.
  */
 export interface PageBindingSyncPorts {
@@ -53,13 +53,13 @@ export function createPageBindingSync(ports: PageBindingSyncPorts): PageBindingS
 
   async function bindings() {
     const listed = await pages.execute(access, { action: "list_bindings" });
-    if (listed.type !== "bindings") throw new Error("SONG_PAGES_UNAVAILABLE");
+    if (listed.type !== "bindings") throw new Error("BOT_PAGES_UNAVAILABLE");
     return listed.bindings;
   }
 
   async function hostSpaceIds() {
     const listed = await pages.execute(access, { action: "list_spaces" });
-    if (listed.type !== "spaces") throw new Error("SONG_PAGES_UNAVAILABLE");
+    if (listed.type !== "spaces") throw new Error("BOT_PAGES_UNAVAILABLE");
     return new Set(listed.spaces.map((space) => space.id));
   }
 

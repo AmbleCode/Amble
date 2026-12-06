@@ -58,8 +58,8 @@ describe("standing approvals list model", () => {
     expect(standingLastUsed(entry({ lastUsedAt: 250 }))).toBe(250);
   });
   it("a denied turn off is its own state", () => {
-    expect(standingFailure("SONG_CONNECTIONS_DENIED")).toBe("denied");
-    expect(standingFailure("SONG_CONNECTIONS_UNAVAILABLE")).toBe("failed");
+    expect(standingFailure("BOT_CONNECTIONS_DENIED")).toBe("denied");
+    expect(standingFailure("BOT_CONNECTIONS_UNAVAILABLE")).toBe("failed");
     expect(standingFailure(null)).toBe("failed");
   });
 });

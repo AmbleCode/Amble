@@ -14,7 +14,7 @@ export function runScheduleHost(client: {
 }): RunScheduleHost {
   const ask = async (request: BotsRequest) => {
     const result = await client.bots(request);
-    if (result.type !== "run_schedule") throw new Error("SONG_RUN_SCHEDULE_UNAVAILABLE");
+    if (result.type !== "run_schedule") throw new Error("BOT_RUN_SCHEDULE_UNAVAILABLE");
     return result.saved;
   };
   return {

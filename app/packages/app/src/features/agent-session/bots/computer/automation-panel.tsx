@@ -27,7 +27,7 @@ function buildRequest(
 ): BotComputerRequest | null {
   if (action === "status") return { ...target, action };
   if (!status) return null;
-  // COMPAT(songHostBrowser): the host opens and grants its own headless tab; no browserId exists.
+  // COMPAT(botHostBrowser): the host opens and grants its own headless tab; no browserId exists.
   if (action === "grant" && hostBrowser)
     return {
       ...target,
@@ -41,9 +41,9 @@ function buildRequest(
   return status.grant ? { ...target, action, expectedRevision: status.grant.revision } : null;
 }
 function feedbackCode(error: unknown) {
-  return error instanceof Error && /^SONG_COMPUTER_[A-Z_]+$/.test(error.message)
+  return error instanceof Error && /^BOT_COMPUTER_[A-Z_]+$/.test(error.message)
     ? error.message
-    : "SONG_COMPUTER_UNAVAILABLE";
+    : "BOT_COMPUTER_UNAVAILABLE";
 }
 /** Explicit automation review; saving a destination never calls grant. */
 export function BotsComputerAutomationPanel({
@@ -155,7 +155,7 @@ export function BotsComputerAutomationPanel({
           )}
           {failure?.identity === identity && (
             <Text style={styles.error} accessibilityRole="alert">
-              {failure.code === "SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE"
+              {failure.code === "BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE"
                 ? t("bots.hostBrowserUnavailable", {
                     defaultValue:
                       "The browser on this computer could not start. Retry, or check that the computer is running and has its browser installed.",

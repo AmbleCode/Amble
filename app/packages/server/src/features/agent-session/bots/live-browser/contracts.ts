@@ -31,27 +31,27 @@ export interface LiveBrowserControlState {
 }
 
 export type LiveBrowserErrorCode =
-  | "SONG_LIVE_DENIED"
-  | "SONG_LIVE_INVALID"
-  | "SONG_LIVE_HUMAN_HAS_CONTROL"
-  | "SONG_LIVE_RECOVERY_REQUIRED"
-  | "SONG_LIVE_SNAPSHOT_REQUIRED"
-  | "SONG_LIVE_NOT_HOLDER"
-  | "SONG_LIVE_HELD_BY_OTHER"
-  | "SONG_LIVE_AUDIT_UNAVAILABLE"
-  | "SONG_LIVE_UNAVAILABLE"
+  | "BOT_LIVE_DENIED"
+  | "BOT_LIVE_INVALID"
+  | "BOT_LIVE_HUMAN_HAS_CONTROL"
+  | "BOT_LIVE_RECOVERY_REQUIRED"
+  | "BOT_LIVE_SNAPSHOT_REQUIRED"
+  | "BOT_LIVE_NOT_HOLDER"
+  | "BOT_LIVE_HELD_BY_OTHER"
+  | "BOT_LIVE_AUDIT_UNAVAILABLE"
+  | "BOT_LIVE_UNAVAILABLE"
   // The Bot's last action was in a workspace this tab grant does not cover; show nothing rather
   // than a different page.
-  | "SONG_LIVE_OTHER_WORKSPACE"
-  | "SONG_LIVE_REVOKED"
+  | "BOT_LIVE_OTHER_WORKSPACE"
+  | "BOT_LIVE_REVOKED"
   // A secret field has focus: no pixels are produced until it loses focus.
-  | "SONG_LIVE_PAUSED"
+  | "BOT_LIVE_PAUSED"
   // ADR-0182: this host cannot record safely (no secret-withholding channel or no collector), or nothing was readable.
-  | "SONG_LIVE_RECORD_UNAVAILABLE"
+  | "BOT_LIVE_RECORD_UNAVAILABLE"
   // ADR-0162: Owner-only recorded lessons. A missing draft leaks no title or step.
-  | "SONG_TEACH_DRAFT_NOT_FOUND"
-  | "SONG_TEACH_DELETE_FAILED"
-  | "SONG_TEACH_STORAGE_UNAVAILABLE";
+  | "BOT_TEACH_DRAFT_NOT_FOUND"
+  | "BOT_TEACH_DELETE_FAILED"
+  | "BOT_TEACH_STORAGE_UNAVAILABLE";
 
 export class LiveBrowserError extends Error {
   constructor(
@@ -123,8 +123,8 @@ export interface LiveBrowserAccess {
   ownerAllowed(): boolean;
   /** True when this connection's client advertises `botLiveBrowserGeneration` (ADR-0167). */
   supportsGeneration?(): boolean;
-  /** True when this connection's client advertises `songTeachRecorder` (ADR-0182). */
+  /** True when this connection's client advertises `botTeachRecorder` (ADR-0182). */
   supportsRecorder?(): boolean;
-  /** True when this connection's client advertises `songTeachDrafts` (ADR-0162). */
+  /** True when this connection's client advertises `botTeachDrafts` (ADR-0162). */
   supportsDrafts?(): boolean;
 }

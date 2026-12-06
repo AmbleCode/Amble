@@ -189,14 +189,14 @@ test("hidden retained permission reads cannot grant a reopened target", async ()
 });
 test("canonical computer-card statuses never claim a result from an unrelated tool", () => {
   expect(botsComputerCardModel("read_file", "completed")).toBeNull();
-  expect(botsComputerCardModel("music_browser_click", "canceled")?.state).toBe("Interrupted");
-  expect(botsComputerCardModel("music_browser_type", "failed")?.state).toBe("Needs attention");
-  expect(botsComputerCardModel("music_browser_snapshot", "running")?.result).toBeNull();
+  expect(botsComputerCardModel("bot_browser_click", "canceled")?.state).toBe("Interrupted");
+  expect(botsComputerCardModel("bot_browser_type", "failed")?.state).toBe("Needs attention");
+  expect(botsComputerCardModel("bot_browser_snapshot", "running")?.result).toBeNull();
   expect(
-    botsComputerCardModel("music_browser_click", "completed", {
+    botsComputerCardModel("bot_browser_click", "completed", {
       type: "unknown",
       input: {},
-      output: { structuredContent: { code: "SONG_COMPUTER_PAUSED" } },
+      output: { structuredContent: { code: "BOT_COMPUTER_PAUSED" } },
     })?.state,
   ).toBe("Interrupted");
 });
@@ -208,7 +208,7 @@ test("host-browser source grants through grant_host_browser, revokes by exact re
   const request = vi.fn(
     async (_serverId: string, input: BotComputerRequest): Promise<BotComputerStatus> => {
       if (input.action === "grant_host_browser") {
-        if (fail) throw new Error("SONG_COMPUTER_HOST_BROWSER_UNAVAILABLE");
+        if (fail) throw new Error("BOT_COMPUTER_HOST_BROWSER_UNAVAILABLE");
         return snapshot(true);
       }
       return input.action === "revoke" ? snapshot() : snapshot();

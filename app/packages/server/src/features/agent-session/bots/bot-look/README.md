@@ -12,21 +12,21 @@ There is nothing to repair and no error is shown for a bad file.
 
 ## Wire
 
-The look rides the existing `song.bots.request` / `song.bots.response` pair (ADR-0175, rewritten
+The look rides the existing `bot.bots.request` / `bot.bots.response` pair (ADR-0175, rewritten
 2026-11-25):
 
 - `{action: "look"}` → `{type: "look", look}` (`null` when this computer has none).
 - `{action: "set_look", look}` → `{type: "look", look}` with the accepted value.
 
 The existing `list`/`get`/`save` requests and `document`/`conflict` results are unchanged. The host
-advertises `features.songBotLook`; an app asks only when it is true and otherwise keeps its device
+advertises `features.botBotLook`; an app asks only when it is true and otherwise keeps its device
 cache. `server/features/agent-session/bots/session` dispatches the two actions here and leaves every other action
 to the Bots document service.
 
 ## Authority
 
 Owner only: Bots frame admission, session dispatch, and this service each check before parsing,
-after the disk read, and before the atomic publish. A Viewer or agent gets `SONG_BOTS_DENIED`.
+after the disk read, and before the atomic publish. A Viewer or agent gets `BOTS_DENIED`.
 Only `pet` and `orb` are offered by the app; an unknown string stored by a later build is returned
 unchanged and drawn as the default, never rewritten here.
 

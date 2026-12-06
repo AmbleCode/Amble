@@ -49,7 +49,7 @@ function HostDirectory({
   const online = isHostRuntimeConnected(runtime);
   const info = session?.client === runtime?.client ? session?.serverInfo : null;
   const owner = info?.permissions?.includes("daemon.manage") === true;
-  const supported = info?.features?.songCreation === true;
+  const supported = info?.features?.botCreation === true;
   useEffect(() => {
     if (active && online && owner && supported)
       return getHostRuntimeStore().acquireDirectoryDemand(serverId);
@@ -61,7 +61,7 @@ function HostDirectory({
   else if (!owner) return null;
   else if (!supported)
     message =
-      "Bots discovery is unavailable on this host. Update Amble on the computer. (SONG_SPECIALISTS_UNAVAILABLE)";
+      "Bots discovery is unavailable on this host. Update Amble on the computer. (BOT_SPECIALISTS_UNAVAILABLE)";
   else if (runtime?.agentDirectoryError)
     message =
       "Bots conversations could not be loaded. Reconnect the computer and try again. (DOTS_CHAT_UNAVAILABLE)";
@@ -70,7 +70,7 @@ function HostDirectory({
     const found = [...(session?.agents.values() ?? [])].some(
       (agent) => !!agent.workspaceId && !agent.archivedAt && !!readBotAgentDescriptor(agent.labels),
     );
-    if (found || info.features?.songBotSync === true) return null;
+    if (found || info.features?.botSync === true) return null;
     message =
       "No discoverable Bots conversations on this computer. Private bots saved only on another device are not synced.";
   }

@@ -109,12 +109,12 @@ describe("the run schedule of a new Bot chat", () => {
     const f = scheduling();
     await f.apply({ type: "off" });
     expect(f.createOrReplace).not.toHaveBeenCalled();
-    expect(f.setLabels).toHaveBeenCalledWith("agent-one", { "lyre.song.always-on": "false" });
+    expect(f.setLabels).toHaveBeenCalledWith("agent-one", { "lyre.bots.always-on": "false" });
   });
 
   test.each([
-    [capReached, "SONG_AGENT_ALWAYS_ON_CAP_REACHED"],
-    [new Error("below the floor"), "SONG_AGENT_SCHEDULE_INVALID"],
+    [capReached, "BOT_AGENT_ALWAYS_ON_CAP_REACHED"],
+    [new Error("below the floor"), "BOT_AGENT_SCHEDULE_INVALID"],
   ])("a chosen schedule that cannot be created stops the chat (%#)", async (failure, code) => {
     await expect(scheduling(failure).apply({ type: "hourly" })).rejects.toThrow(code);
   });
@@ -135,9 +135,9 @@ describe("the run schedule of a new Bot chat", () => {
     const f = scheduling();
     await expect(
       f.apply(undefined, async () => {
-        throw new Error("SONG_RUN_SCHEDULE_UNAVAILABLE");
+        throw new Error("BOT_RUN_SCHEDULE_UNAVAILABLE");
       }),
-    ).rejects.toThrow("SONG_RUN_SCHEDULE_UNAVAILABLE");
+    ).rejects.toThrow("BOT_RUN_SCHEDULE_UNAVAILABLE");
     expect(f.createOrReplace).not.toHaveBeenCalled();
   });
 });

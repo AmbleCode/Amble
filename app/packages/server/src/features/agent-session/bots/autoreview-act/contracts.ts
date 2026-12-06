@@ -78,9 +78,9 @@ export interface BotsAutoReviewActDecider {
 }
 
 export type ActErrorCode =
-  | "SONG_COMPUTER_DENIED"
-  | "SONG_COMPUTER_INVALID"
-  | "SONG_COMPUTER_AUTOREVIEW_UNAVAILABLE";
+  | "BOT_COMPUTER_DENIED"
+  | "BOT_COMPUTER_INVALID"
+  | "BOT_COMPUTER_AUTOREVIEW_UNAVAILABLE";
 export class BotsAutoReviewActError extends Error {
   constructor(readonly code: ActErrorCode) {
     super(code);

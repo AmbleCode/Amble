@@ -20,7 +20,7 @@ const result = await esbuild.build({
   legalComments: "inline",
 });
 const script = result.outputFiles[0]?.text.replace(/<\/script/gi, "<\\/script");
-if (!script) throw new Error("SONG_EDITOR_BUNDLE_EMPTY");
+if (!script) throw new Error("BOT_EDITOR_BUNDLE_EMPTY");
 const scriptHash = createHash("sha256").update(script).digest("base64");
 const inputs = {};
 for (const name of [
@@ -57,7 +57,7 @@ const formatted = execFileSync(
 );
 if (process.argv.includes("--check")) {
   if ((await readFile(destination, "utf8")) !== formatted)
-    throw new Error("SONG_EDITOR_BUNDLE_STALE");
+    throw new Error("BOT_EDITOR_BUNDLE_STALE");
   console.log(`Verified Bot editor (${Buffer.byteLength(script)} bytes)`);
 } else {
   await writeFile(destination, formatted);

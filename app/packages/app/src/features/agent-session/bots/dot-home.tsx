@@ -750,7 +750,7 @@ export function DotSettings({
               {canUseBotsSpace(dot, item.id) && !item.hostBinding && (
                 <Text style={styles.muted}>
                   {t("botsActions.spaceNotLinked", {
-                    code: "SONG_PAGES_SPACE_NOT_LINKED",
+                    code: "BOT_PAGES_SPACE_NOT_LINKED",
                   })}
                 </Text>
               )}

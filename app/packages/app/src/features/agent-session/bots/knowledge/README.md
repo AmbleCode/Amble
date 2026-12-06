@@ -106,7 +106,7 @@ Research, Memories and Learning keep their three tabs and behavior. All new text
 - **Learning** opens with a status card (`learning-status.ts` decides, `learning-status-card.tsx`
   renders): loading, unavailable (with code), Learning off, Not enrolled, Enrolled, or "unavailable on
   this computer" when the host could not read conversation state
-  (`SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE`; update or reconnect the host). Enrollment is fixed when a
+  (`BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE`; update or reconnect the host). Enrollment is fixed when a
   conversation first binds, so a conversation that is off or not enrolled can never enroll later; the
   card then offers **Start a new learning conversation** through the optional
   `startLearningConversation(target, dot)` port. Root closes the panel and shows the Bot's empty start

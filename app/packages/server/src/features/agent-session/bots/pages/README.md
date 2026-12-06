@@ -93,7 +93,7 @@ cannot revive. No history is deleted, and no account/device migration occurs.
 
 Page deletion retains children at the deleted
 page's parent and increments their revisions. Stale edits fail with
-`SONG_PAGES_CONFLICT`; the client preserves its draft and can read the new page.
+`BOT_PAGES_CONFLICT`; the client preserves its draft and can read the new page.
 
 `FileBotsPagesPersistence(directory)` uses owner hashes as filenames, bounded
 reads, mode-restricted atomic replacements and preserved corrupt bytes. It is

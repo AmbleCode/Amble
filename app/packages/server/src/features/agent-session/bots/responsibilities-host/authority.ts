@@ -46,7 +46,7 @@ export interface ResponsibilityAuthorityPorts {
   generation(agentId: string): number;
 }
 const denied = () => {
-  throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+  throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
 };
 function rethrowAuthorizationError(error: unknown): never {
   // These are the existing remote-access/restart admission denial contracts.

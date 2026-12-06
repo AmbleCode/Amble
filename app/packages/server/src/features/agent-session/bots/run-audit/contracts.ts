@@ -93,9 +93,9 @@ export interface BotsRunAuditQuery {
 }
 
 export type BotsRunAuditErrorCode =
-  | "SONG_RUN_AUDIT_DENIED"
-  | "SONG_RUN_AUDIT_INVALID"
-  | "SONG_RUN_AUDIT_UNAVAILABLE";
+  | "BOT_RUN_AUDIT_DENIED"
+  | "BOT_RUN_AUDIT_INVALID"
+  | "BOT_RUN_AUDIT_UNAVAILABLE";
 
 export class BotsRunAuditError extends Error {
   constructor(readonly code: BotsRunAuditErrorCode) {

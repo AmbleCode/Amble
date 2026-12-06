@@ -26,12 +26,12 @@ export class BotsReviewWaits {
   }): Promise<BotPageReview> {
     const error = (code: ConstructorParameters<typeof BotsPagesReviewWaitError>[0]) =>
       new BotsPagesReviewWaitError(code, input.reviewId, input.digest);
-    if (this.closed || input.signal?.aborted) return Promise.reject(error("SONG_PAGES_CANCELLED"));
+    if (this.closed || input.signal?.aborted) return Promise.reject(error("BOT_PAGES_CANCELLED"));
     if (
       this.entries.size >= 64 ||
       [...this.entries].filter((entry) => entry.ownerId === input.ownerId).length >= 16
     )
-      return Promise.reject(error("SONG_PAGES_LIMIT"));
+      return Promise.reject(error("BOT_PAGES_LIMIT"));
     return new Promise((resolve, reject) => {
       let settled = false;
       let running = false;
@@ -53,7 +53,7 @@ export class BotsReviewWaits {
         if (cause) reject(cause);
         else resolve(review!);
       };
-      const abort = () => finish(null, error("SONG_PAGES_CANCELLED"));
+      const abort = () => finish(null, error("BOT_PAGES_CANCELLED"));
       const project = (review: BotPageReview) => {
         if (projected) return;
         projected = true;
@@ -82,7 +82,7 @@ export class BotsReviewWaits {
               again = false;
               const review = await input.probe();
               if (settled) return;
-              if (review.digest !== input.digest) throw error("SONG_PAGES_REVIEW_CHANGED");
+              if (review.digest !== input.digest) throw error("BOT_PAGES_REVIEW_CHANGED");
               if (review.decision !== "pending") {
                 finish(review);
                 return;
@@ -95,7 +95,7 @@ export class BotsReviewWaits {
               null,
               cause instanceof BotsPagesReviewWaitError
                 ? cause
-                : error(cause instanceof BotsPagesError ? cause.code : "SONG_PAGES_UNAVAILABLE"),
+                : error(cause instanceof BotsPagesError ? cause.code : "BOT_PAGES_UNAVAILABLE"),
             );
           } finally {
             running = false;
@@ -115,7 +115,7 @@ export class BotsReviewWaits {
       // A blocked read/metadata lane cannot extend the provider tool lifetime.
       const recoveryTimer = setTimeout(refresh, BOT_REVIEW_WAIT_TIMEOUT_MS - 250);
       const timer = setTimeout(
-        () => finish(null, error("SONG_PAGES_REVIEW_TIMEOUT")),
+        () => finish(null, error("BOT_PAGES_REVIEW_TIMEOUT")),
         BOT_REVIEW_WAIT_TIMEOUT_MS,
       );
       timer.unref?.();

@@ -114,7 +114,7 @@ test("Bots retains exact-target drafts and uncertain payloads across picker chan
             proposals: [],
           },
         };
-      throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+      throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
     },
   );
   const prepareResearch = vi.fn(async () => undefined);
@@ -471,7 +471,7 @@ test.each([
         }
         if (input.action === "recall_memories")
           return { type: "context", text: "Explicit reviewed memory context" };
-        throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+        throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
       },
     );
     const prepareResearch = vi.fn(async () => undefined);
@@ -980,7 +980,7 @@ async function mount(scenario: Scenario) {
       if (scenario.failReads) throw new Error(scenario.failReads);
       return { type: "snapshot", snapshot: structuredClone(snapshot) } as BotKnowledgeResult;
     }
-    throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+    throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
   });
   const ports = {
     request,
@@ -1072,7 +1072,7 @@ test("a computer that cannot read conversation state is reported as unavailable 
     await ui.tab("Learning");
     const status = page.getByTestId("learning-status");
     await expect.element(status).toHaveTextContent(/unavailable on this computer/);
-    await expect.element(status).toHaveTextContent(/SONG_KNOWLEDGE_ENROLLMENT_UNAVAILABLE/);
+    await expect.element(status).toHaveTextContent(/BOT_KNOWLEDGE_ENROLLMENT_UNAVAILABLE/);
     await expect.element(status).toHaveTextContent(/Update Amble on this computer or reconnect it/);
     expect(startLearningButton().elements()).toHaveLength(0);
   } finally {
@@ -1135,7 +1135,7 @@ test("a lost memory save keeps the person's text and offers keep-mine or save-as
           },
         } as never;
       if (input.action === "save_memory") {
-        if (input.expectedRevision !== stored.revision) throw new Error("SONG_KNOWLEDGE_CONFLICT");
+        if (input.expectedRevision !== stored.revision) throw new Error("BOT_KNOWLEDGE_CONFLICT");
         stored = memory(stored.revision + 1, input.text);
         return { type: "memory", memory: stored } as never;
       }
@@ -1170,14 +1170,14 @@ test("a lost memory save keeps the person's text and offers keep-mine or save-as
 });
 
 test("a denied read says what happened and the next step, with the code", async () => {
-  const denied = await mount({ snapshot: {}, failReads: "SONG_KNOWLEDGE_DENIED" });
+  const denied = await mount({ snapshot: {}, failReads: "BOT_KNOWLEDGE_DENIED" });
   try {
     await expect
       .element(page.getByTestId("knowledge-state"))
       .toHaveTextContent(/Access to these records was denied/);
     await expect
       .element(page.getByTestId("knowledge-state"))
-      .toHaveTextContent(/SONG_KNOWLEDGE_DENIED/);
+      .toHaveTextContent(/BOT_KNOWLEDGE_DENIED/);
   } finally {
     await denied.done();
   }

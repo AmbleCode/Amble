@@ -15,10 +15,10 @@ export class FileBotsPetsStore implements BotsPetsStore {
   constructor(private readonly root: string) {}
 
   private dirFor(id: string): string {
-    if (!BotPetIdSchema.safeParse(id).success) throw new BotsPetsError("SONG_PETS_INVALID");
+    if (!BotPetIdSchema.safeParse(id).success) throw new BotsPetsError("BOT_PETS_INVALID");
     const dir = path.join(this.root, id);
     if (path.dirname(path.resolve(dir)) !== path.resolve(this.root))
-      throw new BotsPetsError("SONG_PETS_INVALID");
+      throw new BotsPetsError("BOT_PETS_INVALID");
     return dir;
   }
 
@@ -27,12 +27,12 @@ export class FileBotsPetsStore implements BotsPetsStore {
     try {
       const stat = await lstat(this.root);
       if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+        throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
       return true;
     } catch (error) {
       if (error instanceof BotsPetsError) throw error;
       if ((error as NodeJS.ErrnoException).code === "ENOENT" && !create) return false;
-      throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+      throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
     }
   }
 
@@ -86,7 +86,7 @@ export class FileBotsPetsStore implements BotsPetsStore {
     await mkdir(dir, { recursive: true, mode: 0o700 });
     const stat = await lstat(dir);
     if (!stat.isDirectory() || stat.isSymbolicLink())
-      throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+      throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
     const tag = randomUUID();
     const sheetTemp = path.join(dir, `.sheet-${tag}`);
     const metaTemp = path.join(dir, `.meta-${tag}`);

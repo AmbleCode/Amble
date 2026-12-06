@@ -24,7 +24,7 @@ vi.mock("../host-capabilities", () => ({
   ): Promise<BotOwnerApprovalsResult> => {
     host.requests.push(request);
     if (request.action === "decide") {
-      if (host.refuse) throw new Error("SONG_OWNER_APPROVAL_DENIED");
+      if (host.refuse) throw new Error("BOT_OWNER_APPROVAL_DENIED");
       return { outcome: host.outcome, approvals: [] } as unknown as BotOwnerApprovalsResult;
     }
     return { approvals: host.rows } as unknown as BotOwnerApprovalsResult;
@@ -204,7 +204,7 @@ test("a host refusal is shown and every answer stays available", async () => {
   await act(async () => {
     await page.getByTestId(`${prefix}always`).click();
   });
-  await expect.element(page.getByRole("alert")).toHaveTextContent("SONG_OWNER_APPROVAL_DENIED");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_OWNER_APPROVAL_DENIED");
   expect(answers()).toEqual(["once", "deny", "conversation", "always"]);
 });
 

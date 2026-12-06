@@ -140,12 +140,12 @@ export const BotLearningResultSchema = z.discriminatedUnion("type", [
   }),
 ]);
 export const BotLearningSessionRequestSchema = z.strictObject({
-  type: z.literal("song.learning.request"),
+  type: z.literal("bot.learning.request"),
   requestId: z.string().min(1).max(200),
   request: BotLearningRequestSchema,
 });
 export const BotLearningSessionResponseSchema = z.strictObject({
-  type: z.literal("song.learning.response"),
+  type: z.literal("bot.learning.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotLearningResultSchema.nullable(),

@@ -46,7 +46,7 @@ describe("Bot provider usage hold", () => {
     expect(f.hold.isHeld(AGENT)).toBe(false);
     expect(await f.hold.observeFailure(AGENT, [message])).toBe(true);
     expect(f.hold.isHeld(AGENT)).toBe(true);
-    expect(f.diagnostic).toHaveBeenCalledWith("SONG_PROVIDER_USAGE_HELD");
+    expect(f.diagnostic).toHaveBeenCalledWith("BOT_PROVIDER_USAGE_HELD");
   });
 
   test.each([

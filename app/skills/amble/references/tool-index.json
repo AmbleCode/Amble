@@ -334,14 +334,14 @@
       "intent": "Use an exact browser tab explicitly granted to the specialist.",
       "availability": "Canonical Bot binding, exact tab and fresh one-use snapshot receipt for input; not native desktop/files/terminal authority.",
       "tools": [
-        "music_browser_click",
-        "music_browser_key",
-        "music_browser_navigate",
-        "music_browser_read",
-        "music_browser_screenshot",
-        "music_browser_scroll",
-        "music_browser_snapshot",
-        "music_browser_type"
+        "bot_browser_click",
+        "bot_browser_key",
+        "bot_browser_navigate",
+        "bot_browser_read",
+        "bot_browser_screenshot",
+        "bot_browser_scroll",
+        "bot_browser_snapshot",
+        "bot_browser_type"
       ]
     }
   ],

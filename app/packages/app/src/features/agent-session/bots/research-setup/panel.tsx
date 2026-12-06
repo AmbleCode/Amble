@@ -25,9 +25,9 @@ export interface BotsResearchSetupPorts {
   manageSearchService(target: BotResearchTarget): void;
 }
 const codeOf = (error: unknown) =>
-  error instanceof Error && /^SONG_(?:RESEARCH|RUNTIME|KNOWLEDGE)_[A-Z_]+$/.test(error.message)
+  error instanceof Error && /^BOT_(?:RESEARCH|RUNTIME|KNOWLEDGE)_[A-Z_]+$/.test(error.message)
     ? error.message
-    : "SONG_RESEARCH_RESULT_UNCERTAIN";
+    : "BOT_RESEARCH_RESULT_UNCERTAIN";
 
 /** Retain this component per exact saved conversation to preserve its setup/question drafts. */
 export function BotsResearchSetup({
@@ -92,7 +92,7 @@ function ResearchForm({
   const running = useRef<{ runId: string; epoch: number } | null>(null);
   const pendingEpoch = useRef<number | null>(null);
   const supported = ports.supports(target.serverId);
-  const needsUpdate = useHostOutdatedFor(target.serverId, "songResearch", "daemon.manage");
+  const needsUpdate = useHostOutdatedFor(target.serverId, "botResearch", "daemon.manage");
   const selection = status?.models.find(
     (row) => JSON.stringify([row.provider, row.model]) === providerModel,
   );
@@ -103,7 +103,7 @@ function ResearchForm({
     try {
       await ports.request(target.serverId, { ...target, action: "cancel", runId: run.runId });
     } catch {
-      if (current.current.active) setFailure("SONG_RESEARCH_CANCEL_UNCERTAIN");
+      if (current.current.active) setFailure("BOT_RESEARCH_CANCEL_UNCERTAIN");
     }
   }, [ports, target]);
   const cancelRef = useRef(cancel);
@@ -159,7 +159,7 @@ function ResearchForm({
         includeMemories,
       });
     } catch {
-      setFailure("SONG_RESEARCH_INVALID");
+      setFailure("BOT_RESEARCH_INVALID");
       return;
     }
     const epoch = current.current.epoch;

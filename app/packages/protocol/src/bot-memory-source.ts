@@ -76,22 +76,22 @@ export const BotMemorySourceResultSchema: z.ZodType<BotMemorySourceResult> = z.s
 });
 
 export const BotMemorySourceSessionRequestSchema = z.strictObject({
-  type: z.literal("song.bot-memory-source.request"),
+  type: z.literal("bot.bot-memory-source.request"),
   requestId: z.string().min(1).max(200),
   request: BotMemorySourceRequestSchema,
 });
 
 export const BotMemorySourceErrorSchema = z.enum([
-  "SONG_MEMORY_SOURCE_DENIED",
-  "SONG_MEMORY_SOURCE_INVALID",
+  "BOT_MEMORY_SOURCE_DENIED",
+  "BOT_MEMORY_SOURCE_INVALID",
   /** The operation is not read-only, or access to it changed since it was reviewed. */
-  "SONG_MEMORY_SOURCE_NOT_ELIGIBLE",
-  "SONG_MEMORY_SOURCE_LIMIT",
-  "SONG_MEMORY_SOURCE_UNAVAILABLE",
+  "BOT_MEMORY_SOURCE_NOT_ELIGIBLE",
+  "BOT_MEMORY_SOURCE_LIMIT",
+  "BOT_MEMORY_SOURCE_UNAVAILABLE",
 ]);
 
 export const BotMemorySourceSessionResponseSchema = z.strictObject({
-  type: z.literal("song.bot-memory-source.response"),
+  type: z.literal("bot.bot-memory-source.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotMemorySourceResultSchema.nullable(),

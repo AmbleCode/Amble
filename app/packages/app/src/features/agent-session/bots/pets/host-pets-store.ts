@@ -2,8 +2,8 @@ import { create, type StoreApi, type UseBoundStore } from "zustand";
 import type { BotPetEntry, BotPetsRequest, BotPetsResult } from "@getpaseo/protocol/bot-pets";
 import type { CustomPetRecord } from "./custom-pets";
 
-// COMPAT(songPetLibrary): imported pets live on the person's own computers (hosts) that advertise
-// `features.songPetLibrary`, so every device paired with that computer sees the same pets. A
+// COMPAT(botPetLibrary): imported pets live on the person's own computers (hosts) that advertise
+// `features.botPetLibrary`, so every device paired with that computer sees the same pets. A
 // host without the flag is never attached; its pets stay on the importing device as before.
 
 /** The one host call this store needs. */

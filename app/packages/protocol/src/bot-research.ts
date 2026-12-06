@@ -75,12 +75,12 @@ export const BotResearchResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("cancelled"), runId: z.string().uuid() }),
 ]);
 export const BotResearchCallRequestSchema = z.strictObject({
-  type: z.literal("song.research.request"),
+  type: z.literal("bot.research.request"),
   requestId: id,
   request: BotResearchRequestSchema,
 });
 export const BotResearchCallResponseSchema = z.strictObject({
-  type: z.literal("song.research.response"),
+  type: z.literal("bot.research.response"),
   payload: z.strictObject({
     requestId: id,
     result: BotResearchResultSchema.nullable(),

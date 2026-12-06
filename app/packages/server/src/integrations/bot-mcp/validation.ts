@@ -7,10 +7,10 @@ import { redactSecrets } from "../../features/safety/secret-redaction/index.js";
 export function botsJson(value: unknown, maxBytes = 16384): string {
   let nodes = 0;
   function copy(input: unknown, depth: number): unknown {
-    if (++nodes > 2048 || depth > 16) throw new Error("SONG_CONNECTIONS_LIMIT");
+    if (++nodes > 2048 || depth > 16) throw new Error("BOT_CONNECTIONS_LIMIT");
     if (input === null || typeof input === "boolean") return input;
     if (typeof input === "string") {
-      if (input.length > maxBytes) throw new Error("SONG_CONNECTIONS_LIMIT");
+      if (input.length > maxBytes) throw new Error("BOT_CONNECTIONS_LIMIT");
       return input;
     }
     if (typeof input === "number" && Number.isFinite(input)) return input;
@@ -20,26 +20,26 @@ export function botsJson(value: unknown, maxBytes = 16384): string {
       typeof input !== "object" ||
       ![Object.prototype, null].includes(Object.getPrototypeOf(input))
     )
-      throw new Error("SONG_CONNECTIONS_INVALID");
+      throw new Error("BOT_CONNECTIONS_INVALID");
     const output: Record<string, unknown> = Object.create(null);
     for (const key of Object.keys(input).sort()) {
       if (["__proto__", "prototype", "constructor"].includes(key))
-        throw new Error("SONG_CONNECTIONS_INVALID");
+        throw new Error("BOT_CONNECTIONS_INVALID");
       const descriptor = Object.getOwnPropertyDescriptor(input, key);
-      if (!descriptor || !("value" in descriptor)) throw new Error("SONG_CONNECTIONS_INVALID");
+      if (!descriptor || !("value" in descriptor)) throw new Error("BOT_CONNECTIONS_INVALID");
       output[key] = copy(descriptor.value, depth + 1);
     }
     return output;
   }
   const text = JSON.stringify(copy(value, 0));
-  if (Buffer.byteLength(text, "utf8") > maxBytes) throw new Error("SONG_CONNECTIONS_LIMIT");
+  if (Buffer.byteLength(text, "utf8") > maxBytes) throw new Error("BOT_CONNECTIONS_LIMIT");
   return text;
 }
 
 /** Untrusted remote schemas never fetch references, execute regexes or poison an SDK $id cache. */
 export function assertBotsToolArguments(schemaText: string, args: Record<string, unknown>): void {
   const schema = JSON.parse(botsJson(JSON.parse(schemaText), 32768)) as Record<string, unknown>;
-  if (schema.type !== "object") throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+  if (schema.type !== "object") throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
   const keywords = new Set([
     "type",
     "title",
@@ -81,16 +81,16 @@ export function assertBotsToolArguments(schemaText: string, args: Record<string,
   ]);
   const inspectObjectChildren = (key: string, value: unknown): void => {
     if (!value || typeof value !== "object" || Array.isArray(value))
-      throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
     for (const child of Object.values(value))
       if (!(key === "dependencies" && Array.isArray(child))) inspect(child);
   };
   const inspect = (node: unknown): void => {
     if (typeof node === "boolean") return;
     if (!node || typeof node !== "object" || Array.isArray(node))
-      throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+      throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
     for (const [key, value] of Object.entries(node)) {
-      if (!keywords.has(key)) throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+      if (!keywords.has(key)) throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
       if (
         key === "$schema" &&
         ![
@@ -98,14 +98,14 @@ export function assertBotsToolArguments(schemaText: string, args: Record<string,
           "http://json-schema.org/draft-07/schema",
         ].includes(String(value))
       )
-        throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+        throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
       if (["properties", "definitions", "dependencies"].includes(key)) {
         inspectObjectChildren(key, value);
       } else if (
         ["allOf", "anyOf", "oneOf"].includes(key) ||
         (key === "items" && Array.isArray(value))
       ) {
-        if (!Array.isArray(value)) throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+        if (!Array.isArray(value)) throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
         for (const child of value) inspect(child);
       } else if (
         ["additionalProperties", "items", "contains", "not", "if", "then", "else"].includes(key)
@@ -126,7 +126,7 @@ export function assertBotsToolArguments(schemaText: string, args: Record<string,
     }),
   ).getValidator(schema as Parameters<AjvJsonSchemaValidator["getValidator"]>[0]);
   const input = JSON.parse(botsJson(args));
-  if (!validator(input).valid) throw new Error("SONG_CONNECTIONS_INVALID");
+  if (!validator(input).valid) throw new Error("BOT_CONNECTIONS_INVALID");
 }
 
 export function botsSecretValues(config: McpServerConfig): string[] {

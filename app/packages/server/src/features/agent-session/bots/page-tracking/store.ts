@@ -68,17 +68,17 @@ export class FileTrackingStore implements TrackingStore {
     try {
       const stat = await lstat(target);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > TRACKING_STATE_MAX_BYTES)
-        throw new Error("SONG_TRACKING_UNAVAILABLE");
+        throw new Error("BOT_TRACKING_UNAVAILABLE");
       return JSON.parse(await readFile(target, "utf8"));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new Error("SONG_TRACKING_UNAVAILABLE", { cause: error });
+      throw new Error("BOT_TRACKING_UNAVAILABLE", { cause: error });
     }
   }
 
   async save(state: TrackingState): Promise<void> {
     const text = JSON.stringify(state);
-    if (Buffer.byteLength(text) > TRACKING_STATE_MAX_BYTES) throw new Error("SONG_TRACKING_LIMIT");
+    if (Buffer.byteLength(text) > TRACKING_STATE_MAX_BYTES) throw new Error("BOT_TRACKING_LIMIT");
     await mkdir(this.directory, { recursive: true, mode: 0o700 });
     await writeFileAtomic(path.join(this.directory, "state.json"), text);
   }

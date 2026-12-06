@@ -20,14 +20,13 @@ export class FileBotLookStore {
     if (create) await mkdir(this.directory, { recursive: true, mode: 0o700 });
     try {
       const stat = await lstat(this.directory);
-      if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotLookError("SONG_BOTS_UNAVAILABLE");
+      if (!stat.isDirectory() || stat.isSymbolicLink()) throw new BotLookError("BOTS_UNAVAILABLE");
       return true;
     } catch (error) {
       if (!create && (error as NodeJS.ErrnoException).code === "ENOENT") return false;
       if (error instanceof BotLookError) throw error;
       if (!create) return false;
-      throw new BotLookError("SONG_BOTS_UNAVAILABLE");
+      throw new BotLookError("BOTS_UNAVAILABLE");
     }
   }
 
@@ -66,7 +65,7 @@ export class FileBotLookStore {
 
   async save(look: string, assertCurrent: () => void): Promise<void> {
     if (look.length < 1 || look.length > BOT_LOOK_MAX_LENGTH)
-      throw new BotLookError("SONG_BOTS_INVALID");
+      throw new BotLookError("BOTS_INVALID");
     const bytes = JSON.stringify({ version: 1, look });
     await this.checkDirectory(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);

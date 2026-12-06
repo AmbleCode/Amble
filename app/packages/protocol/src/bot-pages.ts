@@ -148,12 +148,12 @@ export const BotPagesResultSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("receipt"), receipt: BotPageReceiptSchema }),
 ]);
 export const BotPagesSessionRequestSchema = z.strictObject({
-  type: z.literal("song.pages.request"),
+  type: z.literal("bot.pages.request"),
   requestId: z.string().min(1).max(200),
   request: BotPagesRequestSchema,
 });
 export const BotPagesSessionResponseSchema = z.strictObject({
-  type: z.literal("song.pages.response"),
+  type: z.literal("bot.pages.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotPagesResultSchema,

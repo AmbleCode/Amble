@@ -90,7 +90,7 @@ export type MemorySourceSaveFailure = "notEligible" | "limit" | "saveFailed";
 
 export function saveFailure(error: unknown): MemorySourceSaveFailure {
   const message = error instanceof Error ? error.message : String(error);
-  if (message.includes("SONG_MEMORY_SOURCE_NOT_ELIGIBLE")) return "notEligible";
-  if (message.includes("SONG_MEMORY_SOURCE_LIMIT")) return "limit";
+  if (message.includes("BOT_MEMORY_SOURCE_NOT_ELIGIBLE")) return "notEligible";
+  if (message.includes("BOT_MEMORY_SOURCE_LIMIT")) return "limit";
   return "saveFailed";
 }

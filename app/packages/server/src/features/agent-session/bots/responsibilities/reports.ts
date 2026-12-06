@@ -17,17 +17,17 @@ export function reserveOutboxSlot(state: BotsResponsibilityState) {
     }),
   );
   const index = state.outbox.findIndex((row) => row.phase === "delivered" && !pinned.has(row.id));
-  if (index < 0) throw new Fault("SONG_RESPONSIBILITY_LIMIT");
+  if (index < 0) throw new Fault("BOT_RESPONSIBILITY_LIMIT");
   state.outbox.splice(index, 1);
 }
 
 export function validateCoverageReport(report: BotResponsibilityReport) {
   if (report.kind === "final" && (!report.coverage?.complete || !report.coverage.evidence.length))
-    throw new Fault("SONG_RESPONSIBILITY_INVALID");
+    throw new Fault("BOT_RESPONSIBILITY_INVALID");
   if (report.coverage?.complete && !report.coverage.evidence.length)
-    throw new Fault("SONG_RESPONSIBILITY_INVALID");
+    throw new Fault("BOT_RESPONSIBILITY_INVALID");
   if (report.coverage?.complete && (report.kind === "unavailable" || report.kind === "unknown"))
-    throw new Fault("SONG_RESPONSIBILITY_INVALID");
+    throw new Fault("BOT_RESPONSIBILITY_INVALID");
 }
 
 /** Applies an already host-admitted report to a private cloned transaction. */

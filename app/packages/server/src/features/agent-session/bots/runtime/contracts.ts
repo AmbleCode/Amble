@@ -2,13 +2,13 @@ import { z } from "zod";
 import type { BotRuntimeCleanup, BotRuntimeOperationKind } from "@getpaseo/protocol/bot-runtime";
 
 export type BotsRuntimeCode =
-  | "SONG_RUNTIME_DENIED"
-  | "SONG_RUNTIME_INVALID"
-  | "SONG_RUNTIME_CONFLICT"
-  | "SONG_RUNTIME_PAUSED"
-  | "SONG_RUNTIME_CANCELLED"
-  | "SONG_RUNTIME_UNAVAILABLE"
-  | "SONG_RUNTIME_LIMIT";
+  | "BOT_RUNTIME_DENIED"
+  | "BOT_RUNTIME_INVALID"
+  | "BOT_RUNTIME_CONFLICT"
+  | "BOT_RUNTIME_PAUSED"
+  | "BOT_RUNTIME_CANCELLED"
+  | "BOT_RUNTIME_UNAVAILABLE"
+  | "BOT_RUNTIME_LIMIT";
 export class BotsRuntimeError extends Error {
   constructor(readonly code: BotsRuntimeCode) {
     super(code);

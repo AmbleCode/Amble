@@ -7,7 +7,7 @@ import type { PageBindingSync } from "./page-binding-sync.js";
  *
  * The Space page tools read the Pages binding, not the document. Without this, a Space the Owner
  * ticks in Bots settings reaches no conversation (only an approved `assign_bot` grant binds one),
- * so existing chats and every scheduled run see `[]` and SONG_PAGES_DENIED.
+ * so existing chats and every scheduled run see `[]` and BOT_PAGES_DENIED.
  *
  * A new binding revision cancels the conversation's run, so access is only added while the
  * conversation is idle: after an Owner save, at host start, and when a turn ends. It adds only the
@@ -102,7 +102,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
       const space = document.spaces.find((row) => row.id === spaceId);
       if (!space) return false;
       if (space.hostBinding?.serverId === ports.serverId) return true;
-      const code = space.hostBinding ? "SONG_PAGES_SPACE_ELSEWHERE" : "SONG_PAGES_SPACE_NOT_LINKED";
+      const code = space.hostBinding ? "BOT_PAGES_SPACE_ELSEWHERE" : "BOT_PAGES_SPACE_NOT_LINKED";
       noteOnce(code, { agentId, dotId, spaceId });
       return false;
     });
@@ -115,7 +115,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
       if (!spaceIds.length || !(await ports.idle(agentId)) || disposed) return;
       await ports.sync.grant({ agentId, dotId, document, spaceIds });
     } catch (error) {
-      noteOnce("SONG_PAGES_FOLLOW_FAILED", { agentId, error: detailOf(error) });
+      noteOnce("BOT_PAGES_FOLLOW_FAILED", { agentId, error: detailOf(error) });
     }
   };
 
@@ -126,7 +126,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
       for (const [agentId, dotId] of await botConversations(ports, document))
         if (chosen(agentId, dotId)) await addOne(document, agentId, dotId);
     } catch (error) {
-      noteOnce("SONG_PAGES_FOLLOW_FAILED", { error: detailOf(error) });
+      noteOnce("BOT_PAGES_FOLLOW_FAILED", { error: detailOf(error) });
     }
   };
 
@@ -139,7 +139,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
     try {
       await ports.sync.revoke({ dotId, document, spaceIds, ...(agentIds ? { agentIds } : {}) });
     } catch (error) {
-      ports.diagnose("SONG_PAGES_REVOKE_FAILED", { dotId, error: detailOf(error) });
+      ports.diagnose("BOT_PAGES_REVOKE_FAILED", { dotId, error: detailOf(error) });
     }
   };
 
@@ -148,7 +148,7 @@ export function createSpaceAccessFollow(ports: SpaceAccessFollowPorts) {
     try {
       return new Map((await ports.enrollments()).map((row) => [row.agentId, row.dotId]));
     } catch (error) {
-      ports.diagnose("SONG_PAGES_FOLLOW_FAILED", { error: detailOf(error) });
+      ports.diagnose("BOT_PAGES_FOLLOW_FAILED", { error: detailOf(error) });
       return new Map<string, string>();
     }
   };

@@ -45,10 +45,8 @@ export type { MutableDaemonConfig, MutableDaemonConfigPatch } from "@getpaseo/pr
 type ChordsRunReflectionRecord = NonNullable<
   NonNullable<PersistedConfig["daemon"]>["chordsRunReflection"]
 >;
-type BotCheckpointRecord = NonNullable<
-  NonNullable<PersistedConfig["daemon"]>["songBotCheckpoints"]
->;
-type BotCuratorRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["songBotCurator"]>;
+type BotCheckpointRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["botCheckpoints"]>;
+type BotCuratorRecord = NonNullable<NonNullable<PersistedConfig["daemon"]>["botCurator"]>;
 
 type MutableDaemonConfig = import("@getpaseo/protocol/messages").MutableDaemonConfig;
 type MutableDaemonConfigPatch = import("@getpaseo/protocol/messages").MutableDaemonConfigPatch;
@@ -911,7 +909,7 @@ export class DaemonConfigStore {
   }
 
   /**
-   * COMPAT(songRunReflection): host-owned Chords end-of-run reflection setting. Default OFF;
+   * COMPAT(botRunReflection): host-owned Chords end-of-run reflection setting. Default OFF;
    * absence reads as off. Written only through the owner-only `bot.run-reflection` RPC and not
    * part of the client-mutable patch surface.
    */

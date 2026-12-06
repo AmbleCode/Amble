@@ -25,7 +25,7 @@ export type {
 } from "./types.js";
 
 /** Proposed `server_info.features` key (optional, additive). */
-export const BOT_ISOLATION_FEATURE = "songBotIsolation";
+export const BOT_ISOLATION_FEATURE = "botIsolation";
 /** Proposed host setting key; default true. */
 export const ISOLATE_CHORDS_BOTS_SETTING = "chordsBotsOnOwnComputer";
 export { BOT_CLOUD_DESKTOP_FEATURE } from "./desktop-session.js";

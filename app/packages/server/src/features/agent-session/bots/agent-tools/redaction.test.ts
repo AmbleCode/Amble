@@ -39,7 +39,7 @@ test.each([
 test("explicitly published definitions, unrelated results and removal fences keep their existing owners", () => {
   for (const raw of [
     {
-      type: "song.specialists.response",
+      type: "bot.specialists.response",
       payload: { result: { records: [{ instructions: "Explicitly shared" }] } },
     },
     { type: "agent_update", payload: { kind: "remove", agentId: "agent" } },

@@ -227,10 +227,10 @@ describe("shadow mode has no effect on the real action", () => {
 
   it("the scripted run really exercises allow, deny and ask", async () => {
     expect((await scenario(policies[1]![1])).outcomes.join("|")).toMatch(
-      /SONG_COMPUTER_POLICY_DENIED/,
+      /BOT_COMPUTER_POLICY_DENIED/,
     );
     expect((await scenario(policies[3]![1])).previews.length).toBeGreaterThan(0);
-    expect((await scenario(policies[2]![1])).outcomes[2]).toMatch(/SONG_COMPUTER_POLICY_DENIED/);
+    expect((await scenario(policies[2]![1])).outcomes[2]).toMatch(/BOT_COMPUTER_POLICY_DENIED/);
   });
 
   it("the observer sees the gate's own inputs and the browser gets no extra command for it", async () => {

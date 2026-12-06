@@ -40,7 +40,7 @@ interface Options {
 export function applyBotsSlackToolProfile<T extends Options>(options: T, enabled: boolean): T {
   if (!enabled) return options;
   const gateway = options.mcpServers?.amble;
-  if (!gateway) throw new Error("SONG_SLACK_TOOLS_GATEWAY_UNAVAILABLE");
+  if (!gateway) throw new Error("BOT_SLACK_TOOLS_GATEWAY_UNAVAILABLE");
   return {
     ...options,
     tools: [],

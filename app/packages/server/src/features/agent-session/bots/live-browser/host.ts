@@ -25,7 +25,7 @@ export interface BotsLiveBrowserHostPorts {
   activity?: Pick<AgentBrowserActivity, "view">;
 }
 
-/** Wire dispatcher for `song.live-browser.request`. Owner access is checked before parsing. */
+/** Wire dispatcher for `bot.live-browser.request`. Owner access is checked before parsing. */
 export class BotsLiveBrowserHost {
   constructor(private readonly ports: BotsLiveBrowserHostPorts) {}
 
@@ -41,9 +41,9 @@ export class BotsLiveBrowserHost {
     raw: unknown,
     sessionId: string,
   ): Promise<BotLiveBrowserResult> {
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const parsed = BotLiveBrowserRequestSchema.safeParse(raw);
-    if (!parsed.success) throw new LiveBrowserError("SONG_LIVE_INVALID");
+    if (!parsed.success) throw new LiveBrowserError("BOT_LIVE_INVALID");
     const req = parsed.data;
     return req.action === "preview"
       ? this.preview(access, req.botId)
@@ -70,8 +70,7 @@ export class BotsLiveBrowserHost {
           frame = await session.screenshot(access, ref);
         } catch (error) {
           // A focused secret field withholds the page: report it, not a failure.
-          if (!(error instanceof LiveBrowserError && error.code === "SONG_LIVE_PAUSED"))
-            throw error;
+          if (!(error instanceof LiveBrowserError && error.code === "BOT_LIVE_PAUSED")) throw error;
           paused = "secret";
         }
         break;
@@ -101,7 +100,7 @@ export class BotsLiveBrowserHost {
         break;
       case "stored_frame":
         if (!(await this.ports.grantActive(req.botId).catch(() => false)))
-          throw new LiveBrowserError("SONG_LIVE_REVOKED");
+          throw new LiveBrowserError("BOT_LIVE_REVOKED");
         frame = await this.ports.frames.nearest(req.botId, req.at);
         break;
       case "teach_list":
@@ -140,11 +139,11 @@ export class BotsLiveBrowserHost {
    */
   private async preview(access: LiveBrowserAccess, agentId: string): Promise<BotLiveBrowserResult> {
     const { session, activity } = this.ports;
-    if (!activity) throw new LiveBrowserError("SONG_LIVE_UNAVAILABLE");
+    if (!activity) throw new LiveBrowserError("BOT_LIVE_UNAVAILABLE");
     const held = () => session.state(access, { botId: agentId }).holder === "human";
     const view = held() ? null : await activity.view(agentId);
     // Owner access or the holder may have changed while the frame was produced.
-    if (!access.ownerAllowed()) throw new LiveBrowserError("SONG_LIVE_DENIED");
+    if (!access.ownerAllowed()) throw new LiveBrowserError("BOT_LIVE_DENIED");
     const state = session.state(access, { botId: agentId });
     const shown = view && !held() ? view : null;
     return {
@@ -166,7 +165,7 @@ export class BotsLiveBrowserHost {
   ): Promise<TeachStopResult | undefined> {
     const recorder = this.ports.recorder;
     if (!recorder || access.supportsRecorder?.() !== true)
-      throw new LiveBrowserError("SONG_LIVE_INVALID");
+      throw new LiveBrowserError("BOT_LIVE_INVALID");
     if (action === "record_start") {
       await recorder.start(access, sessionId, botId);
       return undefined;
@@ -174,7 +173,7 @@ export class BotsLiveBrowserHost {
     return recorder.stop(access, botId);
   }
 
-  /** COMPAT(songTeachDrafts, ADR-0162): draft list/get/delete exist only on a host and client that advertise it. */
+  /** COMPAT(botTeachDrafts, ADR-0162): draft list/get/delete exist only on a host and client that advertise it. */
   private async teach(
     access: LiveBrowserAccess,
     action: "list",
@@ -200,9 +199,9 @@ export class BotsLiveBrowserHost {
   ): Promise<BotTeachDraftSummary[] | BotTeachDraft | void> {
     const recorder = this.ports.recorder;
     if (!recorder || access.supportsDrafts?.() !== true)
-      throw new LiveBrowserError("SONG_LIVE_INVALID");
+      throw new LiveBrowserError("BOT_LIVE_INVALID");
     if (action === "list") return recorder.listDrafts(access, botId);
-    if (!draftId) throw new LiveBrowserError("SONG_TEACH_DRAFT_NOT_FOUND");
+    if (!draftId) throw new LiveBrowserError("BOT_TEACH_DRAFT_NOT_FOUND");
     if (action === "get") return recorder.getDraft(access, botId, draftId);
     await recorder.deleteDraft(access, botId, draftId);
   }
@@ -212,7 +211,7 @@ export class BotsLiveBrowserHost {
     await this.ports.recorder?.endForRelease(botId, principalId).catch(() => undefined);
   }
 
-  /** COMPAT(songTeachRecorder): only clients that advertise it may receive these keys (ADR-0182). */
+  /** COMPAT(botTeachRecorder): only clients that advertise it may receive these keys (ADR-0182). */
   private recordingKeys(
     access: LiveBrowserAccess,
     botId: string,

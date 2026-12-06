@@ -11,7 +11,7 @@ export interface BotsCreationCompletion {
   required?: boolean;
 }
 const keyFor = (draftId: string) => {
-  if (!draftId.trim() || draftId.length > 120) throw new Error("SONG_CREATION_DRAFT_MISMATCH");
+  if (!draftId.trim() || draftId.length > 120) throw new Error("BOT_CREATION_DRAFT_MISMATCH");
   return `amble-song-prepared-draft-v1:${encodeURIComponent(draftId)}`;
 };
 
@@ -26,11 +26,11 @@ export function createBotsCreationCheckpoints(
   return {
     async prepare(draftId: string, dotId: string) {
       const key = keyFor(draftId);
-      if (!dotId.trim() || dotId.length > 120) throw new Error("SONG_CREATION_DRAFT_MISMATCH");
+      if (!dotId.trim() || dotId.length > 120) throw new Error("BOT_CREATION_DRAFT_MISMATCH");
       const value = JSON.stringify({ draftId, dotId });
       const write = async () => {
         const before = await storage.getItem(key);
-        if (before !== null && before !== value) throw new Error("SONG_CREATION_DRAFT_MISMATCH");
+        if (before !== null && before !== value) throw new Error("BOT_CREATION_DRAFT_MISMATCH");
         if (before === null) await storage.setItem(key, value);
         prepared.add(draftId);
       };
@@ -55,7 +55,7 @@ export function createBotsCreationCheckpoints(
         if (!known) {
           const raw = await storage.getItem(keyFor(input.draftId));
           if (raw === null) return "untracked";
-          if (raw.length > 1024) throw new Error("SONG_CREATION_RECEIPT_INVALID");
+          if (raw.length > 1024) throw new Error("BOT_CREATION_RECEIPT_INVALID");
           const value: unknown = JSON.parse(raw);
           if (
             !value ||
@@ -66,7 +66,7 @@ export function createBotsCreationCheckpoints(
             typeof value.dotId !== "string" ||
             !value.dotId.trim()
           )
-            throw new Error("SONG_CREATION_RECEIPT_INVALID");
+            throw new Error("BOT_CREATION_RECEIPT_INVALID");
           known = true;
           prepared.add(input.draftId);
         }

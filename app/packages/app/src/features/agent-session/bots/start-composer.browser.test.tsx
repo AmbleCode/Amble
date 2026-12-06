@@ -91,7 +91,7 @@ function DiagnosticComposerFixture() {
 test.each([
   [false, undefined, "models"],
   [true, "DOTS_PROFILE_UNAVAILABLE", "models"],
-  [true, "SONG_CREATION_HOST_LINK_REQUIRED", "spaces"],
+  [true, "BOT_CREATION_HOST_LINK_REQUIRED", "spaces"],
 ] as const)(
   "recovery opens %s/%s settings without retrying or dispatching",
   async (available, code, group) => {

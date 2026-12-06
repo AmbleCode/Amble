@@ -3,12 +3,12 @@ import type { BotDesktopSessionPort } from "./desktop-session.js";
 
 export class BotDesktopDeniedError extends Error {
   constructor() {
-    super("SONG_BOT_DESKTOP_DENIED");
+    super("BOT_DESKTOP_DENIED");
   }
 }
 
 /**
- * Wire dispatcher for `song.bot-desktop.request`. Owner access is checked before any port call.
+ * Wire dispatcher for `bot.bot-desktop.request`. Owner access is checked before any port call.
  * Gate reasons come back as results, never as thrown provider errors; no endpoint or token
  * from the port crosses the wire (only the short-lived takeover URL from `open`).
  */

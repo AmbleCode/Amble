@@ -34,19 +34,19 @@ export const BotSpecialistsResultSchema = z.strictObject({
 });
 export type BotSpecialistsResult = z.infer<typeof BotSpecialistsResultSchema>;
 export const BotSpecialistsErrorSchema = z.enum([
-  "SONG_SPECIALISTS_DENIED",
-  "SONG_SPECIALISTS_INVALID",
-  "SONG_SPECIALISTS_CONFLICT",
-  "SONG_SPECIALISTS_LIMIT",
-  "SONG_SPECIALISTS_UNAVAILABLE",
+  "BOT_SPECIALISTS_DENIED",
+  "BOT_SPECIALISTS_INVALID",
+  "BOT_SPECIALISTS_CONFLICT",
+  "BOT_SPECIALISTS_LIMIT",
+  "BOT_SPECIALISTS_UNAVAILABLE",
 ]);
 export const BotSpecialistsSessionRequestSchema = z.strictObject({
-  type: z.literal("song.specialists.request"),
+  type: z.literal("bot.specialists.request"),
   requestId: z.string().min(1).max(200),
   request: BotSpecialistsRequestSchema,
 });
 export const BotSpecialistsSessionResponseSchema = z.strictObject({
-  type: z.literal("song.specialists.response"),
+  type: z.literal("bot.specialists.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotSpecialistsResultSchema.nullable(),
@@ -64,12 +64,12 @@ export const BotAccountSpecialistsResultSchema = BotSpecialistsResultSchema.exte
 });
 export type BotAccountSpecialistsResult = z.infer<typeof BotAccountSpecialistsResultSchema>;
 export const BotAccountSpecialistsSessionRequestSchema = z.strictObject({
-  type: z.literal("song.account-specialists.request"),
+  type: z.literal("bot.account-specialists.request"),
   requestId: z.string().min(1).max(200),
   ...BotAccountSpecialistsRequestSchema.shape,
 });
 export const BotAccountSpecialistsSessionResponseSchema = z.strictObject({
-  type: z.literal("song.account-specialists.response"),
+  type: z.literal("bot.account-specialists.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotAccountSpecialistsResultSchema.nullable(),

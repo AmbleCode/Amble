@@ -142,7 +142,7 @@ export function BotsSharedSpecialists({
           (row) => row.id === record.id && row.shared && row.revision === record.revision,
         );
         if (!visible.current || token !== generation.current) return;
-        if (!source) throw new Error("SONG_SPECIALISTS_DENIED");
+        if (!source) throw new Error("BOT_SPECIALISTS_DENIED");
         await ports.add(source);
         if (visible.current && token === generation.current)
           setNotice(

@@ -7,7 +7,7 @@ function expectKind<K extends BotDesktopResult["kind"]>(
   result: BotDesktopResult,
   kind: K,
 ): Extract<BotDesktopResult, { kind: K }> {
-  if (result.kind !== kind) throw new Error("SONG_BOT_DESKTOP_UNAVAILABLE");
+  if (result.kind !== kind) throw new Error("BOT_DESKTOP_UNAVAILABLE");
   return result as Extract<BotDesktopResult, { kind: K }>;
 }
 

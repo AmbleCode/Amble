@@ -169,7 +169,7 @@ export function BotsConnectionsPanel({
         <Text style={styles.muted}>
           {target
             ? t(
-                "Reconnect this computer with Bots connection support. Saved review and exact pending action identities are retained. (SONG_CONNECTIONS_UNAVAILABLE)",
+                "Reconnect this computer with Bots connection support. Saved review and exact pending action identities are retained. (BOT_CONNECTIONS_UNAVAILABLE)",
               )
             : t(
                 "Prepare and send a Bot conversation on a linked computer before managing its connections.",

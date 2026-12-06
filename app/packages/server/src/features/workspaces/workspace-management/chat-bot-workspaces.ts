@@ -123,7 +123,7 @@ export function createAmbleWorkspaceProvisioning(deps: {
       dotId,
       async (cwd) => {
         if ((await workspaceGitService.getCheckout(cwd)).isGit) {
-          throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED");
+          throw new Error("BOT_WORKSPACE_CREATE_FAILED");
         }
         const workspaces = await workspaceRegistry.listAll();
         const existing = workspaces.find((workspace) => areEquivalentPaths(workspace.cwd, cwd));

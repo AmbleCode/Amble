@@ -93,7 +93,7 @@ test("channel tool RPC denies before parse/read and does not extend older strict
   const f = toolFixture();
   await expect(
     f.service.executeTools({ ...owner, authorize: async () => false }, {}),
-  ).rejects.toThrow("SONG_WORKFLOWS_DENIED");
+  ).rejects.toThrow("BOT_WORKFLOWS_DENIED");
   expect(f.persistence.load).not.toHaveBeenCalled();
   await f.service.executeTools(owner, f.request);
   const legacy = await f.service.execute(owner, { action: "list_slack" });
@@ -121,7 +121,7 @@ test("reviewed tools bind only an exact reserved future private thread and froze
     principalId: slackPrivatePrincipal(connection),
     target: { agentId: "web-agent", workspaceId: "workspace" },
   };
-  await expect(f.service.prepareToolChat(input)).rejects.toThrow("SONG_SLACK_TOOLS_DENIED");
+  await expect(f.service.prepareToolChat(input)).rejects.toThrow("BOT_SLACK_TOOLS_DENIED");
   const execution = f.service.wrapSlackExecution(f.base);
   const target = await execution.create(connection, job, "thread", input.signal);
   expect(f.ports.prepare).toHaveBeenCalledOnce();
@@ -150,7 +150,7 @@ test("a changed grant aborts exact owned work and old targets never become ordin
     grant: { ...toolGrant, pageMode: "write" },
   });
   expect(f.ports.invalidateAgent).toHaveBeenCalledWith("agent");
-  await expect(f.service.getToolTarget("agent")).rejects.toThrow("SONG_SLACK_TOOLS_REVOKED");
+  await expect(f.service.getToolTarget("agent")).rejects.toThrow("BOT_SLACK_TOOLS_REVOKED");
   await f.service.execute(owner, {
     action: "retire_slack",
     connectionId: "connection",
@@ -161,25 +161,23 @@ test("a changed grant aborts exact owned work and old targets never become ordin
     persistence: f.persistence,
     listSlackConnections: f.listSlackConnections,
   });
-  await expect(restored.getToolTarget("agent")).rejects.toThrow("SONG_SLACK_TOOLS_RETIRED");
+  await expect(restored.getToolTarget("agent")).rejects.toThrow("BOT_SLACK_TOOLS_RETIRED");
 });
 
 test("grant validation/CAS and connection revocation fail closed without provider fallback", async () => {
   const f = toolFixture();
-  vi.mocked(f.ports.validate).mockRejectedValueOnce(
-    new Error("SONG_SLACK_TOOLS_MODEL_UNAVAILABLE"),
-  );
+  vi.mocked(f.ports.validate).mockRejectedValueOnce(new Error("BOT_SLACK_TOOLS_MODEL_UNAVAILABLE"));
   await expect(f.service.executeTools(owner, f.request)).rejects.toThrow(
-    "SONG_SLACK_TOOLS_MODEL_UNAVAILABLE",
+    "BOT_SLACK_TOOLS_MODEL_UNAVAILABLE",
   );
   expect(f.persistence.save).not.toHaveBeenCalled();
   await f.service.executeTools(owner, f.request);
-  await expect(f.service.executeTools(owner, f.request)).rejects.toThrow("SONG_WORKFLOWS_CONFLICT");
+  await expect(f.service.executeTools(owner, f.request)).rejects.toThrow("BOT_WORKFLOWS_CONFLICT");
   await f.service
     .wrapSlackExecution(f.base)
     .create(connection, job, "thread", new AbortController().signal);
   f.listSlackConnections.mockResolvedValueOnce([]);
-  await expect(f.service.getToolTarget("agent")).rejects.toThrow("SONG_SLACK_TOOLS_REVOKED");
+  await expect(f.service.getToolTarget("agent")).rejects.toThrow("BOT_SLACK_TOOLS_REVOKED");
 });
 
 test("native grant signal abort invalidates managed tools synchronously while exact native cancellation is held", async () => {
@@ -202,7 +200,7 @@ test("native grant signal abort invalidates managed tools synchronously while ex
   expect(f.ports.invalidateAgent).toHaveBeenCalledWith(target.agentId);
   expect(f.base.cancel).toHaveBeenCalledWith(target, job.id);
   finish();
-  await expect(running).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  await expect(running).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   vi.mocked(f.ports.invalidateAgent).mockClear();
   await execution.cancel(target, "stale-job");
   expect(f.ports.invalidateAgent).not.toHaveBeenCalled();
@@ -257,7 +255,7 @@ test("authorization precedes parsing and any private store read", async () => {
   const f = fixture();
   await expect(
     f.service.execute({ ...owner, authorize: async () => false }, { invalid: true }),
-  ).rejects.toThrow("SONG_WORKFLOWS_DENIED");
+  ).rejects.toThrow("BOT_WORKFLOWS_DENIED");
   expect(f.persistence.load).not.toHaveBeenCalled();
 });
 
@@ -265,14 +263,14 @@ function runtimeFixture() {
   let paused = false;
   const controllers = new Set<AbortController>();
   const lease = async () => {
-    if (paused) throw new Error("SONG_RUNTIME_PAUSED");
+    if (paused) throw new Error("BOT_RUNTIME_PAUSED");
     const controller = new AbortController();
     controllers.add(controller);
     return {
       signal: controller.signal,
       revision: 0,
       assertCurrent: async () => {
-        if (paused || controller.signal.aborted) throw new Error("SONG_RUNTIME_PAUSED");
+        if (paused || controller.signal.aborted) throw new Error("BOT_RUNTIME_PAUSED");
       },
       release: () => {
         controllers.delete(controller);
@@ -282,14 +280,14 @@ function runtimeFixture() {
   return {
     ports: {
       assertOwnerRunning: vi.fn(async () => {
-        if (paused) throw new Error("SONG_RUNTIME_PAUSED");
+        if (paused) throw new Error("BOT_RUNTIME_PAUSED");
       }),
       beginAgentOperation: vi.fn(lease),
       beginOwnerOperation: vi.fn(lease),
     },
     pause() {
       paused = true;
-      for (const controller of controllers) controller.abort(new Error("SONG_RUNTIME_PAUSED"));
+      for (const controller of controllers) controller.abort(new Error("BOT_RUNTIME_PAUSED"));
     },
   };
 }
@@ -302,7 +300,7 @@ test("global Bot pause blocks mapped Slack creation while ordinary channels keep
   const execution = f.service.wrapSlackExecution(f.base);
   await expect(
     execution.create(connection, job, "creation", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_PAUSED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_PAUSED");
   expect(f.base.create).not.toHaveBeenCalled();
   await execution.create(
     connection,
@@ -338,7 +336,7 @@ test("global pause aborts only the enrolled Slack job and suppresses its late re
   runtime.pause();
   expect(runningSignal?.aborted).toBe(true);
   expect(f.base.cancel).toHaveBeenCalledExactlyOnceWith(conversation, job.id);
-  const denied = expect(run).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  const denied = expect(run).rejects.toThrow("BOT_RUNTIME_PAUSED");
   finish();
   await denied;
   expect(await execution.authorize(connection, job, conversation)).toBe(false);
@@ -368,17 +366,17 @@ test("association rechecks existing channel grants and qualified tool-free profi
   const f = fixture();
   f.listSlackConnections.mockResolvedValueOnce([]);
   await expect(f.service.execute(owner, bind)).rejects.toThrow(
-    "SONG_WORKFLOWS_SLACK_GRANT_REQUIRED",
+    "BOT_WORKFLOWS_SLACK_GRANT_REQUIRED",
   );
   f.listSlackConnections.mockResolvedValueOnce([{ ...connection, provider: "codex" }]);
   await expect(f.service.execute(owner, bind)).rejects.toThrow(
-    "SONG_WORKFLOWS_SLACK_TEXT_PROFILE_REQUIRED",
+    "BOT_WORKFLOWS_SLACK_TEXT_PROFILE_REQUIRED",
   );
   f.listSlackConnections.mockResolvedValueOnce([
     { ...connection, channels: [{ channelId: "CHAN", projectId: "project" }] },
   ]);
   await expect(f.service.execute(owner, bind)).rejects.toThrow(
-    "SONG_WORKFLOWS_SLACK_TEXT_CHANNEL_REQUIRED",
+    "BOT_WORKFLOWS_SLACK_TEXT_CHANNEL_REQUIRED",
   );
   expect(f.base.create).not.toHaveBeenCalled();
 });
@@ -460,7 +458,7 @@ test("revision changes block old threads and stale writes without replay", async
   });
   expect(await execution.authorize(connection, job, conversation)).toBe(false);
   await expect(f.service.execute(owner, { ...bind, expectedRevision: 1 })).rejects.toThrow(
-    "SONG_WORKFLOWS_CONFLICT",
+    "BOT_WORKFLOWS_CONFLICT",
   );
   expect(f.base.run).not.toHaveBeenCalled();
 });
@@ -506,7 +504,7 @@ test("pausing stops only its named active job and suppresses late output", async
   });
   expect(f.base.cancel).toHaveBeenCalledWith(conversation, "job");
   finish();
-  await expect(pending).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  await expect(pending).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   expect(await execution.authorize(connection, job, conversation)).toBe(false);
 });
 
@@ -515,7 +513,7 @@ test("unknown persistence result is inspected with list, never automatically rea
   f.persistence.save.mockImplementationOnce(async () => {
     throw new Error("disk failure");
   });
-  await expect(f.service.execute(owner, bind)).rejects.toThrow("SONG_WORKFLOWS_UNAVAILABLE");
+  await expect(f.service.execute(owner, bind)).rejects.toThrow("BOT_WORKFLOWS_UNAVAILABLE");
   expect(f.persistence.save).toHaveBeenCalledTimes(1);
   expect(await f.service.execute(owner, { action: "list_slack" })).toMatchObject({
     bindings: [],
@@ -566,7 +564,7 @@ test("a failed pause remains revoked through disk rereads, active output, and se
       channelId: "CHAN",
       expectedRevision: 1,
     }),
-  ).rejects.toThrow("SONG_WORKFLOWS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_WORKFLOWS_UNAVAILABLE");
   expect(f.disk()?.bindings[0].enabled).toBe(true);
   expect(f.base.cancel).toHaveBeenCalledWith(conversation, "job");
   expect(await execution.authorize(connection, job, conversation)).toBe(false);
@@ -576,7 +574,7 @@ test("a failed pause remains revoked through disk rereads, active output, and se
   ]);
   expect(await execution.authorize(connection, job, conversation)).toBe(false);
   finish();
-  await expect(running).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  await expect(running).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   const restored = new BotsWorkflowsService({
     persistence: f.persistence,
     listSlackConnections: f.listSlackConnections,
@@ -585,7 +583,7 @@ test("a failed pause remains revoked through disk rereads, active output, and se
     false,
   );
   await expect(restored.execute(owner, { ...bind, expectedRevision: 1 })).rejects.toThrow(
-    "SONG_WORKFLOWS_RECOVERY_REQUIRED",
+    "BOT_WORKFLOWS_RECOVERY_REQUIRED",
   );
   const recovered = await restored.execute(owner, {
     action: "recover_slack",
@@ -615,7 +613,7 @@ test("full enrollment capacity denies before the canonical owner can create an a
     f.service
       .wrapSlackExecution(f.base)
       .create(connection, job, "overflow", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_CAPACITY");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_CAPACITY");
   expect(f.base.create).not.toHaveBeenCalled();
 });
 
@@ -653,7 +651,7 @@ test("concurrent creations reserve the last slot once and coalesce the same crea
       "other-thread",
       new AbortController().signal,
     ),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_CAPACITY");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_CAPACITY");
   expect(f.base.create).toHaveBeenCalledTimes(1);
   finish({ agentId: "last-agent", workspaceId: "workspace" });
   expect(await first).toEqual(await same);
@@ -679,7 +677,7 @@ test("an unknown create keeps durable capacity and is never automatically repeat
     restored
       .wrapSlackExecution(f.base)
       .create(connection, job, "unknown", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_CREATION_UNKNOWN");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_CREATION_UNKNOWN");
   expect(f.base.create).toHaveBeenCalledTimes(1);
   expect((await restored.execute(owner, { action: "list_slack" })).capacity).toMatchObject({
     used: 0,
@@ -720,20 +718,20 @@ test("reviewed retention frees metadata but old agents and exact create keys sta
   expect(await after.authorize(connection, unmappedJob, old)).toBe(false);
   await expect(
     after.run(connection, unmappedJob, old, new AbortController().signal, () => {}),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   expect(f.base.run).not.toHaveBeenCalled();
   await expect(
     after.create(connection, job, "old-thread", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_RETIRED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_RETIRED");
   await expect(
     after.create(connection, job, "unknown-thread", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_RETIRED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_RETIRED");
   expect(f.base.create).toHaveBeenCalledTimes(calls);
   // Even if the canonical owner returns an old private agent for a distinct key,
   // its retired ID cannot be enrolled or run again.
   await expect(
     after.create(connection, job, "different-key-old-agent", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   vi.mocked(f.base.create).mockResolvedValueOnce({
     agentId: "new-agent",
     workspaceId: "workspace",
@@ -767,7 +765,7 @@ test("retirement failure retains metadata and the revocation barrier until expli
       channelId: "CHAN",
       expectedRevision: 1,
     }),
-  ).rejects.toThrow("SONG_WORKFLOWS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_WORKFLOWS_UNAVAILABLE");
   expect(f.disk()?.enrollments).toHaveLength(1);
   expect(await execution.authorize(connection, job, conversation)).toBe(false);
 });
@@ -792,7 +790,7 @@ test("a failed reservation write never reaches canonical creation and remains in
   expect(inspected.recovery).toMatchObject([{ reason: "uncertain_creation" }]);
   await expect(
     execution.create(connection, job, "uncertain-reservation", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_CREATION_UNKNOWN");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_CREATION_UNKNOWN");
   expect(f.base.create).not.toHaveBeenCalled();
   const retired = await f.service.execute(owner, {
     action: "retire_slack",
@@ -830,7 +828,7 @@ test("retirement aborts in-flight creation and requires its settled outcome befo
       "creating",
       new AbortController().signal,
     ),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_CREATION_SCOPE_CHANGED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_CREATION_SCOPE_CHANGED");
   await expect(
     f.service.execute(owner, {
       action: "retire_slack",
@@ -838,11 +836,11 @@ test("retirement aborts in-flight creation and requires its settled outcome befo
       channelId: "CHAN",
       expectedRevision: 1,
     }),
-  ).rejects.toThrow("SONG_WORKFLOWS_CREATION_IN_FLIGHT");
+  ).rejects.toThrow("BOT_WORKFLOWS_CREATION_IN_FLIGHT");
   expect(createSignal?.aborted).toBe(true);
   expect(f.disk()?.reservations).toHaveLength(1);
   finish({ agentId: "late-agent", workspaceId: "workspace" });
-  await expect(pending).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  await expect(pending).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   const retired = await f.service.execute(owner, {
     action: "retire_slack",
     connectionId: "connection",
@@ -853,7 +851,7 @@ test("retirement aborts in-flight creation and requires its settled outcome befo
   await f.service.execute(owner, { ...bind, expectedRevision: retired.bindings[0]!.revision });
   await expect(
     execution.create(connection, job, "creating", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_RETIRED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_RETIRED");
 });
 
 test("retired identities deny after a failed cleanup state save and a new service instance", async () => {
@@ -874,7 +872,7 @@ test("retired identities deny after a failed cleanup state save and a new servic
       channelId: "CHAN",
       expectedRevision: 1,
     }),
-  ).rejects.toThrow("SONG_WORKFLOWS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_WORKFLOWS_UNAVAILABLE");
   expect(f.disk()?.enrollments).toHaveLength(1);
   const restored = new BotsWorkflowsService({
     persistence: f.persistence,
@@ -884,7 +882,7 @@ test("retired identities deny after a failed cleanup state save and a new servic
   expect(await after.authorize(connection, job, conversation)).toBe(false);
   await expect(
     after.run(connection, job, conversation, new AbortController().signal, () => {}),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_REVOKED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_REVOKED");
   expect(f.base.run).not.toHaveBeenCalled();
   const retired = await restored.execute(owner, {
     action: "retire_slack",
@@ -896,5 +894,5 @@ test("retired identities deny after a failed cleanup state save and a new servic
   await restored.execute(owner, { ...bind, expectedRevision: retired.bindings[0]!.revision });
   await expect(
     after.create(connection, job, "cleanup-thread", new AbortController().signal),
-  ).rejects.toThrow("SONG_WORKFLOWS_SLACK_RETIRED");
+  ).rejects.toThrow("BOT_WORKFLOWS_SLACK_RETIRED");
 });

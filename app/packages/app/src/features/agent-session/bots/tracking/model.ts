@@ -101,11 +101,11 @@ export type TrackingFailure =
 
 export function classifyTrackingError(error: unknown): TrackingFailure {
   const code = error instanceof Error ? error.message : "";
-  if (code === "SONG_TRACKING_DENIED") return "errDenied";
-  if (code === "SONG_TRACKING_LIMIT") return "errLimit";
-  if (code === "SONG_TRACKING_BUSY") return "errBusy";
-  if (code === "SONG_TRACKING_NOT_FOUND") return "errNotFound";
-  if (code === "SONG_TRACKING_UNAVAILABLE") return "unavailable";
+  if (code === "BOT_TRACKING_DENIED") return "errDenied";
+  if (code === "BOT_TRACKING_LIMIT") return "errLimit";
+  if (code === "BOT_TRACKING_BUSY") return "errBusy";
+  if (code === "BOT_TRACKING_NOT_FOUND") return "errNotFound";
+  if (code === "BOT_TRACKING_UNAVAILABLE") return "unavailable";
   return "errFailed";
 }
 

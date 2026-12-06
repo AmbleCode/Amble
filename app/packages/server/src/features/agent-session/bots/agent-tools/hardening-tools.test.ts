@@ -208,7 +208,7 @@ test("request_call is offered only with a label writer and labels only the Bot's
   expect(callLabels.get("bot-a")).toMatch(/^1:[0-9a-f-]{36}:\d+$/);
   const other = f.register({ callerAgentId: "not-a-bot", agentSchemas: true });
   await expect(other.get("request_call")!.handler({ reason: "Hi" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
   expect([
     ...fixture().register({ callerAgentId: "bot-a", agentSchemas: true }).keys(),
@@ -281,7 +281,7 @@ test("ask_person raises a needs-input notice only for a Chords bot caller", asyn
   expect(f.raised).toEqual(["Which one?"]);
   const other = f.register({ callerAgentId: "not-a-bot", agentSchemas: true });
   await expect(other.get("ask_person")!.handler({ question: "Hi" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
 });
 
@@ -519,9 +519,9 @@ test("an agent the Bots document does not link to a Coordinator still cannot han
   const tools = f.register({ callerAgentId: "ui-coord", agentSchemas: true });
   await expect(
     tools.get("handoff_to_bot")!.handler({ targetAgentId: "bot-b", task: "x" }, {}),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   await expect(tools.get("ask_person")!.handler({ question: "Hi" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
 });
 

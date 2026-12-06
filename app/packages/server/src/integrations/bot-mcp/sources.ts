@@ -36,7 +36,7 @@ export function botsMcpCapabilities(config: McpServerConfig): BotConnectionCapab
     subscriptions: false,
     oauth: false,
     scope: "exact-operation",
-    code: supported ? null : "SONG_CONNECTIONS_UNSUPPORTED",
+    code: supported ? null : "BOT_CONNECTIONS_UNSUPPORTED",
   };
 }
 
@@ -51,7 +51,7 @@ export async function withBotsHttpClient<T>(
   network: McpNetworkPolicy = {},
 ): Promise<T> {
   if (config.type !== "http" || botsMcpCapabilities(config).status !== "supported")
-    throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+    throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
   const url = new URL(config.url);
   const admittedFetch = createMcpAdmittedFetch({
     allowedPrivateHosts: mcpAllowedPrivateHostsFromEnv(process.env),
@@ -64,12 +64,12 @@ export async function withBotsHttpClient<T>(
   const checkProof = (guard: void | (() => void)) => {
     if (guard) guard();
     else check();
-    if (signal.aborted) throw new Error("SONG_CONNECTIONS_DENIED");
+    if (signal.aborted) throw new Error("BOT_CONNECTIONS_DENIED");
   };
   const current = async () => {
     // A fresh async proof may replace a legitimately retired receipt-write epoch.
     if (!authorize) check();
-    if (signal.aborted) throw new Error("SONG_CONNECTIONS_DENIED");
+    if (signal.aborted) throw new Error("BOT_CONNECTIONS_DENIED");
     const guard = await authorize?.();
     checkProof(guard);
     return guard;
@@ -85,17 +85,17 @@ export async function withBotsHttpClient<T>(
     fetch: async (input, init) => {
       const sendGuard = await current();
       const address = input instanceof Request ? input.url : String(input);
-      if (address !== url.href || ++requests > 14) throw new Error("SONG_CONNECTIONS_LIMIT");
+      if (address !== url.href || ++requests > 14) throw new Error("BOT_CONNECTIONS_LIMIT");
       if (init?.body) {
-        if (typeof init.body !== "string") throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+        if (typeof init.body !== "string") throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
         const message = JSON.parse(init.body);
         if (
           message.method &&
           !["initialize", "notifications/initialized", ...methods].includes(message.method)
         )
-          throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+          throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
         if (["tools/call", "resources/read"].includes(message.method) && ++effects > 1)
-          throw new Error("SONG_CONNECTIONS_UNKNOWN");
+          throw new Error("BOT_CONNECTIONS_UNKNOWN");
       }
       // current() may resolve before a queued revoke/config change. Fence the actual send.
       checkProof(sendGuard);
@@ -197,7 +197,7 @@ export async function readBotsHttpResource(
       const result = await client.readResource({ uri }, { signal, timeout: 30000 });
       // A server cannot widen one reviewed URI into another resource's outgoing content.
       if (result.contents.some((part) => part.uri !== uri))
-        throw new Error("SONG_CONNECTIONS_DENIED");
+        throw new Error("BOT_CONNECTIONS_DENIED");
       return botsMcpContent(
         {
           content: result.contents.map((part) =>

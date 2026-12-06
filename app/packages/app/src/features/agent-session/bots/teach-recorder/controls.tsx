@@ -7,9 +7,9 @@ import { Button } from "@/components/ui/button";
 import type { TeachRecorderStop } from "../computer/live-browser";
 import { clearRecordedSteps, keepRecordedSteps, useRecordedSteps } from "./model";
 
-const HOST_CODE = /^SONG_[A-Z_]+$/;
+const HOST_CODE = /^BOT_[A-Z_]+$/;
 const codeOf = (error: unknown): string =>
-  error instanceof Error && HOST_CODE.test(error.message) ? error.message : "SONG_LIVE_UNAVAILABLE";
+  error instanceof Error && HOST_CODE.test(error.message) ? error.message : "BOT_LIVE_UNAVAILABLE";
 
 export interface TeachRecorderPort {
   start(): Promise<void>;

@@ -164,7 +164,7 @@ test("a checkpoint taken before the move can still be viewed and restored", asyn
   await cp(earlier, current, { recursive: true });
   cwd = current;
   await expect(service.show("demo-bot", taken.id)).rejects.toMatchObject({
-    code: "SONG_BOT_CHECKPOINTS_INVALID",
+    code: "BOT_CHECKPOINTS_INVALID",
   });
   await journalSays("moved");
   await writeFile(path.join(current, "plan.txt"), "after\n");

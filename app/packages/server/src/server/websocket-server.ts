@@ -41,6 +41,7 @@ import {
 import { runQueuedProviderSwitch } from "./agent/provider-switch-turn.js";
 import { loadAgentHistory } from "./agent/agent-loading.js";
 import { createToolHosts } from "./agent/host-operations/index.js";
+import { botsWireToCurrent } from "@getpaseo/protocol/bots-compat-aliases";
 import { HOST_ROUTE_OPCODE } from "@getpaseo/protocol/binary-frames/index";
 import { DaemonLinkEndpoint, VirtualHostSocket } from "./connected-hosts/index.js";
 import { ConnectedHosts } from "./connected-hosts/index.js";
@@ -815,7 +816,7 @@ export class VoiceAssistantWebSocketServer {
   private harnessExperiments: SessionOptions["harnessExperiments"];
   /** Lent-model limits are removed with the principal's last permission. */
   private modelLending: { removePrincipal(principalId: string): void } | undefined;
-  private songPages: SessionOptions["songPages"];
+  private botPages: SessionOptions["botPages"];
   private botCapabilities: BotsSessionServices | undefined;
   private slackAgent: SessionOptions["slackAgent"];
   private skillProposals: SessionOptions["skillProposals"];
@@ -2024,8 +2025,8 @@ export class VoiceAssistantWebSocketServer {
     this.botCapabilities = services;
   }
 
-  public setBotPages(service: NonNullable<SessionOptions["songPages"]>): void {
-    this.songPages = service;
+  public setBotPages(service: NonNullable<SessionOptions["botPages"]>): void {
+    this.botPages = service;
   }
 
   public setModelLending(service: { removePrincipal(principalId: string): void }): void {
@@ -2907,7 +2908,7 @@ export class VoiceAssistantWebSocketServer {
       ambleRouting: this.ambleRouting,
       credentialPool: this.credentialPool,
       harnessExperiments: this.harnessExperiments,
-      songPages: this.songPages,
+      botPages: this.botPages,
       botCapabilities: this.botCapabilities,
       slackAgent: this.slackAgent,
       skillProposals: this.skillProposals,
@@ -4477,7 +4478,8 @@ export class VoiceAssistantWebSocketServer {
         return;
       }
 
-      const parsed = JSON.parse(buffer.toString());
+      // COMPAT(botsWireNames): a 0.2.3 peer spells Bots messages with their former names.
+      const parsed = botsWireToCurrent(JSON.parse(buffer.toString()));
       if (
         rejectPreparseFrame({
           parsed,

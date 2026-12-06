@@ -14,7 +14,7 @@ import type { BotsComputerStandingAnswers } from "./standing.js";
 
 /**
  * Owner session entry for the computer rules editor (ADR-0173): read, save and "would this be
- * allowed" on the existing `song.computer.request`. Only the Owner reaches it (the session's Owner gate
+ * allowed" on the existing `bot.computer.request`. Only the Owner reaches it (the session's Owner gate
  * and the check here); an agent or Viewer is refused before anything is read. A save goes through
  * `changeComputerPolicy`, the same path as `set_bot_computer_policy`, so loosening is never applied
  * from here: it prepares the existing Owner approval. Check evaluates with `evaluateComputerChain`, the
@@ -87,7 +87,7 @@ class Refusal extends Error {
     super(code);
   }
 }
-const refuse = (reason: string, code = "SONG_COMPUTER_DENIED"): never => {
+const refuse = (reason: string, code = "BOT_COMPUTER_DENIED"): never => {
   throw new Refusal(code, reason);
 };
 const assertCurrent = async (access: BotsComputerPolicyRpcAccess, signal?: AbortSignal) => {
@@ -112,19 +112,19 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
     // Checked again before anything about the conversation is answered.
     await assertCurrent(access, signal);
     if (!scope) return refuse("conversation_unavailable");
-    if (scope === "not_set_up") return refuse("bot_not_set_up", "SONG_COMPUTER_NOT_SET_UP");
+    if (scope === "not_set_up") return refuse("bot_not_set_up", "BOT_COMPUTER_NOT_SET_UP");
     if (scope.dotId !== request.dotId) refuse("other_bot");
     if (scope.workspaceId !== request.workspaceId) refuse("other_workspace");
   }
   const draft = (policy: unknown): ComputerPolicy => {
     const parsed = parseComputerPolicy({ ...(policy as object), revision: 0 });
-    return parsed ?? fail("SONG_COMPUTER_INVALID");
+    return parsed ?? fail("BOT_COMPUTER_INVALID");
   };
   const read = async (agentId: string) => {
     try {
       return await ports.store.get(agentId);
     } catch {
-      return fail("SONG_COMPUTER_POLICY_UNAVAILABLE");
+      return fail("BOT_COMPUTER_POLICY_UNAVAILABLE");
     }
   };
 
@@ -139,7 +139,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
 
     if (request.action === "policy_read")
       return {
-        type: "song_computer_policy",
+        type: "bot_computer_policy",
         target,
         outcome: "read",
         policy: toWire(await read(agentId)),
@@ -147,7 +147,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
           ? {
               standing: await ports.standing
                 .list(agentId)
-                .catch(() => fail("SONG_COMPUTER_POLICY_UNAVAILABLE")),
+                .catch(() => fail("BOT_COMPUTER_POLICY_UNAVAILABLE")),
             }
           : {}),
       };
@@ -155,12 +155,12 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
     // COMPAT(botApprovalStanding, ADR-0160): remove one saved answer. A tightening, so audit is
     // best effort; another Bot's id is "not found" and removes nothing.
     if (request.action === "policy_revoke_standing") {
-      if (!ports.standing) return fail("SONG_COMPUTER_UNSUPPORTED");
+      if (!ports.standing) return fail("BOT_COMPUTER_UNSUPPORTED");
       let removed: Awaited<ReturnType<BotsComputerStandingAnswers["revoke"]>>;
       try {
         removed = await ports.standing.revoke(request.standingId, agentId);
       } catch {
-        return fail("SONG_COMPUTER_POLICY_UNAVAILABLE");
+        return fail("BOT_COMPUTER_POLICY_UNAVAILABLE");
       }
       if (removed) {
         try {
@@ -174,13 +174,13 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
         }
       }
       return {
-        type: "song_computer_policy",
+        type: "bot_computer_policy",
         target,
         outcome: "read",
         policy: toWire(await read(agentId)),
         standing: await ports.standing
           .list(agentId)
-          .catch(() => fail("SONG_COMPUTER_POLICY_UNAVAILABLE")),
+          .catch(() => fail("BOT_COMPUTER_POLICY_UNAVAILABLE")),
       };
     }
 
@@ -191,7 +191,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
         : ((await read(agentId)) ?? basicComputerPolicy(protectedPorts));
       const decision = evaluateComputerChain(policy, request.kind, [request.url]);
       return {
-        type: "song_computer_policy",
+        type: "bot_computer_policy",
         target,
         outcome: "check",
         decision: {
@@ -207,7 +207,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
         ? draft(request.policy)
         : ((await read(agentId)) ?? basicComputerPolicy(protectedPorts));
       return {
-        type: "song_computer_policy",
+        type: "bot_computer_policy",
         target,
         outcome: "what_if",
         whatIf: explainComputerAction({
@@ -241,30 +241,30 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
       );
     } catch (error) {
       if (error instanceof ComputerPolicyStoreError) {
-        if (error.code === "SONG_COMPUTER_POLICY_CONFLICT") {
+        if (error.code === "BOT_COMPUTER_POLICY_CONFLICT") {
           const current = await read(agentId);
           return {
-            type: "song_computer_policy",
+            type: "bot_computer_policy",
             target,
             outcome: "conflict",
             revision: current?.revision ?? 0,
             policy: toWire(current),
           };
         }
-        return fail("SONG_COMPUTER_POLICY_UNAVAILABLE");
+        return fail("BOT_COMPUTER_POLICY_UNAVAILABLE");
       }
       // Too many approvals already waiting keeps its meaning; everything else is unavailable.
       return fail(
         error instanceof Error && error.message === "OWNER_APPROVAL_LIMIT"
-          ? "SONG_COMPUTER_LIMIT"
-          : "SONG_COMPUTER_POLICY_UNAVAILABLE",
+          ? "BOT_COMPUTER_LIMIT"
+          : "BOT_COMPUTER_POLICY_UNAVAILABLE",
       );
     }
     await assertCurrent(access, signal);
     if (change.status === "saved") {
       await ports.standing?.clearStale(agentId, change.policy.revision).catch(() => undefined);
       return {
-        type: "song_computer_policy",
+        type: "bot_computer_policy",
         target,
         outcome: "saved",
         policy: toWire(change.policy),
@@ -272,21 +272,21 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
           ? {
               standing: await ports.standing
                 .list(agentId)
-                .catch(() => fail("SONG_COMPUTER_POLICY_UNAVAILABLE")),
+                .catch(() => fail("BOT_COMPUTER_POLICY_UNAVAILABLE")),
             }
           : {}),
       };
     }
     if (change.status === "conflict")
       return {
-        type: "song_computer_policy",
+        type: "bot_computer_policy",
         target,
         outcome: "conflict",
         revision: change.revision,
         policy: toWire(await read(agentId)),
       };
     return {
-      type: "song_computer_policy",
+      type: "bot_computer_policy",
       target,
       outcome: "awaiting_owner_approval",
       approvalId: change.approvalId,
@@ -302,8 +302,8 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
     ): Promise<BotComputerPolicyResult> {
       const parsed = BotComputerPolicyRequestSchema.safeParse(raw);
       if (!parsed.success) {
-        ports.diagnose?.({ code: "SONG_COMPUTER_INVALID", reason: "invalid_request" });
-        return fail("SONG_COMPUTER_INVALID");
+        ports.diagnose?.({ code: "BOT_COMPUTER_INVALID", reason: "invalid_request" });
+        return fail("BOT_COMPUTER_INVALID");
       }
       const request = parsed.data;
       try {
@@ -311,7 +311,7 @@ export function createBotsComputerPolicyRpc(ports: BotsComputerPolicyRpcPorts) {
       } catch (error) {
         const message = error instanceof Error ? error.message : "";
         ports.diagnose?.({
-          code: /^SONG_[A-Z_]+$/.test(message) ? message : "SONG_COMPUTER_UNAVAILABLE",
+          code: /^BOT_[A-Z_]+$/.test(message) ? message : "BOT_COMPUTER_UNAVAILABLE",
           reason: error instanceof Refusal ? error.reason : "failed",
           agentId: request.agentId,
           action: request.action,

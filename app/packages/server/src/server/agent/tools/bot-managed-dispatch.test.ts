@@ -13,7 +13,7 @@ function fixture(managed: () => Promise<boolean>) {
     providerSnapshotManager: {},
     logger: createTestLogger(),
     crossHostAgentBridge: { requestAgent },
-    songConnections: { service: { isManaged: managed }, resolveAccess: async () => null },
+    botConnections: { service: { isManaged: managed }, resolveAccess: async () => null },
     botAgentSetups: {},
   } as unknown as PaseoToolHostDependencies);
   return { catalog, createAgent, getAgent, requestAgent };
@@ -33,7 +33,7 @@ test.each([
     const tool = f.catalog.getTool(name);
     expect(tool).toBeDefined();
     await expect(tool!.handler({ agentId: "ordinary-other" }, {})).rejects.toThrow(
-      "SONG_CONNECTIONS_DELEGATION_UNAVAILABLE",
+      "BOT_CONNECTIONS_DELEGATION_UNAVAILABLE",
     );
     expect(f.createAgent).not.toHaveBeenCalled();
     expect(f.getAgent).not.toHaveBeenCalled();
@@ -52,11 +52,11 @@ test("normal callers retain caller-bound cross-computer discovery through execut
 
 test("unreadable managed authority denies dispatch without starting child or remote work", async () => {
   const f = fixture(async () => {
-    throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+    throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
   });
   await expect(
     f.catalog.executeTool("cross_host_agent", { operation: "discover" }),
-  ).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
   expect(f.createAgent).not.toHaveBeenCalled();
   expect(f.requestAgent).not.toHaveBeenCalled();
 });

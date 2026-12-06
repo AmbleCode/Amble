@@ -48,7 +48,7 @@ describe("agent browser preview request", () => {
 
   it("refuses anyone who is not an Owner before reading the browser", async () => {
     const { request, view } = setup();
-    await expect(request(viewer)).rejects.toMatchObject({ code: "SONG_LIVE_DENIED" });
+    await expect(request(viewer)).rejects.toMatchObject({ code: "BOT_LIVE_DENIED" });
     expect(view).not.toHaveBeenCalled();
   });
 

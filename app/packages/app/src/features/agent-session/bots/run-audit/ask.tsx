@@ -64,7 +64,7 @@ function useAskModels(client: RunAuditClient, open: boolean) {
     void (async () => {
       try {
         const [result, saved] = await Promise.all([
-          client.songRunAudit({ action: "ask_models" }),
+          client.botRunAudit({ action: "ask_models" }),
           Promise.resolve(AsyncStorage.getItem(ASK_MODEL_KEY)).catch(() => null),
         ]);
         if (!current) return;
@@ -133,7 +133,7 @@ function AskForm({
     setFailed(false);
     try {
       const timeZone = deviceTimeZone();
-      const result = await client.songRunAudit({
+      const result = await client.botRunAudit({
         action: "ask",
         question: text,
         provider: picked.provider,

@@ -42,7 +42,7 @@ describe("Paseo tool policy", () => {
     expect(isPaseoToolEnabled(policy, "desktop_click")).toBe(false);
     expect(isPaseoToolEnabled(policy, "desktop_scroll")).toBe(false);
     expect(isPaseoToolEnabled(policy, "desktop_request_app_access")).toBe(false);
-    expect(isPaseoToolEnabled(policy, "music_browser_click")).toBe(true);
-    expect(isPaseoToolEnabled(policy, "music_browser_scroll")).toBe(true);
+    expect(isPaseoToolEnabled(policy, "bot_browser_click")).toBe(true);
+    expect(isPaseoToolEnabled(policy, "bot_browser_scroll")).toBe(true);
   });
 });

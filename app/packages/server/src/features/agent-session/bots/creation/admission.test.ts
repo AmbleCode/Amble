@@ -89,23 +89,21 @@ test("binds explicit access and immutable enrollment before the caller can start
 test("denies stale histories, changed retry grants and revoked owner authority", async () => {
   const old = await fixture(1);
   await expect(old.admit(old.access, "agent-one", intent)).rejects.toThrow(
-    "SONG_CREATION_NOT_ENROLLED",
+    "BOT_CREATION_NOT_ENROLLED",
   );
   const f = await fixture();
   await f.admit(f.access, "agent-one", intent);
   await expect(f.admit(f.access, "agent-one", { ...intent, pageMode: "write" })).rejects.toThrow(
-    "SONG_CREATION_CONFLICT",
+    "BOT_CREATION_CONFLICT",
   );
   f.revoke();
-  await expect(f.admit(f.access, "agent-one", intent)).rejects.toThrow("SONG_CREATION_DENIED");
+  await expect(f.admit(f.access, "agent-one", intent)).rejects.toThrow("BOT_CREATION_DENIED");
 });
 
 test("storage failure prevents initial-send admission and the exact partial binding can recover safely", async () => {
   const f = await fixture();
   f.fail(true);
-  await expect(f.admit(f.access, "agent-one", intent)).rejects.toThrow(
-    "SONG_KNOWLEDGE_UNAVAILABLE",
-  );
+  await expect(f.admit(f.access, "agent-one", intent)).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
   f.fail(false);
   const recovered = await f.admit(f.access, "agent-one", intent);
   expect(recovered.binding.revision).toBe(1);

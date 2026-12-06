@@ -359,7 +359,7 @@ test("source access is rechecked after confirmation; a revoked definition cannot
     await expect
       .element(
         page.getByText(
-          "This specialist is no longer shared with your access level. SONG_SPECIALISTS_DENIED",
+          "This specialist is no longer shared with your access level. BOT_SPECIALISTS_DENIED",
           { exact: true },
         ),
       )

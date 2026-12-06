@@ -517,11 +517,11 @@ test("Bot runtime admission denies a provider start and preserves canonical fail
   const startTurn = vi.spyOn(f.session, "startTurn");
   f.manager.setBotTurnAdmission({
     prepare: async () => {
-      throw new Error("SONG_RUNTIME_PAUSED");
+      throw new Error("BOT_RUNTIME_PAUSED");
     },
     assertRunning: async () => {},
   });
-  await expect(f.start("bot-paused")).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.start("bot-paused")).rejects.toThrow("BOT_RUNTIME_PAUSED");
   expect(startTurn).not.toHaveBeenCalled();
   expect(f.manager.getBotRunIdentity(f.agent.id)).toBeNull();
 });
@@ -569,7 +569,7 @@ test("Bot preparation cannot start after its exact pending run has been displace
     assertRunning: async () => {},
   });
   const start = f.start("bot-pending");
-  const denied = expect(start).rejects.toThrow("SONG_RUNTIME_CANCELLED");
+  const denied = expect(start).rejects.toThrow("BOT_RUNTIME_CANCELLED");
   await entered.promise;
   f.internal.runs.clearAgentRun(f.agent.id);
   release.resolve();
@@ -584,15 +584,15 @@ test("Bot pause checks every steer before provider dispatch", async () => {
   f.manager.setBotTurnAdmission({
     prepare: async (_id, _token, prompt) => prompt,
     assertRunning: async () => {
-      throw new Error("SONG_RUNTIME_PAUSED");
+      throw new Error("BOT_RUNTIME_PAUSED");
     },
   });
   await expect(f.manager.steerAgentRun(f.agent.id, "Continue")).rejects.toThrow(
-    "SONG_RUNTIME_PAUSED",
+    "BOT_RUNTIME_PAUSED",
   );
   expect(steer).not.toHaveBeenCalled();
   await expect(f.manager.tryRunOutOfBand(f.agent.id, "/goal resume")).rejects.toThrow(
-    "SONG_RUNTIME_PAUSED",
+    "BOT_RUNTIME_PAUSED",
   );
 });
 

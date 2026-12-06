@@ -10,9 +10,9 @@ policy allowed them and before they are sent) also write rows through the option
 features (`BotsRunAuditWriter`); if the row cannot be written the action does not run. Provider-native file and
 shell tools are only observed after the fact and are not audited here. Memory-triggered runs do not exist
 (memory is never auto-injected), so nothing records `memory`. The Owner-only read RPC
-`song.run-audit.request`/`.response` (query with filters and a `beforeSeq` cursor; CSV export capped
+`bot.run-audit.request`/`.response` (query with filters and a `beforeSeq` cursor; CSV export capped
 at 5000 rows and itself audited) is gated by `rejectBotRunAuditFrame` before parsing, and the host
-advertises `server_info.features.songRunAudit`. The module has
+advertises `server_info.features.botRunAudit`. The module has
 no globals and no import-time side effects.
 
 ## Asking a question (ADR-0348)
@@ -36,10 +36,10 @@ at a time; each writes an `audit.ask` row first and keeps none of its words. Adv
   truncated to 300 chars.
 - Store: `<paseoHome>/bot/audit/audit.json`, atomic temp+fsync+rename, 0600, symlink-refusing,
   max 5000 rows / 4 MiB (oldest dropped first). Corrupt files are left untouched and recording
-  rejects (`SONG_RUN_AUDIT_UNAVAILABLE`). Writes are serialized; memory changes only after the
+  rejects (`BOT_RUN_AUDIT_UNAVAILABLE`). Writes are serialized; memory changes only after the
   file write succeeds.
 - `query` / `exportCsv` call `access.ownerAllowed()` **before** parsing input
-  (`SONG_RUN_AUDIT_DENIED`, then `SONG_RUN_AUDIT_INVALID`). CSV cells beginning with `= + - @`
+  (`BOT_RUN_AUDIT_DENIED`, then `BOT_RUN_AUDIT_INVALID`). CSV cells beginning with `= + - @`
   (after optional whitespace) or tab/CR are prefixed with `'` and quoted.
 
 ## Injection points (wired except the read RPC)
@@ -66,4 +66,4 @@ secretRequested }, runId => ...)` or call `startRun` / `failRun` directly. The k
   `{ entries }` or `{ csv }`.
 - Optional `initiator?: { kind, sourceId? }` on run/agent summaries for display. It must be
   host-set and ignored if present on inbound client messages.
-- A `server_info.features.songRunAudit` capability flag.
+- A `server_info.features.botRunAudit` capability flag.

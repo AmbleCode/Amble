@@ -9,9 +9,9 @@ import {
   BotChordsMemoryCallResponseSchema,
 } from "./bot-chords-memory.js";
 
-// COMPAT(songChordsMemory): additive, optional and strict in both directions.
+// COMPAT(botChordsMemory): additive, optional and strict in both directions.
 const decide = {
-  type: "song.chords-memory.request",
+  type: "bot.chords-memory.request",
   requestId: "r1",
   request: {
     action: "decide",
@@ -48,7 +48,7 @@ test("the review request is part of the session unions and strict", () => {
 
 test("the response carries an explicit unknown outcome and requires a re-read", () => {
   const response = {
-    type: "song.chords-memory.response",
+    type: "bot.chords-memory.response",
     payload: {
       requestId: "r1",
       result: { proposals: [], outcome: "unknown", rereadRequired: true },
@@ -73,11 +73,11 @@ test("hosts that predate the feature flag still parse, and the flag is optional"
   expect(ServerInfoStatusPayloadSchema.safeParse(base).success).toBe(true);
   const withFlag = ServerInfoStatusPayloadSchema.safeParse({
     ...base,
-    features: { songChordsMemory: true },
+    features: { botChordsMemory: true },
   });
   expect(withFlag.success).toBe(true);
   expect(
-    ServerInfoStatusPayloadSchema.safeParse({ ...base, features: { songChordsMemory: "yes" } })
+    ServerInfoStatusPayloadSchema.safeParse({ ...base, features: { botChordsMemory: "yes" } })
       .success,
   ).toBe(false);
 });

@@ -27,7 +27,7 @@ describe("run audit model", () => {
     expect(initiatorLabel("robot")).toBe("robot");
   });
   it("separates denied from unavailable", () => {
-    expect(classifyAuditError(new Error("SONG_RUN_AUDIT_DENIED"))).toBe("denied");
+    expect(classifyAuditError(new Error("BOT_RUN_AUDIT_DENIED"))).toBe("denied");
     expect(classifyAuditError(new Error("timeout"))).toBe("unavailable");
   });
   it("picks the empty state by filter", () => {

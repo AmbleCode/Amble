@@ -6,7 +6,7 @@ export interface BotsDraftPolicyStorage {
   removeItem(key: string): Promise<void>;
 }
 const keyFor = (id: string) => {
-  if (!id.trim() || id.length > 120) throw new Error("SONG_DRAFT_POLICY_INVALID");
+  if (!id.trim() || id.length > 120) throw new Error("BOT_DRAFT_POLICY_INVALID");
   return `amble-song-draft-policy-v1:${encodeURIComponent(id)}`;
 };
 /** The person's choice to send this Bot draft as an ordinary chat from this device. */
@@ -39,7 +39,7 @@ export function mutateBotsDraftStorage<T>(
 }
 const bounded = (serialized: string) => {
   if (new TextEncoder().encode(serialized).length > 65536)
-    throw new Error("SONG_DRAFT_POLICY_LIMIT");
+    throw new Error("BOT_DRAFT_POLICY_LIMIT");
 };
 
 export function createBotsDraftPolicyRepository(storage: BotsDraftPolicyStorage) {
@@ -51,7 +51,7 @@ export function createBotsDraftPolicyRepository(storage: BotsDraftPolicyStorage)
       const key = keyFor(value.draftId);
       await mutateBotsDraftStorage(storage, key, async () => {
         const before = await storage.getItem(key);
-        if (before !== null && before !== serialized) throw new Error("SONG_DRAFT_POLICY_CONFLICT");
+        if (before !== null && before !== serialized) throw new Error("BOT_DRAFT_POLICY_CONFLICT");
         if (before === null) await storage.setItem(key, serialized);
       });
     },
@@ -60,7 +60,7 @@ export function createBotsDraftPolicyRepository(storage: BotsDraftPolicyStorage)
       if (serialized === null) return null;
       bounded(serialized);
       const value = BotsDraftPolicySchema.parse(JSON.parse(serialized));
-      if (value.draftId !== draftId) throw new Error("SONG_DRAFT_POLICY_INVALID");
+      if (value.draftId !== draftId) throw new Error("BOT_DRAFT_POLICY_INVALID");
       return value;
     },
     clear(draftId: string) {

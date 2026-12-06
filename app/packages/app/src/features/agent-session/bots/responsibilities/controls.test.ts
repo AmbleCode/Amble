@@ -13,7 +13,7 @@ afterEach(() => {
   for (const model of models.splice(0)) model.setActive(false);
 });
 const restricted = record({ id: "restricted-record", name: "PRIVATE_REVOKED_NAME" });
-const summary = (value = restricted) => control(value, "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+const summary = (value = restricted) => control(value, "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
 function make() {
   const f = fixture();
   models.push(f.model);
@@ -69,7 +69,7 @@ it("keeps revoked and raced private rows separate while admitting every valid re
         nextRequestId: "1",
       };
     if (input.action === "snapshot" && input.recordId === raced.id)
-      throw new Error("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+      throw new Error("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
     const result = snapshotResult(input, [first, last]);
     if (result) return result;
     throw new Error("Unexpected mutation");
@@ -78,7 +78,7 @@ it("keeps revoked and raced private rows separate while admitting every valid re
   expect(f.model.getSnapshot().records.map((entry) => entry.id)).toEqual([first.id, last.id]);
   expect(f.model.getSnapshot().controls).toHaveLength(4);
   expect(f.model.getSnapshot().privateErrors).toEqual({
-    [raced.id]: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+    [raced.id]: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
   });
   expect(
     f.execute.mock.calls.filter(([input]) => input.action === "snapshot").map(([input]) => input),
@@ -231,14 +231,14 @@ it("clears previously admitted private data when admin authorization is denied d
   f.model.setActive(true);
   await vi.waitFor(() => expect(deny).toBeTypeOf("function"));
   expect(f.model.getSnapshot().records).toEqual([first]);
-  deny(new Error("SONG_RESPONSIBILITY_DENIED"));
+  deny(new Error("BOT_RESPONSIBILITY_DENIED"));
   await vi.waitFor(() => expect(f.model.getSnapshot().busy).toBe(false));
   expect(f.model.getSnapshot()).toMatchObject({
     records: [],
     controls: [],
     controlsReady: false,
     nextRequestId: null,
-    error: "SONG_RESPONSIBILITY_DENIED",
+    error: "BOT_RESPONSIBILITY_DENIED",
   });
   await f.model.changeState(first.id, "pause");
   expect(f.ports.confirm).not.toHaveBeenCalled();
@@ -268,7 +268,7 @@ it("retains an uncertain control journal without recovering private data when re
   f.execute.mockRejectedValueOnce(new Error("Transport lost after dispatch"));
   await f.model.changeState(restricted.id, "pause");
   const pending = f.model.getSnapshot().pending;
-  f.execute.mockRejectedValue(new Error("SONG_RESPONSIBILITY_DENIED"));
+  f.execute.mockRejectedValue(new Error("BOT_RESPONSIBILITY_DENIED"));
   const model = await reopen(f);
   expect(model.getSnapshot()).toMatchObject({
     pending,
@@ -316,7 +316,7 @@ it("keeps the original journal if committed redacted receipt persistence fails",
   await f.model.changeState(restricted.id, "complete");
   expect(f.model.getSnapshot().pending?.request.action).toBe("complete");
   expect(JSON.parse([...f.values.values()][0]!).pending.request.action).toBe("complete");
-  expect(f.model.getSnapshot().draftError).toBe("SONG_RESPONSIBILITY_DRAFT_WRITE_FAILED");
+  expect(f.model.getSnapshot().draftError).toBe("BOT_RESPONSIBILITY_DRAFT_WRITE_FAILED");
 });
 
 it("retains private edit drafts through source loss without admitting stale form callbacks", async () => {
@@ -373,13 +373,13 @@ it("removes old private details but keeps an uncertain edit journal after typed 
   await ready(f);
   f.model.edit(restricted.id);
   await fill(f);
-  f.execute.mockRejectedValueOnce(new Error("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE"));
+  f.execute.mockRejectedValueOnce(new Error("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE"));
   await f.model.submitReview();
   expect(f.model.getSnapshot()).toMatchObject({
     records: [],
     notice: null,
-    error: "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+    error: "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
   });
-  expect(f.model.getSnapshot().controls[0]!.code).toBe("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+  expect(f.model.getSnapshot().controls[0]!.code).toBe("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
   expect(f.model.getSnapshot().pending?.request.action).toBe("edit");
 });

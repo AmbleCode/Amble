@@ -76,16 +76,16 @@ export interface BotsPagesPersistence {
   save(ownerId: string, state: BotsPagesState): Promise<void>;
 }
 export type BotsPagesFailure =
-  | "SONG_PAGES_DENIED"
-  | "SONG_PAGES_INVALID"
-  | "SONG_PAGES_NOT_FOUND"
-  | "SONG_PAGES_CONFLICT"
-  | "SONG_PAGES_REVIEW_CHANGED"
-  | "SONG_PAGES_LIMIT"
-  | "SONG_PAGES_EMPTY_HISTORY"
-  | "SONG_PAGES_CANCELLED"
-  | "SONG_PAGES_REVIEW_TIMEOUT"
-  | "SONG_PAGES_UNAVAILABLE";
+  | "BOT_PAGES_DENIED"
+  | "BOT_PAGES_INVALID"
+  | "BOT_PAGES_NOT_FOUND"
+  | "BOT_PAGES_CONFLICT"
+  | "BOT_PAGES_REVIEW_CHANGED"
+  | "BOT_PAGES_LIMIT"
+  | "BOT_PAGES_EMPTY_HISTORY"
+  | "BOT_PAGES_CANCELLED"
+  | "BOT_PAGES_REVIEW_TIMEOUT"
+  | "BOT_PAGES_UNAVAILABLE";
 export class BotsPagesError extends Error {
   constructor(readonly code: BotsPagesFailure) {
     super(code);

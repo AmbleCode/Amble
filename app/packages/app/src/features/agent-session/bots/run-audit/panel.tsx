@@ -112,11 +112,11 @@ export function RunAuditPanel({
     setExporting(true);
     setExportError(false);
     try {
-      const result = await client.songRunAudit({
+      const result = await client.botRunAudit({
         action: "export",
         query: filters,
       });
-      if (result.type !== "csv") throw new Error("SONG_RUN_AUDIT_UNAVAILABLE");
+      if (result.type !== "csv") throw new Error("BOT_RUN_AUDIT_UNAVAILABLE");
       downloadCsv(result.csv);
     } catch {
       setExportError(true);

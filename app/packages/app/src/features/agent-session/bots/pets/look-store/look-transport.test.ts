@@ -34,7 +34,7 @@ test("an unknown id the computer already holds passes through unchanged", async 
 test("a refused, missing or malformed answer is one bare code", async () => {
   const answers = [
     vi.fn(async () => {
-      throw new Error("SONG_BOTS_DENIED with service text");
+      throw new Error("BOTS_DENIED with service text");
     }),
     vi.fn(async () => ({ type: "document", generation: 1, document: {} })),
     vi.fn(async () => null),

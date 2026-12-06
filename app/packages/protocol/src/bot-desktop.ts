@@ -71,12 +71,12 @@ export const BotDesktopResultSchema = z.union([
 export type BotDesktopResult = z.infer<typeof BotDesktopResultSchema>;
 
 export const BotDesktopCallRequestSchema = z.strictObject({
-  type: z.literal("song.bot-desktop.request"),
+  type: z.literal("bot.bot-desktop.request"),
   requestId: Id,
   request: BotDesktopRequestSchema,
 });
 export const BotDesktopCallResponseSchema = z.strictObject({
-  type: z.literal("song.bot-desktop.response"),
+  type: z.literal("bot.bot-desktop.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotDesktopResultSchema.nullable(),

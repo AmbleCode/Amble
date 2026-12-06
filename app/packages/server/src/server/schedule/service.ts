@@ -1149,7 +1149,7 @@ export class ScheduleService {
     }
     await this.botsCoordinator.observeWake(schedule, "manual");
     if (!(await this.botsCoordinator.allowsBotDispatch(schedule)))
-      throw new Error("SONG_RUNTIME_PAUSED");
+      throw new Error("BOT_RUNTIME_PAUSED");
     await this.runSchedule(schedule, now, {
       manual: true,
       authorize,
@@ -1487,7 +1487,7 @@ export class ScheduleService {
     if (
       error instanceof ScheduleBusyError ||
       error instanceof ScheduleDeferredError ||
-      (error instanceof Error && error.message === "SONG_RESPONSIBILITY_DEFERRED")
+      (error instanceof Error && error.message === "BOT_RESPONSIBILITY_DEFERRED")
     ) {
       await this.botsCoordinator.handleRunDeferred(scheduleWithRun, runId);
       await this.store.update(scheduleWithRun.id, (current) => {
@@ -1692,7 +1692,7 @@ ${options.eventContext}`,
   ): Promise<StoredSchedule> {
     const updated = await this.store.update(scheduleId, async (schedule) => {
       if (!(await this.botsCoordinator.allowsBotDispatch(schedule)))
-        throw new Error("SONG_RUNTIME_PAUSED");
+        throw new Error("BOT_RUNTIME_PAUSED");
       return { ...schedule, updatedAt: runningRun.startedAt, runs: [...schedule.runs, runningRun] };
     });
     return requireSchedule(updated, scheduleId);

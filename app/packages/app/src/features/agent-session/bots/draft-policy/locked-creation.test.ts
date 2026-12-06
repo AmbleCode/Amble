@@ -64,11 +64,11 @@ test("a retry resends the Bot request the first send locked", async () => {
 
 test("a Bot draft with no locked request is refused, never sent as an ordinary chat", async () => {
   await expect((await setup({ policy: policy(true) }))("draft", "host")).rejects.toThrow(
-    "SONG_CREATION_REVIEW_REQUIRED",
+    "BOT_CREATION_REVIEW_REQUIRED",
   );
   await expect(
     (await setup({ policy: policy(true), locked: false }))("draft", "host"),
-  ).rejects.toThrow("SONG_CREATION_REVIEW_REQUIRED");
+  ).rejects.toThrow("BOT_CREATION_REVIEW_REQUIRED");
 });
 
 test("an ordinary draft and an identity-only Bot draft send no Bot request", async () => {

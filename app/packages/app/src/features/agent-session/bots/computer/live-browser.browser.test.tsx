@@ -521,7 +521,7 @@ test("reusing the view for another bot clears the previous bot's state", async (
 test("says plainly when the Bot is in a browser this view cannot show", async () => {
   const { ports } = fakePorts(false);
   // The host follows the Bot's tab; a target outside the granted workspace is refused with this code.
-  ports.screenshot.mockRejectedValue(new Error("SONG_LIVE_OTHER_WORKSPACE"));
+  ports.screenshot.mockRejectedValue(new Error("BOT_LIVE_OTHER_WORKSPACE"));
   const unmount = await mount(<BotsLiveBrowserView ports={ports} />);
   try {
     await expect.element(page.getByText("A different browser", { exact: true })).toBeVisible();

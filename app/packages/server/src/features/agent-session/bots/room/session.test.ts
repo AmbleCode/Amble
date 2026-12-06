@@ -55,7 +55,7 @@ function service() {
 }
 
 const request = {
-  type: "song.room-transcript.request",
+  type: "bot.room-transcript.request",
   requestId: "r1",
   request: { action: "read", projectId: "p" },
 } as SessionInboundMessage;
@@ -74,13 +74,13 @@ function handlerFor(owner: boolean, mounted = true) {
   return { ...s, handler, emit };
 }
 
-// COMPAT(songRoomTranscript, ADR-0186)
+// COMPAT(botRoomTranscript, ADR-0186)
 describe("room transcript at the session", () => {
   it("serves the Owner an attributed transcript", async () => {
     const f = handlerFor(true);
     await f.handler.dispatch(request);
     const sent = f.emit.mock.calls[0]![0];
-    expect(sent.type).toBe("song.room-transcript.response");
+    expect(sent.type).toBe("bot.room-transcript.response");
     expect(sent.payload.error).toBeNull();
     expect(BotRoomTranscriptResultSchema.parse(sent.payload.result).entries[0]).toMatchObject({
       kind: "reply",
@@ -91,7 +91,7 @@ describe("room transcript at the session", () => {
 
   it("denies a Viewer before the host reads anything", async () => {
     const f = handlerFor(false);
-    await expect(f.handler.dispatch(request)).rejects.toThrow("SONG_ROOM_TRANSCRIPT_DENIED");
+    await expect(f.handler.dispatch(request)).rejects.toThrow("BOT_ROOM_TRANSCRIPT_DENIED");
     expect(f.readDocument).not.toHaveBeenCalled();
     expect(f.readTail).not.toHaveBeenCalled();
     expect(f.emit).not.toHaveBeenCalled();
@@ -99,7 +99,7 @@ describe("room transcript at the session", () => {
 
   it("denies when the host did not mount the feature", async () => {
     const f = handlerFor(true, false);
-    await expect(f.handler.dispatch(request)).rejects.toThrow("SONG_ROOM_TRANSCRIPT_DENIED");
+    await expect(f.handler.dispatch(request)).rejects.toThrow("BOT_ROOM_TRANSCRIPT_DENIED");
   });
 
   it("reports a host code and never message text", async () => {
@@ -112,7 +112,7 @@ describe("room transcript at the session", () => {
     expect(sent.payload).toEqual({
       requestId: "r1",
       result: null,
-      error: "SONG_ROOM_TRANSCRIPT_NOT_FOUND",
+      error: "BOT_ROOM_TRANSCRIPT_NOT_FOUND",
     });
   });
 
@@ -121,7 +121,7 @@ describe("room transcript at the session", () => {
       botsSessionFeatureFlags({
         allowsBotPages: () => owner,
         allowsBotCapability: (feature) => owner && (feature !== "roomTranscript" || mounted),
-      }).songRoomTranscript;
+      }).botRoomTranscript;
     expect(flag(true, true)).toBe(true);
     expect(flag(true, false)).toBe(false);
     expect(flag(false, true)).toBe(false);

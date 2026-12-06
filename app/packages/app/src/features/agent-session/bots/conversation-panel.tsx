@@ -210,9 +210,9 @@ function BotsWorkspaceConversation({
   const agentId = target.kind === "agent" ? target.agentId : null;
   const compact = useIsCompactFormFactor();
   const runsInCloud = useExecutionLocation(selection.serverId)?.kind === "cloud";
-  const liveSupported = useHostFeature(selection.serverId, "songLiveBrowser");
-  // COMPAT(songTeachRecorder, ADR-0182): the recording controls exist only on a host that advertises it.
-  const recorderSupported = useHostFeature(selection.serverId, "songTeachRecorder");
+  const liveSupported = useHostFeature(selection.serverId, "botLiveBrowser");
+  // COMPAT(botTeachRecorder, ADR-0182): the recording controls exist only on a host that advertises it.
+  const recorderSupported = useHostFeature(selection.serverId, "botTeachRecorder");
   // The cloud desktop is requested and shown only for a Bot that is meant to run in Amble Cloud;
   // a Bot on a local computer never starts one or reports it unreachable.
   const desktopSupported = useHostFeature(selection.serverId, "botCloudDesktop") && runsInCloud;

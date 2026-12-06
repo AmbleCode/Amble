@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// COMPAT(songTracking, ADR-0179): the Owner's page Trackings for a Bot. Optional and Owner-only.
+// COMPAT(botTracking, ADR-0179): the Owner's page Trackings for a Bot. Optional and Owner-only.
 // A host without the feature advertises no flag and receives no request; a client without it never
 // sends one. No Tracking field carries a password, cookie or token: a sign-in is done by the Owner
 // in the Bot's own browser, never through this message.
@@ -124,12 +124,12 @@ export const BotTrackingResultsSchema = z.discriminatedUnion("type", [
 ]);
 
 export const BOT_TRACKING_ERRORS = [
-  "SONG_TRACKING_DENIED",
-  "SONG_TRACKING_INVALID",
-  "SONG_TRACKING_LIMIT",
-  "SONG_TRACKING_NOT_FOUND",
-  "SONG_TRACKING_BUSY",
-  "SONG_TRACKING_UNAVAILABLE",
+  "BOT_TRACKING_DENIED",
+  "BOT_TRACKING_INVALID",
+  "BOT_TRACKING_LIMIT",
+  "BOT_TRACKING_NOT_FOUND",
+  "BOT_TRACKING_BUSY",
+  "BOT_TRACKING_UNAVAILABLE",
 ] as const;
 export const BotTrackingErrorSchema = z.enum(BOT_TRACKING_ERRORS);
 
@@ -144,12 +144,12 @@ export type BotTrackingResult = z.infer<typeof BotTrackingResultsSchema>;
 export type BotTrackingError = z.infer<typeof BotTrackingErrorSchema>;
 
 export const BotTrackingSessionRequestSchema = z.strictObject({
-  type: z.literal("song.tracking.request"),
+  type: z.literal("bot.tracking.request"),
   requestId: z.string().min(1).max(200),
   request: BotTrackingRequestSchema,
 });
 export const BotTrackingSessionResponseSchema = z.strictObject({
-  type: z.literal("song.tracking.response"),
+  type: z.literal("bot.tracking.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotTrackingResultsSchema.nullable(),

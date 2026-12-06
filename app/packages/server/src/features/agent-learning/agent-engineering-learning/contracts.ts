@@ -89,7 +89,7 @@ export interface AgentEngineeringLearningPorts {
     ): Promise<void>;
   };
   /**
-   * COMPAT(songChordsMemory): optional. When present, the proposal owner also gets project-scope
+   * COMPAT(botChordsMemory): optional. When present, the proposal owner also gets project-scope
    * `memoryChanges` ports (bot Memory proposals applied by an owner decision). Absent: unchanged.
    */
   botMemory?: BotMemoryPorts;

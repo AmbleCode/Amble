@@ -14,7 +14,7 @@ import { createSpaceAccessFollow, watchTurnEnds } from "./space-access-follow.js
 
 /**
  * The owner's 2026-11-28 report: seven Bots assigned to the Marketing Team Space in Bots settings,
- * yet each Bot's existing conversation saw `list_authorized_spaces` = [] and SONG_PAGES_DENIED.
+ * yet each Bot's existing conversation saw `list_authorized_spaces` = [] and BOT_PAGES_DENIED.
  */
 const JETT = "agent-jett";
 const JETT_SECOND = "agent-jett-second";
@@ -143,7 +143,7 @@ async function fixture(initial: BotDocument = initialDocument()) {
     sync,
     document: async () => structuredClone(document),
     enrollments: async () => {
-      if (!enrollmentStore.readable) throw new Error("SONG_RUNTIME_UNAVAILABLE");
+      if (!enrollmentStore.readable) throw new Error("BOT_RUNTIME_UNAVAILABLE");
       return [...enrolled].map(([agentId, dotId]) => ({ agentId, dotId }));
     },
     idle: async (agentId) => !busy.has(agentId),
@@ -229,7 +229,7 @@ test("the reported state: assigned but unlinked says why, and Link Space grants 
   const notices = f.diagnose.mock.calls.filter(([, detail]) => detail.agentId === JETT);
   expect(notices).toEqual([
     [
-      "SONG_PAGES_SPACE_NOT_LINKED",
+      "BOT_PAGES_SPACE_NOT_LINKED",
       { agentId: JETT, dotId: "dot-jett", spaceId: "space-marketing" },
     ],
   ]);
@@ -306,7 +306,7 @@ test("a Space held by another computer is not bound here", async () => {
   const f = await fixture();
   await f.ownerSaves(f.withAccess("dot-jett", ["space-far"]));
   expect(await f.spacesOf(JETT)).toEqual([]);
-  expect(f.diagnose).toHaveBeenCalledWith("SONG_PAGES_SPACE_ELSEWHERE", {
+  expect(f.diagnose).toHaveBeenCalledWith("BOT_PAGES_SPACE_ELSEWHERE", {
     agentId: JETT,
     dotId: "dot-jett",
     spaceId: "space-far",
@@ -316,10 +316,10 @@ test("a Space held by another computer is not bound here", async () => {
 test("a conversation for a non-owner principal is not bound, and the refusal is logged", async () => {
   const f = await fixture();
   await f.follow.follow(REMOTE);
-  expect(await f.spacesOf(REMOTE)).toBe("SONG_PAGES_DENIED");
+  expect(await f.spacesOf(REMOTE)).toBe("BOT_PAGES_DENIED");
   expect(await f.bindings()).toEqual([]);
   expect(f.diagnose).toHaveBeenCalledWith(
-    "SONG_PAGES_FOLLOW_FAILED",
+    "BOT_PAGES_FOLLOW_FAILED",
     expect.objectContaining({ agentId: REMOTE }),
   );
 });
@@ -487,7 +487,7 @@ test("unreadable enrollment still removes a deleted chat's access, and is logged
 
   expect(await f.spacesOf(COORDINATOR)).toEqual([]);
   // One from the removal and one from the grant pass that follows it.
-  const failure = ["SONG_PAGES_FOLLOW_FAILED", { error: "SONG_RUNTIME_UNAVAILABLE" }];
+  const failure = ["BOT_PAGES_FOLLOW_FAILED", { error: "BOT_RUNTIME_UNAVAILABLE" }];
   expect(f.diagnose.mock.calls).toEqual([failure, failure]);
 });
 
@@ -505,7 +505,7 @@ test("a failed revocation is logged with a code", async () => {
     sync: {
       grant: vi.fn(),
       revoke: vi.fn(async () => {
-        throw new Error("SONG_PAGES_UNAVAILABLE");
+        throw new Error("BOT_PAGES_UNAVAILABLE");
       }),
     },
     document: async () => initialDocument(),
@@ -515,9 +515,9 @@ test("a failed revocation is logged with a code", async () => {
   });
   const before = initialDocument();
   await follow.afterOwnerSave(before, { ...before, bots: [] });
-  expect(diagnose).toHaveBeenCalledWith("SONG_PAGES_REVOKE_FAILED", {
+  expect(diagnose).toHaveBeenCalledWith("BOT_PAGES_REVOKE_FAILED", {
     dotId: "dot-jett",
-    error: "SONG_PAGES_UNAVAILABLE",
+    error: "BOT_PAGES_UNAVAILABLE",
   });
 });
 

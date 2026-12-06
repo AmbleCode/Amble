@@ -80,15 +80,15 @@ describe("room transcript messages (ADR-0186)", () => {
 
   it("rides the session unions as an optional pair", () => {
     const request = {
-      type: "song.room-transcript.request",
+      type: "bot.room-transcript.request",
       requestId: "r",
       request: { action: "read", projectId: "p" },
     };
     expect(BotRoomTranscriptSessionRequestSchema.safeParse(request).success).toBe(true);
     expect(SessionInboundMessageSchema.safeParse(request).success).toBe(true);
     const response = {
-      type: "song.room-transcript.response",
-      payload: { requestId: "r", result: null, error: "SONG_ROOM_TRANSCRIPT_DENIED" },
+      type: "bot.room-transcript.response",
+      payload: { requestId: "r", result: null, error: "BOT_ROOM_TRANSCRIPT_DENIED" },
     };
     expect(BotRoomTranscriptSessionResponseSchema.safeParse(response).success).toBe(true);
     expect(SessionOutboundMessageSchema.safeParse(response).success).toBe(true);
@@ -100,19 +100,19 @@ describe("room transcript messages (ADR-0186)", () => {
       serverId: "earlier-host",
       features: { agUiProviders: true },
     });
-    expect(old.features?.songRoomTranscript).toBeUndefined();
+    expect(old.features?.botRoomTranscript).toBeUndefined();
     const capable = ServerInfoStatusPayloadSchema.parse({
       status: "server_info",
       serverId: "host",
-      features: { songRoomTranscript: true },
+      features: { botRoomTranscript: true },
     });
-    expect(capable.features?.songRoomTranscript).toBe(true);
+    expect(capable.features?.botRoomTranscript).toBe(true);
   });
 
   it("changes no earlier message: the bot.tracking request still parses as before", () => {
     expect(
       SessionInboundMessageSchema.safeParse({
-        type: "song.tracking.request",
+        type: "bot.tracking.request",
         requestId: "r",
         request: { action: "list" },
       }).success,

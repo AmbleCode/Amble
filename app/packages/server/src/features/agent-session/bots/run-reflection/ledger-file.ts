@@ -61,7 +61,7 @@ function readState(file: string): ReflectionLedgerEntry[] | "missing" | "corrupt
 function writeAtomic(directory: string, entries: readonly ReflectionLedgerEntry[]): void {
   const bytes = JSON.stringify({ version: 1, entries });
   if (Buffer.byteLength(bytes) > REFLECTION_LEDGER_MAX_BYTES)
-    throw new Error("SONG_RUN_REFLECTION_LEDGER_TOO_LARGE");
+    throw new Error("BOT_RUN_REFLECTION_LEDGER_TOO_LARGE");
   mkdirSync(directory, { recursive: true, mode: 0o700 });
   const temporary = path.join(directory, `.${randomUUID()}.tmp`);
   try {
@@ -101,7 +101,7 @@ export function createFileReflectionLedger(options: FileReflectionLedgerOptions)
   let entries: ReflectionLedgerEntry[] = [];
   const loaded = readState(file);
   if (loaded === "corrupt") {
-    options.diagnostic?.("SONG_RUN_REFLECTION_LEDGER_CORRUPT");
+    options.diagnostic?.("BOT_RUN_REFLECTION_LEDGER_CORRUPT");
     try {
       renameSync(file, path.join(options.directory, `ledger.corrupt-${now()}.json`));
     } catch {

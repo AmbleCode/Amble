@@ -45,20 +45,20 @@ export function publicationFiles(
   content: string,
   companions: BotSkillFileDraft[] = [],
 ): BotSkillFile[] {
-  if (companions.length > 8) throw new BotsLearningError("SONG_LEARNING_LIMIT");
+  if (companions.length > 8) throw new BotsLearningError("BOT_LEARNING_LIMIT");
   const input = [{ path: "SKILL.md", content }, ...companions];
   const seen = new Set<string>();
   let bytes = 0;
   const files = input.map((raw) => {
     const parsed = BotSkillFileDraftSchema.safeParse(raw);
-    if (!parsed.success) throw new BotsLearningError("SONG_LEARNING_INVALID");
+    if (!parsed.success) throw new BotsLearningError("BOT_LEARNING_INVALID");
     const key = parsed.data.path.toLowerCase();
     if (
       [...seen].some(
         (path) => path === key || path.startsWith(`${key}/`) || key.startsWith(`${path}/`),
       )
     )
-      throw new BotsLearningError("SONG_LEARNING_INVALID");
+      throw new BotsLearningError("BOT_LEARNING_INVALID");
     seen.add(key);
     bytes += Buffer.byteLength(parsed.data.content, "utf8");
     return {
@@ -67,6 +67,6 @@ export function publicationFiles(
       digest: skillFileDigest(parsed.data.content),
     };
   });
-  if (bytes > 64 * 1024) throw new BotsLearningError("SONG_LEARNING_LIMIT");
+  if (bytes > 64 * 1024) throw new BotsLearningError("BOT_LEARNING_LIMIT");
   return [files[0]!, ...files.slice(1).sort((a, b) => a.path.localeCompare(b.path))];
 }

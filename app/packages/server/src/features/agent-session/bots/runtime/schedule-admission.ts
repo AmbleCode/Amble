@@ -13,7 +13,7 @@ export function createBotsScheduleAdmission(ports: {
     try {
       await ports.runtime.assertAgentAllowed(agentId);
     } catch (error) {
-      if (error instanceof Error && error.message === "SONG_RUNTIME_PAUSED") return "defer";
+      if (error instanceof Error && error.message === "BOT_RUNTIME_PAUSED") return "defer";
       throw error;
     }
     if (ports.usageHold?.isHeld(agentId)) return "defer";

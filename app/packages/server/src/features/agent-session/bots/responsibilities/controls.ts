@@ -18,17 +18,17 @@ export function isPrivateAccessDenial(
     return false;
   const code = error.code;
   return [
-    "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
-    "SONG_RESPONSIBILITY_DENIED",
-    "SONG_RESPONSIBILITY_STALE",
-    "SONG_CONNECTIONS_DENIED",
-    "SONG_CONNECTIONS_CHANGED",
-    "SONG_CONNECTIONS_EXPIRED",
-    "SONG_CONNECTIONS_AUTHENTICATION",
-    "SONG_CONNECTIONS_APPROVAL_REQUIRED",
-    "SONG_RUNTIME_DENIED",
-    "SONG_RUNTIME_PAUSED",
-    "SONG_RUNTIME_CANCELLED",
+    "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+    "BOT_RESPONSIBILITY_DENIED",
+    "BOT_RESPONSIBILITY_STALE",
+    "BOT_CONNECTIONS_DENIED",
+    "BOT_CONNECTIONS_CHANGED",
+    "BOT_CONNECTIONS_EXPIRED",
+    "BOT_CONNECTIONS_AUTHENTICATION",
+    "BOT_CONNECTIONS_APPROVAL_REQUIRED",
+    "BOT_RUNTIME_DENIED",
+    "BOT_RUNTIME_PAUSED",
+    "BOT_RUNTIME_CANCELLED",
   ].includes(code);
 }
 
@@ -42,7 +42,7 @@ export function controlSummary(
     revision: record.revision,
     status: record.status,
     desiredState: record.desiredState,
-    code: restricted ? "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE" : null,
+    code: restricted ? "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE" : null,
   };
 }
 

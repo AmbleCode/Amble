@@ -15,13 +15,13 @@ import { formatTimeAgo } from "@/utils/time";
 import { PanelNote, PanelRow } from "./panel-shell";
 
 export interface BotsHermesClient {
-  songBotCheckpoints: (
+  botCheckpoints: (
     request: import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsRequest,
   ) => Promise<import("@getpaseo/protocol/bot-checkpoints").BotCheckpointsResult>;
-  songBotCurator: (
+  botCurator: (
     request: import("@getpaseo/protocol/bot-curator").BotCuratorRequest,
   ) => Promise<import("@getpaseo/protocol/bot-curator").BotCuratorResult>;
-  songBotImport: (
+  botImport: (
     request: import("@getpaseo/protocol/bot-import").BotImportRequest,
   ) => Promise<import("@getpaseo/protocol/bot-import").BotImportResult>;
 }
@@ -80,13 +80,13 @@ export function BotCheckpointsPanel({
       setBusy(true);
       setError("");
       try {
-        const settingsResult = await client.songBotCheckpoints({ action: "get_settings" });
+        const settingsResult = await client.botCheckpoints({ action: "get_settings" });
         if (settingsResult.type === "settings") setSettings(settingsResult.settings);
         if (!target) {
           setItems([]);
           return;
         }
-        const list = await client.songBotCheckpoints({
+        const list = await client.botCheckpoints({
           action: "list",
           botId: target,
           ...(dailyCopies ? { includeDaily: true as const } : {}),
@@ -110,7 +110,7 @@ export function BotCheckpointsPanel({
       setBusy(true);
       setError("");
       try {
-        const result = await client.songBotCheckpoints({ action: "save_settings", enabled });
+        const result = await client.botCheckpoints({ action: "save_settings", enabled });
         if (result.type === "settings") setSettings(result.settings);
       } catch {
         setError(t("botCheckpoints.unavailable"));
@@ -127,7 +127,7 @@ export function BotCheckpointsPanel({
     setError("");
     setNotice("");
     try {
-      const result = await client.songBotCheckpoints({ action: "snapshot", botId: agentId });
+      const result = await client.botCheckpoints({ action: "snapshot", botId: agentId });
       setNotice(
         result.type === "snapshot" && result.created
           ? t("botCheckpoints.saved")
@@ -148,7 +148,7 @@ export function BotCheckpointsPanel({
       setError("");
       setConfirming(false);
       try {
-        const result = await client.songBotCheckpoints({
+        const result = await client.botCheckpoints({
           action: "show",
           botId: agentId,
           checkpointId,
@@ -170,7 +170,7 @@ export function BotCheckpointsPanel({
     setError("");
     setNotice(t("botCheckpoints.restoring"));
     try {
-      const result = await client.songBotCheckpoints({
+      const result = await client.botCheckpoints({
         action: "restore",
         botId: agentId,
         checkpointId: shown.checkpoint.id,

@@ -112,7 +112,7 @@ describe("Bots review target resolution", () => {
       },
       project: null,
     });
-    await expect(resolveBotsReviewScope(target, f.ports)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+    await expect(resolveBotsReviewScope(target, f.ports)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     expect(f.fetchWorkspaces).not.toHaveBeenCalled();
   });
   it("does not fabricate a project for a personal chat", async () => {
@@ -122,7 +122,7 @@ describe("Bots review target resolution", () => {
       pageInfo: { hasMore: false, nextCursor: null },
     });
     await expect(resolveBotsReviewScope(target, f.ports)).rejects.toThrow(
-      "SONG_KNOWLEDGE_PROJECT_UNAVAILABLE",
+      "BOT_KNOWLEDGE_PROJECT_UNAVAILABLE",
     );
     expect(f.listProjects).not.toHaveBeenCalled();
   });
@@ -142,7 +142,7 @@ describe("Bots review target resolution", () => {
       };
     });
     await expect(resolveBotsReviewScope(target, f.ports)).rejects.toThrow(
-      "SONG_KNOWLEDGE_REVIEW_CHANGED",
+      "BOT_KNOWLEDGE_REVIEW_CHANGED",
     );
     expect(f.fetchWorkspaces).not.toHaveBeenCalled();
   });
@@ -159,7 +159,7 @@ describe("Bots review target resolution", () => {
       project: null,
     });
     await expect(resolveBotsReviewScope(target, f.ports)).rejects.toThrow(
-      "SONG_KNOWLEDGE_REVIEW_CHANGED",
+      "BOT_KNOWLEDGE_REVIEW_CHANGED",
     );
   });
 });
@@ -172,7 +172,7 @@ describe("Bots reviewed record identity", () => {
       { ...memory, origin: { ...origin, agentId: "other" } },
     ])
       expect(() => assertBotsReviewedMemory(target, memory, changed)).toThrow(
-        "SONG_KNOWLEDGE_REVIEW_CHANGED",
+        "BOT_KNOWLEDGE_REVIEW_CHANGED",
       );
   });
   it("requires the exact approved and unapplied skill draft", () => {
@@ -186,7 +186,7 @@ describe("Bots reviewed record identity", () => {
       },
     ])
       expect(() => assertBotsReviewedSkill(target, skill, changed)).toThrow(
-        "SONG_KNOWLEDGE_REVIEW_CHANGED",
+        "BOT_KNOWLEDGE_REVIEW_CHANGED",
       );
     expect(botsSkillNamespace("Long / unsafe title")).toBe("bot-long-unsafe-title");
   });

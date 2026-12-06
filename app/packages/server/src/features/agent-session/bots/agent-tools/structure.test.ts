@@ -158,12 +158,12 @@ describe("Chords structure tools", () => {
       f.map
         .get("manage_bots_space")!
         .handler({ action: "update", spaceId, name: "Renamed" }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     await expect(
       f.map
         .get("manage_bots_space")!
         .handler({ action: "delete", spaceId: "space-1" }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     await f.map.get("manage_bots_space")!.handler({ action: "delete", spaceId }, {} as never);
     expect(f.document().spaces.map((s) => s.id)).toEqual(["space-1"]);
     expect(f.creators()).toEqual({});
@@ -187,9 +187,9 @@ describe("Chords structure tools", () => {
     // A Space the owner made, or a default Space, stays owner-approved.
     await expect(
       assign.handler({ agentId: "bot-a", authorizeSpaceIds: ["space-1"] }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     await expect(assign.handler({ agentId: "bot-a", spaceId }, {} as never)).rejects.toThrow(
-      "SONG_AGENT_SETUP_DENIED",
+      "BOT_AGENT_SETUP_DENIED",
     );
   });
 
@@ -221,7 +221,7 @@ describe("Chords structure tools", () => {
       f.map
         .get("manage_bots_project")!
         .handler({ action: "create", name: "x", spaceId: "space-1" }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     const created = await f.map
       .get("manage_bots_project")!
       .handler({ action: "create", name: "Marketing" }, {} as never);
@@ -240,7 +240,7 @@ describe("Chords structure tools", () => {
       f.map
         .get("manage_bots_project")!
         .handler({ action: "set_space", projectId: project!.id, spaceId: null }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   });
 
   it("refuses a Chords bot a project it does not belong to", async () => {
@@ -255,12 +255,12 @@ describe("Chords structure tools", () => {
     );
     await expect(
       f.map.get("manage_bots_project")!.handler({ action: "delete", projectId }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     await expect(
       f.map
         .get("manage_bots_space")!
         .handler({ action: "delete", spaceId: "space-1" }, {} as never),
-    ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+    ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   });
 
   it("lets an owner agent delete a Space and clears every reference to it", async () => {

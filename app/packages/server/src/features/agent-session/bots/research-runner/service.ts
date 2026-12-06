@@ -43,8 +43,8 @@ export class BotsResearchRunner {
   private async authorize(access: BotsResearchAccess, signal?: AbortSignal) {
     const allowed =
       access.actor === "owner" && access.current() && (await wait(access.authorize(), signal));
-    if (this.disposed || signal?.aborted) fail("SONG_RESEARCH_CANCELLED");
-    if (!allowed || !access.current()) fail("SONG_RESEARCH_DENIED");
+    if (this.disposed || signal?.aborted) fail("BOT_RESEARCH_CANCELLED");
+    if (!allowed || !access.current()) fail("BOT_RESEARCH_DENIED");
   }
   private async snapshot(
     access: BotsResearchAccess,
@@ -52,10 +52,10 @@ export class BotsResearchRunner {
     signal?: AbortSignal,
   ): Promise<BotKnowledgeSnapshot> {
     await this.authorize(access, signal);
-    if (target.serverId !== this.ports.serverId) fail("SONG_RESEARCH_DENIED");
+    if (target.serverId !== this.ports.serverId) fail("BOT_RESEARCH_DENIED");
     const scope = await wait(this.ports.agentScope(target.agentId), signal);
     await this.authorize(access, signal);
-    if (!scope || scope.workspaceId !== target.workspaceId) fail("SONG_RESEARCH_DENIED");
+    if (!scope || scope.workspaceId !== target.workspaceId) fail("BOT_RESEARCH_DENIED");
     const result = await wait(
       this.ports.knowledge.service.execute(
         access,
@@ -66,7 +66,7 @@ export class BotsResearchRunner {
     );
     await this.authorize(access, signal);
     if (result.type !== "snapshot" || result.snapshot.binding?.dotId !== target.dotId)
-      fail("SONG_RESEARCH_DENIED");
+      fail("BOT_RESEARCH_DENIED");
     return result.snapshot;
   }
   private async status(
@@ -77,7 +77,7 @@ export class BotsResearchRunner {
     const snapshot = await this.snapshot(access, target, signal);
     const configuration = await wait(this.ports.configuration(), signal);
     await this.authorize(access, signal);
-    if (!this.ports.configurationCurrent(configuration.revision)) fail("SONG_RESEARCH_CHANGED");
+    if (!this.ports.configurationCurrent(configuration.revision)) fail("BOT_RESEARCH_CHANGED");
     return {
       type: "status",
       target: {
@@ -106,7 +106,7 @@ export class BotsResearchRunner {
     // Do not parse caller input or resolve a configured external service before owner admission.
     await this.authorize(access, signal);
     const parsed = BotResearchRequestSchema.safeParse(raw);
-    if (!parsed.success) fail("SONG_RESEARCH_INVALID");
+    if (!parsed.success) fail("BOT_RESEARCH_INVALID");
     const request = parsed.data;
     if (request.action === "status")
       return BotResearchResultSchema.parse(await this.status(access, request, signal));
@@ -117,7 +117,7 @@ export class BotsResearchRunner {
         active &&
         (active.ownerId !== access.ownerId || targetKey(active.target) !== targetKey(request))
       )
-        fail("SONG_RESEARCH_DENIED");
+        fail("BOT_RESEARCH_DENIED");
       active?.controller.abort();
       return { type: "cancelled", runId: request.runId };
     }
@@ -125,13 +125,13 @@ export class BotsResearchRunner {
     const existing = this.running.get(request.runId);
     if (existing) {
       if (existing.ownerId !== access.ownerId || existing.digest !== digest)
-        fail("SONG_RESEARCH_RUN_ALREADY_USED");
+        fail("BOT_RESEARCH_RUN_ALREADY_USED");
       await this.snapshot(access, request, signal);
       const result = await wait(existing.promise, signal);
       await this.snapshot(access, request, signal);
       return result;
     }
-    if (this.running.size >= 4) fail("SONG_RESEARCH_BUSY");
+    if (this.running.size >= 4) fail("BOT_RESEARCH_BUSY");
     const controller = new AbortController();
     const lifetime = AbortSignal.any([
       controller.signal,
@@ -164,14 +164,14 @@ export class BotsResearchRunner {
       !status.researchAllowed ||
       (request.input.includeMemories && !status.memoryAllowed)
     )
-      fail("SONG_RESEARCH_CHANGED");
+      fail("BOT_RESEARCH_CHANGED");
     if (
       !status.models.some(
         (row) => row.provider === request.provider && row.model === request.model,
       ) ||
       !status.searchServers.some((row) => row.name === request.searchServer)
     )
-      fail("SONG_RESEARCH_CHANGED");
+      fail("BOT_RESEARCH_CHANGED");
     // The agent boundary enforces current nonempty host page grants and current enrollment.
     const agentAccess = await wait(this.ports.knowledge.resolveAccess(request.agentId), signal);
     if (
@@ -179,7 +179,7 @@ export class BotsResearchRunner {
       agentAccess.ownerId !== access.ownerId ||
       agentAccess.agentId !== request.agentId
     )
-      fail("SONG_RESEARCH_DENIED");
+      fail("BOT_RESEARCH_DENIED");
     const agent = await wait(
       this.ports.knowledge.service.execute(
         agentAccess,
@@ -199,7 +199,7 @@ export class BotsResearchRunner {
       agent.snapshot.generation !== request.stamp.knowledgeGeneration ||
       !agent.snapshot.binding.policy.research
     )
-      fail("SONG_RESEARCH_CHANGED");
+      fail("BOT_RESEARCH_CHANGED");
     return agent.snapshot;
   }
   private assertSynchronous(
@@ -207,10 +207,9 @@ export class BotsResearchRunner {
     signal: AbortSignal,
     stamp: BotResearchStamp,
   ) {
-    if (this.disposed || signal.aborted) fail("SONG_RESEARCH_CANCELLED");
-    if (!access.current()) fail("SONG_RESEARCH_DENIED");
-    if (!this.ports.configurationCurrent(stamp.configurationRevision))
-      fail("SONG_RESEARCH_CHANGED");
+    if (this.disposed || signal.aborted) fail("BOT_RESEARCH_CANCELLED");
+    if (!access.current()) fail("BOT_RESEARCH_DENIED");
+    if (!this.ports.configurationCurrent(stamp.configurationRevision)) fail("BOT_RESEARCH_CHANGED");
   }
   private async run(
     access: BotsResearchAccess,
@@ -293,7 +292,7 @@ export class BotsResearchRunner {
         combined,
       );
       await authorized();
-      if (saved.type !== "capture") fail("SONG_RESEARCH_UNAVAILABLE");
+      if (saved.type !== "capture") fail("BOT_RESEARCH_UNAVAILABLE");
       return BotResearchResultSchema.parse({
         type: "completed",
         runId: request.runId,

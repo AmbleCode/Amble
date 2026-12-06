@@ -178,7 +178,7 @@ export function generateSamples(schema: z.ZodType): GeneratedSample[] {
     for (const value of values) {
       if (value === undefined) continue;
       // A sample must be one the originating peer would accept. An older release can carry a
-      // schema that throws instead of returning a verdict (song.bot-desktop.response declared two
+      // schema that throws instead of returning a verdict (bot.bot-desktop.response declared two
       // `open` results in one discriminated union), so that one message cannot be replayed; the
       // structural comparison still covers it.
       let accepted = false;

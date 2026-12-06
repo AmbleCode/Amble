@@ -157,8 +157,8 @@ for (const [width, theme] of [
     await page.routeWebSocket(/:(6767|6768|6770)\b/, (socket) => socket.close());
     await page.addInitScript(
       ({ host, appearance }) => {
-        if (localStorage.getItem("lyre.song-continuity.e2e")) return;
-        localStorage.setItem("lyre.song-continuity.e2e", "seeded");
+        if (localStorage.getItem("lyre.bot-continuity.e2e")) return;
+        localStorage.setItem("lyre.bot-continuity.e2e", "seeded");
         localStorage.setItem(
           "@paseo:app-settings",
           JSON.stringify({

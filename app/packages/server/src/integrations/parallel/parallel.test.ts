@@ -39,16 +39,16 @@ it.each([
   const call = vi.fn();
   await expect(
     readParallelResearch({ ...input, urls: [url] }, { call }, () => {}, signal),
-  ).rejects.toThrow("SONG_RESEARCH_INVALID");
+  ).rejects.toThrow("BOT_RESEARCH_INVALID");
   expect(call).not.toHaveBeenCalled();
 });
 it("refuses malformed or empty search results instead of fabricating evidence", async () => {
   await expect(
     readParallelResearch(input, { call: async () => ({ unexpected: true }) }, () => {}, signal),
-  ).rejects.toThrow("SONG_RESEARCH_SOURCE_FAILED");
+  ).rejects.toThrow("BOT_RESEARCH_SOURCE_FAILED");
   await expect(
     readParallelResearch(input, { call: async () => ({ results: [] }) }, () => {}, signal),
-  ).rejects.toThrow("SONG_RESEARCH_NO_SOURCES");
+  ).rejects.toThrow("BOT_RESEARCH_NO_SOURCES");
 });
 it("accepts the pinned nullable title/warnings contract and reports discarded malformed rows as incomplete", async () => {
   const result = await readParallelResearch(

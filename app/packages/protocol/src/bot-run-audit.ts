@@ -133,19 +133,19 @@ export const BotRunAuditResultSchema: z.ZodType<BotRunAuditResult> = z.discrimin
 ]);
 
 export const BotRunAuditSessionRequestSchema = z.strictObject({
-  type: z.literal("song.run-audit.request"),
+  type: z.literal("bot.run-audit.request"),
   requestId: z.string().min(1).max(200),
   request: BotRunAuditRequestSchema,
 });
 
 export const BotRunAuditErrorSchema = z.enum([
-  "SONG_RUN_AUDIT_DENIED",
-  "SONG_RUN_AUDIT_INVALID",
-  "SONG_RUN_AUDIT_UNAVAILABLE",
+  "BOT_RUN_AUDIT_DENIED",
+  "BOT_RUN_AUDIT_INVALID",
+  "BOT_RUN_AUDIT_UNAVAILABLE",
 ]);
 
 export const BotRunAuditSessionResponseSchema = z.strictObject({
-  type: z.literal("song.run-audit.response"),
+  type: z.literal("bot.run-audit.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotRunAuditResultSchema.nullable(),

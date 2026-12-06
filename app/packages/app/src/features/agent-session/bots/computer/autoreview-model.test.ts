@@ -3,7 +3,7 @@ import { AUTOREVIEW_UNSUPPORTED, createBotAutoReviewPort } from "./autoreview-mo
 
 const target = { serverId: "host", agentId: "bot", dotId: "dot", workspaceId: "ws" };
 const result = (over: Record<string, unknown> = {}) => ({
-  type: "song_computer_autoreview" as const,
+  type: "bot_computer_autoreview" as const,
   target,
   outcome: "read" as const,
   mode: "manual" as const,
@@ -59,7 +59,7 @@ describe("auto-review port", () => {
 
   it("a previous-release result shape is unsupported rather than misread", async () => {
     const legacy = {
-      type: "song_computer_autoreview" as const,
+      type: "bot_computer_autoreview" as const,
       target,
       outcome: "read" as const,
       signedOff: false,
@@ -81,13 +81,13 @@ describe("auto-review port", () => {
       ).rejects.toThrow(AUTOREVIEW_UNSUPPORTED);
     await expect(
       createBotAutoReviewPort(target, async () => {
-        throw new Error("SONG_COMPUTER_DENIED");
+        throw new Error("BOT_COMPUTER_DENIED");
       }).load(),
-    ).rejects.toThrow("SONG_COMPUTER_DENIED");
+    ).rejects.toThrow("BOT_COMPUTER_DENIED");
     await expect(
       createBotAutoReviewPort(target, async () => {
         throw new Error("socket exploded with a secret");
       }).load(),
-    ).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
+    ).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
   });
 });

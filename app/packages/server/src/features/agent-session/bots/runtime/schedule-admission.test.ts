@@ -31,11 +31,11 @@ test("Bot background wakes defer active work and pending input without dispatch"
 
 test("pause defers and unavailable authority fails closed", async () => {
   const f = fixture();
-  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("SONG_RUNTIME_PAUSED"));
+  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("BOT_RUNTIME_PAUSED"));
   expect(await f.admit("bot")).toBe("defer");
   expect(f.isBusy).not.toHaveBeenCalled();
-  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("SONG_RUNTIME_UNAVAILABLE"));
-  await expect(f.admit("bot")).rejects.toThrow("SONG_RUNTIME_UNAVAILABLE");
+  f.runtime.assertAgentAllowed.mockRejectedValueOnce(new Error("BOT_RUNTIME_UNAVAILABLE"));
+  await expect(f.admit("bot")).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
 });
 
 test("a provider usage hold defers Bot wakes only, then admits them once it lifts", async () => {

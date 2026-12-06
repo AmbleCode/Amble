@@ -16,7 +16,7 @@ import { addModelVisibleStructuredContent } from "./paseo-tool-serialization.js"
 const RESERVED_BUILTIN_TOOL_NAMES: ReadonlySet<string> = new Set([
   ...COMPUTER_USE_TOOL_NAMES,
   COMPUTER_REQUEST_APP_ACCESS_TOOL,
-  ...BotComputerActionSchema.options.map((schema) => `music_browser_${schema.shape.action.value}`),
+  ...BotComputerActionSchema.options.map((schema) => `bot_browser_${schema.shape.action.value}`),
   // COMPAT(botBrowserRename): former Bot browser names stay reserved so a plugin cannot reuse them. Remove after 2027-02-01.
   ...BotComputerActionSchema.options.map((schema) => `computer_${schema.shape.action.value}`),
 ]);

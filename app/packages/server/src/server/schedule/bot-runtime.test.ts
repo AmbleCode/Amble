@@ -40,7 +40,7 @@ async function fixture() {
       runtime: {
         isBotAgent: async (id) => id === BOT_AGENT,
         assertAgentAllowed: async () => {
-          if (paused) throw new Error("SONG_RUNTIME_PAUSED");
+          if (paused) throw new Error("BOT_RUNTIME_PAUSED");
         },
       },
       isBusy: () => busy,
@@ -122,7 +122,7 @@ test("busy Bot conversations retain an overdue single-run task until foreground 
 test("manual Run once refuses paused Bot without appending failed history", async () => {
   const f = await fixture();
   const saved = await f.service.create(f.input);
-  await expect(f.service.runOnce(saved.id)).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.service.runOnce(saved.id)).rejects.toThrow("BOT_RUNTIME_PAUSED");
   const current = await f.service.inspect(saved.id);
   expect(current.runs).toEqual([]);
   expect(current.nextRunAt).toBe(saved.nextRunAt);
@@ -133,7 +133,7 @@ test("manual dispatch rechecks pause at serialized append after the first admiss
   const f = await fixture();
   const saved = await f.service.create(f.input);
   f.admission.mockResolvedValueOnce("run");
-  await expect(f.service.runOnce(saved.id)).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.service.runOnce(saved.id)).rejects.toThrow("BOT_RUNTIME_PAUSED");
   expect((await f.service.inspect(saved.id)).runs).toEqual([]);
   expect(f.runner).not.toHaveBeenCalled();
 });

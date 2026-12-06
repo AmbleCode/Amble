@@ -196,11 +196,11 @@ it("preserves definite host denial separately from uncertain writes", async () =
   const f = make();
   await ready(f);
   await fill(f);
-  f.execute.mockRejectedValueOnce(new ResponsibilityNotAdmittedError("SONG_RESPONSIBILITY_DENIED"));
+  f.execute.mockRejectedValueOnce(new ResponsibilityNotAdmittedError("BOT_RESPONSIBILITY_DENIED"));
   await f.model.submitReview();
   expect(f.model.getSnapshot()).toMatchObject({
     pending: null,
-    error: "SONG_RESPONSIBILITY_DENIED",
+    error: "BOT_RESPONSIBILITY_DENIED",
     editor: "new",
   });
 });
@@ -214,7 +214,7 @@ it("does not dispatch when pre-dispatch durable journal acknowledgement fails", 
   await f.model.submitReview();
   expect(f.execute).toHaveBeenCalledTimes(before);
   expect(f.model.getSnapshot().pending).not.toBeNull();
-  expect(f.model.getSnapshot().draftError).toBe("SONG_RESPONSIBILITY_DRAFT_WRITE_FAILED");
+  expect(f.model.getSnapshot().draftError).toBe("BOT_RESPONSIBILITY_DRAFT_WRITE_FAILED");
 });
 
 it("does not dispatch a confirmation after revoke and regrant of the same target", async () => {
@@ -274,7 +274,7 @@ it("drops late snapshots and rejects foreign canonical response targets", async 
     nextRequestId: "1",
   });
   f.model.setActive(true);
-  await vi.waitFor(() => expect(f.model.getSnapshot().error).toBe("SONG_RESPONSIBILITY_DENIED"));
+  await vi.waitFor(() => expect(f.model.getSnapshot().error).toBe("BOT_RESPONSIBILITY_DENIED"));
   expect(f.model.getSnapshot().records).toEqual([]);
 });
 
@@ -441,7 +441,7 @@ it("retains unsaved edits through state controls and requires explicit reload of
   await f.model.changeState(record().id, "pause");
   expect(f.model.getSnapshot().form.name).toBe("Unsaved edited name");
   f.model.review();
-  expect(f.model.getSnapshot().error).toContain("SONG_RESPONSIBILITY_REVISION_CHANGED");
+  expect(f.model.getSnapshot().error).toContain("BOT_RESPONSIBILITY_REVISION_CHANGED");
   const current = record({ revision: 2, desiredState: "paused", status: "paused" });
   f.execute.mockImplementation(async (input) => snapshotResult(input, [current], "3")!);
   await f.model.reloadSavedVersion();
@@ -510,5 +510,5 @@ it("accepts host-canonical JSON key order while refusing changed argument scope"
   });
   await f.model.captureSource();
   expect(f.model.getSnapshot().form.sources).toEqual([exact]);
-  expect(f.model.getSnapshot().error).toBe("SONG_RESPONSIBILITY_DENIED");
+  expect(f.model.getSnapshot().error).toBe("BOT_RESPONSIBILITY_DENIED");
 });

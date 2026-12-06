@@ -238,7 +238,7 @@ test.each(SIZES)(
 test("a failed start says so with its code and records nothing", async () => {
   const recorder = port({
     start: vi.fn(async () => {
-      throw new Error("SONG_LIVE_RECORD_UNAVAILABLE");
+      throw new Error("BOT_LIVE_RECORD_UNAVAILABLE");
     }),
   });
   const { container } = await mount(
@@ -248,7 +248,7 @@ test("a failed start says so with its code and records nothing", async () => {
   );
   await userEvent.click(page.getByRole("button", { name: "Record my steps" }));
   await expect.element(page.getByRole("alert")).toBeVisible();
-  expect(container.textContent).toContain("Nothing was recorded. (SONG_LIVE_RECORD_UNAVAILABLE)");
+  expect(container.textContent).toContain("Nothing was recorded. (BOT_LIVE_RECORD_UNAVAILABLE)");
   expect(readRecordedSteps("bot-1")).toBeNull();
   await shot("record-failed-1440");
 });

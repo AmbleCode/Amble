@@ -150,7 +150,7 @@ test.each(SIZES)(
     await expect.element(page.getByText("Teach this Bot")).toBeVisible();
     await expect.element(prepareButton()).toBeDisabled();
     expect(container.textContent).toContain("0 of 4000 characters");
-    expect(container.textContent).not.toContain("SONG_TEACH");
+    expect(container.textContent).not.toContain("BOT_TEACH");
     expect(addContext).not.toHaveBeenCalled();
     noOverflow(container);
     await shot(`teach-empty-${width}`);
@@ -201,7 +201,7 @@ test.each(SIZES)(
     const { container, addContext } = await mount(width, mode);
     await userEvent.fill(textbox(), "Log in with password: hunter2hunter2 then open the sheet");
     await expect.element(page.getByRole("alert")).toBeVisible();
-    expect(container.textContent).toContain("(SONG_TEACH_SECRET)");
+    expect(container.textContent).toContain("(BOT_TEACH_SECRET)");
     await expect.element(prepareButton()).toBeDisabled();
     await userEvent.click(prepareButton(), { force: true }).catch(() => undefined);
     expect(addContext).not.toHaveBeenCalled();
@@ -214,7 +214,7 @@ test.each(SIZES)("bounds the teaching text at %ipx in %s", async (width, mode) =
   const { container, addContext } = await mount(width, mode);
   await userEvent.fill(textbox(), "x".repeat(TEACH_TEXT_MAX + 5));
   await expect.element(page.getByRole("alert")).toBeVisible();
-  expect(container.textContent).toContain("(SONG_TEACH_TEXT_TOO_LONG)");
+  expect(container.textContent).toContain("(BOT_TEACH_TEXT_TOO_LONG)");
   await expect.element(prepareButton()).toBeDisabled();
   expect(addContext).not.toHaveBeenCalled();
   noOverflow(container);
@@ -278,7 +278,7 @@ test("a failed staging keeps the text and shows only a diagnostic code", async (
   await userEvent.click(prepareButton());
   await expect.poll(() => notify.mock.calls.length).toBe(1);
   expect(notify.mock.calls[0]![0]).toContain(
-    "Your text is still here. (SONG_KNOWLEDGE_UNAVAILABLE)",
+    "Your text is still here. (BOT_KNOWLEDGE_UNAVAILABLE)",
   );
   expect(container.textContent).not.toContain("C:/secret");
   await expect.element(textbox()).toHaveValue("Keep this text");

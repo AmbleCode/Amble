@@ -37,7 +37,7 @@ test("an ordinary refusal is not a hand-off", () => {
       "mcp__lyre__computer_type",
       "completed",
       detail({
-        code: "SONG_COMPUTER_APPROVAL_REQUIRED",
+        code: "BOT_COMPUTER_APPROVAL_REQUIRED",
         detail: { status: "awaiting_owner_approval" },
       }),
     ),

@@ -22,7 +22,7 @@ export class FileBotRunScheduleStore implements BotRunSchedulePersistence {
     try {
       const stat = await lstat(target);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_BYTES)
-        throw new Error("SONG_RUN_SCHEDULE_UNAVAILABLE");
+        throw new Error("BOT_RUN_SCHEDULE_UNAVAILABLE");
       handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return {};

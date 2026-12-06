@@ -88,7 +88,7 @@ export class BotsWorkflowsService {
     const parsed = BotsWorkflowsStateSchema.safeParse(
       (await this.ports.persistence.load()) ?? empty(),
     );
-    if (!parsed.success) throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+    if (!parsed.success) throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
     const state = parsed.data;
     const scopes = new Set(
       state.bindings.map((binding) => key(binding.connectionId, binding.channelId)),
@@ -113,7 +113,7 @@ export class BotsWorkflowsService {
               ("workspaceId" in entry && entry.toolTarget.workspaceId !== entry.workspaceId))),
       )
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
     this.state = state;
     // A revision retired before a failed state replacement cannot resume after
     // a host restart. These small immutable guards live outside active metadata.
@@ -132,7 +132,7 @@ export class BotsWorkflowsService {
       access.ownerId.length > 512 ||
       !(await access.authorize())
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_DENIED");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_DENIED");
     return access;
   }
   private binding(connection: SlackAgentConnectionConfig, job: SlackInboundJob) {
@@ -192,7 +192,7 @@ export class BotsWorkflowsService {
   }
   private async save(state: BotsWorkflowsState) {
     if (!BotsWorkflowsStateSchema.safeParse(state).success)
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_LIMIT");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_LIMIT");
     this.state = state;
     await this.ports.persistence.save(state);
   }
@@ -214,7 +214,7 @@ export class BotsWorkflowsService {
     try {
       await this.ports.runtime?.assertOwnerRunning(binding.ownerId);
     } catch {
-      throw new SlackHostError("SONG_WORKFLOWS_SLACK_PAUSED");
+      throw new SlackHostError("BOT_WORKFLOWS_SLACK_PAUSED");
     }
   }
   private stopScope(scope: string) {
@@ -298,13 +298,13 @@ export class BotsWorkflowsService {
       (existing && existing.ownerId !== current.ownerId) ||
       (barrier && barrier.binding.ownerId !== current.ownerId)
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_DENIED");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_DENIED");
     if ((existing?.revision ?? 0) !== request.expectedRevision)
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_CONFLICT");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_CONFLICT");
     const recovery = request.action === "recover_slack" || request.action === "retire_slack";
-    if (barrier && !recovery) throw new BotsWorkflowsError("SONG_WORKFLOWS_RECOVERY_REQUIRED");
+    if (barrier && !recovery) throw new BotsWorkflowsError("BOT_WORKFLOWS_RECOVERY_REQUIRED");
     if (!existing && !barrier && request.action !== "bind_slack")
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_NOT_FOUND");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_NOT_FOUND");
     if (
       !existing &&
       !barrier &&
@@ -313,7 +313,7 @@ export class BotsWorkflowsService {
         ...this.uncertainChanges.keys(),
       ]).size >= 256
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_LIMIT");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_LIMIT");
     return { existing, barrier, recovery };
   }
 
@@ -330,19 +330,19 @@ export class BotsWorkflowsService {
       (!connection?.enabled ||
         !connection.channels.some((entry) => entry.channelId === request.channelId))
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_SLACK_GRANT_REQUIRED");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_SLACK_GRANT_REQUIRED");
     if (
       request.action === "bind_slack" &&
       (!connection?.chatEnabled || connection.provider !== "claude")
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_SLACK_TEXT_PROFILE_REQUIRED");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_SLACK_TEXT_PROFILE_REQUIRED");
     if (
       request.action === "bind_slack" &&
       !connection?.channels.some(
         (entry) => entry.channelId === request.channelId && entry.projectId === null,
       )
     )
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_SLACK_TEXT_CHANNEL_REQUIRED");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_SLACK_TEXT_CHANNEL_REQUIRED");
   }
 
   private async retireScope(
@@ -351,7 +351,7 @@ export class BotsWorkflowsService {
     current: BotsWorkflowsAccess,
   ) {
     if ([...this.creating.values()].some((entry) => entry.scope === scope))
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_CREATION_IN_FLIGHT");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_CREATION_IN_FLIGHT");
     for (const entry of state.enrollments.filter(
       (row) => key(row.connectionId, row.channelId) === scope,
     )) {
@@ -418,7 +418,7 @@ export class BotsWorkflowsService {
     return this.serial(async () => {
       const current = await this.check(access);
       const parsed = BotWorkflowsRequestSchema.safeParse(input);
-      if (!parsed.success) throw new BotsWorkflowsError("SONG_WORKFLOWS_INVALID");
+      if (!parsed.success) throw new BotsWorkflowsError("BOT_WORKFLOWS_INVALID");
       const request = parsed.data;
       const state = await this.load();
       if (request.action === "list_slack") {
@@ -468,7 +468,7 @@ export class BotsWorkflowsService {
       await this.save(state);
       const verified = await this.load();
       if (!verified.bindings.some((entry) => sameBinding(entry, binding)))
-        throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+        throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
       await this.check(current);
       if (request.action === "retire_slack")
         for (const [id, entry] of this.heldReservations)
@@ -477,7 +477,7 @@ export class BotsWorkflowsService {
       return this.result(current.ownerId);
     }).catch((error: unknown) => {
       if (error instanceof BotsWorkflowsError) throw error;
-      throw new BotsWorkflowsError("SONG_WORKFLOWS_UNAVAILABLE");
+      throw new BotsWorkflowsError("BOT_WORKFLOWS_UNAVAILABLE");
     });
   }
 
@@ -488,16 +488,16 @@ export class BotsWorkflowsService {
   ): Promise<BotSlackToolsResult> {
     const current = await this.check(access);
     const parsed = BotSlackToolsRequestSchema.safeParse(input);
-    if (!parsed.success) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_INVALID");
+    if (!parsed.success) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_INVALID");
     const request = parsed.data;
-    if (signal?.aborted) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_CANCELLED");
+    if (signal?.aborted) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_CANCELLED");
     if (request.action === "bind") {
       if (request.grant) {
-        if (!this.toolPorts) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_UNAVAILABLE");
+        if (!this.toolPorts) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_UNAVAILABLE");
         await this.toolPorts.validate(current, request.grant, signal);
       }
       await this.check(current);
-      if (signal?.aborted) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_CANCELLED");
+      if (signal?.aborted) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_CANCELLED");
       await this.change(
         current,
         {
@@ -518,7 +518,7 @@ export class BotsWorkflowsService {
         (row) => row.connectionId === request.connectionId && row.channelId === request.channelId,
       );
       if (binding && binding.ownerId !== current.ownerId)
-        throw new BotsWorkflowsError("SONG_SLACK_TOOLS_DENIED");
+        throw new BotsWorkflowsError("BOT_SLACK_TOOLS_DENIED");
       const connection = (await this.ports.listSlackConnections()).find(
         (row) => row.connectionId === request.connectionId,
       );
@@ -532,14 +532,14 @@ export class BotsWorkflowsService {
           (row) => row.channelId === request.channelId && row.projectId === null,
         );
       await this.check(current);
-      if (signal?.aborted) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_CANCELLED");
+      if (signal?.aborted) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_CANCELLED");
       const { ownerId: _owner, toolGrant: grant, ...publicBinding } = binding ?? {};
       return {
         binding: binding ? (publicBinding as BotSlackToolsResult["binding"]) : null,
         grant: grant ?? null,
         models,
         available,
-        errorCode: available ? null : "SONG_SLACK_TOOLS_UNAVAILABLE",
+        errorCode: available ? null : "BOT_SLACK_TOOLS_UNAVAILABLE",
       };
     });
   }
@@ -548,13 +548,13 @@ export class BotsWorkflowsService {
   getToolTarget(agentId: string): Promise<BotsSlackToolContext | null> {
     return this.serial(async () => {
       const retired = await this.ports.persistence.loadRetirement("agent", agentId);
-      if (retired?.managedTools) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_RETIRED");
+      if (retired?.managedTools) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_RETIRED");
       const state = await this.load();
       const rows = [...state.enrollments, ...state.reservations].filter(
         (row) => row.toolTarget?.agentId === agentId,
       );
       if (!rows.length) return null;
-      if (rows.length !== 1) throw new BotsWorkflowsError("SONG_SLACK_TOOLS_DENIED");
+      if (rows.length !== 1) throw new BotsWorkflowsError("BOT_SLACK_TOOLS_DENIED");
       const row = rows[0]!;
       const target = row.toolTarget!;
       const binding = state.bindings.find(
@@ -578,7 +578,7 @@ export class BotsWorkflowsService {
         target.principalId !== slackPrivatePrincipal(connection) ||
         (await this.ports.persistence.loadRetirement("creation", target.creationId))
       )
-        throw new BotsWorkflowsError("SONG_SLACK_TOOLS_REVOKED");
+        throw new BotsWorkflowsError("BOT_SLACK_TOOLS_REVOKED");
       return structuredClone({
         target,
         binding,
@@ -600,7 +600,7 @@ export class BotsWorkflowsService {
         !this.live(input.connection, input.job, binding) ||
         input.principalId !== slackPrivatePrincipal(input.connection)
       )
-        throw new BotsWorkflowsError("SONG_SLACK_TOOLS_DENIED");
+        throw new BotsWorkflowsError("BOT_SLACK_TOOLS_DENIED");
       await this.assertRuntime(binding);
       const reservation = state.reservations.find(
         (row) =>
@@ -613,7 +613,7 @@ export class BotsWorkflowsService {
         !reservation ||
         (await this.ports.persistence.loadRetirement("agent", input.target.agentId))
       )
-        throw new BotsWorkflowsError("SONG_SLACK_TOOLS_DENIED");
+        throw new BotsWorkflowsError("BOT_SLACK_TOOLS_DENIED");
       const target = {
         ...input.target,
         principalId: input.principalId,
@@ -627,7 +627,7 @@ export class BotsWorkflowsService {
         reservation.toolTarget &&
         JSON.stringify(reservation.toolTarget) !== JSON.stringify(target)
       )
-        throw new BotsWorkflowsError("SONG_SLACK_TOOLS_DENIED");
+        throw new BotsWorkflowsError("BOT_SLACK_TOOLS_DENIED");
       reservation.toolTarget = target;
       await this.save(state);
       this.heldReservations.set(id, reservation);
@@ -637,7 +637,7 @@ export class BotsWorkflowsService {
     await this.toolPorts!.prepare(context, input.signal);
     const current = await this.getToolTarget(context.target.agentId);
     if (input.signal.aborted || !current || current.target.revision !== context.target.revision)
-      throw new BotsWorkflowsError("SONG_SLACK_TOOLS_REVOKED");
+      throw new BotsWorkflowsError("BOT_SLACK_TOOLS_REVOKED");
     return { model: context.grant.model };
   }
 
@@ -651,11 +651,11 @@ export class BotsWorkflowsService {
       context.target.principalId !== input.principalId ||
       input.signal.aborted
     )
-      throw new BotsWorkflowsError("SONG_SLACK_TOOLS_DENIED");
+      throw new BotsWorkflowsError("BOT_SLACK_TOOLS_DENIED");
     await this.toolPorts.admit(context, input.signal);
     const current = await this.getToolTarget(input.target.agentId);
     if (!current || input.signal.aborted || current.target.revision !== context.target.revision)
-      throw new BotsWorkflowsError("SONG_SLACK_TOOLS_REVOKED");
+      throw new BotsWorkflowsError("BOT_SLACK_TOOLS_REVOKED");
   }
 
   async authorizeToolChat(
@@ -702,12 +702,12 @@ export class BotsWorkflowsService {
           controller.signal.aborted ||
           (await this.ports.persistence.loadRetirement("creation", id))
         )
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_RETIRED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_RETIRED");
         const binding = this.binding(connection, job);
         if (!binding) return { kind: "unmapped" as const };
         await this.assertRuntime(binding);
         if (!this.live(connection, job, binding))
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_DENIED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_DENIED");
         const existing = state.enrollments.find((entry) => entry.creationId === id);
         if (existing?.workspaceId) {
           if (
@@ -716,7 +716,7 @@ export class BotsWorkflowsService {
             existing.revision !== binding.revision ||
             (await this.ports.persistence.loadRetirement("agent", existing.agentId))
           )
-            throw new SlackHostError("SONG_WORKFLOWS_SLACK_RETIRED");
+            throw new SlackHostError("BOT_WORKFLOWS_SLACK_RETIRED");
           return {
             kind: "existing" as const,
             binding,
@@ -727,10 +727,10 @@ export class BotsWorkflowsService {
           state.reservations.some((entry) => entry.creationId === id) ||
           this.heldReservations.has(id)
         )
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_CREATION_UNKNOWN");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_CREATION_UNKNOWN");
         const capacity = this.capacity();
         if (capacity.used + capacity.reserved >= MAX_BOT_SLACK_ENROLLMENTS)
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_CAPACITY");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_CAPACITY");
         const reservation: Reservation = {
           creationId: id,
           connectionId: connection.connectionId,
@@ -747,7 +747,7 @@ export class BotsWorkflowsService {
       if (plan.kind === "unmapped") return base.create(connection, job, creationKey, signal);
       if (plan.kind === "existing") {
         if (!(await base.authorize(connection, job, plan.conversation)))
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_DENIED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_DENIED");
         await this.serial(async () => {
           await this.load();
           await this.assertRuntime(plan.binding);
@@ -755,12 +755,12 @@ export class BotsWorkflowsService {
             !this.live(connection, job, plan.binding, plan.conversation) ||
             controller.signal.aborted
           )
-            throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+            throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
         });
         return plan.conversation;
       }
       if (!this.live(connection, job, plan.binding) || controller.signal.aborted)
-        throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+        throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
       await this.assertRuntime(plan.binding);
       const runtime = await this.ports.runtime?.beginOwnerOperation(
         plan.binding.ownerId,
@@ -787,7 +787,7 @@ export class BotsWorkflowsService {
           (await this.ports.persistence.loadRetirement("creation", id)) ||
           (await this.ports.persistence.loadRetirement("agent", conversation.agentId))
         )
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
         const existing = state.enrollments.find((entry) => entry.agentId === conversation.agentId);
         if (
           existing &&
@@ -796,7 +796,7 @@ export class BotsWorkflowsService {
             existing.connectionId !== connection.connectionId ||
             (existing.creationId && existing.creationId !== id))
         )
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_THREAD_CHANGED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
         state.enrollments = [
           ...state.enrollments.filter((entry) => entry !== existing),
           {
@@ -883,11 +883,9 @@ export class BotsWorkflowsService {
         const existing = this.createCalls.get(id);
         if (existing) {
           if (existing.scope !== scope || signal.aborted)
-            return Promise.reject(
-              new SlackHostError("SONG_WORKFLOWS_SLACK_CREATION_SCOPE_CHANGED"),
-            );
+            return Promise.reject(new SlackHostError("BOT_WORKFLOWS_SLACK_CREATION_SCOPE_CHANGED"));
           return existing.promise.then((conversation) => {
-            if (signal.aborted) throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+            if (signal.aborted) throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
             return conversation;
           });
         }
@@ -909,10 +907,10 @@ export class BotsWorkflowsService {
           this.blocked(connection.connectionId, job.channelId) ||
           (await this.ports.persistence.loadRetirement("agent", conversation.agentId))
         )
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
         if (!binding) {
           if (this.state.enrollments.some((entry) => entry.agentId === conversation.agentId))
-            throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+            throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
           return base.run(
             connection,
             job,
@@ -924,7 +922,7 @@ export class BotsWorkflowsService {
           );
         }
         if (!this.live(connection, job, binding, conversation))
-          throw new SlackHostError("SONG_WORKFLOWS_SLACK_THREAD_CHANGED");
+          throw new SlackHostError("BOT_WORKFLOWS_SLACK_THREAD_CHANGED");
         await this.assertRuntime(binding);
         const runtime = await this.ports.runtime?.beginAgentOperation(
           conversation.agentId,
@@ -948,7 +946,7 @@ export class BotsWorkflowsService {
             controller.signal.aborted ||
             !this.live(connection, job, binding, conversation)
           )
-            throw new SlackHostError("SONG_WORKFLOWS_SLACK_REVOKED");
+            throw new SlackHostError("BOT_WORKFLOWS_SLACK_REVOKED");
         };
         const activeKey = key(connection.connectionId, job.id);
         this.active.set(activeKey, {

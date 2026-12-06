@@ -70,7 +70,7 @@ describe("computer-wide Bot settings", () => {
   it("re-reads and says so when the settings changed elsewhere", async () => {
     let reads = 0;
     const request = vi.fn(async (input: BotAccessRequest) => {
-      if (input.action !== "access_read") throw new Error("SONG_CONNECTIONS_CONFLICT");
+      if (input.action !== "access_read") throw new Error("BOT_CONNECTIONS_CONFLICT");
       reads += 1;
       return answer(snapshot(reads === 1 ? "a" : "c"));
     });
@@ -79,7 +79,7 @@ describe("computer-wide Bot settings", () => {
     await model.change({ action: "access_set_host", mode: "off" });
     expect(model.getState()).toMatchObject({
       status: "loaded",
-      error: "SONG_CONNECTIONS_CONFLICT",
+      error: "BOT_CONNECTIONS_CONFLICT",
       access: { revision: revision("c") },
     });
   });
@@ -99,20 +99,20 @@ describe("computer-wide Bot settings", () => {
       "access_set_host",
       "access_read",
     ]);
-    expect(model.getState().error).toBe("SONG_CONNECTIONS_UNAVAILABLE");
+    expect(model.getState().error).toBe("BOT_CONNECTIONS_UNAVAILABLE");
   });
 
   it("is failed, not empty, when the settings cannot be read", async () => {
     const model = createBotAccessModel({
       request: async () => {
-        throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+        throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
       },
     });
     await model.load();
     expect(model.getState()).toMatchObject({
       status: "failed",
       access: null,
-      error: "SONG_CONNECTIONS_UNAVAILABLE",
+      error: "BOT_CONNECTIONS_UNAVAILABLE",
     });
   });
 

@@ -372,7 +372,7 @@ export function createAgentEngineeringLearning(ports: AgentEngineeringLearningPo
     };
     return persist();
   };
-  // COMPAT(songChordsMemory): bot Memory proposals apply through this same loader and mutation path.
+  // COMPAT(botChordsMemory): bot Memory proposals apply through this same loader and mutation path.
   const memoryChanges = ports.botMemory
     ? createProjectMemoryChanges({
         ports: ports.botMemory,

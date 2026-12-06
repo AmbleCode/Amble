@@ -113,7 +113,7 @@ This restores saved metadata, not a new page grant or native launch attestation.
 There is no automatic recovery loop. Up to 16 pending journals reserve their
 original binding/catalog/specialist capacity; same-Dot enrollment and removal
 wait for explicit review so freed slots cannot overwrite recovery data.
-Persistence/restore errors remain `SONG_CONNECTIONS_UNKNOWN`, never a successful
+Persistence/restore errors remain `BOT_CONNECTIONS_UNKNOWN`, never a successful
 cleanup receipt. The separate Pages and Connections writers are not one atomic
 transaction.
 
@@ -156,12 +156,12 @@ configuration revision and input-schema hash. `pay`, `share` and `credential_cha
 Ask-first says. Conversation answers are in memory; "always" is in `<paseoHome>/bot/connections-standing/standing.json`.
 Changing a tool in Bots Connections ends its standing answers. Connection runs write a run-audit row first (optional
 `audit` port); the row names the answer. `kind`, `answers` and `standing` are computed on read, never stored, and are
-projected away for a client that did not advertise `song_approval_answers_v1`.
+projected away for a client that did not advertise `bot_approval_answers_v1`.
 
 ### Standing approvals list and Turn off (ADR-0173)
 
 The Owner's snapshot carries optional `standing: { entries, unavailable? }` (this Bot's "always" answers and this
 conversation's answers, with `lastUsedAt` and the run-audit `runId` of the last run that used each). `revoke_standing`
 removes one by id; the store only removes an answer of the target's own Bot, so another id is "not found". Both are
-Owner only and sent or accepted only for a client with `song_approval_answers_v1`. An unreadable saved list is
+Owner only and sent or accepted only for a client with `bot_approval_answers_v1`. An unreadable saved list is
 `unavailable`, never empty. A turn off writes `connection.standing.off:<server>/<tool>` to the run audit.

@@ -101,7 +101,7 @@ are retained but hidden until that record's private read is freshly admitted.
 
 The default exposes one next scheduled check and maximum-wakes/expiry limits.
 The isolated O025 proposal additionally offers scheduled source snapshots on a
-computer negotiating `song_source_rules_v1`: review a base interval, unchanged
+computer negotiating `bot_source_rules_v1`: review a base interval, unchanged
 backoff cap and collection deadline together with one to eight distinct exact
 source operations. The first complete observation establishes a quiet baseline;
 unchanged snapshots stay quiet, and changed snapshots admit the saved reaction.

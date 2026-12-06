@@ -59,7 +59,7 @@ export function BotsRuntimeSettings({
               // Report that specific pre-request reason rather than a generic
               // failure so the person can see why nothing was written.
               throw new BotsRuntimePreflightError(
-                error instanceof Error ? error.message : "SONG_RUNTIME_UNAVAILABLE",
+                error instanceof Error ? error.message : "BOT_RUNTIME_UNAVAILABLE",
               );
             }
           }

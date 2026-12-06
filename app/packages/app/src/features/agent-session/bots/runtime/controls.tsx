@@ -80,8 +80,7 @@ export function BotsRuntimeControls({
       setFailure(null);
       void model.setPaused(paused).catch((error: unknown) => {
         setFailure({
-          code:
-            error instanceof Error && error.message ? error.message : "SONG_RUNTIME_UNAVAILABLE",
+          code: error instanceof Error && error.message ? error.message : "BOT_RUNTIME_UNAVAILABLE",
           preflight: error instanceof BotsRuntimePreflightError,
         });
       });
@@ -133,7 +132,7 @@ export function BotsRuntimeControls({
                 "Bots activity was not changed: a linked Bots conversation could not be re-enrolled before the request was sent.",
               )
             : t("Bots activity could not be saved. Retry before closing this device.")}{" "}
-          ({failure?.code ?? "SONG_RUNTIME_UNAVAILABLE"})
+          ({failure?.code ?? "BOT_RUNTIME_UNAVAILABLE"})
         </Text>
       )}
       <View style={styles.actions}>

@@ -105,7 +105,7 @@ test("real Pages binding lookup permits full original-binding self authorization
   expect(resolved.assertCurrent).not.toThrow();
   f.revoke();
   await expect(f.access.authorize()).rejects.toMatchObject({
-    code: "SONG_RESPONSIBILITY_DENIED",
+    code: "BOT_RESPONSIBILITY_DENIED",
   });
 });
 
@@ -116,7 +116,7 @@ test.each(["original-principal", "current-scope", "async-scope"] as const)(
     const held = f.holdBindingLookup();
     const operation = f.authority.resolve(f.access, target);
     const denied = expect(operation).rejects.toThrow(
-      kind === "current-scope" ? "SESSION_REVOKED" : "SONG_RESPONSIBILITY_DENIED",
+      kind === "current-scope" ? "SESSION_REVOKED" : "BOT_RESPONSIBILITY_DENIED",
     );
     await held.entered;
     if (kind === "original-principal") f.revoke();
@@ -134,7 +134,7 @@ test.each(["arbitrary", "unavailable"] as const)(
     const f = await bindingFixture();
     const failure =
       kind === "unavailable"
-        ? new BotsPagesError("SONG_PAGES_UNAVAILABLE")
+        ? new BotsPagesError("BOT_PAGES_UNAVAILABLE")
         : new Error("UNEXPECTED_PAGE_OWNER_FAILURE");
     vi.spyOn(f.pages, "execute").mockRejectedValueOnce(failure);
     await expect(f.authority.resolve(f.access, target)).rejects.toBe(failure);

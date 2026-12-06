@@ -119,20 +119,20 @@ export const BotImportResultSchema = z.discriminatedUnion("type", [
 ]);
 
 export const BotImportErrorSchema = z.enum([
-  "SONG_BOT_IMPORT_DENIED",
-  "SONG_BOT_IMPORT_INVALID",
-  "SONG_BOT_IMPORT_LIMIT",
-  "SONG_BOT_IMPORT_UNAVAILABLE",
+  "BOT_IMPORT_DENIED",
+  "BOT_IMPORT_INVALID",
+  "BOT_IMPORT_LIMIT",
+  "BOT_IMPORT_UNAVAILABLE",
 ]);
 
 export const BotImportSessionRequestSchema = z.strictObject({
-  type: z.literal("song.bot-import.request"),
+  type: z.literal("bot.bot-import.request"),
   requestId: z.string().min(1).max(200),
   request: BotImportRequestSchema,
 });
 
 export const BotImportSessionResponseSchema = z.strictObject({
-  type: z.literal("song.bot-import.response"),
+  type: z.literal("bot.bot-import.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotImportResultSchema.nullable(),

@@ -13,16 +13,16 @@ const toUpdate = (result: BotLiveBrowserResult) => ({
 const PULL_INTERVAL_MS = 80;
 
 function unavailable(): never {
-  throw new Error("SONG_LIVE_UNAVAILABLE");
+  throw new Error("BOT_LIVE_UNAVAILABLE");
 }
 
 /** Builds view ports over a request function bound to one host and one bot. */
 export function createLiveBrowserPorts(
   botId: string,
   rawRequest: (request: BotLiveBrowserRequest) => Promise<BotLiveBrowserResult>,
-  /** COMPAT(songTeachRecorder): true only for a host that advertises it; otherwise the actions are never sent. */
+  /** COMPAT(botTeachRecorder): true only for a host that advertises it; otherwise the actions are never sent. */
   recorderSupported = false,
-  /** COMPAT(songLiveBrowserHelpCancel): true only for a host that can end a waiting request. */
+  /** COMPAT(botLiveBrowserHelpCancel): true only for a host that can end a waiting request. */
   cancelSupported = false,
 ): LiveBrowserPorts {
   // ADR-0167: the generation of the state this view last showed, sent with hand-back so a stale view
@@ -86,7 +86,7 @@ export function createLiveBrowserPorts(
             },
             async stop(): Promise<TeachRecorderStop> {
               const result = await request({ action: "record_stop", botId });
-              if (!result.recorded) throw new Error("SONG_LIVE_UNAVAILABLE");
+              if (!result.recorded) throw new Error("BOT_LIVE_UNAVAILABLE");
               return { recorded: result.recorded, draft: result.teachDraftSummary };
             },
           },

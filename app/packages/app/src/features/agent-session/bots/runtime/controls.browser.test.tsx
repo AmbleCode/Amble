@@ -125,7 +125,7 @@ test("a rejected resume is announced and keeps the confirmed paused state", asyn
     cleanup: [],
   };
   const request = vi.fn(async (_hostId: string, query: BotRuntimeRequest) => {
-    if (query.action === "set_paused") throw new Error("SONG_RUNTIME_DENIED");
+    if (query.action === "set_paused") throw new Error("BOT_RUNTIME_DENIED");
     return loaded;
   });
   let id = 0;
@@ -148,7 +148,7 @@ test("a rejected resume is announced and keeps the confirmed paused state", asyn
   expect(container.textContent).toContain("Revision 4");
   const resume = page.getByRole("button", { name: "Resume Bots", exact: true });
   await resume.click();
-  await expect.element(page.getByRole("alert")).toHaveTextContent("SONG_RUNTIME_DENIED");
+  await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_RUNTIME_DENIED");
   // The control reports failure and still shows what actually persisted.
   expect(container.textContent).toContain("Paused · change failed · retry available");
   expect(container.textContent).toContain("Revision 4");

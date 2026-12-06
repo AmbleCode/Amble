@@ -6,13 +6,13 @@ const generation = z.number().int().safe().nonnegative();
 /** The wire bound of the global Bot look, shared with the host store and the device cache. */
 export const BOT_LOOK_MAX_LENGTH = 64;
 /**
- * COMPAT(songBotLook): the global look is a computer preference (owner decision 2026-11-25,
+ * COMPAT(botLook): the global look is a computer preference (owner decision 2026-11-25,
  * replacing ADR-0175's account RPC). `look` reads it and `set_look` writes it; both ride this
  * optional pair, so no existing `get`/`save` message changes shape for an older peer.
  */
 const botLook = z.string().min(1).max(BOT_LOOK_MAX_LENGTH);
 /**
- * COMPAT(songChatCreation, ADR-0360): the run schedule chosen for a Bot. It is saved beside the Bots
+ * COMPAT(botChatCreation, ADR-0360): the run schedule chosen for a Bot. It is saved beside the Bots
  * document, not in it, so an older app cannot erase it and an older host can still read its document.
  * The newest `updatedAt` wins.
  */
@@ -43,7 +43,7 @@ const computerSource = z.discriminatedUnion("kind", [
       .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
   }),
   z.strictObject({ kind: z.literal("device-browser"), browserId: id }),
-  // COMPAT(songHostBrowser): additive; the app saves it only for a host advertising songHostBrowser.
+  // COMPAT(botHostBrowser): additive; the app saves it only for a host advertising botHostBrowser.
   z.strictObject({ kind: z.literal("host-browser") }),
 ]);
 
@@ -86,12 +86,12 @@ export const BotSchema = z.strictObject({
     })
     .optional(),
   identity: z.string().max(2000).optional(),
-  // COMPAT(songPetLibrary): additive icon choice (`pet:<slug>` or `mypet:<id>`); older peers reject
+  // COMPAT(botPetLibrary): additive icon choice (`pet:<slug>` or `mypet:<id>`); older peers reject
   // the unknown key, so it is projected away for them with `downgradeMascots`.
   mascot: z.string().min(1).max(200).optional(),
 });
 /**
- * COMPAT(songHostBrowser): peers that predate the host-browser source reject the whole bot list.
+ * COMPAT(botHostBrowser): peers that predate the host-browser source reject the whole bot list.
  * Project it to "no source" (the saved destination stays unbound) for such peers.
  */
 export function downgradeHostBrowserSources<
@@ -115,7 +115,7 @@ export function downgradeHostBrowserSources<
     }),
   };
 }
-/** COMPAT(songPetLibrary): peers that predate the pet library reject a bot carrying `mascot`. */
+/** COMPAT(botPetLibrary): peers that predate the pet library reject a bot carrying `mascot`. */
 export function downgradeMascots<T extends { bots: Array<{ mascot?: unknown }> }>(document: T): T {
   if (!document.bots.some((bot) => bot.mascot !== undefined)) return document;
   return {
@@ -160,7 +160,7 @@ export const BotDocumentSchema = z
     chats: z.array(BotChatSchema).max(512),
   })
   .superRefine((document, context) => {
-    const invalid = () => context.addIssue({ code: "custom", message: "SONG_BOTS_INVALID" });
+    const invalid = () => context.addIssue({ code: "custom", message: "BOTS_INVALID" });
     for (const rows of [document.bots, document.spaces, document.projects])
       if (new Set(rows.map((row) => row.id)).size !== rows.length) invalid();
     if (new Set(document.chats.map((row) => row.draftId)).size !== document.chats.length) invalid();
@@ -196,12 +196,12 @@ export const BotsRequestSchema = z.discriminatedUnion("action", [
   // COMPAT(botsRemove): explicit Bot removal. A real removal deletes the Bot's schedules; an
   // absent row is not synced and deletes nothing. An older host rejects the unknown action.
   z.strictObject({ action: z.literal("remove"), expectedGeneration: generation, botId: id }),
-  // COMPAT(songBotLook): read and write the computer's global Bot look. An older host rejects
-  // the unknown action, so the app asks only after `features.songBotLook`.
+  // COMPAT(botLook): read and write the computer's global Bot look. An older host rejects
+  // the unknown action, so the app asks only after `features.botLook`.
   z.strictObject({ action: z.literal("look") }),
   z.strictObject({ action: z.literal("set_look"), look: botLook }),
-  // COMPAT(songChatCreation): an older host rejects the unknown action, so the app asks only after
-  // `features.songChatCreation`.
+  // COMPAT(botChatCreation): an older host rejects the unknown action, so the app asks only after
+  // `features.botChatCreation`.
   z.strictObject({ action: z.literal("run_schedule"), botId: id }),
   z.strictObject({
     action: z.literal("set_run_schedule"),
@@ -219,9 +219,9 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
     document: BotDocumentSchema,
     deletedSchedules: z.number().int().nonnegative(),
   }),
-  // COMPAT(songBotLook): the stored value, kept exactly as saved; null when this computer has none.
+  // COMPAT(botLook): the stored value, kept exactly as saved; null when this computer has none.
   z.strictObject({ type: z.literal("look"), look: botLook.nullable() }),
-  // COMPAT(songChatCreation): what this computer has saved for the Bot; null when nothing was chosen.
+  // COMPAT(botChatCreation): what this computer has saved for the Bot; null when nothing was chosen.
   z.strictObject({
     type: z.literal("run_schedule"),
     botId: id,
@@ -229,7 +229,7 @@ export const BotsResultSchema = z.discriminatedUnion("type", [
   }),
 ]);
 export const BotsSessionRequestSchema = z.strictObject({
-  type: z.literal("song.bots.request"),
+  type: z.literal("bot.bots.request"),
   requestId: z.string().min(1).max(200),
   request: BotsRequestSchema,
 });
@@ -241,12 +241,12 @@ export interface BotsSessionResponsePayload {
   requestId: string;
   result: BotsResult | null;
   error:
-    | "SONG_BOTS_DENIED"
-    | "SONG_BOTS_INVALID"
-    | "SONG_BOTS_LIMIT"
-    | "SONG_BOTS_UNAVAILABLE"
-    | "SONG_BOTS_NOT_SYNCED"
-    | "SONG_BOTS_REMOVAL_FAILED"
+    | "BOTS_DENIED"
+    | "BOTS_INVALID"
+    | "BOTS_LIMIT"
+    | "BOTS_UNAVAILABLE"
+    | "BOTS_NOT_SYNCED"
+    | "BOTS_REMOVAL_FAILED"
     | null;
 }
 const BotsSessionResponsePayloadSchema: z.ZodType<
@@ -257,24 +257,24 @@ const BotsSessionResponsePayloadSchema: z.ZodType<
   result: BotsResultSchema.nullable(),
   error: z
     .enum([
-      "SONG_BOTS_DENIED",
-      "SONG_BOTS_INVALID",
-      "SONG_BOTS_LIMIT",
-      "SONG_BOTS_UNAVAILABLE",
-      "SONG_BOTS_NOT_SYNCED",
-      "SONG_BOTS_REMOVAL_FAILED",
+      "BOTS_DENIED",
+      "BOTS_INVALID",
+      "BOTS_LIMIT",
+      "BOTS_UNAVAILABLE",
+      "BOTS_NOT_SYNCED",
+      "BOTS_REMOVAL_FAILED",
     ])
     .nullable(),
 });
 export interface BotsSessionResponseSchemaType extends z.ZodObject<
   {
-    type: z.ZodLiteral<"song.bots.response">;
+    type: z.ZodLiteral<"bot.bots.response">;
     payload: z.ZodType<BotsSessionResponsePayload, BotsSessionResponsePayload>;
   },
   z.core.$strict
 > {}
 export const BotsSessionResponseSchema: BotsSessionResponseSchemaType = z.strictObject({
-  type: z.literal("song.bots.response"),
+  type: z.literal("bot.bots.response"),
   payload: BotsSessionResponsePayloadSchema,
 });
 export type BotDocument = z.infer<typeof BotDocumentSchema>;

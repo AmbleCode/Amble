@@ -48,14 +48,14 @@ test("the actual Claude create/resume final options erase native tools, settings
       await client.createSession(config, {
         agentId: "new",
         mcpIsolation: "amble-only",
-        songSlackTools: true,
+        botSlackTools: true,
       }),
     );
     sessions.push(
       await client.resumeSession(
         { provider: "claude", sessionId: "history", metadata: { cwd: process.cwd() } },
         config,
-        { agentId: "old", mcpIsolation: "amble-only", songSlackTools: true },
+        { agentId: "old", mcpIsolation: "amble-only", botSlackTools: true },
       ),
     );
     for (const session of sessions) {
@@ -89,11 +89,11 @@ test("a private profile requires exact host-owned launch and its independent cur
   const config = { provider: "claude" as const, cwd: "." };
   const prepared = await authority.prepare("slack", config);
   authority.remember("slack", prepared.config, prepared.managed, prepared.slackProfile);
-  const context = { songSlackTools: true as const };
+  const context = { botSlackTools: true as const };
   authority.configureContext({ ...prepared.config }, context);
   expect(context).toEqual({});
   authority.configureContext(prepared.config, context);
-  expect(context).toEqual({ songSlackTools: true, mcpIsolation: "amble-only" });
+  expect(context).toEqual({ botSlackTools: true, mcpIsolation: "amble-only" });
   const normalProof = { verifyNativeMcpIsolation: async () => true } as unknown as AgentSession;
   expect(await authority.register(normalProof, prepared.config)).toBe(false);
   const check = vi.fn(async () => true);

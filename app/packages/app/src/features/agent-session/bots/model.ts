@@ -32,7 +32,7 @@ export const BotsComputerSourceSchema = z.discriminatedUnion("kind", [
       .regex(/^[A-Za-z0-9][A-Za-z0-9_-]*$/),
   }),
   z.strictObject({ kind: z.literal("device-browser"), browserId: id }),
-  // COMPAT(songHostBrowser): the host's own headless browser; the tab is opened at grant time.
+  // COMPAT(botHostBrowser): the host's own headless browser; the tab is opened at grant time.
   z.strictObject({ kind: z.literal("host-browser") }),
 ]);
 /** A saved destination only. Current host/source permissions are never persisted here. */

@@ -15,9 +15,7 @@ const RecordSchema = z.strictObject({
   bots: z.array(z.strictObject({ agentId: id, dotId: id })).max(MAX_BOTS),
 });
 
-export type PublishedBotsDiagnostic =
-  | "SONG_PUBLISHED_BOTS_UNAVAILABLE"
-  | "SONG_PUBLISHED_BOTS_LIMIT";
+export type PublishedBotsDiagnostic = "BOT_PUBLISHED_BOTS_UNAVAILABLE" | "BOT_PUBLISHED_BOTS_LIMIT";
 
 /** The Bot each setup receipt proves this computer gave a conversation, newest first. */
 function fromReceipts(receipts: readonly BotsAgentSetupReceipt[]): Map<string, string> {
@@ -56,7 +54,7 @@ class PublishedBotsStore {
     return this.serial(async () => {
       const bots = (await this.read()) ?? fromReceipts(await this.receipts());
       bots.set(agentId, dotId);
-      if (bots.size > MAX_BOTS) return this.diagnose("SONG_PUBLISHED_BOTS_LIMIT");
+      if (bots.size > MAX_BOTS) return this.diagnose("BOT_PUBLISHED_BOTS_LIMIT");
       await this.write(bots);
     });
   }
@@ -65,13 +63,13 @@ class PublishedBotsStore {
     try {
       return (await this.read())?.get(agentId) ?? null;
     } catch {
-      this.diagnose("SONG_PUBLISHED_BOTS_UNAVAILABLE");
+      this.diagnose("BOT_PUBLISHED_BOTS_UNAVAILABLE");
       return null;
     }
   }
 
   private serial(task: () => Promise<void>): Promise<void> {
-    this.tail = this.tail.then(task).catch(() => this.diagnose("SONG_PUBLISHED_BOTS_UNAVAILABLE"));
+    this.tail = this.tail.then(task).catch(() => this.diagnose("BOT_PUBLISHED_BOTS_UNAVAILABLE"));
     return this.tail;
   }
 

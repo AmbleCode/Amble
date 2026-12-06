@@ -70,7 +70,7 @@ export function createBotsPageSync(ports: BotsPageSyncPorts) {
       } catch (error) {
         if (!current()) return;
         const code =
-          error instanceof Error && /^(?:DOTS|SONG_PAGES)_[A-Z_]+$/.test(error.message)
+          error instanceof Error && /^(?:DOTS|BOT_PAGES)_[A-Z_]+$/.test(error.message)
             ? error.message
             : "DOTS_HOST_REFRESH_FAILED";
         publish({ status: "error", code });

@@ -58,14 +58,14 @@ const expectedNames = [
   "schedule_bot_responsibility_wake",
   "copilotkit_load_skill",
   "copilotkit_read_skill_file",
-  "music_browser_navigate",
-  "music_browser_read",
-  "music_browser_snapshot",
-  "music_browser_screenshot",
-  "music_browser_click",
-  "music_browser_type",
-  "music_browser_key",
-  "music_browser_scroll",
+  "bot_browser_navigate",
+  "bot_browser_read",
+  "bot_browser_snapshot",
+  "bot_browser_screenshot",
+  "bot_browser_click",
+  "bot_browser_type",
+  "bot_browser_key",
+  "bot_browser_scroll",
   "read_bot_public_sources",
   "search_bot_public_sources",
 ].sort();
@@ -200,14 +200,14 @@ function fixture() {
 
 function denialFor(name: string) {
   if (name === "code_intelligence") return "CODE_INTELLIGENCE_DENIED";
-  if (name.includes("space")) return "SONG_PAGES_DENIED";
+  if (name.includes("space")) return "BOT_PAGES_DENIED";
   if (name.includes("connection") || name === "get_bot_monitor_effect_state")
-    return "SONG_CONNECTIONS_DENIED";
-  if (name.includes("bot_responsibilit")) return "SONG_RESPONSIBILITY_DENIED";
-  if (name.startsWith("copilotkit_")) return "SONG_LEARNING_DENIED";
-  if (name.startsWith("music_browser_")) return "SONG_COMPUTER_DENIED";
-  if (name.endsWith("public_sources")) return "SONG_RESEARCH_DENIED";
-  return "SONG_KNOWLEDGE_DENIED";
+    return "BOT_CONNECTIONS_DENIED";
+  if (name.includes("bot_responsibilit")) return "BOT_RESPONSIBILITY_DENIED";
+  if (name.startsWith("copilotkit_")) return "BOT_LEARNING_DENIED";
+  if (name.startsWith("bot_browser_")) return "BOT_COMPUTER_DENIED";
+  if (name.endsWith("public_sources")) return "BOT_RESEARCH_DENIED";
+  return "BOT_KNOWLEDGE_DENIED";
 }
 
 function manifest(catalog: PaseoToolCatalog) {

@@ -388,7 +388,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     saveSettings: (next) => daemonConfigStore.saveBotCurator(next),
     listSkills: async () => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const rows: CuratorSkillRecord[] = [];
       for (const projectId of await curatorProjectIds()) {
         const [installed, proposals] = await Promise.all([
@@ -432,7 +432,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     isProposed: async (skill) => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const pending = await authoring.listProposals({
         projectId: skill.projectId,
         status: "pending",
@@ -446,13 +446,13 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     submitArchiveProposal: async (skill) => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const installed = await authoring.listSkills(
         skill.scope,
         skill.scope === "project" ? skill.projectId : undefined,
       );
       const current = installed.find((row) => row.name === skill.skillName);
-      if (!current) throw new Error("SONG_BOT_CURATOR_NOT_FOUND");
+      if (!current) throw new Error("BOT_CURATOR_NOT_FOUND");
       const receipt = await authoring.submitSkillProposal({
         action: "archive",
         skillName: skill.skillName,
@@ -476,7 +476,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     listArchived: async () => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const rows = await authoring.listProposals({ status: "approved" });
       return rows
         .filter((proposal) => proposal.action === "archive" && proposal.origin === "curator")
@@ -490,7 +490,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     },
     requestRestore: async (proposalId) => {
       const authoring = input.skillAuthoring?.();
-      if (!authoring) throw new Error("SONG_BOT_CURATOR_UNAVAILABLE");
+      if (!authoring) throw new Error("BOT_CURATOR_UNAVAILABLE");
       const review = await authoring.getReview(proposalId);
       const proposal = review.proposal;
       if (
@@ -499,7 +499,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         proposal.origin !== "curator" ||
         proposal.beforeContent === null
       )
-        throw new Error("SONG_BOT_CURATOR_NOT_FOUND");
+        throw new Error("BOT_CURATOR_NOT_FOUND");
       const receipt = await authoring.submitSkillProposal({
         action: "create",
         skillName: proposal.skillName,
@@ -536,7 +536,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             const result = await agentManager.cancelBotRunIfCurrent(agent.id, run.runToken);
             if (result.status === "not_current" || result.status === "not_running")
               return "not_current" as const;
-            if (result.status === "refused") throw new Error("SONG_RUNTIME_STOP_FAILED");
+            if (result.status === "refused") throw new Error("BOT_RUNTIME_STOP_FAILED");
             return "stopped" as const;
           },
         });
@@ -578,15 +578,15 @@ export async function createBotsComposition(input: BotsCompositionInput) {
                 .providerDefinitions[provider],
             chatTools: {
               prepare: (context) => {
-                if (!botsSlackTools) throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
+                if (!botsSlackTools) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
                 return botsSlackTools.adapter.prepare(context);
               },
               admit: (context) => {
-                if (!botsSlackTools) throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
+                if (!botsSlackTools) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
                 return botsSlackTools.adapter.admit(context);
               },
               authorize: (connection, job, conversation) => {
-                if (!botsSlackTools) throw new Error("SONG_SLACK_TOOLS_UNAVAILABLE");
+                if (!botsSlackTools) throw new Error("BOT_SLACK_TOOLS_UNAVAILABLE");
                 return botsSlackTools.adapter.authorize(connection, job, conversation);
               },
             },
@@ -1119,7 +1119,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           .observeCanonicalAction(observation)
           .catch(() =>
             logger.warn(
-              { code: "SONG_COMPUTER_JOURNAL_UNAVAILABLE" },
+              { code: "BOT_COMPUTER_JOURNAL_UNAVAILABLE" },
               "Bots computer history could not be saved",
             ),
           );
@@ -1133,7 +1133,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return !!agent && agentManager.isBotNativeMcpProviderQualified(agent.provider);
     },
     monitorContext: async (agentId) => {
-      if (!botsResponsibilitiesHost) throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+      if (!botsResponsibilitiesHost) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
       return botsResponsibilitiesHost.monitorContext(agentId);
     },
     directory: path.join(config.paseoHome, "bot", "connections"),
@@ -1227,7 +1227,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           .cancelBotRunIfCurrent(agentId, run.runToken)
           .catch(() =>
             logger.warn(
-              { code: "SONG_SLACK_TOOLS_STOP_FAILED" },
+              { code: "BOT_SLACK_TOOLS_STOP_FAILED" },
               "Bots Slack work requires attention",
             ),
           );
@@ -1235,7 +1235,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
         .invalidateAgent(agentId)
         .catch(() =>
           logger.warn(
-            { code: "SONG_SLACK_TOOLS_CLEANUP_FAILED" },
+            { code: "BOT_SLACK_TOOLS_CLEANUP_FAILED" },
             "Bots Slack work requires attention",
           ),
         );
@@ -1534,7 +1534,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     pages: botsPagesHost.service,
     knowledge: botsKnowledgeHost.service,
   });
-  // COMPAT(songRunReflection): off by default (daemon.chordsRunReflection.enabled). The mount owns its
+  // COMPAT(botRunReflection): off by default (daemon.chordsRunReflection.enabled). The mount owns its
   // turn subscription and disposes it on shutdown. A failure to build it leaves the feature absent
   // (the capability flag stays false) and never blocks the daemon.
   const chordsReflection = ((): {
@@ -1618,7 +1618,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
             runOptions: { goalUserRequest: false, clientMessageId },
           });
           if (result.disposition !== "turn_started")
-            throw new Error("SONG_RUN_REFLECTION_TURN_NOT_STARTED");
+            throw new Error("BOT_RUN_REFLECTION_TURN_NOT_STARTED");
         },
         ledger: createFileReflectionLedger({
           directory: path.join(config.paseoHome, "bot", "run-reflection"),
@@ -1634,21 +1634,21 @@ export async function createBotsComposition(input: BotsCompositionInput) {
       return { mount, services: { runReflection } };
     } catch (error) {
       logger.warn(
-        { code: "SONG_RUN_REFLECTION_UNAVAILABLE", err: error },
+        { code: "BOT_RUN_REFLECTION_UNAVAILABLE", err: error },
         "Chords run reflection is not mounted",
       );
       return { mount: undefined, services: {} };
     }
   })();
   const disposeChordsReflection = () => chordsReflection.mount?.dispose();
-  // COMPAT(songTracking, ADR-0179): the Owner's page Trackings. Every port is an existing owner: the
+  // COMPAT(botTracking, ADR-0179): the Owner's page Trackings. Every port is an existing owner: the
   // shared public page reader, the Bot's own granted browser, the Connections service, the live-browser
   // help request, the run audit and the Bot's chat. Nothing runs until the Owner resumes a Tracking.
   const botsTracking = createBotsTrackingHost({
     directory: path.join(config.paseoHome, "bot", "page-tracking"),
     authorizeBot: (botId) => botsPagesHost.authorizeAgent(botId),
     readPage: (url, options) => {
-      if (!botsResearchTools.readPage) throw new Error("SONG_TRACKING_UNAVAILABLE");
+      if (!botsResearchTools.readPage) throw new Error("BOT_TRACKING_UNAVAILABLE");
       return botsResearchTools.readPage(url, options);
     },
     computer: {
@@ -1682,7 +1682,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
     log: (entry, message) => logger.warn(entry, message),
   });
   const stopTracking = botsTracking.service.start();
-  // COMPAT(songRoomTranscript, ADR-0186): one attributed transcript per Project room, read by the Owner
+  // COMPAT(botRoomTranscript, ADR-0186): one attributed transcript per Project room, read by the Owner
   // from the room's own Bots' conversations. The room is read from the Owner's Bots document; every
   // conversation is checked with the same Owner authority the hand-off tool uses. No Bot has a tool for it.
   const roomAgentRecords = async () =>
@@ -1795,7 +1795,7 @@ export async function createBotsComposition(input: BotsCompositionInput) {
           },
         }
       : {}),
-    // COMPAT(songRunReflection): present only while the reflection service is mounted.
+    // COMPAT(botRunReflection): present only while the reflection service is mounted.
     ...chordsReflection.services,
     responsibilities: botsResponsibilitiesReady,
     accountSpecialists: new BotsAccountSpecialistsService({

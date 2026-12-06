@@ -26,14 +26,14 @@ export function startBotDailyCopies(options: BotDailyCopyOptions): () => void {
         if (stopped) return;
         // One Bot's unusable workspace never stops the others.
         await options.service.dailyCopy(botId).catch((error: unknown) => {
-          options.log?.("SONG_BOT_CHECKPOINTS_UNAVAILABLE", {
+          options.log?.("BOT_CHECKPOINTS_UNAVAILABLE", {
             botId,
             reason: error instanceof Error ? error.message : "unknown",
           });
         });
       }
     } catch (error) {
-      options.log?.("SONG_BOT_CHECKPOINTS_UNAVAILABLE", {
+      options.log?.("BOT_CHECKPOINTS_UNAVAILABLE", {
         reason: error instanceof Error ? error.message : "unknown",
       });
     } finally {

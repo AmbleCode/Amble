@@ -41,7 +41,7 @@ export type ComputerScreenSurface = "frame" | "webview" | "paused" | "terminal" 
 export interface ComputerScreenInput {
   hasChat: boolean;
   hostOnline: boolean;
-  /** Host advertises `songLiveBrowser`. */
+  /** Host advertises `botLiveBrowser`. */
   supported: boolean;
   result: BotLiveBrowserResult | null;
   errorCode: string | null;
@@ -100,13 +100,13 @@ function stateless(
 }
 
 function errorModel(code: string | null): ComputerScreenModel {
-  if (code === "SONG_LIVE_DENIED")
+  if (code === "BOT_LIVE_DENIED")
     return stateless("denied", "problem", K.status.denied, K.detail.denied);
-  if (code === "SONG_LIVE_REVOKED")
+  if (code === "BOT_LIVE_REVOKED")
     return stateless("no_grant", "problem", K.status.noGrant, K.detail.noGrant, {
       offerSettings: true,
     });
-  if (code === "SONG_CAPABILITY_UNAVAILABLE")
+  if (code === "BOT_CAPABILITY_UNAVAILABLE")
     return stateless("unsupported", "attention", K.status.unsupported, K.detail.unsupported, {
       hideSettings: true,
     });
@@ -119,7 +119,7 @@ function beforeResult(input: ComputerScreenInput): ComputerScreenModel | null {
   if (!input.hostOnline)
     return stateless("offline", "attention", K.status.offline, K.detail.offline);
   if (!input.supported && !input.result) {
-    const unsupported = errorModel("SONG_CAPABILITY_UNAVAILABLE");
+    const unsupported = errorModel("BOT_CAPABILITY_UNAVAILABLE");
     // On this computer the real Browser tab still works; only the control state is unknown.
     if (input.localWebview)
       return {

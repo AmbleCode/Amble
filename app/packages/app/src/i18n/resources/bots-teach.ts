@@ -19,9 +19,9 @@ export const botsTeachResources = {
     stepsLabel: "The steps you took",
     counter: "{{count}} of {{max}} characters",
     secret:
-      "This looks like it contains a password, key or token. Remove it and say where the Bot should ask you for it instead. (SONG_TEACH_SECRET)",
-    tooLong: "Keep the teaching to {{max}} characters. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Keep the name to {{max}} characters. (SONG_TEACH_TITLE_TOO_LONG)",
+      "This looks like it contains a password, key or token. Remove it and say where the Bot should ask you for it instead. (BOT_TEACH_SECRET)",
+    tooLong: "Keep the teaching to {{max}} characters. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Keep the name to {{max}} characters. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "Allow Research records under Access & permissions before teaching.",
     needLearning: "Allow Reviewed learning proposals under Access & permissions before teaching.",
     needEnrollment:
@@ -33,7 +33,7 @@ export const botsTeachResources = {
     prepared:
       "Teaching request prepared in the unsent Amble composer. Review and send it there. Proposals appear below under Reviewed learning, and nothing changes until you approve one.",
     failed:
-      "Could not prepare the teaching request. Your text is still here. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "Could not prepare the teaching request. Your text is still here. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Record my steps",
     recHint:
       "Records what you click and type in this tab until you stop. Passwords, card numbers, tokens and other sensitive fields are never recorded. Nothing is sent or learned until you review the steps in Teach this Bot and send them yourself. In the review text, what you type or choose is shown only as a placeholder named after the field, never as the value.",
@@ -67,9 +67,9 @@ export const botsTeachResources = {
     stepsLabel: "الخطوات التي اتبعتها",
     counter: "{{count}} من {{max}} حرفًا",
     secret:
-      "يبدو أن النص يحتوي على كلمة مرور أو مفتاح أو رمز. احذفه واذكر أين ينبغي أن يطلبه Bot منك بدلًا من ذلك. (SONG_TEACH_SECRET)",
-    tooLong: "اجعل التعليم في حدود {{max}} حرفًا. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "اجعل الاسم في حدود {{max}} حرفًا. (SONG_TEACH_TITLE_TOO_LONG)",
+      "يبدو أن النص يحتوي على كلمة مرور أو مفتاح أو رمز. احذفه واذكر أين ينبغي أن يطلبه Bot منك بدلًا من ذلك. (BOT_TEACH_SECRET)",
+    tooLong: "اجعل التعليم في حدود {{max}} حرفًا. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "اجعل الاسم في حدود {{max}} حرفًا. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "اسمح بسجلات البحث ضمن «الوصول والأذونات» قبل التعليم.",
     needLearning: "اسمح باقتراحات التعلّم المُراجَع ضمن «الوصول والأذونات» قبل التعليم.",
     needEnrollment:
@@ -80,7 +80,7 @@ export const botsTeachResources = {
     prepare: "تجهيز طلب التعليم",
     prepared:
       "جُهّز طلب التعليم في مربع الرسالة غير المرسَل في Amble. راجعه وأرسله من هناك. تظهر الاقتراحات أدناه ضمن «التعلّم المُراجَع»، ولا يتغيّر شيء حتى توافق على أحدها.",
-    failed: "تعذّر تجهيز طلب التعليم. نصّك ما زال هنا. (SONG_KNOWLEDGE_UNAVAILABLE)",
+    failed: "تعذّر تجهيز طلب التعليم. نصّك ما زال هنا. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "سجّل خطواتي",
     recHint:
       "يسجّل ما تنقر عليه وتكتبه في هذه العلامة حتى توقفه. لا تُسجَّل أبدًا كلمات المرور وأرقام البطاقات والرموز وغيرها من الحقول الحساسة. لا يُرسَل شيء ولا يتعلّم Bot شيئًا حتى تراجع الخطوات في «علّم هذا Bot» وترسلها بنفسك. في نص المراجعة، يظهر ما تكتبه أو تختاره كعنصر نائب باسم الحقل فقط، وليس كقيمة.",
@@ -112,9 +112,9 @@ export const botsTeachResources = {
     stepsLabel: "Los pasos que seguiste",
     counter: "{{count}} de {{max}} caracteres",
     secret:
-      "Parece que contiene una contraseña, clave o token. Quítalo e indica dónde debe pedírtelo el Bot. (SONG_TEACH_SECRET)",
-    tooLong: "Limita la enseñanza a {{max}} caracteres. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Limita el nombre a {{max}} caracteres. (SONG_TEACH_TITLE_TOO_LONG)",
+      "Parece que contiene una contraseña, clave o token. Quítalo e indica dónde debe pedírtelo el Bot. (BOT_TEACH_SECRET)",
+    tooLong: "Limita la enseñanza a {{max}} caracteres. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Limita el nombre a {{max}} caracteres. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "Permite Registros de investigación en Acceso y permisos antes de enseñar.",
     needLearning:
       "Permite Propuestas de aprendizaje revisadas en Acceso y permisos antes de enseñar.",
@@ -127,7 +127,7 @@ export const botsTeachResources = {
     prepared:
       "Solicitud de enseñanza preparada en el cuadro de mensaje sin enviar de Amble. Revísala y envíala allí. Las propuestas aparecen abajo en Aprendizaje revisado, y nada cambia hasta que apruebes una.",
     failed:
-      "No se pudo preparar la solicitud de enseñanza. Tu texto sigue aquí. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "No se pudo preparar la solicitud de enseñanza. Tu texto sigue aquí. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Grabar mis pasos",
     recHint:
       "Graba lo que pulsas y escribes en esta pestaña hasta que lo detengas. Nunca se graban contraseñas, números de tarjeta, tokens ni otros campos sensibles. No se envía ni se aprende nada hasta que revises los pasos en Enseñar a este Bot y los envíes tú. En el texto de revisión, lo que escribes o eliges aparece solo como un marcador con el nombre del campo, nunca como el valor.",
@@ -161,9 +161,9 @@ export const botsTeachResources = {
     stepsLabel: "Les étapes que vous avez suivies",
     counter: "{{count}} sur {{max}} caractères",
     secret:
-      "Ce texte semble contenir un mot de passe, une clé ou un jeton. Retirez-le et indiquez plutôt où le Bot doit vous le demander. (SONG_TEACH_SECRET)",
-    tooLong: "Limitez l'enseignement à {{max}} caractères. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Limitez le nom à {{max}} caractères. (SONG_TEACH_TITLE_TOO_LONG)",
+      "Ce texte semble contenir un mot de passe, une clé ou un jeton. Retirez-le et indiquez plutôt où le Bot doit vous le demander. (BOT_TEACH_SECRET)",
+    tooLong: "Limitez l'enseignement à {{max}} caractères. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Limitez le nom à {{max}} caractères. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch:
       "Autorisez les Enregistrements de recherche dans Accès et autorisations avant d'enseigner.",
     needLearning:
@@ -177,7 +177,7 @@ export const botsTeachResources = {
     prepared:
       "Demande d'enseignement préparée dans la zone de message non envoyée d'Amble. Relisez-la et envoyez-la là-bas. Les propositions apparaissent ci-dessous dans Apprentissage examiné, et rien ne change tant que vous n'en approuvez pas une.",
     failed:
-      "Impossible de préparer la demande d'enseignement. Votre texte est toujours là. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "Impossible de préparer la demande d'enseignement. Votre texte est toujours là. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Enregistrer mes étapes",
     recHint:
       "Enregistre ce que vous cliquez et saisissez dans cet onglet jusqu'à l'arrêt. Les mots de passe, numéros de carte, jetons et autres champs sensibles ne sont jamais enregistrés. Rien n'est envoyé ni appris tant que vous n'avez pas relu les étapes dans Enseigner à ce Bot et ne les avez pas envoyées vous-même. Dans le texte de relecture, ce que vous saisissez ou choisissez apparaît uniquement comme un marqueur portant le nom du champ, jamais comme la valeur.",
@@ -211,9 +211,9 @@ export const botsTeachResources = {
     stepsLabel: "行った手順",
     counter: "{{max}} 文字中 {{count}} 文字",
     secret:
-      "パスワード、キー、トークンらしき内容が含まれています。削除し、代わりに Bot があなたに尋ねる場所を書いてください。(SONG_TEACH_SECRET)",
-    tooLong: "教える内容は {{max}} 文字以内にしてください。(SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "名前は {{max}} 文字以内にしてください。(SONG_TEACH_TITLE_TOO_LONG)",
+      "パスワード、キー、トークンらしき内容が含まれています。削除し、代わりに Bot があなたに尋ねる場所を書いてください。(BOT_TEACH_SECRET)",
+    tooLong: "教える内容は {{max}} 文字以内にしてください。(BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "名前は {{max}} 文字以内にしてください。(BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "教える前に、アクセスと権限で「調査記録」を許可してください。",
     needLearning: "教える前に、アクセスと権限で「確認済みの学習提案」を許可してください。",
     needEnrollment:
@@ -224,8 +224,7 @@ export const botsTeachResources = {
     prepare: "指導リクエストを準備",
     prepared:
       "未送信の Amble 入力欄に指導リクエストを準備しました。内容を確認してそこから送信してください。提案は下の「確認済みの学習」に表示され、承認するまで何も変わりません。",
-    failed:
-      "指導リクエストを準備できませんでした。入力は残っています。(SONG_KNOWLEDGE_UNAVAILABLE)",
+    failed: "指導リクエストを準備できませんでした。入力は残っています。(BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "操作を記録する",
     recHint:
       "停止するまで、このタブでのクリックと入力を記録します。パスワード、カード番号、トークンなどの機密フィールドは記録されません。「この Bot に教える」で手順を確認し、あなた自身が送信するまで、何も送信も学習もされません。 確認用テキストでは、入力または選択した内容は値そのものではなく、フィールド名のプレースホルダーとして表示されます。",
@@ -259,9 +258,9 @@ export const botsTeachResources = {
     stepsLabel: "따라 한 단계",
     counter: "{{max}}자 중 {{count}}자",
     secret:
-      "비밀번호, 키 또는 토큰이 포함된 것 같습니다. 삭제하고 대신 Bot이 어디에서 물어봐야 하는지 적어 주세요. (SONG_TEACH_SECRET)",
-    tooLong: "가르치는 내용은 {{max}}자 이내로 작성하세요. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "이름은 {{max}}자 이내로 작성하세요. (SONG_TEACH_TITLE_TOO_LONG)",
+      "비밀번호, 키 또는 토큰이 포함된 것 같습니다. 삭제하고 대신 Bot이 어디에서 물어봐야 하는지 적어 주세요. (BOT_TEACH_SECRET)",
+    tooLong: "가르치는 내용은 {{max}}자 이내로 작성하세요. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "이름은 {{max}}자 이내로 작성하세요. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "가르치기 전에 액세스 및 권한에서 '조사 기록'을 허용하세요.",
     needLearning: "가르치기 전에 액세스 및 권한에서 '검토된 학습 제안'을 허용하세요.",
     needEnrollment:
@@ -273,7 +272,7 @@ export const botsTeachResources = {
     prepared:
       "전송 전 Amble 입력란에 가르치기 요청을 준비했습니다. 거기서 검토하고 보내세요. 제안은 아래 '검토된 학습'에 나타나며 승인하기 전에는 아무것도 바뀌지 않습니다.",
     failed:
-      "가르치기 요청을 준비하지 못했습니다. 입력한 내용은 그대로 있습니다. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "가르치기 요청을 준비하지 못했습니다. 입력한 내용은 그대로 있습니다. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "내 단계 기록",
     recHint:
       "중지할 때까지 이 탭에서 클릭하고 입력한 내용을 기록합니다. 비밀번호, 카드 번호, 토큰 및 기타 민감한 필드는 절대 기록되지 않습니다. '이 Bot 가르치기'에서 단계를 검토하고 직접 보내기 전에는 아무것도 전송되거나 학습되지 않습니다. 검토 텍스트에서는 입력하거나 선택한 내용이 값이 아니라 필드 이름의 자리 표시자로만 표시됩니다.",
@@ -307,9 +306,9 @@ export const botsTeachResources = {
     stepsLabel: "Os passos que você seguiu",
     counter: "{{count}} de {{max}} caracteres",
     secret:
-      "Parece conter uma senha, chave ou token. Remova e diga onde o Bot deve pedir isso a você. (SONG_TEACH_SECRET)",
-    tooLong: "Limite o ensinamento a {{max}} caracteres. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Limite o nome a {{max}} caracteres. (SONG_TEACH_TITLE_TOO_LONG)",
+      "Parece conter uma senha, chave ou token. Remova e diga onde o Bot deve pedir isso a você. (BOT_TEACH_SECRET)",
+    tooLong: "Limite o ensinamento a {{max}} caracteres. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Limite o nome a {{max}} caracteres. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "Permita Registros de pesquisa em Acesso e permissões antes de ensinar.",
     needLearning:
       "Permita Propostas de aprendizado revisadas em Acesso e permissões antes de ensinar.",
@@ -322,7 +321,7 @@ export const botsTeachResources = {
     prepared:
       "Pedido de ensino preparado na caixa de mensagem não enviada do Amble. Revise e envie por lá. As propostas aparecem abaixo em Aprendizado revisado, e nada muda até você aprovar uma.",
     failed:
-      "Não foi possível preparar o pedido de ensino. Seu texto continua aqui. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "Não foi possível preparar o pedido de ensino. Seu texto continua aqui. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Gravar meus passos",
     recHint:
       "Grava o que você clica e digita nesta aba até você parar. Senhas, números de cartão, tokens e outros campos sensíveis nunca são gravados. Nada é enviado nem aprendido até você revisar os passos em Ensinar este Bot e enviá-los você mesmo. No texto de revisão, o que você digita ou escolhe aparece apenas como um marcador com o nome do campo, nunca como o valor.",
@@ -356,9 +355,9 @@ export const botsTeachResources = {
     stepsLabel: "Шаги, которые вы выполнили",
     counter: "{{count}} из {{max}} символов",
     secret:
-      "Похоже, текст содержит пароль, ключ или токен. Удалите его и укажите, где Bot должен спросить его у вас. (SONG_TEACH_SECRET)",
-    tooLong: "Уложитесь в {{max}} символов. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Уложите название в {{max}} символов. (SONG_TEACH_TITLE_TOO_LONG)",
+      "Похоже, текст содержит пароль, ключ или токен. Удалите его и укажите, где Bot должен спросить его у вас. (BOT_TEACH_SECRET)",
+    tooLong: "Уложитесь в {{max}} символов. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Уложите название в {{max}} символов. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch:
       "Перед обучением разрешите «Записи исследований» в разделе «Доступ и разрешения».",
     needLearning:
@@ -372,7 +371,7 @@ export const botsTeachResources = {
     prepared:
       "Запрос на обучение подготовлен в неотправленном поле сообщения Amble. Проверьте и отправьте его там. Предложения появятся ниже в разделе «Проверенное обучение», и ничего не изменится, пока вы не одобрите одно из них.",
     failed:
-      "Не удалось подготовить запрос на обучение. Ваш текст сохранён. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "Не удалось подготовить запрос на обучение. Ваш текст сохранён. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Записать мои шаги",
     recHint:
       "Записывает, на что вы нажимаете и что вводите на этой вкладке, пока вы не остановите запись. Пароли, номера карт, токены и другие конфиденциальные поля никогда не записываются. Ничего не отправляется и не запоминается, пока вы не проверите шаги в разделе «Научить этого Bot» и не отправите их сами. В тексте для проверки то, что вы вводите или выбираете, показывается только как заполнитель с названием поля, а не как значение.",
@@ -406,9 +405,9 @@ export const botsTeachResources = {
     stepsLabel: "Кроки, які ви виконали",
     counter: "{{count}} із {{max}} символів",
     secret:
-      "Схоже, текст містить пароль, ключ або токен. Видаліть його й укажіть, де Bot має запитати його у вас. (SONG_TEACH_SECRET)",
-    tooLong: "Вкладіться в {{max}} символів. (SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "Вкладіть назву в {{max}} символів. (SONG_TEACH_TITLE_TOO_LONG)",
+      "Схоже, текст містить пароль, ключ або токен. Видаліть його й укажіть, де Bot має запитати його у вас. (BOT_TEACH_SECRET)",
+    tooLong: "Вкладіться в {{max}} символів. (BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "Вкладіть назву в {{max}} символів. (BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "Перед навчанням дозвольте «Записи досліджень» у розділі «Доступ і дозволи».",
     needLearning:
       "Перед навчанням дозвольте «Перевірені пропозиції навчання» у розділі «Доступ і дозволи».",
@@ -421,7 +420,7 @@ export const botsTeachResources = {
     prepared:
       "Запит на навчання підготовлено в ще не надісланому полі повідомлення Amble. Перегляньте й надішліть його там. Пропозиції з'являться нижче в розділі «Перевірене навчання», і нічого не зміниться, доки ви не схвалите одну з них.",
     failed:
-      "Не вдалося підготувати запит на навчання. Ваш текст збережено. (SONG_KNOWLEDGE_UNAVAILABLE)",
+      "Не вдалося підготувати запит на навчання. Ваш текст збережено. (BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "Записати мої кроки",
     recHint:
       "Записує, на що ви натискаєте і що вводите на цій вкладці, доки ви не зупините запис. Паролі, номери карток, токени та інші чутливі поля ніколи не записуються. Нічого не надсилається і не запам'ятовується, доки ви не перевірите кроки в розділі «Навчити цього Bot» і не надішлете їх самі. У тексті для перевірки те, що ви вводите або обираєте, показується лише як заповнювач із назвою поля, а не як значення.",
@@ -455,9 +454,9 @@ export const botsTeachResources = {
     stepsLabel: "你做过的步骤",
     counter: "{{max}} 个字符中的 {{count}} 个",
     secret:
-      "内容看起来包含密码、密钥或令牌。请删除,并改为说明 Bot 应在哪里向你索取。(SONG_TEACH_SECRET)",
-    tooLong: "教学内容请控制在 {{max}} 个字符以内。(SONG_TEACH_TEXT_TOO_LONG)",
-    titleTooLong: "名称请控制在 {{max}} 个字符以内。(SONG_TEACH_TITLE_TOO_LONG)",
+      "内容看起来包含密码、密钥或令牌。请删除,并改为说明 Bot 应在哪里向你索取。(BOT_TEACH_SECRET)",
+    tooLong: "教学内容请控制在 {{max}} 个字符以内。(BOT_TEACH_TEXT_TOO_LONG)",
+    titleTooLong: "名称请控制在 {{max}} 个字符以内。(BOT_TEACH_TITLE_TOO_LONG)",
     needResearch: "教学之前,请先在“访问和权限”中允许“研究记录”。",
     needLearning: "教学之前,请先在“访问和权限”中允许“已审阅的学习提案”。",
     needEnrollment: "此对话未加入学习。请在已允许学习的新空对话中进行教学。",
@@ -466,7 +465,7 @@ export const botsTeachResources = {
     prepare: "准备教学请求",
     prepared:
       "教学请求已准备在 Amble 尚未发送的输入框中。请在那里检查并发送。提案会显示在下方的“已审阅的学习”中,在你批准之前不会有任何改变。",
-    failed: "无法准备教学请求。你输入的文字仍在这里。(SONG_KNOWLEDGE_UNAVAILABLE)",
+    failed: "无法准备教学请求。你输入的文字仍在这里。(BOT_KNOWLEDGE_UNAVAILABLE)",
     recStart: "记录我的步骤",
     recHint:
       "在你停止之前,记录你在此标签页中的点击和输入。密码、卡号、令牌等敏感字段绝不会被记录。在你于“教这个 Bot”中检查步骤并亲自发送之前,不会发送或学习任何内容。在检查文本中,你输入或选择的内容只显示为以字段名命名的占位符,绝不显示具体值。",

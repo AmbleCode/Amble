@@ -91,7 +91,7 @@ describe("auto-review RPC", () => {
       { ...owner, ownerId: "viewer" },
       { ...owner, authorize: async () => false },
     ])
-      await expect(rpc(service).execute(access, request)).rejects.toThrow("SONG_COMPUTER_DENIED");
+      await expect(rpc(service).execute(access, request)).rejects.toThrow("BOT_COMPUTER_DENIED");
     expect(calls).toEqual([]);
   });
 
@@ -99,7 +99,7 @@ describe("auto-review RPC", () => {
     const { service, calls } = fake();
     const request = { action: "autoreview_read", ...target } as BotComputerAutoReviewRequest;
     await expect(rpc(service, false).execute(owner, request)).rejects.toThrow(
-      "SONG_COMPUTER_DENIED",
+      "BOT_COMPUTER_DENIED",
     );
     expect(calls).toEqual([]);
   });

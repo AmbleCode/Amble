@@ -12,7 +12,7 @@ export const botRunSchedules = createBotRunSchedules(AsyncStorage);
 export function rememberBotRunSchedule(dotId: string, runSchedule: BotRunSchedule): Promise<void> {
   const hosts = Object.entries(useSessionStore.getState().sessions).flatMap(
     ([serverId, session]) => {
-      if (session.serverInfo?.features?.songChatCreation !== true) return [];
+      if (session.serverInfo?.features?.botChatCreation !== true) return [];
       const client = getHostRuntimeStore().getClient(serverId);
       return client ? [runScheduleHost(client)] : [];
     },
@@ -41,7 +41,7 @@ export function useBotRunSchedule(dotId: string | undefined, serverId: string) {
     if (!dotId) return;
     const load = async () => {
       const client = getHostRuntimeStore().getClient(serverId);
-      if (!client) throw new Error("SONG_RUN_SCHEDULE_UNAVAILABLE");
+      if (!client) throw new Error("BOT_RUN_SCHEDULE_UNAVAILABLE");
       return resolveBotRunSchedule({
         dotId,
         local: botRunSchedules,

@@ -259,7 +259,7 @@ test("Deny declines without an answer and says Denied", async () => {
 test("a host refusal is shown with its code and the card stays answerable", async () => {
   const { ports } = fakePorts({
     decide: async () => {
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     },
   });
   const view = await mount(ports, 1440);
@@ -268,7 +268,7 @@ test("a host refusal is shown with its code and the card stays answerable", asyn
     await act(async () => {
       await page.getByTestId("connection-action-answer-always").click();
     });
-    await expect.element(page.getByRole("alert")).toHaveTextContent("SONG_CONNECTIONS_DENIED");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_CONNECTIONS_DENIED");
     expect(answerButtons()).toContain("always");
   } finally {
     await view.unmount();
@@ -294,7 +294,7 @@ test("expired: no answers, and the agent can be asked again once", async () => {
 test("offline: says so and offers no buttons", async () => {
   const { ports } = fakePorts({
     read: async () => {
-      throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+      throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
     },
   });
   const view = await mount(ports, 390);

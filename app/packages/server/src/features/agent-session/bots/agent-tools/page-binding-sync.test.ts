@@ -188,7 +188,7 @@ async function fixture() {
   };
 }
 
-const denied = { isError: true, structuredContent: { code: "SONG_PAGES_DENIED" } };
+const denied = { isError: true, structuredContent: { code: "BOT_PAGES_DENIED" } };
 
 test("approval gives the Bot's existing conversation access to a Space no computer held", async () => {
   const f = await fixture();

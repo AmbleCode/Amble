@@ -320,8 +320,8 @@ function DotsScreenContent() {
   const mainActive = focused && (activePanel === null || !mobile);
   const hosts = useHosts();
   const hostIds = hosts.map((host) => host.serverId);
-  const hostFeatures = useHostFeatureMap(hostIds, "songPages");
-  const runtimeFeatures = useHostFeatureMap(hostIds, "songRuntime");
+  const hostFeatures = useHostFeatureMap(hostIds, "botPages");
+  const runtimeFeatures = useHostFeatureMap(hostIds, "botRuntime");
   const hostConnections = useHostRuntimeConnectionStatuses(hostIds);
   const runtimeHosts = useMemo(() => {
     const data = snapshot.data;
@@ -1357,9 +1357,9 @@ function DotsScreenContent() {
           .then(() => undefined)
           .catch((error: unknown) => {
             if (composer) throw error;
-            if (error instanceof Error && error.message === "SONG_CREATION_HOST_LINK_REQUIRED")
+            if (error instanceof Error && error.message === "BOT_CREATION_HOST_LINK_REQUIRED")
               say(
-                "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared. SONG_CREATION_HOST_LINK_REQUIRED",
+                "Link an authorized Space to a computer before preparing a chat with optional capabilities. Existing pages stay private until explicitly shared. BOT_CREATION_HOST_LINK_REQUIRED",
               );
             else if (error instanceof Error && error.message === "DOTS_SOURCE_INVALID")
               say(
@@ -1432,7 +1432,7 @@ function DotsScreenContent() {
       supports: supportsBotsPages,
       save: saveBots,
       exportConversation: (chat, spaceId) => {
-        if (!exportActionRef.current) throw Error("SONG_PAGES_UNAVAILABLE");
+        if (!exportActionRef.current) throw Error("BOT_PAGES_UNAVAILABLE");
         return exportActionRef.current(chat, spaceId);
       },
       isCurrent: (chat) => {
@@ -2058,7 +2058,7 @@ function RetainedBotsPanel({
             botId: target.agentId,
             draftId,
           });
-          if (!result.teachDraft) throw new Error("SONG_TEACH_DRAFT_NOT_FOUND");
+          if (!result.teachDraft) throw new Error("BOT_TEACH_DRAFT_NOT_FOUND");
           return result.teachDraft;
         },
         delete: async (target, draftId) => {
@@ -2119,7 +2119,7 @@ function RetainedBotsPanel({
       supports: supportsBotsConnections,
       supportsSources: (serverId) =>
         getHostRuntimeStore().getClient(serverId)?.getLastServerInfoMessage()?.features
-          ?.songConnectionsV2 === true,
+          ?.botConnectionsV2 === true,
       confirm: confirmDialog,
       appMemory: { supports: supportsBotsAppMemory, request: requestBotsAppMemory },
       manageTools: (serverId) => {

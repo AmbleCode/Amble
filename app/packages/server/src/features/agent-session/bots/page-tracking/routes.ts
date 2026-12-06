@@ -36,16 +36,16 @@ export interface BrowserRoutePorts<Resolved> {
 
 /** Codes that are a wait on someone else, so they do not count against the Tracking. */
 const NOT_ITS_FAULT = new Set([
-  "SONG_COMPUTER_BUSY",
-  "SONG_COMPUTER_APPROVAL_REQUIRED",
-  "SONG_COMPUTER_POLICY_DENIED",
-  "SONG_COMPUTER_EGRESS_BLOCKED",
+  "BOT_COMPUTER_BUSY",
+  "BOT_COMPUTER_APPROVAL_REQUIRED",
+  "BOT_COMPUTER_POLICY_DENIED",
+  "BOT_COMPUTER_EGRESS_BLOCKED",
 ]);
 
 function codeOf(error: unknown): string {
   const text = error instanceof Error ? error.message : "";
-  const match = /\bSONG_[A-Z_]{4,}\b/.exec(text);
-  return match?.[0] ?? "SONG_COMPUTER_UNAVAILABLE";
+  const match = /\bBOT_[A-Z_]{4,}\b/.exec(text);
+  return match?.[0] ?? "BOT_COMPUTER_UNAVAILABLE";
 }
 
 /** View only: navigate, then read. No click, type, key or scroll is ever sent from here. */
@@ -57,14 +57,14 @@ export function createBrowserRoute<Resolved>(ports: BrowserRoutePorts<Resolved>)
       await ports.action(resolved, { action: "navigate", url }, signal);
       const read = await ports.action(resolved, { action: "read" }, signal);
       if (read.result.command !== "snapshot")
-        return { kind: "error", code: "SONG_COMPUTER_UNAVAILABLE", counts: true };
+        return { kind: "error", code: "BOT_COMPUTER_UNAVAILABLE", counts: true };
       const text = normalizeSnapshot(read.result.snapshot);
-      if (!text.trim()) return { kind: "error", code: "SONG_RESEARCH_EMPTY_SOURCE", counts: true };
+      if (!text.trim()) return { kind: "error", code: "BOT_RESEARCH_EMPTY_SOURCE", counts: true };
       return { kind: "text", page: { url: read.result.url, text } };
     } catch (error) {
       const code = codeOf(error);
       // No grant for this Bot's browser: this route has no access, so the next step is Needs sign-in.
-      if (code === "SONG_COMPUTER_DENIED") return { kind: "none" };
+      if (code === "BOT_COMPUTER_DENIED") return { kind: "none" };
       return { kind: "error", code, counts: !NOT_ITS_FAULT.has(code) };
     }
   };
@@ -126,7 +126,7 @@ async function readThroughServer(
   );
   const result = ran.type === "action" && ran.action.status === "result" ? ran.action.result : null;
   if (!result || result.isError || !result.text.trim())
-    return { kind: "error", code: "SONG_CONNECTIONS_UNAVAILABLE", counts: true };
+    return { kind: "error", code: "BOT_CONNECTIONS_UNAVAILABLE", counts: true };
   return { kind: "text", page: { url, text: result.text } };
 }
 
@@ -149,7 +149,7 @@ export function createConnectionRoute(ports: ConnectionRoutePorts) {
       }
       return { kind: "none" };
     } catch (error) {
-      const code = codeOf(error).replace(/^SONG_COMPUTER_/, "SONG_CONNECTIONS_");
+      const code = codeOf(error).replace(/^BOT_COMPUTER_/, "BOT_CONNECTIONS_");
       return { kind: "error", code, counts: true };
     }
   };
@@ -177,7 +177,7 @@ export function createSignInHandoff<Resolved>(
     try {
       await ports.action(resolved, { action: "navigate", url }, AbortSignal.timeout(30_000));
     } catch (error) {
-      if (codeOf(error) === "SONG_COMPUTER_DENIED") return "unavailable";
+      if (codeOf(error) === "BOT_COMPUTER_DENIED") return "unavailable";
     }
     await ports.requestHelp(botId, initiator, reason);
     return "requested";

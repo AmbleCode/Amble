@@ -25,5 +25,5 @@ Space, conversation, schedule, source, credential or tool grant transferred.
 Stopping publication blocks subsequent retrieval. Already received text and
 device copies are retained; no remote-erasure promise is made.
 
-The optional `songSpecialists` feature gates new RPCs. Old peers retain their
+The optional `botSpecialists` feature gates new RPCs. Old peers retain their
 device-only workflows. No polling, provider or listener starts in this module.

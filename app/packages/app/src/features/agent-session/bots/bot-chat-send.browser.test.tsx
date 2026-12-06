@@ -140,7 +140,7 @@ test.each([390, 1280])(
   "a Learning chat shows its Bot review on the ordinary new-chat screen at %ipx",
   async (width) => {
     await page.viewport(width, 900);
-    composerHostEdges.features.add("songChatCreation");
+    composerHostEdges.features.add("botChatCreation");
     await learningDraft("learning-draft");
     await botRunSchedules.choose("researcher", { type: "off" });
     await show("learning-draft", "screen");
@@ -154,7 +154,7 @@ test.each([390, 1280])(
 
 test("a Bot chat sends its approved request, with the schedule shown", async () => {
   await page.viewport(390, 900);
-  composerHostEdges.features.add("songChatCreation");
+  composerHostEdges.features.add("botChatCreation");
   await learningDraft("bot-draft");
   await show("bot-draft", "library-chat");
   await expect
@@ -185,10 +185,10 @@ test("a Bot chat sends its approved request, with the schedule shown", async () 
 test("a computer that only starts ordinary chats is sent nothing", async () => {
   await page.viewport(390, 900);
   // What v0.2.2 advertises.
-  composerHostEdges.features.add("songCreation");
+  composerHostEdges.features.add("botCreation");
   await learningDraft("old-host-draft");
   await show("old-host-draft", "library-chat");
-  await expect.element(page.getByText(/SONG_CREATION_UNAVAILABLE/)).toBeVisible();
+  await expect.element(page.getByText(/BOT_CREATION_UNAVAILABLE/)).toBeVisible();
   await expect.element(page.getByTestId("bot-run-schedule-note")).not.toBeInTheDocument();
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
   await expect
@@ -199,7 +199,7 @@ test("a computer that only starts ordinary chats is sent nothing", async () => {
 
 test("a Bot set to Off on another device stays off, and is sent that way", async () => {
   await page.viewport(390, 900);
-  composerHostEdges.features.add("songChatCreation");
+  composerHostEdges.features.add("botChatCreation");
   // Saved on the computer by another device; this device has never chosen anything.
   composerHostEdges.schedules.set("researcher", {
     runSchedule: { type: "off" },
@@ -221,11 +221,11 @@ test("a Bot set to Off on another device stays off, and is sent that way", async
 
 test("a schedule the computer cannot read is asked about, never assumed hourly", async () => {
   await page.viewport(390, 900);
-  composerHostEdges.features.add("songChatCreation");
+  composerHostEdges.features.add("botChatCreation");
   composerHostEdges.schedules.set("researcher", "unreadable");
   await learningDraft("unreadable-draft");
   await show("unreadable-draft", "library-chat");
-  await expect.element(page.getByText(/SONG_RUN_SCHEDULE_UNAVAILABLE/)).toBeVisible();
+  await expect.element(page.getByText(/BOT_RUN_SCHEDULE_UNAVAILABLE/)).toBeVisible();
   await expect.element(page.getByTestId("bot-run-schedule-note")).not.toBeInTheDocument();
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
   await expect
@@ -287,11 +287,11 @@ test.each([
   "%s prepared on another device is held, never sent as an ordinary chat",
   async (_name, draftId, presentation) => {
     await page.viewport(390, 900);
-    composerHostEdges.features.add("songChatCreation");
+    composerHostEdges.features.add("botChatCreation");
     await saveBotsData(syncedBots({ learning: true }));
     await show(draftId, presentation);
     await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Distill this");
-    await expect.element(page.getByText(/SONG_CREATION_REQUEST_MISSING/)).toBeVisible();
+    await expect.element(page.getByText(/BOT_CREATION_REQUEST_MISSING/)).toBeVisible();
     await page.screenshot({ path: `${OUT}/bot-chat-missing-request-${presentation}-390.png` });
     // The two screens label the same submit button differently.
     await expect.element(page.getByTestId("workspace-create-submit")).toBeDisabled();
@@ -301,7 +301,7 @@ test.each([
 
 test("a draft that belongs to no Bot is still sent as an ordinary chat", async () => {
   await page.viewport(390, 900);
-  composerHostEdges.features.add("songChatCreation");
+  composerHostEdges.features.add("botChatCreation");
   await saveBotsData(syncedBots({ learning: true }));
   await show("ordinary-draft", "library-chat");
   await page.getByRole("textbox", { name: "Message agent...", exact: true }).fill("Hello");
@@ -312,7 +312,7 @@ test("a draft that belongs to no Bot is still sent as an ordinary chat", async (
 
 test("changing the Bot's settings unticks an unsent draft and sends the new settings", async () => {
   await page.viewport(390, 900);
-  composerHostEdges.features.add("songChatCreation");
+  composerHostEdges.features.add("botChatCreation");
   const before = syncedBots({ learning: true, memory: true });
   await saveBotsData(before);
   await saveBotsDraftPolicy(makeBotsDraftPolicy(before, before.dots[0]!, "composer-draft")!);
@@ -339,7 +339,7 @@ test("changing the Bot's settings unticks an unsent draft and sends the new sett
 
 test("a composer closed while its message is prepared creates nothing and says so", async () => {
   await page.viewport(390, 900);
-  composerHostEdges.features.add("songChatCreation");
+  composerHostEdges.features.add("botChatCreation");
   let current = true;
   // Embedded as a Bot's composer is, on the Bots route.
   await show("closing-draft", "library-chat", {

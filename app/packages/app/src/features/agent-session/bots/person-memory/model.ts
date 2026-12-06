@@ -30,10 +30,10 @@ export interface PersonFactsClient {
 }
 
 const FAILURES: Record<string, PersonFactsFailure> = {
-  SONG_KNOWLEDGE_CONFLICT: "conflict",
-  SONG_KNOWLEDGE_LIMIT: "limit",
-  SONG_KNOWLEDGE_INVALID: "invalid",
-  SONG_KNOWLEDGE_DENIED: "denied",
+  BOT_KNOWLEDGE_CONFLICT: "conflict",
+  BOT_KNOWLEDGE_LIMIT: "limit",
+  BOT_KNOWLEDGE_INVALID: "invalid",
+  BOT_KNOWLEDGE_DENIED: "denied",
 };
 export function personFactsFailure(error: unknown): PersonFactsFailure {
   return (error instanceof Error && FAILURES[error.message]) || "unavailable";
@@ -56,7 +56,7 @@ export function createPersonFactsModel(client: PersonFactsClient, newId: () => s
   const live = () => active && client.isCurrent();
   const apply = (result: BotKnowledgeResult) => {
     const parsed = BotKnowledgeResultSchema.parse(result);
-    if (parsed.type !== "person-facts") throw new Error("SONG_KNOWLEDGE_UNAVAILABLE");
+    if (parsed.type !== "person-facts") throw new Error("BOT_KNOWLEDGE_UNAVAILABLE");
     publish({ status: "ready", facts: parsed.facts, limit: parsed.limit, failure: null });
   };
   /** Runs one request; a failure keeps the list and reports why. */

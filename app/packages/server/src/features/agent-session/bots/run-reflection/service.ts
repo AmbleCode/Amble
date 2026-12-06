@@ -45,7 +45,7 @@ export function createRunReflectionService(ports: RunReflectionPorts): RunReflec
   const inFlight = new Set<string>();
   let disposed = false;
   const skip = (reason: SkipReason): ReflectionResult => {
-    ports.diagnostic?.(`SONG_RUN_REFLECTION_SKIP_${reason.toUpperCase()}`);
+    ports.diagnostic?.(`BOT_RUN_REFLECTION_SKIP_${reason.toUpperCase()}`);
     return { type: "skipped", reason };
   };
 

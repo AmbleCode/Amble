@@ -74,7 +74,7 @@ describe("Bot host metadata persistence", () => {
         name: "Other",
         description: "",
       }),
-    ).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    ).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     expect(await readFile(target, "utf8")).toBe("{broken");
     expect(await readdir(directory)).toHaveLength(1);
   });

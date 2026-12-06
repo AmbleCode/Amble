@@ -30,7 +30,7 @@ export function createBotsResponsibilityDelivery(ports: BotsResponsibilityUpdate
       const agentId = record.target.agentId;
       const work = async () => {
         const check = () => {
-          if (disposed) throw new Error("SONG_RESPONSIBILITY_UNAVAILABLE");
+          if (disposed) throw new Error("BOT_RESPONSIBILITY_UNAVAILABLE");
           assertCurrent();
         };
         const recheck = async () => {
@@ -69,7 +69,7 @@ export function createBotsResponsibilityDelivery(ports: BotsResponsibilityUpdate
           await recheck();
           rows = await ports.readCommitted(agentId);
           await recheck();
-          if (!contains()) throw new Error("SONG_RESPONSIBILITY_UNKNOWN");
+          if (!contains()) throw new Error("BOT_RESPONSIBILITY_UNKNOWN");
         }
         if (update.attention) {
           await recheck();

@@ -88,7 +88,7 @@ function initialReview(snapshot: BotsDraftPolicy | null, serverId: string) {
   } catch {
     return {
       initial: null,
-      error: "Link a Bot Space to this computer before sending. (SONG_CREATION_HOST_LINK_REQUIRED)",
+      error: "Link a Bot Space to this computer before sending. (BOT_CREATION_HOST_LINK_REQUIRED)",
     };
   }
 }
@@ -178,7 +178,7 @@ export function useBotsCreationReview(
             value.intent.spaceIds.length !== expected.spaceIds.length ||
             value.intent.spaceIds.some((id) => !expected.spaceIds.includes(id))
           )
-            throw new Error("SONG_CREATION_REVIEW_CHANGED");
+            throw new Error("BOT_CREATION_REVIEW_CHANGED");
         }
         setState({ key, ready: true, pending: false, value, error: null });
         return undefined;
@@ -190,7 +190,7 @@ export function useBotsCreationReview(
             ready: true,
             pending: false,
             value: null,
-            error: "SONG_CREATION_REVIEW_LOAD_FAILED",
+            error: "BOT_CREATION_REVIEW_LOAD_FAILED",
           });
       });
     return () => {
@@ -240,7 +240,7 @@ export function useBotsCreationReview(
             ready: true,
             pending: false,
             value: next,
-            error: "SONG_CREATION_REVIEW_SAVE_FAILED",
+            error: "BOT_CREATION_REVIEW_SAVE_FAILED",
           });
         throw cause;
       }
@@ -283,9 +283,9 @@ export function useBotsCreationReview(
   const checkpoint = useCallback(async () => {
     if (!snapshot) return;
     if (blocked || !value || value.approved !== signature)
-      throw new Error("SONG_CREATION_REVIEW_REQUIRED");
+      throw new Error("BOT_CREATION_REVIEW_REQUIRED");
     await persist({ ...value, provider, locked: true });
-    if (current.current !== key) throw new Error("SONG_CREATION_REVIEW_CHANGED");
+    if (current.current !== key) throw new Error("BOT_CREATION_REVIEW_CHANGED");
   }, [snapshot, blocked, value, signature, persist, provider, key]);
   return {
     intent: value?.intent ?? null,
@@ -362,13 +362,13 @@ function IdentityReviewRecovery({
     <View>
       <Text accessibilityRole="alert">
         {providerChanged
-          ? "This checkpoint uses a different provider. Restore its original model choice or prepare a new Bots draft. (SONG_CREATION_REVIEW_CHANGED)"
+          ? "This checkpoint uses a different provider. Restore its original model choice or prepare a new Bots draft. (BOT_CREATION_REVIEW_CHANGED)"
           : (localError ?? error)}
       </Text>
       {!!localError && (
         <Button
           disabled={disabled || pending}
-          onPress={localError === "SONG_CREATION_REVIEW_LOAD_FAILED" ? retryLoad : retrySave}
+          onPress={localError === "BOT_CREATION_REVIEW_LOAD_FAILED" ? retryLoad : retrySave}
         >
           Retry Bots choices
         </Button>
@@ -393,7 +393,7 @@ function ReviewPersistenceRecovery({
       <Text accessibilityRole="alert">
         Bots choices could not be saved or restored. Your draft is retained. ({localError})
       </Text>
-      {localError === "SONG_CREATION_REVIEW_LOAD_FAILED" ? (
+      {localError === "BOT_CREATION_REVIEW_LOAD_FAILED" ? (
         <Button variant="outline" disabled={disabled || pending} onPress={retryLoad}>
           Retry loading choices
         </Button>
@@ -452,7 +452,7 @@ function CreationReviewPresentation({
       {!available && (
         <Text accessibilityRole="alert">
           Reconnect this computer with Bots creation support. Your draft stays here.
-          (SONG_CREATION_UNAVAILABLE)
+          (BOT_CREATION_UNAVAILABLE)
         </Text>
       )}
       {!ready && (
@@ -514,7 +514,7 @@ function CreationReviewPresentation({
             <Text accessibilityRole="alert">
               Reviewed connections require a supported native session. Use an ordinary Bots chat
               with this profile, or restore the selected provider.
-              (SONG_CONNECTIONS_PROVIDER_UNSUPPORTED)
+              (BOT_CONNECTIONS_PROVIDER_UNSUPPORTED)
             </Text>
           )}
           <Text>
@@ -532,7 +532,7 @@ function CreationReviewPresentation({
           )}
           {providerChanged && (
             <Text accessibilityRole="alert">
-              Restore the saved provider before retrying this draft. (SONG_CREATION_REVIEW_LOCKED)
+              Restore the saved provider before retrying this draft. (BOT_CREATION_REVIEW_LOCKED)
             </Text>
           )}
           <Field label="Allow these Bots tools for this chat">

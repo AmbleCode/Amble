@@ -136,7 +136,7 @@ export function useConnectionPresentation(
       setTurningOff(null);
       if (result?.type === "snapshot") setStandingNote({ toolKey, kind: "off", code: "" });
       else {
-        const code = model.getSnapshot().error ?? "SONG_CONNECTIONS_UNAVAILABLE";
+        const code = model.getSnapshot().error ?? "BOT_CONNECTIONS_UNAVAILABLE";
         setStandingNote({ toolKey, kind: standingFailure(code), code });
       }
     },

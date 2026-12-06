@@ -7,6 +7,8 @@ import {
   WSInboundMessageSchema,
   WSOutboundMessageSchema,
 } from "../messages.js";
+import { botsWireNamesDeep, botsWireToCurrent } from "../bots-compat-aliases.js";
+import { toInputJsonSchema } from "./sample-generator.js";
 import { compareMessageUnions } from "./schema-compat.js";
 
 /**
@@ -33,6 +35,12 @@ const schemas = load<{ inbound: Record<string, unknown>; outbound: Record<string
   "previous-release-schemas.json.gz",
 );
 
+// A 0.2.3 peer spells Bots wire names the old way. Every receiving path rewrites them to the current
+// names before validation (botsWireToCurrent), so recorded samples and schemas are replayed through
+// that same rewrite, and the current schemas are compared in the spelling a 0.2.3 peer sees.
+const legacyToCurrent = <T>(value: T): T => botsWireNamesDeep(value, "current");
+const currentToLegacy = <T>(value: T): T => botsWireNamesDeep(value, "legacy");
+
 const typeOf = (value: unknown): string | undefined =>
   typeof value === "object" && value !== null && "type" in value
     ? String((value as { type: unknown }).type)
@@ -48,7 +56,7 @@ describe("previous release -> current", () => {
 
   for (const [name, schema] of Object.entries(unions)) {
     test(`${name}: every message the previous release sends still parses`, () => {
-      const recorded = samples[name] ?? [];
+      const recorded = (samples[name] ?? []).map((value) => botsWireToCurrent(value));
       expect(recorded.length).toBeGreaterThan(name.startsWith("WS") ? 3 : 400);
       const failures = recorded
         .filter((value) => !schema.safeParse(value).success)
@@ -63,7 +71,7 @@ describe("previous release -> current", () => {
       ["SessionOutboundMessageSchema", WSOutboundMessageSchema, "WSOutbound"],
     ] as const) {
       const failures = (samples[session] ?? [])
-        .filter((message) => !ws.safeParse({ type: "session", message }).success)
+        .filter((message) => !ws.safeParse(botsWireToCurrent({ type: "session", message })).success)
         .map(typeOf);
       expect({ envelope, failures }).toEqual({ envelope, failures: [] });
     }
@@ -74,7 +82,7 @@ describe("previous release -> current", () => {
       [schemas.inbound, SessionInboundMessageSchema],
       [schemas.outbound, SessionOutboundMessageSchema],
     ] as const) {
-      const result = compareMessageUnions(writer, reader);
+      const result = compareMessageUnions(legacyToCurrent(writer), reader);
       expect(result.compared).toBeGreaterThan(450);
       expect(result.incompatible).toEqual([]);
       expect(result.missingInReader).toEqual([]);
@@ -97,10 +105,10 @@ describe("current -> previous release", () => {
   // Differences from 0.2.3 that exist in the schema but are kept off the wire for that peer.
   // Every entry names its gate; adding one without a gate is a compatibility defect.
   const GATED_INBOUND = {
-    // COMPAT(songLiveBrowserHelpCancel): the help row offers Cancel only when the host advertises
-    // features.songLiveBrowserHelpCancel (bots/timeline/row.tsx:174), so a 0.2.3 host never
+    // COMPAT(botLiveBrowserHelpCancel): the help row offers Cancel only when the host advertises
+    // features.botLiveBrowserHelpCancel (bots/timeline/row.tsx:174), so a 0.2.3 host never
     // receives the newer `cancel` action; the rest of this request is already older syntax.
-    "song.live-browser.request":
+    "bot.live-browser.request":
       "COMPAT(botLiveBrowserHelpCancel): bots/timeline/row.tsx helpCancelSupported requires the feature",
   };
   const GATED_OUTBOUND = {
@@ -163,23 +171,32 @@ describe("current -> previous release", () => {
   ];
 
   test("requests the current client sends are accepted by the previous host's validators", () => {
-    const result = compareMessageUnions(SessionInboundMessageSchema, schemas.inbound);
-    expect(result.incompatible.map((entry) => entry.type).sort()).toEqual(
+    const result = compareMessageUnions(
+      currentToLegacy(toInputJsonSchema(SessionInboundMessageSchema)),
+      schemas.inbound,
+    );
+    expect(result.incompatible.map((entry) => legacyToCurrent(entry.type)).sort()).toEqual(
       Object.keys(GATED_INBOUND).sort(),
     );
-    expect(result.missingInReader.sort()).toEqual([...NEW_INBOUND].sort());
+    expect(result.missingInReader.map(legacyToCurrent).sort()).toEqual([...NEW_INBOUND].sort());
   });
 
   test("messages the current host sends are accepted by the previous client's validators", () => {
-    const result = compareMessageUnions(SessionOutboundMessageSchema, schemas.outbound);
-    expect(result.incompatible.map((entry) => entry.type).sort()).toEqual(
+    const result = compareMessageUnions(
+      currentToLegacy(toInputJsonSchema(SessionOutboundMessageSchema)),
+      schemas.outbound,
+    );
+    expect(result.incompatible.map((entry) => legacyToCurrent(entry.type)).sort()).toEqual(
       Object.keys(GATED_OUTBOUND).sort(),
     );
-    expect(result.missingInReader.sort()).toEqual([...NEW_OUTBOUND].sort());
+    expect(result.missingInReader.map(legacyToCurrent).sort()).toEqual([...NEW_OUTBOUND].sort());
   });
 
   test("the only gated config difference is the speech/remote-access feature keys", () => {
-    const result = compareMessageUnions(SessionOutboundMessageSchema, schemas.outbound);
+    const result = compareMessageUnions(
+      currentToLegacy(toInputJsonSchema(SessionOutboundMessageSchema)),
+      schemas.outbound,
+    );
     for (const entry of result.incompatible.filter((item) =>
       item.type.endsWith("daemon_config_response"),
     )) {

@@ -69,7 +69,7 @@ export function BotsSkillPublication({
         request: (request) => {
           const learning = latest.current.ports.learning;
           if (!learning || currentKey.current !== key)
-            return Promise.reject(Error("SONG_LEARNING_DENIED"));
+            return Promise.reject(Error("BOT_LEARNING_DENIED"));
           return learning.request(target.serverId, request);
         },
         isCurrent: () =>

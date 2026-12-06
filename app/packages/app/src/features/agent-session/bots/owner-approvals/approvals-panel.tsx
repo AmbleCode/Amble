@@ -125,7 +125,7 @@ export function OwnerApprovalsPanel({
           hostId: host.hostId,
           name: host.name,
           rows: [],
-          error: error instanceof Error ? error.message : "SONG_OWNER_APPROVAL_UNAVAILABLE",
+          error: error instanceof Error ? error.message : "BOT_OWNER_APPROVAL_UNAVAILABLE",
         });
       }
     }
@@ -170,7 +170,7 @@ export function OwnerApprovalsPanel({
           ),
         );
       } catch (error) {
-        const code = error instanceof Error ? error.message : "SONG_OWNER_APPROVAL_UNAVAILABLE";
+        const code = error instanceof Error ? error.message : "BOT_OWNER_APPROVAL_UNAVAILABLE";
         setState((current) =>
           current.map((entry) => (entry.hostId === hostId ? { ...entry, error: code } : entry)),
         );

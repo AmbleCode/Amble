@@ -104,7 +104,7 @@ test("a chat that already has history is not enrolled for learning", async () =>
   await f.manager.runAgent(f.agent.id, "Hello");
   const stamp = await f.readThreadStamp(f.agent.id);
   expect(stamp.sequence).toBeGreaterThan(0);
-  await expect(f.admit(f.access, f.agent.id, intent)).rejects.toThrow("SONG_CREATION_NOT_ENROLLED");
+  await expect(f.admit(f.access, f.agent.id, intent)).rejects.toThrow("BOT_CREATION_NOT_ENROLLED");
 });
 
 test("a loaded agent is read from its committed timeline", async () => {

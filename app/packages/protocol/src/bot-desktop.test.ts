@@ -47,7 +47,7 @@ describe("bot desktop result", () => {
     ]) {
       expect(
         BotDesktopCallResponseSchema.safeParse({
-          type: "song.bot-desktop.response",
+          type: "bot.bot-desktop.response",
           payload: { requestId: "request-1", result, error: null },
         }).success,
       ).toBe(true);

@@ -166,12 +166,12 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
   }, []);
   const computerRoute = snapshot.ready ? botsTimelineComputerRoute(snapshot.data, context) : null;
   const page = botsSavedPageResult(props.toolName, props.detail);
-  // COMPAT(songLiveBrowser): an older host without the flag keeps the static card.
+  // COMPAT(botLiveBrowser): an older host without the flag keeps the static card.
   const hostId = props.serverId!;
   // Reactive: the flag can appear or disappear when the host reconnects.
-  const liveSupported = useHostFeature(hostId, "songLiveBrowser");
-  // COMPAT(songLiveBrowserHelpCancel): older hosts cannot end a waiting request without take-over.
-  const helpCancelSupported = useHostFeature(hostId, "songLiveBrowserHelpCancel");
+  const liveSupported = useHostFeature(hostId, "botLiveBrowser");
+  // COMPAT(botLiveBrowserHelpCancel): older hosts cannot end a waiting request without take-over.
+  const helpCancelSupported = useHostFeature(hostId, "botLiveBrowserHelpCancel");
   const browserPanel = useBotsBrowserPanel();
   const pageLink = useBotsChatPageLink(snapshot, hostId, props.agentId, page);
   const live = useMemo(
@@ -230,10 +230,10 @@ function BotsTimelineResultRow({ children, ...props }: Props) {
   const answerCredentialHandoff = useCallback(
     async (answer: "did" | "decline") => {
       if (!current.current.active || current.current.identity !== identity)
-        throw new Error("SONG_UNAVAILABLE");
+        throw new Error("BOT_UNAVAILABLE");
       const { getHostRuntimeStore } = await import("@/runtime/host-runtime");
       const client = getHostRuntimeStore().getClient(hostId);
-      if (!client) throw new Error("SONG_CAPABILITY_UNAVAILABLE");
+      if (!client) throw new Error("BOT_CAPABILITY_UNAVAILABLE");
       await client.sendAgentMessage(
         props.agentId,
         answer === "did"

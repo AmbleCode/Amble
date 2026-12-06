@@ -5,7 +5,7 @@ export async function boundedResponse(
 ): Promise<Response> {
   if ([401, 403].includes(response.status)) {
     await response.body?.cancel();
-    throw new Error("SONG_CONNECTIONS_AUTHENTICATION");
+    throw new Error("BOT_CONNECTIONS_AUTHENTICATION");
   }
   if ([202, 204, 405].includes(response.status)) {
     await response.body?.cancel();
@@ -13,7 +13,7 @@ export async function boundedResponse(
   }
   if (!response.ok || response.headers.get("content-type")?.includes("text/event-stream")) {
     await response.body?.cancel();
-    throw new Error("SONG_CONNECTIONS_UNKNOWN");
+    throw new Error("BOT_CONNECTIONS_UNKNOWN");
   }
   const reader = response.body?.getReader();
   const chunks: Uint8Array[] = [];
@@ -25,7 +25,7 @@ export async function boundedResponse(
       if (!part || part.done) break;
       size += part.value.byteLength;
       budget.bytes += part.value.byteLength;
-      if (size > 256 * 1024 || budget.bytes > 512 * 1024) throw new Error("SONG_CONNECTIONS_LIMIT");
+      if (size > 256 * 1024 || budget.bytes > 512 * 1024) throw new Error("BOT_CONNECTIONS_LIMIT");
       chunks.push(part.value);
     }
   } finally {

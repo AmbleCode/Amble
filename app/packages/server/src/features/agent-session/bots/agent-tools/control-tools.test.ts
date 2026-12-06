@@ -29,7 +29,7 @@ function fixture(initiallyPaused: boolean) {
     status: async () => ({ ...state }),
     setPaused: async ({ paused, expectedRevision }) => {
       calls.push(`set:${paused}:${expectedRevision}`);
-      if (expectedRevision !== state.revision) throw new Error("SONG_RUNTIME_CONFLICT");
+      if (expectedRevision !== state.revision) throw new Error("BOT_RUNTIME_CONFLICT");
       state.paused = paused;
       state.revision += 1;
       return { ...state };
@@ -121,7 +121,7 @@ describe("Chords runtime control tools", () => {
       ["set_bots_runtime_paused", { paused: false }],
       ["get_bots_approval", { approvalId: "x" }],
     ] as const) {
-      await expect(run(tools.get(name), input)).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+      await expect(run(tools.get(name), input)).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
     }
     expect(f.calls).toEqual([]);
     expect(await f.approvals.listPending()).toEqual([]);

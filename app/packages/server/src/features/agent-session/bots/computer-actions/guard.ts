@@ -24,7 +24,7 @@ export function createBotsComputerBrowserGuard(
               requestId: input.requestId ?? "bot-browser-denied",
               code: "browser_denied",
               message:
-                "This Bots conversation requires its explicit Bot browser grant. Use music_browser_snapshot and the computer tools; ask the owner to grant this exact tab in the Bot's computer settings.",
+                "This Bots conversation requires its explicit Bot browser grant. Use bot_browser_snapshot and the computer tools; ask the owner to grant this exact tab in the Bot's computer settings.",
             });
         } catch {
           return browserToolsFailure({

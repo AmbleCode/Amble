@@ -134,7 +134,7 @@ describe("hand-back from a stale view", () => {
     const s = setup();
     const viewer: LiveBrowserAccess = { principalId: "v", ownerAllowed: () => false };
     await expect(s.call(viewer, { action: "release", expectedGeneration: 0 })).rejects.toThrow(
-      "SONG_LIVE_DENIED",
+      "BOT_LIVE_DENIED",
     );
   });
 
@@ -142,7 +142,7 @@ describe("hand-back from a stale view", () => {
     const s = setup();
     await s.call(access("first", true), { action: "take" });
     await expect(s.call(access("second", true), { action: "take" })).rejects.toThrow(
-      "SONG_LIVE_HELD_BY_OTHER",
+      "BOT_LIVE_HELD_BY_OTHER",
     );
   });
 });

@@ -45,35 +45,35 @@ export async function validateBotsConversationTarget<T extends BotsTargetClient>
     isCurrent(): boolean;
   },
 ): Promise<T> {
-  if (!ports.isCurrent()) throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+  if (!ports.isCurrent()) throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
   const client = ports.getClient(target.serverId);
   if (!client || !ports.isConnected(target.serverId))
-    throw new Error("SONG_WORKFLOW_HOST_UNAVAILABLE");
+    throw new Error("BOT_WORKFLOW_HOST_UNAVAILABLE");
   const result = await client.fetchAgent({ agentId: target.agentId, timeout: 10000 });
   if (
     !ports.isCurrent() ||
     ports.getClient(target.serverId) !== client ||
     !ports.isConnected(target.serverId)
   )
-    throw new Error("SONG_WORKFLOW_TARGET_CHANGED");
+    throw new Error("BOT_WORKFLOW_TARGET_CHANGED");
   if (
     !result ||
     (result.agent.id !== undefined && result.agent.id !== target.agentId) ||
     result.agent.workspaceId !== target.workspaceId ||
     result.agent.archivedAt
   )
-    throw new Error("SONG_WORKFLOW_CONVERSATION_UNAVAILABLE");
+    throw new Error("BOT_WORKFLOW_CONVERSATION_UNAVAILABLE");
   return client;
 }
 
 /** Fixed safe messages: provider diagnostics never leak into Bot chrome. */
 export function botsWorkflowError(error: unknown): string {
   const code =
-    error instanceof Error && /^SONG_[A-Z_]+$/.test(error.message)
+    error instanceof Error && /^BOT_[A-Z_]+$/.test(error.message)
       ? error.message
-      : "SONG_WORKFLOW_UNAVAILABLE";
-  if (code === "SONG_SCHEDULE_HOST_UPDATE_REQUIRED")
-    return "Update this computer's Amble host to schedule this Bots conversation. (SONG_SCHEDULE_HOST_UPDATE_REQUIRED)";
+      : "BOT_WORKFLOW_UNAVAILABLE";
+  if (code === "BOT_SCHEDULE_HOST_UPDATE_REQUIRED")
+    return "Update this computer's Amble host to schedule this Bots conversation. (BOT_SCHEDULE_HOST_UPDATE_REQUIRED)";
   if (code.endsWith("OUTCOME_UNKNOWN"))
     return `The result is uncertain. Inspect the existing conversation or workspace before another request. (${code})`;
   return `This action could not be completed. Check the conversation and computer, then try again. (${code})`;

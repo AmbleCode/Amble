@@ -302,7 +302,7 @@ test("a recovery request keeps the one emphasized action", async () => {
 
 test("a denied or revoked screen names the problem and offers settings", async () => {
   const denied = fakePorts();
-  denied.ports.state.mockRejectedValue(new Error("SONG_LIVE_DENIED"));
+  denied.ports.state.mockRejectedValue(new Error("BOT_LIVE_DENIED"));
   await mount({ ports: denied.ports, onOpenSettings: vi.fn() });
   await expect.element(page.getByText("Screen access denied", { exact: true })).toBeVisible();
   await expect
@@ -311,7 +311,7 @@ test("a denied or revoked screen names the problem and offers settings", async (
   await cleanup?.();
 
   const revoked = fakePorts();
-  revoked.ports.state.mockRejectedValue(new Error("SONG_LIVE_REVOKED"));
+  revoked.ports.state.mockRejectedValue(new Error("BOT_LIVE_REVOKED"));
   const onOpenSettings = vi.fn();
   await mount({ ports: revoked.ports, onOpenSettings });
   await expect.element(page.getByText("Browser access is off", { exact: true })).toBeVisible();

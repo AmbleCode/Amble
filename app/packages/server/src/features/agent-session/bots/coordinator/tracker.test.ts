@@ -534,7 +534,7 @@ describe("the tracker tools", () => {
     ).rejects.toThrow("CHORDS_TRACKER_INVALID");
     const revoked = tools(f, async () => false);
     await expect(revoked.get("get_project_tracker")!.handler({}, {})).rejects.toThrow(
-      "SONG_AGENT_SETUP_DENIED",
+      "BOT_AGENT_SETUP_DENIED",
     );
   });
 });

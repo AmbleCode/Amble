@@ -100,15 +100,15 @@ describe("Bot opt-in host pages", () => {
       as(await f.run({ action: "list_spaces" }, { ...f.owner, ownerId: "different" }), "spaces")
         .spaces,
     ).toEqual([]);
-    await expect(f.create("page", null, f.agent)).rejects.toThrow("SONG_PAGES_DENIED");
+    await expect(f.create("page", null, f.agent)).rejects.toThrow("BOT_PAGES_DENIED");
   });
 
   it("checks authority before parsing or storage; rejects oversized/forged fields and cancellation", async () => {
     const f = fixture();
-    await expect(f.run({ arbitrary: true }, null)).rejects.toThrow("SONG_PAGES_DENIED");
+    await expect(f.run({ arbitrary: true }, null)).rejects.toThrow("BOT_PAGES_DENIED");
     expect(f.persistence.load).not.toHaveBeenCalled();
     await expect(f.run({ action: "list_spaces", ownerId: "other" })).rejects.toThrow(
-      "SONG_PAGES_INVALID",
+      "BOT_PAGES_INVALID",
     );
     await f.link();
     await expect(
@@ -120,9 +120,9 @@ describe("Bot opt-in host pages", () => {
         content: "x".repeat(100001),
         parentId: null,
       }),
-    ).rejects.toThrow("SONG_PAGES_INVALID");
+    ).rejects.toThrow("BOT_PAGES_INVALID");
     await expect(f.run({ action: "list_spaces" }, f.owner, AbortSignal.abort())).rejects.toThrow(
-      "SONG_PAGES_CANCELLED",
+      "BOT_PAGES_CANCELLED",
     );
   });
 
@@ -140,7 +140,7 @@ describe("Bot opt-in host pages", () => {
         mode: "write",
         expectedRevision: 0,
       }),
-    ).rejects.toThrow("SONG_PAGES_DENIED");
+    ).rejects.toThrow("BOT_PAGES_DENIED");
     await expect(
       f.run({
         action: "bind_agent",
@@ -151,16 +151,16 @@ describe("Bot opt-in host pages", () => {
         mode: "write",
         expectedRevision: 0,
       }),
-    ).rejects.toThrow("SONG_PAGES_INVALID");
+    ).rejects.toThrow("BOT_PAGES_INVALID");
     await f.bind(["space", "second"]);
     expect(await f.service.defaultSpace(f.agent)).toBe("space");
     expect(as(await f.run({ action: "list_spaces" }, f.agent), "spaces").spaces).toHaveLength(2);
-    await expect(f.bind()).rejects.toThrow("SONG_PAGES_CONFLICT");
+    await expect(f.bind()).rejects.toThrow("BOT_PAGES_CONFLICT");
     await f.bind([], 1);
     await expect(f.run({ action: "list_pages", spaceId: "space" }, f.agent)).rejects.toThrow(
-      "SONG_PAGES_DENIED",
+      "BOT_PAGES_DENIED",
     );
-    await expect(f.service.defaultSpace(f.agent)).rejects.toThrow("SONG_PAGES_DENIED");
+    await expect(f.service.defaultSpace(f.agent)).rejects.toThrow("BOT_PAGES_DENIED");
   });
 
   it("read-only grants list/read but cannot write or propose; agents cannot manage grants or decisions", async () => {
@@ -176,13 +176,13 @@ describe("Bot opt-in host pages", () => {
     expect(
       as(await f.run({ action: "list_pages", spaceId: "space" }, f.agent), "pages").pages[0],
     ).not.toHaveProperty("content");
-    await expect(f.create("second", null, f.agent)).rejects.toThrow("SONG_PAGES_DENIED");
-    await expect(f.propose()).rejects.toThrow("SONG_PAGES_DENIED");
+    await expect(f.create("second", null, f.agent)).rejects.toThrow("BOT_PAGES_DENIED");
+    await expect(f.propose()).rejects.toThrow("BOT_PAGES_DENIED");
     for (const request of [
       { action: "list_bindings" },
       { action: "link_space", spaceId: "x", name: "x", description: "" },
     ])
-      await expect(f.run(request, f.agent)).rejects.toThrow("SONG_PAGES_DENIED");
+      await expect(f.run(request, f.agent)).rejects.toThrow("BOT_PAGES_DENIED");
   });
 
   it("records the latest agent editor as the page's source chat; an owner edit keeps it", async () => {
@@ -233,11 +233,11 @@ describe("Bot opt-in host pages", () => {
     };
     await f.run(edit);
     await expect(f.run({ ...edit, requestId: "stale", content: "Lost" })).rejects.toThrow(
-      "SONG_PAGES_CONFLICT",
+      "BOT_PAGES_CONFLICT",
     );
     await expect(
       f.run({ ...edit, requestId: "cycle", expectedRevision: 2, parentId: "child" }),
-    ).rejects.toThrow("SONG_PAGES_INVALID");
+    ).rejects.toThrow("BOT_PAGES_INVALID");
     await expect(
       f.run({
         action: "create_page",
@@ -247,7 +247,7 @@ describe("Bot opt-in host pages", () => {
         content: "",
         parentId: "page",
       }),
-    ).rejects.toThrow("SONG_PAGES_INVALID");
+    ).rejects.toThrow("BOT_PAGES_INVALID");
     expect(
       as(await f.run({ action: "read_page", spaceId: "space", pageId: "page" }), "page").page,
     ).toMatchObject({ content: "Draft", revision: 2 });
@@ -268,7 +268,7 @@ describe("Bot opt-in host pages", () => {
         title: "page",
         content: "Different",
       }),
-    ).rejects.toThrow("SONG_PAGES_CONFLICT");
+    ).rejects.toThrow("BOT_PAGES_CONFLICT");
     await f.create("child", "page");
     const remove = {
       action: "delete_page",
@@ -293,7 +293,7 @@ describe("Bot opt-in host pages", () => {
         title: "page",
         content: "",
       }),
-    ).rejects.toThrow("SONG_PAGES_CONFLICT");
+    ).rejects.toThrow("BOT_PAGES_CONFLICT");
   });
 
   it("creates nothing before exact review, saves once and retains saved-then-deleted receipts", async () => {
@@ -311,7 +311,7 @@ describe("Bot opt-in host pages", () => {
     );
     expect(await f.propose()).toEqual({ type: "review", review });
     await expect(f.propose("proposal", f.agent, "Changed after review")).rejects.toThrow(
-      "SONG_PAGES_REVIEW_CHANGED",
+      "BOT_PAGES_REVIEW_CHANGED",
     );
     const decision = {
       action: "decide_review",
@@ -319,9 +319,9 @@ describe("Bot opt-in host pages", () => {
       expectedDigest: review.digest,
       decision: "approve",
     };
-    await expect(f.run(decision, f.agent)).rejects.toThrow("SONG_PAGES_DENIED");
+    await expect(f.run(decision, f.agent)).rejects.toThrow("BOT_PAGES_DENIED");
     await expect(f.run({ ...decision, expectedDigest: "0".repeat(64) })).rejects.toThrow(
-      "SONG_PAGES_REVIEW_CHANGED",
+      "BOT_PAGES_REVIEW_CHANGED",
     );
     const saved = as(await f.run(decision), "review").review;
     expect(saved.decision).toBe("approved");
@@ -351,7 +351,7 @@ describe("Bot opt-in host pages", () => {
     const review = as(await f.propose(), "review").review;
     const foreign = { ...f.agent, agentId: "other" };
     await expect(f.run({ action: "get_review", reviewId: review.id }, foreign)).rejects.toThrow(
-      "SONG_PAGES_NOT_FOUND",
+      "BOT_PAGES_NOT_FOUND",
     );
     const decide = {
       action: "decide_review",
@@ -361,7 +361,7 @@ describe("Bot opt-in host pages", () => {
     };
     expect(as(await f.run(decide), "review").review.decision).toBe("declined");
     expect(as(await f.run(decide), "review").review.decision).toBe("declined");
-    await expect(f.run({ ...decide, decision: "approve" })).rejects.toThrow("SONG_PAGES_CONFLICT");
+    await expect(f.run({ ...decide, decision: "approve" })).rejects.toThrow("BOT_PAGES_CONFLICT");
     const pending = as(await f.propose("pending"), "review").review;
     await f.bind([], 1);
     await expect(
@@ -371,7 +371,7 @@ describe("Bot opt-in host pages", () => {
         expectedDigest: pending.digest,
         decision: "approve",
       }),
-    ).rejects.toThrow("SONG_PAGES_DENIED");
+    ).rejects.toThrow("BOT_PAGES_DENIED");
   });
 
   it("exports only persisted canonical user/assistant text into review and recovers exact snapshots", async () => {
@@ -406,10 +406,10 @@ describe("Bot opt-in host pages", () => {
     expect(await f.run(request)).toEqual({ type: "review", review });
     expect(history).toHaveBeenCalledTimes(1);
     await expect(f.run({ ...request, title: "Changed" })).rejects.toThrow(
-      "SONG_PAGES_REVIEW_CHANGED",
+      "BOT_PAGES_REVIEW_CHANGED",
     );
     await expect(f.run({ ...request, requestId: "foreign", agentId: "foreign" })).rejects.toThrow(
-      "SONG_PAGES_DENIED",
+      "BOT_PAGES_DENIED",
     );
   });
 
@@ -426,7 +426,7 @@ describe("Bot opt-in host pages", () => {
           title: "T",
           parentId: null,
         }),
-      ).rejects.toThrow(messages.length ? "SONG_PAGES_LIMIT" : "SONG_PAGES_EMPTY_HISTORY");
+      ).rejects.toThrow(messages.length ? "BOT_PAGES_LIMIT" : "BOT_PAGES_EMPTY_HISTORY");
     }
     let allowed = true;
     const f = fixture({
@@ -446,7 +446,7 @@ describe("Bot opt-in host pages", () => {
         title: "T",
         parentId: null,
       }),
-    ).rejects.toThrow("SONG_PAGES_DENIED");
+    ).rejects.toThrow("BOT_PAGES_DENIED");
     allowed = true;
     expect(
       as(await f.run({ action: "list_reviews", spaceId: "space" }), "reviews").reviews,
@@ -464,11 +464,11 @@ describe("Bot opt-in host pages", () => {
       allowed = false;
       return value;
     };
-    await expect(f.run({ action: "list_spaces" })).rejects.toThrow("SONG_PAGES_DENIED");
+    await expect(f.run({ action: "list_spaces" })).rejects.toThrow("BOT_PAGES_DENIED");
     allowed = true;
     f.persistence.load = originalLoad;
     f.stores.set("owner", { version: 1, pages: "broken" });
-    await expect(f.link()).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.link()).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     expect(f.stores.get("owner")).toEqual({ version: 1, pages: "broken" });
   });
 
@@ -480,7 +480,7 @@ describe("Bot opt-in host pages", () => {
       await save(owner, state);
       throw new Error("Unknown outcome");
     };
-    await expect(f.create()).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.create()).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     f.persistence.save = save;
     expect(as(await f.create(), "receipt").receipt.kind).toBe("created");
     expect(as(await f.run({ action: "list_pages", spaceId: "space" }), "pages").pages).toHaveLength(
@@ -523,7 +523,7 @@ describe("Bot opt-in host pages", () => {
       await reached.promise;
       await f.bind(grants, 1);
       resume.release();
-      expect(await pending).toMatchObject({ error: { code: "SONG_PAGES_DENIED" } });
+      expect(await pending).toMatchObject({ error: { code: "BOT_PAGES_DENIED" } });
     },
   );
 
@@ -573,10 +573,10 @@ describe("Bot opt-in host pages", () => {
       await save(owner, state);
       throw new Error("Binding write response lost");
     };
-    await expect(f.bind([], 1)).rejects.toThrow("SONG_PAGES_UNAVAILABLE");
+    await expect(f.bind([], 1)).rejects.toThrow("BOT_PAGES_UNAVAILABLE");
     f.persistence.save = save;
     resume.release();
-    expect(await pending).toMatchObject({ error: { code: "SONG_PAGES_DENIED" } });
+    expect(await pending).toMatchObject({ error: { code: "BOT_PAGES_DENIED" } });
   });
 
   it("denies stale mutation delivery after final-authorize revocation but recovers the exact committed receipt", async () => {
@@ -601,7 +601,7 @@ describe("Bot opt-in host pages", () => {
     await reached.promise;
     await f.bind([], 1);
     resume.release();
-    expect(await pending).toMatchObject({ error: { code: "SONG_PAGES_DENIED" } });
+    expect(await pending).toMatchObject({ error: { code: "BOT_PAGES_DENIED" } });
     f.agent.authorize = async () => true;
     await f.bind(["space"], 2);
     expect(await f.create("committed", null, f.agent)).toMatchObject({
@@ -632,11 +632,11 @@ describe("Bot opt-in host pages", () => {
         as(outcome, "review").review,
       );
       await expect(f.propose("proposal", f.agent, "Changed draft")).rejects.toThrow(
-        "SONG_PAGES_REVIEW_CHANGED",
+        "BOT_PAGES_REVIEW_CHANGED",
       );
       await f.bind(["space"], 0, "write", "other");
       await expect(f.propose("proposal", { ...f.agent, agentId: "other" })).rejects.toThrow(
-        "SONG_PAGES_DENIED",
+        "BOT_PAGES_DENIED",
       );
       await f.run({
         action: "bind_agent",
@@ -647,7 +647,7 @@ describe("Bot opt-in host pages", () => {
         mode: "write",
         expectedRevision: 2,
       });
-      await expect(f.propose()).rejects.toThrow("SONG_PAGES_DENIED");
+      await expect(f.propose()).rejects.toThrow("BOT_PAGES_DENIED");
     },
   );
 
@@ -659,7 +659,7 @@ describe("Bot opt-in host pages", () => {
     await f.bind(["space"], 1);
     expect(await f.propose()).toEqual({ type: "review", review });
     await expect(f.service.waitForReview(f.agent, review.id, review.digest)).rejects.toThrow(
-      "SONG_PAGES_DENIED",
+      "BOT_PAGES_DENIED",
     );
     await expect(
       f.run({
@@ -668,7 +668,7 @@ describe("Bot opt-in host pages", () => {
         expectedDigest: review.digest,
         decision: "approve",
       }),
-    ).rejects.toThrow("SONG_PAGES_DENIED");
+    ).rejects.toThrow("BOT_PAGES_DENIED");
     expect(
       as(await f.run({ action: "list_reviews", spaceId: "space" }), "reviews").reviews,
     ).toHaveLength(1);

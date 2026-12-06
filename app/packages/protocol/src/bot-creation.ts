@@ -1,3 +1,4 @@
+import { LEGACY_BOT_AGENT_LABEL } from "./bots-compat-aliases.js";
 import { z } from "zod";
 import { BotKnowledgePolicySchema } from "./bot-knowledge.js";
 
@@ -27,7 +28,7 @@ export const BotCreationIntentSchema = z
     /** Opt into native MCP mediation; this grants no connection/tool access by itself. */
     managedConnections: z.boolean().optional(),
     policy: BotKnowledgePolicySchema,
-    // COMPAT(songChatCreation, ADR-0360): sent only to hosts that advertise the flag. Absent
+    // COMPAT(botChatCreation, ADR-0360): sent only to hosts that advertise the flag. Absent
     // (an older app) keeps the host's hourly default.
     runSchedule: BotRunScheduleSchema.optional(),
   })
@@ -50,7 +51,8 @@ export const BotCreationIntentSchema = z
 export type BotCreationIntent = z.infer<typeof BotCreationIntentSchema>;
 
 /** Discovery metadata only. Labels never establish host grants or runtime membership. */
-export const BOT_AGENT_DESCRIPTOR_LABEL = "lyre.song.agent.v1";
+// COMPAT(botsWireNames): agents created before the rename carry this label; see bots-compat-aliases.ts.
+export const BOT_AGENT_DESCRIPTOR_LABEL = LEGACY_BOT_AGENT_LABEL;
 export const BotAgentDescriptorSchema = z.strictObject({
   version: z.literal(1),
   dotId: id,

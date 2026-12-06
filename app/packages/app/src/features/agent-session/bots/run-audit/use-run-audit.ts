@@ -8,7 +8,7 @@ import type {
 import { appendEntries, classifyAuditError, type RunAuditReadError } from "./model";
 
 export interface RunAuditClient {
-  songRunAudit(request: BotRunAuditRequest): Promise<BotRunAuditResult>;
+  botRunAudit(request: BotRunAuditRequest): Promise<BotRunAuditResult>;
 }
 
 interface State {
@@ -45,7 +45,7 @@ export function useRunAudit(client: RunAuditClient, filters: BotRunAuditAnswerFi
     setState({ status: "loading", entries: [], next: null });
     void (async () => {
       try {
-        const result = await client.songRunAudit(query());
+        const result = await client.botRunAudit(query());
         if (mine !== generation.current) return;
         if (result.type !== "entries") {
           setState({ status: "unavailable", entries: [], next: null });
@@ -73,7 +73,7 @@ export function useRunAudit(client: RunAuditClient, filters: BotRunAuditAnswerFi
     setMoreFailed(false);
     void (async () => {
       try {
-        const result = await client.songRunAudit(query(state.next ?? undefined));
+        const result = await client.botRunAudit(query(state.next ?? undefined));
         if (mine !== generation.current) return;
         setLoadingMore(false);
         if (result.type !== "entries") {

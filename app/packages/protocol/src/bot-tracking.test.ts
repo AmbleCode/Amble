@@ -77,20 +77,20 @@ describe("bot tracking schemas", () => {
   it("wraps the request and response messages", () => {
     expect(
       BotTrackingSessionRequestSchema.safeParse({
-        type: "song.tracking.request",
+        type: "bot.tracking.request",
         requestId: "r1",
         request: { action: "list" },
       }).success,
     ).toBe(true);
     expect(
       BotTrackingSessionResponseSchema.safeParse({
-        type: "song.tracking.response",
-        payload: { requestId: "r1", result: null, error: "SONG_TRACKING_DENIED" },
+        type: "bot.tracking.response",
+        payload: { requestId: "r1", result: null, error: "BOT_TRACKING_DENIED" },
       }).success,
     ).toBe(true);
     expect(
       BotTrackingSessionResponseSchema.safeParse({
-        type: "song.tracking.response",
+        type: "bot.tracking.response",
         payload: { requestId: "r1", result: null, error: "OTHER" },
       }).success,
     ).toBe(false);

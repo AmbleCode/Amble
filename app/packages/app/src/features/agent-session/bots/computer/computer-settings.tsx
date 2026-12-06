@@ -54,7 +54,7 @@ export interface BotsComputerSettingsProps {
   onOpenHistory?(): void;
   /** COMPAT(botComputerPolicy): host rules port for the bot's computer; null/absent hides the editor. */
   rulesPort?(serverId: string): BotComputerRulesPort | null;
-  /** COMPAT(songComputerAutoReview, ADR-0185): host port for the Owner's auto-review setting; null/absent hides it. */
+  /** COMPAT(botComputerAutoReview, ADR-0185): host port for the Owner's auto-review setting; null/absent hides it. */
   autoReviewPort?(serverId: string): BotAutoReviewPort | null;
   dot: Dot | null;
   getDot(): Dot | null;
@@ -88,9 +88,9 @@ const errorText = (error: unknown): NoticeText => {
   if (error instanceof Error && error.message === "DOTS_SAVE_REQUIRED")
     return { key: S.saveRequired };
   const code =
-    error instanceof Error && /^SONG_COMPUTER_[A-Z_]+$/.test(error.message)
+    error instanceof Error && /^BOT_COMPUTER_[A-Z_]+$/.test(error.message)
       ? error.message
-      : "SONG_COMPUTER_UNAVAILABLE";
+      : "BOT_COMPUTER_UNAVAILABLE";
   return { key: S.actionFailed, code };
 };
 

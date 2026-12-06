@@ -20,10 +20,10 @@ it("retains isolated atomic metadata, never replaces corrupt bytes, and bounds r
       `${createHash("sha256").update("owner").digest("hex")}.json`,
     );
     await writeFile(file, "{broken-json");
-    await expect(store.load("owner")).rejects.toThrow("SONG_LEARNING_UNAVAILABLE");
+    await expect(store.load("owner")).rejects.toThrow("BOT_LEARNING_UNAVAILABLE");
     expect(await readFile(file, "utf8")).toBe("{broken-json");
     await writeFile(file, " ".repeat(16 * 1024 * 1024 + 1));
-    await expect(store.load("owner")).rejects.toThrow("SONG_LEARNING_UNAVAILABLE");
+    await expect(store.load("owner")).rejects.toThrow("BOT_LEARNING_UNAVAILABLE");
   } finally {
     // The resolved target is the exact disposable mkdtemp directory created above.
     await rm(temporary, { recursive: true, force: true });

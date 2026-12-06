@@ -130,7 +130,7 @@ export interface BotsComputerPorts {
   persistence: BotsComputerPersistence;
   broker: Pick<BrowserToolsBroker, "execute">;
   browserEnabled(): boolean;
-  /** COMPAT(songHostBrowser): optional; without it host-browser requests report unavailable. */
+  /** COMPAT(botHostBrowser): optional; without it host-browser requests report unavailable. */
   hostBrowser?: BotsHostBrowserPort;
   /** COMPAT(botComputerPolicy): added in 0.2.0. */
   policy?: BotsComputerPolicyPort;

@@ -222,7 +222,7 @@ export const BotKnowledgeRequestSchema = z.discriminatedUnion("action", [
 ]);
 /**
  * Shared person-level facts (Owner-only, never exposed to Viewers or to an agent directly). They
- * ride the existing `song.knowledge.request` transport; a host that predates them rejects the
+ * ride the existing `bot.knowledge.request` transport; a host that predates them rejects the
  * unknown actions and the app reports the feature as unavailable.
  */
 export const BotPersonFactSchema = z.strictObject({
@@ -281,18 +281,18 @@ export const BotKnowledgeResultSchema = z.discriminatedUnion("type", [
     limit: z.number().int().positive().max(40),
   }),
 ]);
-/** Everything `song.knowledge.request` accepts: Bot-scoped knowledge and person-level facts. */
+/** Everything `bot.knowledge.request` accepts: Bot-scoped knowledge and person-level facts. */
 export const BotKnowledgeAnyRequestSchema = z.discriminatedUnion("action", [
   ...BotKnowledgeRequestSchema.options,
   ...BotPersonMemoryRequestSchema.options,
 ]);
 export const BotKnowledgeSessionRequestSchema = z.strictObject({
-  type: z.literal("song.knowledge.request"),
+  type: z.literal("bot.knowledge.request"),
   requestId: z.string().min(1).max(200),
   request: BotKnowledgeAnyRequestSchema,
 });
 export const BotKnowledgeSessionResponseSchema = z.strictObject({
-  type: z.literal("song.knowledge.response"),
+  type: z.literal("bot.knowledge.response"),
   payload: z.strictObject({
     requestId: z.string().min(1).max(200),
     result: BotKnowledgeResultSchema.nullable(),

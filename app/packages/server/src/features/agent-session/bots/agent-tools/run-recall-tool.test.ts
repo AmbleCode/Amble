@@ -66,7 +66,7 @@ test("a caller that is not a live Bot is denied before any search", async () => 
   const search = vi.fn(async () => RESULT);
   const tools = register("owner-agent", { search } as never);
   await expect(tools.get("search_bot_history")!.handler({ query: "x" }, {})).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
   expect(search).not.toHaveBeenCalled();
 });

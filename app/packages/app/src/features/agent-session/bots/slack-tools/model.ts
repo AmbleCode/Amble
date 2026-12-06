@@ -41,6 +41,6 @@ export function botsSlackGrant(
     (draft.policy.learning && !ceiling.learning) ||
     (draft.connectedApps && !ceiling.connectedApps)
   )
-    throw new Error("SONG_SLACK_TOOLS_REVIEW_CHANGED");
+    throw new Error("BOT_SLACK_TOOLS_REVIEW_CHANGED");
   return structuredClone(draft);
 }

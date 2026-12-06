@@ -77,14 +77,14 @@ binding. `page-binding-sync.ts` carries a change from one to the other:
   binding revision cancels a run, access is added only while a conversation is idle: right after
   the save, at host start, and when a turn ends. A turn that starts during that write is the one
   case it can still cancel. Only Spaces already linked to this computer are added; this path links
-  nothing. An unlinked Space shows `SONG_PAGES_SPACE_NOT_LINKED` in Bot settings and in the host
-  log; a Space held by another computer logs `SONG_PAGES_SPACE_ELSEWHERE`; a refused binding logs
-  `SONG_PAGES_FOLLOW_FAILED`.
+  nothing. An unlinked Space shows `BOT_PAGES_SPACE_NOT_LINKED` in Bot settings and in the host
+  log; a Space held by another computer logs `BOT_PAGES_SPACE_ELSEWHERE`; a refused binding logs
+  `BOT_PAGES_FOLLOW_FAILED`.
 - A conversation counts as a Bot's here only by this computer's runtime enrollment, or a chat the
   person made for that Bot. Agent labels, and `host-song-` chats the app copied from labels, never
   grant anything: labels are discovery metadata and agent tools can set them.
 - After the Owner saves the Bots document, Spaces taken from a Bot (or a removed Bot) are removed
-  from its conversations at once (`SONG_PAGES_REVOKE_FAILED` if one cannot be changed). Deleting a
+  from its conversations at once (`BOT_PAGES_REVOKE_FAILED` if one cannot be changed). Deleting a
   person-made chat, or moving it to another Bot, removes the old Bot's Spaces from that
   conversation at once unless the host enrolled it as that same Bot; a moved chat then gets only the
   new Bot's.
@@ -125,8 +125,8 @@ prompt `ALWAYS_ON_PROMPT`). A caller `schedule` is used unchanged; `alwaysOn: fa
 The schedule runs only the bot's existing grants. The receipt's `alwaysOn` reports
 `default`, `custom`, `opted-out`, `cap-reached` or `unavailable`. Reaching the 20-schedule
 owner cap (see `bot-schedule-guard`) or having no scheduler never fails creation: the bot is
-created without a schedule and the receipt carries `SONG_AGENT_ALWAYS_ON_CAP_REACHED` or
-`SONG_AGENT_ALWAYS_ON_UNAVAILABLE`. A retried `requestId` never adds a second schedule, and
+created without a schedule and the receipt carries `BOT_AGENT_ALWAYS_ON_CAP_REACHED` or
+`BOT_AGENT_ALWAYS_ON_UNAVAILABLE`. A retried `requestId` never adds a second schedule, and
 resuming a receipt that lacks a schedule applies the default once. Change the cadence or stop it
 with `update_schedule` / `pause_schedule`. Runtime pause behavior is unchanged.
 
@@ -134,7 +134,7 @@ Bots created from the Chords UI (a `create-agent` request with the descriptor la
 creation intent) never run `create_bot`. The host's `creation.admit` in `bootstrap.ts`
 calls `ensureAlwaysOn` (`always-on.ts`) after admission: it adds the same default unless the
 agent already has any same-agent schedule (so `create_bot` bots are never doubled and
-re-admission adds nothing), or carries the agent label `lyre.song.always-on=false`. The
+re-admission adds nothing), or carries the agent label `lyre.bots.always-on=false`. The
 cap, scheduler failures and list failures are logged and never fail creation.
 
 **Bot = Chords.** "Bot" is the former name of Chords bots. Both are agents carrying the
@@ -151,7 +151,7 @@ Marker: `<paseoHome>/bot/schedule-guard/always-on-applied.json` holds `cutoff` (
 build with the backfill) and `applied` (agentId to scheduled or already-scheduled). Bots created
 after `cutoff` are left to their creation path, and an `applied` bot is never rescheduled, so
 **deleting or pausing a bot's schedule is honored across restarts**. To opt a legacy bot out,
-set the agent label `lyre.song.always-on=false` before the next start (it is checked live, so
+set the agent label `lyre.bots.always-on=false` before the next start (it is checked live, so
 it also stops later runs of the backfill for that bot).
 
 Save a caller-scoped claim before launching. Every unknown outcome is recoverable
@@ -163,7 +163,7 @@ Receipt corruption, oversized files and links fail closed without replacing data
 The [implementation record](../../../../../../docs/implementation/bot-agent-tooling-20261023.md)
 contains the dots research, retention map, validation and receiving-cohort limits.
 
-## Diagnosing `SONG_AGENT_SETUP_INCOMPLETE`
+## Diagnosing `BOT_AGENT_SETUP_INCOMPLETE`
 
 A launch failure is no longer silent. The receipt returned by `create_bot` carries a
 one-line, credential-redacted `failure` (error name, code, bounded message); it is not

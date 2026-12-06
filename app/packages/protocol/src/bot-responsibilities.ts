@@ -85,7 +85,7 @@ export const BotResponsibilitySchema = z.strictObject({
   updatedAt: z.iso.datetime({ offset: true }),
 });
 export const BotResponsibilityControlDiagnosticSchema = z.enum([
-  "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+  "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
 ]);
 /** Current owner control metadata; never a substitute for a private responsibility record. */
 export const BotResponsibilityControlSchema = BotResponsibilitySchema.pick({
@@ -219,12 +219,12 @@ export function canonicalBotResponsibilityRequest(request: BotResponsibilitiesRe
 }
 
 export const BotResponsibilitiesSessionRequestSchema = z.strictObject({
-  type: z.literal("song.responsibilities.request"),
+  type: z.literal("bot.responsibilities.request"),
   requestId: z.string().min(1).max(160),
   request: BotResponsibilitiesRequestSchema,
 });
 export const BotResponsibilitiesSessionResponseSchema = z.strictObject({
-  type: z.literal("song.responsibilities.response"),
+  type: z.literal("bot.responsibilities.response"),
   payload: z.strictObject({
     requestId: z.string(),
     result: BotResponsibilitiesResultSchema.nullable(),

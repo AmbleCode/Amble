@@ -136,7 +136,7 @@ test.each([catalog, snapshot, action])(
       emit,
     });
     await handler.dispatch({
-      type: "song.connections.request",
+      type: "bot.connections.request",
       requestId: "request",
       request: { action: "snapshot", target },
     });
@@ -176,12 +176,12 @@ test("negotiated Connections response retains resource and incomplete-result sem
     emit,
   });
   await handler.dispatch({
-    type: "song.connections.request",
+    type: "bot.connections.request",
     requestId: "request",
     request: { action: "snapshot", target },
   });
   expect(emit).toHaveBeenCalledWith({
-    type: "song.connections.response",
+    type: "bot.connections.response",
     payload: { requestId: "request", result: action, error: null },
   });
 });
@@ -199,7 +199,7 @@ test("previous Connections peers cannot dispatch a new source operation", async 
   });
   await expect(
     handler.dispatch({
-      type: "song.connections.request",
+      type: "bot.connections.request",
       requestId: "request",
       request: {
         action: "prepare_resource",
@@ -210,7 +210,7 @@ test("previous Connections peers cannot dispatch a new source operation", async 
         expectedConfigRevision: digest,
       },
     }),
-  ).rejects.toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+  ).rejects.toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   expect(execute).not.toHaveBeenCalled();
 });
 
@@ -242,7 +242,7 @@ function handlerFor(options: {
       },
     } as unknown as BotsSessionServices,
     ownerAllowed: () => options.owner ?? true,
-    supports: (feature) => (feature === "songApprovalAnswers" ? options.approvalAnswers : true),
+    supports: (feature) => (feature === "botApprovalAnswers" ? options.approvalAnswers : true),
     callerId: () => "owner-device",
     authorizeAgent: async () => true,
     signal: () => new AbortController().signal,
@@ -251,7 +251,7 @@ function handlerFor(options: {
 }
 const decide = (answer?: "once" | "conversation" | "always") =>
   ({
-    type: "song.connections.request",
+    type: "bot.connections.request",
     requestId: "request",
     request: {
       action: "decide_action",
@@ -289,7 +289,7 @@ test("an answer from a client that did not advertise botApprovalAnswers is refus
   const execute = vi.fn();
   await expect(
     handlerFor({ approvalAnswers: false, execute }).dispatch(decide("always")),
-  ).rejects.toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+  ).rejects.toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   expect(execute).not.toHaveBeenCalled();
 });
 
@@ -298,7 +298,7 @@ test("a Viewer cannot answer or create a standing answer: the service is never r
   for (const answer of [undefined, "once", "conversation", "always"] as const)
     await expect(
       handlerFor({ approvalAnswers: true, owner: false, execute }).dispatch(decide(answer)),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   expect(execute).not.toHaveBeenCalled();
 });
 
@@ -329,12 +329,12 @@ const standingSnapshot = {
   },
 } as unknown as BotConnectionsResult;
 const revoke = {
-  type: "song.connections.request",
+  type: "bot.connections.request",
   requestId: "request",
   request: { action: "revoke_standing", target, standingId: "s1" },
 } as const;
 const snapshotRequest = {
-  type: "song.connections.request",
+  type: "bot.connections.request",
   requestId: "request",
   request: { action: "snapshot", target },
 } as const;
@@ -357,10 +357,10 @@ test("standing answers reach only a client that advertised botApprovalAnswers", 
 test("turning a standing answer off is refused unexecuted for an older client and for a Viewer", async () => {
   const execute = vi.fn();
   await expect(handlerFor({ approvalAnswers: false, execute }).dispatch(revoke)).rejects.toThrow(
-    "SONG_CONNECTIONS_UNSUPPORTED",
+    "BOT_CONNECTIONS_UNSUPPORTED",
   );
   await expect(
     handlerFor({ approvalAnswers: true, owner: false, execute }).dispatch(revoke),
-  ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+  ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   expect(execute).not.toHaveBeenCalled();
 });

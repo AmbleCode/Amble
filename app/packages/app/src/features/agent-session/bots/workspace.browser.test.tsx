@@ -1826,7 +1826,7 @@ test.each([
       await expect.element(page.getByTestId("bot-conversation-landing")).not.toBeInTheDocument();
       const rows = [
         ...container.querySelectorAll<HTMLElement>(
-          '[data-testid^="bot-"]:not([data-testid^="bot-facts-"]):not([data-testid^="bot-settings-"]):not([data-testid^="bot-selector"])',
+          '[data-testid="bot-roster"] [data-testid^="bot-"]:not([data-testid^="bot-facts-"]):not([data-testid^="bot-settings-"]):not([data-testid^="bot-selector"]):not([data-testid^="bot-hub-"])',
         ),
       ];
       expect(rows).toHaveLength(3);

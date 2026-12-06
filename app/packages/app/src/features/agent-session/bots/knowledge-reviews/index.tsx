@@ -122,7 +122,7 @@ export function useBotsKnowledgeReviews({
     kind: "memory" | "skill",
     source: BotSpecialistMemory | BotLearningProposal,
   ) => {
-    if (!allowed(target)) throw new Error("SONG_KNOWLEDGE_DENIED");
+    if (!allowed(target)) throw new Error("BOT_KNOWLEDGE_DENIED");
     const result = await requestBotsKnowledge(target.serverId, {
       action: "snapshot",
       agentId: target.agentId,
@@ -132,17 +132,17 @@ export function useBotsKnowledgeReviews({
       result.type !== "snapshot" ||
       result.snapshot.binding?.dotId !== target.dotId
     )
-      throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+      throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
     const policy = result.snapshot.binding.policy;
     if (kind === "memory") {
-      if (!policy.memory) throw new Error("SONG_KNOWLEDGE_DENIED");
+      if (!policy.memory) throw new Error("BOT_KNOWLEDGE_DENIED");
       assertBotsReviewedMemory(
         target,
         source as BotSpecialistMemory,
         result.snapshot.memories.find((item) => item.id === source.id),
       );
     } else {
-      if (!policy.learning || !policy.skillDelivery) throw new Error("SONG_KNOWLEDGE_DENIED");
+      if (!policy.learning || !policy.skillDelivery) throw new Error("BOT_KNOWLEDGE_DENIED");
       assertBotsReviewedSkill(
         target,
         source as BotLearningProposal,
@@ -158,7 +158,7 @@ export function useBotsKnowledgeReviews({
     const request = ++lifetime.generation;
     await currentRecord(target, kind, source);
     const scope = await resolveBotsReviewScope(target, scopePorts);
-    if (request !== lifetime.generation) throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+    if (request !== lifetime.generation) throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
     const identity =
       kind === "memory"
         ? (source as BotSpecialistMemory).revision
@@ -168,7 +168,7 @@ export function useBotsKnowledgeReviews({
     const guard = async () => {
       const bound = retained.get(key)?.scope ?? scope;
       if (selected.current !== key || runtime.getClient(target.serverId) !== bound.client)
-        throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+        throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
       await currentRecord(target, kind, source);
       const fresh = await resolveBotsReviewScope(target, scopePorts);
       if (
@@ -177,7 +177,7 @@ export function useBotsKnowledgeReviews({
         fresh.cwd !== bound.cwd ||
         fresh.projectId !== bound.projectId
       )
-        throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+        throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
       return bound.client;
     };
     const withClient = async <T,>(operation: (client: DaemonClient) => Promise<T>) => {
@@ -196,7 +196,7 @@ export function useBotsKnowledgeReviews({
     };
     const previous = retained.get(key);
     if (previous) {
-      if (previous.model.getState().busy) throw new Error("SONG_KNOWLEDGE_REVIEW_CHANGED");
+      if (previous.model.getState().busy) throw new Error("BOT_KNOWLEDGE_REVIEW_CHANGED");
       const replaced = previous.scope.client !== scope.client;
       previous.scope = scope;
       select(key);
@@ -269,16 +269,16 @@ export function useBotsKnowledgeReviews({
     } else {
       const port: SetupImportPort = {
         preview: async (input) => {
-          if (input.projectId !== scope.projectId) throw new Error("SONG_KNOWLEDGE_DENIED");
+          if (input.projectId !== scope.projectId) throw new Error("BOT_KNOWLEDGE_DENIED");
           return withClient((client) => client.previewSetupImport(input));
         },
         apply: async (input, revision, acknowledgeScan) => {
-          if (input.projectId !== scope.projectId) throw new Error("SONG_KNOWLEDGE_DENIED");
+          if (input.projectId !== scope.projectId) throw new Error("BOT_KNOWLEDGE_DENIED");
           return withClient((client) => client.applySetupImport(input, revision, acknowledgeScan));
         },
       };
       if (scope.client.getLastServerInfoMessage()?.features?.setupImport !== true)
-        throw new Error("SONG_KNOWLEDGE_PROJECT_UNAVAILABLE");
+        throw new Error("BOT_KNOWLEDGE_PROJECT_UNAVAILABLE");
       const model = openSetupImport(port);
       model.selectProject({ id: scope.projectId, name: scope.projectName });
       model.change("namespace", botsSkillNamespace(source.title));

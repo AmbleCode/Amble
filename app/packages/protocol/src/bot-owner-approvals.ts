@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// COMPAT(songOwnerApprovals): additive wire shapes for Chords owner approvals (ADR-0108).
-// Hosts advertise server_info.features.songOwnerApprovals; older peers never send or receive these.
+// COMPAT(botOwnerApprovals): additive wire shapes for Chords owner approvals (ADR-0108).
+// Hosts advertise server_info.features.botOwnerApprovals; older peers never send or receive these.
 const Id = z
   .string()
   .min(1)
@@ -17,9 +17,9 @@ export const BotOwnerApprovalKindSchema = z.enum([
 export const BotOwnerApprovalAnswerSchema = z.enum(["once", "conversation", "always"]);
 export type BotOwnerApprovalAnswer = z.infer<typeof BotOwnerApprovalAnswerSchema>;
 /**
- * COMPAT(songApprovalAnswers, ADR-0160): the business kind and the answers a held action may be
+ * COMPAT(botApprovalAnswers, ADR-0160): the business kind and the answers a held action may be
  * given. Both are optional: a host that does not classify (or an older host) sends neither, and a
- * client that does not know them ignores them. A client that advertises `song_approval_answers`
+ * client that does not know them ignores them. A client that advertises `bot_approval_answers`
  * sees them; the host accepts `answer` only from such a client.
  */
 export const BotOwnerApprovalActionKindSchema = z.enum([
@@ -44,11 +44,11 @@ export const BotOwnerApprovalRowSchema = z.strictObject({
   summary: z.string().max(300),
   createdAt: z.number().int().safe().nonnegative(),
   expiresAt: z.number().int().safe().nonnegative(),
-  /** COMPAT(songApprovalAnswers, ADR-0160): optional. */
+  /** COMPAT(botApprovalAnswers, ADR-0160): optional. */
   actionKind: BotOwnerApprovalActionKindSchema.optional(),
-  /** COMPAT(songApprovalAnswers, ADR-0160): optional; absent means Approve/Decline only. */
+  /** COMPAT(botApprovalAnswers, ADR-0160): optional; absent means Approve/Decline only. */
   answers: z.array(BotOwnerApprovalAnswerSchema).max(3).optional(),
-  /** COMPAT(songApprovalAnswers, ADR-0160): optional. */
+  /** COMPAT(botApprovalAnswers, ADR-0160): optional. */
   target: BotOwnerApprovalTargetSchema.optional(),
 });
 export type BotOwnerApprovalRow = z.infer<typeof BotOwnerApprovalRowSchema>;
@@ -59,7 +59,7 @@ export const BotOwnerApprovalsRequestSchema = z.discriminatedUnion("action", [
     action: z.literal("decide"),
     approvalId: Id,
     decision: z.enum(["approve", "decline"]),
-    /** COMPAT(songApprovalAnswers, ADR-0160): optional; `approve` only. */
+    /** COMPAT(botApprovalAnswers, ADR-0160): optional; `approve` only. */
     answer: BotOwnerApprovalAnswerSchema.optional(),
   }),
 ]);
@@ -73,12 +73,12 @@ export const BotOwnerApprovalsResultSchema = z.strictObject({
 export type BotOwnerApprovalsResult = z.infer<typeof BotOwnerApprovalsResultSchema>;
 
 export const BotOwnerApprovalsCallRequestSchema = z.strictObject({
-  type: z.literal("song.owner-approvals.request"),
+  type: z.literal("bot.owner-approvals.request"),
   requestId: Id,
   request: BotOwnerApprovalsRequestSchema,
 });
 export const BotOwnerApprovalsCallResponseSchema = z.strictObject({
-  type: z.literal("song.owner-approvals.response"),
+  type: z.literal("bot.owner-approvals.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotOwnerApprovalsResultSchema.nullable(),

@@ -41,7 +41,7 @@ async function readBotsDocument(client: SeedDaemonClient) {
     const result = await client.bots({ action: "get" });
     return result.type === "document" ? result : null;
   } catch (error) {
-    if (error instanceof Error && error.message === "SONG_BOTS_UNAVAILABLE") return null;
+    if (error instanceof Error && error.message === "BOTS_UNAVAILABLE") return null;
     throw error;
   }
 }

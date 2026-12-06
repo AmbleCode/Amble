@@ -80,7 +80,7 @@ export async function provisionBotWorkspaceDirectory<T>(
   reportFolderInUse: (folder: string) => void = () => {},
 ): Promise<T> {
   if (!isAbsolute(paseoHome) || dotId.trim().length === 0 || dotId.length > 120) {
-    throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED");
+    throw new Error("BOT_WORKSPACE_CREATE_FAILED");
   }
   const home = await realpath(paseoHome);
   const key = `${home}\u0000${dotId}`;
@@ -127,7 +127,7 @@ async function exists(path: string): Promise<boolean> {
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
     if (code === "ENOENT" || code === "ENOTDIR") return false;
-    throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED", { cause: error });
+    throw new Error("BOT_WORKSPACE_CREATE_FAILED", { cause: error });
   }
 }
 
@@ -189,10 +189,10 @@ async function provisionBotDirectory<T>(
   await mkdir(root, { recursive: true, mode: 0o700 }).catch((error: NodeJS.ErrnoException) => {
     if (error.code !== "EEXIST") throw error;
   });
-  if ((await realpath(root)) !== root) throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED");
+  if ((await realpath(root)) !== root) throw new Error("BOT_WORKSPACE_CREATE_FAILED");
   const rootStat = await lstat(root);
   if (!rootStat.isDirectory() || rootStat.isSymbolicLink()) {
-    throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED");
+    throw new Error("BOT_WORKSPACE_CREATE_FAILED");
   }
   const cwd = join(root, botWorkspaceName(dotId));
   let created = true;
@@ -202,7 +202,7 @@ async function provisionBotDirectory<T>(
   });
   const cwdStat = await lstat(cwd);
   if (!cwdStat.isDirectory() || cwdStat.isSymbolicLink()) {
-    throw new Error("SONG_BOT_WORKSPACE_CREATE_FAILED");
+    throw new Error("BOT_WORKSPACE_CREATE_FAILED");
   }
   try {
     return await provision(cwd);

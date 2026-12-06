@@ -192,6 +192,6 @@ describe("Teach draft store", () => {
     const { store: drafts } = await store();
     expect(await drafts.delete("owner-1", "bot-1", "0".repeat(24))).toBe(false);
     await expect(drafts.get("owner-1", "bot-1", "not-an-id")).resolves.toBeNull();
-    expect(new TeachDraftError("SONG_TEACH_DELETE_FAILED").code).toBe("SONG_TEACH_DELETE_FAILED");
+    expect(new TeachDraftError("BOT_TEACH_DELETE_FAILED").code).toBe("BOT_TEACH_DELETE_FAILED");
   });
 });

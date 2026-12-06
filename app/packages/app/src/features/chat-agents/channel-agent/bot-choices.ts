@@ -3,14 +3,14 @@ import type { ChannelBotChoice } from "./setup-model";
 
 type BotChoiceClient = Pick<
   NonNullable<ReturnType<typeof useHostRuntimeClient>>,
-  "songPages" | "fetchAgent"
+  "botPages" | "fetchAgent"
 >;
 
 const MAX_CHOICES = 50;
 
 /** This computer's Bot conversations (ADR-0350), by title; archived ones are left out. */
 export async function loadChannelBotChoices(client: BotChoiceClient): Promise<ChannelBotChoice[]> {
-  const result = await client.songPages({ action: "list_bindings" });
+  const result = await client.botPages({ action: "list_bindings" });
   if (result.type !== "bindings") return [];
   const choices: ChannelBotChoice[] = [];
   for (const binding of result.bindings.slice(0, MAX_CHOICES)) {

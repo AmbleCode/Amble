@@ -4,8 +4,8 @@ import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 
 // Guards visible text against the two former product names. The names are assembled from parts so
-// this file does not spell them; identifiers and wire names that keep them live in the compat alias
-// module and are exempt below.
+// this file does not spell them; the wire names that still do live in the protocol compat alias
+// module.
 const FORMER = [["Son", "g"].join(""), ["Mus", "ic"].join("")];
 const here = dirname(fileURLToPath(import.meta.url));
 const srcRoot = join(here, "..", "..", "..");
@@ -29,18 +29,11 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 
-// Identifier lines are exempt: imports, comments, type-only references and the patterns that
-// match the host's wire error codes, which keep their former BOT_ prefix.
+// Imports and comments are exempt; everything else a person can read is guarded.
 function isExempt(line: string): boolean {
   return (
     /^\s*(\/\/|\*|\/\*)/.test(line) ||
-    /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line) ||
-    new RegExp(
-      FORMER[0].toUpperCase() +
-        "(?:\\|[A-Z]+)?\\)?_\\[A-Z_\\]|" +
-        FORMER[0].toUpperCase() +
-        "\\|BOT",
-    ).test(line)
+    /^\s*(import|export)\b.*\bfrom\b|^\s*\}\s*from\b/.test(line)
   );
 }
 
@@ -52,7 +45,7 @@ function visibleHits(file: string): string[] {
     .map(({ line, index }) => `${file.slice(srcRoot.length + 1)}:${index + 1}: ${line.trim()}`);
 }
 
-test("locale resources do not show the former the former names names", () => {
+test("locale resources do not show the former product names", () => {
   const files = [
     "help-center.ts",
     "help-center-ru.ts",
@@ -64,7 +57,7 @@ test("locale resources do not show the former the former names names", () => {
   expect(files.flatMap(visibleHits)).toEqual([]);
 });
 
-test("Bots feature and settings switch do not show the former the former names names", () => {
+test("Bots feature and settings switch do not show the former product names", () => {
   const files = [...walk(here), join(srcRoot, "sidebar-nav", "model.ts")];
   expect(files.flatMap(visibleHits)).toEqual([]);
 });

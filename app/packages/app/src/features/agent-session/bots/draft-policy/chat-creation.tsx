@@ -26,8 +26,8 @@ export function useBotsChatCreation(input: {
   const provider = input.composerState?.selectedProvider ?? null;
   const { t } = useTranslation();
   const draft = useBotsDraftPolicy(input.draftId, input.serverId);
-  // Not `songCreation`: older hosts advertise that and start an ordinary chat instead.
-  const available = useHostFeature(input.serverId, "songChatCreation") === true;
+  // Not `botCreation`: older hosts advertise that and start an ordinary chat instead.
+  const available = useHostFeature(input.serverId, "botChatCreation") === true;
   const schedule = useBotRunSchedule(available ? draft.value?.dotId : undefined, input.serverId);
   const review = useBotsCreationReview(
     draft.value,
@@ -42,7 +42,7 @@ export function useBotsChatCreation(input: {
   const { confirm } = draft;
   /** Locks the reviewed request for this send; refuses rather than sending an ordinary chat. */
   const prepare = useCallback(async (): Promise<BotCreationIntent | undefined> => {
-    if (blocked) throw new Error("SONG_CREATION_REVIEW_REQUIRED");
+    if (blocked) throw new Error("BOT_CREATION_REVIEW_REQUIRED");
     await confirm();
     await checkpoint();
     return intent ?? undefined;
@@ -80,8 +80,8 @@ export function useBotsChatCreation(input: {
             <View style={styles.section}>
               <Text accessibilityRole="alert" style={styles.muted}>
                 {draft.problem === "missing"
-                  ? `${t("This Bot chat has no Bot settings on this device. Open it on the device that prepared it, or start a new chat from the Bot. Your draft stays here.")} (SONG_CREATION_REQUEST_MISSING)`
-                  : `${t("This Bot's settings now need a linked Space. Link one or turn off optional capabilities in specialist settings. Your draft stays here.")} (SONG_CREATION_HOST_LINK_REQUIRED)`}
+                  ? `${t("This Bot chat has no Bot settings on this device. Open it on the device that prepared it, or start a new chat from the Bot. Your draft stays here.")} (BOT_CREATION_REQUEST_MISSING)`
+                  : `${t("This Bot's settings now need a linked Space. Link one or turn off optional capabilities in specialist settings. Your draft stays here.")} (BOT_CREATION_HOST_LINK_REQUIRED)`}
               </Text>
             </View>
           )}
@@ -89,7 +89,7 @@ export function useBotsChatCreation(input: {
           {schedule.failed && (
             <View style={styles.section}>
               <Text accessibilityRole="alert" style={styles.muted}>
-                {`${t("This Bot's saved schedule could not be read from this computer. Your draft stays here.")} (SONG_RUN_SCHEDULE_UNAVAILABLE)`}
+                {`${t("This Bot's saved schedule could not be read from this computer. Your draft stays here.")} (BOT_RUN_SCHEDULE_UNAVAILABLE)`}
               </Text>
               <Button variant="outline" size="sm" onPress={schedule.retry}>
                 {t("Retry")}

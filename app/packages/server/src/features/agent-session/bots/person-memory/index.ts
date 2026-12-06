@@ -43,16 +43,16 @@ export function renderPersonFactsText(entries: Pick<MemoryEntry, "text">[]): {
 }
 
 const FAILURES: Partial<Record<string, BotsKnowledgeFailure>> = {
-  DENIED: "SONG_KNOWLEDGE_DENIED",
-  CONFLICT: "SONG_KNOWLEDGE_CONFLICT",
-  LIMIT: "SONG_KNOWLEDGE_LIMIT",
-  INVALID: "SONG_KNOWLEDGE_INVALID",
-  CANCELLED: "SONG_KNOWLEDGE_CANCELLED",
+  DENIED: "BOT_KNOWLEDGE_DENIED",
+  CONFLICT: "BOT_KNOWLEDGE_CONFLICT",
+  LIMIT: "BOT_KNOWLEDGE_LIMIT",
+  INVALID: "BOT_KNOWLEDGE_INVALID",
+  CANCELLED: "BOT_KNOWLEDGE_CANCELLED",
 };
 function toFailure(error: unknown): Error {
   if (error instanceof BotsKnowledgeError) return error;
   return new BotsKnowledgeError(
-    (error instanceof AgentMemoryError && FAILURES[error.code]) || "SONG_KNOWLEDGE_UNAVAILABLE",
+    (error instanceof AgentMemoryError && FAILURES[error.code]) || "BOT_KNOWLEDGE_UNAVAILABLE",
   );
 }
 const firstLine = (text: string) => text.trim().split(/\r?\n/, 1)[0]!.trim().slice(0, 120);

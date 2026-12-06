@@ -68,7 +68,7 @@ export class BotsPetsService {
       } catch {
         /* An unreadable live role is denied. */
       }
-      if (!allowed) throw new BotsPetsError("SONG_PETS_DENIED");
+      if (!allowed) throw new BotsPetsError("BOT_PETS_DENIED");
     };
     // Authenticate before touching even the shape of a supplied payload.
     try {
@@ -82,7 +82,7 @@ export class BotsPetsService {
         return await this.handle(input, assertCurrent);
       } catch (error) {
         if (error instanceof BotsPetsError) throw error;
-        throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+        throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
       }
     });
     this.tail = run.catch(() => {});
@@ -94,11 +94,11 @@ export class BotsPetsService {
     try {
       bytes = Buffer.byteLength(JSON.stringify(input));
     } catch {
-      throw new BotsPetsError("SONG_PETS_INVALID");
+      throw new BotsPetsError("BOT_PETS_INVALID");
     }
-    if (bytes > BOT_PETS_MAX_REQUEST_BYTES) throw new BotsPetsError("SONG_PETS_LIMIT");
+    if (bytes > BOT_PETS_MAX_REQUEST_BYTES) throw new BotsPetsError("BOT_PETS_LIMIT");
     const parsed = BotPetsRequestSchema.safeParse(input);
-    if (!parsed.success) throw new BotsPetsError("SONG_PETS_INVALID");
+    if (!parsed.success) throw new BotsPetsError("BOT_PETS_INVALID");
     const request = parsed.data;
     if (request.action === "list") {
       const pets = (await this.store.list()).sort((a, b) => a.createdAt - b.createdAt);
@@ -108,10 +108,10 @@ export class BotsPetsService {
     if (request.action === "get") {
       const found = await this.store.read(request.id);
       assertCurrent();
-      if (!found) throw new BotsPetsError("SONG_PETS_NOT_FOUND");
+      if (!found) throw new BotsPetsError("BOT_PETS_NOT_FOUND");
       // A sheet that no longer matches its recorded revision is damaged, never served.
       if (sheetRevision(found.bytes) !== found.pet.revision)
-        throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+        throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
       return BotPetsResultSchema.parse({
         type: "pet",
         pet: found.pet,
@@ -125,8 +125,8 @@ export class BotsPetsService {
       return BotPetsResultSchema.parse({ type: "removed", id: request.id });
     }
     const sheet = decodeBase64(request.data);
-    if (!sheet || sheet.length === 0) throw new BotsPetsError("SONG_PETS_INVALID");
-    if (sheet.length > BOT_PET_MAX_SHEET_BYTES) throw new BotsPetsError("SONG_PETS_LIMIT");
+    if (!sheet || sheet.length === 0) throw new BotsPetsError("BOT_PETS_INVALID");
+    if (sheet.length > BOT_PET_MAX_SHEET_BYTES) throw new BotsPetsError("BOT_PETS_LIMIT");
     // The bytes must be the image they claim, at the size they claim, laid out as a sheet.
     const size = readSheetSize(sheet, request.mime);
     if (
@@ -135,11 +135,11 @@ export class BotsPetsService {
       size.height !== request.height ||
       !isSheetGrid(size.width, size.height)
     )
-      throw new BotsPetsError("SONG_PETS_INVALID");
+      throw new BotsPetsError("BOT_PETS_INVALID");
     const existing = await this.store.list();
     assertCurrent();
     if (existing.length >= BOT_PET_MAX_PETS && !existing.some((pet) => pet.id === request.id))
-      throw new BotsPetsError("SONG_PETS_LIMIT");
+      throw new BotsPetsError("BOT_PETS_LIMIT");
     const pet = BotPetEntrySchema.parse({
       id: request.id,
       name: request.name,

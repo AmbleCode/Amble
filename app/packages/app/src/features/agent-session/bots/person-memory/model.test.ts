@@ -32,8 +32,8 @@ describe("shared person-level facts model", () => {
   });
 
   test.each([
-    ["SONG_KNOWLEDGE_DENIED", "denied"],
-    ["SONG_KNOWLEDGE_UNAVAILABLE", "error"],
+    ["BOT_KNOWLEDGE_DENIED", "denied"],
+    ["BOT_KNOWLEDGE_UNAVAILABLE", "error"],
     ["something else", "error"],
   ] as const)("a refused or unreachable first read is the %s page state", async (code, status) => {
     const h = setup(async () => {
@@ -91,10 +91,10 @@ describe("shared person-level facts model", () => {
     let facts = [fact("a")];
     const h = setup(async (request) => {
       const action = (request as { action: string }).action;
-      if (action === "person_save" && mode === "limit") throw new Error("SONG_KNOWLEDGE_LIMIT");
+      if (action === "person_save" && mode === "limit") throw new Error("BOT_KNOWLEDGE_LIMIT");
       if (action === "person_save" && mode === "conflict") {
         facts = [fact("a", "Changed elsewhere", true, "r2")];
-        throw new Error("SONG_KNOWLEDGE_CONFLICT");
+        throw new Error("BOT_KNOWLEDGE_CONFLICT");
       }
       return list(facts);
     });
@@ -137,9 +137,9 @@ describe("shared person-level facts model", () => {
   });
 
   test("failure codes map to states", () => {
-    expect(personFactsFailure(new Error("SONG_KNOWLEDGE_CONFLICT"))).toBe("conflict");
-    expect(personFactsFailure(new Error("SONG_KNOWLEDGE_LIMIT"))).toBe("limit");
-    expect(personFactsFailure(new Error("SONG_KNOWLEDGE_INVALID"))).toBe("invalid");
+    expect(personFactsFailure(new Error("BOT_KNOWLEDGE_CONFLICT"))).toBe("conflict");
+    expect(personFactsFailure(new Error("BOT_KNOWLEDGE_LIMIT"))).toBe("limit");
+    expect(personFactsFailure(new Error("BOT_KNOWLEDGE_INVALID"))).toBe("invalid");
     expect(personFactsFailure("nope")).toBe("unavailable");
   });
 });

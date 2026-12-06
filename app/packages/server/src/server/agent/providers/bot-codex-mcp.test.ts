@@ -10,7 +10,7 @@ test("unqualified Codex managed creation and resume fail before native spawn or 
   const config = { provider: "codex" as const, cwd: process.cwd() };
   const context = { agentId: "managed", mcpIsolation: "amble-only" as const };
   await expect(client.createSession(config, context)).rejects.toThrow(
-    "SONG_CONNECTIONS_PROVIDER_UNSUPPORTED",
+    "BOT_CONNECTIONS_PROVIDER_UNSUPPORTED",
   );
   await expect(
     client.resumeSession(
@@ -18,6 +18,6 @@ test("unqualified Codex managed creation and resume fail before native spawn or 
       config,
       context,
     ),
-  ).rejects.toThrow("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+  ).rejects.toThrow("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
   expect(spawn).not.toHaveBeenCalled();
 });

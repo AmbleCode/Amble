@@ -22,7 +22,7 @@ function assertSelfCaller(
   caller: string,
 ): asserts access is BotsResponsibilityAccess {
   if (!access || access.actor !== "agent" || access.agentId !== caller)
-    throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+    throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
 }
 /** Exact canonical self tools. No caller/target/run/owner policy fields are accepted. */
 export function registerBotsResponsibilityToolsInScope(
@@ -83,7 +83,7 @@ export function registerBotsResponsibilityToolsInScope(
       async (raw, context) => {
         try {
           if (!caller || context.signal?.aborted)
-            throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+            throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
           const access = await port.resolveAccess(caller);
           assertSelfCaller(access, caller);
           let result;
@@ -115,11 +115,11 @@ export function registerBotsResponsibilityToolsInScope(
           const fresh = await port.resolveAccess(caller);
           assertSelfCaller(fresh, caller);
           if (!(await fresh.authorize()) || context.signal?.aborted)
-            throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+            throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
           fresh.assertCurrent();
           const assertDelivery = await port.service.assertSelfDelivery(fresh, result);
           if (context.signal?.aborted)
-            throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+            throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
           fresh.assertCurrent();
           assertDelivery();
           const reply = {
@@ -128,15 +128,15 @@ export function registerBotsResponsibilityToolsInScope(
           };
           context.retainOutputGuard?.(reply, () => {
             if (context.signal?.aborted)
-              throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
+              throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
             fresh.assertCurrent();
             assertDelivery();
           });
           return reply;
         } catch (error) {
-          let code = "SONG_RESPONSIBILITY_UNKNOWN";
+          let code = "BOT_RESPONSIBILITY_UNKNOWN";
           if (error instanceof BotsResponsibilityError) code = error.code;
-          else if (error instanceof z.ZodError) code = "SONG_RESPONSIBILITY_INVALID";
+          else if (error instanceof z.ZodError) code = "BOT_RESPONSIBILITY_INVALID";
           return {
             isError: true,
             content: [

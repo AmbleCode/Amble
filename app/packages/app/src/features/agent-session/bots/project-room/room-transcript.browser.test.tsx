@@ -28,7 +28,7 @@ vi.mock("react-i18next", () => {
 vi.mock("./working", () => ({ useWorkingBotIds: () => new Set<string>() }));
 vi.mock("../mascot", () => ({ DotMascot: () => null }));
 const host = vi.hoisted(() => ({
-  features: { songRoomTranscript: true } as Record<string, boolean>,
+  features: { botRoomTranscript: true } as Record<string, boolean>,
   permissions: ["daemon.manage"] as string[],
   client: null as unknown,
   calls: [] as BotRoomTranscriptRequest[],
@@ -104,7 +104,7 @@ const result = (
   ...extra,
 });
 function reset() {
-  host.features = { songRoomTranscript: true };
+  host.features = { botRoomTranscript: true };
   host.permissions = ["daemon.manage"];
   host.calls.length = 0;
   host.pages = [
@@ -121,10 +121,10 @@ function reset() {
     ),
   ];
   host.client = {
-    songRoomTranscript: async (request: BotRoomTranscriptRequest) => {
+    botRoomTranscript: async (request: BotRoomTranscriptRequest) => {
       host.calls.push(request);
       const next = host.pages.shift();
-      if (!next) throw new Error("SONG_ROOM_TRANSCRIPT_UNAVAILABLE");
+      if (!next) throw new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE");
       if (next instanceof Error) throw next;
       return next;
     },
@@ -246,10 +246,10 @@ test("older entries are asked for with the host's cursor and not repeated", asyn
 });
 
 test.each([
-  ["SONG_ROOM_TRANSCRIPT_DENIED", "Only the owner of this computer can read the room transcript."],
-  ["SONG_ROOM_TRANSCRIPT_NOT_FOUND", "This room is not on this computer yet."],
-  ["SONG_ROOM_TRANSCRIPT_UNAVAILABLE", "needs this computer to be connected and up to date"],
-  ["SONG_ROOM_TRANSCRIPT_SOMETHING", "Couldn't read the room transcript."],
+  ["BOT_ROOM_TRANSCRIPT_DENIED", "Only the owner of this computer can read the room transcript."],
+  ["BOT_ROOM_TRANSCRIPT_NOT_FOUND", "This room is not on this computer yet."],
+  ["BOT_ROOM_TRANSCRIPT_UNAVAILABLE", "needs this computer to be connected and up to date"],
+  ["BOT_ROOM_TRANSCRIPT_SOMETHING", "Couldn't read the room transcript."],
 ])("a host that answers %s says so and shows no entries", async (code, words) => {
   reset();
   host.pages = [new Error(code)];

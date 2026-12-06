@@ -7,7 +7,7 @@ import {
 } from "./setup.js";
 
 /** Agent label that opts a UI-created bot out of the default always-on schedule. */
-export const ALWAYS_ON_OPT_OUT_LABEL = "lyre.song.always-on";
+export const ALWAYS_ON_OPT_OUT_LABEL = "lyre.bots.always-on";
 
 export type AlwaysOnOutcome =
   | "scheduled"
@@ -160,8 +160,8 @@ export async function applyChatRunSchedule(input: {
   } catch (error) {
     throw new Error(
       isCapReached(error)
-        ? "This computer already has the most scheduled Bot runs it allows. Pause or delete one, then send again. (SONG_AGENT_ALWAYS_ON_CAP_REACHED)"
-        : `The scheduled run you chose could not be set. (SONG_AGENT_SCHEDULE_INVALID) ${describeSetupFailure(error)}`,
+        ? "This computer already has the most scheduled Bot runs it allows. Pause or delete one, then send again. (BOT_AGENT_ALWAYS_ON_CAP_REACHED)"
+        : `The scheduled run you chose could not be set. (BOT_AGENT_SCHEDULE_INVALID) ${describeSetupFailure(error)}`,
       { cause: error },
     );
   }

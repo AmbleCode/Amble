@@ -158,7 +158,7 @@ export function BotsConversationHeaderControls({
   const hasCloudDesktop = runsInCloud && serverInfo?.features?.botCloudDesktop === true;
   // Wherever the Bot runs, the host's live view shows the screen it is using, so the button is
   // offered once the Bot has a chat on a host that advertises it.
-  const hasLiveScreen = agentId !== null && serverInfo?.features?.songLiveBrowser === true;
+  const hasLiveScreen = agentId !== null && serverInfo?.features?.botLiveBrowser === true;
   const showComputerButton =
     !computerShownElsewhere &&
     (!onOpenAgentBrowser || hasAgentBrowser || hasTerminal || hasCloudDesktop || hasLiveScreen);

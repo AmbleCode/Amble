@@ -17,10 +17,10 @@ import { styles } from "../styles";
 import { BotsSlackToolsReview } from "../slack-tools";
 
 interface BotsWorkflowsClient {
-  songWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult>;
+  botWorkflows(request: BotWorkflowsRequest): Promise<BotWorkflowsResult>;
 }
 function supportsClient(value: unknown): value is BotsWorkflowsClient {
-  return !!value && typeof Reflect.get(value as object, "songWorkflows") === "function";
+  return !!value && typeof Reflect.get(value as object, "botWorkflows") === "function";
 }
 type Loaded = BotWorkflowsResult & { connections: SlackAgentConnectionStatus[] };
 
@@ -35,7 +35,7 @@ function useBotsSlackAssociation({
 }) {
   const size: "md" | "sm" = useIsCompactFormFactor() ? "md" : "sm";
   const info = useSessionStore((state) => state.sessions[serverId]?.serverInfo);
-  const supported = !!info?.features && Reflect.get(info.features, "songWorkflows") === true;
+  const supported = !!info?.features && Reflect.get(info.features, "botWorkflows") === true;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [choice, setChoice] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -96,7 +96,7 @@ function useBotsSlackAssociation({
       !supportsClient(value) ||
       !isHostRuntimeConnected(runtime.getSnapshot(serverId))
     )
-      throw new Error("SONG_WORKFLOWS_UNAVAILABLE");
+      throw new Error("BOT_WORKFLOWS_UNAVAILABLE");
     return value;
   }, [serverId, supported]);
   const operate = useCallback(
@@ -110,9 +110,9 @@ function useBotsSlackAssociation({
       } catch (error) {
         if (sameContext(dot)) {
           const code =
-            error instanceof Error && /^SONG_WORKFLOWS_[A-Z_]+$/.test(error.message)
+            error instanceof Error && /^BOT_WORKFLOWS_[A-Z_]+$/.test(error.message)
               ? error.message
-              : "SONG_WORKFLOWS_UNAVAILABLE";
+              : "BOT_WORKFLOWS_UNAVAILABLE";
           setFeedback(
             `Slack could not be updated. Refresh its saved state and recovery status before another change. (${code})`,
           );
@@ -130,7 +130,7 @@ function useBotsSlackAssociation({
         const host = client();
         const [status, result] = await Promise.all([
           host.listSlackAgentConnections(),
-          host.songWorkflows({ action: "list_slack" }),
+          host.botWorkflows({ action: "list_slack" }),
         ]);
         if (!sameContext(dot) || client() !== host) return;
         setLoaded({ connections: status.connections, ...result });
@@ -166,7 +166,7 @@ function useBotsSlackAssociation({
         // Revision comparison makes an unknown write inspectable and prevents replacement
         // of someone else's newer association. Nothing is automatically retried.
         try {
-          const result = await host.songWorkflows({
+          const result = await host.botWorkflows({
             action: "bind_slack",
             connectionId: selected.connectionId,
             channelId: selected.channelId,
@@ -179,7 +179,7 @@ function useBotsSlackAssociation({
           }
         } catch {
           if (sameContext(dot)) setUncertain(true);
-          throw new Error("SONG_WORKFLOWS_OUTCOME_UNKNOWN");
+          throw new Error("BOT_WORKFLOWS_OUTCOME_UNKNOWN");
         }
       }),
     [operate, dot, selected, enabled, uncertain, selectedRecovery, client, sameContext, binding],
@@ -189,7 +189,7 @@ function useBotsSlackAssociation({
       void operate(async () => {
         const host = client();
         try {
-          const result = await host.songWorkflows({
+          const result = await host.botWorkflows({
             action: "pause_slack",
             connectionId: value.connectionId,
             channelId: value.channelId,
@@ -199,7 +199,7 @@ function useBotsSlackAssociation({
             setLoaded((previous) => (previous ? { ...previous, ...result } : previous));
         } catch {
           if (sameContext(dot)) setUncertain(true);
-          throw new Error("SONG_WORKFLOWS_OUTCOME_UNKNOWN");
+          throw new Error("BOT_WORKFLOWS_OUTCOME_UNKNOWN");
         }
       }),
     [operate, client, sameContext, dot],
@@ -221,7 +221,7 @@ function useBotsSlackAssociation({
           return;
         if (!sameContext(dot) || client() !== host) return;
         try {
-          const result = await host.songWorkflows({
+          const result = await host.botWorkflows({
             action: retire ? "retire_slack" : "recover_slack",
             connectionId,
             channelId,
@@ -238,7 +238,7 @@ function useBotsSlackAssociation({
           }
         } catch {
           if (sameContext(dot)) setUncertain(true);
-          throw new Error("SONG_WORKFLOWS_OUTCOME_UNKNOWN");
+          throw new Error("BOT_WORKFLOWS_OUTCOME_UNKNOWN");
         }
       }),
     [operate, client, sameContext, dot],
@@ -300,7 +300,7 @@ export function BotsSlackAssociation(props: Parameters<typeof useBotsSlackAssoci
     return (
       <Text style={styles.muted}>
         Bots specialist association is unavailable on this computer. Existing Slack setup remains
-        below. (SONG_WORKFLOWS_UNAVAILABLE)
+        below. (BOT_WORKFLOWS_UNAVAILABLE)
       </Text>
     );
   return (
@@ -322,7 +322,7 @@ export function BotsSlackAssociation(props: Parameters<typeof useBotsSlackAssoci
       {uncertain && (
         <Text style={styles.error}>
           The save result is uncertain. Refresh approved channels to inspect the saved association
-          before another change. (SONG_WORKFLOWS_OUTCOME_UNKNOWN)
+          before another change. (BOT_WORKFLOWS_OUTCOME_UNKNOWN)
         </Text>
       )}
       {!!feedback && (

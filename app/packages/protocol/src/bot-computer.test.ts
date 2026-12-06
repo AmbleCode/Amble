@@ -113,7 +113,7 @@ describe("computer rules requests (ADR-0173)", () => {
 
   it("lists the Owner's saved answers as optional host-only fields", () => {
     const read = {
-      type: "song_computer_policy",
+      type: "bot_computer_policy",
       target,
       outcome: "read",
       policy: null,
@@ -160,7 +160,7 @@ describe("computer rules requests (ADR-0173)", () => {
 
   it("the result is its own type, so a grant status reader never receives it", () => {
     const result = {
-      type: "song_computer_policy",
+      type: "bot_computer_policy",
       target,
       outcome: "check",
       decision: { effect: "deny", reason: "rule", ruleIndex: 0 },
@@ -226,7 +226,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
 
   it("the result is manual by default and carries the setting, models, guidance and decisions", () => {
     const result = {
-      type: "song_computer_autoreview",
+      type: "bot_computer_autoreview",
       target: baseTarget,
       outcome: "read",
       mode: "manual",
@@ -265,7 +265,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
     expect(BotComputerStatusSchema.safeParse(result).success).toBe(false);
     expect(
       BotComputerCallRequestSchema.safeParse({
-        type: "song.computer.request",
+        type: "bot.computer.request",
         requestId: "r1",
         request: { action: "autoreview_read", ...baseTarget },
       }).success,
@@ -274,7 +274,7 @@ describe("auto-review actions (ADR-0160 Part B)", () => {
 
   it("the legacy result is exactly what a previous-release client parses", () => {
     const legacy = {
-      type: "song_computer_autoreview",
+      type: "bot_computer_autoreview",
       target: baseTarget,
       outcome: "read",
       signedOff: false,

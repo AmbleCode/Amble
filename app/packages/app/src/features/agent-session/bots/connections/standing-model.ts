@@ -58,4 +58,4 @@ export const standingLastUsed = (entry: StandingEntry): number | null => entry.l
 
 export type StandingFailure = "denied" | "failed";
 export const standingFailure = (code: string | null): StandingFailure =>
-  code === "SONG_CONNECTIONS_DENIED" ? "denied" : "failed";
+  code === "BOT_CONNECTIONS_DENIED" ? "denied" : "failed";

@@ -43,14 +43,14 @@ describe("bot.run-reflection wire", () => {
 
   test("request and response frames are part of the session unions", () => {
     const request = {
-      type: "song.run-reflection.request",
+      type: "bot.run-reflection.request",
       requestId: "r1",
       request: { action: "get" },
     };
     expect(BotRunReflectionCallRequestSchema.safeParse(request).success).toBe(true);
     expect(SessionInboundMessageSchema.safeParse(request).success).toBe(true);
     const response = {
-      type: "song.run-reflection.response",
+      type: "bot.run-reflection.response",
       payload: {
         requestId: "r1",
         result: { enabled: false, thresholds, defaults: thresholds },
@@ -64,11 +64,11 @@ describe("bot.run-reflection wire", () => {
   test("server_info carries the optional flag and still parses without it", () => {
     const base = { status: "server_info", serverId: "srv_test" } as const;
     expect(
-      ServerInfoStatusPayloadSchema.parse({ ...base, features: { songRunReflection: true } })
+      ServerInfoStatusPayloadSchema.parse({ ...base, features: { botRunReflection: true } })
         .features,
-    ).toEqual({ songRunReflection: true });
+    ).toEqual({ botRunReflection: true });
     expect(
-      ServerInfoStatusPayloadSchema.parse({ ...base, features: { songRunAudit: true } }).features,
-    ).toEqual({ songRunAudit: true });
+      ServerInfoStatusPayloadSchema.parse({ ...base, features: { botRunAudit: true } }).features,
+    ).toEqual({ botRunAudit: true });
   });
 });

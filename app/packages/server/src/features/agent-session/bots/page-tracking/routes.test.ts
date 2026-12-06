@@ -53,16 +53,16 @@ describe("browser route (the Bot's own granted browser, view only)", () => {
   test("no enrolled Bot or no browser grant means this route has no access", async () => {
     expect(await route(async () => ({}), null)("bot-1", URL_, signal)).toEqual({ kind: "none" });
     const denied = route(async () => {
-      throw new Error("SONG_COMPUTER_DENIED");
+      throw new Error("BOT_COMPUTER_DENIED");
     });
     expect(await denied("bot-1", URL_, signal)).toEqual({ kind: "none" });
   });
   test("waits on approval, policy or a busy browser are reported and do not count", async () => {
     for (const code of [
-      "SONG_COMPUTER_APPROVAL_REQUIRED",
-      "SONG_COMPUTER_POLICY_DENIED",
-      "SONG_COMPUTER_EGRESS_BLOCKED",
-      "SONG_COMPUTER_BUSY",
+      "BOT_COMPUTER_APPROVAL_REQUIRED",
+      "BOT_COMPUTER_POLICY_DENIED",
+      "BOT_COMPUTER_EGRESS_BLOCKED",
+      "BOT_COMPUTER_BUSY",
     ]) {
       const failing = route(async () => {
         throw new Error(code);
@@ -76,7 +76,7 @@ describe("browser route (the Bot's own granted browser, view only)", () => {
     });
     expect(await failing("bot-1", URL_, signal)).toEqual({
       kind: "error",
-      code: "SONG_COMPUTER_UNAVAILABLE",
+      code: "BOT_COMPUTER_UNAVAILABLE",
       counts: true,
     });
   });
@@ -84,7 +84,7 @@ describe("browser route (the Bot's own granted browser, view only)", () => {
     const empty = route(async (a) => (a.action === "read" ? snapshotResult("   ") : {}));
     expect(await empty("bot-1", URL_, signal)).toMatchObject({
       kind: "error",
-      code: "SONG_RESEARCH_EMPTY_SOURCE",
+      code: "BOT_RESEARCH_EMPTY_SOURCE",
     });
   });
 });
@@ -187,7 +187,7 @@ describe("the whole order with the real route builders", () => {
     const ports = {
       readPublic: async () => {
         order.push("public");
-        throw Object.assign(new Error("x"), { code: "SONG_RESEARCH_UNAVAILABLE" });
+        throw Object.assign(new Error("x"), { code: "BOT_RESEARCH_UNAVAILABLE" });
       },
       readConnection: async () => {
         order.push("connection");
@@ -236,7 +236,7 @@ describe("sign-in hand-off", () => {
     const denied = createSignInHandoff({
       resolve: async () => ({}),
       action: async () => {
-        throw new Error("SONG_COMPUTER_DENIED");
+        throw new Error("BOT_COMPUTER_DENIED");
       },
       requestHelp: async () => void help.push("x"),
     });

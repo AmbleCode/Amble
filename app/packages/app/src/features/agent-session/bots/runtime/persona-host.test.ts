@@ -18,7 +18,7 @@ const fixture = vi.hoisted(() => ({
       draftId: "draft",
     },
   ],
-  client: { getLastServerInfoMessage: () => ({ features: { songRuntime: fixture.supported } }) },
+  client: { getLastServerInfoMessage: () => ({ features: { botRuntime: fixture.supported } }) },
 }));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({

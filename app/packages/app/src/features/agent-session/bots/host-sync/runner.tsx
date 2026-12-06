@@ -29,7 +29,7 @@ function storagePorts(serverId: string, repository: DotsRepository) {
     async load() {
       await loadOwnership(storageKey);
       const raw = await AsyncStorage.getItem(key);
-      if (raw && raw.length > 4_000_000) throw new Error("SONG_BOTS_LIMIT");
+      if (raw && raw.length > 4_000_000) throw new Error("BOTS_LIMIT");
       return raw ? CacheSchema.parse(JSON.parse(raw)) : null;
     },
     async save(cache: HostSyncCache) {
@@ -58,7 +58,7 @@ function linkIsCurrent(serverId: string, client: HostClient, epoch: number): boo
     isHostRuntimeConnected(now) &&
     live?.client === client &&
     live.serverInfo?.permissions?.includes("daemon.manage") === true &&
-    live.serverInfo.features?.songBotSync === true
+    live.serverInfo.features?.botSync === true
   );
 }
 
@@ -89,7 +89,7 @@ function HostLinkRunner({
   const online = isHostRuntimeConnected(runtime);
   const info = session?.client === client ? session?.serverInfo : null;
   const owner = info?.permissions?.includes("daemon.manage") === true;
-  const supported = info?.features?.songBotSync === true && typeof client?.bots === "function";
+  const supported = info?.features?.botSync === true && typeof client?.bots === "function";
   const linkable = !!client && online && owner && supported;
 
   const controller = useMemo(() => {

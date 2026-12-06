@@ -670,7 +670,7 @@ test("namespace collision: required Bot gateway refuses an occupied alias before
   const id = "00000000-0000-4000-8000-000000000212";
   await expect(
     manager.createAgent({ provider: "codex", cwd: workdir }, id, { workspaceId: undefined }),
-  ).rejects.toThrow("SONG_CONNECTIONS_GATEWAY_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_GATEWAY_UNAVAILABLE");
   expect(client.createdConfigs).toEqual([]);
   expect(await storage.get(id)).toBeNull();
   expect(host.amble.command).toBe("saved-bot-fixture");

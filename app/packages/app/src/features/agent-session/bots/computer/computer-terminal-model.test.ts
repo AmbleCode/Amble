@@ -100,7 +100,7 @@ describe("computerTerminalModel", () => {
     for (const over of [
       { hasChat: false },
       { hostOnline: false },
-      { result: null, failed: true, errorCode: "SONG_LIVE_DENIED" },
+      { result: null, failed: true, errorCode: "BOT_LIVE_DENIED" },
     ] as const) {
       expect(computerTerminalModel(input(over))).toMatchObject({
         surface: "none",
@@ -123,7 +123,7 @@ describe("computerTerminalModel", () => {
       status: K.terminal.status.noControl,
     });
     const revoked = computerTerminalModel(
-      input({ result: null, failed: true, errorCode: "SONG_LIVE_REVOKED" }),
+      input({ result: null, failed: true, errorCode: "BOT_LIVE_REVOKED" }),
     );
     expect(revoked).toMatchObject({ kind: "no_grant", typing: false, offerSettings: true });
     expect(revoked.detail).toBe(K.terminal.detail.noGrant);

@@ -3563,9 +3563,9 @@ async function assemblePaseoDaemon({
         wsServer?.resolveAgentWorkflowAccess(agentId) ?? Promise.resolve(null),
       read: (input) => previewComposition.nativeBuildStatus.read(input),
     },
-    songPages: botsPagesHost.tools,
-    songKnowledge: botsKnowledgeHost.tools,
-    songResearch: {
+    botPages: botsPagesHost.tools,
+    botKnowledge: botsKnowledgeHost.tools,
+    botResearch: {
       ...botsResearchTools,
       topicSearch: {
         configuration: botsResearchConfiguration.searchConfiguration,
@@ -3575,16 +3575,16 @@ async function assemblePaseoDaemon({
         search: (server, revision) => botsResearchConfiguration.search(server, revision),
       },
     },
-    songConnections: botsConnectionsHost.tools,
-    songResponsibilities: botsResponsibilitiesReady.tools,
+    botConnections: botsConnectionsHost.tools,
+    botResponsibilities: botsResponsibilitiesReady.tools,
     // Also the Bot terminal lock: a Bot's terminal input is refused while a person holds the computer.
     assertBotResponsibilityToolDispatch: async (agentId, name, input) => {
       await botsLiveBrowser.assertTerminalInput(agentId, name);
       await assertBotsResponsibilityToolDispatch(botsResponsibilitiesReady, agentId, name, input);
     },
     botComputer: botsComputerHost.tools,
-    songLearning: botsLearningTools,
-    songRuntime: botsRuntime,
+    botLearning: botsLearningTools,
+    botRuntime: botsRuntime,
     botAgentSetups: {
       service: botsAgentSetups,
       authorize: authorizeBotsAgentSetup,

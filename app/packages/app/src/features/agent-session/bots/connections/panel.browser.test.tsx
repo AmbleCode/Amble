@@ -165,7 +165,7 @@ function policyFixture(suppressed: boolean, resources = false) {
         };
         return { type: "snapshot", snapshot: snapshot() };
       }
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
   const dot = { id: "dot", name: "Mail specialist", instructions: "", spaceId: "space" };
@@ -353,7 +353,7 @@ function retentionFixture() {
     arguments: { text: "PRIVATE_ACTION_A" },
     decidedBy: null,
     result: null,
-    code: unknown ? "SONG_CONNECTIONS_UNKNOWN" : null,
+    code: unknown ? "BOT_CONNECTIONS_UNKNOWN" : null,
   });
   const request = vi.fn(
     async (server: string, input: BotConnectionsRequest): Promise<BotConnectionsResult> => {
@@ -796,7 +796,7 @@ test("a fresh revoked conversation can review metadata and clear its exact grant
         removed = true;
         return { type: "unbound", target };
       }
-      throw new Error("SONG_CONNECTIONS_DENIED");
+      throw new Error("BOT_CONNECTIONS_DENIED");
     },
   );
   const confirm = vi.fn(async () => true);
@@ -946,7 +946,7 @@ test.each([
           action = { ...action, status: "declined", decidedBy: "local-owner" };
           return { type: "action", action };
         }
-        throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+        throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
       },
     );
     const dot = {

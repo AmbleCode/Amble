@@ -51,10 +51,10 @@ export interface BotCuratorHostPorts {
 }
 
 export type BotCuratorErrorCode =
-  | "SONG_BOT_CURATOR_DENIED"
-  | "SONG_BOT_CURATOR_INVALID"
-  | "SONG_BOT_CURATOR_UNAVAILABLE"
-  | "SONG_BOT_CURATOR_NOT_FOUND";
+  | "BOT_CURATOR_DENIED"
+  | "BOT_CURATOR_INVALID"
+  | "BOT_CURATOR_UNAVAILABLE"
+  | "BOT_CURATOR_NOT_FOUND";
 
 export class BotCuratorError extends Error {
   constructor(readonly code: BotCuratorErrorCode) {

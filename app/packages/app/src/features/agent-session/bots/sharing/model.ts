@@ -86,7 +86,7 @@ export function addSharedBotsCopy(
   id: string,
 ): DotsData {
   if (!source.shared || data.dots.length >= 64 || data.dots.some((row) => row.id === id))
-    throw new Error("SONG_SPECIALISTS_LIMIT");
+    throw new Error("BOT_SPECIALISTS_LIMIT");
   return {
     ...data,
     tab: "dots",
@@ -108,11 +108,11 @@ export function addSharedBotsCopy(
 
 export function botsSharingError(error: unknown): string {
   const code = error instanceof Error ? error.message : "";
-  if (code === "SONG_SPECIALISTS_CONFLICT")
-    return "Sharing changed on the computer. Refresh before trying again. SONG_SPECIALISTS_CONFLICT";
-  if (code === "SONG_SPECIALISTS_DENIED")
-    return "This specialist is no longer shared with your access level. SONG_SPECIALISTS_DENIED";
-  if (code === "SONG_SPECIALISTS_LIMIT")
-    return "The specialist limit has been reached. Existing work is preserved. SONG_SPECIALISTS_LIMIT";
-  return "Could not confirm sharing. Refresh to check the computer before trying again. SONG_SPECIALISTS_UNAVAILABLE";
+  if (code === "BOT_SPECIALISTS_CONFLICT")
+    return "Sharing changed on the computer. Refresh before trying again. BOT_SPECIALISTS_CONFLICT";
+  if (code === "BOT_SPECIALISTS_DENIED")
+    return "This specialist is no longer shared with your access level. BOT_SPECIALISTS_DENIED";
+  if (code === "BOT_SPECIALISTS_LIMIT")
+    return "The specialist limit has been reached. Existing work is preserved. BOT_SPECIALISTS_LIMIT";
+  return "Could not confirm sharing. Refresh to check the computer before trying again. BOT_SPECIALISTS_UNAVAILABLE";
 }

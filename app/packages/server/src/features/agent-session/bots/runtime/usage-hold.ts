@@ -29,7 +29,7 @@ export interface BotsUsageHoldPorts {
   target(agentId: string): { provider: string; model: string | null } | null;
   /** Provider-reported reset (epoch ms) when the host has one; absent means bounded backoff. */
   resetsAt?(provider: string, observedAt: number): number | null;
-  diagnostic?(code: "SONG_PROVIDER_USAGE_HELD"): void;
+  diagnostic?(code: "BOT_PROVIDER_USAGE_HELD"): void;
 }
 
 /**
@@ -79,7 +79,7 @@ export class BotsUsageHold {
       resetKnown,
     });
     while (this.holds.size > MAX_ENTRIES) this.holds.delete(this.holds.keys().next().value!);
-    this.ports.diagnostic?.("SONG_PROVIDER_USAGE_HELD");
+    this.ports.diagnostic?.("BOT_PROVIDER_USAGE_HELD");
     return true;
   }
 

@@ -110,7 +110,7 @@ export function createChordsMemoryReviewRpc(deps: {
         return { proposals: proposals.map(row), outcome, rereadRequired };
       } catch (error) {
         if (error instanceof AgentMemoryError)
-          throw new Error(`SONG_CHORDS_MEMORY_${error.code}`, { cause: error });
+          throw new Error(`BOT_CHORDS_MEMORY_${error.code}`, { cause: error });
         throw error;
       }
     },

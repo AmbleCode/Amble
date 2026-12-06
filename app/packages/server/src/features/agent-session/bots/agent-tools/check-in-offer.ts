@@ -24,8 +24,8 @@ const SECRET_PATTERNS: readonly RegExp[] = [
 const looksLikeSecret = (text: string) =>
   SECRET_PATTERNS.some((pattern) => pattern.test(text)) || containsPassphrase(text);
 
-export const CHECK_IN_OFFER_INVALID = "SONG_CHECK_IN_OFFER_INVALID";
-export const CHECK_IN_DENIED = "SONG_CHECK_IN_DENIED";
+export const CHECK_IN_OFFER_INVALID = "BOT_CHECK_IN_OFFER_INVALID";
+export const CHECK_IN_DENIED = "BOT_CHECK_IN_DENIED";
 
 export const CheckInOfferInputSchema = z.strictObject({
   subject: z

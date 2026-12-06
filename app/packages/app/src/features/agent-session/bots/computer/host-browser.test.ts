@@ -64,7 +64,7 @@ describe("host-browser source", () => {
       },
       openWorkspace: () => {},
     } satisfies BotsComputerPorts);
-    await expect(actions.openSource(target)).rejects.toThrow("SONG_COMPUTER_SOURCE_NOT_OPENABLE");
+    await expect(actions.openSource(target)).rejects.toThrow("BOT_COMPUTER_SOURCE_NOT_OPENABLE");
     expect((await actions.sources(target)).items).toHaveLength(1);
   });
 });

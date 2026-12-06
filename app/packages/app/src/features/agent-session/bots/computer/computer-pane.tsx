@@ -261,7 +261,7 @@ function LiveScreen(props: BotsComputerPaneProps & { ports: LiveBrowserPorts }) 
   const onAction = model.action === "release" ? live.onRelease : live.onTake;
   const handler = model.action === "check" ? live.onCheck : onAction;
   const heldByYou = live.result?.heldByYou === true;
-  const otherBrowser = live.frameErrorCode === "SONG_LIVE_OTHER_WORKSPACE";
+  const otherBrowser = live.frameErrorCode === "BOT_LIVE_OTHER_WORKSPACE";
   const { t } = useTranslation();
   let viewError: string | null = null;
   if (otherBrowser) viewError = t("The Bot is using a browser this view cannot show.");

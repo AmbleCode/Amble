@@ -21,6 +21,6 @@ it("rejects excess/invalid sources and queries instead of preparing an older val
   ]) {
     expect(() =>
       prepareBotsResearchTask({ question: "Question", queries: "", urls: "", ...change }),
-    ).toThrow("SONG_RESEARCH_INVALID");
+    ).toThrow("BOT_RESEARCH_INVALID");
   }
 });

@@ -172,9 +172,9 @@ test("deletes the whole lesson through the host port", async () => {
 
 test("reports a failed preparation with its code and keeps the review", async () => {
   const { onPublish, notify, container } = await mount(1440);
-  onPublish.mockRejectedValueOnce(new Error("SONG_TEACH_SECRET"));
+  onPublish.mockRejectedValueOnce(new Error("BOT_TEACH_SECRET"));
   await userEvent.click(page.getByRole("button", { name: "Prepare skill request" }));
   await expect.poll(() => notify.mock.calls.length).toBe(1);
-  expect(String(notify.mock.calls.at(-1)?.[0])).toContain("SONG_TEACH_SECRET");
+  expect(String(notify.mock.calls.at(-1)?.[0])).toContain("BOT_TEACH_SECRET");
   expect(container.querySelector('[data-testid="teach-review"]')).toBeTruthy();
 });

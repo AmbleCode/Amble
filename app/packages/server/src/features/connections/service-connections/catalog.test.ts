@@ -175,11 +175,11 @@ describe("Connections production tool wiring", () => {
     const restricted = createPaseoToolCatalog({
       ...f.dependencies,
       assertBotSlackToolDispatch: async () => {
-        throw new Error("SONG_SLACK_TOOL_DENIED");
+        throw new Error("BOT_SLACK_TOOL_DENIED");
       },
     });
     await expect(restricted.executeTool("connections_get_context", {})).rejects.toThrow(
-      "SONG_SLACK_TOOL_DENIED",
+      "BOT_SLACK_TOOL_DENIED",
     );
     expect(resolveAccess).not.toHaveBeenCalled();
   });

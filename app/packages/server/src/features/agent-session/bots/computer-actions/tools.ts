@@ -18,7 +18,7 @@ export interface BotsComputerToolPort {
   /** True when the agent is an enrolled Bot specialist, independent of its current grant. */
   isSpecialist(agentId: string): Promise<boolean>;
 }
-export const BOT_BROWSER_TOOL_PREFIX = "music_browser_";
+export const BOT_BROWSER_TOOL_PREFIX = "bot_browser_";
 /**
  * Ordinary agents never get the Bot browser tools: they cannot be granted a specialist
  * browser and the names invite confusion with desktop_* control. The catalog stays complete
@@ -46,7 +46,7 @@ export async function hideBotBrowserToolsFromOrdinaryAgent(
     getTool: (name) => tools.get(name),
     executeTool: async (name, input, context) => {
       if (name.startsWith(BOT_BROWSER_TOOL_PREFIX))
-        throw new BotsComputerError("SONG_COMPUTER_DENIED");
+        throw new BotsComputerError("BOT_COMPUTER_DENIED");
       return catalog.executeTool(name, input, context);
     },
   };
@@ -74,7 +74,7 @@ export function registerBotsComputerToolsInScope(
       },
       async (raw, context) => {
         try {
-          if (!agentId) throw new BotsComputerError("SONG_COMPUTER_DENIED");
+          if (!agentId) throw new BotsComputerError("BOT_COMPUTER_DENIED");
           const resolved = await port.resolve(agentId);
           if (
             !resolved ||
@@ -82,11 +82,11 @@ export function registerBotsComputerToolsInScope(
             resolved.access.agentId !== agentId ||
             resolved.target.agentId !== agentId
           )
-            throw new BotsComputerError("SONG_COMPUTER_DENIED");
+            throw new BotsComputerError("BOT_COMPUTER_DENIED");
           if (!raw || typeof raw !== "object" || Array.isArray(raw))
-            throw new BotsComputerError("SONG_COMPUTER_INVALID");
+            throw new BotsComputerError("BOT_COMPUTER_INVALID");
           const parsed = BotComputerActionSchema.safeParse({ ...raw, action });
-          if (!parsed.success) throw new BotsComputerError("SONG_COMPUTER_INVALID");
+          if (!parsed.success) throw new BotsComputerError("BOT_COMPUTER_INVALID");
           const structuredContent = await port.service.action(
             resolved.access,
             resolved.target,
@@ -111,10 +111,10 @@ const APPROVAL_HINT =
 const RULES_HINT =
   "The owner's computer rules block this. Do not retry or look for another route; ask the owner to change the rules if it is needed.";
 const HINTS: Record<string, string> = {
-  SONG_COMPUTER_DENIED: DENIED_HINT,
-  SONG_COMPUTER_APPROVAL_REQUIRED: APPROVAL_HINT,
-  SONG_COMPUTER_POLICY_DENIED: RULES_HINT,
-  SONG_COMPUTER_EGRESS_BLOCKED: RULES_HINT,
+  BOT_COMPUTER_DENIED: DENIED_HINT,
+  BOT_COMPUTER_APPROVAL_REQUIRED: APPROVAL_HINT,
+  BOT_COMPUTER_POLICY_DENIED: RULES_HINT,
+  BOT_COMPUTER_EGRESS_BLOCKED: RULES_HINT,
   BOT_ACTION_NEVER_ALLOWED:
     "This address is never available to a Bot: another computer's network, a link-local or metadata address, or Amble's own API. Do not retry or look for another route.",
   BOT_ACTION_CREDENTIAL_HANDOFF:
@@ -124,7 +124,7 @@ const HINTS: Record<string, string> = {
 };
 /** COMPAT(botComputerPolicy): redacted policy facts (rule index, host, approval id) ride in detail. */
 function failureResult(error: unknown) {
-  const code = error instanceof BotsComputerError ? error.code : "SONG_COMPUTER_UNAVAILABLE";
+  const code = error instanceof BotsComputerError ? error.code : "BOT_COMPUTER_UNAVAILABLE";
   const detail = error instanceof BotsComputerError ? error.detail : undefined;
   const text = HINTS[code];
   return {

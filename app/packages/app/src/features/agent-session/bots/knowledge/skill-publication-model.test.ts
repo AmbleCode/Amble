@@ -93,7 +93,7 @@ it("retains the authored draft and exact retry identity after uncertain publicat
   expect(f.model.getSnapshot()).toMatchObject({
     draft: '[{"path":"guide.md","content":"draft"}]',
     preview: reviewed,
-    error: "SONG_LEARNING_UNAVAILABLE",
+    error: "BOT_LEARNING_UNAVAILABLE",
   });
   const failed = f.request.mock.calls.at(-1)![0];
   f.recover();
@@ -109,7 +109,7 @@ it("denies invalid paths/binary text before RPC and suppresses late wrong-target
   ]) {
     f.model.edit(draft);
     await f.model.preview();
-    expect(f.model.getSnapshot().error).toBe("SONG_LEARNING_INVALID");
+    expect(f.model.getSnapshot().error).toBe("BOT_LEARNING_INVALID");
   }
   expect(f.request).not.toHaveBeenCalled();
   f.model.edit("[]");
@@ -125,5 +125,5 @@ it("denies invalid paths/binary text before RPC and suppresses late wrong-target
     preview: { ...preview, proposalId: "other" },
   }));
   await g.model.preview();
-  expect(g.model.getSnapshot().error).toBe("SONG_LEARNING_REVIEW_CHANGED");
+  expect(g.model.getSnapshot().error).toBe("BOT_LEARNING_REVIEW_CHANGED");
 });

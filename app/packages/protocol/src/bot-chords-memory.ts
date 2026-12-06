@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-// COMPAT(songChordsMemory): additive wire shapes for the Chords bot Memory owner review.
-// Hosts advertise server_info.features.songChordsMemory only when the Memory mount is built;
+// COMPAT(botChordsMemory): additive wire shapes for the Chords bot Memory owner review.
+// Hosts advertise server_info.features.botChordsMemory only when the Memory mount is built;
 // older peers never send or receive these messages. Every field a newer peer may add is optional.
 const Id = z
   .string()
@@ -62,12 +62,12 @@ export const BotChordsMemoryResultSchema = z.strictObject({
 export type BotChordsMemoryResult = z.infer<typeof BotChordsMemoryResultSchema>;
 
 export const BotChordsMemoryCallRequestSchema = z.strictObject({
-  type: z.literal("song.chords-memory.request"),
+  type: z.literal("bot.chords-memory.request"),
   requestId: Id,
   request: BotChordsMemoryRequestSchema,
 });
 export const BotChordsMemoryCallResponseSchema = z.strictObject({
-  type: z.literal("song.chords-memory.response"),
+  type: z.literal("bot.chords-memory.response"),
   payload: z.strictObject({
     requestId: Id,
     result: BotChordsMemoryResultSchema.nullable(),

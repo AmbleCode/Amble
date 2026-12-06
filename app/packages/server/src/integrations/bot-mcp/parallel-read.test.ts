@@ -95,7 +95,7 @@ it("authorizes before parsing config and refuses alternate/local endpoint, redir
         () => {},
         new AbortController().signal,
       ),
-    ).rejects.toThrow("SONG_RESEARCH_SEARCH_UNAVAILABLE");
+    ).rejects.toThrow("BOT_RESEARCH_SEARCH_UNAVAILABLE");
   await expect(
     callBotsParallelReadTool(
       config,
@@ -104,7 +104,7 @@ it("authorizes before parsing config and refuses alternate/local endpoint, redir
       () => {},
       new AbortController().signal,
     ),
-  ).rejects.toThrow("SONG_RESEARCH_SEARCH_UNAVAILABLE");
+  ).rejects.toThrow("BOT_RESEARCH_SEARCH_UNAVAILABLE");
   expect(fetch).not.toHaveBeenCalled();
 });
 it("checks revocation after awaited response before exposing source bytes and never retries", async () => {
@@ -128,11 +128,11 @@ it("checks revocation after awaited response before exposing source bytes and ne
       "web_search",
       {},
       () => {
-        if (!current) throw new Error("SONG_RESEARCH_CHANGED");
+        if (!current) throw new Error("BOT_RESEARCH_CHANGED");
       },
       new AbortController().signal,
     ),
-  ).rejects.toThrow("SONG_RESEARCH_CHANGED");
+  ).rejects.toThrow("BOT_RESEARCH_CHANGED");
   expect(calls).toBe(1);
 });
 it("rejects oversized structured results and SSE responses with a redacted diagnostic", async () => {
@@ -148,7 +148,7 @@ it("rejects oversized structured results and SSE responses with a redacted diagn
   );
   await expect(
     callBotsParallelReadTool(config, "web_search", {}, () => {}, new AbortController().signal),
-  ).rejects.toThrow("SONG_RESEARCH_SOURCE_FAILED");
+  ).rejects.toThrow("BOT_RESEARCH_SOURCE_FAILED");
   vi.stubGlobal(
     "fetch",
     transport(
@@ -157,7 +157,7 @@ it("rejects oversized structured results and SSE responses with a redacted diagn
   );
   await expect(
     callBotsParallelReadTool(config, "web_search", {}, () => {}, new AbortController().signal),
-  ).rejects.toThrow("SONG_RESEARCH_SOURCE_FAILED");
+  ).rejects.toThrow("BOT_RESEARCH_SOURCE_FAILED");
 });
 
 it("rechecks async current authority after a held handshake before tools/call, without relying on a sync flag", async () => {
@@ -183,7 +183,7 @@ it("rechecks async current authority after a held handshake before tools/call, w
   });
   vi.stubGlobal("fetch", fetch);
   const authorize = vi.fn(async () => {
-    if (!allowed) throw new Error("SONG_RESEARCH_DENIED");
+    if (!allowed) throw new Error("BOT_RESEARCH_DENIED");
   });
   const pending = callBotsParallelReadTool(
     config,
@@ -196,7 +196,7 @@ it("rechecks async current authority after a held handshake before tools/call, w
   await initialized;
   allowed = false;
   release();
-  await expect(pending).rejects.toThrow("SONG_RESEARCH_DENIED");
+  await expect(pending).rejects.toThrow("BOT_RESEARCH_DENIED");
   expect(fetch.mock.calls.some(([, init]) => String(init?.body).includes('"tools/call"'))).toBe(
     false,
   );
@@ -218,6 +218,6 @@ it("checks cancellation after awaited admission and denies before parsing or mak
         controller.abort();
       },
     ),
-  ).rejects.toThrow("SONG_RESEARCH_CANCELLED");
+  ).rejects.toThrow("BOT_RESEARCH_CANCELLED");
   expect(fetch).not.toHaveBeenCalled();
 });

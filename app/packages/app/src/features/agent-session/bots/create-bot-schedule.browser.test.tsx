@@ -59,7 +59,7 @@ const computer = vi.hoisted(() => ({ saved: new Map<string, unknown>() }));
 vi.mock("@/stores/session-store", () => {
   const state = () => ({
     sessions: {
-      new: { serverInfo: { features: { songChatCreation: true } } },
+      new: { serverInfo: { features: { botChatCreation: true } } },
       old: { serverInfo: { features: {} } },
     },
   });
@@ -83,7 +83,7 @@ vi.mock("@/runtime/host-features", () => ({
   hostSupportsFeature: (info: { features?: Record<string, boolean> } | undefined, key: string) =>
     info?.features?.[key] === true,
   useHostFeature: (serverId: string, key: string) =>
-    serverId === "new" && key === "songChatCreation",
+    serverId === "new" && key === "botChatCreation",
 }));
 
 const OUT = "../../../../../../../output/bots-settings-20261129";

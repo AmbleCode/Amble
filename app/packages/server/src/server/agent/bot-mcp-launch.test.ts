@@ -92,7 +92,7 @@ test("manager rejects unsupported native registration and only attests its curre
     capabilities: { supportsMcpServers: true },
   } as unknown as AgentSession;
   await expect(manager.requireExternalMcpSupport(unsupported, launchConfig)).rejects.toThrow(
-    "SONG_CONNECTIONS_PROVIDER_UNSUPPORTED",
+    "BOT_CONNECTIONS_PROVIDER_UNSUPPORTED",
   );
   expect(close).toHaveBeenCalledOnce();
   const verify = vi.fn(async () => true);
@@ -113,11 +113,11 @@ test("manager rejects unsupported native registration and only attests its curre
 
 test("corrupt host reservation denies actual manager preparation before provider context creation", async () => {
   const manager = fixture(async () => {
-    throw new Error("SONG_CONNECTIONS_UNAVAILABLE");
+    throw new Error("BOT_CONNECTIONS_UNAVAILABLE");
   });
   await expect(
     manager.prepareSessionConfig({ provider: "claude", cwd: "/missing-bot-fixture" }, "managed"),
-  ).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
 });
 
 test("managed unsupported adapters are rejected by common preparation before any create/resume factory", async () => {
@@ -127,7 +127,7 @@ test("managed unsupported adapters are rejected by common preparation before any
   manager.clients.set("pi", { createSession, resumeSession });
   await expect(
     manager.prepareSessionConfig({ provider: "pi", cwd: "/missing-bot-fixture" }, "managed"),
-  ).rejects.toThrow("SONG_CONNECTIONS_PROVIDER_UNSUPPORTED");
+  ).rejects.toThrow("BOT_CONNECTIONS_PROVIDER_UNSUPPORTED");
   expect(createSession).not.toHaveBeenCalled();
   expect(resumeSession).not.toHaveBeenCalled();
   await expect(

@@ -59,6 +59,6 @@ host. A host record is re-placed at each start; only isolated placements are reu
    `placement.workspaceId` (host) or `placement.endpoint` (isolated).
 5. Agent manager calls `setBusy(botId, true/false)` around bot turns; a timer owned by
    bootstrap calls `suspendIdle`; call `reconcile()` once at startup.
-6. Advertise `server_info.features.songBotIsolation: true` (optional, additive; constant
+6. Advertise `server_info.features.botBotIsolation: true` (optional, additive; constant
    `BOT_ISOLATION_FEATURE`). Older clients ignore it; older hosts omit it and the
    Performance switch should be hidden or disabled with an explanation.

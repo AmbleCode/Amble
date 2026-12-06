@@ -24,14 +24,14 @@ function fixture() {
 
 test.each([undefined, false])(
   "old host botSync=%s opens no transport and preserves local fallback",
-  async (songBotSync) => {
+  async (botSync) => {
     const { client, socket } = fixture();
     const send = vi.fn();
     Object.assign(client, {
       sendNamespacedCorrelatedSessionRequest: send,
-      lastServerInfoMessage: { features: { songBotSync } },
+      lastServerInfoMessage: { features: { botSync } },
     });
-    await expect(client.bots({ action: "get" })).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
+    await expect(client.bots({ action: "get" })).rejects.toThrow("BOTS_UNAVAILABLE");
     expect(send).not.toHaveBeenCalled();
     expect(socket).not.toHaveBeenCalled();
   },
@@ -39,16 +39,16 @@ test.each([undefined, false])(
 
 test.each([undefined, false])(
   "a host without botLook never receives a look action (botLook=%s)",
-  async (songBotLook) => {
+  async (botLook) => {
     const { client, socket } = fixture();
     const send = vi.fn();
     Object.assign(client, {
       sendNamespacedCorrelatedSessionRequest: send,
-      lastServerInfoMessage: { features: { songBotSync: true, songBotLook } },
+      lastServerInfoMessage: { features: { botSync: true, botLook } },
     });
-    await expect(client.bots({ action: "look" })).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
+    await expect(client.bots({ action: "look" })).rejects.toThrow("BOTS_UNAVAILABLE");
     await expect(client.bots({ action: "set_look", look: "orb" })).rejects.toThrow(
-      "SONG_BOTS_UNAVAILABLE",
+      "BOTS_UNAVAILABLE",
     );
     expect(send).not.toHaveBeenCalled();
     expect(socket).not.toHaveBeenCalled();
@@ -63,7 +63,7 @@ test("the computer look rides the existing Bots pair and keeps its exact value",
     .mockResolvedValueOnce({ result: { type: "look", look: "a-later-look" }, error: null });
   Object.assign(client, {
     sendNamespacedCorrelatedSessionRequest: send,
-    lastServerInfoMessage: { features: { songBotSync: true, songBotLook: true } },
+    lastServerInfoMessage: { features: { botSync: true, botLook: true } },
   });
   await expect(client.bots({ action: "look" })).resolves.toEqual({
     type: "look",
@@ -74,11 +74,11 @@ test("the computer look rides the existing Bots pair and keeps its exact value",
     look: "a-later-look",
   });
   expect(send).toHaveBeenNthCalledWith(1, {
-    message: { type: "song.bots.request", request: { action: "look" } },
+    message: { type: "bot.bots.request", request: { action: "look" } },
     timeout: 30000,
   });
   expect(send).toHaveBeenNthCalledWith(2, {
-    message: { type: "song.bots.request", request: { action: "set_look", look: "a-later-look" } },
+    message: { type: "bot.bots.request", request: { action: "set_look", look: "a-later-look" } },
     timeout: 30000,
   });
 });
@@ -89,7 +89,7 @@ test("Bot sync preserves typed conflict without replaying an edit", async () => 
   const send = vi.fn(async () => ({ result: { type: "conflict", generation: 7 }, error: null }));
   Object.assign(client, {
     sendNamespacedCorrelatedSessionRequest: send,
-    lastServerInfoMessage: { features: { songBotSync: true } },
+    lastServerInfoMessage: { features: { botSync: true } },
   });
   await expect(client.bots({ action: "save", expectedGeneration: 6, document })).resolves.toEqual({
     type: "conflict",
@@ -97,7 +97,7 @@ test("Bot sync preserves typed conflict without replaying an edit", async () => 
   });
   expect(send).toHaveBeenCalledExactlyOnceWith({
     message: {
-      type: "song.bots.request",
+      type: "bot.bots.request",
       request: { action: "save", expectedGeneration: 6, document },
     },
     timeout: 30000,
@@ -106,12 +106,12 @@ test("Bot sync preserves typed conflict without replaying an edit", async () => 
 
 test("Bot sync propagates a sanitized Owner denial", async () => {
   const { client } = fixture();
-  const send = vi.fn(async () => ({ result: null, error: "SONG_BOTS_DENIED" }));
+  const send = vi.fn(async () => ({ result: null, error: "BOTS_DENIED" }));
   Object.assign(client, {
     sendNamespacedCorrelatedSessionRequest: send,
-    lastServerInfoMessage: { features: { songBotSync: true } },
+    lastServerInfoMessage: { features: { botSync: true } },
   });
-  await expect(client.bots({ action: "list" })).rejects.toThrow("SONG_BOTS_DENIED");
+  await expect(client.bots({ action: "list" })).rejects.toThrow("BOTS_DENIED");
   expect(send).toHaveBeenCalledOnce();
 });
 
@@ -143,7 +143,7 @@ test.each(["create", "edit"] as const)(
     const send = vi.fn();
     Object.assign(client, {
       sendNamespacedCorrelatedSessionRequest: send,
-      lastServerInfoMessage: { features: { songResponsibilities: true } },
+      lastServerInfoMessage: { features: { botResponsibilities: true } },
     });
     const {
       action: _create,
@@ -162,8 +162,8 @@ test.each(["create", "edit"] as const)(
       action === "create"
         ? { ...responsibilityCreate(), sourceRule }
         : { ...fields, action: "edit", id: "rule", expectedRevision: 1, sourceRule };
-    await expect(client.songResponsibilities(request)).rejects.toThrow(
-      "SONG_RESPONSIBILITY_UNSUPPORTED",
+    await expect(client.botResponsibilities(request)).rejects.toThrow(
+      "BOT_RESPONSIBILITY_UNSUPPORTED",
     );
     expect(send).not.toHaveBeenCalled();
     expect(socket).not.toHaveBeenCalled();
@@ -190,16 +190,16 @@ test.each([false, true])(
     };
     const send = vi.fn(async (input: { message: unknown; timeout: number }) => {
       expect(input).toEqual({
-        message: { type: "song.responsibilities.request", request },
+        message: { type: "bot.responsibilities.request", request },
         timeout: 30_000,
       });
       return { result: { type: "snapshot", records: [], nextRequestId: "2" }, error: null };
     });
     Object.assign(client, {
       sendNamespacedCorrelatedSessionRequest: send,
-      lastServerInfoMessage: { features: { songResponsibilities: true, songSourceRules: rule } },
+      lastServerInfoMessage: { features: { botResponsibilities: true, botSourceRules: rule } },
     });
-    await expect(client.songResponsibilities(request)).resolves.toEqual({
+    await expect(client.botResponsibilities(request)).resolves.toEqual({
       type: "snapshot",
       records: [],
       nextRequestId: "2",
@@ -210,32 +210,30 @@ test.each([false, true])(
 );
 test("old peers receive no Bot service calls and no transport is opened", async () => {
   const { client, socket } = fixture();
-  await expect(client.songSpecialists({ action: "list" })).rejects.toThrow(
-    "SONG_SPECIALISTS_UNAVAILABLE",
+  await expect(client.botSpecialists({ action: "list" })).rejects.toThrow(
+    "BOT_SPECIALISTS_UNAVAILABLE",
   );
   await expect(
-    client.songAccountSpecialists("11111111-1111-4111-8111-111111111111", { action: "list" }),
-  ).rejects.toThrow("SONG_SPECIALISTS_UNAVAILABLE");
-  await expect(client.songKnowledge({ action: "snapshot", agentId: "agent" })).rejects.toThrow(
-    "SONG_KNOWLEDGE_UNAVAILABLE",
+    client.botAccountSpecialists("11111111-1111-4111-8111-111111111111", { action: "list" }),
+  ).rejects.toThrow("BOT_SPECIALISTS_UNAVAILABLE");
+  await expect(client.botKnowledge({ action: "snapshot", agentId: "agent" })).rejects.toThrow(
+    "BOT_KNOWLEDGE_UNAVAILABLE",
   );
-  await expect(client.songRuntime({ action: "status" })).rejects.toThrow(
-    "SONG_RUNTIME_UNAVAILABLE",
-  );
+  await expect(client.botRuntime({ action: "status" })).rejects.toThrow("BOT_RUNTIME_UNAVAILABLE");
   await expect(
-    client.songResearch({
+    client.botResearch({
       action: "status",
       serverId: "host",
       agentId: "agent",
       workspaceId: "workspace",
       dotId: "dot",
     }),
-  ).rejects.toThrow("SONG_RESEARCH_UNAVAILABLE");
+  ).rejects.toThrow("BOT_RESEARCH_UNAVAILABLE");
   await expect(
-    client.songSlackTools({ action: "inspect", connectionId: "connection", channelId: "C123" }),
-  ).rejects.toThrow("SONG_SLACK_TOOLS_UNAVAILABLE");
-  await expect(client.songLearning({ action: "status", agentId: "agent" })).rejects.toThrow(
-    "SONG_LEARNING_UNAVAILABLE",
+    client.botSlackTools({ action: "inspect", connectionId: "connection", channelId: "C123" }),
+  ).rejects.toThrow("BOT_SLACK_TOOLS_UNAVAILABLE");
+  await expect(client.botLearning({ action: "status", agentId: "agent" })).rejects.toThrow(
+    "BOT_LEARNING_UNAVAILABLE",
   );
   await expect(
     client.botComputer({
@@ -245,22 +243,22 @@ test("old peers receive no Bot service calls and no transport is opened", async 
       workspaceId: "workspace",
       dotId: "dot",
     }),
-  ).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
-  await expect(client.songWorkflows({ action: "list_slack" })).rejects.toThrow(
-    "SONG_WORKFLOW_UNAVAILABLE",
+  ).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
+  await expect(client.botWorkflows({ action: "list_slack" })).rejects.toThrow(
+    "BOT_WORKFLOW_UNAVAILABLE",
   );
   await expect(
-    client.songConnections({
+    client.botConnections({
       action: "list_history",
       target: { agentId: "agent", workspaceId: "workspace", dotId: "dot" },
     }),
-  ).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
   expect(socket).not.toHaveBeenCalled();
 });
 test("an older computer is never sent computer-wide Bot settings", async () => {
   const { client, socket } = fixture();
-  await expect(client.songBotAccess({ action: "access_read" })).rejects.toThrow(
-    "SONG_CONNECTIONS_UNSUPPORTED",
+  await expect(client.botAccess({ action: "access_read" })).rejects.toThrow(
+    "BOT_CONNECTIONS_UNSUPPORTED",
   );
   expect(socket).not.toHaveBeenCalled();
 });
@@ -268,13 +266,13 @@ test("old peers cannot allocate an agent or workspace while silently dropping re
   const { client, socket } = fixture();
   await expect(
     client.createAgent({ config: { provider: "claude", cwd: "/project" }, bot }),
-  ).rejects.toThrow("SONG_CREATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CREATION_UNAVAILABLE");
   await expect(
     client.createWorkspace({
       source: { kind: "chat" },
       agent: { config: { provider: "claude", cwd: "/project" }, bot },
     }),
-  ).rejects.toThrow("SONG_CREATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CREATION_UNAVAILABLE");
   expect(socket).not.toHaveBeenCalled();
 });
 test("a host that advertises botCreation but starts an ordinary chat is sent no Bot request", async () => {
@@ -283,17 +281,17 @@ test("a host that advertises botCreation but starts an ordinary chat is sent no 
   // What v0.2.2 advertises: the older flag only.
   Object.assign(client, {
     creations: { createAgent },
-    lastServerInfoMessage: { features: { songCreation: true } },
+    lastServerInfoMessage: { features: { botCreation: true } },
   });
   await expect(
     client.createAgent({ config: { provider: "claude", cwd: "/project" }, bot }),
-  ).rejects.toThrow("SONG_CREATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CREATION_UNAVAILABLE");
   await expect(
     client.createWorkspace({
       source: { kind: "chat" },
       agent: { config: { provider: "claude", cwd: "/project" }, bot },
     }),
-  ).rejects.toThrow("SONG_CREATION_UNAVAILABLE");
+  ).rejects.toThrow("BOT_CREATION_UNAVAILABLE");
   expect(createAgent).not.toHaveBeenCalled();
   expect(socket).not.toHaveBeenCalled();
 });
@@ -302,10 +300,10 @@ test("a host without botChatCreation is never asked for a Bot run schedule", asy
   const send = vi.fn();
   Object.assign(client, {
     sendNamespacedCorrelatedSessionRequest: send,
-    lastServerInfoMessage: { features: { songBotSync: true, songCreation: true } },
+    lastServerInfoMessage: { features: { botSync: true, botCreation: true } },
   });
   await expect(client.bots({ action: "run_schedule", botId: "bot" })).rejects.toThrow(
-    "SONG_BOTS_UNAVAILABLE",
+    "BOTS_UNAVAILABLE",
   );
   await expect(
     client.bots({
@@ -313,18 +311,18 @@ test("a host without botChatCreation is never asked for a Bot run schedule", asy
       botId: "bot",
       saved: { runSchedule: { type: "off" }, updatedAt: 1 },
     }),
-  ).rejects.toThrow("SONG_BOTS_UNAVAILABLE");
+  ).rejects.toThrow("BOTS_UNAVAILABLE");
   expect(send).not.toHaveBeenCalled();
   expect(socket).not.toHaveBeenCalled();
 });
 test("advertised Bot service calls still validate strict requests before transport", async () => {
   const { client, socket } = fixture();
   vi.spyOn(client, "getLastServerInfoMessage").mockReturnValue({
-    features: { songKnowledge: true, songConnections: true, songWorkflows: true },
+    features: { botKnowledge: true, botConnections: true, botWorkflows: true },
   } as ReturnType<DaemonClient["getLastServerInfoMessage"]>);
-  await expect(client.songKnowledge({ action: "snapshot", agentId: "" })).rejects.toThrow();
+  await expect(client.botKnowledge({ action: "snapshot", agentId: "" })).rejects.toThrow();
   await expect(
-    client.songWorkflows({
+    client.botWorkflows({
       action: "bind_slack",
       connectionId: "",
       channelId: "",
@@ -405,7 +403,7 @@ test.each([
     if (family === "workflows") return { bindings: [] };
     return { type: "binding-recovery", target, cleanup: null };
   })();
-  const expectedType = `song.${family}.response`;
+  const expectedType = `bot.${family}.response`;
   // Stub only transport delivery; namespace construction, strict request parsing and
   // sendCorrelatedRequest's actual response selector remain the production methods.
   const sendRequest = vi.fn(
@@ -414,10 +412,10 @@ test.each([
       message: SessionInboundMessage;
       select(message: SessionOutboundMessage): unknown;
     }) => {
-      expect(input.message.type).toBe(`song.${family}.request`);
+      expect(input.message.type).toBe(`bot.${family}.request`);
       expect(
         input.select({
-          type: "song.pages.response",
+          type: "bot.pages.response",
           payload: { requestId: input.requestId, result },
         } as unknown as SessionOutboundMessage),
       ).toBeNull();
@@ -438,39 +436,39 @@ test.each([
     sendRequest,
     lastServerInfoMessage: {
       features: {
-        songKnowledge: true,
-        songConnections: true,
-        songWorkflows: true,
-        songRuntime: true,
-        songLearning: true,
-        songComputerActions: true,
-        songResearch: true,
-        songSlackTools: true,
-        songAccountSpecialists: true,
+        botKnowledge: true,
+        botConnections: true,
+        botWorkflows: true,
+        botRuntime: true,
+        botLearning: true,
+        botComputerActions: true,
+        botResearch: true,
+        botSlackTools: true,
+        botAccountSpecialists: true,
       },
     },
   });
   const actual = await (() => {
     if (family === "account-specialists")
-      return client.songAccountSpecialists("11111111-1111-4111-8111-111111111111", {
+      return client.botAccountSpecialists("11111111-1111-4111-8111-111111111111", {
         action: "list",
       });
     if (family === "slack-tools")
-      return client.songSlackTools({
+      return client.botSlackTools({
         action: "inspect",
         connectionId: "connection",
         channelId: "C123",
       });
-    if (family === "runtime") return client.songRuntime({ action: "status" });
-    if (family === "learning") return client.songLearning({ action: "status", agentId: "agent" });
+    if (family === "runtime") return client.botRuntime({ action: "status" });
+    if (family === "learning") return client.botLearning({ action: "status", agentId: "agent" });
     if (family === "computer")
       return client.botComputer({ action: "status", ...target, serverId: "host" });
     if (family === "research")
-      return client.songResearch({ action: "status", ...target, serverId: "host" });
+      return client.botResearch({ action: "status", ...target, serverId: "host" });
     if (family === "knowledge")
-      return client.songKnowledge({ action: "snapshot", agentId: "agent" });
-    if (family === "workflows") return client.songWorkflows({ action: "list_slack" });
-    return client.songConnections({ action: "recover_binding", target });
+      return client.botKnowledge({ action: "snapshot", agentId: "agent" });
+    if (family === "workflows") return client.botWorkflows({ action: "list_slack" });
+    return client.botConnections({ action: "recover_binding", target });
   })();
   expect(actual).toEqual(result);
   expect(sendRequest).toHaveBeenCalledOnce();
@@ -480,15 +478,15 @@ test.each([
 test("account sharing refuses a reply for a different account", async () => {
   const { client } = fixture();
   Object.assign(client, {
-    lastServerInfoMessage: { features: { songAccountSpecialists: true } },
+    lastServerInfoMessage: { features: { botAccountSpecialists: true } },
     sendNamespacedCorrelatedSessionRequest: async () => ({
       result: { userId: "22222222-2222-4222-8222-222222222222", canManage: true, records: [] },
       error: null,
     }),
   });
   await expect(
-    client.songAccountSpecialists("11111111-1111-4111-8111-111111111111", { action: "list" }),
-  ).rejects.toThrow("SONG_SPECIALISTS_DENIED");
+    client.botAccountSpecialists("11111111-1111-4111-8111-111111111111", { action: "list" }),
+  ).rejects.toThrow("BOT_SPECIALISTS_DENIED");
 });
 
 test.each(["run", "status", "cancel"] as const)(
@@ -502,7 +500,7 @@ test.each(["run", "status", "cancel"] as const)(
     });
     Object.assign(client, {
       sendNamespacedCorrelatedSessionRequest: send,
-      lastServerInfoMessage: { features: { songResearch: true } },
+      lastServerInfoMessage: { features: { botResearch: true } },
     });
     const target = { serverId: "host", agentId: "agent", workspaceId: "workspace", dotId: "dot" };
     const request = (() => {
@@ -525,7 +523,7 @@ test.each(["run", "status", "cancel"] as const)(
       if (action === "cancel") return { action, ...target, runId };
       return { action, ...target };
     })();
-    await expect(client.songResearch(request)).rejects.toThrow("transport-observed");
+    await expect(client.botResearch(request)).rejects.toThrow("transport-observed");
     expect(send).toHaveBeenCalledOnce();
   },
 );
@@ -549,22 +547,22 @@ test("computer rules requests go out on the existing computer request and parse 
   const { client, socket } = fixture();
   const target = { serverId: "host", agentId: "agent", workspaceId: "workspace", dotId: "dot" };
   const request = { action: "policy_read" as const, ...target };
-  await expect(client.botComputerPolicy(request)).rejects.toThrow("SONG_COMPUTER_UNAVAILABLE");
+  await expect(client.botComputerPolicy(request)).rejects.toThrow("BOT_COMPUTER_UNAVAILABLE");
   const send = vi.fn(async (input: { message: unknown; timeout: number }) => {
-    expect(input.message).toEqual({ type: "song.computer.request", request });
+    expect(input.message).toEqual({ type: "bot.computer.request", request });
     return {
-      result: { type: "song_computer_policy", target, outcome: "read", policy: null },
+      result: { type: "bot_computer_policy", target, outcome: "read", policy: null },
       error: null,
     };
   });
   Object.assign(client, {
     sendNamespacedCorrelatedSessionRequest: send,
-    lastServerInfoMessage: { features: { songComputerActions: true } },
+    lastServerInfoMessage: { features: { botComputerActions: true } },
   });
   await expect(client.botComputerPolicy(request)).resolves.toMatchObject({ outcome: "read" });
   send.mockResolvedValueOnce({ result: { type: "unknown" }, error: null });
   await expect(client.botComputerPolicy(request)).rejects.toThrow();
-  send.mockResolvedValueOnce({ result: null, error: "SONG_COMPUTER_DENIED" });
-  await expect(client.botComputerPolicy(request)).rejects.toThrow("SONG_COMPUTER_DENIED");
+  send.mockResolvedValueOnce({ result: null, error: "BOT_COMPUTER_DENIED" });
+  await expect(client.botComputerPolicy(request)).rejects.toThrow("BOT_COMPUTER_DENIED");
   expect(socket).not.toHaveBeenCalled();
 });

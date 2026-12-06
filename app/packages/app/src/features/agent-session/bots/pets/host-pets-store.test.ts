@@ -34,7 +34,7 @@ function fakeHost(initial: BotPetEntry[] = []) {
   const client: PetLibraryClient = {
     async botPets(request): Promise<BotPetsResult> {
       calls.push(request);
-      if (state.down) throw new Error("SONG_PETS_UNAVAILABLE");
+      if (state.down) throw new Error("BOT_PETS_UNAVAILABLE");
       if (request.action === "list") return { type: "list", pets: [...pets.values()] };
       if (request.action === "put") {
         const saved = { ...entry(request.id), name: request.name, revision: REV_B };
@@ -46,7 +46,7 @@ function fakeHost(initial: BotPetEntry[] = []) {
         return { type: "removed", id: request.id };
       }
       const pet = pets.get(request.id);
-      if (!pet) throw new Error("SONG_PETS_NOT_FOUND");
+      if (!pet) throw new Error("BOT_PETS_NOT_FOUND");
       return { type: "pet", pet, data: "QUJD" };
     },
   };
@@ -116,7 +116,7 @@ describe("keeping a computer's pets on this device", () => {
     const host = fakeHost([entry("a"), entry("b")]);
     const original = host.client.botPets.bind(host.client);
     host.client.botPets = async (request) => {
-      if (request.action === "get" && request.id === "a") throw new Error("SONG_PETS_UNAVAILABLE");
+      if (request.action === "get" && request.id === "a") throw new Error("BOT_PETS_UNAVAILABLE");
       return original(request);
     };
     const { store, held } = setup([], {}, { download: true });
@@ -162,7 +162,7 @@ describe("attaching a host", () => {
     const original = host.client.botPets;
     let fail = true;
     host.client.botPets = async (request) => {
-      if (request.action === "put" && fail) throw new Error("SONG_PETS_UNAVAILABLE");
+      if (request.action === "put" && fail) throw new Error("BOT_PETS_UNAVAILABLE");
       return original(request);
     };
     const { store, saved } = setup([record("mine")]);

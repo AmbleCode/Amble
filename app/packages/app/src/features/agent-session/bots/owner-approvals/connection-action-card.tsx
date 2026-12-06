@@ -40,7 +40,7 @@ const defaultPorts: ConnectionCardPorts = {
     // Loaded on use so a card that is only drawn never pulls the runtime in with it.
     const { getHostRuntimeStore } = await import("@/runtime/host-runtime");
     const client = getHostRuntimeStore().getClient(serverId);
-    if (!client) throw new Error("SONG_CAPABILITY_UNAVAILABLE");
+    if (!client) throw new Error("BOT_CAPABILITY_UNAVAILABLE");
     await client.sendAgentMessage(agentId, message, {
       messageId: crypto.randomUUID(),
       images: [],
@@ -140,13 +140,13 @@ export function ConnectionActionCard({
       });
       // A late answer never lands on a different host or request.
       if (current.current !== asking) return;
-      if (result.type !== "action") throw new Error("SONG_CONNECTIONS_UNKNOWN");
+      if (result.type !== "action") throw new Error("BOT_CONNECTIONS_UNKNOWN");
       setAction(result.action);
       setReadError(null);
       setNow(ports.now());
     } catch (caught) {
       if (current.current !== asking) return;
-      setReadError(failureCode(caught, "SONG_CONNECTIONS_UNAVAILABLE"));
+      setReadError(failureCode(caught, "BOT_CONNECTIONS_UNAVAILABLE"));
     }
   }, [ports, serverId, held.target, held.actionId, key]);
 
@@ -186,7 +186,7 @@ export function ConnectionActionCard({
         setDecided({ answer: choice, action: result.type === "action" ? result.action : null });
       } catch (caught) {
         if (current.current !== key) return;
-        setError(failureCode(caught, "SONG_CONNECTIONS_UNAVAILABLE"));
+        setError(failureCode(caught, "BOT_CONNECTIONS_UNAVAILABLE"));
         // A stale or expired record is gone or changed on the host; show what it says now.
         void refresh();
       } finally {
@@ -208,7 +208,7 @@ export function ConnectionActionCard({
       setAsked("sent");
     } catch (caught) {
       setAsked("idle");
-      setError(failureCode(caught, "SONG_ASK_AGAIN_FAILED"));
+      setError(failureCode(caught, "BOT_ASK_AGAIN_FAILED"));
     }
   }, [ports, serverId, agentId]);
   const askAgain = useCallback(() => void askAgainNow(), [askAgainNow]);

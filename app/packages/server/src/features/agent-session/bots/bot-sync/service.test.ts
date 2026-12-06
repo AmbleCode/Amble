@@ -98,7 +98,7 @@ test("remove of a row that is not synced deletes nothing and reports not synced"
   const f = removalFixture(deleteForDot);
   await expect(
     f.service.execute(f.access, { action: "remove", expectedGeneration: 1, botId: "absent" }),
-  ).rejects.toThrow("SONG_BOTS_NOT_SYNCED");
+  ).rejects.toThrow("BOTS_NOT_SYNCED");
   expect(deleteForDot).not.toHaveBeenCalled();
   expect(f.saves).toHaveLength(0);
 });
@@ -109,7 +109,7 @@ test("remove keeps the row and saves nothing when a schedule cannot be deleted",
   });
   await expect(
     f.service.execute(f.access, { action: "remove", expectedGeneration: 1, botId: "bot" }),
-  ).rejects.toThrow("SONG_BOTS_REMOVAL_FAILED");
+  ).rejects.toThrow("BOTS_REMOVAL_FAILED");
   expect(f.saves).toHaveLength(0);
 });
 
@@ -178,7 +178,7 @@ test.each([
       throw new Error("payload must not be touched");
     },
   };
-  await expect(f.service.execute(access, payload)).rejects.toThrow("SONG_BOTS_DENIED");
+  await expect(f.service.execute(access, payload)).rejects.toThrow("BOTS_DENIED");
   expect(f.load).not.toHaveBeenCalled();
   expect(f.save).not.toHaveBeenCalled();
 });
@@ -191,7 +191,7 @@ test("revocation during an asynchronous read prevents mutation and egress", asyn
   });
   await expect(
     f.service.execute(f.access, { action: "save", expectedGeneration: 0, document: document() }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   expect(f.save).not.toHaveBeenCalled();
 });
 
@@ -201,24 +201,22 @@ test("invalid references, private fields, bounds and corrupt storage never repla
   bad.projects[0].dotIds = ["missing"];
   await expect(
     f.service.execute(f.access, { action: "save", expectedGeneration: 0, document: bad }),
-  ).rejects.toThrow("SONG_BOTS_INVALID");
+  ).rejects.toThrow("BOTS_INVALID");
   await expect(
     f.service.execute(f.access, {
       action: "save",
       expectedGeneration: 0,
       document: { ...document(), apiKey: "must not escape" },
     }),
-  ).rejects.toThrow("SONG_BOTS_INVALID");
+  ).rejects.toThrow("BOTS_INVALID");
   await expect(
     f.service.execute(f.access, { action: "get", extra: "x".repeat(4 * 1024 * 1024) }),
-  ).rejects.toThrow("SONG_BOTS_LIMIT");
+  ).rejects.toThrow("BOTS_LIMIT");
   f.load.mockResolvedValueOnce({
     generation: 4,
     document: { ...document(), secret: "hidden" },
   } as unknown as BotsState);
-  await expect(f.service.execute(f.access, { action: "get" })).rejects.toThrow(
-    "SONG_BOTS_UNAVAILABLE",
-  );
+  await expect(f.service.execute(f.access, { action: "get" })).rejects.toThrow("BOTS_UNAVAILABLE");
   expect(f.save).not.toHaveBeenCalled();
 });
 
@@ -229,7 +227,7 @@ test("raw-frame admission authenticates before payload parsing and redacts error
       {
         type: "session",
         message: {
-          type: "song.bots.request",
+          type: "bot.bots.request",
           requestId: "denied",
           get request() {
             throw new Error("private payload");
@@ -243,9 +241,9 @@ test("raw-frame admission authenticates before payload parsing and redacts error
     type: "rpc_error",
     payload: {
       requestId: "denied",
-      requestType: "song.bots.request",
-      code: "SONG_BOTS_DENIED",
-      error: "SONG_BOTS_DENIED",
+      requestType: "bot.bots.request",
+      code: "BOTS_DENIED",
+      error: "BOTS_DENIED",
     },
   });
   emit.mockClear();
@@ -254,7 +252,7 @@ test("raw-frame admission authenticates before payload parsing and redacts error
       {
         type: "session",
         message: {
-          type: "song.bots.request",
+          type: "bot.bots.request",
           requestId: "invalid",
           request: { secret: "must not appear" },
         },
@@ -263,7 +261,7 @@ test("raw-frame admission authenticates before payload parsing and redacts error
     ),
   ).toBe(true);
   expect(JSON.stringify(emit.mock.calls)).not.toContain("must not appear");
-  expect(emit.mock.calls[0][0].payload.code).toBe("SONG_BOTS_INVALID");
+  expect(emit.mock.calls[0][0].payload.code).toBe("BOTS_INVALID");
 });
 
 test("session advertises only current Owner capability and drops a revoked reply", async () => {
@@ -280,14 +278,14 @@ test("session advertises only current Owner capability and drops a revoked reply
   });
   expect(
     botsSessionFeatureFlags({ allowsBotPages: () => false, allowsBotCapability: handler.allows })
-      .songBotSync,
+      .botSync,
   ).toBe(true);
   f.load.mockImplementationOnce(async () => {
     owner = false;
     return null;
   });
   await handler.dispatch({
-    type: "song.bots.request",
+    type: "bot.bots.request",
     requestId: "read",
     request: { action: "get" },
   });
@@ -295,11 +293,11 @@ test("session advertises only current Owner capability and drops a revoked reply
   expect(handler.allows("bots")).toBe(false);
   await expect(
     handler.dispatch({
-      type: "song.bots.request",
+      type: "bot.bots.request",
       requestId: "forged",
       request: { action: "get" },
     }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
 });
 
 test("after a durable save, the hook sees the previous and new documents; a hook failure never fails the save", async () => {
@@ -315,7 +313,7 @@ test("after a durable save, the hook sees the previous and new documents; a hook
     undefined,
     async (previous, next) => {
       seen.push([previous.generation, next.generation]);
-      throw new Error("SONG_PAGES_UNAVAILABLE");
+      throw new Error("BOT_PAGES_UNAVAILABLE");
     },
   );
   const access = { actor: "owner", current: () => true };
@@ -330,6 +328,6 @@ test("after a durable save, the hook sees the previous and new documents; a hook
   await service.execute(access, { action: "save", expectedGeneration: 1, document: document() });
   await expect(
     service.execute({ actor: "viewer", current: () => true }, { action: "get" }),
-  ).rejects.toThrow("SONG_BOTS_DENIED");
+  ).rejects.toThrow("BOTS_DENIED");
   expect(seen).toEqual([[1, 2]]);
 });

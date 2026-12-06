@@ -46,7 +46,7 @@ function Question({ result, serverId, agentId, active, readOnly, detail }: Gener
   });
   const send = useCallback(
     async (message: string) => {
-      if (!client) throw new Error("SONG_CAPABILITY_UNAVAILABLE");
+      if (!client) throw new Error("BOT_CAPABILITY_UNAVAILABLE");
       await client.sendAgentMessage(agentId, message, {
         messageId: crypto.randomUUID(),
         images: [],
@@ -82,7 +82,7 @@ function Report({
   const allowed = useSessionStore((state) => {
     const info = serverId ? state.sessions[serverId]?.serverInfo : undefined;
     return (
-      info?.features?.songRunAudit === true && info.permissions?.includes("daemon.manage") === true
+      info?.features?.botRunAudit === true && info.permissions?.includes("daemon.manage") === true
     );
   });
   const snapshot = useSyncExternalStore(
@@ -91,7 +91,7 @@ function Report({
     dotsRepository.getSnapshot,
   );
   const read = useMemo<ActivityReportPort["read"]>(
-    () => (client && allowed && !readOnly ? (request) => client.songRunAudit(request) : null),
+    () => (client && allowed && !readOnly ? (request) => client.botRunAudit(request) : null),
     [client, allowed, readOnly],
   );
   const botName = useCallback(

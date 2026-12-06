@@ -61,7 +61,7 @@ export function ComputerWhatIf({
       const code = error instanceof Error ? error.message : "";
       setState({
         phase: "failed",
-        code: /^SONG_[A-Z_]+$/.test(code) ? code : "SONG_COMPUTER_UNAVAILABLE",
+        code: /^BOT_[A-Z_]+$/.test(code) ? code : "BOT_COMPUTER_UNAVAILABLE",
       });
     }
   }, [url, blocked, port, step, text, draft, asked]);

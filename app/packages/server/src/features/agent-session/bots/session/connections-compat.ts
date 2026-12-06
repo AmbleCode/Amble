@@ -13,7 +13,7 @@ function withoutApprovalAnswers(result: BotConnectionsResult): BotConnectionsRes
 
 /**
  * Keep the previous strict Connections response shape until a peer opts in: V2 fields for a client
- * without `songConnectionsV2`, approval-answer fields (ADR-0171, ADR-0173) for one without `songApprovalAnswers`.
+ * without `botConnectionsV2`, approval-answer fields (ADR-0171, ADR-0173) for one without `botApprovalAnswers`.
  */
 export function legacyBotsConnectionsResult(
   full: BotConnectionsResult,
@@ -52,6 +52,6 @@ function legacyV2Result(result: BotConnectionsResult): BotConnectionsResult {
       },
     };
   }
-  if (result.type === "monitor-source") throw new Error("SONG_CONNECTIONS_UNSUPPORTED");
+  if (result.type === "monitor-source") throw new Error("BOT_CONNECTIONS_UNSUPPORTED");
   return result;
 }
