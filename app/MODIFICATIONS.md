@@ -118,6 +118,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/worktree-archive-risk-warning.spec.ts`
 - `packages/app/e2e/mobile/terminal-rendering/render.mjs`
 - `packages/app/e2e/support/fixtures.ts`
+- `packages/app/e2e/support/global-setup.ts`
 - `packages/app/e2e/support/helpers/agent-profiles.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`

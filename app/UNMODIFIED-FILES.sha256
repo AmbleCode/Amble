@@ -408,7 +408,6 @@ c1357c0ecedec65bb85ca157c9f00e22e27227d6b01a0401c6806c678743694c  app/packages/a
 4c99e211c4d1c69b311ffe6cd657ead3f503f957ced98b5234ccddba03c9389c  app/packages/app/e2e/support/fixtures/recording.baseline.txt
 cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/app/e2e/support/fixtures/recording.wav
 60f53cf9346e77b3329dc960cdf2e04d6080d36e6d838f4911e3aff01799bd94  app/packages/app/e2e/support/fixtures/recording.webm
-319418eb06adddb36671e651d541ce6cffc993411ae715e5a5b836ae48fa59ad  app/packages/app/e2e/support/global-setup.ts
 77a795436c566f1e637cb3f88f2394e7960f5ed21197c39814b779a837502215  app/packages/app/e2e/support/helpers/acp-streaming-markdown.ts
 2e02c1cb493d4032ad9f9c4e16103b729026f6f692704073b5cf64f081ae19e8  app/packages/app/e2e/support/helpers/add-project-flow.ts
 42dd49497076b56d03a44151a49fff36404ba6a3917e881e646e9cf3135af34d  app/packages/app/e2e/support/helpers/agent-bottom-anchor.ts
