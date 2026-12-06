@@ -60,7 +60,12 @@ export interface ManagerEvidencePorts {
   canonical(
     agentId: string,
   ): Promise<{ epoch: string; sequence: number; rows: AgentTimelineRow[] }>;
-  assertCanonicalCurrent(agentId: string, epoch: string, sequence: number, nativeId: string): void;
+  assertCanonicalCurrent(
+    agentId: string,
+    epoch: string,
+    sequence: number,
+    nativeId: string,
+  ): Promise<void>;
   checkOutcome(
     task: ManagerTask,
     review: NonNullable<ManagerTask["review"]>,
@@ -276,12 +281,12 @@ export function createManagerEvidence(ports: ManagerEvidencePorts) {
     readReviewEvidence,
     assertInspectionCurrent: (task, receipt, authority) =>
       assertInspection(task, receipt, authority as ManagerAuthority),
-    assertEvidenceCurrent: (input, evidence) => {
+    assertEvidenceCurrent: async (input, evidence) => {
       const authority = input.authority as ManagerAuthority;
       assertInspection(input.task, input.inspectionReceipt!, authority);
       const cursor = canonicalReads.get(evidence.reviewer.placement.agentId);
       if (!cursor) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      ports.assertCanonicalCurrent(
+      await ports.assertCanonicalCurrent(
         evidence.reviewer.placement.agentId,
         cursor.epoch,
         cursor.sequence,
@@ -421,7 +426,7 @@ export function createManagerEvidence(ports: ManagerEvidencePorts) {
       await refreshInspection(task, authority);
       assertInspection(task, receipt, authority);
     }) satisfies ManagerExecutionPorts["verifyOutcome"],
-    assertOutcomeCurrent: ((task, _deliverables, verdict, authority) => {
+    assertOutcomeCurrent: (async (task, _deliverables, verdict, authority) => {
       const receipt = ports
         .runtime()
         .store.execution.getReviewInspectionReceipt(verdict.attemptId, authority.principalKey);
@@ -435,7 +440,7 @@ export function createManagerEvidence(ports: ManagerEvidencePorts) {
       }
       const cursor = verdict.reviewer && canonicalReads.get(verdict.reviewer.agentId);
       if (!cursor || !verdict.reviewer) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      ports.assertCanonicalCurrent(
+      await ports.assertCanonicalCurrent(
         verdict.reviewer.agentId,
         cursor.epoch,
         cursor.sequence,

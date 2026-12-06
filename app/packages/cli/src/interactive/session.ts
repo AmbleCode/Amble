@@ -348,7 +348,9 @@ export async function runInteractive(
       }
       if (
         message.type === "agent.timeline.replacement" ||
-        message.type === "agent.timeline.subscription_restored"
+        message.type === "agent.timeline.subscription_restored" ||
+        // A rewind retired rows; the CLI re-reads instead of reasoning about the cut.
+        message.type === "agent.timeline.rewind"
       ) {
         void reloadHistory();
         return;

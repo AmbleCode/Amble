@@ -46,10 +46,10 @@ describe("person-level facts (Owner only)", () => {
     const [{ revision }] = added.facts;
     // A stale or missing expected revision is a conflict, never a silent overwrite.
     await expect(people.execute(OWNER, save("f1", "stale", "nope"))).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
     await expect(people.execute(OWNER, save("f1", "duplicate create"))).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
     const edited = await people.execute(
       OWNER,
@@ -59,7 +59,7 @@ describe("person-level facts (Owner only)", () => {
     expect(edited.facts[0].revision).not.toBe(revision);
     await expect(
       people.execute(OWNER, { action: "person_delete", factId: "f1", expectedRevision: revision }),
-    ).rejects.toThrow("SONG_KNOWLEDGE_CONFLICT");
+    ).rejects.toThrow("BOT_KNOWLEDGE_CONFLICT");
     const gone = await people.execute(OWNER, {
       action: "person_delete",
       factId: "f1",
@@ -78,7 +78,7 @@ describe("person-level facts (Owner only)", () => {
       save("f2", "Viewer write"),
       { action: "person_delete", factId: "f1", expectedRevision: "x" },
     ] as const)
-      await expect(people.execute(NOT_OWNER, request)).rejects.toThrow("SONG_KNOWLEDGE_DENIED");
+      await expect(people.execute(NOT_OWNER, request)).rejects.toThrow("BOT_KNOWLEDGE_DENIED");
     expect([...store.profiles]).toEqual(before);
     // Delivery text is empty for a refused authority too.
     expect(await people.snapshotText(NOT_OWNER.authorize)).toBe("");
@@ -90,7 +90,7 @@ describe("person-level facts (Owner only)", () => {
     let calls = 0;
     const flaky = { authorize: async () => ++calls <= 2 };
     await expect(people.execute(flaky, save("f1", "Late revoke"))).rejects.toThrow(
-      "SONG_KNOWLEDGE_DENIED",
+      "BOT_KNOWLEDGE_DENIED",
     );
     expect(store.profiles.size).toBe(0);
   });
@@ -111,7 +111,7 @@ describe("person-level facts (Owner only)", () => {
     for (let index = 0; index < 40; index++)
       await people.execute(OWNER, save(`f${index}`, `Fact ${index}`));
     await expect(people.execute(OWNER, save("f40", "One too many"))).rejects.toThrow(
-      "SONG_KNOWLEDGE_LIMIT",
+      "BOT_KNOWLEDGE_LIMIT",
     );
   });
 

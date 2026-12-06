@@ -6,7 +6,7 @@ export interface CloudDesktopCycleEvents {
   onError(code: string | null): void;
 }
 
-export const CLOUD_DESKTOP_UNAVAILABLE = "SONG_COMPUTER_DESKTOP_UNAVAILABLE";
+export const CLOUD_DESKTOP_UNAVAILABLE = "BOT_COMPUTER_DESKTOP_UNAVAILABLE";
 
 /**
  * One request cycle for one Bot's cloud desktop on one computer; the single poller (there is no

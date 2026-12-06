@@ -1,6 +1,6 @@
 import { BotsSpecialistsError, type BotsSpecialistsPersistence } from "./contracts.js";
 import { BotsSpecialistsService } from "./service.js";
-import type { SongSpecialistsRequest } from "@getpaseo/protocol/song-specialists";
+import type { BotSpecialistsRequest } from "@getpaseo/protocol/bot-specialists";
 
 export interface BotsAccountAccess {
   callerId: string;
@@ -23,24 +23,24 @@ export class BotsAccountSpecialistsService {
     return !!userId && this.ports.allowsCaller(callerId, userId);
   }
 
-  async execute(access: BotsAccountAccess, userId: string, request: SongSpecialistsRequest) {
+  async execute(access: BotsAccountAccess, userId: string, request: BotSpecialistsRequest) {
     const current = () =>
       access.current() &&
       this.ports.ownerAccountId() === userId &&
       this.ports.allowsCaller(access.callerId, userId);
-    if (!current()) throw new BotsSpecialistsError("SONG_SPECIALISTS_DENIED");
+    if (!current()) throw new BotsSpecialistsError("BOT_SPECIALISTS_DENIED");
     if (
       request.action === "publish" &&
       (request.minimumRole !== "owner" || request.projectId !== null)
     )
-      throw new BotsSpecialistsError("SONG_SPECIALISTS_INVALID");
+      throw new BotsSpecialistsError("BOT_SPECIALISTS_INVALID");
     if (this.active?.userId !== userId)
       this.active = { userId, service: new BotsSpecialistsService(this.ports.persistence(userId)) };
     const result = await this.active.service.execute(
       { role: "owner", current, allowsProject: async () => false },
       request,
     );
-    if (!current()) throw new BotsSpecialistsError("SONG_SPECIALISTS_DENIED");
+    if (!current()) throw new BotsSpecialistsError("BOT_SPECIALISTS_DENIED");
     return { userId, ...result };
   }
 }

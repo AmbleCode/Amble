@@ -26,7 +26,7 @@ vi.mock("react-i18next", async () => {
 });
 vi.mock("@/runtime/host-runtime", () => {
   const client = {
-    songLiveBrowser: async (request: unknown) => {
+    botLiveBrowser: async (request: unknown) => {
       fixture.requests.push(request);
       return fixture.answer;
     },

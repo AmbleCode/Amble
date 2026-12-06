@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { McpServerConfig } from "@getpaseo/protocol/agent-types";
 import {
-  SongConnectionsResultSchema,
-  type SongConnectionAction,
-  type SongConnectionTarget,
-} from "@getpaseo/protocol/song-connections";
+  BotConnectionsResultSchema,
+  type BotConnectionAction,
+  type BotConnectionTarget,
+} from "@getpaseo/protocol/bot-connections";
 import {
   BotsConnectionsService,
   filterBotsManagedMcpServers,
@@ -32,7 +32,7 @@ afterEach(() => {
 });
 function fixture() {
   let state: unknown = null;
-  const reservations = new Map<string, SongConnectionTarget>();
+  const reservations = new Map<string, BotConnectionTarget>();
   let authorized = true;
   let suppressed = true;
   let pageRevision = 1;
@@ -60,7 +60,7 @@ function fixture() {
     reserve: vi.fn(async (_owner, value) => {
       const previous = reservations.get(value.agentId);
       if (previous && JSON.stringify(previous) !== JSON.stringify(value))
-        throw new Error("SONG_CONNECTIONS_CONFLICT");
+        throw new Error("BOT_CONNECTIONS_CONFLICT");
       reservations.set(value.agentId, structuredClone(value));
     }),
   };
@@ -165,7 +165,7 @@ function fixture() {
     if (result.type !== "action") throw new Error("not action");
     return result.action;
   }
-  const approve = (action: SongConnectionAction) =>
+  const approve = (action: BotConnectionAction) =>
     run({
       action: "decide_action",
       actionId: action.id,
@@ -243,7 +243,7 @@ function memoryStanding() {
 }
 const decideWith = (
   f: ReturnType<typeof fixture>,
-  action: SongConnectionAction,
+  action: BotConnectionAction,
   answer?: "once" | "conversation" | "always",
   access = f.owner,
 ) =>
@@ -257,15 +257,15 @@ const decideWith = (
     },
     access,
   );
-const runAction = (f: ReturnType<typeof fixture>, action: SongConnectionAction) =>
+const runAction = (f: ReturnType<typeof fixture>, action: BotConnectionAction) =>
   f.run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, f.agent);
-const read = async (f: ReturnType<typeof fixture>, action: SongConnectionAction) => {
+const read = async (f: ReturnType<typeof fixture>, action: BotConnectionAction) => {
   const result = await f.run({ action: "read_action", actionId: action.id }, f.agent);
   if (result.type !== "action") throw new Error("not action");
   return result.action;
 };
 
-describe("Music connection authority and immutable actions", () => {
+describe("Bot connection authority and immutable actions", () => {
   it("reserves exact prelaunch scope without granting data; unrelated agents remain unchanged", async () => {
     const f = fixture();
     await f.reserve();
@@ -284,7 +284,7 @@ describe("Music connection authority and immutable actions", () => {
         pageBindingRevision: 1,
         connectedApps: true,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   });
   it("denies an agent reservation and a wrong trusted preparation before writing a marker", async () => {
     const f = fixture();
@@ -293,13 +293,13 @@ describe("Music connection authority and immutable actions", () => {
         { ...f.agent, authorizePreparedWorkspace: async () => true } as never,
         target,
       ),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(
       f.service.reserveManagedAgent(
         { ...f.owner, actor: "owner", authorizePreparedWorkspace: async () => false },
         target,
       ),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     expect(f.persistence.reserve).not.toHaveBeenCalled();
   });
   it("rechecks owner authority after a deferred TRUE prepared-workspace callback before reserving", async () => {
@@ -318,7 +318,7 @@ describe("Music connection authority and immutable actions", () => {
       target,
     );
     await entered.promise;
-    const denied = expect(pending).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    const denied = expect(pending).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     f.revoke();
     prepared.resolve(true);
     await denied;
@@ -343,7 +343,7 @@ describe("Music connection authority and immutable actions", () => {
       connectedApps: true,
     });
     await entered.promise;
-    const denied = expect(pending).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    const denied = expect(pending).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     f.revoke();
     saved.resolve();
     await denied;
@@ -360,23 +360,23 @@ describe("Music connection authority and immutable actions", () => {
     });
     await expect(
       f.run({ action: "refresh_catalog", serverName: "mail", expectedRevision: 0 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await f.run({ action: "set_global", expectedRevision: 0, enabled: true });
     await expect(
       f.run({ action: "refresh_catalog", serverName: "mail", expectedRevision: 0 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await f.run({ action: "set_specialist", expectedRevision: 1, enabled: true });
     f.unsuppress();
     await expect(
       f.run({ action: "refresh_catalog", serverName: "mail", expectedRevision: 0 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     expect(f.discover).not.toHaveBeenCalled();
   });
   it("uses only registry credentials, excludes reserved/native entries and hides credentials from replies", async () => {
     const f = fixture();
     await f.ready();
     const result = await f.run({ action: "snapshot" });
-    expect(SongConnectionsResultSchema.safeParse(result).success).toBe(true);
+    expect(BotConnectionsResultSchema.safeParse(result).success).toBe(true);
     expect(JSON.stringify(result)).not.toContain("HOST_ONLY_SECRET");
     expect(f.discover.mock.calls[0]?.[0]).toEqual(f.registry.mail);
     await expect(
@@ -386,11 +386,11 @@ describe("Music connection authority and immutable actions", () => {
         expectedRevision: 2,
         url: "https://evil.test",
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_INVALID");
+    ).rejects.toThrow("BOT_CONNECTIONS_INVALID");
     f.registry.local = { type: "stdio", command: "do-not-start" };
     await expect(
       f.run({ action: "refresh_catalog", serverName: "local", expectedRevision: 0 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_UNSUPPORTED");
+    ).rejects.toThrow("BOT_CONNECTIONS_UNSUPPORTED");
   });
   it.each(["lyre", "paseo"])(
     "excludes internal alias %s from the registry and rejects calls before discovery",
@@ -403,7 +403,7 @@ describe("Music connection authority and immutable actions", () => {
       f.discover.mockClear();
       await expect(
         f.run({ action: "refresh_catalog", serverName: name, expectedRevision: 0 }),
-      ).rejects.toThrow("SONG_CONNECTIONS_INVALID");
+      ).rejects.toThrow("BOT_CONNECTIONS_INVALID");
       expect(f.discover).not.toHaveBeenCalled();
     },
   );
@@ -457,7 +457,7 @@ describe("Music connection authority and immutable actions", () => {
     expect(action).toMatchObject({ requiresApproval: true, status: "pending" });
     await expect(
       f.run({ action: "run_action", actionId: action.id, expectedDigest: action.digest }, f.agent),
-    ).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    ).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     expect(f.call).not.toHaveBeenCalled();
     await f.approve(action);
     expect(f.call).toHaveBeenCalledOnce();
@@ -482,10 +482,10 @@ describe("Music connection authority and immutable actions", () => {
         },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_CONNECTIONS_INVALID");
+    ).rejects.toThrow("BOT_CONNECTIONS_INVALID");
     await expect(
       f.run({ action: "run_action", actionId: a.id, expectedDigest: a.digest }, f.agent),
-    ).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    ).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     await expect(
       f.run(
         {
@@ -498,7 +498,7 @@ describe("Music connection authority and immutable actions", () => {
         },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   });
   it("claims once across concurrent approval/reopen and executes only stored arguments", async () => {
     const f = fixture();
@@ -519,7 +519,7 @@ describe("Music connection authority and immutable actions", () => {
         expectedDigest: "0".repeat(64),
         decision: "approve",
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    ).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
   });
   it("runs an explicitly ungated tool through the durable claim and prevents foreign callers", async () => {
     const f = fixture();
@@ -538,14 +538,14 @@ describe("Music connection authority and immutable actions", () => {
     ).toMatchObject({ action: { status: "result" } });
     await expect(
       f.run({ action: "read_action", actionId: a.id }, { ...f.agent, callerId: "forged" }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(
       f.service.execute(f.owner, {
         action: "read_action",
         target: { ...target, workspaceId: "other" },
         actionId: a.id,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
   });
   it("persists decline and expires pending requests after one hour without execution", async () => {
     const f = fixture();
@@ -601,7 +601,7 @@ describe("Music connection authority and immutable actions", () => {
     f.changeBinding();
     await f.service.invalidateAgent(target.agentId);
     finish({ text: "MUST_NOT_LEAK", isError: false, truncated: false });
-    await expect(pending).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    await expect(pending).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
     expect(f.getState().actions[0]).toMatchObject({ status: "unknown", result: null });
     expect(JSON.stringify(f.getState())).not.toContain("MUST_NOT_LEAK");
     expect(f.cancel).toHaveBeenCalledWith("agent");
@@ -611,7 +611,7 @@ describe("Music connection authority and immutable actions", () => {
     await f.ready();
     const a = await f.prepare();
     f.changeRegistry();
-    await expect(f.approve(a)).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    await expect(f.approve(a)).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
     expect(f.call).not.toHaveBeenCalled();
   });
   it("never returns reviewed arguments when owner authority is revoked during the final policy check", async () => {
@@ -623,7 +623,7 @@ describe("Music connection authority and immutable actions", () => {
       return false;
     };
     await expect(f.run({ action: "read_action", actionId: a.id })).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     expect(f.call).not.toHaveBeenCalled();
   });
@@ -657,7 +657,7 @@ describe("Music connection authority and immutable actions", () => {
       else if (operation === "read_catalog") request = { action: operation, serverName: "mail" };
       const pending = f.run(request, f[actor]);
       await entered.promise;
-      const denied = expect(pending).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+      const denied = expect(pending).rejects.toThrow("BOT_CONNECTIONS_DENIED");
       if (revoke === "caller") f.revoke();
       else f.removePageBinding();
       native.resolve(true);
@@ -678,7 +678,7 @@ describe("Music connection authority and immutable actions", () => {
     };
     const pending = f.run({ action: "list_history" });
     await entered.promise;
-    const denied = expect(pending).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    const denied = expect(pending).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     f.revoke();
     loaded.resolve(before);
     await denied;
@@ -700,7 +700,7 @@ describe("Music connection authority and immutable actions", () => {
     };
     const pending = f.run({ action: "list_history" });
     await entered.promise;
-    const denied = expect(pending).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    const denied = expect(pending).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     f.revoke();
     saved.resolve();
     await denied;
@@ -733,7 +733,7 @@ describe("Music connection authority and immutable actions", () => {
         f[actor],
       );
       await entered.promise;
-      const denied = expect(pending).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+      const denied = expect(pending).rejects.toThrow("BOT_CONNECTIONS_DENIED");
       f.revoke();
       saved.resolve();
       await denied;
@@ -745,12 +745,12 @@ describe("Music connection authority and immutable actions", () => {
     await f.ready();
     const first = await f.prepare();
     f.changeBinding();
-    await expect(f.approve(first)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(f.approve(first)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await f.run({ action: "rebind_agent", expectedRevision: 1 });
     expect(f.getState().bindings[0]).toMatchObject({ pageBindingRevision: 2, revision: 2 });
     expect(f.getState().actions[0]).toMatchObject({
       status: "declined",
-      code: "SONG_CONNECTIONS_CHANGED",
+      code: "BOT_CONNECTIONS_CHANGED",
     });
     expect((await f.prepare()).id).not.toBe(first.id);
     expect(f.call).not.toHaveBeenCalled();
@@ -792,7 +792,7 @@ describe("Music connection authority and immutable actions", () => {
     });
     expect(await f.service.isManaged("owner", "agent")).toBe(true);
     await expect(f.run({ action: "list_history" }, f.agent)).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     const restarted = f.make();
     expect(await restarted.execute(f.owner, { action: "list_history", target })).toEqual({
@@ -816,10 +816,10 @@ describe("Music connection authority and immutable actions", () => {
     const f = fixture();
     await f.ready();
     f.removePageBinding();
-    await expect(f.run({ action: "snapshot" })).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    await expect(f.run({ action: "snapshot" })).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     expect(await f.run({ action: "list_history" })).toEqual({ type: "history", actions: [] });
     const recovery = await f.run({ action: "recover_binding" });
-    expect(SongConnectionsResultSchema.safeParse(recovery).success).toBe(true);
+    expect(BotConnectionsResultSchema.safeParse(recovery).success).toBe(true);
     expect(recovery).toEqual({
       type: "binding-recovery",
       target,
@@ -855,29 +855,29 @@ describe("Music connection authority and immutable actions", () => {
     });
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 1 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    ).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
     f.removePageBinding();
     await expect(f.run({ action: "recover_binding" }, f.agent)).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     await expect(
       f.run(
         { action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 1 },
         f.agent,
       ),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(
       f.service.execute(f.owner, {
         action: "recover_binding",
         target: { ...target, workspaceId: "foreign" },
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+    ).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 2, expectedPageBindingRevision: 1 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 2 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     f.ports.getBinding = async () => ({
       ...target,
       workspaceId: "replacement",
@@ -891,7 +891,7 @@ describe("Music connection authority and immutable actions", () => {
     });
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 1 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    ).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
     expect(f.getState().bindings).toHaveLength(1);
     expect(f.getState().catalogs).toHaveLength(1);
   });
@@ -908,7 +908,7 @@ describe("Music connection authority and immutable actions", () => {
         expectedRevision: recovery.cleanup.bindingRevision,
         expectedPageBindingRevision: recovery.cleanup.pageBindingRevision,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    ).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
     expect(f.getState().bindings).toHaveLength(1);
     expect(f.getState().catalogs).toHaveLength(1);
   });
@@ -934,7 +934,7 @@ describe("Music connection authority and immutable actions", () => {
       expectedPageBindingRevision: 1,
     });
     await entered.promise;
-    const changed = expect(pending).rejects.toThrow("SONG_CONNECTIONS_CHANGED");
+    const changed = expect(pending).rejects.toThrow("BOT_CONNECTIONS_CHANGED");
     f.grantPageBinding();
     saved.resolve();
     await changed;
@@ -946,7 +946,7 @@ describe("Music connection authority and immutable actions", () => {
     f.removePageBinding();
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 1 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     expect(await f.service.isManaged("owner", "agent")).toBe(true);
     expect(f.call).not.toHaveBeenCalled();
   });
@@ -986,7 +986,7 @@ describe("Music connection authority and immutable actions", () => {
       expectedPageBindingRevision: 1,
     });
     await entered.promise;
-    const uncertain = expect(pending).rejects.toThrow("SONG_CONNECTIONS_UNKNOWN");
+    const uncertain = expect(pending).rejects.toThrow("BOT_CONNECTIONS_UNKNOWN");
     f.grantPageBinding();
     released.resolve();
     await uncertain;
@@ -1002,7 +1002,7 @@ describe("Music connection authority and immutable actions", () => {
     ]);
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 1 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     expect(await f.service.isManaged("owner", "agent")).toBe(true);
     expect(f.call).not.toHaveBeenCalled();
   });
@@ -1054,7 +1054,7 @@ describe("Music connection authority and immutable actions", () => {
         expectedPageBindingRevision: 1,
       });
       await entered.promise;
-      const uncertain = expect(pending).rejects.toThrow("SONG_CONNECTIONS_UNKNOWN");
+      const uncertain = expect(pending).rejects.toThrow("BOT_CONNECTIONS_UNKNOWN");
       f.grantPageBinding();
       released.resolve();
       await uncertain;
@@ -1079,9 +1079,9 @@ describe("Music connection authority and immutable actions", () => {
             pageBindingRevision: 2,
             connectedApps: true,
           }),
-        ).rejects.toThrow("SONG_CONNECTIONS_UNKNOWN");
+        ).rejects.toThrow("BOT_CONNECTIONS_UNKNOWN");
         await expect(f.run({ action: "remove_binding", expectedRevision: 1 })).rejects.toThrow(
-          "SONG_CONNECTIONS_UNKNOWN",
+          "BOT_CONNECTIONS_UNKNOWN",
         );
       } else {
         expect(persisted.bindings[0]!.revision).toBeGreaterThan(before.bindings[0]!.revision);
@@ -1114,7 +1114,7 @@ describe("Music connection authority and immutable actions", () => {
           expectedRevision: 1,
           expectedPageBindingRevision: 1,
         }),
-      ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+      ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
       expect(await restarted.isManaged("owner", "agent")).toBe(true);
       expect(f.call).not.toHaveBeenCalled();
     },
@@ -1142,7 +1142,7 @@ describe("Music connection authority and immutable actions", () => {
     };
     await expect(
       f.run({ action: "cleanup_binding", expectedRevision: 1, expectedPageBindingRevision: 1 }),
-    ).rejects.toThrow("SONG_CONNECTIONS_UNKNOWN");
+    ).rejects.toThrow("BOT_CONNECTIONS_UNKNOWN");
     expect(f.getState().cleanupRecoveries).toHaveLength(1);
     f.service.dispose();
     const restarted = f.make();
@@ -1159,7 +1159,7 @@ describe("Music connection authority and immutable actions", () => {
         expectedRevision: 1,
         expectedPageBindingRevision: 1,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     expect(
       await restarted.execute(f.owner, {
         action: "cleanup_binding",
@@ -1197,7 +1197,7 @@ describe("Music connection authority and immutable actions", () => {
     expect(f.getState().bindings).toEqual([]);
     f.revoke();
     await expect(f.service.assertDelivery(f.owner, request, result)).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     expect(await f.service.isManaged("owner", "agent")).toBe(true);
     expect(f.call).not.toHaveBeenCalled();
@@ -1223,7 +1223,7 @@ describe("Music connection authority and immutable actions", () => {
         expectedRevision: 1,
         expectedPageBindingRevision: 1,
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
     expect(await restarted.execute(f.owner, { action: "recover_binding", target })).toMatchObject({
       type: "binding-recovery",
       cleanup: {
@@ -1321,14 +1321,14 @@ describe("Music connection authority and immutable actions", () => {
     await f.run({ action: "retire_actions", throughSequence: first.sequence });
     await expect(
       f.run({ action: "run_action", actionId: first.id, expectedDigest: first.digest }, f.agent),
-    ).rejects.toThrow("SONG_CONNECTIONS_RETIRED");
+    ).rejects.toThrow("BOT_CONNECTIONS_RETIRED");
     const next = await f.prepare();
     expect(next.sequence).toBeGreaterThan(first.sequence);
     expect(next.id).not.toBe(first.id);
     expect(f.call).not.toHaveBeenCalled();
     await expect(
       f.run({ action: "retire_actions", throughSequence: next.sequence }),
-    ).rejects.toThrow("SONG_CONNECTIONS_CONFLICT");
+    ).rejects.toThrow("BOT_CONNECTIONS_CONFLICT");
   });
   it("keeps a durable claimed record uncertain when execution throws, without replay after recreation", async () => {
     const f = fixture();
@@ -1336,7 +1336,7 @@ describe("Music connection authority and immutable actions", () => {
     const action = await f.prepare();
     f.call.mockRejectedValueOnce(new Error("SECRET_TRANSPORT_EXCEPTION"));
     expect(await f.approve(action)).toMatchObject({
-      action: { status: "unknown", result: null, code: "SONG_CONNECTIONS_UNKNOWN" },
+      action: { status: "unknown", result: null, code: "BOT_CONNECTIONS_UNKNOWN" },
     });
     const restarted = f.make();
     const result = await restarted.execute(f.owner, {
@@ -1366,7 +1366,7 @@ describe("Music connection authority and immutable actions", () => {
     const f = fixture();
     f.revoke();
     await expect(f.service.execute(f.owner, { action: "unknown" })).rejects.toThrow(
-      "SONG_CONNECTIONS_DENIED",
+      "BOT_CONNECTIONS_DENIED",
     );
     expect(f.persistence.load).not.toHaveBeenCalled();
   });
@@ -1422,7 +1422,7 @@ describe("Music connection authority and immutable actions", () => {
     expect(resolutions).toBe(2);
     expect(result).toMatchObject({
       isError: true,
-      structuredContent: { code: "SONG_CONNECTIONS_DENIED" },
+      structuredContent: { code: "BOT_CONNECTIONS_DENIED" },
     });
     expect(JSON.stringify(result)).not.toContain("Send mail");
     expect(f.call).not.toHaveBeenCalled();
@@ -1449,11 +1449,11 @@ describe("Music connection authority and immutable actions", () => {
   it("does not call the connection when the started row cannot be written", async () => {
     const f = fixture();
     const audit = auditPort();
-    audit.port.startRun.mockRejectedValue(new Error("SONG_RUN_AUDIT_UNAVAILABLE"));
+    audit.port.startRun.mockRejectedValue(new Error("BOT_RUN_AUDIT_UNAVAILABLE"));
     f.ports.audit = audit.port;
     await f.ready();
     const action = await f.prepare();
-    await expect(f.approve(action)).rejects.toThrow("SONG_CONNECTIONS_UNAVAILABLE");
+    await expect(f.approve(action)).rejects.toThrow("BOT_CONNECTIONS_UNAVAILABLE");
     expect(f.call).not.toHaveBeenCalled();
   });
   it("writes a failed row when the call fails or the tool reports an error", async () => {
@@ -1463,7 +1463,7 @@ describe("Music connection authority and immutable actions", () => {
     await f.ready();
     f.call.mockRejectedValueOnce(new Error("boom with a secret"));
     await f.approve(await f.prepare("send", "a@example.test"));
-    expect(audit.failed).toEqual([{ runId: "run-1", reason: "SONG_CONNECTIONS_UNKNOWN" }]);
+    expect(audit.failed).toEqual([{ runId: "run-1", reason: "BOT_CONNECTIONS_UNKNOWN" }]);
     f.call.mockResolvedValueOnce({ text: "no", isError: true, truncated: false });
     await f.approve(await f.prepare("send", "b@example.test"));
     expect(audit.failed[1]).toMatchObject({ runId: "run-2" });
@@ -1577,7 +1577,7 @@ describe("Music connection authority and immutable actions", () => {
     for (const tool of tools) {
       const held = await f.prepare(tool);
       for (const answer of ["conversation", "always"] as const)
-        await expect(decideWith(f, held, answer)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+        await expect(decideWith(f, held, answer)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     }
     expect(f.call).not.toHaveBeenCalled();
     expect(store.saved()).toBeNull();
@@ -1602,7 +1602,7 @@ describe("Music connection authority and immutable actions", () => {
     });
     const held = await f.prepare("pay_invoice");
     expect(held).toMatchObject({ requiresApproval: true, status: "pending" });
-    await expect(runAction(f, held)).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(runAction(f, held)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
   });
 
   it("only the Owner decides: an agent cannot answer, and a decline carries no answer", async () => {
@@ -1611,7 +1611,7 @@ describe("Music connection authority and immutable actions", () => {
     await f.ready();
     const held = await f.prepare("send");
     for (const answer of [undefined, "once", "conversation", "always"] as const)
-      await expect(decideWith(f, held, answer, f.agent)).rejects.toThrow("SONG_CONNECTIONS_DENIED");
+      await expect(decideWith(f, held, answer, f.agent)).rejects.toThrow("BOT_CONNECTIONS_DENIED");
     await expect(
       f.run({
         action: "decide_action",
@@ -1620,7 +1620,7 @@ describe("Music connection authority and immutable actions", () => {
         decision: "decline",
         answer: "always",
       }),
-    ).rejects.toThrow("SONG_CONNECTIONS_INVALID");
+    ).rejects.toThrow("BOT_CONNECTIONS_INVALID");
     expect(f.call).not.toHaveBeenCalled();
   });
 
@@ -1688,7 +1688,7 @@ describe("Music connection authority and immutable actions", () => {
       await decideWith(f, await f.prepare("send"), "always");
       const id = (await snapshotStanding(f))!.entries[0]!.id;
       await expect(f.run({ action: "revoke_standing", standingId: id }, f.agent)).rejects.toThrow(
-        "SONG_CONNECTIONS_DENIED",
+        "BOT_CONNECTIONS_DENIED",
       );
       expect((await snapshotStanding(f))!.entries).toHaveLength(1);
       expect((await f.prepare("send", "x@example.test")).status).toBe("ready");
@@ -1720,7 +1720,7 @@ describe("Music connection authority and immutable actions", () => {
       const { f } = await withAnswers();
       await decideWith(f, await f.prepare("send"), "always");
       await expect(f.run({ action: "revoke_standing", standingId: "no-such-id" })).rejects.toThrow(
-        "SONG_CONNECTIONS_UNAVAILABLE",
+        "BOT_CONNECTIONS_UNAVAILABLE",
       );
       expect((await snapshotStanding(f))!.entries).toHaveLength(1);
     });
@@ -1734,7 +1734,7 @@ describe("Music connection authority and immutable actions", () => {
       await f.ready();
       expect(await snapshotStanding(f)).toEqual({ entries: [], unavailable: true });
       await expect(f.run({ action: "revoke_standing", standingId: "x" })).rejects.toThrow(
-        "SONG_CONNECTIONS_UNAVAILABLE",
+        "BOT_CONNECTIONS_UNAVAILABLE",
       );
     });
 
@@ -1742,7 +1742,7 @@ describe("Music connection authority and immutable actions", () => {
       const f = fixture();
       await f.ready();
       await expect(f.run({ action: "revoke_standing", standingId: "x" })).rejects.toThrow(
-        "SONG_CONNECTIONS_UNSUPPORTED",
+        "BOT_CONNECTIONS_UNSUPPORTED",
       );
     });
   });
@@ -1790,7 +1790,7 @@ describe("smart auto-review on a held connection action", () => {
     const { f, review, noteOwnerAnswer } = await withReviewer();
     const action = await f.prepare("update_record");
     expect(action.status).toBe("pending");
-    await expect(attempt(f, action)).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(attempt(f, action)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     expect(review).toHaveBeenCalledTimes(1);
     const denied = f.getState().actions.find((row) => row.id === action.id);
     expect(denied?.reviewerDenied).toMatchObject({
@@ -1806,7 +1806,7 @@ describe("smart auto-review on a held connection action", () => {
   it("records the Owner's decline, and the action does not run", async () => {
     const { f, noteOwnerAnswer } = await withReviewer();
     const action = await f.prepare("update_record");
-    await expect(attempt(f, action)).rejects.toThrow("SONG_CONNECTIONS_APPROVAL_REQUIRED");
+    await expect(attempt(f, action)).rejects.toThrow("BOT_CONNECTIONS_APPROVAL_REQUIRED");
     const result = await f.run({
       action: "decide_action",
       actionId: action.id,

@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
+import type { BotDocument } from "@getpaseo/protocol/bots";
 import {
   applyChordsBotAssignment,
   ChordsBotAssignmentError,
@@ -18,7 +18,7 @@ function expectCode(run: () => unknown, code: string) {
   throw new Error(`Expected ${code}`);
 }
 
-function document(): SongBotDocument {
+function document(): BotDocument {
   return {
     version: 1,
     bots: [

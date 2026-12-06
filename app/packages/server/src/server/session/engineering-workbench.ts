@@ -78,7 +78,10 @@ export interface EngineeringWorkbenchContext {
   emit(message: SessionOutboundMessage): void;
 }
 
-type EngineeringError = { type: string; requestId: string };
+interface EngineeringError {
+  type: string;
+  requestId: string;
+}
 
 /** Engineering, dependency alerts, skill effectiveness and tool diagnostics for one session. */
 export class EngineeringWorkbench {
@@ -114,7 +117,8 @@ export class EngineeringWorkbench {
       this.dispatchSkillEffectiveness(msg) ??
       this.dispatchAgentEngineering(msg);
     return handled?.then(async () => {
-      await Promise.allSettled([...this.pendingReplies]);
+      await Promise.allSettled(this.pendingReplies);
+      return undefined;
     });
   }
 
@@ -143,15 +147,16 @@ export class EngineeringWorkbench {
   }
 
   /** Final one-shot check immediately before delivery of a workbench reply. */
-  consumeReply(message: SessionOutboundMessage): boolean {
+  /** A reply is consumed once; a session whose check reads the timeline answers asynchronously. */
+  async consumeReply(message: SessionOutboundMessage): Promise<boolean> {
     if (message.type === "tool.diagnostics.native.response")
       return this.toolDiagnosticsSession?.consumeNativeReply(message) ?? false;
     if (message.type === "workspace.dependency_alerts.response")
       return this.dependencyAlertsSession?.consumeReply(message) ?? false;
     if (message.type === "workspace.engineering.response")
-      return this.agentEngineeringSession?.consumeReply(message) ?? false;
+      return (await this.agentEngineeringSession?.consumeReply(message)) ?? false;
     if (message.type === "project.skill_effectiveness.response")
-      return this.skillEffectivenessSession?.consumeReply(message) ?? false;
+      return (await this.skillEffectivenessSession?.consumeReply(message)) ?? false;
     return true;
   }
 
@@ -163,13 +168,17 @@ export class EngineeringWorkbench {
     if (!this.allowsOutput(message)) return;
     const check = authorize?.();
     if (!check) {
-      if (!this.ctx.isCleanedUp() && this.consumeReply(message)) this.ctx.emit(message);
+      void this.consumeReply(message).then((consumed) => {
+        if (consumed && !this.ctx.isCleanedUp()) this.ctx.emit(message);
+        return undefined;
+      });
       return;
     }
     const delivery = check.then(
-      (allowed) => {
-        if (allowed && !this.ctx.isCleanedUp() && this.consumeReply(message))
+      async (allowed) => {
+        if (allowed && !this.ctx.isCleanedUp() && (await this.consumeReply(message)))
           this.ctx.emit(message);
+        return undefined;
       },
       () => undefined,
     );
@@ -470,10 +479,10 @@ export class EngineeringWorkbench {
     if (!ctx.orchestrationSkills) throw new Error("SKILL_EFFECTIVENESS_UNAVAILABLE");
     const source = createAgentEngineeringLearningSources({
       agents: ctx.agentManager,
-      // Song learning and harness evaluation are not composed in this host; the sources report
+      // Bot learning and harness evaluation are not composed in this host; the sources report
       // no published versions or delivery metadata.
       skills: ctx.orchestrationSkills,
-      songAccess: async () => null,
+      botAccess: async () => null,
       authorizeAgent: (access, agentId) => this.engineeringAgentAllowed(access, agentId),
       agentIds: async (access) => {
         const workspaces = await ctx.workspaceRegistry.listAll();

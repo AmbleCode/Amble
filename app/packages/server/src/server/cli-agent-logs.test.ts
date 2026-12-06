@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { test } from "vitest";
 import assert from "node:assert";
 import { execFile, spawn } from "node:child_process";
@@ -117,8 +118,10 @@ test("logs --since filters history and live output through the CLI and daemon", 
         title: "logs since",
       });
       const manager = ctx.daemon.daemon.agentManager;
-      await manager.appendTimelineItem(agent.id, { type: "user_message", text: "OLD_USER" });
-      await manager.appendTimelineItem(agent.id, { type: "assistant_message", text: "OLD_REPLY" });
+      const oldUser = { type: "user_message", text: "OLD_USER", messageId: "old-user" } as const;
+      const oldReply = { type: "assistant_message", text: "OLD_REPLY" } as const;
+      await manager.appendTimelineItem(agent.id, oldUser);
+      await manager.appendTimelineItem(agent.id, oldReply);
       const host = `127.0.0.1:${ctx.daemon.port}`;
       const logs = (args: string[]) =>
         runLocalPaseo(["--host", host, ...args], {}, ctx.daemon.paseoHome);
@@ -221,16 +224,25 @@ test("logs --since filters history and live output through the CLI and daemon", 
         await Promise.all([
           waitForCliOutput(futureFollow, "AFTER_CUTOFF"),
           (async () => {
-            await manager.appendTimelineItem(agent.id, {
+            const liveUser = {
               type: "user_message",
               text: "LIVE_BEFORE_CUTOFF",
-            });
-            historyEvents.push({
-              type: "timeline",
-              provider: "codex",
-              timestamp: "2110-01-01T00:00:00Z",
-              item: { type: "user_message", text: "AFTER_CUTOFF" },
-            });
+              messageId: "live-user",
+            } as const;
+            await manager.appendTimelineItem(agent.id, liveUser);
+            // The provider's history continues the chat with a turn Amble has not seen, which
+            // Reload agent appends with the provider's timestamp.
+            historyEvents.push(
+              { type: "timeline", provider: "codex", item: oldUser },
+              { type: "timeline", provider: "codex", item: oldReply },
+              { type: "timeline", provider: "codex", item: liveUser },
+              {
+                type: "timeline",
+                provider: "codex",
+                timestamp: "2110-01-01T00:00:00Z",
+                item: { type: "user_message", text: "AFTER_CUTOFF", messageId: "after-cutoff" },
+              },
+            );
             await ctx.client.refreshAgent(agent.id);
           })(),
         ]);
@@ -285,7 +297,7 @@ test("logs --since filters history and live output through the CLI and daemon", 
   }
 }, 120_000);
 
-test("one-shot logs preserve history order across pages", async () => {
+test("one-shot logs preserve history order across pages and exit when a page times out", async () => {
   const ctx = await createDaemonTestContext();
   try {
     const proxy = new WebSocketServer({ port: 0, host: "127.0.0.1" });
@@ -299,6 +311,7 @@ test("one-shot logs preserve history order across pages", async () => {
         limit?: number;
         cursor?: { epoch: string; seq: number };
       }> = [];
+      let dropTimelineRequests = false;
       proxy.on("connection", (downstream) => {
         const upstream = new WebSocket(`ws://127.0.0.1:${ctx.daemon.port}/ws`);
         upstreams.push(upstream);
@@ -321,6 +334,7 @@ test("one-shot logs preserve history order across pages", async () => {
                 limit: frame.message.limit,
                 cursor: frame.message.cursor,
               });
+              if (dropTimelineRequests) return;
             }
             upstream.send(data, { binary });
           } catch {
@@ -349,7 +363,7 @@ test("one-shot logs preserve history order across pages", async () => {
             : { type: "assistant_message", text, messageId: `message-${index}` },
         );
       }
-      const epoch = manager.fetchTimeline(agent.id, { direction: "tail", limit: 1 }).epoch;
+      const epoch = (await manager.fetchTimeline(agent.id, { direction: "tail", limit: 1 })).epoch;
       const prefix = [
         "--no-warnings",
         "--conditions=source",
@@ -409,25 +423,23 @@ test("one-shot logs preserve history order across pages", async () => {
           json: false,
         },
       ];
+      const runLogs = (flags: string[], timeout = 30_000) =>
+        promisify(execFile)(process.execPath, [...prefix, ...flags], {
+          cwd: ctx.daemon.paseoHome,
+          env: {
+            ...Object.fromEntries(
+              Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+            ),
+            HOME: ctx.daemon.paseoHome,
+            USERPROFILE: ctx.daemon.paseoHome,
+          },
+          maxBuffer: 8 * 1024 * 1024,
+          timeout,
+        });
       const observed: Array<typeof requests> = [];
       for (const entry of cases) {
         requests.length = 0;
-        const { stdout, stderr } = await promisify(execFile)(
-          process.execPath,
-          [...prefix, ...entry.flags],
-          {
-            cwd: ctx.daemon.paseoHome,
-            env: {
-              ...Object.fromEntries(
-                Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
-              ),
-              HOME: ctx.daemon.paseoHome,
-              USERPROFILE: ctx.daemon.paseoHome,
-            },
-            maxBuffer: 8 * 1024 * 1024,
-            timeout: 30_000,
-          },
-        );
+        const { stdout, stderr } = await runLogs(entry.flags);
         const parsed = entry.json
           ? (JSON.parse(stdout) as { agentId: string; items: Array<{ text: string }> })
           : undefined;
@@ -477,6 +489,20 @@ test("one-shot logs preserve history order across pages", async () => {
       assert.deepStrictEqual(observed[6], []);
       assert.deepStrictEqual(observed[9], []);
       assert.deepStrictEqual(observed[10], []);
+
+      // Leave the connection open and withhold only the timeline reply.
+      requests.length = 0;
+      dropTimelineRequests = true;
+      const timedOut = await runLogs(["--tail", "5"], 75_000).then(
+        () => assert.fail("The CLI should exit with an error when the daemon does not reply"),
+        (error: { code: number | null; signal: string | null; stdout: string; stderr: string }) =>
+          error,
+      );
+      assert.strictEqual(requests.length, 1);
+      assert.strictEqual(timedOut.stdout, "");
+      assert.match(timedOut.stderr, /No response to fetch_agent_timeline_request after 60000ms/);
+      assert.strictEqual(timedOut.signal, null, "CLI remained running after printing the timeout");
+      assert.strictEqual(timedOut.code, 1);
     } finally {
       for (const downstream of proxy.clients) downstream.terminate();
       for (const upstream of upstreams) upstream.terminate();

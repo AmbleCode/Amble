@@ -139,6 +139,7 @@ function nameSavedReport(
       },
     };
   }
+  if (report.report.status === "not_fetched") return { ...report, account };
   return {
     ...report,
     account,

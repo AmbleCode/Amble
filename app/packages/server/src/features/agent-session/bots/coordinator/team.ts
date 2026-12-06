@@ -1,5 +1,5 @@
-import type { SongBotDocument } from "@getpaseo/protocol/song-bots";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import type { BotDocument } from "@getpaseo/protocol/bots";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
 import type { CoordinatorIdentity } from "./identity.js";
 
@@ -65,7 +65,7 @@ function cadenceLabel(cadence: StoredSchedule["cadence"]): string {
  * It returns no credentials and never the full instructions of any bot.
  */
 export function buildProjectTeam(input: {
-  document: Pick<SongBotDocument, "bots" | "projects" | "spaces">;
+  document: Pick<BotDocument, "bots" | "projects" | "spaces">;
   identity: CoordinatorIdentity;
   agents: readonly TeamAgent[];
   schedules: readonly StoredSchedule[];
@@ -82,7 +82,7 @@ export function buildProjectTeam(input: {
     const bot = document.bots.find((row) => row.id === botId);
     if (!bot) continue;
     const agent = input.agents.find(
-      (row) => !row.archived && readSongAgentDescriptor(row.labels)?.dotId === botId,
+      (row) => !row.archived && readBotAgentDescriptor(row.labels)?.dotId === botId,
     );
     const authorized = bot.authorizedSpaceIds ?? (bot.spaceId ? [bot.spaceId] : []);
     const defaultName = spaceName(bot.spaceId);

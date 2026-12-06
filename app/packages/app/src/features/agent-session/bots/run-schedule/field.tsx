@@ -2,14 +2,14 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
-import type { SongRunSchedule } from "@getpaseo/protocol/song-creation";
+import type { BotRunSchedule } from "@getpaseo/protocol/bot-creation";
 import type { ScheduleCadence } from "@getpaseo/protocol/schedule/types";
 import { CadenceEditor } from "@/components/schedules/cadence-editor";
 import { SelectField } from "@/components/ui/select-field";
 import { getDeviceTimeZone } from "@/utils/device-timezone";
 import { runScheduleProblem } from "./model";
 
-type Kind = SongRunSchedule["type"];
+type Kind = BotRunSchedule["type"];
 
 /**
  * How often a new Bot runs on its own: every hour (the default), another schedule from the existing
@@ -20,8 +20,8 @@ export function RunScheduleField({
   onChange,
   onProblemChange,
 }: {
-  value: SongRunSchedule;
-  onChange(value: SongRunSchedule): void;
+  value: BotRunSchedule;
+  onChange(value: BotRunSchedule): void;
   /** Why the shown choice cannot be created, so the sheet can hold its submit button. */
   onProblemChange(problem: string | null): void;
 }) {

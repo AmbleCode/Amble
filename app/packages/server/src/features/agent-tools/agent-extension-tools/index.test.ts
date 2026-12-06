@@ -164,7 +164,7 @@ test("schema manifests cannot execute without a caller, and voice catalogs keep 
   const tools = new Map<string, PaseoToolDefinition>();
   const register = (
     name: string,
-    config: Omit<PaseoToolDefinition, "name" | "handler">,
+    config: Omit<PaseoToolDefinition, "name" | "handler" | "group" | "scope" | "permission">,
     handler: PaseoToolDefinition["handler"],
   ) => tools.set(name, { ...config, name, handler });
   registerAgentExtensionToolsInScope({ agentSchemas: true }, f.port, register);

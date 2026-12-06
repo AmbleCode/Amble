@@ -34,7 +34,7 @@ export interface BotsStartComposerProps {
   prepareChat: DotsWorkspaceActions["prepareChat"];
   getSnapshot(): DotsSnapshot;
   change: DotsWorkspaceActions["change"];
-  saveSong(): Promise<void>;
+  saveBot(): Promise<void>;
   onDestination(
     dotId: string,
     draftId: string,
@@ -58,7 +58,7 @@ function botsComposerSettingsGroup(
   error: { message: string } | null | undefined,
 ): SpecialistSettingsGroup | null {
   if (!available || error?.message === "DOTS_PROFILE_UNAVAILABLE") return "models";
-  if (error?.message === "SONG_CREATION_HOST_LINK_REQUIRED") return "spaces";
+  if (error?.message === "BOT_CREATION_HOST_LINK_REQUIRED") return "spaces";
   return null;
 }
 
@@ -72,7 +72,7 @@ export function BotsStartComposer({
   prepareChat,
   getSnapshot,
   change,
-  saveSong: saveBots,
+  saveBot: saveBots,
   onDestination,
   isCurrent,
   onChangeText,
@@ -90,6 +90,14 @@ export function BotsStartComposer({
   })();
   const mention = useComposerMentions({ dotId, onChangeText, textRequest, onTextRequestApplied });
   const { guardSubmit } = mention;
+  // The host this Bot's next chat starts on. The chat link carries it from the moment the send is
+  // accepted, so a create receipt that lands later can only confirm it.
+  const destinationServerId =
+    movedTo ??
+    dot.modelBinding?.serverId ??
+    dot.profileBinding?.serverId ??
+    dot.computerBinding?.serverId ??
+    "";
   // Starter tour: a chip fills the unsent composer; the person still sends it.
   const [starter, setStarter] = useState<{ key: string; text: string } | null>(null);
   const [offerStarters] = useState(() => showStarterTour(getSnapshot().data.chats, dotId));
@@ -116,7 +124,7 @@ export function BotsStartComposer({
   );
   const [tabIds] = useState(() => [draftId]);
   const initialized = useFetchQuery({
-    queryKey: ["song-start-composer", draftId],
+    queryKey: ["bot-start-composer", draftId],
     queryFn: async () => {
       const owner = await botsComposerDraftOwner(dot, draftId);
       await prepareChat(owner, getSnapshot().data.tasks[dotId] ?? "", page, {
@@ -160,7 +168,7 @@ export function BotsStartComposer({
                 pageId: currentPage?.id ?? null,
                 title: payload.text.trim().slice(0, 160),
                 createdAt: Date.now(),
-                serverId: null,
+                serverId: destinationServerId || null,
                 workspaceId: null,
                 agentId: null,
                 ...(currentPage ? { pageRevision: currentPage.revision } : {}),
@@ -173,7 +181,17 @@ export function BotsStartComposer({
         await saveBots();
       }
     },
-    [getSnapshot, isCurrent, dotId, draftId, page, saveBots, change, guardSubmit],
+    [
+      getSnapshot,
+      isCurrent,
+      dotId,
+      draftId,
+      page,
+      saveBots,
+      change,
+      guardSubmit,
+      destinationServerId,
+    ],
   );
   const receiveDestination = useCallback(
     (destination: NewWorkspaceConversationDestination) =>
@@ -196,9 +214,9 @@ export function BotsStartComposer({
   else if (initialized.isError) {
     const code = initialized.error.message;
     notice = t("Could not load the composer. Your task is saved. DOTS_COMPOSER_UNAVAILABLE");
-    if (code === "SONG_CREATION_HOST_LINK_REQUIRED")
+    if (code === "BOT_CREATION_HOST_LINK_REQUIRED")
       notice = t(
-        "Link an authorized Space to a computer or turn off optional capabilities in specialist settings. SONG_CREATION_HOST_LINK_REQUIRED",
+        "Link an authorized Space to a computer or turn off optional capabilities in specialist settings. BOT_CREATION_HOST_LINK_REQUIRED",
       );
     else if (code === "DOTS_PROFILE_UNAVAILABLE")
       notice = t(
@@ -226,7 +244,7 @@ export function BotsStartComposer({
     );
   return (
     <ComposerPurposeProvider purpose="assistant" hideModelControls={hideModelControls}>
-      <WorkspaceComposerEditingSessionsProvider workspaceKey={`song:${draftId}`} tabIds={tabIds}>
+      <WorkspaceComposerEditingSessionsProvider workspaceKey={`bot:${draftId}`} tabIds={tabIds}>
         <ComposerEditingScope tabId={draftId} targetKey={draftId}>
           <MentionSuggestions bots={mention.suggestions} pick={mention.pick} />
           {offerStarters && <StarterTour disabled={disabled} pick={pickStarter} />}
@@ -235,13 +253,7 @@ export function BotsStartComposer({
             activePathname="/dots"
             isPresentationCurrent={current}
             onOpenConversation={receiveDestination}
-            serverId={
-              movedTo ??
-              dot.modelBinding?.serverId ??
-              dot.profileBinding?.serverId ??
-              dot.computerBinding?.serverId ??
-              ""
-            }
+            serverId={destinationServerId}
             draftId={draftId}
             composerHeader={header}
             composerSubmitDisabled={disabled}

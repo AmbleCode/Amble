@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
 vi.mock("@/utils/confirm-dialog", () => ({ confirmDialog: state.confirm }));
 vi.mock("../access", () => ({ useDotsAccess: () => "allowed" }));
 vi.mock("@/runtime/host-runtime", () => {
-  const client = { listSlackAgentConnections: state.listSlack, songWorkflows: state.workflows };
+  const client = { listSlackAgentConnections: state.listSlack, botWorkflows: state.workflows };
   const runtime = {
     getClient: () => client,
     getSnapshot: () => ({ connectionStatus: "connected" }),
@@ -32,7 +32,7 @@ vi.mock("@/runtime/host-runtime", () => {
 vi.mock("@/stores/session-store", () => {
   const getState = () => ({
     sessions: {
-      host: { serverInfo: { features: { songWorkflows: state.workflowsSupported } } },
+      host: { serverInfo: { features: { botWorkflows: state.workflowsSupported } } },
     },
   });
   return {

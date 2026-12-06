@@ -138,7 +138,7 @@ export class LiveBrowserControl {
       };
       const onAbort = () => {
         cleanup();
-        reject(new LiveBrowserError("SONG_LIVE_UNAVAILABLE"));
+        reject(new LiveBrowserError("BOT_LIVE_UNAVAILABLE"));
       };
       const cleanup = () => {
         this.listeners.delete(check);
@@ -156,12 +156,12 @@ export class LiveBrowserControl {
       const state = this.mutable(botId);
       if (state.holder === "human") {
         if (state.heldBy === principalId) return this.get(botId);
-        throw new LiveBrowserError("SONG_LIVE_HELD_BY_OTHER");
+        throw new LiveBrowserError("BOT_LIVE_HELD_BY_OTHER");
       }
       // Audit first: if the row cannot be written, control does not change.
       await this.record("control_taken", botId, { kind: "person", sourceId: principalId });
       if ((await this.options.grantActive?.(botId)) === false)
-        throw new LiveBrowserError("SONG_LIVE_REVOKED");
+        throw new LiveBrowserError("BOT_LIVE_REVOKED");
       state.holder = "human";
       state.heldBy = principalId;
       state.sessionId = sessionId ?? null;
@@ -193,7 +193,7 @@ export class LiveBrowserControl {
       const state = this.mutable(botId);
       // A stale view is overtaken, not an error: report the real state and change nothing (ADR-0167).
       if (expectedEpoch !== undefined && expectedEpoch !== state.epoch) return this.get(botId);
-      if (state.holder !== "human") throw new LiveBrowserError("SONG_LIVE_NOT_HOLDER");
+      if (state.holder !== "human") throw new LiveBrowserError("BOT_LIVE_NOT_HOLDER");
       // Never trap the person: a failed audit write does not block handing back.
       await this.record("control_released", botId, { kind: "person", sourceId: principalId }).catch(
         () => undefined,
@@ -262,10 +262,10 @@ export class LiveBrowserControl {
   assertBotMayAct(botId: string, kind: "observe" | "input"): void {
     const state = this.states.get(botId);
     if (!state) return;
-    if (state.holder === "human") throw new LiveBrowserError("SONG_LIVE_HUMAN_HAS_CONTROL");
-    if (state.recoveryRequired) throw new LiveBrowserError("SONG_LIVE_RECOVERY_REQUIRED");
+    if (state.holder === "human") throw new LiveBrowserError("BOT_LIVE_HUMAN_HAS_CONTROL");
+    if (state.recoveryRequired) throw new LiveBrowserError("BOT_LIVE_RECOVERY_REQUIRED");
     if (kind === "input" && state.resumeSnapshotRequired)
-      throw new LiveBrowserError("SONG_LIVE_SNAPSHOT_REQUIRED");
+      throw new LiveBrowserError("BOT_LIVE_SNAPSHOT_REQUIRED");
   }
 
   private serial<T>(botId: string, run: () => Promise<T>): Promise<T> {
@@ -323,7 +323,7 @@ export class LiveBrowserControl {
         secretRequested: false,
       });
     } catch {
-      throw new LiveBrowserError("SONG_LIVE_AUDIT_UNAVAILABLE");
+      throw new LiveBrowserError("BOT_LIVE_AUDIT_UNAVAILABLE");
     }
   }
 

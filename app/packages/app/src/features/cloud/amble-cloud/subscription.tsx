@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from "react";
+import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { useTranslation } from "react-i18next";
-import { SettingsCard, SettingsRow, SettingsSection } from "@/components/settings";
+import { SettingsRow, SettingsSection } from "@/components/settings";
 import { Button } from "@/components/ui/button";
 import { isMacAppStoreDesktop } from "@/features/host-presence/host-distribution";
 import {
@@ -259,9 +260,9 @@ export function CloudSubscriptionSection({ upgrade }: { upgrade: UpgradeControll
   );
   return (
     <SettingsSection title={t("ambleCloud.subscription")} testID="amble-cloud-subscription">
-      <SettingsCard>
+      <SettingsPlainRows>
         <CloudRow view={view} actions={actions} />
-      </SettingsCard>
+      </SettingsPlainRows>
     </SettingsSection>
   );
 }

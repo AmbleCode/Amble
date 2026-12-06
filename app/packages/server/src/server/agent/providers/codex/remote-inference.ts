@@ -36,10 +36,12 @@ export function applyCodexRemoteInferenceRequest(
   params.environments = [];
   params.approvalPolicy = "never";
   params.approvalsReviewer = "user";
-  params.config = {
-    ...(params.config as Record<string, unknown>),
-    ...codexRemoteInferenceConfig(),
-  };
+  const base = Object.fromEntries(
+    Object.entries((params.config as Record<string, unknown> | undefined) ?? {}).filter(
+      ([key]) => key !== "mcp_servers" && !key.startsWith("mcp_servers."),
+    ),
+  );
+  params.config = { ...base, ...codexRemoteInferenceConfig() };
   if ("threadId" in params) params.sandboxPolicy = { type: "readOnly" };
   else {
     params.sandbox = "read-only";

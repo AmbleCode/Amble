@@ -121,7 +121,10 @@ export function ModelSection({
     provider: modelSubtitle(model),
   });
   // Spinner while pending; a static glyph when the system asks for reduced motion.
-  const pendingMark = reducedMotion ? <Glyph icon={Loader} /> : <ThemedSpinner size="small" />;
+  const pendingMark = useMemo(
+    () => (reducedMotion ? <Glyph icon={Loader} /> : <ThemedSpinner size="small" />),
+    [reducedMotion],
+  );
 
   const renderTrigger = useCallback(
     (input: { isOpen: boolean; hovered: boolean; pressed: boolean }) => (

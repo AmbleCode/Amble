@@ -144,15 +144,15 @@ test.each([1200, 390])("Bots rows show reported facts and fit at %ipx", async (w
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} />),
     );
-    const a = page.getByTestId("song-bot-facts-a");
+    const a = page.getByTestId("bot-facts-a");
     await expect.element(a).toBeVisible();
-    const text = container.querySelector('[data-testid="song-bot-facts-a"]')?.textContent ?? "";
+    const text = container.querySelector('[data-testid="bot-facts-a"]')?.textContent ?? "";
     expect(text).toContain("Over your cost warning");
     expect(text).toContain("Launch");
     expect(text).toContain("Cost 5.25 USD");
     expect(text).toContain("Next run");
     // Every Bot is an equal card at every width, so each shows its own facts.
-    expect(container.querySelector('[data-testid="song-bot-facts-b"]')?.textContent).toBe(
+    expect(container.querySelector('[data-testid="bot-facts-b"]')?.textContent).toBe(
       "Schedule paused",
     );
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
@@ -188,9 +188,9 @@ test.each([1200, 390])("team chats open their project room at %ipx", async (widt
         />,
       ),
     );
-    await expect.element(page.getByTestId("song-team-members-p")).toBeInTheDocument();
+    await expect.element(page.getByTestId("bot-team-members-p")).toBeInTheDocument();
     // The Coordinator is the team chat, never a bot card of its own.
-    expect(container.querySelector('[data-testid="song-bot-coordinator-p"]')).toBeNull();
+    expect(container.querySelector('[data-testid="bot-coordinator-p"]')).toBeNull();
     await page.getByRole("button", { name: "Open project Launch" }).click();
     expect(open).toHaveBeenCalledWith("p");
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);
@@ -255,7 +255,7 @@ test("a host-reported stop shows on the row and the Projects menu assigns", asyn
         />,
       ),
     );
-    expect(container.querySelector('[data-testid="song-bot-facts-b"]')?.textContent).toBe(
+    expect(container.querySelector('[data-testid="bot-facts-b"]')?.textContent).toBe(
       "Stopped at your running-time limit",
     );
     await page.getByRole("button", { name: "More actions for Writer" }).click();
@@ -282,7 +282,7 @@ test.each([1200, 390])(
     container.style.cssText = "height:100vh;display:flex;flex-direction:column";
     document.body.append(container);
     const root = createRoot(container);
-    const pet = "song-bot-a";
+    const pet = "bot-a";
     try {
       await act(async () =>
         root.render(
@@ -336,7 +336,7 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
     await act(async () =>
       root.render(<BotsOverview data={data} selectDot={noop} editDot={noop} newDot={noop} />),
     );
-    expect(container.querySelector('[data-testid="song-home-start"]')).toBeNull();
+    expect(container.querySelector('[data-testid="bot-home-start"]')).toBeNull();
     await act(async () =>
       root.render(
         <BotMentionProvider router={router}>
@@ -344,9 +344,9 @@ test("the message box leads the home when Bots can be mentioned, and is absent o
         </BotMentionProvider>,
       ),
     );
-    await expect.element(page.getByTestId("song-home-start")).toBeVisible();
-    const start = container.querySelector('[data-testid="song-home-start"]')!;
-    const roster = container.querySelector('[data-testid="song-roster"]')!;
+    await expect.element(page.getByTestId("bot-home-start")).toBeVisible();
+    const start = container.querySelector('[data-testid="bot-home-start"]')!;
+    const roster = container.querySelector('[data-testid="bot-roster"]')!;
     // The box comes before the Bots, and fits the page.
     expect(start.compareDocumentPosition(roster) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(container.scrollWidth).toBeLessThanOrEqual(container.clientWidth);

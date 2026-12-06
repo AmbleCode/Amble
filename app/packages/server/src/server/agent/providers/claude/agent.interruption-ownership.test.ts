@@ -58,8 +58,10 @@ test.each(["replace", "rewind"] as const)(
     });
     // Catalog qualification is independent; this fixture must never discover or launch providers.
     vi.spyOn(client, "fetchCatalog").mockResolvedValue({ models: [], modes: [] });
+    client.isAvailable = async () => true;
     const manager = new AgentManager({
       clients: { claude: client },
+      providerDefinitions: { claude: { enabled: true } },
       registry: storage,
       logger,
       rescueTimeouts: { interruptSessionMs: 10 },
@@ -76,7 +78,7 @@ test.each(["replace", "rewind"] as const)(
       if (!session) throw new Error("Expected the actual Claude session");
       const providerStart = vi.spyOn(session, "startTurn");
       const providerRewind = vi.spyOn(session, "revertConversation");
-      const stream = manager.streamAgent(agent.id, "native A");
+      const stream = manager.streamAgent(agent.id, "native A", { clientMessageId: "native-a" });
       streams.push(stream);
       const started = await stream.next();
       expect(started.value).toMatchObject({ type: "turn_started" });
@@ -100,6 +102,9 @@ test.each(["replace", "rewind"] as const)(
         permissionMode: "default",
         model: "opus",
       });
+      // Claude emits the submitted user echo on a timer; let it reach the timeline so
+      // the row carries the provider message id a rewind resolves against.
+      await new Promise<void>((resolve) => setTimeout(resolve, 10));
 
       vi.useFakeTimers();
       let mutationState = "pending";
@@ -109,7 +114,7 @@ test.each(["replace", "rewind"] as const)(
           streams.push(replacement);
           await replacement.next();
         } else {
-          await manager.rewind(agent.id, prompt.value.uuid, "conversation");
+          await manager.rewind(agent.id, "native-a", "conversation");
         }
       })().then(
         () => {

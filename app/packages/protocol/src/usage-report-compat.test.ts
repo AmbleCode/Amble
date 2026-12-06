@@ -79,6 +79,26 @@ test.each<UsageReport>([
   } else expect(wire.windows[0]?.headline).toBe(true);
 });
 
+test("not_fetched is an additive wire value that 0.2.3 reports never carry", () => {
+  const report = { status: "not_fetched" as const, windows: [] };
+  // The new wire schema and validator accept it.
+  expect(UsageReportWireSchema.safeParse(report).success).toBe(true);
+  expect(validateWSOutboundMessage(frame(report)).success).toBe(true);
+  expect(normalizeUsageReportWire(UsageReportWireSchema.parse(report))).toEqual({
+    status: "not_fetched",
+  });
+  // The frozen 0.2.3 report schema has no such status, so a 0.2.3 host never sent one and
+  // every 0.2.3-shaped report above still validates unchanged.
+  expect(PreviousReportSchema.safeParse(report).success).toBe(false);
+});
+
+test("a 0.2.3-shaped report round-trips unchanged through the new wire schema", () => {
+  const previous = { status: "available" as const, windows: [{ id: "weekly", label: "Weekly" }] };
+  const parsed = UsageReportWireSchema.parse(previous);
+  expect(parsed).toEqual(previous);
+  expect(validateWSOutboundMessage(frame(parsed)).success).toBe(true);
+});
+
 test("explicit summary wins over retained headline when reading older metadata", () => {
   const report = normalizeUsageReportWire({
     status: "available",

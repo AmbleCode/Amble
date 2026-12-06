@@ -28,7 +28,7 @@ export function BotComputerList({
   const { t } = useTranslation();
   if (hosts.length === 0)
     return (
-      <Text style={styles.muted} testID="song-computer-list-empty">
+      <Text style={styles.muted} testID="bot-computer-list-empty">
         {t("No saved computers")}
       </Text>
     );
@@ -37,7 +37,7 @@ export function BotComputerList({
       style={styles.list}
       role="radiogroup"
       accessibilityLabel={t("Computer for models and profiles")}
-      testID="song-computer-list"
+      testID="bot-computer-list"
     >
       {hosts.map((host) => (
         <ComputerListRow
@@ -71,7 +71,7 @@ function ComputerListRow({
       selected={selected}
       active={false}
       onPress={press}
-      testID={`song-computer-option-${host.serverId}`}
+      testID={`bot-computer-option-${host.serverId}`}
     />
   );
 }

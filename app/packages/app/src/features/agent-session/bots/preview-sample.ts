@@ -48,7 +48,7 @@ export function previewSampleData(now: number): DotsData {
     dots: [
       bot("sample-seo", "Growth: SEO and content", "sample-growth"),
       bot("sample-videos", "Growth: daily videos", "sample-growth"),
-      bot("sample-jobs", "Music: auto job applier", null),
+      bot("sample-jobs", "Jobs: auto job applier", null),
       bot("sample-research", "Research assistant", "sample-studio"),
       bot("sample-writer", "Writer", "sample-studio"),
       bot(

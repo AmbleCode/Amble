@@ -42,7 +42,7 @@ test("actual XLSB worksheet records resolve saved DrawingML pictures and cached 
   for (const [name, bytes] of Object.entries(media))
     if (/^xl\/(drawings|media|charts)\//.test(name)) parts[name] = bytes;
   parts["xl/worksheets/_rels/sheet1.bin.rels"] = strToU8(
-    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rDrawing" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../../drawings/drawing1.xml"/></Relationships>',
+    '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rDrawing" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing1.xml"/></Relationships>',
   );
   const bytes = zipSync(parts),
     snapshot = bytes.slice(),

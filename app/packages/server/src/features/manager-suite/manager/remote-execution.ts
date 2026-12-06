@@ -103,6 +103,12 @@ export interface ManagerAdaptationObservationGuard {
 export interface ManagerCurrentRemoteSnapshot {
   snapshot: ManagerRemoteSnapshot;
   assertCurrent(): void;
+  /**
+   * Identity and lease only, without the capture's freshness age. Callers may use it only
+   * for a terminal that already finished (completed/failed), whose bytes cannot change.
+   * Absent means the same as `assertCurrent`.
+   */
+  assertTerminalCurrent?(): void;
   captureAdaptation?(
     input: { task: ManagerTask; plan: ManagerExecutionPlan },
     authority: ManagerAuthority,

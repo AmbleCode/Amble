@@ -1,11 +1,15 @@
 import { describe, expect, test, vi } from "vitest";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
-import { createAgentMessageDelivery } from "../../../server/agent/agent-messages/index.js";
+import {
+  createAgentMessageDelivery,
+  createMemoryAgentMessageQueueStore,
+} from "../../../server/agent/agent-messages/index.js";
 import { reportFailedAgentMessage } from "./index.js";
 
-function harness(failure: unknown) {
+async function harness(failure: unknown) {
   const sent: { recipientId: string; prompt: unknown }[] = [];
   const delivery = createAgentMessageDelivery({
+    store: createMemoryAgentMessageQueueStore(),
     dispatch: async (batch) => {
       if (batch.recipientId === "recipient") throw failure;
       sent.push({ recipientId: batch.recipientId, prompt: batch.prompt });
@@ -17,9 +21,9 @@ function harness(failure: unknown) {
       return () => clearTimeout(timer);
     },
   });
-  const receipt = delivery.enqueue({
+  const receipt = await delivery.enqueue({
     recipientId: "recipient",
-    prompt: "Do the report",
+    text: "Do the report",
     source: { kind: "agent-message", agentId: "sender" },
   });
   reportFailedAgentMessage({
@@ -35,7 +39,7 @@ function harness(failure: unknown) {
 
 describe("reportFailedAgentMessage", () => {
   test("tells the sender why a queued message was dropped", async () => {
-    const { receipt, sent } = harness(new Error("provider refused the resume"));
+    const { receipt, sent } = await harness(new Error("provider refused the resume"));
     await expect(receipt.dispatched).rejects.toThrow("provider refused the resume");
     await vi.waitFor(() => expect(sent).toHaveLength(1));
     expect(sent[0]!.recipientId).toBe("sender");
@@ -45,7 +49,7 @@ describe("reportFailedAgentMessage", () => {
   });
 
   test("says nothing about a withdrawn message", async () => {
-    const { delivery, receipt, sent } = harness(new Error("unused"));
+    const { delivery, receipt, sent } = await harness(new Error("unused"));
     delivery.withdrawPending("recipient", () => true);
     await expect(receipt.dispatched).rejects.toThrow("Agent message withdrawn");
     await delivery.close();

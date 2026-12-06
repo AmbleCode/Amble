@@ -23,14 +23,21 @@ import { KeyboardActionDispatcherProvider } from "@/keyboard/keyboard-action-dis
 import { ToastProvider } from "@/contexts/toast-context";
 import { SidebarModelProvider } from "@/components/sidebar/sidebar-model";
 import type { SidebarNavPreference } from "@/sidebar-nav/model";
+import { DEFAULT_USAGE_PREFERENCES, type UsagePreferences } from "@/usage/preferences";
 
 const fixture = vi.hoisted(() => ({
   settings: {
     managerViewEnabled: false,
-    songEnabled: true,
+    botEnabled: true,
     sidebarNavItems: [] as SidebarNavPreference[],
     sidebarFooterItems: [] as SidebarNavPreference[],
-    usage: { serverId: null as string | null },
+    usage: {
+      displayAs: "used",
+      pins: null,
+      serverId: null,
+      cardOrder: [],
+      cardVisibility: {},
+    } as UsagePreferences,
   },
   pathname: "/open-project",
   theme: "dark" as "dark" | "light",
@@ -265,10 +272,10 @@ beforeEach(async () => {
   await i18n.changeLanguage("en");
   fixture.settings = {
     managerViewEnabled: false,
-    songEnabled: true,
+    botEnabled: true,
     sidebarNavItems: [],
     sidebarFooterItems: [],
-    usage: { serverId: null },
+    usage: { ...DEFAULT_USAGE_PREFERENCES },
   };
   fixture.pathname = "/open-project";
   fixture.activityTotal = 3;
@@ -284,24 +291,29 @@ afterAll(() => {
 
 test("the sidebar leads with Amble's navigation order and names", async () => {
   await render(1440, "dark");
+  // First install leads with the short default set; the rest stay hidden until chosen.
   expect(navOrder()).toEqual([
     "sidebar-search",
-    "sidebar-library",
-    "sidebar-activity",
-    "sidebar-artifacts",
-    "sidebar-sessions",
-    "sidebar-schedules",
     "sidebar-global-new-workspace",
+    "sidebar-library",
+    "sidebar-schedules",
     "sidebar-dots",
   ]);
   await expect.element(page.getByTestId("sidebar-library")).toHaveTextContent("Projects");
   await expect.element(page.getByTestId("sidebar-dots")).toHaveTextContent("Bots");
-  // The attention count rides the Activity row only, in the accent pill.
-  await expect.element(page.getByTestId("sidebar-activity-badge")).toHaveTextContent("3");
-  expect(page.getByTestId("sidebar-library-badge").query()).toBeNull();
   // The current destination reads as selected, not only as a colour.
   expect(page.getByTestId("sidebar-library").element().getAttribute("aria-current")).toBe("page");
   expect(page.getByTestId("sidebar-search").element().getAttribute("aria-current")).toBeNull();
+});
+
+test("the attention count rides the Activity row only, in the accent pill", async () => {
+  fixture.settings.sidebarNavItems = [
+    { key: "library", visible: true },
+    { key: "activity", visible: true },
+  ];
+  await render(1440, "dark");
+  await expect.element(page.getByTestId("sidebar-activity-badge")).toHaveTextContent("3");
+  expect(page.getByTestId("sidebar-library-badge").query()).toBeNull();
 });
 
 test("footer keeps Add project, the computer card, Settings, More, Usage and Help reachable", async () => {
@@ -321,6 +333,7 @@ test("footer keeps Add project, the computer card, Settings, More, Usage and Hel
 
 test("shared apps appear only when this device has saved some, with a quiet count", async () => {
   fixture.sharedApps = { available: true, count: 4 };
+  fixture.settings.sidebarNavItems = [{ key: "shared-apps", visible: true }];
   await render(1440, "dark");
   await expect.element(page.getByTestId("sidebar-shared-apps-count")).toHaveTextContent("4");
   expect(page.getByTestId("sidebar-shared-apps-badge").query()).toBeNull();

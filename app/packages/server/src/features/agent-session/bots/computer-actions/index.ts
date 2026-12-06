@@ -10,8 +10,8 @@ export type {
 } from "./contracts.js";
 export {
   registerBotsComputerToolsInScope,
-  hideMusicBrowserToolsFromOrdinaryAgent,
-  MUSIC_BROWSER_TOOL_PREFIX,
+  hideBotBrowserToolsFromOrdinaryAgent,
+  BOT_BROWSER_TOOL_PREFIX,
 } from "./tools.js";
 export type { BotsComputerToolPort } from "./tools.js";
 export { createBotsComputerBrowserGuard } from "./guard.js";

@@ -5,6 +5,7 @@ import { expect, test } from "vitest";
 import pino from "pino";
 import { WorkspaceFilesSession } from "./workspace-files-session.js";
 import { DownloadTokenStore } from "../../file-download/token-store.js";
+import { DaemonStateGuard } from "../../daemon-state-guard.js";
 import { getExplorerFileVersion, writeExplorerSpreadsheet } from "../../file-explorer/service.js";
 import { SessionAuthorization, OWNER_PERMISSIONS } from "../../authorization/index.js";
 import type { FileWriteRequest, SessionOutboundMessage } from "../../messages.js";
@@ -24,6 +25,7 @@ test("owners save exact XLSX bytes; stale, revoked, missing, outside-root and li
       authorizeFileMutation: async () => allowed,
     },
     paseoHome: root,
+    daemonState: new DaemonStateGuard({ paseoHome: root, canAccessDaemonState: () => true }),
     logger: pino({ level: "silent" }),
     downloadTokenStore: new DownloadTokenStore({ ttlMs: 60000 }),
   });

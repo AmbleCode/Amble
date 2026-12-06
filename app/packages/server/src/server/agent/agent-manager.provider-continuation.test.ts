@@ -245,10 +245,10 @@ async function fixture(
     await storage.flush();
     rmSync(cwd, { recursive: true, force: true });
   });
-  const notices = () =>
-    manager
-      .getTimeline(agent.id)
-      .flatMap((item) => (item.type === "notification" ? [item.message] : []));
+  const notices = async () =>
+    (await manager.getTimeline(agent.id)).flatMap((item) =>
+      item.type === "notification" ? [item.message] : [],
+    );
   return {
     manager,
     storage,
@@ -273,7 +273,7 @@ async function fixture(
 test("an idle chat continues on another service with the same identity and history", async () => {
   const f = await fixture();
   await f.send("First request");
-  const before = f.manager.getTimeline(f.agent.id);
+  const before = await f.manager.getTimeline(f.agent.id);
   const oldSession = f.latest();
 
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" });
@@ -285,11 +285,11 @@ test("an idle chat continues on another service with the same identity and histo
   expect(after?.config.model).toBe("m2");
   expect(after?.config.title).toBe("Release notes");
   expect(after?.labels).toMatchObject({ topic: "release" });
-  expect(f.manager.getTimeline(f.agent.id).slice(0, before.length)).toEqual(before);
-  expect(f.manager.getTimeline(f.agent.id)).toContainEqual(
+  expect((await f.manager.getTimeline(f.agent.id)).slice(0, before.length)).toEqual(before);
+  expect(await f.manager.getTimeline(f.agent.id)).toContainEqual(
     expect.objectContaining({ type: "user_message", text: "First request" }),
   );
-  expect(f.notices().at(-1)).toBe("Continued on “Claude two”.");
+  expect((await f.notices()).at(-1)).toBe("Continued on “Claude two”.");
   // The old native session is closed; the new one is a fresh session on the other provider.
   expect(oldSession && f.closes).toContain(oldSession.id);
   expect(f.creates.map((create) => create.provider)).toEqual(["p0", "p2"]);
@@ -312,11 +312,11 @@ test.each([
       },
     });
     await f.send("Keep this earlier request saved.");
-    const before = f.manager.getTimeline(f.agent.id);
+    const before = await f.manager.getTimeline(f.agent.id);
 
     await f.manager.continueOnProvider(f.agent.id, { provider: "p2" });
 
-    const timeline = f.manager.getTimeline(f.agent.id);
+    const timeline = await f.manager.getTimeline(f.agent.id);
     expect(timeline.slice(0, before.length)).toEqual(before);
     const notifications = timeline
       .slice(before.length)
@@ -353,7 +353,7 @@ test("the chat keeps working on the new provider", async () => {
   await f.manager.continueOnProvider(f.agent.id, { provider: "p2", model: "m2" });
   await f.send("Second request");
   expect(f.latest()?.provider).toBe("p2");
-  expect(f.manager.getTimeline(f.agent.id)).toContainEqual(
+  expect(await f.manager.getTimeline(f.agent.id)).toContainEqual(
     expect.objectContaining({ type: "user_message", text: "Second request" }),
   );
 });
@@ -372,7 +372,7 @@ test("a running turn refuses the move and leaves the chat untouched", async () =
   expect(f.live()?.provider).toBe("p0");
   expect(f.creates).toHaveLength(1);
   expect(f.closes).toEqual([]);
-  expect(f.notices()).toEqual([]);
+  expect(await f.notices()).toEqual([]);
   session?.finishHeldTurn();
   while (!(await stream.next()).done) {
     // drain
@@ -408,7 +408,7 @@ test("the provider the chat is already on is refused, not silently accepted", as
   );
   expect(f.creates).toHaveLength(1);
   expect(f.closes).toEqual([]);
-  expect(f.notices()).toEqual([]);
+  expect(await f.notices()).toEqual([]);
 });
 
 test.each([
@@ -423,7 +423,7 @@ test.each([
   expect(f.live()?.provider).toBe("p0");
   expect(f.creates).toHaveLength(1);
   expect(f.closes).toEqual([]);
-  expect(f.notices()).toEqual([]);
+  expect(await f.notices()).toEqual([]);
 });
 
 test("a target that fails to start leaves the saved chat on its old provider", async () => {
@@ -486,7 +486,7 @@ test("a refused move does not take a routed chat out of Amble Routing", async ()
 test("assessing a move changes nothing and uses the move's own refusals", async () => {
   const f = await fixture();
   await f.send("First request");
-  const before = f.manager.getTimeline(f.agent.id);
+  const before = await f.manager.getTimeline(f.agent.id);
 
   expect(await f.manager.assessProviderContinuation(f.agent.id, "p2")).toEqual({ eligible: true });
   expect(await f.manager.assessProviderContinuation(f.agent.id, "p0")).toMatchObject({
@@ -505,7 +505,7 @@ test("assessing a move changes nothing and uses the move's own refusals", async 
   expect(f.live()?.provider).toBe("p0");
   expect(f.creates).toHaveLength(1);
   expect(f.closes).toEqual([]);
-  expect(f.manager.getTimeline(f.agent.id)).toEqual(before);
+  expect(await f.manager.getTimeline(f.agent.id)).toEqual(before);
 });
 
 test("assessment reports a strict-mode gap and a running reply, and lets a self-move wait", async () => {
@@ -564,7 +564,7 @@ test("a chat on a provider can move onto Amble Routing and becomes a routed chat
     "lyre.routing.enabled": "true",
     "lyre.keys.autoFailover": "false",
   });
-  expect(f.notices().at(-1)).toBe("Continued on Amble Routing, starting with “Codex one”.");
+  expect((await f.notices()).at(-1)).toBe("Continued on Amble Routing, starting with “Codex one”.");
   expect(f.live()?.labels.topic).toBe("release");
 });
 

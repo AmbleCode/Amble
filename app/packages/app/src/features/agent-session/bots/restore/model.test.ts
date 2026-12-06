@@ -1,6 +1,6 @@
 import { expect, it, vi } from "vitest";
 import { emptyDotsData, readDotsData } from "../model";
-import { prepareBotsRestore, SONG_BACKUP_MAX_CHARACTERS } from "./model";
+import { prepareBotsRestore, BOT_BACKUP_MAX_CHARACTERS } from "./model";
 import { createBotsRestoreController, type BotsRestorePorts } from "./controller";
 
 it("remaps Bots project Space and multiple bot assignments to imported device copies", () => {
@@ -148,7 +148,7 @@ it("strictly rejects malformed, cyclic, unsupported and oversized backups before
   ])
     expect(() => prepareBotsRestore(emptyDotsData(), raw, ids())).toThrow("DOTS_RESTORE_INVALID");
   expect(() =>
-    prepareBotsRestore(emptyDotsData(), " ".repeat(SONG_BACKUP_MAX_CHARACTERS + 1), ids()),
+    prepareBotsRestore(emptyDotsData(), " ".repeat(BOT_BACKUP_MAX_CHARACTERS + 1), ids()),
   ).toThrow("DOTS_RESTORE_LIMIT");
   expect(() =>
     prepareBotsRestore(emptyDotsData(), JSON.stringify(backup()), () => "duplicate"),

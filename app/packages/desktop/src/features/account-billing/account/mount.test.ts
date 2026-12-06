@@ -132,6 +132,8 @@ beforeEach(() => {
   f.deletionOptions = null;
   f.savedSession = { hostId, projectUrl, refreshToken: "fixture-refresh" };
   vi.stubEnv("LYRE_HOST_DIRECTORY_ENABLED", "false");
+  // AMBLE_CLOUD_CONTROL_URL takes precedence over the earlier LYRE_ name, so both are cleared.
+  vi.stubEnv("AMBLE_CLOUD_CONTROL_URL", "");
   vi.stubEnv("LYRE_CLOUD_CONTROL_URL", "");
   vi.useFakeTimers();
   vi.spyOn(Math, "random").mockReturnValue(0);

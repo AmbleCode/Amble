@@ -1,17 +1,17 @@
 import { z } from "zod";
 import { sha256 } from "@noble/hashes/sha2.js";
 import { bytesToHex, utf8ToBytes } from "@noble/hashes/utils.js";
-import { SongConnectionMonitorSourceSchema } from "@getpaseo/protocol/song-connections";
+import { BotConnectionMonitorSourceSchema } from "@getpaseo/protocol/bot-connections";
 import {
-  canonicalSongResponsibilityRequest,
-  SongResponsibilityTargetSchema,
-  type SongResponsibilitiesRequest,
-  type SongResponsibility,
-  SongResponsibilitySourceRuleSchema,
-} from "@getpaseo/protocol/song-responsibilities";
+  canonicalBotResponsibilityRequest,
+  BotResponsibilityTargetSchema,
+  type BotResponsibilitiesRequest,
+  type BotResponsibility,
+  BotResponsibilitySourceRuleSchema,
+} from "@getpaseo/protocol/bot-responsibilities";
 
 /** Display values are captured from the selected canonical conversation, never inferred from a title. */
-export const ResponsibilitySelectionSchema = SongResponsibilityTargetSchema.extend({
+export const ResponsibilitySelectionSchema = BotResponsibilityTargetSchema.extend({
   provider: z.string().min(1).max(200),
   model: z.string().min(1).max(200).nullable(),
 });
@@ -23,7 +23,7 @@ export const ResponsibilityFormSchema = z.strictObject({
   nextWakeAt: z.string().max(80),
   maxWakes: z.string().max(8),
   expiresAt: z.string().max(80),
-  sources: z.array(SongConnectionMonitorSourceSchema).max(32),
+  sources: z.array(BotConnectionMonitorSourceSchema).max(32),
   sourceServer: z.string().max(100),
   sourceOperation: z.string().max(2200),
   sourceArguments: z.string().max(16000),
@@ -59,8 +59,8 @@ export function responsibilityDraftKey(selection: ResponsibilitySelection): stri
 }
 
 /** Local journal integrity only. Host admission independently validates its immutable intent. */
-export const responsibilityIntentDigest = (intent: SongResponsibilitiesRequest): string =>
-  bytesToHex(sha256(utf8ToBytes(canonicalSongResponsibilityRequest(intent))));
+export const responsibilityIntentDigest = (intent: BotResponsibilitiesRequest): string =>
+  bytesToHex(sha256(utf8ToBytes(canonicalBotResponsibilityRequest(intent))));
 
 export function emptyResponsibilityForm(): ResponsibilityForm {
   return {
@@ -82,7 +82,7 @@ export function emptyResponsibilityForm(): ResponsibilityForm {
   };
 }
 
-export function responsibilityFormFor(record: SongResponsibility): ResponsibilityForm {
+export function responsibilityFormFor(record: BotResponsibility): ResponsibilityForm {
   return {
     name: record.name,
     objective: record.objective,
@@ -150,7 +150,7 @@ export function validateResponsibilityForm(form: ResponsibilityForm, now: number
       ![form.everyMinutes, form.maxUnchangedMinutes, form.maxCheckSeconds].every((value) =>
         /^[1-9][0-9]*$/.test(value),
       ) ||
-      !SongResponsibilitySourceRuleSchema.safeParse(responsibilitySourceRule(form)).success
+      !BotResponsibilitySourceRuleSchema.safeParse(responsibilitySourceRule(form)).success
     )
       return "Use a check interval from 1 to 10080 minutes, a backoff cap at least that interval, and a source deadline from 1 to 120 seconds";
   }

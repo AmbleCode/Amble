@@ -113,7 +113,7 @@ function ScheduleTriggerCard({
   trigger: ScheduleTrigger;
 }): ReactElement {
   const { t } = useTranslation();
-  const { loadState, hostErrors } = useSchedules();
+  const { loadState, hostWarnings } = useSchedules();
   const live = useMemo<AggregatedSchedule | null>(() => {
     if (loadState.status !== "loaded") return null;
     return (
@@ -124,7 +124,9 @@ function ScheduleTriggerCard({
   }, [loadState, serverId, trigger.scheduleId]);
   const lookup = resolveScheduleLookup({
     loadStatus: loadState.status,
-    hostFailed: hostErrors.some((error) => error.serverId === serverId),
+    hostFailed: hostWarnings.some(
+      (warning) => warning.reason === "request-failed" && warning.serverId === serverId,
+    ),
     found: live !== null,
   });
 

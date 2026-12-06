@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { RoomTranscriptEntry } from "@getpaseo/protocol/song-room-transcript";
+import type { RoomTranscriptEntry } from "@getpaseo/protocol/bot-room-transcript";
 import { emptyDotsData, type DotsData } from "../model";
 import {
   appendOlder,
@@ -34,11 +34,11 @@ const entry = (id: string): RoomTranscriptEntry => ({
 
 describe("room transcript model", () => {
   it("maps the host's codes to what the Owner can do", () => {
-    expect(classifyTranscriptError(new Error("SONG_ROOM_TRANSCRIPT_UNAVAILABLE"))).toBe(
+    expect(classifyTranscriptError(new Error("BOT_ROOM_TRANSCRIPT_UNAVAILABLE"))).toBe(
       "unavailable",
     );
-    expect(classifyTranscriptError(new Error("SONG_ROOM_TRANSCRIPT_DENIED"))).toBe("denied");
-    expect(classifyTranscriptError(new Error("SONG_ROOM_TRANSCRIPT_NOT_FOUND"))).toBe("notFound");
+    expect(classifyTranscriptError(new Error("BOT_ROOM_TRANSCRIPT_DENIED"))).toBe("denied");
+    expect(classifyTranscriptError(new Error("BOT_ROOM_TRANSCRIPT_NOT_FOUND"))).toBe("notFound");
     expect(classifyTranscriptError(new Error("timeout"))).toBe("error");
     expect(classifyTranscriptError("x")).toBe("error");
   });

@@ -1,10 +1,10 @@
-# Song host pages
+# Bot host pages
 
-Public entry: `index.ts`. `BotsPagesService` owns optional computer-backed Song
+Public entry: `index.ts`. `BotsPagesService` owns optional computer-backed Bot
 metadata through injected persistence and current host authority. It owns no
 provider, repository or conversation runtime. Pending review calls own bounded
 timers and abort listeners, retired on settlement or `dispose()`.
-The existing Amble tool catalog composes `registerSongPageToolsInScope`; root
+The existing Amble tool catalog composes `registerBotPageToolsInScope`; root
 composition supplies the session RPC, canonical agent identity and history port.
 
 Linking creates an **empty** Space. It does not import, enumerate or disclose
@@ -93,11 +93,11 @@ cannot revive. No history is deleted, and no account/device migration occurs.
 
 Page deletion retains children at the deleted
 page's parent and increments their revisions. Stale edits fail with
-`SONG_PAGES_CONFLICT`; the client preserves its draft and can read the new page.
+`BOT_PAGES_CONFLICT`; the client preserves its draft and can read the new page.
 
 `FileBotsPagesPersistence(directory)` uses owner hashes as filenames, bounded
 reads, mode-restricted atomic replacements and preserved corrupt bytes. It is
-for daemon-owned Song data, never arbitrary project filesystem access. There
+for daemon-owned Bot data, never arbitrary project filesystem access. There
 are no supplied filesystem paths and no project gateway bypass.
 
 `waitForReview(access, reviewId, digest, signal?)` registers before rereading
@@ -114,4 +114,4 @@ checks current authority again afterward. No synthetic provider permissions or
 automatic follow-up turns are introduced.
 
 Implementation, retention and validation:
-[Song page completion record](../../../../../../docs/implementation/song-pages-completion-20261018.md).
+[Bot page completion record](../../../../../../docs/implementation/bot-pages-completion-20261018.md).

@@ -1,9 +1,9 @@
 import {
-  SongRunReflectionRequestSchema,
-  SongRunReflectionThresholdsSchema,
-  type SongRunReflectionResult,
-  type SongRunReflectionThresholds,
-} from "@getpaseo/protocol/song-run-reflection";
+  BotRunReflectionRequestSchema,
+  BotRunReflectionThresholdsSchema,
+  type BotRunReflectionResult,
+  type BotRunReflectionThresholds,
+} from "@getpaseo/protocol/bot-run-reflection";
 import { DEFAULT_RUN_REFLECTION_CONFIG, type RunReflectionConfig } from "./contracts.js";
 import { resolveConfig } from "./decision.js";
 
@@ -33,22 +33,22 @@ const THRESHOLD_KEYS = [
   "maxPerBotPerDay",
   "maxPerDayTotal",
   "minGapBetweenBotMs",
-] as const satisfies readonly (keyof SongRunReflectionThresholds)[];
+] as const satisfies readonly (keyof BotRunReflectionThresholds)[];
 
 export type BotsRunReflectionErrorCode =
-  | "SONG_RUN_REFLECTION_DENIED"
-  | "SONG_RUN_REFLECTION_INVALID"
-  | "SONG_RUN_REFLECTION_UNAVAILABLE";
+  | "BOT_RUN_REFLECTION_DENIED"
+  | "BOT_RUN_REFLECTION_INVALID"
+  | "BOT_RUN_REFLECTION_UNAVAILABLE";
 
 export class BotsRunReflectionError extends Error {
   constructor(readonly code: BotsRunReflectionErrorCode) {
     super(code);
-    this.name = "SongRunReflectionError";
+    this.name = "BotRunReflectionError";
   }
 }
 
-function thresholdsOf(config: RunReflectionConfig): SongRunReflectionThresholds {
-  const out = {} as SongRunReflectionThresholds;
+function thresholdsOf(config: RunReflectionConfig): BotRunReflectionThresholds {
+  const out = {} as BotRunReflectionThresholds;
   for (const key of THRESHOLD_KEYS) out[key] = config[key];
   return out;
 }
@@ -56,7 +56,7 @@ function thresholdsOf(config: RunReflectionConfig): SongRunReflectionThresholds 
 /** What the host is using now: saved choices clamped by `resolveConfig`, merged over defaults. */
 export function describeReflectionSettings(
   record: ReflectionSettingsRecord | undefined,
-): SongRunReflectionResult {
+): BotRunReflectionResult {
   const resolved = resolveConfig(record ?? {});
   return {
     enabled: resolved.enabled,
@@ -75,10 +75,10 @@ export function createBotsRunReflectionRpc(store: ReflectionSettingsStore) {
     async execute(
       access: { ownerAllowed(): boolean },
       raw: unknown,
-    ): Promise<SongRunReflectionResult> {
-      if (!access.ownerAllowed()) throw new BotsRunReflectionError("SONG_RUN_REFLECTION_DENIED");
-      const parsed = SongRunReflectionRequestSchema.safeParse(raw);
-      if (!parsed.success) throw new BotsRunReflectionError("SONG_RUN_REFLECTION_INVALID");
+    ): Promise<BotRunReflectionResult> {
+      if (!access.ownerAllowed()) throw new BotsRunReflectionError("BOT_RUN_REFLECTION_DENIED");
+      const parsed = BotRunReflectionRequestSchema.safeParse(raw);
+      if (!parsed.success) throw new BotsRunReflectionError("BOT_RUN_REFLECTION_INVALID");
       const request = parsed.data;
       try {
         if (request.action === "get") return describeReflectionSettings(store.read());
@@ -93,15 +93,15 @@ export function createBotsRunReflectionRpc(store: ReflectionSettingsStore) {
         }
         // A saved value that the schema no longer allows is dropped instead of re-persisted.
         for (const key of THRESHOLD_KEYS) {
-          const check = SongRunReflectionThresholdsSchema.shape[key].safeParse(next[key]);
+          const check = BotRunReflectionThresholdsSchema.shape[key].safeParse(next[key]);
           if (next[key] !== undefined && !check.success) delete next[key];
         }
-        if (!access.ownerAllowed()) throw new BotsRunReflectionError("SONG_RUN_REFLECTION_DENIED");
+        if (!access.ownerAllowed()) throw new BotsRunReflectionError("BOT_RUN_REFLECTION_DENIED");
         store.write(next);
         return describeReflectionSettings(store.read());
       } catch (error) {
         if (error instanceof BotsRunReflectionError) throw error;
-        throw new BotsRunReflectionError("SONG_RUN_REFLECTION_UNAVAILABLE");
+        throw new BotsRunReflectionError("BOT_RUN_REFLECTION_UNAVAILABLE");
       }
     },
   };

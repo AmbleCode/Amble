@@ -149,6 +149,7 @@ import {
   truncateForDiagnostic,
 } from "./diagnostic-utils.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
+import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 
 const ACP_AUTO_ACCEPT_FEATURE_ID = "auto_accept";
 
@@ -206,6 +207,9 @@ function isACPInvalidParams(error: unknown): boolean {
 }
 
 function extractACPErrorDataMessage(data: unknown): string | null {
+  if (typeof data === "string") {
+    return data.trim() || null;
+  }
   if (!isRecord(data)) {
     return null;
   }
@@ -2032,7 +2036,7 @@ export class ACPAgentClient implements AgentClient {
 
 export class ACPAgentSession implements AgentSession, ACPClient {
   readonly provider: string;
-  readonly capabilities: AgentCapabilityFlags;
+  private readonly baseCapabilities: AgentCapabilityFlags;
 
   async getUsageReference() {
     return { source: this.provider, input: {} };
@@ -2123,6 +2127,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
   private historyPending = false;
   private historyRuntimeReleased = false;
   private replayingHistory = false;
+  private replayPromptIds = new SyntheticPromptIds();
   private bootstrapThreadEventPending = false;
   private readonly interruptGraceMs: number;
   private readonly interruptKillGraceMs: number;
@@ -2134,7 +2139,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     this.interruptGraceMs = options.interruptGraceMs ?? ACP_INTERRUPT_GRACE_MS;
     this.interruptKillGraceMs = options.interruptKillGraceMs ?? ACP_INTERRUPT_KILL_GRACE_MS;
     this.terminateProcess = options.terminateProcess ?? terminateWithTreeKill;
-    this.capabilities = options.capabilities;
+    this.baseCapabilities = { ...options.capabilities };
     this.logger = options.logger.child({ module: "agent", provider: options.provider });
     this.instructions = new ProviderInstructionSessionLifecycle({
       prepare: options.prepareInstructions,
@@ -2174,6 +2179,15 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     this.waitForInitialCommands = options.waitForInitialCommands ?? false;
     this.initialCommandsWaitTimeoutMs = options.initialCommandsWaitTimeoutMs ?? 1500;
     this.extensionCommandsParser = options.extensionCommandsParser;
+  }
+
+  get capabilities(): AgentCapabilityFlags {
+    return {
+      ...this.baseCapabilities,
+      supportsHttpMcpServers:
+        this.baseCapabilities.supportsMcpServers &&
+        this.agentCapabilities?.mcpCapabilities?.http !== false,
+    };
   }
 
   get id(): string | null {
@@ -2253,6 +2267,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       const sessionCapabilities = this.agentCapabilities?.sessionCapabilities;
       if (this.agentCapabilities?.loadSession) {
         this.replayingHistory = true;
+        this.replayPromptIds = new SyntheticPromptIds();
         const response = await this.runACPRequest(() =>
           this.connection!.loadSession({
             sessionId: handle.sessionId,
@@ -2549,6 +2564,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       this.currentMode = providerResult.currentModeId ?? modeId;
       if (providerResult.configOptions) {
         this.configOptions = this.transformConfigOptions(providerResult.configOptions);
+        this.syncThinkingAfterModeChange();
       }
       this.availableModes = this.modesFromConfig().modes;
       this.pushEvent({
@@ -2630,6 +2646,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       requestedValue: modeId,
       label: "mode",
     });
+    this.syncThinkingAfterModeChange();
     this.reportFeatureChanges(before);
     this.availableModes = this.modesFromConfig().modes;
     this.pushEvent({
@@ -2637,6 +2654,17 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       provider: this.provider,
       currentModeId: this.currentMode,
       availableModes: [...this.availableModes],
+    });
+  }
+
+  private syncThinkingAfterModeChange(): void {
+    const level = deriveCurrentConfigValue(this.configOptions, "thought_level");
+    if (level === null || level === this.thinkingOptionId) return;
+    this.thinkingOptionId = level;
+    this.pushEvent({
+      type: "thinking_option_changed",
+      provider: this.provider,
+      thinkingOptionId: level,
     });
   }
 
@@ -3610,7 +3638,14 @@ export class ACPAgentSession implements AgentSession, ACPClient {
   }
 
   private acpMcpServers(): McpServer[] {
-    return this.capabilities.supportsMcpServers ? normalizeMcpServers(this.config.mcpServers) : [];
+    if (!this.baseCapabilities.supportsMcpServers) {
+      return [];
+    }
+    const servers = normalizeMcpServers(this.config.mcpServers);
+    if (this.agentCapabilities?.mcpCapabilities?.http === false) {
+      return servers.filter((server) => !("type" in server && server.type === "http"));
+    }
+    return servers;
   }
 
   private applySessionState(response: SessionStateResponse): void {
@@ -3671,9 +3706,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
         );
       }
     }
-    if (this.config.thinkingOptionId && this.config.thinkingOptionId !== this.thinkingOptionId) {
-      await this.setThinkingOption(this.config.thinkingOptionId);
-    }
+    await this.applyConfiguredThinkingOption();
     const configuredFeatureValues = this.config.providerOptions ?? {};
     for (const featureOption of this.configFeatureOptions) {
       if (!Object.prototype.hasOwnProperty.call(configuredFeatureValues, featureOption.id)) {
@@ -3694,6 +3727,40 @@ export class ACPAgentSession implements AgentSession, ACPClient {
     // The options are the state, so every select the session opened with is reported, including
     // ones nobody set (a native default is stored like any other value).
     this.openOptionsPatch = this.featureDifferences(configuredFeatureValues);
+  }
+
+  private async applyConfiguredThinkingOption(): Promise<void> {
+    if (this.initialHandle) {
+      // Restoring the saved model or mode can also change the current thinking level.
+      this.thinkingOptionId =
+        deriveCurrentConfigValue(this.configOptions, "thought_level") ?? this.thinkingOptionId;
+    }
+
+    const requested = this.config.thinkingOptionId;
+    if (!requested || requested === this.thinkingOptionId) {
+      return;
+    }
+
+    try {
+      await this.setThinkingOption(requested);
+    } catch (error) {
+      if (!this.initialHandle || this.thinkingOptionWriter || !isACPInvalidParams(error)) {
+        throw error;
+      }
+
+      const option = findSelectConfigOption({
+        configOptions: this.configOptions,
+        category: "thought_level",
+      });
+      if (!option || findSelectConfigChoice({ option, value: requested })) {
+        throw error;
+      }
+
+      this.logger.warn(
+        { requested, current: this.thinkingOptionId, model: this.currentModel },
+        "Saved ACP thinking option is unavailable on resume; keeping the provider's current value",
+      );
+    }
   }
 
   /**
@@ -3847,11 +3914,17 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       return [];
     }
     this.pendingUserMessage = null;
+    // ACP lets an agent replay a prompt without its messageId; history sync needs one.
+    const messageId =
+      pending.messageId ??
+      (this.replayingHistory
+        ? this.replayPromptIds.next(this.sessionId ?? `${this.provider}-session`)
+        : undefined);
     return [
       this.wrapTimeline({
         type: "user_message",
         text: pending.text,
-        ...(pending.messageId ? { messageId: pending.messageId } : {}),
+        ...(messageId ? { messageId } : {}),
       }),
     ];
   }

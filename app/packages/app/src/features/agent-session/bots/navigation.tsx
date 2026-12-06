@@ -29,7 +29,7 @@ function BotsPrimaryNavigation({
         snapToAlignment="start"
         snapToEnd
         decelerationRate="fast"
-        testID="song-primary-navigation"
+        testID="bot-primary-navigation"
       >
         <View style={styles.navListContent}>{children}</View>
       </ScrollView>
@@ -88,14 +88,14 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
   const compact = useIsCompactFormFactor();
   const touch = compact || isNative;
   return (
-    <View style={styles.navFooter} testID="song-navigation-footer">
+    <View style={styles.navFooter} testID="bot-navigation-footer">
       {tools.schedules && (
         <FooterAction
           touch={touch}
           label={t("Scheduled & activity")}
           icon={CalendarClock}
           onPress={tools.schedules}
-          testID="song-footer-schedules"
+          testID="bot-footer-schedules"
         />
       )}
       {tools.knowledge && (
@@ -104,7 +104,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
           label={t("Memories & research")}
           icon={BookOpen}
           onPress={tools.knowledge}
-          testID="song-footer-knowledge"
+          testID="bot-footer-knowledge"
         />
       )}
       {tools.settings && (
@@ -113,7 +113,7 @@ export function BotsNavigationFooter({ tools }: { tools: BotsNavigationTools }) 
           label={t("Bots settings")}
           icon={Settings}
           onPress={tools.settings}
-          testID="song-footer-settings"
+          testID="bot-footer-settings"
         />
       )}
     </View>
@@ -158,7 +158,7 @@ export function DotsNavigation({
   const styles = useChordsStyles();
   const [snapOffsets, setSnapOffsets] = useState<number[]>();
   return (
-    <View style={styles.scopeNavigation} testID="song-navigation">
+    <View style={styles.scopeNavigation} testID="bot-navigation">
       {mainMenu && <View style={styles.navMainMenu}>{mainMenu}</View>}
       <View style={styles.navSections}>
         <BotsPrimaryNavigation snapOffsets={snapOffsets}>

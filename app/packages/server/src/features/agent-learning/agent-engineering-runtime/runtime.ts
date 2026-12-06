@@ -185,9 +185,9 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
     await authorize();
     return source;
   };
-  const targetFrom = (value: ManagedAgent) => {
+  const targetFrom = async (value: ManagedAgent) => {
     try {
-      return readNativeRuntimeTarget(ports, value);
+      return await readNativeRuntimeTarget(ports, value);
     } catch {
       throw new EngineeringRuntimeError("AGENT_ENGINEERING_TIMELINE_UNAVAILABLE");
     }
@@ -201,7 +201,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       if (target.goalId) return goal.id === target.goalId && goal.status !== "complete";
       if (goal.id && goal.status !== "complete") return false;
       const foreground = ports.manager.getCurrentForegroundRun(current.id);
-      const run = ports.manager.getSongRunIdentity(current.id);
+      const run = ports.manager.getBotRunIdentity(current.id);
       if (foreground) return foreground.clientMessageId === target.scope.runId;
       if (run) return run.runToken === target.nativeRunToken;
       return (
@@ -329,7 +329,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       const waiting = latest.pendingPermissions.size > 0;
       const running =
         latest.lifecycle === "running" &&
-        (latest.activeTurnId !== null || !!ports.manager.getSongRunIdentity(latest.id));
+        (latest.activeTurnId !== null || !!ports.manager.getBotRunIdentity(latest.id));
       return {
         scope,
         source: { ...(sourceAtRun(target, run) ?? run.source) },
@@ -606,7 +606,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
         state: stream.type === "turn_canceled" ? "canceled" : "settled",
       });
   };
-  const eventTarget = (value: ManagedAgent, stream: NativeStream) => {
+  const eventTarget = async (value: ManagedAgent, stream: NativeStream) => {
     if (
       latestTarget &&
       matches(latestTarget) &&
@@ -614,7 +614,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       !(stream.type === "timeline" && stream.item.type === "user_message")
     )
       return { ...latestTarget, agent: value };
-    return targetFrom(value);
+    return await targetFrom(value);
   };
   const observeStartedTurn = (
     stream: NativeStream,
@@ -631,8 +631,11 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
     run.endedAt = null;
     run.source = { ...(sourceAtRun(target, run) ?? UNKNOWN_SOURCE) };
   };
-  const onEvent = (event: AgentManagerEvent) => {
+  const onEvent = async (event: AgentManagerEvent) => {
     if (disposed) return;
+    // Events observed before a replacement belong to the retired timeline; their async
+    // continuations must not re-add evidence after it cleared the scope.
+    const generation = timelineGeneration;
     try {
       guard();
       if (event.type === "timeline_replacement" && event.agentId === ports.agentId) {
@@ -648,8 +651,8 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       const stream = event.event;
       if (!observedStream(stream)) return;
       const current = agent();
-      const target = eventTarget(current, stream);
-      if (!target) return;
+      const target = await eventTarget(current, stream);
+      if (!target || generation !== timelineGeneration) return;
       const run = remember(target),
         source = ports.observedSource?.() ?? UNKNOWN_SOURCE;
       progress.begin(target.scope, source);
@@ -670,7 +673,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
     await authorize();
     const source = await readSource(true),
       sourceGeneration = ports.sourceGeneration?.() ?? null,
-      target = targetFrom(agent());
+      target = await targetFrom(agent());
     await authorize();
     if (target) {
       remember(target);
@@ -770,12 +773,12 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
       if (!sameEvidenceSource(proof.source, source) || (proof.target && !matches(proof.target)))
         throw new EngineeringRuntimeError("AGENT_ENGINEERING_RUNTIME_CHANGED");
       await assertOwnedResultCurrent(result);
-      if (!proof.target && targetFrom(agent()))
+      if (!proof.target && (await targetFrom(agent())))
         throw new EngineeringRuntimeError("AGENT_ENGINEERING_RUNTIME_CHANGED");
       await authorize();
       assertSourceGenerationCurrent(proof.sourceGeneration);
     },
-    responseCurrent(result: EngineeringRuntimeResult) {
+    async responseCurrent(result: EngineeringRuntimeResult) {
       const proof = proofs.get(result);
       try {
         if (
@@ -790,7 +793,7 @@ export function createAgentEngineeringRuntime(ports: EngineeringRuntimePorts) {
           proof.sourceGeneration === (ports.sourceGeneration?.() ?? null) &&
           !disposed &&
           ports.current() &&
-          (proof.target ? matches(proof.target) : !targetFrom(agent())) &&
+          (proof.target ? matches(proof.target) : !(await targetFrom(agent()))) &&
           (ports.sourceCurrent?.(proof.source) ?? true)
         );
       } catch {

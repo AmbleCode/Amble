@@ -12,6 +12,6 @@ the app side is
 | `session.ts`     | `agent.reactions.*` and the change notice for chats a session asked about.    |
 | `composition.ts` | Builds the host service. It loads an unloaded agent to read its timeline.     |
 
-The turn note depends on `agentManager.setSongTurnAdmission`, which every foreground turn passes
+The turn note depends on `agentManager.setBotTurnAdmission`, which every foreground turn passes
 through. The Bots composition installs the wrapped admission; if that call moves, the note moves with
 it, or reactions stop reaching agents without any error.

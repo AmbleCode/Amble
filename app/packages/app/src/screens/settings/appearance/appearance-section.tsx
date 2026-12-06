@@ -16,7 +16,7 @@ import { SettingsSection } from "@/components/settings/headings/settings-section
 import { SettingsCard, SettingsSelect } from "@/components/settings";
 import { ThemePicker } from "@/appearance/theme-picker";
 import { AgentTelemetrySetting } from "@/features/agent-session/agent-telemetry";
-import { Button } from "@/components/ui/button";
+
 import { SelectField, type SelectFieldOption } from "@/components/ui/select-field";
 import {
   buildFontFamilyOptions,

@@ -29,8 +29,40 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  private-tooling:
+    # The packaging candidate reads tooling the public export deliberately withholds
+    # (personal-data audit, upstream provenance). Record that boundary here so the
+    # public workflow is green: the private lane runs only where those files exist.
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      available: ${{ steps.check.outputs.available }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: check
+        name: Check private packaging tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          missing=()
+          for file in \
+            scripts/audit-packaged-personal-data.mjs \
+            scripts/check-paseo-updates.mjs \
+            scripts/lib/upstream-check.mjs; do
+            if [ ! -f "$file" ]; then missing+=("$file"); fi
+          done
+          if [ "${#missing[@]}" -eq 0 ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "Private-only packaging tooling is withheld from this export: ${missing[*]}"
+          fi
+
   private-test:
-    if: github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'build-candidate'
+    needs: private-tooling
+    if: needs.private-tooling.outputs.available == 'true' && github.repository == 'AmbleCode/Amble' && github.event.repository.private == false && inputs.operation == 'build-candidate'
     runs-on: windows-2025
     timeout-minutes: 70
     defaults:
@@ -199,6 +231,10 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'npm ci failed.' }
           npm run postinstall 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\patches.log"
           if ($LASTEXITCODE -ne 0) { throw 'Reviewed native patch preparation failed.' }
+          # The release payload audit and the candidate build both require the isolated
+          # build-only source-map parser; desktop builds document this install step.
+          npm ci --prefix ..\scripts\lib\source-map-policy\tooling --ignore-scripts --no-audit --no-fund --workspaces=false
+          if ($LASTEXITCODE -ne 0) { throw 'Build-only source-map parser installation failed.' }
           node node_modules/electron/install.js 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\electron-install.log"
           if ($LASTEXITCODE -ne 0) { throw 'Electron install failed.' }
           node node_modules/esbuild/install.js
@@ -208,14 +244,14 @@ jobs:
           node packages/server/node_modules/esbuild/install.js
           if ($LASTEXITCODE -ne 0) { throw 'Server esbuild install failed.' }
           Remove-Item Env:npm_config_build_from_source -ErrorAction SilentlyContinue
-          node packages/server/node_modules/node-pty/scripts/prebuild.js
+          node node_modules/node-pty/scripts/prebuild.js
           if ($LASTEXITCODE -ne 0) { throw 'node-pty prebuild selection failed.' }
-          node packages/server/node_modules/node-pty/scripts/post-install.js
+          node node_modules/node-pty/scripts/post-install.js
           if ($LASTEXITCODE -ne 0) { throw 'node-pty Windows helper preparation failed.' }
           node packages/server/scripts/prepare-speech-runtime.mjs --target win32-x64 --download
           if ($LASTEXITCODE -ne 0) { throw 'Qualified speech acquisition failed.' }
           $env:ELECTRON_RUN_AS_NODE = '1'
-          & node_modules/electron/dist/electron.exe -e "require('sharp');require('./packages/server/node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\native-load.log"
+          & node_modules/electron/dist/electron.exe -e "require('sharp');require('./node_modules/node-pty');const speech=require('./packages/server/src/server/speech/providers/local/sherpa/native-runtime/index.cjs');speech.assertQualifiedOnnxBinding();speech.loadQualifiedSherpa();require('onnxruntime-node');console.log('Electron native bindings loaded')" 2>&1 | Tee-Object "$env:EVIDENCE_ROOT\native-load.log"
           if ($LASTEXITCODE -ne 0) { throw 'Electron native binding load failed.' }
           Copy-Item node_modules/.package-lock.json "$env:EVIDENCE_ROOT\installed-lock.json"
           git diff --exit-code

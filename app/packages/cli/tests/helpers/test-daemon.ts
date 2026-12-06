@@ -13,7 +13,7 @@
  * 5. Cleanup: Kill daemon and remove temp dirs after each test
  */
 
-import { mkdtemp, rm, mkdir } from "fs/promises";
+import { mkdtemp, rm, mkdir, writeFile } from "fs/promises";
 import { existsSync } from "fs";
 import { tmpdir } from "os";
 import { join } from "path";
@@ -40,6 +40,10 @@ export interface TestDaemonContext {
 
 const TEST_DAEMON_ENV_DEFAULTS: Record<string, string> = {
   PASEO_RELAY_ENABLED: "false",
+  // Development mode registers the built-in `mock` provider fixture (the same
+  // DEV_AGENT_PROVIDER_DEFINITIONS the server tests use), so a test can create an
+  // idle agent row without a vendor CLI installed on the host.
+  PASEO_NODE_ENV: "development",
   PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD: process.env.PASEO_LOCAL_SPEECH_AUTO_DOWNLOAD ?? "0",
   PASEO_DICTATION_ENABLED: process.env.PASEO_DICTATION_ENABLED ?? "0",
   PASEO_VOICE_MODE_ENABLED: process.env.PASEO_VOICE_MODE_ENABLED ?? "0",
@@ -232,8 +236,13 @@ export async function startTestDaemon(options?: {
   port?: number;
   paseoHome?: string;
   workDir?: string;
+  cwd?: string;
   timeout?: number;
+  /** Environment to inherit before applying test defaults and explicit overrides. */
+  baseEnv?: NodeJS.ProcessEnv;
   env?: NodeJS.ProcessEnv;
+  /** Persisted daemon config written before start, for provider/default fixtures. */
+  config?: Record<string, unknown>;
 }): Promise<TestDaemonContext> {
   // Let the listening process allocate its port, without a reserve/release race.
   const requestedPort = options?.port ?? 0;
@@ -243,15 +252,25 @@ export async function startTestDaemon(options?: {
       : await createTempDirs();
   const timeout = options?.timeout ?? 30000;
 
+  // A fixture config must exist before the daemon reads its home (provider defaults,
+  // initial availability checks), mirroring how a real home starts.
+  if (options?.config) {
+    await mkdir(paseoHome, { recursive: true });
+    await writeFile(join(paseoHome, "config.json"), `${JSON.stringify(options.config, null, 2)}\n`);
+  }
+
   // Find the CLI entry point - use the source file directly with tsx
   const cliDir = join(import.meta.dirname, "..", "..");
   const cliSrcPath = join(cliDir, "src", "index.ts");
 
   // Start daemon process using tsx to run TypeScript directly
   const daemonProcess = spawn(process.execPath, [TSX_ENTRY, cliSrcPath, "daemon", "run"], {
+    cwd: options?.cwd,
     env: {
       ...Object.fromEntries(
-        Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+        Object.entries(options?.baseEnv ?? process.env).filter(
+          ([key]) => !/^(?:AMBLE|LYRE|PASEO)_/.test(key),
+        ),
       ),
       ...TEST_DAEMON_ENV_DEFAULTS,
       PASEO_HOME: paseoHome,
@@ -365,7 +384,7 @@ export async function runPaseoCli(
     const proc = spawn(process.execPath, [TSX_ENTRY, cliSrcPath, ...args], {
       env: {
         ...Object.fromEntries(
-          Object.entries(process.env).filter(([key]) => !key.startsWith("PASEO_")),
+          Object.entries(process.env).filter(([key]) => !/^(?:AMBLE|LYRE|PASEO)_/.test(key)),
         ),
         ...TEST_DAEMON_ENV_DEFAULTS,
         PASEO_HOME: ctx.paseoHome,
@@ -424,7 +443,9 @@ export async function runPaseoCli(
  */
 export async function createE2ETestContext(options?: {
   timeout?: number;
+  baseEnv?: NodeJS.ProcessEnv;
   env?: NodeJS.ProcessEnv;
+  config?: Record<string, unknown>;
 }): Promise<
   TestDaemonContext & {
     /** Run a paseo CLI command against this daemon */
@@ -438,7 +459,7 @@ export async function createE2ETestContext(options?: {
     }>;
   }
 > {
-  const ctx = await startTestDaemon({ timeout: options?.timeout, env: options?.env });
+  const ctx = await startTestDaemon(options);
 
   const paseo = (
     args: string[],

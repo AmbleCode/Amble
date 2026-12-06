@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { constants } from "node:fs";
 import { lstat, mkdir, open, rename, rm } from "node:fs/promises";
 import path from "node:path";
-import { SONG_BOTS_MAX_BYTES, BotsError, type BotsPersistence, type BotsState } from "./service.js";
+import { BOTS_MAX_BYTES, BotsError, type BotsPersistence, type BotsState } from "./service.js";
 
 /** A daemon metadata sidecar, never a path supplied by a client. Single service owns writes. */
 export class FileBotsPersistence implements BotsPersistence {
@@ -12,12 +12,11 @@ export class FileBotsPersistence implements BotsPersistence {
     if (create) await mkdir(this.directory, { recursive: true, mode: 0o700 });
     try {
       const stat = await lstat(this.directory);
-      if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotsError("SONG_BOTS_UNAVAILABLE");
+      if (!stat.isDirectory() || stat.isSymbolicLink()) throw new BotsError("BOTS_UNAVAILABLE");
       return true;
     } catch (error) {
       if (!create && (error as NodeJS.ErrnoException).code === "ENOENT") return false;
-      throw new BotsError("SONG_BOTS_UNAVAILABLE");
+      throw new BotsError("BOTS_UNAVAILABLE");
     }
   }
 
@@ -26,13 +25,13 @@ export class FileBotsPersistence implements BotsPersistence {
     const target = path.join(this.directory, "bots.json");
     try {
       const stat = await lstat(target);
-      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > SONG_BOTS_MAX_BYTES)
-        throw new BotsError("SONG_BOTS_UNAVAILABLE");
+      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > BOTS_MAX_BYTES)
+        throw new BotsError("BOTS_UNAVAILABLE");
       const handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const current = await handle.stat();
-        if (!current.isFile() || current.size > SONG_BOTS_MAX_BYTES)
-          throw new BotsError("SONG_BOTS_UNAVAILABLE");
+        if (!current.isFile() || current.size > BOTS_MAX_BYTES)
+          throw new BotsError("BOTS_UNAVAILABLE");
         const bytes = Buffer.alloc(current.size + 1);
         let offset = 0;
         while (offset < bytes.length) {
@@ -40,22 +39,22 @@ export class FileBotsPersistence implements BotsPersistence {
           if (!read.bytesRead) break;
           offset += read.bytesRead;
         }
-        if (offset > current.size) throw new BotsError("SONG_BOTS_UNAVAILABLE");
+        if (offset > current.size) throw new BotsError("BOTS_UNAVAILABLE");
         const parsed: unknown = JSON.parse(bytes.subarray(0, offset).toString("utf8"));
-        if (parsed === null) throw new BotsError("SONG_BOTS_UNAVAILABLE");
+        if (parsed === null) throw new BotsError("BOTS_UNAVAILABLE");
         return parsed;
       } finally {
         await handle.close();
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsError("SONG_BOTS_UNAVAILABLE");
+      throw new BotsError("BOTS_UNAVAILABLE");
     }
   }
 
   async save(state: BotsState, assertCurrent: () => void): Promise<void> {
     const bytes = JSON.stringify(state);
-    if (Buffer.byteLength(bytes) > SONG_BOTS_MAX_BYTES) throw new BotsError("SONG_BOTS_LIMIT");
+    if (Buffer.byteLength(bytes) > BOTS_MAX_BYTES) throw new BotsError("BOTS_LIMIT");
     await this.checkDirectory(true);
     const temporary = path.join(this.directory, `.${randomUUID()}.tmp`);
     try {

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { SettingsPlainRows } from "@/components/settings/plain-rows";
 import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
@@ -215,6 +216,7 @@ function CloudComputersPanel({
   const size = compact ? "md" : "sm";
   const unavailable = state.phase === "unconfigured" || state.error === "CLOUD_SETUP_REQUIRED";
   const webAccessBlocked = state.error === "WEB_ACCESS_UNAVAILABLE";
+  const statusRows = cloudStatusRows({ state, model, unavailable, size }).filter(Boolean);
   const refreshControl = useMemo(
     () =>
       client ? (
@@ -228,7 +230,7 @@ function CloudComputersPanel({
     <View testID="cloud-computers-settings">
       {webAccessBlocked ? (
         <SettingsSection title={t("ambleCloud.instances")}>
-          <SettingsCard>
+          <SettingsPlainRows>
             <SettingsRow
               label={t("ambleCloud.webAccessRequired")}
               hint={t("ambleCloud.webAccessHint")}
@@ -239,7 +241,7 @@ function CloudComputersPanel({
                 {t("ambleCloud.checkWebAccess")}
               </Button>
             </SettingsRow>
-          </SettingsCard>
+          </SettingsPlainRows>
         </SettingsSection>
       ) : null}
       <PanelVisibilityProvider visible={visible && !webAccessBlocked}>
@@ -248,34 +250,20 @@ function CloudComputersPanel({
           accessibilityElementsHidden={webAccessBlocked}
           importantForAccessibility={webAccessBlocked ? "no-hide-descendants" : "auto"}
         >
-          <SettingsSection
-            title="Cloud access"
-            info="Keep a cloud Amble computer available to your phone when this computer is off. Files move only through Transfer work. Your phone still uses this computer while it can reach it."
-          >
-            <SettingsCard>
-              <CloudRunControl model={model} state={state} client={client} />
-              {cloudStatusRows({ state, model, unavailable, size })}
-            </SettingsCard>
-          </SettingsSection>
-          {state.environments.length ? (
-            <SettingsSection
-              title="Cloud environments"
-              info="Reusable repository, region, variable and sealed-secret settings saved from a cloud computer."
-            >
-              <SettingsCard>
-                {state.environments.map((environment) => (
-                  <CloudEnvironmentRow
-                    key={environment.id}
-                    environment={environment}
-                    model={model}
-                    state={state}
-                    size={size}
-                  />
-                ))}
-              </SettingsCard>
+          {!webAccessBlocked && statusRows.length ? (
+            <SettingsSection title="Status" testID="cloud-status">
+              <SettingsPlainRows>{statusRows}</SettingsPlainRows>
             </SettingsSection>
           ) : null}
-          {!unavailable ? <CloudGithubSection model={model} state={state} size={size} /> : null}
+          <SettingsSection
+            title="Amble Cloud"
+            info="Keep a cloud Amble computer available to your phone when this computer is off. Files move only through Transfer work. Your phone still uses this computer while it can reach it."
+          >
+            <SettingsPlainRows>
+              <CloudRunControl model={model} state={state} client={client} />
+            </SettingsPlainRows>
+          </SettingsSection>
+          {state.data ? <CloudUsage state={state} model={model} /> : null}
           {!unavailable ? (
             <SettingsSection
               title="Cloud computer"
@@ -295,7 +283,7 @@ function CloudComputersPanel({
                     pairInvitation={pairInvitation}
                   />
                 ))}
-                {state.catalog?.available && !state.createOpen ? (
+                {state.catalog?.available ? (
                   <SettingsRow
                     label="Add a cloud computer"
                     hint="Use the explicit setup when the default region or size does not fit."
@@ -314,14 +302,28 @@ function CloudComputersPanel({
               </SettingsCard>
             </SettingsSection>
           ) : null}
-          <View
-            style={state.createOpen ? undefined : styles.hidden}
-            accessibilityElementsHidden={!state.createOpen}
-            importantForAccessibility={state.createOpen ? "auto" : "no-hide-descendants"}
-          >
+          {state.createOpen ? (
             <CloudCreateForm key={state.draftKey} model={model} state={state} />
-          </View>
-          {state.data ? <CloudUsage state={state} model={model} /> : null}
+          ) : null}
+          {state.environments.length ? (
+            <SettingsSection
+              title="Cloud environments"
+              info="Reusable repository, region, variable and sealed-secret settings saved from a cloud computer."
+            >
+              <SettingsCard>
+                {state.environments.map((environment) => (
+                  <CloudEnvironmentRow
+                    key={environment.id}
+                    environment={environment}
+                    model={model}
+                    state={state}
+                    size={size}
+                  />
+                ))}
+              </SettingsCard>
+            </SettingsSection>
+          ) : null}
+          {!unavailable ? <CloudGithubSection model={model} state={state} size={size} /> : null}
           {pairingUrl ? (
             <PairLinkModal
               visible={!webAccessBlocked}
@@ -474,30 +476,21 @@ ${PROJECT_SYNC_CONSENT}`
     [primary],
   );
   return (
-    <>
-      <SettingsRow label="Run Amble in the Cloud" hint={hint} labelAccessory={statusBadge}>
-        <Switch
-          value={value}
-          onValueChange={handleValueChange}
-          disabled={disabled}
-          accessibilityLabel="Run Amble in the Cloud"
-          accessibilityHint={hint}
-          testID="cloud-run-switch"
-        />
-      </SettingsRow>
-      <SettingsRow
-        label="Use from your phone"
-        hint={
-          primary?.status === "running"
-            ? "Sign in to the same account on your phone. When this computer is off, Amble starts this cloud computer and opens it automatically. Amble uses this computer while your phone can reach it. Files move only through Transfer work."
-            : "Turn the switch on so your phone can use this cloud computer when this computer is off."
-        }
+    <SettingsRow label="Run Amble in the Cloud" hint={hint} labelAccessory={statusBadge}>
+      <Switch
+        value={value}
+        onValueChange={handleValueChange}
+        disabled={disabled}
+        accessibilityLabel="Run Amble in the Cloud"
+        accessibilityHint={hint}
+        testID="cloud-run-switch"
       />
-    </>
+    </SettingsRow>
   );
 }
 
 function cloudRunHint(state: CloudComputersState, primary: CloudComputer | null): string {
+  const phone = " Sign in to the same account on your phone to use it there.";
   if (state.phase === "unconfigured") {
     return "Cloud is not configured on this build. Local projects remain available.";
   }
@@ -510,12 +503,12 @@ function cloudRunHint(state: CloudComputersState, primary: CloudComputer | null)
     }
     return (
       cloudDefaultCreateDisabledReason(state) ??
-      "Create a cloud computer that your phone can use when this computer is off."
+      `Create a cloud computer that your phone can use when this computer is off.${phone}`
     );
   }
   switch (primary.status) {
     case "running":
-      return "Available to your phone when this computer is off. Amble keeps using this computer while it is on. Files move only through Transfer work.";
+      return `Available to your phone when this computer is off. Amble keeps using this computer while it is on. Files move only through Transfer work.${phone}`;
     case "creating":
       return "Creating the cloud computer...";
     case "starting":
@@ -523,7 +516,7 @@ function cloudRunHint(state: CloudComputersState, primary: CloudComputer | null)
     case "stopping":
       return "Stopping the cloud computer...";
     case "stopped":
-      return "Off. Turn on to make the cloud computer available to your phone.";
+      return `Off. Turn on to make the cloud computer available to your phone.${phone}`;
     case "failed":
       return "The cloud computer needs attention. Open More to check or remove it.";
     case "unknown":
@@ -939,6 +932,7 @@ function hasMoreActions(computer: CloudComputer): boolean {
   return computer.status !== "deleted" || computer.storageGiB > 0;
 }
 
+// eslint-disable-next-line complexity -- the card's states and actions are one owner (start, stop, more, transfer, restore)
 function CloudComputerRow({
   computer,
   model,
@@ -1157,7 +1151,7 @@ function CloudComputerActionBar({
       {primary ? (
         <Button
           size={size}
-          variant={primary.kind === "start" ? "default" : "outline"}
+          variant={primary.kind === "start" ? "secondary" : "outline"}
           disabled={(primary.kind === "stop" ? stopDisabled : disabled) || primary.kind === "wait"}
           loading={primary.kind === "wait" || waking || stopping}
           onPress={primary.kind === "start" ? onStart : onStop}
@@ -1381,7 +1375,7 @@ function CloudUsage({ state, model }: { state: CloudComputersState; model: Cloud
   }, [cents, model]);
   return (
     <SettingsSection title="Cloud usage and limits">
-      <SettingsCard>
+      <SettingsPlainRows>
         <SettingsCollapsibleRow label="Usage and spending">
           <SettingsRow
             label="Allowance window"
@@ -1446,7 +1440,7 @@ function CloudUsage({ state, model }: { state: CloudComputersState; model: Cloud
           />
           <SettingsRow label={t("ambleCloud.botsLabel")} hint={t("ambleCloud.botsHint")} />
         </SettingsCollapsibleRow>
-      </SettingsCard>
+      </SettingsPlainRows>
     </SettingsSection>
   );
 }

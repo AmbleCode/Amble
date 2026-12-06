@@ -556,6 +556,37 @@ describe("durable grant replacement and background return authority", () => {
     ).rejects.toMatchObject({ code: CHECKPOINT_CODES.UNAVAILABLE });
   });
 
+  test("close waits for a tick that revoked its own runner", async () => {
+    let releaseStarted!: () => void;
+    const started = new Promise<void>((resolve) => (releaseStarted = resolve));
+    let finishRelease!: () => void;
+    const gate = new Promise<void>((resolve) => (finishRelease = resolve));
+    const f = await engineFixture({
+      // The fixture awaits what release returns; hold the self-revoking tick open on it.
+      release: (() => {
+        releaseStarted();
+        return gate;
+      }) as unknown as (consentId: string) => void,
+    });
+    await f.enable();
+    await f.settled("up_to_date");
+    f.webAccessOff();
+    f.change();
+    await started;
+    // The tick removed its runner from the engine before releasing the grant.
+    expect(f.engine.status(f.target).state).toBe("off");
+    let closed = false;
+    const closing = (async () => {
+      await f.engine.close();
+      closed = true;
+    })();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(closed).toBe(false);
+    finishRelease();
+    await closing;
+    expect(closed).toBe(true);
+  });
+
   test("without a restore authority every cloud return waits for review", async () => {
     const f = await engineFixture({ restore: false });
     await f.enable();

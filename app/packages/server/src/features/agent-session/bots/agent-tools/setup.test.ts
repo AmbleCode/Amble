@@ -124,10 +124,10 @@ test("retries, concurrent requests and service restart recover one exact agent w
   expect(f.ports.schedule).toHaveBeenCalledTimes(1);
   await expect(
     restarted.create("parent", { ...request, instructions: "Changed intent" }, f.ports),
-  ).rejects.toThrow("SONG_AGENT_SETUP_CONFLICT");
+  ).rejects.toThrow("BOT_AGENT_SETUP_CONFLICT");
 });
 
-test.each(["SONG_RUNTIME_PAUSED", "SONG_RUNTIME_UNAVAILABLE"] as const)(
+test.each(["BOT_RUNTIME_PAUSED", "BOT_RUNTIME_UNAVAILABLE"] as const)(
   "a %s runtime fails before any durable claim, hidden workspace or agent exists",
   async (code) => {
     const f = fixture();
@@ -149,7 +149,7 @@ test("a durable pre-launch claim survives an unknown creation result without cre
   });
   expect(await f.service.create("parent", input, f.ports)).toMatchObject({
     state: "needs_attention",
-    diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+    diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
   });
   expect(
     await new BotsAgentSetupService(f.persistence).create("parent", input, f.ports),
@@ -160,7 +160,7 @@ test("a durable pre-launch claim survives an unknown creation result without cre
 test("an enrollment failure preserves the exact created agent and prevents the first task and schedule", async () => {
   const f = fixture();
   f.ports.enroll = vi.fn(async () => {
-    throw new Error("SONG_RUNTIME_PAUSED");
+    throw new Error("BOT_RUNTIME_PAUSED");
   });
   const result = await f.service.create(
     "parent",
@@ -170,7 +170,7 @@ test("an enrollment failure preserves the exact created agent and prevents the f
   expect(result).toMatchObject({
     state: "needs_attention",
     agentId: "child",
-    diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+    diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
   });
   expect(f.events).toEqual(["create"]);
   expect(f.ports.publish).not.toHaveBeenCalled();
@@ -180,7 +180,7 @@ test("an enrollment failure preserves the exact created agent and prevents the f
 test("a stored needs_attention receipt with a known agent resumes enrollment and publishing without replay", async () => {
   const f = fixture();
   const failedEnroll = vi.fn(async () => {
-    throw new Error("SONG_RUNTIME_PAUSED");
+    throw new Error("BOT_RUNTIME_PAUSED");
   });
   f.ports.enroll = failedEnroll;
   const first = await f.service.create("parent", input, f.ports);
@@ -188,7 +188,7 @@ test("a stored needs_attention receipt with a known agent resumes enrollment and
     state: "needs_attention",
     agentId: "child",
     postCreate: "created",
-    diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+    diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
   });
   expect(first).not.toHaveProperty("initialPromptStarted");
   expect(f.ports.launch).toHaveBeenCalledTimes(1);
@@ -208,7 +208,7 @@ test("a stored needs_attention receipt with a known agent resumes enrollment and
     agentId: "child",
     workspaceId: "workspace",
     postCreate: "published",
-    diagnostic: "SONG_AGENT_FIRST_TASK_NOT_STARTED",
+    diagnostic: "BOT_AGENT_FIRST_TASK_NOT_STARTED",
     recovered: false,
   });
   expect(resumed).not.toHaveProperty("initialPromptStarted");
@@ -243,7 +243,7 @@ test("a launch that dispatched the prompt and then threw stays replay-only and n
     state: "needs_attention",
     agentId: "child",
     postCreate: "published",
-    diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+    diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
   });
   expect(first).not.toHaveProperty("initialPromptStarted");
   expect(first).not.toHaveProperty("scheduleId");
@@ -254,9 +254,9 @@ test("a launch that dispatched the prompt and then threw stays replay-only and n
     state: "needs_attention",
     agentId: "child",
     recovered: true,
-    diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+    diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
   });
-  expect(replay.diagnostic).not.toBe("SONG_AGENT_FIRST_TASK_NOT_STARTED");
+  expect(replay.diagnostic).not.toBe("BOT_AGENT_FIRST_TASK_NOT_STARTED");
   expect(f.ports.launch).toHaveBeenCalledTimes(1);
   expect(f.ports.enroll).toHaveBeenCalledTimes(1);
   expect(f.ports.publish).toHaveBeenCalledTimes(1);
@@ -268,7 +268,7 @@ test("resume restores a requested schedule and persists its id before reporting 
   const f = fixture();
   const scheduled = { ...input, schedule: { cron: "0 * * * *", prompt: "Research" } };
   f.ports.enroll = vi.fn(async () => {
-    throw new Error("SONG_RUNTIME_PAUSED");
+    throw new Error("BOT_RUNTIME_PAUSED");
   });
   const first = await f.service.create("parent", scheduled, f.ports);
   expect(first).toMatchObject({ state: "needs_attention", postCreate: "created" });
@@ -302,7 +302,7 @@ test("a failed schedule during resume stays retryable without duplicating enroll
   const f = fixture();
   const scheduled = { ...input, schedule: { cron: "0 * * * *", prompt: "Research" } };
   f.ports.enroll = vi.fn(async () => {
-    throw new Error("SONG_RUNTIME_PAUSED");
+    throw new Error("BOT_RUNTIME_PAUSED");
   });
   await f.service.create("parent", scheduled, f.ports);
 
@@ -330,7 +330,7 @@ test("a failed schedule during resume stays retryable without duplicating enroll
   expect(resumed).toMatchObject({
     state: "created",
     scheduleId: "schedule-1",
-    diagnostic: "SONG_AGENT_SETUP_RESUMED",
+    diagnostic: "BOT_AGENT_SETUP_RESUMED",
   });
   expect(f.ports.enroll).toHaveBeenCalledTimes(1);
   expect(f.ports.publish).toHaveBeenCalledTimes(2);
@@ -340,7 +340,7 @@ test("a failed schedule during resume stays retryable without duplicating enroll
 test("a paused runtime rejects a resume with its own code before enrollment or publishing", async () => {
   const f = fixture();
   f.ports.enroll = vi.fn(async () => {
-    throw new Error("SONG_RUNTIME_PAUSED");
+    throw new Error("BOT_RUNTIME_PAUSED");
   });
   const first = await f.service.create("parent", input, f.ports);
   expect(first).toMatchObject({ state: "needs_attention", postCreate: "created" });
@@ -349,9 +349,9 @@ test("a paused runtime rejects a resume with its own code before enrollment or p
   const saves = f.persistence.save.mock.calls.length;
 
   f.ports.assertRuntimeReady = vi.fn(async () => {
-    throw new Error("SONG_RUNTIME_PAUSED");
+    throw new Error("BOT_RUNTIME_PAUSED");
   });
-  await expect(f.service.create("parent", input, f.ports)).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  await expect(f.service.create("parent", input, f.ports)).rejects.toThrow("BOT_RUNTIME_PAUSED");
   expect(f.ports.enroll).toHaveBeenCalledTimes(1);
   expect(f.ports.publish).not.toHaveBeenCalled();
   expect(f.persistence.save).toHaveBeenCalledTimes(saves);
@@ -377,11 +377,11 @@ test("authorization, cancellation, invalid schedules and unavailable scheduling 
   const f = fixture();
   f.ports.authorize = vi.fn(async () => false);
   await expect(f.service.create("parent", input, f.ports)).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
   f.ports.authorize = vi.fn(async () => true);
   await expect(f.service.create("parent", input, f.ports, AbortSignal.abort())).rejects.toThrow(
-    "SONG_AGENT_SETUP_CANCELLED",
+    "BOT_AGENT_SETUP_CANCELLED",
   );
   await expect(
     f.service.create(
@@ -389,7 +389,7 @@ test("authorization, cancellation, invalid schedules and unavailable scheduling 
       { ...input, schedule: { cron: "invalid", prompt: "Research" } },
       f.ports,
     ),
-  ).rejects.toThrow("SONG_AGENT_SETUP_INVALID");
+  ).rejects.toThrow("BOT_AGENT_SETUP_INVALID");
   const withoutSchedule = { ...f.ports, schedule: undefined };
   await expect(
     f.service.create(
@@ -397,7 +397,7 @@ test("authorization, cancellation, invalid schedules and unavailable scheduling 
       { ...input, schedule: { cron: "0 * * * *", prompt: "Research" } },
       withoutSchedule,
     ),
-  ).rejects.toThrow("SONG_AGENT_SCHEDULE_UNAVAILABLE");
+  ).rejects.toThrow("BOT_AGENT_SCHEDULE_UNAVAILABLE");
   expect(f.ports.launch).not.toHaveBeenCalled();
   expect(f.persistence.save).not.toHaveBeenCalled();
 });
@@ -409,19 +409,19 @@ test("revocation after durable claim or on recovery prevents provider work and o
     f.ports.authorize = vi.fn(async () => false);
   });
   await expect(f.service.create("parent", input, f.ports)).rejects.toThrow(
-    "SONG_AGENT_SETUP_DENIED",
+    "BOT_AGENT_SETUP_DENIED",
   );
   expect(f.ports.launch).not.toHaveBeenCalled();
   await expect(
     new BotsAgentSetupService(f.persistence).create("parent", input, f.ports),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
 });
 
 test("corrupt receipts and failed durable claims never fall back to fresh creation", async () => {
   const f = fixture();
   f.persistence.load.mockResolvedValueOnce({ corrupt: true });
   await expect(f.service.create("parent", input, f.ports)).rejects.toThrow(
-    "SONG_AGENT_SETUP_UNAVAILABLE",
+    "BOT_AGENT_SETUP_UNAVAILABLE",
   );
   f.persistence.save.mockRejectedValueOnce(new Error("disk unavailable"));
   await expect(f.service.create("parent", input, f.ports)).rejects.toThrow("disk unavailable");
@@ -441,8 +441,8 @@ test("setup rejects hidden grant, source, cwd, background and provider configura
 });
 
 test.each([
-  ["revoked", "SONG_AGENT_SETUP_DENIED"],
-  ["aborted", "SONG_AGENT_SETUP_CANCELLED"],
+  ["revoked", "BOT_AGENT_SETUP_DENIED"],
+  ["aborted", "BOT_AGENT_SETUP_CANCELLED"],
 ] as const)(
   "no-schedule final started-save %s denies egress and preserves recovery without replay",
   async (change, diagnostic) => {
@@ -483,7 +483,7 @@ test.each([
     const retained = [...f.saved.values()][0];
     expect(retained).toMatchObject({
       state: "needs_attention",
-      diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+      diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
       initialPromptStarted: true,
       agentId: "child",
       workspaceId: "workspace",
@@ -548,7 +548,7 @@ test("a reached schedule cap still creates the bot and reports a diagnostic", as
     state: "started",
     agentId: "child",
     alwaysOn: "cap-reached",
-    diagnostic: "SONG_AGENT_ALWAYS_ON_CAP_REACHED",
+    diagnostic: "BOT_AGENT_ALWAYS_ON_CAP_REACHED",
   });
   expect(result).not.toHaveProperty("scheduleId");
   const replay = await f.service.create("parent", input, f.ports);
@@ -569,8 +569,8 @@ test("a retry with the same requestId creates exactly one schedule", async () =>
 test("default minute offsets are deterministic, within 0-59 and pass the cadence floor", () => {
   const minutes = new Set<number>();
   for (let i = 0; i < 200; i++) {
-    const { cron } = defaultAlwaysOnSchedule(`song-${i}`);
-    expect(defaultAlwaysOnSchedule(`song-${i}`).cron).toBe(cron);
+    const { cron } = defaultAlwaysOnSchedule(`bot-${i}`);
+    expect(defaultAlwaysOnSchedule(`bot-${i}`).cron).toBe(cron);
     const minute = Number(cron.split(" ")[0]);
     expect(Number.isInteger(minute) && minute >= 0 && minute <= 59).toBe(true);
     expect(cron).toBe(`${minute} * * * *`);
@@ -598,7 +598,7 @@ test("a launch failure before creation reports a redacted cause without persisti
   const receipt = await f.service.create("parent", input, f.ports);
   expect(receipt).toMatchObject({
     state: "needs_attention",
-    diagnostic: "SONG_AGENT_SETUP_INCOMPLETE",
+    diagnostic: "BOT_AGENT_SETUP_INCOMPLETE",
     failure: expect.stringContaining(
       "DispatchPolicyError [AGENT_MULTITASK_SAVED_MODEL_UNAVAILABLE]",
     ),

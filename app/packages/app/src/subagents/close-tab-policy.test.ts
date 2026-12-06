@@ -1,5 +1,5 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { describe, expect, it } from "vitest";
 import { resolveCloseAgentTabPolicy } from "./close-tab-policy";
 
@@ -24,7 +24,7 @@ describe("resolveCloseAgentTabPolicy", () => {
       instructions: "Help",
       createdAt: 0,
     };
-    const labels = { [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) };
+    const labels = { [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify(descriptor) };
     expect(resolveCloseAgentTabPolicy({ parentAgentId: null, labels })).toEqual({
       kind: "layout-only",
     });

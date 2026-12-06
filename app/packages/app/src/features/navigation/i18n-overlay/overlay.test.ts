@@ -39,17 +39,32 @@ import { mergeResources } from "./merge";
 // notification mode `mine`/`all` descriptions no longer promise alerts when prompts finish (now
 // off by default) and point to the event choices, matching English; es/ru remote desktop help now
 // says the viewer takes control when allowed, matching English. No key was added or removed.
+// Re-pinned 2026-12-04 for the 0.2.4 release tree (`2001ec63`): Paseo 0.19.0-beta.1's base
+// catalogs add the queue, devices, browser-profile, script-tunnel and plugin-scorecard strings,
+// and Amble's overlay carries the matching translations. Each locale had also accrued stale
+// duplicates the release no longer serves from the overlay (composer.attachments
+// editQueuedMessage/sendQueuedMessageNow now come from workspace-chrome; pairing.direct.advanced
+// and workspace.scripts chooseUrl/routes no longer have a caller), so those were dropped and
+// every locale now has the same key set as English.
+// Re-pinned 2026-12-05 after removing the last Bot/Bot wording from the ja and zh-CN help
+// categories (both now say Bots) and adding the Files-tab office, Apple, spreadsheet and e-book
+// reader labels. Those four new leaves are excluded below as newer Amble keys. The en and other
+// locale pins also refreshed the drift that was already present on origin/main; the served text
+// differs only by the reviewed additions and the two category labels above.
+// Re-pinned 2026-12-06 on the merged 0.2.4 tree for en, ja and zh-CN: the served text now also
+// carries the computer-control, Bots and help-center wording from the confinement and known-issue
+// areas, on top of the reviewed changes above. Every other locale kept its pin.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a2831f0a21392e67a64307ba54d1def79897f25ca4fef98e54bcb6c8176ba616",
-  en: "99cc4fcfa39d5816830e2a076f7c97a7cf968749dd8c3ca354e9da3a720dfa86",
-  es: "593f9f9efcc14ca19d93524e564b654ec64b5ef9d01f6ab8f12b7c3e3f666acb",
-  fr: "506fe32fca49aba4991bbc61a527f5420cd0725bb0fc74c4ed740c549f8db17a",
-  ja: "d8eefdcb3f27ea5c956302e1c1452c7b42c08d71b098f86299dd063785a27a73",
-  ko: "e11e821c97a64d725d6d547f66ac7b33857ffa3b07eb228605951a940fad0ff0",
-  "pt-BR": "cd117f6d85c9191f11270d2b063fd6b7d828890e79d62715a6ced1b9d58cc6a0",
-  ru: "3de6c26c84baab1a7f1fd7c0162339683881b1aa829143d7cfa17756d7397dd4",
-  "zh-CN": "89e88b1b623dcffb72715937e4d671127168c605f6936488d50acceb47d2e40c",
-  uk: "ce8b062f07f3f2588a256d5e438d24c1983815ae2006a741a5273f4f6405707b",
+  ar: "f3045ab46c8550304150b1c0c300ad11b3170f40a6062dbae524f08440c72279",
+  en: "55c1b6e5053e916bbe65a785610c804cf05e2e73ee8ec9c4d5a954c61c89589a",
+  es: "c19d3804dfceb1fa7b575eb76a9fbfd2c7396d5c55b64dda610ba2128cad9d4b",
+  fr: "57988e0108202cd86e6822ff86f1349120544725bbf0cf3637736e2531e75b37",
+  ja: "2c43a6d0afa023c6d171291e06b543d7aaec2a51a367e7e89dfa5683ab9391f3",
+  ko: "061e8c57fb5ad590a42a621d386321583ebddd059c04ea41ce673531e34a52d5",
+  "pt-BR": "3f8ca47d6578beebc87aa8c3277fcd8af3f7bea3f150837046fac1a396f5b227",
+  ru: "8976e9c2fb51ca23cdd710755e01797fa9531be28d3b857d701157f12b5c2204",
+  "zh-CN": "3341f5dc6a1daa01d1dffb5a1a66c269f246a353998959e5aaadfce7650afc99",
+  uk: "92f15beea2e7a1bec4367b9239877f70230783ec5f4eda3f1449e690e10ece4a",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -103,6 +118,11 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "productHelp.developerNote",
   "productHelp.sendComments",
   "productHelp.feedbackFailed",
+  // Added with the Files-tab office, Apple, spreadsheet and e-book readers.
+  "panels.file.filePanels.builtin.office",
+  "panels.file.filePanels.builtin.apple",
+  "panels.file.filePanels.builtin.spreadsheet",
+  "panels.file.filePanels.builtin.ebook",
 ];
 
 interface Node {

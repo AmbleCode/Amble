@@ -311,12 +311,15 @@ export function createLocalManagerHost(ports: LocalManagerPorts) {
     readSources: selectedKnowledge,
     assertSourceCurrent,
     canonical: (agentId) => ports.agents.readCommittedTimeline(agentId),
-    assertCanonicalCurrent: (agentId, epoch, sequence, nativeId) => {
+    assertCanonicalCurrent: async (agentId, epoch, sequence, nativeId) => {
+      // Queued read: every write called before this fence has settled, and the head reflects it.
+      await ports.agents.awaitTimelineSettled(agentId);
       const actual = ports.agents.getAgent(agentId);
-      const cursor = ports.agents.fetchTimeline(agentId);
+      const head = await ports.agents.getTimelineHead(agentId);
       if (
-        cursor.epoch !== epoch ||
-        cursor.window.nextSeq - 1 !== sequence ||
+        !head ||
+        head.epoch !== epoch ||
+        head.seq !== sequence ||
         managerConversationBinding(actual?.persistence)?.nativeId !== nativeId
       )
         throw new ManagerError("MANAGER_REVIEW_REQUIRED");

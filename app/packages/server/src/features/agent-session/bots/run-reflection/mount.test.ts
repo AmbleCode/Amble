@@ -102,7 +102,7 @@ function setup(
       return unsubscribe;
     },
     assertRuntimeRunning: async () => {
-      if (state.paused) throw new Error("SONG_RUNTIME_PAUSED");
+      if (state.paused) throw new Error("BOT_RUNTIME_PAUSED");
     },
     isChordsBot: async () => true,
     authorize: async () => state.authorized,
@@ -326,7 +326,7 @@ describe("run reflection mount", () => {
     for (const s of [none, stale, memory]) {
       expect(s.sent).toHaveLength(0);
       expect(
-        s.diagnostics.some((code) => code.startsWith("SONG_RUN_REFLECTION_SKIP_INITIATOR")),
+        s.diagnostics.some((code) => code.startsWith("BOT_RUN_REFLECTION_SKIP_INITIATOR")),
       ).toBe(true);
     }
   });
@@ -366,7 +366,7 @@ describe("run reflection mount", () => {
 
   it("does not reflect when the audit start row cannot be written", async () => {
     const s = setup();
-    s.audit.startRun.mockRejectedValueOnce(new Error("SONG_RUN_AUDIT_UNAVAILABLE"));
+    s.audit.startRun.mockRejectedValueOnce(new Error("BOT_RUN_AUDIT_UNAVAILABLE"));
     expect(await settle(s)).toMatchObject({ type: "skipped", reason: "delivery_failed" });
     expect(s.sent).toHaveLength(0);
   });

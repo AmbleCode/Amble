@@ -11,7 +11,7 @@ export class BotsArchiveFiles {
 
   private target(parts: string[]) {
     if (parts.some((part) => !/^[a-z0-9.-]+$/.test(part) || part === "." || part === ".."))
-      throw new BotsPagesError("SONG_PAGES_INVALID");
+      throw new BotsPagesError("BOT_PAGES_INVALID");
     return path.join(this.directory, ...parts);
   }
 
@@ -41,7 +41,7 @@ export class BotsArchiveFiles {
         if (create) await mkdir(directory, { recursive: true, mode: 0o700 });
         const info = await lstat(directory);
         if (!info.isDirectory() || info.isSymbolicLink())
-          throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+          throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
       } catch (error) {
         if (!create && (error as NodeJS.ErrnoException).code === "ENOENT") return false;
         throw error;
@@ -56,12 +56,12 @@ export class BotsArchiveFiles {
     try {
       const info = await lstat(target);
       if (!info.isFile() || info.isSymbolicLink() || info.size > maximum)
-        throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+        throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
       const handle = await open(target, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0));
       try {
         const current = await handle.stat();
         if (!current.isFile() || current.size > maximum)
-          throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+          throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
         const bytes = Buffer.alloc(current.size + 1);
         let offset = 0;
         while (offset < bytes.length) {
@@ -69,27 +69,27 @@ export class BotsArchiveFiles {
           if (!read.bytesRead) break;
           offset += read.bytesRead;
         }
-        if (offset > current.size) throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+        if (offset > current.size) throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
         return JSON.parse(bytes.subarray(0, offset).toString("utf8"));
       } finally {
         await handle.close();
       }
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsPagesError("SONG_PAGES_UNAVAILABLE");
+      throw new BotsPagesError("BOT_PAGES_UNAVAILABLE");
     }
   }
 
   async write(parts: string[], value: unknown, immutable = true): Promise<void> {
     const target = this.target(parts);
     const bytes = JSON.stringify(value);
-    if (Buffer.byteLength(bytes) > 1024 * 1024) throw new BotsPagesError("SONG_PAGES_LIMIT");
+    if (Buffer.byteLength(bytes) > 1024 * 1024) throw new BotsPagesError("BOT_PAGES_LIMIT");
     const previous = await this.read(parts);
     if (previous !== null && isDeepStrictEqual(previous, value)) {
       await this.flush(target);
       return;
     }
-    if (immutable && previous !== null) throw new BotsPagesError("SONG_PAGES_CONFLICT");
+    if (immutable && previous !== null) throw new BotsPagesError("BOT_PAGES_CONFLICT");
     await this.parents(parts, true);
     const temporary = path.join(path.dirname(target), `.${randomUUID()}.tmp`);
     try {

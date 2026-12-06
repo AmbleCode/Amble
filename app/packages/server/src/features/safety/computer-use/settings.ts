@@ -2,10 +2,11 @@
  * Host-owned per-computer computer-use permission.
  *
  * Off by default. The switch alone grants nothing: every app-scoped call must
- * also name an app on the allowlist. The name check does not confine the call on
- * Windows (ADR-0398). There is no account-wide equivalent, the allowlist is meant
- * to be written only by the owner, and turning the switch off denies the next
- * call rather than tearing down a running helper.
+ * also name an app on the allowlist. On Windows the service resolves that name to
+ * a running process and sends its pid, so a window title cannot carry the call to
+ * another app. There is no account-wide equivalent, the allowlist is meant to be
+ * written only by the owner, and turning the switch off denies the next call
+ * rather than tearing down a running helper.
  */
 export interface ComputerUseSettings {
   enabled: boolean;
@@ -20,9 +21,17 @@ export const DEFAULT_COMPUTER_USE_SETTINGS: ComputerUseSettings = {
 export const MAX_ALLOWED_APPS = 50;
 export const MAX_APP_NAME_LENGTH = 200;
 
-/** Case- and whitespace-insensitive key for comparing app names across platforms. */
+/**
+ * Case-, whitespace- and `.exe`-insensitive key for comparing app names across platforms. The
+ * Windows helper accepts "Notepad.exe" for "Notepad"; the allowlist and the Stop allowance must
+ * treat both as the same application or an Owner's Allow would not cover the retry.
+ */
 export function normalizeAppName(value: string): string {
-  return value.trim().replace(/\s+/g, " ").toLowerCase();
+  return value
+    .trim()
+    .replace(/\s+/g, " ")
+    .toLowerCase()
+    .replace(/\.exe$/, "");
 }
 
 /**
@@ -40,7 +49,7 @@ export function normalizeComputerUseSettings(
     if (typeof entry !== "string") continue;
     const trimmed = entry.trim().replace(/\s+/g, " ");
     if (!trimmed || trimmed.length > MAX_APP_NAME_LENGTH) continue;
-    const key = trimmed.toLowerCase();
+    const key = normalizeAppName(trimmed);
     if (seen.has(key)) continue;
     seen.add(key);
     appAllowlist.push(trimmed);

@@ -4,7 +4,7 @@ import { createEditorHtml } from "./html";
 import { EditorSession, type EditorConfiguration, type EditorTheme } from "./bridge";
 import { editorRuntimeScript, editorRuntimeHash } from "./runtime.generated";
 interface EditorWindow extends Window {
-  __lyreSongEditor: { receive(config: EditorConfiguration): void };
+  __lyreBotEditor: { receive(config: EditorConfiguration): void };
   KeyboardEvent: typeof KeyboardEvent;
   Event: typeof Event;
 }
@@ -29,12 +29,12 @@ async function mount(content: string, width = 390) {
   document.body.append(frame);
   const win = frame.contentWindow as EditorWindow;
   Object.assign(win, { ReactNativeWebView: { postMessage: (raw: string) => messages.push(raw) } });
-  const session = new EditorSession("song-runtime-test-123456", { id: "p", revision: 7, content });
+  const session = new EditorSession("bot-runtime-test-123456", { id: "p", revision: 7, content });
   win.document.open();
   win.document.write(createEditorHtml(editorRuntimeScript, editorRuntimeHash, session.session));
   win.document.close();
-  await expect.poll(() => Boolean(win.__lyreSongEditor)).toBe(true);
-  win.__lyreSongEditor.receive(session.configuration(false, theme));
+  await expect.poll(() => Boolean(win.__lyreBotEditor)).toBe(true);
+  win.__lyreBotEditor.receive(session.configuration(false, theme));
   return { win, messages, session };
 }
 test("the generated offline editor retains unsupported bytes and routes source Save with the page revision", async () => {
@@ -128,24 +128,24 @@ test("the generated shared editor offers formatting, slash blocks, undo/redo and
     .toBe(false);
   // A different reviewed revision replaces the old content and cannot reuse its edits.
   session.reconcile({ id: "p", revision: 30, content: "# Computer version" });
-  win.__lyreSongEditor.receive(session.configuration(false, theme));
+  win.__lyreBotEditor.receive(session.configuration(false, theme));
   await expect
     .poll(() => win.document.querySelector(".ProseMirror")?.textContent)
     .toContain("Computer version");
 });
 test("the generated document enforces CSP for network/embedded assets and treats hostile source as text", async () => {
   const { win } = await mount(
-    "</textarea><script>window.songInjected=true</script>\n![image](https://example.com/x.png)",
+    "</textarea><script>window.botInjected=true</script>\n![image](https://example.com/x.png)",
   );
   await expect.poll(() => win.document.querySelector("textarea")).toBeTruthy();
-  expect((win as unknown as { songInjected?: boolean }).songInjected).toBeUndefined();
+  expect((win as unknown as { botInjected?: boolean }).botInjected).toBeUndefined();
   const violations: string[] = [];
   win.document.addEventListener("securitypolicyviolation", (event) =>
     violations.push(event.effectiveDirective),
   );
-  await win.fetch("https://example.com/song-must-not-fetch").catch(() => undefined);
+  await win.fetch("https://example.com/bot-must-not-fetch").catch(() => undefined);
   const image = win.document.createElement("img");
-  image.src = "https://example.com/song-must-not-load.png";
+  image.src = "https://example.com/bot-must-not-load.png";
   win.document.body.append(image);
   await expect.poll(() => violations).toContain("connect-src");
   await expect.poll(() => violations).toContain("img-src");

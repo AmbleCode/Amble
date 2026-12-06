@@ -1,8 +1,8 @@
-import type { SongRunAuditRequest, SongRunAuditResult } from "@getpaseo/protocol/song-run-audit";
+import type { BotRunAuditRequest, BotRunAuditResult } from "@getpaseo/protocol/bot-run-audit";
 import type { BotsRunAuditAsk } from "./ask.js";
 import { auditEntriesToCsv } from "./csv.js";
 import {
-  SONG_RUN_AUDIT_QUERY_MAX_LIMIT,
+  BOT_RUN_AUDIT_QUERY_MAX_LIMIT,
   BotsRunAuditError,
   type BotsRunAuditAccess,
 } from "./contracts.js";
@@ -13,11 +13,11 @@ export function createBotsRunAuditRpc(audit: BotsRunAuditService, asking?: BotsR
   return {
     async execute(
       access: BotsRunAuditAccess,
-      request: SongRunAuditRequest,
-    ): Promise<SongRunAuditResult> {
+      request: BotRunAuditRequest,
+    ): Promise<BotRunAuditResult> {
       if (request.action === "query") {
         const entries = await audit.query(access, request.query);
-        const limit = request.query.limit ?? SONG_RUN_AUDIT_QUERY_MAX_LIMIT;
+        const limit = request.query.limit ?? BOT_RUN_AUDIT_QUERY_MAX_LIMIT;
         // A full page may have more behind it; a short page is the end.
         const last = entries[entries.length - 1];
         return {
@@ -26,9 +26,9 @@ export function createBotsRunAuditRpc(audit: BotsRunAuditService, asking?: BotsR
           nextBeforeSeq: entries.length >= limit && last ? last.seq : null,
         };
       }
-      if (!access.ownerAllowed()) throw new BotsRunAuditError("SONG_RUN_AUDIT_DENIED");
+      if (!access.ownerAllowed()) throw new BotsRunAuditError("BOT_RUN_AUDIT_DENIED");
       if (request.action === "ask_models" || request.action === "ask") {
-        if (!asking) throw new BotsRunAuditError("SONG_RUN_AUDIT_UNAVAILABLE");
+        if (!asking) throw new BotsRunAuditError("BOT_RUN_AUDIT_UNAVAILABLE");
         if (request.action === "ask_models")
           return { type: "models", models: (await asking.models(access)).slice(0, 2000) };
         return asking.ask(access, request);

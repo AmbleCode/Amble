@@ -13,7 +13,7 @@
  * This module holds no secret and no network code: every route is an injected port owned by the
  * existing reader, connections and browser features.
  */
-import type { SongTrackingRoute } from "@getpaseo/protocol/song-tracking";
+import type { BotTrackingRoute } from "@getpaseo/protocol/bot-tracking";
 import { looksLikeLoginWall } from "./condition.js";
 
 export interface RoutePage {
@@ -36,18 +36,16 @@ export interface AccessPorts {
 }
 
 export type TrackedRead =
-  | { kind: "text"; route: SongTrackingRoute; page: RoutePage }
-  | { kind: "needs_sign_in"; route: SongTrackingRoute | null }
+  | { kind: "text"; route: BotTrackingRoute; page: RoutePage }
+  | { kind: "needs_sign_in"; route: BotTrackingRoute | null }
   | { kind: "error"; code: string; counts: boolean };
 
 /** Public failures that mean "this page needs something more", not "the host refused". */
-const ESCALATE = new Set(["SONG_RESEARCH_UNAVAILABLE", "SONG_RESEARCH_EMPTY_SOURCE"]);
+const ESCALATE = new Set(["BOT_RESEARCH_UNAVAILABLE", "BOT_RESEARCH_EMPTY_SOURCE"]);
 
 function publicFailure(error: unknown): string {
   const code = (error as { code?: unknown })?.code;
-  return typeof code === "string" && /^SONG_[A-Z_]+$/.test(code)
-    ? code
-    : "SONG_RESEARCH_UNAVAILABLE";
+  return typeof code === "string" && /^BOT_[A-Z_]+$/.test(code) ? code : "BOT_RESEARCH_UNAVAILABLE";
 }
 
 export async function readTrackedPage(
@@ -70,7 +68,7 @@ export async function readTrackedPage(
       if (!ESCALATE.has(publicCode)) return { kind: "error", code: publicCode, counts: true };
     }
   }
-  const routes: Array<[SongTrackingRoute, AccessPorts["readConnection"]]> = [
+  const routes: Array<[BotTrackingRoute, AccessPorts["readConnection"]]> = [
     ["connection", ports.readConnection],
     ["browser", ports.readBrowser],
   ];
@@ -86,5 +84,5 @@ export async function readTrackedPage(
   }
   // Neither a connection nor the Bot's browser could read it.
   if (wall || tracking.signedInRead) return { kind: "needs_sign_in", route: null };
-  return { kind: "error", code: publicCode ?? "SONG_RESEARCH_UNAVAILABLE", counts: true };
+  return { kind: "error", code: publicCode ?? "BOT_RESEARCH_UNAVAILABLE", counts: true };
 }

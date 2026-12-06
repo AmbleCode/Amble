@@ -306,7 +306,7 @@ test.each(["start", "stream", "partial"] as const)(
       expect(f.sessions[1].config.daemonAppendSystemPrompt).toContain("Created the first file.");
     expect(f.manager.getAgent(f.agent.id)?.id).toBe(f.agent.id);
     expect(f.manager.getAgent(f.agent.id)?.config.thinkingOptionId).toBe("xhigh");
-    const history = f.manager.getTimeline(f.agent.id);
+    const history = await f.manager.getTimeline(f.agent.id);
     expect(history.filter((item) => item.type === "user_message")).toHaveLength(1);
     expect(JSON.stringify(history)).not.toContain("Amble switched the account after");
     expect(history).toContainEqual({
@@ -339,7 +339,7 @@ test.each(["start", "stream"] as const)(
     );
     await f.manager.runAgent(f.agent.id, prompt);
     expect(f.starts[1].prompt).toEqual(prompt);
-    const history = f.manager.getTimeline(f.agent.id);
+    const history = await f.manager.getTimeline(f.agent.id);
     expect(history.filter((item) => item.type === "user_message")).toEqual([]);
     expect(history).toContainEqual(
       expect.objectContaining({
@@ -364,7 +364,9 @@ test("a recovered human request keeps its submitted identity through provider ec
   const { prompt } = prepareAgentMessage("Keep my original request.", undefined, "human-message");
   await f.manager.runAgent(f.agent.id, prompt, { clientMessageId: "human-message" });
   expect(f.starts[1].prompt).toEqual(prompt);
-  expect(f.manager.getTimeline(f.agent.id).filter((item) => item.type === "user_message")).toEqual([
+  expect(
+    (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),
+  ).toEqual([
     expect.objectContaining({
       text: "Keep my original request.",
       clientMessageId: "human-message",
@@ -384,9 +386,11 @@ test("attempts each ordered eligible connection once and stops on exhaustion", a
   });
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p2", "p1"]);
-  expect(JSON.stringify(f.manager.getTimeline(f.agent.id))).toContain("AGENT_KEY_FAILOVER_NO_KEY");
+  expect(JSON.stringify(await f.manager.getTimeline(f.agent.id))).toContain(
+    "AGENT_KEY_FAILOVER_NO_KEY",
+  );
   // Exhaustion keeps its warning; each banner matches an actual replacement and no recovery text is saved.
-  const history = JSON.stringify(f.manager.getTimeline(f.agent.id));
+  const history = JSON.stringify(await f.manager.getTimeline(f.agent.id));
   expect(history.match(/Switched to /g)).toHaveLength(f.starts.length - 1);
   expect(history).not.toContain("Amble switched the account after");
   for (const start of f.starts.slice(1)) expect(start.prompt).toBe("Finish");
@@ -514,7 +518,7 @@ test("a replacement resume failure retains the original saved context and redact
     logger: f.logger,
   });
   expect(restored.provider).toBe("p0");
-  const history = JSON.stringify(f.manager.getTimeline(f.agent.id));
+  const history = JSON.stringify(await f.manager.getTimeline(f.agent.id));
   expect(history).toContain("AGENT_KEY_FAILOVER_FAILED");
   expect(history).not.toContain("secret-token");
 });
@@ -662,10 +666,12 @@ test("subagents stranded on the exhausted account do not block automatic replace
     provider: "p0",
     event: { type: "upsert", id: "stranded-child", title: "Stranded child", status: "running" },
   });
-  await vi.waitFor(() => expect(f.manager.listProviderSubagents(f.agent.id)).toHaveLength(1));
+  await vi.waitFor(async () =>
+    expect(await f.manager.listProviderSubagents(f.agent.id)).toHaveLength(1),
+  );
   await f.manager.runAgent(f.agent.id, "Finish");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
-  expect(f.manager.listProviderSubagents(f.agent.id)).toEqual([
+  expect(await f.manager.listProviderSubagents(f.agent.id)).toEqual([
     expect.objectContaining({ id: "stranded-child", status: "canceled" }),
   ]);
 });
@@ -716,15 +722,20 @@ test("manual account changes fork in place, survive reopen and replace prior For
   expect(latest.daemonAppendSystemPrompt!.match(/<lyre_account_fork_context>/g)).toHaveLength(1);
   expect(f.manager.getAgent(f.agent.id)?.persistence?.sessionId).not.toBe(oldNativeId);
   expect(
-    f.manager.getTimeline(f.agent.id).filter((item) => item.type === "user_message"),
+    (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),
   ).toHaveLength(2);
 });
 
-test("forking hydrates unread native history before closing its only reader", async () => {
+test("forking hydrates native history when the agent has no owned timeline", async () => {
   const f = await fixture(["success", "success"]);
-  // Model a legacy registration whose native history has not been read yet.
-  const state = f.manager as unknown as { agents: Map<string, { historyPrimed: boolean }> };
-  state.agents.get(f.agent.id)!.historyPrimed = false;
+  // ADR-0413: history lives in the owned timeline. A legacy registration without one is
+  // hydrated from its provider before the fork closes the only reader.
+  const timeline = (
+    f.manager as unknown as {
+      timeline: { delete(scope: { agentId: string }): Promise<void> };
+    }
+  ).timeline;
+  await timeline.delete({ agentId: f.agent.id });
   const closes = f.order.filter((entry) => entry === "close:p0").length;
   f.sessions.at(-1)!.streamHistory = async function* () {
     expect(f.order.filter((entry) => entry === "close:p0")).toHaveLength(closes);
@@ -745,8 +756,7 @@ test("billing exhaustion switches to a funded connection without copying provide
   f.setFailure('{"error":{"message":"Insufficient credits","code":402}} sk-or-v1-fixture-secret');
   await f.manager.runAgent(f.agent.id, "Finish");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
-  const notices = f.manager
-    .getTimeline(f.agent.id)
+  const notices = (await f.manager.getTimeline(f.agent.id))
     .flatMap((item) => (item.type === "notification" ? [item.message] : []))
     .join("\n");
   expect(notices).toContain("has no remaining credits");
@@ -861,8 +871,7 @@ test("new authentication wording reaches the same failover path", async () => {
   f.setFailure("API key not valid. Please pass a valid API key. sk-live-fixture-secret");
   await f.manager.runAgent(f.agent.id, "Finish");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
-  const notices = f.manager
-    .getTimeline(f.agent.id)
+  const notices = (await f.manager.getTimeline(f.agent.id))
     .flatMap((item) => (item.type === "notification" ? [item.message] : []))
     .join("\n");
   expect(notices).not.toContain("sk-live-fixture-secret");
@@ -906,7 +915,7 @@ test("reports a provider reset only when the failure text contains one", async (
   const f = await fixture(["start"]);
   f.setFailure("You've hit your limit - resets in 30m");
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("resets in 30m");
-  const history = JSON.stringify(f.manager.getTimeline(f.agent.id));
+  const history = JSON.stringify(await f.manager.getTimeline(f.agent.id));
   expect(history).toContain("AGENT_KEY_FAILOVER_NO_KEY");
   expect(history).toContain("has reached its usage limit");
   expect(history).toContain("reported reset is about");
@@ -1166,7 +1175,9 @@ test("a steer with no clientMessageId still keeps one canonical user message aft
   held.fail();
   await run;
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p1"]);
-  const users = f.manager.getTimeline(f.agent.id).filter((item) => item.type === "user_message");
+  const users = (await f.manager.getTimeline(f.agent.id)).filter(
+    (item) => item.type === "user_message",
+  );
   expect(users.length).toBeLessThanOrEqual(2);
 });
 
@@ -1180,8 +1191,8 @@ test("a limit failure on a provider-started turn switches accounts and continues
     error: "You've hit your 5-hour limit · resets 12:30pm (America/Chicago)",
   });
   await vi.waitFor(() => expect(f.manager.getAgent(f.agent.id)?.provider).toBe("p1"));
-  await vi.waitFor(() =>
-    expect(f.manager.getTimeline(f.agent.id)).toContainEqual({
+  await vi.waitFor(async () =>
+    expect(await f.manager.getTimeline(f.agent.id)).toContainEqual({
       type: "notification",
       level: "info",
       message: "Switched to “Account 1”. Continuing the interrupted work.",

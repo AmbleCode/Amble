@@ -114,14 +114,8 @@ for (const width of [320, 390, 1280])
       await expect
         .element(page.getByText("Sync chat and workspace lists", { exact: true }))
         .toBeVisible();
-      await expect
-        .element(
-          page.getByText(
-            "Sign in to sync pins and list order. Chat tabs sync through connected hosts.",
-            { exact: true },
-          ),
-        )
-        .toBeVisible();
+      // Signed out, the row shows only its description: no status line competes with it.
+      expect(page.getByTestId("settings-account-list-sync-status").query()).toBeNull();
       await expect
         .element(
           page.getByText(

@@ -74,7 +74,9 @@ import type {
   SteerActiveTurnOptions,
   SteerResult,
   AgentClientDiagnosticContext,
+  ConversationRewindCut,
 } from "./agent-sdk-types.js";
+import { RewindAppliedError, RewindNotAppliedError } from "./agent-sdk-types.js";
 import {
   resolveProviderLaunch,
   checkProviderLaunchAvailable,
@@ -318,6 +320,9 @@ class ProviderRuntime {
     }
     const providerLaunch = launch ? toProviderLaunch(launch) : undefined;
     if (!this.registration.status) {
+      // A derived provider runs on a built-in adapter and has no connection to open; its
+      // availability comes from the derivation, never from connect().
+      if (this.registration.derive) return { status: "available" };
       if (!this.registration.command) {
         try {
           await this.getConnection();
@@ -1185,6 +1190,7 @@ class PluginAgentClient implements AgentClient {
   private readonly runtime: ProviderRuntime;
   private readonly rootsBySession = new Map<string, PluginAgentSession>();
   private readonly pendingChildren: PendingChild[] = [];
+  private readonly derive: ProviderRegistration["derive"];
 
   readonly catalogRefresh?: ProviderCatalogRefreshMode;
   readonly getCatalogCacheKey?: AgentClient["getCatalogCacheKey"];
@@ -1193,6 +1199,7 @@ class PluginAgentClient implements AgentClient {
 
   constructor(registration: ProviderRegistration, runtimeSettings?: ProviderRuntimeSettings) {
     this.provider = registration.id;
+    this.derive = registration.derive;
     const command = registration.command;
     if (command)
       this.checkInstallation = () => checkProviderInstallation(command[0], runtimeSettings);
@@ -1269,6 +1276,25 @@ class PluginAgentClient implements AgentClient {
     options: FetchCatalogOptions,
     context?: ProviderRefreshContext,
   ): Promise<ProviderCatalog> {
+    // A derived provider's catalogue is the derivation's models; opening a provider
+    // connection would contradict the derived-provider contract.
+    if (this.derive) {
+      const state = await this.derive.resolve(undefined as never);
+      if (state.status !== "ready")
+        throw new Error(
+          state.status === "unavailable"
+            ? state.reason
+            : `Provider '${this.provider}' derivation is unavailable`,
+        );
+      const defaultModel = state.models.find((model) => model.isDefault)?.id ?? state.models[0]?.id;
+      return {
+        models: state.models.map((model) =>
+          mapModel(this.provider, model as never, defaultModel, undefined, undefined),
+        ),
+        modes: [],
+        defaultModeId: "",
+      };
+    }
     const catalog = await this.runtime.catalog(
       options.scope === "workspace" ? options.cwd : undefined,
       context?.signal,
@@ -1765,16 +1791,20 @@ class PluginAgentSession implements AgentSession {
     return ended;
   }
 
-  async revertConversation(input: { messageId: string }): Promise<void> {
+  // Completing `session.revert` guarantees the plugin rewound to the supplied revert token. A
+  // failed request or replay throws so the manager leaves the rewind open to settle on reload.
+  async revertConversation(input: { messageId: string }): Promise<ConversationRewindCut> {
     await this.revert(input.messageId, "conversation");
+    return { kind: "at_target" };
   }
 
   async revertFiles(input: { messageId: string }): Promise<void> {
     await this.revert(input.messageId, "files");
   }
 
-  async revertBoth(input: { messageId: string }): Promise<void> {
+  async revertBoth(input: { messageId: string }): Promise<ConversationRewindCut> {
     await this.revert(input.messageId, "both");
+    return { kind: "at_target" };
   }
 
   timelineHistory(): ImportedProviderSession["timeline"] {
@@ -2198,7 +2228,9 @@ class PluginAgentSession implements AgentSession {
       throw new Error("Plugin conversation rewind requires session persistence for history replay");
     }
     const token = this.revertTokens.get(messageId);
-    if (token === undefined) throw new Error(`No provider revert token for message ${messageId}`);
+    if (token === undefined) {
+      throw new RewindNotAppliedError(`No provider revert token for message ${messageId}`);
+    }
     await this.bridge.revert({
       type: "session.revert",
       requestId: randomUUID(),
@@ -2207,10 +2239,17 @@ class PluginAgentSession implements AgentSession {
       scope,
     });
     if (scope !== "files") {
+      const cut: ConversationRewindCut = { kind: "at_target" };
       const persistence = this.bridge.persistence;
-      if (!persistence) throw new Error("Plugin rewind removed session persistence");
+      if (!persistence) {
+        throw RewindAppliedError.from(cut, new Error("Plugin rewind removed session persistence"));
+      }
       this.replay = { persistence, config: this.bridge.config, messageId, scope, closed: false };
-      await this.ensureReplay();
+      try {
+        await this.ensureReplay();
+      } catch (error) {
+        throw RewindAppliedError.from(cut, error);
+      }
     }
   }
 

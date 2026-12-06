@@ -1,18 +1,18 @@
-# Music bot synchronization
+# Bot bot synchronization
 
 One host-owned `BotsService` serializes an atomic document at
-`<paseoHome>/song/bots/bots.json`. The file contains definitions, project and Space
+`<paseoHome>/bot/bots/bots.json`. The file contains definitions, project and Space
 assignment metadata, and exact conversation links. It contains no conversation
 history, composer text, page content, credentials or runtime permission grants.
 Saved provider, profile and computer selections are preferences, never authority.
 
-`song.bots.request` offers `list`/`get`, a generation-bound `save`, and a
+`bot.bots.request` offers `list`/`get`, a generation-bound `save`, and a
 generation-bound `remove`. Saving the whole document upserts present rows and
 deletes omitted rows atomically; a stale generation returns a typed conflict
 without a write. `remove` is the explicit deletion path: it deletes the Bot's
 schedules first (see `../removal/`), then saves the document without the row, and
 reports how many schedules it deleted. A row that is not on this computer returns
-`SONG_BOTS_NOT_SYNCED` and deletes nothing. The client retains edits and reloads
+`BOTS_NOT_SYNCED` and deletes nothing. The client retains edits and reloads
 before another explicit save. Disk corruption is unavailable, never an
 authoritative empty document. Requests and state are bounded to 4 MiB.
 
@@ -32,11 +32,11 @@ project themselves since the last sync, and the computer wins when both did. The
 keeps its own order and sends the computer's order back unchanged. Each computer orders only its
 own projects: where projects of two computers sit among each other stays on the device.
 
-Only a current Owner session can advertise or use `songBotSync`. WebSocket
+Only a current Owner session can advertise or use `botSync`. WebSocket
 admission checks authority before parsing, Session checks it on execution and
 egress, and the service checks before parsing, after disk reads and before the
 atomic publish. Developers, app-only viewers and ordinary agent tools receive
-none of it. The separate Chords bot tools in `../song-agent-tools`
+none of it. The separate Chords bot tools in `../bot-agent-tools`
 (`list_bot_assignments`, `assign_bot`, `remove_bot`) are the only agent
 path: a current full-owner Chords caller may read or mutate this same document,
 rechecked before each read and write, and only for existing bots, Projects and

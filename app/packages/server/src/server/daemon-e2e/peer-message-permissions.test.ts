@@ -50,11 +50,15 @@ async function createQuestionHarness() {
     logger: createTestLogger(),
     runtime: runtime.runtime,
     bridge,
+    isOpenCodeAvailable: async () => true,
   });
+  // The harness replaces the CLI; installation discovery would look for a real binary.
+  provider.checkInstallation = async () => true;
   const daemon = await createTestPaseoDaemon({
     agentClients: { ...createTestAgentClients(), opencode: provider },
     paseoHomeRoot: path.join(root, "daemon"),
     staticDir: path.join(root, "static"),
+    providerOverrides: { opencode: { enabled: true } },
     cleanup: false,
   });
   const client = new DaemonClient({ url: `ws://127.0.0.1:${daemon.port}/ws` });

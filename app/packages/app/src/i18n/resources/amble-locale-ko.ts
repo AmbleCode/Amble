@@ -75,7 +75,7 @@ export const koLocalePorted = {
     englishDetails:
       "상세 가이드는 현재 영어로 제공됩니다. 기존에 번역된 답변도 계속 사용할 수 있습니다.",
     categories: {
-      song: "Bots 및 Spaces",
+      bot: "Bots 및 Spaces",
       start: "시작하기",
       connections: "컴퓨터 및 접근",
       projects: "프로젝트 및 작업 공간",
@@ -87,7 +87,7 @@ export const koLocalePorted = {
       recovery: "문제 해결 및 지원",
     },
     articles: {
-      song: {
+      bot: {
         title: "Start a Bot specialist conversation",
         text: "Bots are Amble's always-on agents: give a task to an agent and it splits up the work and handles it automatically in the background. The Bots page is also Amble's specialist and document view. A specialist keeps its identity, instructions and authorized references separate from the task you type.",
         steps: [
@@ -99,7 +99,7 @@ export const koLocalePorted = {
         recovery:
           "If the selected model, computer or grant is unavailable, follow its setup or access guidance. Switching specialists preserves drafts and does not stop work already running on the host.",
       },
-      "song-settings": {
+      "bot-settings": {
         title: "Configure a specialist and its tools",
         text: "Specialist settings define guidance and preferred destinations. Device preferences are not host permissions, and choosing a model does not run it.",
         steps: [
@@ -122,7 +122,7 @@ export const koLocalePorted = {
         recovery:
           "If saving fails, keep the editor open and use its retry, export or conflict recovery. A visible local page is not proof that a computer has received it.",
       },
-      "song-pages": {
+      "bot-pages": {
         title: "Link a Space and share a page",
         text: "Linking a Space creates empty Space metadata on the selected computer. Only an explicit Share transfers a page; local drafts and computer versions can then differ.",
         steps: [
@@ -134,7 +134,7 @@ export const koLocalePorted = {
         recovery:
           "Refresh preserves dirty local drafts. An offline or denied read is not evidence that a shared page was deleted. Reconnect or ask the owner, then inspect current versions before overwriting.",
       },
-      "song-knowledge": {
+      "bot-knowledge": {
         title: "Review memories and learning proposals",
         text: "Bots' Memories & research utility shows authorized knowledge for the selected conversation. Memories and learning preferences are ceilings; the host owns actual access and execution.",
         steps: [
@@ -146,7 +146,7 @@ export const koLocalePorted = {
         recovery:
           "For stale revisions, access loss or an uncertain write, preserve the draft and inspect current host state before retrying. Enabling learning later does not retroactively enroll earlier conversation history.",
       },
-      "song-research": {
+      "bot-research": {
         title: "Run or prepare Bots research",
         text: "Research keeps the question, cited source records, limitations and actual outcome with the selected conversation. Opening Research starts no model, search service or monitoring.",
         steps: [
@@ -771,7 +771,6 @@ export const koLocalePorted = {
     label: "모델을 사용할 수 없음",
     reason:
       "Amble은 더 이상 호스팅 모델을 제공하지 않습니다. 계속하려면 다른 제공자나 모델을 선택하세요.",
-    notice: "저장된 Amble 호스팅 모델은 더 이상 제공되지 않습니다. 대신 기본 제공자를 사용합니다.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:
@@ -1299,8 +1298,6 @@ export const koLocalePorted = {
       addIssueOrPr_mr: "이슈 또는 MR 추가",
       dropImagesHere: "여기에 이미지를 끌어다 놓으세요",
       dropFilesHere: "여기에 파일을 끌어다 놓으세요",
-      editQueuedMessage: "대기 중인 메시지 편집",
-      sendQueuedMessageNow: "대기 중인 메시지 지금 보내기",
       openImage: "이미지 첨부 열기",
       removeImage: "이미지 첨부 제거",
       removeFile: "파일 첨부 제거",
@@ -2057,7 +2054,6 @@ export const koLocalePorted = {
     scripts: {
       title: "스크립트",
       actions: {
-        chooseUrl: "URL를 선택하세요",
         copyUrl: "URL 복사",
         openService: "서비스 보기",
         restart: "다시 시작",
@@ -2073,13 +2069,7 @@ export const koLocalePorted = {
         stopScript: "{{scriptName}} 중지",
         restartScript: "{{scriptName}} 다시 시작",
         copyUrl: "{{scriptName}} URL 복사",
-        chooseUrl: "{{scriptName}}의 URL 선택",
         script: "{{scriptName}} 스크립트",
-      },
-      routes: {
-        public: "역방향 프록시",
-        paseo: "간편 주소",
-        direct: "직접",
       },
       states: {
         exitCode: "종료 {{code}}",
@@ -3227,11 +3217,6 @@ export const koLocalePorted = {
         useSsl: "SSL 사용",
         connectionUri: "연결 URI",
       },
-      advanced: {
-        label: "고급",
-        show: "고급 표시",
-        hide: "고급 숨기기",
-      },
       passwordVisibility: {
         show: "비밀번호 표시",
         hide: "비밀번호 숨기기",
@@ -3431,6 +3416,10 @@ export const koLocalePorted = {
         builtin: {
           image: "이미지",
           pdf: "PDF",
+          office: "Office 문서",
+          apple: "Apple 문서",
+          spreadsheet: "스프레드시트",
+          ebook: "전자책",
           source: "소스",
         },
       },

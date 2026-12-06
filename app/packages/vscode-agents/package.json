@@ -1,7 +1,7 @@
 {
   "name": "amble-agents",
   "displayName": "Amble Agents",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Browse and control Amble agents, conversations and model orchestration across your workspaces using your shared Amble connection.",
   "categories": [
     "Other"

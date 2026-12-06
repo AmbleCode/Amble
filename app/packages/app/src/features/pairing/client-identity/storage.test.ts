@@ -22,9 +22,9 @@ test("an installation seed saved by v0.1.11 in lyre-client-identity-v1 is kept, 
   const old = createSigningIdentity();
   const legacy = await new Promise<IDBDatabase>((resolve, reject) => {
     const request = fresh.open("lyre-client-identity-v1", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore("identity");
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(new Error("open"));
+    request.addEventListener("upgradeneeded", () => request.result.createObjectStore("identity"));
+    request.addEventListener("success", () => resolve(request.result));
+    request.addEventListener("error", () => reject(new Error("open")));
   });
   await new Promise<void>((resolve) => {
     const transaction = legacy.transaction("identity", "readwrite");

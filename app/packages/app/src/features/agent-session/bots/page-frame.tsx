@@ -35,7 +35,7 @@ export function BotsPageFrame({
           leftIcon={ArrowLeft}
           accessibilityLabel={t("Back")}
           onPress={onBack}
-          testID="song-page-back"
+          testID="bot-page-back"
         >
           {t("Back")}
         </Button>

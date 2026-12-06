@@ -66,9 +66,15 @@ vi.mock("@/utils/native-encrypted-relay", async (original) => ({
     current().open(offer, signal),
 }));
 vi.mock("expo/fetch", () => ({ fetch: globalThis.fetch }));
-vi.mock("@/features/remote-routes/remote-access/client/native-discovery", () => ({
-  discoverNearbyOwnerHosts: async () => [],
-}));
+vi.mock(
+  "@/features/remote-routes/remote-access/client/native-discovery",
+  async (importOriginal) => ({
+    ...(await importOriginal<
+      typeof import("@/features/remote-routes/remote-access/client/native-discovery")
+    >()),
+    discoverNearbyOwnerHosts: async () => [],
+  }),
+);
 vi.mock("@/features/remote-routes/remote-access/client/store.native", () => ({
   readOwnerRecord: async () => ({ ...current().nativeRecord }),
   allOwnerRecords: async () => [current().nativeRecord],
@@ -77,6 +83,7 @@ vi.mock("@/features/remote-routes/remote-access/client/store.native", () => ({
     current().nativeRecord = record;
   },
   forgetOwnerRecord: async () => {},
+  saveOwnerAccountRelayRoute: async () => false,
   saveOwnerLanOffer: async (record: EnrollmentRecord, offer: OwnerLanOffer | null) => {
     expect(record.credential).toBe(current().credential);
     current().nativeRecord = { ...current().nativeRecord, lanOffer: offer ?? undefined };

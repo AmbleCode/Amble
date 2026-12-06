@@ -335,7 +335,7 @@ describe("hidden by default", () => {
     };
     const files = [
       path.join(root, "packages/protocol/src/messages.ts"),
-      path.join(root, "packages/protocol/src/song-computer.ts"),
+      path.join(root, "packages/protocol/src/bot-computer.ts"),
       path.join(root, "packages/protocol/src/client-capabilities.ts"),
       ...(await walk(path.join(root, "packages/app/src/features/agent-session/bots"))),
     ];
@@ -380,10 +380,13 @@ describe("fail open and silent, and disposable", () => {
       ).not.toThrow();
   });
 
-  it("observing returns synchronously with nothing to await", () => {
+  it("observing returns synchronously with nothing to await", async () => {
     const shadow = createBotsAutoReviewShadow({ enabled: true, directory: dir });
     const returned: unknown = shadow.observer!.observeComputerAction(observation());
     expect(returned).toBeUndefined();
+    // The queued write is fire-and-forget for the caller; the test still drains it before
+    // removing the fixture directory so cleanup cannot race the append.
+    await shadow.dispose();
   });
 
   it("after dispose it accepts nothing and leaves no timer, listener or open handle behind", async () => {

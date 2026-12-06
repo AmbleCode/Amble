@@ -9,27 +9,26 @@ import { useCallback, useMemo } from "react";
 
 interface WorkspaceActionsProps {
   serverId: string;
+  workspaceId: string;
   cwd: string;
 }
 
-export function WorkspaceActions({ serverId, cwd }: WorkspaceActionsProps) {
+export function WorkspaceActions({ serverId, workspaceId, cwd }: WorkspaceActionsProps) {
   const { gitActions } = useGitActions({
     serverId,
+    workspaceId,
     cwd,
     icons: GIT_ACTION_ICONS,
   });
 
-  return (
-    <>
-      <GitActionsSplitButton gitActions={gitActions} />
-    </>
-  );
+  return <GitActionsSplitButton gitActions={gitActions} />;
 }
 
 /** The workspace action stays on its existing Git owner and keyboard shortcut. */
-export function WorkspaceArchiveMenuItem({ serverId, cwd }: WorkspaceActionsProps) {
+export function WorkspaceArchiveMenuItem({ serverId, workspaceId, cwd }: WorkspaceActionsProps) {
   const { gitActions } = useGitActions({
     serverId,
+    workspaceId,
     cwd,
     icons: GIT_ACTION_ICONS,
   });
@@ -51,17 +50,15 @@ export function WorkspaceArchiveMenuItem({ serverId, cwd }: WorkspaceActionsProp
   );
   if (!archive) return null;
   return (
-    <>
-      <DropdownMenuItem
-        testID="workspace-header-archive"
-        leading={archive.icon}
-        trailing={trailing}
-        disabled={archive.disabled}
-        status={archive.status}
-        onSelect={handleSelect}
-      >
-        {archive.label}
-      </DropdownMenuItem>
-    </>
+    <DropdownMenuItem
+      testID="workspace-header-archive"
+      leading={archive.icon}
+      trailing={trailing}
+      disabled={archive.disabled}
+      status={archive.status}
+      onSelect={handleSelect}
+    >
+      {archive.label}
+    </DropdownMenuItem>
   );
 }

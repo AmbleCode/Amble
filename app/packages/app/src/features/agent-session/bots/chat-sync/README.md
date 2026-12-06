@@ -1,4 +1,4 @@
-# Song recent conversation metadata
+# Bot recent conversation metadata
 
 Public entry: `index.ts`. The existing canonical `fetchAgent` endpoint refreshes
 only this specialist's exact saved host/workspace/agent links, using the same
@@ -13,7 +13,7 @@ visible after a failed refresh. At most three bounded exact-ID requests run at a
 time; hidden or changed targets cannot apply their responses. No polling is
 created. Explicit Refresh and visible-slice changes own requests.
 
-`useSongChatSync` owns cancellation, metadata and feedback. Ports inject the
+`useBotChatSync` owns cancellation, metadata and feedback. Ports inject the
 current exact local binding, host client identity and online state. Each native
 response must match both agent and workspace. Internal or unrelated agents are
 unavailable. Error contents never leave the adapter. `BotsChatSyncControls` and

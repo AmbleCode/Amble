@@ -99,7 +99,7 @@ function MyPetTile({
         accessibilityState={selected ? SELECTED : UNSELECTED}
         onPress={use}
         style={tileStyle}
-        testID={`song-pet-mine-${pet.slug}`}
+        testID={`bot-pet-mine-${pet.slug}`}
       >
         <AnimatedPet spritesheetUrl={pet.spritesheetUrl} state="idle" size={44} />
       </PressHighlight>
@@ -112,7 +112,7 @@ function MyPetTile({
             disabled={rebuild.busy}
             accessibilityLabel={t("Rebuild {{name}}", { name: pet.displayName })}
             onPress={rebuild.start}
-            testID={`song-pet-rebuild-${pet.slug}`}
+            testID={`bot-pet-rebuild-${pet.slug}`}
           />
         ) : null}
         <Button
@@ -121,11 +121,11 @@ function MyPetTile({
           leftIcon={Trash2}
           accessibilityLabel={t("Remove {{name}}", { name: pet.displayName })}
           onPress={remove}
-          testID={`song-pet-remove-${pet.slug}`}
+          testID={`bot-pet-remove-${pet.slug}`}
         />
       </View>
       {rebuild.preview ? (
-        <View style={styles.preview} testID={`song-pet-rebuilt-${pet.slug}`}>
+        <View style={styles.preview} testID={`bot-pet-rebuilt-${pet.slug}`}>
           <AnimatedPet spritesheetUrl={rebuild.preview} state="idle" size={44} />
           <Button size="sm" onPress={rebuild.accept}>
             {t("Use rebuilt")}
@@ -193,14 +193,14 @@ export function PetImport({
     [close, onChoose],
   );
   return (
-    <View style={styles.root} testID="song-pet-import">
+    <View style={styles.root} testID="bot-pet-import">
       <Button
         variant="outline"
         size="sm"
         leftIcon={Upload}
         disabled={busy}
         onPress={choose}
-        testID="song-pet-import-button"
+        testID="bot-pet-import-button"
       >
         {t("Import your own pet…")}
       </Button>
@@ -210,11 +210,11 @@ export function PetImport({
         accept={ACCEPT}
         style={HIDDEN_INPUT}
         onChange={picked}
-        data-testid="song-pet-import-input"
+        data-testid="bot-pet-import-input"
         aria-label={t("Import your own pet")}
       />
       {problem ? (
-        <Text style={styles.problem} accessibilityRole="alert" testID="song-pet-import-problem">
+        <Text style={styles.problem} accessibilityRole="alert" testID="bot-pet-import-problem">
           {t(problem)}
         </Text>
       ) : null}
@@ -222,7 +222,7 @@ export function PetImport({
         {t("Kept on this device and your connected computers. Use art you have the right to use.")}
       </Text>
       {mine.length > 0 ? (
-        <View style={styles.list} testID="song-pet-mine">
+        <View style={styles.list} testID="bot-pet-mine">
           <Text style={styles.heading}>{t("Your pets")}</Text>
           <View style={styles.grid}>
             {mine.map((pet) => (

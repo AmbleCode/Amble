@@ -2,7 +2,7 @@ import { expect, test, vi } from "vitest";
 import { createBotsDeliveryPolicy, createBotsTurnAdmission } from "./index.js";
 import { BotsPagesService } from "../pages/index.js";
 import { BotsKnowledgeService } from "../knowledge/index.js";
-import type { SongSkillDeliverySnapshot } from "@getpaseo/protocol/song-learning";
+import type { BotSkillDeliverySnapshot } from "@getpaseo/protocol/bot-learning";
 
 const deferred = () => {
   let finish!: () => void;
@@ -17,7 +17,7 @@ const access = {
   agentId: "agent",
   authorize: async () => true,
 };
-const skillSnapshot = (id: string): SongSkillDeliverySnapshot => ({
+const skillSnapshot = (id: string): BotSkillDeliverySnapshot => ({
   id,
   agentId: "agent",
   dotId: "dot",
@@ -42,7 +42,7 @@ const skillSnapshot = (id: string): SongSkillDeliverySnapshot => ({
 function fixture() {
   const abort = new AbortController();
   const assertCurrent = vi.fn(async () => {
-    if (abort.signal.aborted) throw new Error("SONG_RUNTIME_CANCELLED");
+    if (abort.signal.aborted) throw new Error("BOT_RUNTIME_CANCELLED");
   });
   const release = vi.fn();
   const execute = vi.fn();
@@ -52,7 +52,7 @@ function fixture() {
   const stopIfCurrent = vi.fn(async () => undefined);
   const ports = {
     runtime: {
-      isSongAgent: vi.fn(async () => true),
+      isBotAgent: vi.fn(async () => true),
       assertAgentAllowed: vi.fn(async () => undefined),
       beginAgentOperation: vi.fn(async () => ({
         signal: abort.signal,
@@ -81,7 +81,7 @@ function fixture() {
     stopIfCurrent,
   };
 }
-test("ordinary Music identity with zero Spaces starts without expanding denied knowledge tools", async () => {
+test("ordinary Bot identity with zero Spaces starts without expanding denied knowledge tools", async () => {
   let pageState: unknown = null;
   let knowledgeState: unknown = null;
   const pages = new BotsPagesService({
@@ -118,7 +118,7 @@ test("ordinary Music identity with zero Spaces starts without expanding denied k
     policy: { research: false, memory: false, learning: false, skillDelivery: false },
   });
   await expect(knowledge.execute(access, { action: "snapshot", agentId: "agent" })).rejects.toThrow(
-    "SONG_KNOWLEDGE_DENIED",
+    "BOT_KNOWLEDGE_DENIED",
   );
   const f = fixture();
   f.ports.deliveryEnabled = createBotsDeliveryPolicy({
@@ -152,7 +152,7 @@ test("legacy enrolled chats without a page binding skip optional delivery", asyn
 });
 test("non-Music turns retain their original prompt and lifecycle", async () => {
   const f = fixture();
-  f.ports.runtime.isSongAgent.mockResolvedValue(false);
+  f.ports.runtime.isBotAgent.mockResolvedValue(false);
   expect(
     await f.admission.prepare("agent", "run", "original", deferred().promise, () => true),
   ).toBe("original");
@@ -175,10 +175,10 @@ test("canonical admission passes its exact run token to the existing immutable s
 });
 test("pause rejects before learned content or provider preparation", async () => {
   const f = fixture();
-  f.ports.runtime.beginAgentOperation.mockRejectedValue(new Error("SONG_RUNTIME_PAUSED"));
+  f.ports.runtime.beginAgentOperation.mockRejectedValue(new Error("BOT_RUNTIME_PAUSED"));
   await expect(
     f.admission.prepare("agent", "run", "prompt", deferred().promise, () => true),
-  ).rejects.toThrow("SONG_RUNTIME_PAUSED");
+  ).rejects.toThrow("BOT_RUNTIME_PAUSED");
   expect(f.deliveryEnabled).not.toHaveBeenCalled();
   expect(f.prepareTurn).not.toHaveBeenCalled();
 });
@@ -191,12 +191,12 @@ test("opted-in delivery is tied to the admitted run and retired on settle", asyn
   ).toContain("snapshot-one");
   await f.assertSnapshotCurrent("agent", "snapshot-one");
   await expect(f.assertSnapshotCurrent("agent", "other")).rejects.toThrow(
-    "SONG_LEARNING_STALE_SNAPSHOT",
+    "BOT_LEARNING_STALE_SNAPSHOT",
   );
   settled.finish();
   await Promise.resolve();
   await expect(f.assertSnapshotCurrent("agent", "snapshot-one")).rejects.toThrow(
-    "SONG_LEARNING_STALE_SNAPSHOT",
+    "BOT_LEARNING_STALE_SNAPSHOT",
   );
   expect(f.release).toHaveBeenCalled();
 });
@@ -210,7 +210,7 @@ test("a replacement run cannot load the prior snapshot or be retired by its sett
   prior.finish();
   await Promise.resolve();
   await expect(f.assertSnapshotCurrent("agent", "snapshot-one")).rejects.toThrow(
-    "SONG_LEARNING_STALE_SNAPSHOT",
+    "BOT_LEARNING_STALE_SNAPSHOT",
   );
   await f.assertSnapshotCurrent("agent", "snapshot-two");
   f.dispose();
@@ -232,7 +232,7 @@ test("pause during optional lookup fences the final prompt and stops only its ex
   await vi.waitFor(() => expect(f.deliveryEnabled).toHaveBeenCalled());
   f.abort.abort();
   wait.finish();
-  await expect(pending).rejects.toThrow("SONG_RUNTIME_CANCELLED");
+  await expect(pending).rejects.toThrow("BOT_RUNTIME_CANCELLED");
   expect(f.stopIfCurrent).toHaveBeenCalledWith("agent", "exact-run");
   expect(f.release).toHaveBeenCalled();
 });

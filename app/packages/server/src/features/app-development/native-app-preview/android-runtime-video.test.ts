@@ -85,6 +85,7 @@ test("runtime starts only the resolved exact Android target and waits for record
   let hostStopped = false;
   const stopping = runtime.stop().then(() => {
     hostStopped = true;
+    return undefined;
   });
   await Promise.resolve();
   expect(stop).toHaveBeenCalled();

@@ -1,4 +1,4 @@
-import { SONG_BOT_MEMORY_SOURCE_MAX_BYTES } from "@getpaseo/protocol/song-bot-memory-source";
+import { BOT_MEMORY_SOURCE_MAX_BYTES } from "@getpaseo/protocol/bot-memory-source";
 import { fenceMemoryContext } from "../../../agent-tools/agent-memory/index.js";
 
 /**
@@ -27,13 +27,13 @@ function visibleOnly(value: string): string {
 /** The copy kept from a read: visible characters only, cut at a line to at most 4,096 bytes. */
 export function boundMemoryCopy(raw: string): { text: string; truncated: boolean } {
   const clean = visibleOnly(raw.replace(/\r\n?/g, "\n")).trim();
-  if (Buffer.byteLength(clean) <= SONG_BOT_MEMORY_SOURCE_MAX_BYTES)
+  if (Buffer.byteLength(clean) <= BOT_MEMORY_SOURCE_MAX_BYTES)
     return { text: clean, truncated: false };
   let text = "";
   let bytes = 0;
   for (const character of clean) {
     const size = Buffer.byteLength(character);
-    if (bytes + size > SONG_BOT_MEMORY_SOURCE_MAX_BYTES) break;
+    if (bytes + size > BOT_MEMORY_SOURCE_MAX_BYTES) break;
     text += character;
     bytes += size;
   }

@@ -1,5 +1,5 @@
 import { expect, test, vi } from "vitest";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import type { PaseoToolDefinition } from "../../../../server/agent/tools/types.js";
 import { BotsAgentSetupService } from "./setup.js";
 import { registerBotsAgentToolsInScope, type BotsAgentToolsPort } from "./tools.js";
@@ -9,7 +9,7 @@ const bot = {
   status: "idle",
   provider: "codex",
   labels: {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId: "dot-a",
       name: "A",
@@ -55,14 +55,14 @@ test("request_browser_help is a Chords-bot-only tool and passes only a bounded r
   expect(result.structuredContent).toMatchObject({ status: "handed_back" });
   expect(f.requestHelp).toHaveBeenCalledWith("bot-a", "CAPTCHA on login", signal);
 
-  await expect(tool.handler({ reason: "" }, {} as never)).rejects.toThrow("SONG_LIVE_INVALID");
+  await expect(tool.handler({ reason: "" }, {} as never)).rejects.toThrow("BOT_LIVE_INVALID");
   await expect(tool.handler({ reason: "x", botId: "other" }, {} as never)).rejects.toThrow(
-    "SONG_LIVE_INVALID",
+    "BOT_LIVE_INVALID",
   );
 
   const other = f.register({ callerAgentId: "not-a-bot", agentSchemas: true });
   await expect(
     other.get("request_browser_help")!.handler({ reason: "x" }, {} as never),
-  ).rejects.toThrow("SONG_AGENT_SETUP_DENIED");
+  ).rejects.toThrow("BOT_AGENT_SETUP_DENIED");
   expect(f.register({ callerAgentId: "bot-a", agentSchemas: true, voiceOnly: true }).size).toBe(0);
 });

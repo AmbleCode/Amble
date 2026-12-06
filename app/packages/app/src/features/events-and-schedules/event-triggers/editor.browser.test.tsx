@@ -323,14 +323,14 @@ test.each(WIDTHS)(
   "the Bot conversation is enrolled before a trigger is created, and a refusal sends nothing at %ipx",
   async (width) => {
     const container = await mount(width);
-    prepare.mockRejectedValueOnce(new Error("SONG_SCHEDULE_HOST_UPDATE_REQUIRED"));
+    prepare.mockRejectedValueOnce(new Error("BOT_SCHEDULE_HOST_UPDATE_REQUIRED"));
     await openForm();
     await fillWebhook();
     await page.getByRole("button", { name: EN.save }).click();
     await settle();
     expect(prepare).toHaveBeenCalledOnce();
     expect(calls("create")).toHaveLength(0);
-    expect(text(container)).toContain("SONG_SCHEDULE_HOST_UPDATE_REQUIRED");
+    expect(text(container)).toContain("BOT_SCHEDULE_HOST_UPDATE_REQUIRED");
     await page.getByRole("button", { name: EN.save }).click();
     await expect.element(page.getByTestId("event-trigger-issued")).toBeVisible();
     expect(prepare).toHaveBeenCalledTimes(2);

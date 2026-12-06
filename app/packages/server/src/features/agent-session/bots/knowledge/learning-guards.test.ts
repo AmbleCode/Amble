@@ -165,7 +165,7 @@ describe("learning analyst proposals", () => {
         "proposal",
       );
     await expect(f.propose(capture.id, "over", "Distinct guidance over")).rejects.toThrow(
-      "SONG_KNOWLEDGE_LIMIT",
+      "BOT_KNOWLEDGE_LIMIT",
     );
     // An exact retry of an accepted proposal is not blocked by the cap.
     expect((await f.propose(capture.id, "p0", "Distinct guidance 0")).type).toBe("proposal");
@@ -183,7 +183,7 @@ describe("learning analyst proposals", () => {
       f.advance(LEARNING_RUN_WINDOW_MS);
     }
     await expect(f.propose(capture.id, "extra", "Guidance extra")).rejects.toThrow(
-      "SONG_KNOWLEDGE_LIMIT",
+      "BOT_KNOWLEDGE_LIMIT",
     );
   });
 
@@ -223,7 +223,7 @@ describe("learning analyst proposals", () => {
       enabled: false,
     });
     await expect(f.propose(capture.id, "dup", "use METRIC units")).rejects.toThrow(
-      "SONG_KNOWLEDGE_CONFLICT",
+      "BOT_KNOWLEDGE_CONFLICT",
     );
     expect((await f.propose(capture.id, "skill", "use METRIC units", "skill")).type).toBe(
       "proposal",
@@ -235,7 +235,7 @@ describe("learning analyst proposals", () => {
     const capture = await f.record("c1", "Brief");
     await expect(
       f.propose(capture.id, "secret", "Call the API with token=abcdef123456 every time"),
-    ).rejects.toThrow("SONG_KNOWLEDGE_INVALID");
+    ).rejects.toThrow("BOT_KNOWLEDGE_INVALID");
   });
 
   it("leaves memory and proposals unchanged when a proposal is refused", async () => {
@@ -272,7 +272,7 @@ describe("direct agent proposals share the analyst guards", () => {
       ).toBe("proposal");
     expect(
       await reasonOf(f.propose(capture.id, "over", "Own guidance over", "memory", "source")),
-    ).toBe("SONG_KNOWLEDGE_LIMIT:run_cap");
+    ).toBe("BOT_KNOWLEDGE_LIMIT:run_cap");
     f.advance(LEARNING_RUN_WINDOW_MS);
     expect(
       (await f.propose(capture.id, "later", "Own guidance later", "memory", "source")).type,
@@ -288,7 +288,7 @@ describe("direct agent proposals share the analyst guards", () => {
     }
     expect(
       await reasonOf(f.propose(capture.id, "extra", "Own guidance extra", "memory", "source")),
-    ).toBe("SONG_KNOWLEDGE_LIMIT:pending_cap");
+    ).toBe("BOT_KNOWLEDGE_LIMIT:pending_cap");
   });
 
   it("returns the existing proposal for a direct repeat instead of adding a second", async () => {
@@ -314,7 +314,7 @@ describe("direct agent proposals share the analyst guards", () => {
     });
     expect(
       await reasonOf(f.propose(capture.id, "dup", "use METRIC units", "memory", "source")),
-    ).toBe("SONG_KNOWLEDGE_CONFLICT:undefined");
+    ).toBe("BOT_KNOWLEDGE_CONFLICT:undefined");
   });
 });
 

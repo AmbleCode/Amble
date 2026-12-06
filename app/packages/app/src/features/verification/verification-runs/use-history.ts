@@ -56,7 +56,18 @@ export function useVerificationRunHistory(
     context?.projectId,
   ]);
   const owner = useMemo(
-    () => ({}),
+    () => ({
+      value,
+      scopeIdentity,
+      visible,
+      authorityRevision: context?.authorityRevision,
+      isCurrentAuthority: context?.isCurrentAuthority,
+      access: context?.access,
+      conversationId: context?.conversationId,
+      accountRevision,
+      accountGeneration,
+      journal,
+    }),
     [
       value,
       scopeIdentity,
@@ -85,7 +96,12 @@ export function useVerificationRunHistory(
     [owner, visible, accountGeneration, context?.access, context?.isCurrentAuthority],
   );
   const scoped = useMemo(
-    () => ({ ...scope, ...(context?.projectId ? { projectId: context.projectId } : {}) }),
+    () => ({
+      serverId: scope.serverId,
+      workspaceId: scope.workspaceId,
+      cwd: scope.cwd,
+      ...(context?.projectId ? { projectId: context.projectId } : {}),
+    }),
     [scope.serverId, scope.workspaceId, scope.cwd, context?.projectId],
   );
   const [snapshot, setSnapshot] = useState<HistorySnapshot>({

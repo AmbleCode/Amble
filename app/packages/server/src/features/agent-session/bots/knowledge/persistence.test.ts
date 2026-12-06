@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { FileBotsKnowledgePersistence, BotsKnowledgeService } from "./index.js";
 
 it("atomically retains isolated metadata, rejects corrupt bytes without reset, and bounds disk reads", async () => {
-  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-song-knowledge-"));
+  const temporary = await mkdtemp(path.join(os.tmpdir(), "amble-bot-knowledge-"));
   try {
     const directory = path.join(temporary, "metadata");
     const persistence = new FileBotsKnowledgePersistence(directory);
@@ -44,14 +44,14 @@ it("atomically retains isolated metadata, rejects corrupt bytes without reset, a
         },
         { action: "snapshot", agentId: "agent" },
       ),
-    ).rejects.toThrow("SONG_KNOWLEDGE_UNAVAILABLE");
+    ).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
     expect(await readFile(file, "utf8")).toBe("{invalid-json");
     await writeFile(file, " ".repeat(16 * 1024 * 1024 + 1));
-    await expect(persistence.load("owner")).rejects.toThrow("SONG_KNOWLEDGE_UNAVAILABLE");
+    await expect(persistence.load("owner")).rejects.toThrow("BOT_KNOWLEDGE_UNAVAILABLE");
     const nonDirectory = path.join(temporary, "file");
     await writeFile(nonDirectory, "unchanged");
     await expect(new FileBotsKnowledgePersistence(nonDirectory).load("owner")).rejects.toThrow(
-      "SONG_KNOWLEDGE_UNAVAILABLE",
+      "BOT_KNOWLEDGE_UNAVAILABLE",
     );
     await mkdir(path.join(temporary, "unrelated"));
   } finally {

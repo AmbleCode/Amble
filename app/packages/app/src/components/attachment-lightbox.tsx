@@ -14,6 +14,7 @@ import {
   useAttachmentPreviewUrl,
 } from "@/attachments/use-attachment-preview-url";
 import { isNative } from "@/constants/platform";
+import { useRetainedPanelActive } from "@/components/retained-panel";
 import { SPACING } from "@/styles/theme";
 import { WindowChromeRootRegion } from "@/utils/desktop-window";
 import { ZoomableImage } from "@/components/zoomable-viewport/image";
@@ -37,6 +38,33 @@ interface AttachmentLightboxProps {
 const ModalRoot = isNative ? GestureHandlerRootView : View;
 const LIGHTBOX_FIT = { padding: SPACING[4], maxWidth: 960, maxHeight: 640 };
 
+function FailedImageNotice({
+  message,
+  closeLabel,
+  onClose,
+  color,
+}: {
+  message: string;
+  closeLabel: string;
+  onClose(): void;
+  color: string;
+}) {
+  return (
+    <>
+      <Text style={styles.errorText}>{message}</Text>
+      {/* The failed image drops its viewport and its actions; Close stays reachable. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={closeLabel}
+        onPress={onClose}
+        testID="attachment-lightbox-close"
+      >
+        <X size={18} color={color} />
+      </Pressable>
+    </>
+  );
+}
+
 export function AttachmentLightbox({
   source,
   onClose,
@@ -52,11 +80,20 @@ export function AttachmentLightbox({
   const contentSize = source?.type === "uri" ? source.contentSize : undefined;
   const [errored, setErrored] = useState(false);
   const failed = errored || image.status === "failed";
-  const modalLayer = useGlobalOverlayLayer("modal", source !== null);
+  const panelActive = useRetainedPanelActive();
+  const open = (source !== null || placeholder != null) && panelActive;
+  const modalLayer = useGlobalOverlayLayer("modal", open);
 
   useEffect(() => {
     setErrored(false);
   }, [metadata?.id, url]);
+
+  // The image belongs to the panel that opened it and closes for good when that panel leaves the
+  // screen. On web the Modal portals out of the hidden panel, and the hidden chat is frozen on the
+  // next commit, so the lightbox must also unmount in this inactive commit (see MenuSurface).
+  useEffect(() => {
+    if (source !== null && !panelActive) onClose();
+  }, [onClose, panelActive, source]);
 
   const handleOverlayKeyDown = useCallback(
     (event: KeyboardInputEvent) => {
@@ -70,7 +107,7 @@ export function AttachmentLightbox({
   );
   const setOverlayScope = useOverlayRegistration({
     keys: ["Escape"],
-    active: source !== null || placeholder != null,
+    active: open,
     layer: modalLayer,
     onKeyDown: handleOverlayKeyDown,
   });
@@ -99,7 +136,7 @@ export function AttachmentLightbox({
 
   const handleImageError = useCallback(() => setErrored(true), []);
 
-  if (!source && placeholder == null) {
+  if (!open) {
     return null;
   }
 
@@ -120,18 +157,12 @@ export function AttachmentLightbox({
               />
               <LightboxImageArea>
                 {failed ? (
-                  <>
-                    <Text style={styles.errorText}>{t("message.attachments.imageLoadFailed")}</Text>
-                    {/* The failed image drops its viewport and its actions; Close stays reachable. */}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t("message.attachments.closeImage")}
-                      onPress={onClose}
-                      testID="attachment-lightbox-close"
-                    >
-                      <X size={18} color={styles.errorText.color} />
-                    </Pressable>
-                  </>
+                  <FailedImageNotice
+                    message={t("message.attachments.imageLoadFailed")}
+                    closeLabel={t("message.attachments.closeImage")}
+                    onClose={onClose}
+                    color={styles.errorText.color}
+                  />
                 ) : null}
                 {!failed && !url ? (placeholder ?? null) : null}
                 {!failed && url ? (

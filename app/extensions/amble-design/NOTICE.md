@@ -284,3 +284,34 @@ stored-HTML artifacts and overlay do not have.
 VoltAgent/awesome-design-md and bergside/awesome-design-skills were not imported directly. Design
 documents added upstream outside OpenDesign's curation stay out while the brand question above is
 open.
+
+## Upstream review 2026-12-03 and tracked snapshots
+
+Both sources are now tracked reference upstreams (ADR-0345): the registry entry is
+`docs/architecture/vendored-upstreams.json`, the unmodified snapshots are on `vendor/open-codesign`
+and `vendor/open-design`, and the records (baseline, mapping, derived files and generated changes)
+are in `docs/architecture/upstreams/open-codesign/` and `docs/architecture/upstreams/open-design/`.
+The adaptation base is the import pin already in `presets/provenance.json`: Open CoDesign
+`5daa34e6c07103f45a40201a4ffefb5c3855562b` and OpenDesign
+`12d970eacc8971150e3c76470d2a9afe16dc2ed1`.
+
+Open CoDesign `5daa34e6..c9b36cc9` (0.4.0): `packages/artifacts/src/parser.ts`,
+`packages/core/src/prompts`, the UI tokens and components, `editmode.ts` and the scaffolds are
+unchanged since the import commit, so no fix was re-applied. The element-level editor, hot-swap and
+source-edit work (#576, #578) and the desktop inspector rail were reviewed and declined: they
+rewrite JSX, TSX or HTML source in Open CoDesign's workspace and need its persistent preview bridge,
+which this add-on's stored-HTML artifacts and recreated frame do not have. The upstream tweak-bridge
+`resetForSwap` hook is likewise not needed because Amble loads a fresh overlay for every design. No
+code was adopted and `LICENSE` is unchanged. Every other file changed in the range falls in the
+declined application, package or repository areas; `docs/architecture/upstreams/open-codesign/mapping.json`
+records the disposition and evidence for each area.
+
+OpenDesign `12d970ea..38e2182c`: no bundled design system, template, skill or craft file changed, and
+`LICENSE` is unchanged. The three changed preset-catalogue files are not bundled: `agent-browser` and `web-clone`
+are skipped skills (their reasons are in `presets/provenance.json`), and the `--use-mock-keychain`
+behaviour in `web-clone` was already adopted in `server/export/render.ts` on 2026-11-29. The preset
+import pin therefore stays `12d970ea` and the presets and provenance were not regenerated. The
+reviewed-through pin in `docs/architecture/upstream-dependencies.json` is `38e2182c`. Every other
+file changed in the range falls in the declined application, package, plugin, test or repository
+areas; `docs/architecture/upstreams/open-design/mapping.json` records the disposition and evidence
+for each area.

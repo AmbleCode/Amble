@@ -21,7 +21,7 @@ const Suggestion = memo(function Suggestion({
       accessibilityLabel={t("Mention {{name}}", { name: bot.name.trim() })}
       onPress={press}
       style={styles.row}
-      testID={`song-mention-option-${bot.id}`}
+      testID={`bot-mention-option-${bot.id}`}
     >
       <DotMascot identity={bot.id} small />
       <Text style={styles.name} numberOfLines={1}>
@@ -49,7 +49,7 @@ export function MentionSuggestions({
       accessibilityRole="list"
       accessibilityLabel={t("Bots you can mention")}
       style={styles.list}
-      testID="song-mention-suggestions"
+      testID="bot-mention-suggestions"
     >
       {bots.map((bot) => (
         <Suggestion key={bot.id} bot={bot} pick={pick} />

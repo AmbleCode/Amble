@@ -8,6 +8,7 @@ import { useAppSettings } from "@/hooks/use-settings";
 import { useHostRuntimeSnapshot } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
 import { comparisonAccess, comparisonEntry } from "./model";
+import { COMPARE_IMPLEMENTATIONS_ENTRY_ENABLED } from "./availability";
 import { comparisonStoragePrefix } from "./storage";
 import { canReadComparisons } from "./runtime";
 
@@ -69,7 +70,7 @@ export function ComparisonMenuItem({
       }),
     [router, serverId, workspaceId],
   );
-  if (!entry) return null;
+  if (!COMPARE_IMPLEMENTATIONS_ENTRY_ENABLED || !entry) return null;
   return (
     <DropdownMenuItem testID="workspace-header-compare-implementations" onSelect={open}>
       {t(

@@ -1,5 +1,6 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import React from "react";
+import { useTranslation } from "react-i18next";
 import { ActivityIndicator, type ActivityIndicatorProps } from "react-native";
 
 interface LoadingSpinnerProps {
@@ -15,12 +16,14 @@ export function LoadingSpinner({
   style,
   accessibilityLabel,
 }: LoadingSpinnerProps) {
+  const { t } = useTranslation();
   return (
     <ActivityIndicator
       size={size}
       color={color}
       style={style}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityRole="progressbar"
+      accessibilityLabel={accessibilityLabel ?? t("common.loading")}
     />
   );
 }

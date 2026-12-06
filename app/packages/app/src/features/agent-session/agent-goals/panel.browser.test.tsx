@@ -35,6 +35,44 @@ const paneFocusContext = {
   focusPane: vi.fn(),
 };
 
+type PaneFocusValue = typeof paneFocusContext;
+
+function GoalPanelFrame({
+  queryClient,
+  children,
+}: {
+  queryClient: QueryClient;
+  children: ReactNode;
+}) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ToastProvider>
+        <MobilePanelsProvider>{children}</MobilePanelsProvider>
+      </ToastProvider>
+    </QueryClientProvider>
+  );
+}
+
+function GoalPanelProviders({
+  context,
+  focusContext,
+  children,
+}: {
+  context: PaneContextValue;
+  focusContext: PaneFocusValue;
+  children: ReactNode;
+}) {
+  return (
+    <PaneProvider value={context}>
+      <PaneFocusProvider value={focusContext}>
+        <SheetPaneHostProvider value={SHEET_PANE_HOST}>
+          <DiffDocumentWorkspaceCacheProvider>{children}</DiffDocumentWorkspaceCacheProvider>
+        </SheetPaneHostProvider>
+      </PaneFocusProvider>
+    </PaneProvider>
+  );
+}
+
 const fixture = vi.hoisted(() => ({
   theme: "light",
   width: 1280,
@@ -343,21 +381,11 @@ test("mounted conversation owner keeps goal above stream and preserves draft thr
     if (!context) throw new Error("Unknown fixture agent");
     await act(async () =>
       root.render(
-        <QueryClientProvider client={queryClient}>
-          <ToastProvider>
-            <MobilePanelsProvider>
-              <PaneProvider value={context}>
-                <PaneFocusProvider value={paneFocusContext}>
-                  <SheetPaneHostProvider value={SHEET_PANE_HOST}>
-                    <DiffDocumentWorkspaceCacheProvider>
-                      <AgentConversationPanel />
-                    </DiffDocumentWorkspaceCacheProvider>
-                  </SheetPaneHostProvider>
-                </PaneFocusProvider>
-              </PaneProvider>
-            </MobilePanelsProvider>
-          </ToastProvider>
-        </QueryClientProvider>,
+        <GoalPanelFrame queryClient={queryClient}>
+          <GoalPanelProviders context={context} focusContext={paneFocusContext}>
+            <AgentConversationPanel />
+          </GoalPanelProviders>
+        </GoalPanelFrame>,
       ),
     );
   };

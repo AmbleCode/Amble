@@ -76,7 +76,7 @@ export function LibraryScreen() {
   const connectionWarnings = useHostRuntimeConnectionWarnings(hostServerIds);
   const desktopCapabilities = useHostFeatureMap(hostServerIds, "streamWholeDesktop");
   const appCapabilities = useHostFeatureMap(hostServerIds, "streamRemoteApp");
-  const computerViewHosts = useMemo(
+  const _computerViewHosts = useMemo(
     () =>
       hosts.filter(
         (host) =>

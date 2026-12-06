@@ -63,7 +63,7 @@ test("actual Git config preserves subsection identity and excludes include disco
     {
       name: "dep.+café",
       path: "vendor/dep space",
-      url: "../../remote.git",
+      url: "../remote.git",
       branch: ".",
       update: "checkout",
     },

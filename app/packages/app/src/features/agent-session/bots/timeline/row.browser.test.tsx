@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
   allowed: "allowed",
 }));
 vi.mock("../access", () => ({ useDotsAccess: () => state.allowed }));
-// COMPAT(songLiveBrowser): this host does not advertise the live view, so the static card renders.
+// COMPAT(botLiveBrowser): this host does not advertise the live view, so the static card renders.
 vi.mock("../host-capabilities", () => ({
   requestBotsLiveBrowser: vi.fn(),
   // The approval cards are imported with the row; these cases never reach it.
@@ -229,8 +229,8 @@ test("unrelated, inactive and read-only canonical rows never load local Bots dat
   try {
     for (const [toolName, active, readOnly] of [
       ["read_file", true, false],
-      ["music_browser_snapshot", false, false],
-      ["music_browser_snapshot", true, true],
+      ["bot_browser_snapshot", false, false],
+      ["bot_browser_snapshot", true, true],
     ] as const)
       await act(async () =>
         root.render(

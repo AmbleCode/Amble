@@ -132,6 +132,11 @@ export function AttachmentLabel({ icon, title, subtitle }: AttachmentLabelProps)
   );
 }
 
+/** Holds a thumbnail's space while its image loads. */
+export function AttachmentThumbnailPlaceholder() {
+  return <View style={styles.thumbnailPlaceholder} />;
+}
+
 /** Square image preview pill body. */
 export function AttachmentThumbnail({
   metadata,

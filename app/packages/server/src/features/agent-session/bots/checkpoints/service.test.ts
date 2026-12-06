@@ -104,7 +104,7 @@ describe("Bot checkpoints", () => {
     const listed = (await f.service.list("bot-1")).filter((row) => row.trigger === "daily");
     expect(listed.map((row) => row.id).sort()).toEqual(taken.slice(-7).sort());
     await expect(f.service.show("bot-1", first!.id)).rejects.toMatchObject({
-      code: "SONG_BOT_CHECKPOINTS_NOT_FOUND",
+      code: "BOT_CHECKPOINTS_NOT_FOUND",
     });
 
     writeFileSync(path.join(f.work, "gamma.txt"), "new\n");
@@ -134,7 +134,7 @@ describe("Bot checkpoints", () => {
     });
     await expect(
       rpc.execute(owner, { action: "show", botId: "bot-1", checkpointId: copy!.id }),
-    ).rejects.toMatchObject({ code: "SONG_BOT_CHECKPOINTS_NOT_FOUND" });
+    ).rejects.toMatchObject({ code: "BOT_CHECKPOINTS_NOT_FOUND" });
     await expect(
       rpc.execute(owner, { action: "list", botId: "bot-1", includeDaily: true }),
     ).resolves.toMatchObject({ checkpoints: [{ id: copy!.id, trigger: "daily" }] });
@@ -151,7 +151,7 @@ describe("Bot checkpoints", () => {
       }),
     });
     await expect(rootService.snapshot("bot-1")).rejects.toMatchObject({
-      code: "SONG_BOT_CHECKPOINTS_UNSAFE_ROOT",
+      code: "BOT_CHECKPOINTS_UNSAFE_ROOT",
     });
     const homeService = new BotsCheckpointsService({
       shadowRoot: path.join(f.root, "shadow-3"),
@@ -160,7 +160,7 @@ describe("Bot checkpoints", () => {
       resolveBotWorkspace: async () => ({ workspaceId: "ws-home", cwd: os.homedir() }),
     });
     await expect(homeService.snapshot("bot-1")).rejects.toMatchObject({
-      code: "SONG_BOT_CHECKPOINTS_UNSAFE_ROOT",
+      code: "BOT_CHECKPOINTS_UNSAFE_ROOT",
     });
   });
 
@@ -168,7 +168,7 @@ describe("Bot checkpoints", () => {
     f.setEnabled(false);
     expect(await f.service.snapshotOnTurnStart("bot-1")).toBeNull();
     await expect(f.service.snapshot("bot-1")).rejects.toMatchObject({
-      code: "SONG_BOT_CHECKPOINTS_DENIED",
+      code: "BOT_CHECKPOINTS_DENIED",
     });
   });
 
@@ -177,11 +177,11 @@ describe("Bot checkpoints", () => {
     await expect(
       rpc.execute({ ownerAllowed: () => false }, { action: "nope" }),
     ).rejects.toMatchObject({
-      code: "SONG_BOT_CHECKPOINTS_DENIED",
+      code: "BOT_CHECKPOINTS_DENIED",
     });
     const denied = vi.fn(() => false);
     await expect(
       rpc.execute({ ownerAllowed: denied }, { action: "list", botId: "bot-1" }),
-    ).rejects.toMatchObject({ code: "SONG_BOT_CHECKPOINTS_DENIED" });
+    ).rejects.toMatchObject({ code: "BOT_CHECKPOINTS_DENIED" });
   });
 });

@@ -151,7 +151,7 @@ describe("latest result", () => {
 describe("host error classes", () => {
   it.each([
     ["SCHEDULE_TARGET_BUSY: Bot is busy", "busy"],
-    ["SONG_RUNTIME_PAUSED", "paused"],
+    ["BOT_RUNTIME_PAUSED", "paused"],
     ["SCHEDULE_GUARD_CADENCE_BELOW_FLOOR: too often", "floor"],
     ["SCHEDULE_GUARD_ENABLED_CAP_REACHED", "cap"],
     ["Permission denied for automation", "denied"],

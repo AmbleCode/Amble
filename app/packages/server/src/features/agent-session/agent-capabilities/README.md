@@ -33,7 +33,7 @@ maps the current owners and validation.
 
 `catalog.test.ts` constructs ordinary, conditional, native-manifest, restricted
 Manager and voice catalogs with inert ports. It compares their tool names and the
-Song Slack allowlist to the installed `skills/amble/references/tool-index.json`,
+Bot Slack allowlist to the installed `skills/amble/references/tool-index.json`,
 then compares managed/remote file and remote-discovery descriptors. No handler,
 provider, network service or terminal is executed. New names in these catalog
 variants fail the coverage check until their intent/availability documentation is updated. External

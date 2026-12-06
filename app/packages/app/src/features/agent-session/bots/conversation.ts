@@ -62,7 +62,7 @@ export async function stageBotsConversationContext(
     hasTarget(target: BotsComposerTarget): boolean;
     getClient(serverId: string): ConversationClient | null | undefined;
     isConnected(serverId: string): boolean;
-    saveSong(): Promise<void>;
+    saveBot(): Promise<void>;
     hydrate(target: BotsComposerTarget): Promise<void>;
     readDraft(
       target: BotsComposerTarget,
@@ -86,7 +86,7 @@ export async function stageBotsConversationContext(
       throw new Error("DOTS_CONTEXT_TARGET_CHANGED");
   };
   assertCurrent();
-  await ops.saveSong();
+  await ops.saveBot();
   assertCurrent();
   await ops.hydrate(target);
   assertCurrent();
@@ -160,7 +160,7 @@ export async function openDotConversation(chat: DotChat, ops: DotConversationOpe
 export async function continueBotsPageConversation(
   input: { chat: DotChat; dot: Dot; page: Page; task: string },
   ops: DotConversationOperations & {
-    saveSong(): Promise<void>;
+    saveBot(): Promise<void>;
     stage(input: { serverId: string; agentId: string; text: string }): Promise<void>;
   },
 ) {
@@ -172,7 +172,7 @@ export async function continueBotsPageConversation(
     task.trim() || "Continue working with this current page snapshot.",
     page,
   );
-  await ops.saveSong();
+  await ops.saveBot();
   if (!ops.isCurrent()) return "stale";
   return openDotConversation(chat, {
     ...ops,

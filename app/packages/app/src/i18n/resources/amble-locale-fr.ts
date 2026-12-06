@@ -75,7 +75,7 @@ export const frLocalePorted = {
     englishDetails:
       "Les guides détaillés sont actuellement en anglais. Les réponses déjà traduites restent disponibles.",
     categories: {
-      song: "Bots et Spaces",
+      bot: "Bots et Spaces",
       start: "Premiers pas",
       connections: "Ordinateurs et accès",
       projects: "Projets et espaces de travail",
@@ -87,7 +87,7 @@ export const frLocalePorted = {
       recovery: "Dépannage et assistance",
     },
     articles: {
-      song: {
+      bot: {
         title: "Start a Bot specialist conversation",
         text: "Bots are Amble's always-on agents: give a task to an agent and it splits up the work and handles it automatically in the background. The Bots page is also Amble's specialist and document view. A specialist keeps its identity, instructions and authorized references separate from the task you type.",
         steps: [
@@ -99,7 +99,7 @@ export const frLocalePorted = {
         recovery:
           "If the selected model, computer or grant is unavailable, follow its setup or access guidance. Switching specialists preserves drafts and does not stop work already running on the host.",
       },
-      "song-settings": {
+      "bot-settings": {
         title: "Configure a specialist and its tools",
         text: "Specialist settings define guidance and preferred destinations. Device preferences are not host permissions, and choosing a model does not run it.",
         steps: [
@@ -122,7 +122,7 @@ export const frLocalePorted = {
         recovery:
           "If saving fails, keep the editor open and use its retry, export or conflict recovery. A visible local page is not proof that a computer has received it.",
       },
-      "song-pages": {
+      "bot-pages": {
         title: "Link a Space and share a page",
         text: "Linking a Space creates empty Space metadata on the selected computer. Only an explicit Share transfers a page; local drafts and computer versions can then differ.",
         steps: [
@@ -134,7 +134,7 @@ export const frLocalePorted = {
         recovery:
           "Refresh preserves dirty local drafts. An offline or denied read is not evidence that a shared page was deleted. Reconnect or ask the owner, then inspect current versions before overwriting.",
       },
-      "song-knowledge": {
+      "bot-knowledge": {
         title: "Review memories and learning proposals",
         text: "Bots' Memories & research utility shows authorized knowledge for the selected conversation. Memories and learning preferences are ceilings; the host owns actual access and execution.",
         steps: [
@@ -146,7 +146,7 @@ export const frLocalePorted = {
         recovery:
           "For stale revisions, access loss or an uncertain write, preserve the draft and inspect current host state before retrying. Enabling learning later does not retroactively enroll earlier conversation history.",
       },
-      "song-research": {
+      "bot-research": {
         title: "Run or prepare Bots research",
         text: "Research keeps the question, cited source records, limitations and actual outcome with the selected conversation. Opening Research starts no model, search service or monitoring.",
         steps: [
@@ -776,8 +776,6 @@ export const frLocalePorted = {
     label: "Modèle indisponible",
     reason:
       "Amble ne propose plus de modèles hébergés. Choisissez un autre fournisseur ou modèle pour continuer.",
-    notice:
-      "Votre modèle hébergé Amble enregistré n’est plus proposé. Votre fournisseur par défaut est utilisé à la place.",
   },
   remoteViewingAllowance: {
     desktopOffNetwork:
@@ -1260,8 +1258,6 @@ export const frLocalePorted = {
     attachments: {
       dropImagesHere: "Déposez des images ici",
       dropFilesHere: "Déposez des fichiers ici",
-      editQueuedMessage: "Modifier le message en file d’attente",
-      sendQueuedMessageNow: "Envoyer maintenant le message en file d’attente",
       openImage: "Ouvrir l’image jointe",
       removeImage: "Retirer l’image jointe",
       element: "Élément",
@@ -1834,7 +1830,6 @@ export const frLocalePorted = {
     },
     scripts: {
       actions: {
-        chooseUrl: "Choisir l’URL",
         copyUrl: "Copier l’URL",
         restart: "Redémarrer",
         stop: "Arrêter",
@@ -1844,10 +1839,6 @@ export const frLocalePorted = {
         stopScript: "Arrêter {{scriptName}}",
         restartScript: "Redémarrer {{scriptName}}",
         copyUrl: "Copier l’URL de {{scriptName}}",
-        chooseUrl: "Choisir l’URL de {{scriptName}}",
-      },
-      routes: {
-        paseo: "Mémorable",
       },
       states: {
         startFailed: "Impossible de démarrer {{scriptName}}",
@@ -2772,11 +2763,6 @@ export const frLocalePorted = {
       fields: {
         host: "Hôte",
       },
-      advanced: {
-        label: "Options avancées",
-        show: "Afficher les options avancées",
-        hide: "Masquer les options avancées",
-      },
       actions: {
         connecting: "Connexion…",
       },
@@ -2926,6 +2912,10 @@ export const frLocalePorted = {
         option: "{{title}} — {{owner}}",
         builtin: {
           pdf: "PDF",
+          office: "Document Office",
+          apple: "Document Apple",
+          spreadsheet: "Feuille de calcul",
+          ebook: "Livre numérique",
         },
       },
       directoryMissing: "Répertoire de l’espace de travail introuvable.",

@@ -1,4 +1,4 @@
-# Song responsibilities
+# Bot responsibilities
 
 Public entry: `index.ts`. The host owns bounded responsibility intent, immutable
 request receipts, exact original authority, per-wake source ceilings, progress and
@@ -37,7 +37,7 @@ revoked/interrupted wakes throw instead of becoming ordinary turns. Composition
 must seed its canonical run mapping from persisted reserved schedules before
 restart recovery; `permitsAgentRestart` excludes admitted/unknown wakes from
 ordinary restart continuation. `invalidateAgent` publishes a synchronous fence
-when principal, page, source or Song authority changes.
+when principal, page, source or Bot authority changes.
 
 Mutations use positive decimal request sequences. Snapshots return
 `nextRequestId`; clients persist the complete request and its canonical SHA-256
@@ -128,15 +128,15 @@ update. Genuine storage/commit uncertainty still propagates for inspection.
 The host persists these receipts; no additional public outbox-management RPC is
 claimed here.
 
-`assertSongResponsibilityToolDispatch` fences exact canonical continuation and
+`assertBotResponsibilityToolDispatch` fences exact canonical continuation and
 control mutators during a wake, including self-heartbeats and responsibility
 creation. Managed list/report/next-wake and qualified source operations retain
-their existing owners. The guard preserves ordinary Song self-heartbeats outside
+their existing owners. The guard preserves ordinary Bot self-heartbeats outside
 a responsibility wake. Native provider shell/network/browser permissions retain
 their owners; this gateway is not a general operating-system sandbox.
 
 Validation and remaining integration evidence live in
-`output/song-opendots-20261020/runtime-validation.md`. Unit fakes do not establish
+`output/bot-opendots-20261020/runtime-validation.md`. Unit fakes do not establish
 real email/app/device qualification, native provider isolation, previous-version
 compatibility, installed-device acceptance or release readiness.
 
@@ -177,7 +177,7 @@ source read, new action, schedule or model turn. Revoked source authority still
 denies private data and all later admission. Quiet source outputs and settled
 report replays retain exact run/token/revision fences through actual serialization.
 
-Current source records are in `output/song-source-triggers-20261022/`; independent
+Current source records are in `output/bot-source-triggers-20261022/`; independent
 runtime source review is `output/runtime-review01.md`. The optional negotiated
 capability is a private proposal pending protocol-owner acceptance. No executable,
 type, browser, architecture, previous-peer, receiving or live acceptance is implied.

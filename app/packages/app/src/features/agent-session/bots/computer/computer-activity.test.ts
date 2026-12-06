@@ -35,7 +35,7 @@ const unknown = (input: unknown, output: unknown = null): ToolCallDetail => ({
 describe("computer activity", () => {
   it("recognizes browser tools under every prefix and ignores the rest", () => {
     expect(browserActionOf("mcp__amble__browser_navigate")).toBe("navigate");
-    expect(browserActionOf("music_browser_click")).toBe("click");
+    expect(browserActionOf("bot_browser_click")).toBe("click");
     expect(browserActionOf("computer_scroll")).toBe("scroll");
     expect(browserActionOf("mcp__x__request_browser_help")).toBe("help");
     expect(browserActionOf("browser_unheard_of")).toBeNull();
@@ -83,9 +83,9 @@ describe("computer activity", () => {
   });
 
   it("reads the host's refusal codes the way the chat card does", () => {
-    const paused = call("mcp__x__computer_click", unknown({}, { code: "SONG_COMPUTER_PAUSED" }));
+    const paused = call("mcp__x__computer_click", unknown({}, { code: "BOT_COMPUTER_PAUSED" }));
     expect(computerActivityRow(paused)?.status).toBe("stopped");
-    const denied = call("mcp__x__computer_click", unknown({}, { code: "SONG_COMPUTER_DENIED" }));
+    const denied = call("mcp__x__computer_click", unknown({}, { code: "BOT_COMPUTER_DENIED" }));
     expect(computerActivityRow(denied)?.status).toBe("failed");
   });
 

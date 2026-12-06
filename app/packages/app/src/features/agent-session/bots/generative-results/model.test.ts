@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { FormArgs } from "@getpaseo/protocol/song-generative-results";
-import type { SongRunAuditEntry } from "@getpaseo/protocol/song-run-audit";
+import type { FormArgs } from "@getpaseo/protocol/bot-generative-results";
+import type { BotRunAuditEntry } from "@getpaseo/protocol/bot-run-audit";
 import { isGroupableToolCall } from "@/tool-calls/detail-level/grouping";
 import type { StreamItem } from "@/types/stream";
 import {
@@ -177,7 +177,7 @@ describe("drawing", () => {
 
   it("counts runs per Bot inside the period", () => {
     const entry = (botId: string, at: number, kind: string, phase = "started") =>
-      ({ botId, at, phase, initiator: { kind, sourceId: null } }) as SongRunAuditEntry;
+      ({ botId, at, phase, initiator: { kind, sourceId: null } }) as BotRunAuditEntry;
     expect(
       summarizeRuns(
         [

@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import type { StoredSchedule } from "@getpaseo/protocol/schedule/types";
-import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { createBotsScheduleRemoval } from "./index.js";
 
 function botLabels(dotId: string): Record<string, string> {
   return {
-    [SONG_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+    [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
       version: 1,
       dotId,
       name: dotId,

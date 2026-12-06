@@ -66,7 +66,7 @@ export async function assertBotsResponsibilityToolDispatch(
   }
   if (!context) return;
   if (continuationMutators.has(name))
-    throw new BotsResponsibilityError("SONG_RESPONSIBILITY_DENIED");
-  if (!(await context.authorize())) throw new BotsResponsibilityError("SONG_RESPONSIBILITY_STALE");
+    throw new BotsResponsibilityError("BOT_RESPONSIBILITY_DENIED");
+  if (!(await context.authorize())) throw new BotsResponsibilityError("BOT_RESPONSIBILITY_STALE");
   context.assertCurrent();
 }

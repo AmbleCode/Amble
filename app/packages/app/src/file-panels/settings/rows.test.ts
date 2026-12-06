@@ -9,6 +9,10 @@ type HostedCandidate = FilePanelCandidate & { serverId?: string };
 const builtinMarkdown: HostedCandidate = filePanelCatalog([])[0];
 const builtinImage: HostedCandidate = filePanelCatalog([])[2];
 const source: HostedCandidate = sourceFilePanel;
+// A spreadsheet extension is claimed by the built-in spreadsheet reader (the Files tab opens csv).
+const builtinSpreadsheet: HostedCandidate = filePanelCatalog([]).find(
+  (candidate) => candidate.id === "builtin:spreadsheet",
+)!;
 
 /** What Settings reads: the built-ins and every host's plugin panels, in catalog order. */
 function catalog(...plugins: HostedCandidate[]): HostedCandidate[] {
@@ -99,7 +103,11 @@ describe("buildFilePanelSettingsRows", () => {
 
   it("keeps a remembered key whose panel is on no connected host", () => {
     expect(rows(catalog(), { "ext:csv": "plugin:csv-panel/csv" })).toEqual([
-      { selectorKey: "ext:csv", candidates: [source], associatedPanelId: "plugin:csv-panel/csv" },
+      {
+        selectorKey: "ext:csv",
+        candidates: [builtinSpreadsheet],
+        associatedPanelId: "plugin:csv-panel/csv",
+      },
     ]);
   });
 

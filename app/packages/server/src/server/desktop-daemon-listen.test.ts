@@ -16,7 +16,7 @@ describe("fresh desktop daemon endpoints", () => {
     const home = "C:\\Users\\Amble\\.amble";
     const pipe = desktopDaemonListen(home, "win32");
     expect(pipe).toMatch(/^\\\\\.\\pipe\\amble-desktop-[a-f0-9]{32}$/);
-    expect(desktopDaemonListen("c:/users/lyre/.amble", "win32")).toBe(pipe);
+    expect(desktopDaemonListen("c:/users/amble/.amble", "win32")).toBe(pipe);
     expect(desktopDaemonListen(`${home}\\`, "win32")).toBe(pipe);
     expect(desktopDaemonListen(`${home}-other`, "win32")).not.toBe(pipe);
     expect(desktopDaemonListen(`C:\\${"long-directory\\".repeat(30)}home`, "win32").length).toBe(

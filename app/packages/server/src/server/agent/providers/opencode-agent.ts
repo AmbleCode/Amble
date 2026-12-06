@@ -73,6 +73,8 @@ import {
   type SteerResult,
   type ToolCallDetail,
   type ToolCallTimelineItem,
+  type ConversationRewindCut,
+  RewindNotAppliedError,
 } from "../agent-sdk-types.js";
 import { importSessionFromPersistence } from "../provider-session-import.js";
 import {
@@ -4342,8 +4344,11 @@ class OpenCodeAgentSession implements AgentSession {
     }
   }
 
-  async revertBoth(input: { messageId: string }): Promise<void> {
-    await this.reconnectIfServerExited();
+  async revertBoth(input: { messageId: string }): Promise<ConversationRewindCut> {
+    await this.reconnectIfServerExited().catch((error: unknown) => {
+      throw RewindNotAppliedError.from(error);
+    });
+    // A rejected revert may still have staged its removal, so its error is left unknown.
     if (this.storageHomeKey) {
       try {
         const response = await this.client.session.get({
@@ -4365,6 +4370,7 @@ class OpenCodeAgentSession implements AgentSession {
       if (this.storageHomeKey) throw openCodeAccountError();
       throw error;
     });
+    return { kind: "at_target" };
   }
 
   private abortSession(turnId: string | null, reason: string): Promise<void> {
@@ -5565,6 +5571,12 @@ class OpenCodeAgentSession implements AgentSession {
     if (this.storageHomeKey) {
       if (sessionResponse.error || !sessionResponse.data) throw openCodeAccountError();
       await checkedOpenCodeSession(sessionResponse.data, this.sessionId, this.config.cwd);
+    } else if (sessionResponse.error || !sessionResponse.data) {
+      throw new Error(
+        `Failed to load OpenCode session ${this.sessionId}: ${
+          sessionResponse.error ? toDiagnosticErrorMessage(sessionResponse.error) : "empty response"
+        }`,
+      );
     }
     const response = await this.client.session
       .messages({
@@ -5578,13 +5590,14 @@ class OpenCodeAgentSession implements AgentSession {
 
     if (response.error || !response.data) {
       if (this.storageHomeKey) throw openCodeAccountError();
-      return;
+      throw new Error(
+        `Failed to load OpenCode session messages for ${this.sessionId}: ${
+          response.error ? toDiagnosticErrorMessage(response.error) : "empty response"
+        }`,
+      );
     }
 
-    const messages = filterOpenCodeRevertedMessages(
-      response.data,
-      sessionResponse.error ? null : sessionResponse.data?.revert,
-    );
+    const messages = filterOpenCodeRevertedMessages(response.data, sessionResponse.data.revert);
     for (const message of messages) {
       for (const event of buildOpenCodeReplayTimelineEvents(message)) {
         yield openCodeManagedService(this.usageEnv) ? redactedOpenCodeStreamEvent(event) : event;

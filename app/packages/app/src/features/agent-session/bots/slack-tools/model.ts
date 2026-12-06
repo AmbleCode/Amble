@@ -1,9 +1,9 @@
-import type { SongSlackToolGrant } from "@getpaseo/protocol/song-slack-tools";
+import type { BotSlackToolGrant } from "@getpaseo/protocol/bot-slack-tools";
 import { authorizedSpaceIdsOf, effectiveBotsPolicy, type Dot, type DotsData } from "../model";
 export function describeBotsSlackGrant(
   name: string,
   spaces: Array<{ id: string; label: string }>,
-  grant: SongSlackToolGrant | null,
+  grant: BotSlackToolGrant | null,
 ) {
   if (!grant)
     return `${name}'s name and instructions will use text-only Claude in new private Slack threads. Existing threads stop and remain on their previous revision.`;
@@ -28,8 +28,8 @@ export function botsSlackGrant(
   data: DotsData,
   dot: Dot,
   serverId: string,
-  draft: SongSlackToolGrant,
-): SongSlackToolGrant {
+  draft: BotSlackToolGrant,
+): BotSlackToolGrant {
   const spaces = botsSlackSpaces(data, dot, serverId);
   const ceiling = effectiveBotsPolicy(data, dot);
   if (
@@ -41,6 +41,6 @@ export function botsSlackGrant(
     (draft.policy.learning && !ceiling.learning) ||
     (draft.connectedApps && !ceiling.connectedApps)
   )
-    throw new Error("SONG_SLACK_TOOLS_REVIEW_CHANGED");
+    throw new Error("BOT_SLACK_TOOLS_REVIEW_CHANGED");
   return structuredClone(draft);
 }

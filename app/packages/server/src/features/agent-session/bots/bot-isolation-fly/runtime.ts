@@ -66,8 +66,8 @@ function parseMachine(value: unknown): FlyMachine | null {
   const metadata = asRecord(asRecord(record.config)?.metadata);
   const rawEnv = asRecord(asRecord(record.config)?.env);
   const env: Record<string, string> = {};
-  for (const [key, value] of Object.entries(rawEnv ?? {})) {
-    if (typeof value === "string") env[key] = value;
+  for (const [key, envValue] of Object.entries(rawEnv ?? {})) {
+    if (typeof envValue === "string") env[key] = envValue;
   }
   return {
     env,

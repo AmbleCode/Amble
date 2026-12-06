@@ -1,9 +1,14 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
   buildAgentAttentionNotificationPayload,
   type AgentAttentionNotificationPayload,
   type AgentAttentionReason,
   type NotificationPermissionRequest,
 } from "@getpaseo/protocol/agent-attention-notification";
+import {
+  senderOfAgentLabels,
+  type NotificationSender,
+} from "@/features/navigation/notification-avatars";
 import type { SessionOutboundMessage } from "@getpaseo/protocol/messages";
 import {
   normalizeNotificationPreferences,
@@ -30,6 +35,7 @@ export type OsNotificationSender = (payload: {
   title: string;
   body?: string;
   data?: Record<string, unknown>;
+  sender?: NotificationSender;
 }) => Promise<boolean>;
 
 export function getCurrentNotificationPreferences(
@@ -105,6 +111,15 @@ export function resolveAgentAttentionNotification(
   });
 }
 
+/** Amble: the Bot an agent's notification is from, for its picture and name on the desktop. */
+function agentNotificationSender(
+  session: SessionState | undefined,
+  agentId: string,
+): { sender?: NotificationSender } {
+  const sender = senderOfAgentLabels(session?.agents?.get(agentId)?.labels);
+  return sender ? { sender } : {};
+}
+
 export function deliverAgentAttentionOsNotification(input: {
   serverId: string;
   params: {
@@ -168,6 +183,7 @@ export function deliverAgentAttentionOsNotification(input: {
     title: notification.title,
     body: notification.body,
     data: notification.data,
+    ...agentNotificationSender(input.session, input.params.agentId),
   });
   return true;
 }

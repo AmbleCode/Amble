@@ -103,7 +103,7 @@ function BotsConversationBody(props: BotsConversationPanelProps & { tabId: strin
         styles.conversation,
         !(selection.workspaceId && selection.target) && styles.conversationDraft,
       ]}
-      testID="song-conversation"
+      testID="bot-conversation"
     >
       {selection.workspaceId && selection.target ? (
         <BotsWorkspaceConversation
@@ -151,7 +151,7 @@ export function BotsConversationPanel(props: BotsConversationPanelProps) {
           />
           <RetainedPanelActivity active={active}>
             <WorkspaceComposerEditingSessionsProvider
-              workspaceKey={`song:${selection.draftId}`}
+              workspaceKey={`bot:${selection.draftId}`}
               tabIds={tabIds}
             >
               <ComposerEditingScope
@@ -200,7 +200,7 @@ function BotsWorkspaceConversation({
   const interactive = active && inheritedActive;
   const instanceId = useId();
   const timelineSourceId = JSON.stringify([
-    "song-conversation",
+    "bot-conversation",
     selection.serverId,
     workspaceId,
     selection.dotId,
@@ -210,9 +210,9 @@ function BotsWorkspaceConversation({
   const agentId = target.kind === "agent" ? target.agentId : null;
   const compact = useIsCompactFormFactor();
   const runsInCloud = useExecutionLocation(selection.serverId)?.kind === "cloud";
-  const liveSupported = useHostFeature(selection.serverId, "songLiveBrowser");
-  // COMPAT(songTeachRecorder, ADR-0182): the recording controls exist only on a host that advertises it.
-  const recorderSupported = useHostFeature(selection.serverId, "songTeachRecorder");
+  const liveSupported = useHostFeature(selection.serverId, "botLiveBrowser");
+  // COMPAT(botTeachRecorder, ADR-0182): the recording controls exist only on a host that advertises it.
+  const recorderSupported = useHostFeature(selection.serverId, "botTeachRecorder");
   // The cloud desktop is requested and shown only for a Bot that is meant to run in Amble Cloud;
   // a Bot on a local computer never starts one or reports it unreachable.
   const desktopSupported = useHostFeature(selection.serverId, "botCloudDesktop") && runsInCloud;
@@ -390,7 +390,7 @@ function BotsWorkspaceConversation({
       {showBrowser && !compact ? (
         <TreeRail width={railWidth} onWidthChange={takeover ? ignoreRailResize : setSplitWidth}>
           {chatView}
-          <View style={styles.conversationBrowserSide} testID="song-conversation-browser">
+          <View style={styles.conversationBrowserSide} testID="bot-conversation-browser">
             {browserView}
           </View>
         </TreeRail>
@@ -398,7 +398,7 @@ function BotsWorkspaceConversation({
         <View style={styles.conversationBodyStacked}>
           {chatView}
           {showBrowser && (
-            <View style={styles.conversationBrowser} testID="song-conversation-browser">
+            <View style={styles.conversationBrowser} testID="bot-conversation-browser">
               {browserView}
             </View>
           )}

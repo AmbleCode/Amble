@@ -1,6 +1,9 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, test } from "vitest";
-import { PASEO_BROWSER_PROFILE_PARTITION } from "../../browser-profile.js";
+import {
+  PASEO_BROWSER_PROFILE_PARTITION,
+  isPaseoBrowserProfilePartition,
+} from "../../browser-profile.js";
 import { getHostBrowserProxyPartition } from "../../browser-proxy/partition.js";
 import {
   getPaseoBrowserIdForWebContents,
@@ -113,7 +116,6 @@ describe("browser webview attachment", () => {
   });
 
   test("registers a guest attached to an allowed host proxy session", () => {
-    const localSession = {};
     const proxiedSession = {};
     const renderer = new FakeRenderer(9);
     const guest = new FakeBrowserGuest(901, renderer, proxiedSession);
@@ -123,7 +125,7 @@ describe("browser webview attachment", () => {
       workspaceId: "workspace-remote",
       webContentsId: guest.id,
       sender: renderer,
-      profileSession: localSession,
+      profileSession: proxiedSession,
       isAllowedSession: (session) => session === proxiedSession,
       findWebContents: () => guest,
     });
@@ -131,6 +133,36 @@ describe("browser webview attachment", () => {
     expect(registered).toBe(true);
     expect(getPaseoBrowserIdForWebContents(guest)).toBe("browser-proxied");
     unregisterPaseoBrowser("browser-proxied");
+  });
+
+  test("admits only complete lowercase named profile partitions on allowed URLs", () => {
+    const valid = "persist:paseo-profile-work";
+    for (const partition of [valid, `persist:paseo-profile-${"a".repeat(48)}`]) {
+      expect(
+        isPaseoBrowserWebviewAttach(
+          { src: "about:blank", partition },
+          isPaseoBrowserProfilePartition,
+        ),
+      ).toBe(true);
+    }
+    expect(
+      isPaseoBrowserWebviewAttach(
+        { src: "file:///tmp/local", partition: valid },
+        isPaseoBrowserProfilePartition,
+      ),
+    ).toBe(false);
+    for (const partition of [
+      undefined,
+      "persist:paseo-profile-default",
+      `persist:paseo-profile-${"a".repeat(49)}`,
+      "persist:paseo-profile-Work",
+      `${valid}-`,
+      `${valid}\n`,
+      "persist:paseo-profile-a--b",
+      "persist:paseo-shared-work",
+    ]) {
+      expect(isPaseoBrowserWebviewAttach({ src: "https://example.com", partition })).toBe(false);
+    }
   });
 
   test("binds explicit browser identity to the renderer that hosts the guest", () => {
@@ -172,7 +204,7 @@ describe("browser webview attachment", () => {
     expect(getPaseoBrowserIdForWebContents(guest)).toBeNull();
   });
 
-  test("rejects a guest outside the shared profile", () => {
+  test("rejects a guest whose session differs from its claimed scoped partition", () => {
     const profileSession = {};
     const renderer = new FakeRenderer(1);
     const guest = new FakeBrowserGuest(301, renderer, {});

@@ -101,8 +101,10 @@ test("only the job owner can cancel; close aborts unfinished work", async () => 
     confirmedLicense: model.license,
     confirmedDownloadBytes: model.downloadBytes,
   });
-  for (let index = 0; index < 20 && !captured; index++)
+  for (let index = 0; index < 20; index++) {
+    if (captured) break;
     await new Promise((resolve) => setTimeout(resolve, 0));
+  }
   expect(captured).toBeDefined();
   expect(service.cancel("other")).toBeNull();
   expect(captured?.aborted).toBe(false);

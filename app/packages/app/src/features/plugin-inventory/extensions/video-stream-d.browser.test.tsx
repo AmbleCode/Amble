@@ -18,6 +18,8 @@ import {
   type VideoAsset,
 } from "../../../../../../extensions/video-editor/shared/editor";
 import { darkTheme, lightTheme } from "@/styles/theme";
+import type { AssetUrls } from "../../../../../../extensions/video-editor/client/media";
+import { storedAssetUrls } from "./video-asset-urls.test-support";
 import { toPluginTheme } from "@/plugins/theme";
 
 // Stream D (audio) cases. Real Web Audio, no fakes: the offline mix renders tone clips with
@@ -156,11 +158,11 @@ function documentOf(assets: VideoAsset[], clips: unknown[]): EditorDocument {
 }
 
 const files = new Map<string, Uint8Array>();
+// Each asset's store key is `key-<id>` (see audioAsset).
+let assetUrls: AssetUrls | null = null;
 const urlFor = (asset: VideoAsset) => {
-  const bytes = files.get(asset.id)!;
-  return URL.createObjectURL(
-    new Blob([bytes.slice().buffer as ArrayBuffer], { type: "audio/wav" }),
-  );
+  assetUrls ??= storedAssetUrls((key) => files.get(key.replace(/^key-/, "")));
+  return assetUrls.resolve(asset);
 };
 
 // ---- Measurement ------------------------------------------------------------------------
@@ -229,6 +231,8 @@ async function mix(
 const TONE = (seconds: number, freq = 440, amp = 0.25): Segment[] => [{ seconds, freq, amp }];
 
 beforeEach(() => {
+  assetUrls?.dispose();
+  assetUrls = null;
   files.clear();
   files.set("tone", wav(TONE(4)));
 });
@@ -265,7 +269,7 @@ test("offline mix: clip volume above 1 is real gain, and mute / solo are respect
     return {
       ...document,
       tracks: document.tracks.map((track) =>
-        track.id === "A1" ? { ...track, ...trackFlags } : track,
+        track.id === "A1" ? Object.assign({}, track, trackFlags) : track,
       ),
     };
   };
@@ -284,7 +288,9 @@ test("offline mix: clip volume above 1 is real gain, and mute / solo are respect
   const soloed = base({});
   const other = {
     ...soloed,
-    tracks: soloed.tracks.map((track) => (track.id === "A2" ? { ...track, solo: true } : track)),
+    tracks: soloed.tracks.map((track) =>
+      track.id === "A2" ? Object.assign({}, track, { solo: true }) : track,
+    ),
   };
   expect(await renderMix(other)).toBeNull();
 });
@@ -440,22 +446,22 @@ function probedWindow() {
     analyser: null,
     context: null,
   };
-  class ProbedContext {
-    constructor() {
-      const real = new AudioContext();
-      const analyser = real.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.connect(real.destination);
-      probe.analyser = analyser;
-      probe.context = real;
-      return new Proxy(real, {
-        get(target, key) {
-          if (key === "destination") return analyser;
-          const value = Reflect.get(target, key, target);
-          return typeof value === "function" ? value.bind(target) : value;
-        },
-      });
-    }
+  // A constructor that hands back a proxy of a real context, so `new AudioContext()` in the code
+  // under test routes its destination through the analyser.
+  function ProbedContext() {
+    const real = new AudioContext();
+    const analyser = real.createAnalyser();
+    analyser.fftSize = 2048;
+    analyser.connect(real.destination);
+    probe.analyser = analyser;
+    probe.context = real;
+    return new Proxy(real, {
+      get(target, key) {
+        if (key === "destination") return analyser;
+        const value = Reflect.get(target, key, target);
+        return typeof value === "function" ? value.bind(target) : value;
+      },
+    });
   }
   const browser = new Proxy(window, {
     get(target, key) {

@@ -32,7 +32,7 @@ export class FileActSettingsStore {
       return ActSettingsFileSchema.parse(JSON.parse(await readFile(this.file, "utf8"))).bots;
     } catch (error) {
       if ((error as NodeJS.ErrnoException)?.code === "ENOENT") return {};
-      throw new Error("SETTINGS_UNREADABLE");
+      throw new Error("SETTINGS_UNREADABLE", { cause: error });
     }
   }
   private async write(bots: Record<string, ActSetting>) {

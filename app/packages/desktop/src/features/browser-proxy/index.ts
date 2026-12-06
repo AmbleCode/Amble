@@ -2,6 +2,7 @@
 import { randomUUID } from "node:crypto";
 import { BrowserWindow, ipcMain, session as electronSession, type WebContents } from "electron";
 import log from "electron-log/main";
+import type { HostTransportSpec } from "@getpaseo/protocol/host-target";
 import {
   getHostBrowserProxyPartition,
   isHostBrowserProxyPartition,
@@ -14,22 +15,25 @@ import {
   type BrowserProxyStatus,
   type BrowserProxyStatusSnapshot,
 } from "./internal/proxy-manager.js";
+import { parseBrowserProxyTarget } from "./internal/target.js";
 import {
   openTunnelWireConnection,
   TunnelHandshakeError,
-  type BrowserProxyTarget,
+  type LocalCredentialReader,
   type TunnelWireConnection,
 } from "./internal/tunnel-transport.js";
+
+export type BrowserProxyTarget = HostTransportSpec;
 
 export {
   createBrowserProxyManager,
   getHostBrowserProxyPartition,
   isHostBrowserProxyPartition,
+  parseBrowserProxyTarget,
   PASEO_BROWSER_HOST_PARTITION_PREFIX,
   type BrowserProxyManager,
   type BrowserProxyStatus,
   type BrowserProxyStatusSnapshot,
-  type BrowserProxyTarget,
   openTunnelWireConnection,
   TunnelHandshakeError,
   type BrowserProxyManagerDeps,
@@ -54,65 +58,17 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readNonEmptyString(value: unknown): string | null {
-  if (typeof value !== "string") return null;
-  const trimmed = value.trim();
-  return trimmed.length > 0 ? trimmed : null;
-}
-
-function parseDirectTcpTarget(raw: Record<string, unknown>): BrowserProxyTarget | null {
-  const endpoint = readNonEmptyString(raw.endpoint);
-  if (!endpoint) return null;
-  return {
-    type: "directTcp",
-    endpoint,
-    ...(typeof raw.useTls === "boolean" ? { useTls: raw.useTls } : {}),
-  };
-}
-
-function parseRemoteSshTarget(raw: Record<string, unknown>): BrowserProxyTarget | null {
-  const host = readNonEmptyString(raw.host);
-  if (!host) return null;
-  return {
-    type: "remoteSsh",
-    host,
-    ...(typeof raw.sshPort === "number" ? { sshPort: raw.sshPort } : {}),
-    ...(typeof raw.daemonPort === "number" ? { daemonPort: raw.daemonPort } : {}),
-  };
-}
-
-function parseRelayTarget(raw: Record<string, unknown>): BrowserProxyTarget | null {
-  const serverId = readNonEmptyString(raw.serverId);
-  const relayEndpoint = readNonEmptyString(raw.relayEndpoint);
-  const daemonPublicKeyB64 = readNonEmptyString(raw.daemonPublicKeyB64);
-  if (!serverId || !relayEndpoint || !daemonPublicKeyB64) return null;
-  return {
-    type: "relay",
-    serverId,
-    relayEndpoint,
-    ...(typeof raw.useTls === "boolean" ? { useTls: raw.useTls } : {}),
-    daemonPublicKeyB64,
-    ...(raw.minimumSecurityMode === "protected" ? { minimumSecurityMode: "protected" } : {}),
-  };
-}
-
-export function parseBrowserProxyTarget(raw: unknown): BrowserProxyTarget | null {
-  if (!isRecord(raw) || typeof raw.type !== "string") {
-    return null;
-  }
-  if (raw.type === "directTcp") return parseDirectTcpTarget(raw);
-  if (raw.type === "remoteSsh") return parseRemoteSshTarget(raw);
-  if (raw.type === "relay") return parseRelayTarget(raw);
-  return null;
-}
-
 /** The registrar, so the caller can put its sender check in front of every channel. */
 interface BrowserProxyIpc {
   handle(channel: string, listener: (event: unknown, ...args: unknown[]) => unknown): void;
 }
 
 export function createElectronBrowserProxyController(
-  options: { openTunnelWire?: BrowserProxyManagerDeps["openTunnelWire"] } = {},
+  options: {
+    /** Authenticates routed tunnels whose origin is the desktop-managed local daemon. */
+    readLocalCredential?: LocalCredentialReader;
+    openTunnelWire?: BrowserProxyManagerDeps["openTunnelWire"];
+  } = {},
 ): {
   manager: BrowserProxyManager;
   registerIpc: (ipc?: BrowserProxyIpc) => void;
@@ -169,6 +125,8 @@ export function createElectronBrowserProxyController(
 
   const manager = createBrowserProxyManager({
     requestTicket: requestTicketFromRenderer,
+    openTunnelWire: (input) =>
+      openTunnelWireConnection({ ...input, localCredential: options.readLocalCredential }),
     getSessionForPartition: (partition) => electronSession.fromPartition(partition),
     onStatusChange: broadcastStatus,
     ...(options.openTunnelWire ? { openTunnelWire: options.openTunnelWire } : {}),

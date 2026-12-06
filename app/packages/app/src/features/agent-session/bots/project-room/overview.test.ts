@@ -56,7 +56,7 @@ describe("a project room does not hide an open Coordinator conversation", () => 
   });
 
   test("a conversation of an ordinary bot, or no selection, leaves the room alone", () => {
-    const bot = { ...data, selectedDotId: "song-bee4b60744fb8475d2ec7b98054da0c2dea54d29353968f9" };
+    const bot = { ...data, selectedDotId: "bot-bee4b60744fb8475d2ec7b98054da0c2dea54d29353968f9" };
     expect(roomHasCoordinatorConversation(bot, "key")).toBe(false);
     expect(roomHasCoordinatorConversation({ ...data, selectedDotId: null }, "key")).toBe(false);
     expect(roomHasCoordinatorConversation({ ...data, tab: "spaces" }, "key")).toBe(false);

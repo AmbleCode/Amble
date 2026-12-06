@@ -28,7 +28,7 @@ const MAX_BYTES = 1024 * 1024;
 export class FileBotsRuntimePersistence implements BotsRuntimePersistence {
   constructor(private readonly directory: string) {}
   private file(ownerId: string, kind: "state" | "fence") {
-    if (!ownerId || ownerId.length > 512) throw new BotsRuntimeError("SONG_RUNTIME_INVALID");
+    if (!ownerId || ownerId.length > 512) throw new BotsRuntimeError("BOT_RUNTIME_INVALID");
     const digest = createHash("sha256").update(ownerId).digest("hex");
     return path.join(this.directory, `${digest}.${kind}.json`);
   }
@@ -64,7 +64,7 @@ export class FileBotsRuntimePersistence implements BotsRuntimePersistence {
         : BotsRuntimeFenceSchema.parse(raw);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === "ENOENT") return null;
-      throw new BotsRuntimeError("SONG_RUNTIME_UNAVAILABLE");
+      throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
     } finally {
       if (fd !== undefined) closeSync(fd);
     }
@@ -73,7 +73,7 @@ export class FileBotsRuntimePersistence implements BotsRuntimePersistence {
     const serialized = JSON.stringify(
       kind === "state" ? BotsRuntimeStateSchema.parse(value) : BotsRuntimeFenceSchema.parse(value),
     );
-    if (Buffer.byteLength(serialized) > MAX_BYTES) throw new BotsRuntimeError("SONG_RUNTIME_LIMIT");
+    if (Buffer.byteLength(serialized) > MAX_BYTES) throw new BotsRuntimeError("BOT_RUNTIME_LIMIT");
     const file = this.file(ownerId, kind);
     let temporary: string | undefined;
     let fd: number | undefined;
@@ -92,7 +92,7 @@ export class FileBotsRuntimePersistence implements BotsRuntimePersistence {
       renameSync(temporary, file);
       temporary = undefined;
     } catch {
-      throw new BotsRuntimeError("SONG_RUNTIME_UNAVAILABLE");
+      throw new BotsRuntimeError("BOT_RUNTIME_UNAVAILABLE");
     } finally {
       if (fd !== undefined) closeSync(fd);
       if (temporary) rmSync(temporary, { force: true });
@@ -115,7 +115,7 @@ export class FileBotsRuntimePersistence implements BotsRuntimePersistence {
         (existing.revision === fence.revision &&
           JSON.stringify(existing) !== JSON.stringify(fence)))
     )
-      throw new BotsRuntimeError("SONG_RUNTIME_CONFLICT");
+      throw new BotsRuntimeError("BOT_RUNTIME_CONFLICT");
     return this.write(ownerId, "fence", fence);
   }
 }

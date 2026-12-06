@@ -1,9 +1,12 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { QueryClient } from "@tanstack/react-query";
 import {
   DEFAULT_NOTIFICATION_PREFERENCES,
   type NotificationPreferences,
 } from "@getpaseo/protocol/notification-preferences";
+import { BOT_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/bot-creation";
 import { describe, expect, it } from "vitest";
+import type { SessionState } from "@/stores/session-store";
 import { APP_SETTINGS_QUERY_KEY, DEFAULT_CLIENT_SETTINGS } from "@/hooks/use-settings/storage";
 import {
   deliverAgentAttentionOsNotification,
@@ -372,5 +375,58 @@ describe("session OS notification filtering", () => {
         },
       },
     ]);
+  });
+});
+
+describe("Bot sender on agent notifications", () => {
+  function sessionWithAgent(agentId: string, labels: Record<string, string>): SessionState {
+    return {
+      agents: new Map([[agentId, { labels, pendingPermissions: [] }]]),
+      pendingPermissions: new Map(),
+      agentStreamHead: new Map(),
+      agentStreamTail: new Map(),
+    } as unknown as SessionState;
+  }
+
+  it("names the Bot so the desktop can show its picture", () => {
+    const recorder = createNotificationRecorder();
+    const params = makeAgentAttentionParams("permission", 40);
+    const labels = {
+      [BOT_AGENT_DESCRIPTOR_LABEL]: JSON.stringify({
+        version: 1,
+        dotId: "dot-1",
+        name: "Mira",
+        instructions: "Watch the build.",
+        createdAt: 1,
+      }),
+    };
+    deliverAgentAttentionOsNotification({
+      serverId: "srv-1",
+      params,
+      isActivelyVisible: false,
+      session: sessionWithAgent(params.agentId, labels),
+      attentionNotified: new Map(),
+      preferences: DEFAULT_NOTIFICATION_PREFERENCES,
+      sendNotification: recorder.sendNotification,
+    });
+    expect(recorder.sent).toEqual([
+      expect.objectContaining({ sender: { profile: "dot-1", displayName: "Mira" } }),
+    ]);
+  });
+
+  it("sends another agent's notification with no sender, so it keeps the app icon", () => {
+    const recorder = createNotificationRecorder();
+    const params = makeAgentAttentionParams("permission", 41);
+    deliverAgentAttentionOsNotification({
+      serverId: "srv-1",
+      params,
+      isActivelyVisible: false,
+      session: sessionWithAgent(params.agentId, {}),
+      attentionNotified: new Map(),
+      preferences: DEFAULT_NOTIFICATION_PREFERENCES,
+      sendNotification: recorder.sendNotification,
+    });
+    expect(recorder.sent).toHaveLength(1);
+    expect(recorder.sent[0]).not.toHaveProperty("sender");
   });
 });

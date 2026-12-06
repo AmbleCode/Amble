@@ -180,7 +180,7 @@ export function RoomItems({
   const room = useRoomItems({ data, project, active });
   if (room.items.length === 0) return null;
   return (
-    <View style={styles.wrap} testID="song-project-items" accessibilityRole="list">
+    <View style={styles.wrap} testID="bot-project-items" accessibilityRole="list">
       <Text style={styles.title} accessibilityRole="header">
         {tx(t, "itemsTitle")}
       </Text>
@@ -197,7 +197,7 @@ function RoomItemRow({ item, room }: { item: RoomItem; room: ReturnType<typeof u
   const hide = useCallback(() => room.hide(item), [room, item]);
   const note = room.note?.key === item.key ? room.note.kind : null;
   return (
-    <View style={styles.item} testID={`song-project-item-${item.scheduleId}`}>
+    <View style={styles.item} testID={`bot-project-item-${item.scheduleId}`}>
       <Text style={styles.hint}>
         {tx(t, "itemFromBot", { bot: item.botName, subject: item.subject })}
       </Text>

@@ -1,8 +1,8 @@
-import type { SongComputerWhatIf } from "@getpaseo/protocol/song-computer";
+import type { BotComputerWhatIf } from "@getpaseo/protocol/bot-computer";
 /**
  * Pure model for the "Computer rules" editor. COMPAT(botComputerPolicy): added in 0.2.0.
  *
- * The host owns evaluation and enforcement (server `song-computer-policy`). This module only
+ * The host owns evaluation and enforcement (server `bot-computer-policy`). This module only
  * validates what a person types so the host never has to reject it, and keeps unsaved drafts.
  * `isValidRulePattern` mirrors the host's pattern grammar; `rules-model.test.ts` and the host's
  * `evaluator.test.ts` share the same accept/reject vectors so the two cannot drift silently.
@@ -243,7 +243,7 @@ export interface BotComputerRulesPort {
   /** "Would this be allowed": the host's own evaluator, nothing opened (ADR-0173). */
   check(input: RulesCheckInput): Promise<RulesCheckResult>;
   /** Control by control, what one described action would meet. Nothing is opened. */
-  whatIf?(input: RulesWhatIfInput): Promise<SongComputerWhatIf>;
+  whatIf?(input: RulesWhatIfInput): Promise<BotComputerWhatIf>;
   /** Saved answers for this Bot. Absent when the host does not keep them. */
   standing?(): Promise<StandingEntry[]>;
   /** Turn one saved answer off. Returns the remaining list. */

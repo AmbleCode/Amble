@@ -33,18 +33,26 @@ describe("host confirmation before enrollment", () => {
     expect(await result).toBe(true);
   });
 
+  // A new key for a saved computer is asked as a key change (Amble 0.19's daemon-key warning);
+  // another relay address or TLS setting is asked as a changed connection.
   it.each([
-    { ...offer, daemonPublicKeyB64: "changed-key" },
-    { ...offer, relay: { ...offer.relay, endpoint: "other-relay.example:443" } },
-    { ...offer, relay: { ...offer.relay, useTls: false } },
-  ])("asks again for a saved connection that a link changes: %j", async (changed) => {
-    const confirmations = new HostConfirmations();
-    const result = confirmations.confirmLink(changed, [saved]);
-    const pending = confirmations.getPending();
-    expect(pending?.kind).toBe("changedConnection");
-    confirmations.answer(pending!.id, false);
-    expect(await result).toBe(false);
-  });
+    [{ ...offer, daemonPublicKeyB64: "changed-key" }, "keyChanged"],
+    [
+      { ...offer, relay: { ...offer.relay, endpoint: "other-relay.example:443" } },
+      "changedConnection",
+    ],
+    [{ ...offer, relay: { ...offer.relay, useTls: false } }, "changedConnection"],
+  ] as const)(
+    "asks again for a saved connection that a link changes: %j",
+    async (changed, kind) => {
+      const confirmations = new HostConfirmations();
+      const result = confirmations.confirmLink(changed, [saved]);
+      const pending = confirmations.getPending();
+      expect(pending?.kind).toBe(kind);
+      confirmations.answer(pending!.id, false);
+      expect(await result).toBe(false);
+    },
+  );
 
   it("keeps exactly matching saved connections usable without a question", async () => {
     const confirmations = new HostConfirmations();

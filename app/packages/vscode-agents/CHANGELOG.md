@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.4
+
+Version match with Amble 0.2.4. No change to the Agents panel.
+
 ## 0.2.3
 
 Version match with Amble 0.2.3. No change to the Agents panel.

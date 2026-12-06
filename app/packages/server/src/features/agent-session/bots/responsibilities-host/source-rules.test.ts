@@ -18,7 +18,7 @@ function ruleFixture() {
     epoch = 0;
   const assigned = new Map<string, BotsConnectionRuleCheckResult>();
   const sourceCurrent = () => {
-    if (!allowed) throw new BotsConnectionsError("SONG_CONNECTIONS_CHANGED");
+    if (!allowed) throw new BotsConnectionsError("BOT_CONNECTIONS_CHANGED");
   };
   f.ports.connections.validatePrelaunchMonitorSources = vi.fn(async (_a, _s, base) => {
     base?.();
@@ -27,7 +27,7 @@ function ruleFixture() {
     return () => {
       base?.();
       sourceCurrent();
-      if (captured !== epoch) throw new BotsConnectionsError("SONG_CONNECTIONS_CHANGED");
+      if (captured !== epoch) throw new BotsConnectionsError("BOT_CONNECTIONS_CHANGED");
     };
   });
   f.ports.connections.checkRuleSources = vi.fn(async (_access, context) => {
@@ -63,7 +63,7 @@ function ruleFixture() {
     const check = () => {
       context.assertCurrent();
       sourceCurrent();
-      if (captured !== epoch) throw new BotsConnectionsError("SONG_CONNECTIONS_CHANGED");
+      if (captured !== epoch) throw new BotsConnectionsError("BOT_CONNECTIONS_CHANGED");
     };
     return {
       ...row,
@@ -199,7 +199,7 @@ test("changed snapshots retain one trigger and admit only one actual reaction re
     await s.host.service.report(second.access, report);
     await expect(
       s.host.service.report(second.access, { ...report, requestId: "3" }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_CONFLICT");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_CONFLICT");
     expect(
       vi.mocked(s.f.ports.delivery.deliver).mock.calls.filter((row) => row[1].attention),
     ).toHaveLength(1);
@@ -229,7 +229,7 @@ test("a source revocation while checkpoint persistence is held cannot advance it
   try {
     const wake = await s.begin();
     const pending = s.host.service.checkSourceRule(wake.access, wake.input);
-    const observed = expect(pending).rejects.toThrow("SONG_RESPONSIBILITY_UNKNOWN");
+    const observed = expect(pending).rejects.toThrow("BOT_RESPONSIBILITY_UNKNOWN");
     await ready;
     s.f.revokeSource();
     release();
@@ -254,9 +254,9 @@ test("model-selected continuation and self-created source policies cannot widen 
         requestId: "2",
         nextWakeAt: new Date(Date.now() + 300_000).toISOString(),
       }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_DENIED");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_DENIED");
     await expect(s.host.service.executeSelf(wake.access, s.f.request())).rejects.toThrow(
-      "SONG_RESPONSIBILITY_DENIED",
+      "BOT_RESPONSIBILITY_DENIED",
     );
     expect(s.f.rows.size).toBe(1);
     expect(s.f.assigned.size).toBe(0);
@@ -271,7 +271,7 @@ test("missing observation owner fails before reserving a source-rule schedule", 
   const host = await f.create();
   try {
     await expect(host.execute(f.owner, f.request())).rejects.toThrow(
-      "SONG_RESPONSIBILITY_UNAVAILABLE",
+      "BOT_RESPONSIBILITY_UNAVAILABLE",
     );
     expect(f.rows.size).toBe(0);
   } finally {
@@ -463,10 +463,10 @@ test("an unavailable model report cannot reopen an uncertain source assignment t
   try {
     const wake = await s.begin();
     vi.mocked(s.f.ports.connections.checkRuleSources!).mockRejectedValueOnce(
-      new BotsConnectionsError("SONG_CONNECTIONS_UNKNOWN"),
+      new BotsConnectionsError("BOT_CONNECTIONS_UNKNOWN"),
     );
     await expect(s.host.service.checkSourceRule(wake.access, wake.input)).rejects.toThrow(
-      "SONG_CONNECTIONS_UNKNOWN",
+      "BOT_CONNECTIONS_UNKNOWN",
     );
     await s.host.service.report(wake.access, {
       ...wake.input,
@@ -497,7 +497,7 @@ test("an unavailable model report cannot reopen an uncertain source assignment t
         expectedRevision: paused.record.revision,
         nextWakeAt,
       }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_UNKNOWN");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_UNKNOWN");
     const { action: _action, requestId: _request, target: _target, ...edit } = s.f.request();
     await expect(
       s.host.execute(s.f.owner, {
@@ -508,7 +508,7 @@ test("an unavailable model report cannot reopen an uncertain source assignment t
         expectedRevision: paused.record.revision,
         nextWakeAt,
       }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_UNKNOWN");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_UNKNOWN");
     const completed = await s.host.execute(s.f.owner, {
       action: "complete",
       requestId: "4",
@@ -538,7 +538,7 @@ test("trusted pre-provider deferral refunds its check but an observed check cann
     expect(saved.records[0]!.wakesUsed).toBe(0);
     const wake = await s.begin(await s.latest(), "real-admitted-run");
     await s.host.service.checkSourceRule(wake.access, wake.input);
-    await expect(wake.lease.deferred()).rejects.toThrow("SONG_RESPONSIBILITY_UNKNOWN");
+    await expect(wake.lease.deferred()).rejects.toThrow("BOT_RESPONSIBILITY_UNKNOWN");
     expect(s.f.assigned.size).toBe(1);
   } finally {
     s.dispose();
@@ -583,7 +583,7 @@ test("a deferred callback from a released lease cannot erase its unresolved chec
   try {
     const wake = await s.begin();
     wake.lease.release();
-    await expect(wake.lease.deferred()).rejects.toThrow("SONG_RESPONSIBILITY_UNKNOWN");
+    await expect(wake.lease.deferred()).rejects.toThrow("BOT_RESPONSIBILITY_UNKNOWN");
     const saved = (await s.f.persistence.load("owner")) as Parameters<
       typeof s.f.persistence.save
     >[1];
@@ -618,7 +618,7 @@ test("owner metadata reconciliation completes after source revocation while priv
     expect(saved.records[0]!.sourceRuleState!.checkpoint!.acknowledged).toBe(true);
     await expect(
       restarted.execute(s.f.owner, { action: "snapshot", target, recordId: s.result.record.id }),
-    ).rejects.toThrow("SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
+    ).rejects.toThrow("BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE");
     expect(s.f.ports.connections.checkRuleSources).toHaveBeenCalledTimes(1);
   } finally {
     restarted?.dispose();
@@ -637,7 +637,7 @@ test("a published runtime pause fences private output after a child tool lease r
   let value: unknown = null,
     fence: unknown = null;
   const runtime = new BotsRuntimeService({
-    isSongAgent: async () => true,
+    isBotAgent: async () => true,
     persistence: {
       load: async () => value,
       save: async (_owner, state) => {
@@ -672,7 +672,7 @@ test("a published runtime pause fences private output after a child tool lease r
     // Neither source generation nor the actual foreground run changed. Only the
     // still-owned parent turn signal can retire this retained result here.
     expect(s.f.ports.manager.getCurrentForegroundRun(agentId)).toEqual(foreground);
-    expect(() => guard()).toThrow("SONG_RUNTIME_CANCELLED");
+    expect(() => guard()).toThrow("BOT_RUNTIME_CANCELLED");
     expect(s.f.assigned.size).toBe(1);
     release();
     await observed;

@@ -59,6 +59,8 @@ function fixture(
     listDraftCommands: vi.fn(async () => COMMANDS),
     listProviderSubagents: vi.fn(() => [] as Array<{ id: string; status: string }>),
     closeAgent: vi.fn(async () => {}),
+    // No stored history: reading the parent's children resumes it to import that history.
+    hasStoredHistory: vi.fn(async () => false),
   };
   const context = {
     delivery: { requestTimings: new RequestTimings(() => 0) },
@@ -220,18 +222,22 @@ test("a list with a running subagent is never remembered", async () => {
   expect(f.agentManager.resumeAgentFromPersistence).toHaveBeenCalledTimes(2);
 });
 
-test("an archived parent still reports that it is archived instead of a remembered list", async () => {
+test("an archived parent's children are read from its stored history without resuming it", async () => {
   const f = fixture();
   f.agentManager.listProviderSubagents.mockReturnValue(FINISHED);
   await f.listSubagents();
+  expect(f.agentManager.resumeAgentFromPersistence).toHaveBeenCalledTimes(1);
   f.unload();
   Object.assign(f.context.agentStorage, {
     get: vi.fn(async () => record({ archivedAt: "2026-11-07T00:00:00.000Z" })),
   });
+  f.agentManager.hasStoredHistory.mockResolvedValue(true);
   await f.listSubagents();
+  expect(f.agentManager.resumeAgentFromPersistence).toHaveBeenCalledTimes(1);
   expect(f.emitted.at(-1)!.payload).toMatchObject({
-    subagents: [],
-    error: "Agent is archived: agent-1",
+    parentAgentId: "agent-1",
+    subagents: FINISHED,
+    error: null,
   });
 });
 

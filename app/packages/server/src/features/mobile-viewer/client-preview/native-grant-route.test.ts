@@ -43,7 +43,8 @@ const SCOPE = {
 function pairedDeveloper(store: PairingSnapshot) {
   // A stored Developer record is read as a Viewer (ADR-0146); the Owner may still assign it app grants.
   const principalId = seedLegacyDeveloper(store, { projectIds: ["project-1"] }).principalId;
-  new RemoteAccess(store, () => {});
+  const access = new RemoteAccess(store, () => {});
+  void access;
   return principalId;
 }
 
@@ -90,8 +91,8 @@ async function fixture() {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
-  const get = (principalId: string) =>
-    fetch(`${base}/native-preview-grants?principalId=${principalId}`);
+  const get = (grantPrincipalId: string) =>
+    fetch(`${base}/native-preview-grants?principalId=${grantPrincipalId}`);
   const view = (grant: "view" | "control") =>
     authorize({
       principalId: `remote:${principalId}`,

@@ -1,4 +1,4 @@
-import type { SongSpecialistsRequest } from "@getpaseo/protocol/song-specialists";
+import type { BotSpecialistsRequest } from "@getpaseo/protocol/bot-specialists";
 import { getHostRuntimeStore, isHostRuntimeConnected } from "@/runtime/host-runtime";
 import { hostSupportsFeature } from "@/runtime/host-features";
 import { useSessionStore } from "@/stores/session-store";
@@ -10,23 +10,23 @@ function sharingClient(serverId: string) {
   if (
     !client ||
     !isHostRuntimeConnected(runtime.getSnapshot(serverId)) ||
-    !hostSupportsFeature(session?.serverInfo, "songSpecialists")
+    !hostSupportsFeature(session?.serverInfo, "botSpecialists")
   )
-    throw new Error("SONG_SPECIALISTS_UNAVAILABLE");
+    throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
   return client;
 }
 export async function requestSharedBotsSpecialists(
   serverId: string,
-  request: SongSpecialistsRequest,
+  request: BotSpecialistsRequest,
 ) {
   const client = sharingClient(serverId);
-  const result = await client.songSpecialists(request);
-  if (sharingClient(serverId) !== client) throw new Error("SONG_SPECIALISTS_UNAVAILABLE");
+  const result = await client.botSpecialists(request);
+  if (sharingClient(serverId) !== client) throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
   return result;
 }
 export async function sharedBotsProjects(serverId: string) {
   const client = sharingClient(serverId);
   const result = await client.listProjects();
-  if (sharingClient(serverId) !== client) throw new Error("SONG_SPECIALISTS_UNAVAILABLE");
+  if (sharingClient(serverId) !== client) throw new Error("BOT_SPECIALISTS_UNAVAILABLE");
   return result.projects.map((row) => ({ id: row.projectId, name: row.projectDisplayName }));
 }

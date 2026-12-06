@@ -101,7 +101,7 @@ function resolveWindowsExecutable(command: string, cwd: string, env: NodeJS.Proc
   const extensions = (env.PATHEXT ?? ".COM;.EXE;.BAT;.CMD").split(";").filter(Boolean);
   const candidates = extname(command)
     ? [command]
-    : [command, ...extensions.map((ext) => command + ext)];
+    : [command, ...extensions.map((ext: string) => command + ext)];
   const pathValue = env.PATH ?? env.Path ?? "";
   const directories = [cwd, ...pathValue.split(delimiter)].filter(Boolean);
   for (const directory of directories)

@@ -6,6 +6,8 @@ import { DotSettings, type DotsWorkspaceActions } from "./dot-home";
 import { emptyDotsData } from "./model";
 
 const appearance = vi.hoisted(() => ({ mode: "light" }));
+// The web build of the sheet; the native-only module draws nothing in a browser test.
+vi.mock("@gorhom/bottom-sheet", async () => import("@gorhom/bottom-sheet/lib/module/index.js"));
 const OUT = "../../../../../../../output/bots-talk-back-20261116";
 function noop() {}
 
@@ -51,7 +53,10 @@ for (const mode of ["light", "dark"] as const) {
     test(`read-aloud switch ${mode} ${width}`, async () => {
       const cleanup = await mount(mode, width);
       try {
-        const row = page.getByTestId("song-settings-read-aloud");
+        // An older test stopped at the switch alone; the pane now keeps the three voice controls
+        // behind one closed row, so the same switch is one press away.
+        await act(async () => page.getByTestId("bot-settings-voice-toggle").click());
+        const row = page.getByTestId("bot-settings-read-aloud");
         await expect.element(row).toBeVisible();
         await expect.element(page.getByText("Read answers aloud")).toBeVisible();
         await row.element().scrollIntoView();
@@ -90,7 +95,11 @@ vi.mock("react-native-svg", async () => {
   });
   const components = Object.fromEntries(entries);
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../test-stubs/react-native-svg");
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
+  // to this mock and never settles; read the real stand-in instead.
+  const stub = await vi.importActual<Record<string, unknown>>(
+    "../../../../test-stubs/react-native-svg",
+  );
   return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {

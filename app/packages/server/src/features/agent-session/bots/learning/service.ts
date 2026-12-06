@@ -1,18 +1,15 @@
 import { randomUUID } from "node:crypto";
 import {
-  SongLearningRequestSchema,
-  SongLearningResultSchema,
-  type SongLearningRequest,
-  type SongLearningResult,
-  type SongSkillDeliverySnapshot,
-  type SongLearningConfiguration,
-  type SongPublishedSkill,
-} from "@getpaseo/protocol/song-learning";
+  BotLearningRequestSchema,
+  BotLearningResultSchema,
+  type BotLearningRequest,
+  type BotLearningResult,
+  type BotSkillDeliverySnapshot,
+  type BotLearningConfiguration,
+  type BotPublishedSkill,
+} from "@getpaseo/protocol/bot-learning";
 import type { BotsKnowledgeAccess } from "../knowledge/index.js";
-import type {
-  SongKnowledgeBinding,
-  SongKnowledgeSnapshot,
-} from "@getpaseo/protocol/song-knowledge";
+import type { BotKnowledgeBinding, BotKnowledgeSnapshot } from "@getpaseo/protocol/bot-knowledge";
 import {
   BotsLearningError,
   BotsLearningStateSchema,
@@ -29,9 +26,9 @@ import {
 function fail(code: BotsLearningFailure): never {
   throw new BotsLearningError(code);
 }
-const identity = (binding: SongKnowledgeBinding) =>
+const identity = (binding: BotKnowledgeBinding) =>
   JSON.stringify([binding.agentId, binding.dotId, binding.revision, binding.pageBindingRevision]);
-const snapshotDigest = (snapshot: Omit<SongSkillDeliverySnapshot, "digest">) => hash(snapshot);
+const snapshotDigest = (snapshot: Omit<BotSkillDeliverySnapshot, "digest">) => hash(snapshot);
 
 /** Reviewed metadata and immutable delivery only. Agents, models, schedules and filesystem retain their owners. */
 export class BotsLearningService {
@@ -43,10 +40,10 @@ export class BotsLearningService {
     access: BotsKnowledgeAccess,
     agentId: string,
     signal?: AbortSignal,
-  ): Promise<SongKnowledgeSnapshot & { binding: SongKnowledgeBinding }> {
-    if (signal?.aborted) fail("SONG_LEARNING_CANCELLED");
+  ): Promise<BotKnowledgeSnapshot & { binding: BotKnowledgeBinding }> {
+    if (signal?.aborted) fail("BOT_LEARNING_CANCELLED");
     if (!(await access.authorize()) || (access.actor === "agent" && access.agentId !== agentId))
-      fail("SONG_LEARNING_DENIED");
+      fail("BOT_LEARNING_DENIED");
     if (access.actor === "agent") await this.ports.assertRuntimeAllowed?.(agentId, access.ownerId);
     let result;
     try {
@@ -56,10 +53,10 @@ export class BotsLearningService {
         signal,
       );
     } catch {
-      fail(signal?.aborted ? "SONG_LEARNING_CANCELLED" : "SONG_LEARNING_DENIED");
+      fail(signal?.aborted ? "BOT_LEARNING_CANCELLED" : "BOT_LEARNING_DENIED");
     }
     if (result.type !== "snapshot" || !result.snapshot.binding || !(await access.authorize()))
-      fail("SONG_LEARNING_DENIED");
+      fail("BOT_LEARNING_DENIED");
     try {
       await this.ports.knowledge.service.assertCurrentBinding(
         access,
@@ -68,10 +65,10 @@ export class BotsLearningService {
         signal,
       );
     } catch {
-      fail(signal?.aborted ? "SONG_LEARNING_CANCELLED" : "SONG_LEARNING_DENIED");
+      fail(signal?.aborted ? "BOT_LEARNING_CANCELLED" : "BOT_LEARNING_DENIED");
     }
-    if (signal?.aborted) fail("SONG_LEARNING_CANCELLED");
-    return result.snapshot as SongKnowledgeSnapshot & { binding: SongKnowledgeBinding };
+    if (signal?.aborted) fail("BOT_LEARNING_CANCELLED");
+    return result.snapshot as BotKnowledgeSnapshot & { binding: BotKnowledgeBinding };
   }
 
   private async load(ownerId: string): Promise<BotsLearningState> {
@@ -80,16 +77,16 @@ export class BotsLearningService {
       raw ?? { version: 1, configurations: [], skills: [], snapshots: [] },
     );
     if (!parsed.success || Buffer.byteLength(JSON.stringify(parsed.data)) > 16 * 1024 * 1024)
-      fail("SONG_LEARNING_UNAVAILABLE");
+      fail("BOT_LEARNING_UNAVAILABLE");
     const state = parsed.data;
     for (const rows of [
       state.configurations.map((row) => row.dotId),
       state.skills.map((row) => row.id),
       state.snapshots.map((row) => row.id),
     ])
-      if (new Set(rows).size !== rows.length) fail("SONG_LEARNING_UNAVAILABLE");
+      if (new Set(rows).size !== rows.length) fail("BOT_LEARNING_UNAVAILABLE");
     for (const skill of state.skills) {
-      if (skill.digest !== skillDigest(skill)) fail("SONG_LEARNING_UNAVAILABLE");
+      if (skill.digest !== skillDigest(skill)) fail("BOT_LEARNING_UNAVAILABLE");
       if (skill.files?.length) {
         let files;
         try {
@@ -98,10 +95,9 @@ export class BotsLearningService {
             skill.files.map(({ path, content }) => ({ path, content })),
           ).slice(1);
         } catch {
-          fail("SONG_LEARNING_UNAVAILABLE");
+          fail("BOT_LEARNING_UNAVAILABLE");
         }
-        if (JSON.stringify(files) !== JSON.stringify(skill.files))
-          fail("SONG_LEARNING_UNAVAILABLE");
+        if (JSON.stringify(files) !== JSON.stringify(skill.files)) fail("BOT_LEARNING_UNAVAILABLE");
       }
     }
     for (const snapshot of state.snapshots) {
@@ -117,7 +113,7 @@ export class BotsLearningService {
             skills: skills.map((skill) => Object.assign({}, skill!, { withdrawn: false })),
           })
       )
-        fail("SONG_LEARNING_UNAVAILABLE");
+        fail("BOT_LEARNING_UNAVAILABLE");
     }
     return state;
   }
@@ -126,41 +122,41 @@ export class BotsLearningService {
     access: BotsKnowledgeAccess,
     input: unknown,
     signal?: AbortSignal,
-  ): Promise<SongLearningResult> {
+  ): Promise<BotLearningResult> {
     const operation = this.tail.then(async () => {
       // Authenticate before parsing or reading persisted evidence.
-      if (!access || !(await access.authorize())) fail("SONG_LEARNING_DENIED");
-      const parsed = SongLearningRequestSchema.safeParse(input);
-      if (!parsed.success) fail("SONG_LEARNING_INVALID");
+      if (!access || !(await access.authorize())) fail("BOT_LEARNING_DENIED");
+      const parsed = BotLearningRequestSchema.safeParse(input);
+      if (!parsed.success) fail("BOT_LEARNING_INVALID");
       const request = parsed.data;
       const knowledge = await this.authorize(access, request.agentId, signal);
       const key = identity(knowledge.binding);
       const current = async () => {
         const next = await this.authorize(access, request.agentId, signal);
-        if (identity(next.binding) !== key) fail("SONG_LEARNING_STALE_SNAPSHOT");
+        if (identity(next.binding) !== key) fail("BOT_LEARNING_STALE_SNAPSHOT");
         return next;
       };
       const state = await this.load(access.ownerId);
       await current();
-      const commit = async (result: SongLearningResult) => {
+      const commit = async (result: BotLearningResult) => {
         await current();
         const clean = BotsLearningStateSchema.safeParse(state);
         if (!clean.success || Buffer.byteLength(JSON.stringify(state)) > 16 * 1024 * 1024)
-          fail("SONG_LEARNING_LIMIT");
+          fail("BOT_LEARNING_LIMIT");
         this.publicationGeneration = Symbol();
         await this.ports.persistence.save(access.ownerId, clean.data);
         await current();
-        return SongLearningResultSchema.parse(result);
+        return BotLearningResultSchema.parse(result);
       };
       const result = await this.apply(state, access, request, knowledge, current, commit);
       await current();
-      return SongLearningResultSchema.parse(result);
+      return BotLearningResultSchema.parse(result);
     });
     this.tail = operation.catch(() => undefined);
     return operation;
   }
 
-  private configuration(state: BotsLearningState, dotId: string): SongLearningConfiguration {
+  private configuration(state: BotsLearningState, dotId: string): BotLearningConfiguration {
     return (
       state.configurations.find((row) => row.dotId === dotId) ?? {
         dotId,
@@ -172,17 +168,17 @@ export class BotsLearningService {
     );
   }
   private owner(access: BotsKnowledgeAccess) {
-    if (access.actor !== "owner") fail("SONG_LEARNING_DENIED");
+    if (access.actor !== "owner") fail("BOT_LEARNING_DENIED");
   }
 
   private async apply(
     state: BotsLearningState,
     access: BotsKnowledgeAccess,
-    request: SongLearningRequest,
-    knowledge: SongKnowledgeSnapshot & { binding: SongKnowledgeBinding },
-    current: () => Promise<SongKnowledgeSnapshot & { binding: SongKnowledgeBinding }>,
-    commit: (result: SongLearningResult) => Promise<SongLearningResult>,
-  ): Promise<SongLearningResult> {
+    request: BotLearningRequest,
+    knowledge: BotKnowledgeSnapshot & { binding: BotKnowledgeBinding },
+    current: () => Promise<BotKnowledgeSnapshot & { binding: BotKnowledgeBinding }>,
+    commit: (result: BotLearningResult) => Promise<BotLearningResult>,
+  ): Promise<BotLearningResult> {
     const binding = knowledge.binding;
     if (request.action === "status") {
       this.owner(access);
@@ -211,8 +207,8 @@ export class BotsLearningService {
       const skill = state.skills.find(
         (row) => row.id === request.skillId && row.dotId === binding.dotId,
       );
-      if (!skill) fail("SONG_LEARNING_NOT_FOUND");
-      if (skill.digest !== request.expectedDigest) fail("SONG_LEARNING_REVIEW_CHANGED");
+      if (!skill) fail("BOT_LEARNING_NOT_FOUND");
+      if (skill.digest !== request.expectedDigest) fail("BOT_LEARNING_REVIEW_CHANGED");
       skill.withdrawn = true;
       return commit({ type: "published", skill });
     }
@@ -243,17 +239,17 @@ export class BotsLearningService {
   private async publish(
     state: BotsLearningState,
     access: BotsKnowledgeAccess,
-    request: Extract<SongLearningRequest, { action: "publish" | "preview_publication" }>,
-    knowledge: SongKnowledgeSnapshot & { binding: SongKnowledgeBinding },
-    commit: (result: SongLearningResult) => Promise<SongLearningResult>,
-  ): Promise<SongLearningResult> {
+    request: Extract<BotLearningRequest, { action: "publish" | "preview_publication" }>,
+    knowledge: BotKnowledgeSnapshot & { binding: BotKnowledgeBinding },
+    commit: (result: BotLearningResult) => Promise<BotLearningResult>,
+  ): Promise<BotLearningResult> {
     const binding = knowledge.binding;
     this.owner(access);
-    if (!binding.policy.learning) fail("SONG_LEARNING_DENIED");
+    if (!binding.policy.learning) fail("BOT_LEARNING_DENIED");
     const proposal = knowledge.proposals.find((row) => row.id === request.proposalId);
     if (!proposal || proposal.kind !== "skill" || proposal.decision !== "approved")
-      fail("SONG_LEARNING_DENIED");
-    if (proposal.digest !== request.expectedDigest) fail("SONG_LEARNING_REVIEW_CHANGED");
+      fail("BOT_LEARNING_DENIED");
+    if (proposal.digest !== request.expectedDigest) fail("BOT_LEARNING_REVIEW_CHANGED");
     const files = publicationFiles(proposal.content, request.files);
     const body = {
       dotId: binding.dotId,
@@ -279,16 +275,16 @@ export class BotsLearningService {
       (request.files?.length && !request.expectedBundleDigest) ||
       (request.expectedBundleDigest && request.expectedBundleDigest !== digest)
     )
-      fail("SONG_LEARNING_REVIEW_CHANGED");
+      fail("BOT_LEARNING_REVIEW_CHANGED");
     const existing = state.skills.find(
       (row) => row.dotId === binding.dotId && row.proposalId === proposal.id,
     );
     if (existing) {
-      if (existing.digest !== digest) fail("SONG_LEARNING_REVIEW_CHANGED");
+      if (existing.digest !== digest) fail("BOT_LEARNING_REVIEW_CHANGED");
       return { type: "published", skill: existing };
     }
     if (state.skills.filter((row) => row.dotId === binding.dotId).length >= 64)
-      fail("SONG_LEARNING_LIMIT");
+      fail("BOT_LEARNING_LIMIT");
     const skill = {
       ...body,
       id: (this.ports.newId ?? randomUUID)(),
@@ -302,10 +298,10 @@ export class BotsLearningService {
 
   private readDelivery(
     state: BotsLearningState,
-    request: Extract<SongLearningRequest, { action: "load_skill" | "read_skill_file" }>,
-    binding: SongKnowledgeBinding,
-  ): SongLearningResult {
-    if (!binding.policy.skillDelivery) fail("SONG_LEARNING_DENIED");
+    request: Extract<BotLearningRequest, { action: "load_skill" | "read_skill_file" }>,
+    binding: BotKnowledgeBinding,
+  ): BotLearningResult {
+    if (!binding.policy.skillDelivery) fail("BOT_LEARNING_DENIED");
     const snapshot = state.snapshots.find(
       (row) =>
         row.id === request.snapshotId &&
@@ -317,7 +313,7 @@ export class BotsLearningService {
       snapshot.bindingRevision !== binding.revision ||
       snapshot.pageBindingRevision !== binding.pageBindingRevision
     )
-      fail("SONG_LEARNING_STALE_SNAPSHOT");
+      fail("BOT_LEARNING_STALE_SNAPSHOT");
     const skill = snapshot.skillIds.includes(request.skillId)
       ? state.skills.find((row) => row.id === request.skillId && row.dotId === binding.dotId)
       : undefined;
@@ -328,13 +324,13 @@ export class BotsLearningService {
         (row) => row.id === skill.id && !row.withdrawn && row.digest === skill.digest,
       )
     )
-      fail("SONG_LEARNING_NOT_FOUND");
+      fail("BOT_LEARNING_NOT_FOUND");
     if (request.action === "load_skill") return { type: "skill", snapshotId: snapshot.id, skill };
     const file =
       request.path === "SKILL.md"
         ? { path: "SKILL.md", content: skill.content, digest: skillFileDigest(skill.content) }
         : skill.files?.find((row) => row.path === request.path);
-    if (!file) fail("SONG_LEARNING_NOT_FOUND");
+    if (!file) fail("BOT_LEARNING_NOT_FOUND");
     return {
       type: "file",
       snapshotId: snapshot.id,
@@ -346,33 +342,33 @@ export class BotsLearningService {
   private async configure(
     state: BotsLearningState,
     access: BotsKnowledgeAccess,
-    request: Extract<SongLearningRequest, { action: "configure" }>,
-    binding: SongKnowledgeBinding,
+    request: Extract<BotLearningRequest, { action: "configure" }>,
+    binding: BotKnowledgeBinding,
     current: () => Promise<unknown>,
-    commit: (result: SongLearningResult) => Promise<SongLearningResult>,
-  ): Promise<SongLearningResult> {
+    commit: (result: BotLearningResult) => Promise<BotLearningResult>,
+  ): Promise<BotLearningResult> {
     this.owner(access);
     const previous = this.configuration(state, binding.dotId);
-    if (request.expectedRevision !== previous.revision) fail("SONG_LEARNING_CONFLICT");
+    if (request.expectedRevision !== previous.revision) fail("BOT_LEARNING_CONFLICT");
     if (
       Boolean(request.learningAgentId) !== Boolean(request.model) ||
       (request.scheduleId && !request.learningAgentId)
     )
-      fail("SONG_LEARNING_INVALID");
+      fail("BOT_LEARNING_INVALID");
     if (request.learningAgentId && request.model) {
       if (
         request.learningAgentId === request.agentId ||
         !this.ports.validateLearningAgent ||
         !(await this.ports.validateLearningAgent(access, request.learningAgentId, request.model))
       )
-        fail("SONG_LEARNING_DENIED");
+        fail("BOT_LEARNING_DENIED");
       const learner = await this.authorize(access, request.learningAgentId);
       if (
         learner.binding.dotId !== binding.dotId ||
         !learner.binding.policy.learning ||
         !learner.binding.enrollment.enabled
       )
-        fail("SONG_LEARNING_DENIED");
+        fail("BOT_LEARNING_DENIED");
       await current();
     }
     if (request.scheduleId && request.learningAgentId) {
@@ -381,7 +377,7 @@ export class BotsLearningService {
         request.scheduleId,
         request.learningAgentId,
       );
-      if (!schedule || schedule.id !== request.scheduleId) fail("SONG_LEARNING_DENIED");
+      if (!schedule || schedule.id !== request.scheduleId) fail("BOT_LEARNING_DENIED");
       await current();
     }
     const configuration = {
@@ -400,9 +396,9 @@ export class BotsLearningService {
 
   /** Invoke before canonical provider execution when delivery is requested; errors must abort that turn. */
   async readPublishedVersion(access: BotsKnowledgeAccess, agentId: string, skillId: string) {
-    if (!(await access.authorize()) || access.actor !== "owner") fail("SONG_LEARNING_DENIED");
+    if (!(await access.authorize()) || access.actor !== "owner") fail("BOT_LEARNING_DENIED");
     const result = await this.execute(access, { action: "status", agentId });
-    if (result.type !== "status") fail("SONG_LEARNING_UNAVAILABLE");
+    if (result.type !== "status") fail("BOT_LEARNING_UNAVAILABLE");
     const skill = result.skills.find((row) => row.id === skillId);
     await this.authorize(access, agentId);
     return skill ? structuredClone(skill) : null;
@@ -413,7 +409,7 @@ export class BotsLearningService {
     access: BotsKnowledgeAccess,
     agentId: string,
     skillId: string,
-  ): Promise<{ skill: SongPublishedSkill; current(): boolean } | null> {
+  ): Promise<{ skill: BotPublishedSkill; current(): boolean } | null> {
     const generation = this.publicationGeneration;
     const skill = await this.readPublishedVersion(access, agentId, skillId);
     if (!skill || generation !== this.publicationGeneration) return null;
@@ -423,25 +419,24 @@ export class BotsLearningService {
   /** Exact historical delivery metadata for authorized outcome evidence; never delivers withdrawn text. */
   async inspectDeliveryMetadata(access: BotsKnowledgeAccess, agentId: string, snapshotId: string) {
     const before = await this.authorize(access, agentId);
-    if (access.actor !== "owner") fail("SONG_LEARNING_DENIED");
+    if (access.actor !== "owner") fail("BOT_LEARNING_DENIED");
     const state = await this.load(access.ownerId);
     const snapshot = state.snapshots.find(
       (row) =>
         row.id === snapshotId && row.agentId === agentId && row.dotId === before.binding.dotId,
     );
     const current = await this.authorize(access, agentId);
-    if (identity(current.binding) !== identity(before.binding))
-      fail("SONG_LEARNING_STALE_SNAPSHOT");
+    if (identity(current.binding) !== identity(before.binding)) fail("BOT_LEARNING_STALE_SNAPSHOT");
     if (
       !snapshot ||
       snapshot.bindingRevision !== current.binding.revision ||
       snapshot.pageBindingRevision !== current.binding.pageBindingRevision
     )
-      fail("SONG_LEARNING_STALE_SNAPSHOT");
+      fail("BOT_LEARNING_STALE_SNAPSHOT");
     const skills = snapshot.skillIds.map((id) =>
       state.skills.find((row) => row.id === id && row.dotId === current.binding.dotId),
     );
-    if (skills.some((row) => !row)) fail("SONG_LEARNING_UNAVAILABLE");
+    if (skills.some((row) => !row)) fail("BOT_LEARNING_UNAVAILABLE");
     return {
       id: snapshot.id,
       agentId,
@@ -458,7 +453,7 @@ export class BotsLearningService {
   /** No latest/timestamp fallback: only snapshots bound by the host's canonical turn admission. */
   async readRunDeliveryMetadata(access: BotsKnowledgeAccess, agentId: string, runToken: string) {
     const binding = await this.authorize(access, agentId);
-    if (access.actor !== "owner") fail("SONG_LEARNING_DENIED");
+    if (access.actor !== "owner") fail("BOT_LEARNING_DENIED");
     const state = await this.load(access.ownerId);
     const selected = state.snapshots.filter(
       (row) =>
@@ -480,9 +475,9 @@ export class BotsLearningService {
   ) {
     await this.ports.assertRuntimeAllowed?.(agentId, access.ownerId);
     const result = await this.execute(access, { action: "prepare_delivery", agentId }, signal);
-    if (result.type !== "delivery") fail("SONG_LEARNING_UNAVAILABLE");
+    if (result.type !== "delivery") fail("BOT_LEARNING_UNAVAILABLE");
     if (result.snapshot && runToken !== undefined) {
-      if (!runToken || runToken.length > 200) fail("SONG_LEARNING_INVALID");
+      if (!runToken || runToken.length > 200) fail("BOT_LEARNING_INVALID");
       const snapshotId = result.snapshot.id;
       const bind = this.tail.then(async () => {
         const before = await this.authorize(access, agentId, signal);
@@ -492,11 +487,11 @@ export class BotsLearningService {
             row.id === snapshotId && row.agentId === agentId && row.dotId === before.binding.dotId,
         );
         if (!snapshot || (snapshot.runToken && snapshot.runToken !== runToken))
-          fail("SONG_LEARNING_STALE_SNAPSHOT");
+          fail("BOT_LEARNING_STALE_SNAPSHOT");
         snapshot.runToken = runToken;
         const current = await this.authorize(access, agentId, signal);
         if (identity(current.binding) !== identity(before.binding))
-          fail("SONG_LEARNING_STALE_SNAPSHOT");
+          fail("BOT_LEARNING_STALE_SNAPSHOT");
         this.publicationGeneration = Symbol();
         await this.ports.persistence.save(access.ownerId, BotsLearningStateSchema.parse(state));
         await this.authorize(access, agentId, signal);

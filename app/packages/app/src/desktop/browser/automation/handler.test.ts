@@ -391,8 +391,9 @@ describe("mountBrowserAutomationHandler", () => {
     expect(register).toHaveBeenCalledOnce();
     off();
   });
-  beforeEach(() => {
+  beforeEach(async () => {
     vi.clearAllMocks();
+    await useBrowserStore.persist.rehydrate();
     browserAutomationStorage.clear();
     useBrowserStore.setState({ browsersById: {} });
     useWorkspaceLayoutStore.setState({ layoutByWorkspace: {} });
@@ -554,7 +555,7 @@ describe("mountBrowserAutomationHandler", () => {
     browser.mount({ serverId: "server-1" });
 
     browser.receive(browserNewTabRequest());
-    await flushAsyncWork();
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
 
     const result = newTabResultFrom(browser.client.payloadAt(0));
     const openedTabs = workspaceBrowserTabs(workspaceKey, result.browserId);
@@ -594,6 +595,22 @@ describe("mountBrowserAutomationHandler", () => {
     ]);
   });
 
+  test("no-URL agent tab opens blank in the default profile", async () => {
+    const browser = new BrowserAutomationHandlerHarness();
+    browser.mount({ serverId: "server-1" });
+    browser.receive({
+      ...browserNewTabRequest(),
+      command: { command: "new_tab", args: {} },
+    });
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
+    expect(browser.resident.ensuredWebviews[0]).toMatchObject({
+      url: "about:blank",
+    });
+    expect(Object.values(useBrowserStore.getState().browsersById)[0]).toMatchObject({
+      profileSlug: "default",
+    });
+  });
+
   test("browser_new_tab returns a retryable timeout when the resident webview does not register", async () => {
     const browser = new BrowserAutomationHandlerHarness();
     browser.browser.response = emptyListTabsPayload();
@@ -620,6 +637,10 @@ describe("mountBrowserAutomationHandler", () => {
         },
       },
     ]);
+    const failedId = browser.resident.ensuredWebviews[0].browserId;
+    expect(browser.browser.unregisteredWorkspaceBrowsers).toEqual([failedId]);
+    expect(workspaceBrowserTabs("server-1:wks_workspace_a", failedId)).toEqual([]);
+    expect(currentBrowserTabs()).toEqual([]);
     expect(browser.resident.ensuredWebviews).toEqual([
       expect.objectContaining({
         workspaceId: "wks_workspace_a",
@@ -634,8 +655,9 @@ describe("mountBrowserAutomationHandler", () => {
     browser.mount({ serverId: "server-1" });
 
     browser.receive(browserNewTabRequest());
-    await flushAsyncWork();
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
 
+    expect(currentBrowserTabs()).toEqual([]);
     expect(browser.client.sentResponses).toEqual([
       {
         type: "browser.automation.execute.response",
@@ -657,7 +679,7 @@ describe("mountBrowserAutomationHandler", () => {
     browser.mount({ serverId: "server-1" });
 
     browser.receive(browserNewTabRequest());
-    await flushAsyncWork();
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
     const result = newTabResultFrom(browser.client.payloadAt(0));
 
     browser.receive(browserResizeRequest(result.browserId));
@@ -686,7 +708,7 @@ describe("mountBrowserAutomationHandler", () => {
     browser.mount({ serverId: "server-1" });
 
     browser.receive(browserNewTabRequest());
-    await flushAsyncWork();
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
     const result = newTabResultFrom(browser.client.payloadAt(0));
 
     browser.receive(browserResizeRequest(result.browserId, { workspaceId: "wks_workspace_b" }));
@@ -715,7 +737,7 @@ describe("mountBrowserAutomationHandler", () => {
     browser.mount({ serverId: "server-1" });
 
     browser.receive(browserNewTabRequest());
-    await flushAsyncWork();
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
     const result = newTabResultFrom(browser.client.payloadAt(0));
 
     browser.receive(browserCloseTabRequest(result.browserId));
@@ -737,7 +759,7 @@ describe("mountBrowserAutomationHandler", () => {
     browser.mount({ serverId: "server-1" });
 
     browser.receive(browserNewTabRequest());
-    await flushAsyncWork();
+    await vi.waitFor(() => expect(browser.client.sentResponses).toHaveLength(1));
     const result = newTabResultFrom(browser.client.payloadAt(0));
 
     browser.receive(browserCloseTabRequest(result.browserId));
@@ -879,7 +901,7 @@ describe("mountBrowserAutomationHandler", () => {
       readHostBrowserRouting: () => ({
         kind: "remote",
         support: "supported",
-        target: { type: "directTcp", endpoint: "10.0.0.5:6767" },
+        target: "tcp://10.0.0.5:6767",
       }),
       prepareHostBrowserPartition: async (serverId) => {
         preparedServers.push(serverId);

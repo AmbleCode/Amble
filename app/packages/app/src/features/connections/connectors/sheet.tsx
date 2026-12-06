@@ -105,8 +105,11 @@ export function ConnectorSheet({
         {requirements.length > 0 ? (
           <View style={styles.block}>
             <Text style={styles.heading}>{tx(t, "requirements")}</Text>
-            {requirements.map((requirement, index) => (
-              <Text key={`${requirement.key}-${index}`} style={styles.body}>
+            {requirements.map((requirement) => (
+              <Text
+                key={`${requirement.key}-${JSON.stringify(requirement.values)}`}
+                style={styles.body}
+              >
                 {tx(t, requirement.key, requirement.values)}
               </Text>
             ))}

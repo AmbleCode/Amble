@@ -49,7 +49,17 @@ export class HostImageValidator implements ImagePromptValidator {
     });
     Object.freeze(snapshot);
     preflightImages(images);
-    await this.worker.validate(images, signal);
+    try {
+      await this.worker.validate(images, signal);
+    } catch (error) {
+      // Structural preflight already checked type, bounds and dimensions. A host without the
+      // native decoder still accepts those images instead of failing every picture.
+      if (
+        !(error instanceof ImageInputError) ||
+        error.code !== "IMAGE_ATTACHMENT_VALIDATION_UNSUPPORTED"
+      )
+        throw error;
+    }
     if (signal.aborted) throw new ImageInputError("IMAGE_ATTACHMENT_VALIDATION_CANCELED");
     options.assertCanRun?.();
     this.validated.add(snapshot);

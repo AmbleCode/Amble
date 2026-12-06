@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -10,6 +11,7 @@ import type { OmpAgentMessage } from "./rpc-types.js";
 import { FakeOmp } from "./test-utils/fake-omp.js";
 import { OMP_HISTORY_MAPPER_HOOKS } from "./history-hooks.js";
 import { readActiveOmpEntryChain, readOmpHistoryTodoState, streamOmpHistory } from "./history.js";
+import { reloadProviderHistory } from "../../test-utils/provider-history-reload.js";
 
 async function collectHistory(
   messages: OmpAgentMessage[],
@@ -224,6 +226,46 @@ describe("OMP history mapper", () => {
       status: "failed",
       error: "No browser automation host is connected.",
     });
+  });
+
+  test("reload picks up a new turn from the session file", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "omp-reload-history-"));
+    try {
+      const sessionFile = join(dir, "session.jsonl");
+      const entries: unknown[] = [{ type: "session", id: "root" }];
+      const addTurn = (n: number) => {
+        const parentId = n === 1 ? "root" : `a${n - 1}`;
+        entries.push(
+          { type: "message", id: `u${n}`, parentId, message: { role: "user", content: `q${n}` } },
+          {
+            type: "message",
+            id: `a${n}`,
+            parentId: `u${n}`,
+            message: { role: "assistant", content: [{ type: "text", text: `a${n}` }] },
+          },
+        );
+      };
+      const replay = async () => {
+        await writeFile(sessionFile, entries.map((entry) => JSON.stringify(entry)).join("\n"));
+        const events: AgentStreamEvent[] = [];
+        for await (const event of streamOmpHistory({ sessionFile, provider: "omp" }))
+          events.push(event);
+        return events;
+      };
+      addTurn(1);
+      addTurn(2);
+      const before = await replay();
+      addTurn(3);
+
+      const reload = await reloadProviderHistory(before, await replay());
+
+      expect(reload.result).toBe("appended");
+      expect(
+        reload.items.flatMap((item) => (item.type === "user_message" ? [item.messageId] : [])),
+      ).toEqual(["u1", "u2", "u3"]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   test("ignores non-string persisted tool intents during journal replay", async () => {

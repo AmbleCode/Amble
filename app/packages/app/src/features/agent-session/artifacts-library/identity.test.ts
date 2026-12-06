@@ -28,7 +28,7 @@ const message = (text: string, seq: number): StreamItem => ({
   id: `message-${seq}`,
   text,
   timestamp: new Date(1000),
-  timelineCursor: { epoch: "epoch", seq },
+  timelineCursor: { epoch: "epoch", seq, anchorSeq: seq },
 });
 
 describe("artifact identity", () => {

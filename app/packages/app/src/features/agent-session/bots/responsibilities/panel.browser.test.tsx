@@ -25,7 +25,7 @@ import {
 } from "./test-fixture";
 import { RetainedPanelActivity } from "@/components/retained-panel";
 import { responsibilityIntentDigest } from "./draft";
-import type { SongResponsibilitiesRequest } from "@getpaseo/protocol/song-responsibilities";
+import type { BotResponsibilitiesRequest } from "@getpaseo/protocol/bot-responsibilities";
 
 const appearance = vi.hoisted(() => ({ mode: "light", compact: false }));
 vi.mock("react-native-unistyles", async () => {
@@ -121,6 +121,10 @@ async function mount(f = fixture(), changes: Partial<BotsResponsibilitiesPanelPr
   });
   return { container, render, root };
 }
+// Limits, budget and source cadence sit behind the collapsed "Limits and sources" disclosure.
+async function openLimits() {
+  await page.getByRole("button", { name: "Limits and sources", exact: true }).click();
+}
 async function fillForm() {
   await page
     .getByRole("textbox", { name: "Responsibility name", exact: true })
@@ -132,6 +136,7 @@ async function fillForm() {
     .getByRole("textbox", { name: "When to send an update", exact: true })
     .fill("Meaningful changes and required decisions");
   await page.getByRole("textbox", { name: "Next check", exact: true }).fill(nextWakeAt);
+  await openLimits();
   await page.getByRole("textbox", { name: "Budget expiry", exact: true }).fill(expiresAt);
 }
 
@@ -161,7 +166,7 @@ test("a restricted waiting task does not fabricate a schedule or expose private 
     if (input.action !== "control_snapshot") throw new Error("Unexpected private inspection");
     return {
       type: "controls",
-      controls: [control(saved, "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE")],
+      controls: [control(saved, "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE")],
       nextRequestId: "1",
     };
   });
@@ -192,6 +197,7 @@ test("reviews the visible source-change cadence and saves only after the explici
   f.ports.sourceRulesSupported = () => true;
   const { container } = await mount(f, { sourceRulesSupported: true });
   await page.getByRole("button", { name: "Edit Review priority messages", exact: true }).click();
+  await openLimits();
   await page.getByRole("textbox", { name: "Check interval (minutes)", exact: true }).fill("2");
   await page
     .getByRole("textbox", { name: "Maximum unchanged interval (minutes)", exact: true })
@@ -244,6 +250,7 @@ test("the mounted policy editor follows current capability ports without losing 
     sourceRulesSupported: true,
   });
   await page.getByRole("button", { name: "Edit Review priority messages", exact: true }).click();
+  await openLimits();
   await page.getByRole("textbox", { name: "Check interval (minutes)", exact: true }).fill("2");
   await mounted.render({
     ports: { ...f.ports, sourceRulesSupported: () => false },
@@ -511,7 +518,7 @@ test("shows restricted controls beside valid private details without exposing re
     if (input.action === "control_snapshot")
       return {
         type: "controls",
-        controls: [control(denied, "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE"), control(valid)],
+        controls: [control(denied, "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE"), control(valid)],
         nextRequestId: "1",
       };
     if (input.action === "pause")
@@ -522,7 +529,7 @@ test("shows restricted controls beside valid private details without exposing re
         status: "committed",
         control: control(
           { ...denied, revision: 2, desiredState: "paused", status: "working" },
-          "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         ),
         nextRequestId: "2",
       };
@@ -533,7 +540,7 @@ test("shows restricted controls beside valid private details without exposing re
   expect(mounted.container.textContent).not.toContain(denied.name);
   expect(mounted.container.textContent).not.toContain(denied.objective);
   const restricted = mounted.container.querySelector(
-    '[data-testid="song-responsibility-restricted-restricted-id"]',
+    '[data-testid="bot-responsibility-restricted-restricted-id"]',
   )!;
   expect(restricted.textContent).toContain(denied.id);
   expect(restricted.querySelectorAll('[role="button"]')).toHaveLength(1);
@@ -565,13 +572,13 @@ test("reopens a restricted unknown control, keeps prepared cleanup unresolved, a
     progress: "PRIVATE_PROGRESS",
   });
   const f = fixture();
-  let original!: Extract<SongResponsibilitiesRequest, { action: "pause" }>;
+  let original!: Extract<BotResponsibilitiesRequest, { action: "pause" }>;
   let committed = false;
   f.execute.mockImplementation(async (input) => {
     if (input.action === "control_snapshot")
       return {
         type: "controls",
-        controls: [control(privateRecord, "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE")],
+        controls: [control(privateRecord, "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE")],
         nextRequestId: "1",
       };
     if (input.action === "pause") {
@@ -586,7 +593,7 @@ test("reopens a restricted unknown control, keeps prepared cleanup unresolved, a
         status: committed ? "committed" : "prepared",
         control: control(
           { ...privateRecord, revision: 2, desiredState: "paused", status: "working" },
-          "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
+          "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE",
         ),
         nextRequestId: "2",
       };
@@ -640,7 +647,7 @@ test("hides a retained edit draft after private revocation and restores it only 
     if (input.action === "control_snapshot")
       return {
         type: "controls",
-        controls: [control(saved, allowed ? null : "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE")],
+        controls: [control(saved, allowed ? null : "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE")],
         nextRequestId: "1",
       };
     if (allowed) return snapshotResult(input, [saved])!;
@@ -694,7 +701,7 @@ test("discards a held minimal directory after current admin access is revoked", 
     finish({
       type: "controls",
       controls: [
-        control(record({ id: "REVOKED_DIRECTORY_ID" }), "SONG_RESPONSIBILITY_PRIVATE_UNAVAILABLE"),
+        control(record({ id: "REVOKED_DIRECTORY_ID" }), "BOT_RESPONSIBILITY_PRIVATE_UNAVAILABLE"),
       ],
       nextRequestId: "1",
     }),

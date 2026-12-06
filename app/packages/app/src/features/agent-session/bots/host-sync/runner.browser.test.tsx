@@ -8,7 +8,7 @@ import { BotsHostLinks } from "./runner";
 
 interface Info {
   permissions?: string[];
-  features?: { songBotSync?: boolean };
+  features?: { botSync?: boolean };
 }
 const fixture = vi.hoisted(() => ({
   hosts: [] as Array<{ serverId: string }>,
@@ -52,14 +52,14 @@ function computer(
     generation: 0,
     document: emptyHostDocument(),
   }));
-  const client = options.noMethod ? {} : { songBots: botsBots };
+  const client = options.noMethod ? {} : { bots: botsBots };
   fixture.hosts.push({ serverId: id });
   fixture.runtimes[id] = { client, connectionEpoch: 1, online: options.online ?? true };
   fixture.sessions[id] = {
     client,
     serverInfo: {
       permissions: options.permissions ?? ["daemon.manage"],
-      features: { songBotSync: options.sync ?? true },
+      features: { botSync: options.sync ?? true },
     },
   };
   return botsBots;

@@ -39,6 +39,42 @@ function matchesAcceptedOutcome(
       managerDigest(active.conversation),
   );
 }
+type TimelineSnapshot = Awaited<ReturnType<AgentManager["fetchTimeline"]>>;
+
+/** The canonical history still holds the exact prompt and answer the witness named. */
+function witnessRowsMatch(
+  canonical: TimelineSnapshot | null,
+  witness: ManagerExecutionWitness,
+): boolean {
+  if (!canonical || canonical.epoch !== witness.user.epoch) return false;
+  const user = canonical.rows.find((row) => row.seqEnd === witness.user.sequence);
+  const assistant = canonical.rows.find((row) => row.seqEnd === witness.assistant.sequence);
+  return Boolean(
+    assistant?.item.type === "assistant_message" &&
+    user?.item.type === "user_message" &&
+    user.item.clientMessageId === witness.messageId &&
+    digest(user.item.text) === witness.user.textDigest &&
+    digest(assistant.item.text) === witness.assistant.textDigest,
+  );
+}
+
+/** The verdict is about this task, proposal, result, review and inspection, and passes. */
+function verdictMatches(
+  verdict: z.infer<typeof Verdict>,
+  task: ManagerTask,
+  review: ManagerReview,
+  receipt: ManagerReviewInspectionReceipt,
+): boolean {
+  return (
+    verdict.taskId === task.id &&
+    verdict.proposalDigest === task.proposal.digest &&
+    verdict.resultRevision === task.resultRevision &&
+    verdict.reviewDigest === managerDigest(review) &&
+    verdict.inspectionDigest === receipt.inspectionDigest &&
+    verdict.meetsOutcome
+  );
+}
+
 const Verdict = z
   .object({
     taskId: z.string(),
@@ -119,13 +155,13 @@ export function createManagerOutcomeCheck(ports: {
   const clearRunning = (agentId: string, active: ActiveOutcome) => {
     if (running.get(agentId) === active) running.delete(agentId);
   };
-  const assertWitness = (
+  const assertWitness = async (
     task: ManagerTask,
     review: ManagerReview,
     receipt: ManagerReviewInspectionReceipt,
     witness: ManagerExecutionWitness,
     authority: ManagerAuthority,
-  ) => {
+  ): Promise<void> => {
     authority.assertCurrent();
     const { identity } = ports
       .runtime()
@@ -136,27 +172,15 @@ export function createManagerOutcomeCheck(ports: {
         managerDigest(managerConversationBinding(handle)) === managerDigest(witness.conversation),
     );
     if (!known) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-    const canonical = ports.agents.fetchTimeline(identity.agentId, { limit: 0 });
-    const user = canonical.rows.find((row) => row.seqEnd === witness.user.sequence);
-    const assistant = canonical.rows.find((row) => row.seqEnd === witness.assistant.sequence);
-    if (
-      canonical.epoch !== witness.user.epoch ||
-      assistant?.item.type !== "assistant_message" ||
-      user?.item.type !== "user_message" ||
-      user.item.clientMessageId !== witness.messageId ||
-      digest(user.item.text) !== witness.user.textDigest ||
-      digest(assistant.item.text) !== witness.assistant.textDigest
-    )
-      throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+    // Fence: the head is read synchronously so nothing can commit between check and act.
+    // Queued read: settle first, then read, so no publication can overtake an earlier write.
+    await ports.agents.awaitTimelineSettled(identity.agentId);
+    const canonical = await ports.agents
+      .fetchTimeline(identity.agentId, { limit: 0 })
+      .catch(() => null);
+    if (!witnessRowsMatch(canonical, witness)) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
     const verdict = Verdict.parse(JSON.parse(witness.assistant.text));
-    if (
-      verdict.taskId !== task.id ||
-      verdict.proposalDigest !== task.proposal.digest ||
-      verdict.resultRevision !== task.resultRevision ||
-      verdict.reviewDigest !== managerDigest(review) ||
-      verdict.inspectionDigest !== receipt.inspectionDigest ||
-      !verdict.meetsOutcome
-    )
+    if (!verdictMatches(verdict, task, review, receipt))
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
   };
   const check = async (
@@ -203,7 +227,7 @@ export function createManagerOutcomeCheck(ports: {
     if (attempt.state === "completed" && attempt.witness) {
       await ports.agents.readCommittedTimeline(identity.agentId);
       assertCurrent();
-      assertWitness(task, review, receipt, attempt.witness, authority);
+      await assertWitness(task, review, receipt, attempt.witness, authority);
       return;
     }
     if (attempt.state !== "reserved") throw new ManagerError("MANAGER_EXECUTION_UNCERTAIN");
@@ -309,7 +333,7 @@ export function createManagerOutcomeCheck(ports: {
         ),
       });
       runtime.store.execution.recordOutcomeWitness({ ...reservation, witness });
-      assertWitness(task, review, receipt, witness, authority);
+      await assertWitness(task, review, receipt, witness, authority);
     } catch (error) {
       runtime.store.execution.markOutcomeUncertain(messageId, authority.principalKey);
       throw error;
@@ -342,19 +366,19 @@ export function createManagerOutcomeCheck(ports: {
         return false;
       }
     },
-    assertCurrent(
+    async assertCurrent(
       task: ManagerTask,
       review: ManagerReview,
       receipt: ManagerReviewInspectionReceipt,
       authority: ManagerAuthority,
-    ) {
+    ): Promise<void> {
       const messageId = `manager:${managerDigest([task.id, task.proposal.digest, task.resultRevision, managerDigest(review), receipt.inspectionDigest, "outcome"])}`;
       const attempt = ports
         .runtime()
         .store.execution.getOutcomeWitness(messageId, authority.principalKey);
       if (attempt?.state !== "completed" || !attempt.witness)
         throw new ManagerError("MANAGER_REVIEW_REQUIRED");
-      assertWitness(task, review, receipt, attempt.witness, authority);
+      await assertWitness(task, review, receipt, attempt.witness, authority);
     },
   };
 }

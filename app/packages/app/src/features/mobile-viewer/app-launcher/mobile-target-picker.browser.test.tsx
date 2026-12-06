@@ -53,6 +53,8 @@ fixture.otherClient = {
 vi.mock("@/runtime/host-runtime", () => ({
   useHostRuntimeClient: (id: string) => (id === "srv-other" ? fixture.otherClient : fixture.client),
   useHostRuntimeIsConnected: () => fixture.connected,
+  useHostRuntimeConnectionStatus: () => (fixture.connected ? "online" : "offline"),
+  useHosts: () => [],
 }));
 vi.mock("@/runtime/host-features", () => ({
   useHostFeature: (_id: string, feature: string) =>

@@ -178,7 +178,7 @@ export function createOwnerNativePreviewAuthority(
     list(principalId: string): NativePreviewOwnerGrantScope[] {
       return (
         store.read().owners.find((entry) => entry.id === principalId)?.nativePreviewGrants ?? []
-      ).map((scope) => ({ ...scope }));
+      ).map((scope) => Object.assign({}, scope));
     },
   };
 }

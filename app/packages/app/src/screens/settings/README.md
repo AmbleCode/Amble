@@ -38,7 +38,7 @@ with panel visibility while drafts remain. Public Extensions browsing works
 without a saved computer on that route; other tabs offer explicit Connect, and
 native Plugins retains its platform explanation. Appearance > Sidebar still owns
 navigation visibility/order. Fresh defaults hide Customize while keeping Search,
-New, Projects, Artifacts, Scheduled and Song, followed by the icon-only Appearance
+New, Projects, Artifacts, Scheduled and Bot, followed by the icon-only Appearance
 shortcut; these controls can enable and reorder Customize. Existing saved/legacy
 preferences missing the new ID receive an appended visible row, preserving
 explicit saved choices. The labeled destination uses

@@ -12,8 +12,8 @@ const state = vi.hoisted(() => ({
   runtimeSupported: true,
   client: {
     fetchAgent: vi.fn(),
-    songRuntime: vi.fn(),
-    getLastServerInfoMessage: () => ({ features: { songRuntime: state.runtimeSupported } }),
+    botRuntime: vi.fn(),
+    getLastServerInfoMessage: () => ({ features: { botRuntime: state.runtimeSupported } }),
     scheduleInspect: vi.fn(),
     schedulePause: vi.fn(),
     scheduleResume: vi.fn(),
@@ -141,7 +141,7 @@ async function mount(status: "active" | "paused", onChanged = vi.fn()) {
   state.client.fetchAgent
     .mockReset()
     .mockResolvedValue({ agent: { id: "agent", workspaceId: "work" } });
-  state.client.songRuntime.mockReset().mockResolvedValue({ durability: "confirmed" });
+  state.client.botRuntime.mockReset().mockResolvedValue({ durability: "confirmed" });
   for (const name of [
     "schedulePause",
     "scheduleResume",
@@ -183,7 +183,7 @@ test("Pause sends one request and never registers the conversation", async () =>
   try {
     await view.click("Pause");
     expect(state.client.schedulePause).toHaveBeenCalledExactlyOnceWith({ id: "s1" });
-    expect(state.client.songRuntime).not.toHaveBeenCalled();
+    expect(state.client.botRuntime).not.toHaveBeenCalled();
     expect(view.onChanged).toHaveBeenCalledOnce();
   } finally {
     await view.done();
@@ -194,7 +194,7 @@ test("Resume and Run now register the exact conversation first; a registration f
   const view = await mount("paused");
   try {
     await view.click("Resume");
-    expect(state.client.songRuntime).toHaveBeenCalledExactlyOnceWith({
+    expect(state.client.botRuntime).toHaveBeenCalledExactlyOnceWith({
       action: "enroll_agent",
       agentId: "agent",
       dotId: "dot",
@@ -202,9 +202,9 @@ test("Resume and Run now register the exact conversation first; a registration f
     expect(state.client.scheduleResume).toHaveBeenCalledExactlyOnceWith({ id: "s1" });
     await view.click("Run now");
     expect(state.confirm).toHaveBeenCalledOnce();
-    expect(state.client.songRuntime).toHaveBeenCalledTimes(2);
+    expect(state.client.botRuntime).toHaveBeenCalledTimes(2);
     expect(state.client.scheduleRunOnce).toHaveBeenCalledExactlyOnceWith({ id: "s1" });
-    state.client.songRuntime.mockRejectedValueOnce(new Error("SONG_RUNTIME_DENIED"));
+    state.client.botRuntime.mockRejectedValueOnce(new Error("BOT_RUNTIME_DENIED"));
     await view.click("Resume");
     expect(state.client.scheduleResume).toHaveBeenCalledOnce();
     await expect.element(page.getByRole("alert")).toBeVisible();
@@ -222,7 +222,7 @@ test("Run now is refused while a run is still active and Edit opens the schedule
     });
     await view.click("Run now");
     expect(state.client.scheduleRunOnce).not.toHaveBeenCalled();
-    expect(state.client.songRuntime).not.toHaveBeenCalled();
+    expect(state.client.botRuntime).not.toHaveBeenCalled();
     await expect.element(page.getByRole("alert")).toBeVisible();
     await view.click("Edit");
     await expect.element(page.getByTestId("schedule-form")).toHaveTextContent("edit:host");
@@ -255,9 +255,7 @@ test.each([
   try {
     state.client.scheduleDelete.mockImplementationOnce(reply);
     await view.click("Delete");
-    await expect
-      .element(page.getByRole("alert"))
-      .toHaveTextContent("SONG_SCHEDULE_OUTCOME_UNKNOWN");
+    await expect.element(page.getByRole("alert")).toHaveTextContent("BOT_SCHEDULE_OUTCOME_UNKNOWN");
     for (const name of ["Pause", "Run now", "Edit", "Delete"])
       await expect.element(button(name)).toBeDisabled();
     // A failed inspection leaves the block in place.

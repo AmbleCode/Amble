@@ -1,22 +1,22 @@
 import type {
-  SongOwnerApprovalRow,
-  SongOwnerApprovalsRequest,
-  SongOwnerApprovalsResult,
-} from "@getpaseo/protocol/song-owner-approvals";
+  BotOwnerApprovalRow,
+  BotOwnerApprovalsRequest,
+  BotOwnerApprovalsResult,
+} from "@getpaseo/protocol/bot-owner-approvals";
 import { OwnerApprovalError, type OwnerApprovalService } from "./service.js";
 
 /**
  * Owner-session entry for ADR-0108. `ownerAllowed` is the session's own owner check; no agent
  * tool reaches this, so approval cannot come from the agent that prepared the change.
  *
- * COMPAT(songApprovalAnswers, ADR-0160): the business kind, offered answers and target reach only a
- * client that advertised `song_approval_answers`, and `answer` is accepted only from one. A client
+ * COMPAT(botApprovalAnswers, ADR-0160): the business kind, offered answers and target reach only a
+ * client that advertised `bot_approval_answers`, and `answer` is accepted only from one. A client
  * without it gets the existing Approve/Decline card and its answer is refused unexecuted.
  */
 export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
-  async function list(capable: boolean): Promise<SongOwnerApprovalRow[]> {
+  async function list(capable: boolean): Promise<BotOwnerApprovalRow[]> {
     const wire = (record: Awaited<ReturnType<OwnerApprovalService["listPending"]>>[number]) => {
-      const row: SongOwnerApprovalRow = {
+      const row: BotOwnerApprovalRow = {
         id: record.id,
         // COMPAT(botComputerPolicy): the host-internal preview kind keeps the existing wire value.
         kind:
@@ -39,9 +39,9 @@ export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
   }
   async function run(
     access: { ownerAllowed(): boolean },
-    request: SongOwnerApprovalsRequest,
+    request: BotOwnerApprovalsRequest,
     approvalAnswers: boolean,
-  ): Promise<SongOwnerApprovalsResult> {
+  ): Promise<BotOwnerApprovalsResult> {
     if (!access.ownerAllowed()) throw new OwnerApprovalError("OWNER_APPROVAL_DENIED");
     if (request.action === "list") return { approvals: await list(approvalAnswers), outcome: null };
     if (request.answer !== undefined && !approvalAnswers)
@@ -55,15 +55,15 @@ export function createBotsOwnerApprovalsRpc(service: OwnerApprovalService) {
   return {
     async execute(
       access: { ownerAllowed(): boolean },
-      request: SongOwnerApprovalsRequest,
+      request: BotOwnerApprovalsRequest,
       options?: { approvalAnswers?: boolean },
-    ): Promise<SongOwnerApprovalsResult> {
+    ): Promise<BotOwnerApprovalsResult> {
       try {
         return await run(access, request, options?.approvalAnswers === true);
       } catch (error) {
-        // The session reports `SONG_<FEATURE>_<CODE>` errors to the client unchanged.
+        // The session reports `BOT_<FEATURE>_<CODE>` errors to the client unchanged.
         if (error instanceof OwnerApprovalError)
-          throw new Error(`SONG_${error.code}`, { cause: error });
+          throw new Error(`BOT_${error.code}`, { cause: error });
         throw error;
       }
     },

@@ -14,17 +14,17 @@ function HostPetLibrary({ serverId }: { serverId: string }) {
     !!client &&
     isHostRuntimeConnected(runtime) &&
     info?.permissions?.includes("daemon.manage") === true &&
-    info.features?.songPetLibrary === true &&
-    typeof client.songPets === "function";
+    info.features?.botPetLibrary === true &&
+    typeof client.botPets === "function";
   const epoch = runtime?.connectionEpoch;
   useEffect(() => {
     if (!usable || !client) return undefined;
     void useHostPetsStore.getState().attach(serverId, client as PetLibraryClient);
-    // COMPAT(songPetsChanged, ADR-0189): a host that understands it says when its library changed
+    // COMPAT(botPetsChanged, ADR-0189): a host that understands it says when its library changed
     // (an agent's add_pet, an import or removal from another device), and the list is read again.
     // An older host sends nothing, so its list is read on attach only, as before. refresh keeps the
     // last list on failure.
-    const stop = client.on("song.pets.changed", () => {
+    const stop = client.on("bot.pets.changed", () => {
       void useHostPetsStore.getState().refresh(serverId);
     });
     return () => {

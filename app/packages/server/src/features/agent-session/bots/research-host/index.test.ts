@@ -71,7 +71,7 @@ test("a changed provider configuration during catalog discovery denies the resul
     f.update();
     return [];
   });
-  await expect(f.host.configuration()).rejects.toThrow("SONG_RESEARCH_CHANGED");
+  await expect(f.host.configuration()).rejects.toThrow("BOT_RESEARCH_CHANGED");
 });
 
 test("agent topic-search setup lists only configured search names without warming any model catalog", () => {
@@ -99,7 +99,7 @@ test("native client replacement and saved configuration invalidate old source di
         workspaceId: "workspace",
       })
       .call("web_search", {}, () => {}, new AbortController().signal),
-  ).rejects.toThrow("SONG_RESEARCH_CHANGED");
+  ).rejects.toThrow("BOT_RESEARCH_CHANGED");
   const next = await f.host.configuration();
   f.update();
   expect(f.host.configurationCurrent(next.revision)).toBe(false);

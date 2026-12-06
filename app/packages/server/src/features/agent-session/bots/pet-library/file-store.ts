@@ -1,11 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { lstat, mkdir, readdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import {
-  SongPetEntrySchema,
-  SongPetIdSchema,
-  type SongPetEntry,
-} from "@getpaseo/protocol/song-pets";
+import { BotPetEntrySchema, BotPetIdSchema, type BotPetEntry } from "@getpaseo/protocol/bot-pets";
 import { BotsPetsError, type BotsPetsStore } from "./service.js";
 
 const META = "pet.json";
@@ -19,10 +15,10 @@ export class FileBotsPetsStore implements BotsPetsStore {
   constructor(private readonly root: string) {}
 
   private dirFor(id: string): string {
-    if (!SongPetIdSchema.safeParse(id).success) throw new BotsPetsError("SONG_PETS_INVALID");
+    if (!BotPetIdSchema.safeParse(id).success) throw new BotsPetsError("BOT_PETS_INVALID");
     const dir = path.join(this.root, id);
     if (path.dirname(path.resolve(dir)) !== path.resolve(this.root))
-      throw new BotsPetsError("SONG_PETS_INVALID");
+      throw new BotsPetsError("BOT_PETS_INVALID");
     return dir;
   }
 
@@ -31,21 +27,21 @@ export class FileBotsPetsStore implements BotsPetsStore {
     try {
       const stat = await lstat(this.root);
       if (!stat.isDirectory() || stat.isSymbolicLink())
-        throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+        throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
       return true;
     } catch (error) {
       if (error instanceof BotsPetsError) throw error;
       if ((error as NodeJS.ErrnoException).code === "ENOENT" && !create) return false;
-      throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+      throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
     }
   }
 
-  private async readMeta(dir: string): Promise<SongPetEntry | null> {
+  private async readMeta(dir: string): Promise<BotPetEntry | null> {
     try {
       const target = path.join(dir, META);
       const stat = await lstat(target);
       if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 4096) return null;
-      const parsed = SongPetEntrySchema.safeParse(JSON.parse(await readFile(target, "utf8")));
+      const parsed = BotPetEntrySchema.safeParse(JSON.parse(await readFile(target, "utf8")));
       // The directory name is the id; a record naming a different id is not trusted.
       return parsed.success && path.basename(dir) === parsed.data.id ? parsed.data : null;
     } catch {
@@ -53,23 +49,23 @@ export class FileBotsPetsStore implements BotsPetsStore {
     }
   }
 
-  private sheetName(pet: Pick<SongPetEntry, "mime">): string {
+  private sheetName(pet: Pick<BotPetEntry, "mime">): string {
     return pet.mime === "image/png" ? "sheet.png" : "sheet.webp";
   }
 
-  async list(): Promise<SongPetEntry[]> {
+  async list(): Promise<BotPetEntry[]> {
     if (!(await this.rootExists(false))) return [];
-    const pets: SongPetEntry[] = [];
+    const pets: BotPetEntry[] = [];
     for (const entry of await readdir(this.root, { withFileTypes: true })) {
       if (!entry.isDirectory() || entry.isSymbolicLink()) continue;
-      if (!SongPetIdSchema.safeParse(entry.name).success) continue;
+      if (!BotPetIdSchema.safeParse(entry.name).success) continue;
       const pet = await this.readMeta(path.join(this.root, entry.name));
       if (pet) pets.push(pet);
     }
     return pets;
   }
 
-  async read(id: string): Promise<{ pet: SongPetEntry; bytes: Buffer } | null> {
+  async read(id: string): Promise<{ pet: BotPetEntry; bytes: Buffer } | null> {
     const dir = this.dirFor(id);
     if (!(await this.rootExists(false))) return null;
     const pet = await this.readMeta(dir);
@@ -84,13 +80,13 @@ export class FileBotsPetsStore implements BotsPetsStore {
     }
   }
 
-  async write(pet: SongPetEntry, bytes: Buffer, assertCurrent: () => void): Promise<void> {
+  async write(pet: BotPetEntry, bytes: Buffer, assertCurrent: () => void): Promise<void> {
     const dir = this.dirFor(pet.id);
     await this.rootExists(true);
     await mkdir(dir, { recursive: true, mode: 0o700 });
     const stat = await lstat(dir);
     if (!stat.isDirectory() || stat.isSymbolicLink())
-      throw new BotsPetsError("SONG_PETS_UNAVAILABLE");
+      throw new BotsPetsError("BOT_PETS_UNAVAILABLE");
     const tag = randomUUID();
     const sheetTemp = path.join(dir, `.sheet-${tag}`);
     const metaTemp = path.join(dir, `.meta-${tag}`);

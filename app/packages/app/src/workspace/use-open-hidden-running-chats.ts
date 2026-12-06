@@ -87,22 +87,22 @@ export function useOpenHiddenRunningChats(input: {
 
   const handleOpenAllRunningChats = useCallback(() => {
     if (!serverId || !workspaceId || !workspaceKey) return;
-    const layout = useWorkspaceLayoutStore.getState();
+    const layoutState = useWorkspaceLayoutStore.getState();
     const session = useSessionStore.getState().sessions[serverId];
     const agentIds = selectHiddenRunningWorkspaceChatIds({
       agents: session?.agents ?? EMPTY_AGENTS,
       workspaceId,
-      hiddenAgentIds: layout.hiddenAgentIdsByWorkspace[workspaceKey] ?? EMPTY_AGENT_IDS,
-      movedAgentIds: layout.movedAgentIdsByWorkspace[workspaceKey] ?? EMPTY_AGENT_IDS,
+      hiddenAgentIds: layoutState.hiddenAgentIdsByWorkspace[workspaceKey] ?? EMPTY_AGENT_IDS,
+      movedAgentIds: layoutState.movedAgentIdsByWorkspace[workspaceKey] ?? EMPTY_AGENT_IDS,
       openAgentIds: collectOpenAgentIds(
-        layout.layoutByWorkspace[workspaceKey],
-        layout.sheetsByWorkspace[workspaceKey],
+        layoutState.layoutByWorkspace[workspaceKey],
+        layoutState.sheetsByWorkspace[workspaceKey],
       ),
       agentsHydrated: session?.hasHydratedAgents === true,
     });
     if (agentIds.length === 0) return;
     for (const agentId of agentIds) {
-      layout.openTab({
+      layoutState.openTab({
         workspaceKey,
         target: { kind: "agent", agentId },
         intent: "reveal",

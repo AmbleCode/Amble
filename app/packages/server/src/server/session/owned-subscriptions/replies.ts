@@ -3,7 +3,7 @@ import type {
   KnownStatusPayload,
   SessionInboundMessage,
   SessionOutboundMessage,
-} from "../../messages.js";
+} from "@getpaseo/protocol/messages";
 import { SHARED_QUEUE_SNAPSHOT_REQUESTS } from "../../../features/queueing/shared-queue/index.js";
 
 type Request = Extract<SessionInboundMessage, { requestId?: string }>;
@@ -41,9 +41,9 @@ const exceptions = {
   // Transcription belongs to the explicitly retained voice operation, not a request ID.
   transcription_result: [],
   // Exact call identity for a host-ended event; this is never a second RPC reply.
-  "song.runtime.call-ended": [],
+  "bot.runtime.call-ended": [],
   // A host event, never a reply: the pet library changed and the client reads it again (ADR-0189).
-  "song.pets.changed": [],
+  "bot.pets.changed": [],
   // The bootstrap response serves both the sign-up and sign-in requests.
   "deployment.target.bootstrap.response": [
     "deployment.target.signup.request",

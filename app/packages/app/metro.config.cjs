@@ -22,10 +22,10 @@ const { resolveVSCodeRouterOverlay } = require("../../scripts/vscode-studio-metr
   const acquire = () =>
     active < maxConcurrent
       ? ((active += 1), Promise.resolve())
-      : new Promise((resolve) =>
+      : new Promise((done) =>
           waiting.push(() => {
             active += 1;
-            resolve();
+            done();
           }),
         );
   const limited = async (...args) => {
@@ -37,7 +37,7 @@ const { resolveVSCodeRouterOverlay } = require("../../scripts/vscode-studio-metr
         } catch (error) {
           const retryable = error && (error.code === "EMFILE" || error.code === "ENFILE");
           if (!retryable || attempt >= 8) throw error;
-          await new Promise((resolve) => setTimeout(resolve, 25 * 2 ** attempt));
+          await new Promise((done) => setTimeout(done, 25 * 2 ** attempt));
         }
       }
     } finally {

@@ -97,7 +97,7 @@ export function createProjectSkillEffectivenessSession(ports: {
         proof.admitted =
           !proof.signal.aborted &&
           proof.access.current() &&
-          proof.service.responseCurrent(response.payload.result) &&
+          (await proof.service.responseCurrent(response.payload.result)) &&
           digest(response) === proof.hash;
         return proof.admitted;
       } catch {
@@ -105,14 +105,14 @@ export function createProjectSkillEffectivenessSession(ports: {
         return false;
       }
     },
-    consumeReply(response: ProjectSkillEffectivenessResponse) {
+    async consumeReply(response: ProjectSkillEffectivenessResponse) {
       const proof = proofs.get(response);
       proofs.delete(response);
       return (
         !!proof?.admitted &&
         !proof.signal.aborted &&
         proof.access.current() &&
-        proof.service.responseCurrent(response.payload.result) &&
+        (await proof.service.responseCurrent(response.payload.result)) &&
         digest(response) === proof.hash
       );
     },

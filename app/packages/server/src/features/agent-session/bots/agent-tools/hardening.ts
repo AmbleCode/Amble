@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import path from "node:path";
-import { readSongAgentDescriptor } from "@getpaseo/protocol/song-creation";
+import { readBotAgentDescriptor } from "@getpaseo/protocol/bot-creation";
 import {
   BotEscalationService,
   BotHandoffChain,
@@ -56,7 +56,7 @@ export interface ChordsBotHardeningDeps {
    * `createIsolationPreferenceReader`.
    */
   readIsolationPreference(): Promise<boolean | undefined>;
-  /** Existing owner: `createSongBotWorkspace`. */
+  /** Existing owner: `createBotWorkspace`. */
   provisionHostWorkspace(input: {
     botId: string;
     hostWorkspaceHint?: string;
@@ -67,7 +67,7 @@ export interface ChordsBotHardeningDeps {
   hasCloudEntitlement?(): Promise<boolean>;
   /** Real Fly/Docker adapters plug in here. Absent = no runtime, so bots stay on the host. */
   cloudRuntime?: BotComputeRuntimePort;
-  /** Full-owner authority for the caller and optional target (`authorizeSongAgentSetup`). */
+  /** Full-owner authority for the caller and optional target (`authorizeBotAgentSetup`). */
   authorize(callerAgentId: string, targetAgentId?: string): Promise<boolean>;
   listBots(): Promise<readonly ChordsBotRecord[]>;
   /** The owner-visible conversation for this bot, or null. Host-resolved, never model-supplied. */
@@ -188,7 +188,7 @@ function formatHandoffPrompt(envelope: BotHandoffEnvelope): string {
 export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBotHardening {
   const now = deps.now ?? Date.now;
   const audit = new BotsRunAuditService(
-    new FileBotsRunAuditPersistence(path.join(deps.paseoHome, "song", "audit")),
+    new FileBotsRunAuditPersistence(path.join(deps.paseoHome, "bot", "audit")),
   );
 
   const placement = createBotPlacementService({
@@ -277,7 +277,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
 
   /** The Bot a hand-off target agent stands for: its label, else the Bots document's link. */
   async function handoffTargetDotId(bot: ChordsBotRecord): Promise<string | null> {
-    const labelled = readSongAgentDescriptor(bot.labels)?.dotId;
+    const labelled = readBotAgentDescriptor(bot.labels)?.dotId;
     if (labelled) return labelled;
     const linked = (await deps.botIdOfAgent?.(bot.agentId).catch(() => null)) ?? null;
     // A Coordinator is never a hand-off target, as it never was while its chat had no label.
@@ -308,7 +308,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
     async context(callerAgentId) {
       const bots = await deps.listBots();
       const caller = bots.find((bot) => bot.agentId === callerAgentId && !bot.archived);
-      const callerDescriptor = caller ? readSongAgentDescriptor(caller.labels) : null;
+      const callerDescriptor = caller ? readBotAgentDescriptor(caller.labels) : null;
       const callerDotId =
         callerDescriptor?.dotId ??
         (caller ? await deps.coordinatorDotId?.(callerAgentId).catch(() => null) : null);
@@ -430,7 +430,7 @@ export function createChordsBotHardening(deps: ChordsBotHardeningDeps): ChordsBo
   async function isHostBot(agentId: string): Promise<boolean> {
     const record = (await deps.listBots()).find((bot) => bot.agentId === agentId && !bot.archived);
     if (!record) return false;
-    const labelled = readSongAgentDescriptor(record.labels)?.dotId;
+    const labelled = readBotAgentDescriptor(record.labels)?.dotId;
     if (labelled)
       return (
         (await deps.enrolledDotId?.(agentId)) === labelled &&

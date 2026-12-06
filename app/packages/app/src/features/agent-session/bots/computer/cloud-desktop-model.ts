@@ -1,4 +1,4 @@
-/** Mirrors the host's bot desktop-session port (server song-bot-isolation/desktop-session). */
+/** Mirrors the host's bot desktop-session port (server bot-isolation/desktop-session). */
 export type BotDesktopReason =
   | "NO_ENTITLEMENT"
   | "WEB_ACCESS_OFF"

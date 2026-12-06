@@ -3,11 +3,18 @@ import path from "node:path";
 import { existsSync } from "node:fs";
 import { app, BrowserWindow, Notification, ipcMain, nativeImage } from "electron";
 import { getDesktopSettingsStore } from "../settings/desktop-settings-electron.js";
+import {
+  notificationSenderIcon,
+  readNotificationSender,
+  registerNotificationAvatarHandlers,
+  senderNotificationTitle,
+} from "./navigation/notification-avatars/index.js";
 
 interface NotificationInput {
   title?: unknown;
   body?: unknown;
   data?: unknown;
+  sender?: unknown;
 }
 
 interface NotificationClickPayload {
@@ -91,6 +98,7 @@ export function ensureNotificationCenterRegistration(): void {
 export function registerNotificationHandlers(
   isTrustedRequest: (event: Electron.IpcMainInvokeEvent) => boolean,
 ): void {
+  registerNotificationAvatarHandlers(isTrustedRequest);
   ipcMain.handle("paseo:notification:isSupported", (event) => {
     if (!isTrustedRequest(event)) throw new Error("PREVIEW_IPC_DENIED");
     return supportsNativeNotifications();
@@ -109,10 +117,12 @@ export function registerNotificationHandlers(
 
     const body = toTrimmedString(rawInput?.body) ?? undefined;
     const data = toRecord(rawInput?.data);
-    const icon = getNotificationIcon();
+    // Amble: a Bot's notification shows its picture and name; otherwise the app icon.
+    const sender = readNotificationSender(rawInput?.sender);
+    const icon = notificationSenderIcon(sender) ?? getNotificationIcon();
     const settings = await getDesktopSettingsStore().get();
     const notification = new Notification({
-      title,
+      title: sender ? senderNotificationTitle(sender, title) : title,
       ...(body ? { body } : {}),
       ...(icon ? { icon } : {}),
       silent: !settings.notifications.playSound,

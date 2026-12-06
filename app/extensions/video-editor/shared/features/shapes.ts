@@ -97,7 +97,12 @@ const emojiText = z
   .string()
   .min(1)
   .max(16)
-  .regex(/^[^\u0000-\u001f\u007f<>&"]+$/u);
+  .refine((value) =>
+    Array.from(value).every((character) => {
+      const code = character.charCodeAt(0);
+      return code >= 0x20 && code !== 0x7f && !'<>&"'.includes(character);
+    }),
+  );
 
 /** Fields every shape has once stored. */
 export const shapeStyleSchema = z
@@ -199,12 +204,12 @@ function cleanSvg(svg: string): { svg: string; aspect: number } {
   return { svg: result.svg, aspect: result.viewBox.width / result.viewBox.height };
 }
 
-const LINE_TYPES: readonly ShapeType[] = ["line", "arrow"];
+const LINE_TYPES = new Set<ShapeType>(["line", "arrow"]);
 
 /** Fills in per-type defaults. `aspect` is canvas width / height (a square box needs h = w * aspect). */
 export function buildShape(input: ShapeInput, canvasAspect: number): ShapeStyle {
   const type = input.type;
-  const isLine = LINE_TYPES.includes(type);
+  const isLine = LINE_TYPES.has(type);
   const wide = type === "rectangle" || type === "speech-bubble";
   const width = input.width ?? (isLine ? 0.4 : wide ? 0.4 : 0.25);
   const squareHeight = Math.min(2, width * canvasAspect);

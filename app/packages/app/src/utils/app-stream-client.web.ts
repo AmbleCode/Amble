@@ -8,7 +8,6 @@ import {
   type StreamSafetyClient,
   connectSavedBrowserNative,
   openSavedNativeBrowserChannel,
-  type AppStreamClient,
   type AppStreamPorts,
   type StreamChannel,
 } from "@/features/mobile-viewer/client-preview/hosted/index";

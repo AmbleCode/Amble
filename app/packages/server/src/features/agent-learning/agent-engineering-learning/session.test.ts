@@ -199,8 +199,8 @@ test("unchanged bound factory persists through the real gateway and retains one 
   expect(await fs.readdir(f.replacement)).toEqual([]);
   expect(await f.session.authorizeReply(f.responses[0])).toBe(true);
   expect(f.factory).toHaveBeenCalledOnce();
-  expect(f.session.consumeReply(f.responses[0])).toBe(true);
-  expect(f.session.consumeReply(f.responses[0])).toBe(false);
+  expect(await f.session.consumeReply(f.responses[0])).toBe(true);
+  expect(await f.session.consumeReply(f.responses[0])).toBe(false);
 });
 
 test("withdrawal after asynchronous admission is rejected at final synchronous consumption", async () => {
@@ -208,7 +208,7 @@ test("withdrawal after asynchronous admission is rejected at final synchronous c
   await f.session.handle({ ...request, request: { action: "record", runId: "run", skill } });
   expect(await f.session.authorizeReply(f.responses[0])).toBe(true);
   f.withdraw();
-  expect(f.session.consumeReply(f.responses[0])).toBe(false);
+  expect(await f.session.consumeReply(f.responses[0])).toBe(false);
 });
 
 test("factory-bound preview retains explicit reviewed comparison admission without invoking a provider", async () => {
@@ -296,7 +296,7 @@ test("factory-bound preview retains explicit reviewed comparison admission witho
   expect(responses[0].payload.result).toEqual(preview);
   expect(admit).not.toHaveBeenCalled();
   expect(await session.authorizeReply(responses[0])).toBe(true);
-  expect(session.consumeReply(responses[0])).toBe(true);
+  expect(await session.consumeReply(responses[0])).toBe(true);
   await expect(
     session.handle({
       ...request,
@@ -334,8 +334,8 @@ test("project outcome metadata requires original current authority and one-use r
   await session.handle(request);
   expect(await session.authorizeReply(structuredClone(responses[0]))).toBe(false);
   expect(await session.authorizeReply(responses[0])).toBe(true);
-  expect(session.consumeReply(responses[0])).toBe(true);
-  expect(session.consumeReply(responses[0])).toBe(false);
+  expect(await session.consumeReply(responses[0])).toBe(true);
+  expect(await session.consumeReply(responses[0])).toBe(false);
   await session.handle(request);
   allowed = false;
   expect(await session.authorizeReply(responses[1])).toBe(false);

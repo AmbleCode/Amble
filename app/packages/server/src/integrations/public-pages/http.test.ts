@@ -59,6 +59,6 @@ it("transport errors expose only diagnostic codes, including cancellation", asyn
         { url: new URL("http://public.example.org/"), address: "8.8.8.8" },
         controller.signal,
       ),
-    ).rejects.toThrow(cancelled ? "SONG_RESEARCH_CANCELLED" : "SONG_RESEARCH_UNAVAILABLE");
+    ).rejects.toThrow(cancelled ? "BOT_RESEARCH_CANCELLED" : "BOT_RESEARCH_UNAVAILABLE");
   }
 });

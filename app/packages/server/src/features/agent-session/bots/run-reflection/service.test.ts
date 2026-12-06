@@ -190,7 +190,7 @@ describe("run reflection", () => {
       { enabled: true },
       {
         assertRuntimeRunning: async () => {
-          throw new Error("SONG_RUNTIME_PAUSED");
+          throw new Error("BOT_RUNTIME_PAUSED");
         },
       },
     );

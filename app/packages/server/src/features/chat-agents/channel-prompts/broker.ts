@@ -163,7 +163,7 @@ export class ChannelPromptBroker implements ChannelPromptInbox, ChannelPromptReq
   }
 
   dispose(): void {
-    for (const agentId of [...this.turns.keys()]) this.endAgent(agentId);
+    for (const agentId of this.turns.keys()) this.endAgent(agentId);
   }
 
   chatCodeAvailable(agentId: string): boolean {

@@ -52,6 +52,8 @@ export class SubscriptionController {
   private processing = new Set<string>();
   private finished = new Set<string>();
   private busy = false;
+  /** A Restore the person tapped, so its receipts are theirs to hear about. */
+  private restoring = false;
   private revision = 0;
   private phase: SubscriptionState = "ready";
   private lastCode: string | null = null;
@@ -92,6 +94,10 @@ export class SubscriptionController {
     if (typeof supplied === "string") code = supplied;
     else if (error instanceof Error) code = error.message;
     return /^(?:[A-Z][A-Z0-9_]{2,63}|user-cancelled|payment-pending)$/.test(code) ? code : fallback;
+  }
+  /** Whether the person started the current purchase or restore from this screen. */
+  private requestedHere(): boolean {
+    return this.restoring || this.phase === "processing" || this.phase === "pending";
   }
   private accepts(purchase: Purchase): boolean {
     return (this.options.productIds ?? [this.options.productId]).includes(purchase.productId);
@@ -206,7 +212,7 @@ export class SubscriptionController {
     if (purchase.purchaseState !== "purchased") return;
     // Only a purchase the person started from this screen may fail the section. A
     // leftover store transaction replayed at launch is cleared without disabling checkout.
-    const requested = this.phase === "processing" || this.phase === "pending";
+    const requested = this.requestedHere();
     const previous = this.phase;
     this.processing.add(purchase.id);
     this.busy = true;
@@ -262,6 +268,7 @@ export class SubscriptionController {
   async restore() {
     if (this.busy || this.disposed || !this.options.isActive()) return;
     this.busy = true;
+    this.restoring = true;
     this.lastCode = null;
     this.set("verifying");
     try {
@@ -277,6 +284,7 @@ export class SubscriptionController {
     } catch (error) {
       this.failure(this.errorCode(error, "STORE_UNVERIFIED"));
     } finally {
+      this.restoring = false;
       this.busy = false;
     }
   }

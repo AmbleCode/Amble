@@ -1,5 +1,5 @@
-// Stop covers the agents the stopped agent started, and an answer allows only the application the
-// card names.
+// Stop revokes the host grant for every agent, and an answer allows only the application the card
+// names.
 import pino from "pino";
 import { describe, expect, it, vi } from "vitest";
 import type { AppAccessEvent } from "./access-requests.js";
@@ -31,6 +31,7 @@ function createHarness(parents: Record<string, string> = {}) {
     emitAccessEvent: (_agentId, event) => events.push(event),
     parentOf,
     logger: pino({ level: "silent" }),
+    platform: "linux",
     resolveSupport: () => ({ supported: true }),
     resolveLaunch: () => ({ command: "ocu", args: ["mcp"] }),
     createTransport: async (): Promise<OcuTransport> => ({
@@ -162,15 +163,14 @@ describe("Stop and the agents an agent started", () => {
     await expectAsked(harness, "parent");
   });
 
-  it("leaves the agent above a stopped subagent, and its other subagents, alone", async () => {
+  it("revokes the host grant for the agent above a stopped subagent and its siblings", async () => {
     const harness = createHarness({ child: "parent", sibling: "parent" });
     await harness.click("parent");
     await harness.click("child");
     await harness.service.stopControl("child");
 
-    await expect(codeOf(harness.click("parent"))).resolves.toBe("allowed");
-    await expect(codeOf(harness.click("sibling"))).resolves.toBe("allowed");
-    expect(harness.requested()).toHaveLength(0);
+    await expectAsked(harness, "parent");
+    await expectAsked(harness, "sibling");
   });
 
   it("refuses the action when it cannot tell who started the agent", async () => {

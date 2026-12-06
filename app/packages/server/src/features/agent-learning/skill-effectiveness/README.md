@@ -41,7 +41,7 @@ call/time bounds before explicit execution. The existing project experiment
 consent and exclusive lease remain authoritative; no provider is selected by
 default. A host-only request signal reaches active native completion and cleanup.
 
-Retention: publication/review/withdrawal → Song learning/catalog; canonical run
+Retention: publication/review/withdrawal → Bot learning/catalog; canonical run
 and checks → run evidence; evaluation → harness-experiments; detail UI → app
 skill-effectiveness panel. There is no new orchestration or filesystem gateway.
 

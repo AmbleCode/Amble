@@ -107,6 +107,30 @@ test("serializes slow writes and saves edits typed while a write is pending", as
   await repo.flush();
   expect(JSON.parse(storage.values.get(DOTS_STORAGE_KEY)!).query).toBe("typed during save");
 });
+test("saves an edit made as a write finishes but before the storage lock is released", async () => {
+  const storage = memory();
+  let releaseLock!: () => void;
+  // Like the browser's lock manager: the lock is released a little after the write itself ends.
+  const lock = async (run: () => Promise<void>) => {
+    await run();
+    await new Promise<void>((resolve) => {
+      releaseLock = resolve;
+    });
+  };
+  const repo = createDotsRepository(storage, lock);
+  await repo.load();
+  repo.change((data) => addSpace(data, "s"));
+  await vi.waitFor(() => expect(repo.getSnapshot().status).toBe("saved"));
+  repo.change((data) => ({ ...data, query: "linked as the write finished" }));
+  releaseLock();
+  await vi.waitFor(() =>
+    expect(JSON.parse(storage.values.get(DOTS_STORAGE_KEY)!).query).toBe(
+      "linked as the write finished",
+    ),
+  );
+  releaseLock();
+  await vi.waitFor(() => expect(repo.getSnapshot().status).toBe("saved"));
+});
 test("unreadable saved data is kept aside and replaced, never shown as an error", async () => {
   const storage = memory();
   storage.values.set(DOTS_STORAGE_KEY, "broken user data");

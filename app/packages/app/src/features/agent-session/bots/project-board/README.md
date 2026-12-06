@@ -1,9 +1,9 @@
-# Music projects
+# Bot projects
 
 Public entry: `index.ts`. `ProjectBoard` groups existing bots and one existing
 Space using the device's `DotsData` repository. Optional `projects` and
 `selectedProjectId` preserve older v1 documents without rewriting them on load.
-This is Music organization, independent of the host's coding-project registry.
+This is Bot organization, independent of the host's coding-project registry.
 
 The board is a group-chat list. A row previews the latest member conversation,
 else an unsent member draft, else the member names. Opening a row selects its

@@ -80,7 +80,7 @@ export function usePreviewTargetOpener(serverId: string, workspaceId: string) {
         });
         return;
       }
-      const url = resolveWorkspaceScriptLink({ script, activeConnection: connection }).primary?.url;
+      const url = resolveWorkspaceScriptLink({ script, activeConnection: connection })?.url;
       if (!url) throw new Error("PREVIEW_URL_UNAVAILABLE: The app service has no preview address.");
       const input = {
         workspaceKey,
@@ -110,7 +110,7 @@ export function usePreviewTargetStarter(serverId: string, workspaceId: string) {
       return openStartingStudioPreview({
         workspaceKey,
         url:
-          resolveWorkspaceScriptLink({ script, activeConnection: connection }).primary?.url ??
+          resolveWorkspaceScriptLink({ script, activeConnection: connection })?.url ??
           "about:blank",
         serviceScriptName: script.scriptName,
         isCompact: compact,

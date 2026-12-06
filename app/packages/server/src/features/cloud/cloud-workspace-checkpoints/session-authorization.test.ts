@@ -88,7 +88,7 @@ test("local owner checkpoints need no paired-device resolver", async () => {
 
 test("revocation during a checkpoint prevents outgoing success and retires restore authority", async () => {
   const f = fixture();
-  f.request.mockImplementationOnce(async (context, input) => {
+  f.request.mockImplementationOnce(async (context, _input) => {
     const authority = await context.acquireRestoreAuthority!();
     expect(authority?.current()).toBe(true);
     f.revalidatePrincipal.mockReturnValue({ permissions: [] });

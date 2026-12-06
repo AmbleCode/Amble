@@ -110,9 +110,18 @@ const documents = [
   "packages/mobile/AGENTS.md",
   ".claude/skills/a-long-project-specific-review-workflow/SKILL.md",
 ];
+// The surface is a flex item of the retained panel, where auto margins would size it to its
+// content instead of the panel; it takes the panel's width like a settings page column does.
+const SURFACE = {
+  width: "100%",
+  boxSizing: "border-box",
+  maxWidth: 720,
+  margin: "auto",
+  padding: 16,
+} as const;
 const SURFACE_STYLES = {
-  dark: { maxWidth: 720, margin: "auto", padding: 16, background: "#141619" },
-  light: { maxWidth: 720, margin: "auto", padding: 16, background: "#ffffff" },
+  dark: { ...SURFACE, background: "#141619" },
+  light: { ...SURFACE, background: "#ffffff" },
 };
 function clientFixture(paths = documents) {
   const client: DocumentClient = {

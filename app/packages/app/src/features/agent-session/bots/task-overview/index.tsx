@@ -86,7 +86,7 @@ function BotTaskCard({
     [chat?.title, t],
   );
   return (
-    <View style={styles.card} testID={`song-project-tasks-${dot.id}`}>
+    <View style={styles.card} testID={`bot-project-tasks-${dot.id}`}>
       <View style={styles.cardHeader}>
         <DotMascot identity={dot.id} small />
         <Text style={styles.title} numberOfLines={1}>

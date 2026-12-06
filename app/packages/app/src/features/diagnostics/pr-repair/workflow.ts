@@ -12,9 +12,19 @@ import {
   type RepairAgent,
   type RepairContext,
   type RepairItem,
+  type RepairScope,
 } from "./model";
 
-export interface FeedbackTaskClient {
+export interface FeedbackWorkItemTracking {
+  linkWorkItem?(scope: RepairScope, input: { url: string }): Promise<unknown>;
+  recordWorkItemAssignment?(scope: RepairScope, input: { messageId: string }): Promise<unknown>;
+  settleWorkItemDelivery?(
+    scope: RepairScope,
+    input: { delivery: "confirmed" | "rejected" | "unknown" },
+  ): Promise<unknown>;
+}
+
+export interface FeedbackTaskClient extends FeedbackWorkItemTracking {
   sendAgentMessage(
     agentId: string,
     prompt: string,
@@ -108,6 +118,7 @@ export async function assignFeedback(
     });
     // Settle only the reserved receipt. This never publishes source into a newer scope.
     port.settle(assignment.messageId, "confirmed");
+    await recordDeliveredTurn(port, context, assignment.messageId);
     return "sent";
   } catch (error) {
     if (provenRejection(error, agent.id, assignment.messageId)) {
@@ -117,6 +128,27 @@ export async function assignFeedback(
     // A transport error or negative host response can follow admission. Keep it reserved.
     port.settle(assignment.messageId, "unknown");
     return "unknown";
+  }
+}
+
+/**
+ * Associates a delivered turn with its pull request when the client exposes the durable
+ * work-item API. Association is bookkeeping: a failure here must not turn a delivered turn
+ * into a rejected or unknown one.
+ */
+async function recordDeliveredTurn(
+  port: FeedbackTaskPort,
+  context: RepairContext,
+  messageId: string,
+): Promise<void> {
+  const { client } = port;
+  if (!client.linkWorkItem) return;
+  try {
+    await client.linkWorkItem(context.scope, { url: context.scope.prUrl });
+    await client.recordWorkItemAssignment?.(context.scope, { messageId });
+    await client.settleWorkItemDelivery?.(context.scope, { delivery: "confirmed" });
+  } catch {
+    // The repair turn is already delivered; association can be retried by the host.
   }
 }
 

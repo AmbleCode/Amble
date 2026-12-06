@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { SongConnectionAction } from "@getpaseo/protocol/song-connections";
+import type { BotConnectionAction } from "@getpaseo/protocol/bot-connections";
 import {
   connectionCardNeedsPolling,
   offeredAnswers,
@@ -35,7 +35,7 @@ const baseAction = {
   decidedBy: null,
   result: null,
   code: null,
-} as SongConnectionAction;
+} as BotConnectionAction;
 const held: HeldConnectionAction = {
   actionId: "epoch.1",
   digest,
@@ -110,7 +110,7 @@ describe("offeredAnswers", () => {
 
 describe("resolveConnectionCardState", () => {
   const input = {
-    action: baseAction as SongConnectionAction | null,
+    action: baseAction as BotConnectionAction | null,
     readError: null as string | null,
     decided: null as never,
     now: 5_000,
@@ -121,12 +121,12 @@ describe("resolveConnectionCardState", () => {
       resolveConnectionCardState({
         ...input,
         action: null,
-        readError: "SONG_CONNECTIONS_UNAVAILABLE",
+        readError: "BOT_CONNECTIONS_UNAVAILABLE",
       }),
     ).toEqual({ kind: "offline" });
     expect(
-      resolveConnectionCardState({ ...input, action: null, readError: "SONG_CONNECTIONS_DENIED" }),
-    ).toEqual({ kind: "failed", code: "SONG_CONNECTIONS_DENIED" });
+      resolveConnectionCardState({ ...input, action: null, readError: "BOT_CONNECTIONS_DENIED" }),
+    ).toEqual({ kind: "failed", code: "BOT_CONNECTIONS_DENIED" });
   });
   it("is pending with the offered answers while the host still holds it", () => {
     const state = resolveConnectionCardState({
@@ -141,9 +141,9 @@ describe("resolveConnectionCardState", () => {
     expect(
       resolveConnectionCardState({
         ...input,
-        action: { ...baseAction, code: "SONG_CONNECTIONS_CHANGED" },
+        action: { ...baseAction, code: "BOT_CONNECTIONS_CHANGED" },
       }),
-    ).toEqual({ kind: "failed", code: "SONG_CONNECTIONS_CHANGED" });
+    ).toEqual({ kind: "failed", code: "BOT_CONNECTIONS_CHANGED" });
   });
   it("reports this card's own answer and what the host says came of the run", () => {
     expect(
@@ -167,7 +167,7 @@ describe("resolveConnectionCardState", () => {
         ...input,
         decided: {
           answer: "once",
-          action: { ...baseAction, status: "unknown", code: "SONG_CONNECTIONS_UNKNOWN" },
+          action: { ...baseAction, status: "unknown", code: "BOT_CONNECTIONS_UNKNOWN" },
         },
       }),
     ).toEqual({ kind: "allowed", answer: "once", outcome: "unknown" });

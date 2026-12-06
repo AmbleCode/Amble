@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Image, Linking, Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useTranslation } from "react-i18next";
@@ -64,7 +64,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
       if (result.ok && url) await Linking.openURL(url);
       else if (!result.ok)
         setError(result.reason === "NOT_RUNNING" ? D.notRunning : D.reason[result.reason]);
-      else setError("SONG_COMPUTER_DESKTOP_URL_REFUSED");
+      else setError("BOT_COMPUTER_DESKTOP_URL_REFUSED");
     } catch {
       setError(CLOUD_DESKTOP_UNAVAILABLE);
     } finally {
@@ -119,7 +119,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
   if (stopped && view.kind === "unavailable" && view.reason === "NO_RUNTIME")
     body = L.desktop.stopped;
   return (
-    <View style={styles.card} testID="song-cloud-desktop">
+    <View style={styles.card} testID="bot-cloud-desktop">
       <Text style={styles.label} accessibilityRole="header">
         {t(D.title)}
       </Text>
@@ -135,7 +135,7 @@ export function BotCloudDesktop({ supported, online, active, port }: Props) {
         <Text
           style={styles.status}
           accessibilityLiveRegion="polite"
-          testID="song-cloud-desktop-state"
+          testID="bot-cloud-desktop-state"
         >
           {t(body)}
         </Text>

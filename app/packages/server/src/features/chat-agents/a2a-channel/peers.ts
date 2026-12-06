@@ -137,7 +137,7 @@ export function createA2APeerStore(options: { file: string; now?: () => number }
       minuteEvents.set(peerId, recent);
       store.peers = store.peers.map((entry) =>
         entry.peerId === peerId
-          ? { ...current, tasksToday: current.tasksToday + 1, lastTaskAt: at }
+          ? Object.assign({}, current, { tasksToday: current.tasksToday + 1, lastTaskAt: at })
           : entry,
       );
       persist();

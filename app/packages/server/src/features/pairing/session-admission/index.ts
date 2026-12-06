@@ -13,7 +13,7 @@ export interface PreparseSessionAuthority {
   allowsOwnerAccountTransfer(): boolean;
   allowsHarnessExperiments(): boolean;
   allowsSidebarSync(): boolean;
-  allowsSongCapability(capability: "bots"): boolean;
+  allowsBotCapability(capability: "bots"): boolean;
 }
 
 export interface PreparseFrameInput {
@@ -121,7 +121,7 @@ function rejectBots(
 ): boolean {
   const raw = envelope as Parameters<typeof rejectBotsFrame>[0];
   const ports = {
-    ownerAllowed: () => authority?.allowsSongCapability("bots") === true,
+    ownerAllowed: () => authority?.allowsBotCapability("bots") === true,
     emit: reply,
   };
   return rejectBotsFrame(raw, ports) || rejectBotsRunAuditFrame(raw, ports);

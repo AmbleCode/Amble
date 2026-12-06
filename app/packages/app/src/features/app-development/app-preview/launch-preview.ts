@@ -5,6 +5,7 @@ import { selectPreviewService } from "@/utils/preview-service-selection";
 import { resolveWorkspaceScriptLink } from "@/utils/workspace-script-links";
 import type { ActiveConnection } from "@/runtime/host-runtime";
 import { openStudioPreview } from "./open-preview";
+import { requirePreviewUrl } from "./preview-url";
 import { revealPreviewTerminal } from "./terminal-placement";
 import { openStartingStudioPreview } from "./starting-preview";
 import {
@@ -75,8 +76,8 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
   const opening = openStartingStudioPreview({
     workspaceKey: input.workspaceKey,
     url:
-      resolveWorkspaceScriptLink({ script, activeConnection: input.activeConnection }).primary
-        ?.url ?? "about:blank",
+      resolveWorkspaceScriptLink({ script, activeConnection: input.activeConnection })?.url ??
+      "about:blank",
     serviceScriptName: script.scriptName,
     isCompact: input.isCompact,
     alwaysNew: input.alwaysNew,
@@ -95,31 +96,17 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
       },
     });
     if (!preview || !input.isActive()) return;
-    const link = resolveWorkspaceScriptLink({
-      script: preview,
-      activeConnection: input.activeConnection,
-    }).primary;
-    if (!link) {
-      throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
-    }
+    const link = requirePreviewUrl({ script: preview, activeConnection: input.activeConnection });
     if (opening) {
-      opening.complete({ url: link.url, remoteTarget });
+      opening.complete({ url: link, remoteTarget });
       return;
     }
     await openStudioPreview({
       workspaceKey: input.workspaceKey,
-      url: link.url,
+      url: link,
       isCompact: input.isCompact,
       ...(input.alwaysNew ? { alwaysNew: true } : {}),
-      ...(!input.isLocalStudioHost || Platform.OS !== "web" || !getIsElectron()
-        ? {
-            remoteTarget: {
-              serverId: input.serverId,
-              workspaceId: input.workspaceId,
-              scriptName: script.scriptName,
-            },
-          }
-        : {}),
+      ...(remoteTarget ? { remoteTarget } : {}),
     });
   } finally {
     opening?.dispose();
