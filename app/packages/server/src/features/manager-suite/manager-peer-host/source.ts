@@ -78,6 +78,39 @@ const NativeReply = z
       .optional(),
   })
   .strict();
+
+/** A remote capture answers for five seconds unless a finished terminal only needs its identity. */
+export const MANAGER_PEER_CAPTURE_WINDOW_MS = 5_000;
+
+/**
+ * The freshness guard for a native observation. `full` is the ordinary guard for running
+ * state. `identity` keeps the same binding/lease/epoch check but not the age, so a caller
+ * that is reading a terminal which already finished can accept an older observation; a
+ * finished turn cannot change. Identity failures are never relaxed.
+ */
+export function createManagerPeerObservationGuard(
+  assertCurrent: () => void,
+  observedAt: number,
+  now: () => number = Date.now,
+): { full: (() => void) & { assertAge(): void }; identity: () => void } {
+  const assertAge = () => {
+    const at = now();
+    if (at < observedAt || at >= observedAt + MANAGER_PEER_CAPTURE_WINDOW_MS)
+      throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
+  };
+  const identity = () => {
+    assertCurrent();
+  };
+  const full = Object.assign(
+    () => {
+      identity();
+      assertAge();
+    },
+    { assertAge },
+  );
+  return { full, identity };
+}
+
 /** Source owns no foreign queue. Native peer receipts and actual output bytes compose the existing controller. */
 export function createManagerPeerSource(ports: {
   hostId: string;
@@ -117,20 +150,14 @@ export function createManagerPeerSource(ports: {
     observedAt: number,
     assertObservationCurrent?: () => void,
   ) => {
-    const assertAge = () => {
-      if (Date.now() < observedAt || Date.now() >= observedAt + 5000)
-        throw new ManagerPeerError("MANAGER_PEER_EXPIRED");
-    };
-    const full = () => {
-      assertCurrent();
-      assertAge();
-    };
+    const guard = createManagerPeerObservationGuard(assertCurrent, observedAt);
+    const { full } = guard;
     if (assertObservationCurrent)
       nativeObservations.set(full, () => {
         assertObservationCurrent();
-        assertAge();
+        full.assertAge();
       });
-    return full;
+    return guard;
   };
   function current(binding: ManagerPeerBinding) {
     if (closed) throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
@@ -287,18 +314,14 @@ export function createManagerPeerSource(ports: {
           ...(remaining === undefined ? {} : { runningDeadline: started + remaining }),
         },
       };
-      const assertCurrent = dataGuard(
-        response.assertCurrent,
-        started,
-        response.assertObservationCurrent,
-      );
+      const guard = dataGuard(response.assertCurrent, started, response.assertObservationCurrent);
       snapshots.set(link.binding.grantId, {
         value: normalized,
-        assertCurrent,
+        assertCurrent: guard.full,
       });
-      return { ...response, assertCurrent };
+      return { ...response, assertCurrent: guard.full, assertTerminalCurrent: guard.identity };
     }
-    return response;
+    return { ...response, assertTerminalCurrent: response.assertCurrent };
   }
   function transportRequest(
     link: ManagerPeerLink,
@@ -325,6 +348,7 @@ export function createManagerPeerSource(ports: {
     return {
       snapshot,
       assertCurrent: response.assertCurrent,
+      assertTerminalCurrent: response.assertTerminalCurrent ?? response.assertCurrent,
       captureAdaptation(input, authority, admission) {
         if (
           snapshot.binding.sourceTaskId !== input.task.id ||
@@ -357,15 +381,15 @@ export function createManagerPeerSource(ports: {
       if (!link) throw new ManagerPeerError("MANAGER_PEER_UNAVAILABLE");
       const observedAt = Date.now();
       const response = await connections.request(link, requestId, payload);
-      const assertCurrent = dataGuard(
+      const guard = dataGuard(
         response.assertCurrent,
         observedAt,
         response.assertObservationCurrent,
       );
       return {
         result: response.result,
-        assertCurrent,
-        assertObservationCurrent: nativeObservations.get(assertCurrent),
+        assertCurrent: guard.full,
+        assertObservationCurrent: nativeObservations.get(guard.full),
       };
     },
     assertBindingCurrent: (binding) => {
