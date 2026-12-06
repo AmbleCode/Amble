@@ -133,7 +133,8 @@ test.each([
         .element()
         .getBoundingClientRect().height;
       // Same footer sizing as the specialist dialog: outline secondary is compact, primary is full size.
-      expect(cancelHeight).toBe(CONTROL_HEIGHTS.sm);
+      // Control heights are touch-sized below the md breakpoint (600px) and pointer-sized above.
+      expect(cancelHeight).toBe(CONTROL_HEIGHTS.sm[width < 600 ? "xs" : "md"]);
       expect(load.element().getBoundingClientRect().height).toBeGreaterThan(cancelHeight);
       expect(loadReviewed).not.toHaveBeenCalled();
       expect(confirm).not.toHaveBeenCalled();

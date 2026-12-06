@@ -99,7 +99,7 @@ const dependencies = (): SessionLinkDependencies => ({
 async function capture(name: string) {
   await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
   await page.screenshot({
-    path: `../../../../../../../.tmp/fork-sharing-20261016/conversation-sharing/component02/${name}.png`,
+    path: `../../../../../../../output/fork-sharing-20261016/conversation-sharing/component02/${name}.png`,
   });
 }
 for (const width of [1200, 390])

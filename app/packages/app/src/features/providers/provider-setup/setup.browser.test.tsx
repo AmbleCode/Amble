@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import React, { act } from "react";
 import { createRoot } from "react-dom/client";
 import { Text, View } from "react-native";
@@ -12,7 +13,12 @@ import { useAgentFormState } from "@/hooks/use-agent-form-state";
 vi.mock("lucide-react-native", async () => import("lucide-react"));
 
 const setup = vi.hoisted(() => ({
-  client: { setupProvider: vi.fn(), restartServer: vi.fn() },
+  client: {
+    setupProvider: vi.fn(),
+    restartServer: vi.fn(),
+    // The agent form mirrors the host's hidden models from its daemon config.
+    getDaemonConfig: vi.fn(async () => ({ config: {} })),
+  },
   refresh: vi.fn(),
   installed: undefined as (() => Promise<void>) | undefined,
   installationProvider: "",
@@ -341,7 +347,13 @@ test("OpenCode completed setup keeps its notice, saved model and loaded models t
   document.body.append(container);
   const root = createRoot(container);
   try {
-    await act(async () => root.render(<ReadySetup />));
+    await act(async () =>
+      root.render(
+        <QueryClientProvider client={new QueryClient()}>
+          <ReadySetup />
+        </QueryClientProvider>,
+      ),
+    );
     await expect.element(page.getByRole("button", { name: "Done", exact: true })).toBeVisible();
     await expect.element(page.getByTestId("opencode-data-notice")).toBeVisible();
     await expect

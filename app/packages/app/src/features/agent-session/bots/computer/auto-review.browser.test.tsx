@@ -53,7 +53,8 @@ vi.mock("react-i18next", () => ({
   }),
 }));
 
-const CAPTURES = "C:/work/auto-review-hermes";
+// Captures land in the repository-root output/ directory the browser project allows.
+const CAPTURES = "../../../../../../../../output/auto-review-hermes";
 const status = (over: Partial<AutoReviewStatus> = {}): AutoReviewStatus => ({
   mode: "manual",
   enabled: false,

@@ -28,13 +28,13 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function renderDetails(sessionMetrics: AgentMetric[]): void {
+function renderDetails(sessionMetrics: AgentMetric[], { withAgent = true } = {}): void {
   act(() =>
     root.render(
       <QueryClientProvider client={new QueryClient()}>
         <ContextWindowDetails
-          serverId="server"
-          agentId="agent"
+          serverId={withAgent ? "server" : undefined}
+          agentId={withAgent ? "agent" : undefined}
           context={CONTEXT}
           sessionCost="$1.20"
           sessionMetrics={sessionMetrics}
@@ -55,6 +55,11 @@ it("shows what the provider reports about the session", async () => {
   await expect.element(page.getByText("Model")).toBeVisible();
   await expect.element(page.getByText("opus")).toBeVisible();
   await expect.element(page.getByText("Requests")).toBeVisible();
+});
+
+it("shows the session cost when no host agent usage replaces it", async () => {
+  renderDetails([{ label: "Model", value: "opus" }], { withAgent: false });
+
   await expect.element(page.getByText("Session cost $1.20")).toBeVisible();
 });
 

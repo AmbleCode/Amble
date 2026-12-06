@@ -34,35 +34,40 @@ vi.mock("@/hooks/use-settings", async () => ({
     updateSettings: fixture.save,
   }),
 }));
-vi.mock("react-native-unistyles", () => ({
-  useUnistyles: () => ({
-    theme: fixture.theme,
-    rt: { insets: { top: 0, bottom: 0, left: 0, right: 0 } },
-  }),
-  UnistylesRuntime: {
-    get themeName() {
-      return fixture.theme.colorScheme;
+vi.mock("react-native-unistyles", async () => {
+  // Shared chrome reads its styles at import, before beforeEach picks the theme.
+  const { darkTheme: importTheme } = await import("@/styles/theme");
+  const current = (): Theme => (fixture.theme.colors ? fixture.theme : importTheme);
+  return {
+    useUnistyles: () => ({
+      theme: current(),
+      rt: { insets: { top: 0, bottom: 0, left: 0, right: 0 } },
+    }),
+    UnistylesRuntime: {
+      get themeName() {
+        return current().colorScheme;
+      },
     },
-  },
-  StyleSheet: {
-    create: (factory: Record<string, unknown> | ((theme: Theme) => Record<string, unknown>)) =>
-      typeof factory === "function"
-        ? new Proxy({}, { get: (_target, key) => factory(fixture.theme)[key as string] })
-        : factory,
-  },
-  withUnistyles: (
-    Component: ComponentType<Record<string, unknown>>,
-    mapping?: (theme: Theme) => Record<string, unknown>,
-  ) =>
-    function Themed(props: Record<string, unknown>) {
-      const { uniProps, ...rest } = props;
-      return createElement(Component, {
-        ...rest,
-        ...mapping?.(fixture.theme),
-        ...(typeof uniProps === "function" ? uniProps(fixture.theme) : {}),
-      });
+    StyleSheet: {
+      create: (factory: Record<string, unknown> | ((theme: Theme) => Record<string, unknown>)) =>
+        typeof factory === "function"
+          ? new Proxy({}, { get: (_target, key) => factory(current())[key as string] })
+          : factory,
     },
-}));
+    withUnistyles: (
+      Component: ComponentType<Record<string, unknown>>,
+      mapping?: (theme: Theme) => Record<string, unknown>,
+    ) =>
+      function Themed(props: Record<string, unknown>) {
+        const { uniProps, ...rest } = props;
+        return createElement(Component, {
+          ...rest,
+          ...mapping?.(current()),
+          ...(typeof uniProps === "function" ? uniProps(current()) : {}),
+        });
+      },
+  };
+});
 beforeEach(async () => {
   expect(["127.0.0.1", "localhost"]).toContain(location.hostname);
   const testOrigin = location.origin;
