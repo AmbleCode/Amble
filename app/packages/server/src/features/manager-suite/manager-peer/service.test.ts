@@ -1869,3 +1869,175 @@ describe("Manager peer scoped leases, delivery and persistence", () => {
     expect(readFileSync(file).toString()).toBe("not a database");
   });
 });
+
+describe("issuer lease is dispatch liveness only", () => {
+  const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
+  const bytesPayload = {
+    operation: "outputBytes" as const,
+    deliverableId: "report",
+    offset: 0,
+    maxBytes: 524288,
+  };
+
+  /** A finished deliverable whose recorded revision and digest are fixed when it was produced. */
+  function finishedOutput() {
+    const f = fixture();
+    const recorded = { revision: "revision-1", content: Buffer.from("finished report") };
+    const actual = { ...recorded };
+    f.ports.readEvidence = async (_grant, _payload, authority) => {
+      authority.assertCurrent();
+      return {
+        kind: "bytes",
+        deliverableId: "report",
+        revision: actual.revision,
+        digest: sha(actual.content),
+        totalBytes: actual.content.length,
+        offset: 0,
+        bytesBase64: actual.content.toString("base64"),
+        availability: "available",
+        eof: true,
+      };
+    };
+    f.ports.assertEvidenceCurrent = (_grant, _payload, evidence, authority) => {
+      authority.assertCurrent();
+      if (
+        evidence.kind !== "bytes" ||
+        evidence.revision !== recorded.revision ||
+        evidence.digest !== sha(recorded.content) ||
+        sha(actual.content) !== evidence.digest
+      )
+        throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
+    };
+    return { f, actual, recorded };
+  }
+
+  async function expiredLease(f: LeaseFixture) {
+    const binding = await f.enroll();
+    await f.request(binding, { operation: "issuerLease" }, "lease");
+    expect(leaseContinuation(f, binding)).toEqual({ current: true, code: undefined });
+    f.advance(5000);
+    expect(leaseContinuation(f, binding)).toEqual({
+      current: false,
+      code: "MANAGER_PEER_EXPIRED",
+    });
+    return binding;
+  }
+
+  it("reads finished content after the lease expired while its recorded digest still matches", async () => {
+    const { f, recorded } = finishedOutput();
+    const binding = await expiredLease(f);
+    const result = await f.request(binding, bytesPayload, "finished-read");
+    expect(result.state).toBe("completed");
+    if (result.evidence?.kind !== "bytes") throw new Error("expected bytes");
+    expect(result.evidence.digest).toBe(sha(recorded.content));
+    expect(Buffer.from(result.evidence.bytesBase64, "base64")).toEqual(recorded.content);
+    // The read neither needed nor created a lease.
+    expect(leaseContinuation(f, binding).code).toBe("MANAGER_PEER_EXPIRED");
+  });
+
+  it("refuses the same read once the recorded digest or revision no longer matches", async () => {
+    const { f, actual } = finishedOutput();
+    const binding = await expiredLease(f);
+    actual.content = Buffer.from("changed after it finished");
+    await expect(f.request(binding, bytesPayload, "changed-digest")).rejects.toMatchObject({
+      code: "MANAGER_PEER_SCOPE_INVALID",
+    });
+    actual.content = Buffer.from("finished report");
+    actual.revision = "revision-2";
+    await expect(f.request(binding, bytesPayload, "changed-revision")).rejects.toMatchObject({
+      code: "MANAGER_PEER_SCOPE_INVALID",
+    });
+  });
+
+  it("still refuses a finished read for a revoked grant or a removed target principal", async () => {
+    const { f } = finishedOutput();
+    const binding = await expiredLease(f);
+    f.targets.delete("project");
+    await expect(f.request(binding, bytesPayload, "target-removed")).rejects.toMatchObject({
+      code: "MANAGER_PEER_ACCESS_DENIED",
+    });
+    f.targets.set("project", "target-generation");
+    f.service.revoke(binding.grantId);
+    await expect(f.request(binding, bytesPayload, "revoked")).rejects.toMatchObject({
+      code: "MANAGER_PEER_REVOKED",
+    });
+  });
+
+  it("never dispatches or mutates without a lease that can be proven, while finished reads continue", async () => {
+    const { f } = finishedOutput();
+    const binding = await expiredLease(f);
+    f.offline(true); // The source issuer cannot be re-proven.
+    await expect(
+      f.request(binding, { operation: "cancel", reason: "Stop the work" }, "dispatch"),
+    ).rejects.toMatchObject({
+      code: "MANAGER_PEER_UNAVAILABLE",
+    });
+    await expect(f.request(binding, { operation: "status" }, "live-state")).rejects.toMatchObject({
+      code: "MANAGER_PEER_UNAVAILABLE",
+    });
+    expect(f.counts().executeCount).toBe(0);
+    expect((await f.request(binding, bytesPayload, "still-finished")).state).toBe("completed");
+    expect(f.counts().executeCount).toBe(0);
+  });
+
+  it("a slow native read outlasts the lease: dispatch is refused, the finished read is not", async () => {
+    const { f } = finishedOutput();
+    const binding = await f.enroll();
+    const dispatch = { operation: "cancel" as const, reason: "Stop the work" };
+    const socket = {};
+    const next = await admitLeaseRequest(f, binding, dispatch, "slow-dispatch", socket);
+    const gate = holdLeaseAuthority(f, "currentSource", binding.grantId);
+    const pending = leaseRequestOutcome(f.service.execute(next.handle, dispatch));
+    try {
+      await gate.entered;
+      f.advance(5000); // The native source read is still in flight; the lease window has passed.
+      const read = await f.request(binding, bytesPayload, "read-during-slow-native");
+      expect(read.state).toBe("completed");
+      gate.release();
+      expect((await pending).code).toBe("MANAGER_PEER_EXPIRED");
+      expect(f.counts().executeCount).toBe(0);
+    } finally {
+      gate.release();
+      await pending;
+    }
+  });
+
+  it("a slow heartbeat re-proof retires the lane lease without making finished content unreadable", async () => {
+    const { f } = finishedOutput();
+    const binding = await f.enroll();
+    const socket = {};
+    await f.request(binding, { operation: "issuerLease" }, "lease", socket);
+    const gate = holdLeaseAuthority(f, "currentTarget", binding.grantId);
+    const refresh = f.service.refreshIssuerLease(binding.grantId).then(
+      () => undefined,
+      (error: unknown) => (error instanceof ManagerPeerError ? error.code : "unexpected"),
+    );
+    try {
+      await gate.entered;
+      f.advance(5000);
+      expect((await f.request(binding, bytesPayload, "read-while-refreshing")).state).toBe(
+        "completed",
+      );
+      gate.release();
+      expect(await refresh).toBe("MANAGER_PEER_EXPIRED");
+      expect((await f.request(binding, bytesPayload, "read-after-retire")).state).toBe("completed");
+      expect(leaseContinuation(f, binding).code).toBe("MANAGER_PEER_EXPIRED");
+    } finally {
+      gate.release();
+      await refresh;
+    }
+  });
+
+  it("heartbeat refresh of a live lane is unchanged", async () => {
+    const { f } = finishedOutput();
+    const binding = await f.enroll();
+    await f.request(binding, { operation: "issuerLease" }, "lease", {});
+    f.advance(1500);
+    await f.service.refreshIssuerLease(binding.grantId);
+    expect(leaseContinuation(f, binding)).toEqual({ current: true, code: undefined });
+    f.advance(3499);
+    expect(leaseContinuation(f, binding)).toEqual({ current: true, code: undefined });
+    f.advance(1);
+    expect(leaseContinuation(f, binding).code).toBe("MANAGER_PEER_EXPIRED");
+  });
+});
