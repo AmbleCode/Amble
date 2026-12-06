@@ -7,6 +7,14 @@ import { DesktopKeyBar, type DesktopKeyBarProps } from "./index";
 import type { KeyboardToolsAdmission } from "./types";
 
 const themeState = vi.hoisted(() => ({ dark: true, scale: 1 }));
+// The platform reports the user's text size as fontScale; the fixture drives it from the same value.
+vi.mock("react-native", async (importOriginal) => {
+  const original = await importOriginal<typeof import("react-native")>();
+  return {
+    ...original,
+    useWindowDimensions: () => ({ ...original.useWindowDimensions(), fontScale: themeState.scale }),
+  };
+});
 vi.mock("lucide-react-native", async (importOriginal) => {
   const original = await importOriginal<Record<string, unknown>>();
   const { Keyboard, KeyboardOff } =
@@ -107,12 +115,14 @@ describe("docked key bar", () => {
     await page.viewport(width, 600);
     await render();
     const keys = page.getByTestId("desktop-key-bar-keys").element();
-    const rowTops = new Set(
-      [...keys.querySelectorAll("button")].map((node) =>
-        Math.round(node.getBoundingClientRect().top),
-      ),
-    );
-    expect(rowTops.size).toBe(rows);
+    const rowCount = () =>
+      new Set(
+        [...keys.querySelectorAll("button")].map((node) =>
+          Math.round(node.getBoundingClientRect().top),
+        ),
+      ).size;
+    // The bar measures itself after the first paint, then settles on its row count.
+    await expect.poll(rowCount).toBe(rows);
     for (const node of keys.querySelectorAll("button")) {
       const rect = node.getBoundingClientRect();
       expect(rect.left).toBeGreaterThanOrEqual(-1);

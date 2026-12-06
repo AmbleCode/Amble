@@ -101,7 +101,8 @@ const fixture = vi.hoisted(() => ({
   reportCallback: undefined as (() => void | Promise<void>) | undefined,
   reportInLayout: false,
 }));
-vi.mock("@/hooks/pointer-capabilities", () => ({
+vi.mock("@/hooks/pointer-capabilities", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/hooks/pointer-capabilities")>()),
   usePointerCapabilities: () => fixture.pointer,
 }));
 vi.mock("@/components/ui/dropdown-menu", async (importOriginal) => {

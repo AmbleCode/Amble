@@ -73,6 +73,9 @@ export function resolveDesktopKeyBarRows(input: {
   fontScale: number;
   canToggleKeyboard: boolean;
 }): readonly (readonly DesktopKeyBarControl[])[] {
+  // Before the first measurement the bar draws the usual phone layout, so it never flashes
+  // an extra row.
+  const measured = input.availableWidth > 0;
   const base: readonly (readonly DesktopKeyBarControl[])[] = resolveTerminalVirtualKeyboardRows({
     isCompact: false,
     availableWidth: input.availableWidth,
@@ -84,7 +87,7 @@ export function resolveDesktopKeyBarRows(input: {
     rows = [[...insertAfterShift(base[0], meta), tools]];
   } else if (
     base.length === 2 &&
-    input.availableWidth >= SEVEN_KEY_MIN_WIDTH &&
+    (!measured || input.availableWidth >= SEVEN_KEY_MIN_WIDTH) &&
     input.fontScale <= SEVEN_KEY_MAX_FONT_SCALE
   ) {
     rows = [insertAfterShift(base[0], meta), [...base[1], tools]];

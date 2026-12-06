@@ -58,6 +58,7 @@ export function VirtualKeyButton({
       accessibilityHint={accessibilityHint}
       accessibilityRole="button"
       accessibilityState={accessibilityState}
+      aria-selected={selected}
       disabled={disabled}
       testID={testID}
       onPress={onPress}
