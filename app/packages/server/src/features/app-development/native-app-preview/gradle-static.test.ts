@@ -1,5 +1,10 @@
 import { expect, test } from "vitest";
-import { staticAndroidApplication, staticGradleModules, tokenizeGradle } from "./gradle-static.js";
+import {
+  parseVersionCatalogPlugins,
+  staticAndroidApplication,
+  staticGradleModules,
+  tokenizeGradle,
+} from "./gradle-static.js";
 
 test("tokenizer preserves literals and ignores comments", () => {
   expect(
@@ -33,4 +38,28 @@ test("rejects dynamic and oversized static metadata", () => {
       `plugins { id("com.android.application") }\napplicationId = "com.example." + name`,
     ),
   ).toMatchObject({ dynamic: true });
+});
+
+test("reads single-line version catalog plugin entries by their generated accessor path", () => {
+  const catalog = parseVersionCatalogPlugins(
+    [
+      "[versions]",
+      'agp = "8.8.0"',
+      "[libraries]",
+      'core = { module = "x:y" }',
+      "[plugins]",
+      "# comment",
+      'android-application = { id = "com.android.application", version.ref = "agp" }',
+      'kotlin_android = { version = "2.0.0", id = "org.jetbrains.kotlin.android" }',
+      'short-form = "com.example.short:1.0"',
+      'multi-line = {',
+      '  id = "ignored.multi.line"',
+      "}",
+    ].join("\n"),
+  );
+  expect([...catalog]).toEqual([
+    ["android.application", "com.android.application"],
+    ["kotlin.android", "org.jetbrains.kotlin.android"],
+    ["short.form", "com.example.short"],
+  ]);
 });

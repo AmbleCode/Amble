@@ -1,6 +1,10 @@
 import path from "node:path";
 import { describe, expect, test, vi } from "vitest";
-import { inspectAndroidSelections, type AndroidSelectionFilesystem } from "./android-selection.js";
+import {
+  androidSelectionRefusal,
+  inspectAndroidSelections,
+  type AndroidSelectionFilesystem,
+} from "./android-selection.js";
 
 function fixture(files: Record<string, string>, root = path.resolve("/fixtures/project")) {
   const normalized = new Map(
@@ -194,5 +198,98 @@ describe("inspectAndroidSelections", () => {
     const result = await inspectAndroidSelections({ projectDirectory: root, filesystem });
     expect(result.selections).toEqual([]);
     expect(result.diagnostics).toContainEqual({ code: "ANDROID_SELECTION_PATH_ESCAPE" });
+  });
+
+  const catalog = [
+    "[versions]",
+    "agp = \"8.8.0\"",
+    "[plugins]",
+    "android-application = { id = \"com.android.application\", version.ref = \"agp\" }",
+    "kotlin-android = { id = \"org.jetbrains.kotlin.android\", version = \"2.0.0\" }",
+    "legacy-short = \"com.example.legacy:1.0\"",
+  ].join("\n");
+
+  test("resolves a version catalog plugin alias to the Android application plugin", async () => {
+    const { root, filesystem } = fixture({
+      "settings.gradle.kts": settings,
+      "gradle/libs.versions.toml": catalog,
+      "app/build.gradle.kts": `plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.kotlin.android)
+}
+android { defaultConfig { applicationId = "com.example.cat" } }`,
+    });
+    expect(await inspectAndroidSelections({ projectDirectory: root, filesystem })).toEqual({
+      diagnostics: [],
+      selections: [
+        {
+          projectPath: ".",
+          modulePath: "app",
+          variantName: "debug",
+          applicationId: "com.example.cat",
+        },
+      ],
+    });
+  });
+
+  test("does not treat an alias applied with apply false, or a non-application alias, as the app", async () => {
+    const { root, filesystem } = fixture({
+      "settings.gradle.kts": settings,
+      "gradle/libs.versions.toml": catalog,
+      "app/build.gradle.kts": `plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android)
+}`,
+    });
+    const result = await inspectAndroidSelections({ projectDirectory: root, filesystem });
+    expect(result.selections).toEqual([]);
+    expect(result.diagnostics).toEqual([{ code: "ANDROID_SELECTION_NOT_APPLICATION" }]);
+  });
+
+  test("keeps an alias the catalog cannot resolve, or another catalog name, unsupported", async () => {
+    for (const plugin of ["alias(libs.plugins.missing.entry)", "alias(other.plugins.android.application)"]) {
+      const { root, filesystem } = fixture({
+        "settings.gradle.kts": settings,
+        "gradle/libs.versions.toml": catalog,
+        "app/build.gradle.kts": `plugins { ${plugin} }`,
+      });
+      const result = await inspectAndroidSelections({ projectDirectory: root, filesystem });
+      expect(result.selections).toEqual([]);
+      expect(result.diagnostics).toEqual([{ code: "ANDROID_SELECTION_NOT_APPLICATION" }]);
+    }
+  });
+
+  test("a computed alias elsewhere in the build file still makes the configuration dynamic", async () => {
+    const { root, filesystem } = fixture({
+      "settings.gradle.kts": settings,
+      "gradle/libs.versions.toml": catalog,
+      "app/build.gradle.kts": `plugins { alias(libs.plugins.android.application) }
+android { defaultConfig { applicationId = "com.example.cat" } }
+val x = alias(computed())`,
+    });
+    const result = await inspectAndroidSelections({ projectDirectory: root, filesystem });
+    expect(result.selections).toEqual([]);
+    expect(result.diagnostics).toEqual([{ code: "ANDROID_SELECTION_DYNAMIC_CONFIGURATION" }]);
+  });
+
+  test("words every refusal for the person instead of one generic message", () => {
+    expect(androidSelectionRefusal([{ code: "ANDROID_SELECTION_UNSUPPORTED_SETTINGS" }])).toContain(
+      "includeBuild",
+    );
+    expect(androidSelectionRefusal([{ code: "ANDROID_SELECTION_NOT_APPLICATION" }])).toContain(
+      "gradle/libs.versions.toml",
+    );
+    expect(androidSelectionRefusal([{ code: "ANDROID_SELECTION_DYNAMIC_CONFIGURATION" }])).toContain(
+      "conditions, loops or computed application ids",
+    );
+    expect(androidSelectionRefusal([])).toBe(
+      "Amble found no Android application module it can select safely.",
+    );
+    expect(
+      androidSelectionRefusal([
+        { code: "ANDROID_SELECTION_NOT_APPLICATION" },
+        { code: "ANDROID_SELECTION_NOT_APPLICATION" },
+      ]).split("Custom convention plugins").length,
+    ).toBe(2);
   });
 });

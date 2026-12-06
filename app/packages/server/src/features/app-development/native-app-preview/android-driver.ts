@@ -1,7 +1,11 @@
 import { createHash } from "node:crypto";
 import { access, mkdir, opendir, realpath, rm } from "node:fs/promises";
 import path from "node:path";
-import { inspectAndroidSelections, type AndroidSelection } from "./android-selection.js";
+import {
+  androidSelectionRefusal,
+  inspectAndroidSelections,
+  type AndroidSelection,
+} from "./android-selection.js";
 import { inspectNativeProjectStructure } from "./discovery.js";
 import { inspectNativeToolchains } from "./toolchains.js";
 import { createNativeMetadataGateway } from "./filesystem.js";
@@ -302,8 +306,7 @@ export function createSystemAndroidPreviewDriver(options: {
           id: "android-application-selection",
           label: "Android application target",
           status: "unsupported",
-          detail:
-            "ANDROID_INVALID_INPUT · No application target can be selected safely. Preview currently requires literal module includes, an explicit com.android.application plugin, and static debug variants; plugin aliases and computed Gradle configuration are unsupported.",
+          detail: `ANDROID_INVALID_INPUT · ${androidSelectionRefusal(inventory.diagnostics)}`.slice(0, 512),
         });
       if (watch) for (const item of requirements) item.platform = "android";
       const watches = watch?.watches ?? [];
