@@ -865,7 +865,22 @@ export default function contribute(server) {
 
   const openCodeClient = new OpenCodeV2AgentClient({
     logger: createTestLogger(),
-    settings: { env: { HOME: home, XDG_DATA_HOME: dataHome } },
+    // The fixture runtime replaces the CLI; the host must not probe for an installed binary.
+    isOpenCodeAvailable: async () => true,
+    // Explicit provider environment: the launch env's OPENCODE_DB would otherwise point at the
+    // host's own database instead of this fixture's.
+    settings: {
+      env: {
+        HOME: home,
+        XDG_DATA_HOME: dataHome,
+        OPENCODE_DB: path.join(openCodeDir, "opencode.db"),
+        // Clear the host's saved OpenCode account profile so it cannot rewrite the fixture roots.
+        LYRE_OPENCODE_ACCOUNT_HOME: "",
+        LYRE_OPENCODE_ACCOUNT_SERVICE: "",
+        LYRE_DIRECT_OPENCODE_PROVIDER: "",
+        LYRE_DIRECT_OPENCODE_KEY_ENV: "",
+      },
+    },
     runtime: harness.runtime,
   });
 
@@ -873,6 +888,11 @@ export default function contribute(server) {
     mcpEnabled: false,
     pluginsEnabled: false,
     agentClients: { opencode: openCodeClient },
+    providerOverrides: {
+      // The fixture runtime replaces the CLI; point the provider's installation probe at a
+      // binary every runner has so the provider reports ready on CI too.
+      opencode: { command: [process.execPath, "--version"] },
+    },
     builtinPlugins: new BuiltinPluginLoader(plugins, [
       "codex-usage-source",
       "opencode-go-usage-source",

@@ -499,6 +499,17 @@ export function createManagerPeerSource(ports: {
     );
     if (!output || output.sizeBytes > maxBytes)
       throw new ManagerPeerError("MANAGER_PEER_SCOPE_INVALID");
+    // A producer output captured earlier is immutable at the revision the finished turn produced.
+    // Verify the current metadata against that snapshot and reuse its bytes instead of reading
+    // them again through an observation whose freshness window may have passed.
+    const captured = bytes.get(managerPeerOutputCacheKey(task, ref));
+    if (
+      captured &&
+      captured.revision === output.revision &&
+      createHash("sha256").update(captured.bytes).digest("hex") === output.digest &&
+      managerPeerDigest(captured.binding) === managerPeerDigest(link.binding)
+    )
+      return captured;
     const actual = await outputReader.read(link.binding, output, {
       requestId: `bytes:${randomUUID()}`,
       signal: authority.signal,
@@ -1321,11 +1332,16 @@ export function createManagerPeerSource(ports: {
       const task = boundTasks.get(authority);
       assertManagerPeerOutputAllocation(task, ref);
       const link = linkFor({ task, ...ref });
-      return assertManagerPeerOutputCapture(
-        bytes.get(managerPeerOutputCacheKey(task, ref)),
-        link.binding,
-        maxBytes,
-      );
+      // A producer output captured for the finished turn is verified by its recorded digest and
+      // revision at the inspection fence; reuse that snapshot instead of requiring a live
+      // channel lease merely to read the same immutable bytes again.
+      const captured = bytes.get(managerPeerOutputCacheKey(task, ref));
+      if (captured) {
+        if (managerPeerDigest(captured.binding) !== managerPeerDigest(link.binding))
+          throw new ManagerPeerError("MANAGER_PEER_REVOKED");
+        return captured;
+      }
+      return assertManagerPeerOutputCapture(undefined, link.binding, maxBytes);
     },
     dependencies: async (
       input: { task: ManagerTask; dependencies: ManagerRemoteInput["dependencies"] },
