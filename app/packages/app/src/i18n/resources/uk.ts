@@ -41,6 +41,7 @@ import { connectorsResources } from "./connectors";
 import { botsLearningResources } from "./bots-learning";
 import { botsTeachResources } from "./bots-teach";
 import { agentBrowserPreviewResources } from "./agent-browser-preview";
+import { browserAgentAccessResources } from "./browser-agent-access";
 import { botsKnowledgeResources } from "./bots-knowledge";
 import { botsSettingsResources } from "./bots-settings";
 import { scheduleRunOnResources } from "./schedule-run-on";
@@ -147,6 +148,7 @@ const ukBase = {
   botsLearning: botsLearningResources["uk"],
   botsTeach: botsTeachResources["uk"],
   agentBrowserPreview: agentBrowserPreviewResources["uk"],
+  browserAgentAccess: browserAgentAccessResources["uk"],
   botsKnowledge: botsKnowledgeResources["uk"],
   botsSettings: botsSettingsResources["uk"],
   credentialPool: credentialPoolResources["uk"],

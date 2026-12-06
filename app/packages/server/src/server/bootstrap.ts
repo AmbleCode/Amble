@@ -437,6 +437,8 @@ import {
   type CliConfigOverrides,
 } from "./config.js";
 import { isPaseoToolPolicyEnabled, resolvePaseoToolPolicy } from "./agent/paseo-tool-policy.js";
+import { BrowserAccessStore } from "./browser-tools/access-policy.js";
+import { createBrowserAccessRoutes } from "./browser-tools/access-routes.js";
 import { BrowserToolsBroker, DEFAULT_MAX_TABS_PER_WORKSPACE } from "./browser-tools/broker.js";
 import { DaemonConfigBrowserToolsPolicy } from "./browser-tools/policy.js";
 import { WorkspaceGitServiceImpl } from "./workspace-git-service.js";
@@ -1104,9 +1106,14 @@ async function assemblePaseoDaemon({
   // The Bots live screen is advertised only while a browser host is registered, so tell clients when
   // that changes. Trailing debounce: a window that keeps reconnecting sends one update, not one each.
   let browserHostAnnounceTimer: NodeJS.Timeout | null = null;
+  // Which agents may use the browser tools. Stored beside the daemon data, not in the config a paired
+  // client can patch; only the host owner's local route changes it.
+  const browserAccess = new BrowserAccessStore(path.join(config.paseoHome, "browser-access"));
+  await browserAccess.load();
   const browserToolsBroker = new BrowserToolsBroker({
     preferredHostKind: headlessBrowser.preferredHostKind,
     maxTabsPerWorkspace: DEFAULT_MAX_TABS_PER_WORKSPACE,
+    authorizeAgentTool: (caller, command) => browserAccess.decide(caller, command),
     onAvailabilityChanged: () => {
       if (browserHostAnnounceTimer) clearTimeout(browserHostAnnounceTimer);
       browserHostAnnounceTimer = setTimeout(() => {
@@ -1623,6 +1630,7 @@ async function assemblePaseoDaemon({
       "/api/managed-ai",
       "/api/locked-host",
       "/api/web-access",
+      "/api/browser-access",
       "/api/computer-use",
       "/api/schedule-webhooks",
       "/api/cross-host-agent",
@@ -1708,6 +1716,7 @@ async function assemblePaseoDaemon({
     }),
   );
   app.use("/api/web-access", createWebAccessRoutes({ service: webAccess }));
+  app.use("/api/browser-access", createBrowserAccessRoutes({ store: browserAccess }));
   app.use(
     "/api/computer-use",
     createComputerUseRoutes({

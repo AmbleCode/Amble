@@ -24,6 +24,16 @@ that owns the tab, sends the command and returns the host's answer.
   proxy listens on loopback only and requires per-launch credentials. If it cannot start, the browser
   does not launch. WebRTC is limited to proxied paths.
 - `policy.ts` is the owner's browser tools switch.
+- `access-policy.ts` decides which agents may use the tools while that switch is on. `all` (the
+  default, and what every host had before) allows every agent; `listed` allows only the agents and
+  workspaces the owner named, so an agent another agent creates has no access unless it or its
+  workspace is listed. The broker applies it to every call a `browser_*` tool makes (`source:
+  "agent-tool"`) before choosing a host, so a refused agent reaches no host and learns nothing about
+  tabs. The Bots, sign-in and preview features call the broker for the owner's own purposes and keep
+  their own gates. The policy lives in `<home>/browser-access/`, not in the config a paired client
+  can patch; `access-routes.ts` is the only way to change it, behind the local-owner check. An
+  unreadable policy file fails closed. Refusals (once per caller and command per minute) and policy
+  changes go to `browser-access-audit.jsonl` as ids, command names and counts: no URLs or page data.
 
 Loopback and private networks are still allowed: previews and local services are the point of the
 browser. The guard blocks only the destinations a page must never reach from a cloud computer.

@@ -8,6 +8,7 @@ import {
   type BrowserAutomationExecuteRequest,
   type BrowserAutomationExecuteResponse,
 } from "@getpaseo/protocol/browser-automation/rpc-schemas";
+import type { BrowserAccessDecision } from "./access-policy.js";
 import { BrowserToolsDiagnostics, type BrowserToolsDiagnosticsSnapshot } from "./diagnostics.js";
 import {
   browserToolsFailure,
@@ -34,6 +35,12 @@ export interface BrowserToolsExecuteInput {
   requestId?: string;
   timeoutMs?: number;
   browserHostId?: string;
+  /**
+   * "agent-tool" marks a call made by an agent through a `browser_*` tool; only those are checked
+   * against the owner's access policy. The Bots, sign-in and preview callers act for the owner's own
+   * features and carry their own gates.
+   */
+  source?: "agent-tool";
 }
 
 interface PendingBrowserToolsRequest {
@@ -103,6 +110,14 @@ export interface BrowserToolsBrokerOptions {
    * against the host's own list of that workspace's tabs, so tabs a person closed do not count.
    */
   maxTabsPerWorkspace?: number;
+  /**
+   * Decides whether an agent may use the browser tools at all. Called for every `agent-tool` call
+   * before a host is chosen, so a refused agent reaches no host and learns nothing about tabs.
+   */
+  authorizeAgentTool?: (
+    caller: { agentId?: string; workspaceId?: string },
+    command: string,
+  ) => BrowserAccessDecision;
 }
 
 const DEFAULT_BROWSER_TOOLS_TIMEOUT_MS = 15_000;
@@ -131,6 +146,7 @@ export class BrowserToolsBroker {
   private readonly strandedTabs = new Map<string, string>();
   private readonly diagnostics = new BrowserToolsDiagnostics();
   private readonly maxTabsPerWorkspace: number;
+  private readonly authorizeAgentTool: BrowserToolsBrokerOptions["authorizeAgentTool"];
   private readonly hostIdKey = randomBytes(32);
   // Routing state is keyed by the stable browserHostId, never by a connection's own id.
   private readonly viewHostByTargetId = new Map<string, string>();
@@ -149,6 +165,7 @@ export class BrowserToolsBroker {
     this.preferredHostKind = options.preferredHostKind;
     this.onAvailabilityChanged = options.onAvailabilityChanged;
     this.maxTabsPerWorkspace = options.maxTabsPerWorkspace ?? 0;
+    this.authorizeAgentTool = options.authorizeAgentTool;
   }
 
   /** Redacted counts and recent failures: command names, outcome codes and durations only. */
@@ -268,6 +285,22 @@ export class BrowserToolsBroker {
     return payload;
   }
 
+  private refuseUnauthorisedAgent(
+    input: BrowserToolsExecuteInput,
+    requestId: string,
+  ): BrowserToolsResponsePayload | null {
+    if (input.source !== "agent-tool" || !this.authorizeAgentTool) return null;
+    const decision = this.authorizeAgentTool(
+      {
+        ...(input.agentId ? { agentId: input.agentId } : {}),
+        ...(input.workspaceId ? { workspaceId: input.workspaceId } : {}),
+      },
+      input.command.command,
+    );
+    if (decision.allowed) return null;
+    return browserToolsFailure({ requestId, code: "browser_denied", message: decision.message });
+  }
+
   private executeFocusView(
     request: BrowserAutomationExecuteRequest,
     targetId: string,
@@ -295,6 +328,9 @@ export class BrowserToolsBroker {
     input: BrowserToolsExecuteInput,
   ): Promise<BrowserToolsResponsePayload> {
     const requestId = input.requestId ?? this.createRequestId();
+
+    const refused = this.refuseUnauthorisedAgent(input, requestId);
+    if (refused) return refused;
 
     const request = BrowserAutomationExecuteRequestSchema.safeParse({
       type: "browser.automation.execute.request",
@@ -351,8 +387,8 @@ export class BrowserToolsBroker {
 
     const timeoutMs = input.timeoutMs ?? this.defaultTimeoutMs;
     if (request.data.command.command === "new_tab" && this.maxTabsPerWorkspace > 0) {
-      const refused = await this.refuseTabOverLimit(host.value, request.data, timeoutMs);
-      if (refused) return refused;
+      const overLimit = await this.refuseTabOverLimit(host.value, request.data, timeoutMs);
+      if (overLimit) return overLimit;
     }
 
     return this.sendRequest({
