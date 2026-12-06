@@ -625,6 +625,12 @@ function withAllowlistNote(raw: unknown, appAllowlist: string[]): ComputerUseRes
     appAllowlist.length === 0
       ? "No applications are allowlisted on this computer, so every app-scoped tool will be refused."
       : `Allowlisted applications: ${appAllowlist.join(", ")}. Do not control apps that are not in this list.`;
-  result.content = [...result.content, { type: "text", text: `${note} ${REQUEST_ACCESS_HINT}` }];
+  result.content = [
+    ...result.content,
+    {
+      type: "text",
+      text: `${note} Amble itself and its approval prompts can never be controlled. ${REQUEST_ACCESS_HINT}`,
+    },
+  ];
   return result;
 }
