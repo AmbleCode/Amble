@@ -32,6 +32,14 @@ function snapshot(node: HTMLElement) {
   };
 }
 
+// The patched state keeps the CSSOM in step incrementally. A full rebuild from state happens when
+// the tag gets a new stylesheet (its text was rewritten or it was attached again).
+function rebuild(state: CSSState) {
+  const tag = document.getElementById("unistyles-web") as HTMLStyleElement;
+  tag.textContent = "/* rebuilt */";
+  (state as unknown as { sheet: { refresh(): void } }).sheet.refresh();
+}
+
 function sheet() {
   return (document.getElementById("unistyles-web") as HTMLStyleElement).sheet!;
 }
@@ -59,8 +67,9 @@ describe("patched Unistyles CSS updates in a real browser", () => {
 
     state.add("changing", { width: 127, height: 31, color: "red" });
     expect(snapshot(node)).toMatchObject({ width: 127, height: 31, color: "rgb(255, 0, 0)" });
+    // A class hash names one style object, so adding it again replaces its declarations.
     state.add("changing", { width: 143, color: "blue" });
-    expect(snapshot(node)).toMatchObject({ width: 143, height: 31, color: "rgb(0, 0, 255)" });
+    expect(snapshot(node)).toMatchObject({ width: 143, height: 0, color: "rgb(0, 0, 255)" });
     state.remove("changing");
     expect(getComputedStyle(node).color).not.toBe("rgb(0, 0, 255)");
     expect(sheet().cssRules).toHaveLength(1);
@@ -94,7 +103,7 @@ describe("patched Unistyles CSS updates in a real browser", () => {
       mediaQuery: "@media (min-width: 900px)",
       isMq: true,
     });
-    state.recreate();
+    rebuild(state);
     const node = element("before base late after mq");
     const serialize = vi.spyOn(state, "getStyles");
     state.add("late", { width: 151 });
@@ -109,7 +118,7 @@ describe("patched Unistyles CSS updates in a real browser", () => {
     await page.viewport(390, 700);
     expect(snapshot(node).width).toBe(159);
     const incremental = snapshot(node);
-    state.recreate();
+    rebuild(state);
     expect(snapshot(node)).toEqual(incremental);
   });
 
@@ -130,7 +139,7 @@ describe("patched Unistyles CSS updates in a real browser", () => {
       opacity: "0.4",
     });
     const incremental = snapshot(node);
-    state.recreate();
+    rebuild(state);
     expect(snapshot(node)).toEqual(incremental);
     expect(getComputedStyle(node, "::before").color).toBe("rgb(0, 0, 255)");
   });
@@ -171,7 +180,7 @@ describe("patched Unistyles CSS updates in a real browser", () => {
     document.documentElement.classList.replace("light", "dark");
     expect(snapshot(node).color).toBe("rgb(0, 0, 255)");
     state.addTheme("dark", { colors: { text: "green" } });
-    state.recreate();
+    rebuild(state);
     expect(snapshot(node).color).toBe("rgb(0, 128, 0)");
     state.reset();
     state.add("fresh", { width: 51, color: "var(--colors-text)" });
@@ -190,7 +199,7 @@ describe("patched Unistyles CSS updates in a real browser", () => {
     state.add("after", { width: 82 });
     expect(snapshot(element("after")).width).toBe(82);
     const incremental = snapshot(node);
-    state.recreate();
+    rebuild(state);
     expect(snapshot(node)).toEqual(incremental);
   });
 
