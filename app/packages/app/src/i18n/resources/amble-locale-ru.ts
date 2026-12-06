@@ -3484,6 +3484,10 @@ export const ruLocalePorted = {
         builtin: {
           image: "Изображение",
           pdf: "PDF",
+          office: "Документ Office",
+          apple: "Документ Apple",
+          spreadsheet: "Электронная таблица",
+          ebook: "Электронная книга",
           source: "Исходный текст",
         },
       },

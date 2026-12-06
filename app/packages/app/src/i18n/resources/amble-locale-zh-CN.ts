@@ -74,7 +74,7 @@ export const zhCNLocalePorted = {
     recovery: "如果需要帮助",
     englishDetails: "详细指南目前以英语提供。现有的翻译回答仍然可用。",
     categories: {
-      song: "Music与Spaces",
+      song: "Bots与Spaces",
       start: "开始使用",
       connections: "计算机与访问权限",
       projects: "项目与工作区",
@@ -3301,6 +3301,10 @@ export const zhCNLocalePorted = {
         builtin: {
           image: "图片",
           pdf: "PDF",
+          office: "Office 文档",
+          apple: "Apple 文档",
+          spreadsheet: "电子表格",
+          ebook: "电子书",
           source: "源代码",
         },
       },

@@ -212,7 +212,7 @@ export function stageBotsMemoryInProjectBrief(
     state.draft.text
   )
     return false;
-  const text = `${memory.text}\n\nMusic memory ${memory.id}, revision ${memory.revision}; source conversation ${memory.origin.agentId}; saved ${new Date(memory.origin.createdAt).toISOString()}.`;
+  const text = `${memory.text}\n\nBots memory ${memory.id}, revision ${memory.revision}; source conversation ${memory.origin.agentId}; saved ${new Date(memory.origin.createdAt).toISOString()}.`;
   if (text.length > 4000 || memory.title.length > 120) return false;
   model.setDraft({ id: null, kind: "decision", title: memory.title, text });
   return model.getState().draft.text === text;

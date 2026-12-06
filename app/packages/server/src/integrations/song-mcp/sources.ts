@@ -114,7 +114,7 @@ export async function withBotsHttpClient<T>(
     },
   });
   const client = new Client(
-    { name: "Amble Song reviewed sources", version: "1.0.0" },
+    { name: "Amble Bots reviewed sources", version: "1.0.0" },
     { capabilities: {} },
   );
   try {

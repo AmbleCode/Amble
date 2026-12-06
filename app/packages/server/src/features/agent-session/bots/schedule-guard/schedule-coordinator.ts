@@ -241,7 +241,7 @@ export class ScheduleBotsCoordinator {
     } catch {
       this.host.logger.warn(
         { code: "SONG_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
-        "Song scheduled work is deferred",
+        "Bots scheduled work is deferred",
       );
       return false;
     }
@@ -375,7 +375,7 @@ export class ScheduleBotsCoordinator {
     } catch (error) {
       this.host.logger.warn(
         { err: error, code: "SONG_RUNTIME_UNAVAILABLE", scheduleId: schedule.id },
-        "Song wake outcome could not be recorded",
+        "Bots wake outcome could not be recorded",
       );
     }
   }

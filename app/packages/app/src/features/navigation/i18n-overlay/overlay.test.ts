@@ -35,21 +35,22 @@ import { mergeResources } from "./merge";
 // remote desktop help article. Additions are base keys, public links, Apple Watch and Bots
 // strings, and in uk the Ukrainian strings that were missing for them.
 //
-// Re-pinned 2026-11-27 for ar, es, fr, ja, ko, pt-BR, ru, uk and zh-CN after text-only changes: the
-// notification mode `mine`/`all` descriptions no longer promise alerts when prompts finish (now
-// off by default) and point to the event choices, matching English; es/ru remote desktop help now
-// says the viewer takes control when allowed, matching English. No key was added or removed.
+// Re-pinned 2026-12-05 after removing the last Song/Music wording from the ja and zh-CN help
+// categories (both now say Bots) and adding the Files-tab office, Apple, spreadsheet and e-book
+// reader labels. Those four new leaves are excluded below as newer Amble keys. The en and other
+// locale pins also refreshed the drift that was already present on origin/main; the served text
+// differs only by the reviewed additions and the two category labels above.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "a2831f0a21392e67a64307ba54d1def79897f25ca4fef98e54bcb6c8176ba616",
-  en: "99cc4fcfa39d5816830e2a076f7c97a7cf968749dd8c3ca354e9da3a720dfa86",
-  es: "593f9f9efcc14ca19d93524e564b654ec64b5ef9d01f6ab8f12b7c3e3f666acb",
-  fr: "506fe32fca49aba4991bbc61a527f5420cd0725bb0fc74c4ed740c549f8db17a",
-  ja: "d8eefdcb3f27ea5c956302e1c1452c7b42c08d71b098f86299dd063785a27a73",
-  ko: "e11e821c97a64d725d6d547f66ac7b33857ffa3b07eb228605951a940fad0ff0",
-  "pt-BR": "cd117f6d85c9191f11270d2b063fd6b7d828890e79d62715a6ced1b9d58cc6a0",
-  ru: "3de6c26c84baab1a7f1fd7c0162339683881b1aa829143d7cfa17756d7397dd4",
-  "zh-CN": "89e88b1b623dcffb72715937e4d671127168c605f6936488d50acceb47d2e40c",
-  uk: "ce8b062f07f3f2588a256d5e438d24c1983815ae2006a741a5273f4f6405707b",
+  ar: "ccdcaee7a07a0518cc21d4e7a7fe12e52aa8a4e0343b72bddd7348d28cd9615f",
+  en: "eb1658d6a1c2cf7933fb004a56d3304edac042807b32fc45b1c943bcd5c5514b",
+  es: "7893b02789f9c5936aab14e47963e18632a96bc1b0a85248049e1bc3ec11f675",
+  fr: "e289c945a04b15064e72cc63416d17d7ab16e78c5196c6dc71168afb2c4f99bf",
+  ja: "619deac0cd9a43e9b07aaa113f39844f3775b86bfcf02d9be2d5e7bd6e079e03",
+  ko: "c043fc9d4ebd42e3c4350359a13ff313b29b26dad206956356b3c71fbb1cfcbd",
+  "pt-BR": "5b97314edab78cc01d4776236abd4b6bc316302aac07f09b3ccbd652337b6456",
+  ru: "6880ebf07225e3a20d0c17538ec8692822b4f2e279a511706c19c9ecf8e7a459",
+  "zh-CN": "355233d6cdd59d08768ec9910c9d1621781e20757b5a64f47c9b752953e1ab1b",
+  uk: "5b7859f554e6368c875b2c79787c13d313602dafcaa4e187d0b0bea66fee7f5a",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.
@@ -103,6 +104,11 @@ const AMBLE_KEYS_NEWER_THAN_PRE_OVERLAY = [
   "productHelp.developerNote",
   "productHelp.sendComments",
   "productHelp.feedbackFailed",
+  // Added with the Files-tab office, Apple, spreadsheet and e-book readers.
+  "panels.file.filePanels.builtin.office",
+  "panels.file.filePanels.builtin.apple",
+  "panels.file.filePanels.builtin.spreadsheet",
+  "panels.file.filePanels.builtin.ebook",
 ];
 
 interface Node {

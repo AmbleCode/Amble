@@ -68,7 +68,7 @@ export async function callBotsParallelReadTool(
     },
   });
   const client = new Client(
-    { name: "Amble Song public research", version: "1.0.0" },
+    { name: "Amble Bots public research", version: "1.0.0" },
     { capabilities: {} },
   );
   try {

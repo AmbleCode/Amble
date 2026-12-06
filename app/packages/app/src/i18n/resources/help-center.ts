@@ -741,7 +741,7 @@ const translatedChrome = {
     englishDetails:
       "詳細ガイドは現在英語で提供されています。既存の翻訳済み回答も引き続き利用できます。",
     categories: {
-      song: "MusicとSpaces",
+      song: "BotsとSpaces",
       start: "はじめに",
       connections: "コンピュータとアクセス",
       projects: "プロジェクトとワークスペース",
@@ -862,7 +862,7 @@ const translatedChrome = {
     recovery: "如果需要帮助",
     englishDetails: "详细指南目前以英语提供。现有的翻译回答仍然可用。",
     categories: {
-      song: "Music与Spaces",
+      song: "Bots与Spaces",
       start: "开始使用",
       connections: "计算机与访问权限",
       projects: "项目与工作区",

@@ -74,7 +74,7 @@ export const STICKERS = [
   { id: "medal", emoji: "🥇", label: "Gold medal" },
   { id: "gift", emoji: "🎁", label: "Gift" },
   { id: "confetti", emoji: "🎉", label: "Confetti" },
-  { id: "music", emoji: "🎵", label: "Music" },
+  { id: "music", emoji: "🎵", label: "Audio" },
   { id: "camera", emoji: "📷", label: "Camera" },
   { id: "clapper", emoji: "🎬", label: "Clapper" },
   { id: "mic", emoji: "🎤", label: "Microphone" },

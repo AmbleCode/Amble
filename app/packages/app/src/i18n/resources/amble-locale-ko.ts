@@ -3431,6 +3431,10 @@ export const koLocalePorted = {
         builtin: {
           image: "이미지",
           pdf: "PDF",
+          office: "Office 문서",
+          apple: "Apple 문서",
+          spreadsheet: "스프레드시트",
+          ebook: "전자책",
           source: "소스",
         },
       },

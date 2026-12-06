@@ -75,7 +75,7 @@ export const jaLocalePorted = {
     englishDetails:
       "詳細ガイドは現在英語で提供されています。既存の翻訳済み回答も引き続き利用できます。",
     categories: {
-      song: "MusicとSpaces",
+      song: "BotsとSpaces",
       start: "はじめに",
       connections: "コンピュータとアクセス",
       projects: "プロジェクトとワークスペース",
@@ -3449,6 +3449,10 @@ export const jaLocalePorted = {
         builtin: {
           image: "画像",
           pdf: "PDF",
+          office: "Office 文書",
+          apple: "Apple 文書",
+          spreadsheet: "スプレッドシート",
+          ebook: "電子書籍",
           source: "ソース",
         },
       },

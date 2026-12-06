@@ -97,7 +97,7 @@ test("reopening retries a failed initial brief load and stages the original revi
   await finishBotsMemoryStaging(f.staging, () => true);
   expect(f.model.getState().draft).toMatchObject({
     title: memory.title,
-    text: expect.stringContaining("Music memory memory, revision 2"),
+    text: expect.stringContaining("Bots memory memory, revision 2"),
   });
   expect(f.staging.pending).toBe(false);
 });
