@@ -95,7 +95,11 @@ vi.mock("react-native-svg", async () => {
   });
   const components = Object.fromEntries(entries);
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../test-stubs/react-native-svg");
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
+  // to this mock and never settles; read the real stand-in instead.
+  const stub = await vi.importActual<Record<string, unknown>>(
+    "../../../../test-stubs/react-native-svg",
+  );
   return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {

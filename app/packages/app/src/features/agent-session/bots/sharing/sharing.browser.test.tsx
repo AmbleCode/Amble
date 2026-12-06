@@ -13,6 +13,7 @@ import { emptyDotsData } from "../model";
 import { BotsSpecialistSharing } from "./settings";
 import { BotsSharedSpecialists } from "./library";
 import { addSharedBotsCopy, type BotsSharingPorts } from "./model";
+import { CommandCenterProvider } from "@/command-center/provider";
 import type { DotsWorkspaceActions } from "../dot-home";
 import type { SelectFieldProps } from "@/components/ui/select-field";
 
@@ -94,7 +95,11 @@ vi.mock("react-native-svg", async () => {
     }),
   );
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../../test-stubs/react-native-svg");
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
+  // to this mock and never settles; read the real stand-in instead.
+  const stub = await vi.importActual<Record<string, unknown>>(
+    "../../../../../test-stubs/react-native-svg",
+  );
   return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-i18next", async (importOriginal) => {
@@ -114,7 +119,9 @@ function noop() {}
 
 test.each([
   [1440, "light"],
-  [390, "dark"],
+  // The compact Bots layout has no sidebar (its menu button returns to the overview), so the
+  // shared library is exercised at the narrow desktop width where the sidebar exists.
+  [1000, "dark"],
 ] as const)(
   "Owner shares a private specialist and another device adds it at %s %s",
   async (width, mode) => {
@@ -208,14 +215,17 @@ test.each([
         [configuredPorts, configuredHosts],
       );
       return (
-        <DotsWorkspace
-          active={active}
-          snapshot={snapshot}
-          actions={actions}
-          retry={noop}
-          copyBackup={noop}
-          reloadSaved={noop}
-        />
+        // The workspace's shortcuts and menus come from the app's command center.
+        <CommandCenterProvider>
+          <DotsWorkspace
+            active={active}
+            snapshot={snapshot}
+            actions={actions}
+            retry={noop}
+            copyBackup={noop}
+            reloadSaved={noop}
+          />
+        </CommandCenterProvider>
       );
     }
     const container = document.createElement("div");
@@ -234,7 +244,11 @@ test.each([
       await act(async () => root.render(<Fixture active={false} />));
       expect(request).not.toHaveBeenCalled();
       await act(async () => root.render(<Fixture />));
-      await click("More actions for Amble Community Researcher");
+      // The Bots overview's row menu holds Edit settings; the sidebar's roster menu does not.
+      await page
+        .getByTestId("song-bots-overview")
+        .getByRole("button", { name: "More actions for Amble Community Researcher", exact: true })
+        .click();
       await page
         .getByRole("menuitem", { name: "Edit Amble Community Researcher settings", exact: true })
         .click();

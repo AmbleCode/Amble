@@ -35,7 +35,11 @@ vi.mock("react-native-svg", async () => {
   );
   const components = Object.fromEntries(entries);
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../../test-stubs/react-native-svg");
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
+  // to this mock and never settles; read the real stand-in instead.
+  const stub = await vi.importActual<Record<string, unknown>>(
+    "../../../../../test-stubs/react-native-svg",
+  );
   return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {
@@ -310,14 +314,24 @@ test("Project settings keep assignments, Spaces, drafts and removal after the ro
     expect(board.data.projects).toEqual([]);
     expect(board.data.tasks).toEqual(initial.tasks);
     expect(board.data.chats).toEqual(initial.chats);
+    // A new project makes its own Space, so it asks first; this person says yes.
+    confirm.mockResolvedValueOnce(true);
     await click("New project");
+    expect(confirm).toHaveBeenLastCalledWith(
+      expect.objectContaining({ title: "Create project?", destructive: false }),
+    );
     expect(board.data.projects?.[0]).toMatchObject({
       id: "created-project",
       dotIds: [],
-      spaceId: null,
+      spaceId: "created-project",
+    });
+    expect(board.data.spaces.find((space) => space.id === "created-project")).toMatchObject({
+      name: "New project",
     });
     expect(board.data.selectedProjectId).toBe("created-project");
-    await expect.element(page.getByText("Choose a project Space", { exact: true })).toBeVisible();
+    await expect
+      .element(page.getByRole("button", { name: "Open project Space", exact: true }))
+      .toBeVisible();
   } finally {
     await act(async () => board.root.unmount());
     board.container.remove();

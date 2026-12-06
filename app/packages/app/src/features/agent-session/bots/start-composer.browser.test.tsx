@@ -1,4 +1,4 @@
-import React, { act } from "react";
+import React, { act, useCallback } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, test, vi } from "vitest";
 import { page } from "vitest/browser";
@@ -6,29 +6,48 @@ import { CommandCenterProvider } from "@/command-center/provider";
 import { BotsStartComposer } from "./start-composer";
 import { DotsWorkspace } from "./workspace";
 import type { DotsWorkspaceActions } from "./dot-home";
-import { emptyDotsData, type Dot } from "./model";
+import { emptyDotsData, type Dot, type DotsData } from "./model";
 import type { DotsSnapshot } from "./repository";
 import { i18n as testI18n } from "@/i18n/i18next";
+import type { MessagePayload } from "@/composer/types";
 
 // The test base does not initialise i18next as a side effect, so the real translated UI needs it.
 void testI18n;
 
 const query = vi.hoisted(() => ({
   error: undefined as Error | undefined,
+  success: false,
   refetch: vi.fn(async () => {}),
 }));
 // Control the query/execution boundaries while exercising the production notice and recovery control.
 vi.mock("@/data/query", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/data/query")>()),
   useFetchQuery: () => ({
-    isSuccess: false,
+    isSuccess: query.success,
     isError: !!query.error,
     error: query.error,
     refetch: query.refetch,
   }),
 }));
+const submitPayload = { text: "Continue this" } as MessagePayload;
+function SubmitBoundary({
+  beforeSubmit,
+}: {
+  beforeSubmit?: (payload: MessagePayload) => Promise<void>;
+}) {
+  const submit = useCallback(() => {
+    if (!beforeSubmit) return;
+    void beforeSubmit(submitPayload);
+  }, [beforeSubmit]);
+  if (!beforeSubmit) return null;
+  return (
+    <button type="button" data-testid="submit-boundary" onClick={submit}>
+      Canonical execution boundary
+    </button>
+  );
+}
 vi.mock("@/screens/new-workspace-screen", () => ({
-  NewWorkspaceScreen: () => <span>Canonical execution boundary</span>,
+  NewWorkspaceScreen: SubmitBoundary,
 }));
 
 const diagnosticDot: Dot = {
@@ -188,6 +207,68 @@ test("an unknown composer failure keeps the diagnostic code visible", async () =
     expect(query.refetch).not.toHaveBeenCalled();
   } finally {
     query.error = undefined;
+    await act(async () => root.unmount());
+    container.remove();
+  }
+});
+
+const boundDot: Dot = {
+  id: "writer",
+  name: "Writer",
+  instructions: "",
+  composerDraftId: "bound-draft",
+  spaceId: null,
+  modelBinding: { serverId: "host", provider: "mock", model: "ten-second-stream" },
+};
+let boundData: DotsData = { ...emptyDotsData() };
+const boundNoop = () => {};
+const boundSave = async () => {};
+const boundIsCurrent = () => true;
+const boundGetSnapshot = () => ({
+  ready: true,
+  code: null,
+  status: "saved" as const,
+  data: boundData,
+});
+const boundChange = (update: (data: DotsData) => DotsData | false): boolean => {
+  const next = update(boundData);
+  if (!next) return false;
+  boundData = next;
+  return true;
+};
+
+test("a Bot with a bound host writes that host into the chat link on send", async () => {
+  await page.viewport(390, 844);
+  query.success = true;
+  query.error = undefined;
+  boundData = { ...emptyDotsData(), dots: [boundDot], selectedDotId: boundDot.id };
+  const container = document.createElement("div");
+  document.body.append(container);
+  const root = createRoot(container);
+  try {
+    await act(async () =>
+      root.render(
+        <BotsStartComposer
+          dot={boundDot}
+          page={null}
+          header={null}
+          disabled={false}
+          available
+          prepareChat={boundNoop}
+          getSnapshot={boundGetSnapshot}
+          change={boundChange}
+          saveSong={boundSave}
+          onDestination={boundNoop}
+          isCurrent={boundIsCurrent}
+          onChangeText={boundNoop}
+        />,
+      ),
+    );
+    await page.getByTestId("submit-boundary").click();
+    await vi.waitFor(() => expect(boundData.chats).toHaveLength(1));
+    expect(boundData.chats[0]).toMatchObject({ dotId: "writer", serverId: "host" });
+  } finally {
+    query.success = false;
     await act(async () => root.unmount());
     container.remove();
   }

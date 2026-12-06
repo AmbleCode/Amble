@@ -118,6 +118,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/e2e/browser/worktree-archive-risk-warning.spec.ts`
 - `packages/app/e2e/mobile/terminal-rendering/render.mjs`
 - `packages/app/e2e/support/fixtures.ts`
+- `packages/app/e2e/support/global-setup.ts`
 - `packages/app/e2e/support/helpers/agent-profiles.ts`
 - `packages/app/e2e/support/helpers/changelog.ts`
 - `packages/app/e2e/support/helpers/chat-outline.ts`
@@ -249,6 +250,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/app-diagnostic-host.tsx`
 - `packages/app/src/components/app-diagnostic-sheet.tsx`
 - `packages/app/src/components/assistant-fork-menu.tsx`
+- `packages/app/src/components/attachment-lightbox.browser.test.tsx`
 - `packages/app/src/components/attachment-lightbox.tsx`
 - `packages/app/src/components/attachment-pill.tsx`
 - `packages/app/src/components/branch-switcher.tsx`
@@ -869,6 +871,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/types/stream.test.ts`
 - `packages/app/src/types/stream.ts`
 - `packages/app/src/usage/agent-usage.tsx`
+- `packages/app/src/usage/bars.browser.test.tsx`
 - `packages/app/src/usage/card.tsx`
 - `packages/app/src/usage/copy.ts`
 - `packages/app/src/usage/format.test.ts`

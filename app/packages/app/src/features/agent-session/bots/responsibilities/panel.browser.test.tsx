@@ -121,6 +121,10 @@ async function mount(f = fixture(), changes: Partial<BotsResponsibilitiesPanelPr
   });
   return { container, render, root };
 }
+// Limits, budget and source cadence sit behind the collapsed "Limits and sources" disclosure.
+async function openLimits() {
+  await page.getByRole("button", { name: "Limits and sources", exact: true }).click();
+}
 async function fillForm() {
   await page
     .getByRole("textbox", { name: "Responsibility name", exact: true })
@@ -132,6 +136,7 @@ async function fillForm() {
     .getByRole("textbox", { name: "When to send an update", exact: true })
     .fill("Meaningful changes and required decisions");
   await page.getByRole("textbox", { name: "Next check", exact: true }).fill(nextWakeAt);
+  await openLimits();
   await page.getByRole("textbox", { name: "Budget expiry", exact: true }).fill(expiresAt);
 }
 
@@ -192,6 +197,7 @@ test("reviews the visible source-change cadence and saves only after the explici
   f.ports.sourceRulesSupported = () => true;
   const { container } = await mount(f, { sourceRulesSupported: true });
   await page.getByRole("button", { name: "Edit Review priority messages", exact: true }).click();
+  await openLimits();
   await page.getByRole("textbox", { name: "Check interval (minutes)", exact: true }).fill("2");
   await page
     .getByRole("textbox", { name: "Maximum unchanged interval (minutes)", exact: true })
@@ -244,6 +250,7 @@ test("the mounted policy editor follows current capability ports without losing 
     sourceRulesSupported: true,
   });
   await page.getByRole("button", { name: "Edit Review priority messages", exact: true }).click();
+  await openLimits();
   await page.getByRole("textbox", { name: "Check interval (minutes)", exact: true }).fill("2");
   await mounted.render({
     ports: { ...f.ports, sourceRulesSupported: () => false },

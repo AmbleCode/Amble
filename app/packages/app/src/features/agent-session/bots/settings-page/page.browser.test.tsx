@@ -90,13 +90,17 @@ vi.mock("@/runtime/host-runtime", () => ({
   }),
   isHostRuntimeConnected: () => false,
 }));
-vi.mock("@/runtime/host-features", () => ({
+vi.mock("@/runtime/host-features", async (importOriginal) => ({
+  // Keep later helpers (such as hostSupportsFeature) real; this page's hosts support everything.
+  ...(await importOriginal<typeof import("@/runtime/host-features")>()),
+  hostSupportsFeature: () => true,
   useHostFeatureMap: () => new Map([["host", true]]),
   useHostFeature: () => true,
   useHostFeatureAvailabilityMap: () => new Map(),
   selectHostFeature: () => true,
 }));
-vi.mock("@/stores/session-store", () => {
+vi.mock("@/stores/session-store", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/stores/session-store")>();
   const state = () => ({
     sessions: {
       host: {
@@ -115,7 +119,7 @@ vi.mock("@/stores/session-store", () => {
     getState: state,
     subscribe: () => () => undefined,
   });
-  return { useSessionStore, selectAgentTurnPresentation: () => null };
+  return { ...actual, useSessionStore, selectAgentTurnPresentation: () => null };
 });
 vi.mock("@/hooks/use-daemon-config", () => ({
   useDaemonConfig: () => ({

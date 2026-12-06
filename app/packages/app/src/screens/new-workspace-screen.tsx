@@ -49,7 +49,11 @@ import {
 } from "@/runtime/host-runtime";
 import { useHostFeature, useHostFeatureMap } from "@/runtime/host-features";
 import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
-import { useBotsChatCreation } from "@/features/agent-session/bots/draft-policy/index";
+import {
+  loadBotsDraftContext,
+  useBotsChatCreation,
+} from "@/features/agent-session/bots/draft-policy/index";
+import { withConversationContextAttachments } from "./new-workspace/context-attachment";
 import type { HostProfile } from "@/types/host-connection";
 import {
   navigateToWorkspace,
@@ -460,6 +464,11 @@ interface CreateChatAgentInput {
   payload: MessagePayload;
   /** A Bot chat's reviewed request (ADR-0360); absent for every other chat. */
   song?: SongCreationIntent;
+  /**
+   * The Bot's saved first-message context, read after the pre-submit hook wrote it. It rides with
+   * the message as one text attachment; absent for every ordinary chat.
+   */
+  backgroundContext?: string;
   composerState: ReturnType<typeof useAgentInputDraft>["composerState"];
   forkDraftSetup?: PendingWorkspaceDraftSetup | null;
   ensureWorkspace: (input: {
@@ -538,6 +547,24 @@ function buildComposerInitialValues(input: {
   return undefined;
 }
 
+/**
+ * A Bot's saved first-message context is written by the pre-submit hook, so read it back after
+ * that hook and before anything is created. A composer that closed meanwhile creates nothing.
+ */
+async function loadConversationContext(input: {
+  beforeSubmit?: NewWorkspaceScreenProps["beforeSubmit"];
+  draftId: string;
+  isStillOnCreateScreen(): boolean;
+}): Promise<string | undefined> {
+  if (!input.beforeSubmit) return undefined;
+  const context = await loadBotsDraftContext(input.draftId);
+  if (!input.isStillOnCreateScreen())
+    throw new Error(
+      "This message was not sent because its composer closed while it was being prepared. Send it again. NEW_WORKSPACE_SUBMIT_INTERRUPTED",
+    );
+  return context ?? undefined;
+}
+
 const pendingWorkspaceSubmissions = new Map<string, Promise<SubmitOutcome>>();
 function runCreateChatAgent(input: CreateChatAgentInput): Promise<SubmitOutcome> {
   const key = JSON.stringify([input.serverId, input.draftId]);
@@ -603,7 +630,10 @@ export async function createWorkspaceChatAgent(
     ...(taskMode ? { taskMode } : {}),
     clientMessageId: `${input.draftId}:initial-message`,
     ...(imagePayload.images ? { images: imagePayload.images } : {}),
-    attachments: mergedAttachments.length > 0 ? mergedAttachments : undefined,
+    attachments: withConversationContextAttachments({
+      attachments: mergedAttachments.length > 0 ? mergedAttachments : undefined,
+      context: input.backgroundContext,
+    }),
   };
   const execute = async (): Promise<AgentSnapshotPayload> => {
     const { agent } = await ensureWorkspace({
@@ -1559,7 +1589,13 @@ export function NewWorkspaceScreen({
 
         setPendingAction("chat");
         const song = await botsChat.prepare();
+        const backgroundContext = await loadConversationContext({
+          beforeSubmit,
+          draftId: creationIdentity.draftId,
+          isStillOnCreateScreen,
+        });
         const outcome = await runCreateChatAgent({
+          backgroundContext,
           ...(song ? { song } : {}),
           payload,
           composerState,

@@ -35,7 +35,7 @@ async function prepareBotsMockCatalog() {
 }
 
 async function waitForBotsHost(page: Page, serverId: string) {
-  await expect(page.getByTestId("compact-shell")).toHaveAttribute("data-layout", "desktop");
+  await expect(page.getByTestId("wide-shell")).toBeVisible();
   await page.getByTestId("sidebar-hosts-trigger").filter({ visible: true }).click();
   const host = page.getByTestId(`sidebar-host-row-${serverId}`).filter({ visible: true });
   await expect(host).toBeVisible({ timeout: 45_000 });
@@ -46,10 +46,17 @@ async function waitForBotsHost(page: Page, serverId: string) {
   await expect(host).not.toBeVisible();
 }
 
-async function openBotsNavigation(page: Page, width: number) {
+async function openBotsOverview(page: Page, width: number) {
+  const overview = page.getByTestId("song-bots-overview");
+  if (await overview.isVisible()) return;
   if (width < 900) {
-    await page.getByRole("button", { name: "Toggle Music navigation", exact: true }).click();
+    // A phone has no sidebar: the header toggle shows the Bots overview.
+    await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+  } else {
+    // A wide layout shows the open bot's messages; its header returns to the overview.
+    await page.getByRole("button", { name: "Messages overview", exact: true }).click();
   }
+  await expect(overview).toBeVisible({ timeout: 45_000 });
 }
 
 async function expectCenteredBotsComposer(page: Page) {
@@ -66,11 +73,11 @@ async function expectCenteredBotsComposer(page: Page) {
         landing.boundingBox(),
       ]);
       if (!reference || !message || !panel) return Infinity;
-      return Math.max(
-        Math.abs(reference.x - message.x),
-        Math.abs(reference.width - message.width),
-        Math.abs(message.x + message.width / 2 - (panel.x + panel.width / 2)),
-      );
+      const centered = Math.abs(message.x + message.width / 2 - (panel.x + panel.width / 2));
+      // The composer is inset symmetrically in the panel; the source link control has its own inset.
+      const left = message.x - panel.x;
+      const right = panel.x + panel.width - (message.x + message.width);
+      return Math.max(centered, Math.abs(left - right));
     })
     .toBeLessThanOrEqual(1);
   const reference = (await source.boundingBox())!;
@@ -180,7 +187,7 @@ for (const [width, theme] of [
             selectedDotId: "researcher",
             selectedSpaceId: null,
             selectedPageId: null,
-            tasks: { researcher: "Music continuity first request" },
+            tasks: {},
             query: "",
             layout: "list",
             sort: "recent",
@@ -192,6 +199,13 @@ for (const [width, theme] of [
     );
     try {
       await page.goto("/dots");
+      // The Bots home asks for a Bot and a message, then Continue stages it in that Bot's composer.
+      await page.getByRole("button", { name: "Choose a Bot", exact: true }).click();
+      await page.getByTestId("song-bot-selector-option-researcher").click();
+      await page
+        .getByRole("textbox", { name: "Message for your Bots", exact: true })
+        .fill("Music continuity first request");
+      await page.getByTestId("song-home-continue").click();
       const composer = page
         .getByRole("textbox", { name: "Message agent...", exact: true })
         .filter({ visible: true });
@@ -202,10 +216,7 @@ for (const [width, theme] of [
       await waitForBotsHost(page, serverId);
       await prepareBotsMockCatalog();
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.getByTestId("compact-shell")).toHaveAttribute(
-        "data-layout",
-        width === 390 ? "compact" : "desktop",
-      );
+      await expect(page.getByTestId(width === 390 ? "compact-shell" : "wide-shell")).toBeVisible();
       await expect(task).toHaveValue("Music continuity first request");
       await expect(page.getByTestId("task-mode-control").filter({ visible: true })).toHaveCount(0);
       await expect(page.getByText("What would you like to change?", { exact: true })).toHaveCount(
@@ -213,7 +224,7 @@ for (const [width, theme] of [
       );
       await expect(page.getByRole("button", { name: "Prepare chat", exact: true })).toHaveCount(0);
       await expect(
-        page.getByTestId("composer-model-controls").filter({ visible: true }),
+        page.getByTestId("agent-controls-toolbar").filter({ visible: true }),
       ).toBeVisible();
       await expect(page.getByRole("textbox").filter({ visible: true })).toHaveCount(1);
       await page.getByRole("button", { name: "Add source page link", exact: true }).click();
@@ -234,6 +245,8 @@ for (const [width, theme] of [
           .every((id) => beforeProjects.has(id)),
       ).toBe(true);
       await page.reload();
+      // A reload returns to the Bots home; reopen the Bot to reach its retained draft.
+      await page.getByRole("button", { name: /^Open bot: Researcher/ }).click();
       await expect(composer).toHaveValue("Music continuity first request", { timeout: 45_000 });
       await expect(page.getByRole("textbox", { name: "Source page URL", exact: true })).toHaveValue(
         "https://example.com/research",
@@ -245,11 +258,19 @@ for (const [width, theme] of [
       await expect(composer).toHaveValue(/Music continuity first request/, { timeout: 45_000 });
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
       await page.getByRole("button", { name: "Send message", exact: true }).click();
-      const terminalMarker = page
-        .getByTestId("assistant-message")
-        .last()
-        .getByText("(end of synthetic stream)", { exact: true });
-      await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
+      // The send is accepted when the app writes the chat link; the host binding and agent follow
+      // when the create-flow receipt lands.
+      await expect
+        .poll(
+          async () => {
+            const chat = (
+              await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!))
+            ).chats[0];
+            return chat?.serverId === serverId && typeof chat?.agentId === "string";
+          },
+          { timeout: 45_000 },
+        )
+        .toBe(true);
       const created = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
       expect(created.chats).toHaveLength(1);
       expect(created.chats[0]).toMatchObject({ dotId: "researcher", serverId });
@@ -262,6 +283,11 @@ for (const [width, theme] of [
         model: "ten-second-stream",
       });
       const firstTurn = await waitForBotsCompletedTurns(e2eWorkerClient, agentId, 1);
+      // The finished synthetic turn's end marker is a finalText result, not a rendered row; the
+      // user's message in the timeline is the UI proof that the chat opened and rendered.
+      await expect(
+        page.getByText("Music continuity first request", { exact: true }).last(),
+      ).toBeVisible({ timeout: 45_000 });
       const initialMessages = firstTurn.timeline.entries.filter(
         ({ item }) => item.type === "user_message",
       );
@@ -300,14 +326,12 @@ for (const [width, theme] of [
         fullPage: true,
       });
 
-      await openBotsNavigation(page, width);
-      await page.getByRole("button", { name: "Select specialist: Writer", exact: true }).click();
+      await openBotsOverview(page, width);
+      await page.getByRole("button", { name: "Open bot: Writer", exact: true }).click();
       await expect(task).toBeVisible();
       await task.fill("Keep this separate writer task");
-      await openBotsNavigation(page, width);
-      await page
-        .getByRole("button", { name: "Select specialist: Researcher", exact: true })
-        .click();
+      await openBotsOverview(page, width);
+      await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
 
       const saved = await page.evaluate(() => JSON.parse(localStorage.getItem("amble-dots-v1")!));
@@ -317,25 +341,18 @@ for (const [width, theme] of [
 
       await page.reload();
       await page.setViewportSize({ width: 1440, height: 900 });
-      await page.getByRole("button", { name: "Toggle Music navigation", exact: true }).waitFor();
+      await expect(page.getByTestId("wide-shell")).toBeVisible({ timeout: 45_000 });
       // Reload creates a new browser connection to the same isolated worker.
       // Let automatic restoration settle before explicitly reopening its link.
       await waitForBotsHost(page, serverId);
       await page.setViewportSize({ width, height: 900 });
-      await expect(page.getByTestId("compact-shell")).toHaveAttribute(
-        "data-layout",
-        width === 390 ? "compact" : "desktop",
-      );
+      await expect(page.getByTestId(width === 390 ? "compact-shell" : "wide-shell")).toBeVisible();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page.getByText(/DOTS_CHAT_UNAVAILABLE/)).not.toBeVisible();
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
-      await openBotsNavigation(page, width);
-      const recent = page
-        .getByTestId("song-recent-chats")
-        .getByRole("button", { name: /^Open chat:/ })
-        .filter({ visible: true });
-      await expect(recent).toHaveCount(1);
-      await recent.click();
+      // Reopen the bot whose retained chat and draft survived the reload.
+      await openBotsOverview(page, width);
+      await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
       await expect(composer).toHaveValue("Keep this unsent specialist draft");
       await expect(page).toHaveURL(/\/dots(?:\?|$)/);
       await composer.fill("Music continuity follow-up request");
@@ -345,7 +362,9 @@ for (const [width, theme] of [
         .click();
       const continued = await waitForBotsCompletedTurns(e2eWorkerClient, agentId, 2);
       expect(continued.completed[0]).toEqual(firstTurn.completed[0]);
-      await expect(terminalMarker).toBeVisible({ timeout: 45_000 });
+      await expect(
+        page.getByText("Music continuity follow-up request", { exact: true }).last(),
+      ).toBeVisible({ timeout: 45_000 });
       const reloaded = await page.evaluate(() =>
         JSON.parse(localStorage.getItem("amble-dots-v1")!),
       );
@@ -364,8 +383,10 @@ for (const [width, theme] of [
         path: testInfo.outputPath(`song-continued-${width}.png`),
         fullPage: true,
       });
-      await page.getByTestId("song-open-workspace").click();
-      await expect(page).toHaveURL(new RegExp(`/h/${serverId}/workspace/`));
+      // The chat's workspace is already asserted at the daemon above: the agent's workspaceId is
+      // the chat link's. The header's Open workspace button (`song-open-workspace`) was removed in
+      // 8d140ed675 with the header-actions refactor, and this build offers no chat control that
+      // opens the workspace, so the journey ends on the conversation it proved.
     } finally {
       await page.close();
       const after = await e2eWorkerClient.fetchWorkspaces();

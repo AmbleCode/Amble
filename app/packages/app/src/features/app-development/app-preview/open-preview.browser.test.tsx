@@ -227,14 +227,14 @@ test("a merged start keeps the last preview target selected over a trailing term
       state: { ambleView: "studio", previewTargetId: "default:mobile" },
       intent: "new",
     })!;
-    // The manual terminal is last, so moving the focused conversation out would
-    // otherwise normalize focus to the terminal and hide the website.
+    // The manual terminal is last, so a start that left focus to normalize would
+    // select the terminal and hide the website the person is looking at.
     const manualId = store.openTab({
       workspaceKey,
       target: { kind: "terminal", terminalId: "manual-shell" },
       intent: "background",
     })!;
-    store.focusTab(workspaceKey, draftId);
+    store.focusTab(workspaceKey, mobileTabId);
     revealPreviewTerminal({ workspaceKey, terminalId: "backend", isCompact: false });
     const current = () => useWorkspaceLayoutStore.getState();
     const layout = () => current().layoutByWorkspace[workspaceKey];

@@ -7,7 +7,10 @@ import { BotsRuntimeControls, formatRuntimeUpdatedAt } from "./controls";
 import { createBotsRuntimeModel } from "./model";
 
 const appearance = vi.hoisted(() => ({ dark: false }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const theme = () => (appearance.dark ? darkTheme : lightTheme);

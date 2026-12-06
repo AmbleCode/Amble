@@ -96,7 +96,8 @@ vi.mock("expo-file-system", () => ({ File: vi.fn(), Directory: vi.fn(), Paths: {
 vi.mock("expo-file-system/legacy", () => ({}));
 vi.mock("expo-sharing", () => ({ isAvailableAsync: vi.fn(), shareAsync: vi.fn() }));
 vi.mock("@/hooks/use-file-download", () => ({ useFileDownload: () => vi.fn() }));
-vi.mock("@/features/file-previews/local-video-preview", () => ({
+vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/file-previews/local-video-preview")>()),
   isVideoFilePath: () => false,
   isImageFilePath: () => false,
   LocalVideoViewer: () => null,

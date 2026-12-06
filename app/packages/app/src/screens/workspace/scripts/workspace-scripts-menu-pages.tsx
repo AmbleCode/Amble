@@ -35,6 +35,8 @@ import type { WorkspaceScriptActions } from "./use-workspace-script-actions";
 type WorkspaceScript = WorkspaceDescriptor["scripts"][number];
 
 const ThemedPlay = withUnistyles(Play);
+const ThemedExternalLink = withUnistyles(ExternalLink);
+const ThemedRadio = withUnistyles(Radio);
 const ThemedEye = withUnistyles(Eye);
 const ThemedWandSparkles = withUnistyles(WandSparkles);
 const ThemedSquareTerminal = withUnistyles(SquareTerminal);

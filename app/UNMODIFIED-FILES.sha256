@@ -408,7 +408,6 @@ c1357c0ecedec65bb85ca157c9f00e22e27227d6b01a0401c6806c678743694c  app/packages/a
 4c99e211c4d1c69b311ffe6cd657ead3f503f957ced98b5234ccddba03c9389c  app/packages/app/e2e/support/fixtures/recording.baseline.txt
 cd5bcf8869f0747292f98a9aa5b7572abece6ce087ae73a941c6bd5dfc2ff54f  app/packages/app/e2e/support/fixtures/recording.wav
 60f53cf9346e77b3329dc960cdf2e04d6080d36e6d838f4911e3aff01799bd94  app/packages/app/e2e/support/fixtures/recording.webm
-319418eb06adddb36671e651d541ce6cffc993411ae715e5a5b836ae48fa59ad  app/packages/app/e2e/support/global-setup.ts
 77a795436c566f1e637cb3f88f2394e7960f5ed21197c39814b779a837502215  app/packages/app/e2e/support/helpers/acp-streaming-markdown.ts
 2e02c1cb493d4032ad9f9c4e16103b729026f6f692704073b5cf64f081ae19e8  app/packages/app/e2e/support/helpers/add-project-flow.ts
 42dd49497076b56d03a44151a49fff36404ba6a3917e881e646e9cf3135af34d  app/packages/app/e2e/support/helpers/agent-bottom-anchor.ts
@@ -1007,7 +1006,6 @@ b6548757074259fca08435dadf00d31eb536fd73343f38568cc9496877f9a21f  app/packages/a
 2c4099537e131eba542e1a9748ae9383ad882665646f6c0a83c7a5a7ad0399ec  app/packages/app/src/components/assistant-message-render-limit.web.ts
 0a4a6250b03c33593a444616193e26f13bb54487bfe5195375b440c0ec0d6581  app/packages/app/src/components/assistant-turn-footer-label.test.ts
 017547dc4b3a78a01a31bea338788538cca8f4f3870a37250ba60d668f2f8b48  app/packages/app/src/components/assistant-turn-footer-label.ts
-ea9d47968e4c33e968f12776bb0da84693d12a4b8f3e82f2e1f98875c0ba088f  app/packages/app/src/components/attachment-lightbox.browser.test.tsx
 0ec9b9ed67d1fc937cd226f3c0ed6264095898e6c7b722cfcc3e8d35a91212a2  app/packages/app/src/components/attachment-lightbox.test.tsx
 0bcb13f2475cbbd3a6b02f23e12b255dca26c73e7d99752e398257d7361a3441  app/packages/app/src/components/code-insets.ts
 5f85e16581988ffa9166858bdfcd565dbc4a2c60e5f47634b3fe2d48663558e1  app/packages/app/src/components/connection-failure-copy.test.ts
@@ -2600,7 +2598,6 @@ f8e9bb352c010b7ad0f88482709253f6b1b4aad69ec613119244fc5174da3bf2  app/packages/a
 4ab157998a37b69310355225eb2e3201d8fe4bcba6e826d15dbacca7a287170e  app/packages/app/src/types/use-sync-external-store-with-selector.d.ts
 941645300afb2a4636df0ed1ed8adef797e2f059e3235366abb745896bbb9a0c  app/packages/app/src/types/xterm-addon-ligatures.d.ts
 c8b93326338e5ce4cc1e845df18df0640ba35351b2af647bb70975ed3bcc31ff  app/packages/app/src/usage/balance-bar.tsx
-6d075d9b95d81d6f06c29b3ba513da7c606194853b072bff412e573f400276ca  app/packages/app/src/usage/bars.browser.test.tsx
 fc9e3c924f84a6fd110d44f1dabcc0f4ce395dc82d5253af31c1661170cd8c8f  app/packages/app/src/usage/cards.test.ts
 8e4bdff1c7330f1b4b3f64f53e80cbbd07c5532c57808389f258e70acc7fbed5  app/packages/app/src/usage/controls.tsx
 df7cbd1514f8ba537bd7e92c27f99633908641cef2f5a18221a7deb2a1a217b7  app/packages/app/src/usage/copy.test.ts

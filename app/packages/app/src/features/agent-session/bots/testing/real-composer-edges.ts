@@ -55,6 +55,10 @@ vi.mock("@/runtime/host-runtime", () => {
     getClient: () => client,
     getHosts: () => composerHostEdges.hosts,
     acceptWorkspaceSnapshots: () => {},
+    // Bot persona status reads and follows every host runtime; like useHostRuntimeSnapshot here,
+    // the snapshot is absent and these fixed hosts never change.
+    getSnapshot: () => null,
+    subscribeAll: () => () => {},
   };
   return {
     getHostRuntimeStore: () => store,

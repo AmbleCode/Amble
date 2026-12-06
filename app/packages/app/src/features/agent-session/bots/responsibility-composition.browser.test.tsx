@@ -84,7 +84,7 @@ vi.mock("@/stores/session-store", () => ({
   ),
 }));
 vi.mock("./amble-workflows", () => ({
-  stopExactSongScheduleRun: (input: BotsExactStopOptions) => environment.exactStop(input),
+  stopExactBotsScheduleRun: (input: BotsExactStopOptions) => environment.exactStop(input),
 }));
 vi.mock("./device-store", () => ({
   dotsRepository: {

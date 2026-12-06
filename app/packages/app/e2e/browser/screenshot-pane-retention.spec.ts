@@ -2,9 +2,28 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "../support/fixtures";
 import { getServerId } from "../support/helpers/server-id";
 import { buildHostWorkspaceOpenRoute } from "../../src/utils/host-routes";
-import { createBrowserRecord } from "../../src/desktop/browser/store/state";
+import type { BrowserRecord } from "../../src/desktop/browser/store/state";
 import type { WorkspaceLayout } from "../../src/stores/workspace-layout-store";
 import type { WorkspaceTab } from "../../src/workspace-tabs/model";
+
+// Built here because the app's browser-store module reaches react-native, which the Playwright
+// runner cannot load.
+function blankBrowserRecord(browserId: string, now: number): BrowserRecord {
+  return {
+    browserId,
+    profileSlug: "default",
+    url: "about:blank",
+    title: "",
+    isLoading: false,
+    canGoBack: false,
+    canGoForward: false,
+    faviconUrl: null,
+    lastError: null,
+    viewport: { mode: "responsive" },
+    audioMuted: false,
+    createdAt: now,
+  };
+}
 
 for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
   test(`app screenshot focuses the composer without changing ${arrangement} layout`, async ({
@@ -128,7 +147,7 @@ for (const arrangement of ["agent-left", "agent-right", "compact"] as const) {
       {
         workspaceKey,
         layout,
-        browser: createBrowserRecord({ browserId, initialUrl: "about:blank", now: 2 }),
+        browser: blankBrowserRecord(browserId, 2),
       },
     );
     await page.reload();

@@ -39,7 +39,10 @@ vi.mock("@/features/account-billing/account/session", () => ({
   }),
   subscribeAccountSession: () => () => {},
 }));
-vi.mock("@/utils/app-visibility", () => ({ getIsAppActivelyVisible: () => true }));
+vi.mock("@/utils/app-visibility", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/utils/app-visibility")>()),
+  getIsAppActivelyVisible: () => true,
+}));
 vi.mock("@/runtime/host-runtime", async () => {
   const { useSessionStore: sessions } = await import("@/stores/session-store");
   const host = {

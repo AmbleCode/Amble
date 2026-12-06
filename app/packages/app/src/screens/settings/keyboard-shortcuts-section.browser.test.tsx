@@ -367,7 +367,10 @@ test.each([
       await act(async () => root.render(<KeyboardShortcutsSection />));
       const search = page.getByTestId("keyboard-shortcuts-search-input");
       await search.fill("remote desktop");
-      await expect.element(page.getByText("Remote Desktop", { exact: true })).toBeVisible();
+      // The section heading; a workspace-tab row of the same name also matches the search.
+      await expect
+        .element(page.getByRole("heading", { name: "Remote Desktop", exact: true }))
+        .toBeVisible();
       const close = page.getByTestId("shortcut-row-remote-desktop-disconnect");
       const escape = page.getByTestId("shortcut-row-remote-desktop-exit-fullscreen");
       await expect.element(close).toHaveTextContent("Close Remote Desktop");
@@ -489,7 +492,8 @@ test.each([390, 1024])(
         await expect.element(page.getByTestId("keyboard-shortcuts-search-empty")).toBeVisible();
 
         await act(async () => overrideStore.set(NEW_WORKSPACE_BINDING, null));
-        await search.fill("new workspace");
+        // The row's label is "New"; an unassigned row is still found by it.
+        await search.fill("new");
         await waitForText(container, "New");
         await waitForText(container, "Not set");
 

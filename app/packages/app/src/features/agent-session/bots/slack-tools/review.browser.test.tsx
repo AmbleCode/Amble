@@ -12,12 +12,15 @@ import { RetainedPanelActivity } from "@/components/retained-panel";
 const fixture = vi.hoisted(() => ({ mode: "light", allowed: true }));
 vi.mock("../access", () => ({ useDotsAccess: () => (fixture.allowed ? "allowed" : "viewer") }));
 vi.mock("../host-capabilities", () => ({
-  requestSongSlackTools: () => {
+  requestBotsSlackTools: () => {
     throw new Error("Injected ports required");
   },
-  supportsSongSlackTools: () => false,
+  supportsBotsSlackTools: () => false,
 }));
-vi.mock("react-i18next", () => ({ useTranslation: () => ({ t: (key: string) => key }) }));
+vi.mock("react-i18next", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("react-i18next")>()),
+  useTranslation: () => ({ t: (key: string) => key }),
+}));
 vi.mock("react-native-unistyles", async () => {
   const { darkTheme, lightTheme } = await import("@/styles/theme");
   const theme = () => (fixture.mode === "dark" ? darkTheme : lightTheme);

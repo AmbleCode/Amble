@@ -80,7 +80,8 @@ vi.mock("expo-sharing", () => ({ isAvailableAsync: vi.fn(), shareAsync: vi.fn() 
 vi.mock("@/hooks/use-file-download", () => ({ useFileDownload: () => fixture.download }));
 // Native media/host providers are unrelated to the PDF route. Keep the actual
 // FilePane routing, scoped live reader, metadata bar and isolated PDF renderer.
-vi.mock("@/features/file-previews/local-video-preview", () => ({
+vi.mock("@/features/file-previews/local-video-preview", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/features/file-previews/local-video-preview")>()),
   isVideoFilePath: () => false,
   isImageFilePath: () => false,
   LocalVideoViewer: () => null,

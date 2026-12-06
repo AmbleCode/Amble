@@ -33,9 +33,8 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MENU_ITEM_HEIGHT } from "@/components/ui/menu/menu-geometry";
 import { openExternalUrl } from "@/utils/open-external-url";
-import { stripUrlProtocol } from "@/utils/workspace-script-links";
 import { openServiceUrl } from "@/utils/open-service-url";
-import type { WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
+import { stripUrlProtocol, type WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useToast } from "@/contexts/toast-context";
 import type { Theme } from "@/styles/theme";
@@ -705,6 +704,26 @@ export function WorkspaceScriptsButton({
     ],
     [],
   );
+
+  // A running service with no tunnel yet leads to the provider picker; the row itself is the
+  // anchor, so the page content is what the menu switches to.
+  const tunnelPages = useMemo<MenuPageDefinition[]>(() => {
+    if (!actions.supportsTunnels) return [];
+    return scripts
+      .filter(
+        (script) =>
+          script.type === "service" &&
+          script.lifecycle === "running" &&
+          script.port !== null &&
+          !script.tunnel &&
+          !actions.isOpeningTunnel(script.scriptName),
+      )
+      .map((script) => ({
+        id: tunnelPageId(script.scriptName),
+        title: t("workspace.scripts.tunnel.title"),
+        content: <TunnelProvidersPage script={script} actions={actions} />,
+      }));
+  }, [actions, scripts, t]);
 
   if (scripts.length === 0 && !hasViews) {
     return null;

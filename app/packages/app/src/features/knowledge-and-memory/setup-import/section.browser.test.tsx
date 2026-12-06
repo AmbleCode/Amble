@@ -169,6 +169,8 @@ test.each(["dark", "light"] as const)(
       expect(port.apply).toHaveBeenCalledWith(
         expect.objectContaining({ projectId: "project" }),
         "a".repeat(64),
+        // No skill guard findings, so applying acknowledges none.
+        false,
       );
       fireEvent.click(view.getByText("Back to draft"));
       expect((view.getByTestId("setup-import-content") as HTMLTextAreaElement).value).toContain(
@@ -213,6 +215,7 @@ test("MCP review excludes credential fields and copies only the inert reviewed p
         ],
       }),
       "a".repeat(64),
+      false,
     ),
   );
   expect(view.getByText("Copy reviewed Tools configuration")).toBeTruthy();
@@ -307,6 +310,7 @@ test("caller-owned reviewed draft survives form remount and still requires Previ
     expect(port.apply).toHaveBeenCalledWith(
       expect.objectContaining({ projectId: "project", namespace: "song-reviewed" }),
       "a".repeat(64),
+      false,
     ),
   );
   second.unmount();

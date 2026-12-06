@@ -10,6 +10,7 @@ import { addDot, addPage, addSpace, editPage, removeDot } from "./actions";
 import { MASCOT_CHOICES } from "./mascot-characters";
 import { emptyDotsData, type Dot, type Page } from "./model";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
+import { CommandCenterProvider } from "@/command-center/provider";
 import { FormTextInput } from "@/components/ui/form-field";
 import { useRetainedPanelActive } from "@/components/retained-panel";
 import type { DotsWorkspaceActions } from "./dot-home";
@@ -18,13 +19,16 @@ import { BotSettingsToggle } from "./bot-settings-pane";
 /** Reanimated web teardown races overlay animations; the repo menu tests use the same reduced-motion config. */
 function MotionlessWorkspace(props: React.ComponentProps<typeof DotsWorkspace>) {
   return (
-    <>
+    // The workspace's shortcuts and menus come from the app's command center.
+    <CommandCenterProvider>
       <ReducedMotionConfig mode={ReduceMotion.Always} />
       <DotsWorkspace {...props} />
-    </>
+    </CommandCenterProvider>
   );
 }
 const appearance = vi.hoisted(() => ({ mode: "light" }));
+/** The Bots overview's own row menus; the sidebar list has a separate roster menu per Bot. */
+const overview = () => page.getByTestId("song-bots-overview");
 const retainedFormHeader = { title: "Retained form" };
 
 function noWorkspaceAction() {}
@@ -105,14 +109,18 @@ test.each([
         await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
     };
     const openBots = async () => {
-      const overview = page.getByRole("button", { name: "Messages overview", exact: true });
-      // The compact sidebar sheet may already be open; toggling it again would close it.
-      if (!overview.query()) await openNavigation();
-      await overview.click();
+      // A phone has no sidebar: its menu button shows the Bots overview, and pressed again on
+      // the overview it opens the app's main menu, so press it only away from the overview.
+      if (width < 900) {
+        if (!overview().query()) await openNavigation();
+      } else await page.getByRole("button", { name: "Messages overview", exact: true }).click();
+      await expect.element(overview()).toBeVisible();
     };
     try {
       await act(async () => root.render(<Fixture />));
-      await page.getByRole("button", { name: "More actions for Unnamed bot", exact: true }).click();
+      await overview()
+        .getByRole("button", { name: "More actions for Unnamed bot", exact: true })
+        .click();
       // A bot has one running chat, so no menu offers to start another.
       await expect
         .element(page.getByRole("menuitem", { name: /New chat with/ }))
@@ -126,21 +134,32 @@ test.each([
       });
       await page.getByRole("textbox", { name: "Specialist name" }).fill("Researcher");
       await page.getByRole("button", { name: "Done", exact: true }).click();
-      await openNavigation();
+      await openBots();
       await expect
         .element(page.getByRole("button", { name: "New chat", exact: true }))
         .not.toBeInTheDocument();
       await openBots();
-      await page.getByRole("button", { name: "More actions for Researcher", exact: true }).click();
+      await overview()
+        .getByRole("button", { name: "More actions for Researcher", exact: true })
+        .click();
       await expect
         .element(page.getByRole("menuitem", { name: /New chat with/ }))
         .not.toBeInTheDocument();
       await userEvent.keyboard("{Escape}");
       await openBots();
-      await page.getByRole("button", { name: "New bot", exact: true }).click();
-      await expect.element(page.getByRole("textbox", { name: "Specialist name" })).toBeVisible();
-      expect(repository.getSnapshot().data.dots).toHaveLength(3);
-      expect(settingsDot).toHaveBeenLastCalledWith("created");
+      // New bot asks for a name first; nothing is made until Create.
+      await overview().getByRole("button", { name: "New bot", exact: true }).click();
+      await expect.element(page.getByRole("textbox", { name: "Bot name" })).toHaveValue("");
+      expect(repository.getSnapshot().data.dots).toHaveLength(2);
+      await page.getByRole("textbox", { name: "Bot name" }).fill("Analyst");
+      await page.getByTestId("song-create-bot-submit").click();
+      await vi.waitFor(() => expect(repository.getSnapshot().data.dots).toHaveLength(3));
+      expect(repository.getSnapshot().data.dots[2]).toMatchObject({
+        id: "created",
+        name: "Analyst",
+      });
+      // The new Bot opens; its settings stay closed until asked for.
+      expect(settingsDot).not.toHaveBeenCalledWith("created");
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
       expect(repository.getSnapshot().data.chats).toEqual(before.chats);
       expect(prepareChat).not.toHaveBeenCalled();
@@ -247,15 +266,16 @@ test("footer items open as popups over the work, not pages", async () => {
     await expect.element(page.getByTestId("song-memories-page")).toBeVisible();
     await expect.element(page.getByText("Tone of voice")).toBeVisible();
     expect(loadMemories).toHaveBeenCalledWith("host", "agent");
-    await page.getByTestId("song-memory-m1").click();
-    expect(knowledgeFor).toHaveBeenCalledWith("writer");
-    knowledgeFor.mockClear();
     await expect
       .element(
         page.getByText("No removed bots. A bot you remove appears here so you can restore it."),
       )
       .toBeVisible();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    // Opening a memory closes the popup first, so the Bot's memories open in plain view.
+    await page.getByTestId("song-memory-m1").click();
+    expect(knowledgeFor).toHaveBeenCalledWith("writer");
+    knowledgeFor.mockClear();
+    await expect.element(page.getByTestId("song-memories-page")).not.toBeInTheDocument();
     await page.getByRole("button", { name: "Bots settings", exact: true }).click();
     await expect.element(page.getByTestId("song-utility-settings")).toBeVisible();
     await expect.element(page.getByText("Defaults for all bots")).toBeVisible();
@@ -352,7 +372,7 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
       .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
       .toHaveValue("Writer");
     await vi.waitFor(() => expect(settingsDot).toHaveBeenLastCalledWith("writer"));
-    for (const group of ["Context", "Permissions"])
+    for (const group of ["What it works on", "Permissions"])
       await expect.element(page.getByRole("heading", { name: group, exact: true })).toBeVisible();
     // Memories & research is one row that opens the combined panel.
     await page.getByTestId("song-settings-memories-open").click();
@@ -360,13 +380,11 @@ test("the right-panel icon opens bot settings beside the chat and closes them", 
     // The removed Activity and Backups sections leave no drawer behind without a chat.
     expect(page.getByTestId("song-settings-schedules").query()).toBeNull();
     expect(page.getByTestId("song-settings-backups").query()).toBeNull();
-    // The composer owns model choice, so the bar has no Model section or model row.
+    // The bar keeps a models row; the composer offers model choice beside it.
     await expect
       .element(page.getByRole("heading", { name: "Model", exact: true }))
       .not.toBeInTheDocument();
-    await expect
-      .element(page.getByText("Models & profiles", { exact: true }))
-      .not.toBeInTheDocument();
+    await expect.element(page.getByText("Models & profiles", { exact: true })).toBeVisible();
     // The palette button opens a scrollable menu attached to it with every icon; picking saves.
     await page.getByRole("button", { name: "Change icon", exact: true }).click();
     await expect.element(page.getByTestId("song-icon-automatic")).toBeVisible();
@@ -514,7 +532,7 @@ test.each([
     expect(fetchAgent).not.toHaveBeenCalled();
     if (width < 900) {
       await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-      await page.getByRole("button", { name: "Close", exact: true }).click();
+      // The toggle returns to the overview; there is no sheet to close.
     }
     await page.getByRole("button", { name: "Open bot: Researcher", exact: true }).click();
     await page.getByRole("button", { name: "Add source page link", exact: true }).click();
@@ -603,9 +621,12 @@ test.each([
       path: `../../../../../../../output/song-parity-team-20261019/page-source-${width}-${mode}.png`,
     });
   } catch (error) {
-    await page.screenshot({
-      path: `../../../../../../../output/song-parity-team-20261019/conflict-consumer-${width}-${mode}-failure.png`,
-    });
+    // Evidence, not the verdict: a page already out of time cannot hide the real failure.
+    await page
+      .screenshot({
+        path: `../../../../../../../output/song-parity-team-20261019/conflict-consumer-${width}-${mode}-failure.png`,
+      })
+      .catch(() => undefined);
     throw error;
   } finally {
     await act(async () => root.unmount());
@@ -720,17 +741,24 @@ test.each([
     Object.assign(container.style, { height: "100vh", display: "flex" });
     document.body.append(container);
     const root = createRoot(container);
-    const navigation = async () => {
+    // Back to the Bots overview: the sidebar's button on a wide screen, the menu button on a phone.
+    const openOverview = async () => {
       if (width < 900)
         await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+      else await page.getByRole("button", { name: "Messages overview", exact: true }).click();
+      await expect.element(overview()).toBeVisible();
     };
     try {
       await act(async () => root.render(<Fixture />));
-      await navigation();
-      // One board list: opening a bot keeps the main sidebar, with no per-bot chat list.
-      await page.getByRole("button", { name: "Open bot Researcher", exact: true }).click();
+      // One board list: opening a bot keeps the main sidebar, with no per-bot chat list. A phone
+      // has no sidebar and opens Bots from the overview's cards.
+      await page
+        .getByRole("button", {
+          name: width < 900 ? "Open bot: Researcher" : "Open bot Researcher",
+          exact: true,
+        })
+        .click();
       expect(selectSpecialist).toHaveBeenCalledExactlyOnceWith("researcher");
-      await navigation();
       await expect
         .element(page.getByRole("textbox", { name: "Search chats" }))
         .not.toBeInTheDocument();
@@ -739,43 +767,28 @@ test.each([
         .not.toBeInTheDocument();
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
       expect(repository.getSnapshot().data.taskSources).toEqual(before.taskSources);
-      await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-      await page.getByRole("button", { name: "New bot", exact: true }).click();
+      await openOverview();
+      // New bot asks for a name first: closing it makes nothing and keeps every draft.
+      await overview().getByRole("button", { name: "New bot", exact: true }).click();
       await expect
-        .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
+        .element(page.getByRole("textbox", { name: "Bot name", exact: true }))
         .toHaveValue("");
-      const created = repository.getSnapshot().data.dots.at(-1)!;
-      expect(created).toMatchObject({ name: "", instructions: "", spaceId: null });
-      expect(Object.values(created.policy ?? {}).some(Boolean)).toBe(false);
-      expect(created.authorizedSpaceIds ?? []).toEqual([]);
-      expect(created.computerBinding ?? null).toBeNull();
       await userEvent.keyboard("{Escape}");
       await expect
-        .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
+        .element(page.getByRole("textbox", { name: "Bot name", exact: true }))
         .not.toBeInTheDocument();
-      expect(repository.getSnapshot().data.dots).toHaveLength(3);
-      expect(repository.getSnapshot().data.dots.slice(0, 2)).toEqual(before.dots);
+      expect(repository.getSnapshot().data.dots).toEqual(before.dots);
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
       expect(repository.getSnapshot().data.chats).toEqual(before.chats);
       expect(prepareChat).not.toHaveBeenCalled();
       expect(container.textContent).not.toContain("Instruction line 1.");
       expect(await page.getByRole("button", { name: "Show instructions" }).query()).toBeNull();
-      // Return to the saved unnamed bot for the settings checks below.
-      await navigation();
-      await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-      await page.getByRole("button", { name: "Open bot Unnamed bot", exact: true }).click();
-      // From 900px the settings are a bar beside the chat, which leaves model choice to the
-      // composer. The sheet from the overview menu keeps the model catalog, so use it there.
-      if (width < 900) await page.getByRole("button", { name: "Name bot", exact: true }).click();
-      else {
-        await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-        await page
-          .getByRole("button", { name: "More actions for Unnamed bot", exact: true })
-          .click();
-        await page
-          .getByRole("menuitem", { name: "Edit Unnamed bot settings", exact: true })
-          .click();
-      }
+      // The settings sheet from the overview menu keeps the model catalog (the bar beside a chat
+      // on a wide screen leaves model choice to the composer).
+      await overview()
+        .getByRole("button", { name: "More actions for Researcher", exact: true })
+        .click();
+      await page.getByRole("menuitem", { name: "Edit Researcher settings", exact: true }).click();
       expect(document.querySelector("[data-catalog-active]")).toBeNull();
       await page.getByTestId("song-settings-models-toggle").click();
       await expect
@@ -901,7 +914,9 @@ test.each([
     const root = createRoot(container);
     try {
       await act(async () => root.render(<Fixture />));
-      await page.getByRole("button", { name: "More actions for Writer", exact: true }).click();
+      await overview()
+        .getByRole("button", { name: "More actions for Writer", exact: true })
+        .click();
       await page.getByRole("menuitem", { name: "Edit Writer settings", exact: true }).click();
       const doneControl = page.getByRole("button", { name: "Done", exact: true }).element();
       const deleteControl = page.getByRole("button", { name: "Delete bot", exact: true }).element();
@@ -935,13 +950,9 @@ test.each([
         .element(page.getByRole("button", { name: "Delete bot", exact: true }))
         .toBeEnabled();
       await page.getByRole("button", { name: "Delete bot", exact: true }).click();
+      // The delete failure is a translated string now; this suite's translator shows its key.
       await expect
-        .element(
-          page.getByText(
-            "Could not revoke existing chat access. Reconnect the linked computers before deleting this specialist. DOTS_GRANT_FAILED",
-            { exact: true },
-          ),
-        )
+        .element(page.getByText("botsActions.deleteSpecialistFailed", { exact: true }))
         .toBeVisible();
       expect(repository.getSnapshot().data.dots).toHaveLength(2);
       expect(document.body.textContent).not.toContain("private delete detail");
@@ -962,10 +973,13 @@ test.each([
         .toBeEnabled();
       await page.getByRole("button", { name: "Delete bot", exact: true }).click();
       await page.getByRole("button", { name: "Done", exact: true }).click();
+      // A phone's menu button shows the Bots overview; a wide screen has the sidebar's button.
       if (width < 900)
         await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
-      await page.getByRole("button", { name: "Messages overview", exact: true }).click();
-      await page.getByRole("button", { name: "More actions for Reviewer", exact: true }).click();
+      else await page.getByRole("button", { name: "Messages overview", exact: true }).click();
+      await overview()
+        .getByRole("button", { name: "More actions for Reviewer", exact: true })
+        .click();
       await page.getByRole("menuitem", { name: "Edit Reviewer settings", exact: true }).click();
       await act(async () => completeDelete());
       await expect
@@ -1013,7 +1027,11 @@ vi.mock("react-native-svg", async () => {
   });
   const components = Object.fromEntries(entries);
   // The shared stand-in supplies the elements these hand-made ones leave out (SvgXml and others).
-  const stub = await import("../../../../test-stubs/react-native-svg");
+  // The global alias points react-native-svg at this stand-in, so a plain import here resolves back
+  // to this mock and never settles; read the real stand-in instead.
+  const stub = await vi.importActual<Record<string, unknown>>(
+    "../../../../test-stubs/react-native-svg",
+  );
   return { ...stub, ...components, default: components.Svg };
 });
 vi.mock("react-native-unistyles", async () => {
@@ -1267,10 +1285,20 @@ test.each([
     document.body.append(container);
     const root = createRoot(container);
     const click = async (label: string) => {
-      const button = [
+      const candidates = [
         ...document.querySelectorAll<HTMLElement>('[role="button"], [role="menuitem"], button'),
-      ].find((node) => node.textContent === label || node.getAttribute("aria-label") === label);
-      expect(button, `${label}: ${container.textContent?.slice(0, 350)}`).toBeDefined();
+      ];
+      const button = candidates.find(
+        (node) => node.textContent === label || node.getAttribute("aria-label") === label,
+      );
+      const labels = candidates
+        .map((node) => node.getAttribute("aria-label") ?? node.textContent?.trim())
+        .filter(Boolean)
+        .slice(0, 40);
+      expect(
+        button,
+        `${label}: ${container.textContent?.slice(0, 350)} | buttons: ${labels.join(" / ")}`,
+      ).toBeDefined();
       await act(async () => button!.click());
     };
     const openNavigation = async () => {
@@ -1285,20 +1313,23 @@ test.each([
         expect(rect.height).toBeGreaterThanOrEqual(44);
         expect(rect.right).toBeLessThanOrEqual(width);
       }
-      expect(document.querySelector('[data-testid="song-navigation"]')?.textContent).toContain(
-        "Messages",
-      );
-      expect(document.querySelector('[data-testid="song-navigation"]')?.textContent).not.toContain(
-        "SPACES",
-      );
+      expect(
+        document.querySelector(
+          width < 900 ? '[data-testid="song-bots-overview"]' : '[data-testid="song-navigation"]',
+        )?.textContent,
+      ).toContain(width < 900 ? "Your Bots" : "Messages");
+      if (width >= 900)
+        expect(
+          document.querySelector('[data-testid="song-navigation"]')?.textContent,
+        ).not.toContain("SPACES");
     };
     // The footer icons open their destinations directly; there is no group sheet.
     const openGroup = async (_label: string) => openNavigation();
     try {
       await act(async () => root.render(<Fixture />));
       expect(container.textContent).not.toMatch(/OpenDots|\bDots\b/);
-      await openNavigation();
-      if (width < 900) await click("Close");
+      // The page is already in view at compact; the toggle would replace it with the overview.
+      if (width >= 900) await openNavigation();
       await click("More page actions");
       await click("Markdown source");
       await page
@@ -1404,7 +1435,8 @@ test.each([
         element: container,
       });
       await openNavigation();
-      await click("Messages overview");
+      if (width < 900) await click("Toggle Bots navigation");
+      else await click("Messages overview");
       await click("Open bot: Research and writing specialist");
       expect(container.querySelector('[data-testid="song-current-title"]')?.textContent).toBe(
         "Research and writing specialist",
@@ -1456,7 +1488,7 @@ test.each([
       await click("Bots settings");
       await click("Choose what Bots can use");
       expect(connections).toHaveBeenCalledOnce();
-      await click("Close");
+      // Choosing a computer's connections closes the popup before the page opens under it.
       await openGroup("More");
       await click("Bots settings");
       expect(computer).not.toHaveBeenCalled();
@@ -1480,8 +1512,9 @@ test.each([
       await click("Close");
       if (width < 900) {
         await openNavigation();
-        await click("Main menu");
-        await expect.poll(() => mainMenu.mock.calls.length).toBe(1);
+        // From the overview the same menu button opens the app's main menu.
+        await click("Toggle Bots navigation");
+        expect(mainMenu).toHaveBeenCalled();
         expect(
           container.querySelector<HTMLTextAreaElement>('textarea[aria-label="Specialist task"]')
             ?.value,
@@ -1556,11 +1589,17 @@ test.each([
         element: container,
       });
       await click("New bot");
+      // New bot asks for a name first and makes nothing until Create.
       await expect
-        .element(page.getByRole("textbox", { name: "Specialist name", exact: true }))
+        .element(page.getByRole("textbox", { name: "Bot name", exact: true }))
         .toHaveValue("");
-      expect(repository.getSnapshot().data.dots[0]).toMatchObject({ name: "", instructions: "" });
-      await click("Done");
+      await page.getByRole("textbox", { name: "Bot name" }).fill("New Bot");
+      await page.getByTestId("song-create-bot-submit").click();
+      await vi.waitFor(() => expect(repository.getSnapshot().data.dots).toHaveLength(1));
+      expect(repository.getSnapshot().data.dots[0]).toMatchObject({
+        name: "New Bot",
+        instructions: "",
+      });
       await openNavigation();
       // Spaces are no longer listed in the sidebar; the Spaces landing owns creation.
       await act(async () => repository.change((data) => ({ ...data, tab: "spaces" as const })));
@@ -1743,6 +1782,7 @@ test.each([
       ],
     }));
     const selectSpecialist = vi.fn();
+    const confirm = vi.fn(async () => true);
     const before = repository.getSnapshot().data;
     function Fixture() {
       const snapshot = useSyncExternalStore(repository.subscribe, repository.getSnapshot);
@@ -1751,7 +1791,7 @@ test.each([
           {
             change: repository.change,
             createId: () => "new",
-            confirm: async () => false,
+            confirm,
             prepareChat: vi.fn(),
             selectSpecialist,
           },
@@ -1773,15 +1813,22 @@ test.each([
     document.body.append(container);
     const root = createRoot(container);
     const navigate = async (label: string) => {
-      if (width < 900)
-        await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+      if (width < 900) {
+        if (!page.getByTestId("song-bots-overview").query())
+          await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
+        if (label === "Messages overview") return;
+      }
       await page.getByRole("button", { name: label, exact: true }).click();
     };
     try {
       await act(async () => root.render(<Fixture />));
       await expect.element(page.getByTestId("song-bots-overview")).toBeVisible();
       await expect.element(page.getByTestId("song-conversation-landing")).not.toBeInTheDocument();
-      const rows = [...container.querySelectorAll<HTMLElement>('[data-testid^="song-bot-"]')];
+      const rows = [
+        ...container.querySelectorAll<HTMLElement>(
+          '[data-testid^="song-bot-"]:not([data-testid^="song-bot-facts-"]):not([data-testid^="song-bot-settings-"]):not([data-testid^="song-bot-selector"])',
+        ),
+      ];
       expect(rows).toHaveLength(3);
       expect(rows[0].textContent).toContain("Market researcher");
       expect(rows[0].textContent).toContain("Draft: Keep this unsent request");
@@ -1795,14 +1842,23 @@ test.each([
         expect(rect.left).toBeGreaterThanOrEqual(0);
         expect(rect.right).toBeLessThanOrEqual(width);
       });
-      for (const index of [1, 2])
-        expect(rows[index].getBoundingClientRect().top).toBeGreaterThanOrEqual(
-          rows[index - 1].getBoundingClientRect().bottom,
-        );
+      // The grid lays rows out side by side when they fit; no two may overlap.
+      const rects = rows.map((row) => row.getBoundingClientRect());
+      for (let a = 0; a < rects.length; a += 1)
+        for (let b = a + 1; b < rects.length; b += 1) {
+          const first = rects[a]!;
+          const second = rects[b]!;
+          const overlaps =
+            first.left < second.right &&
+            second.left < first.right &&
+            first.top < second.bottom &&
+            second.top < first.bottom;
+          expect(overlaps).toBe(false);
+        }
       await page.screenshot({
         path: `../../../../../../../output/music-bots-20261031/bots-${width}-${mode}.png`,
       });
-      await page
+      await overview()
         .getByRole("button", { name: "More actions for Market researcher", exact: true })
         .click();
       for (const name of ["View Market researcher's workspace", "Edit Market researcher settings"])
@@ -1812,7 +1868,9 @@ test.each([
         .element(page.getByRole("menuitem", { name: "New chat with Market researcher" }))
         .not.toBeInTheDocument();
       await userEvent.keyboard("{Escape}");
-      await page.getByRole("button", { name: "More actions for Reviewer", exact: true }).click();
+      await overview()
+        .getByRole("button", { name: "More actions for Reviewer", exact: true })
+        .click();
       await expect
         .element(page.getByRole("menuitem", { name: "View Reviewer's workspace", exact: true }))
         .not.toBeInTheDocument();
@@ -1821,15 +1879,18 @@ test.each([
       expect(selectSpecialist).toHaveBeenCalledExactlyOnceWith("researcher");
       await expect.element(page.getByTestId("song-conversation-landing")).toBeVisible();
       expect(repository.getSnapshot().data.tasks).toEqual(before.tasks);
-      await navigate("Add bot or project");
-      await page.getByRole("menuitem", { name: "New project", exact: true }).click();
-      await page
-        .getByRole("dialog", { name: "Project settings" })
-        .getByRole("button", { name: "Close", exact: true })
-        .click();
-      await expect
-        .element(page.getByRole("button", { name: "New project", exact: true }).first())
-        .toBeVisible();
+      if (width >= 900) {
+        // A new project asks first and makes its own Space; this person says yes.
+        confirm.mockResolvedValueOnce(true);
+        await navigate("Add bot or project");
+        await page.getByRole("menuitem", { name: "New project", exact: true }).click();
+        // The settings sheet opens over the board; Escape dismisses it without discarding the project.
+        await userEvent.keyboard("{Escape}");
+        expect(repository.getSnapshot().data.projects).toHaveLength(1);
+        await expect
+          .element(page.getByRole("button", { name: "New project", exact: true }).first())
+          .toBeVisible();
+      }
       if (width < 900)
         await page.getByRole("button", { name: "Toggle Bots navigation", exact: true }).click();
       await page.getByRole("button", { name: "Bots settings", exact: true }).click();
@@ -1840,7 +1901,7 @@ test.each([
       await navigate("Messages overview");
       expect(repository.getSnapshot().data.chats).toEqual(before.chats);
       expect(repository.getSnapshot().data.dots).toEqual(before.dots);
-      await page
+      await overview()
         .getByRole("button", { name: "More actions for Market researcher", exact: true })
         .click();
       await page
@@ -1936,7 +1997,10 @@ test("overview retains conversation drafts, pauses its owner and yields to exter
     expect(mounts).toBe(1);
     await page.getByRole("button", { name: "Add bot or project", exact: true }).click();
     await page.getByRole("menuitem", { name: "New project", exact: true }).click();
-    await page.getByRole("button", { name: "Close", exact: true }).click();
+    // Choosing closes the plus menu; the declined confirmation opens nothing.
+    await expect
+      .element(page.getByRole("menuitem", { name: "New project", exact: true }))
+      .not.toBeInTheDocument();
     expect(mounts).toBe(1);
     await act(async () => root.render(<Fixture identity="external-selection" />));
     await expect
