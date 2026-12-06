@@ -2,17 +2,13 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 970,
+  "total": 894,
   "files": {
-    "extensions/amble-design/client/a11y/a11y-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
     },
     "extensions/amble-design/client/comments/comments-panel.tsx": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "extensions/amble-design/client/create/preset-picker.tsx": {
       "eslint(complexity)": 1
@@ -29,9 +25,6 @@
     "extensions/amble-design/client/revisions/revision-stage.tsx": {
       "eslint(complexity)": 1
     },
-    "extensions/amble-design/client/revisions/revisions-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "extensions/amble-design/client/state/session.ts": {
       "eslint(complexity)": 1
     },
@@ -42,17 +35,10 @@
       "eslint(complexity)": 1
     },
     "extensions/amble-design/client/system/system-panel.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1
-    },
-    "extensions/amble-design/client/tweaks/tweaks-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "extensions/amble-design/client/ui/controls.tsx": {
       "eslint(complexity)": 1
-    },
-    "extensions/amble-design/client/variants/variants-panel.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "extensions/amble-design/shared/a11y.ts": {
       "eslint(complexity)": 2,
@@ -134,14 +120,10 @@
       "eslint(complexity)": 1
     },
     "extensions/video-editor/client/inspector/audio.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 3
+      "eslint(complexity)": 1
     },
     "extensions/video-editor/client/inspector/clip-draft.ts": {
       "eslint-plugin-react-hooks(exhaustive-deps)": 1
-    },
-    "extensions/video-editor/client/inspector/master-audio.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2
     },
     "extensions/video-editor/client/inspector/shape.tsx": {
       "eslint(complexity)": 1
@@ -262,17 +244,11 @@
     "packages/app/src/agent-skills/marketplace/skill-card.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/app/_layout.tsx": {
-      "eslint-plugin-react(jsx-max-depth)": 1
-    },
     "packages/app/src/app/shared-app.tsx": {
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/components/adaptive-modal-sheet.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/components/attachment-lightbox.tsx": {
-      "eslint-plugin-react(jsx-max-depth)": 2
     },
     "packages/app/src/components/context-window-details.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -287,8 +263,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/components/import-session-sheet.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/components/markdown/link-text.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -335,7 +310,7 @@
     },
     "packages/app/src/composer/index.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 6
+      "eslint-plugin-react-hooks(exhaustive-deps)": 3
     },
     "packages/app/src/composer/queue-actions/index.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -350,8 +325,7 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/desktop/browser/pane/index.electron.tsx": {
-      "eslint(complexity)": 2,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint(complexity)": 2
     },
     "packages/app/src/features/account-billing/account/computer-picker/tile.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -380,26 +354,17 @@
     "packages/app/src/features/agent-session/agent-artifacts/view.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/agent-session/agent-goals/panel.browser.test.tsx": {
-      "eslint-plugin-react(jsx-max-depth)": 1
-    },
     "packages/app/src/features/agent-session/agent-intake/agent-intake-form.tsx": {
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/agent-session/bots/agent-discovery/host-directory.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/agent-session/bots/bot-panel/model-section.tsx": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1
-    },
     "packages/app/src/features/agent-session/bots/computer/cloud-desktop.tsx": {
       "eslint(complexity)": 1
     },
     "packages/app/src/features/agent-session/bots/computer/computer-pane.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/agent-session/bots/computer/computer-settings.tsx": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 2
     },
     "packages/app/src/features/agent-session/bots/computer/live-browser.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -408,8 +373,7 @@
       "eslint(complexity)": 2
     },
     "packages/app/src/features/agent-session/bots/conversation-export-control.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/agent-session/bots/conversation-export.ts": {
       "eslint(complexity)": 1
@@ -419,9 +383,6 @@
     },
     "packages/app/src/features/agent-session/bots/conversation-panel.tsx": {
       "eslint(complexity)": 1
-    },
-    "packages/app/src/features/agent-session/bots/create-bot.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
     "packages/app/src/features/agent-session/bots/host-sync/controller.ts": {
       "eslint(complexity)": 1
@@ -438,26 +399,19 @@
     "packages/app/src/features/agent-session/bots/pets/host-pets-store.ts": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/agent-session/bots/project-room/settings-sidebar.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "packages/app/src/features/agent-session/bots/runtime/persona.tsx": {
       "eslint(complexity)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/agent-session/bots/screen.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 8
+      "eslint-plugin-react-hooks(exhaustive-deps)": 2
     },
     "packages/app/src/features/agent-session/bots/space-workspace.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/agent-session/bots/uiux.browser.test.tsx": {
-      "eslint-plugin-react(jsx-max-depth)": 6
-    },
     "packages/app/src/features/agent-session/bots/workspace.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react(jsx-max-depth)": 1,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/app-development/app-preview/hosted-bridge.ts": {
@@ -499,9 +453,6 @@
     "packages/app/src/features/chat-agents/channel-agent/setup-model.ts": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/chat-agents/slack-agent/settings-section.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "packages/app/src/features/cloud/cloud-workspaces/model.test.ts": {
       "eslint(max-nested-callbacks)": 12
     },
@@ -522,7 +473,6 @@
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/connections/service-connections/page.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2,
       "paseo(no-raw-pressable)": 1
     },
     "packages/app/src/features/conversations/context-handoff/notice.tsx": {
@@ -536,9 +486,6 @@
     },
     "packages/app/src/features/conversations/session-bundles/export-panel.tsx": {
       "paseo(no-raw-pressable)": 1
-    },
-    "packages/app/src/features/conversations/share-chooser/share-menu.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 3
     },
     "packages/app/src/features/cross-host/cross-host-orchestration/agent-permission-response.test.ts": {
       "eslint(max-nested-callbacks)": 3
@@ -631,9 +578,6 @@
     "packages/app/src/features/mobile-viewer/watch-companion/settings-section.tsx": {
       "eslint(complexity)": 1
     },
-    "packages/app/src/features/models/model-visibility/use-host-model-visibility.ts": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1
-    },
     "packages/app/src/features/navigation/activity/activity-screen.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -676,9 +620,6 @@
     "packages/app/src/features/pairing/pair-device/network-choice-list.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/pairing/pair-device/owner-overlay-adapter.tsx": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 1
-    },
     "packages/app/src/features/pairing/pair-device/project-choice.tsx": {
       "paseo(no-raw-pressable)": 1
     },
@@ -688,12 +629,8 @@
     "packages/app/src/features/pairing/pair-device/team-drawer.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/section.browser.test.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "packages/app/src/features/plugin-inventory/extensions/section.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 2
+      "eslint(complexity)": 1
     },
     "packages/app/src/features/providers/connected-cli-agents/section.tsx": {
       "paseo(no-raw-pressable)": 1
@@ -738,22 +675,12 @@
     "packages/app/src/features/remote-desktop/whole-desktop/viewer.web.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/remote-routes/host-remote-access-policy/section.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "packages/app/src/features/remote-routes/public-links/settings.tsx": {
       "eslint(complexity)": 1
     },
     "packages/app/src/features/review/review-base/selector.tsx": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 2,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
-    "packages/app/src/features/review/review-base/use-review-base.ts": {
-      "eslint-plugin-react-hooks(exhaustive-deps)": 5
-    },
-    "packages/app/src/features/review/structured-review/ui/surface.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint-plugin-react-hooks(exhaustive-deps)": 1
     },
     "packages/app/src/features/routing/amble-routing/amble-routing-panel.tsx": {
       "eslint(complexity)": 1
@@ -783,10 +710,6 @@
     "packages/app/src/features/store-publishing/store-publish/web-release.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/verification/test-telemetry/panel.tsx": {
-      "eslint(complexity)": 1,
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
     "packages/app/src/features/verification/test-telemetry/schema.ts": {
       "eslint(complexity)": 1
     },
@@ -801,10 +724,7 @@
     },
     "packages/app/src/features/verification/verification-runs/use-history.ts": {
       "eslint(complexity)": 1,
-      "eslint-plugin-react-hooks(exhaustive-deps)": 16
-    },
-    "packages/app/src/features/voice/voice-preview/change-test-message-sheet.tsx": {
-      "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
+      "eslint-plugin-react-hooks(exhaustive-deps)": 2
     },
     "packages/app/src/features/workspaces/file-git-status/use-status.ts": {
       "eslint(complexity)": 1

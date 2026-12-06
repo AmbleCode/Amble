@@ -170,6 +170,15 @@ export function BotsConversationExportControl({
         )}
       </View>
     ) : null;
+  const footer = useMemo(
+    () =>
+      !form || form.phase === "idle" || form.phase === "pending" ? (
+        <Button variant="default" disabled={!canPrepare || !interactive} onPress={handlers.prepare}>
+          {t(form?.phase === "pending" ? "Preparing…" : "Prepare page review")}
+        </Button>
+      ) : undefined,
+    [form, canPrepare, interactive, handlers, t],
+  );
   // The action and its notice share a Screen-owned model; neither owns the attempt lifetime.
   if (part === "notice") {
     if (form?.open || form?.noticeHidden) return null;
@@ -180,12 +189,6 @@ export function BotsConversationExportControl({
       </Text>
     );
   }
-  const footer =
-    !form || form.phase === "idle" || form.phase === "pending" ? (
-      <Button variant="default" disabled={!canPrepare || !interactive} onPress={handlers.prepare}>
-        {t(form?.phase === "pending" ? "Preparing…" : "Prepare page review")}
-      </Button>
-    ) : undefined;
   return (
     <>
       <Button

@@ -78,7 +78,10 @@ function CommentRow({
     { revision: comment.artifactRevision },
   )}`;
   const belowRow = { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm };
-  const leading = <CommentNumber number={comment.number} resolved={resolved} />;
+  const leading = useMemo(
+    () => <CommentNumber number={comment.number} resolved={resolved} />,
+    [comment.number, resolved],
+  );
   return (
     <View>
       <ListRow

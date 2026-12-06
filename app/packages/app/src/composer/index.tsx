@@ -1824,16 +1824,7 @@ function ComposerContentImpl({
         },
       });
     },
-    [
-      blurOnSubmit,
-      clearDraft,
-      onClientSlashCommand,
-      openOrchestration,
-      replaceUserInput,
-      resetSuppression,
-      setSelectedAttachments,
-      t,
-    ],
+    [blurOnSubmit, clearDraft, replaceUserInput, resetSuppression, setSelectedAttachments, t],
   );
 
   const { pickImages } = useImageAttachmentPicker();
@@ -2831,7 +2822,6 @@ function ComposerContentImpl({
       activeSendBehavior,
       handleSendBehaviorChange,
       isSubmitLoading,
-      agentState.sessionMetrics,
     ],
   );
 

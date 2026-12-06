@@ -1,3 +1,4 @@
+import { useCallback, useMemo } from "react";
 import { Text, View } from "react-native";
 import {
   LOUDNESS_TARGETS,
@@ -26,25 +27,34 @@ export function MasterAudioSection({ api, busy }: { api: EditorApi; busy: boolea
   const target = master.normalize?.targetLufs ?? null;
   const ceiling = master.limiter?.ceilingDb ?? null;
   const settle = busy;
-  const set = (patch: {
-    normalize?: { targetLufs?: number } | null;
-    limiter?: { ceilingDb?: number } | null;
-  }) => api.apply({ type: "set_master_audio", ...patch });
-  const normalizeToggle = (
-    <Toggle
-      label="Normalize loudness"
-      on={target !== null}
-      disabled={busy}
-      onChange={(on) => set({ normalize: on ? {} : null })}
-    />
+  const set = useCallback(
+    (patch: {
+      normalize?: { targetLufs?: number } | null;
+      limiter?: { ceilingDb?: number } | null;
+    }) => api.apply({ type: "set_master_audio", ...patch }),
+    [api],
   );
-  const limiterToggle = (
-    <Toggle
-      label="Master limiter"
-      on={ceiling !== null}
-      disabled={busy}
-      onChange={(on) => set({ limiter: on ? {} : null })}
-    />
+  const normalizeToggle = useMemo(
+    () => (
+      <Toggle
+        label="Normalize loudness"
+        on={target !== null}
+        disabled={busy}
+        onChange={(on) => set({ normalize: on ? {} : null })}
+      />
+    ),
+    [target, busy, set],
+  );
+  const limiterToggle = useMemo(
+    () => (
+      <Toggle
+        label="Master limiter"
+        on={ceiling !== null}
+        disabled={busy}
+        onChange={(on) => set({ limiter: on ? {} : null })}
+      />
+    ),
+    [ceiling, busy, set],
   );
   return (
     <View style={[styles.section, { gap: 8 }]}>

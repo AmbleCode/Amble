@@ -135,7 +135,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
         props.onSelect(ref);
       }
     },
-    [props.onSelect, readable, query.isFetching, query.isError, rows],
+    [readable, query.isFetching, query.isError, rows],
   );
   const label = props.selected
     ? reviewBaseLabel(props.selected)
@@ -161,6 +161,45 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
       />
     ),
     [copy, readable, query.isFetching, query.isError],
+  );
+  const footer = useMemo(
+    () => (
+      <View style={styles.footer}>
+        <Text style={styles.muted}>
+          {unavailable
+            ? copy(unavailable)
+            : query.isError || mixedObservation
+              ? copy("failed")
+              : query.isFetching
+                ? copy("loading")
+                : copy("coverage")}
+        </Text>
+        {readable && (query.isError || mixedObservation) ? (
+          <Button
+            size="sm"
+            variant="outline"
+            onPress={() => {
+              void query.refetch();
+            }}
+          >
+            {copy("retry")}
+          </Button>
+        ) : null}
+        {readable && query.hasNextPage && !query.isError && !mixedObservation ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={query.isFetching}
+            onPress={() => {
+              void query.fetchNextPage();
+            }}
+          >
+            {copy("loadMore")}
+          </Button>
+        ) : null}
+      </View>
+    ),
+    [unavailable, copy, query, mixedObservation, readable],
   );
   return (
     <View style={styles.root} testID="review-base-control">
@@ -192,42 +231,7 @@ export function ReviewBaseSelector(props: ReviewBaseSelectorProps) {
           desktopMinWidth={280}
           desktopPlacement="bottom-start"
           desktopPreventInitialFlash
-          footer={
-            <View style={styles.footer}>
-              <Text style={styles.muted}>
-                {unavailable
-                  ? copy(unavailable)
-                  : query.isError || mixedObservation
-                    ? copy("failed")
-                    : query.isFetching
-                      ? copy("loading")
-                      : copy("coverage")}
-              </Text>
-              {readable && (query.isError || mixedObservation) ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onPress={() => {
-                    void query.refetch();
-                  }}
-                >
-                  {copy("retry")}
-                </Button>
-              ) : null}
-              {readable && query.hasNextPage && !query.isError && !mixedObservation ? (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled={query.isFetching}
-                  onPress={() => {
-                    void query.fetchNextPage();
-                  }}
-                >
-                  {copy("loadMore")}
-                </Button>
-              ) : null}
-            </View>
-          }
+          footer={footer}
         />
       </View>
       {props.storageError ? (

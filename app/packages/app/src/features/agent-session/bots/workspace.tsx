@@ -1025,9 +1025,31 @@ export function DotsWorkspace({
     </MascotChoiceProvider>
   );
   return (
-    <HostBotLookProvider host={lookHost} active={active}>
-      <LookPreferenceProvider preference={lookPreference}>
-        <BotMentionProvider router={mentionRouter}>{content}</BotMentionProvider>
+    <BotLookFrame
+      look={{ host: lookHost, active }}
+      preference={{ preference: lookPreference }}
+      mention={{ router: mentionRouter }}
+    >
+      {content}
+    </BotLookFrame>
+  );
+}
+
+function BotLookFrame({
+  look,
+  preference,
+  mention,
+  children,
+}: {
+  look: ComponentProps<typeof HostBotLookProvider>;
+  preference: ComponentProps<typeof LookPreferenceProvider>;
+  mention: ComponentProps<typeof BotMentionProvider>;
+  children: ReactNode;
+}) {
+  return (
+    <HostBotLookProvider {...look}>
+      <LookPreferenceProvider {...preference}>
+        <BotMentionProvider {...mention}>{children}</BotMentionProvider>
       </LookPreferenceProvider>
     </HostBotLookProvider>
   );

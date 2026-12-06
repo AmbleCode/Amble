@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import type { DesignRevisionInfo } from "../../shared/design";
 import { t } from "../i18n";
@@ -31,9 +31,11 @@ function RevisionRow({
   const { styles } = useStudio();
   const origin = revisionOrigin(info);
   const meta = `${formatRevisionTime(info.at)} · ${formatBytes(info.bytes)}${origin ? ` · ${origin}` : ""}`;
-  const trailing = info.current ? (
-    <Text style={styles.caption}>{t("revisions.current")}</Text>
-  ) : null;
+  const isCurrent = info.current;
+  const trailing = useMemo(
+    () => (isCurrent ? <Text style={styles.caption}>{t("revisions.current")}</Text> : null),
+    [isCurrent, styles.caption],
+  );
   return (
     <View accessibilityLabel={t("revisions.row", { revision: info.revision })}>
       <ListRow

@@ -20,7 +20,14 @@ import {
 import { BotsSettingsContent } from "./song-settings";
 import { PageDocument, SpaceLibrary } from "./space-workspace";
 import type { DotsAccess } from "./access-policy";
-import React, { act, useState, useSyncExternalStore, useCallback } from "react";
+import React, {
+  act,
+  useState,
+  useSyncExternalStore,
+  useCallback,
+  type ComponentProps,
+  type ReactNode,
+} from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { expect, test, vi } from "vitest";
@@ -38,6 +45,48 @@ const longName =
   "Research and planning for the international launch and all future product updates";
 function noop() {}
 const noConversations: Readonly<Record<string, unknown>> = {};
+
+function BotsUiFrameOuter({
+  queryClient,
+  children,
+}: {
+  queryClient: QueryClient;
+  children: ReactNode;
+}) {
+  return (
+    <QueryClientProvider client={queryClient}>
+      <AddHostProvider>
+        <CommandCenterProvider>
+          <KeyboardActionDispatcherProvider>
+            <KeyboardShiftProvider>{children}</KeyboardShiftProvider>
+          </KeyboardActionDispatcherProvider>
+        </CommandCenterProvider>
+      </AddHostProvider>
+    </QueryClientProvider>
+  );
+}
+
+function BotsUiFrameInner({
+  access,
+  registry,
+  children,
+}: {
+  access: DotsAccess;
+  registry: ComponentProps<typeof ChordsExtensionEnvironment>["registry"];
+  children: ReactNode;
+}) {
+  return (
+    <ToastProvider>
+      <ChordsExtensionEnvironment access={access} visible registry={registry}>
+        <ChordsTheme
+          scope={{ access, visible: true, serverId: "computer", registry, selection: {} }}
+        >
+          {children}
+        </ChordsTheme>
+      </ChordsExtensionEnvironment>
+    </ToastProvider>
+  );
+}
 
 async function expectCompactFooter() {
   const boxes: DOMRect[] = [];
@@ -208,63 +257,43 @@ async function mount(
       ),
     };
     return (
-      <QueryClientProvider client={queryClient}>
-        <AddHostProvider>
-          <CommandCenterProvider>
-            <KeyboardActionDispatcherProvider>
-              <KeyboardShiftProvider>
-                <ToastProvider>
-                  <ChordsExtensionEnvironment access={access} visible registry={registry}>
-                    <ChordsTheme
-                      scope={{
-                        access,
-                        visible: true,
-                        serverId: "computer",
-                        registry,
-                        selection: {},
-                      }}
-                    >
-                      <ReducedMotionConfig mode={ReduceMotion.Always} />
-                      {standalone === "settings" && (
-                        <BotsSettingsContent data={snapshot.data} actions={actions} active />
-                      )}
-                      {standalone === "page" && (
-                        <PageDocument
-                          page={snapshot.data.pages[0]}
-                          data={snapshot.data}
-                          actions={actions}
-                          compact={width === 390}
-                        />
-                      )}
-                      {standalone === "space" && (
-                        <SpaceLibrary
-                          space={snapshot.data.spaces[0]}
-                          data={snapshot.data}
-                          actions={actions}
-                          settings={noop}
-                        />
-                      )}
-                      {standalone === true && (
-                        <Specialists data={snapshot.data} actions={actions} edit={edit} />
-                      )}
-                      {standalone === false && (
-                        <DotsWorkspace
-                          snapshot={snapshot}
-                          restoring={state === "fresh" && restoring}
-                          actions={actions}
-                          retry={noop}
-                          copyBackup={noop}
-                          reloadSaved={noop}
-                        />
-                      )}
-                    </ChordsTheme>
-                  </ChordsExtensionEnvironment>
-                </ToastProvider>
-              </KeyboardShiftProvider>
-            </KeyboardActionDispatcherProvider>
-          </CommandCenterProvider>
-        </AddHostProvider>
-      </QueryClientProvider>
+      <BotsUiFrameOuter queryClient={queryClient}>
+        <BotsUiFrameInner access={access} registry={registry}>
+          <ReducedMotionConfig mode={ReduceMotion.Always} />
+          {standalone === "settings" && (
+            <BotsSettingsContent data={snapshot.data} actions={actions} active />
+          )}
+          {standalone === "page" && (
+            <PageDocument
+              page={snapshot.data.pages[0]}
+              data={snapshot.data}
+              actions={actions}
+              compact={width === 390}
+            />
+          )}
+          {standalone === "space" && (
+            <SpaceLibrary
+              space={snapshot.data.spaces[0]}
+              data={snapshot.data}
+              actions={actions}
+              settings={noop}
+            />
+          )}
+          {standalone === true && (
+            <Specialists data={snapshot.data} actions={actions} edit={edit} />
+          )}
+          {standalone === false && (
+            <DotsWorkspace
+              snapshot={snapshot}
+              restoring={state === "fresh" && restoring}
+              actions={actions}
+              retry={noop}
+              copyBackup={noop}
+              reloadSaved={noop}
+            />
+          )}
+        </BotsUiFrameInner>
+      </BotsUiFrameOuter>
     );
   }
   const container = document.createElement("div");

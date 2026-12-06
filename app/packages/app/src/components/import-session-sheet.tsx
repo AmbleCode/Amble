@@ -1599,16 +1599,26 @@ export function ImportSessionSheet({
       />
     );
   }
-  const sourceSwitcher = (
-    <ImportSessionSources
-      enabled={showArchived || supportsAutomaticImport || showConversation}
-      showApps={supportsAutomaticImport}
-      showArchived={showArchived}
-      showConversation={showConversation}
-      source={source}
-      pending={importMutation.isPending}
-      onChange={handleSourceChange}
-    />
+  const sourceSwitcher = useMemo(
+    () => (
+      <ImportSessionSources
+        enabled={showArchived || supportsAutomaticImport || showConversation}
+        showApps={supportsAutomaticImport}
+        showArchived={showArchived}
+        showConversation={showConversation}
+        source={source}
+        pending={importMutation.isPending}
+        onChange={handleSourceChange}
+      />
+    ),
+    [
+      showArchived,
+      supportsAutomaticImport,
+      showConversation,
+      source,
+      importMutation.isPending,
+      handleSourceChange,
+    ],
   );
 
   return (

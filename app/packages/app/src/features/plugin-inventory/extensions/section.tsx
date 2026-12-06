@@ -52,6 +52,8 @@ import {
   type ExtensionPlatform,
 } from "./registry";
 
+const VSCODIUM_ICON = <VscodiumIcon />;
+
 const SearchInput = withUnistyles(EditingTextInput, (theme) => ({
   placeholderTextColor: theme.colors.foregroundMuted,
   selectionColor: theme.colors.accent,
@@ -331,6 +333,10 @@ function BuiltDetail({
   );
   if (ownsPanel) subtitle = teamsSubtitle;
   if (entry.synthesized) subtitle = t("Installed add-on");
+  const panel = useMemo(
+    () => (ownsPanel ? <TeamsActionPanel serverId={serverId} installed={installed} /> : undefined),
+    [ownsPanel, serverId, installed],
+  );
   return (
     <BuiltExtensionDetail
       entry={entry}
@@ -343,7 +349,7 @@ function BuiltDetail({
       showBack={showBack}
       heading={heading}
       onInstalled={onInstalled}
-      panel={ownsPanel ? <TeamsActionPanel serverId={serverId} installed={installed} /> : undefined}
+      panel={panel}
     />
   );
 }
@@ -659,7 +665,7 @@ export function ExtensionsCatalog({
                 name={t("VSCodium IDE")}
                 summary={t(VSCODIUM_SUMMARY)}
                 meta={t(VSCODIUM_META)}
-                icon={<VscodiumIcon />}
+                icon={VSCODIUM_ICON}
                 selected={rowSelected(selectionKey(IDE_SELECTION))}
                 isFirst
                 onSelect={open}

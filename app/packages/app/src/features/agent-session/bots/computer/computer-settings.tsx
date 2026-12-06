@@ -439,7 +439,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
       offline: pending || !online,
       openDisabled: pending || !online || !binding?.source || hostBrowser,
     }),
-    [active, pending, online, binding, hostBrowser],
+    [pending, online, binding, hostBrowser],
   );
   const displays = useMemo(() => {
     const hostLabel = host ? hostDisplayName(host) : t(S.savedComputerUnavailable);
@@ -457,7 +457,7 @@ export function BotsComputerSettings(props: BotsComputerSettingsProps) {
           )?.label ?? (binding?.source ? t(S.savedSource) : t(S.noSource)),
       },
     };
-  }, [t, binding, host, selectedWorkspace, catalog, workspaceCatalog]);
+  }, [t, binding, host, selectedWorkspace, catalog]);
   return (
     <View style={styles.section} testID="song-computer-panel">
       {!dot ? (

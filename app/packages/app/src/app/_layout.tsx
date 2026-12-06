@@ -1152,6 +1152,20 @@ async function closePreviewForBlockedAgeAccess() {
   await getClientPreviewBridge()?.closeActive?.();
 }
 
+function PreviewTree() {
+  return (
+    <AgeAssuranceGate onAccessBlocked={closePreviewForBlockedAgeAccess}>
+      <AddHostProvider>
+        <RootProviders>
+          <RuntimeProviders>
+            <AppShell />
+          </RuntimeProviders>
+        </RootProviders>
+      </AddHostProvider>
+    </AgeAssuranceGate>
+  );
+}
+
 function RootAppTree() {
   return (
     <GestureHandlerRootView
@@ -1161,15 +1175,7 @@ function RootAppTree() {
     >
       <View style={layoutStyles.surfaceFill}>
         <LucideProvider strokeWidth={ICON_STROKE_WIDTH}>
-          <AgeAssuranceGate onAccessBlocked={closePreviewForBlockedAgeAccess}>
-            <AddHostProvider>
-              <RootProviders>
-                <RuntimeProviders>
-                  <AppShell />
-                </RuntimeProviders>
-              </RootProviders>
-            </AddHostProvider>
-          </AgeAssuranceGate>
+          <PreviewTree />
         </LucideProvider>
       </View>
       <LaunchScreen />

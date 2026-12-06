@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native-unistyles";
@@ -65,32 +65,35 @@ function ChangeTestMessageEditor({ onClose }: { onClose: () => void }) {
     [save],
   );
 
-  const footer = (
-    <View style={styles.footer}>
-      <Button
-        variant="ghost"
-        size="sm"
-        onPress={reset}
-        disabled={savedRaw === null}
-        testID="voice-test-message-reset"
-      >
-        {t("voicePreview.testMessage.reset")}
-      </Button>
-      <View style={styles.footerEnd}>
-        <Button variant="outline" size="sm" onPress={onClose} testID="voice-test-message-cancel">
-          {t("common.actions.cancel")}
-        </Button>
+  const footer = useMemo(
+    () => (
+      <View style={styles.footer}>
         <Button
-          variant="default"
+          variant="ghost"
           size="sm"
-          onPress={save}
-          disabled={!canSave}
-          testID="voice-test-message-save"
+          onPress={reset}
+          disabled={savedRaw === null}
+          testID="voice-test-message-reset"
         >
-          {t("common.actions.save")}
+          {t("voicePreview.testMessage.reset")}
         </Button>
+        <View style={styles.footerEnd}>
+          <Button variant="outline" size="sm" onPress={onClose} testID="voice-test-message-cancel">
+            {t("common.actions.cancel")}
+          </Button>
+          <Button
+            variant="default"
+            size="sm"
+            onPress={save}
+            disabled={!canSave}
+            testID="voice-test-message-save"
+          >
+            {t("common.actions.save")}
+          </Button>
+        </View>
       </View>
-    </View>
+    ),
+    [reset, savedRaw, onClose, save, canSave, t],
   );
 
   let note = "";

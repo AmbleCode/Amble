@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { ScrollView, Text, View } from "react-native";
 import { checkAccessibility, type A11yReport, type A11ySeverity } from "../../shared/a11y";
 import { t } from "../i18n";
@@ -35,6 +35,14 @@ function A11yBody() {
   const document = data.document;
   const html = draft.value || document?.html || "";
   const [result, setResult] = useState<{ report: A11yReport; html: string } | null>(null);
+  const findingsWithLeading = useMemo(
+    () =>
+      result?.report.findings.map((finding) => ({
+        finding,
+        leading: <SeverityDot severity={finding.severity} />,
+      })) ?? null,
+    [result],
+  );
 
   if (!document) {
     return (
@@ -79,8 +87,7 @@ function A11yBody() {
               skipped: String(report.summary.contrastSkipped),
             })}
           </Text>
-          {report.findings.map((finding) => {
-            const leading = <SeverityDot severity={finding.severity} />;
+          {findingsWithLeading?.map(({ finding, leading }) => {
             return (
               <View key={`${finding.code}-${finding.path}-${finding.line}-${finding.message}`}>
                 <ListRow
