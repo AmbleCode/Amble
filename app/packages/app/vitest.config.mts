@@ -254,12 +254,14 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
     },
   ],
   // Vitest 4.1.12 enforces Vite's fs.allow for browser `page.screenshot` paths. Keep the
-  // workspace-root default and add the repository-root output/ directory the visual captures use.
+  // workspace-root default and add the repository-root output/ directory the visual captures use,
+  // plus the repository-root examples/ the file-reader suite loads as its sample documents.
   server: {
     fs: {
       allow: [
         searchForWorkspaceRoot(path.resolve(__dirname)),
         path.resolve(__dirname, "../../../output"),
+        path.resolve(__dirname, "../../../examples"),
       ],
     },
   },
@@ -417,6 +419,9 @@ export { createTransformValue, createTextShadowValue } from "react-native-web/di
       "react/jsx-runtime",
       "react/compiler-runtime",
       "expo-router/react-navigation",
+      // Reached only through screens the dependency scan does not enter; discovering it mid-run
+      // re-optimizes and reloads the page, which fails that file's import.
+      "@react-navigation/native",
       "@testing-library/react",
       "@tanstack/react-query",
       "@tanstack/react-virtual",
