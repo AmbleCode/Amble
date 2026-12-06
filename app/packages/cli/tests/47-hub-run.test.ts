@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
@@ -99,7 +100,7 @@ try {
   assert.match(unquoted.stderr, /too many arguments/u);
   const unnamed = await hubRun();
   assert.equal(unnamed.exitCode, 1);
-  assert.match(unnamed.stderr, /paseo hub run <trigger>/u);
+  assert.match(unnamed.stderr, /amble hub run <trigger>/u);
   assert.equal(dispatched.length, before);
 
   console.log("✅ installed Paseo CLI runs Hub manual triggers");

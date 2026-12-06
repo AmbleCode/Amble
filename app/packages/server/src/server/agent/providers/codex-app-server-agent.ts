@@ -1,6 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ProviderOptions } from "@getpaseo/protocol/agent-types";
 import { applyProviderOptionsPatch } from "../option-controls.js";
+import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 import { assertChangesAreLive, validateProviderOptions } from "../provider-options.js";
 import { CodexBackgroundInventory } from "./codex/background-inventory.js";
 // Autonomous steering contains work by derrickzhde, Apache-2.0. Modified by Amble.
@@ -2373,6 +2374,7 @@ async function projectCodexThreadHistory(
   },
 ): Promise<void> {
   const { timeline, subAgentsByThreadId } = projection;
+  const promptIds = new SyntheticPromptIds();
   for await (const row of params.rows) {
     const { item } = row;
     if (updateHistoricalCollabAgentCalls(timeline, subAgentsByThreadId, item)) {
@@ -2397,7 +2399,12 @@ async function projectCodexThreadHistory(
         continue;
       }
     }
-    for (const timelineItem of await threadItemToTimelineEntries(item, { cwd: params.cwd })) {
+    for (const projectedItem of await threadItemToTimelineEntries(item, { cwd: params.cwd })) {
+      // Older Codex threads can return a user message without an id; sync needs one.
+      const timelineItem: AgentTimelineItem =
+        projectedItem.type === "user_message" && !projectedItem.messageId
+          ? { ...projectedItem, messageId: promptIds.next(row.turnId ?? "codex-thread") }
+          : projectedItem;
       const timestamp =
         readCodexHistoryTimestamp(item) ?? readCodexHistoryRowTimestamp(row, timelineItem);
       const settledTimelineItem =

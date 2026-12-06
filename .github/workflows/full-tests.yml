@@ -81,7 +81,7 @@ jobs:
           git config --global user.email 'ci@example.invalid'
           git config --global init.defaultBranch main
       - name: Browser for browser-mode tests
-        if: matrix.suite == 'app-browser' || matrix.suite == 'vscode'
+        if: matrix.suite == 'app-browser' || matrix.suite == 'vscode' || matrix.suite == 'desktop'
         working-directory: app/packages/app
         run: npx --no-install playwright install --with-deps chromium
       - name: Run suite

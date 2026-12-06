@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import assert from "node:assert/strict";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -127,13 +128,15 @@ export default function contribute(server) {
   ])
     assert.ok(detail.includes(text), text);
   const refreshed = JSON.parse(await ok(["usage", "inspect", cold.id, "--refresh", "--json"]));
-  assert.equal(refreshed.report.windows[0].usedPct, 2);
+  // A forced refresh inside the host's good-report floor is answered by the cached
+  // report (UsageSourceRegistry forcedMinIntervalMs, ADR-0412 / chain step 181).
+  assert.equal(refreshed.report.windows[0].usedPct, 1);
   const personal = JSON.parse(await ok(["usage", "inspect", "cli-usage:personal", "--json"]));
   assert.equal(personal.report.windows[0].usedPct, 1);
   const allRefreshed = JSON.parse(await ok(["usage", "ls", "--refresh", "--json"]));
   assert.equal(
     allRefreshed.find((entry: { id: string }) => entry.id === cold.id).report.windows[0].usedPct,
-    3,
+    1,
   );
   for (const id of ["cli-usage:work", "missing"]) {
     const unknown = await context.paseo(["usage", "inspect", id, "--json"]);
@@ -144,7 +147,8 @@ export default function contribute(server) {
   const agentFailure = await context.paseo(["usage", "ls", "--agent", "missing-agent", "--json"]);
   assert.equal(agentFailure.exitCode, 1);
   assert.equal(agentFailure.stdout, "");
-  assert.match(JSON.parse(agentFailure.stderr).error.message, /Unknown agent/);
+  // The host keeps the legacy resolver's `agent_not_found` denial (ADR-0058).
+  assert.match(JSON.parse(agentFailure.stderr).error.message, /Agent not found/);
   const remove = await context.paseo(["plugin", "remove", "cli-usage", "--json"]);
   assert.equal(remove.exitCode, 0, remove.stderr);
   assert.equal((await ok(["usage", "ls", "--json"])).trim(), "[]");

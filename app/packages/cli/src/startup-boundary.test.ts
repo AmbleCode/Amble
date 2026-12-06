@@ -72,7 +72,12 @@ async function analyzeEntryStaticGraph(entryRelPath: string): Promise<string[]> 
         name: "external-server-except-daemon-files",
         setup(buildContext) {
           buildContext.onResolve({ filter: /^@getpaseo\/server(\/.*)?$/ }, (args) => {
-            if (args.path === "@getpaseo/server/daemon-files") return null;
+            if (
+              args.path === "@getpaseo/server/daemon-files" ||
+              args.path === "@getpaseo/server/product-env"
+            ) {
+              return null;
+            }
             return { path: args.path, external: true };
           });
         },
@@ -124,7 +129,7 @@ describe("CLI startup import boundary", () => {
       });
 
       expect(run.status, run.stderr).toBe(0);
-      expect(run.stdout).toContain("Usage: paseo");
+      expect(run.stdout).toContain("Usage: amble");
     },
   );
 

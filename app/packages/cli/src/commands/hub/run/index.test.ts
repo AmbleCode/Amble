@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { strict as assert } from "node:assert";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -144,7 +145,10 @@ describe("Hub manual run", () => {
     await rejectsWith(
       cli.run("deploy", undefined, { promptFile: "/nonexistent/prompt.md" }),
       "HUB_RUN_PROMPT_UNREADABLE",
-      /\/nonexistent\/prompt\.md/u,
+      new RegExp(
+        path.resolve("/nonexistent/prompt.md").replace(/[.*+?^${}()|[\]\\]/g, "\\$&"),
+        "u",
+      ),
     );
     assert.deepEqual(hub.requests, []);
   });
@@ -319,7 +323,7 @@ legacy_multistep:
     [
       problem(401, "unauthorized", "Authentication required"),
       "HUB_REQUEST_FAILED",
-      /paseo hub login http/u,
+      /amble hub login http/u,
     ],
     [
       problem(409, "dispatch_conflict", "Run not dispatched"),
@@ -357,7 +361,7 @@ legacy_multistep:
     const error = await rejectsWith(
       cli.run("deploy", undefined, { deliveryKey: "build-42" }),
       "HUB_NETWORK_ERROR",
-      /Could not reach Paseo Hub at http:\/\/127\.0\.0\.1:1/u,
+      /Could not reach Amble Hub at http:\/\/127\.0\.0\.1:1/u,
     );
 
     assert.match(error.details ?? "", /--delivery-key build-42/u);
@@ -380,7 +384,7 @@ legacy_multistep:
     await rejectsWith(
       cli.run("deploy", undefined),
       "HUB_API_KEY_REQUIRED",
-      /paseo hub login https:\/\/hub\.test/u,
+      /amble hub login https:\/\/hub\.test/u,
     );
   });
 
@@ -397,7 +401,7 @@ legacy_multistep:
       await rejectsWith(
         cli.run(undefined, undefined),
         "HUB_TRIGGER_REQUIRED",
-        /paseo hub run <trigger>/u,
+        /amble hub run <trigger>/u,
       );
     }
     assert.deepEqual(hub.requests, []);
@@ -534,7 +538,7 @@ legacy_multistep:
 
     await assert.rejects(cli.run("deploy", undefined, { input: ["a=b"] }), (error) => {
       assert.ok(error instanceof HubCommandError);
-      assert.match(error.details ?? "", /paseo hub login http/u);
+      assert.match(error.details ?? "", /amble hub login http/u);
       return true;
     });
     assert.deepEqual(hub.dispatches(), []);

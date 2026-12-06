@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Follow commands stop when nobody reads their output
@@ -19,9 +20,10 @@ const host = `127.0.0.1:${daemon.port}`;
 
 try {
   // An agent created without a prompt stays idle, so no provider is called.
+  // `mock` is the built-in dev fixture, available without a vendor CLI.
   const client = await connectToDaemon({ target: { kind: "endpoint", host } });
   const agent = await client.createAgent({
-    provider: "claude",
+    provider: "mock",
     cwd: daemon.workDir,
     title: "closed stdout",
   });

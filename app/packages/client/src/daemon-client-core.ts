@@ -250,23 +250,23 @@ import type {
 import { BACKGROUND_PROCESS_DIAGNOSTIC_CODES as BACKGROUND_CODES } from "@getpaseo/protocol/errors";
 import type { SongCreationIntent } from "@getpaseo/protocol/song-creation";
 import type { AgentGoalModeChange } from "@getpaseo/protocol/agent-goal";
-import {
-  ArchivedWorkspaceEntrySchema,
-  normalizeUsageReportWire,
-} from "@getpaseo/protocol/messages";
+// Kept out of the static graph: the CLI's thin commands and the lean host client must start
+// without loading the whole protocol schema module (and Zod). Both helpers below load on demand.
 import type { AgentResolveUsageReportResponseMessage } from "@getpaseo/protocol/messages";
-import { AmbleClientRpc } from "./features/amble-client/index.js";
-import { AgentMessageRejectedError } from "./features/amble-client/index.js";
-import { isRelayQuotaReason } from "./features/amble-client/index.js";
-import { supportsUsageAgentScope } from "./features/amble-client/index.js";
+import { AmbleClientHost } from "./features/amble-client/host.js";
+import { AgentMessageRejectedError } from "./features/amble-client/agent-errors.js";
+import { isRelayQuotaReason } from "./features/amble-client/reconnect-policy.js";
+import { supportsUsageAgentScope } from "./features/amble-client/host.js";
 export {
   AgentMessageRejectedError,
   AgentProviderContinuationError,
-} from "./features/amble-client/index.js";
-export { isRelayQuotaReason, resolveReconnectDelayMs } from "./features/amble-client/index.js";
-export { supportsUsageAgentScope } from "./features/amble-client/index.js";
+} from "./features/amble-client/agent-errors.js";
+export {
+  isRelayQuotaReason,
+  resolveReconnectDelayMs,
+} from "./features/amble-client/reconnect-policy.js";
+export { supportsUsageAgentScope } from "./features/amble-client/host.js";
 import { sendFileUpload, validateUploadSize, type FileUploadInput } from "./file-upload/index.js";
-import { FILE_UPLOAD_TIMEOUT_MS } from "@getpaseo/protocol/file-upload";
 
 export interface Logger {
   debug(obj: object, msg?: string): void;
@@ -1343,6 +1343,10 @@ const SEND_AGENT_MESSAGE_TIMEOUT_MS = 150_000;
 const RECENT_PROVIDER_SESSIONS_TIMEOUT_MS = 100_000;
 const PUSH_TOKEN_REVOCATION_TIMEOUT_MS = 2_000;
 const DEFAULT_CONNECT_TIMEOUT_MS = 15_000;
+// An app coming back to the foreground replaces a connect attempt that has been in flight this
+// long (including a credential lookup that never resolved). A younger attempt is left alone so a
+// resume during a normal handshake does not restart it.
+const FOREGROUND_STALE_ATTEMPT_MS = 3_000;
 const DEFAULT_LIVENESS_TIMEOUT_MS = 5000;
 const LIVENESS_HEARTBEAT_INTERVAL_MS = 10_000;
 // The ping is an E2EE-channel message the relay cannot answer, so every beat wakes the host and
@@ -1605,7 +1609,7 @@ export interface ReadProjectPreviewPlanInput {
   requestId?: string;
 }
 
-export class DaemonClientCore extends AmbleClientRpc {
+export class DaemonClientCore extends AmbleClientHost {
   private readonly codec: DaemonProtocolCodec;
   private readonly providerSnapshotUpdates = new ProviderSnapshotUpdates({
     active: (message) => this.owned.owns(message),
@@ -1671,6 +1675,7 @@ export class DaemonClientCore extends AmbleClientRpc {
   private connectTimeout: ReturnType<typeof setTimeout> | null = null;
   private connectAttempt: AbortController | null = null;
   private connectDeadlineAt: number | null = null;
+  private connectAttemptStartedAt = 0;
   private pendingGenericTransportErrorTimeout: ReturnType<typeof setTimeout> | null = null;
   private reconnectAttempt = 0;
   // First failed relay upgrade that read as "relay waking" (502/503/504); cleared on connect.
@@ -1865,6 +1870,13 @@ export class DaemonClientCore extends AmbleClientRpc {
     this.connectAttempt?.abort();
     const attempt = new AbortController();
     this.connectAttempt = attempt;
+    this.connectAttemptStartedAt = Date.now();
+    // The app sees "connecting" while credentials and lazy chunks load; the socket deadline
+    // starts after the resolved auth so a slow lookup does not consume the handshake's time.
+    this.updateConnectionState(
+      { status: "connecting", attempt: this.reconnectAttempt },
+      { event: "CONNECT_REQUEST" },
+    );
     // Retire the old transport before credential lookup can yield: a socket from the previous
     // attempt must not deliver frames into this one.
     this.disposeTransport(
@@ -2189,30 +2201,63 @@ export class DaemonClientCore extends AmbleClientRpc {
     if (this.isClosingOrDisposed()) {
       return;
     }
-    if (!this.shouldReconnect) {
-      this.shouldReconnect = true;
-    }
+    this.shouldReconnect = true;
+    // A foreground check is also a fresh start: the next drop retries at the base delay instead
+    // of continuing the background backoff (iOS suspends timers, so the count can be misleading).
+    const verify = options?.verify === true;
+    if (verify) this.reconnectAttempt = 0;
     if (this.connectionState.status === "connected") {
-      if (options?.verify) return this.verifyConnectionOnForeground();
-      return;
+      return verify ? this.verifyConnectionOnForeground() : undefined;
     }
-    if (this.connectionState.status === "connecting") {
-      // iOS can suspend timers while a handshake is in flight. Check wall time
-      // on return instead of waiting out the old timer's remaining execution time.
-      if (
-        !options?.verify ||
-        this.connectDeadlineAt === null ||
-        Date.now() < this.connectDeadlineAt
-      )
-        return;
-      this.expireConnectAttempt();
-    }
-    if (this.connectPromise) {
-      this.attemptConnect();
-      return;
-    }
+    if (this.reconcileConnectAttempt(verify)) return;
     void this.connect().catch((error: unknown) =>
       this.logger.debug({ err: error }, "Connection attempt ended"),
+    );
+  }
+
+  /**
+   * Settles what a call does with a connect attempt already in progress. Returns true when the
+   * attempt was shared, replaced or expired (so no new connect starts), false to start one.
+   */
+  private reconcileConnectAttempt(verify: boolean): boolean {
+    // iOS can suspend timers while a handshake is in flight, so wall time, not the timer, decides.
+    if (
+      this.connectionState.status === "connecting" &&
+      this.connectDeadlineAt !== null &&
+      Date.now() >= this.connectDeadlineAt
+    ) {
+      this.expireConnectAttempt();
+    }
+    const attemptInFlight = this.connectAttempt !== null;
+    const beforeSocket = attemptInFlight && this.transport === null;
+    if (
+      verify &&
+      this.isForegroundStaleAttempt() &&
+      (this.connectionState.status === "connecting" || beforeSocket)
+    ) {
+      void this.openConnectionAttempt("STALE_CONNECT_ON_FOREGROUND");
+      return true;
+    }
+    if (!verify && beforeSocket) {
+      // A plain foreground call supersedes a lookup that has not reached the socket yet.
+      void this.openConnectionAttempt("CONNECT_REQUEST");
+      return true;
+    }
+    if (this.connectionState.status === "connecting") return true;
+    if (!this.connectPromise) return false;
+    if (verify && attemptInFlight) {
+      // A young credential lookup or chunk load is shared with the foreground check.
+      return true;
+    }
+    this.attemptConnect();
+    return true;
+  }
+
+  /** True when an in-flight attempt is old enough that a foreground check should replace it. */
+  private isForegroundStaleAttempt(): boolean {
+    return (
+      this.connectAttempt !== null &&
+      Date.now() - this.connectAttemptStartedAt >= FOREGROUND_STALE_ATTEMPT_MS
     );
   }
 
@@ -3472,6 +3517,7 @@ export class DaemonClientCore extends AmbleClientRpc {
       filter: { archivedForWorkspaceId: options.workspaceId },
       page: options.page,
     });
+    const { ArchivedWorkspaceEntrySchema } = await import("@getpaseo/protocol/messages");
     const entries = ArchivedWorkspaceEntrySchema.array()
       .max(200)
       .safeParse(payload.archivedEntries);
@@ -6716,7 +6762,9 @@ export class DaemonClientCore extends AmbleClientRpc {
         requestId,
       },
       responseType: "file.upload.response",
-      timeout: FILE_UPLOAD_TIMEOUT_MS,
+      // The upload's own deadline starts when the last frame is sent (onSent below): a slow uplink
+      // can spend longer than an RPC wait streaming chunks and must not be abandoned meanwhile.
+      timeout: 0,
       options: { skipQueue: true },
     });
     let responseDeadline: ReturnType<typeof setTimeout> | null = null;
@@ -6733,7 +6781,7 @@ export class DaemonClientCore extends AmbleClientRpc {
         },
         send: async (frame) => {
           if (uploadTransport?.sendAsync) await uploadTransport.sendAsync(frame);
-          else this.sendBinaryFrame(frame);
+          else await this.sendBinaryFrame(frame);
         },
         // Without bufferedAmount backpressure (React Native / Android OkHttp), a correlated
         // ping/pong confirms each window drained before the outbound queue can overflow.
@@ -7341,6 +7389,7 @@ export class DaemonClientCore extends AmbleClientRpc {
           },
         });
       if (payload.error) throw new Error(payload.error);
+      const { normalizeUsageReportWire } = await import("@getpaseo/protocol/messages");
       const reports = payload.reports.map(
         (entry): UsageReportEntry => ({
           ...entry,
@@ -7354,6 +7403,18 @@ export class DaemonClientCore extends AmbleClientRpc {
       active = false;
       unsubscribe();
     }
+  }
+
+  // COMPAT(agentResolveUsageReport): shipped in 0.9.7-beta.55, remove after 2027-04-30.
+  // Reached only through getAgentUsageReport on a host without usageAgentScope.
+  async resolveAgentUsageReport(options: {
+    agentId: string;
+    requestId?: string;
+  }): Promise<AgentResolveUsageReportPayload> {
+    return this.sendNamespacedCorrelatedSessionRequest({
+      requestId: options.requestId,
+      message: { type: "agent.resolve_usage_report.request", agentId: options.agentId },
+    });
   }
 
   /**
@@ -8830,6 +8891,9 @@ export class DaemonClientCore extends AmbleClientRpc {
     // Attempt now instead of after the backoff delay. Failures of that attempt back off as usual.
     immediate?: boolean;
   }): void {
+    // One failed attempt consumes one backoff step. An error followed by the same transport's
+    // close must not arm the retry twice and double the delay.
+    if (this.isRetryAlreadyArmed()) return;
     this.connectAttempt?.abort();
     this.connectAttempt = null;
     this.resetConnectTimeout();
@@ -9013,6 +9077,11 @@ export class DaemonClientCore extends AmbleClientRpc {
       },
     );
   }
+  /** True when a retry is armed for an attempt that has already ended. */
+  private isRetryAlreadyArmed(): boolean {
+    return this.reconnectTimeout !== null && this.connectAttempt === null;
+  }
+
   private armReconnectTimer(): void {
     const attempt = this.reconnectAttempt;
     const baseDelay = this.config.reconnect?.baseDelayMs ?? DEFAULT_RECONNECT_BASE_DELAY_MS;

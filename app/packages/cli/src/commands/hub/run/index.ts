@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -142,13 +143,13 @@ export function addHubRunCommand(parent: Command, dependencies: HubRunDependenci
         .option("--actor <name>", "Name checked against filters.from_users", DEFAULT_ACTOR)
         .option("--delivery-key <key>", "Reuse on retry to avoid starting a second run")
         .option("-p, --project <slug>", "Run a trigger from a legacy project bundle")
-        .option("--hub <origin>", "Paseo Hub origin")
+        .option("--hub <origin>", "Amble Hub origin")
         .option("--api-key <secret>", "Organization API key")
         // An unquoted prompt must fail instead of silently losing every word after the first.
         .allowExcessArguments(false)
         .addHelpText(
           "after",
-          '\nExamples:\n  paseo hub run triage\n  paseo hub run deploy -i environment=staging "ship the hotfix"\n  RUN_ID=$(paseo hub run triage --prompt-file report.md --quiet)\n',
+          '\nExamples:\n  amble hub run triage\n  amble hub run deploy -i environment=staging "ship the hotfix"\n  RUN_ID=$(amble hub run triage --prompt-file report.md --quiet)\n',
         ),
     ),
   ).action(
@@ -256,6 +257,6 @@ async function readPrompt(
 function triggerRequired(): HubCommandError {
   return new HubCommandError(
     "HUB_TRIGGER_REQUIRED",
-    "Name the trigger to run: paseo hub run <trigger>",
+    "Name the trigger to run: amble hub run <trigger>",
   );
 }

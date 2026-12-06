@@ -3146,6 +3146,34 @@ describe("Codex app-server provider", () => {
     }
   });
 
+  test("reload picks up a new Codex turn when the thread's user messages have no ids", async () => {
+    const idless = (text: string) => ({ type: "userMessage", content: [{ type: "text", text }] });
+    const turns: unknown[] = [
+      { id: "turn-1", items: [idless("Hello"), codexAgentItem("Hi there.")] },
+    ];
+    const codex = createReopenableCodexAgent({ "saved-thread": turns });
+    try {
+      await codex.manager.resumeAgentFromPersistence(codex.handle, codex.config, codex.agentId);
+      expect(await codex.manager.reconcileProviderHistory(codex.agentId)).toEqual({
+        kind: "unchanged",
+      });
+
+      turns.push({ id: "turn-2", items: [idless("Again"), codexAgentItem("Once more.")] });
+      expect(await codex.manager.reconcileProviderHistory(codex.agentId)).toEqual({
+        kind: "appended",
+      });
+
+      expect(await codex.manager.getTimeline(codex.agentId)).toEqual([
+        expect.objectContaining({ type: "user_message", messageId: "turn-1:prompt:0" }),
+        expect.objectContaining({ type: "assistant_message", text: "Hi there." }),
+        expect.objectContaining({ type: "user_message", messageId: "turn-2:prompt:0" }),
+        expect.objectContaining({ type: "assistant_message", text: "Once more." }),
+      ]);
+    } finally {
+      await codex.close();
+    }
+  });
+
   test("reopening an agent whose timeline Paseo still holds does not read Codex history", async () => {
     const codex = createReopenableCodexAgent({
       "saved-thread": [

@@ -15513,10 +15513,22 @@ export class Session {
         (onlySource && subscription.owner.source !== onlySource)
       )
         continue;
-      this.emitEventToOwner(subscription, message, notified);
+      const projected = this.hubExecutionEventForSource(message, subscription.owner.source);
+      if (!projected) continue;
+      this.emitEventToOwner(subscription, projected, notified);
       delivered.add(subscription.owner.source);
     }
-    // COMPAT(ownedSubscriptions): added in v0.8.0, remove implicit event delivery after 2027-03-09.
+    this.emitImplicitEvent(message, event, delivered, onlySource);
+    return true;
+  }
+
+  // COMPAT(ownedSubscriptions): added in v0.8.0, remove implicit event delivery after 2027-03-09.
+  private emitImplicitEvent(
+    message: SessionOutboundMessage,
+    event: SessionEventSubscription,
+    delivered: ReadonlySet<object>,
+    onlySource?: object,
+  ): void {
     if (this.onMessageToSource && this.clientSources.size > 0) {
       for (const source of this.clientSources.keys()) {
         if (
@@ -15524,11 +15536,33 @@ export class Session {
           !delivered.has(source) &&
           !this.delivery.isModern(source) &&
           this.wantsEvent(event, source)
-        )
-          this.onMessageToSource(source, this.workspaceSetupMessageForClient(message, source));
+        ) {
+          const projected = this.hubExecutionEventForSource(message, source);
+          if (projected)
+            this.onMessageToSource(source, this.workspaceSetupMessageForClient(projected, source));
+        }
       }
-    } else if (delivered.size === 0 && this.wantsEvent(event)) this.onMessage(message);
-    return true;
+    } else if (delivered.size === 0 && this.wantsEvent(event)) {
+      const projected = this.hubExecutionEventForSource(message);
+      if (projected) this.onMessage(projected);
+    }
+  }
+
+  // COMPAT(timelineProviderSwitches): a hub peer without the capability parses the timeline union
+  // strictly and rejects a provider_switch item. Session streams and timeline pages drop it in
+  // supportsTimelineItem and handleFetchAgentTimelineRequest; a hub execution stream is delivered
+  // as a subscription event, so it is dropped here for the same peers.
+  private hubExecutionEventForSource(
+    message: SessionOutboundMessage,
+    source?: object,
+  ): SessionOutboundMessage | null {
+    if (message.type !== "hub.execution.agent.stream") return message;
+    const event = message.payload.event;
+    if (event.type !== "timeline" || event.item.type !== "provider_switch") return message;
+    const supports = source
+      ? this.supportsForSource(CLIENT_CAPS.timelineProviderSwitches, source)
+      : this.supports(CLIENT_CAPS.timelineProviderSwitches);
+    return supports ? message : null;
   }
 
   // COMPAT(configProjection): hosts from the previous release parse `features` in the host

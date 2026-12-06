@@ -1,8 +1,8 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import {
-  createLeanHostClient,
+  createLeanRpcHostClient,
   parseHostTarget,
-  type DaemonClientCore,
+  type DaemonClient,
 } from "@getpaseo/client/node/lean";
 import {
   waitForDaemonReady,
@@ -19,8 +19,6 @@ import {
 } from "@getpaseo/protocol/daemon-endpoints";
 import { getOrCreateCliClientId } from "./client-id.js";
 import { resolveCliVersion } from "../version.js";
-
-type DaemonClient = DaemonClientCore;
 
 export interface ConnectOptions {
   target: DaemonTarget;
@@ -216,7 +214,7 @@ async function connectSelectedDaemon(options: ConnectOptions): Promise<DaemonCli
         ).listen;
   const home = resolveClientPaseoHome(options.target);
   const credential = resolveDaemonCredential(host, home);
-  const client = createLeanHostClient(host, {
+  const client = await createLeanRpcHostClient(host, {
     clientId: await getOrCreateCliClientId(home),
     clientType: "cli",
     appVersion: resolveCliVersion(),

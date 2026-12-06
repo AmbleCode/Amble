@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { HubCommandError } from "../../error.js";
 import { describeInputs } from "./inputs.js";
 import { isRunnable, type ManualTrigger } from "./manual-trigger.js";
@@ -50,7 +51,7 @@ export function explainSignIn(error: unknown, origin: string): unknown {
   if (!(error instanceof HubCommandError) || error.hubProblem?.status !== 401) return error;
   return advise(
     error,
-    `Run \`paseo hub login ${origin}\`, or check --api-key and PASEO_HUB_API_KEY.`,
+    `Run \`amble hub login ${origin}\`, or check --api-key and PASEO_HUB_API_KEY.`,
   );
 }
 

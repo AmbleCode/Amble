@@ -845,6 +845,32 @@ function useHeartbeatClock(): void {
   });
 }
 
+// A client whose transport factory hands out each daemon in turn, so a foreground replacement
+// can be recognised by the attempt count and by which fake socket the client closed.
+function connectThroughReplacements(
+  clientId: string,
+  daemons: FakeDaemon[],
+  options?: { connectTimeoutMs?: number; reconnect?: { enabled: boolean } },
+): { client: DaemonClient; attempts: () => number } {
+  let attempts = 0;
+  const client = new DaemonClient({
+    url: "ws://test",
+    clientId,
+    logger: noopLogger,
+    ...(options?.connectTimeoutMs === undefined
+      ? {}
+      : { connectTimeoutMs: options.connectTimeoutMs }),
+    ...(options?.reconnect ? { reconnect: options.reconnect } : {}),
+    transportFactory: () => {
+      const daemon = daemons[Math.min(attempts, daemons.length - 1)]!;
+      attempts += 1;
+      return daemon.transport;
+    },
+  });
+  clients.push(client);
+  return { client, attempts: () => attempts };
+}
+
 test("dedupes in-flight checkout status requests per agentId", async () => {
   const logger = createMockLogger();
   const mock = createMockTransport();
@@ -1143,6 +1169,7 @@ test("advertises client capabilities in hello", async () => {
       bot_live_browser_generation_v1: true,
       bot_run_target_v1: true,
       channel_agent_webhook_channels_v1: true,
+      chat_bot_target_v1: true,
       amble_provider_ids_v1: true,
       agent_active_turn_behaviors: true,
       all_providers: true,

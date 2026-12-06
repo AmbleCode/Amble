@@ -149,6 +149,7 @@ import {
   truncateForDiagnostic,
 } from "./diagnostic-utils.js";
 import { withTimeout } from "../../../utils/promise-timeout.js";
+import { SyntheticPromptIds } from "./synthetic-prompt-id.js";
 
 const ACP_AUTO_ACCEPT_FEATURE_ID = "auto_accept";
 
@@ -2126,6 +2127,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
   private historyPending = false;
   private historyRuntimeReleased = false;
   private replayingHistory = false;
+  private replayPromptIds = new SyntheticPromptIds();
   private bootstrapThreadEventPending = false;
   private readonly interruptGraceMs: number;
   private readonly interruptKillGraceMs: number;
@@ -2265,6 +2267,7 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       const sessionCapabilities = this.agentCapabilities?.sessionCapabilities;
       if (this.agentCapabilities?.loadSession) {
         this.replayingHistory = true;
+        this.replayPromptIds = new SyntheticPromptIds();
         const response = await this.runACPRequest(() =>
           this.connection!.loadSession({
             sessionId: handle.sessionId,
@@ -3911,11 +3914,17 @@ export class ACPAgentSession implements AgentSession, ACPClient {
       return [];
     }
     this.pendingUserMessage = null;
+    // ACP lets an agent replay a prompt without its messageId; history sync needs one.
+    const messageId =
+      pending.messageId ??
+      (this.replayingHistory
+        ? this.replayPromptIds.next(this.sessionId ?? `${this.provider}-session`)
+        : undefined);
     return [
       this.wrapTimeline({
         type: "user_message",
         text: pending.text,
-        ...(pending.messageId ? { messageId: pending.messageId } : {}),
+        ...(messageId ? { messageId } : {}),
       }),
     ];
   }

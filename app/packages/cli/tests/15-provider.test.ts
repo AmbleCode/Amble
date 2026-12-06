@@ -1,4 +1,5 @@
 #!/usr/bin/env npx tsx
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 
 /**
  * Phase 15: Provider Command Tests
@@ -37,6 +38,7 @@ interface ProviderModel {
   model: string;
   id: string;
   description?: string;
+  thinkingOptions?: string;
 }
 
 interface ProviderListRow {
@@ -50,114 +52,6 @@ interface ProviderDiagnostic {
   provider: string;
   diagnostic: string;
 }
-
-const EXPECTED_CLAUDE_MODELS = [
-  {
-    id: "claude-opus-5-5",
-    model: "Opus 5.5",
-    descriptionFragment: "Latest release",
-  },
-  {
-    id: "claude-opus-5",
-    model: "Opus 5",
-    descriptionFragment: "Previous release",
-  },
-  {
-    id: "claude-fable-5-2",
-    model: "Fable 5.2",
-    descriptionFragment: "Most powerful",
-  },
-  {
-    id: "claude-fable-5-1",
-    model: "Fable 5.1",
-    descriptionFragment: "Previous release",
-  },
-  {
-    id: "claude-fable-5",
-    model: "Fable 5",
-    descriptionFragment: "Previous release",
-  },
-  {
-    id: "claude-opus-4-8[1m]",
-    model: "Opus 4.8 1M",
-    descriptionFragment: "1M context window",
-  },
-  {
-    id: "claude-opus-4-8",
-    model: "Opus 4.8",
-    descriptionFragment: "Previous release",
-  },
-  {
-    id: "claude-sonnet-5-5",
-    model: "Sonnet 5.5",
-    descriptionFragment: "Best for everyday tasks",
-  },
-  {
-    id: "claude-sonnet-5",
-    model: "Sonnet 5",
-    descriptionFragment: "Previous release",
-  },
-  {
-    id: "claude-opus-4-7[1m]",
-    model: "Opus 4.7 1M",
-    descriptionFragment: "1M context window",
-  },
-  {
-    id: "claude-opus-4-7",
-    model: "Opus 4.7",
-    descriptionFragment: "Previous release",
-  },
-  {
-    id: "claude-opus-4-6[1m]",
-    model: "Opus 4.6 1M",
-    descriptionFragment: "1M context window",
-  },
-  {
-    id: "claude-sonnet-4-6[1m]",
-    model: "Sonnet 4.6 1M",
-    descriptionFragment: "1M context window",
-  },
-  {
-    id: "claude-sonnet-4-6",
-    model: "Sonnet 4.6",
-    descriptionFragment: "Best for everyday tasks",
-  },
-  {
-    id: "claude-opus-4-6",
-    model: "Opus 4.6",
-    descriptionFragment: "Most capable",
-  },
-  {
-    id: "claude-haiku-5-5",
-    model: "Haiku 5.5",
-    descriptionFragment: "Fastest",
-  },
-  {
-    id: "claude-haiku-4-5",
-    model: "Haiku 4.5",
-    descriptionFragment: "Previous release",
-  },
-] as const;
-
-const EXPECTED_CLAUDE_CONTEXT_MODELS = [
-  {
-    id: "claude-sonnet-5[1m]",
-    model: "Sonnet 5 1M",
-    descriptionFragment: "1M context window",
-  },
-] as const;
-
-const EXPECTED_CLAUDE_CATALOG_MODELS = [
-  ...new Map(
-    [...EXPECTED_CLAUDE_MODELS, ...EXPECTED_CLAUDE_CONTEXT_MODELS].map((model) => [
-      model.id,
-      model,
-    ]),
-  ).values(),
-];
-
-let claudeModelIdsFromJson: string[] = [];
-let claudeModelsFromJson: ProviderModel[] = [];
 
 const ctx = await createE2ETestContext({ timeout: 120000 });
 
@@ -183,37 +77,6 @@ async function runProviderModelsJson(provider: string): Promise<ProviderModel[]>
   }
 
   return attemptRun(1);
-}
-
-function assertClaudeModels(data: ProviderModel[]): void {
-  const byId = new Map(data.map((model) => [model.id, model]));
-
-  assert.strictEqual(byId.size, data.length, "claude model IDs should be unique");
-
-  for (const expectedModel of EXPECTED_CLAUDE_CATALOG_MODELS) {
-    const actualModel = byId.get(expectedModel.id);
-    assert(actualModel, `claude output should include ${expectedModel.id}`);
-    assert.strictEqual(
-      actualModel.model,
-      expectedModel.model,
-      `${expectedModel.id} should keep its display name`,
-    );
-    assert(
-      (actualModel.description ?? "").includes(expectedModel.descriptionFragment),
-      `${expectedModel.id} description should mention ${expectedModel.descriptionFragment}`,
-    );
-  }
-
-  const fable52Index = data.findIndex((model) => model.id === "claude-fable-5-2");
-  assert.deepStrictEqual(
-    data.slice(fable52Index, fable52Index + 3).map((model) => model.id),
-    ["claude-fable-5-2", "claude-fable-5-1", "claude-fable-5"],
-    "Fable models should stay adjacent and newest-first",
-  );
-  assert(
-    !byId.has("claude-fable-5[1m]"),
-    "compatibility-only Fable aliases should not appear in CLI output",
-  );
 }
 
 try {
@@ -268,11 +131,10 @@ try {
       "should include opencode",
     );
     const rows = data as ProviderListRow[];
-    for (const provider of ["claude", "codex", "opencode"] as const) {
-      const row = rows.find((p) => p.provider === provider);
-      assert(row, `should include ${provider}`);
-      assert.strictEqual(row.enabled, "Enabled", `${provider} should report Enabled`);
-    }
+    // `mock` is the built-in dev fixture: available and enabled without a vendor CLI.
+    const mock = rows.find((p) => p.provider === "mock");
+    assert(mock, "should include the mock test provider");
+    assert.strictEqual(mock.enabled, "Enabled", "mock should report Enabled");
 
     const omp = rows.find((p) => p.provider === "omp");
     assert(omp, "should include omp");
@@ -311,9 +173,13 @@ try {
       assert(claude, "disabled claude provider should stay in provider ls");
       assert.strictEqual(claude.enabled, "Disabled", "disabled provider should report Disabled");
 
-      const opencode = data.find((p) => p.provider === "opencode");
-      assert(opencode, "enabled opencode provider should stay in provider ls");
-      assert.strictEqual(opencode.enabled, "Enabled", "enabled provider should report Enabled");
+      const mock = data.find((p) => p.provider === "mock");
+      assert(mock, "dev fixture provider should stay in provider ls");
+      assert.strictEqual(
+        mock.enabled,
+        "Enabled",
+        "a provider without a disabled override should report Enabled",
+      );
 
       const modelsResult = await runPaseoCli(disabledCtx, ["provider", "models", "claude"]);
       assert.notStrictEqual(
@@ -349,51 +215,43 @@ try {
     console.log("✓ provider ls --quiet outputs provider names only\n");
   }
 
-  // Test 6: provider models claude lists canonical model aliases
+  // Test 6: provider models mock lists the dev fixture catalog
   {
-    console.log("Test 6: provider models claude lists canonical model aliases");
-    const data = await runProviderModelsJson("claude");
-    assertClaudeModels(data);
-    console.log("✓ provider models claude lists canonical model aliases\n");
+    console.log("Test 6: provider models mock lists the dev fixture catalog");
+    const data = await runProviderModelsJson("mock");
+    assert(data.length >= 1, "mock model list should not be empty");
+    assert(
+      data.some((model) => model.id === "five-minute-stream"),
+      "mock output should include its default stream model",
+    );
+    assert(
+      data.every((model) => model.model && model.id && model.description !== undefined),
+      "every mock model should have model, id, and description fields",
+    );
+    console.log("✓ provider models mock lists the dev fixture catalog\n");
   }
 
-  // Test 7: provider models codex includes concrete codex model IDs
+  // Test 7: provider models mock returns unique model IDs
   {
-    console.log("Test 7: provider models codex includes concrete codex model IDs");
-    const data = await runProviderModelsJson("codex");
-    assert(data.length >= 1, "codex model list should not be empty");
-    const ids = data.map((m) => m.id);
-    assert.strictEqual(new Set(ids).size, ids.length, "codex model IDs should be unique");
-    assert(
-      ids.every((id) => id.startsWith("gpt-")),
-      "all codex model IDs should be from the gpt family",
-    );
-    assert(
-      data.every((m) => m.model && m.id && m.description),
-      "every codex model should have model, id, and description fields",
-    );
-    console.log("✓ provider models codex includes concrete codex model IDs\n");
+    console.log("Test 7: provider models mock returns unique model IDs");
+    const data = await runProviderModelsJson("mock");
+    const ids = data.map((model) => model.id);
+    assert.strictEqual(new Set(ids).size, ids.length, "mock model IDs should be unique");
+    console.log("✓ provider models mock returns unique model IDs\n");
   }
 
-  // Test 8: provider models opencode returns namespaced model IDs
+  // Test 8: provider models mock exposes thinking options
   {
-    console.log("Test 8: provider models opencode returns namespaced model IDs");
-    const data = await runProviderModelsJson("opencode");
-    assert(data.length >= 1, "opencode model list should not be empty");
-    const ids = data.map((m) => m.id);
+    console.log("Test 8: provider models mock exposes thinking options");
+    const result = await ctx.paseo(["provider", "models", "mock", "--thinking", "--json"]);
+    assert.strictEqual(result.exitCode, 0, result.stderr);
+    const data = JSON.parse(result.stdout.trim()) as ProviderModel[];
+    assert(data.length >= 1, "mock model list should not be empty");
     assert(
-      data.every((m) => m.id.includes("/")),
-      "opencode model IDs should be provider-namespaced",
+      data.some((model) => model.thinkingOptions && model.thinkingOptions !== "none"),
+      "the mock catalog should advertise thinking options",
     );
-    assert(
-      ids.some((id) => id.startsWith("opencode/")),
-      "opencode output should include at least one first-party opencode model",
-    );
-    assert(
-      data.every((m) => m.model && m.id && m.description !== undefined),
-      "every opencode model should have model, id, and description fields",
-    );
-    console.log("✓ provider models opencode returns namespaced model IDs\n");
+    console.log("✓ provider models mock exposes thinking options\n");
   }
 
   // Test 9: provider models unknown fails with error
@@ -412,36 +270,27 @@ try {
   // Test 10: provider models --json outputs valid JSON
   {
     console.log("Test 10: provider models --json outputs valid JSON");
-    const data = await runProviderModelsJson("claude");
+    const data = await runProviderModelsJson("mock");
     assert(Array.isArray(data), "output should be an array");
     assert(
-      data.every((m) => m.model && m.id),
+      data.every((model) => model.model && model.id),
       "each model should have name and id",
     );
-    assertClaudeModels(data);
-    claudeModelIdsFromJson = data.map((m) => m.id);
-    claudeModelsFromJson = data;
     console.log("✓ provider models --json outputs valid JSON\n");
   }
 
   // Test 11: provider models --quiet outputs model IDs only
   {
     console.log("Test 11: provider models --quiet outputs model IDs only");
-    assert(
-      claudeModelIdsFromJson.length > 0,
-      "claude model IDs should be captured from --json output",
-    );
-    const result = await ctx.paseo(["provider", "models", "claude", "--quiet"]);
+    const jsonModels = await runProviderModelsJson("mock");
+    const modelIdsFromJson = jsonModels.map((model) => model.id);
+    const result = await ctx.paseo(["provider", "models", "mock", "--quiet"]);
     assert.strictEqual(result.exitCode, 0, "should exit 0");
     const lines = result.stdout.trim().split("\n").filter(Boolean);
     assert.deepStrictEqual(
       lines,
-      claudeModelIdsFromJson,
+      modelIdsFromJson,
       "--quiet should print the same ordered model IDs returned by --json",
-    );
-    assert(
-      claudeModelsFromJson.some((m) => m.id === "claude-haiku-5-5"),
-      "captured --json output should include the current Claude quick-answer model id",
     );
     console.log("✓ provider models --quiet outputs model IDs only\n");
   }

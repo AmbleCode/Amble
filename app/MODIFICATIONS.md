@@ -768,6 +768,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/settings/open-location/open-location-section.tsx`
 - `packages/app/src/screens/settings/orchestration-agent-settings.tsx`
 - `packages/app/src/screens/settings/providers-section.test.tsx`
+- `packages/app/src/screens/settings/restart-recovery-card.tsx`
 - `packages/app/src/screens/settings/sidebar/sidebar-nav-section.tsx`
 - `packages/app/src/screens/settings/voice/speech-provider-form.ts`
 - `packages/app/src/screens/settings/voice/speech-provider-sheet.tsx`
@@ -940,6 +941,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/test-stubs/react-native-unistyles.ts`
 - `packages/app/tsconfig.json`
 - `packages/cli/package.json`
+- `packages/cli/scripts/build.mjs`
 - `packages/cli/src/cli-surface.test.ts`
 - `packages/cli/src/cli.ts`
 - `packages/cli/src/commands/agent/archive.ts`
@@ -948,6 +950,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/agent/import.ts`
 - `packages/cli/src/commands/agent/index.ts`
 - `packages/cli/src/commands/agent/inspect.ts`
+- `packages/cli/src/commands/agent/logs-json.test.ts`
 - `packages/cli/src/commands/agent/logs.ts`
 - `packages/cli/src/commands/agent/ls.test.ts`
 - `packages/cli/src/commands/agent/ls.ts`
@@ -991,6 +994,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/commands/hub/init.ts`
 - `packages/cli/src/commands/hub/login.ts`
 - `packages/cli/src/commands/hub/projects.ts`
+- `packages/cli/src/commands/hub/run/index.test.ts`
+- `packages/cli/src/commands/hub/run/index.ts`
+- `packages/cli/src/commands/hub/run/internal/failures.ts`
 - `packages/cli/src/commands/hub/starter-trigger.test.ts`
 - `packages/cli/src/commands/onboard.ts`
 - `packages/cli/src/commands/open.ts`
@@ -1036,11 +1042,24 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/cli/src/utils/command-options.ts`
 - `packages/cli/src/utils/daemon-target.test.ts`
 - `packages/cli/src/utils/provider-model.ts`
+- `packages/cli/tests/03-daemon.test.ts`
+- `packages/cli/tests/07-agent-stop.test.ts`
+- `packages/cli/tests/11-agent-archive.test.ts`
 - `packages/cli/tests/14-worktree.test.ts`
+- `packages/cli/tests/15-provider.test.ts`
+- `packages/cli/tests/17-onboard.test.ts`
+- `packages/cli/tests/22-daemon-stop-supervisor.test.ts`
+- `packages/cli/tests/23-daemon-sigint-supervisor.test.ts`
+- `packages/cli/tests/27-agent-delete.test.ts`
 - `packages/cli/tests/28-client-ipc-targets.test.ts`
 - `packages/cli/tests/31-schedule.test.ts`
+- `packages/cli/tests/32-daemon-set-password.test.ts`
 - `packages/cli/tests/34-daemon-status-auth.test.ts`
+- `packages/cli/tests/38-workspace-rename.test.ts`
+- `packages/cli/tests/43-agent-follow-closed-stdout.test.ts`
+- `packages/cli/tests/44-usage.test.ts`
 - `packages/cli/tests/46-daemon-terminal-worker-upgrade.test.ts`
+- `packages/cli/tests/47-hub-run.test.ts`
 - `packages/cli/tests/e2e/plugin-lifecycle.test.ts`
 - `packages/cli/tests/helpers/test-daemon.ts`
 - `packages/cli/tests/run-all.ts`
@@ -1062,6 +1081,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/daemon-client-websocket-transport.ts`
 - `packages/client/src/daemon-client.amble-fixtures.ts`
 - `packages/client/src/daemon-client.test.ts`
+- `packages/client/src/daemon-client.ts`
 - `packages/client/src/daemon-protocol-codec-strict.ts`
 - `packages/client/src/daemon-protocol-codec.ts`
 - `packages/client/src/diff/client.test.ts`
@@ -1072,6 +1092,9 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/client/src/index.test.ts`
 - `packages/client/src/index.ts`
 - `packages/client/src/node/connector.test.ts`
+- `packages/client/src/node/index.ts`
+- `packages/client/src/node/lean.test.ts`
+- `packages/client/src/node/lean.ts`
 - `packages/client/src/node/transport.ts`
 - `packages/desktop/.gitignore`
 - `packages/desktop/README.md`
@@ -1245,6 +1268,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/paseo-config-schema.ts`
 - `packages/protocol/src/paseo-tool-call-detail.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/catalog.ts`
+- `packages/protocol/src/paseo-tool-presentation/detail-sections.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/index.test.ts`
 - `packages/protocol/src/paseo-tool-presentation/index.ts`
 - `packages/protocol/src/plugin-config.ts`
@@ -1264,6 +1288,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/protocol/src/tool-call-display.test.ts`
 - `packages/protocol/src/tool-call-display.ts`
 - `packages/protocol/src/tool-name-normalization.ts`
+- `packages/protocol/src/validation/wire-schema-audit.ts`
 - `packages/protocol/src/validation/ws-outbound-envelope.ts`
 - `packages/protocol/src/validation/ws-outbound.ts`
 - `packages/protocol/tests/validation/evolvability.test.ts`
@@ -1393,6 +1418,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/omp/agent.ts`
 - `packages/server/src/server/agent/providers/omp/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/omp/form-question.ts`
+- `packages/server/src/server/agent/providers/omp/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/omp/host-tools.ts`
 - `packages/server/src/server/agent/providers/omp/html-form.ts`
 - `packages/server/src/server/agent/providers/omp/mcp-bridge.ts`
@@ -1452,6 +1478,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/pi/agent.ts`
 - `packages/server/src/server/agent/providers/pi/cli-runtime.ts`
 - `packages/server/src/server/agent/providers/pi/extensions/contract.ts`
+- `packages/server/src/server/agent/providers/pi/history-mapper.test.ts`
 - `packages/server/src/server/agent/providers/pi/metrics.test.ts`
 - `packages/server/src/server/agent/providers/provider-availability.test.ts`
 - `packages/server/src/server/agent/providers/provider-update-checks.test.ts`

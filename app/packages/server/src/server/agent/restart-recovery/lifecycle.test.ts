@@ -142,6 +142,34 @@ test("a recovered turn stays recoverable through a second restart", async () => 
   await h.stream.return(undefined);
 });
 
+test("resuming an interrupted agent's native session keeps its restart intent for recovery", async () => {
+  const h = await harness();
+  h.manager.prepareForShutdown();
+  await h.manager.closeAgent(h.agent.id);
+  await h.manager.flushForShutdown();
+  const intent = (await h.storage.get(h.agent.id))?.restartRecovery;
+  expect(intent?.turnId).toEqual(expect.any(String));
+  const next = new AgentManager({
+    registry: h.storage,
+    clients: { codex: h.client },
+    logger: createTestLogger(),
+  });
+  onTestFinished(async () => {
+    next.prepareForShutdown();
+    await next.closeAgent(h.agent.id).catch(() => undefined);
+    await next.flushForShutdown();
+  });
+  const resumed = await next.resumeAgentFromPersistence(
+    { provider: "codex", sessionId: h.agent.persistence!.sessionId },
+    { cwd: h.agent.cwd },
+    h.agent.id,
+  );
+  await next.flush();
+  expect(resumed.restartRecovery).toEqual(intent);
+  expect((await h.storage.get(h.agent.id))?.restartRecovery).toEqual(intent);
+  await h.stream.return(undefined);
+});
+
 test("guarded work without a saved principal requires its live authority", async () => {
   const h = await harness({ assertCanRun: () => {} });
   expect((await h.storage.get(h.agent.id))?.restartRecovery?.requiresLiveSession).toBe(true);

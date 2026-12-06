@@ -1,4 +1,4 @@
-﻿// Modified by Amble Contributors. See app/MODIFICATIONS.md.
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { once } from "node:events";
 import { chmod, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer as createHttpServer } from "node:http";
@@ -258,7 +258,8 @@ describe("openTunnelWireConnection", () => {
     const wire = await open(`tcp://127.0.0.1:${b.port}`, await ticketFor(b));
     expect(wire.ready.maxFramePayloadBytes).toBe(64 * 1024);
     expect(await httpGetThroughWire(wire, port)).toMatch(/^HTTP\/1\.1 200 OK[\s\S]*direct ok$/);
-  });
+    // Starts a real daemon (as the relay test below does), so it carries the same budget.
+  }, 60_000);
 
   // Amble: a paired computer's relay door admits an owner before anything reaches the tunnel, so
   // Amble's plain opener is refused there. Relay browsing goes through browser-tunnel.ts, which
