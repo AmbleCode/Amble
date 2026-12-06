@@ -402,7 +402,10 @@ describe("PluginService", () => {
         runtime === "builtin" ? ["provider-update"] : [],
       );
       const service = bindTestSessionHost(
-        new PluginService(pino({ level: "debug" }), store, "0.4.0", { builtinPlugins, foundationVersion: "0.4.0" }),
+        new PluginService(pino({ level: "debug" }), store, "0.4.0", {
+          builtinPlugins,
+          foundationVersion: "0.4.0",
+        }),
       );
       await service.start();
       try {
@@ -487,7 +490,10 @@ describe("PluginService", () => {
         runtime === "builtin" ? ["provider-installation"] : [],
       );
       const service = bindTestSessionHost(
-        new PluginService(pino({ level: "silent" }), store, "0.4.0", { builtinPlugins, foundationVersion: "0.4.0" }),
+        new PluginService(pino({ level: "silent" }), store, "0.4.0", {
+          builtinPlugins,
+          foundationVersion: "0.4.0",
+        }),
       );
       await service.start();
       try {

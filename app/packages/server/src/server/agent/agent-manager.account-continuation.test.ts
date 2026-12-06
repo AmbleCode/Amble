@@ -364,7 +364,9 @@ test("a recovered human request keeps its submitted identity through provider ec
   const { prompt } = prepareAgentMessage("Keep my original request.", undefined, "human-message");
   await f.manager.runAgent(f.agent.id, prompt, { clientMessageId: "human-message" });
   expect(f.starts[1].prompt).toEqual(prompt);
-  expect((await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message")).toEqual([
+  expect(
+    (await f.manager.getTimeline(f.agent.id)).filter((item) => item.type === "user_message"),
+  ).toEqual([
     expect.objectContaining({
       text: "Keep my original request.",
       clientMessageId: "human-message",
@@ -384,7 +386,9 @@ test("attempts each ordered eligible connection once and stops on exhaustion", a
   });
   await expect(f.manager.runAgent(f.agent.id, "Finish")).rejects.toThrow("usage_limit_reached");
   expect(f.starts.map((s) => s.provider)).toEqual(["p0", "p2", "p1"]);
-  expect(JSON.stringify(await f.manager.getTimeline(f.agent.id))).toContain("AGENT_KEY_FAILOVER_NO_KEY");
+  expect(JSON.stringify(await f.manager.getTimeline(f.agent.id))).toContain(
+    "AGENT_KEY_FAILOVER_NO_KEY",
+  );
   // Exhaustion keeps its warning; each banner matches an actual replacement and no recovery text is saved.
   const history = JSON.stringify(await f.manager.getTimeline(f.agent.id));
   expect(history.match(/Switched to /g)).toHaveLength(f.starts.length - 1);

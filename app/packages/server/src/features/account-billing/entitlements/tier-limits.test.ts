@@ -100,10 +100,7 @@ test("Free has no remote viewing time and every paid tier has a finite monthly c
 });
 
 test("the account service enforces the same hours the table advertises", () => {
-  const sql = supabaseFixture("remote-viewing-hours-20261118.sql").replace(
-    /--[^\n]*/g,
-    "",
-  );
+  const sql = supabaseFixture("remote-viewing-hours-20261118.sql").replace(/--[^\n]*/g, "");
   const ms = (seconds: number | null) => `${(seconds ?? 0) * 1000}::bigint`;
   expect(sql).toContain(`when 'premium' then ${ms(TIER_LIMITS.premium.remoteMonthlySeconds)}`);
   expect(sql).toContain(`when 'ai' then ${ms(TIER_LIMITS.ai.remoteMonthlySeconds)}`);

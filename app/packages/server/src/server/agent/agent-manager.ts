@@ -3283,7 +3283,7 @@ export class AgentManager {
     }
     // Managed descendants can own independent runtimes and completion notifications.
     const descendants = new Set([agent.id]);
-    for (let previous = -1; previous !== descendants.size;) {
+    for (let previous = -1; previous !== descendants.size; ) {
       previous = descendants.size;
       for (const child of this.agents.values()) {
         const parent = getParentAgentIdFromLabels(child.labels);
@@ -4479,7 +4479,7 @@ export class AgentManager {
         throw new Error("CONTEXT_HANDOFF_CANCELED");
       // Managed descendants own independent runtimes; none may be working.
       const descendants = new Set([agentId]);
-      for (let previous = -1; previous !== descendants.size;) {
+      for (let previous = -1; previous !== descendants.size; ) {
         previous = descendants.size;
         for (const child of this.agents.values()) {
           const parent = getParentAgentIdFromLabels(child.labels);
@@ -5361,7 +5361,7 @@ export class AgentManager {
 
   private hasBusyArchiveDescendants(agentId: string): boolean {
     const descendants = new Set([agentId]);
-    for (let previous = -1; previous !== descendants.size;) {
+    for (let previous = -1; previous !== descendants.size; ) {
       previous = descendants.size;
       for (const child of this.agents.values()) {
         const parent = getParentAgentIdFromLabels(child.labels);

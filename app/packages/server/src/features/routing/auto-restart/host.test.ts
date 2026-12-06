@@ -492,5 +492,7 @@ test("it stops after repeated continuations that each hit a limit again", async 
     await f.schedules().tick();
   }
   expect(await f.pending()).toEqual([]);
-  expect((await f.notices()).some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(true);
+  expect((await f.notices()).some((notice) => notice.startsWith("AUTO_RESTART_STOPPED"))).toBe(
+    true,
+  );
 });

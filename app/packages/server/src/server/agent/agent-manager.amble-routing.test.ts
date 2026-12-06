@@ -280,7 +280,9 @@ test("every entry is attempted once, then the request fails with a persisted war
   const f = await fixture({ fail: ["p0", "p1", "p2"], failure: "500 boom" });
   await expect(f.send()).rejects.toThrow("500 boom");
   expect(f.starts).toEqual(["p0", "p1", "p2"]);
-  expect((await f.notices()).at(-1)).toMatch(/^warning: LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/);
+  expect((await f.notices()).at(-1)).toMatch(
+    /^warning: LYRE_ROUTING_EXHAUSTED: Key 3 \(Claude Opus\)/,
+  );
 });
 
 test("errors the host or person caused never switch", async () => {

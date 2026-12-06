@@ -9,7 +9,10 @@ import { AgentManager } from "../../../server/agent/agent-manager.js";
 import { AgentStorage } from "../../../server/agent/agent-storage.js";
 import { startAgentRun } from "../../../server/agent/agent-prompt.js";
 import { createTestAgentClients } from "../../../server/test-utils/fake-agent-client.js";
-import { createProviderSnapshotManagerStub, createAgentMessageDeliveryStub } from "../../../server/test-utils/session-stubs.js";
+import {
+  createProviderSnapshotManagerStub,
+  createAgentMessageDeliveryStub,
+} from "../../../server/test-utils/session-stubs.js";
 import { createTestLogger } from "../../../test-utils/test-logger.js";
 import {
   completeSourceInference,

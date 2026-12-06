@@ -318,9 +318,7 @@ const SYSTEM_ERROR_PREFIX = "[System Error]";
  * last message. Hooks read one assistant message for that turn, so fold a trailing system
  * error into the message it follows rather than handing them two messages for one failure.
  */
-export function projectEndedTurnTimeline(
-  items: readonly AgentTimelineItem[],
-): AgentTimelineItem[] {
+export function projectEndedTurnTimeline(items: readonly AgentTimelineItem[]): AgentTimelineItem[] {
   const projected: AgentTimelineItem[] = [];
   for (const item of items) {
     const previous = projected.at(-1);

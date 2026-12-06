@@ -80,7 +80,8 @@ function stripLegacyInternalMcpServers(
     if (!isAmbleMcpServerName(name) || server.type !== "http") continue;
     try {
       const url = new URL(server.url);
-      if (url.pathname === "/mcp/agents" && url.searchParams.has("callerAgentId")) delete next[name];
+      if (url.pathname === "/mcp/agents" && url.searchParams.has("callerAgentId"))
+        delete next[name];
     } catch {
       // Malformed URLs stay for the review path to refuse.
     }

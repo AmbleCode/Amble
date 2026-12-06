@@ -9238,13 +9238,17 @@ describe("Codex app-server provider", () => {
       turnId: "native-1",
       toModel: "actual-unrelated",
     });
-    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe("actual-child");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe(
+      "actual-child",
+    );
     expect((await store.get("managed-parent", "sibling"))?.reportedModel).toBeUndefined();
     expect(await store.get("managed-parent", "test-thread")).toBeNull();
     expect(await store.get("managed-parent", "unrelated")).toBeNull();
     // Duplicate turn announcements preserve the same report; a new turn clears it.
     await notify("turn/started", { threadId: "child", turn: { id: "native-1" } });
-    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe("actual-child");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe(
+      "actual-child",
+    );
     await notify("turn/started", { threadId: "child", turn: { id: "native-2" } });
     await notify("model/rerouted", {
       threadId: "child",
@@ -9274,7 +9278,9 @@ describe("Codex app-server provider", () => {
       turnId: "native-2",
       toModel: "late-model",
     });
-    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe("actual-next");
+    expect((await store.get("managed-parent", "child"))?.reportedModel?.modelId).toBe(
+      "actual-next",
+    );
   });
 
   test("replays a turn-bound report buffered before proven child registration", async () => {
