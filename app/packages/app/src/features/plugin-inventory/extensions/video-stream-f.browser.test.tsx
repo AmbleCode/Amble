@@ -7,6 +7,7 @@ import { VideoEditorPanel } from "../../../../../../extensions/video-editor/clie
 import { exportComposition } from "../../../../../../extensions/video-editor/client/export/render-export";
 import { darkTheme, lightTheme } from "@/styles/theme";
 import { toPluginTheme } from "@/plugins/theme";
+import { storedAssetUrls } from "./video-asset-urls.test-support";
 
 // Stream F: media bin, recording, drag and drop, projects, history and the export dialog,
 // rendered by the real panel in Chromium with the RPC layer mocked.
@@ -743,8 +744,8 @@ test("fast export: WebCodecs plus our muxer produce a seekable WebM of the right
 });
 
 test("fast export carries the offline audio mix as Opus", async () => {
-  const wav = new Blob([wavBytes(1.5, 440) as BlobPart], { type: "audio/wav" });
-  const url = URL.createObjectURL(wav);
+  const tone = wavBytes(1.5, 440);
+  const assetUrls = storedAssetUrls((key) => (key === "assets/tone/tone.wav" ? tone : undefined));
   const doc = titleDocument({
     assets: [
       {
@@ -752,7 +753,7 @@ test("fast export carries the offline audio mix as Opus", async () => {
         kind: "audio",
         name: "tone.wav",
         mime: "audio/wav",
-        bytes: wav.size,
+        bytes: tone.length,
         duration: 1.5,
         width: null,
         height: null,
@@ -779,13 +780,14 @@ test("fast export carries the offline audio mix as Opus", async () => {
   const engines: string[] = [];
   const result = await exportComposition({
     document: doc,
-    resolveUrl: async () => url,
+    resolveUrl: (stored) => assetUrls.resolve(stored),
     fps: 10,
     format: "webm",
     width: 320,
     height: 180,
     onEngine: (engine) => engines.push(engine),
   });
+  assetUrls.dispose();
   expect(engines).toEqual(["fast"]);
   const context = new AudioContext();
   const decoded = await context.decodeAudioData(await result.blob.arrayBuffer());

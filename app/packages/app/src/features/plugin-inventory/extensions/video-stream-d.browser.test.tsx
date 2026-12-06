@@ -18,6 +18,8 @@ import {
   type VideoAsset,
 } from "../../../../../../extensions/video-editor/shared/editor";
 import { darkTheme, lightTheme } from "@/styles/theme";
+import type { AssetUrls } from "../../../../../../extensions/video-editor/client/media";
+import { storedAssetUrls } from "./video-asset-urls.test-support";
 import { toPluginTheme } from "@/plugins/theme";
 
 // Stream D (audio) cases. Real Web Audio, no fakes: the offline mix renders tone clips with
@@ -156,11 +158,11 @@ function documentOf(assets: VideoAsset[], clips: unknown[]): EditorDocument {
 }
 
 const files = new Map<string, Uint8Array>();
+// Each asset's store key is `key-<id>` (see audioAsset).
+let assetUrls: AssetUrls | null = null;
 const urlFor = (asset: VideoAsset) => {
-  const bytes = files.get(asset.id)!;
-  return URL.createObjectURL(
-    new Blob([bytes.slice().buffer as ArrayBuffer], { type: "audio/wav" }),
-  );
+  assetUrls ??= storedAssetUrls((key) => files.get(key.replace(/^key-/, "")));
+  return assetUrls.resolve(asset);
 };
 
 // ---- Measurement ------------------------------------------------------------------------
@@ -229,6 +231,8 @@ async function mix(
 const TONE = (seconds: number, freq = 440, amp = 0.25): Segment[] => [{ seconds, freq, amp }];
 
 beforeEach(() => {
+  assetUrls?.dispose();
+  assetUrls = null;
   files.clear();
   files.set("tone", wav(TONE(4)));
 });
