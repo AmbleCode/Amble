@@ -17,7 +17,7 @@ import { RetainedPanel, RetainedPanelActivity } from "@/components/retained-pane
 import { BotsOverview } from "./bots-overview";
 import { moveBotsProject } from "./project-headings/model";
 import { dotsRepository } from "./device-store";
-import { BotsHostLinks, BotsHostSync } from "./host-sync";
+import { BotsHostSync, BotsHostSyncOwner } from "./host-sync";
 import { ProjectBoard } from "./project-board";
 import {
   ProjectSettingsToggle,
@@ -900,7 +900,7 @@ export function DotsWorkspace({
     <MascotChoiceProvider dots={data.dots}>
       <MascotStatusProvider dots={data.dots} chats={data.chats}>
         <PetLibraryHosts />
-        <BotsHostLinks repository={dotsRepository} />
+        <BotsHostSyncOwner repository={dotsRepository} />
         <BotPetHost
           dots={data.dots}
           selectedDotId={data.tab === "dots" ? data.selectedDotId : null}

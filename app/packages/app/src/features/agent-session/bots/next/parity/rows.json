@@ -724,14 +724,15 @@
     {
       "id": "R62",
       "title": "Host sync, chat sync and page sync notices",
-      "status": "not-covered",
-      "basis": "",
+      "status": "covered",
+      "basis": "new-side",
       "tests": [
+        "bots:next/host-sync.browser.test.tsx",
         "bots:host-sync/controller.test.ts",
         "bots:chat-sync/controller.test.ts",
         "bots:page-sync/controller.test.ts"
       ],
-      "missing": "Host sync and the page sync status are mounted only by the current layout's workspace. With the new layout on, the Bots list is not synced between computers and no sync notice appears."
+      "missing": ""
     },
     {
       "id": "R63",

@@ -58,6 +58,7 @@ const files = [
   "next/activity.browser.test.tsx",
   "next/chats.browser.test.tsx",
   "next/amble-tools.browser.test.tsx",
+  "next/host-sync.browser.test.tsx",
 ];
 export default defineConfig({
   ...base,

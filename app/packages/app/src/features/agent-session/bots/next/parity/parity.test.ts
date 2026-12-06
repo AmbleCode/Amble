@@ -75,7 +75,6 @@ describe("the parity list", () => {
       "R54",
       "R56",
       "R57",
-      "R62",
       "R63",
       "R78",
       "R90",

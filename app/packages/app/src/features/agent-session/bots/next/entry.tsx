@@ -22,6 +22,7 @@ import { dotsRepository as repository } from "../device-store";
 import { ChordsExtensionEnvironment, ChordsTheme } from "../extensions/index";
 import { readSharedLocation, sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { NextBotsHostSync } from "./host-sync-mount";
 import { PetLibraryHosts } from "../pets";
 import { HostBotLookProvider } from "../pets/look-store";
 import { reportSessionChanged } from "../seams/auth";
@@ -176,6 +177,7 @@ export function NextBotsScreen() {
       <ChordsTheme scope={themeScope}>
         <HostBotLookProvider host={lookHost} active={visible}>
           <PetLibraryHosts />
+          <NextBotsHostSync />
           <SharedScreenTheme>
             <BotsFrame
               data={snapshot.data}
