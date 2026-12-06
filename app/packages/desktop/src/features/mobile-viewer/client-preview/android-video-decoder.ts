@@ -134,16 +134,18 @@ export function createAndroidVideoDecoder(
     };
     void Promise.resolve()
       .then(async () => {
-        if (!current()) return;
+        if (!current()) return undefined;
         await platform.paint(frame, current);
-        if (!current()) return;
+        if (!current()) return undefined;
         clearTimeout(work.timer);
         work.releaseFrame?.();
         pending = undefined;
         work.resolve(true);
+        return undefined;
       })
       .catch(() => {
         if (current()) fail("NATIVE_COMMAND_FAILED");
+        return undefined;
       })
       .finally(() => work.releaseFrame?.());
   };

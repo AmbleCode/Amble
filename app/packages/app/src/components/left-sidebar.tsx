@@ -1,7 +1,7 @@
 // Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { SidebarViewSlot } from "@/plugins/sidebar-view";
 import { useAddHost } from "@/hosts/add-host";
-import { router, usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { CircleGauge, FolderPlus, GitBranch, Settings, type LucideIcon } from "lucide-react-native";
 import { useTranslation } from "react-i18next";
 import {
@@ -111,8 +111,8 @@ import { useOwnsWindowChromeCorner, WindowChromeSafeArea } from "@/utils/desktop
 import { useCloseAgentListGesture } from "@/mobile-panels/gestures";
 import { useLeftPanelWidth } from "@/mobile-panels/provider";
 import { MobilePanelOverlay } from "@/mobile-panels/presentation";
-import { buildSettingsRoute, buildSettingsHostSectionRoute } from "@/utils/host-routes";
-import { openHostOverview, openSettingsFromSidebar } from "@/navigation/settings-navigation";
+import { buildSettingsHostSectionRoute } from "@/utils/host-routes";
+import { openSettingsFromSidebar } from "@/navigation/settings-navigation";
 import { UsageSidebarItem, UsageSidebarRoot, useUsageSummary, useOpenSidebarUsage } from "@/usage";
 import { SidebarAgentListSkeleton } from "./sidebar-agent-list-skeleton";
 import { SidebarCliUpdateNotice } from "@/features/providers/cli-update-notice";

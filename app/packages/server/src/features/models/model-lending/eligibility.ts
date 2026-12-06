@@ -74,11 +74,10 @@ export function modelLendingEligibility(
     let reason = "Available for lending.";
     if (!enabled) reason = "Source is disabled.";
     else if (restricted) reason = "Account access cannot be lent.";
-    return {
-      provider,
-      ...(definition?.label?.trim() ? { label: definition.label.trim() } : {}),
-      allowed: enabled && !restricted,
-      reason,
-    };
+    return Object.assign(
+      { provider },
+      definition?.label?.trim() ? { label: definition.label.trim() } : {},
+      { allowed: enabled && !restricted, reason },
+    );
   });
 }

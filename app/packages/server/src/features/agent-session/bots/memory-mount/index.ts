@@ -75,7 +75,7 @@ export interface ChordsMemoryMountDeps {
   }): Promise<"delivered" | "unsupported">;
 }
 
-export type ChordsMemorySnapshotReport = {
+export interface ChordsMemorySnapshotReport {
   /** Whether Amble prepared a bounded snapshot. Independent of provider delivery. */
   preparation: {
     status: "ready" | "empty" | "unavailable" | "denied";
@@ -90,7 +90,7 @@ export type ChordsMemorySnapshotReport = {
   delivery: {
     status: "delivered" | "unsupported" | "failed" | "withheld" | "not_attempted";
   };
-};
+}
 
 const UNAVAILABLE_SCAN: MemoryScan = {
   findings: [

@@ -164,7 +164,9 @@ export interface ResolvedClipAudio {
   duck: ResolvedDuck | null;
 }
 
-type AudioCarrier = { audio?: ClipAudio | undefined };
+interface AudioCarrier {
+  audio?: ClipAudio | undefined;
+}
 
 export function emptyEq(): EqGains {
   return { low: 0, lowMid: 0, mid: 0, highMid: 0, high: 0 };
@@ -225,11 +227,11 @@ export function editableAudio(clip: AudioCarrier) {
   return {
     pan: audio?.pan ?? 0,
     eq: gains,
-    compressor: { ...AUDIO_DEFAULTS.compressor, ...(audio?.compressor ?? {}) },
+    compressor: { ...AUDIO_DEFAULTS.compressor, ...audio?.compressor },
     compressorOn: audio?.compressor !== undefined && audio.compressor.enabled !== false,
-    reverb: { ...AUDIO_DEFAULTS.reverb, ...(audio?.reverb ?? {}) },
-    delay: { ...AUDIO_DEFAULTS.delay, ...(audio?.delay ?? {}) },
-    duck: { ...AUDIO_DEFAULTS.duck, ...(audio?.duck ?? {}) } as {
+    reverb: { ...AUDIO_DEFAULTS.reverb, ...audio?.reverb },
+    delay: { ...AUDIO_DEFAULTS.delay, ...audio?.delay },
+    duck: { ...AUDIO_DEFAULTS.duck, ...audio?.duck } as {
       enabled: boolean;
       amount: number;
       attack: number;
@@ -398,13 +400,13 @@ const setClipAudio = defineFeatureOperation(
     if (operation.pan !== undefined) next.pan = roundTime(operation.pan);
     if (operation.eq === null) delete next.eq;
     else if (operation.eq) {
-      next.eq = { ...emptyEq(), ...(base.eq ?? {}), ...definedEntries(operation.eq) };
+      next.eq = { ...emptyEq(), ...base.eq, ...definedEntries(operation.eq) };
     }
     if (operation.compressor === null) delete next.compressor;
     else if (operation.compressor) {
       next.compressor = {
         ...AUDIO_DEFAULTS.compressor,
-        ...(base.compressor ?? {}),
+        ...base.compressor,
         ...definedEntries(operation.compressor),
       };
     }
@@ -412,7 +414,7 @@ const setClipAudio = defineFeatureOperation(
     else if (operation.reverb) {
       next.reverb = {
         ...AUDIO_DEFAULTS.reverb,
-        ...(base.reverb ?? {}),
+        ...base.reverb,
         ...definedEntries(operation.reverb),
       };
     }
@@ -420,7 +422,7 @@ const setClipAudio = defineFeatureOperation(
     else if (operation.delay) {
       next.delay = {
         ...AUDIO_DEFAULTS.delay,
-        ...(base.delay ?? {}),
+        ...base.delay,
         ...definedEntries(operation.delay),
       };
     }
@@ -429,7 +431,7 @@ const setClipAudio = defineFeatureOperation(
       const { sourceTrackId, ...rest } = operation.duck;
       const merged = {
         ...AUDIO_DEFAULTS.duck,
-        ...(base.duck ?? {}),
+        ...base.duck,
         ...definedEntries(rest),
       } as NonNullable<ClipAudio["duck"]>;
       if (sourceTrackId === null) delete merged.sourceTrackId;

@@ -348,8 +348,15 @@ afterEach(async () => {
   fixture.errors = [];
 });
 
+interface PanelProps {
+  workspaceId: string;
+  host: typeof host;
+  theme: ReturnType<typeof toPluginTheme>;
+  layout: { compact: boolean; platform: "web" };
+}
+
 async function mount(
-  Panel: React.ComponentType<any>,
+  Panel: React.ComponentType<PanelProps>,
   options: { dark: boolean; compact?: boolean },
 ) {
   // A compact panel is phone width; the video editor arranges itself by its own size.

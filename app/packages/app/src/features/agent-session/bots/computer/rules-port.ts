@@ -110,12 +110,12 @@ export function createBotComputerRulesPort(
     async standing() {
       const result = await send({ action: "policy_read", ...target });
       if (result.outcome !== "read") throw unexpected();
-      return (result.standing ?? []).map((entry) => ({ ...entry })) as StandingEntry[];
+      return (result.standing ?? []).map((entry) => Object.assign({}, entry)) as StandingEntry[];
     },
     async revokeStanding(id) {
       const result = await send({ action: "policy_revoke_standing", ...target, standingId: id });
       if (result.outcome !== "read") throw unexpected();
-      return (result.standing ?? []).map((entry) => ({ ...entry })) as StandingEntry[];
+      return (result.standing ?? []).map((entry) => Object.assign({}, entry)) as StandingEntry[];
     },
   };
 }

@@ -90,7 +90,7 @@ export function botsCredentialHandoff(
     typeof (planned as { host?: unknown }).host === "string"
       ? (planned as { host: string }).host
       : undefined;
-  return { ...(host ? { host } : {}) };
+  return host ? { host } : {};
 }
 
 /** The Bot's worded reason from the tool call it made; bounded by the tool schema. */

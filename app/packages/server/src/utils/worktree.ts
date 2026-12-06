@@ -1599,6 +1599,39 @@ export function deletePaseoWorktree(options: DeletePaseoWorktreeOptions): Promis
   return options.cwd ? runWithRepositoryRoot(options.cwd, operation) : operation();
 }
 
+async function resolveDeleteWorktreesRoot(input: {
+  worktreesRoot?: string;
+  cwd: string | null;
+  paseoHome?: string;
+  worktreesBaseRoot?: string;
+}): Promise<string> {
+  const { worktreesRoot, cwd, paseoHome, worktreesBaseRoot } = input;
+  if (worktreesRoot) return worktreesRoot;
+  if (cwd) return getPaseoWorktreesRoot(cwd, paseoHome, worktreesBaseRoot);
+  throw new Error("cwd or worktreesRoot is required to delete an Amble worktree");
+}
+
+/**
+ * Deletion is gated on the ownership proof set (legacy shape, the paseo/worktree.json marker
+ * verified against `git worktree list`, or a caller-asserted registry record), not on living
+ * under the per-project hashed root: plugin-placed worktrees live anywhere.
+ */
+async function resolveOwnedDeletePath(input: {
+  requestedPath: string;
+  registryProven: boolean | undefined;
+  paseoHome?: string;
+  worktreesBaseRoot?: string;
+}): Promise<string> {
+  const { requestedPath, registryProven, paseoHome, worktreesBaseRoot } = input;
+  const ownership = await isPaseoOwnedWorktreeCwd(requestedPath, {
+    paseoHome,
+    worktreesRoot: worktreesBaseRoot,
+  });
+  if (registryProven) return normalizePathForOwnership(requestedPath);
+  if (ownership.allowed && ownership.worktreePath) return ownership.worktreePath;
+  throw new Error("Refusing to delete non-Amble worktree");
+}
+
 async function deletePaseoWorktreeAtRepositoryRoot({
   cwd,
   worktreePath,
@@ -1632,32 +1665,20 @@ async function deletePaseoWorktreeAtRepositoryRoot({
   // Resolve the worktrees-root. With a repo cwd we hash it the normal way; if
   // git has forgotten about the worktree we expect the caller to hand us the
   // path-derived worktreesRoot from the ownership check.
-  let resolvedWorktreesRoot: string;
-  if (worktreesRoot) {
-    resolvedWorktreesRoot = worktreesRoot;
-  } else if (cwd) {
-    resolvedWorktreesRoot = await getPaseoWorktreesRoot(cwd, paseoHome, worktreesBaseRoot);
-  } else {
-    throw new Error("cwd or worktreesRoot is required to delete an Amble worktree");
-  }
+  const resolvedWorktreesRoot = await resolveDeleteWorktreesRoot({
+    worktreesRoot,
+    cwd,
+    paseoHome,
+    worktreesBaseRoot,
+  });
 
   const requestedPath = worktreePath ?? join(resolvedWorktreesRoot, worktreeSlug!);
-  const ownership = await isPaseoOwnedWorktreeCwd(requestedPath, {
+  const resolvedWorktree = await resolveOwnedDeletePath({
+    requestedPath,
+    registryProven,
     paseoHome,
-    worktreesRoot: worktreesBaseRoot,
+    worktreesBaseRoot,
   });
-  // Deletion is gated on the ownership proof set (legacy shape, the
-  // paseo/worktree.json marker verified against `git worktree list`, or a
-  // caller-asserted registry record), not on living under the per-project
-  // hashed root: plugin-placed worktrees live anywhere.
-  let resolvedWorktree: string;
-  if (registryProven) {
-    resolvedWorktree = await normalizePathForOwnership(requestedPath);
-  } else if (ownership.allowed && ownership.worktreePath) {
-    resolvedWorktree = ownership.worktreePath;
-  } else {
-    throw new Error("Refusing to delete non-Amble worktree");
-  }
 
   if (cwd) {
     await assertWorktreeBelongsToRepo(cwd, resolvedWorktree);

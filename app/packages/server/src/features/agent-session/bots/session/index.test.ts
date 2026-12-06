@@ -488,7 +488,7 @@ test("the computer look reaches only the Owner and rides the Bots request", asyn
   const run = async (
     ownerAllowed: boolean,
     services: BotsSessionServices,
-    request: { action: "set_look"; look: string } | { action: "get" },
+    lookRequest: { action: "set_look"; look: string } | { action: "get" },
   ) => {
     const emit = vi.fn();
     const handler = createBotsSessionHandler({
@@ -502,7 +502,7 @@ test("the computer look reaches only the Owner and rides the Bots request", asyn
     await handler.dispatch({
       type: "song.bots.request",
       requestId: "r",
-      request,
+      request: lookRequest,
     } as SessionInboundMessage);
     return emit;
   };

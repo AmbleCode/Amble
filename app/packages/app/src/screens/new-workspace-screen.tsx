@@ -137,7 +137,7 @@ import {
 } from "./new-workspace/existing-worktrees";
 import { useNewWorkspaceForm } from "./new-workspace/form";
 import { createChatWorkspace } from "./new-workspace/chat-workspace";
-import { Button } from "@/components/ui/button";
+
 import { ImportSessionButton } from "./new-workspace/import-session-button";
 import { useImportSession } from "@/hooks/use-import-session";
 import {

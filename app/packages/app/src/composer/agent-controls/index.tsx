@@ -22,9 +22,7 @@ import { readSelectOption, type ComposerOptionControls } from "@/agent-controls/
 import { formatThinkingOptionLabel } from "@/agent-controls/labels";
 import { CombinedModelSelector } from "@/components/combined-model-selector";
 import {
-  buildProviderSelectorProviders,
   buildSelectableProviderSelectorProviders,
-  buildSelectorProvider,
   type ProviderSelectorProvider,
 } from "@/provider-selection/provider-selection";
 import { filterSelectableModels } from "@/provider-selection/model-catalog";

@@ -661,7 +661,7 @@ function HostVersionRow({
   } else if (normalizedHost) {
     valueText = formatVersionWithPrefix(normalizedHost);
   } else {
-    valueText = "—";
+    valueText = "â€”";
   }
   return (
     <View style={[settingsStyles.row, showBorder && settingsStyles.rowBorder]}>
@@ -1092,7 +1092,7 @@ interface HostPickerProps {
  * Scopes the host sections to a host. Reuses the canonical sidebar host
  * switcher pattern (left-sidebar.tsx): a quiet row-styled trigger opening a
  * <Combobox>. The local host is listed first, each row shows the connection it
- * is using right now; an "Add host" row is always reachable from the list —
+ * is using right now; an "Add host" row is always reachable from the list â€”
  * even with a single host.
  */
 function HostPicker({
@@ -2143,7 +2143,7 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
   const wideContent =
     view.kind === "host" &&
     (view.section === "integrations" || view.section === "service-connections");
-  const pluginDisplayName = usePluginDisplayName(view.kind === "plugin" ? view : null);
+  const _pluginDisplayName = usePluginDisplayName(view.kind === "plugin" ? view : null);
   // A plugin's page draws its own header; the compact back header names the plugin.
   const pluginPage = useMemo((): { serverId: string; subject: PluginPageSubject } | null => {
     if (view.kind === "plugin")
@@ -2346,7 +2346,7 @@ export default function SettingsScreen({ view, openAddHostIntent = null }: Setti
 
   // Desktop split view and compact detail view share one wrapper tree around the
   // detail pane so resizing across the compact breakpoint never unmounts active
-  // detail screens or discards in-progress edits (e.g., Agent profiles drawer → sheet).
+  // detail screens or discards in-progress edits (e.g., Agent profiles drawer â†’ sheet).
   return (
     <View style={styles.container} onLayout={handleShellLayout}>
       <View style={desktopStyles.row}>

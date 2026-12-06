@@ -34,8 +34,15 @@ export interface BotsAccess {
   current(): boolean;
 }
 export class BotsError extends Error {
+  readonly code:
+    | "SONG_BOTS_DENIED"
+    | "SONG_BOTS_INVALID"
+    | "SONG_BOTS_LIMIT"
+    | "SONG_BOTS_UNAVAILABLE"
+    | "SONG_BOTS_NOT_SYNCED"
+    | "SONG_BOTS_REMOVAL_FAILED";
   constructor(
-    readonly code:
+    code:
       | "SONG_BOTS_DENIED"
       | "SONG_BOTS_INVALID"
       | "SONG_BOTS_LIMIT"
@@ -44,6 +51,7 @@ export class BotsError extends Error {
       | "SONG_BOTS_REMOVAL_FAILED",
   ) {
     super(code);
+    this.code = code;
   }
 }
 

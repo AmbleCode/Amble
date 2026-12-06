@@ -269,7 +269,7 @@ test("offline mix: clip volume above 1 is real gain, and mute / solo are respect
     return {
       ...document,
       tracks: document.tracks.map((track) =>
-        track.id === "A1" ? { ...track, ...trackFlags } : track,
+        track.id === "A1" ? Object.assign({}, track, trackFlags) : track,
       ),
     };
   };
@@ -288,7 +288,9 @@ test("offline mix: clip volume above 1 is real gain, and mute / solo are respect
   const soloed = base({});
   const other = {
     ...soloed,
-    tracks: soloed.tracks.map((track) => (track.id === "A2" ? { ...track, solo: true } : track)),
+    tracks: soloed.tracks.map((track) =>
+      track.id === "A2" ? Object.assign({}, track, { solo: true }) : track,
+    ),
   };
   expect(await renderMix(other)).toBeNull();
 });
@@ -445,6 +447,7 @@ function probedWindow() {
     context: null,
   };
   class ProbedContext {
+    readonly kind = "probed";
     constructor() {
       const real = new AudioContext();
       const analyser = real.createAnalyser();

@@ -278,7 +278,8 @@ export class RecipientConsentRegistry {
     return decision?.granted ? decision.generation : null;
   }
   decide(id: string, granted: boolean): Promise<void> {
-    const run = this.serial.then(async () => {
+    const run = (async () => {
+      await this.serial;
       if (typeof granted !== "boolean") throw new Error(INVALID);
       await this.prepare();
       await this.readDescriptor(id);
@@ -298,10 +299,11 @@ export class RecipientConsentRegistry {
         }
         await rename(temporary, path.join(this.directory, DECISIONS_FILE));
       } finally {
-        await unlink(temporary).catch(() => {});
+        await unlink(temporary).catch(() => void 0);
       }
-    });
-    this.serial = run.catch(() => {});
+      return void 0;
+    })();
+    this.serial = run.catch(() => void 0);
     return run;
   }
 }
@@ -344,7 +346,9 @@ export async function openRecipientConsentScope(
     if (checking || closed) return;
     checking = true;
     void assertActive()
-      .catch(() => {})
+      .catch(() => {
+        return undefined;
+      })
       .finally(() => {
         checking = false;
       });

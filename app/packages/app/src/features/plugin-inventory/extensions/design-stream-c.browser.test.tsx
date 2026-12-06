@@ -101,7 +101,7 @@ function listing(): Artifact[] {
   const free = store.artifacts.filter((item) => item.order === undefined);
   free.sort((left, right) => right.updatedAt - left.updatedAt);
   placed.sort((left, right) => (left.order as number) - (right.order as number));
-  return [...free, ...placed].map((item) => ({ ...item }));
+  return [...free, ...placed].map((item) => Object.assign({}, item));
 }
 
 function snapshot() {
@@ -191,14 +191,14 @@ function install(options: { count?: number } = {}) {
       retained: 40,
       revisions: [...store.revisions[artifactId]!]
         .sort((left, right) => right.revision - left.revision)
-        .map((item) => ({
-          revision: item.revision,
-          at: item.at,
-          bytes: item.html.length,
-          ...(item.source ? { source: item.source } : {}),
-          ...(item.from ? { from: item.from } : {}),
-          current: item.revision === artifact.revision,
-        })),
+        .map((item) =>
+          Object.assign(
+            { revision: item.revision, at: item.at, bytes: item.html.length },
+            item.source ? { source: item.source } : {},
+            item.from ? { from: item.from } : {},
+            { current: item.revision === artifact.revision },
+          ),
+        ),
     };
   };
   fixture.handlers.read_design_revision = (input) => {

@@ -227,7 +227,11 @@ export async function readAuthorizedVerificationRuns(
   await authorizeVerificationScope(client, scope, current);
   return rows.map((row) =>
     row.conversationId && !allowed.get(row.conversationId)
-      ? { ...row, conversationId: null, artifacts: [], referencesUnavailable: true }
+      ? Object.assign({}, row, {
+          conversationId: null,
+          artifacts: [],
+          referencesUnavailable: true,
+        })
       : row,
   );
 }

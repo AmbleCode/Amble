@@ -175,7 +175,7 @@ test("preview startup terminals share its tab row and keep the site selected", a
     const sourcePane = findPaneContainingTab(layout().root, mobile.tabId)!;
     expect(findPaneContainingTab(layout().root, manualId)?.id).toBe(sourcePane.id);
     expect(sourcePane.focusedTabId).toBe(mobile.tabId);
-    const backend = tabs.find(
+    const _backend = tabs.find(
       (tab) => tab.target.kind === "terminal" && tab.target.terminalId === "backend",
     )!;
     store.focusTab(workspaceKey, mobile.tabId);

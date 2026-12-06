@@ -39,6 +39,42 @@ function matchesAcceptedOutcome(
       managerDigest(active.conversation),
   );
 }
+type TimelineSnapshot = Awaited<ReturnType<AgentManager["fetchTimeline"]>>;
+
+/** The canonical history still holds the exact prompt and answer the witness named. */
+function witnessRowsMatch(
+  canonical: TimelineSnapshot | null,
+  witness: ManagerExecutionWitness,
+): boolean {
+  if (!canonical || canonical.epoch !== witness.user.epoch) return false;
+  const user = canonical.rows.find((row) => row.seqEnd === witness.user.sequence);
+  const assistant = canonical.rows.find((row) => row.seqEnd === witness.assistant.sequence);
+  return Boolean(
+    assistant?.item.type === "assistant_message" &&
+    user?.item.type === "user_message" &&
+    user.item.clientMessageId === witness.messageId &&
+    digest(user.item.text) === witness.user.textDigest &&
+    digest(assistant.item.text) === witness.assistant.textDigest,
+  );
+}
+
+/** The verdict is about this task, proposal, result, review and inspection, and passes. */
+function verdictMatches(
+  verdict: z.infer<typeof Verdict>,
+  task: ManagerTask,
+  review: ManagerReview,
+  receipt: ManagerReviewInspectionReceipt,
+): boolean {
+  return (
+    verdict.taskId === task.id &&
+    verdict.proposalDigest === task.proposal.digest &&
+    verdict.resultRevision === task.resultRevision &&
+    verdict.reviewDigest === managerDigest(review) &&
+    verdict.inspectionDigest === receipt.inspectionDigest &&
+    verdict.meetsOutcome
+  );
+}
+
 const Verdict = z
   .object({
     taskId: z.string(),
@@ -142,27 +178,9 @@ export function createManagerOutcomeCheck(ports: {
     const canonical = await ports.agents
       .fetchTimeline(identity.agentId, { limit: 0 })
       .catch(() => null);
-    const user = canonical?.rows.find((row) => row.seqEnd === witness.user.sequence);
-    const assistant = canonical?.rows.find((row) => row.seqEnd === witness.assistant.sequence);
-    if (
-      !canonical ||
-      canonical.epoch !== witness.user.epoch ||
-      assistant?.item.type !== "assistant_message" ||
-      user?.item.type !== "user_message" ||
-      user.item.clientMessageId !== witness.messageId ||
-      digest(user.item.text) !== witness.user.textDigest ||
-      digest(assistant.item.text) !== witness.assistant.textDigest
-    )
-      throw new ManagerError("MANAGER_REVIEW_REQUIRED");
+    if (!witnessRowsMatch(canonical, witness)) throw new ManagerError("MANAGER_REVIEW_REQUIRED");
     const verdict = Verdict.parse(JSON.parse(witness.assistant.text));
-    if (
-      verdict.taskId !== task.id ||
-      verdict.proposalDigest !== task.proposal.digest ||
-      verdict.resultRevision !== task.resultRevision ||
-      verdict.reviewDigest !== managerDigest(review) ||
-      verdict.inspectionDigest !== receipt.inspectionDigest ||
-      !verdict.meetsOutcome
-    )
+    if (!verdictMatches(verdict, task, review, receipt))
       throw new ManagerError("MANAGER_REVIEW_REQUIRED");
   };
   const check = async (

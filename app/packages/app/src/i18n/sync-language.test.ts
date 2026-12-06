@@ -7,9 +7,9 @@ describe("ensureI18nLanguageForRender", () => {
     const calls: string[] = [];
     const i18n = {
       language: "en",
-      changeLanguage: (locale: string) => {
-        calls.push(locale);
-        i18n.language = locale;
+      changeLanguage: (nextLocale: string) => {
+        calls.push(nextLocale);
+        i18n.language = nextLocale;
         return Promise.resolve();
       },
     };

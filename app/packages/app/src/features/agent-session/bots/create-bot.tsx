@@ -123,22 +123,26 @@ export function CreateBotSheet({
     spaceId,
   ]);
   const nameHint = name.trim() ? undefined : t("Give this bot a name to create it.");
+  const footer = useMemo(
+    () => (
+      <View style={styles.footer}>
+        <Button variant="outline" onPress={onClose}>
+          {t("Cancel")}
+        </Button>
+        <Button disabled={!canCreate} onPress={submit} testID="song-create-bot-submit">
+          {t("Create")}
+        </Button>
+      </View>
+    ),
+    [onClose, canCreate, submit, t],
+  );
   return (
     <AdaptiveModalSheet
       visible={visible}
       onClose={onClose}
       header={{ title: t("New bot") }}
       testID="song-create-bot"
-      footer={
-        <View style={styles.footer}>
-          <Button variant="outline" onPress={onClose}>
-            {t("Cancel")}
-          </Button>
-          <Button disabled={!canCreate} onPress={submit} testID="song-create-bot-submit">
-            {t("Create")}
-          </Button>
-        </View>
-      }
+      footer={footer}
     >
       <View style={styles.form}>
         <BotLookPicker dotId="new-bot-preview" choice={mascot} onChange={setMascot} />

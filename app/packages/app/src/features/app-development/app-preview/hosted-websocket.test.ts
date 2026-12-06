@@ -201,12 +201,12 @@ describe("hosted app WebSocket", () => {
     expect(
       new Uint8Array(pair.messages.filter((x) => x.type === "message")[1]!.data as ArrayBuffer),
     ).toEqual(new Uint8Array([0, 255, 1]));
-    pair.app.postMessage({ type: "send", data: "client" });
+    pair.app.postMessage({ type: "send", data: "client" }, []);
     await pair.wait("sent");
     const sentFrame = clientPayload(net.sent[1]!);
     expect(sentFrame.opcode).toBe(1);
     expect(new TextDecoder().decode(sentFrame.payload)).toBe("client");
-    pair.app.postMessage({ type: "send", data: new Uint8Array([2, 3]).buffer });
+    pair.app.postMessage({ type: "send", data: new Uint8Array([2, 3]).buffer }, []);
     for (let i = 0; i < 100 && net.sent.length < 3; i++)
       await new Promise((resolve) => setTimeout(resolve, 2));
     expect(clientPayload(net.sent[2]!).opcode).toBe(2);
@@ -272,7 +272,7 @@ describe("hosted app WebSocket", () => {
     await pair.wait("open");
     expect(cookies).toEqual([["sid=new; HttpOnly; Path=/", `${origin}/live?room=1`]]);
     expect(JSON.stringify(pair.messages)).not.toContain("sid=");
-    pair.app.postMessage({ type: "close", code: 1000, reason: "done" });
+    pair.app.postMessage({ type: "close", code: 1000, reason: "done" }, []);
     for (let i = 0; i < 100 && net.sent.length < 2; i++)
       await new Promise((resolve) => setTimeout(resolve, 2));
     expect(clientPayload(net.sent[1]!).opcode).toBe(8);

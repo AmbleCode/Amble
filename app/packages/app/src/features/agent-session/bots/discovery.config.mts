@@ -49,16 +49,16 @@ export default defineConfig({
     fileParallelism: false,
     projects: projects
       .filter((project) => ["unit", "browser"].includes(project.test.name))
-      .map((project) => ({
-        ...project,
-        test: {
-          ...project.test,
-          maxWorkers: 1,
-          fileParallelism: false,
-          include: (project.test.name === "unit" ? unitFiles : browserFiles).map(
-            (file) => `src/features/agent-session/bots/${file}`,
-          ),
-        },
-      })),
+      .map((project) =>
+        Object.assign({}, project, {
+          test: Object.assign({}, project.test, {
+            maxWorkers: 1,
+            fileParallelism: false,
+            include: (project.test.name === "unit" ? unitFiles : browserFiles).map(
+              (file) => `src/features/agent-session/bots/${file}`,
+            ),
+          }),
+        }),
+      ),
   },
 });

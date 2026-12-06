@@ -48,7 +48,7 @@ export function mountRtcPreview(
       .then((binding) => {
         if (!binding || socket.destroyed) {
           socket.destroy();
-          return;
+          return undefined;
         }
         try {
           sockets.handleUpgrade(req, socket, head, (ws) => {
@@ -60,6 +60,7 @@ export function mountRtcPreview(
           binding.release();
           socket.destroy();
         }
+        return undefined;
       })
       .catch(() => socket.destroy());
   };
@@ -86,7 +87,10 @@ function previewSocket(ws: WebSocket) {
           reject(new Error("PREVIEW_BUFFER_LIMIT"));
           return;
         }
-        ws.send(data, (error) => (error ? reject(error) : resolve()));
+        ws.send(data, (error) => {
+          if (error) reject(error);
+          else resolve();
+        });
       }),
     close: (code?: number, reason?: string) => ws.close(code, reason),
     on: (event: "message" | "close" | "error", listener: (...args: unknown[]) => void) => {

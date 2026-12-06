@@ -85,7 +85,9 @@ let refreshFailures = 0;
 let storageWrites = Promise.resolve();
 function writeStorage(operation: () => Promise<void>) {
   const next = storageWrites.then(operation);
-  storageWrites = next.catch(() => {});
+  storageWrites = next.catch(() => {
+    return undefined;
+  });
   return next;
 }
 const storageKey = () =>
@@ -252,7 +254,9 @@ export async function getAccountAccessToken(background = false): Promise<string 
           // Keep the old refresh cleanup inside the same serialized storage lane.
           await writeStorage(async () => {
             if (retiredGeneration !== epoch) return;
-            await SecureStore.deleteItemAsync(storageKey()).catch(() => {});
+            await SecureStore.deleteItemAsync(storageKey()).catch(() => {
+              return undefined;
+            });
           });
           return;
         }
@@ -377,7 +381,9 @@ function recordOAuthCallbackFailure(
   if (!directory) return;
   void FileSystem.writeAsStringAsync(`${directory}oauth-callback-diagnostic.txt`, line, {
     encoding: FileSystem.EncodingType.UTF8,
-  }).catch(() => {});
+  }).catch(() => {
+    return undefined;
+  });
 }
 
 function cancelPasswordAttempt() {
@@ -494,7 +500,9 @@ function waitForOAuthCode(expectedState: string, generation: number): OAuthWaite
         submitUrl(initial);
         return undefined;
       },
-      () => {},
+      () => {
+        return undefined;
+      },
     );
     cancel = settleDismissed;
     fail = (code) => settleCancel(code);
@@ -549,31 +557,32 @@ async function signInWithOAuthProvider(provider: OAuthProvider) {
     // Both paths settle the same single waiter, so neither outcome is lost when
     // one arrives before the other.
     void WebBrowser.openAuthSessionAsync(authorizationUrl, NATIVE_OAUTH_REDIRECT_BASE).then(
-      (session) => {
-        if (session.type === "success") {
+      (authSession) => {
+        if (authSession.type === "success") {
           let stage: "parse" | "submit" = "parse";
           try {
-            const parsed = readNativeCallback(session.url, NATIVE_OAUTH_REDIRECT_BASE, state);
+            const parsed = readNativeCallback(authSession.url, NATIVE_OAUTH_REDIRECT_BASE, state);
             if (parsed.kind === "denied") {
               callback.cancel();
-              return;
+              return undefined;
             }
             stage = "submit";
             submitOAuthCallback({ state, code: parsed.code });
           } catch (error) {
-            recordOAuthCallbackFailure("session", session.url, state, stage, error);
+            recordOAuthCallbackFailure("session", authSession.url, state, stage, error);
             callback.fail(
               error instanceof Error && error.message === "ACCOUNT_OAUTH_PROVIDER_FAILED"
                 ? "ACCOUNT_OAUTH_PROVIDER_FAILED"
                 : "ACCOUNT_OAUTH_CALLBACK_INVALID",
             );
           }
-        } else if (session.type === "cancel" || session.type === "dismiss") {
+        } else if (authSession.type === "cancel" || authSession.type === "dismiss") {
           callback.cancel();
-        } else if (session.type === "locked") {
+        } else if (authSession.type === "locked") {
           // Android only: device policy kept Custom Tabs from opening at all.
           callback.fail("ACCOUNT_OAUTH_OPEN_FAILED");
         }
+        return undefined;
       },
       () => callback.fail("ACCOUNT_OAUTH_OPEN_FAILED"),
     );
@@ -736,9 +745,14 @@ const bridge: AccountSignInBridge = {
       const cleanup = await Promise.allSettled([
         clearAccountPairings(token),
         writeStorage(() => SecureStore.deleteItemAsync(storageKey())),
-        AsyncStorage.removeItem(signInMethodKey()).catch(() => {}),
+        AsyncStorage.removeItem(signInMethodKey()).catch(() => {
+          return undefined;
+        }),
       ]);
-      if (token) await auth("logout?scope=local", {}, token).catch(() => {});
+      if (token)
+        await auth("logout?scope=local", {}, token).catch(() => {
+          return undefined;
+        });
       if (cleanup.some((result) => result.status === "rejected"))
         throw new Error("ACCOUNT_STORAGE_UNAVAILABLE");
     } else if (input.action === "startEmail") {
@@ -756,6 +770,7 @@ const bridge: AccountSignInBridge = {
         // A delivery failure (rate limit, mailer unavailable) must still advance to
         // the code step; a transport abort or timeout must surface.
         if (typeof (error as { status?: number } | null)?.status !== "number") throw error;
+        return undefined;
       });
     } else if (input.action === "verifyEmail") {
       if (!email || typeof input.value !== "string" || !input.value || input.value.length > 1024)
@@ -776,6 +791,7 @@ const bridge: AccountSignInBridge = {
           .then((result) => accept(result, generation, "email"))
           .catch((error) => {
             if (generation === epoch) throw error;
+            return undefined;
           });
       }
       if (generation === epoch) email = "";

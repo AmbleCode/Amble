@@ -583,7 +583,7 @@ const DeploymentVariableKeySchema = z.string().regex(/^[A-Za-z_][A-Za-z0-9_]{0,9
 const DeploymentVariableValueSchema = z
   .string()
   .max(4096)
-  .refine((value) => !/[\r\n\0]/.test(value));
+  .refine((value) => !value.includes("\r") && !value.includes("\n") && !value.includes("\0"));
 
 export const DeploymentApplicationVariablesRequestSchema = z
   .object({

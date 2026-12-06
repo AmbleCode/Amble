@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -45,6 +45,15 @@ export function TestTelemetryPanel({
     state.capture.invalid +
     state.capture.clockFaults +
     state.capture.observerFaults;
+  const trailing = useMemo(
+    () => (
+      <StatusBadge
+        label={recording ? "Recording" : hasSession ? "Stopped" : "Off"}
+        variant={recording ? "warning" : "muted"}
+      />
+    ),
+    [recording, hasSession],
+  );
   return (
     <AdaptiveModalSheet
       visible={visible}
@@ -53,15 +62,7 @@ export function TestTelemetryPanel({
       testID="test-telemetry-panel"
     >
       <View style={styles.content}>
-        <SettingsSection
-          title="Capture on this device"
-          trailing={
-            <StatusBadge
-              label={recording ? "Recording" : hasSession ? "Stopped" : "Off"}
-              variant={recording ? "warning" : "muted"}
-            />
-          }
-        >
+        <SettingsSection title="Capture on this device" trailing={trailing}>
           <Text style={styles.note}>
             Local only. No prompts, files or support logs. Capture stops after 20 minutes.
           </Text>

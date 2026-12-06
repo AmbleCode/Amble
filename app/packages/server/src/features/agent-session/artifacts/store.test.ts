@@ -12,7 +12,7 @@ import {
 const homes: string[] = [];
 
 afterEach(() => {
-  for (const home of homes.splice(0)) rmSync(home, { recursive: true, force: true });
+  for (const directory of homes.splice(0)) rmSync(directory, { recursive: true, force: true });
 });
 
 function home(): string {

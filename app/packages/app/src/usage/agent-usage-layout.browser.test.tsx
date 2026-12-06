@@ -1,4 +1,6 @@
-import "@/i18n/i18next";
+import { i18n } from "@/i18n/i18next";
+
+void i18n;
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, it, vi } from "vitest";

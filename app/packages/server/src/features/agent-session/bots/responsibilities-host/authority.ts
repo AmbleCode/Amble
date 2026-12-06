@@ -26,10 +26,10 @@ export interface RegistryPlacementGuard<TRecord> {
   readonly record: Readonly<TRecord>;
   assertCurrent(): void;
 }
-type PlacementCapture<TRecord> = {
+interface PlacementCapture<TRecord> {
   get(id: string): Promise<TRecord | null>;
   capturePlacement?(id: string): Promise<RegistryPlacementGuard<TRecord>>;
-};
+}
 
 export interface ResponsibilityAuthorityPorts {
   serverId: string;

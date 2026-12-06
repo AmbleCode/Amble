@@ -2,7 +2,10 @@ import { expect, test } from "vitest";
 import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
-type Published = { type: string; payload: { features?: Record<string, boolean | undefined> } };
+interface Published {
+  type: string;
+  payload: { features?: Record<string, boolean | undefined> };
+}
 
 function connection(allows: (feature: string) => boolean) {
   const published: Published[] = [];

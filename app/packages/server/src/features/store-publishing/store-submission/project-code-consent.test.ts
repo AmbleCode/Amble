@@ -35,9 +35,9 @@ describe("project code consent", () => {
     return createProjectCodeConsent({
       home,
       environment: environment(files),
-      projects: async () => roots.map((rootPath, index) => ({ projectId: `p${index}`, rootPath })),
+      projects: async () => roots.map((rootPath, _index) => ({ projectId: `p${index}`, rootPath })),
       workspaces: async () =>
-        (options.workspaces ?? []).map((cwd, index) => ({ projectId: "p0", cwd })),
+        (options.workspaces ?? []).map((cwd, _index) => ({ projectId: "p0", cwd })),
       isOwner: () => options.isOwner ?? true,
     });
   }

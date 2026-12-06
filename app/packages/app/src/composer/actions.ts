@@ -292,6 +292,63 @@ function isQueuedDeliveryResult(result: unknown): boolean {
   );
 }
 
+interface DeliverComposerMessageInput {
+  request: DispatchComposerAgentMessageInput;
+  clientMessageId: string;
+  text: string;
+  taskMode: PromptTaskModeId;
+  attachments: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
+  imagePayload: {
+    images?: Array<{ data: string; mimeType: string }>;
+    attachments?: ReturnType<typeof splitComposerAttachmentsForSubmit>["attachments"];
+  };
+  activeTurnBehavior?: ActiveTurnBehavior;
+  activeTurnId?: string;
+}
+
+/** Sends a prepared message, through the provider switch when one is staged. */
+async function deliverComposerMessage(details: DeliverComposerMessageInput): Promise<void> {
+  const { request, clientMessageId, text, taskMode, attachments, imagePayload } = details;
+  if (request.stagedProviderSwitch && request.client.switchAgentProvider) {
+    const result = await request.client.switchAgentProvider(request.agentId, {
+      provider: request.stagedProviderSwitch.provider,
+      model: request.stagedProviderSwitch.model,
+      modeId: request.stagedProviderSwitch.modeId,
+      thinkingOptionId: request.stagedProviderSwitch.thinkingOptionId,
+      providerOptions: request.stagedProviderSwitch.providerOptions,
+      text: request.text,
+      messageId: clientMessageId,
+      ...(imagePayload.images ? { images: imagePayload.images } : {}),
+      attachments: [...attachments, ...(imagePayload.attachments ?? [])],
+    });
+    if (isQueuedDeliveryResult(result)) {
+      request.submission.reject(request.agentId, clientMessageId);
+      request.onProviderSwitchQueued?.();
+      return;
+    }
+    request.submission.accept(request.agentId, clientMessageId);
+    await request.onProviderSwitchCommitted?.(result.agent);
+    return;
+  }
+  const result = await request.client.sendAgentMessage(request.agentId, text, {
+    ...(request.reasoningSummary !== undefined
+      ? { reasoningSummary: request.reasoningSummary }
+      : {}),
+    messageId: clientMessageId,
+    confirmRemoteAgent: true,
+    // The mode travels as a field so the host records what the person asked for.
+    taskMode,
+    ...(details.activeTurnBehavior ? { activeTurnBehavior: details.activeTurnBehavior } : {}),
+    ...(imagePayload.images ? { images: imagePayload.images } : {}),
+    attachments: [...attachments, ...(imagePayload.attachments ?? [])],
+  });
+  if (isQueuedDeliveryResult(result)) {
+    request.submission.reject(request.agentId, clientMessageId);
+    return;
+  }
+  request.submission.accept(request.agentId, clientMessageId);
+}
+
 export async function dispatchComposerAgentMessage(
   input: DispatchComposerAgentMessageInput,
 ): Promise<void> {
@@ -344,42 +401,16 @@ export async function dispatchComposerAgentMessage(
           client: input.client,
           images: wirePayload.images,
         });
-    if (input.stagedProviderSwitch && input.client.switchAgentProvider) {
-      const result = await input.client.switchAgentProvider(input.agentId, {
-        provider: input.stagedProviderSwitch.provider,
-        model: input.stagedProviderSwitch.model,
-        modeId: input.stagedProviderSwitch.modeId,
-        thinkingOptionId: input.stagedProviderSwitch.thinkingOptionId,
-        providerOptions: input.stagedProviderSwitch.providerOptions,
-        text: input.text,
-        messageId: clientMessageId,
-        ...(imagePayload.images ? { images: imagePayload.images } : {}),
-        attachments: [...wirePayload.attachments, ...(imagePayload.attachments ?? [])],
-      });
-      if (isQueuedDeliveryResult(result)) {
-        input.submission.reject(input.agentId, clientMessageId);
-        input.onProviderSwitchQueued?.();
-        return;
-      }
-      input.submission.accept(input.agentId, clientMessageId);
-      await input.onProviderSwitchCommitted?.(result.agent);
-      return;
-    }
-    const result = await input.client.sendAgentMessage(input.agentId, text, {
-      ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
-      messageId: clientMessageId,
-      confirmRemoteAgent: true,
-      // The mode travels as a field so the host records what the person asked for.
+    await deliverComposerMessage({
+      request: input,
+      clientMessageId,
+      text,
       taskMode,
-      ...(activeTurnBehavior ? { activeTurnBehavior } : {}),
-      ...(imagePayload.images ? { images: imagePayload.images } : {}),
-      attachments: [...attachments, ...(imagePayload.attachments ?? [])],
+      attachments,
+      imagePayload,
+      activeTurnBehavior,
+      activeTurnId,
     });
-    if (isQueuedDeliveryResult(result)) {
-      input.submission.reject(input.agentId, clientMessageId);
-      return;
-    }
-    input.submission.accept(input.agentId, clientMessageId);
   } catch (error) {
     if (began) input.submission.reject(input.agentId, clientMessageId);
     if (error instanceof AgentProviderSwitchError && error.agent) {

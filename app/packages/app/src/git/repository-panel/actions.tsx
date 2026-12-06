@@ -69,56 +69,54 @@ export function RepositoryActions({
       });
   }, [refreshCheckout, refreshRepository, serverId, workspaceId, cwd, toast, t, queryClient]);
   return (
-    <>
-      <View style={actionStyles.controls} testID="repository-actions">
-        {!menuOnly && gitActions.primary && gitActions.primary.id !== "archive-workspace" ? (
-          <GitActionsSplitButton gitActions={gitActions} />
-        ) : (
-          <DropdownMenu>
-            {menuOnly ? (
-              <ToolbarButton
-                kind="menu"
-                label={t("workspaceChrome.panels.repository.gitActions")}
-                compact={touchTarget}
-                style={touchTarget && actionStyles.touchControl}
-                testID="changes-actions-menu-trigger"
-              >
-                <ThemedMore size={16} uniProps={mutedIconColorMapping} />
-              </ToolbarButton>
-            ) : (
-              <DropdownMenuTrigger
-                testID="changes-actions-menu-trigger"
-                accessibilityRole="button"
-                accessibilityLabel={t("workspaceChrome.panels.repository.gitActions")}
-                style={styles.actionMenu}
-              >
-                <Text style={styles.rowName}>
-                  {t("workspaceChrome.panels.repository.gitActions")}
-                </Text>
-                <ThemedChevron size={14} uniProps={mutedIconColorMapping} />
-              </DropdownMenuTrigger>
-            )}
-            <DropdownMenuContent align="start" testID="changes-primary-cta-menu">
-              <GitActionMenuItems gitActions={gitActions} />
-            </DropdownMenuContent>
-          </DropdownMenu>
-        )}
-        <ToolbarButton
-          compact={touchTarget}
-          style={touchTarget && actionStyles.touchControl}
-          label={t(
-            refreshStatus === "pending"
-              ? "workspace.git.diff.refreshing"
-              : "workspaceChrome.panels.repository.refresh",
+    <View style={actionStyles.controls} testID="repository-actions">
+      {!menuOnly && gitActions.primary && gitActions.primary.id !== "archive-workspace" ? (
+        <GitActionsSplitButton gitActions={gitActions} />
+      ) : (
+        <DropdownMenu>
+          {menuOnly ? (
+            <ToolbarButton
+              kind="menu"
+              label={t("workspaceChrome.panels.repository.gitActions")}
+              compact={touchTarget}
+              style={touchTarget && actionStyles.touchControl}
+              testID="changes-actions-menu-trigger"
+            >
+              <ThemedMore size={16} uniProps={mutedIconColorMapping} />
+            </ToolbarButton>
+          ) : (
+            <DropdownMenuTrigger
+              testID="changes-actions-menu-trigger"
+              accessibilityRole="button"
+              accessibilityLabel={t("workspaceChrome.panels.repository.gitActions")}
+              style={styles.actionMenu}
+            >
+              <Text style={styles.rowName}>
+                {t("workspaceChrome.panels.repository.gitActions")}
+              </Text>
+              <ThemedChevron size={14} uniProps={mutedIconColorMapping} />
+            </DropdownMenuTrigger>
           )}
-          disabled={!connected || refreshStatus === "pending" || repositoryPending}
-          onPress={refresh}
-          testID="repository-refresh"
-        >
-          <ThemedRefresh size={16} uniProps={mutedIconColorMapping} />
-        </ToolbarButton>
-      </View>
-    </>
+          <DropdownMenuContent align="start" testID="changes-primary-cta-menu">
+            <GitActionMenuItems gitActions={gitActions} />
+          </DropdownMenuContent>
+        </DropdownMenu>
+      )}
+      <ToolbarButton
+        compact={touchTarget}
+        style={touchTarget && actionStyles.touchControl}
+        label={t(
+          refreshStatus === "pending"
+            ? "workspace.git.diff.refreshing"
+            : "workspaceChrome.panels.repository.refresh",
+        )}
+        disabled={!connected || refreshStatus === "pending" || repositoryPending}
+        onPress={refresh}
+        testID="repository-refresh"
+      >
+        <ThemedRefresh size={16} uniProps={mutedIconColorMapping} />
+      </ToolbarButton>
+    </View>
   );
 }
 

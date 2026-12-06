@@ -526,6 +526,7 @@ export function TemporaryContainersPage({ serverId }: { serverId: string }) {
         })
         .catch((error) => {
           console.error("[Containers] Failed to open the remove confirmation", error);
+          return undefined;
         });
     },
     [managementModel, t],
@@ -547,9 +548,11 @@ export function TemporaryContainersPage({ serverId }: { serverId: string }) {
       })
         .then((confirmed) => {
           if (confirmed) perform();
+          return undefined;
         })
         .catch((error) => {
           console.error("[Containers] Failed to open the remove confirmation", error);
+          return undefined;
         });
     },
     [inventoryModel, t],

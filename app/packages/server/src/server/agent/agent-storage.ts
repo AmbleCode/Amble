@@ -562,42 +562,103 @@ export class AgentStorage {
       options !== undefined && Object.prototype.hasOwnProperty.call(options, "previousSessions");
     await this.queueRecordMutation(
       agent.id,
-      (existing) => {
-        const projected = overlay
-          ? {
-              ...agent,
-              labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
-              attention: overlay.attention,
-            }
-          : agent;
-        const record = toStoredAgentRecord(projected, {
-          title: hasTitleOverride ? (options?.title ?? null) : (existing?.title ?? null),
-          createdAt: existing?.createdAt,
-          internal: hasInternalOverride
-            ? options?.internal
-            : (agent.internal ?? existing?.internal),
-        });
-
-        // Preserve soft-delete/archive status across snapshot flushes. The
-        // projection runs inside the per-agent write queue so it cannot commit a
-        // stale pre-archive record after the archive mutation.
-        if (existing && existing.archivedAt !== undefined) {
-          record.archivedAt = existing.archivedAt;
-        }
-        // Background is fixed at creation; a runtime opened without it cannot clear it.
-        if (existing?.background) record.background = true;
-        const previousSessions = hasPreviousSessionsOverride
-          ? options?.previousSessions
-          : existing?.previousSessions;
-        if (previousSessions && previousSessions.length > 0) {
-          record.previousSessions = previousSessions;
-        }
-        record.resumeOnStartup =
-          existing?.resumeOnStartup && agent.lifecycle !== "idle" && agent.lifecycle !== "error";
-        return record;
-      },
+      (existing) =>
+        this.projectRecordMutation(
+          {
+            agent,
+            overlay,
+            options,
+            hasTitleOverride,
+            hasInternalOverride,
+            hasPreviousSessionsOverride,
+          },
+          existing,
+        ),
       guarded,
     );
+  }
+
+  /** Applies one snapshot to its stored record, preserving archive and creation-only fields. */
+  private projectRecordMutation(
+    input: {
+      agent: ManagedAgent;
+      overlay:
+        | {
+            labelKey: string;
+            labelValue: string;
+            attention: ManagedAgent["attention"];
+          }
+        | undefined;
+      options: AgentSnapshotOptions | undefined;
+      hasTitleOverride: boolean;
+      hasInternalOverride: boolean;
+      hasPreviousSessionsOverride: boolean;
+    },
+    existing: StoredAgentRecord | null | undefined,
+  ): StoredAgentRecord {
+    const record = this.buildStoredRecord(input, existing);
+    this.applyRetainedRecordFields(record, input, existing);
+    return record;
+  }
+
+  private buildStoredRecord(
+    input: {
+      agent: ManagedAgent;
+      overlay:
+        | {
+            labelKey: string;
+            labelValue: string;
+            attention: ManagedAgent["attention"];
+          }
+        | undefined;
+      options: AgentSnapshotOptions | undefined;
+      hasTitleOverride: boolean;
+      hasInternalOverride: boolean;
+      hasPreviousSessionsOverride: boolean;
+    },
+    existing: StoredAgentRecord | null | undefined,
+  ): StoredAgentRecord {
+    const { agent, overlay, options, hasTitleOverride, hasInternalOverride } = input;
+    const projected = overlay
+      ? {
+          ...agent,
+          labels: { ...agent.labels, [overlay.labelKey]: overlay.labelValue },
+          attention: overlay.attention,
+        }
+      : agent;
+    return toStoredAgentRecord(projected, {
+      title: hasTitleOverride ? (options?.title ?? null) : (existing?.title ?? null),
+      createdAt: existing?.createdAt,
+      internal: hasInternalOverride ? options?.internal : (agent.internal ?? existing?.internal),
+    });
+  }
+
+  private applyRetainedRecordFields(
+    record: StoredAgentRecord,
+    input: {
+      agent: ManagedAgent;
+      options: AgentSnapshotOptions | undefined;
+      hasPreviousSessionsOverride: boolean;
+    },
+    existing: StoredAgentRecord | null | undefined,
+  ): void {
+    const { agent, options } = input;
+    // Preserve soft-delete/archive status across snapshot flushes. The
+    // projection runs inside the per-agent write queue so it cannot commit a
+    // stale pre-archive record after the archive mutation.
+    if (existing && existing.archivedAt !== undefined) {
+      record.archivedAt = existing.archivedAt;
+    }
+    // Background is fixed at creation; a runtime opened without it cannot clear it.
+    if (existing?.background) record.background = true;
+    const previousSessions = input.hasPreviousSessionsOverride
+      ? options?.previousSessions
+      : existing?.previousSessions;
+    if (previousSessions && previousSessions.length > 0) {
+      record.previousSessions = previousSessions;
+    }
+    record.resumeOnStartup =
+      existing?.resumeOnStartup && agent.lifecycle !== "idle" && agent.lifecycle !== "error";
   }
 
   async setTitle(agentId: string, title: string): Promise<void> {

@@ -3,7 +3,6 @@ import { Text, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
 import { EditingTextInput } from "@/components/ui/text-input";
-import { settingsStyles } from "@/styles/settings";
 
 export function PairedDevicesHeader({
   busy,

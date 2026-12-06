@@ -2602,6 +2602,13 @@ export function BrowserPane({
     }),
     [browserId, serverId, workspaceId, browser],
   );
+  const proxyStatus = useMemo(
+    () =>
+      proxyState.kind === "ready" ? null : (
+        <BrowserProxyStatusPanel state={proxyState} onBrowseLocally={handleBrowseLocally} />
+      ),
+    [proxyState, handleBrowseLocally],
+  );
   if (!isElectronRuntime()) {
     return (
       <View style={styles.unavailableState}>
@@ -2693,11 +2700,7 @@ export function BrowserPane({
         navigationHeader={navigationHeader}
         setWebviewHostNode={setWebviewHostNode}
         webviewHostStyle={webviewHostStyle}
-        proxyStatus={
-          proxyState.kind === "ready" ? null : (
-            <BrowserProxyStatusPanel state={proxyState} onBrowseLocally={handleBrowseLocally} />
-          )
-        }
+        proxyStatus={proxyStatus}
         iosSafeArea={iosSafeArea}
         foldLayout={foldLayout}
         pendingSelection={pendingSelection}

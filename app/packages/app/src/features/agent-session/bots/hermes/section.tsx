@@ -1,6 +1,5 @@
 import { useHostRuntimeClient } from "@/runtime/host-runtime";
 import { useSessionStore } from "@/stores/session-store";
-import { useTranslation } from "react-i18next";
 import { BotCheckpointsPanel, type CheckpointBotChoice } from "./checkpoints-panel";
 import { BotCuratorPanel } from "./curator-panel";
 import { BotImportPanel } from "./import-panel";
@@ -17,7 +16,6 @@ export function BotsHermesSection({
   serverId: string;
   bots: CheckpointBotChoice[];
 }) {
-  const { t } = useTranslation();
   const isOwner = useSessionStore(
     (state) =>
       state.sessions[serverId]?.serverInfo?.permissions?.includes("daemon.manage") === true,

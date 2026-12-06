@@ -170,12 +170,12 @@ export class WorkspaceFilesSession {
       attachment.fileName !== basename(attachment.fileName)
     )
       return null;
-    const path = join(this.uploadsRoot, attachment.id, attachment.fileName);
-    if (resolve(attachment.path) !== resolve(path)) return null;
+    const uploadPath = join(this.uploadsRoot, attachment.id, attachment.fileName);
+    if (resolve(attachment.path) !== resolve(uploadPath)) return null;
     try {
       const info = await getDownloadableFileInfo({
         root: this.uploadsRoot,
-        relativePath: relative(this.uploadsRoot, path),
+        relativePath: relative(this.uploadsRoot, uploadPath),
       });
       if (info.size !== attachment.size) return null;
       const token = this.downloadTokenStore.issueToken({
@@ -277,9 +277,18 @@ export class WorkspaceFilesSession {
   }
 
   async handleFileWriteRequest(request: FileWriteRequest): Promise<void> {
-    const result = this.reachesDaemonState(request.cwd, request.path)
-      ? ({ status: "error", error: DAEMON_STATE_ACCESS_MESSAGE } as const)
-      : request.contentEncoding === "xlsx-base64"
+    if (this.reachesDaemonState(request.cwd, request.path)) {
+      this.host.emit({
+        type: "fs.file.write.response",
+        payload: {
+          result: { status: "error", error: DAEMON_STATE_ACCESS_MESSAGE },
+          requestId: request.requestId,
+        },
+      });
+      return;
+    }
+    const result =
+      request.contentEncoding === "xlsx-base64"
         ? await writeExplorerSpreadsheet({
             root: request.cwd,
             relativePath: request.path,

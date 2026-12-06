@@ -108,6 +108,18 @@ export function ProjectSidebar({
   const [view, setView] = useState<"settings" | "pages">("settings");
   const showPages = useCallback(() => setView("pages"), []);
   const showSettings = useCallback(() => setView("settings"), []);
+  const count = projectPages(data, project).length;
+  const afterOrgChart = useMemo(
+    () => (
+      <SidebarRow
+        label={t("Pages")}
+        value={count === 1 ? t("1 page") : t("{{count}} pages", { count })}
+        onPress={showPages}
+        testID="song-project-pages-row"
+      />
+    ),
+    [count, showPages, t],
+  );
   if (view === "pages")
     return (
       <ProjectPagesList
@@ -118,7 +130,6 @@ export function ProjectSidebar({
         back={showSettings}
       />
     );
-  const count = projectPages(data, project).length;
   return (
     <SettingsSidebarShell
       title={t("Project settings")}
@@ -132,14 +143,7 @@ export function ProjectSidebar({
         data={data}
         project={project}
         close={close}
-        afterOrgChart={
-          <SidebarRow
-            label={t("Pages")}
-            value={count === 1 ? t("1 page") : t("{{count}} pages", { count })}
-            onPress={showPages}
-            testID="song-project-pages-row"
-          />
-        }
+        afterOrgChart={afterOrgChart}
       />
       <RoomItems data={data} project={project} />
       {chats ? (

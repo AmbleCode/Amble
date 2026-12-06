@@ -1,5 +1,18 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop, react-perf/jsx-no-new-function-as-prop -- Synthetic fixtures mount with a fresh router per test. */
-import React, { act } from "react";
+import React, { act, useMemo } from "react";
+
+function SafeFrame({
+  width,
+  height,
+  children,
+}: {
+  width: number;
+  height: number;
+  children: React.ReactNode;
+}) {
+  const frame = useMemo(() => ({ x: 0, y: 0, width, height }), [width, height]);
+  return <SafeAreaFrameContext.Provider value={frame}>{children}</SafeAreaFrameContext.Provider>;
+}
 import { createRoot } from "react-dom/client";
 import { afterEach, expect, test, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
@@ -138,11 +151,10 @@ async function mount(
   document.body.append(container);
   const root = createRoot(container);
   const home = <HomeStart groups={extra.groups} onNewBot={extra.onNewBot} />;
-  const frame = { x: 0, y: 0, width, height: 800 };
   await act(async () =>
     root.render(
       <SafeAreaInsetsContext.Provider value={insets}>
-        <SafeAreaFrameContext.Provider value={frame}>
+        <SafeFrame width={width} height={800}>
           <GestureHandlerRootView style={frameStyle}>
             <BottomSheetModalProvider>
               <ReducedMotionConfig mode={ReduceMotion.Always} />
@@ -153,7 +165,7 @@ async function mount(
               )}
             </BottomSheetModalProvider>
           </GestureHandlerRootView>
-        </SafeAreaFrameContext.Provider>
+        </SafeFrame>
       </SafeAreaInsetsContext.Provider>,
     ),
   );

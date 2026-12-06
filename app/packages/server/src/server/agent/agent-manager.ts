@@ -8978,18 +8978,12 @@ export class AgentManager {
             },
             protectedRestore!.authorize,
           );
-          try {
-            for (const file of review.files) await protectedRestore!.write(file, agent.config.cwd);
-            if (agent.session.completeRewindFiles)
-              await agent.session.completeRewindFiles({
-                messageId: providerMessageId,
-                files: review.files,
-              });
-            else agent.session.invalidateRewindCoverage?.();
-          } catch (error) {
-            agent.session.invalidateRewindCoverage?.();
-            throw error;
-          }
+          await this.applyReviewedRewindFiles(
+            agent,
+            protectedRestore!.write,
+            review.files,
+            providerMessageId,
+          );
           if (mode === "both" && intent) {
             outcome = await this.rewindConversation(agent, intent, {
               providerMessageId,
@@ -9016,6 +9010,23 @@ export class AgentManager {
         { err: error, agentId, provider: agent.provider, messageId, mode },
         "agent.rewind.failed",
       );
+      throw error;
+    }
+  }
+
+  private async applyReviewedRewindFiles(
+    agent: ActiveManagedAgent,
+    write: (file: AgentRewindPreview["files"][number], cwd: string) => Promise<void>,
+    files: AgentRewindPreview["files"],
+    providerMessageId: string,
+  ): Promise<void> {
+    try {
+      for (const file of files) await write(file, agent.config.cwd);
+      if (agent.session.completeRewindFiles)
+        await agent.session.completeRewindFiles({ messageId: providerMessageId, files });
+      else agent.session.invalidateRewindCoverage?.();
+    } catch (error) {
+      agent.session.invalidateRewindCoverage?.();
       throw error;
     }
   }

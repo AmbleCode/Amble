@@ -15,7 +15,7 @@ import {
   AUTOREVIEW_LIMIT_PER_HOUR_MAX,
   isSongComputerAutoReviewRequest,
 } from "./song-computer.js";
-const target = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
+const baseTarget = { serverId: "host", agentId: "agent", dotId: "dot", workspaceId: "workspace" };
 it("requires one-use snapshot identity for all browser input", () => {
   for (const action of [
     { action: "click", ref: "@e1" },
@@ -56,7 +56,7 @@ it("bounds input, rejects credentialed URLs and never supports evaluate or unres
 it("owner grants require exact canonical targets, tab identity and revision", () => {
   expect(
     SongComputerRequestSchema.safeParse({
-      ...target,
+      ...baseTarget,
       action: "grant",
       browserId: "made-up",
       expectedRevision: 0,
@@ -64,7 +64,7 @@ it("owner grants require exact canonical targets, tab identity and revision", ()
   ).toBe(false);
   expect(
     SongComputerRequestSchema.safeParse({
-      ...target,
+      ...baseTarget,
       action: "grant",
       browserId: "11111111-1111-4111-8111-111111111111",
     }).success,
@@ -72,7 +72,7 @@ it("owner grants require exact canonical targets, tab identity and revision", ()
 });
 it("journal wire entries cannot carry commands, page content, input or credentials", () => {
   const entry = {
-    ...target,
+    ...baseTarget,
     id: "entry",
     action: "shell",
     actor: "agent",

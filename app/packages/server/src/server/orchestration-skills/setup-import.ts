@@ -106,11 +106,14 @@ export function createSetupImportService(deps: {
               status: candidate.scan.status,
               severity: candidate.scan.severity,
               requiresAcknowledgement: candidate.requiresAcknowledgement,
-              findings: candidate.scan.findings.slice(0, 200).map((finding) => ({
-                kind: finding.kind.slice(0, 80),
-                message: finding.message.slice(0, 300),
-                ...(finding.path ? { path: finding.path.slice(0, 240) } : {}),
-              })),
+              findings: candidate.scan.findings
+                .slice(0, 200)
+                .map((finding) =>
+                  Object.assign(
+                    { kind: finding.kind.slice(0, 80), message: finding.message.slice(0, 300) },
+                    finding.path ? { path: finding.path.slice(0, 240) } : {},
+                  ),
+                ),
             },
           }
         : {}),

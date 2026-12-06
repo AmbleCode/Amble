@@ -19,7 +19,7 @@ type Bootstrap = Extract<
 >;
 const disposals: Array<() => void | Promise<void>> = [];
 afterEach(async () => {
-  for (const dispose of disposals.splice(0).reverse()) await dispose();
+  for (const dispose of disposals.splice(0).toReversed()) await dispose();
 });
 
 function deferred<T>() {

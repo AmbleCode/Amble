@@ -108,8 +108,6 @@ const NO_UNATTENDED_SCHEDULE_POLICY: Pick<ProviderSnapshotManager, "resolveCreat
 // Use the native contract so this forwarding fixture exercises the retained strict options/MCP policy.
 const TEST_CLAUDE_PROVIDER_DEFINITION = buildProviderRegistry(createTestLogger()).claude!;
 
-let workspaceArchiveInProgress = false;
-
 type TestScheduleServiceOptions = Omit<
   ScheduleServiceOptions,
   "createAgent" | "createDirectoryWorkspace" | "createPaseoWorktreeWorkspace" | "archiveWorkspace"
@@ -158,7 +156,6 @@ function createScheduleService(options: TestScheduleServiceOptions): ScheduleSer
   const archiveDefaultWorkspace: ScheduleServiceOptions["archiveWorkspace"] = async (
     workspaceId,
   ) => {
-    workspaceArchiveInProgress = true;
     try {
       await archiveByScope(
         {
@@ -190,7 +187,6 @@ function createScheduleService(options: TestScheduleServiceOptions): ScheduleSer
         },
       );
     } finally {
-      workspaceArchiveInProgress = false;
     }
   };
   return new ScheduleService({
@@ -262,7 +258,6 @@ async function createRegistryBackedScheduleWorkspaceDeps(rootDir: string): Promi
     createArchiveWorkspace:
       ({ agentManager, agentStorage, logger = createTestLogger() }) =>
       async (workspaceId) => {
-        workspaceArchiveInProgress = true;
         try {
           await archiveByScope(
             {
@@ -297,7 +292,6 @@ async function createRegistryBackedScheduleWorkspaceDeps(rootDir: string): Promi
             },
           );
         } finally {
-          workspaceArchiveInProgress = false;
         }
       },
   };
@@ -1715,7 +1709,7 @@ describe("ScheduleService", () => {
     const inspected = await service.inspect(created.id);
     const run = inspected?.runs[0];
     expect(run?.status).toBe("succeeded");
-    expect((await agentStorage.get(run?.agentId!))?.archivedAt ?? null).toBeNull();
+    expect((await agentStorage.get(run!.agentId))?.archivedAt ?? null).toBeNull();
     expect(warn).toHaveBeenCalledWith(
       expect.objectContaining({
         agentId: run?.agentId,

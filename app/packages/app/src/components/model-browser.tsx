@@ -2124,7 +2124,7 @@ function ProviderModelBrowserContent({
       selectedModel={selectedModel}
       selectedKeys={selectedKeys}
       onSelect={onSelect}
-      header={extraHeader ?? profileHeader}
+      header={extraHeader ?? header}
       emptyContent={emptyContent}
       scrolling={scrolling}
       profiledLookup={profiledLookup}

@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { mergeUsageSnapshots } from "./snapshot";
-import { freeUsageFixture, usageFixture } from "./fixtures";
+import { usageFixture } from "./fixtures";
 test("failed meter retains last-known values only in its same authorized period", () => {
   const previous = usageFixture();
   const current = usageFixture();

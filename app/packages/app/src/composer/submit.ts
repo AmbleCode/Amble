@@ -56,6 +56,29 @@ function finishLegacyAcceptedInput<TAttachment>(
   input.clearDraft("sent");
 }
 
+async function tryQueueRunningSubmission<TAttachment>(
+  input: AgentInputSubmitActionInput<TAttachment>,
+  message: string,
+  attachments: TAttachment[],
+  shouldClearOnSubmit: boolean,
+): Promise<AgentInputSubmitResult | null> {
+  if (!input.isAgentRunning || input.forceSend) return null;
+  const queuedRevision = input.getDraftRevision?.() ?? null;
+  try {
+    if ((await input.queueMessage({ message, attachments })) === false) return "noop";
+  } catch (error) {
+    input.onSubmitError?.(error);
+    input.setSendError(submissionErrorMessage(error, input.failedToSendMessage));
+    return "failed";
+  }
+  // A newer draft owns the composer now; the queued older message must not clear it.
+  const currentRevision = input.getDraftRevision?.() ?? null;
+  if (shouldClearOnSubmit && (queuedRevision === null || currentRevision === queuedRevision)) {
+    consumeQueuedInput(input);
+  }
+  return "queued";
+}
+
 export async function submitAgentInput<TAttachment>(
   input: AgentInputSubmitActionInput<TAttachment>,
 ): Promise<AgentInputSubmitResult> {
@@ -73,23 +96,13 @@ export async function submitAgentInput<TAttachment>(
     return "noop";
   }
 
-  if (input.isAgentRunning && !input.forceSend) {
-    const queuedRevision = input.getDraftRevision?.() ?? null;
-    try {
-      if ((await input.queueMessage({ message: trimmedMessage, attachments })) === false) {
-        return "noop";
-      }
-    } catch (error) {
-      input.onSubmitError?.(error);
-      input.setSendError(submissionErrorMessage(error, input.failedToSendMessage));
-      return "failed";
-    }
-    const currentRevision = input.getDraftRevision?.() ?? null;
-    if (shouldClearOnSubmit && (queuedRevision === null || currentRevision === queuedRevision)) {
-      consumeQueuedInput(input);
-    }
-    return "queued";
-  }
+  const queued = await tryQueueRunningSubmission(
+    input,
+    trimmedMessage,
+    attachments,
+    shouldClearOnSubmit,
+  );
+  if (queued) return queued;
 
   // Clear immediately so the submitted timeline row and composer state stay in sync.
   if (clearBeforeAcceptance) {

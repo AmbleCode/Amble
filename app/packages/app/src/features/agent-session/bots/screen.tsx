@@ -353,7 +353,7 @@ function DotsScreenContent() {
     for (const dot of dots) {
       const serverId = resolveDotComputerServerId(dot, chats);
       const chat = [...chats]
-        .reverse()
+        .toReversed()
         .find((row) => row.dotId === dot.id && row.serverId === serverId && row.workspaceId);
       const next = autoBindOnChatStart({
         saved: dot.computerBinding ?? null,
@@ -1398,8 +1398,6 @@ function DotsScreenContent() {
       startKeys,
       preparing,
       snapshot.data,
-      focused,
-      activePanel,
       mainActive,
       runtimeHosts,
       restorePorts,
@@ -1634,17 +1632,7 @@ function DotsScreenContent() {
         );
       },
     }),
-    [
-      footerActions,
-      openPanel,
-      conversation,
-      hosts,
-      workspaceActions,
-      focused,
-      activePanel,
-      saveBots,
-      leaveToRoute,
-    ],
+    [footerActions, openPanel, conversation, hosts, workspaceActions, saveBots, leaveToRoute],
   );
   // The header's computer button falls back to Bot settings at Computer; everything else is a panel.
   const openHeaderPanel = useCallback(
@@ -1789,8 +1777,6 @@ function DotsScreenContent() {
     },
     [
       conversation,
-      focused,
-      activePanel,
       mainActive,
       conversationIsCurrent,
       receiveConversationDestination,

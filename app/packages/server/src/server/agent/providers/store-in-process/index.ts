@@ -181,12 +181,16 @@ export class StoreInProcessAgentClient implements AgentClient {
           }),
         "catalog",
       );
-      this.models = ids.map((id, index) => ({
-        provider: this.provider,
-        id,
-        label: id.slice(this.options.endpoint.modelPrefix.length + 1),
-        ...(index === 0 ? { isDefault: true } : {}),
-      }));
+      this.models = ids.map((id, index) =>
+        Object.assign(
+          {
+            provider: this.provider,
+            id,
+            label: id.slice(this.options.endpoint.modelPrefix.length + 1),
+          },
+          index === 0 ? { isDefault: true } : {},
+        ),
+      );
     }
     return { models: this.models, modes: MODES, defaultModeId: "build" };
   }

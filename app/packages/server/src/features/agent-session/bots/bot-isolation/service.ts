@@ -99,6 +99,7 @@ export function createBotPlacementService(ports: BotPlacementPorts): BotPlacemen
     locks.set(botId, tail);
     void tail.then(() => {
       if (locks.get(botId) === tail) locks.delete(botId);
+      return undefined;
     });
     return run;
   }
@@ -264,7 +265,7 @@ export function createBotPlacementService(ports: BotPlacementPorts): BotPlacemen
   }
 
   async function retryQuarantine(): Promise<void> {
-    for (const [botId, backend] of [...quarantine]) {
+    for (const [botId, backend] of quarantine) {
       await withLock(botId, async () => {
         if (quarantine.get(botId) !== backend) return;
         try {
@@ -371,7 +372,7 @@ export function createBotPlacementService(ports: BotPlacementPorts): BotPlacemen
     async suspendIdle(idleMs) {
       await retryQuarantine();
       const suspended: string[] = [];
-      for (const entry of [...tracked.values()]) {
+      for (const entry of tracked.values()) {
         if (!entry.placement.isolated) continue;
         const botId = entry.placement.botId;
         await withLock(botId, async () => {
@@ -390,7 +391,7 @@ export function createBotPlacementService(ports: BotPlacementPorts): BotPlacemen
     },
     async revoke(kind) {
       const stopped: string[] = [];
-      for (const entry of [...tracked.values()]) {
+      for (const entry of tracked.values()) {
         if (entry.placement.backend !== kind) continue;
         const botId = entry.placement.botId;
         await withLock(botId, async () => {

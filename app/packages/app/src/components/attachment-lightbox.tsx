@@ -38,6 +38,33 @@ interface AttachmentLightboxProps {
 const ModalRoot = isNative ? GestureHandlerRootView : View;
 const LIGHTBOX_FIT = { padding: SPACING[4], maxWidth: 960, maxHeight: 640 };
 
+function FailedImageNotice({
+  message,
+  closeLabel,
+  onClose,
+  color,
+}: {
+  message: string;
+  closeLabel: string;
+  onClose(): void;
+  color: string;
+}) {
+  return (
+    <>
+      <Text style={styles.errorText}>{message}</Text>
+      {/* The failed image drops its viewport and its actions; Close stays reachable. */}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={closeLabel}
+        onPress={onClose}
+        testID="attachment-lightbox-close"
+      >
+        <X size={18} color={color} />
+      </Pressable>
+    </>
+  );
+}
+
 export function AttachmentLightbox({
   source,
   onClose,
@@ -130,18 +157,12 @@ export function AttachmentLightbox({
               />
               <LightboxImageArea>
                 {failed ? (
-                  <>
-                    <Text style={styles.errorText}>{t("message.attachments.imageLoadFailed")}</Text>
-                    {/* The failed image drops its viewport and its actions; Close stays reachable. */}
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={t("message.attachments.closeImage")}
-                      onPress={onClose}
-                      testID="attachment-lightbox-close"
-                    >
-                      <X size={18} color={styles.errorText.color} />
-                    </Pressable>
-                  </>
+                  <FailedImageNotice
+                    message={t("message.attachments.imageLoadFailed")}
+                    closeLabel={t("message.attachments.closeImage")}
+                    onClose={onClose}
+                    color={styles.errorText.color}
+                  />
                 ) : null}
                 {!failed && !url ? (placeholder ?? null) : null}
                 {!failed && url ? (

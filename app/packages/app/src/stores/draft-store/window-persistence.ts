@@ -62,7 +62,7 @@ export function createWindowMergedDraftStorage(
           return;
         }
         const drafts: NonNullable<PersistedState["drafts"]> = {
-          ...(stored.state.drafts ?? {}),
+          ...stored.state.drafts,
         };
         for (const [key, incoming] of Object.entries(value.state.drafts ?? {})) {
           const selected = newest(incoming, drafts[key]);

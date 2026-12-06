@@ -46,7 +46,7 @@ export function curveTable(points: readonly CurvePoint[] | undefined): Uint8Arra
     return table;
   }
   const delta: number[] = [];
-  const slope: number[] = new Array<number>(count).fill(0);
+  const slope: number[] = Array<number>(count).fill(0);
   for (let index = 0; index < count - 1; index += 1) {
     delta.push((pts[index + 1]!.y - pts[index]!.y) / (pts[index + 1]!.x - pts[index]!.x));
   }

@@ -38,7 +38,7 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
     client
       .getSpeechSettings()
       .then((reply) => {
-        if (cancelled) return;
+        if (cancelled) return undefined;
         const voiceMode = reply.features?.voiceMode;
         const tts = voiceMode?.tts;
         setEngines({
@@ -50,6 +50,7 @@ export function useHostKokoroVoices(serverId: string | null | undefined): Device
             "hasApiKey" in tts &&
             tts.hasApiKey === true,
         });
+        return undefined;
       })
       .catch(() => undefined);
     return () => {

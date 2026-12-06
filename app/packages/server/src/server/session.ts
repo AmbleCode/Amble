@@ -2715,8 +2715,8 @@ export class Session {
     // sign-in). The plugin runtime resolves the reference; with no match the connection is listed as
     // unavailable rather than guessed.
     const usageRuntime = pluginRuntime && {
-      listUsageReports: (options: Parameters<typeof pluginRuntime.listUsageReports>[0]) =>
-        pluginRuntime.listUsageReports(options),
+      listUsageReports: (reportOptions: Parameters<typeof pluginRuntime.listUsageReports>[0]) =>
+        pluginRuntime.listUsageReports(reportOptions),
       listLegacyUsage: () => pluginRuntime.listLegacyUsage(),
       resolveUsageReference: async (
         reference: import("./agent/agent-sdk-types.js").UsageReference,
@@ -6650,6 +6650,14 @@ export class Session {
   }
 
   private dispatchHostServiceMessage(msg: SessionInboundMessage): Promise<void> | undefined {
+    return this.dispatchHostServiceCore(msg) ?? this.dispatchHostServiceExtensions(msg);
+  }
+
+  private dispatchHostServiceCore(msg: SessionInboundMessage): Promise<void> | undefined {
+    return this.dispatchHostServiceRuntime(msg) ?? this.dispatchHostServiceData(msg);
+  }
+
+  private dispatchHostServiceRuntime(msg: SessionInboundMessage): Promise<void> | undefined {
     return (
       this.dispatchTerminalMessage(msg) ??
       this.dispatchScheduleMessage(msg) ??
@@ -6660,7 +6668,12 @@ export class Session {
       this.slackAgentSession(msg) ??
       this.skillProposalsSession(msg) ??
       this.channelAgentSession(msg) ??
-      this.a2aSession(msg) ??
+      this.a2aSession(msg)
+    );
+  }
+
+  private dispatchHostServiceData(msg: SessionInboundMessage): Promise<void> | undefined {
+    return (
       this.dispatchShareMessage(msg) ??
       this.dispatchMediaRelayMessage(msg) ??
       this.dispatchStreamMessage(msg) ??
@@ -6671,7 +6684,12 @@ export class Session {
       this.dispatchProjectReviewMessage(msg) ??
       this.dispatchProviderKeysMessage(msg) ??
       this.credentialPoolPort.dispatch(msg) ??
-      this.gitToolsSession(msg) ??
+      this.gitToolsSession(msg)
+    );
+  }
+
+  private dispatchHostServiceExtensions(msg: SessionInboundMessage): Promise<void> | undefined {
+    return (
       this.dispatchHostAppsMessage(msg) ??
       this.dispatchHostAccessMessage(msg) ??
       this.speechModelsSession.dispatch(msg)
@@ -7296,33 +7314,8 @@ export class Session {
         return this.handleAgentQueuePromoteRequest(msg);
       case "agent.provider_subagents.timeline.get.request":
         return this.handleProviderSubagentTimelineRequest(msg, source);
-      case "session.events.set_subscription.request": {
-        const owner = this.delivery.begin("events", undefined, async (id) => {
-          this.eventSubscriptions.delete(id);
-          this.refreshObservationProducers();
-          if (msg.events.includes("checkout_status_update"))
-            await this.reconcileWorkspaceGitObservers();
-        });
-        this.eventSubscriptions.set(owner.id, {
-          owner,
-          events: new Set(msg.events),
-          notifications: msg.notifications === true,
-        });
-        this.emitForSource(
-          {
-            type: "session.events.set_subscription.response",
-            payload: { requestId: msg.requestId, subscriptionId: owner.responseId },
-          },
-          source,
-        );
-        if (msg.events.includes("status.server_info")) this.onGitToolsReadinessChanged?.();
-        this.refreshObservationProducers();
-        if (!msg.events.includes("checkout_status_update")) return undefined;
-        return this.reconcileWorkspaceGitObservers().catch(async (error) => {
-          await owner.release();
-          throw error;
-        });
-      }
+      case "session.events.set_subscription.request":
+        return this.handleSetEventSubscriptionRequest(msg, source);
       case "agent.timeline.set_subscription.request":
         return this.handleAgentTimelineSubscription(msg, source);
       case "agent.fork_context.request":
@@ -7330,6 +7323,37 @@ export class Session {
       default:
         return undefined;
     }
+  }
+
+  private handleSetEventSubscriptionRequest(
+    msg: Extract<SessionInboundMessage, { type: "session.events.set_subscription.request" }>,
+    source?: object,
+  ): Promise<void> | undefined {
+    const owner = this.delivery.begin("events", undefined, async (id) => {
+      this.eventSubscriptions.delete(id);
+      this.refreshObservationProducers();
+      if (msg.events.includes("checkout_status_update"))
+        await this.reconcileWorkspaceGitObservers();
+    });
+    this.eventSubscriptions.set(owner.id, {
+      owner,
+      events: new Set(msg.events),
+      notifications: msg.notifications === true,
+    });
+    this.emitForSource(
+      {
+        type: "session.events.set_subscription.response",
+        payload: { requestId: msg.requestId, subscriptionId: owner.responseId },
+      },
+      source,
+    );
+    if (msg.events.includes("status.server_info")) this.onGitToolsReadinessChanged?.();
+    this.refreshObservationProducers();
+    if (!msg.events.includes("checkout_status_update")) return undefined;
+    return this.reconcileWorkspaceGitObservers().catch(async (error) => {
+      await owner.release();
+      throw error;
+    });
   }
 
   private dispatchHubExecutionMessage(msg: SessionInboundMessage): Promise<void> | undefined {

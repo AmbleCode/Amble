@@ -799,6 +799,12 @@ export async function spawnWorkspaceScript(
       data: workspaceScriptInput({ command: config.command, service: serviceScript }),
     });
 
+    let startedMessage = "Started workspace script";
+    if (serviceScript) {
+      startedMessage = hostname
+        ? `Registered script proxy: ${hostname} -> 127.0.0.1:${port}`
+        : `Started workspace service on 127.0.0.1:${port}`;
+    }
     logger?.info(
       {
         scriptName,
@@ -807,11 +813,7 @@ export async function spawnWorkspaceScript(
         terminalId: terminal.id,
         type: scriptType,
       },
-      serviceScript
-        ? hostname
-          ? `Registered script proxy: ${hostname} -> 127.0.0.1:${port}`
-          : `Started workspace service on 127.0.0.1:${port}`
-        : "Started workspace script",
+      startedMessage,
     );
 
     onLifecycleChanged?.();
