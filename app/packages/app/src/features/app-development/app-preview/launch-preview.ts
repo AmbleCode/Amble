@@ -75,8 +75,8 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
   const opening = openStartingStudioPreview({
     workspaceKey: input.workspaceKey,
     url:
-      resolveWorkspaceScriptLink({ script, activeConnection: input.activeConnection }).primary
-        ?.url ?? "about:blank",
+      resolveWorkspaceScriptLink({ script, activeConnection: input.activeConnection })?.url ??
+      "about:blank",
     serviceScriptName: script.scriptName,
     isCompact: input.isCompact,
     alwaysNew: input.alwaysNew,
@@ -98,7 +98,7 @@ export async function launchWorkspacePreview(input: LaunchWorkspacePreviewInput)
     const link = resolveWorkspaceScriptLink({
       script: preview,
       activeConnection: input.activeConnection,
-    }).primary;
+    });
     if (!link) {
       throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
     }

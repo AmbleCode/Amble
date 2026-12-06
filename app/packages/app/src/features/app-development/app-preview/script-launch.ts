@@ -78,9 +78,7 @@ export function useScriptPreviewLaunch({
         script && workspaceKey
           ? openStartingStudioPreview({
               workspaceKey,
-              url:
-                resolveWorkspaceScriptLink({ script, activeConnection }).primary?.url ??
-                "about:blank",
+              url: resolveWorkspaceScriptLink({ script, activeConnection })?.url ?? "about:blank",
               serviceScriptName: scriptName,
               isCompact: compact,
               remoteTarget,
@@ -104,7 +102,7 @@ export function useScriptPreviewLaunch({
           },
         });
         if (!preview || !isActive()) return;
-        const link = resolveWorkspaceScriptLink({ script: preview, activeConnection }).primary;
+        const link = resolveWorkspaceScriptLink({ script: preview, activeConnection });
         if (!link)
           throw new Error("PREVIEW_URL_UNAVAILABLE: Check the app service port and retry.");
         if (opening) opening.complete({ url: link.url, remoteTarget });
