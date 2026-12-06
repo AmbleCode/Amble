@@ -1891,7 +1891,11 @@ test.each(["reject", "stall"] as const)(
       );
       run = handle.daemon.agentManager.runAgent(agent.id, "keep working").catch(() => undefined);
       await processReady;
-      expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running");
+      // The child can print ready from its spawn during create, before the asynchronous run
+      // has entered its turn, so observe the lifecycle transition rather than sampling it.
+      await vi.waitFor(() =>
+        expect(handle.daemon.agentManager.getAgent(agent.id)?.lifecycle).toBe("running"),
+      );
       const peer = await handle.daemon.agentManager.createAgent(
         { provider: "codex", cwd: handle.paseoHome, modeId: "full-access" },
         undefined,
@@ -2053,8 +2057,7 @@ export default function contribute(server: { registerProvider(p: ProviderRegistr
     // plugin agent can only reopen after its provider is registered.
     await expect
       .poll(
-        async () =>
-          (await client.listPlugins()).find((plugin) => plugin.id === pluginId)?.status,
+        async () => (await client.listPlugins()).find((plugin) => plugin.id === pluginId)?.status,
         { timeout: 20_000 },
       )
       .toBe("running");
