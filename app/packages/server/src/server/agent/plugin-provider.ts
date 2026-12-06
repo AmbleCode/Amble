@@ -320,6 +320,9 @@ class ProviderRuntime {
     }
     const providerLaunch = launch ? toProviderLaunch(launch) : undefined;
     if (!this.registration.status) {
+      // A derived provider runs on a built-in adapter and has no connection to open; its
+      // availability comes from the derivation, never from connect().
+      if (this.registration.derive) return { status: "available" };
       if (!this.registration.command) {
         try {
           await this.getConnection();
@@ -1187,6 +1190,7 @@ class PluginAgentClient implements AgentClient {
   private readonly runtime: ProviderRuntime;
   private readonly rootsBySession = new Map<string, PluginAgentSession>();
   private readonly pendingChildren: PendingChild[] = [];
+  private readonly derive: ProviderRegistration["derive"];
 
   readonly catalogRefresh?: ProviderCatalogRefreshMode;
   readonly getCatalogCacheKey?: AgentClient["getCatalogCacheKey"];
@@ -1195,6 +1199,7 @@ class PluginAgentClient implements AgentClient {
 
   constructor(registration: ProviderRegistration, runtimeSettings?: ProviderRuntimeSettings) {
     this.provider = registration.id;
+    this.derive = registration.derive;
     const command = registration.command;
     if (command)
       this.checkInstallation = () => checkProviderInstallation(command[0], runtimeSettings);
@@ -1271,6 +1276,25 @@ class PluginAgentClient implements AgentClient {
     options: FetchCatalogOptions,
     context?: ProviderRefreshContext,
   ): Promise<ProviderCatalog> {
+    // A derived provider's catalogue is the derivation's models; opening a provider
+    // connection would contradict the derived-provider contract.
+    if (this.derive) {
+      const state = await this.derive.resolve(undefined as never);
+      if (state.status !== "ready")
+        throw new Error(
+          state.status === "unavailable"
+            ? state.reason
+            : `Provider '${this.provider}' derivation is unavailable`,
+        );
+      const defaultModel = state.models.find((model) => model.isDefault)?.id ?? state.models[0]?.id;
+      return {
+        models: state.models.map((model) =>
+          mapModel(this.provider, model as never, defaultModel, undefined, undefined),
+        ),
+        modes: [],
+        defaultModeId: "",
+      };
+    }
     const catalog = await this.runtime.catalog(
       options.scope === "workspace" ? options.cwd : undefined,
       context?.signal,
