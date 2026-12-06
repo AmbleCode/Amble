@@ -5,6 +5,8 @@ import path from "path";
 import fs from "fs";
 import { createRequire } from "node:module";
 import { transformSync } from "@babel/core";
+import type * as BabelTypes from "@babel/types";
+import type { NodePath } from "@babel/traverse";
 import { build } from "esbuild";
 import { pdfFrameState } from "./src/file-pane/pdf-preview/browser-commands";
 import {
@@ -93,9 +95,9 @@ export default defineConfig({
           configFile: false,
           parserOpts: { plugins: ["typescript", "jsx"] },
           plugins: [
-            ({ types: t }: { types: any }) => ({
+            ({ types: t }: { types: typeof BabelTypes }) => ({
               visitor: {
-                CallExpression(callPath: any) {
+                CallExpression(callPath: NodePath<BabelTypes.CallExpression>) {
                   const { node } = callPath;
                   const callee = node.callee;
                   const factory = node.arguments[1];

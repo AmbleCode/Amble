@@ -2,7 +2,7 @@
   "version": 1,
   "note": "Allowed oxlint errors per file and rule. Shrink with `node scripts/lint-ratchet.mjs --update`; never grow it to pass CI.",
   "oxlint": "1.61.0",
-  "total": 1167,
+  "total": 1133,
   "files": {
     "extensions/amble-design/client/a11y/a11y-panel.tsx": {
       "eslint-plugin-react(no-array-index-key)": 1,
@@ -11,16 +11,10 @@
     "extensions/amble-design/client/comments/bridge-protocol.ts": {
       "eslint(complexity)": 1
     },
-    "extensions/amble-design/client/comments/bridge.test.ts": {
-      "typescript-eslint(no-explicit-any)": 1
-    },
     "extensions/amble-design/client/comments/comments-panel.tsx": {
       "eslint-plugin-promise(always-return)": 1,
       "eslint-plugin-react-hooks(exhaustive-deps)": 1,
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
-    },
-    "extensions/amble-design/client/comments/overlay-runtime.test.ts": {
-      "typescript-eslint(no-explicit-any)": 9
     },
     "extensions/amble-design/client/create/preset-picker.tsx": {
       "eslint(complexity)": 1,
@@ -28,9 +22,6 @@
     },
     "extensions/amble-design/client/deck/presenter.tsx": {
       "eslint-plugin-promise(always-return)": 2
-    },
-    "extensions/amble-design/client/edit/edit-bridge.test.ts": {
-      "typescript-eslint(no-explicit-any)": 9
     },
     "extensions/amble-design/client/export/probe.tsx": {
       "eslint-plugin-promise(always-return)": 1
@@ -80,20 +71,8 @@
     "extensions/amble-design/client/variants/variants-panel.tsx": {
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
-    "extensions/amble-design/server/actions/direct-edit.test.ts": {
-      "typescript-eslint(no-explicit-any)": 1
-    },
-    "extensions/amble-design/server/actions/stream-b.test.ts": {
-      "typescript-eslint(no-explicit-any)": 1
-    },
     "extensions/amble-design/server/actions/stream-c.test.ts": {
       "eslint-plugin-promise(always-return)": 1
-    },
-    "extensions/amble-design/server/actions/token-export.test.ts": {
-      "typescript-eslint(no-explicit-any)": 1
-    },
-    "extensions/amble-design/server/actions/variants.test.ts": {
-      "typescript-eslint(no-explicit-any)": 2
     },
     "extensions/amble-design/shared/a11y.ts": {
       "eslint(complexity)": 2,
@@ -128,9 +107,6 @@
     },
     "extensions/amble-design/shared/pptx.ts": {
       "eslint(no-control-regex)": 1
-    },
-    "extensions/amble-design/shared/token-export.ts": {
-      "typescript-eslint(no-explicit-any)": 1
     },
     "extensions/amble-design/shared/tweaks.ts": {
       "eslint(complexity)": 2
@@ -844,12 +820,6 @@
     "packages/app/src/features/pairing/pair-device/team-drawer.tsx": {
       "paseo(no-raw-pressable)": 1
     },
-    "packages/app/src/features/plugin-inventory/extensions/design-stream-b.browser.test.tsx": {
-      "typescript-eslint(no-explicit-any)": 4
-    },
-    "packages/app/src/features/plugin-inventory/extensions/panel-mount.browser.test.tsx": {
-      "typescript-eslint(no-explicit-any)": 1
-    },
     "packages/app/src/features/plugin-inventory/extensions/section.browser.test.tsx": {
       "eslint-plugin-react-perf(jsx-no-jsx-as-prop)": 1
     },
@@ -1118,9 +1088,6 @@
     "packages/app/src/workspace-tabs/identity.ts": {
       "eslint(complexity)": 4
     },
-    "packages/app/vitest.config.mts": {
-      "typescript-eslint(no-explicit-any)": 2
-    },
     "packages/cli/src/commands/cloud/index.test.ts": {
       "eslint(max-nested-callbacks)": 3
     },
@@ -1353,9 +1320,6 @@
     },
     "packages/server/src/features/cloud/cloud-workspace-checkpoints/sync-grants.ts": {
       "paseo(no-sync-io)": 7
-    },
-    "packages/server/src/features/cloud/cloud-workspace-checkpoints/test-session-context.ts": {
-      "typescript-eslint(no-explicit-any)": 1
     },
     "packages/server/src/features/connections/integration-context/connections.ts": {
       "paseo(no-sync-io)": 1
@@ -1841,9 +1805,6 @@
     },
     "packages/server/src/utils/worktree.ts": {
       "paseo(no-sync-io)": 1
-    },
-    "packages/vscode-agents/src/activation.test.ts": {
-      "typescript-eslint(no-explicit-any)": 1
     },
     "packages/vscode/src/extension-pair-tests.ts": {
       "eslint(complexity)": 1

@@ -68,8 +68,8 @@ describe("edit-select validation", () => {
 });
 
 function fakeFrame() {
-  const sent: any[] = [];
-  const window = { postMessage: (message: unknown) => sent.push(message) };
+  const sent: PostedMessage[] = [];
+  const window = { postMessage: (message: unknown) => sent.push(message as PostedMessage) };
   const frame: BridgeFrame = { contentWindow: window };
   return { frame, window, sent };
 }
@@ -140,15 +140,60 @@ describe("hub in Edit mode", () => {
   });
 });
 
-type Listener = (event: any) => void;
+type Listener = (event: Record<string, unknown>) => void;
+interface PostedMessage {
+  type?: string;
+  [key: string]: unknown;
+}
+interface FakeElement {
+  nodeType: number;
+  tagName: string;
+  id?: string;
+  textContent?: string;
+  parentElement?: FakeElement | null;
+  [key: string]: unknown;
+}
+interface FakeWindow {
+  parent: { postMessage: (message: unknown) => void };
+  addEventListener: (type: string, listener: Listener) => void;
+  setInterval: () => number;
+  dispatchEvent: () => void;
+  innerWidth: number;
+  innerHeight: number;
+  pageXOffset: number;
+  pageYOffset: number;
+  getComputedStyle: () => { getPropertyValue: (name: string) => string };
+}
+interface FakeDocument {
+  readyState: string;
+  currentScript: { getAttribute: () => string; parentNode: { removeChild: () => void } };
+  documentElement: FakeElement;
+  body: FakeElement;
+  head: null;
+  addEventListener: (type: string, listener: Listener) => void;
+  querySelectorAll: () => unknown[];
+  querySelector: (selector: string) => FakeElement | null;
+  getElementsByTagName: () => unknown[];
+  createElement: () => {
+    style: Record<string, unknown>;
+    parentNode: null;
+    appendChild: () => void;
+  };
+}
 
 /** The injected script in a just-enough DOM, so Edit mode's pick and inspect run for real. */
 function bootRuntime() {
-  const posted: any[] = [];
+  const posted: PostedMessage[] = [];
   const listeners = new Map<string, Listener[]>();
-  const owner = { postMessage: (message: unknown) => posted.push(message) };
-  const body: any = { nodeType: 1, tagName: "BODY", id: "", textContent: "", parentElement: null };
-  const documentElement: any = {
+  const owner = { postMessage: (message: unknown) => posted.push(message as PostedMessage) };
+  const body: FakeElement = {
+    nodeType: 1,
+    tagName: "BODY",
+    id: "",
+    textContent: "",
+    parentElement: null,
+  };
+  const documentElement: FakeElement = {
     nodeType: 1,
     tagName: "HTML",
     style: { setProperty: () => undefined },
@@ -157,7 +202,7 @@ function bootRuntime() {
   body.parentElement = documentElement;
   const add = (type: string, listener: Listener) =>
     listeners.set(type, [...(listeners.get(type) ?? []), listener]);
-  const heading: any = {
+  const heading: FakeElement = {
     nodeType: 1,
     tagName: "H1",
     id: "",
@@ -169,8 +214,13 @@ function bootRuntime() {
     getBoundingClientRect: () => ({ left: 10, top: 20, width: 200, height: 40 }),
     getAttribute: (name: string) => (name === "title" ? "Greeting" : null),
   };
-  const wrapper: any = { ...heading, tagName: "DIV", children: [heading], textContent: "x" };
-  const window: any = {
+  const wrapper: FakeElement = {
+    ...heading,
+    tagName: "DIV",
+    children: [heading],
+    textContent: "x",
+  };
+  const window: FakeWindow = {
     parent: owner,
     addEventListener: add,
     setInterval: () => 1,
@@ -184,7 +234,7 @@ function bootRuntime() {
         ({ color: "rgb(17, 24, 39)", "font-size": "34px", opacity: "1" })[name] ?? "",
     }),
   };
-  const document: any = {
+  const document: FakeDocument = {
     readyState: "complete",
     currentScript: { getAttribute: () => NONCE, parentNode: { removeChild: () => undefined } },
     documentElement,
@@ -257,7 +307,7 @@ describe("injected runtime in Edit mode", () => {
     const env = bootRuntime();
     env.send(envelope(NONCE, { type: "mode", mode: "edit" } as never));
     env.fire("click", { target: env.wrapper, clientX: 1, clientY: 1, detail: 1 });
-    expect(env.posted.at(-1).text).toBeNull();
+    expect(env.posted.at(-1)!.text).toBeNull();
   });
 
   test("inspect re-reports a known element and says when it is gone", () => {
