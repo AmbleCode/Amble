@@ -6422,9 +6422,9 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
     });
 
     expect(workspace.archivedAt).toBeNull();
-    const refusal = emitted.find(
-      (message) => message.type === "archive_workspace_response",
-    ) as { payload: Record<string, unknown> } | undefined;
+    const refusal = emitted.find((message) => message.type === "archive_workspace_response") as
+      | { payload: Record<string, unknown> }
+      | undefined;
     expect(refusal?.payload.error).toContain("uncommitted changes");
     expect(refusal?.payload.archiveRefusal).toMatchObject({
       code: "WORKSPACE_ARCHIVE_UNCOMMITTED_CHANGES",
@@ -6433,9 +6433,7 @@ test("archive_workspace_request returns the dirty-worktree refusal and accepts i
       statusCheckFailed: false,
     });
     expect(typeof refusal?.payload.archiveRefusal).toBe("object");
-    const refusalPayload = refusal?.payload.archiveRefusal as
-      | { fingerprint?: unknown }
-      | undefined;
+    const refusalPayload = refusal?.payload.archiveRefusal as { fingerprint?: unknown } | undefined;
     expect(typeof refusalPayload?.fingerprint).toBe("string");
     expect(readFileSync(draftPath, "utf8")).toBe("keep this work");
 

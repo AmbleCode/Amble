@@ -528,7 +528,9 @@ function isPairedHubStatusRequest(message: unknown): boolean {
   );
 }
 
-async function waitForPairedHubStatus(session: { handleMessage: { mock: { calls: unknown[][] } } }) {
+async function waitForPairedHubStatus(session: {
+  handleMessage: { mock: { calls: unknown[][] } };
+}) {
   await vi.waitFor(() => {
     expect(
       session.handleMessage.mock.calls.some(([message]) => isPairedHubStatusRequest(message)),

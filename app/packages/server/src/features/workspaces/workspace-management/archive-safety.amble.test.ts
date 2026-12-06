@@ -403,7 +403,6 @@ describe("archiveByScope worktree safety (Amble)", () => {
     );
   });
 
-
   test("tracked changes report relative paths and cap the displayed list at ten", async () => {
     const { tempDir, repoDir } = createGitRepo();
     const tracked = path.join(repoDir, "tracked.txt");

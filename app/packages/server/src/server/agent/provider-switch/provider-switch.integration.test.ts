@@ -692,9 +692,9 @@ describe("AgentManager provider switching", () => {
 
     const codexSession = codex.createdSessions[0]!;
     const restore = { actor: {}, authorize: async () => true, write: async () => {} };
-    await expect(
-      manager.rewind(created.id, "msg-c1", "files", restore),
-    ).rejects.toBeInstanceOf(TimelineRewindSegmentBoundaryError);
+    await expect(manager.rewind(created.id, "msg-c1", "files", restore)).rejects.toBeInstanceOf(
+      TimelineRewindSegmentBoundaryError,
+    );
     await expect(
       manager.rewind(created.id, "claude-msg-1", "files", restore),
     ).rejects.toBeInstanceOf(TimelineRewindSegmentBoundaryError);

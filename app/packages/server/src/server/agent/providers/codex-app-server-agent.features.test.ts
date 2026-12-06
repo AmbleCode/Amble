@@ -1111,9 +1111,7 @@ describe("Codex app-server provider controls", () => {
 
       await expect(
         manager.setAgentOptions(agentId, { fast_mode: value }, OWNER_CONNECTION_ACTOR),
-      ).rejects.toThrow(
-        /fast_mode must be true, false or null/,
-      );
+      ).rejects.toThrow(/fast_mode must be true, false or null/);
     });
 
     test("an older client turning fast_mode off selects Normal", async () => {
