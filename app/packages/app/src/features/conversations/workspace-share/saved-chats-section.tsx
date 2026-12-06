@@ -31,7 +31,11 @@ export function SharedChatsSettingsSection() {
   );
 
   return (
-    <SettingsSection title={t("sharedChat.sectionTitle")} testID="settings-shared-chats">
+    <SettingsSection
+      title={t("sharedChat.sectionTitle")}
+      heading={false}
+      testID="settings-shared-chats"
+    >
       {loaded && chats.length === 0 ? (
         <View style={[settingsStyles.card, shared.card]}>
           <Text style={shared.body} testID="settings-shared-chats-empty">

@@ -46,11 +46,12 @@ vi.mock("@/runtime/host-runtime", () => {
 vi.mock("@/components/settings/headings/settings-section", () => ({
   SettingsSection: ({
     title,
+    heading = true,
     testID,
     children,
-  }: React.PropsWithChildren<{ title: string; testID?: string }>) => (
-    <section data-testid={testID}>
-      <h2>{title}</h2>
+  }: React.PropsWithChildren<{ title: string; heading?: boolean; testID?: string }>) => (
+    <section data-testid={testID} aria-label={title}>
+      {heading ? <h2>{title}</h2> : null}
       {children}
     </section>
   ),
@@ -102,7 +103,8 @@ it("says there are none yet, instead of a bare heading", async () => {
   await waitFor(() => expect(view.getByTestId("settings-shared-chats-empty")).toBeTruthy());
   expect(view.getByText(en.empty)).toBeTruthy();
   expect(en.empty).toBe("No shared chats yet. Join one with a link.");
-  expect(view.getByRole("heading").textContent).toBe(en.sectionTitle);
+  // The page chrome names the destination, so the section draws no second heading.
+  expect(view.queryByRole("heading")).toBeNull();
   // The old welcome-screen label is not a heading here either.
   expect(view.queryByText(en.saved)).toBeNull();
 });
