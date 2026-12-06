@@ -1,0 +1,7 @@
+# Reviewed false positive: a storage key name (UI_KEY), not a credential. One fingerprint only.
+5d0919760e9416a2cc6a305c4fe42e99f6bb1f0c:app/packages/app/src/features/agent-session/bots/seams/storage.ts:generic-api-key:8
+# Reviewed false positives: fake test tokens (gho_double_q..., gho_unquoted_789) in a test fixture. Four single fingerprints.
+0e7162e65e0a1f060d662a0c76f924c6feda5aa3:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:522
+0e7162e65e0a1f060d662a0c76f924c6feda5aa3:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:532
+2001ec63e6dd56374345850643262b3fb1436968:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:522
+2001ec63e6dd56374345850643262b3fb1436968:app/plugins/copilot-usage-source/server/usage.test.ts:generic-api-key:532
