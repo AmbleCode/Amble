@@ -2,10 +2,11 @@
  * Host-owned per-computer computer-use permission.
  *
  * Off by default. The switch alone grants nothing: every app-scoped call must
- * also name an app on the allowlist. The name check does not confine the call on
- * Windows (ADR-0398). There is no account-wide equivalent, the allowlist is meant
- * to be written only by the owner, and turning the switch off denies the next
- * call rather than tearing down a running helper.
+ * also name an app on the allowlist. On Windows the service resolves that name to
+ * a running process and sends its pid, so a window title cannot carry the call to
+ * another app. There is no account-wide equivalent, the allowlist is meant to be
+ * written only by the owner, and turning the switch off denies the next call
+ * rather than tearing down a running helper.
  */
 export interface ComputerUseSettings {
   enabled: boolean;
