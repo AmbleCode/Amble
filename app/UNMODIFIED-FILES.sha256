@@ -2383,7 +2383,6 @@ e572341044d78f2ba9a9adc1ad55f72f738165c47a2f29c4577ba58e656d2725  app/packages/a
 6be2657b5903d296441440156572c80c7b4aa3c1967490b2449dca581862550a  app/packages/app/src/screens/workspace/scripts/script-status.test.ts
 5c77915a0eaeef3b15739b09e58a35d87c506cd9e06fe2de4f207d69e1999205  app/packages/app/src/screens/workspace/scripts/script-status.ts
 ed566ab41f1a62828beba0eafa5aee4753c9761936f1b3869be3540ecba3391d  app/packages/app/src/screens/workspace/scripts/tunnel-picker-page.tsx
-bc540c777c65ce36eb851879c5bf0f3ad3cfe8b7cc2917aa2faeb039e7516902  app/packages/app/src/screens/workspace/scripts/workspace-scripts-button.browser.test.tsx
 1987bb685d8de914b0676dcc33fd1398d12d7811e95655c015713fab5d77d839  app/packages/app/src/screens/workspace/sheet-pane/index.ts
 3e2983a13f3f8393dc926f64a938d38b8dfc12007049b036b9672acc9e628748  app/packages/app/src/screens/workspace/sheet-pane/sheet-pane.tsx
 35d02971184f700e498b194ce0333055126b633cb837793d813b8d2795004235  app/packages/app/src/screens/workspace/sheet-tabs.tsx

@@ -28,7 +28,7 @@ const hashed = files
     spec,
     hash: crypto.createHash("sha1").update(spec, "utf8").digest("hex"),
   }))
-  .sort((a, b) => (a.hash < b.hash ? -1 : a.hash > b.hash ? 1 : 0));
+  .sort((a, b) => (a.hash < b.hash ? -1 : Number(a.hash > b.hash)));
 
 const index = Number(process.env.SHARD_INDEX);
 const count = Number(process.env.SHARD_COUNT);
@@ -50,4 +50,9 @@ if (remainder >= index) {
   end = start + base;
 }
 
-process.stdout.write(hashed.slice(start, end).map(({ spec }) => spec.slice(1)).join("\n"));
+process.stdout.write(
+  hashed
+    .slice(start, end)
+    .map(({ spec }) => spec.slice(1))
+    .join("\n"),
+);

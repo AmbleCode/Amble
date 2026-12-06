@@ -778,6 +778,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx`
 - `packages/app/src/screens/workspace/explorer-sidebar.tsx`
 - `packages/app/src/screens/workspace/scripts/use-workspace-script-actions.ts`
+- `packages/app/src/screens/workspace/scripts/workspace-scripts-button.browser.test.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.test.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-menu-pages.tsx`
