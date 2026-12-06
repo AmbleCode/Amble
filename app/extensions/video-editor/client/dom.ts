@@ -323,10 +323,7 @@ export interface DomMediaRecorder {
     options?: unknown,
   ): void;
   addEventListener(type: "stop" | "error", listener: () => void, options?: unknown): void;
-  removeEventListener(
-    type: "dataavailable",
-    listener: (event: { data: DomBlob }) => void,
-  ): void;
+  removeEventListener(type: "dataavailable", listener: (event: { data: DomBlob }) => void): void;
   removeEventListener(type: "stop" | "error", listener: () => void): void;
   start(timeslice?: number): void;
   stop(): void;
