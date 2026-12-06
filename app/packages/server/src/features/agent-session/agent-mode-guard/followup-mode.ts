@@ -1,3 +1,5 @@
+import { AgentModeEscalationError } from "./guard.js";
+
 export const CROSS_HOST_SESSION_MODE_DENIED = "CROSS_HOST_SESSION_MODE_DENIED";
 
 /**
@@ -10,9 +12,12 @@ export function agentFollowupModeRefusal(input: {
   sessionMode?: string;
 }): string | null {
   if (!input.sourceAgentId || !input.sessionMode) return null;
-  return (
-    `${CROSS_HOST_SESSION_MODE_DENIED}: A message sent to an agent on another computer cannot ` +
-    "change its mode. Change the mode in that agent's conversation, then send the message again " +
-    "without sessionMode."
+  // Name the refused mode and the reason, in the same words the mode guard uses elsewhere, so the
+  // sending agent can tell the person what to change. The prompt and its mode stay atomic: the
+  // message is not delivered without the mode.
+  const escalation = new AgentModeEscalationError(
+    input.sessionMode,
+    "the agent that sent it runs on another computer, and a mode change on this computer must come from the person",
   );
+  return `${CROSS_HOST_SESSION_MODE_DENIED}: ${escalation.message} Send the message again without sessionMode.`;
 }

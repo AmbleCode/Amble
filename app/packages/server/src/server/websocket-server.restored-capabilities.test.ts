@@ -3,7 +3,10 @@ import { VoiceAssistantWebSocketServer } from "./websocket-server.js";
 import type { ServerInfoStatusPayload } from "./websocket-server.js";
 import { createServerInfoSessionStub } from "./test-utils/server-info-session.js";
 
-function serverInfo(session: unknown): ServerInfoStatusPayload {
+function serverInfo(
+  session: unknown,
+  managerHost?: { support(): Record<string, unknown> },
+): ServerInfoStatusPayload {
   const stub = Object.create(VoiceAssistantWebSocketServer.prototype) as Record<string, unknown>;
   stub.serverId = "server-test";
   stub.daemonVersion = "0.0.0-test";
@@ -11,6 +14,7 @@ function serverInfo(session: unknown): ServerInfoStatusPayload {
   stub.serverCapabilities = {};
   stub.sharedQueueStaging = { available: false, imagesAvailable: false };
   stub.providerSnapshotManager = { supportsConfigRequiredProvider: () => false };
+  if (managerHost) stub.managerHost = managerHost;
   return (
     VoiceAssistantWebSocketServer.prototype as unknown as {
       buildServerInfoStatusPayload(session: unknown): ServerInfoStatusPayload;
@@ -47,6 +51,23 @@ test("server_info advertises the capabilities the host serves", () => {
   ] as const) {
     expect(features[flag], flag).toBe(true);
   }
+});
+
+test("server_info advertises the composed Manager host with its real readiness", () => {
+  const support = {
+    coordinatorSupported: true,
+    backgroundSupported: true,
+    remoteSupported: false,
+    supportedProviders: ["codex"],
+    reasons: [],
+  };
+  expect(serverInfo(session(), { support: () => support }).features?.manager).toEqual({
+    version: 1,
+    ...support,
+  });
+  // Without a Manager composition the optional capability stays absent, so clients do not
+  // send Manager requests a host cannot serve.
+  expect(serverInfo(session()).features?.manager).toBeUndefined();
 });
 
 test("storePublishWebConnections follows the publish and workspace gate and terminals", () => {

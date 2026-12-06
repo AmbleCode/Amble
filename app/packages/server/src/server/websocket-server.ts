@@ -3474,6 +3474,12 @@ export class VoiceAssistantWebSocketServer {
         connectedHosts: true,
         hostMultiplexing: true,
         hostRemoteAccessPolicy: true,
+        // COMPAT(manager): additive task/presentation mode; retain absence handling through 2027-04-12.
+        // A composed Manager host advertises its real provider readiness; crossing computers
+        // remains withheld and is reported separately by `remoteSupported`.
+        ...(this.managerHost
+          ? { manager: { version: 1 as const, ...this.managerHost.support() } }
+          : {}),
         // COMPAT(ambleChatWorkspaces): beta.3; a general chat needs a host-allocated directory,
         // which only a session that may write workspaces can request.
         ambleChatWorkspaces: session.allowsPermission("workspace.write"),

@@ -18,6 +18,7 @@ function fixture() {
   const context = {
     delivery: { requestSignal: signal },
     imageValidationSignal: () => signal,
+    agentSenderBehavior: () => "queue" as const,
     resolveAgentIdentifier: async () => ({ ok: true, agentId: "worker" }),
     admitLockedHostPrompt: vi.fn(),
     assertRemoteMessageAllowed: async () => {},
@@ -36,6 +37,15 @@ function fixture() {
       isRemoteModelProvider: () => false,
     },
     agentStorage: {},
+    agentMessages: {
+      enqueue: vi.fn(() => ({
+        status: "queued",
+        messageId: "message",
+        activeTurnBehavior: "queue",
+        guidance: "queued",
+        dispatched: Promise.resolve("turn_started"),
+      })),
+    },
     messageReceipts: {
       // The handler prepares the conversation inside `send`, which takes the pre-dispatch step.
       send: vi.fn(async ({ send }: Delivery) => {
@@ -105,6 +115,31 @@ test("ordinary sends keep their existing interruption and permission behavior", 
   expect(input.activeTurnBehavior).toBe("interrupt");
   expect(input.clearPendingPermissions).toBe(true);
   expect(input.runOptions?.multitaskWorkerFollowup).toBeUndefined();
+});
+
+test("a remote agent's mode change is refused explicitly instead of being dropped", async () => {
+  vi.mocked(sendPromptToAgent).mockClear();
+  const { run, context, replies } = fixture();
+  await run({
+    sourceAgentId: "caller",
+    sourceAgentServerId: "other-computer",
+    sessionMode: "plan",
+    activeTurnBehavior: "queue",
+  });
+  // The refusal is atomic: the message is not enqueued or dispatched without its mode.
+  expect(context.agentMessages.enqueue).not.toHaveBeenCalled();
+  expect(sendPromptToAgent).not.toHaveBeenCalled();
+  expect(replies.at(-1)).toMatchObject({
+    type: "send_agent_message_response",
+    payload: { accepted: false },
+  });
+  const response = replies.at(-1) as Extract<
+    SessionOutboundMessage,
+    { type: "send_agent_message_response" }
+  >;
+  expect(response.payload.error).toContain("AGENT_MODE_ESCALATION_DENIED");
+  expect(response.payload.error).toContain("'plan'");
+  expect(response.payload.error).toContain("runs on another computer");
 });
 
 // Not carried: the "target access is revoked" cases (Developer resource policy) and the Owner
