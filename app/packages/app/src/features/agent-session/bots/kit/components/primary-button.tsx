@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { Button } from "@/components/ui/button";
 import { pressedByPerson } from "../../seams/person";
+import { translateSource, useBotsLocale } from "../strings";
 
 /** The one main action a surface goes on with: the app's filled button (`DESIGN.md` §4). */
 export function PrimaryButton({
@@ -19,6 +20,7 @@ export function PrimaryButton({
   leading?: ReactElement;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
   return (
     <Button
       variant="default"
@@ -28,7 +30,7 @@ export function PrimaryButton({
       onPress={pressedByPerson(onPress)}
       testID={testID}
     >
-      {children}
+      {translateSource(children, locale)}
     </Button>
   );
 }

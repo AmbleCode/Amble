@@ -219,6 +219,14 @@ row, confirmed, and names the running work it stops.
 - Say what a person knows: "computer", not "sandbox"; "AI", not "engine"; "routine", not "cron".
 - Errors state what happened and the next step: "Unable to pause this routine. Check runs, then try
   again."
+- The new layout's words are the English text itself, listed once in `kit/strings/sources.ts` and
+  translated in `kit/strings/locales/<locale>.ts` for every language Amble ships for Bots. Screens
+  write plain English; `Text`, labels, placeholders, buttons and alerts look it up, and text the
+  list lacks shows as written. A phrase with a gap (`Learned by {0}`) matches a sentence a shared
+  screen builds. `t(...)` in the layout's own code comes from `useBotsStrings`, never from i18next:
+  its `.` and `:` separators would cut a sentence in two. A new phrase goes in `sources.ts` and in
+  all nine locale files in the same change; `strings.test.ts` fails when one is missing or when a
+  screen draws a phrase the list lacks.
 
 ## 7. States
 
@@ -228,7 +236,7 @@ Uncertain outcomes (the request may have reached the host) are their own state, 
 
 ## 8. Accessibility
 
-Every control has an accessible name; icon-only controls have tooltips on desktop. Lists are
+Every control has an accessible name; icon-only controls have tooltips on desktop. Names are in the language shown (`translateLabel`). Lists are
 keyboard-reachable with arrow keys, Enter and Escape. Touch targets follow the app's control
 sizing gate (`resolveControlSizing`). Motion stops when reduced motion is asked for. Text scales
 with Interface size.
@@ -257,7 +265,9 @@ with Interface size.
 | `bots/next/activity.browser.test.tsx`                      | Activity is a place beside the chat: running chats and the Bot's schedules are listed (Working, Recurring), a row opens its chat in the Bot's place or its routine, Stop goes through the guarded hand-off stop once and nothing else is written, and the run audit is mounted for the Bot's computer                                                                                                                                                        |
 | `bots/next/chats.browser.test.tsx`                         | Chats lists every Bot's chat and every project's team chat (Coordinator working, newest first, the Coordinator's own chat not listed twice); a row opens that Bot's chat or the project's Coordinator and its newest chat, a team whose Coordinator is not made yet gets one and no member is added, New chat opens a Bot's chat, a group is refused in words, and nothing is written to a computer                                                          |
 | `bots/seams/seams.test.ts` / `writes.test.ts` (team chats) | A team chat is listed read only from this device's projects; a message to one, or a member added to one, from a list is refused with nothing sent                                                                                                                                                                                                                                                                                                            |
-| `bots/next/amble-tools.browser.test.tsx`                   | Amble's own tools open from one button at the Bots column's foot: Scheduled & activity and Memories & research are the existing pages on the existing reads, a live call is offered only with a Bot in view, Bots settings goes to the computer's Bots page in Settings (runtime pause, where Bots run, sharing), and Spaces, pages and the rest open the current layout; nothing is written or granted from the list |
+| `bots/next/amble-tools.browser.test.tsx`                   | Amble's own tools open from one button at the Bots column's foot: Scheduled & activity and Memories & research are the existing pages on the existing reads, a live call is offered only with a Bot in view, Bots settings goes to the computer's Bots page in Settings (runtime pause, where Bots run, sharing), and Spaces, pages and the rest open the current layout; nothing is written or granted from the list                                        |
+| `bots/kit/strings/strings.test.ts`                         | Every language has exactly the listed phrases, with the same filled-in values and no Song wording; phrases with gaps match built sentences, short verb phrases only in labels and alerts; every `t()` phrase of the layout and every phrase the copied screens draw is on the list                                                                                                                                                                           |
+| `bots/next/frame.browser.test.tsx` (words, keyboard)       | The phone's tabs, notices, Chats search and the kit's labels, buttons, switches and menus read in Spanish, Russian, Japanese and Arabic; at 1440, 800 and 390 px nothing runs off the window and every control has a name; Tab reaches Turn off the new layout and Enter uses it; the column fits at one and a half times the text size                                                                                                                      |
 | `bots/next/chat.browser.test.tsx` (watch)                  | Once a chat has started, the chat header's Watch button shows the Bot's computer (screen, terminal, what it did) beside the chat through the same pane as the current layout, and hides it again; before a chat there is no Watch button                                                                                                                                                                                                                     |
 | `bots/seams/apps.test.ts`                                  | Connections are read with the computer's own `access_read` and nothing else; a Bot's state for one is the narrowest of the computer's and the Bot's switch and mode; every grant, app or skill write is refused with nothing sent; the seams hold no client call that changes a connection                                                                                                                                                                   |
 | `bots/seams/routine-list.test.ts`                          | One list in the shared order from four owners; responsibilities and pages are read only where the computer advertises them; credential-shaped words are hidden in titles, instructions, pages and run errors; the host's own words show when it refuses a change                                                                                                                                                                                             |

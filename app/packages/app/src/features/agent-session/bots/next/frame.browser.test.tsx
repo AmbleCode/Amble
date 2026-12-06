@@ -8,10 +8,11 @@ import { Dimensions } from "react-native";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
 import { router, sharedNavigation } from "../kit/compat/expo-router";
 import { SharedScreenTheme } from "../kit/compat/uniwind";
+import { setBotsLocale, type BotsLocale } from "../kit/strings";
 import { botsColor } from "../kit/tokens";
 import { emptyDotsData, type DotsData } from "../model";
 import { BotsFrame } from "./frame";
@@ -506,5 +507,118 @@ describe("the new Bots layout", () => {
   it("opens the Bot a link names, pushed on a phone", async () => {
     await mount({ linkedBotId: "writer" }, 390);
     await expect.element(page.getByRole("heading", { name: "Writer" })).toBeVisible();
+  });
+});
+
+// The layout in another language, and what a person using only a keyboard or a screen reader meets.
+// Words come from the kit's catalogue (`kit/strings`); the app's language sets which one.
+describe("the new Bots layout in another language, and without a mouse", () => {
+  afterEach(() => setBotsLocale("en"));
+
+  /** What a screen reader says for a control: its label, its words, its title or its placeholder. */
+  function nameOf(node: Element): string {
+    const labelled = node.getAttribute("aria-labelledby");
+    const byReference = labelled
+      ? labelled
+          .split(" ")
+          .map((id) => document.getElementById(id)?.textContent ?? "")
+          .join(" ")
+      : "";
+    return (
+      node.getAttribute("aria-label") ||
+      byReference.trim() ||
+      node.textContent?.trim() ||
+      node.getAttribute("title") ||
+      node.getAttribute("placeholder") ||
+      ""
+    );
+  }
+
+  function controls(): Element[] {
+    return [
+      ...document.querySelectorAll(
+        'button, [role="button"], [role="tab"], [role="switch"], a[href], input, textarea',
+      ),
+    ].filter((node) => !node.closest('[aria-hidden="true"]') && node.getClientRects().length > 0);
+  }
+
+  const LANGUAGES: Array<[BotsLocale, string, string]> = [
+    ["es", "Te necesitan", "Conecta una computadora que guarde Bots para verlos aquí."],
+    ["ru", "Ждут вас", "Подключите компьютер, на котором хранятся боты, чтобы увидеть их здесь."],
+    ["ja", "対応が必要", "Bot を保持するコンピュータに接続すると、ここに表示されます。"],
+    ["ar", "تحتاج إليك", "اربط كمبيوتراً يحتفظ بـ Bots لتراها هنا."],
+  ];
+
+  for (const [locale, needsYou, noComputer] of LANGUAGES) {
+    it(`${locale}: the phone's tabs and notices are in its words`, async () => {
+      setBotsLocale(locale);
+      await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
+      const tabs = [...document.querySelectorAll('[role="tab"]')].map((tab) =>
+        tab.getAttribute("aria-label"),
+      );
+      expect(tabs[2]).toBe(needsYou);
+      await expect.element(page.getByText(noComputer)).toBeVisible();
+    });
+  }
+
+  it("es: a shared screen the layout draws (Chats) is in its words too", async () => {
+    setBotsLocale("es");
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
+    await page.getByRole("tab", { name: "Chats" }).click();
+    await expect.element(page.getByPlaceholder("Buscar chats")).toBeVisible();
+  });
+
+  for (const width of [1440, 800, 390]) {
+    for (const locale of ["en", "ru", "ar"] as const) {
+      it(`${locale} ${width}px: nothing runs off the window and every control has a name`, async () => {
+        setBotsLocale(locale);
+        const showBotsSettings = vi.fn();
+        await mount({ data: saved({ selectedDotId: "writer" }), showBotsSettings }, width);
+        const root = document.documentElement;
+        expect(root.scrollWidth).toBeLessThanOrEqual(root.clientWidth + 1);
+        for (const node of document.querySelectorAll<HTMLElement>('[data-testid^="bots-next-"]')) {
+          const box = node.getBoundingClientRect();
+          if (box.width === 0) continue;
+          expect(box.right, node.dataset.testid).toBeLessThanOrEqual(window.innerWidth + 1);
+        }
+        const unnamed = controls().filter((node) => nameOf(node) === "");
+        expect(unnamed.map((node) => node.outerHTML.slice(0, 120))).toEqual([]);
+      });
+    }
+  }
+
+  it("390px at one and a half times the text size: the column still fits", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
+    const column = testId("bots-next-column")!;
+    const holder = column.parentElement!;
+    holder.style.zoom = "1.5";
+    expect(holder.scrollWidth).toBeLessThanOrEqual(holder.clientWidth + 1);
+    expect(column.getBoundingClientRect().width).toBeGreaterThan(0);
+    holder.style.zoom = "";
+  });
+
+  it("1440px: Tab reaches the control that turns the layout off, and Enter uses it", async () => {
+    const { turnOff } = await mount({ data: saved({ selectedDotId: "writer" }) }, 1440);
+    let reached = false;
+    for (let step = 0; step < 40 && !reached; step++) {
+      await userEvent.keyboard("{Tab}");
+      reached = document.activeElement === testId("bots-next-turn-off");
+    }
+    expect(reached).toBe(true);
+    await userEvent.keyboard("{Enter}");
+    expect(turnOff).toHaveBeenCalledTimes(1);
+  });
+
+  it("390px: the tabs are reached by keyboard and name what they hold", async () => {
+    await mount({ data: saved({ selectedDotId: "writer" }) }, 390);
+    const tabs = [...document.querySelectorAll<HTMLElement>('[role="tab"]')];
+    expect(tabs).toHaveLength(3);
+    for (const tab of tabs) {
+      expect(tab.tabIndex).toBeGreaterThanOrEqual(0);
+      expect(nameOf(tab)).not.toBe("");
+    }
+    tabs[1]!.focus();
+    await userEvent.keyboard("{Enter}");
+    await expect.element(page.getByPlaceholder("Search chats")).toBeVisible();
   });
 });

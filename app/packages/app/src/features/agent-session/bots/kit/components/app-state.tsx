@@ -7,6 +7,7 @@ import type { Theme } from "@/styles/theme";
 import { botsColor, type BotsRole } from "../tokens";
 import { Icon, type KitIcon } from "./icon";
 import { PressRow } from "./press-row";
+import { translateLabel, useBotsLocale } from "../strings";
 
 /**
  * Where an app stands for the person, as the round icon at the end of its row:
@@ -46,18 +47,20 @@ export function AppStateIcon({
   onPress?: () => void;
   disabled?: boolean;
 }) {
+  const locale = useBotsLocale();
+  const shown = translateLabel(label, locale);
   const pressState = useMemo(() => ({ disabled: Boolean(disabled) }), [disabled]);
   if (state === "busy") {
     return (
       <View style={styles.slot}>
-        <QuietSpinner accessibilityLabel={label} />
+        <QuietSpinner accessibilityLabel={shown} />
       </View>
     );
   }
   const glyph = <Icon icon={GLYPH[state]} size={16} color={ROLE[state]} />;
   if (!((state === "add" || state === "connect") && onPress)) {
     return (
-      <View accessible accessibilityLabel={label} style={styles.slot}>
+      <View accessible accessibilityLabel={shown} style={styles.slot}>
         {glyph}
       </View>
     );
@@ -65,7 +68,7 @@ export function AppStateIcon({
   return (
     <PressRow
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={shown}
       accessibilityState={pressState}
       disabled={disabled}
       hitSlop={6}

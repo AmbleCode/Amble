@@ -2,7 +2,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
 import { useCallback, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -12,7 +12,7 @@ import { KINDS } from "../seams/live";
 import { ORGANIZATION_ID } from "../seams/principal";
 
 function HiddenBot({ id, name, onShow }: { id: string; name: string; onShow(id: string): void }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const show = useCallback(() => onShow(id), [id, onShow]);
   return (
     <View style={styles.row}>
@@ -33,7 +33,7 @@ export function HiddenBots({
   enabled: boolean;
   notify(message: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const client = useQueryClient();
   const [open, setOpen] = useState(false);
   const hidden = useFetchQuery({

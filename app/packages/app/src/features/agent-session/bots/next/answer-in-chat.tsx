@@ -4,7 +4,7 @@
 // listed here instead: what was asked, and a way to the Bot whose chat asks it. Nothing here
 // answers anything.
 import { useCallback, useMemo } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -66,7 +66,7 @@ export function useSharedNeedsYou(enabled: boolean): { only: boolean } {
 
 /** The items answered in their chat, each opening the Bot whose chat asks it. */
 export function AnswerInChat({ enabled }: { enabled: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const inbox = useLoad(queries.approvalInbox(), enabled);
   const bots = useLoad(queries.bots(), enabled);
   const items = useMemo(() => itemsInChat(inbox.data), [inbox.data]);
@@ -90,7 +90,7 @@ export function AnswerInChat({ enabled }: { enabled: boolean }) {
 }
 
 function ChatRow({ item, name, known }: { item: ChatItem; name: string; known: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const open = useCallback(
     () => router.push({ pathname: "/bot", params: { botId: item.botId } }),
     [item.botId],

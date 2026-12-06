@@ -2,7 +2,7 @@
 // `Stack.Screen` options describe, drawn with Amble's header pieces on every platform.
 import { ArrowLeft } from "lucide-react-native";
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../../strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,7 @@ const BACK = buttonGlyph(ArrowLeft);
 
 /** The header a screen's options describe: back, title, the screen's buttons and its search. */
 export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [query, setQuery] = useState("");
   const search = options.headerSearchBarOptions;
   const searchChanged = useCallback(
@@ -133,7 +133,7 @@ export function SharedScreenHeader({ options }: { options: ScreenOptions }) {
         <SearchField
           value={query}
           onChangeText={searchChanged}
-          placeholder={search.placeholder ?? t("Search")}
+          placeholder={t(search.placeholder ?? "Search")}
           clearAccessibilityLabel={t("Clear search")}
           fullWidth
         />

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { SettingsSection } from "@/components/settings/headings/settings-section";
+import { translateSource, useBotsLocale } from "../strings";
 
 /**
  * A titled group on a page: the settings section's quiet label over what it holds. `leading`
@@ -23,6 +24,7 @@ export function Section({
   children: ReactNode;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
   if (!title) {
     return (
       <View style={styles.untitled} testID={testID}>
@@ -33,7 +35,7 @@ export function Section({
   }
   return (
     <SettingsSection
-      title={title}
+      title={translateSource(title, locale)}
       leading={leading}
       trailing={action}
       info={info}

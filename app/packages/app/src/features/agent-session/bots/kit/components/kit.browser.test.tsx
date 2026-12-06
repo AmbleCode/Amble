@@ -5,6 +5,7 @@ import { Archive, Bell, Settings } from "lucide-react-native";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { darkTheme, lightTheme, type Theme } from "@/styles/theme";
+import { setBotsLocale } from "../strings";
 import { botsColor, type BotsRole } from "../tokens";
 import {
   AppStateIcon,
@@ -195,6 +196,44 @@ function Gallery({ onRow = noop }: { onRow?: () => void }) {
 }
 
 describe("Bots kit", () => {
+  it("speaks the app's language: words, labels, buttons, switches and menus", async () => {
+    setBotsLocale("es");
+    try {
+      const container = await mount(
+        <>
+          <Section title="Skills">
+            <EmptyState title="No routines yet" icon={Bell} />
+            <Toggle value label="Edit memory" onValueChange={noop} />
+            <Notice message="Could not load this screen." />
+          </Section>
+          <IconButton icon={Settings} label="Close" onPress={noop} />
+          <IconButton icon={Settings} label="Search" variant="outline" onPress={noop} />
+          <PrimaryButton>Create</PrimaryButton>
+          <MenuRow
+            title="Schedule"
+            description="Paused"
+            groups={[{ choices: [{ id: "a", title: "Run now" }] }]}
+            onPick={noop}
+          />
+        </>,
+      );
+      await expect.element(page.getByText("Habilidades")).toBeVisible();
+      await expect.element(page.getByText("Aún no hay rutinas")).toBeVisible();
+      await expect.element(page.getByText("No se pudo cargar esta pantalla.")).toBeVisible();
+      await expect.element(page.getByRole("switch", { name: "Editar recuerdo" })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Cerrar" })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Buscar" })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Crear" })).toBeVisible();
+      await expect.element(page.getByRole("button", { name: "Horario, En pausa" })).toBeVisible();
+      await page.getByRole("button", { name: "Horario, En pausa" }).click();
+      await expect.element(page.getByText("Ejecutar ahora")).toBeVisible();
+      // Nothing of it is left in English.
+      expect(container.textContent).not.toContain("No routines yet");
+    } finally {
+      setBotsLocale("en");
+    }
+  });
+
   for (const mode of ["light", "dark"] as const) {
     for (const width of [1440, 390]) {
       it(`${mode} ${width}px draws every part with the Bots roles`, async () => {

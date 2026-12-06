@@ -3,6 +3,7 @@ import type { GestureResponderEvent } from "react-native";
 import { Button as AppButton } from "@/components/ui/button";
 import { pressedByPerson } from "../../../seams/person";
 import { classStyleOf } from "../class-style";
+import { translateChildren, translateLabel, useBotsLocale } from "../../strings";
 
 type Variant =
   | "primary"
@@ -65,6 +66,7 @@ function ButtonRoot({
   accessibilityLabel?: string;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
   const { label, leading } = parts(children);
   return (
     <AppButton
@@ -73,11 +75,11 @@ function ButtonRoot({
       disabled={isDisabled}
       onPress={pressedByPerson(onPress)}
       leftIcon={leading}
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={translateLabel(accessibilityLabel, locale)}
       style={classStyleOf(className)}
       testID={testID}
     >
-      {label}
+      {translateChildren(label, locale)}
     </AppButton>
   );
 }

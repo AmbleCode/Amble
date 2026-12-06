@@ -5,7 +5,7 @@
 // everything is answered there, through the same checks; Home only reads what waits.
 import { ArrowLeft } from "lucide-react-native";
 import { useCallback, useMemo, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -76,7 +76,7 @@ export function WaitingBots({
   loading?: boolean;
   showBot(botId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const inbox = useLoad(queries.approvalInbox(), Boolean(hostId) && !loading);
   const rows = useMemo(() => {
     if (!inbox.data) return [];
@@ -108,7 +108,7 @@ function WaitingBot({
   count: number;
   open(botId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const press = useCallback(() => open(botId), [botId, open]);
   const face = useMemo(() => <DotMascot identity={botId} size={20} />, [botId]);
   return (
@@ -151,7 +151,7 @@ export function BotsHome({
   onClose,
   needsYou,
 }: BotsHomeProps) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <View style={styles.root} testID="bots-next-home">
       {onClose ? (

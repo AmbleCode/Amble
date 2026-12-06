@@ -7,6 +7,7 @@ import {
 } from "@/components/ui/context-menu";
 import { pressedByPerson } from "../../seams/person";
 import type { KitIcon } from "./icon";
+import { translateLabel, useBotsLocale } from "../strings";
 
 /** What a row offers besides opening: `danger` for what deletes. */
 export interface SwipeAction {
@@ -31,6 +32,7 @@ export function SwipeRow({
   disabled?: boolean;
   children: ReactNode;
 }) {
+  const locale = useBotsLocale();
   if (!action) return children;
   return (
     <ContextMenu>
@@ -42,7 +44,7 @@ export function SwipeRow({
           destructive={action.tone === "danger"}
           onSelect={pressedByPerson(action.onPress)}
         >
-          {action.label}
+          {translateLabel(action.label, locale)}
         </ContextMenuItem>
       </ContextMenuContent>
     </ContextMenu>

@@ -1,6 +1,6 @@
 // A choice from a list, drawn by the app's select field (searchable once the list is long).
 import { Children, isValidElement, useCallback, useMemo, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../../../strings";
 import { SelectField, type SelectFieldDisplay } from "@/components/ui/select-field";
 
 type PickerValue = string | number;
@@ -27,7 +27,7 @@ function PickerRoot({
   children: ReactNode;
   testID?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const items = useMemo(() => {
     const found: { label: string; value: PickerValue; enabled?: boolean }[] = [];
     Children.forEach(children, (child) => {

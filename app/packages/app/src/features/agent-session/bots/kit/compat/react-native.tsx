@@ -38,6 +38,7 @@ import type { Theme } from "@/styles/theme";
 import { confirmDialog } from "@/utils/confirm-dialog";
 import { notePersonPress, pressedByPerson } from "../../seams/person";
 import { botsColor } from "../tokens";
+import { translateChildren, translateLabel, translateNow, useBotsLocale } from "../strings";
 import { classStyleOf } from "./class-style";
 import { useShownText } from "./heroui/input";
 
@@ -86,17 +87,36 @@ export type {
 type Classed<P> = P & { className?: string };
 
 export const View = forwardRef<NativeView, Classed<ViewProps>>(function View(
-  { className, style, ...props },
+  { className, style, accessibilityLabel, ...props },
   ref,
 ) {
-  return <NativeView ref={ref} {...props} style={[classStyleOf(className), style]} />;
+  const locale = useBotsLocale();
+  return (
+    <NativeView
+      ref={ref}
+      {...props}
+      accessibilityLabel={translateLabel(accessibilityLabel, locale)}
+      style={[classStyleOf(className), style]}
+    />
+  );
 });
 
 export const Text = forwardRef<NativeText, Classed<TextProps>>(function Text(
-  { className, style, ...props },
+  { className, style, children, accessibilityLabel, accessibilityHint, ...props },
   ref,
 ) {
-  return <NativeText ref={ref} {...props} style={[styles.text, classStyleOf(className), style]} />;
+  const locale = useBotsLocale();
+  return (
+    <NativeText
+      ref={ref}
+      {...props}
+      accessibilityLabel={translateLabel(accessibilityLabel, locale)}
+      accessibilityHint={translateLabel(accessibilityHint, locale)}
+      style={[styles.text, classStyleOf(className), style]}
+    >
+      {translateChildren(children, locale)}
+    </NativeText>
+  );
 });
 
 export const Image = forwardRef<NativeImage, Classed<ImageProps>>(function Image(
@@ -114,7 +134,11 @@ export const Image = forwardRef<NativeImage, Classed<ImageProps>>(function Image
 export const TextInput = forwardRef<
   EditingTextInputHandle,
   Classed<Omit<TextInputProps, "defaultValue">> & { defaultValue?: string }
->(function TextInput({ className, style, value, defaultValue, ...props }, ref) {
+>(function TextInput(
+  { className, style, value, defaultValue, placeholder, accessibilityLabel, ...props },
+  ref,
+) {
+  const locale = useBotsLocale();
   const editor = useRef<EditingTextInputHandle>(null);
   useImperativeHandle(ref, () => editor.current as EditingTextInputHandle, []);
   useShownText(editor, value);
@@ -122,6 +146,8 @@ export const TextInput = forwardRef<
     <EditingTextInput
       ref={editor}
       {...props}
+      placeholder={translateLabel(placeholder, locale)}
+      accessibilityLabel={translateLabel(accessibilityLabel, locale)}
       initialValue={value ?? defaultValue}
       style={[styles.text, classStyleOf(className), style]}
     />
@@ -177,9 +203,10 @@ export const FlatList = forwardRef(ClassedFlatList) as <Item>(
  * pressed and `disabled:` classes while it is disabled. A press is noted as the person's own.
  */
 export const Pressable = forwardRef<NativeView, Classed<PressableProps>>(function Pressable(
-  { className, style, disabled, onPress, ...props },
+  { className, style, disabled, onPress, accessibilityLabel, accessibilityHint, ...props },
   ref,
 ) {
+  const locale = useBotsLocale();
   const stateStyle = useCallback(
     (state: PressableStateCallbackType) => [
       classStyleOf(className),
@@ -193,6 +220,8 @@ export const Pressable = forwardRef<NativeView, Classed<PressableProps>>(functio
     <PressHighlight
       ref={ref}
       {...props}
+      accessibilityLabel={translateLabel(accessibilityLabel, locale)}
+      accessibilityHint={translateLabel(accessibilityHint, locale)}
       onPress={pressedByPerson(onPress ?? undefined)}
       disabled={disabled}
       style={stateStyle}
@@ -230,7 +259,13 @@ export function ActivityIndicator({
  * an acknowledgement. The person's answer is noted as their press.
  */
 export const Alert = {
-  alert(title: string, message?: string, buttons?: AlertButton[]) {
+  alert(rawTitle: string, rawMessage?: string, rawButtons?: AlertButton[]) {
+    const label = { label: true };
+    const title = translateNow(rawTitle, label);
+    const message = rawMessage === undefined ? undefined : translateNow(rawMessage, label);
+    const buttons = rawButtons?.map((button) =>
+      button.text === undefined ? button : { ...button, text: translateNow(button.text, label) },
+    );
     if (isNative) {
       NativeAlert.alert(
         title,
@@ -252,7 +287,7 @@ export const Alert = {
     void confirmDialog({
       title,
       message: message ?? "",
-      confirmLabel: action?.text ?? "OK",
+      confirmLabel: action?.text ?? translateNow("OK"),
       cancelLabel: cancel?.text,
       destructive: action?.style === "destructive",
     }).then((confirmed) => {

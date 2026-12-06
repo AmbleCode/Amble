@@ -2,7 +2,7 @@
 // New chat's choice of whom to talk to. Beside the Bots column they take the chat's place under a
 // Close row; on a phone the list is the Chats tab and New chat is a place of its own.
 import { X } from "lucide-react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export function ChatsPlace({
   view: "conversations" | "new-conversation";
   close(): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const Screen = SHARED_SCREENS[view];
   return (
     <View style={styles.place} testID={`bots-next-${view}-place`}>

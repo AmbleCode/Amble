@@ -5,7 +5,7 @@
 // The chat body, drafts, creation, recovery and host authority keep their existing owners.
 import { ArrowLeft, Monitor, MonitorPlay, PanelRight, Plus } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { useFetchQuery } from "@/data/query";
@@ -281,7 +281,7 @@ export function BotsChat({
   textRequest,
   onTextRequestApplied,
 }: BotsChatProps) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [selection, setSelection] = useState<BotsConversationSelection | null>(() =>
     selectionOf(data, dot.id),
   );

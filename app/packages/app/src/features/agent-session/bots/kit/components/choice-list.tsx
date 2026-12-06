@@ -7,6 +7,7 @@ import { botsColor } from "../tokens";
 import { Icon } from "./icon";
 import { PressRow } from "./press-row";
 import { Text } from "./text";
+import { translateLabel, translateSource, useBotsLocale } from "../strings";
 
 export interface ChoiceListProps<T extends string> {
   options: { value: T; label: string }[];
@@ -33,19 +34,21 @@ function Choice<T extends string>({
     () => ({ checked: chosen, disabled: Boolean(disabled) }),
     [chosen, disabled],
   );
+  const locale = useBotsLocale();
+  const shown = translateSource(label, locale);
   const choose = useCallback(() => {
     if (!chosen) onChange(value);
   }, [chosen, onChange, value]);
   return (
     <PressRow
       accessibilityRole="radio"
-      accessibilityLabel={label}
+      accessibilityLabel={shown}
       accessibilityState={state}
       disabled={disabled}
       onPress={choose}
       style={styles.choice}
     >
-      <Text style={styles.label}>{label}</Text>
+      <Text style={styles.label}>{shown}</Text>
       {chosen ? <Icon icon={Check} size={16} color="foreground" /> : null}
     </PressRow>
   );
@@ -62,8 +65,13 @@ export function ChoiceList<T extends string>({
   disabled,
   label,
 }: ChoiceListProps<T>) {
+  const locale = useBotsLocale();
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={label} style={settingsStyles.card}>
+    <View
+      accessibilityRole="radiogroup"
+      accessibilityLabel={translateLabel(label, locale)}
+      style={settingsStyles.card}
+    >
       {options.map((option, index) => (
         <Fragment key={option.value}>
           {index > 0 ? <View style={styles.divider} /> : null}

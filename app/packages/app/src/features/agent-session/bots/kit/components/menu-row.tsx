@@ -14,6 +14,7 @@ import { notePersonPress } from "../../seams/person";
 import { botsColor } from "../tokens";
 import { Icon, type KitIcon } from "./icon";
 import { Row } from "./rows";
+import { translateSource, useBotsLocale } from "../strings";
 
 /** One choice in a row's menu: `on` marks the current answer. */
 export interface MenuChoice {
@@ -44,6 +45,7 @@ function ChoiceItem({
   onPick: (id: string) => void;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
   const pick = useCallback(() => {
     notePersonPress();
     onPick(choice.id);
@@ -56,7 +58,7 @@ function ChoiceItem({
       onSelect={pick}
       testID={testID ? `${testID}-${choice.id}` : undefined}
     >
-      {choice.title}
+      {translateSource(choice.title, locale)}
     </DropdownMenuItem>
   );
 }
@@ -85,26 +87,32 @@ export function MenuRow({
   disabled?: boolean;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
+  const shownTitle = translateSource(title, locale);
+  const shownDescription = description ? translateSource(description, locale) : description;
+  const shownMenuTitle = menuTitle ? translateSource(menuTitle, locale) : menuTitle;
   const editable = groups.some((group) => group.choices.length > 0) && !disabled;
   if (!editable) {
-    return <Row icon={icon} title={title} description={description} testID={testID} />;
+    return <Row icon={icon} title={shownTitle} description={shownDescription} testID={testID} />;
   }
   return (
     <DropdownMenu compactMode="sheet">
       <DropdownMenuTrigger
         accessibilityRole="button"
-        accessibilityLabel={description ? `${title}, ${description}` : title}
-        accessibilityHint={menuTitle ?? title}
+        accessibilityLabel={shownDescription ? `${shownTitle}, ${shownDescription}` : shownTitle}
+        accessibilityHint={shownMenuTitle ?? shownTitle}
         testID={testID}
         style={triggerStyle}
       >
-        <Row icon={icon} title={title} description={description} trailing={CHOOSER} />
+        <Row icon={icon} title={shownTitle} description={shownDescription} trailing={CHOOSER} />
       </DropdownMenuTrigger>
-      <DropdownMenuContent sheetTitle={menuTitle ?? title} align="end">
+      <DropdownMenuContent sheetTitle={shownMenuTitle ?? shownTitle} align="end">
         {groups.map((group, index) => (
           <Fragment key={group.title ?? index}>
             {index > 0 ? <DropdownMenuSeparator /> : null}
-            {group.title ? <DropdownMenuLabel>{group.title}</DropdownMenuLabel> : null}
+            {group.title ? (
+              <DropdownMenuLabel>{translateSource(group.title, locale)}</DropdownMenuLabel>
+            ) : null}
             {group.choices.map((choice) => (
               <ChoiceItem key={choice.id} choice={choice} onPick={onPick} testID={testID} />
             ))}

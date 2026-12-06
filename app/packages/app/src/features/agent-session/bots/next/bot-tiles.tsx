@@ -4,7 +4,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useFetchQuery } from "@/data/query";
 import { useCallback, useMemo, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { useShallow } from "zustand/react/shallow";
 import { useSessionStore } from "@/stores/session-store";
 import { confirmDialog } from "@/utils/confirm-dialog";
@@ -78,7 +78,7 @@ export function BotTilesProvider({
   notify(message: string): void;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const client = useQueryClient();
   const running = useRunningAgents();
   const waiting = useWaiting(Boolean(hostId) && !loading);

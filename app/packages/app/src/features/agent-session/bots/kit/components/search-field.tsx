@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../strings";
 import { SearchField as AppSearchField } from "@/components/ui/search-field";
 
 /** A search field under a list's title, with a clear button once something is typed. */
@@ -13,12 +13,12 @@ export function SearchField({
   placeholder: string;
   testID?: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <AppSearchField
       value={value}
       onChangeText={onChangeText}
-      placeholder={placeholder}
+      placeholder={t(placeholder)}
       clearAccessibilityLabel={t("Clear search")}
       fullWidth
       testID={testID}

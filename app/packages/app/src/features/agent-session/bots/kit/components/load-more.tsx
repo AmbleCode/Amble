@@ -1,4 +1,4 @@
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ export function LoadMore({
   loading: boolean;
   onPress: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   if (!more) return null;
   return (
     <View style={styles.root}>

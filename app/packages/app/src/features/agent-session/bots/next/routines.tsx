@@ -6,7 +6,7 @@
 // refusals (how often, how many, how soon) are shown as the host wrote them.
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import type { ScheduleSummary } from "@getpaseo/protocol/schedule/types";
@@ -95,7 +95,7 @@ function EditRoutineForm({
   onClose(): void;
   notify(message: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [schedule, setSchedule] = useState<ScheduleSummary | null>(null);
   useEffect(() => {
     let current = true;
@@ -171,7 +171,7 @@ function RoutineForm({
   botId: string | null;
   notify(message: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const queries = useQueryClient();
   const routineId = params.routineId ?? null;
   const dot = data.dots.find((row) => row.id === (params.botId ?? botId)) ?? null;
@@ -211,7 +211,7 @@ function ListFooter({
   botId: string | null;
   openInCurrent(id?: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const open = useCallback(() => openInCurrent(botId ?? undefined), [botId, openInCurrent]);
   return (
     <View style={styles.footer} testID="bots-next-routines-footer">

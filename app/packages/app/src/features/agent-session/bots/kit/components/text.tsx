@@ -1,6 +1,7 @@
 import { Text as NativeText, type TextProps } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { classStyleOf } from "../compat/class-style";
+import { translateChildren, useBotsLocale } from "../strings";
 import { botsColor } from "../tokens";
 
 /**
@@ -28,8 +29,10 @@ export function Text({
   tone = "default",
   className,
   style,
+  children,
   ...props
 }: TextProps & TextVariant) {
+  const locale = useBotsLocale();
   return (
     <NativeText
       accessibilityRole={variant === "title" || variant === "heading" ? "header" : undefined}
@@ -41,7 +44,9 @@ export function Text({
         classStyleOf(className),
         style,
       ]}
-    />
+    >
+      {translateChildren(children, locale)}
+    </NativeText>
   );
 }
 

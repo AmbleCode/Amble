@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { Alert, type AlertVariant } from "@/components/ui/alert";
+import { translateSource, useBotsLocale } from "../strings";
 
 const ALERT_VARIANT: Record<"danger" | "warning" | "info", AlertVariant> = {
   danger: "error",
@@ -24,9 +25,14 @@ export function Notice({
   details?: boolean;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
   if (!message) return null;
   return (
-    <Alert variant={ALERT_VARIANT[tone]} description={message} testID={testID}>
+    <Alert
+      variant={ALERT_VARIANT[tone]}
+      description={translateSource(message, locale)}
+      testID={testID}
+    >
       {action}
     </Alert>
   );

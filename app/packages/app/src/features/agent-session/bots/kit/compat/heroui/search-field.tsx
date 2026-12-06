@@ -1,6 +1,6 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { View } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../../strings";
 import { SearchField as AppSearchField } from "@/components/ui/search-field";
 import { classStyleOf } from "../class-style";
 
@@ -49,12 +49,12 @@ function ClearButton(_props: { className?: string }) {
 
 function Input({ placeholder = "" }: { placeholder?: string; className?: string }) {
   const { value, onChange } = useContext(SearchContext);
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <AppSearchField
       value={value}
       onChangeText={onChange}
-      placeholder={placeholder}
+      placeholder={t(placeholder)}
       clearAccessibilityLabel={t("Clear search")}
       fullWidth
     />

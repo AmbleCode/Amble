@@ -5,7 +5,7 @@ import type { QueryKey } from "@tanstack/react-query";
 import { router as appRouter, useLocalSearchParams } from "expo-router";
 import { useIsFocused } from "expo-router/react-navigation";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { useOptionalToast } from "@/contexts/toast-api-context";
 import { queryClient } from "@/data/query-client";
 import { useAppVisible } from "@/hooks/use-app-visible";
@@ -43,7 +43,7 @@ const ALL_KINDS = Object.keys(KINDS) as Kind[];
 
 /** Binds `serverId` for the shared screens while this layout is mounted. */
 function useFrameHost(serverId: string | null) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const toast = useOptionalToast();
   const client = useHostRuntimeClient(serverId ?? "");
   useEffect(() => {

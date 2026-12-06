@@ -1,7 +1,7 @@
 // Bots settings > Advanced: "Preview the new Bots layout", saved on this device only.
 import { router } from "expo-router";
 import { useCallback, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Text } from "../kit/components/text";
@@ -9,7 +9,7 @@ import { Toggle } from "../kit/components/toggle";
 import { setDeviceBotsLayout, useBotsLayoutPreference } from "./switch";
 
 export function BotsLayoutPreviewRow() {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const { on, loaded } = useBotsLayoutPreference();
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState("");

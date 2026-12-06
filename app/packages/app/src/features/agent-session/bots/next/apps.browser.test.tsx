@@ -121,7 +121,11 @@ vi.mock("../connections/slack-association", () => ({
       `${props.serverId}:${props.dot.id}`,
     ),
 }));
-vi.mock("../hermes", () => ({ BotsCuratorSection: () => null }));
+// The rest of the module stays real: the Amble tools sheet reaches the settings page that uses it.
+vi.mock("../hermes", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("../hermes")>()),
+  BotsCuratorSection: () => null,
+}));
 vi.mock("@/runtime/host-runtime", () => ({
   getHostRuntimeStore: () => ({
     getClient: () => world.client,

@@ -7,6 +7,7 @@ import { botsColor } from "../tokens";
 import { buttonGlyph } from "./icon";
 import { notePersonPress } from "../../seams/person";
 import type { SwipeAction } from "./swipe-row";
+import { translateLabel, useBotsLocale } from "../strings";
 
 export type { SwipeAction } from "./swipe-row";
 
@@ -52,9 +53,11 @@ export function SwipeRow({
   const closed = useCallback(() => {
     if (shown === self) shown = null;
   }, [self]);
+  const locale = useBotsLocale();
+  const actionLabel = action ? translateLabel(action.label, locale) : undefined;
   const accessibilityActions = useMemo(
-    () => [{ name: ACTIVATE, label: action?.label ?? "" }],
-    [action?.label],
+    () => [{ name: ACTIVATE, label: actionLabel ?? "" }],
+    [actionLabel],
   );
   const glyph = useMemo(() => (action ? buttonGlyph(action.icon) : null), [action]);
   const renderAction = useCallback(
@@ -64,12 +67,12 @@ export function SwipeRow({
           variant={action?.tone === "danger" ? "destructive" : "secondary"}
           shape="round"
           leftIcon={glyph}
-          accessibilityLabel={action?.label}
+          accessibilityLabel={actionLabel}
           onPress={act}
         />
       </View>
     ),
-    [act, action?.label, action?.tone, glyph],
+    [act, actionLabel, action?.tone, glyph],
   );
   if (!action) return children;
   return (

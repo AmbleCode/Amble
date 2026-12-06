@@ -121,7 +121,9 @@ vi.mock("./bot-panel", () => ({
 }));
 // Skill upkeep (the curator) is proved by its own suite; here, where it is mounted and for which
 // computer.
-vi.mock("../hermes", () => ({
+vi.mock("../hermes", async (importOriginal) => ({
+  // The rest of the module stays real: the Amble tools sheet reaches the settings page that uses it.
+  ...(await importOriginal<typeof import("../hermes")>()),
   BotsCuratorSection: (props: { serverId: string }) =>
     React.createElement("div", { "data-testid": "fake-curator" }, props.serverId),
 }));

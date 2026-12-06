@@ -16,8 +16,8 @@
 // shows only for the Owner on a computer that offers it.
 import { BookOpen } from "lucide-react-native";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
-import type { TFunction } from "i18next";
-import { useTranslation } from "react-i18next";
+import type { BotsT } from "../kit/strings";
+import { useBotsStrings } from "../kit/strings";
 import { ScrollView, View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { Button } from "@/components/ui/button";
@@ -62,7 +62,7 @@ function SkillChangesNote({
   botId: string | null;
   openInCurrent(botId?: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const review = useCallback(() => openInCurrent(botId ?? undefined), [botId, openInCurrent]);
   const back = useCallback(() => router.back(), []);
   const actions = useMemo(
@@ -123,7 +123,7 @@ function SkillsFooter({
   botId: string | null;
   openInCurrent(botId?: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <View style={styles.footer} testID="bots-next-skills-footer">
       <ReviewLearned
@@ -157,7 +157,7 @@ function AppsFooter({
   openInCurrent(botId?: string): void;
   showSettings(botId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const listConnections = useCallback(() => router.navigate({ pathname: "/connections" }), []);
   const settings = useCallback(() => bot && showSettings(bot.id), [bot, showSettings]);
   const tools = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
@@ -201,7 +201,7 @@ function ActivityFooter({
   bot: Dot | null;
   openInCurrent(botId?: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const everything = useCallback(() => openInCurrent(bot?.id), [bot, openInCurrent]);
   const serverId = bot?.computerBinding?.serverId ?? null;
   return (
@@ -218,7 +218,7 @@ function ActivityFooter({
 
 /** Below the computer's connections list: the way back to the Bot's Apps. */
 function ConnectionsFooter() {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const back = useCallback(() => router.back(), []);
   return (
     <View style={styles.footerRow}>
@@ -230,7 +230,7 @@ function ConnectionsFooter() {
 }
 
 /** The place's heading: what it is and, where it is about one Bot, whose. */
-function placeHeading(t: TFunction, view: SharedLocation["view"], bot: Dot | null): string {
+function placeHeading(t: BotsT, view: SharedLocation["view"], bot: Dot | null): string {
   const name = bot?.name;
   switch (view) {
     case "memory":
@@ -266,7 +266,7 @@ export function UpkeepPlace({
   openInCurrent,
   showSettings,
 }: UpkeepPlaceProps) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const top = stack.at(-1) ?? SKILLS;
   const forBot = top.params.botId ?? botId;
   const bot = data.dots.find((dot) => dot.id === forBot) ?? null;

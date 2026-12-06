@@ -1,4 +1,5 @@
 import { Switch } from "@/components/ui/switch";
+import { translateLabel, useBotsLocale } from "../strings";
 
 /**
  * An on/off switch. `label` is what a screen reader says for it and is never drawn: the row around
@@ -17,12 +18,13 @@ export function Toggle({
   label: string;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
   return (
     <Switch
       value={value}
       onValueChange={onValueChange}
       disabled={disabled}
-      accessibilityLabel={label}
+      accessibilityLabel={translateLabel(label, locale)}
       testID={testID ?? label}
     />
   );

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "@/components/ui/pane-content-toolbar";
 import { pressedByPerson } from "../../seams/person";
 import { buttonGlyph, Icon, type KitIcon } from "./icon";
+import { translateLabel, useBotsLocale } from "../strings";
 
 const NOTHING = () => undefined;
 
@@ -27,10 +28,12 @@ export function IconButton({
   disabled?: boolean;
   testID?: string;
 }) {
+  const locale = useBotsLocale();
+  const shown = translateLabel(label, locale);
   if (variant === "ghost") {
     return (
       <ToolbarButton
-        label={label}
+        label={shown}
         onPress={pressedByPerson(onPress) ?? NOTHING}
         disabled={disabled}
         testID={testID}
@@ -44,7 +47,7 @@ export function IconButton({
       variant={variant === "primary" ? "default" : "outline"}
       shape="round"
       leftIcon={buttonGlyph(icon)}
-      accessibilityLabel={label}
+      accessibilityLabel={shown}
       onPress={pressedByPerson(onPress)}
       disabled={disabled}
       testID={testID}

@@ -15,7 +15,7 @@ import {
   type ComponentProps,
   type ReactNode,
 } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { useQueryClient } from "@tanstack/react-query";
 import { useWindowDimensions, View } from "react-native";
 import { StyleSheet, withUnistyles } from "react-native-unistyles";
@@ -134,7 +134,7 @@ function NotInPreview({
   openInCurrent(): void;
   testID: string;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const action = useMemo(
     () => (
       <Button variant="ghost" onPress={openInCurrent}>
@@ -189,7 +189,7 @@ function BotsColumn({
   /** On a phone the column is the whole Bots tab. */
   full: boolean;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <View style={full ? styles.columnFull : styles.column} testID="bots-next-column">
       {atLimit ? (
@@ -247,7 +247,7 @@ function HomeButton({
   loading: boolean;
   open(): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
   const label =
     waiting > 0
@@ -275,7 +275,7 @@ function NeedsYouScreen({
   loading: boolean;
   params?: Readonly<Record<string, string>>;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const spinner = useMemo(() => <QuietSpinner accessibilityLabel={t("Loading")} />, [t]);
   const empty = (
     <EmptyState
@@ -325,7 +325,7 @@ function HostNeedsYou({
 
 /** The right pane: one thing beside the chat at a time, the Bot panel when it is open. */
 function RightPane({ children }: { children?: ReactNode }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <View style={styles.right} testID="bots-next-right">
       {children ?? <EmptyState icon={PanelRight} title={t("Nothing open beside the chat")} />}
@@ -335,7 +335,7 @@ function RightPane({ children }: { children?: ReactNode }) {
 
 /** Back from the Bot panel to the chat, where the panel takes the chat's place. */
 function BackToChat({ onPress }: { onPress(): void }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   return (
     <View style={styles.back}>
       <Button
@@ -389,7 +389,7 @@ function FrameBotPanel({
 
 /** The phone's tab bar: Bots, Chats and Needs you, with how many things wait on the person. */
 function FrameTabs({ hostId, loading }: { hostId: string | null; loading: boolean }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const waiting = useNeedsYouCount(Boolean(hostId) && !loading);
   return (
     <NativeTabs>
@@ -424,7 +424,7 @@ function TabBody({
   ...column
 }: ColumnProps & { tab: SharedView; params?: Readonly<Record<string, string>> }) {
   const { openInCurrent } = column;
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   if (tab === "conversations") {
     return (
       <Place view="conversations">
@@ -453,7 +453,7 @@ function FrameBody({
   showBotsSettings,
   rosterNotice,
 }: BotsFrameProps & { rosterNotice: string }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const compact = useIsCompactFormFactor();
   const { width } = useWindowDimensions();
   const size: FrameWidth = frameWidth(width, compact);

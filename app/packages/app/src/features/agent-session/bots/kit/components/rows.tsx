@@ -7,6 +7,7 @@ import { botsColor } from "../tokens";
 import { Icon, type KitIcon } from "./icon";
 import { PressRow } from "./press-row";
 import { Text } from "./text";
+import { translateNow } from "../strings";
 
 /**
  * One card of rows with hairline dividers: settings, a Bot's parts, a list of routines. The card is
@@ -112,7 +113,7 @@ export function Row({
   return (
     <PressRow
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityLabel={accessibilityLabel ?? translateNow(title)}
       accessibilityState={pressState}
       disabled={disabled}
       onPress={onPress}

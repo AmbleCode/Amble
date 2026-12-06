@@ -6,6 +6,7 @@ import { botsColor } from "../tokens";
 import { Icon, type KitIcon } from "./icon";
 import { PressRow } from "./press-row";
 import { Text } from "./text";
+import { translateNow } from "../strings";
 
 /** How wide what leads a row is, so every row's words start on the same line. */
 const LEAD = 40;
@@ -63,7 +64,7 @@ export function ListRow({
   return (
     <PressRow
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? title}
+      accessibilityLabel={accessibilityLabel ?? translateNow(title)}
       accessibilityState={pressState}
       disabled={disabled}
       onPress={onPress}
@@ -106,7 +107,10 @@ export function SettingRow({
   return (
     <PressRow
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? (value ? `${title}, ${value}` : title)}
+      accessibilityLabel={
+        accessibilityLabel ??
+        (value ? `${translateNow(title)}, ${translateNow(value)}` : translateNow(title))
+      }
       accessibilityState={pressState}
       disabled={disabled}
       onPress={onPress}

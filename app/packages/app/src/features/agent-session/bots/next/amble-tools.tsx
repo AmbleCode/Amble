@@ -4,7 +4,7 @@
 // layout shows, mounted on the same reads; nothing here asks a computer for anything new, grants
 // anything or writes anything of its own.
 import { useCallback, useMemo, useState } from "react";
-import { useTranslation } from "react-i18next";
+import { useBotsStrings } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import { AdaptiveModalSheet } from "@/components/adaptive-modal-sheet";
@@ -51,7 +51,7 @@ export function AmbleTools({
   showBotsSettings,
   openInCurrent,
 }: AmbleToolsProps) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const [menu, setMenu] = useState(false);
   const [tool, setTool] = useState<AmbleTool | null>(null);
   const dot = botId ? (data.dots.find((row) => row.id === botId) ?? null) : null;

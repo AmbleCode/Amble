@@ -14,8 +14,8 @@ import {
   Sparkles,
 } from "lucide-react-native";
 import { useCallback, useMemo, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
-import type { TFunction } from "i18next";
+import { useBotsStrings } from "../kit/strings";
+import type { BotsT } from "../kit/strings";
 import { View } from "react-native";
 import { StyleSheet } from "react-native-unistyles";
 import {
@@ -43,7 +43,7 @@ const ICONS: Record<BotThing, KitIcon> = {
   activity: Activity,
 };
 
-function titleOf(t: TFunction, thing: BotThing): string {
+function titleOf(t: BotsT, thing: BotThing): string {
   switch (thing) {
     case "conversations":
       return t("Conversations");
@@ -64,7 +64,7 @@ function titleOf(t: TFunction, thing: BotThing): string {
   }
 }
 
-function summaryOf(t: TFunction, row: BotThingRow, computer: string): string {
+function summaryOf(t: BotsT, row: BotThingRow, computer: string): string {
   if (row.target.kind === "current") return t("Opens in the current layout");
   switch (row.thing) {
     case "conversations":
@@ -104,7 +104,7 @@ function BotThingItem({
   showRoutines(botId: string): void;
   showUpkeep(place: UpkeepThing, botId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const { target } = row;
   const press = useCallback(() => {
     if (target.kind === "group") reveal(target.group);
@@ -141,7 +141,7 @@ function BotThings({
   showRoutines(botId: string): void;
   showUpkeep(place: UpkeepThing, botId: string): void;
 }) {
-  const { t } = useTranslation();
+  const { t } = useBotsStrings();
   const rows = useMemo(() => botPanelRows({ dot, chats: data.chats }), [data.chats, dot]);
   const serverId = resolveDotComputerServerId(dot, data.chats, data.runsOn);
   const computer = serverId
