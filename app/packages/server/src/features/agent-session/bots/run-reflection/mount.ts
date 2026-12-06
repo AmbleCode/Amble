@@ -381,7 +381,7 @@ export function createRunReflectionMount(
       finished.clear();
       reflectionTurns.clear();
       pending.clear();
-      for (const agentId of [...upkeepRestores.keys()]) void restoreUpkeep(agentId);
+      for (const agentId of upkeepRestores.keys()) void restoreUpkeep(agentId);
     },
   };
 }

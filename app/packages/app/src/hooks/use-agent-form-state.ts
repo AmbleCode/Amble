@@ -183,6 +183,26 @@ async function persistProviderPreferences(input: {
   );
 }
 
+/** Says once that the model a draft or preference saved has retired and its replacement is in use. */
+function useSavedModelRemapNotice(input: {
+  isCreateFlow: boolean;
+  isPreferencesLoading: boolean;
+  provider: AgentProvider | null;
+  savedModel: string | null | undefined;
+  preferences: FormPreferences;
+  availableModels: AgentModelDefinition[] | null;
+}): void {
+  const { isCreateFlow, isPreferencesLoading, provider, savedModel, preferences, availableModels } =
+    input;
+  const active = isCreateFlow && !isPreferencesLoading;
+  const reference =
+    savedModel?.trim() ||
+    (provider ? preferences.providerPreferences?.[provider]?.model : "") ||
+    "";
+  const remap = remapRetiredModelId(availableModels, reference);
+  useRetiredModelRemapNotice(active && remap.from ? { from: remap.from, to: remap.modelId } : null);
+}
+
 export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFormStateResult {
   const { serverId, initialValues, workingDir, isVisible = true, isCreateFlow = true } = options;
 
@@ -623,16 +643,14 @@ export function useAgentFormState(options: UseAgentFormStateOptions): UseAgentFo
     ? providerDefinitionMap.get(formState.provider)
     : undefined;
   const effectiveModel = resolveEffectiveModel(availableModels, formState.model);
-  const savedModelReference =
-    initialValues?.model?.trim() ||
-    (formState.provider ? preferences.providerPreferences?.[formState.provider]?.model : "") ||
-    "";
-  const modelRemap = remapRetiredModelId(availableModels, savedModelReference);
-  useRetiredModelRemapNotice(
-    isCreateFlow && !isPreferencesLoading && modelRemap.from
-      ? { from: modelRemap.from, to: modelRemap.modelId }
-      : null,
-  );
+  useSavedModelRemapNotice({
+    isCreateFlow,
+    isPreferencesLoading,
+    provider: formState.provider,
+    savedModel: initialValues?.model,
+    preferences,
+    availableModels,
+  });
   const availableThinkingOptionsRaw = effectiveModel?.thinkingOptions;
   const availableThinkingOptions = useMemo(
     () => availableThinkingOptionsRaw ?? [],

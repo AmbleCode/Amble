@@ -180,49 +180,47 @@ describe("run reflection mount", () => {
     expect(s.sent).toHaveLength(1);
   });
 
-  describe("upkeep model", () => {
-    it("is in force for the reflection turn and undone when that turn ends", async () => {
-      const s = setup();
-      const events: string[] = [];
-      const restore = vi.fn(async () => {
-        events.push("restore");
-      });
-      s.ports.useUpkeepModel = async () => {
-        events.push("apply");
-        return restore;
-      };
-      const send = s.ports.sendReflectionTurn;
-      s.ports.sendReflectionTurn = async (input) => {
-        events.push("send");
-        await send(input);
-      };
-      await settle(s);
-      expect(events).toEqual(["apply", "send"]);
-      await s.mount.handle({ kind: "completed", agentId: BOT, runId: "refl-run-1", atMs: T0 });
-      expect(events).toEqual(["apply", "send", "restore"]);
-      // A later, unrelated turn end does not undo it a second time.
-      await s.mount.handle(finished("completed", "run-2"));
-      expect(restore).toHaveBeenCalledTimes(1);
+  it("upkeep model is in force for the reflection turn and undone when that turn ends", async () => {
+    const s = setup();
+    const events: string[] = [];
+    const restore = vi.fn(async () => {
+      events.push("restore");
     });
+    s.ports.useUpkeepModel = async () => {
+      events.push("apply");
+      return restore;
+    };
+    const send = s.ports.sendReflectionTurn;
+    s.ports.sendReflectionTurn = async (input) => {
+      events.push("send");
+      await send(input);
+    };
+    await settle(s);
+    expect(events).toEqual(["apply", "send"]);
+    await s.mount.handle({ kind: "completed", agentId: BOT, runId: "refl-run-1", atMs: T0 });
+    expect(events).toEqual(["apply", "send", "restore"]);
+    // A later, unrelated turn end does not undo it a second time.
+    await s.mount.handle(finished("completed", "run-2"));
+    expect(restore).toHaveBeenCalledTimes(1);
+  });
 
-    it("is undone when the reflection send fails", async () => {
-      const s = setup();
-      s.state.sendFails = true;
-      const restore = vi.fn(async () => undefined);
-      s.ports.useUpkeepModel = async () => restore;
-      expect(await settle(s)).toMatchObject({ type: "skipped", reason: "delivery_failed" });
-      expect(restore).toHaveBeenCalledTimes(1);
-    });
+  it("upkeep model is undone when the reflection send fails", async () => {
+    const s = setup();
+    s.state.sendFails = true;
+    const restore = vi.fn(async () => undefined);
+    s.ports.useUpkeepModel = async () => restore;
+    expect(await settle(s)).toMatchObject({ type: "skipped", reason: "delivery_failed" });
+    expect(restore).toHaveBeenCalledTimes(1);
+  });
 
-    it("never blocks the reflection when it cannot be applied", async () => {
-      const s = setup();
-      s.ports.useUpkeepModel = async () => {
-        throw new Error("no model");
-      };
-      expect(await settle(s)).toMatchObject({ type: "reflected" });
-      expect(s.sent).toHaveLength(1);
-      expect(s.diagnostics).toContain("SONG_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
-    });
+  it("upkeep model never blocks the reflection when it cannot be applied", async () => {
+    const s = setup();
+    s.ports.useUpkeepModel = async () => {
+      throw new Error("no model");
+    };
+    expect(await settle(s)).toMatchObject({ type: "reflected" });
+    expect(s.sent).toHaveLength(1);
+    expect(s.diagnostics).toContain("SONG_RUN_REFLECTION_UPKEEP_UNAVAILABLE");
   });
 
   it("skips failed and canceled runs", async () => {
