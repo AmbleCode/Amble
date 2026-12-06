@@ -129,6 +129,15 @@ function diagnostic(line: string): Candidate | undefined {
     const level = severity(plain[1]!);
     return { severity: level, message: safeMessage(plain[2]!, level) };
   }
+  // Gradle prints these as plain problem lines. The platform number and path are never exposed.
+  if (/^>?\s*Failed to find target with hash string 'android-[^']{1,40}'/u.test(line))
+    return { severity: "error", message: "A required Android SDK platform is not installed." };
+  if (
+    /^>?\s*Failed to install the following Android SDK packages as some licen[cs]es have not been accepted/u.test(
+      line,
+    )
+  )
+    return { severity: "error", message: "Android SDK licences have not been accepted." };
   if (
     /^(?:Undefined symbols? for architecture|ld: (?:symbol\(s\) not found|library .+ not found|framework .+ not found))/u.test(
       line,
