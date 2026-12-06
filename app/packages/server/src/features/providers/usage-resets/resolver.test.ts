@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import {
   failureWindow,
+  forecastRunsOut,
   MAX_RESET_AHEAD_MS,
   reconcileReset,
   SAME_WINDOW_TOLERANCE_MS,
@@ -237,5 +238,57 @@ describe("UsageResetResolver", () => {
       },
     });
     expect(await instance.resolve({ connectionId: "codex", agentId: "agent" })).toBeNull();
+  });
+});
+
+describe("live usage", () => {
+  test("reads the fullest live window with the provider's own forecast", () => {
+    const { instance } = resolver();
+    instance.observe("claude", [
+      { id: "five_hour", usedPct: 40, resetsAt: iso(NOW + 2 * HOUR) },
+      {
+        id: "weekly",
+        usedPct: 70,
+        resetsAt: iso(NOW + 72 * HOUR),
+        runsOutAt: iso(NOW + 10 * HOUR),
+      },
+    ]);
+    expect(instance.liveConnections()).toEqual(["claude"]);
+    expect(instance.liveUsage("claude")).toEqual({
+      window: "weekly",
+      usedPct: 70,
+      resetsAt: NOW + 72 * HOUR,
+      runsOutAt: NOW + 10 * HOUR,
+      observedAt: NOW,
+    });
+    expect(instance.liveUsage("codex")).toBeNull();
+  });
+
+  test("a window that already ended says nothing", () => {
+    const { instance, moveTo } = resolver();
+    instance.observe("codex", [{ id: "five_hour", usedPct: 90, resetsAt: iso(NOW + HOUR) }]);
+    moveTo(NOW + HOUR + MINUTE);
+    expect(instance.liveUsage("codex")).toBeNull();
+  });
+
+  test("forecasts from the window's average pace", () => {
+    // Half of a five-hour window gone and 60% used: it runs out before it resets.
+    const resetsAt = NOW + 150 * MINUTE;
+    const runsOut = forecastRunsOut({ resetsAt, usedPct: 60, durationSeconds: 5 * 3_600 }, NOW);
+    expect(runsOut).toBe(NOW + (40 / 60) * 150 * MINUTE);
+    // On pace to finish under the limit: no forecast.
+    expect(forecastRunsOut({ resetsAt, usedPct: 30, durationSeconds: 5 * 3_600 }, NOW)).toBeNull();
+    // Too early in the window, unknown length, full or untouched: no forecast.
+    expect(
+      forecastRunsOut(
+        { resetsAt: NOW + 5 * HOUR - 30_000, usedPct: 5, durationSeconds: 5 * 3_600 },
+        NOW,
+      ),
+    ).toBeNull();
+    expect(forecastRunsOut({ resetsAt, usedPct: 60 }, NOW)).toBeNull();
+    expect(forecastRunsOut({ resetsAt, usedPct: 100, durationSeconds: 5 * 3_600 }, NOW)).toBeNull();
+    expect(forecastRunsOut({ resetsAt, usedPct: 0, durationSeconds: 5 * 3_600 }, NOW)).toBeNull();
+    // A provider forecast after the reset is not a forecast.
+    expect(forecastRunsOut({ resetsAt, usedPct: 60, runsOutAt: resetsAt + HOUR }, NOW)).toBeNull();
   });
 });

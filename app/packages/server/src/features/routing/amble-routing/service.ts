@@ -92,6 +92,7 @@ export class AmbleRoutingService {
             entries: this.coordinator.usageEntries(),
             ...activeEntryField(this.coordinator.activeEntryId()),
             health: this.coordinator.health(),
+            connections: this.coordinator.connectionUsage(),
             error: null,
           },
         };

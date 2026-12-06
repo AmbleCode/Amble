@@ -6109,7 +6109,13 @@ describe("account switch MCP tools", () => {
     runtimeInfo: { model: "m0" },
   });
 
-  async function setup(options?: { callerAgentId?: string }) {
+  async function setup(options?: {
+    callerAgentId?: string;
+    routingUsageForProvider?: (providerId: string) => {
+      usedPct: number | null;
+      backAt: string | null;
+    };
+  }) {
     const { agentManager, agentStorage, spies } = createTestDeps();
     const managerSpies = spies.agentManager as unknown as Record<string, Mock>;
     managerSpies.getAgent.mockReturnValue(agent());
@@ -6167,6 +6173,8 @@ describe("account switch MCP tools", () => {
     expect(targets.find((t) => t.provider === "codex")).toMatchObject({
       current: false,
       eligible: true,
+      usedPct: null,
+      backAt: null,
     });
     expect(targets.find((t) => t.provider === "opencode")).toMatchObject({
       eligible: false,
@@ -6174,6 +6182,28 @@ describe("account switch MCP tools", () => {
     });
     expect(JSON.stringify(response.structuredContent)).not.toMatch(/token|secret|apiKey/i);
     expect(managerSpies.continueOnProvider).not.toHaveBeenCalled();
+  });
+
+  it("adds the recorded share and back-at to switch targets", async () => {
+    const { server } = await setup({
+      routingUsageForProvider: (provider) =>
+        provider === "codex"
+          ? { usedPct: 87, backAt: "2026-12-05T21:40:00.000Z" }
+          : { usedPct: null, backAt: null },
+    });
+    const response = await registeredTool(server, "list_agent_switch_targets").handler({
+      agentId: "agent-1",
+    });
+    const targets = response.structuredContent.targets as Array<Record<string, unknown>>;
+    expect(targets.find((target) => target.provider === "codex")).toMatchObject({
+      usedPct: 87,
+      backAt: "2026-12-05T21:40:00.000Z",
+    });
+    expect(targets.find((target) => target.provider === "claude")).toMatchObject({
+      usedPct: null,
+      backAt: null,
+    });
+    expect(JSON.stringify(response.structuredContent)).not.toMatch(/token|secret|apiKey/i);
   });
 
   it("moves another agent through the same-chat Fork operation", async () => {

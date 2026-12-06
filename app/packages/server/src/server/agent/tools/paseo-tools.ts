@@ -378,6 +378,11 @@ export interface PaseoToolHostDependencies {
    * follows the websocket rule: null for a caller owned by an app-only principal.
    */
   ambleRoutingProvider?: (callerAgentId?: string) => ProviderSnapshotEntry | null;
+  /** Recorded usage for a saved connection, for account switch targets. Read-only. */
+  routingUsageForProvider?: (providerId: string) => {
+    usedPct: number | null;
+    backAt: string | null;
+  };
   /** Daemon-scoped peer coordination runtime; absent for read-only or early catalogs. */
   getPeerRuntime?: () => PeerRuntime | undefined;
   /** Describes the agent-scoped catalog (native manifests) without binding a caller. */
@@ -3584,6 +3589,7 @@ function createToolCatalog(
           status: summary.status,
         };
       }),
+    usageForProvider: (providerId) => options.routingUsageForProvider?.(providerId),
   });
 
   registerTool(

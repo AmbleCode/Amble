@@ -1836,6 +1836,10 @@ export async function createPaseoDaemon(
   const usageResets = new UsageResetResolver({
     usageSource: ({ agentId }) => pluginRuntime.cachedAgentUsageWindows(agentId),
   });
+  ambleRouting.coordinator.withLiveUsage({
+    connections: () => usageResets.liveConnections(),
+    read: (connectionId) => usageResets.liveUsage(connectionId),
+  });
   const agentManager: AgentManager = new AgentManager({
     idleRuntimeSettings: () => daemonConfigStore.get(),
     idleRuntimeHasExternalWork: (agent) => !chatUnloadWork || chatUnloadWork.hasWork(agent),
@@ -3510,6 +3514,8 @@ export async function createPaseoDaemon(
       )
         ? ambleRouting.coordinator.providerEntry()
         : null,
+    routingUsageForProvider: (providerId) =>
+      ambleRouting.coordinator.connectionUsageFor(providerId),
     daemonConfigStore,
     github,
     workspaceGitService,

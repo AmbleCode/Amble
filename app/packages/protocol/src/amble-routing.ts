@@ -165,6 +165,23 @@ export const AmbleRoutingUsageEntrySchema = z.object({
 });
 
 /**
+ * One saved connection's own usage reading, independent of the routing list, so a model picker or
+ * switch target can show "used" and "back at" for any connection the host has observed.
+ */
+export const AmbleRoutingConnectionUsageSchema = z.object({
+  providerId: Id,
+  /** Present when the reading belongs to one model rather than the whole connection. */
+  modelId: Id.optional(),
+  /** 0-100, rounded; absent when the provider did not report both remaining and limit. */
+  usedPct: z.number().min(0).max(100).nullable(),
+  /** ISO time a reported limit clears; null when the connection is usable now. */
+  backAt: z.string().max(64).nullable(),
+  /** ISO time the connection is forecast to run out at its current pace; absent on older hosts. */
+  runsOutAt: z.string().max(64).nullable().optional(),
+  observedAt: z.string().max(64).optional(),
+});
+
+/**
  * Liveness snapshot of Amble Routing on the host. Additive: older hosts omit `health` from the
  * usage response and clients show "unavailable". Times are ISO strings from the host clock;
  * no entry label, key or provider output appears here.
@@ -233,6 +250,8 @@ export const AmbleRoutingUsageGetResponseSchema = z.object({
     activeEntryId: Id.optional(),
     /** COMPAT(amble-routing-health): absent on hosts older than this field. */
     health: AmbleRoutingHealthSchema.optional(),
+    /** Per-connection readings outside the list; absent on hosts older than this field. */
+    connections: z.array(AmbleRoutingConnectionUsageSchema).max(500).optional(),
     error: AmbleRoutingErrorSchema.nullable(),
   }),
 });
@@ -262,6 +281,7 @@ export type AmbleRoutingEntry = z.infer<typeof AmbleRoutingEntrySchema>;
 export type AmbleRoutingList = z.infer<typeof AmbleRoutingListSchema>;
 export type AmbleRoutingListSnapshot = z.infer<typeof AmbleRoutingListSnapshotSchema>;
 export type AmbleRoutingUsageEntry = z.infer<typeof AmbleRoutingUsageEntrySchema>;
+export type AmbleRoutingConnectionUsage = z.infer<typeof AmbleRoutingConnectionUsageSchema>;
 export type AmbleRoutingHealth = z.infer<typeof AmbleRoutingHealthSchema>;
 export type AmbleRoutingWarning = z.infer<typeof AmbleRoutingWarningSchema>;
 export type AmbleRoutingError = z.infer<typeof AmbleRoutingErrorSchema>;
