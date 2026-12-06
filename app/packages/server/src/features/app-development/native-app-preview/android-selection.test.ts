@@ -292,4 +292,35 @@ val x = alias(computed())`,
       ]).split("Custom convention plugins").length,
     ).toBe(2);
   });
+
+  test("ignores conditions inside signingConfigs but not elsewhere in the module", async () => {
+    const signing = [
+      "signingConfigs {",
+      '    create("release") {',
+      '        storePassword = if (exists) "android" else System.getenv("store_password")',
+      "    }",
+      "}",
+    ].join("\n");
+    const header = [
+      "plugins { id(\"com.android.application\") }",
+      'android { defaultConfig { applicationId = "com.example.signed" }',
+    ].join("\n");
+    const { root, filesystem } = fixture({
+      "settings.gradle.kts": settings,
+      "app/build.gradle.kts": `${header}\n${signing}\n}`,
+    });
+    expect((await inspectAndroidSelections({ projectDirectory: root, filesystem })).selections).toEqual([
+      { projectPath: ".", modulePath: "app", variantName: "debug", applicationId: "com.example.signed" },
+    ]);
+    const dynamic = fixture({
+      "settings.gradle.kts": settings,
+      "app/build.gradle.kts": `${header}\n${signing}\nval minify = if (flag) 1 else 2\n}`,
+    });
+    const result = await inspectAndroidSelections({
+      projectDirectory: dynamic.root,
+      filesystem: dynamic.filesystem,
+    });
+    expect(result.selections).toEqual([]);
+    expect(result.diagnostics).toEqual([{ code: "ANDROID_SELECTION_DYNAMIC_CONFIGURATION" }]);
+  });
 });

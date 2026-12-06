@@ -79,15 +79,40 @@ function pluginAliasReference(tokens: Token[], index: number): number | undefine
     return undefined;
   return names.length > 2 ? cursor : undefined;
 }
-const unsupported = (tokens: Token[]) =>
-  tokens.some(
+/**
+ * Token ranges inside `signingConfigs { ... }`. Signing chooses release keys; it never decides
+ * which module or variant can be selected, and a debug preview is not signed with them.
+ */
+function signingConfigRanges(tokens: Token[]): Array<[number, number]> {
+  const ranges: Array<[number, number]> = [];
+  for (let index = 0; index + 1 < tokens.length; index++) {
+    if (tokens[index]?.kind !== "word" || tokens[index]?.value !== "signingConfigs") continue;
+    if (tokens[index + 1]?.value !== "{") continue;
+    let depth = 1;
+    let end = index + 2;
+    for (; end < tokens.length && depth > 0; end++) {
+      if (tokens[end]?.value === "{") depth++;
+      if (tokens[end]?.value === "}") depth--;
+    }
+    if (depth === 0) {
+      ranges.push([index + 2, end - 1]);
+      index = end - 1;
+    }
+  }
+  return ranges;
+}
+const unsupported = (tokens: Token[]) => {
+  const signing = signingConfigRanges(tokens);
+  return tokens.some(
     (token, index) =>
       token.kind === "word" &&
       ["if", "when", "for", "while", "each", "projectDir", "alias", "includeBuild"].includes(
         token.value,
       ) &&
-      !(token.value === "alias" && pluginAliasReference(tokens, index) !== undefined),
+      !(token.value === "alias" && pluginAliasReference(tokens, index) !== undefined) &&
+      !signing.some(([start, end]) => index >= start && index < end),
   );
+};
 
 function includeAt(tokens: Token[], start: number, result: Set<string>): number | undefined {
   const parenthesized = tokens[start + 1]?.value === "(";
