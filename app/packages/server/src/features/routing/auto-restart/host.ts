@@ -7,7 +7,12 @@ import {
   type LimitPolicy,
 } from "@getpaseo/protocol/limit-policy";
 import { SONG_AGENT_DESCRIPTOR_LABEL } from "@getpaseo/protocol/song-creation";
-import { AutoRestartService, type AutoRestartSchedules, type LimitPolicyChat } from "./service.js";
+import {
+  AutoRestartService,
+  type AutoRestartAlert,
+  type AutoRestartSchedules,
+  type LimitPolicyChat,
+} from "./service.js";
 import type { ContinuationChildFacts } from "./schedule.js";
 import { AutoRestartStore, type PendingRestart } from "./store.js";
 
@@ -37,6 +42,12 @@ export interface AutoRestartHostPorts {
       agentId: string,
       item: { type: "notification"; level: "info" | "warning"; message: string },
     ): Promise<unknown>;
+    /** One host-worded notification, filtered by the person's notification settings. */
+    announceAttention?(
+      agentId: string,
+      reason: "finished" | "error",
+      notice: { title: string; body: string },
+    ): void;
   };
   agentStorage: {
     get(id: string): Promise<(ChatFacts & { archivedAt?: string | null }) | null>;
@@ -130,6 +141,50 @@ async function childrenOf(
   return [...facts.values()];
 }
 
+/**
+ * What a notification says. Fixed host wording: no chat title, message text or account name, so it
+ * shows no more than the existing "needs attention" notifications do.
+ */
+export function describeAutoRestartAlert(alert: AutoRestartAlert): {
+  reason: "finished" | "error";
+  notice: { title: string; body: string };
+} {
+  switch (alert.kind) {
+    case "waiting":
+      return {
+        reason: "error",
+        notice: {
+          title: "A chat is waiting for usage",
+          body: `Amble will continue it at ${alert.when}.`,
+        },
+      };
+    case "continued":
+      return {
+        reason: "finished",
+        notice: {
+          title: "A chat continued",
+          body: "Usage returned and Amble sent the continuation.",
+        },
+      };
+    case "not-sent":
+      return {
+        reason: "error",
+        notice: {
+          title: "A continuation was not sent",
+          body: "Amble stopped before sending it. Open the chat to send it again.",
+        },
+      };
+    case "stopped":
+      return {
+        reason: "error",
+        notice: {
+          title: "Auto Restart stopped",
+          body: `A chat hit a limit after ${alert.attempts} continuations in a row. Send a message to continue.`,
+        },
+      };
+  }
+}
+
 /** Compose Auto Restart from the host's owners. It starts no timer or listener of its own. */
 export function createAutoRestart(ports: AutoRestartHostPorts): AutoRestartHost {
   const service: AutoRestartService = new AutoRestartService({
@@ -141,6 +196,10 @@ export function createAutoRestart(ports: AutoRestartHostPorts): AutoRestartHost 
     children: (agentId) => childrenOf(ports, agentId),
     notify: (agentId, level, message) =>
       ports.agentManager.appendTimelineItem(agentId, { type: "notification", level, message }),
+    alert: (agentId, alert) => {
+      const { reason, notice } = describeAutoRestartAlert(alert);
+      ports.agentManager.announceAttention?.(agentId, reason, notice);
+    },
     logger: ports.logger,
     now: ports.now,
     timeZone: ports.timeZone,

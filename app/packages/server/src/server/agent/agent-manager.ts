@@ -6300,6 +6300,22 @@ export class AgentManager {
     });
   }
 
+  /**
+   * One host-written notification for a chat, with no change to its unread or attention state.
+   * It goes through the same presence plan, user preferences and workspace mutes as every other
+   * attention event: `error` for something the person should look at, `finished` for news.
+   * The text is fixed by the host and never carries message content.
+   */
+  announceAttention(
+    agentId: string,
+    reason: "finished" | "error",
+    notice: { title: string; body: string },
+  ): void {
+    const agent = this.agents.get(agentId);
+    if (!agent) return;
+    this.broadcastAgentAttention(agent, reason, undefined, notice);
+  }
+
   /** Clears the browser-help attention only: a real pending permission keeps its own attention. */
   async clearBotBrowserHelpAttention(agentId: string): Promise<void> {
     const agent = this.agents.get(agentId);
