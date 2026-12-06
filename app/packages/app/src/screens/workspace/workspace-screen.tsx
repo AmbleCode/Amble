@@ -3882,9 +3882,7 @@ function WorkspaceScreenContent({
             label={t("workspace.header.actions.shareApp")}
           />
         ) : null}
-        {workspaceDirectory ? (
-          <>{workspaceActionsInBar ? null : explorerControls.headerAction}</>
-        ) : null}
+        {workspaceDirectory ? (workspaceActionsInBar ? null : explorerControls.headerAction) : null}
         {closeBesideAction}
       </View>
     ),

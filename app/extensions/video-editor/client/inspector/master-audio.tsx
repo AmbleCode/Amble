@@ -30,6 +30,22 @@ export function MasterAudioSection({ api, busy }: { api: EditorApi; busy: boolea
     normalize?: { targetLufs?: number } | null;
     limiter?: { ceilingDb?: number } | null;
   }) => api.apply({ type: "set_master_audio", ...patch });
+  const normalizeToggle = (
+    <Toggle
+      label="Normalize loudness"
+      on={target !== null}
+      disabled={busy}
+      onChange={(on) => set({ normalize: on ? {} : null })}
+    />
+  );
+  const limiterToggle = (
+    <Toggle
+      label="Master limiter"
+      on={ceiling !== null}
+      disabled={busy}
+      onChange={(on) => set({ limiter: on ? {} : null })}
+    />
+  );
   return (
     <View style={[styles.section, { gap: 8 }]}>
       <SectionHeader
@@ -41,17 +57,7 @@ export function MasterAudioSection({ api, busy }: { api: EditorApi; busy: boolea
         }
         resetLabel="Turn off master audio"
       />
-      <SectionHeader
-        title="Normalize loudness"
-        right={
-          <Toggle
-            label="Normalize loudness"
-            on={target !== null}
-            disabled={busy}
-            onChange={(on) => set({ normalize: on ? {} : null })}
-          />
-        }
-      />
+      <SectionHeader title="Normalize loudness" right={normalizeToggle} />
       {target !== null ? (
         <>
           <ChipRow>
@@ -78,17 +84,7 @@ export function MasterAudioSection({ api, busy }: { api: EditorApi; busy: boolea
           />
         </>
       ) : null}
-      <SectionHeader
-        title="Limiter"
-        right={
-          <Toggle
-            label="Master limiter"
-            on={ceiling !== null}
-            disabled={busy}
-            onChange={(on) => set({ limiter: on ? {} : null })}
-          />
-        }
-      />
+      <SectionHeader title="Limiter" right={limiterToggle} />
       {ceiling !== null ? (
         <Slider
           label="Ceiling"

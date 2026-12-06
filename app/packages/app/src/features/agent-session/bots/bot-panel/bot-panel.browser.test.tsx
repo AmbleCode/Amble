@@ -1,5 +1,5 @@
 /* eslint-disable react-perf/jsx-no-new-object-as-prop, react-perf/jsx-no-new-function-as-prop -- Synthetic fixtures swap props to prove disclosure state survives data changes. */
-import React, { act, useState } from "react";
+import React, { act, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ReduceMotion, ReducedMotionConfig } from "react-native-reanimated";
 import { SafeAreaFrameContext, SafeAreaInsetsContext } from "react-native-safe-area-context";
@@ -662,10 +662,11 @@ async function mount(
   let setProps: (next: (props: BotPanelProps) => BotPanelProps) => void = () => undefined;
   function Fixture() {
     const [props, set] = useState(initial);
+    const frame = useMemo(() => ({ x: 0, y: 0, width, height }), []);
     setProps = (next) => set((current) => next(current));
     return (
       <SafeAreaInsetsContext.Provider value={SAFE_INSETS}>
-        <SafeAreaFrameContext.Provider value={{ x: 0, y: 0, width, height }}>
+        <SafeAreaFrameContext.Provider value={frame}>
           <GestureHandlerRootView style={FILL}>
             <KeyboardActionDispatcherProvider>
               <BottomSheetModalProvider>

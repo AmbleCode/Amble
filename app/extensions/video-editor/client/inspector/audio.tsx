@@ -71,20 +71,35 @@ function AudioControls({
   const settle = busy;
   const processed = hasAudioProcessing(clip) || clip.volume !== 1;
   const section = [styles.section, { gap: 6 }];
+  const muteToggle = (
+    <Toggle
+      label={clip.muted ? "Unmute clip" : "Mute clip"}
+      text={clip.muted ? "Muted" : "Mute"}
+      on={clip.muted}
+      onChange={(muted) => api.apply({ type: "set_clip", clipId: clip.id, muted })}
+    />
+  );
+  const compressorToggle = (
+    <Toggle
+      label="Compressor"
+      on={audio.compressorOn}
+      onChange={(enabled) => setAudio({ compressor: { enabled } })}
+    />
+  );
+  const duckingToggle = (
+    <Toggle
+      label="Ducking"
+      on={audio.duck.enabled}
+      onChange={(enabled) => setAudio({ duck: { enabled } })}
+    />
+  );
   return (
     <View style={{ gap: 10 }}>
       <View style={section}>
         <SectionHeader
           title="Level"
           onReset={clip.volume !== 1 ? () => setVolume(1) : undefined}
-          right={
-            <Toggle
-              label={clip.muted ? "Unmute clip" : "Mute clip"}
-              text={clip.muted ? "Muted" : "Mute"}
-              on={clip.muted}
-              onChange={(muted) => api.apply({ type: "set_clip", clipId: clip.id, muted })}
-            />
-          }
+          right={muteToggle}
         />
         <Slider
           label="Volume"
@@ -187,13 +202,7 @@ function AudioControls({
               ? () => setAudio({ compressor: null })
               : undefined
           }
-          right={
-            <Toggle
-              label="Compressor"
-              on={audio.compressorOn}
-              onChange={(enabled) => setAudio({ compressor: { enabled } })}
-            />
-          }
+          right={compressorToggle}
         />
         {audio.compressorOn ? (
           <>
@@ -337,13 +346,7 @@ function AudioControls({
         <SectionHeader
           title="Ducking"
           onReset={clip.audio?.duck ? () => setAudio({ duck: null }) : undefined}
-          right={
-            <Toggle
-              label="Ducking"
-              on={audio.duck.enabled}
-              onChange={(enabled) => setAudio({ duck: { enabled } })}
-            />
-          }
+          right={duckingToggle}
         />
         {audio.duck.enabled ? (
           <>

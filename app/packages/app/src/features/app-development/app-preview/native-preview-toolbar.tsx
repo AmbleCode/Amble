@@ -177,25 +177,21 @@ export function NativePreviewToolbar({
         </PreviewActionHint>
         {!compact ? (
           <>
-            <>
-              <ProjectTestsControl
-                compact
-                busy={testsBusy}
-                ready={testsReady}
-                run={runProjectTests}
+            <ProjectTestsControl
+              compact
+              busy={testsBusy}
+              ready={testsReady}
+              run={runProjectTests}
+            />
+            <PreviewActionHint label="Project settings">
+              <Button
+                variant="ghost"
+                size={size}
+                leftIcon={SlidersHorizontal}
+                accessibilityLabel="Project settings"
+                onPress={settings}
               />
-            </>
-            <>
-              <PreviewActionHint label="Project settings">
-                <Button
-                  variant="ghost"
-                  size={size}
-                  leftIcon={SlidersHorizontal}
-                  accessibilityLabel="Project settings"
-                  onPress={settings}
-                />
-              </PreviewActionHint>
-            </>
+            </PreviewActionHint>
             <PreviewActionHint label={help}>
               <Button
                 variant="ghost"
@@ -256,26 +252,22 @@ export function NativePreviewToolbar({
               </Button>
             </PreviewActionHint>
           ) : null}
-          <>
-            <PreviewActionHint label="Run the project's declared test script">
-              <Button
-                variant="ghost"
-                leftIcon={FlaskConical}
-                loading={testsBusy}
-                disabled={!testsReady || testsBusy}
-                onPress={runTests}
-              >
-                Run project tests
-              </Button>
-            </PreviewActionHint>
-          </>
-          <>
-            <PreviewActionHint label="Project settings">
-              <Button variant="ghost" leftIcon={SlidersHorizontal} onPress={settings}>
-                Project settings
-              </Button>
-            </PreviewActionHint>
-          </>
+          <PreviewActionHint label="Run the project's declared test script">
+            <Button
+              variant="ghost"
+              leftIcon={FlaskConical}
+              loading={testsBusy}
+              disabled={!testsReady || testsBusy}
+              onPress={runTests}
+            >
+              Run project tests
+            </Button>
+          </PreviewActionHint>
+          <PreviewActionHint label="Project settings">
+            <Button variant="ghost" leftIcon={SlidersHorizontal} onPress={settings}>
+              Project settings
+            </Button>
+          </PreviewActionHint>
           <PreviewActionHint label={help}>
             <Button
               variant="ghost"

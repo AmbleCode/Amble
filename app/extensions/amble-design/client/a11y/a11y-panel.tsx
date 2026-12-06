@@ -79,21 +79,24 @@ function A11yBody() {
               skipped: String(report.summary.contrastSkipped),
             })}
           </Text>
-          {report.findings.map((finding, index) => (
-            <View key={`${finding.code}-${finding.path}-${index}`}>
-              <ListRow
-                title={finding.message}
-                meta={`${SEVERITY_LABEL[finding.severity]()}${finding.wcag ? ` · WCAG ${finding.wcag}` : ""}`}
-                leading={<SeverityDot severity={finding.severity} />}
-                accessibilityLabel={`${SEVERITY_LABEL[finding.severity]()}: ${finding.message}`}
-              />
-              <View style={{ paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }}>
-                <Text style={styles.caption} selectable>
-                  {t("a11y.where", { path: finding.path, line: String(finding.line) })}
-                </Text>
+          {report.findings.map((finding) => {
+            const leading = <SeverityDot severity={finding.severity} />;
+            return (
+              <View key={`${finding.code}-${finding.path}-${finding.line}-${finding.message}`}>
+                <ListRow
+                  title={finding.message}
+                  meta={`${SEVERITY_LABEL[finding.severity]()}${finding.wcag ? ` · WCAG ${finding.wcag}` : ""}`}
+                  leading={leading}
+                  accessibilityLabel={`${SEVERITY_LABEL[finding.severity]()}: ${finding.message}`}
+                />
+                <View style={{ paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }}>
+                  <Text style={styles.caption} selectable>
+                    {t("a11y.where", { path: finding.path, line: String(finding.line) })}
+                  </Text>
+                </View>
               </View>
-            </View>
-          ))}
+            );
+          })}
           {report.truncated ? <Text style={styles.caption}>{t("a11y.truncated")}</Text> : null}
           <Text style={styles.caption}>{report.limits}</Text>
         </PanelSection>

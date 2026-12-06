@@ -1,6 +1,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 import type { MediaClip, VideoAsset } from "../../shared/editor";
+import { withPositionIds } from "../list-keys";
 import { sourceSpan } from "../../shared/features/speed";
 import {
   barsForRange,
@@ -122,9 +123,9 @@ export function Waveform({ clip, ink }: { clip: MediaClip; ink: string }) {
         opacity: clip.muted ? 0.18 : 0.38,
       }}
     >
-      {bars.map((value, index) => (
+      {withPositionIds(bars, "bar").map(({ id, value }) => (
         <View
-          key={index}
+          key={id}
           style={{
             flex: 1,
             marginHorizontal: 0.5,

@@ -78,6 +78,7 @@ function CommentRow({
     { revision: comment.artifactRevision },
   )}`;
   const belowRow = { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm };
+  const leading = <CommentNumber number={comment.number} resolved={resolved} />;
   return (
     <View>
       <ListRow
@@ -86,7 +87,7 @@ function CommentRow({
         selected={selected}
         onPress={onSelect}
         accessibilityLabel={t("comments.show", { n: comment.number })}
-        leading={<CommentNumber number={comment.number} resolved={resolved} />}
+        leading={leading}
       />
 
       {editing !== null ? (

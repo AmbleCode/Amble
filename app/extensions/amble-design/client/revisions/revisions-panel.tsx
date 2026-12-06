@@ -31,15 +31,16 @@ function RevisionRow({
   const { styles } = useStudio();
   const origin = revisionOrigin(info);
   const meta = `${formatRevisionTime(info.at)} · ${formatBytes(info.bytes)}${origin ? ` · ${origin}` : ""}`;
+  const trailing = info.current ? (
+    <Text style={styles.caption}>{t("revisions.current")}</Text>
+  ) : null;
   return (
     <View accessibilityLabel={t("revisions.row", { revision: info.revision })}>
       <ListRow
         title={`r${info.revision}`}
         meta={meta}
         selected={viewing !== null}
-        trailing={
-          info.current ? <Text style={styles.caption}>{t("revisions.current")}</Text> : null
-        }
+        trailing={trailing}
       />
       <View style={[styles.wrap, { paddingHorizontal: SPACE.lg, paddingBottom: SPACE.sm }]}>
         <Button

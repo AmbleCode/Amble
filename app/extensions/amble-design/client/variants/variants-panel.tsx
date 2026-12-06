@@ -55,6 +55,7 @@ function VariantsBody() {
           const current = member.id === session.activeDesignId;
           const hasOpen = !current;
           const hasUse = !isBase && Boolean(group?.base);
+          const leading = <Text style={styles.caption}>r{member.revision}</Text>;
           return (
             <View key={member.id}>
               <ListRow
@@ -62,7 +63,7 @@ function VariantsBody() {
                 meta={isBase ? t("variants.original") : t("variants.variant")}
                 selected={current}
                 accessibilityLabel={member.title}
-                leading={<Text style={styles.caption}>r{member.revision}</Text>}
+                leading={leading}
               />
               {hasOpen || hasUse ? (
                 <View

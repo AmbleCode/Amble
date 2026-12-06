@@ -21,11 +21,7 @@ export function WorkspaceActions({ serverId, workspaceId, cwd }: WorkspaceAction
     icons: GIT_ACTION_ICONS,
   });
 
-  return (
-    <>
-      <GitActionsSplitButton gitActions={gitActions} />
-    </>
-  );
+  return <GitActionsSplitButton gitActions={gitActions} />;
 }
 
 /** The workspace action stays on its existing Git owner and keyboard shortcut. */
@@ -53,17 +49,15 @@ export function WorkspaceArchiveMenuItem({ serverId, cwd }: WorkspaceActionsProp
   );
   if (!archive) return null;
   return (
-    <>
-      <DropdownMenuItem
-        testID="workspace-header-archive"
-        leading={archive.icon}
-        trailing={trailing}
-        disabled={archive.disabled}
-        status={archive.status}
-        onSelect={handleSelect}
-      >
-        {archive.label}
-      </DropdownMenuItem>
-    </>
+    <DropdownMenuItem
+      testID="workspace-header-archive"
+      leading={archive.icon}
+      trailing={trailing}
+      disabled={archive.disabled}
+      status={archive.status}
+      onSelect={handleSelect}
+    >
+      {archive.label}
+    </DropdownMenuItem>
   );
 }

@@ -1253,7 +1253,7 @@ function offersVoiceMode(input: {
 // Inside the narrow-row voice menu the button is a menu item, so it must not sit in a toolbar row.
 function VoiceModeSlot({ children }: { children: React.ReactNode }) {
   const inMenu = useContext(VoiceMenuContext);
-  if (inMenu) return <>{children}</>;
+  if (inMenu) return children;
   return <View style={styles.rightControls}>{children}</View>;
 }
 
