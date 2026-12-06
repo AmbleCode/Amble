@@ -45,6 +45,8 @@ import {
   type UseWorkspaceScriptsMenuPagesInput,
 } from "@/screens/workspace/scripts";
 import { usePluginWorkspaceMenu } from "@/plugins";
+import { ComparisonMenuItem } from "@/features/agent-session/compare-implementations";
+import { useSessionBundleMenu } from "@/features/conversations/session-bundles";
 
 const ThemedEllipsis = withUnistyles(Ellipsis);
 const ThemedArchive = withUnistyles(Archive);
@@ -227,22 +229,37 @@ function workspaceHeaderMenuButtonStyle({
 /**
  * Wide layouts make tabs from the tab strip's `+` menu, so this one carries workspace actions only.
  */
-export function WorkspaceHeaderMenuDesktop(props: WorkspaceHeaderWorkspaceActions) {
+export interface WorkspaceHeaderMenuDesktopProps extends WorkspaceHeaderWorkspaceActions {
+  normalizedServerId: string;
+  normalizedWorkspaceId: string;
+}
+
+export function WorkspaceHeaderMenuDesktop({
+  normalizedServerId,
+  normalizedWorkspaceId,
+  ...props
+}: WorkspaceHeaderMenuDesktopProps) {
   const { t } = useTranslation();
+  const sessionBundle = useSessionBundleMenu(normalizedServerId, normalizedWorkspaceId);
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger
-        testID="workspace-header-menu-trigger"
-        style={workspaceHeaderMenuButtonStyle}
-        accessibilityRole="button"
-        accessibilityLabel={t("workspace.header.actions.workspaceActions")}
-      >
-        <WorkspaceHeaderMenuTriggerIcon />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="start" width={220} testID="workspace-header-menu">
-        <WorkspaceHeaderWorkspaceActionItems {...props} />
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          testID="workspace-header-menu-trigger"
+          style={workspaceHeaderMenuButtonStyle}
+          accessibilityRole="button"
+          accessibilityLabel={t("workspace.header.actions.workspaceActions")}
+        >
+          <WorkspaceHeaderMenuTriggerIcon />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" width={220} testID="workspace-header-menu">
+          <WorkspaceHeaderWorkspaceActionItems {...props} />
+          {sessionBundle.item}
+          <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {sessionBundle.sheet}
+    </>
   );
 }
 
@@ -336,103 +353,109 @@ export function WorkspaceHeaderMenuMobile({
   }, [archive]);
   const scriptsMenu = useWorkspaceScriptsMenuPages(scripts);
   const pluginMenu = usePluginWorkspaceMenu(normalizedServerId, normalizedWorkspaceId);
+  const sessionBundle = useSessionBundleMenu(normalizedServerId, normalizedWorkspaceId);
   const pages = useMemo(
     () => [...scriptsMenu.pages, ...pluginMenu.pages],
     [scriptsMenu.pages, pluginMenu.pages],
   );
 
   return (
-    <DropdownMenu compactMode="sheet">
-      <DropdownMenuTrigger
-        testID="workspace-header-menu-trigger"
-        style={triggerStyle}
-        hitSlop={COMPACT_HEADER_BUTTON_HIT_SLOP}
-        accessibilityRole="button"
-        accessibilityLabel={
-          scriptsMenu.needsAttention
-            ? t("workspace.header.actions.workspaceActionsUnhealthy")
-            : t("workspace.header.actions.workspaceActions")
-        }
-      >
-        {scriptsMenu.needsAttention ? (
-          <WorkspaceHeaderMenuAttentionTriggerIcon />
-        ) : (
-          <WorkspaceHeaderMenuTriggerIcon />
-        )}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent
-        align="start"
-        width={220}
-        testID="workspace-header-menu"
-        pages={pages}
-        sheetTitle={t("workspace.header.actions.workspaceActions")}
-      >
-        <WorkspaceOpenAppMenuItem />
-        {onExitFocusMode ? (
-          <DropdownMenuItem onSelect={onExitFocusMode}>
-            {t("workspace.tabs.actions.exitFocusMode")}
-          </DropdownMenuItem>
-        ) : null}
-        {pane?.splitRight ? (
-          <DropdownMenuItem onSelect={pane.splitRight}>
-            {t("workspace.tabs.actions.splitRight")}
-          </DropdownMenuItem>
-        ) : null}
-        {pane?.splitDown ? (
-          <DropdownMenuItem onSelect={pane.splitDown}>
-            {t("workspace.tabs.actions.splitDown")}
-          </DropdownMenuItem>
-        ) : null}
-        {pane?.toggleMaximized ? (
-          <DropdownMenuItem onSelect={pane.toggleMaximized}>
-            {t(
-              pane.maximized
-                ? "workspace.tabs.actions.restorePane"
-                : "workspace.tabs.actions.maximizePane",
-            )}
-          </DropdownMenuItem>
-        ) : null}
-        {scriptsMenu.trigger}
-        {pluginMenu.rows}
-        {pluginMenu.rows.length > 0 ? <DropdownMenuSeparator /> : null}
-        {showCreateBrowserTab ? (
+    <>
+      <DropdownMenu compactMode="sheet">
+        <DropdownMenuTrigger
+          testID="workspace-header-menu-trigger"
+          style={triggerStyle}
+          hitSlop={COMPACT_HEADER_BUTTON_HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel={
+            scriptsMenu.needsAttention
+              ? t("workspace.header.actions.workspaceActionsUnhealthy")
+              : t("workspace.header.actions.workspaceActions")
+          }
+        >
+          {scriptsMenu.needsAttention ? (
+            <WorkspaceHeaderMenuAttentionTriggerIcon />
+          ) : (
+            <WorkspaceHeaderMenuTriggerIcon />
+          )}
+        </DropdownMenuTrigger>
+        <DropdownMenuContent
+          align="start"
+          width={220}
+          testID="workspace-header-menu"
+          pages={pages}
+          sheetTitle={t("workspace.header.actions.workspaceActions")}
+        >
+          <WorkspaceOpenAppMenuItem />
+          {onExitFocusMode ? (
+            <DropdownMenuItem onSelect={onExitFocusMode}>
+              {t("workspace.tabs.actions.exitFocusMode")}
+            </DropdownMenuItem>
+          ) : null}
+          {pane?.splitRight ? (
+            <DropdownMenuItem onSelect={pane.splitRight}>
+              {t("workspace.tabs.actions.splitRight")}
+            </DropdownMenuItem>
+          ) : null}
+          {pane?.splitDown ? (
+            <DropdownMenuItem onSelect={pane.splitDown}>
+              {t("workspace.tabs.actions.splitDown")}
+            </DropdownMenuItem>
+          ) : null}
+          {pane?.toggleMaximized ? (
+            <DropdownMenuItem onSelect={pane.toggleMaximized}>
+              {t(
+                pane.maximized
+                  ? "workspace.tabs.actions.restorePane"
+                  : "workspace.tabs.actions.maximizePane",
+              )}
+            </DropdownMenuItem>
+          ) : null}
+          {scriptsMenu.trigger}
+          {pluginMenu.rows}
+          {pluginMenu.rows.length > 0 ? <DropdownMenuSeparator /> : null}
+          {showCreateBrowserTab ? (
+            <DropdownMenuItem
+              testID="workspace-header-new-browser"
+              leading={MENU_NEW_BROWSER_ICON}
+              onSelect={handleCreateBrowser}
+            >
+              {t("workspace.header.actions.newBrowser")}
+            </DropdownMenuItem>
+          ) : null}
+          <WorkspaceHeaderWorkspaceActionItems {...workspaceActions} />
+          {sessionBundle.item}
+          <ComparisonMenuItem serverId={normalizedServerId} workspaceId={normalizedWorkspaceId} />
+          <DropdownMenuSeparator />
           <DropdownMenuItem
-            testID="workspace-header-new-browser"
-            leading={MENU_NEW_BROWSER_ICON}
-            onSelect={handleCreateBrowser}
+            testID="workspace-header-archive-workspace"
+            leading={MENU_ARCHIVE_ICON}
+            disabled={!canArchive}
+            onSelect={handleArchiveWorkspace}
           >
-            {t("workspace.header.actions.newBrowser")}
+            {t("sidebar.workspace.actions.archiveWorkspace")}
           </DropdownMenuItem>
-        ) : null}
-        <WorkspaceHeaderWorkspaceActionItems {...workspaceActions} />
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          testID="workspace-header-archive-workspace"
-          leading={MENU_ARCHIVE_ICON}
-          disabled={!canArchive}
-          onSelect={handleArchiveWorkspace}
-        >
-          {t("sidebar.workspace.actions.archiveWorkspace")}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuLabel>{t("workspace.tabs.actions.terminalProfilesMenu")}</DropdownMenuLabel>
-        {profiles.map((profile) => (
-          <HeaderMenuProfileItem
-            key={profile.id}
-            profile={profile}
-            disabled={createTerminalDisabled}
-            onCreateTerminalWithProfile={handleCreateTerminalWithProfile}
-          />
-        ))}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          testID="workspace-header-edit-terminal-profiles"
-          onSelect={handleEditProfiles}
-        >
-          {t("workspace.tabs.actions.editTerminalProfiles")}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+          <DropdownMenuSeparator />
+          <DropdownMenuLabel>{t("workspace.tabs.actions.terminalProfilesMenu")}</DropdownMenuLabel>
+          {profiles.map((profile) => (
+            <HeaderMenuProfileItem
+              key={profile.id}
+              profile={profile}
+              disabled={createTerminalDisabled}
+              onCreateTerminalWithProfile={handleCreateTerminalWithProfile}
+            />
+          ))}
+          <DropdownMenuSeparator />
+          <DropdownMenuItem
+            testID="workspace-header-edit-terminal-profiles"
+            onSelect={handleEditProfiles}
+          >
+            {t("workspace.tabs.actions.editTerminalProfiles")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      {sessionBundle.sheet}
+    </>
   );
 }
 
