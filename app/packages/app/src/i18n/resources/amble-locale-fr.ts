@@ -1258,8 +1258,6 @@ export const frLocalePorted = {
     attachments: {
       dropImagesHere: "Déposez des images ici",
       dropFilesHere: "Déposez des fichiers ici",
-      editQueuedMessage: "Modifier le message en file d’attente",
-      sendQueuedMessageNow: "Envoyer maintenant le message en file d’attente",
       openImage: "Ouvrir l’image jointe",
       removeImage: "Retirer l’image jointe",
       element: "Élément",
@@ -1832,7 +1830,6 @@ export const frLocalePorted = {
     },
     scripts: {
       actions: {
-        chooseUrl: "Choisir l’URL",
         copyUrl: "Copier l’URL",
         restart: "Redémarrer",
         stop: "Arrêter",
@@ -1842,10 +1839,6 @@ export const frLocalePorted = {
         stopScript: "Arrêter {{scriptName}}",
         restartScript: "Redémarrer {{scriptName}}",
         copyUrl: "Copier l’URL de {{scriptName}}",
-        chooseUrl: "Choisir l’URL de {{scriptName}}",
-      },
-      routes: {
-        paseo: "Mémorable",
       },
       states: {
         startFailed: "Impossible de démarrer {{scriptName}}",
@@ -2769,11 +2762,6 @@ export const frLocalePorted = {
       helper: "Saisissez l’adresse d’un serveur Amble.",
       fields: {
         host: "Hôte",
-      },
-      advanced: {
-        label: "Options avancées",
-        show: "Afficher les options avancées",
-        hide: "Masquer les options avancées",
       },
       actions: {
         connecting: "Connexion…",

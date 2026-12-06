@@ -10,6 +10,14 @@ import { ambleExtraPatches, assertPinnedVersions } from "./amble-patches.mjs";
 // workspace root live in their workspace's own node_modules, and patch-package resolves
 // the patch's node_modules/... paths relative to its working directory.
 const patchedPackages = [
+  // Expo's Metro types declare NODE_ENV as required on the global ProcessEnv. Node children
+  // (providers, terminals, native builds) legitimately pass a plain environment map, so the
+  // app's typecheck of shared server sources saw a required field those maps never set. Keep
+  // the field's allowed values but make it optional; remove when Expo types allow a partial env.
+  {
+    nodeModulesPath: "node_modules/expo",
+    patchPrefix: "expo+",
+  },
   // Backport for expo-modules-core 57.0.23: https://github.com/expo/expo/pull/49634.
   // Also retain in-flight picker callbacks across same-process Activity recreation (#7557).
   // Remove when the installed Expo SDK includes both Activity recreation fixes.

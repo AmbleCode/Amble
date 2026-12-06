@@ -365,7 +365,7 @@ export async function dispatchComposerAgentMessage(
       await input.onProviderSwitchCommitted?.(result.agent);
       return;
     }
-    await input.client.sendAgentMessage(input.agentId, text, {
+    const result = await input.client.sendAgentMessage(input.agentId, text, {
       ...(input.reasoningSummary !== undefined ? { reasoningSummary: input.reasoningSummary } : {}),
       messageId: clientMessageId,
       confirmRemoteAgent: true,
@@ -540,6 +540,11 @@ export function openComposerAttachment(input: OpenComposerAttachmentInput): void
   }
   if (isWorkspaceAttachment(input.attachment)) {
     input.openWorkspaceAttachment({ attachment: input.attachment });
+    return;
+  }
+  if (input.attachment.kind === "agent_attachment") {
+    const wire = input.attachment.attachment;
+    if ("url" in wire && typeof wire.url === "string") input.openExternalUrl(wire.url);
     return;
   }
   input.openExternalUrl(input.attachment.item.url);

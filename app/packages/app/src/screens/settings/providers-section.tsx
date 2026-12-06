@@ -50,7 +50,7 @@ import {
 } from "@/features/safety/third-party-ai-consent";
 import { DirectProviderConnections } from "@/features/connections/direct-provider-connections";
 import { LocalModelHelp, ProviderSetupSheet } from "@/features/providers/provider-setup";
-import { keepsMissingAgentRow } from "@/features/providers/credential-pool";
+import { keepsMissingAgentRow } from "@/features/providers/credential-pool/missing-agent";
 import { groupLocalModelProviders } from "@/features/models/local-models/provider-groups";
 import { useProviderSettingsStore } from "@/stores/provider-settings-store";
 import { confirmDialog } from "@/utils/confirm-dialog";

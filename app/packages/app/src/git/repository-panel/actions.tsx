@@ -51,6 +51,7 @@ export function RepositoryActions({
   );
   const { gitActions } = useGitActions({
     serverId,
+    workspaceId,
     cwd,
     icons: GIT_ACTION_ICONS,
   });

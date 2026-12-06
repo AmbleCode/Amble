@@ -44,7 +44,7 @@ test.each([
       messageId: `work-${index}`,
       text: `Agent activity ${index}: inspecting the project and recording results.`,
       timestamp: new Date(index),
-      timelineCursor: { epoch: "epoch", seq: index + 1 },
+      timelineCursor: { epoch: "epoch", seq: index + 1, anchorSeq: index + 1 },
     }));
     const previous = [...canonical.slice(0, 110), prompt, ...canonical.slice(110)];
     const rootElement = document.createElement("div");

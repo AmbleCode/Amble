@@ -33,11 +33,9 @@ import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { MENU_ITEM_HEIGHT } from "@/components/ui/menu/menu-geometry";
 import { openExternalUrl } from "@/utils/open-external-url";
+import { stripUrlProtocol } from "@/utils/workspace-script-links";
 import { openServiceUrl } from "@/utils/open-service-url";
-import type {
-  WorkspaceScriptLinkKind,
-  WorkspaceScriptLinkTarget,
-} from "@/utils/workspace-script-links";
+import type { WorkspaceScriptLinkTarget } from "@/utils/workspace-script-links";
 import { getHostRuntimeStore } from "@/runtime/host-runtime";
 import { useToast } from "@/contexts/toast-context";
 import type { Theme } from "@/styles/theme";
@@ -49,12 +47,20 @@ import {
   ViewOpenDot,
   WorkspaceOpenAppMenuItem,
 } from "@/features/navigation/product-navigation";
-import { ExitCodeBadge, routeLabelKey, ScriptIcon } from "./script-marks";
+import { ExitCodeBadge, ScriptIcon } from "./script-marks";
 import { scriptToneColorMapping } from "./script-status";
 import { TunnelProvidersPage } from "./tunnel-picker-page";
 import type { WorkspaceScriptActions } from "./use-workspace-script-actions";
 
-type RowActionIcon = "copy" | "fix" | "open" | "restart" | "start" | "stop" | "terminal";
+type RowActionIcon =
+  | "copy"
+  | "external"
+  | "fix"
+  | "open"
+  | "restart"
+  | "start"
+  | "stop"
+  | "terminal";
 
 interface WorkspaceScriptsButtonProps {
   actions: WorkspaceScriptActions;
@@ -71,7 +77,10 @@ interface WorkspaceScriptsButtonProps {
 
 const ThemedPlay = withUnistyles(Play);
 const ThemedSquareTerminal = withUnistyles(SquareTerminal);
+const ThemedExternalLink = withUnistyles(ExternalLink);
 const ThemedChevronDown = withUnistyles(ChevronDown);
+const ThemedChevronRight = withUnistyles(ChevronRight);
+const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 const ThemedEye = withUnistyles(Eye);
 const ThemedWandSparkles = withUnistyles(WandSparkles);
 const ThemedCopy = withUnistyles(Copy);
@@ -121,6 +130,8 @@ function RowActionIconElement({
   switch (icon) {
     case "copy":
       return <ThemedCopy size={11} uniProps={colorMapping} />;
+    case "external":
+      return <ThemedExternalLink size={12} uniProps={colorMapping} />;
     case "fix":
       return <ThemedWandSparkles size={12} uniProps={colorMapping} />;
     case "open":
@@ -515,9 +526,9 @@ function ScriptRow({
   const handleOpenService = useCallback(() => {
     if (!localLink) return;
     closeMenu();
-    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(selectedLink.url, script.scriptName);
-    else void openServiceUrl(selectedLink.url, { serverId: actions.serverId });
-  }, [actions.serverId, selectedLink, closeMenu, onOpenUrlInBrowserTab, script.scriptName]);
+    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(localLink.url, script.scriptName);
+    else void openServiceUrl(localLink.url, { serverId: actions.serverId });
+  }, [actions.serverId, localLink, closeMenu, onOpenUrlInBrowserTab, script.scriptName]);
 
   const handleFix = useCallback(() => {
     closeMenu();
@@ -705,10 +716,31 @@ export function WorkspaceScriptsButton({
   const shownName = (selected ?? scripts[0])?.scriptName ?? "";
   const triggerLabel = shownName.length > 14 ? `${shownName.slice(0, 13)}…` : shownName;
 
+  const tunnelPages = useMemo<MenuPageDefinition[]>(
+    () =>
+      actions.supportsTunnels
+        ? scripts
+            .filter(
+              (script) =>
+                script.type === "service" &&
+                script.lifecycle === "running" &&
+                script.port !== null &&
+                !script.tunnel &&
+                !actions.isOpeningTunnel(script.scriptName),
+            )
+            .map((script) => ({
+              id: tunnelPageId(script.scriptName),
+              title: t("workspace.scripts.tunnel.title"),
+              content: <TunnelProvidersPage script={script} actions={actions} />,
+            }))
+        : [],
+    [actions, scripts, t],
+  );
+
   return (
     <View style={styles.row}>
       <View style={styles.splitButton}>
-        <DropdownMenu onOpenChange={handleOpenChange}>
+        <DropdownMenu>
           <DropdownMenuTrigger
             testID="workspace-scripts-button"
             style={triggerStyle}

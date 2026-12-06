@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 // @vitest-environment jsdom
 import { AgentQueueCollection } from "@getpaseo/client";
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
@@ -33,6 +34,12 @@ afterEach(async () => {
   cleanup();
   for (const step of cleanups.splice(0).toReversed()) await step();
 });
+
+// The first DaemonClient connection imports the outbound validator on demand, and Vite charges
+// that transform to whichever test connects first inside the client's own connect deadline. Load
+// the same module during collection (as the client's connection suite does) so a cold worker does
+// not time the connection out while it compiles the validator.
+await import("@getpaseo/protocol/validation/ws-outbound");
 
 /** Puts `client` behind the app's host runtime, as a paired host would be. */
 async function addHost(client: DaemonClient): Promise<void> {

@@ -3,8 +3,10 @@ import { useCallback, useMemo, type ReactElement } from "react";
 import { View } from "react-native";
 import {
   Copy,
+  ExternalLink,
   Eye,
   Play,
+  Radio,
   RotateCw,
   Square,
   SquareTerminal,
@@ -39,6 +41,8 @@ const ThemedSquareTerminal = withUnistyles(SquareTerminal);
 const ThemedCopy = withUnistyles(Copy);
 const ThemedRotateCw = withUnistyles(RotateCw);
 const ThemedSquare = withUnistyles(Square);
+const ThemedExternalLink = withUnistyles(ExternalLink);
+const ThemedRadio = withUnistyles(Radio);
 const ThemedLoadingSpinner = withUnistyles(LoadingSpinner);
 
 const mutedColorMapping = (theme: Theme) => ({ color: theme.colors.foregroundMuted });
@@ -422,10 +426,10 @@ function RunningScriptPage({
     actions.supportsTunnels && script.type === "service" && script.port !== null;
 
   const handleOpenService = useCallback(() => {
-    if (!selected) return;
-    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(selected.url, scriptName);
-    else void openServiceUrl(selected.url, { serverId: actions.serverId });
-  }, [actions.serverId, selected, onOpenUrlInBrowserTab, scriptName]);
+    if (!localLink) return;
+    if (onOpenUrlInBrowserTab) onOpenUrlInBrowserTab(localLink.url, scriptName);
+    else void openServiceUrl(localLink.url, { serverId: actions.serverId });
+  }, [actions.serverId, localLink, onOpenUrlInBrowserTab, scriptName]);
   const handleViewTerminal = useCallback(() => {
     if (liveTerminalId) onViewTerminal(liveTerminalId);
   }, [liveTerminalId, onViewTerminal]);

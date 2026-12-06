@@ -82,7 +82,7 @@ describe("switching from Form to URI", () => {
   it("encodes a password with reserved characters", () => {
     const input = form({ host: "h", password: "a&b=c d" });
     const switched = switchMode(input, "uri");
-    expect(switched).toMatchObject({ uri: "tcp://h:6767?password=a%26b%3Dc+d" });
+    expect(switched).toMatchObject({ uri: "tcp://h:6777?password=a%26b%3Dc+d" });
     expect(switchMode(switched, "form")).toMatchObject({ password: "a&b=c d" });
   });
 
@@ -111,7 +111,7 @@ describe("switching from URI to Form", () => {
   it("parses a partial URI leniently", () => {
     expect(switchMode(uri("tcp://myhost"), "form")).toMatchObject({
       host: "myhost",
-      port: "6767",
+      port: "6777",
     });
     expect(switchMode(uri("myhost:70"), "form")).toMatchObject({ host: "myhost", port: "70" });
     expect(switchMode(uri("tcp://h:6767?pass"), "form")).toEqual({

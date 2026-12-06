@@ -23,7 +23,7 @@ const references = () =>
       id: "reply",
       text: "[Report](report.pdf)",
       timestamp: new Date(1000),
-      timelineCursor: { epoch: "epoch", seq: 1 },
+      timelineCursor: { epoch: "epoch", seq: 1, anchorSeq: 1 },
     },
   ]);
 function memoryStorage() {

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { TFunction } from "i18next";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
@@ -97,7 +98,7 @@ export function DetailsCard({
     rows.push({
       key: "compat",
       label: t("settings.plugins.gallery.details.compatibility"),
-      value: `Paseo ${compatibility}`,
+      value: `Amble ${compatibility}`,
       mono: true,
     });
   if (listing?.license)

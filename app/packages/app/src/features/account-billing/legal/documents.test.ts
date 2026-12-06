@@ -6,6 +6,11 @@ import { isLocalLegalAssetUri, type LegalDocument, legalDocuments } from "./docu
 import { loadLegalDocument } from "./load-document";
 import { loadLegalDocumentText } from "./load-text";
 
+// The generated legal text is imported on demand, and Vite charges that first transform to the
+// test that asks for it. Pay it during collection so a cold worker does not spend a test's timeout
+// on module loading; the deferral test below resets modules to prove the laziness itself.
+await loadLegalDocumentText(legalDocuments[0]!.file);
+
 it("delivers exact copies of every explicit legal asset for offline reading", async () => {
   for (const document of legalDocuments) {
     const original = readFileSync(

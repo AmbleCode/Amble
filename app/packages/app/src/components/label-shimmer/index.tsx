@@ -1,9 +1,11 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { memo, useMemo, useState } from "react";
-import { Animated, StyleSheet, Text, View } from "react-native";
+import { Animated, StyleSheet, Text, View, type ViewStyle } from "react-native";
 import MaskedView from "@react-native-masked-view/masked-view";
 import Svg, { Defs, Rect, Stop, LinearGradient as SvgLinearGradient } from "react-native-svg";
 import { useIndicatorMotion } from "@/components/indicator-motion";
 import { sharedIndicatorClock, useRunningClock } from "@/components/indicator-motion/clock";
+import { useIsCompactFormFactor } from "@/constants/layout";
 import { type LabelShimmerProps, getRowSweep, getShimmerCycle } from "./sweep";
 
 export { useLabelMeasurements } from "./measurements";
@@ -70,6 +72,7 @@ export const LabelShimmer = memo(function LabelShimmer({
   useRunningClock(sharedIndicatorClock, motion === "moving" && measured);
 
   const { durationMs, steps } = getShimmerCycle(label, secondaryLabel);
+  const isCompact = useIsCompactFormFactor();
   const { peakWidth, fromX, toX } = getRowSweep(rowSize.width);
   const { width, height } = rowSize;
 
@@ -94,14 +97,26 @@ export const LabelShimmer = memo(function LabelShimmer({
         : null,
     [durationMs, fromX, height, sweeping, peakWidth, steps, toX],
   );
+  const maskStyle = useMemo<ViewStyle>(
+    () => ({
+      width,
+      height,
+      flexDirection: isCompact ? "column" : "row",
+      alignItems: isCompact ? "flex-start" : "center",
+    }),
+    [height, isCompact, width],
+  );
   const maskElement = useMemo(
     () => (
-      <View pointerEvents="none" style={[styles.maskRow, { width, height }]}>
+      <View pointerEvents="none" style={maskStyle}>
         <Text style={[labelStyle, MASK_TEXT]} numberOfLines={1}>
           {label}
         </Text>
         {secondaryLabel ? (
-          <Text style={[secondaryLabelStyle, MASK_TEXT]} numberOfLines={1}>
+          <Text
+            style={[secondaryLabelStyle, isCompact && { marginLeft: 0 }, MASK_TEXT]}
+            numberOfLines={1}
+          >
             {secondaryLabel}
           </Text>
         ) : (
@@ -109,7 +124,7 @@ export const LabelShimmer = memo(function LabelShimmer({
         )}
       </View>
     ),
-    [height, label, labelStyle, secondaryLabel, secondaryLabelStyle, width],
+    [isCompact, label, labelStyle, maskStyle, secondaryLabel, secondaryLabelStyle],
   );
 
   if (!sweeping) {

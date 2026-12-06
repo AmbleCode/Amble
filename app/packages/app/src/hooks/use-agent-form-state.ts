@@ -146,7 +146,11 @@ function buildProviderModelsByProvider(
   for (const entry of snapshotEntries ?? []) {
     map.set(
       entry.provider,
-      entry.status === "ready" ? filterSelectableModels(entry.models ?? []) : null,
+      entry.status === "ready"
+        ? entry.models === undefined
+          ? null
+          : filterSelectableModels(entry.models)
+        : null,
     );
   }
   return map;

@@ -34,8 +34,17 @@ test.each(["extension", undefined, null, 42])("rejects a curated category of %j"
 
 test("product search and desktop platform filters retain package identity and licensing", () => {
   expect(filterBuiltExtensions("AmbleCode", "all")).toHaveLength(builtExtensions.length);
+  // Amble's own extensions are Apache-2.0 since the source release; only the VSCodium IDE keeps MIT.
   expect(filterBuiltExtensions("  APACHE-2.0 ", "windows").map((entry) => entry.id)).toEqual([
+    "amble-teams",
     "terminal-appearance",
+    "github-panel",
+    "research-marimo",
+    "video-editor",
+    "amble-design",
+    "amble-notebooks",
+    "craft-anything",
+    "amble-organization",
   ]);
   expect(filterBuiltExtensions("reactive python", "macos").map((entry) => entry.id)).toEqual([
     "research-marimo",

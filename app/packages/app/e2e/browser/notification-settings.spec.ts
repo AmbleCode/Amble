@@ -12,6 +12,7 @@ import {
   installBrowserNotificationRecorder,
   openNotificationSettings,
   readRecordedBrowserNotifications,
+  reloadAndWaitForDevicePresence,
   setNotificationMode,
   setNotificationSwitch,
   setPluginNotificationSwitch,

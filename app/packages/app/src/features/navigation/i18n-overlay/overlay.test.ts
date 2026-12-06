@@ -35,22 +35,33 @@ import { mergeResources } from "./merge";
 // remote desktop help article. Additions are base keys, public links, Apple Watch and Bots
 // strings, and in uk the Ukrainian strings that were missing for them.
 //
+// Re-pinned 2026-11-27 for ar, es, fr, ja, ko, pt-BR, ru, uk and zh-CN after text-only changes: the
+// notification mode `mine`/`all` descriptions no longer promise alerts when prompts finish (now
+// off by default) and point to the event choices, matching English; es/ru remote desktop help now
+// says the viewer takes control when allowed, matching English. No key was added or removed.
+// Re-pinned 2026-12-04 for the 0.2.4 release tree (`2001ec63`): Paseo 0.19.0-beta.1's base
+// catalogs add the queue, devices, browser-profile, script-tunnel and plugin-scorecard strings,
+// and Amble's overlay carries the matching translations. Each locale had also accrued stale
+// duplicates the release no longer serves from the overlay (composer.attachments
+// editQueuedMessage/sendQueuedMessageNow now come from workspace-chrome; pairing.direct.advanced
+// and workspace.scripts chooseUrl/routes no longer have a caller), so those were dropped and
+// every locale now has the same key set as English.
 // Re-pinned 2026-12-05 after removing the last Song/Music wording from the ja and zh-CN help
 // categories (both now say Bots) and adding the Files-tab office, Apple, spreadsheet and e-book
 // reader labels. Those four new leaves are excluded below as newer Amble keys. The en and other
 // locale pins also refreshed the drift that was already present on origin/main; the served text
 // differs only by the reviewed additions and the two category labels above.
 const PRE_OVERLAY_HASH: Record<string, string> = {
-  ar: "ccdcaee7a07a0518cc21d4e7a7fe12e52aa8a4e0343b72bddd7348d28cd9615f",
-  en: "eb1658d6a1c2cf7933fb004a56d3304edac042807b32fc45b1c943bcd5c5514b",
-  es: "7893b02789f9c5936aab14e47963e18632a96bc1b0a85248049e1bc3ec11f675",
-  fr: "e289c945a04b15064e72cc63416d17d7ab16e78c5196c6dc71168afb2c4f99bf",
-  ja: "619deac0cd9a43e9b07aaa113f39844f3775b86bfcf02d9be2d5e7bd6e079e03",
-  ko: "c043fc9d4ebd42e3c4350359a13ff313b29b26dad206956356b3c71fbb1cfcbd",
-  "pt-BR": "5b97314edab78cc01d4776236abd4b6bc316302aac07f09b3ccbd652337b6456",
-  ru: "6880ebf07225e3a20d0c17538ec8692822b4f2e279a511706c19c9ecf8e7a459",
-  "zh-CN": "355233d6cdd59d08768ec9910c9d1621781e20757b5a64f47c9b752953e1ab1b",
-  uk: "5b7859f554e6368c875b2c79787c13d313602dafcaa4e187d0b0bea66fee7f5a",
+  ar: "690aeb4c0ca5062e335a91cd9196cf752111196eb24481d2869bdf31bcc2afbd",
+  en: "8bde2e4237fe87b9176bf6e30a4283c28c9cf9b1a7c7f6c083cffcea807c2a95",
+  es: "a7e6cd6bf1924f026e027aed2e00de5baa08431900f80f1c6cf0c7d7afc89e4b",
+  fr: "88b473c76c3fb07a7e0ce66e0767570f0f901d4401b55accb143f2c9b30fa41c",
+  ja: "c6eb2bb3b7fa506d73688ab48cff72361021340ba47f5143d4c368238d29a4ee",
+  ko: "d01e2caf53d7eff54c461e420f11516c6f44b67a2c07cf23ee433804b3d62e7f",
+  "pt-BR": "d47eb13d5f93220bf04363d5b3bb98d7091ec5121188fad5ca3b3bcbd16a3343",
+  ru: "1c64bd1415fd447d5ab3b1db81632bb49c7252b30b70c0bdbfe2ed31e030fbe1",
+  "zh-CN": "b93f917e329dc3ac860726997ad741e0d77b4e61fcc3721b14f31eab2a7c700f",
+  uk: "ba825c6cf25e905d9a3e6de611978c51662ec252ed4d6631ca68870c499b4d57",
 };
 
 // Base keys added after Amble's previous baseline. The overlay takes them from the base.

@@ -158,13 +158,16 @@ export function useWorkspaceArchive(input: ArchiveWorkspaceInput): WorkspaceArch
   const archive = useCallback(() => {
     void runWorkspaceArchiveAttempt({
       workspace: { serverId, workspaceId },
-      confirm: async () =>
-        (await confirmSharedChatClose({
+      confirm: async (context) => {
+        const canClose = await confirmSharedChatClose({
           serverId,
           workspaceIds: [workspaceId],
           action: "workspace",
-        })) &&
-        (workspaceKind !== "worktree" || (await confirmWorktreeArchive())),
+        });
+        if (!canClose) return null;
+        if (workspaceKind !== "worktree") return { force: false };
+        return confirmWorktreeArchive(context);
+      },
       archive: archiveWorkspaceRecord,
     });
   }, [archiveWorkspaceRecord, confirmWorktreeArchive, serverId, workspaceId, workspaceKind]);

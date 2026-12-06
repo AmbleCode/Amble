@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { ListTerminalsResponse } from "@getpaseo/protocol/messages";
 import { queryClient } from "@/data/query-client";
 import { useBrowserStore } from "@/desktop/browser/store";
@@ -72,6 +73,8 @@ export function readTabTitle({ serverId, workspaceId, target }: TabTitleInput): 
       return i18n.t("workspace.setup.descriptor.label");
     case "commit_diff":
       return commitDiffTabLabel(target.sha);
+    default:
+      return (target as { kind: string }).kind;
   }
 }
 

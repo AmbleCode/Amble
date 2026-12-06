@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { i18n } from "@/i18n/i18next";
 import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
@@ -73,6 +74,8 @@ const ACTIONS: WorkspaceScriptActions = {
   restart: noop,
   copyUrl: noop,
   resolveLocalLink: () => ({ url: `http://localhost:${PORT}`, label: LOCAL_LABEL }),
+  fix: noop,
+  isFixPending: false,
   isStartPending: false,
   isStopPending: false,
   supportsTunnels: true,

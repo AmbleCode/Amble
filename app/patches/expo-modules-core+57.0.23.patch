@@ -231,3 +231,34 @@ index 0000000..71d740c
 +    replacement.pause().stop().destroy()
 +  }
 +}
+diff --git a/node_modules/expo-modules-core/build/ts-declarations/global.d.ts b/node_modules/expo-modules-core/build/ts-declarations/global.d.ts
+index a227eda..ee95a12 100644
+--- a/node_modules/expo-modules-core/build/ts-declarations/global.d.ts
++++ b/node_modules/expo-modules-core/build/ts-declarations/global.d.ts
+@@ -9,7 +9,7 @@ type ViewConfig = {
+     }>;
+ };
+ export interface ExpoProcessEnv {
+-    NODE_ENV: 'development' | 'production' | 'test';
++    NODE_ENV?: 'development' | 'production' | 'test';
+     /** Used in `@expo/metro-runtime`. */
+     EXPO_DEV_SERVER_ORIGIN?: string;
+     EXPO_ROUTER_IMPORT_MODE?: string;
+diff --git a/node_modules/expo-modules-core/src/ts-declarations/global.ts b/node_modules/expo-modules-core/src/ts-declarations/global.ts
+index 773d7de..9140efb 100644
+--- a/node_modules/expo-modules-core/src/ts-declarations/global.ts
++++ b/node_modules/expo-modules-core/src/ts-declarations/global.ts
+@@ -9,7 +9,7 @@ type ViewConfig = {
+ };
+ 
+ export interface ExpoProcessEnv {
+-  NODE_ENV: 'development' | 'production' | 'test';
++  NODE_ENV?: 'development' | 'production' | 'test';
+   /** Used in `@expo/metro-runtime`. */
+   EXPO_DEV_SERVER_ORIGIN?: string;
+ 
+@@ -129,3 +129,4 @@ declare global {
+ 
+ export type ExpoDomWebView = Record<string, unknown>;
+ export type { ExpoGlobal };
++

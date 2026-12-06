@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import { describe, expect, it } from "vitest";
 import type { HostConnection, HostProfile } from "@/types/host-connection";
 import { defaultHostAppearance } from "@/hosts/appearance";
@@ -124,7 +125,10 @@ describe("classifyHostBrowserRouting", () => {
       target: "tcp://10.0.0.5:6767",
     });
 
-    expect(extractBrowserProxyTarget("remote-ssh", remoteSsh)).toBe("ssh://devbox:2222");
+    // A non-default daemon port has to travel, or the proxy would dial the wrong daemon.
+    expect(extractBrowserProxyTarget("remote-ssh", remoteSsh)).toBe(
+      "ssh://devbox:2222?daemonPort=6767",
+    );
 
     expect(extractBrowserProxyTarget("remote-relay", relayConn)).toBe(
       "relay://relay.paseo.sh:443/remote-relay?key=AAAA&ssl=true&security=protected",

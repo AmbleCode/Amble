@@ -250,20 +250,25 @@ function collectStreamUserImageIds(
   }
 }
 
+function runScheduledAttachmentGc(): void {
+  // Maintenance must not surface as an unhandled rejection: the state it reads can be gone
+  // while a microtask is pending (test teardown, a reloaded store module), and the next
+  // schedule retries.
+  void runAttachmentGc().catch((error) => {
+    console.warn("[DraftStore] Attachment garbage collection failed", error);
+  });
+}
+
 function scheduleAttachmentGc(): void {
   if (gcScheduled) {
     return;
   }
   gcScheduled = true;
   if (typeof queueMicrotask === "function") {
-    queueMicrotask(() => {
-      void runAttachmentGc();
-    });
+    queueMicrotask(runScheduledAttachmentGc);
     return;
   }
-  setTimeout(() => {
-    void runAttachmentGc();
-  }, 0);
+  setTimeout(runScheduledAttachmentGc, 0);
 }
 
 async function migrateAllLegacyDrafts(): Promise<void> {

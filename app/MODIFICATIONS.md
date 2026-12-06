@@ -195,6 +195,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/agent-stream/history-row-revision.ts`
 - `packages/app/src/agent-stream/presentation.test.ts`
 - `packages/app/src/agent-stream/presentation.ts`
+- `packages/app/src/agent-stream/strategy-native.tsx`
 - `packages/app/src/agent-stream/text-reveal.ts`
 - `packages/app/src/agent-stream/turn-footer.tsx`
 - `packages/app/src/agent-stream/view.tsx`
@@ -284,6 +285,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/components/import-session-sheet-view-model.ts`
 - `packages/app/src/components/import-session-sheet.test.tsx`
 - `packages/app/src/components/import-session-sheet.tsx`
+- `packages/app/src/components/label-shimmer/index.tsx`
 - `packages/app/src/components/left-sidebar.tsx`
 - `packages/app/src/components/markdown-text.android.tsx`
 - `packages/app/src/components/markdown-text.ios.tsx`
@@ -449,6 +451,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/desktop/browser/pane/index.tsx`
 - `packages/app/src/desktop/browser/pane/index.web.tsx`
 - `packages/app/src/desktop/browser/panel.tsx`
+- `packages/app/src/desktop/browser/proxy/internal/classify.test.ts`
 - `packages/app/src/desktop/browser/resident-webviews.browser.test.ts`
 - `packages/app/src/desktop/browser/resident-webviews.ts`
 - `packages/app/src/desktop/browser/settings/browser-data-section.tsx`
@@ -665,6 +668,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/panels/pull-request/index.tsx`
 - `packages/app/src/panels/register-panels.ts`
 - `packages/app/src/panels/setup-panel.tsx`
+- `packages/app/src/panels/tab-title.ts`
 - `packages/app/src/performance/native-trace.ts`
 - `packages/app/src/plugins/catalog-sync-model.test.ts`
 - `packages/app/src/plugins/client-bundles/store.test.ts`
@@ -678,6 +682,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/gallery/gallery-page.tsx`
 - `packages/app/src/plugins/gallery/install-sheet.tsx`
 - `packages/app/src/plugins/gallery/menus.tsx`
+- `packages/app/src/plugins/gallery/plugin-sidebar.tsx`
 - `packages/app/src/plugins/host-navigation-model.ts`
 - `packages/app/src/plugins/host-navigation.ts`
 - `packages/app/src/plugins/hosts/index.test.ts`
@@ -699,6 +704,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/plugins/timeline/view.tsx`
 - `packages/app/src/plugins/types.ts`
 - `packages/app/src/plugins/uncaught-errors.ts`
+- `packages/app/src/plugins/workspace-layout/index.test.ts`
 - `packages/app/src/polyfills/navigator-startup.test.ts`
 - `packages/app/src/projects/host-project-model.ts`
 - `packages/app/src/projects/host-projects.ts`
@@ -779,6 +785,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/screens/workspace/compact-workspace-header/tab-switcher.tsx`
 - `packages/app/src/screens/workspace/explorer-sidebar.tsx`
 - `packages/app/src/screens/workspace/scripts/use-workspace-script-actions.ts`
+- `packages/app/src/screens/workspace/scripts/workspace-scripts-button.browser.test.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.test.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-button.tsx`
 - `packages/app/src/screens/workspace/scripts/workspace-scripts-menu-pages.tsx`
@@ -848,6 +855,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/subagents/track-presentation.ts`
 - `packages/app/src/subagents/track.tsx`
 - `packages/app/src/subagents/use-open-agent-tab-labels.ts`
+- `packages/app/src/sync/sync.test.tsx`
 - `packages/app/src/terminal/native-renderer/font.native.ts`
 - `packages/app/src/terminal/runtime/terminal-connection-status.ts`
 - `packages/app/src/terminal/runtime/terminal-font.ts`
@@ -863,11 +871,13 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/src/usage/agent-usage.tsx`
 - `packages/app/src/usage/card.tsx`
 - `packages/app/src/usage/copy.ts`
+- `packages/app/src/usage/format.test.ts`
 - `packages/app/src/usage/host-usage-section.tsx`
 - `packages/app/src/usage/index.ts`
 - `packages/app/src/usage/list.tsx`
 - `packages/app/src/usage/meter.tsx`
 - `packages/app/src/usage/model.test.ts`
+- `packages/app/src/usage/model.ts`
 - `packages/app/src/usage/preferences.test.ts`
 - `packages/app/src/usage/preferences.ts`
 - `packages/app/src/usage/queries.ts`
@@ -940,6 +950,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/app/test-stubs/react-native-svg.ts`
 - `packages/app/test-stubs/react-native-unistyles.ts`
 - `packages/app/tsconfig.json`
+- `packages/app/vitest.setup.ts`
 - `packages/cli/package.json`
 - `packages/cli/scripts/build.mjs`
 - `packages/cli/src/cli-surface.test.ts`
@@ -1412,6 +1423,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/src/server/agent/providers/copilot-acp-agent.ts`
 - `packages/server/src/server/agent/providers/copilot-allow-all-mode.real.e2e.test.ts`
 - `packages/server/src/server/agent/providers/cursor-acp-agent.ts`
+- `packages/server/src/server/agent/providers/diagnostic-utils.ts`
 - `packages/server/src/server/agent/providers/generic-acp-agent.ts`
 - `packages/server/src/server/agent/providers/kiro-acp-agent.ts`
 - `packages/server/src/server/agent/providers/message-content-stream.ts`
@@ -1784,6 +1796,7 @@ Paths are relative to `app/`. Keep this list current with
 - `packages/server/tsconfig.server.json`
 - `packages/server/vitest.config.ts`
 - `packages/workflows/package.json`
+- `patches/expo-modules-core+57.0.23.patch`
 - `patches/react-native-svg+15.15.4.patch`
 - `plugin-examples/buttons/README.md`
 - `plugin-examples/buttons/client/examples.tsx`

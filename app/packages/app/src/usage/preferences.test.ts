@@ -158,6 +158,7 @@ it("retains but ignores the retired reset display fields", () => {
     serverId: null,
     sidebarResetDisplay: "window-label",
     cardOrder: [],
-    cardsOff: [],
+    // Card visibility replaced the older off-list (read once, then written as cardVisibility).
+    cardVisibility: {},
   });
 });

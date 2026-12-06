@@ -619,7 +619,7 @@ it("hydrates provider snapshot icons before installing plugins and refreshes the
 
     override async getPluginCatalog() {
       events.push(
-        `catalog:${providerSnapshotIcons.getState().get("host")?.get("direct-example") ?? "missing"}`,
+        `catalog:${providerSnapshotIcons.getState().get("host")?.get("direct-example")?.iconSvg ?? "missing"}`,
       );
       return super.getPluginCatalog();
     }
@@ -631,7 +631,9 @@ it("hydrates provider snapshot icons before installing plugins and refreshes the
 
   await expect.poll(() => h.registry.getCatalogStatus("host")).toBe("ready");
   expect(events).toEqual(["snapshot:hash-1", `catalog:${firstSvg}`]);
-  expect(providerSnapshotIcons.getState().get("host")?.get("direct-example")).toBe(firstSvg);
+  expect(providerSnapshotIcons.getState().get("host")?.get("direct-example")?.iconSvg).toBe(
+    firstSvg,
+  );
 
   current = { svg: secondSvg, hash: "hash-2" };
   client.update({
@@ -640,7 +642,7 @@ it("hydrates provider snapshot icons before installing plugins and refreshes the
   });
 
   await expect
-    .poll(() => providerSnapshotIcons.getState().get("host")?.get("direct-example"))
+    .poll(() => providerSnapshotIcons.getState().get("host")?.get("direct-example")?.iconSvg)
     .toBe(secondSvg);
   expect(events).toEqual([
     "snapshot:hash-1",

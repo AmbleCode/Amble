@@ -29,9 +29,10 @@ export function WorkspaceActions({ serverId, workspaceId, cwd }: WorkspaceAction
 }
 
 /** The workspace action stays on its existing Git owner and keyboard shortcut. */
-export function WorkspaceArchiveMenuItem({ serverId, cwd }: WorkspaceActionsProps) {
+export function WorkspaceArchiveMenuItem({ serverId, workspaceId, cwd }: WorkspaceActionsProps) {
   const { gitActions } = useGitActions({
     serverId,
+    workspaceId,
     cwd,
     icons: GIT_ACTION_ICONS,
   });

@@ -1,3 +1,4 @@
+// Modified by Amble Contributors. See app/MODIFICATIONS.md.
 import type { DaemonClient } from "@getpaseo/client/internal/daemon-client";
 import {
   PluginWorkspaceUnavailableError,
@@ -291,6 +292,7 @@ describe("reading the layout", () => {
       { panelId: "paseo/new_tab", paneId: "main" },
       { panelId: "paseo/files", paneId: "explorer" },
       { panelId: "paseo/changes", paneId: "explorer" },
+      { panelId: "paseo/publish", paneId: "explorer" },
     ]);
     expect(tab(layout, state.tabs[1].id).locations).toEqual(["explorer"]);
   });

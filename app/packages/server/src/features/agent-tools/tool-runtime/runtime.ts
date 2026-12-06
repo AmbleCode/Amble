@@ -100,6 +100,7 @@ export async function installNode(
 
 export function installEnvironment(root: string, node: string): NodeJS.ProcessEnv {
   const env: NodeJS.ProcessEnv = {
+    NODE_ENV: process.env.NODE_ENV ?? "development",
     PATH: [
       path.dirname(node),
       path.join(root, projectToolDirectory(root), "tools", "node_modules", ".bin"),

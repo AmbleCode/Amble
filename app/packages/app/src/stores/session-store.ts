@@ -321,7 +321,6 @@ export interface DaemonServerInfo {
   permissions?: ServerInfoStatusPayload["permissions"];
   capabilities?: ServerCapabilities;
   features?: ServerInfoStatusPayload["features"];
-  permissions?: ServerInfoStatusPayload["permissions"];
   /** The verified host entitlement tier the daemon advertises, when known. */
   hostTier?: ServerInfoStatusPayload["hostTier"];
   /** Present only when the daemon reports it is a Amble Cloud VM (display-only). */

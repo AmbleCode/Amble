@@ -1315,8 +1315,6 @@ export const ruLocalePorted = {
       addIssueOrPr_mr: "Добавить проблему или MR",
       dropImagesHere: "Скиньте изображения сюда",
       dropFilesHere: "Переместите файлы сюда",
-      editQueuedMessage: "Изменить сообщение из очереди",
-      sendQueuedMessageNow: "Отправить сообщение из очереди сейчас",
       openImage: "Открыть прикрепленное изображение",
       removeImage: "Удалить прикрепленное изображение",
       removeFile: "Удалить прикрепленный файл",
@@ -2079,7 +2077,6 @@ export const ruLocalePorted = {
     scripts: {
       title: "Скрипты",
       actions: {
-        chooseUrl: "Выбрать URL",
         copyUrl: "Скопировать URL",
         openService: "Открыть сервис",
         restart: "Перезапустить",
@@ -2095,13 +2092,7 @@ export const ruLocalePorted = {
         stopScript: "Остановить скрипт {{scriptName}}",
         restartScript: "Перезапустить скрипт {{scriptName}}",
         copyUrl: "Скопировать URL скрипта {{scriptName}}",
-        chooseUrl: "Выбрать URL для {{scriptName}}",
         script: "Скрипт {{scriptName}}",
-      },
-      routes: {
-        public: "Обратный прокси",
-        paseo: "Запоминающийся адрес",
-        direct: "Прямой адрес",
       },
       states: {
         exitCode: "Код выхода: {{code}}",
@@ -3274,11 +3265,6 @@ export const ruLocalePorted = {
         optional: "Необязательно",
         useSsl: "Использовать SSL",
         connectionUri: "URI подключения",
-      },
-      advanced: {
-        label: "Дополнительные параметры",
-        show: "Показать дополнительные параметры",
-        hide: "Скрыть дополнительные параметры",
       },
       passwordVisibility: {
         show: "Показать пароль",
